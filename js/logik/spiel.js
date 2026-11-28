@@ -1,10 +1,10 @@
 // LOGIK: Zeit laufen lassen, einsammeln, kaufen, bauen, automatisieren, Karten verbessern, Prestige.
 // Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
-import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
 import { ziehen, anzahlPlaetze, aktiveMinistries } from './plaetze.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
@@ -19,13 +19,31 @@ export function hatMitarbeiter(zustand, ministryId) {
   return mitarbeiterLevel(zustand, ministryId) > 0;
 }
 
+// Faktor der besonderen Charaktere (ab 0.8.0-3, z. B. Maria) auf den Ertrag ALLER Ministries.
+// Gilt immer, sobald man die Karte hat, auch offline und ohne AUTO.
+export function alleFaktor(zustand) {
+  let f = 1;
+  for (const c of BESONDERE) {
+    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    if (e && c.alleMinistries) f *= alleMinistriesFaktor(c.alleMinistries, e.level);
+  }
+  return f;
+}
+
+// Ertrag pro Sekunde eines Ministrys auf einer Stufe, mit allen Boni
+export function ertragSek(zustand, ministry, stufe) {
+  return ertragProSekunde(ministry, stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
+    * alleFaktor(zustand);
+}
+
 export function dauer(zustand, ministry) {
   return durchlaufDauer(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id));
 }
 
 export function ertrag(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
-  return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id));
+  return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
+    * alleFaktor(zustand);
 }
 
 // Spenden pro Sekunde je automatisiertem Ministry, größter Ertrag zuerst.
@@ -36,7 +54,7 @@ export function spendenProSekunde(zustand, ministries) {
     const l = zustand.lauf.ministries[m.id];
     if (!l || l.stufe <= 0 || !l.automatisch) continue;
     liste.push({ ministry: m, stufe: l.stufe,
-      proSek: ertragProSekunde(m, l.stufe, zustand.dauerhaft.karten[m.id], mitarbeiterLevel(zustand, m.id)) });
+      proSek: ertragSek(zustand, m, l.stufe) });
   }
   liste.sort((a, b) => b.proSek - a.proSek);
   const summe = liste.reduce((s, e) => s + e.proSek, 0);
@@ -49,7 +67,7 @@ export function ertragGesamtProSekunde(zustand, ministries) {
   let summe = 0;
   for (const m of ministries) {
     const l = zustand.lauf.ministries[m.id];
-    if (l && l.stufe > 0) summe += ertragProSekunde(m, l.stufe, zustand.dauerhaft.karten[m.id], mitarbeiterLevel(zustand, m.id));
+    if (l && l.stufe > 0) summe += ertragSek(zustand, m, l.stufe);
   }
   return summe;
 }

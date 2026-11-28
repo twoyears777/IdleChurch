@@ -23,6 +23,9 @@ export const ASSETS = {
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.webp`,
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
   karte: (art, stufe) => `assets/karten/${art}-${stufe}.png`,
+  // Hintergrund im Bildfenster einer seltenen Karte ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria),
+  // stufe = Seltenheit, z. B. assets/karten/hintergrund-selten.webp
+  kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
   // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)
   // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
   welt: {

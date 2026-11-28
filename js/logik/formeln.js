@@ -48,6 +48,13 @@ export function mitarbeiterBoni(level) {
   return { ertrag, tempo };
 }
 
+// ---------- Besondere Charaktere (ab 0.8.0-3, z. B. Maria) ----------
+// Faktor auf den Ertrag aller Ministries: start + proLevel × (Level − 1), auf zwei Stellen gerundet.
+export function alleMinistriesFaktor(wirkung, level) {
+  if (!wirkung || !level) return 1;
+  return Math.round((wirkung.start + wirkung.proLevel * (level - 1)) * 100) / 100;
+}
+
 // ---------- Ministry-Karten-Level (bleiben bei Prestige) ----------
 // kartenLevel 1 = Grundwert, jedes weitere Level aus ministry.karte.level
 export function kartenBoni(ministry, kartenLevel) {

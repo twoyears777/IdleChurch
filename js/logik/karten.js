@@ -4,7 +4,7 @@
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/regeln.js.
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { MITARBEITER } from '../inhalte/mitarbeiter/index.js';
+import { MITARBEITER, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 
 // art: 'ministry' (Eintrag in dauerhaft.karten) oder 'charakter' (Eintrag in dauerhaft.mitarbeiter)
 function eintrag(zustand, art, id) {
@@ -69,16 +69,50 @@ export function zufallsKarten(zustand, n, zufall = Math.random) {
   return gezogen;
 }
 
-// Karten gutschreiben. Rückgabe zusammengefasst, in der Reihenfolge des ersten Auftauchens: [{ art, id, anzahl }]
+// ---------- Seltene Karten (ab 0.8.0-3) ----------
+// Besondere Charaktere (z. B. Maria) kommen nicht aus den normalen Ziehungen, nur aus Truhen mit selteneChance.
+export function istBesonders(art, id) {
+  return art === 'charakter' && BESONDERE.some((b) => b.id === id);
+}
+
+// Eine seltene Karte ziehen: noch nicht gefundene oder nicht auf dem höchsten Level. null = keine mehr sinnvoll.
+export function selteneKarte(zustand, zufall = Math.random) {
+  const topf = BESONDERE.filter((b) => {
+    const s = kartenStand(zustand, 'charakter', b.id);
+    return !s || !s.hoechstes;
+  }).map((b) => ({ art: 'charakter', id: b.id }));
+  if (!topf.length) return null;
+  return topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))];
+}
+
+// n Karten für eine Truhe: jede Karte ist mit selteneChance eine seltene, sonst eine normale Zufallskarte.
+export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random) {
+  const gezogen = [];
+  for (let i = 0; i < n; i++) {
+    const selten = selteneChance > 0 && zufall() < selteneChance ? selteneKarte(zustand, zufall) : null;
+    if (selten) gezogen.push(selten);
+    else gezogen.push(...zufallsKarten(zustand, 1, zufall));
+  }
+  return gezogen;
+}
+
+// Karten gutschreiben. Rückgabe zusammengefasst, in der Reihenfolge des ersten Auftauchens: [{ art, id, anzahl, neu }]
+// Die erste Karte eines besonderen Charakters schaltet ihn frei (Lv. 1, neu: true), weitere zählen fürs Level.
 export function kartenGeben(zustand, karten) {
   const summe = new Map();
   for (const k of karten) {
-    const e = eintrag(zustand, k.art, k.id);
-    if (!e) continue;
-    e.anzahl = (e.anzahl || 0) + 1;
+    let e = eintrag(zustand, k.art, k.id);
+    let neu = false;
+    if (!e && istBesonders(k.art, k.id)) {
+      e = zustand.dauerhaft.mitarbeiter[k.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
+      neu = true;
+    } else if (!e) continue;
+    else e.anzahl = (e.anzahl || 0) + 1;
     const schluessel = `${k.art}:${k.id}`;
     if (!summe.has(schluessel)) summe.set(schluessel, { art: k.art, id: k.id, anzahl: 0 });
-    summe.get(schluessel).anzahl += 1;
+    const z = summe.get(schluessel);
+    z.anzahl += 1;
+    if (neu) z.neu = true; // nur bei neu freigeschalteten Karten gesetzt
   }
   return [...summe.values()];
 }

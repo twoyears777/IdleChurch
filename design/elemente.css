@@ -791,3 +791,39 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   background: var(--karten-voll); border: 2px solid var(--rand); font-size: 13px; font-weight: var(--gewicht);
   box-shadow: var(--schatten-gedrueckt);
 }
+
+/* ===== Seltenheit „Selten“ (ab 0.8.0-4) =====
+   Die Karte selbst ist silberblau (Canva-Rahmen assets/karten/charakter-selten.png), dazu läuft ein
+   Holo-Schimmer über das Bildfenster. Der Level-Rahmen (lr-…) bleibt davon unberührt. */
+.selten-selten .tcg-selten i { color: var(--tcg-selten-selten); }
+.selten-selten .tcg-bild, .selten-selten .sk-bild { position: relative; }
+.selten-selten:not(.unbekannt) .tcg-bild::after, .selten-selten:not(.unbekannt) .sk-bild::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: var(--selten-holo); background-size: 250% 100%; animation: selten-holo 3.2s ease-in-out infinite;
+}
+@keyframes selten-holo { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
+.tcg-karte.selten-selten { filter: drop-shadow(0 0 8px var(--selten-schein)); }
+.sammel-karte.selten-selten { box-shadow: 0 0 8px var(--selten-schein); }
+/* Noch nicht gefunden: dunkle Silhouette, nicht antippbar */
+.sammel-karte.unbekannt { cursor: default; }
+.sammel-karte.unbekannt .kb-figur, .sammel-karte.unbekannt .kb-emoji { filter: brightness(0) opacity(.55); }
+.sammel-karte.unbekannt .kb-hintergrund { filter: grayscale(.6) brightness(.7); }
+/* „Neu!“ an einer seltenen Karte, die man zum ersten Mal bekommt */
+.sk-neu {
+  position: absolute; top: -6px; right: -6px; z-index: 4; padding: 1px 7px; border-radius: 10px;
+  background: var(--tcg-selten-selten); color: var(--weiss); border: 2px solid var(--rand);
+  font-size: 12px; font-weight: var(--gewicht); transform: rotate(8deg); box-shadow: var(--schatten-gedrueckt);
+}
+/* Typ-Zeile „Zuständig für alle Ministries“ */
+.tcg-typ .alle-schild { font-weight: var(--gewicht); }
+/* Seltene Charaktere am Weganfang (Maria): sanfter Schein hinter der Figur */
+.figur-besonders { position: absolute; }
+.figur-schein {
+  position: absolute; left: 50%; bottom: -6px; width: 150%; height: 70%; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(closest-side, var(--selten-schein), transparent);
+  animation: figur-schein 3s ease-in-out infinite; pointer-events: none; z-index: -1;
+}
+@keyframes figur-schein { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .selten-selten .tcg-bild::after, .selten-selten .sk-bild::after, .figur-schein { animation: none; }
+}

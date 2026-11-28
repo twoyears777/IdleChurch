@@ -37,6 +37,7 @@ const MITARBEITER_FARBEN = {
   lena:   { bild: '👩‍🏫', farbe: '#f0c66e' },
   martha: { bild: '👩‍🦳', farbe: '#9fb47e' },
   tim:    { bild: '🧑‍🎸', farbe: '#d4826f' },
+  maria:  { bild: '🙏', farbe: '#5b74b8' }, // seltene Karte (ab 0.8.0-3)
 };
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
@@ -56,12 +57,13 @@ export function mitarbeiterAussehen(id) {
 // Die Rahmen pro Stufe stehen in design/elemente.css unter .selten-<stufe>.
 export const SELTENHEIT_AUSSEHEN = {
   gewoehnlich: { symbol: '●' },
+  selten: { symbol: '◆' }, // ab 0.8.0-3: tiefblaue Karte mit Holo-Schimmer (elemente.css → .selten-selten)
 };
 // Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
-  charakter: ['gewoehnlich'],
+  charakter: ['gewoehnlich', 'selten'],
   ministry: ['gewoehnlich'],
 };
 export function kartenRahmen(art, stufe) {
@@ -79,9 +81,10 @@ function ebenen(hintergrundPfad, vorneHtml, art) {
 export function kartenBildMinistry(id, gebaeudeHtml) {
   return ebenen(ASSETS.ministry(id).hintergrund, gebaeudeHtml, 'ministry');
 }
-export function kartenBildCharakter(id, ministryId) {
+// Ohne Ministry (seltene Charaktere wie Maria) liegt der Hintergrund ihrer Seltenheit dahinter.
+export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
   const a = MITARBEITER_FARBEN[id] || STANDARD_MITARBEITER;
-  return ebenen(ASSETS.ministry(ministryId).hintergrund,
+  return ebenen(ministryId ? ASSETS.ministry(ministryId).hintergrund : ASSETS.kartenHintergrund(stufe),
     bild(ASSETS.mitarbeiter(id), `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
 }
 
@@ -138,7 +141,9 @@ const BLUME = `<svg viewBox="0 0 50 50"><path d="M25 48 C24 38 26 32 25 26" ${ST
 // Truhen (ab 0.8.0): gezeichneter Platzhalter, bis ein Bild in assets/truhen/ liegt
 const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#c98a5a" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#a8683f" ${STRICH}/><path d="M22 8 V60 M58 8 V60" stroke="#7a4a2a" stroke-width="4" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="33" y="22" width="14" height="16" rx="3" fill="#f2c14e" ${STRICH}/><circle cx="40" cy="30" r="2.5" fill="#3a2a1e"/><path d="M14 42 q6 -2 10 0 M50 48 q6 -2 12 0" fill="none" stroke="#8a5432" stroke-width="2" stroke-linecap="round"/></svg>`;
 const KORB = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#3a2a1e" stroke-width="7" stroke-linecap="round"/><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#c9955f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="27" rx="30" ry="6" fill="#f2c14e" ${STRICH}/><circle cx="30" cy="25" r="4.5" fill="#f7d774" ${STRICH}/><circle cx="44" cy="24" r="4.5" fill="#f7d774" ${STRICH}/><path d="M8 28 H72 L64 58 C63 60 61 61 59 61 H21 C19 61 17 60 16 58 Z" fill="#c9955f" ${STRICH}/><path d="M12 38 H68 M15 48 H65 M28 29 L30 60 M40 29 V61 M52 29 L50 60" stroke="#8a5a32" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 28 H72" ${STRICH} fill="none"/></svg>`;
-const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB };
+// Eisentruhe (ab 0.8.0-3): dunkles Holz mit Eisenbeschlägen und blauem Schimmer im Schloss
+const TRUHE_EISEN = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#7d6a5c" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#5f4d40" ${STRICH}/><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28" fill="none" stroke="#9aa3ad" stroke-width="5"/><path d="M19 8 V60 M61 8 V60" stroke="#9aa3ad" stroke-width="7" fill="none"/><path d="M8 28 H72" stroke="#9aa3ad" stroke-width="5" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="32" y="21" width="16" height="18" rx="3" fill="#c8ced6" ${STRICH}/><path d="M40 26 L44 30 L40 34 L36 30 Z" fill="#6f8fe0" stroke="#3a2a1e" stroke-width="1.5"/><path d="M12 44 q6 -2 10 0 M52 50 q6 -2 12 0" fill="none" stroke="#4a3a2e" stroke-width="2" stroke-linecap="round"/></svg>`;
+const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN };
 
 export function truheBild(id) {
   return bild(ASSETS.truhen(id), TRUHE_ERSATZ[id] || TRUHE_HOLZ, 'truhe-asset');
@@ -180,5 +185,8 @@ export const KARTE_MASSE = {
   wegInnen: 52,
   wegKachel: 160,         // Größe einer Weg-Kachel (Textur) in px
   grasAbstand: 95,        // Abstand der Grasbüschel am Wegrand
+  // Seltene Charaktere am Weganfang (ab 0.8.0-3, Maria; Platz Entscheidung Lukas): Platz unter dem untersten Ministry
+  weganfangFrei: 150,
+  besondereAbstand: 26,   // Abstand der Figur vom Wegrand (px)
   dekoAbstand: 170,
 };

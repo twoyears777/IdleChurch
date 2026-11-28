@@ -40,6 +40,10 @@
   --tcg-glanz: rgba(255, 255, 255, .35);
   --tcg-charakter: #efe6d2;
   --tcg-selten-gewoehnlich: #3a2a1e;
+  /* Seltenheit „Selten“ (ab 0.8.0-3/4): tiefblau mit Holo-Schimmer */
+  --tcg-selten-selten: #4a6fd6;
+  --selten-holo: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 42%, rgba(160,200,255,.45) 47%, rgba(255,230,160,.35) 52%, transparent 64%);
+  --selten-schein: rgba(150, 190, 255, .75);
 
   /* Level-Rahmen der Karten (Stufen in js/inhalte/regeln.js → levelRahmen). Vollfarbe, nur Regenbogen bewegt sich. */
   --lr-bronze: #b0703a;

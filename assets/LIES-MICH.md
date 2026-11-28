@@ -23,12 +23,14 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; steht ab 0.6.0-5 außerdem als ganze Figur neben ihrem Gebäude in der Spielwelt (Höhe `--figur-hoehe` in `design/thema.css`) |
 | Karten-Hintergrund pro Ministry | `ministries/<id>/hintergrund.webp` ✅ (alle 8 aus Canva) | 720 × 576, **ohne** Transparenz. Bildfenster der Ministry-Karte (Gebäude davor) und der Charakter-Karte (Figur davor); wird mittig zugeschnitten, Mitte unten ruhig lassen |
 | Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.png` ✅ (aus Canva) | 756 × 1285, Ecken transparent |
+| Kartenrahmen Charakter, Selten (ab 0.8.0-4) | `karten/charakter-selten.png` ✅ (Rahmen „Gewöhnlich“ silberblau umgefärbt, Raute ◆ unten rechts) | 756 × 1285, Ecken transparent |
+| Bildhintergrund seltener Karten ohne Ministry (Maria) | `karten/hintergrund-selten.webp` ✅ (aus Canva, Sternenhimmel) | 720 × 576 |
 | Kartenrahmen Ministry, Gewöhnlich | `karten/ministry-gewoehnlich.png` ✅ (vorerst Kopie des Charakter-Rahmens) | 756 × 1285, Ecken transparent |
 | Spielwelt: Hintergrund | `welt/hintergrund.webp` ✅ (aus Canva) | 880 × 5820, **ohne** Transparenz (ganze Fläche), Mitte ruhig lassen |
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird auf 160 × 160 px pro Kachel gezeigt |
 | Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
 | Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
-| Truhe im Shop (`holz`, `korb`) | `truhen/<id>.webp` ✅ (aus Canva) | 400 × 320, WebP mit Transparenz, unten bündig |
+| Truhe im Shop (`holz`, `korb`, `eisen`) | `truhen/<id>.webp` ✅ (aus Canva) | 400 × 320, WebP mit Transparenz, unten bündig |
 | Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.webp` ✅ (aus Canva) | 192 × 192, WebP mit Transparenz |
 | Erfolg: Medaille (`holz`, `bronze`, `silber`, `gold`, `holo`) | `erfolge/medaille-<art>.webp` ✅ (aus Canva) | 192 × 192, runde Medaille, Mitte frei fürs Symbol, WebP mit Transparenz |
 | Deko: runder Baum | `deko/baum-rund.png` | 180 × 210 |
@@ -64,7 +66,12 @@ Ein eigenes Gebäude einsetzen: Datei `ministries/<id>/gebaeude.webp` ersetzen (
 Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z. B. `truhen/holz.webp`), 400 × 320, WebP mit Transparenz, Truhe unten bündig, seitlich ca. 6 % Rand.
 ✅ `truhen/holz.webp` (Holztruhe) und `truhen/korb.webp` (Kollekten-Korb, ab 0.8.0-2) aus Canva (0.8.0-3).
 Canva: Seite „Truhen 0.8.0“ (2 × 1000 × 800 nebeneinander: holz, korb) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs freigestellt `MAHcPOjLHsQ` (Truhe), `MAHcPHsiLnY` (Korb).
-Fehlt eine Datei, zeigt das Spiel eine gezeichnete Truhe bzw. einen gezeichneten Korb (`design/aussehen.js` → `TRUHE_HOLZ`, `KORB`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
+✅ `truhen/eisen.webp` (Eisentruhe, ab 0.8.0-4) aus Canva im selben Stil, Seite „Eisentruhe 0.8.0-4“ (1000 × 800) im selben Design; Media-ID freigestellt `MAHcPD-9SHY`.
+Fehlt eine Datei, zeigt das Spiel eine gezeichnete Truhe bzw. einen gezeichneten Korb (`design/aussehen.js` → `TRUHE_HOLZ`, `KORB`, `TRUHE_EISEN`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
 
 ## Kommt später
 Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch eine kleine Änderung in der Ansicht).
+
+## Seltene Karten (ab 0.8.0-4)
+- `mitarbeiter/maria.webp` (480 × 600, freigestellt): Maria aus Canva, Seite „Maria 0.8.0-4“ (960 × 1200) im Design „Idle Church – Ministry-Gebäude (Export)“, Media-ID freigestellt `MAHcPDh0GcM`. Steht auf ihrer Karte vor `karten/hintergrund-selten.webp` (Seite „Hintergrund Selten 0.8.0-4“, Media-ID `MAHcPM8YDTc`) und in der Spielwelt am Weganfang.
+- Vorläufig: Maria, Eisentruhe und Hintergrund wurden aus der 600-px-Vorschau der Canva-Seiten übernommen (Export-Download war aus dem Container nicht erreichbar). Für schärfere Bilder den PNG-Export der Seiten 15–17 einsetzen.

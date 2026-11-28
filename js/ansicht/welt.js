@@ -1,7 +1,7 @@
 // ANSICHT: die Spielwelt zum Hochscrollen – setzt Inhalte, Design und Logik zusammen.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../inhalte/texte.js';
-import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
@@ -45,14 +45,16 @@ function grasAmWeg(container) {
 
 export function weltBauen(container, welt, ministries, aktionen) {
   const breite = container.clientWidth || 390;
-  const hoehe = Math.max(welt.clientHeight, ministries.length * M.platzProMinistry + M.obenFrei + M.untenFrei);
+  // Unten bleibt Platz für die seltenen Charaktere am Weganfang (ab 0.8.0-3, Maria)
+  const unten = M.untenFrei + M.weganfangFrei;
+  const hoehe = Math.max(welt.clientHeight, ministries.length * M.platzProMinistry + M.obenFrei + unten);
   container.innerHTML = '';
   container.style.height = hoehe + 'px';
 
   const punkte = ministries.map((m, i) => {
     const links = i % 2 === 0;
     const x = links ? breite * M.randAbstand + M.halbeBreite : breite * (1 - M.randAbstand) - M.halbeBreite;
-    const y = hoehe - M.untenFrei - (i + 1) * M.platzProMinistry;
+    const y = hoehe - unten - (i + 1) * M.platzProMinistry;
     return { m, links, x, y };
   });
 
@@ -165,12 +167,34 @@ export function weltBauen(container, welt, ministries, aktionen) {
     });
   }
 
+  // Seltene Charaktere ohne Ministry (ab 0.8.0-3, Maria) stehen am Weganfang neben dem Weg
+  // (Entscheidung Lukas). Sie erscheinen, sobald man ihre Karte hat.
+  ansichten.besondere = BESONDERE.map((ma, i) => {
+    const figur = el('button', 'figur figur-besonders', `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
+    figur.setAttribute('aria-label', ma.name);
+    figur.style.left = (breite / 2 + M.wegBreite / 2 + M.besondereAbstand + i * 70) + 'px';
+    figur.style.bottom = (M.untenFrei + 12) + 'px';
+    figur.hidden = true;
+    figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
+    container.appendChild(figur);
+    return { ma, figur, figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
+  });
+
   welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
   return ansichten;
 }
 
 export function weltAktualisieren(ansichten, zustand, ministries) {
   const spenden = zustand.lauf.spenden;
+  for (const b of ansichten.besondere || []) {
+    const e = zustand.dauerhaft.mitarbeiter[b.ma.id];
+    b.figur.hidden = !e;
+    if (e && b.levelVorher !== e.level) {
+      b.levelVorher = e.level;
+      setzen(b.figurLevel, T.figurLevel(e.level));
+      b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
+    }
+  }
   for (const m of ministries) {
     const a = ansichten.get(m.id);
     if (!a) continue;

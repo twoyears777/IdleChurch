@@ -5,7 +5,7 @@ import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop } from '../logik/truhen.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { MITARBEITER } from '../inhalte/mitarbeiter/index.js';
+import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc } from './format.js';
 
 export function rahmenBauen(kopf, leiste, aktionen) {
@@ -56,7 +56,7 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   setzen(r.prestige, zahl(zustand.dauerhaft.prestige));
   r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
   // Punkt am Karten-Symbol, wenn mindestens eine Karte genug Karten fürs nächste Level hat
-  r.kartenKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, MITARBEITER));
+  r.kartenKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, ALLE_CHARAKTERE));
   // Punkt am Erfolge-Symbol, wenn eine Erfolgs-Stufe aufs Einsammeln wartet
   r.erfolgeKnopf.classList.toggle('hinweis', etwasEinsammelbar(zustand));
   // Punkt am Shop-Symbol, wenn eine Truhe mit dem Segen bezahlbar ist

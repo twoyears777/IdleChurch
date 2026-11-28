@@ -47,8 +47,8 @@ export const REGELN = {
 
   // Seltenheitsstufen der Karten, von gewöhnlich aufwärts. Jede Karte trägt ihre Stufe
   // in ihrer Datei (seltenheit: '…'). Namen in texte.js, Aussehen in design/aussehen.js.
-  // Weitere Stufen legt Lukas später fest.
-  seltenheiten: ['gewoehnlich'],
+  // Weitere Stufen legt Lukas später fest. „selten“ ab 0.8.0-3 (Wunsch Lukas, erste Karte: Maria).
+  seltenheiten: ['gewoehnlich', 'selten'],
 
   // Level-Rahmen (ab 0.6.0): Farbe des Kartenrahmens je nach Karten-Level.
   // ab = ab welchem Level die Stufe gilt. Farben und Animation in design/ (thema.css, elemente.css).

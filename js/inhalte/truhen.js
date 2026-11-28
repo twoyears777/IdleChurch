@@ -5,6 +5,7 @@
 //  karten         = so viele zufällige Karten sind drin (aus den freigeschalteten Karten)
 //  spendenChance  = Chance, dass zusätzlich Spenden drin sind (0,3 = 30 %)
 //  spendenMinuten = so viele Minuten des aktuellen Ertrags aller gebauten Ministries
+//  selteneChance  = Chance je Karte, dass sie eine seltene Karte ist (0,05 = 5 %); fehlt sie, gibt es keine seltenen
 // Holztruhe: Entscheidung Lukas, 28.11.2026 (Vorschlag Claude).
 
 // Kollekten-Korb (ab 0.8.0-2): einmal pro Stunde gratis im Shop. Name und Wunsch Lukas, 28.11.2026.
@@ -16,4 +17,7 @@ export const KOLLEKTEN_KORB = { id: 'korb', abstandMinuten: 60, karten: 3, segen
 
 export const TRUHEN = [
   { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10 },
+  // Eisentruhe (ab 0.8.0-3): Wunsch Lukas „bessere Truhe mit geringer Chance auf Selten“,
+  // Werte Entscheidung Lukas, 28.11.2026 (Vorschlag Claude).
+  { id: 'eisen', preisSegen: 30, karten: 10, spendenChance: 0.5, spendenMinuten: 20, selteneChance: 0.05 },
 ];

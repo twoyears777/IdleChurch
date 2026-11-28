@@ -1,7 +1,7 @@
 // LOGIK: Truhen im Shop (ab 0.8.0) – mit Segen kaufen, Karten und ggf. Spenden bekommen.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/truhen.js.
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
-import { zufallsKarten, kartenGeben, sammelbareKarten } from './karten.js';
+import { zufallsKarten, kartenGeben, sammelbareKarten, truhenKarten } from './karten.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
 
@@ -45,11 +45,12 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
   return { karten, segen };
 }
 
-// Kaufen und öffnen. Rückgabe: { karten: [{ art, id, anzahl }], spenden } oder null
+// Kaufen und öffnen. Rückgabe: { karten: [{ art, id, anzahl, neu }], spenden } oder null
+// Truhen mit selteneChance (ab 0.8.0-3, Eisentruhe) können seltene Karten enthalten.
 export function truheKaufen(zustand, truhe, zufall = Math.random) {
   if (!kannTruheKaufen(zustand, truhe)) return null;
   zustand.dauerhaft.segen -= truhe.preisSegen;
-  const karten = kartenGeben(zustand, zufallsKarten(zustand, truhe.karten, zufall));
+  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall));
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;

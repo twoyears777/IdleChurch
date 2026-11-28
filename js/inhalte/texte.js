@@ -63,6 +63,9 @@ export const TEXTE = {
     kartenGesammelt: (n) => `${n} Karten gesammelt`,
     aufsteigen: 'Level up!',
     kartenWoher: 'Karten gibt es durch Prestige, aus Truhen im Shop und manchmal bei einem Bonus',
+    // Seltene Karten (ab 0.8.0-3, z. B. Maria)
+    alle: (x) => `Spenden aller Ministries ×${x}`,
+    kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Eisentruhe`,
   },
 
   charakter: {
@@ -73,6 +76,9 @@ export const TEXTE = {
     ertrag: 'Spenden pro Durchlauf',
     tempo: 'Dauer eines Durchlaufs',
     faktor: (x) => `×${x}`,
+    // Besondere Charaktere ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria)
+    alleMinistries: 'alle Ministries',
+    alleWirkung: 'Spenden aller Ministries',
     schliessen: 'Schließen',
   },
 
@@ -87,6 +93,7 @@ export const TEXTE = {
   },
   seltenheit: {
     gewoehnlich: 'Gewöhnlich',
+    selten: 'Selten',
   },
 
   navigation: {
@@ -102,6 +109,9 @@ export const TEXTE = {
     verbesserbar: 'Genug Karten für das nächste Level', // für Vorlese-Hilfen am Abzeichen
     karten: (hast, brauchst) => `${hast}/${brauchst}`, // kleiner Kartenbalken unter der Karte
     kartenMax: (hast) => `${hast}`, // höchstes Level: nur noch die Anzahl
+    // Seltene Karte, die man noch nicht hat (ab 0.8.0-3)
+    unbekannt: '???',
+    unbekanntInfo: 'Selten',
     schliessen: 'Schließen',
   },
 
@@ -153,6 +163,8 @@ export const TEXTE = {
     truhenTitel: 'Truhen',
     truhen: {
       holz: { name: 'Holztruhe' },
+      // Eisentruhe (ab 0.8.0-3); inhalt ersetzt hier den allgemeinen Text darunter
+      eisen: { name: 'Eisentruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden und mit Glück eine seltene Karte` },
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
     // Kollekten-Korb (ab 0.8.0-2)
@@ -176,6 +188,7 @@ export const TEXTE = {
     plus: (n) => `+${n}`,
     spenden: 'Spenden',
     segen: 'Segen',
+    neu: 'Neu!', // Abzeichen an einer seltenen Karte, die man zum ersten Mal bekommt (ab 0.8.0-3)
     knopf: 'Super!',
     schliessen: 'Schließen',
   },
