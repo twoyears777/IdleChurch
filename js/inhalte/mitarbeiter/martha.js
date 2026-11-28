@@ -3,5 +3,6 @@
 export default {
   id: 'martha',
   name: 'Martha',
+  seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   ministry: 'kirchenchor',   // für dieses Ministry zuständig
 };

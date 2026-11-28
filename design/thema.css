@@ -25,6 +25,14 @@
   --abdunkeln: rgba(45, 30, 18, .5);
   --flug-text: #fff7ea;
 
+  /* Sammelkarten */
+  --tcg-rahmen: #e9c46a;
+  --tcg-rahmen-dunkel: #c9993f;
+  --tcg-feld: rgba(255, 250, 240, .92);
+  --tcg-glanz: rgba(255, 255, 255, .35);
+  --tcg-charakter: #efe6d2;
+  --tcg-selten-gewoehnlich: #3a2a1e;
+
   /* Schrift */
   --schrift: "Chalkboard SE", "Comic Neue", "Marker Felt", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --gewicht: 700;

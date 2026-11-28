@@ -3,5 +3,6 @@
 export default {
   id: 'mia',
   name: 'Mia',
+  seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   ministry: 'lobpreis',   // für dieses Ministry zuständig
 };

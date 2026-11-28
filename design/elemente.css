@@ -316,3 +316,92 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .charakter-bild img.asset { width: 96px; height: 96px; }
 .deko img.asset { width: 46px; height: auto; display: block; }
 .gebaeude img.asset.gebaeude-svg { width: 100%; height: auto; display: block; }
+
+
+/* ---------- Sammelkarten (TCG-Look, ab 0.4.0) ----------
+   Aufbau wie eine Sammelkarte: Kopf (Art, Name, Level), Bildfenster, Typ-Zeile,
+   Effekte, Fußzeile mit Nummer und Seltenheit. --farbe kommt pro Ministry/Charakter. */
+.blatt-kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-height: 40px; }
+.blatt-kopf > .zurueck { margin-bottom: 0; }
+
+.tcg-karte {
+  position: relative; width: min(100%, 340px); margin: 0 auto 14px;
+  padding: 10px; border: var(--linie) solid var(--rand); border-radius: var(--krumm-gross);
+  background: var(--tcg-rahmen); background-image: var(--papier-muster);
+  box-shadow: 3px 6px 0 var(--rand); transform: rotate(-.6deg);
+}
+.tcg-innen {
+  border: var(--linie-duenn) solid var(--rand); border-radius: var(--krumm);
+  background: linear-gradient(170deg, var(--tcg-glanz), transparent 40%), var(--farbe);
+  padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 8px;
+}
+.tcg-charakter .tcg-innen { background: linear-gradient(170deg, var(--tcg-glanz), transparent 40%), var(--tcg-charakter); }
+
+.tcg-kopf { display: flex; align-items: flex-end; gap: 8px; }
+.tcg-kopf-text { flex: 1; min-width: 0; }
+.tcg-art {
+  display: inline-block; font-size: 11px; font-weight: var(--gewicht); padding: 0 7px; margin-bottom: 2px;
+  background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--krumm);
+}
+.tcg-name { margin: 0; font-size: 22px; font-weight: var(--gewicht); line-height: 1.1; overflow-wrap: anywhere; }
+.tcg-level { font-weight: var(--gewicht); font-size: 26px; line-height: 1; white-space: nowrap; }
+.tcg-level small { font-size: 13px; margin-right: 2px; }
+
+.tcg-bild {
+  height: 124px; display: grid; place-items: center; overflow: hidden;
+  border: var(--linie) solid var(--rand); border-radius: 6px;
+  background:
+    radial-gradient(circle at 30% 25%, var(--tcg-glanz) 0 40px, transparent 41px),
+    linear-gradient(var(--weiss), var(--farbe));
+  box-shadow: inset 0 0 0 3px var(--tcg-rahmen-dunkel);
+}
+.tcg-bild .gebaeude-svg { width: 128px; height: auto; }
+.tcg-bild img.asset { width: 104px; height: 104px; }
+.tcg-bild .tcg-emoji { font-size: 80px; line-height: 1; }
+.tcg-bild .tcg-emoji img.asset { width: 100px; height: 100px; }
+
+.tcg-typ {
+  align-self: center; margin-top: -16px; position: relative;
+  background: var(--tcg-rahmen); border: 2px solid var(--rand); border-radius: var(--krumm);
+  padding: 1px 10px; font-size: 12px; font-weight: var(--gewicht); text-align: center; max-width: 100%;
+}
+.tcg-typ + .tcg-effekte { margin-top: -2px; }
+
+.tcg-effekte {
+  display: flex; flex-direction: column; padding: 2px 8px;
+  background: var(--tcg-feld); border: 2px solid var(--rand); border-radius: var(--krumm);
+}
+.tcg-effekt {
+  display: flex; align-items: center; gap: 8px; padding: 6px 2px; width: 100%;
+  border: 0; border-bottom: 2px dashed var(--rand); background: none; text-align: left; font: inherit; color: inherit;
+}
+.tcg-effekt:last-child { border-bottom: 0; }
+.te-symbol { font-size: 20px; width: 26px; text-align: center; flex: none; }
+.te-symbol img.asset { width: 26px; height: 26px; }
+.te-text { flex: 1; min-width: 0; }
+.te-text b { display: block; font-size: 14px; font-weight: var(--gewicht); }
+.te-text span { display: block; font-size: 12px; font-weight: 700; color: var(--leise); }
+.te-text .balken { height: 8px; margin-top: 3px; }
+.te-wert { font-size: 17px; font-weight: var(--gewicht); white-space: nowrap; }
+
+.tcg-fuss {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; font-weight: var(--gewicht); padding: 0 2px;
+}
+.tcg-selten { display: inline-flex; align-items: center; gap: 4px; }
+.tcg-selten i { font-style: normal; font-size: 12px; }
+.selten-gewoehnlich .tcg-selten i { color: var(--tcg-selten-gewoehnlich); }
+
+/* Kleine Sammelkarten in der Karten-Übersicht */
+.sammel-karte.tcg-mini {
+  aspect-ratio: 63 / 88; justify-content: flex-start; gap: 3px; padding: 4px;
+  background: var(--tcg-rahmen); background-image: var(--papier-muster); position: relative;
+}
+.tcg-mini .sk-name { width: 100%; }
+.tcg-mini .sk-bild {
+  flex: 1; width: 100%; display: grid; place-items: center; font-size: 34px;
+  border: 2px solid var(--rand); border-radius: 4px; background: linear-gradient(var(--weiss), var(--farbe));
+}
+.tcg-mini.charakter .sk-bild { background: linear-gradient(var(--tcg-charakter), var(--farbe)); }
+.tcg-mini .sk-fuss { width: 100%; display: flex; justify-content: space-between; font-size: 10px; font-weight: var(--gewicht); padding: 0 2px; }
+.tcg-mini .sk-info { color: var(--rand); text-shadow: none; }

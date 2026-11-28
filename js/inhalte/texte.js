@@ -68,6 +68,19 @@ export const TEXTE = {
     schliessen: 'Schließen',
   },
 
+  // Sammelkarten (Ministry- und Charakter-Karten)
+  tcg: {
+    ministry: 'Ministry',
+    mitarbeiter: 'Mitarbeiter',
+    levelKurz: 'Lv.',
+    nummer: (nr, gesamt) => `${String(nr).padStart(3, '0')}/${String(gesamt).padStart(3, '0')}`,
+    kartenBonus: 'Karten-Bonus',
+    keinKartenBonus: 'Noch kein Bonus',
+  },
+  seltenheit: {
+    gewoehnlich: 'Gewöhnlich',
+  },
+
   navigation: {
     zurueckZu: (ziel) => ziel, // Beschriftung des Zurück-Knopfs, z. B. „Karten“ (Pfeil kommt aus dem Design)
   },

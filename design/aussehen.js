@@ -47,6 +47,16 @@ export function mitarbeiterAussehen(id) {
   return MITARBEITER_AUSSEHEN[id] || STANDARD_MITARBEITER;
 }
 
+// Seltenheit der Karten (Schlüssel = Stufe aus js/inhalte/regeln.js → seltenheiten).
+// symbol = Zeichen unten rechts auf der Karte (wie bei Pokémon: ● gewöhnlich).
+// Die Rahmen pro Stufe stehen in design/elemente.css unter .selten-<stufe>.
+export const SELTENHEIT_AUSSEHEN = {
+  gewoehnlich: { symbol: '●' },
+};
+export function seltenheitAussehen(stufe) {
+  return SELTENHEIT_AUSSEHEN[stufe] || SELTENHEIT_AUSSEHEN.gewoehnlich;
+}
+
 // Gemeinsame Farben der Zeichnungen
 export const ZEICHEN_FARBEN = {
   rand: '#3a2a1e',

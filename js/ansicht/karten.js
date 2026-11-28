@@ -5,8 +5,9 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, SYMBOLE } from '../../design/aussehen.js';
-import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni } from '../logik/formeln.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, SYMBOLE } from '../../design/aussehen.js';
+import { gebaeudeSvg } from '../../design/gebaeude.js';
+import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni } from '../logik/formeln.js';
 import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
   kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
@@ -146,6 +147,39 @@ function spendenHtml(zustand) {
     ${liste.length ? zeilen : `<div class="zeile"><div class="z-text"><b>${esc(T.leer)}</b></div></div>`}`;
 }
 
+function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit) {
+  const stufe = seltenheit || 'gewoehnlich';
+  return `<button class="sammel-karte tcg-mini ${art} selten-${esc(stufe)}" style="--farbe:${farbe}" ${daten}>
+    <span class="sk-name">${esc(name)}</span><span class="sk-bild">${bildHtml}</span>
+    <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(level))}</span>
+      <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></button>`;
+}
+
+// Gerüst einer Sammelkarte: Kopf, Bildfenster, Typ-Zeile, Effekte, Fußzeile
+function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit }) {
+  const stufe = seltenheit || 'gewoehnlich';
+  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)}"><div class="tcg-innen">
+    <div class="tcg-kopf"><div class="tcg-kopf-text"><span class="tcg-art">${esc(art)}</span>
+      <h2 class="tcg-name">${esc(name)}</h2></div>
+      <span class="tcg-level"><small>${esc(TEXTE.tcg.levelKurz)}</small>${level}</span></div>
+    <div class="tcg-bild">${bildHtml}</div>
+    <div class="tcg-typ">${typ}</div>
+    <div class="tcg-effekte">${effekte}</div>
+    <div class="tcg-fuss"><span>${esc(TEXTE.tcg.nummer(nr, gesamt))}</span>
+      <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i>${esc(TEXTE.seltenheit[stufe] || '')}</span></div>
+  </div></div>`;
+}
+
+function effekt(symbol, titel, unter, wert, extra = '') {
+  return `<div class="tcg-effekt"><span class="te-symbol">${symbol}</span>
+    <div class="te-text"><b>${esc(titel)}</b>${unter ? `<span>${esc(unter)}</span>` : ''}${extra}</div>
+    ${wert ? `<span class="te-wert">${wert}</span>` : ''}</div>`;
+}
+
+function blattKopf(schliessenText) {
+  return `<div class="blatt-kopf">${zurueckKnopf()}<button class="schliessen" aria-label="${esc(schliessenText)}">✕</button></div>`;
+}
+
 function sammlungHtml(zustand) {
   const T = TEXTE.sammlung;
   const ministries = MINISTRIES.filter((m) => ministryKarteFrei(zustand, m.id));
@@ -153,15 +187,12 @@ function sammlungHtml(zustand) {
   const mKarten = ministries.map((m) => {
     const a = aussehenFuer(m.id);
     const k = zustand.dauerhaft.karten[m.id];
-    return `<button class="sammel-karte" style="--farbe:${a.dach}" data-karte-ministry="${esc(m.id)}">
-      <span class="sk-bild">${a.symbol}</span><span class="sk-name">${esc(m.name)}</span>
-      <span class="sk-info">${esc(T.level(k.level || 1))}</span></button>`;
+    return miniKarte(`data-karte-ministry="${esc(m.id)}"`, '', a.dach, a.symbol, m.name, k.level || 1, m.seltenheit);
   }).join('');
   const cKarten = leute.map((ma) => {
     const a = mitarbeiterAussehen(ma.id);
-    return `<button class="sammel-karte" style="--farbe:${a.farbe}" data-karte-charakter="${esc(ma.id)}">
-      <span class="sk-bild">${a.bild}</span><span class="sk-name">${esc(ma.name)}</span>
-      <span class="sk-info">${esc(T.level(zustand.dauerhaft.mitarbeiter[ma.id].level))}</span></button>`;
+    return miniKarte(`data-karte-charakter="${esc(ma.id)}"`, 'charakter', a.farbe, a.bild, ma.name,
+      zustand.dauerhaft.mitarbeiter[ma.id].level, ma.seltenheit);
   }).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
@@ -225,23 +256,30 @@ function ministryHtml(m, zustand) {
           <div class="z-text"><b>${esc(ma.name)}</b><span>${esc(T.keinMitarbeiter)}</span></div></div>`;
   }
 
-  return `${zurueckKnopf()}
-    <div class="karte-kopf">
-      <div class="karte-bild">${aussehenFuer(m.id).symbol}</div>
-      <div><h2 class="karte-titel">${esc(m.name)}</h2>
-        <div class="karte-unter">${imLauf
-    ? `${esc(T.ministryNr(m.nr, anzahlPlaetze()))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}`
-    : esc(T.nichtImLauf)}</div>
-        <span class="level-marke links">${esc(T.level(kLevel))}</span></div>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button>
-    </div>
-    ${imLauf ? `<div class="werte">
-      <div class="wert-box"><span>${esc(T.spendenProDurchlauf)}</span><b>${SYMBOLE.spenden} ${zahl(ertrag(zustand, m, stufe))}</b></div>
-      <div class="wert-box"><span>${esc(T.dauer)}</span><b>${sekunden(dauer(zustand, m))}</b></div>
-      <div class="wert-box"><span>${esc(T.proSekunde)}</span><b>${SYMBOLE.spenden} ${zahl(ertragProSekunde(m, stufe, k, maLevel))}</b></div>
-      <div class="wert-box"><span>${esc(T.naechsterBonus)}</span><b>${esc(T.naechsterBonusWert(naechster))}</b>
-        <div class="balken"><div style="width:${Math.round(anteil * 100)}%"></div></div></div>
-    </div>` : ''}
+  const a = aussehenFuer(m.id);
+  const kb = kartenBoni(m, kLevel);
+  const boniTeile = [];
+  if (kb.ertrag !== 1) boniTeile.push(TEXTE.level.ertrag(faktor(kb.ertrag)));
+  if (kb.tempo !== 1) boniTeile.push(TEXTE.level.tempo(faktor(kb.tempo)));
+  let effekte = imLauf
+    ? effekt(SYMBOLE.spenden, T.spendenProDurchlauf, '', `${zahl(ertrag(zustand, m, stufe))}`)
+      + effekt(SYMBOLE.tempo, T.dauer, '', sekunden(dauer(zustand, m)))
+      + effekt(SYMBOLE.ertrag, T.proSekunde, '', `${zahl(ertragProSekunde(m, stufe, k, maLevel))}`)
+      + effekt(SYMBOLE.level, T.naechsterBonus, T.naechsterBonusWert(naechster), '',
+        `<div class="balken"><div style="width:${Math.round(anteil * 100)}%"></div></div>`)
+    : '';
+  effekte += effekt(SYMBOLE.karten, TEXTE.tcg.kartenBonus, boniTeile.length ? boniTeile.join(' · ') : TEXTE.tcg.keinKartenBonus, '');
+  const typ = imLauf
+    ? `${esc(TEXTE.tcg.ministry)} · ${esc(T.ministryNr(m.nr, anzahlPlaetze()))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}`
+    : `${esc(TEXTE.tcg.ministry)} · ${esc(T.nichtImLauf)}`;
+  const karte = tcgKarte({
+    art: TEXTE.tcg.ministry, klasse: 'tcg-ministry', name: m.name, level: kLevel,
+    bildHtml: gebaeudeSvg(a, true), typ, effekte,
+    nr: MINISTRIES.findIndex((x) => x.id === m.id) + 1, gesamt: MINISTRIES.length, seltenheit: m.seltenheit,
+  });
+
+  return `${blattKopf(T.schliessen)}
+    ${karte}
     ${ma ? `<h3 class="abschnitt">${esc(T.mitarbeiter)}</h3>${maZeile}` : ''}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }
@@ -256,17 +294,16 @@ function charakterHtml(ma, zustand) {
   const bringt = naechstes ? { ertrag: naechstes.ertrag / jetzt.ertrag, tempo: naechstes.tempo / jetzt.tempo } : null;
   const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
     + levelZeile(level + 1, bringt, mitarbeiterLevelPreis(level), zustand.dauerhaft.segen);
-  return `
-    <div class="karte-kopf">${zurueckKnopf()}<button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
-    <div class="charakter-bild">${a.bild}</div>
-    <h2 class="charakter-name">${esc(ma.name)}</h2>
-    <div class="charakter-unter">${esc(T.zustaendig(ministry ? ministry.name : ''))}</div>
-    <span class="level-marke">${esc(T.level(level))}</span>
-    <h3 class="abschnitt">${esc(T.boni)}</h3>
-    <div class="werte">
-      <div class="wert-box"><span>${esc(T.ertrag)}</span><b>${esc(T.faktor(faktor(jetzt.ertrag)))}</b></div>
-      <div class="wert-box"><span>${esc(T.tempo)}</span><b>${esc(T.faktor(faktor(jetzt.tempo)))}</b></div>
-    </div>
+  const effekte = effekt(SYMBOLE.ertrag, T.ertrag, '', esc(T.faktor(faktor(jetzt.ertrag))))
+    + effekt(SYMBOLE.tempo, T.tempo, '', esc(T.faktor(faktor(jetzt.tempo))));
+  const karte = tcgKarte({
+    art: TEXTE.tcg.mitarbeiter, klasse: 'tcg-charakter', name: ma.name, level,
+    bildHtml: `<span class="tcg-emoji">${a.bild}</span>`,
+    typ: `${esc(TEXTE.tcg.mitarbeiter)} · ${esc(T.zustaendig(ministry ? ministry.name : ''))}`,
+    effekte, nr: MITARBEITER.findIndex((x) => x.id === ma.id) + 1, gesamt: MITARBEITER.length, seltenheit: ma.seltenheit,
+  });
+  return `${blattKopf(T.schliessen)}
+    ${karte}
     ${ausblick}`;
 }
 

@@ -35,4 +35,9 @@ export const REGELN = {
 
   // Alle wie viele Sekunden automatisch gespeichert wird.
   speichernAlleSek: 5,
+
+  // Seltenheitsstufen der Karten, von gewöhnlich aufwärts. Jede Karte trägt ihre Stufe
+  // in ihrer Datei (seltenheit: '…'). Namen in texte.js, Aussehen in design/aussehen.js.
+  // Weitere Stufen legt Lukas später fest.
+  seltenheiten: ['gewoehnlich'],
 };

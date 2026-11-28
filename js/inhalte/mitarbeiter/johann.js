@@ -3,5 +3,6 @@
 export default {
   id: 'johann',
   name: 'Kantor Johann',
+  seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   ministry: 'orgel',   // für dieses Ministry zuständig
 };
