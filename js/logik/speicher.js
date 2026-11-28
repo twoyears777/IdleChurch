@@ -5,6 +5,8 @@
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { ziehen, anzahlPlaetze } from './plaetze.js';
+import { boniBis } from './formeln.js';
+import { ERFOLGE } from '../inhalte/erfolge.js';
 
 const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
@@ -41,7 +43,7 @@ function plaetzePruefen(lauf, ministries) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {} };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {} };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false };
   return d;
 }
@@ -85,6 +87,17 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   for (const id of Object.keys(dauerhaft.mitarbeiter)) {
     const level = zahl(dauerhaft.mitarbeiter[id] && dauerhaft.mitarbeiter[id].level);
     dauerhaft.mitarbeiter[id] = { level: Math.min(Math.max(level, 1), REGELN.mitarbeiterMaxLevel) };
+  }
+  // Erfolge (ab 0.5.0): Zähler und eingesammelte Stufen.
+  // Alte Spielstände hatten keinen Boni-Zähler: dann zählen die Boni des laufenden Durchlaufs.
+  if (!dauerhaft.zaehler || typeof dauerhaft.zaehler !== 'object') {
+    dauerhaft.zaehler = { boni: lauf.plaetze.reduce((s, id) => s + boniBis(lauf.ministries[id].stufe), 0) };
+  }
+  dauerhaft.zaehler.boni = Math.floor(zahl(dauerhaft.zaehler.boni));
+  const alteErfolge = dauerhaft.erfolge && typeof dauerhaft.erfolge === 'object' ? dauerhaft.erfolge : {};
+  dauerhaft.erfolge = {};
+  for (const e of [...ERFOLGE.liste, ERFOLGE.gesamt]) {
+    dauerhaft.erfolge[e.id] = Math.min(Math.floor(zahl(alteErfolge[e.id])), e.stufen.length);
   }
   lauf.version = VERSION;
   dauerhaft.version = VERSION;

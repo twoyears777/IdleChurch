@@ -1,0 +1,71 @@
+// LOGIK: Erfolge – Fortschritt zählen, Stufen erkennen, Belohnung einsammeln.
+// Kein HTML, keine Texte, keine Farben. Werte stehen in js/inhalte/erfolge.js.
+import { ERFOLGE } from '../inhalte/erfolge.js';
+
+export const ALLE_ERFOLGE = [...ERFOLGE.liste, ERFOLGE.gesamt];
+
+// Wie viele Stufen einer Liste mit diesem Wert erreicht sind
+export function erreichteStufen(stufen, wert) {
+  let n = 0;
+  while (n < stufen.length && wert >= stufen[n]) n++;
+  return n;
+}
+
+// Segen für Stufe nr (1, 2, 3 …)
+export function belohnung(nr) {
+  const b = ERFOLGE.belohnungen;
+  return b[Math.min(nr, b.length) - 1] ?? 0;
+}
+
+// Aktueller Zählerstand eines Erfolgs
+export function erfolgWert(zustand, erfolg) {
+  const d = zustand.dauerhaft;
+  if (erfolg.zaehlt === 'boni') return d.zaehler?.boni || 0;
+  // Level-Ups = Level über Level 1, rückwirkend aus dem Spielstand
+  if (erfolg.zaehlt === 'charakterLevel') return Object.values(d.mitarbeiter).reduce((s, e) => s + Math.max(0, e.level - 1), 0);
+  if (erfolg.zaehlt === 'ministryLevel') return Object.values(d.karten).reduce((s, k) => s + Math.max(0, (k.level || 1) - 1), 0);
+  if (erfolg.zaehlt === 'rang') return ERFOLGE.liste.reduce((s, e) => s + erreichteStufen(e.stufen, erfolgWert(zustand, e)), 0);
+  return 0;
+}
+
+// Alles, was die Ansicht zu einem Erfolg braucht
+export function erfolgStand(zustand, erfolg) {
+  const wert = erfolgWert(zustand, erfolg);
+  const erreicht = erreichteStufen(erfolg.stufen, wert);
+  const eingesammelt = Math.min(zustand.dauerhaft.erfolge?.[erfolg.id] || 0, erreicht);
+  const fertig = erreicht >= erfolg.stufen.length;
+  const ziel = fertig ? erfolg.stufen[erfolg.stufen.length - 1] : erfolg.stufen[erreicht];
+  const vorher = erreicht > 0 ? erfolg.stufen[erreicht - 1] : 0;
+  const anteil = fertig ? 1 : Math.max(0, Math.min(1, (wert - vorher) / (ziel - vorher)));
+  return {
+    erfolg, wert, erreicht, eingesammelt, fertig, ziel, anteil,
+    stufenGesamt: erfolg.stufen.length,
+    offen: erreicht - eingesammelt,                     // so viele Stufen warten aufs Einsammeln
+    naechsteBelohnung: belohnung(eingesammelt < erreicht ? eingesammelt + 1 : Math.min(erreicht + 1, erfolg.stufen.length)),
+  };
+}
+
+export function alleErfolgStaende(zustand) {
+  return ALLE_ERFOLGE.map((e) => erfolgStand(zustand, e));
+}
+
+// Nächste erreichte Stufe einsammeln: gibt den Segen zurück (0 = nichts einzusammeln)
+export function erfolgEinsammeln(zustand, erfolgId) {
+  const erfolg = ALLE_ERFOLGE.find((e) => e.id === erfolgId);
+  if (!erfolg) return 0;
+  const s = erfolgStand(zustand, erfolg);
+  if (s.offen <= 0) return 0;
+  const segen = belohnung(s.eingesammelt + 1);
+  zustand.dauerhaft.erfolge[erfolg.id] = s.eingesammelt + 1;
+  zustand.dauerhaft.segen += segen;
+  return segen;
+}
+
+export function etwasEinsammelbar(zustand) {
+  return alleErfolgStaende(zustand).some((s) => s.offen > 0);
+}
+
+// Summe aller erreichten Stufen (auch Sammler-Rang) – zum Erkennen neuer Erfolge
+export function erreichtGesamt(zustand) {
+  return alleErfolgStaende(zustand).reduce((s, e) => s + e.erreicht, 0);
+}

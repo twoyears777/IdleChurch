@@ -69,6 +69,28 @@ export function seltenheitAussehen(stufe) {
   return SELTENHEIT_AUSSEHEN[stufe] || SELTENHEIT_AUSSEHEN.gewoehnlich;
 }
 
+// Erfolge: Symbol pro Erfolg (Schlüssel = id aus js/inhalte/erfolge.js)
+export const ERFOLG_AUSSEHEN = {
+  boni: { symbol: bild(ASSETS.erfolge.symbol('boni'), '⭐') },
+  charakter: { symbol: bild(ASSETS.erfolge.symbol('charakter'), '🙌') },
+  ministry: { symbol: bild(ASSETS.erfolge.symbol('ministry'), '⛪') },
+  rang: { symbol: bild(ASSETS.erfolge.symbol('rang'), '🏅') },
+};
+export function erfolgAussehen(id) {
+  return ERFOLG_AUSSEHEN[id] || { symbol: '🏆' };
+}
+// Medaillen-Reihe, von unten nach oben. Die Stufen eines Erfolgs werden gleichmäßig darauf
+// verteilt (bei 15 Stufen: 1–3 Holz, 4–6 Bronze …). Farben in thema.css (--medaille-…),
+// Bilder in assets/erfolge/medaille-<art>.png (fehlt eines, bleibt die gemalte Medaille).
+export const MEDAILLEN = ['holz', 'bronze', 'silber', 'gold', 'holo'];
+export function medailleFuer(erreicht, gesamt) {
+  if (erreicht <= 0) return 'leer';
+  return MEDAILLEN[Math.min(MEDAILLEN.length - 1, Math.floor(((erreicht - 1) / gesamt) * MEDAILLEN.length))];
+}
+export function medailleBild(art) {
+  return art === 'leer' ? '' : ASSETS.erfolge.medaille(art);
+}
+
 // Gemeinsame Farben der Zeichnungen
 export const ZEICHEN_FARBEN = {
   rand: '#3a2a1e',
@@ -106,6 +128,8 @@ export const SYMBOLE = {
   tempo: '⚡',
   auto: '⚙️',
   zurueck: '‹',
+  fertig: '✓', // Erfolg: alle Stufen geschafft
+  erfolgErreicht: '🎉', // Hinweis oben, wenn eine Erfolgs-Stufe geschafft ist
   deko: [
     bild(ASSETS.deko.baumRund, BAUM_RUND), bild(ASSETS.deko.baumSpitz, BAUM_SPITZ), bild(ASSETS.deko.busch, BUSCH),
     bild(ASSETS.deko.baumRund, BAUM_RUND), bild(ASSETS.deko.blume, BLUME), bild(ASSETS.deko.baumSpitz, BAUM_SPITZ),

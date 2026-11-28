@@ -25,6 +25,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Spielwelt: Hintergrund | `welt/hintergrund.webp` ✅ (aus Canva) | 880 × 5820, **ohne** Transparenz (ganze Fläche), Mitte ruhig lassen |
 | Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
 | Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
+| Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.png` | 192 × 192 |
+| Erfolg: Medaille (`holz`, `bronze`, `silber`, `gold`, `holo`) | `erfolge/medaille-<art>.png` | 192 × 192, runde Medaille, Mitte frei fürs Symbol |
 | Deko: runder Baum | `deko/baum-rund.png` | 180 × 210 |
 | Deko: spitzer Baum | `deko/baum-spitz.png` | 180 × 222 |
 | Deko: Busch | `deko/busch.png` | 180 × 120 |

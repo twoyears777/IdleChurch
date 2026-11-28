@@ -2,6 +2,7 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE } from '../../design/aussehen.js';
 import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
+import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc } from './format.js';
@@ -27,7 +28,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   kopf.querySelector('[data-kopf="spenden"]').addEventListener('click', aktionen.spendenOeffnen);
   kopf.querySelector('[data-kopf="prestige"]').addEventListener('click', aktionen.prestigeOeffnen);
   const L = TEXTE.leiste;
-  const aktiv = { karten: aktionen.sammlungOeffnen }; // die anderen kommen später
+  const aktiv = { karten: aktionen.sammlungOeffnen, erfolge: aktionen.erfolgeOeffnen }; // die anderen kommen später
   leiste.innerHTML = ['karten', 'shop', 'erfolge', 'einstellungen']
     .map((k) => `<button class="leiste-knopf ${aktiv[k] ? 'haupt' : ''}" data-leiste="${k}" ${aktiv[k] ? '' : 'disabled'}>
       <span>${SYMBOLE[k]}</span><small>${esc(L[k])}</small></button>`)
@@ -43,6 +44,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     prestige: kopf.querySelector('[data-wert="prestige"]'),
     prestigeKnopf: kopf.querySelector('[data-kopf="prestige"]'),
     kartenKnopf: leiste.querySelector('[data-leiste="karten"]'),
+    erfolgeKnopf: leiste.querySelector('[data-leiste="erfolge"]'),
   };
 }
 
@@ -53,5 +55,7 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
   // Punkt am Karten-Symbol, wenn mindestens eine Karte mit dem Segen verbessert werden kann
   r.kartenKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, MITARBEITER));
+  // Punkt am Erfolge-Symbol, wenn eine Erfolgs-Stufe aufs Einsammeln wartet
+  r.erfolgeKnopf.classList.toggle('hinweis', etwasEinsammelbar(zustand));
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
 }

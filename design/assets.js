@@ -27,6 +27,12 @@ export const ASSETS = {
     wolke: 'assets/welt/wolke.png',
     schmetterling: 'assets/welt/schmetterling.png',
   },
+  // Erfolge: ein Symbol pro Erfolg (id aus js/inhalte/erfolge.js) und eine Medaille pro Rang
+  // (holz, bronze, silber, gold, holo – siehe MEDAILLEN in design/aussehen.js)
+  erfolge: {
+    symbol: (id) => `assets/erfolge/symbol-${id}.png`,
+    medaille: (art) => `assets/erfolge/medaille-${art}.png`,
+  },
   // Deko am Wegrand
   deko: {
     baumRund: 'assets/deko/baum-rund.png',

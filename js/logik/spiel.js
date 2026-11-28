@@ -151,6 +151,7 @@ export function stufenKaufen(zustand, ministry, anzahl = 1) {
   const boni = boniBis(l.stufe) - boniVorher;
   const segen = boni * REGELN.segenProBonus;
   zustand.dauerhaft.segen += segen;
+  zustand.dauerhaft.zaehler.boni += boni; // für den Erfolg „Boni eingesammelt“
   return { gekauft: n, boni, segen };
 }
 

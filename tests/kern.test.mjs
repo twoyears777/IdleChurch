@@ -375,3 +375,58 @@ test('Prestige-Zähler und Plätze werden gespeichert', () => {
   assert.equal(g.dauerhaft.prestige, 1);
   assert.deepEqual(g.lauf.plaetze, z.lauf.plaetze);
 });
+
+// ---------- Erfolge (0.5.0) ----------
+import { ERFOLGE } from '../js/inhalte/erfolge.js';
+import { erreichteStufen, belohnung, erfolgStand, erfolgEinsammeln, etwasEinsammelbar, ALLE_ERFOLGE } from '../js/logik/erfolge.js';
+
+const erfolg = (id) => ALLE_ERFOLGE.find((e) => e.id === id);
+
+test('Erfolge: Stufen sind aufsteigend und der Sammler-Rang passt zur Summe aller Stufen', () => {
+  for (const e of ALLE_ERFOLGE) for (let i = 1; i < e.stufen.length; i++) assert.ok(e.stufen[i] > e.stufen[i - 1], e.id);
+  const summe = ERFOLGE.liste.reduce((s, e) => s + e.stufen.length, 0);
+  assert.equal(ERFOLGE.gesamt.stufen.at(-1), summe);
+  assert.equal(erreichteStufen([10, 25], 9), 0);
+  assert.equal(erreichteStufen([10, 25], 25), 2);
+  assert.equal(belohnung(1), ERFOLGE.belohnungen[0]);
+  assert.equal(belohnung(99), ERFOLGE.belohnungen.at(-1));
+});
+
+test('Erfolge: Boni beim Stufenkauf zählen dauerhaft, Einsammeln gibt Segen genau einmal', () => {
+  const z = neu();
+  z.lauf.spenden = 1e12;
+  stufenKaufen(z, bibel, 9); // Stufe 10 → 1. Bonus
+  assert.equal(z.dauerhaft.zaehler.boni, 1);
+  stufenKaufen(z, bibel, 40); // Stufe 50 → 3 Boni
+  z.dauerhaft.zaehler.boni = 10;
+  const s = erfolgStand(z, erfolg('boni'));
+  assert.equal(s.erreicht, 1);
+  assert.equal(s.offen, 1);
+  assert.ok(etwasEinsammelbar(z));
+  const vorher = z.dauerhaft.segen;
+  assert.equal(erfolgEinsammeln(z, 'boni'), belohnung(1));
+  assert.equal(z.dauerhaft.segen, vorher + belohnung(1));
+  assert.equal(erfolgEinsammeln(z, 'boni'), 0);
+  assert.ok(!etwasEinsammelbar(z));
+  assert.equal(z.dauerhaft.zaehler.boni, 10);
+});
+
+test('Erfolge: Charakter- und Ministry-Level zählen rückwirkend, Sammler-Rang zählt die Stufen', () => {
+  const z = neu();
+  z.dauerhaft.mitarbeiter.hanna = { level: 4 };   // 3 Level-Ups
+  z.dauerhaft.karten.bibel.level = 3;             // 2 Level-Ups
+  assert.equal(erfolgStand(z, erfolg('charakter')).wert, 3);
+  assert.equal(erfolgStand(z, erfolg('ministry')).wert, 2);
+  const rang = erfolgStand(z, erfolg('rang'));
+  assert.equal(rang.wert, erreichteStufen(erfolg('charakter').stufen, 3) + erreichteStufen(erfolg('ministry').stufen, 2));
+});
+
+test('Erfolge: alter Spielstand ohne Zähler bekommt die Boni des laufenden Durchlaufs', () => {
+  const lauf = neuerLauf(MINISTRIES, FEST);
+  lauf.ministries[FEST[0]].stufe = 60; // Boni bei 10, 25, 50
+  const dauerhaft = neuDauerhaft(MINISTRIES);
+  delete dauerhaft.zaehler; delete dauerhaft.erfolge;
+  ergaenzen(lauf, dauerhaft, MINISTRIES);
+  assert.equal(dauerhaft.zaehler.boni, 3);
+  assert.equal(dauerhaft.erfolge.boni, 0);
+});

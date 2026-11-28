@@ -120,6 +120,24 @@ export const TEXTE = {
     schliessen: 'Schließen',
   },
 
+  // Erfolge (Platzhalter-Texte, Lukas kann sie ändern)
+  erfolge: {
+    titel: 'Erfolge',
+    rang: 'Sammler-Rang',
+    rangText: 'Jede erreichte Erfolgs-Stufe gibt 1 Punkt',
+    boni: { name: 'Boni-Sammler', text: (ziel) => `Sammle ${ziel} Boni` },
+    charakter: { name: 'Jünger-Mentor', text: (ziel) => `Verbessere Charakter-Karten ${ziel}×` },
+    ministry: { name: 'Gemeinde-Bauer', text: (ziel) => `Verbessere Ministry-Karten ${ziel}×` },
+    stufe: (n, gesamt) => `Stufe ${n}/${gesamt}`,
+    stufeBand: (n, gesamt) => `${n}/${gesamt}`, // Band unter der Medaille
+    fortschritt: (wert, ziel) => `${wert} / ${ziel}`,
+    einsammeln: 'Einsammeln',
+    belohnung: 'Belohnung',
+    fertig: 'Alle Stufen geschafft!',
+    erreicht: 'Erfolg erreicht!',
+    schliessen: 'Schließen',
+  },
+
   offline: {
     titel: 'Willkommen zurück!',
     text: (dauer) => `Während du weg warst (${dauer}):`,

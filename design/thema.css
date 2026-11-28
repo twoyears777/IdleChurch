@@ -34,6 +34,18 @@
   --tcg-charakter: #efe6d2;
   --tcg-selten-gewoehnlich: #3a2a1e;
 
+  /* Erfolge: Medaillen-Reihe (Platzhalter, bis die Bilder aus assets/erfolge/ da sind) */
+  --medaille-leer: #e2d6c0;
+  --medaille-holz: #b8834f;
+  --medaille-bronze: #cf8a4c;
+  --medaille-silber: #c9ccd4;
+  --medaille-gold: #f2c14e;
+  --medaille-holo: conic-gradient(from 200deg, #f6b3c8, #f7e08a, #a8e0c4, #9cc8f0, #c9b3e6, #f6b3c8);
+  --medaille-band: #c96f73;
+  --erfolg-offen: #fff3c9;
+  --tafel: #8a5a3a;
+  --tafel-hell: #a8683f;
+
   /* Schrift */
   --schrift: "Chalkboard SE", "Comic Neue", "Marker Felt", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --gewicht: 700;

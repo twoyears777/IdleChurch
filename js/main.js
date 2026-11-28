@@ -10,8 +10,10 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
-import { offlineMelden } from './ansicht/meldung.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
+import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
+import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
+import { erfolgAussehen } from '../design/aussehen.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
 
@@ -50,6 +52,10 @@ const aktionen = {
     if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), 300);
   },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
+  erfolgeOeffnen() { erfolgeOeffnen(ebene, zustand, aktionen); },
+  erfolgEinsammeln(id) {
+    if (erfolgEinsammeln(zustand, id) > 0) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
+  },
   spendenOeffnen() { spendenOeffnen(ebene, zustand, aktionen); },
   charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
   karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
@@ -88,6 +94,23 @@ function anzeigen() {
   weltAktualisieren(ansichten, zustand, aktive());
 }
 
+// ---------- Erfolge: Hinweis, sobald eine neue Stufe geschafft ist ----------
+// Gemerkt wird, wie viele Stufen je Erfolg erreicht sind (beim Start ohne Hinweis).
+const erfolgeErreicht = () => Object.fromEntries(alleErfolgStaende(zustand).map((s) => [s.erfolg.id, s.erreicht]));
+let erfolgeVorher = erfolgeErreicht();
+function erfolgePruefen() {
+  const jetzt = erfolgeErreicht();
+  for (const s of alleErfolgStaende(zustand)) {
+    if (s.erreicht > (erfolgeVorher[s.erfolg.id] ?? 0)) {
+      const T = TEXTE.erfolge;
+      const name = s.erfolg.id === 'rang' ? T.rang : T[s.erfolg.id].name;
+      hinweisZeigen(ebene, erfolgAussehen(s.erfolg.id).symbol, T.erreicht, `${name} · ${T.stufe(s.erreicht, s.stufenGesamt)}`, aktionen.erfolgeOeffnen);
+      break; // mehrere gleichzeitig (z. B. mit Sammler-Rang): der erste reicht, der Punkt an der Leiste zeigt den Rest
+    }
+  }
+  erfolgeVorher = jetzt;
+}
+
 // ---------- Spielschleife ----------
 let letzte = performance.now();
 let seitKarte = 0;
@@ -101,7 +124,7 @@ function schleife(jetzt) {
   anzeigen();
 
   seitKarte += dt;
-  if (seitKarte > 0.25) { seitKarte = 0; kartenAktualisieren(zustand); }
+  if (seitKarte > 0.25) { seitKarte = 0; kartenAktualisieren(zustand); erfolgePruefen(); }
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
   requestAnimationFrame(schleife);
