@@ -8,7 +8,7 @@ const KRAKELIG = `<filter id="krakelig" x="-10%" y="-20%" width="120%" height="1
   <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
   <feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>`;
 
-// Liegt ein Gebäude-Bild in assets/ministries/<id>/gebaeude.png, wird es statt der Zeichnung gezeigt.
+// Liegt ein Gebäude-Bild in assets/ministries/<id>/gebaeude.webp, wird es statt der Zeichnung gezeigt.
 export function gebaeudeSvg(aussehen, gebaut = true) {
   const zeichnung = gebaeudeZeichnung(aussehen, gebaut);
   return aussehen.gebaeudeBild ? bild(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg') : zeichnung;

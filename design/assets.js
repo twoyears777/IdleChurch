@@ -14,7 +14,7 @@ export const ASSETS = {
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     symbol: `assets/ministries/${id}/symbol.png`,
-    gebaeude: `assets/ministries/${id}/gebaeude.png`,
+    gebaeude: `assets/ministries/${id}/gebaeude.webp`,
   }),
   // Pro Mitarbeiter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.png`,
