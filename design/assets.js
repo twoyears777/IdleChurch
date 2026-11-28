@@ -37,6 +37,8 @@ export const ASSETS = {
     symbol: (id) => `assets/erfolge/symbol-${id}.webp`,
     medaille: (art) => `assets/erfolge/medaille-${art}.webp`,
   },
+  // Truhen im Shop (ab 0.8.0), eine Datei pro Truhe (id aus js/inhalte/truhen.js), z. B. assets/truhen/holz.webp
+  truhen: (id) => `assets/truhen/${id}.webp`,
   // Deko am Wegrand
   deko: {
     baumRund: 'assets/deko/baum-rund.png',

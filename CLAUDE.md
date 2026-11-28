@@ -20,7 +20,8 @@ Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/a
 
 ## Architektur (strikt getrennt – Tests in tests/trennung.test.mjs prüfen das)
 - `js/logik/` – nur Rechnen und Regeln. Kein HTML, keine Texte, keine Farben.
-- `js/inhalte/` – reine Daten: `ministries/*.js` (eine Datei pro Ministry: Name + Karte), `plaetze.js` (Kosten/Ertrag/Dauer pro Platz 1–7), `mitarbeiter/*.js` (eine Datei pro Charakter), `regeln.js`, `texte.js` (ALLE sichtbaren Texte).
+- `js/inhalte/` – reine Daten: `ministries/*.js` (eine Datei pro Ministry: Name + Karte), `plaetze.js` (Kosten/Ertrag/Dauer pro Platz 1–7), `mitarbeiter/*.js` (eine Datei pro Charakter), `regeln.js` (u. a. Karten pro Level, Prestige-Karten, Bonus-Karten-Chance), `truhen.js` (Truhen im Shop, ab 0.8.0), `texte.js` (ALLE sichtbaren Texte).
+- Ab 0.8.0: Karten-Level steigen mit gesammelten Karten (`js/logik/karten.js`), nicht mehr mit Segen. Segen kauft Truhen (`js/logik/truhen.js`).
 - Ab 0.3.0: Die Sammlung hat mehr Ministries als Plätze. Bei jedem Prestige werden 7 zufällig gezogen und gemischt (`js/logik/plaetze.js`, `lauf.plaetze`).
 - `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG), `assets.js` (Plätze der Bilder).
 - `assets/` – Bilder von Lukas. Fester Dateiname pro Platz (siehe `assets/LIES-MICH.md`); fehlt eine Datei, zeigt das Spiel den Platzhalter. Stil ab 0.2.0: gemütlich, handgezeichnet.
@@ -28,5 +29,5 @@ Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/a
 - `js/main.js`, `js/system/update.js`, `sw.js` – Start, Spielschleife, Updates (Service Worker + version.json).
 
 ## Technik-Hinweise
-- Spielstand: localStorage in zwei Teilen – `idlechurch_lauf` (wird bei Prestige zurückgesetzt) und `idlechurch_dauerhaft` (Segen, Ministry-Karten, Mitarbeiter, Prestige-Zähler). Alte Spielstände in `speicher.js` → `ergaenzen()` weiter lesbar halten.
+- Spielstand: localStorage in zwei Teilen – `idlechurch_lauf` (wird bei Prestige zurückgesetzt) und `idlechurch_dauerhaft` (Segen, Ministry-Karten, Mitarbeiter, gesammelte Karten `anzahl`, Prestige-Zähler; Speicher-Version 5). Alte Spielstände in `speicher.js` → `ergaenzen()` weiter lesbar halten.
 - GitHub-Einstellungen (Pages, Repo anlegen) sind über die API aus der Sitzung gesperrt – Lukas macht das in Safari.

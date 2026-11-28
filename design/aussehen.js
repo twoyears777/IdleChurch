@@ -135,6 +135,14 @@ const BAUM_SPITZ = `<svg viewBox="0 0 60 74"><path d="M30 72 L30 56" ${STRICH} f
 const BUSCH = `<svg viewBox="0 0 60 40"><path d="M6 36 C0 26 10 16 18 20 C20 8 36 6 40 16 C50 12 60 24 54 36 Z" fill="#9cc287" ${STRICH}/><circle cx="22" cy="26" r="2.5" fill="#d9824f"/><circle cx="38" cy="24" r="2.5" fill="#d9824f"/></svg>`;
 const BLUME = `<svg viewBox="0 0 50 50"><path d="M25 48 C24 38 26 32 25 26" ${STRICH} fill="none"/><path d="M25 38 q-8 -6 -12 0 q6 4 12 0" fill="#8fb87a" ${STRICH}/><circle cx="25" cy="18" r="11" fill="#f2c14e" ${STRICH}/><circle cx="25" cy="18" r="4" fill="#d9824f"/></svg>`;
 
+// Truhen (ab 0.8.0): gezeichneter Platzhalter, bis ein Bild in assets/truhen/ liegt
+const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#c98a5a" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#a8683f" ${STRICH}/><path d="M22 8 V60 M58 8 V60" stroke="#7a4a2a" stroke-width="4" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="33" y="22" width="14" height="16" rx="3" fill="#f2c14e" ${STRICH}/><circle cx="40" cy="30" r="2.5" fill="#3a2a1e"/><path d="M14 42 q6 -2 10 0 M50 48 q6 -2 12 0" fill="none" stroke="#8a5432" stroke-width="2" stroke-linecap="round"/></svg>`;
+const TRUHE_ERSATZ = { holz: TRUHE_HOLZ };
+
+export function truheBild(id) {
+  return bild(ASSETS.truhen(id), TRUHE_ERSATZ[id] || TRUHE_HOLZ, 'truhe-asset');
+}
+
 // Symbole für Oberfläche und Karte
 export const SYMBOLE = {
   spenden: '🪙',
@@ -147,7 +155,7 @@ export const SYMBOLE = {
   einstellungen: bild(ASSETS.leiste.einstellungen, '⚙️'),
   ertrag: '🎁',
   level: '⬆️',
-  verbesserbar: '⬆️', // Abzeichen in der Karten-Übersicht
+  verbesserbar: '⬆️', // Abzeichen in der Karten-Übersicht: genug Karten fürs nächste Level
   tempo: '⚡',
   auto: '⚙️',
   zurueck: '‹',

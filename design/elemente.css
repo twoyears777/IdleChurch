@@ -325,7 +325,7 @@ html, body { letter-spacing: .2px; }
 .ertrag-pille { background: var(--weiss); color: var(--rand); opacity: 1; border: 2px solid var(--rand); border-radius: var(--krumm); transform: rotate(-1.5deg); }
 .ring { box-shadow: var(--schatten); }
 .sammel-karte { transform: rotate(-1deg); }
-.sammel-karte:nth-child(even) { transform: rotate(1.2deg); }
+.sk-zelle:nth-child(even) .sammel-karte { transform: rotate(1.2deg); }
 .deko { font-size: 0; width: 46px; }
 .deko svg { width: 46px; height: auto; display: block; }
 .flug { text-shadow: 0 2px 0 var(--rand); }
@@ -722,3 +722,71 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .figur-level.lr-amethyst { background: var(--lr-amethyst); }
 .figur-level.lr-regenbogen { background: var(--lr-regenbogen); background-size: 300% 300%; animation: lr-regenbogen-lauf 4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .figur-level.lr-regenbogen { animation: none; } }
+
+/* ===== Karten sammeln (ab 0.8.0) ===== */
+/* Zelle in der Übersicht: Karte + kleiner Kartenbalken darunter */
+.sk-zelle { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.sk-karten { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.skk-balken {
+  display: block; width: 100%; height: 7px; border-radius: 4px; overflow: hidden;
+  background: var(--balken-hg); border: 2px solid var(--rand);
+}
+.skk-balken i { display: block; height: 100%; background: var(--karten-balken); }
+.sk-karten b { font-size: 11px; font-weight: var(--gewicht); line-height: 1; }
+.sk-karten.voll .skk-balken i, .sk-karten.max .skk-balken i { background: var(--karten-voll); }
+.sk-karten.voll .skk-balken { animation: karten-leuchten 1.6s ease-in-out infinite; }
+
+/* Großer Kartenbalken unter der Karte: „x/x Karten für das nächste Level“ */
+.karten-leiste { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; }
+.kl-symbol { font-size: 24px; line-height: 1; }
+.kl-symbol img.asset { width: 28px; height: 28px; }
+.kl-balken {
+  position: relative; flex: 1; height: 26px; border-radius: 13px; overflow: hidden;
+  background: var(--balken-hg); border: var(--linie-duenn) solid var(--rand); box-shadow: var(--schatten-gedrueckt);
+}
+.kl-balken i { position: absolute; inset: 0 auto 0 0; background: var(--karten-balken); transition: width .3s ease-out; }
+.kl-balken b {
+  position: relative; display: flex; align-items: center; justify-content: center; height: 100%;
+  font-size: 13px; font-weight: var(--gewicht); white-space: nowrap; padding: 0 8px;
+}
+.karten-leiste.voll .kl-balken i { background: var(--karten-voll); }
+.karten-leiste.voll .kl-balken { animation: karten-leuchten 1.6s ease-in-out infinite; }
+@keyframes karten-leuchten {
+  0%, 100% { box-shadow: 0 0 0 0 var(--karten-leuchten), var(--schatten-gedrueckt); }
+  50% { box-shadow: 0 0 14px 4px var(--karten-leuchten), var(--schatten-gedrueckt); }
+}
+.aufsteigen-knopf { background: var(--karten-voll); }
+.level-bereit .aufsteigen-knopf { animation: huepfen 1.2s ease-in-out infinite; }
+.karten-woher { margin: 0 2px 6px; font-size: 12px; font-weight: 700; color: var(--leise); }
+
+/* Fliegende Zahl „+1 Karte“ beim Bonus */
+.flug.karte { color: var(--karten-flug); font-size: 18px; }
+
+/* Shop */
+.truhe-zeile { gap: 12px; }
+.truhe-bild { width: 64px; height: 52px; flex: none; display: grid; place-items: center; }
+.truhe-bild img.asset, .truhe-bild .truhe-svg { width: 100%; height: 100%; object-fit: contain; }
+.truhe-knopf { display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 76px; }
+.truhe-knopf small { font-size: 12px; }
+
+/* Neue Karten (nach Truhe oder Prestige): Truhe springt auf, Karten werden nacheinander aufgedeckt */
+.truhe-offen { width: 110px; height: 88px; margin: 6px auto 0; animation: truhe-auf .6s ease-out both; filter: drop-shadow(0 0 12px var(--truhe-glanz)); }
+.truhe-offen img.asset, .truhe-offen .truhe-svg { width: 100%; height: 100%; object-fit: contain; }
+@keyframes truhe-auf {
+  0% { transform: scale(.6) rotate(-6deg); }
+  45% { transform: scale(1.12) rotate(4deg); }
+  70% { transform: scale(.96) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.belohnung-zahl { text-align: center; margin: 8px 0 12px; }
+.belohnung-raster { margin-bottom: 12px; }
+.aufdecken { animation: aufdecken .45s ease-out both; animation-delay: calc(.35s + var(--i, 0) * .15s); }
+@keyframes aufdecken {
+  from { opacity: 0; transform: perspective(500px) rotateY(90deg) scale(.8); }
+  to { opacity: 1; transform: none; }
+}
+.sk-plus {
+  position: absolute; top: 59.7%; left: 50%; transform: translate(-50%, -50%); z-index: 3; padding: 1px 9px; border-radius: 10px;
+  background: var(--karten-voll); border: 2px solid var(--rand); font-size: 13px; font-weight: var(--gewicht);
+  box-shadow: var(--schatten-gedrueckt);
+}

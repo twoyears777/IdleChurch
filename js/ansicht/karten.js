@@ -1,21 +1,24 @@
 // ANSICHT: Ministry-Karte, Charakter-Karte (Mitarbeiter), Karten-Sammlung,
-// Spenden-Übersicht und Prestige als Fenster von unten.
+// Spenden-Übersicht, Prestige, Shop und neue Karten (Belohnung) als Fenster von unten.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild } from '../../design/aussehen.js';
+import { TRUHEN } from '../inhalte/truhen.js';
+import { kannTruheKaufen } from '../logik/truhen.js';
+import { kartenStand, kartenSumme } from '../logik/karten.js';
 import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni, levelRahmen } from '../logik/formeln.js';
-import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
-  karteVerbesserbar, mitarbeiterVerbesserbar, kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
+import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
+  kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zahl, sekunden, faktor, esc } from './format.js';
 
-let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige', daten, verlauf, blatt, hg, html }
+let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige'|'erfolge'|'shop'|'belohnung', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
 // wenn man aus einem offenen Fenster heraus eine andere Karte öffnet.
 let verlaufFuerNaechstes = [];
@@ -74,6 +77,9 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (er && !er.disabled) return aktionen.erfolgEinsammeln(er.dataset.erfolgEinsammeln);
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
+    const tr = e.target.closest('[data-truhe]');
+    if (tr && !tr.disabled) return aktionen.truheKaufen(tr.dataset.truhe);
+    if (e.target.closest('[data-belohnung-ok]')) return schliessen();
     const mk = e.target.closest('[data-karte-ministry]');
     if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
     const ck = e.target.closest('[data-karte-charakter]');
@@ -100,6 +106,18 @@ export function sammlungOeffnen(ebene, zustand, aktionen) {
 
 export function spendenOeffnen(ebene, zustand, aktionen) {
   fenster(ebene, 'spenden', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+export function shopOeffnen(ebene, zustand, aktionen) {
+  fenster(ebene, 'shop', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+// Neue Karten zeigen (nach einer Truhe oder einem Prestige).
+// daten = { titel, truhe (id oder null), karten: [{ art, id, anzahl }], spenden }
+export function belohnungOeffnen(ebene, zustand, aktionen, daten) {
+  fenster(ebene, 'belohnung', daten, '', aktionen);
   kartenAktualisieren(zustand);
 }
 
@@ -173,6 +191,9 @@ function prestigeHtml(zustand) {
     <div class="zeile"><span class="z-symbol">${SYMBOLE.segen}</span>
       <div class="z-text"><b>${esc(T.bekommst)}</b></div>
       <span class="sz-wert">${SYMBOLE.segen} +${zahl(prestigeSegen(zustand))}</span></div>
+    <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
+      <div class="z-text"><b>${esc(T.bekommst)}</b></div>
+      <span class="sz-wert">${esc(T.karten(REGELN.prestigeKarten))}</span></div>
     <div class="zeile"><span class="z-symbol">${SYMBOLE.zuruecksetzen}</span>
       <div class="z-text"><b>${esc(T.zurueckgesetzt)}</b><span>${esc(T.zurueckgesetztWas)}</span></div></div>
     <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
@@ -199,7 +220,7 @@ function spendenHtml(zustand) {
     ${liste.length ? zeilen : `<div class="zeile"><div class="z-text"><b>${esc(T.leer)}</b></div></div>`}`;
 }
 
-// Kleines Abzeichen in der Ecke: diese Karte kann mit dem aktuellen Segen verbessert werden
+// Kleines Abzeichen in der Ecke: genug Karten fürs nächste Level
 function abzeichen() {
   return `<span class="sk-abzeichen" role="img" aria-label="${esc(TEXTE.sammlung.verbesserbar)}">${SYMBOLE.verbesserbar}</span>`;
 }
@@ -211,13 +232,50 @@ function rahmenAttr(rahmenArt, stufe) {
   return rahmen ? { klasse: ' mit-rahmen', stil: `;background-image:url('${esc(rahmen)}')` } : { klasse: '', stil: '' };
 }
 
-function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit, verbesserbar, rahmenArt = null) {
-  const stufe = seltenheit || 'gewoehnlich';
-  const r = rahmenAttr(rahmenArt, stufe);
-  return `<button class="sammel-karte tcg-mini ${art} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" style="--farbe:${farbe}${r.stil}" ${daten}>
-    ${verbesserbar ? abzeichen() : ''}<span class="sk-name">${esc(name)}</span><span class="sk-bild">${bildHtml}</span>
-    <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(level))}</span>
-      <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></button>`;
+// Kleiner Kartenbalken unter einer Karte in der Übersicht (ab 0.8.0)
+function miniBalken(stand) {
+  if (!stand) return '';
+  const T = TEXTE.sammlung;
+  const text = stand.hoechstes ? T.kartenMax(stand.anzahl) : T.karten(stand.anzahl, stand.noetig);
+  return `<span class="sk-karten ${stand.voll ? 'voll' : ''} ${stand.hoechstes ? 'max' : ''}">
+    <span class="skk-balken"><i style="width:${Math.round(stand.anteil * 100)}%"></i></span><b>${esc(text)}</b></span>`;
+}
+
+// k = { daten, art, farbe, bildHtml, name, level, seltenheit, rahmenArt, stand, plus, nr }
+// plus = Anzahl neuer Karten (Belohnung), nr = Reihenfolge fürs Aufdecken
+function miniKarte(k) {
+  const stufe = k.seltenheit || 'gewoehnlich';
+  const r = rahmenAttr(k.rahmenArt, stufe);
+  const aufdecken = k.nr !== undefined ? ` aufdecken" style="--i:${k.nr}` : '';
+  return `<div class="sk-zelle${aufdecken}"><button class="sammel-karte tcg-mini ${k.art} selten-${esc(stufe)} lr-${levelRahmen(k.level)}${r.klasse}" style="--farbe:${k.farbe}${r.stil}" ${k.daten}>
+    ${k.stand?.voll ? abzeichen() : ''}${k.plus ? `<span class="sk-plus">${esc(TEXTE.belohnung.plus(k.plus))}</span>` : ''}
+    <span class="sk-name">${esc(k.name)}</span><span class="sk-bild">${k.bildHtml}</span>
+    <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(k.level))}</span>
+      <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></button>${miniBalken(k.stand)}</div>`;
+}
+
+// Kleine Ministry- bzw. Charakter-Karte mit aktuellem Stand
+function ministryMini(zustand, m, extra = {}) {
+  const a = aussehenFuer(m.id);
+  const k = zustand.dauerhaft.karten[m.id];
+  const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
+  return miniKarte({
+    daten: `data-karte-ministry="${esc(m.id)}"`, art: 'ministry-karte', farbe: a.dach,
+    bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true)) : a.symbol,
+    name: m.name, level: k.level || 1, seltenheit: m.seltenheit, rahmenArt: 'ministry',
+    stand: kartenStand(zustand, 'ministry', m.id), ...extra,
+  });
+}
+
+function charakterMini(zustand, ma, extra = {}) {
+  const a = mitarbeiterAussehen(ma.id);
+  const stufe = ma.seltenheit || 'gewoehnlich';
+  return miniKarte({
+    daten: `data-karte-charakter="${esc(ma.id)}"`, art: 'charakter', farbe: a.farbe,
+    bildHtml: kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry) : a.bild,
+    name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id].level, seltenheit: ma.seltenheit, rahmenArt: 'charakter',
+    stand: kartenStand(zustand, 'charakter', ma.id), ...extra,
+  });
 }
 
 // Gerüst einer Sammelkarte: Kopf, Bildfenster, Typ-Zeile, Effekte, Fußzeile
@@ -250,21 +308,8 @@ function sammlungHtml(zustand) {
   const T = TEXTE.sammlung;
   const ministries = MINISTRIES.filter((m) => ministryKarteFrei(zustand, m.id));
   const leute = MITARBEITER.filter((ma) => zustand.dauerhaft.mitarbeiter[ma.id]);
-  const mKarten = ministries.map((m) => {
-    const a = aussehenFuer(m.id);
-    const k = zustand.dauerhaft.karten[m.id];
-    const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
-    return miniKarte(`data-karte-ministry="${esc(m.id)}"`, 'ministry-karte', a.dach,
-      mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true)) : a.symbol, m.name, k.level || 1, m.seltenheit,
-      karteVerbesserbar(zustand, m), 'ministry');
-  }).join('');
-  const cKarten = leute.map((ma) => {
-    const a = mitarbeiterAussehen(ma.id);
-    const stufe = ma.seltenheit || 'gewoehnlich';
-    return miniKarte(`data-karte-charakter="${esc(ma.id)}"`, 'charakter', a.farbe,
-      kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry) : a.bild, ma.name,
-      zustand.dauerhaft.mitarbeiter[ma.id].level, ma.seltenheit, mitarbeiterVerbesserbar(zustand, ma.id), 'charakter');
-  }).join('');
+  const mKarten = ministries.map((m) => ministryMini(zustand, m)).join('');
+  const cKarten = leute.map((ma) => charakterMini(zustand, ma)).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
@@ -274,20 +319,30 @@ function sammlungHtml(zustand) {
     <div class="raster">${cKarten}</div>`;
 }
 
-// Eine Zeile "Nächstes Level": was es bringt und was es kostet (Segen)
-function levelZeile(naechstesLevel, bringt, kosten, segen) {
+// Kartenbalken direkt unter der großen Karte (ab 0.8.0): „x/x Karten für das nächste Level“.
+// Voll: der Balken leuchtet, man kann aufsteigen und trotzdem weiter sammeln.
+function kartenLeiste(stand) {
+  if (!stand || stand.hoechstes) return '';
+  return `<div class="karten-leiste ${stand.voll ? 'voll' : ''}"><span class="kl-symbol">${SYMBOLE.karten}</span>
+    <div class="kl-balken"><i style="width:${Math.round(stand.anteil * 100)}%"></i>
+      <b>${esc(TEXTE.level.kartenFortschritt(stand.anzahl, stand.noetig))}</b></div></div>`;
+}
+
+// Eine Zeile "Nächstes Level": was es bringt, Knopf aktiv, sobald genug Karten da sind
+function levelZeile(naechstesLevel, bringt, stand) {
   const L = TEXTE.level;
-  if (kosten === null || !bringt) {
+  if (!stand || stand.hoechstes || !bringt) {
     return `<div class="zeile"><span class="z-symbol">${SYMBOLE.level}</span>
-      <div class="z-text"><b>${esc(L.hoechstes)}</b></div></div>`;
+      <div class="z-text"><b>${esc(L.hoechstes)}</b>${stand ? `<span>${esc(L.kartenGesammelt(stand.anzahl))}</span>` : ''}</div></div>`;
   }
   const teile = [];
   if (bringt.ertrag && bringt.ertrag !== 1) teile.push(L.ertrag(faktor(bringt.ertrag)));
   if (bringt.tempo && bringt.tempo !== 1) teile.push(L.tempo(faktor(bringt.tempo)));
   const symbol = bringt.ertrag && bringt.ertrag !== 1 ? SYMBOLE.ertrag : SYMBOLE.tempo;
-  return `<div class="zeile"><span class="z-symbol">${symbol}</span>
+  return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}"><span class="z-symbol">${symbol}</span>
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
-    <button class="segen-knopf" data-aufsteigen ${segen >= kosten ? '' : 'disabled'}>${SYMBOLE.segen} ${zahl(kosten)}</button></div>`;
+    <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
+    <p class="karten-woher">${esc(L.kartenWoher)}</p>`;
 }
 
 function punkte(anzahl, an) {
@@ -310,7 +365,8 @@ function ministryHtml(m, zustand) {
 
   const kLevel = k.level || 1;
   const naechstesKL = m.karte.level[kLevel - 1] || null;
-  const levelHtml = levelZeile(kLevel + 1, naechstesKL, karteLevelPreis(m, k), zustand.dauerhaft.segen);
+  const stand = kartenStand(zustand, 'ministry', m.id);
+  const levelHtml = levelZeile(kLevel + 1, naechstesKL, stand);
 
   // Kleine Zeile zur Automatisierung (ohne Mitarbeiter, nur im laufenden Durchgang)
   let autoZeile = '';
@@ -350,6 +406,7 @@ function ministryHtml(m, zustand) {
 
   return `${blattKopf(T.schliessen)}
     ${karte}
+    ${kartenLeiste(stand)}
     ${autoZeile}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }
@@ -370,8 +427,9 @@ function charakterHtml(ma, zustand) {
   const jetzt = mitarbeiterBoni(level);
   const naechstes = level < REGELN.mitarbeiterMaxLevel ? mitarbeiterBoni(level + 1) : null;
   const bringt = naechstes ? { ertrag: naechstes.ertrag / jetzt.ertrag, tempo: naechstes.tempo / jetzt.tempo } : null;
+  const stand = kartenStand(zustand, 'charakter', ma.id);
   const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
-    + levelZeile(level + 1, bringt, mitarbeiterLevelPreis(level), zustand.dauerhaft.segen);
+    + levelZeile(level + 1, bringt, stand);
   const mitRahmen = !!kartenRahmen('charakter', ma.seltenheit || 'gewoehnlich');
   const effekte = effekt(SYMBOLE.ertrag, T.ertrag, '', esc(T.faktor(faktor(jetzt.ertrag))))
     + effekt(SYMBOLE.tempo, T.tempo, '', esc(T.faktor(faktor(jetzt.tempo))));
@@ -385,7 +443,47 @@ function charakterHtml(ma, zustand) {
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
+    ${kartenLeiste(stand)}
     ${ausblick}`;
+}
+
+function shopHtml(zustand) {
+  const T = TEXTE.shop;
+  const truhen = TRUHEN.map((t) => `<div class="zeile truhe-zeile">
+      <span class="truhe-bild">${truheBild(t.id)}</span>
+      <div class="z-text"><b>${esc(T.truhen[t.id]?.name || t.id)}</b><span>${esc(T.inhalt(t.karten))}</span></div>
+      <button class="segen-knopf truhe-knopf" data-truhe="${esc(t.id)}" ${kannTruheKaufen(zustand, t) ? '' : 'disabled'}>
+        <small>${esc(T.kaufen)}</small><b>${SYMBOLE.segen} ${zahl(t.preisSegen)}</b></button></div>`).join('');
+  return `
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.shop} ${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+    <h3 class="abschnitt">${esc(T.truhenTitel)}</h3>
+    ${truhen}`;
+}
+
+function belohnungHtml(daten, zustand) {
+  const T = TEXTE.belohnung;
+  const karten = daten.karten.map((k, i) => {
+    const extra = { plus: k.anzahl, nr: i, daten: '' };
+    if (k.art === 'ministry') {
+      const m = MINISTRIES.find((x) => x.id === k.id);
+      return m ? ministryMini(zustand, m, extra) : '';
+    }
+    const ma = MITARBEITER.find((x) => x.id === k.id);
+    return ma && zustand.dauerhaft.mitarbeiter[ma.id] ? charakterMini(zustand, ma, extra) : '';
+  }).join('');
+  const spenden = daten.spenden > 0
+    ? `<div class="zeile aufdecken" style="--i:${daten.karten.length}"><span class="z-symbol">${SYMBOLE.spenden}</span>
+        <div class="z-text"><b>${esc(T.spenden)}</b></div><span class="sz-wert">${SYMBOLE.spenden} +${zahl(daten.spenden)}</span></div>`
+    : '';
+  return `
+    <div class="karte-kopf"><h2 class="karte-titel">${esc(daten.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+    ${daten.truhe ? `<div class="truhe-offen">${truheBild(daten.truhe)}</div>` : ''}
+    <div class="karte-unter belohnung-zahl">${esc(T.karten(kartenSumme(daten.karten)))}</div>
+    <div class="raster belohnung-raster">${karten}</div>
+    ${spenden}
+    <button class="segen-knopf prestige-knopf" data-belohnung-ok>${esc(T.knopf)}</button>`;
 }
 
 export function kartenAktualisieren(zustand) {
@@ -395,6 +493,8 @@ export function kartenAktualisieren(zustand) {
       : offen.art === 'spenden' ? spendenHtml(zustand)
         : offen.art === 'prestige' ? prestigeHtml(zustand)
           : offen.art === 'erfolge' ? erfolgeHtml(zustand)
+          : offen.art === 'shop' ? shopHtml(zustand)
+          : offen.art === 'belohnung' ? belohnungHtml(offen.daten, zustand)
           : sammlungHtml(zustand);
   if (html !== offen.html) {
     offen.html = html;

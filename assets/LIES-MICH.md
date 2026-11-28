@@ -59,5 +59,9 @@ Alle 8 Gebäude kommen aus Canva (Stil wie der Hintergrund der Spielwelt: Aquare
 Arbeits-Design zum Exportieren: „Idle Church – Ministry-Gebäude (Export)“, eine Seite pro Ministry (1040 × 1040, transparent).
 Ein eigenes Gebäude einsetzen: Datei `ministries/<id>/gebaeude.webp` ersetzen (540 × 520, transparent, Gebäude unten bündig, seitlich ca. 6 % Rand).
 
+## Truhen (ab 0.8.0)
+Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z. B. `truhen/holz.webp`), ca. 400 × 320, transparent, Truhe unten bündig.
+Fehlt die Datei, zeigt das Spiel eine gezeichnete Holztruhe (`design/aussehen.js` → `TRUHE_HOLZ`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
+
 ## Kommt später
 Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch eine kleine Änderung in der Ansicht).

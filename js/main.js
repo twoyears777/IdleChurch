@@ -10,7 +10,8 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
+import { truheFuer, truheKaufen } from './logik/truhen.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen } from '../design/aussehen.js';
@@ -36,6 +37,7 @@ const aktionen = {
     if (!r.gekauft) return;
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
     if (r.segen > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.segen(r.segen), 'segen'), 350);
+    if (r.karten > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.karte(r.karten), 'karte'), 700);
     anzeigen(); sichern();
   },
   bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
@@ -50,6 +52,16 @@ const aktionen = {
     anzeigen(); sichern();
     const erstes = aktive()[0];
     if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), 300);
+    if (r.karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.prestige, truhe: null, karten: r.karten, spenden: 0 });
+  },
+  shopOeffnen() { shopOeffnen(ebene, zustand, aktionen); },
+  truheKaufen(id) {
+    const truhe = truheFuer(id);
+    const r = truheKaufen(zustand, truhe);
+    if (!r) return;
+    const name = TEXTE.shop.truhen[id]?.name || id;
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: id, karten: r.karten, spenden: r.spenden });
+    anzeigen(); sichern();
   },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
   erfolgeOeffnen() { erfolgeOeffnen(ebene, zustand, aktionen); },

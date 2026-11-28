@@ -26,6 +26,13 @@
   --flug-text: #fff7ea;
   --hinweis: #d9534f; /* Punkt an der Leiste: es gibt etwas zu verbessern */
 
+  /* Karten sammeln (ab 0.8.0): Kartenbalken, leuchtet wenn voll */
+  --karten-balken: #6fa0c9;
+  --karten-voll: #f2c14e;
+  --karten-leuchten: rgba(255, 214, 90, .85);
+  --karten-flug: #ffe39a;
+  --truhe-glanz: rgba(255, 236, 160, .9);
+
   /* Sammelkarten */
   --tcg-rahmen: #e9c46a;
   --tcg-rahmen-dunkel: #c9993f;

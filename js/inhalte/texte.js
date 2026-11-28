@@ -33,6 +33,7 @@ export const TEXTE = {
   flug: {
     bonus: 'BONUS ×2!',
     segen: (n) => `+${n} Segen`,
+    karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
   },
 
   karte: {
@@ -57,6 +58,11 @@ export const TEXTE = {
     ertrag: (x) => `Spenden pro Durchlauf ×${x}`,
     tempo: (x) => `Dauer eines Durchlaufs ×${x}`,
     hoechstes: 'Höchstes Level erreicht',
+    // Kartenbalken (ab 0.8.0): Level steigen mit gesammelten Karten
+    kartenFortschritt: (hast, brauchst) => `${hast}/${brauchst} Karten für das nächste Level`,
+    kartenGesammelt: (n) => `${n} Karten gesammelt`,
+    aufsteigen: 'Level up!',
+    kartenWoher: 'Karten gibt es durch Prestige, aus Truhen im Shop und manchmal bei einem Bonus',
   },
 
   charakter: {
@@ -93,7 +99,9 @@ export const TEXTE = {
     charakterKarten: 'Charakter-Karten',
     anzahl: (frei, gesamt) => `${frei}/${gesamt}`,
     level: (n) => `Lv. ${n}`,
-    verbesserbar: 'Kann mit deinem Segen verbessert werden', // für Vorlese-Hilfen am Abzeichen
+    verbesserbar: 'Genug Karten für das nächste Level', // für Vorlese-Hilfen am Abzeichen
+    karten: (hast, brauchst) => `${hast}/${brauchst}`, // kleiner Kartenbalken unter der Karte
+    kartenMax: (hast) => `${hast}`, // höchstes Level: nur noch die Anzahl
     schliessen: 'Schließen',
   },
 
@@ -112,10 +120,11 @@ export const TEXTE = {
     bisher: (n) => `Bisher ${n}× Prestige`,
     text: (anzahl) => `Neu anfangen: ${anzahl} Ministries werden zufällig neu gezogen und verteilt.`,
     bekommst: 'Du bekommst',
+    karten: (n) => `+${n} Karten`,
     zurueckgesetzt: 'Wird zurückgesetzt',
     zurueckgesetztWas: 'Spenden, Stufen und AUTO',
     bleibt: 'Bleibt',
-    bleibtWas: 'Segen, Karten-Level und Mitarbeiter',
+    bleibtWas: 'Segen, Karten, Karten-Level und Mitarbeiter',
     knopf: 'Prestige!',
     abKontostand: 'Möglich ab einem Kontostand von',
     schliessen: 'Schließen',
@@ -135,6 +144,29 @@ export const TEXTE = {
     belohnung: 'Belohnung',
     fertig: 'Alle Stufen geschafft!',
     erreicht: 'Erfolg erreicht!',
+    schliessen: 'Schließen',
+  },
+
+  // Shop (ab 0.8.0). Weitere Truhen: Namen hier unter truhen eintragen (id wie in js/inhalte/truhen.js).
+  shop: {
+    titel: 'Shop',
+    truhenTitel: 'Truhen',
+    truhen: {
+      holz: { name: 'Holztruhe' },
+    },
+    inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
+    kaufen: 'Öffnen',
+    schliessen: 'Schließen',
+  },
+
+  // Fenster mit den neuen Karten (nach einer Truhe oder einem Prestige)
+  belohnung: {
+    truhe: (name) => `${name} geöffnet!`,
+    prestige: 'Prestige-Belohnung',
+    karten: (n) => (n === 1 ? '1 neue Karte' : `${n} neue Karten`),
+    plus: (n) => `+${n}`,
+    spenden: 'Spenden',
+    knopf: 'Super!',
     schliessen: 'Schließen',
   },
 

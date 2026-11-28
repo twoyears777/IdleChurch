@@ -11,10 +11,13 @@ import { ertragProSekunde, preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus,
 import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
-  karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel, meldungZeigen, spendenProSekunde,
+  karteAufsteigen, mitarbeiterAufsteigen, mitarbeiterLevel, meldungZeigen, spendenProSekunde, ertragGesamtProSekunde,
   kannPrestige, prestige, prestigeSegen, prestigeSchwelle,
   karteVerbesserbar, mitarbeiterVerbesserbar, etwasVerbesserbar,
 } from '../js/logik/spiel.js';
+import { kartenStand, zufallsKarten, kartenGeben, sammelbareKarten, kartenFuerLevel, kartenSumme } from '../js/logik/karten.js';
+import { truheFuer, truheKaufen, kannTruheKaufen, etwasImShop } from '../js/logik/truhen.js';
+import { TRUHEN } from '../js/inhalte/truhen.js';
 
 // Für die Tests feste Plätze: die ersten 7 Ministries der Sammlung in dieser Reihenfolge.
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
@@ -187,6 +190,21 @@ test('Spielstand speichern und laden (zwei Teile, Mitarbeiter dauerhaft)', () =>
   assert.ok(!('mitarbeiter' in g.lauf) && !('spenden' in g.dauerhaft));
 });
 
+test('Spielstand Version 4 (0.6.0) wird zu Version 5: Level und Segen bleiben, 0 Karten gesammelt', () => {
+  const s = speicherAttrappe();
+  s.setItem('idlechurch_lauf', JSON.stringify({ version: 4, spenden: 10, plaetze: FEST, ministries: { bibel: { stufe: 30, fortschritt: 0, automatisch: true } } }));
+  s.setItem('idlechurch_dauerhaft', JSON.stringify({ version: 4, segen: 42, prestige: 3,
+    karten: { bibel: { level: 6, frei: true } }, mitarbeiter: { hanna: { level: 7 } }, zaehler: { boni: 12 }, erfolge: {} }));
+  const g = laden(MINISTRIES, s);
+  assert.equal(g.dauerhaft.version, 5);
+  assert.equal(g.dauerhaft.segen, 42);
+  assert.deepEqual(g.dauerhaft.karten.bibel, { level: 6, frei: true, anzahl: 0 });
+  assert.deepEqual(g.dauerhaft.mitarbeiter.hanna, { level: 7, anzahl: 0 });
+  g.dauerhaft.karten.bibel.anzahl = 7;
+  speichern(g, 1, s);
+  assert.equal(laden(MINISTRIES, s).dauerhaft.karten.bibel.anzahl, 7, 'gesammelte Karten werden gespeichert');
+});
+
 test('Alter Spielstand (Version 1) wird übernommen', () => {
   const s = speicherAttrappe();
   s.setItem('idlechurch_lauf', JSON.stringify({ version: 1, spenden: 50, ministries: { bibel: { stufe: 12, fortschritt: 1, laeuft: true } } }));
@@ -202,52 +220,122 @@ test('Alter Spielstand (Version 1) wird übernommen', () => {
   assert.equal(g.dauerhaft.mitarbeiter.hanna.level, 1);
 });
 
-test('Ministry-Karte: Nächstes Level kostet Segen und bringt den Bonus aus der Datei', () => {
+test('Ministry-Karte: Nächstes Level braucht Karten, kein Segen, bringt den Bonus aus der Datei', () => {
   const z = neu();
   const k = z.dauerhaft.karten.bibel;
   assert.equal(k.level, 1);
-  assert.equal(karteAufsteigen(z, bibel), false, 'ohne Segen nicht');
-  z.dauerhaft.segen = bibel.karte.level[0].kosten;
+  assert.equal(k.anzahl, 0);
+  z.dauerhaft.segen = 1e9;
+  assert.equal(karteAufsteigen(z, bibel), false, 'Segen allein reicht nicht mehr');
+  k.anzahl = REGELN.kartenFuerLevel[0] - 1;
+  assert.equal(karteAufsteigen(z, bibel), false, 'eine Karte zu wenig');
+  k.anzahl = REGELN.kartenFuerLevel[0] + 3;
   const vorher = ertragProDurchlauf(bibel, 1, k);
   assert.equal(karteAufsteigen(z, bibel), true);
   assert.equal(k.level, 2);
-  assert.equal(z.dauerhaft.segen, 0);
+  assert.equal(k.anzahl, 3, 'überzählige Karten bleiben fürs nächste Level');
+  assert.equal(z.dauerhaft.segen, 1e9, 'kostet keinen Segen');
   assert.equal(ertragProDurchlauf(bibel, 1, k), vorher * bibel.karte.level[0].ertrag);
   k.level = bibel.karte.level.length + 1;
-  assert.equal(karteLevelPreis(bibel, k), null, 'höchstes Level');
+  k.anzahl = 999;
+  assert.equal(kartenStand(z, 'ministry', 'bibel').hoechstes, true);
+  assert.equal(karteAufsteigen(z, bibel), false, 'höchstes Level');
 });
 
-test('Charakter-Karte: Nächstes Level kostet Segen', () => {
+test('Karten-Staffelung: 5, 8, 12, 16, 20, 25, 30, 40, 50 (Lukas)', () => {
+  assert.deepEqual(REGELN.kartenFuerLevel, [5, 8, 12, 16, 20, 25, 30, 40, 50]);
+  assert.equal(kartenFuerLevel(1), 5);
+  assert.equal(kartenFuerLevel(9), 50);
+  const z = neu();
+  z.dauerhaft.karten.bibel.anzahl = 5;
+  assert.deepEqual(kartenStand(z, 'ministry', 'bibel'),
+    { level: 1, anzahl: 5, noetig: 5, hoechstes: false, voll: true, anteil: 1 });
+  z.dauerhaft.karten.bibel.anzahl = 9;
+  assert.equal(kartenStand(z, 'ministry', 'bibel').voll, true, 'voll: weiter sammeln geht');
+});
+
+test('Charakter-Karte: Nächstes Level braucht Karten', () => {
   const z = neu();
   assert.equal(mitarbeiterAufsteigen(z, 'hanna'), false);
-  z.dauerhaft.segen = mitarbeiterLevelPreis(1);
+  z.dauerhaft.mitarbeiter.hanna.anzahl = kartenFuerLevel(1);
   assert.equal(mitarbeiterAufsteigen(z, 'hanna'), true);
   assert.equal(mitarbeiterLevel(z, 'bibel'), 2);
+  assert.equal(z.dauerhaft.mitarbeiter.hanna.anzahl, 0);
   assert.equal(mitarbeiterAufsteigen(z, 'johann'), false, 'nicht vorhandener Mitarbeiter');
-  assert.equal(mitarbeiterLevelPreis(REGELN.mitarbeiterMaxLevel), null);
+  z.dauerhaft.mitarbeiter.hanna.level = REGELN.mitarbeiterMaxLevel;
+  z.dauerhaft.mitarbeiter.hanna.anzahl = 999;
+  assert.equal(mitarbeiterAufsteigen(z, 'hanna'), false, 'höchstes Level');
 });
 
-test('Karten-Übersicht: verbesserbar, sobald der Segen fürs nächste Level reicht', () => {
+test('Karten-Übersicht: verbesserbar, sobald genug Karten da sind', () => {
   const z = neu();
-  z.dauerhaft.segen = 0;
-  assert.equal(etwasVerbesserbar(z, MINISTRIES, MITARBEITER), false, 'ohne Segen nichts');
-  const preis = bibel.karte.level[0].kosten;
-  z.dauerhaft.segen = preis - 1;
-  assert.equal(karteVerbesserbar(z, bibel), false, 'ein Segen zu wenig');
-  z.dauerhaft.segen = preis;
-  assert.equal(z.dauerhaft.karten.bibel.frei, true);
+  assert.equal(etwasVerbesserbar(z, MINISTRIES, MITARBEITER), false, 'ohne Karten nichts');
+  z.dauerhaft.karten.bibel.anzahl = kartenFuerLevel(1) - 1;
+  assert.equal(karteVerbesserbar(z, bibel), false, 'eine Karte zu wenig');
+  z.dauerhaft.karten.bibel.anzahl = kartenFuerLevel(1);
   assert.equal(karteVerbesserbar(z, bibel), true);
   assert.equal(etwasVerbesserbar(z, MINISTRIES, MITARBEITER), true);
   z.dauerhaft.karten.bibel.frei = false;
   assert.equal(karteVerbesserbar(z, bibel), false, 'nicht freigeschaltete Karte zählt nicht');
-  z.dauerhaft.karten.bibel.level = bibel.karte.level.length + 1;
   z.dauerhaft.karten.bibel.frei = true;
-  z.dauerhaft.segen = 1e9;
+  z.dauerhaft.karten.bibel.level = bibel.karte.level.length + 1;
   assert.equal(karteVerbesserbar(z, bibel), false, 'höchstes Level zählt nicht');
   assert.equal(mitarbeiterVerbesserbar(z, 'johann'), false, 'nicht vorhandener Mitarbeiter');
+  z.dauerhaft.mitarbeiter.hanna.anzahl = 5;
   assert.equal(mitarbeiterVerbesserbar(z, 'hanna'), true);
+});
+
+test('Zufallskarten: nur freigeschaltete Karten, höchstes Level nur, wenn alles oben ist', () => {
+  const z = neu();
+  assert.deepEqual(sammelbareKarten(z), [{ art: 'ministry', id: 'bibel' }, { art: 'charakter', id: 'hanna' }]);
+  const gezogen = zufallsKarten(z, 20);
+  assert.equal(gezogen.length, 20);
+  assert.ok(gezogen.every((k) => k.id === 'bibel' || k.id === 'hanna'));
+  z.dauerhaft.karten.bibel.level = bibel.karte.level.length + 1;
+  assert.ok(zufallsKarten(z, 20).every((k) => k.id === 'hanna'), 'Karte auf höchstem Level kommt nicht mehr');
   z.dauerhaft.mitarbeiter.hanna.level = REGELN.mitarbeiterMaxLevel;
-  assert.equal(mitarbeiterVerbesserbar(z, 'hanna'), false, 'höchstes Level');
+  assert.equal(zufallsKarten(z, 4).length, 4, 'alles oben: dann doch');
+  const zusammen = kartenGeben(z, [{ art: 'charakter', id: 'hanna' }, { art: 'ministry', id: 'bibel' }, { art: 'charakter', id: 'hanna' }]);
+  assert.deepEqual(zusammen, [{ art: 'charakter', id: 'hanna', anzahl: 2 }, { art: 'ministry', id: 'bibel', anzahl: 1 }]);
+  assert.equal(kartenSumme(zusammen), 3);
+  assert.equal(z.dauerhaft.mitarbeiter.hanna.anzahl, 2);
+});
+
+test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag)', () => {
+  const holz = truheFuer('holz');
+  assert.deepEqual(TRUHEN[0], { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10 });
+  const z = neu();
+  z.dauerhaft.segen = 9;
+  assert.equal(kannTruheKaufen(z, holz), false);
+  assert.equal(etwasImShop(z), false);
+  assert.equal(truheKaufen(z, holz), null);
+  z.dauerhaft.segen = 25;
+  assert.equal(etwasImShop(z), true);
+  // zufall: erst 5 × Karte, dann Spenden-Wurf
+  const wuerfe = [0, 0, 0.9, 0.9, 0.9, 0.1];
+  const r = truheKaufen(z, holz, () => wuerfe.shift());
+  assert.equal(z.dauerhaft.segen, 15);
+  assert.equal(kartenSumme(r.karten), 5);
+  const erwartet = ertragGesamtProSekunde(z, A(z)) * 600;
+  assert.ok(erwartet > 0);
+  assert.ok(Math.abs(r.spenden - erwartet) < 1e-9);
+  assert.equal(z.lauf.spenden, r.spenden);
+  const ohne = truheKaufen(z, holz, () => 0.99);
+  assert.equal(ohne.spenden, 0, 'Pech: keine Spenden');
+  assert.equal(z.dauerhaft.karten.bibel.anzahl + z.dauerhaft.mitarbeiter.hanna.anzahl, 10);
+});
+
+test('Bonus: mit 25 % Chance eine Karte dieses Ministrys', () => {
+  assert.equal(REGELN.bonusKarteChance, 0.25);
+  const z = neu();
+  z.lauf.spenden = 1e9;
+  const r = stufenKaufen(z, bibel, 'max', () => 0.1);
+  assert.equal(r.boni, 1);
+  assert.equal(r.karten, 1);
+  assert.equal(z.dauerhaft.karten.bibel.anzahl, 1);
+  const r2 = stufenKaufen(z, bibel, 'max', () => 0.5);
+  assert.equal(r2.karten, 0, 'Pech: keine Karte');
+  assert.equal(z.dauerhaft.karten.bibel.anzahl, 1);
 });
 
 test('Mitarbeiter-Level: abwechselnd Ertrag und Tempo', () => {
@@ -346,7 +434,10 @@ test('Prestige: Spenden, Stufen und AUTO weg; Segen, Karten, Mitarbeiter bleiben
   z.lauf.spenden = 1e12;
   assert.equal(prestigeSegen(z), 6);
   const r = prestige(z, MINISTRIES);
-  assert.deepEqual(r, { segen: 6, nummer: 1 });
+  assert.equal(r.segen, 6);
+  assert.equal(r.nummer, 1);
+  assert.equal(kartenSumme(r.karten), REGELN.prestigeKarten, '15 Karten pro Prestige');
+  assert.equal(REGELN.prestigeKarten, 15);
   assert.equal(z.dauerhaft.prestige, 1);
   assert.equal(z.dauerhaft.segen, 9);
   assert.equal(z.lauf.spenden, 0);

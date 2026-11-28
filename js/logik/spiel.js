@@ -1,10 +1,11 @@
-// LOGIK: Zeit laufen lassen, einsammeln, kaufen, bauen, automatisieren, Karten verbessern.
+// LOGIK: Zeit laufen lassen, einsammeln, kaufen, bauen, automatisieren, Karten verbessern, Prestige.
 // Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
 import { ziehen, anzahlPlaetze, aktiveMinistries } from './plaetze.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis } from './formeln.js';
+import { kartenStand, mitKartenAufsteigen, zufallsKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
 export function mitarbeiterLevel(zustand, ministryId) {
@@ -41,6 +42,16 @@ export function spendenProSekunde(zustand, ministries) {
   const summe = liste.reduce((s, e) => s + e.proSek, 0);
   for (const e of liste) e.anteil = summe > 0 ? e.proSek / summe : 0;
   return { summe, liste };
+}
+
+// Ertrag pro Sekunde aller gebauten Ministries, auch ohne AUTO (z. B. für die Spenden in Truhen)
+export function ertragGesamtProSekunde(zustand, ministries) {
+  let summe = 0;
+  for (const m of ministries) {
+    const l = zustand.lauf.ministries[m.id];
+    if (l && l.stufe > 0) summe += ertragProSekunde(m, l.stufe, zustand.dauerhaft.karten[m.id], mitarbeiterLevel(zustand, m.id));
+  }
+  return summe;
 }
 
 // Ist der Durchlauf fertig und wartet aufs Einsammeln?
@@ -116,7 +127,7 @@ export function bauen(zustand, ministry) {
 export function mitarbeiterBekommen(zustand, ministryId) {
   const ma = mitarbeiterFuer(ministryId);
   if (!ma || zustand.dauerhaft.mitarbeiter[ma.id]) return false;
-  zustand.dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel };
+  zustand.dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
   return true;
 }
 
@@ -135,9 +146,10 @@ export function automatisieren(zustand, ministry) {
 }
 
 // ---------- Stufen kaufen ----------
-// anzahl: Zahl oder 'max' (bis zum nächsten Bonus). Jeder Bonus gibt Segen.
-export function stufenKaufen(zustand, ministry, anzahl = 1) {
-  const leer = { gekauft: 0, boni: 0, segen: 0 };
+// anzahl: Zahl oder 'max' (bis zum nächsten Bonus). Jeder Bonus gibt Segen und
+// mit etwas Glück eine Karte dieses Ministrys (ab 0.8.0, Chance in regeln.js).
+export function stufenKaufen(zustand, ministry, anzahl = 1, zufall = Math.random) {
+  const leer = { gekauft: 0, boni: 0, segen: 0, karten: 0 };
   const l = zustand.lauf.ministries[ministry.id];
   if (l.stufe <= 0) return leer;
   const n = anzahl === 'max' ? maxAnzahl(ministry, l.stufe, zustand.lauf.spenden) : anzahl;
@@ -152,7 +164,10 @@ export function stufenKaufen(zustand, ministry, anzahl = 1) {
   const segen = boni * REGELN.segenProBonus;
   zustand.dauerhaft.segen += segen;
   zustand.dauerhaft.zaehler.boni += boni; // für den Erfolg „Boni eingesammelt“
-  return { gekauft: n, boni, segen };
+  let karten = 0;
+  for (let i = 0; i < boni; i++) if (zufall() < REGELN.bonusKarteChance) karten++;
+  if (karten > 0) kartenGeben(zustand, Array.from({ length: karten }, () => ({ art: 'ministry', id: ministry.id })));
+  return { gekauft: n, boni, segen, karten };
 }
 
 // ---------- Karten-Sammlung ----------
@@ -160,50 +175,24 @@ export function ministryKarteFrei(zustand, ministryId) {
   return zustand.dauerhaft.karten[ministryId]?.frei === true;
 }
 
-// ---------- Ministry-Karte: nächstes Level (kostet Segen, bleibt bei Prestige) ----------
-export function karteLevelPreis(ministry, karte) {
-  const naechstes = ministry.karte.level[(karte.level || 1) - 1];
-  return naechstes ? naechstes.kosten : null; // null = höchstes Level
-}
-
+// ---------- Karten: nächstes Level (ab 0.8.0 mit gesammelten Karten, bleibt bei Prestige) ----------
 export function karteAufsteigen(zustand, ministry) {
-  const k = zustand.dauerhaft.karten[ministry.id];
-  const kosten = karteLevelPreis(ministry, k);
-  if (kosten === null || zustand.dauerhaft.segen < kosten) return false;
-  zustand.dauerhaft.segen -= kosten;
-  k.level += 1;
-  return true;
-}
-
-// ---------- Charakter-Karte: nächstes Level (kostet Segen, bleibt bei Prestige) ----------
-export function mitarbeiterLevelPreis(level) {
-  if (level < 1 || level >= REGELN.mitarbeiterMaxLevel) return null;
-  return REGELN.mitarbeiterLevelKosten[level - 1] ?? null;
+  if (!ministryKarteFrei(zustand, ministry.id)) return false;
+  return mitKartenAufsteigen(zustand, 'ministry', ministry.id);
 }
 
 export function mitarbeiterAufsteigen(zustand, mitarbeiterId) {
-  const eintrag = zustand.dauerhaft.mitarbeiter[mitarbeiterId];
-  if (!eintrag) return false;
-  const kosten = mitarbeiterLevelPreis(eintrag.level);
-  if (kosten === null || zustand.dauerhaft.segen < kosten) return false;
-  zustand.dauerhaft.segen -= kosten;
-  eintrag.level += 1;
-  return true;
+  return mitKartenAufsteigen(zustand, 'charakter', mitarbeiterId);
 }
 
-// ---------- Was kann man mit dem aktuellen Segen verbessern? ----------
+// Genug Karten fürs nächste Level?
 export function karteVerbesserbar(zustand, ministry) {
-  const k = zustand.dauerhaft.karten[ministry.id];
-  if (!k || k.frei !== true) return false;
-  const kosten = karteLevelPreis(ministry, k);
-  return kosten !== null && zustand.dauerhaft.segen >= kosten;
+  if (!ministryKarteFrei(zustand, ministry.id)) return false;
+  return kartenStand(zustand, 'ministry', ministry.id)?.voll === true;
 }
 
 export function mitarbeiterVerbesserbar(zustand, mitarbeiterId) {
-  const eintrag = zustand.dauerhaft.mitarbeiter[mitarbeiterId];
-  if (!eintrag) return false;
-  const kosten = mitarbeiterLevelPreis(eintrag.level);
-  return kosten !== null && zustand.dauerhaft.segen >= kosten;
+  return kartenStand(zustand, 'charakter', mitarbeiterId)?.voll === true;
 }
 
 // true, wenn mindestens eine freigeschaltete Karte verbessert werden kann
@@ -229,13 +218,15 @@ export function prestigeSegen(zustand) {
 }
 
 // Neuer Lauf: Spenden, Stufen und AUTO auf 0, Ministries neu gezogen und gemischt.
-// Bleiben: Segen, Karten-Level, Mitarbeiter, Prestige-Zähler. ministries = ganze Sammlung.
+// Bleiben: Segen, Karten-Level, gesammelte Karten, Mitarbeiter, Prestige-Zähler. ministries = ganze Sammlung.
+// Ab 0.8.0 gibt es dazu Karten (REGELN.prestigeKarten), zufällig verteilt.
 export function prestige(zustand, ministries, zufall = Math.random) {
   if (!kannPrestige(zustand)) return null;
   const segen = prestigeSegen(zustand);
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
+  const karten = kartenGeben(zustand, zufallsKarten(zustand, REGELN.prestigeKarten, zufall));
   zustand.lauf = neuerLauf(ministries, ziehen(ministries, anzahlPlaetze(ministries), zufall));
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
-  return { segen, nummer: zustand.dauerhaft.prestige };
+  return { segen, nummer: zustand.dauerhaft.prestige, karten };
 }

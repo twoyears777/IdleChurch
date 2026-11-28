@@ -1,6 +1,6 @@
 // LOGIK: Spielstand auf dem Gerät (localStorage), in zwei Teilen:
 //  1. "lauf":      der aktuelle Durchlauf (Spenden, Stufen). Wird bei einem Prestige zurückgesetzt.
-//  2. "dauerhaft": Segen, Ministry-Karten, Mitarbeiter und Prestige-Zähler. Bleibt bei einem Prestige.
+//  2. "dauerhaft": Segen, Ministry-Karten, Mitarbeiter, gesammelte Karten und Prestige-Zähler. Bleibt bei einem Prestige.
 
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
@@ -15,7 +15,8 @@ const SCHLUESSEL = {
   meldung: 'idlechurch_meldung', // nur kurz, übers Neuladen bei einem Update
 };
 
-export const VERSION = 4;
+// 5 = ab 0.8.0: gesammelte Karten (anzahl) pro Ministry- und Charakter-Karte
+export const VERSION = 5;
 
 // Spielstände bis 0.3.0 hatten diese 5 Ministries fest auf Platz 1–5.
 // Sie bleiben dort, die freien Plätze darüber werden zufällig gefüllt.
@@ -44,7 +45,7 @@ function plaetzePruefen(lauf, ministries) {
 
 export function neuDauerhaft(ministries) {
   const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {} };
-  for (const m of ministries) d.karten[m.id] = { level: 1, frei: false };
+  for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
 
@@ -77,16 +78,21 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
     dauerhaft.karten[m.id] = {
       level: Math.min(Math.max(level, 1), m.karte.level.length + 1),
       frei: k.frei === true || gebaut, // Ministry-Karte freigeschaltet (bleibt bei Prestige)
+      anzahl: Math.floor(zahl(k.anzahl)), // gesammelte Karten fürs nächste Level (ab 0.8.0)
     };
     // Mitarbeiter kommt mit dem Bauen: gebaute Ministries haben ihn immer
     const ma = mitarbeiterFuer(m.id);
     if (ma && gebaut && !dauerhaft.mitarbeiter[ma.id]) {
-      dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel };
+      dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
     }
   }
   for (const id of Object.keys(dauerhaft.mitarbeiter)) {
-    const level = zahl(dauerhaft.mitarbeiter[id] && dauerhaft.mitarbeiter[id].level);
-    dauerhaft.mitarbeiter[id] = { level: Math.min(Math.max(level, 1), REGELN.mitarbeiterMaxLevel) };
+    const alt = dauerhaft.mitarbeiter[id] || {};
+    const level = zahl(alt.level);
+    dauerhaft.mitarbeiter[id] = {
+      level: Math.min(Math.max(level, 1), REGELN.mitarbeiterMaxLevel),
+      anzahl: Math.floor(zahl(alt.anzahl)),
+    };
   }
   // Erfolge (ab 0.5.0): Zähler und eingesammelte Stufen.
   // Alte Spielstände hatten keinen Boni-Zähler: dann zählen die Boni des laufenden Durchlaufs.

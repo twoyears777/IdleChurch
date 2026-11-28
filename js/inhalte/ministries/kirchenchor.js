@@ -7,18 +7,19 @@ export default {
   name: 'Kirchenchor',
   seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
 
-  // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
+  // Ministry-Karte: Level 2, 3, … (steigen mit gesammelten Karten, bleiben bei Prestige).
+  // Wie viele Karten ein Level braucht, steht in js/inhalte/regeln.js → kartenFuerLevel.
   // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×
   karte: {
     level: [
-      { kosten: 6, ertrag: 2 },   // Level 2
-      { kosten: 8, tempo: 0.8 },   // Level 3
-      { kosten: 15, ertrag: 2 },   // Level 4
-      { kosten: 18, tempo: 0.8 },   // Level 5
-      { kosten: 30, ertrag: 3 },   // Level 6
-      { kosten: 45, tempo: 0.75 },   // Level 7
-      { kosten: 75, ertrag: 3 },   // Level 8
-      { kosten: 150, ertrag: 5 },   // Level 9
+      { ertrag: 2 },   // Level 2
+      { tempo: 0.8 },   // Level 3
+      { ertrag: 2 },   // Level 4
+      { tempo: 0.8 },   // Level 5
+      { ertrag: 3 },   // Level 6
+      { tempo: 0.75 },   // Level 7
+      { ertrag: 3 },   // Level 8
+      { ertrag: 5 },   // Level 9
     ],
   },
 };

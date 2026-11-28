@@ -17,8 +17,17 @@ export const REGELN = {
   mitarbeiterMaxLevel: 10,
   mitarbeiterErtragFaktor: 1.5,   // Spenden pro Durchlauf ×1,5
   mitarbeiterTempoFaktor: 0.9,    // Durchlauf dauert ×0,9
-  // Segen-Preis für Level 2, 3, … 10 eines Mitarbeiters
-  mitarbeiterLevelKosten: [2, 3, 5, 8, 12, 18, 25, 35, 50],
+
+  // Karten-Level (ab 0.8.0): Ein Level steigt nicht mehr mit Segen, sondern mit gesammelten Karten derselben Art.
+  // Gilt für Ministry- und Charakter-Karten. Eintrag 1 = Karten für Level 2, Eintrag 2 = für Level 3 …
+  // Überzählige Karten zählen fürs nächste Level. (Entscheidung Lukas, 28.11.2026)
+  kartenFuerLevel: [5, 8, 12, 16, 20, 25, 30, 40, 50],
+
+  // Karten pro Prestige, zufällig auf die freigeschalteten Karten verteilt (Entscheidung Lukas, 28.11.2026).
+  prestigeKarten: 15,
+
+  // Chance pro Bonus auf 1 Karte des Ministrys, das den Bonus erreicht (Vorschlag Claude: 25 %).
+  bonusKarteChance: 0.25,
 
   // Prestige: geht, sobald man mehr Spenden auf dem Konto hat, als das Bauen des
   // höchsten Platzes kostet. Spenden, Stufen und AUTO werden zurückgesetzt, danach werden
