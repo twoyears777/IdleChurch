@@ -1,8 +1,9 @@
 // ANSICHT: die Spielwelt zum Hochscrollen – setzt Inhalte, Design und Logik zusammen.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../inhalte/texte.js';
+import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
@@ -210,11 +211,14 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       continue;
     }
 
-    // Fortschritt
+    // Fortschritt. Sehr schnelle Ministries: Ring voll und leuchtend statt laufend (ab 0.7.0)
     const d = dauer(zustand, m);
-    const anteil = Math.min(1, l.fortschritt / d);
-    a.ringVg.style.strokeDashoffset = String(RING * (1 - anteil));
     const istBereit = bereit(zustand, m);
+    const leuchtet = d < REGELN.ringLeuchtenUnterSek;
+    const anteil = leuchtet ? 1 : Math.min(1, l.fortschritt / d);
+    const offset = String(RING * (1 - anteil));
+    if (a.ringOffset !== offset) { a.ringOffset = offset; a.ringVg.style.strokeDashoffset = offset; }
+    a.ring.classList.toggle('leuchtet', leuchtet && !istBereit);
     a.ring.classList.toggle('bereit', istBereit);
     a.blase.hidden = !istBereit;
     a.autoMarke.hidden = !l.automatisch;
@@ -248,4 +252,16 @@ export function fliegen(ansichten, id, text, klasse = '') {
   f.textContent = text;
   a.box.appendChild(f);
   setTimeout(() => f.remove(), 1300);
+}
+
+// Automatische Auszahlung als fliegende Zahl. Schnelle Ministries zahlen viele Male pro Sekunde aus:
+// dann wird zusammengezählt und höchstens alle ANIMATION.flugAbstandMs eine Zahl gezeigt (ab 0.7.0).
+export function auszahlungFliegen(ansichten, id, betrag, jetzt) {
+  const a = ansichten.get(id);
+  if (!a) return;
+  a.flugSumme = (a.flugSumme || 0) + betrag;
+  if (jetzt - (a.flugZuletzt ?? -Infinity) < ANIMATION.flugAbstandMs) return;
+  a.flugZuletzt = jetzt;
+  fliegen(ansichten, id, '+' + zahl(a.flugSumme));
+  a.flugSumme = 0;
 }

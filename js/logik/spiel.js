@@ -7,6 +7,12 @@ import { ziehen, anzahlPlaetze, aktiveMinistries } from './plaetze.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis } from './formeln.js';
 
 // ---------- Hilfen ----------
+// Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
+function gutschreiben(zustand, betrag) {
+  const neu = zustand.lauf.spenden + betrag;
+  zustand.lauf.spenden = Number.isFinite(neu) ? neu : Number.MAX_VALUE;
+}
+
 export function mitarbeiterLevel(zustand, ministryId) {
   const ma = mitarbeiterFuer(ministryId);
   if (!ma) return 0;
@@ -72,7 +78,7 @@ export function zeitVergeht(zustand, ministries, sek) {
     verdient += betrag;
     ausgezahlt.push({ id: m.id, betrag });
   }
-  zustand.lauf.spenden += verdient;
+  gutschreiben(zustand, verdient);
   return { verdient, ausgezahlt };
 }
 
@@ -95,7 +101,7 @@ export function meldungZeigen(verdient, sek) {
 export function einsammeln(zustand, ministry) {
   if (!bereit(zustand, ministry)) return 0;
   const betrag = ertrag(zustand, ministry);
-  zustand.lauf.spenden += betrag;
+  gutschreiben(zustand, betrag);
   zustand.lauf.ministries[ministry.id].fortschritt = 0;
   return betrag;
 }

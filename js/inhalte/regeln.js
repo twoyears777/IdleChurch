@@ -12,11 +12,11 @@ export const REGELN = {
   segenProBonus: 1,
 
   // Mitarbeiter-Level: ab Level 2 gibt jedes Level abwechselnd
-  // mehr Ertrag (gerade Level) und mehr Tempo (ungerade Level).
+  // mehr Ertrag (gerade Level) und mehr Geschwindigkeit (ungerade Level).
   mitarbeiterStartLevel: 1,
   mitarbeiterMaxLevel: 10,
   mitarbeiterErtragFaktor: 1.5,   // Spenden pro Durchlauf ×1,5
-  mitarbeiterTempoFaktor: 0.9,    // Durchlauf dauert ×0,9
+  mitarbeiterGeschwindigkeitFaktor: 2, // doppelt so schnell (Wunsch Lukas, 28.11.2026; vorher Dauer ×0,9)
   // Segen-Preis für Level 2, 3, … 10 eines Mitarbeiters
   mitarbeiterLevelKosten: [2, 3, 5, 8, 12, 18, 25, 35, 50],
 
@@ -33,8 +33,16 @@ export const REGELN = {
   // Kürzer weg: keine Meldung, die Spenden kommen trotzdem dazu.
   offlineMeldungAbSekunden: 60,
 
+  // Ring über dem Ministry (ab 0.7.0, Wunsch Lukas): Ist ein Durchlauf kürzer als so viele
+  // Sekunden, läuft der Ring nicht mehr, sondern leuchtet nur noch (Vorschlag Claude: 0,5 s,
+  // darunter würde er nur noch flackern). Aussehen in design/ (--ring-leuchten).
+  ringLeuchtenUnterSek: 0.5,
+
   // Alle wie viele Sekunden automatisch gespeichert wird.
   speichernAlleSek: 5,
+  // Alle wie viele Sekunden zusätzlich eine Sicherungskopie geschrieben wird (ab 0.7.0).
+  // Ist der Spielstand einmal kaputt, wird sie beim Start genommen.
+  sicherungAlleSek: 60,
 
   // Seltenheitsstufen der Karten, von gewöhnlich aufwärts. Jede Karte trägt ihre Stufe
   // in ihrer Datei (seltenheit: '…'). Namen in texte.js, Aussehen in design/aussehen.js.

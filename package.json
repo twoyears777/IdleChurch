@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "sim": "node werkzeuge/simulation.mjs"
+    "sim": "node werkzeuge/simulation.mjs",
+    "dateien": "node werkzeuge/dateiliste.mjs"
   }
 }

@@ -25,11 +25,6 @@ export function faktor(wert) {
   return (Math.round(wert * 100) / 100).toString().replace('.', ',');
 }
 
-export function sekunden(sek) {
-  if (sek < 60) return sek.toFixed(1).replace('.', ',') + ' s';
-  return dauer(sek);
-}
-
 export function dauer(sek) {
   sek = Math.max(0, Math.round(sek));
   const h = Math.floor(sek / 3600);

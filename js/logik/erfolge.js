@@ -64,8 +64,3 @@ export function erfolgEinsammeln(zustand, erfolgId) {
 export function etwasEinsammelbar(zustand) {
   return alleErfolgStaende(zustand).some((s) => s.offen > 0);
 }
-
-// Summe aller erreichten Stufen (auch Sammler-Rang) – zum Erkennen neuer Erfolge
-export function erreichtGesamt(zustand) {
-  return alleErfolgStaende(zustand).reduce((s, e) => s + e.erreicht, 0);
-}

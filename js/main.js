@@ -9,7 +9,7 @@ import {
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
-import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
+import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
@@ -116,18 +116,29 @@ let letzte = performance.now();
 let seitKarte = 0;
 let seitSpeichern = 0;
 
+// Die nächste Runde wird zuerst angemeldet: Geht in einem Bild etwas schief, läuft das Spiel
+// trotzdem weiter (vorher blieb es stehen). Der Fehler steht einmal in der Konsole.
+let fehlerGemeldet = false;
 function schleife(jetzt) {
-  const dt = Math.min((jetzt - letzte) / 1000, 1); // größere Lücken holt zurueck() nach
+  requestAnimationFrame(schleife);
+  try {
+    schritt(jetzt);
+  } catch (fehler) {
+    letzte = jetzt;
+    if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
+  }
+}
+function schritt(jetzt) {
+  const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
   const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt);
-  for (const a of ausgezahlt) fliegen(ansichten, a.id, '+' + zahl(a.betrag));
+  for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   anzeigen();
 
   seitKarte += dt;
   if (seitKarte > 0.25) { seitKarte = 0; kartenAktualisieren(zustand); erfolgePruefen(); }
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
-  requestAnimationFrame(schleife);
 }
 requestAnimationFrame(schleife);
 

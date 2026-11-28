@@ -160,9 +160,15 @@ export const SYMBOLE = {
   ],
 };
 
+// Bewegung in der Spielwelt
+export const ANIMATION = {
+  // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
+  flugAbstandMs: 450,
+};
+
 // Aufteilung der Karte (in px)
 export const KARTE_MASSE = {
-  platzProMinistry: 330,
+  platzProMinistry: 270,  // senkrechter Abstand der Ministries (0.7.0: von 330 enger zusammen, Wunsch Lukas)
   obenFrei: 150,
   untenFrei: 30,
   randAbstand: 0.04,     // Abstand der Gebäude vom Rand (Anteil der Breite)

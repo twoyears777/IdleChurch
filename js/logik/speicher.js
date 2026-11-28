@@ -13,6 +13,7 @@ const SCHLUESSEL = {
   dauerhaft: 'idlechurch_dauerhaft',
   zuletzt: 'idlechurch_zuletzt',
   meldung: 'idlechurch_meldung', // nur kurz, übers Neuladen bei einem Update
+  sicherung: 'idlechurch_sicherung', // Sicherungskopie des letzten guten Spielstands (ab 0.7.0)
 };
 
 export const VERSION = 4;
@@ -48,7 +49,9 @@ export function neuDauerhaft(ministries) {
   return d;
 }
 
+// Gültige Zahl ≥ 0. Unendlich wird zur größten Zahl (ab 0.7.0; vorher wurde daraus 0 und alles war weg).
 function zahl(wert) {
+  if (wert === Infinity) return Number.MAX_VALUE;
   return typeof wert === 'number' && Number.isFinite(wert) && wert >= 0 ? wert : 0;
 }
 
@@ -103,36 +106,70 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.version = VERSION;
 }
 
-function lesen(speicher, schluessel) {
-  try {
-    const roh = speicher.getItem(schluessel);
-    return roh ? JSON.parse(roh) : null;
-  } catch {
-    return null;
-  }
+// Liest einen Eintrag. Ergebnis: { wert } oder { kaputt: true } (da, aber nicht lesbar) oder null (leer).
+function roh(speicher, schluessel) {
+  let text;
+  try { text = speicher.getItem(schluessel); } catch { return null; }
+  if (!text) return null;
+  try { return { wert: JSON.parse(text) }; } catch { return { kaputt: true }; }
 }
 
+function lesen(speicher, schluessel) {
+  const r = roh(speicher, schluessel);
+  return r && !r.kaputt ? r.wert : null;
+}
+
+const istObjekt = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
+
+// true = geschrieben, false = Speicher voll oder gesperrt (Spiel läuft trotzdem weiter)
 function schreiben(speicher, schluessel, wert) {
   try {
     speicher.setItem(schluessel, JSON.stringify(wert));
+    return true;
   } catch {
-    // Speicher voll oder gesperrt: Spiel läuft trotzdem weiter
+    return false;
   }
 }
 
+// Ist ein Teil des Spielstands kaputt (nicht lesbar oder kein Objekt), wird die Sicherungskopie
+// genommen statt neu anzufangen (ab 0.7.0). wiederhergestellt = true, wenn das passiert ist.
 export function laden(ministries, speicher = globalThis.localStorage) {
-  const lauf = lesen(speicher, SCHLUESSEL.lauf) || neuerLauf(ministries);
-  const dauerhaft = lesen(speicher, SCHLUESSEL.dauerhaft) || neuDauerhaft(ministries);
+  const l = roh(speicher, SCHLUESSEL.lauf);
+  const d = roh(speicher, SCHLUESSEL.dauerhaft);
+  const kaputt = (r) => r && (r.kaputt || !istObjekt(r.wert));
+  let lauf = l && !kaputt(l) ? l.wert : null;
+  let dauerhaft = d && !kaputt(d) ? d.wert : null;
+  let zuletzt = Number(lesen(speicher, SCHLUESSEL.zuletzt)) || null;
+  let wiederhergestellt = false;
+  if (kaputt(l) || kaputt(d) || (!dauerhaft && lauf)) {
+    const s = lesen(speicher, SCHLUESSEL.sicherung);
+    if (istObjekt(s) && istObjekt(s.dauerhaft)) {
+      if (!lauf || kaputt(l)) lauf = istObjekt(s.lauf) ? s.lauf : null;
+      if (!dauerhaft || kaputt(d)) dauerhaft = s.dauerhaft;
+      zuletzt = zuletzt || Number(s.zuletzt) || null;
+      wiederhergestellt = true;
+    }
+  }
+  lauf = lauf || neuerLauf(ministries);
+  dauerhaft = dauerhaft || neuDauerhaft(ministries);
   ergaenzen(lauf, dauerhaft, ministries);
-  const zuletzt = Number(lesen(speicher, SCHLUESSEL.zuletzt)) || null;
-  return { lauf, dauerhaft, zuletzt };
+  return { lauf, dauerhaft, zuletzt, wiederhergestellt };
 }
 
+// Sicherungskopie höchstens alle REGELN.sicherungAlleSek (und beim ersten Speichern nach dem Start)
+const letzteSicherung = new WeakMap(); // pro Speicher (in den Tests gibt es mehrere)
 export function speichern(zustand, jetzt, speicher = globalThis.localStorage) {
-  schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf);
-  schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft);
-  schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
+  const ok = schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf)
+    & schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft)
+    & schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
   zustand.zuletzt = jetzt;
+  const zuletztGesichert = letzteSicherung.get(speicher) ?? -Infinity;
+  if (ok && speicher && Math.abs(jetzt - zuletztGesichert) >= REGELN.sicherungAlleSek * 1000) {
+    if (schreiben(speicher, SCHLUESSEL.sicherung, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: jetzt })) {
+      letzteSicherung.set(speicher, jetzt);
+    }
+  }
+  return !!ok;
 }
 
 // Meldung "Willkommen zurück" übers Neuladen bei einem Update retten.

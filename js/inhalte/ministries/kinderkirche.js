@@ -8,15 +8,15 @@ export default {
   seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
 
   // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
-  // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×
+  // ertrag = Spenden pro Durchlauf ×, geschwindigkeit = Durchläufe pro Zeit × (×2 = doppelt so schnell)
   karte: {
     level: [
       { kosten: 6, ertrag: 2 },   // Level 2
-      { kosten: 8, tempo: 0.8 },   // Level 3
+      { kosten: 8, geschwindigkeit: 2 },   // Level 3
       { kosten: 15, ertrag: 2 },   // Level 4
-      { kosten: 18, tempo: 0.8 },   // Level 5
+      { kosten: 18, geschwindigkeit: 2 },   // Level 5
       { kosten: 30, ertrag: 3 },   // Level 6
-      { kosten: 45, tempo: 0.75 },   // Level 7
+      { kosten: 45, geschwindigkeit: 2 },   // Level 7
       { kosten: 75, ertrag: 3 },   // Level 8
       { kosten: 150, ertrag: 5 },   // Level 9
     ],

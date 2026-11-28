@@ -5,7 +5,8 @@ Fehlt eine Datei, zeigt das Spiel automatisch den Platzhalter (Emoji oder Zeichn
 Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 
 ## Für alle Bilder
-- PNG mit **transparentem Hintergrund** (kein Schwarz oder Weiß dahinter)
+- PNG oder WebP mit **transparentem Hintergrund** (kein Schwarz oder Weiß dahinter). Ab 0.7.0 sind die Bilder im Spiel WebP (kleiner, lädt schneller); der Dateiname in `design/assets.js` zählt.
+- Nach neuen oder umbenannten Bildern `npm run dateien` ausführen (Liste für den Zwischenspeicher der App). Vergisst man es, lädt die App das Bild trotzdem, nur nicht vorab.
 - Rundherum etwa 6 % Rand frei lassen
 - Stil: handgezeichnet, Umrisse Dunkelbraun `#3a2a1e`
 - Farben: Senfgelb `#f2c14e`, Salbeigrün `#8fb87a`, Terrakotta `#d9824f`, Altrosa `#c96f73`, Creme `#fffaf0`
@@ -14,16 +15,16 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 
 | Platz | Datei | Maße |
 |---|---|---|
-| Leiste: Karten | `ui/leiste-karten.png` ✅ | 192 × 192 |
-| Leiste: Shop | `ui/leiste-shop.png` ✅ | 192 × 192 |
-| Leiste: Erfolge | `ui/leiste-erfolge.png` ✅ | 192 × 192 |
-| Leiste: Einstellungen | `ui/leiste-einstellungen.png` ✅ | 192 × 192 |
+| Leiste: Karten | `ui/leiste-karten.webp` ✅ | 192 × 192, WebP mit Transparenz |
+| Leiste: Shop | `ui/leiste-shop.webp` ✅ | 192 × 192, WebP mit Transparenz |
+| Leiste: Erfolge | `ui/leiste-erfolge.webp` ✅ | 192 × 192, WebP mit Transparenz |
+| Leiste: Einstellungen | `ui/leiste-einstellungen.webp` ✅ | 192 × 192, WebP mit Transparenz |
 | Ministry-Symbol (Ring, Karte) | `ministries/<id>/symbol.png` | 192 × 192 |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 8 aus Canva) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
 | Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; steht ab 0.6.0-5 außerdem als ganze Figur neben ihrem Gebäude in der Spielwelt (Höhe `--figur-hoehe` in `design/thema.css`) |
 | Karten-Hintergrund pro Ministry | `ministries/<id>/hintergrund.webp` ✅ (alle 8 aus Canva) | 720 × 576, **ohne** Transparenz. Bildfenster der Ministry-Karte (Gebäude davor) und der Charakter-Karte (Figur davor); wird mittig zugeschnitten, Mitte unten ruhig lassen |
-| Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.png` ✅ (aus Canva) | 756 × 1285, Ecken transparent |
-| Kartenrahmen Ministry, Gewöhnlich | `karten/ministry-gewoehnlich.png` ✅ (vorerst Kopie des Charakter-Rahmens) | 756 × 1285, Ecken transparent |
+| Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.webp` ✅ (aus Canva) | 756 × 1285, Ecken transparent, WebP |
+| Kartenrahmen Ministry, Gewöhnlich | `karten/ministry-gewoehnlich.webp` ✅ (vorerst Kopie des Charakter-Rahmens) | 756 × 1285, Ecken transparent, WebP |
 | Spielwelt: Hintergrund | `welt/hintergrund.webp` ✅ (aus Canva) | 880 × 5820, **ohne** Transparenz (ganze Fläche), Mitte ruhig lassen |
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird auf 160 × 160 px pro Kachel gezeigt |
 | Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
@@ -41,7 +42,7 @@ Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `
 ## Kartenrahmen (ab 0.5.0)
 Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, Typ, Effekt und Nummer schreibt das Spiel selbst darauf.
 Welche Kartenart und Seltenheit einen Bild-Rahmen hat, steht in `design/aussehen.js` → `KARTEN_RAHMEN`;
-die Lage der Felder in `design/elemente.css` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.png` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
+die Lage der Felder in `design/elemente.css` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.webp` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
 Hinweis Hintergrund: Die Spielwelt ist 390–440 px breit und bei 7 Plätzen 2.910 px hoch (doppelt so groß angelegt für scharfe Darstellung). Das Bild wird unten bündig eingepasst; bei 390 px fallen links und rechts je ca. 25 px weg. Canva-Design: „Idle Church – Hintergrund Spielwelt (880 × 5820)“ im Canva-Ordner „Idle Church – Karten“. Als WebP exportieren (oder JPG und umbenennen lassen).
 
 ## Weg (ab 0.6.0)

@@ -9,11 +9,12 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, ka
 import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
-import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni, levelRahmen } from '../logik/formeln.js';
-import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
+import { ertragProSekunde, mitarbeiterBoni, kartenBoni, levelRahmen, geschwindigkeit } from '../logik/formeln.js';
+import { ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
   karteVerbesserbar, mitarbeiterVerbesserbar, kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
-import { zahl, sekunden, faktor, esc } from './format.js';
+import { zahl, faktor, esc } from './format.js';
+import { htmlAbgleichen } from './abgleich.js';
 
 let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
@@ -283,7 +284,7 @@ function levelZeile(naechstesLevel, bringt, kosten, segen) {
   }
   const teile = [];
   if (bringt.ertrag && bringt.ertrag !== 1) teile.push(L.ertrag(faktor(bringt.ertrag)));
-  if (bringt.tempo && bringt.tempo !== 1) teile.push(L.tempo(faktor(bringt.tempo)));
+  if (bringt.geschwindigkeit && bringt.geschwindigkeit !== 1) teile.push(L.geschwindigkeit(faktor(bringt.geschwindigkeit)));
   const symbol = bringt.ertrag && bringt.ertrag !== 1 ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile"><span class="z-symbol">${symbol}</span>
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
@@ -302,9 +303,6 @@ function ministryHtml(m, zustand) {
   const l = zustand.lauf.ministries[m.id] || { stufe: 0, automatisch: false };
   const k = zustand.dauerhaft.karten[m.id];
   const stufe = Math.max(l.stufe, 1);
-  const naechster = naechsterBonus(l.stufe);
-  const vorher = vorherigerBonus(l.stufe);
-  const anteil = Math.max(0, Math.min(1, (l.stufe - vorher) / (naechster - vorher)));
   const maLevel = mitarbeiterLevel(zustand, m.id);
   const ma = mitarbeiterFuer(m.id);
 
@@ -326,20 +324,19 @@ function ministryHtml(m, zustand) {
   const kb = kartenBoni(m, kLevel);
   const boniTeile = [];
   if (kb.ertrag !== 1) boniTeile.push(TEXTE.level.ertrag(faktor(kb.ertrag)));
-  if (kb.tempo !== 1) boniTeile.push(TEXTE.level.tempo(faktor(kb.tempo)));
+  if (kb.geschwindigkeit !== 1) boniTeile.push(TEXTE.level.geschwindigkeit(faktor(kb.geschwindigkeit)));
+  // Ab 0.7.0 ohne Stufe auf der Karte (Wunsch Lukas): die Stufe steht nur in der Spielwelt.
   let effekte = imLauf
     ? effekt(SYMBOLE.spenden, T.spendenProDurchlauf, '', `${zahl(ertrag(zustand, m, stufe))}`)
-      + effekt(SYMBOLE.tempo, T.dauer, '', sekunden(dauer(zustand, m)))
+      + effekt(SYMBOLE.tempo, T.geschwindigkeit, '', esc(T.faktor(faktor(geschwindigkeit(m, k, maLevel)))))
       + effekt(SYMBOLE.ertrag, T.proSekunde, '', `${zahl(ertragProSekunde(m, stufe, k, maLevel))}`)
-      + effekt(SYMBOLE.level, T.naechsterBonus, T.naechsterBonusWert(naechster), '',
-        `<div class="balken"><div style="width:${Math.round(anteil * 100)}%"></div></div>`)
     : '';
   effekte += effekt(SYMBOLE.karten, TEXTE.tcg.kartenBonus, boniTeile.length ? boniTeile.join(' · ') : TEXTE.tcg.keinKartenBonus, '');
   const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
   // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Ministry ·“
   const artText = mitRahmen ? '' : `${esc(TEXTE.tcg.ministry)} · `;
   const typ = imLauf
-    ? `${artText}${esc(T.ministryNr(m.nr, anzahlPlaetze()))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}`
+    ? `${artText}${esc(T.ministryNr(m.nr, anzahlPlaetze()))}${l.stufe > 0 ? '' : ` · ${esc(TEXTE.welt.nochNichtGebaut)}`}`
     : `${artText}${esc(T.nichtImLauf)}`;
   const karte = tcgKarte({
     art: TEXTE.tcg.ministry, klasse: 'tcg-ministry', name: m.name, level: kLevel,
@@ -369,12 +366,12 @@ function charakterHtml(ma, zustand) {
   const level = mitarbeiterLevel(zustand, ma.ministry) || REGELN.mitarbeiterStartLevel;
   const jetzt = mitarbeiterBoni(level);
   const naechstes = level < REGELN.mitarbeiterMaxLevel ? mitarbeiterBoni(level + 1) : null;
-  const bringt = naechstes ? { ertrag: naechstes.ertrag / jetzt.ertrag, tempo: naechstes.tempo / jetzt.tempo } : null;
+  const bringt = naechstes ? { ertrag: naechstes.ertrag / jetzt.ertrag, geschwindigkeit: naechstes.geschwindigkeit / jetzt.geschwindigkeit } : null;
   const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
     + levelZeile(level + 1, bringt, mitarbeiterLevelPreis(level), zustand.dauerhaft.segen);
   const mitRahmen = !!kartenRahmen('charakter', ma.seltenheit || 'gewoehnlich');
   const effekte = effekt(SYMBOLE.ertrag, T.ertrag, '', esc(T.faktor(faktor(jetzt.ertrag))))
-    + effekt(SYMBOLE.tempo, T.tempo, '', esc(T.faktor(faktor(jetzt.tempo))));
+    + effekt(SYMBOLE.tempo, T.geschwindigkeit, '', esc(T.faktor(faktor(jetzt.geschwindigkeit))));
   const karte = tcgKarte({
     art: TEXTE.tcg.mitarbeiter, klasse: 'tcg-charakter', name: ma.name, level,
     bildHtml: mitRahmen ? kartenBildCharakter(ma.id, ma.ministry) : `<span class="tcg-emoji">${a.bild}</span>`,
@@ -398,6 +395,7 @@ export function kartenAktualisieren(zustand) {
           : sammlungHtml(zustand);
   if (html !== offen.html) {
     offen.html = html;
-    offen.blatt.innerHTML = html;
+    // nur Unterschiede übernehmen, damit Bilder nicht ständig neu geladen werden (ab 0.7.0)
+    htmlAbgleichen(offen.blatt, html);
   }
 }

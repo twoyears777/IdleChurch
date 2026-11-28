@@ -71,6 +71,9 @@ button.waehrung:active { transform: translateY(2px); }
 .ring .ring-hg { fill: none; stroke: var(--balken-hg); stroke-width: 6; }
 .ring .ring-vg { fill: none; stroke: var(--gruen); stroke-width: 6; stroke-linecap: round; }
 .ring.bereit { animation: huepfen .8s ease-in-out infinite; }
+/* Sehr schnell (Durchlauf unter REGELN.ringLeuchtenUnterSek): voller, leuchtender Ring ohne Bewegung */
+.ring.leuchtet { box-shadow: var(--schatten), 0 0 10px 3px var(--ring-leuchten-schein); }
+.ring.leuchtet .ring-vg { stroke: var(--ring-leuchten); filter: drop-shadow(0 0 3px var(--ring-leuchten-schein)); }
 .ring.bereit .ring-vg { stroke: var(--akzent); }
 .ring .blase {
   position: absolute; top: -22px; left: 50%; transform: translateX(-50%);

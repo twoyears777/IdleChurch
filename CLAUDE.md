@@ -14,7 +14,7 @@ Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/a
 1. Eigener Zweig pro Version (z. B. `v0.2.0`). Nie direkt auf `main`.
 2. Bauen, `npm test` (alle Tests grün), im iPhone-Format (390 px) im Browser prüfen.
 3. Bei Balancing-Änderungen `npm run sim` und Zeiten berichten.
-4. `version.json` hochzählen – sonst holt sich die Homebildschirm-App das Update nicht.
+4. `version.json` hochzählen – sonst holt sich die Homebildschirm-App das Update nicht. Nach neuen/umbenannten Dateien `npm run dateien` (Liste für den Zwischenspeicher, ein Test prüft sie).
 5. Release-Plan in Google Drive pflegen: Ordner „Idle Church – Release-Pläne“, ein Dokument pro Version „Idle Church – Release-Plan X.Y.Z“ (Abschnitte mit UMSETZUNG / GEPRÜFT / OFFEN, Stand mit Datum).
 6. Vorschau für Lukas schicken. Erst bei „veröffentlichen“ / „live“ den Zweig per Fast-Forward auf `main` bringen.
 
@@ -25,8 +25,9 @@ Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/a
 - `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG), `assets.js` (Plätze der Bilder).
 - `assets/` – Bilder von Lukas. Fester Dateiname pro Platz (siehe `assets/LIES-MICH.md`); fehlt eine Datei, zeigt das Spiel den Platzhalter. Stil ab 0.2.0: gemütlich, handgezeichnet.
 - `js/ansicht/` – setzt nur zusammen, keine eigenen Texte/Farben/Werte.
-- `js/main.js`, `js/system/update.js`, `sw.js` – Start, Spielschleife, Updates (Service Worker + version.json).
+- `js/main.js`, `js/system/update.js`, `sw.js` – Start, Spielschleife, Updates. Ab 0.7.0: Zwischenspeicher pro Version (`idlechurch-<version>`, Dateien aus `dateien.json`), nur `version.json` geht immer ins Netz.
+- Offene Fenster werden ab 0.7.0 nicht mehr per innerHTML neu gebaut, sondern abgeglichen (`js/ansicht/abgleich.js`), damit Bilder nicht neu laden.
 
 ## Technik-Hinweise
-- Spielstand: localStorage in zwei Teilen – `idlechurch_lauf` (wird bei Prestige zurückgesetzt) und `idlechurch_dauerhaft` (Segen, Ministry-Karten, Mitarbeiter, Prestige-Zähler). Alte Spielstände in `speicher.js` → `ergaenzen()` weiter lesbar halten.
+- Spielstand: localStorage in zwei Teilen (+ Sicherungskopie `idlechurch_sicherung` ab 0.7.0) – `idlechurch_lauf` (wird bei Prestige zurückgesetzt) und `idlechurch_dauerhaft` (Segen, Ministry-Karten, Mitarbeiter, Prestige-Zähler). Alte Spielstände in `speicher.js` → `ergaenzen()` weiter lesbar halten.
 - GitHub-Einstellungen (Pages, Repo anlegen) sind über die API aus der Sitzung gesperrt – Lukas macht das in Safari.

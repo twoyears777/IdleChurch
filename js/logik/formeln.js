@@ -36,36 +36,40 @@ export function vorherigerBonus(stufe) {
 }
 
 // ---------- Mitarbeiter-Level ----------
-// level 0 = kein Mitarbeiter. Ab Level 2: gerade Level = Ertrag, ungerade = Tempo.
+// level 0 = kein Mitarbeiter. Ab Level 2: gerade Level = Ertrag, ungerade = Geschwindigkeit.
+// geschwindigkeit = Durchläufe pro Zeit (×2 = doppelt so schnell, ab 0.7.0; vorher Dauer ×0,9)
 export function mitarbeiterBoni(level) {
   let ertrag = 1;
-  let tempo = 1;
+  let geschwindigkeit = 1;
   const bis = Math.min(level || 0, REGELN.mitarbeiterMaxLevel);
   for (let l = 2; l <= bis; l++) {
     if (l % 2 === 0) ertrag *= REGELN.mitarbeiterErtragFaktor;
-    else tempo *= REGELN.mitarbeiterTempoFaktor;
+    else geschwindigkeit *= REGELN.mitarbeiterGeschwindigkeitFaktor;
   }
-  return { ertrag, tempo };
+  return { ertrag, geschwindigkeit };
 }
 
 // ---------- Ministry-Karten-Level (bleiben bei Prestige) ----------
 // kartenLevel 1 = Grundwert, jedes weitere Level aus ministry.karte.level
 export function kartenBoni(ministry, kartenLevel) {
   let ertrag = 1;
-  let tempo = 1;
+  let geschwindigkeit = 1;
   const stufen = ministry.karte.level;
   for (let i = 0; i < (kartenLevel || 1) - 1 && i < stufen.length; i++) {
     if (stufen[i].ertrag) ertrag *= stufen[i].ertrag;
-    if (stufen[i].tempo) tempo *= stufen[i].tempo;
+    if (stufen[i].geschwindigkeit) geschwindigkeit *= stufen[i].geschwindigkeit;
   }
-  return { ertrag, tempo };
+  return { ertrag, geschwindigkeit };
+}
+
+// Gesamte Geschwindigkeit eines Ministrys (Karte × Mitarbeiter), 1 = Grundwert
+export function geschwindigkeit(ministry, karte, maLevel = 0) {
+  return kartenBoni(ministry, karte.level).geschwindigkeit * mitarbeiterBoni(maLevel).geschwindigkeit;
 }
 
 // karte = { level }, maLevel = Level des Mitarbeiters (0 = keiner)
 export function durchlaufDauer(ministry, karte, maLevel = 0) {
-  return ministry.durchlaufSek
-    * kartenBoni(ministry, karte.level).tempo
-    * mitarbeiterBoni(maLevel).tempo;
+  return ministry.durchlaufSek / geschwindigkeit(ministry, karte, maLevel);
 }
 
 export function ertragProDurchlauf(ministry, stufe, karte, maLevel = 0) {
@@ -99,6 +103,10 @@ export function bezahlbar(ministry, stufe, spenden) {
 }
 
 // MAX: so viele wie bezahlbar, aber höchstens bis zum nächsten Bonus.
+// Reicht das Geld bis zum Bonus, wird gar nicht erst weiter gerechnet (ab 0.7.0: bei riesigen
+// Kontoständen lief die Suche in bezahlbar() vorher in jedem Bild tausende Schritte).
 export function maxAnzahl(ministry, stufe, spenden) {
-  return Math.min(bezahlbar(ministry, stufe, spenden), naechsterBonus(stufe) - stufe);
+  const bisBonus = naechsterBonus(stufe) - stufe;
+  if (preis(ministry, stufe, bisBonus) <= spenden) return bisBonus;
+  return Math.min(bezahlbar(ministry, stufe, spenden), bisBonus);
 }

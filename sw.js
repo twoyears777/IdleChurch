@@ -1,37 +1,129 @@
-// ARCHITEKTUR: Service Worker für die Homebildschirm-App.
-// Strategie "erst Netz, dann Speicher": Online gibt es immer die neuesten Dateien
-// (Updates kommen automatisch), offline spielt die App aus dem Zwischenspeicher.
-const SPEICHER = 'idlechurch-v1';
+// ARCHITEKTUR: Service Worker für die Homebildschirm-App (ab 0.7.0 mit Zwischenspeicher pro Version).
+//
+// Vorher: Jede Datei (auch jedes Bild) wurde bei jedem Start zuerst im Netz nachgefragt. Das hat das
+// Öffnen und die Karten-Bilder spürbar verlangsamt.
+// Jetzt:
+//  - Alle Dateien einer Version liegen in einem eigenen Speicher „idlechurch-<version>“ und kommen
+//    sofort von dort (auch offline). Die Liste steht in dateien.json (npm run dateien).
+//  - Nur version.json wird immer im Netz gefragt. Ist sie neu, lädt der Service Worker die neue
+//    Version komplett in einen neuen Speicher und schaltet erst dann um. So gibt es nie eine Mischung
+//    aus alten und neuen Dateien. Danach wird der alte Speicher gelöscht.
+//  - Fehlt eine Datei (z. B. ein Platzhalter-Bild), merkt sich der Speicher das für diese Version.
+//    Sie wird dann nicht bei jedem Start erneut angefragt.
+// Die Seite (js/system/update.js) fragt beim Start und beim Zurückholen der App nach einem Update.
+
+const PRAEFIX = 'idlechurch-';
+const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
+const FEHLT = 'x-idlechurch-fehlt';   // Kennzeichen für gemerkte fehlende Dateien
+
+const pfad = (datei) => new URL(datei, self.registration.scope).href;
+
+async function netzVersion() {
+  const antwort = await fetch(pfad('version.json') + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!antwort.ok) throw new Error('version.json fehlt');
+  const daten = await antwort.json();
+  if (typeof daten.version !== 'string') throw new Error('version.json ohne Version');
+  return daten.version;
+}
+
+async function aktuelleVersion() {
+  const meta = await caches.open(META);
+  const eintrag = await meta.match('aktuell');
+  return eintrag ? eintrag.text() : null;
+}
+
+async function versionMerken(version) {
+  const meta = await caches.open(META);
+  await meta.put('aktuell', new Response(version));
+}
+
+// Lädt alle Dateien einer Version in ihren Speicher. Erst wenn alles da ist, gilt die Version.
+async function versionLaden(version) {
+  const name = PRAEFIX + version;
+  const speicher = await caches.open(name);
+  const liste = await (await fetch(pfad('dateien.json') + '?v=' + encodeURIComponent(version), { cache: 'no-store' })).json();
+  const dateien = ['./', ...liste.dateien];
+  await Promise.all(dateien.map(async (datei) => {
+    const url = pfad(datei);
+    const antwort = await fetch(url, { cache: 'reload' });
+    if (!antwort.ok) throw new Error(`${datei}: ${antwort.status}`);
+    await speicher.put(url, antwort);
+  }));
+  await versionMerken(version);
+  // alte Versionen aufräumen
+  for (const n of await caches.keys()) if (n !== name && n !== META) await caches.delete(n);
+}
+
+// Neue Version im Netz? Dann vollständig laden. Gibt true zurück, wenn umgeschaltet wurde.
+let laeuft = null;
+function aktualisieren() {
+  if (!laeuft) {
+    laeuft = (async () => {
+      const neu = await netzVersion();
+      if (neu === await aktuelleVersion()) return false;
+      await versionLaden(neu);
+      return true;
+    })().finally(() => { laeuft = null; });
+  }
+  return laeuft;
+}
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(SPEICHER).then((c) => c.addAll(['./', './index.html'])).catch(() => {}));
+  // Klappt das Laden nicht (z. B. offline), holt fetch die Dateien später einzeln.
+  e.waitUntil(aktualisieren().catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const name of await caches.keys()) if (name !== SPEICHER) await caches.delete(name);
+    // Speicher aus 0.6.0 und früher („idlechurch-v1“, erst Netz) wird nicht mehr gebraucht
+    const aktuell = await aktuelleVersion();
+    for (const n of await caches.keys()) {
+      if (n === META) continue;
+      if (!aktuell || n !== PRAEFIX + aktuell) await caches.delete(n);
+    }
     await self.clients.claim();
   })());
 });
 
+// Nachricht von der Seite: „gibt es ein Update?“ → Antwort { neu: true/false }
+self.addEventListener('message', (e) => {
+  if (!e.data || e.data.art !== 'aktualisieren' || !e.ports[0]) return;
+  const port = e.ports[0];
+  e.waitUntil(aktualisieren()
+    .then((neu) => port.postMessage({ neu }))
+    .catch(() => port.postMessage({ neu: false, fehler: true })));
+});
+
 self.addEventListener('fetch', (e) => {
   const anfrage = e.request;
-  if (anfrage.method !== 'GET' || new URL(anfrage.url).origin !== self.location.origin) return;
-  e.respondWith((async () => {
-    try {
-      // no-cache: am Browser-Zwischenspeicher vorbei beim Server nachfragen
-      const antwort = await fetch(anfrage, { cache: 'no-cache' });
-      if (antwort.ok) {
-        const kopie = antwort.clone();
-        caches.open(SPEICHER).then((c) => c.put(anfrage, kopie)).catch(() => {});
-      }
-      return antwort;
-    } catch {
-      const gespeichert = await caches.match(anfrage, { ignoreSearch: true });
-      if (gespeichert) return gespeichert;
-      if (anfrage.mode === 'navigate') return (await caches.match('./index.html')) || Response.error();
-      return Response.error();
-    }
-  })());
+  const url = new URL(anfrage.url);
+  if (anfrage.method !== 'GET' || url.origin !== self.location.origin) return;
+  // version.json und dateien.json immer frisch aus dem Netz
+  if (/\/(version|dateien)\.json$/.test(url.pathname)) return;
+  e.respondWith(antworten(anfrage, url));
 });
+
+async function antworten(anfrage, url) {
+  const version = await aktuelleVersion();
+  const speicher = version ? await caches.open(PRAEFIX + version) : null;
+  const schluessel = anfrage.mode === 'navigate' ? pfad('./') : url.origin + url.pathname;
+  if (speicher) {
+    const gespeichert = await speicher.match(schluessel);
+    if (gespeichert) {
+      if (gespeichert.headers.get(FEHLT)) return new Response('', { status: 404, statusText: 'Not Found' });
+      return gespeichert;
+    }
+  }
+  try {
+    const antwort = await fetch(anfrage);
+    if (speicher) {
+      if (antwort.ok) await speicher.put(schluessel, antwort.clone());
+      else if (antwort.status === 404) await speicher.put(schluessel, new Response('', { headers: { [FEHLT]: '1' } }));
+    }
+    return antwort;
+  } catch {
+    if (anfrage.mode === 'navigate' && speicher) return (await speicher.match(pfad('./'))) || Response.error();
+    return Response.error();
+  }
+}
