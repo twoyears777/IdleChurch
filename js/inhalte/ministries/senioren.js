@@ -1,17 +1,10 @@
-// INHALT: Ministry 4 – Seniorennachmittag
-// Nur Werte und Namen. Aussehen (Symbol, Farben) steht in design/aussehen.js.
+// INHALT: Ministry – Seniorennachmittag
+// Name und Karte. Kosten, Ertrag und Dauer hängen am Platz (js/inhalte/plaetze.js),
+// weil die Ministries bei jedem Prestige zufällig auf die Plätze verteilt werden.
+// Aussehen (Symbol, Farben) steht in design/aussehen.js.
 export default {
   id: 'senioren',
   name: 'Seniorennachmittag',
-  nr: 4,
-
-  freischaltKosten: 15000000,   // so viele Spenden kostet das Bauen
-  basisKosten: 15000000,
-  kostenFaktor: 1.13,
-  basisErtrag: 200000,
-  durchlaufSek: 40,
-
-  automatisierenKosten: 150000000,
 
   // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
   // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×

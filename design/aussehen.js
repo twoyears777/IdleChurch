@@ -10,6 +10,9 @@ const MINISTRY_FARBEN = {
   jugendkreis: { symbol: '🎮', dach: '#d9824f', dachHell: '#eba57a', wand: '#fcefe0' },
   senioren:    { symbol: '☕', dach: '#c96f73', dachHell: '#de9396', wand: '#fbeee8' },
   lobpreis:    { symbol: '🎤', dach: '#5f8fae', dachHell: '#86afc9', wand: '#eef2ee' },
+  kinderkirche:       { symbol: '🧸', dach: '#e0a83c', dachHell: '#f0c66e', wand: '#fdf3dc' },
+  kirchenchor:        { symbol: '🎶', dach: '#7a8f5a', dachHell: '#9fb47e', wand: '#f4f0e2' },
+  jugendgottesdienst: { symbol: '🔥', dach: '#b85c4a', dachHell: '#d4826f', wand: '#fbece4' },
 };
 export const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map(([id, a]) => [id, {
   ...a,
@@ -31,6 +34,9 @@ const MITARBEITER_FARBEN = {
   jonas:  { bild: '🧑‍🦱', farbe: '#eba57a' },
   gerda:  { bild: '👵', farbe: '#de9396' },
   mia:    { bild: '👩‍🎤', farbe: '#86afc9' },
+  lena:   { bild: '👩‍🏫', farbe: '#f0c66e' },
+  martha: { bild: '👩‍🦳', farbe: '#9fb47e' },
+  tim:    { bild: '🧑‍🎸', farbe: '#d4826f' },
 };
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
@@ -66,6 +72,8 @@ const BLUME = `<svg viewBox="0 0 50 50"><path d="M25 48 C24 38 26 32 25 26" ${ST
 export const SYMBOLE = {
   spenden: '🪙',
   segen: '✨',
+  prestige: '🕊️',
+  zuruecksetzen: '🔄',
   karten: bild(ASSETS.leiste.karten, '🃏'),
   shop: bild(ASSETS.leiste.shop, '🛒'),
   erfolge: bild(ASSETS.leiste.erfolge, '🏆'),

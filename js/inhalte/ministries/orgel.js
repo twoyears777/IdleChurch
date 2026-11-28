@@ -1,17 +1,10 @@
-// INHALT: Ministry 2 – Orgelgottesdienst
-// Nur Werte und Namen. Aussehen (Symbol, Farben) steht in design/aussehen.js.
+// INHALT: Ministry – Orgelgottesdienst
+// Name und Karte. Kosten, Ertrag und Dauer hängen am Platz (js/inhalte/plaetze.js),
+// weil die Ministries bei jedem Prestige zufällig auf die Plätze verteilt werden.
+// Aussehen (Symbol, Farben) steht in design/aussehen.js.
 export default {
   id: 'orgel',
   name: 'Orgelgottesdienst',
-  nr: 2,
-
-  freischaltKosten: 250,   // so viele Spenden kostet das Bauen
-  basisKosten: 250,
-  kostenFaktor: 1.15,
-  basisErtrag: 40,
-  durchlaufSek: 6,
-
-  automatisierenKosten: 5000,
 
   // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
   // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×

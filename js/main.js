@@ -5,16 +5,19 @@ import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern, meldungMerken, meldungHolen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
-  meldungZeigen, spendenProSekunde,
+  meldungZeigen, spendenProSekunde, prestige,
 } from './logik/spiel.js';
+import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, kartenAktualisieren } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { offlineMelden } from './ansicht/meldung.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
 
+// MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 const zustand = laden(MINISTRIES);
+const aktive = () => aktiveMinistries(zustand);
 const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
@@ -35,7 +38,17 @@ const aktionen = {
   },
   bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
-  ministryOeffnen(m) { ministryKarteOeffnen(ebene, m, zustand, aktionen); },
+  ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
+  prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
+  prestige() {
+    const r = prestige(zustand, MINISTRIES);
+    if (!r) return;
+    schliessen();
+    ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
+    anzeigen(); sichern();
+    const erstes = aktive()[0];
+    if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), 300);
+  },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
   spendenOeffnen() { spendenOeffnen(ebene, zustand, aktionen); },
   charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
@@ -44,7 +57,7 @@ const aktionen = {
 };
 
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
-let ansichten = weltBauen(inhalt, welt, MINISTRIES, aktionen);
+let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
 // ---------- Weggelegt: verpasste Zeit nachholen ----------
 // offeneMeldung: die gerade angezeigte Meldung. Lädt die App wegen eines Updates neu,
@@ -57,7 +70,7 @@ function melden(verdient, sek) {
   offlineMelden(ebene, verdient, sek, () => { offeneMeldung = null; });
 }
 function zurueck() {
-  const { verdient, sek } = nachholen(zustand, MINISTRIES, zustand.zuletzt, Date.now());
+  const { verdient, sek } = nachholen(zustand, aktive(), zustand.zuletzt, Date.now());
   sichern();
   // Kurz weg (unter REGELN.offlineMeldungAbSekunden): keine Meldung, Spenden sind schon gutgeschrieben.
   // Ist noch eine Meldung offen, wird sie trotzdem weiter hochgezählt.
@@ -70,9 +83,9 @@ zurueck();
 
 // ---------- Anzeige ----------
 function anzeigen() {
-  const proSek = spendenProSekunde(zustand, MINISTRIES).summe; // nur automatisierte Ministries
-  rahmenAktualisieren(rahmen, zustand.lauf.spenden, zustand.dauerhaft.segen, proSek);
-  weltAktualisieren(ansichten, zustand, MINISTRIES);
+  const proSek = spendenProSekunde(zustand, aktive()).summe; // nur automatisierte Ministries
+  rahmenAktualisieren(rahmen, zustand, proSek);
+  weltAktualisieren(ansichten, zustand, aktive());
 }
 
 // ---------- Spielschleife ----------
@@ -83,7 +96,7 @@ let seitSpeichern = 0;
 function schleife(jetzt) {
   const dt = Math.min((jetzt - letzte) / 1000, 1); // größere Lücken holt zurueck() nach
   letzte = jetzt;
-  const { ausgezahlt } = zeitVergeht(zustand, MINISTRIES, dt);
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt);
   for (const a of ausgezahlt) fliegen(ansichten, a.id, '+' + zahl(a.betrag));
   anzeigen();
 
@@ -113,6 +126,6 @@ let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {
   if (window.innerWidth === breiteVorher) return;
   breiteVorher = window.innerWidth;
-  ansichten = weltBauen(inhalt, welt, MINISTRIES, aktionen);
+  ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
   anzeigen();
 });

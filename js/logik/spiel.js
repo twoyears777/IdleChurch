@@ -2,6 +2,8 @@
 // Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+import { neuerLauf, ergaenzen } from './speicher.js';
+import { ziehen, anzahlPlaetze, aktiveMinistries } from './plaetze.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis } from './formeln.js';
 
 // ---------- Hilfen ----------
@@ -186,4 +188,32 @@ export function mitarbeiterAufsteigen(zustand, mitarbeiterId) {
   zustand.dauerhaft.segen -= kosten;
   eintrag.level += 1;
   return true;
+}
+
+// ---------- Prestige ----------
+// Geht, sobald der Kontostand höher ist als die Baukosten des höchsten Platzes.
+export function prestigeSchwelle(zustand) {
+  const aktive = aktiveMinistries(zustand);
+  return aktive.length ? aktive[aktive.length - 1].freischaltKosten : Infinity;
+}
+
+export function kannPrestige(zustand) {
+  return zustand.lauf.spenden > prestigeSchwelle(zustand);
+}
+
+// Segen für das nächste Prestige: 5 + 1 je Prestige (das erste gibt 6).
+export function prestigeSegen(zustand) {
+  return REGELN.prestigeSegenGrund + (zustand.dauerhaft.prestige + 1) * REGELN.prestigeSegenProPrestige;
+}
+
+// Neuer Lauf: Spenden, Stufen und AUTO auf 0, Ministries neu gezogen und gemischt.
+// Bleiben: Segen, Karten-Level, Mitarbeiter, Prestige-Zähler. ministries = ganze Sammlung.
+export function prestige(zustand, ministries, zufall = Math.random) {
+  if (!kannPrestige(zustand)) return null;
+  const segen = prestigeSegen(zustand);
+  zustand.dauerhaft.prestige += 1;
+  zustand.dauerhaft.segen += segen;
+  zustand.lauf = neuerLauf(ministries, ziehen(ministries, anzahlPlaetze(ministries), zufall));
+  ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
+  return { segen, nummer: zustand.dauerhaft.prestige };
 }

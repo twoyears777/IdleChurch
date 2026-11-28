@@ -20,6 +20,13 @@ export const REGELN = {
   // Segen-Preis für Level 2, 3, … 10 eines Mitarbeiters
   mitarbeiterLevelKosten: [2, 3, 5, 8, 12, 18, 25, 35, 50],
 
+  // Prestige: geht, sobald man mehr Spenden auf dem Konto hat, als das Bauen des
+  // höchsten Platzes kostet. Spenden, Stufen und AUTO werden zurückgesetzt, danach werden
+  // die Ministries neu gezogen. Segen pro Prestige = segenGrund + segenProPrestige × (Nummer
+  // dieses Prestiges), also 6, 7, 8 … (Entscheidung Lukas, 28.11.2026).
+  prestigeSegenGrund: 5,
+  prestigeSegenProPrestige: 1,
+
   // Offline-Einnahmen (nur automatisierte Ministries) höchstens so viele Stunden.
   offlineMaxStunden: 8,
   // Meldung "Willkommen zurück" erst, wenn man mindestens so viele Sekunden weg war.

@@ -1,17 +1,10 @@
-// INHALT: Ministry 5 – Lobpreisgottesdienst
-// Nur Werte und Namen. Aussehen (Symbol, Farben) steht in design/aussehen.js.
+// INHALT: Ministry – Lobpreisgottesdienst
+// Name und Karte. Kosten, Ertrag und Dauer hängen am Platz (js/inhalte/plaetze.js),
+// weil die Ministries bei jedem Prestige zufällig auf die Plätze verteilt werden.
+// Aussehen (Symbol, Farben) steht in design/aussehen.js.
 export default {
   id: 'lobpreis',
   name: 'Lobpreisgottesdienst',
-  nr: 5,
-
-  freischaltKosten: 3000000000,   // so viele Spenden kostet das Bauen
-  basisKosten: 3000000000,
-  kostenFaktor: 1.12,
-  basisErtrag: 20000000,
-  durchlaufSek: 90,
-
-  automatisierenKosten: 30000000000,
 
   // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
   // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×

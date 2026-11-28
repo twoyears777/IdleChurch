@@ -1,0 +1,51 @@
+// LOGIK: welche Ministries im Lauf dabei sind und auf welchem Platz.
+// Die Ministry-Datei liefert Name und Karte, der Platz (js/inhalte/plaetze.js)
+// Kosten, Ertrag und Dauer. Zusammen ergibt das das Ministry, mit dem gespielt wird.
+// Kein HTML, keine Texte, keine Farben.
+import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { PLAETZE } from '../inhalte/plaetze.js';
+
+export function anzahlPlaetze(ministries = MINISTRIES) {
+  return Math.min(PLAETZE.length, ministries.length);
+}
+
+// Zufällig ziehen und mischen (Reihenfolge = Platz 1, 2, …).
+// ohne: ids, die schon vergeben sind. zufall: Zahl 0–1 (für Tests austauschbar).
+export function ziehen(ministries, anzahl, zufall = Math.random, ohne = []) {
+  const topf = ministries.map((m) => m.id).filter((id) => !ohne.includes(id));
+  for (let i = topf.length - 1; i > 0; i--) {
+    const j = Math.floor(zufall() * (i + 1));
+    [topf[i], topf[j]] = [topf[j], topf[i]];
+  }
+  return topf.slice(0, Math.max(0, anzahl));
+}
+
+// Ministry auf einem Platz (nr ab 1): Werte des Platzes kommen dazu.
+export function aufPlatz(ministry, nr) {
+  return { ...ministry, ...PLAETZE[nr - 1], nr };
+}
+
+// Die Ministries des aktuellen Laufs, von Platz 1 nach oben. Wird zwischengespeichert,
+// damit überall dieselben Objekte benutzt werden.
+let merker = { schluessel: null, liste: [] };
+export function aktiveMinistries(zustand, ministries = MINISTRIES) {
+  const ids = zustand.lauf.plaetze || [];
+  const schluessel = ids.join('|');
+  if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
+  const liste = ids.map((id, i) => {
+    const m = ministries.find((x) => x.id === id);
+    return m ? aufPlatz(m, i + 1) : null;
+  }).filter(Boolean);
+  merker = { schluessel, quelle: ministries, liste };
+  return liste;
+}
+
+// Ministry mit Platz-Werten, wenn es im Lauf ist, sonst die reine Ministry-Datei.
+export function ministryFuer(zustand, id, ministries = MINISTRIES) {
+  return aktiveMinistries(zustand, ministries).find((m) => m.id === id)
+    || ministries.find((m) => m.id === id) || null;
+}
+
+export function imLauf(zustand, id) {
+  return (zustand.lauf.plaetze || []).includes(id);
+}

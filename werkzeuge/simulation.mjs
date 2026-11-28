@@ -1,13 +1,17 @@
-// Balancing-Simulation: wie lange dauert es bis zu jedem Ministry?
-// Spielt mit der echten Spiellogik zwei Spieler-Typen durch.
-// Aufruf: npm run sim   (optional: eigene Werte als JSON-Liste, siehe unten)
-import { MINISTRIES } from '../js/inhalte/ministries/index.js';
+// Balancing-Simulation: wie lange dauert es bis zu jedem Platz und bis zum ersten Prestige?
+// Spielt mit der echten Spiellogik zwei Spieler-Typen durch (ohne Karten-Level).
+// Aufruf: npm run sim   (optional: eigene Platz-Werte als JSON-Liste, wie in js/inhalte/plaetze.js)
+import { MINISTRIES as ALLE } from '../js/inhalte/ministries/index.js';
+import { PLAETZE } from '../js/inhalte/plaetze.js';
+import { aktiveMinistries } from '../js/logik/plaetze.js';
+import { kannPrestige } from '../js/logik/spiel.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen } from '../js/logik/spiel.js';
 import { preis } from '../js/logik/formeln.js';
 
 const P = JSON.parse(process.argv[2] || 'null');
-if (P) MINISTRIES.forEach((m, i) => Object.assign(m, P[i]));
+if (P) P.forEach((p, i) => Object.assign(PLAETZE[i], p));
+let MINISTRIES = [];
 
 function session(z, sek, gebaut, t0) {
   for (let s = 0; s < sek; s += 0.5) {
@@ -24,19 +28,23 @@ function session(z, sek, gebaut, t0) {
         if (!best || w < best.w) best = { w, c, f: () => stufenKaufen(z, m, 1) };
       }
       if (best && best.c <= z.lauf.spenden) best.f(); else break;
+      if (!('prestige' in gebaut) && kannPrestige(z)) gebaut.prestige = t0 + s;
     }
   }
 }
 function sim(sessions) { // sessions: [[startSek, dauerSek], ...] pro Tag, wiederholt
-  const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
-  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  const z = { lauf: neuerLauf(ALLE, ALLE.slice(0, PLAETZE.length).map((m) => m.id)), dauerhaft: neuDauerhaft(ALLE) };
+  ergaenzen(z.lauf, z.dauerhaft, ALLE);
+  MINISTRIES = aktiveMinistries(z);
+  const letzter = MINISTRIES[MINISTRIES.length - 1].id;
   const gebaut = {}; let t = 0;
   for (let tag = 0; tag < 30; tag++) for (const [start, len] of sessions) {
     const ziel = tag * 86400 + start;
     if (ziel > t) { nachholen(z, MINISTRIES, 0 + 1, 1 + (ziel - t) * 1000); t = ziel; }
     session(z, len, gebaut, t); t += len;
     for (const m of MINISTRIES) if (z.lauf.ministries[m.id].stufe > 0 && !(m.id in gebaut)) gebaut[m.id] = t;
-    if (z.lauf.ministries.lobpreis.stufe > 0) return gebaut;
+    if (!('prestige' in gebaut) && kannPrestige(z)) gebaut.prestige = t;
+    if (z.lauf.ministries[letzter].stufe > 0 && 'prestige' in gebaut) return gebaut;
   }
   return gebaut;
 }
@@ -46,5 +54,6 @@ const zeit = (s) => s < 3600 ? `${Math.round(s / 60)} min` : s < 86400 ? `${(s /
 // Zeit ab dem ersten Start (Tag 1, 7 Uhr bzw. 8 Uhr)
 for (const [name, plan] of [['viel', viel], ['wenig', wenig]]) {
   const g = sim(plan); const start = plan[0][0];
-  console.log(name.padEnd(6), MINISTRIES.map((m) => `${m.id}: ${m.id in g ? zeit(g[m.id] - start) : '–'}`).join(' | '));
+  console.log(name.padEnd(6), MINISTRIES.map((m) => `P${m.nr}: ${m.id in g ? zeit(g[m.id] - start) : '–'}`).join(' | '),
+    `| Prestige: ${'prestige' in g ? zeit(g.prestige - start) : '–'}`);
 }

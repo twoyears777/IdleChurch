@@ -22,6 +22,11 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   padding: 4px 10px 4px 6px;
 }
 .waehrung.segen { flex: 0 0 auto; }
+.waehrung.prestige { flex: 0 0 auto; gap: 4px; padding: 4px 8px 4px 4px; }
+.waehrung.prestige .w-symbol { font-size: 22px; }
+.waehrung.prestige .w-name { font-size: 11px; }
+.waehrung.prestige.bereit { background: var(--akzent); animation: huepfen .8s ease-in-out infinite; }
+.waehrung.prestige.bereit .w-wert, .waehrung.prestige.bereit .w-name { color: var(--rand); }
 button.waehrung { font: inherit; color: inherit; text-align: left; }
 button.waehrung:active { transform: translateY(2px); }
 .w-symbol { font-size: 28px; line-height: 1; }
@@ -233,6 +238,10 @@ button.waehrung:active { transform: translateY(2px); }
 }
 .segen-knopf:disabled { background: var(--aus); color: var(--aus-text); }
 .segen-knopf.fertig { background: var(--gruen); }
+
+/* Prestige-Fenster */
+.prestige-text { font-weight: 700; font-size: 15px; margin: 10px 0 12px; }
+.prestige-knopf { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 20px; background: var(--akzent); }
 .pfeil { font-size: 22px; font-weight: var(--gewicht); color: var(--leise); }
 
 /* Charakter-Karte */

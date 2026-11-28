@@ -1,6 +1,7 @@
-// ANSICHT: Kopfzeile (Spenden, Segen) und untere Leiste.
+// ANSICHT: Kopfzeile (Spenden, Segen, Prestige-Zähler) und untere Leiste.
 import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE } from '../../design/aussehen.js';
+import { kannPrestige } from '../logik/spiel.js';
 import { zahl, setzen, esc } from './format.js';
 
 export function rahmenBauen(kopf, leiste, aktionen) {
@@ -15,8 +16,14 @@ export function rahmenBauen(kopf, leiste, aktionen) {
       <span class="w-symbol">${SYMBOLE.segen}</span>
       <div class="w-text"><span class="w-wert" data-wert="segen">0</span>
         <span class="w-name">${esc(W.segen)}</span></div>
-    </div>`;
+    </div>
+    <button class="waehrung prestige" data-kopf="prestige" aria-label="${esc(TEXTE.prestige.titel)}">
+      <span class="w-symbol">${SYMBOLE.prestige}</span>
+      <div class="w-text"><span class="w-wert" data-wert="prestige">0</span>
+        <span class="w-name">${esc(W.prestige)}</span></div>
+    </button>`;
   kopf.querySelector('[data-kopf="spenden"]').addEventListener('click', aktionen.spendenOeffnen);
+  kopf.querySelector('[data-kopf="prestige"]').addEventListener('click', aktionen.prestigeOeffnen);
   const L = TEXTE.leiste;
   const aktiv = { karten: aktionen.sammlungOeffnen }; // die anderen kommen später
   leiste.innerHTML = ['karten', 'shop', 'erfolge', 'einstellungen']
@@ -31,11 +38,15 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     spenden: kopf.querySelector('[data-wert="spenden"]'),
     segen: kopf.querySelector('[data-wert="segen"]'),
     proSek: kopf.querySelector('.w-pro-sek'),
+    prestige: kopf.querySelector('[data-wert="prestige"]'),
+    prestigeKnopf: kopf.querySelector('[data-kopf="prestige"]'),
   };
 }
 
-export function rahmenAktualisieren(r, spenden, segen, proSek) {
-  setzen(r.spenden, zahl(spenden));
-  setzen(r.segen, zahl(segen));
+export function rahmenAktualisieren(r, zustand, proSek) {
+  setzen(r.spenden, zahl(zustand.lauf.spenden));
+  setzen(r.segen, zahl(zustand.dauerhaft.segen));
+  setzen(r.prestige, zahl(zustand.dauerhaft.prestige));
+  r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
 }

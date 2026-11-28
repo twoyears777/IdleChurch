@@ -1,5 +1,5 @@
-// ANSICHT: Ministry-Karte, Charakter-Karte (Mitarbeiter), Karten-Sammlung und
-// Spenden-Übersicht als Fenster von unten.
+// ANSICHT: Ministry-Karte, Charakter-Karte (Mitarbeiter), Karten-Sammlung,
+// Spenden-Übersicht und Prestige als Fenster von unten.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
@@ -7,10 +7,12 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE } from '../../design/aussehen.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni } from '../logik/formeln.js';
-import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei } from '../logik/spiel.js';
+import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
+  kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
+import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zahl, sekunden, faktor, esc } from './format.js';
 
-let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden', daten, verlauf, blatt, hg, html }
+let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
 // wenn man aus einem offenen Fenster heraus eine andere Karte öffnet.
 let verlaufFuerNaechstes = [];
@@ -65,6 +67,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
       if (art === 'ministry') aktionen.karteAufsteigen(daten);
       else if (art === 'charakter') aktionen.mitarbeiterAufsteigen(daten);
     }
+    const pr = e.target.closest('[data-prestige]');
+    if (pr && !pr.disabled) return aktionen.prestige();
     const ma = e.target.closest('[data-mitarbeiter]');
     if (ma) weiterOeffnen(aktionen.charakterOeffnen, mitarbeiterFuer(daten.id));
     const mk = e.target.closest('[data-karte-ministry]');
@@ -96,9 +100,36 @@ export function spendenOeffnen(ebene, zustand, aktionen) {
   kartenAktualisieren(zustand);
 }
 
+export function prestigeOeffnen(ebene, zustand, aktionen) {
+  fenster(ebene, 'prestige', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function prestigeHtml(zustand) {
+  const T = TEXTE.prestige;
+  const geht = kannPrestige(zustand);
+  const knopf = geht
+    ? `<button class="segen-knopf prestige-knopf" data-prestige>${esc(T.knopf)}</button>`
+    : `<div class="zeile"><div class="z-text"><b>${esc(T.abKontostand)}</b></div>
+        <span class="sz-wert">${SYMBOLE.spenden} ${zahl(prestigeSchwelle(zustand))}</span></div>`;
+  return `
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+    <div class="karte-unter">${esc(T.bisher(zustand.dauerhaft.prestige))}</div>
+    <p class="prestige-text">${esc(T.text(anzahlPlaetze()))}</p>
+    <div class="zeile"><span class="z-symbol">${SYMBOLE.segen}</span>
+      <div class="z-text"><b>${esc(T.bekommst)}</b></div>
+      <span class="sz-wert">${SYMBOLE.segen} +${zahl(prestigeSegen(zustand))}</span></div>
+    <div class="zeile"><span class="z-symbol">${SYMBOLE.zuruecksetzen}</span>
+      <div class="z-text"><b>${esc(T.zurueckgesetzt)}</b><span>${esc(T.zurueckgesetztWas)}</span></div></div>
+    <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
+      <div class="z-text"><b>${esc(T.bleibt)}</b><span>${esc(T.bleibtWas)}</span></div></div>
+    ${knopf}`;
+}
+
 function spendenHtml(zustand) {
   const T = TEXTE.spendenUebersicht;
-  const { summe, liste } = spendenProSekunde(zustand, MINISTRIES);
+  const { summe, liste } = spendenProSekunde(zustand, aktiveMinistries(zustand));
   const zeilen = liste.map((e) => {
     const a = aussehenFuer(e.ministry.id);
     const prozent = Math.round(e.anteil * 100);
@@ -165,7 +196,8 @@ function punkte(anzahl, an) {
 
 function ministryHtml(m, zustand) {
   const T = TEXTE.karte;
-  const l = zustand.lauf.ministries[m.id];
+  const imLauf = !!zustand.lauf.ministries[m.id] && m.nr;
+  const l = zustand.lauf.ministries[m.id] || { stufe: 0, automatisch: false };
   const k = zustand.dauerhaft.karten[m.id];
   const stufe = Math.max(l.stufe, 1);
   const naechster = naechsterBonus(l.stufe);
@@ -181,7 +213,7 @@ function ministryHtml(m, zustand) {
   let maZeile = '';
   if (ma) {
     const a = mitarbeiterAussehen(ma.id);
-    const status = l.automatisch
+    const status = !imLauf ? esc(T.nichtImLauf) : l.automatisch
       ? esc(T.laeuftAutomatisch)
       : `${esc(T.automatisierenKostet)} ${SYMBOLE.spenden} ${zahl(m.automatisierenKosten)}`;
     maZeile = maLevel > 0
@@ -197,17 +229,19 @@ function ministryHtml(m, zustand) {
     <div class="karte-kopf">
       <div class="karte-bild">${aussehenFuer(m.id).symbol}</div>
       <div><h2 class="karte-titel">${esc(m.name)}</h2>
-        <div class="karte-unter">${esc(T.ministryNr(m.nr, MINISTRIES.length))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}</div>
+        <div class="karte-unter">${imLauf
+    ? `${esc(T.ministryNr(m.nr, anzahlPlaetze()))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}`
+    : esc(T.nichtImLauf)}</div>
         <span class="level-marke links">${esc(T.level(kLevel))}</span></div>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button>
     </div>
-    <div class="werte">
+    ${imLauf ? `<div class="werte">
       <div class="wert-box"><span>${esc(T.spendenProDurchlauf)}</span><b>${SYMBOLE.spenden} ${zahl(ertrag(zustand, m, stufe))}</b></div>
       <div class="wert-box"><span>${esc(T.dauer)}</span><b>${sekunden(dauer(zustand, m))}</b></div>
       <div class="wert-box"><span>${esc(T.proSekunde)}</span><b>${SYMBOLE.spenden} ${zahl(ertragProSekunde(m, stufe, k, maLevel))}</b></div>
       <div class="wert-box"><span>${esc(T.naechsterBonus)}</span><b>${esc(T.naechsterBonusWert(naechster))}</b>
         <div class="balken"><div style="width:${Math.round(anteil * 100)}%"></div></div></div>
-    </div>
+    </div>` : ''}
     ${ma ? `<h3 class="abschnitt">${esc(T.mitarbeiter)}</h3>${maZeile}` : ''}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }
@@ -241,7 +275,8 @@ export function kartenAktualisieren(zustand) {
   const html = offen.art === 'ministry' ? ministryHtml(offen.daten, zustand)
     : offen.art === 'charakter' ? charakterHtml(offen.daten, zustand)
       : offen.art === 'spenden' ? spendenHtml(zustand)
-        : sammlungHtml(zustand);
+        : offen.art === 'prestige' ? prestigeHtml(zustand)
+          : sammlungHtml(zustand);
   if (html !== offen.html) {
     offen.html = html;
     offen.blatt.innerHTML = html;

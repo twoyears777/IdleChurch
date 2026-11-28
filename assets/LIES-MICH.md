@@ -26,8 +26,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Deko: Busch | `deko/busch.png` | 180 × 120 |
 | Deko: Blume | `deko/blume.png` | 150 × 150 |
 
-Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`
-Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`
+Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`, `kinderkirche`, `kirchenchor`, `jugendgottesdienst`
+Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`
 
 ## Kommt später
 Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch eine kleine Änderung in der Ansicht).

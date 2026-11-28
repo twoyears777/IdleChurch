@@ -1,17 +1,10 @@
-// INHALT: Ministry 1 – Bibelstunde
-// Nur Werte und Namen. Aussehen (Symbol, Farben) steht in design/aussehen.js.
+// INHALT: Ministry – Bibelstunde
+// Name und Karte. Kosten, Ertrag und Dauer hängen am Platz (js/inhalte/plaetze.js),
+// weil die Ministries bei jedem Prestige zufällig auf die Plätze verteilt werden.
+// Aussehen (Symbol, Farben) steht in design/aussehen.js.
 export default {
   id: 'bibel',
   name: 'Bibelstunde',
-  nr: 1,
-
-  freischaltKosten: 0,   // 0 = von Anfang an da
-  basisKosten: 4,         // Preis der nächsten Stufe am Anfang
-  kostenFaktor: 1.07,     // jede Stufe wird so viel teurer (1.07 = +7 %)
-  basisErtrag: 1,          // Spenden pro Durchlauf und Stufe
-  durchlaufSek: 2,         // Dauer eines Durchlaufs in Sekunden
-
-  automatisierenKosten: 500,   // Spenden fürs Automatisieren (braucht den Mitarbeiter)
 
   // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
   // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×

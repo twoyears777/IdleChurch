@@ -5,19 +5,26 @@ import { zahl } from '../js/ansicht/format.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
+import { PLAETZE } from '../js/inhalte/plaetze.js';
+import { aktiveMinistries, aufPlatz, ziehen, ministryFuer } from '../js/logik/plaetze.js';
 import { ertragProSekunde, preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni } from '../js/logik/formeln.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
   karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel, meldungZeigen, spendenProSekunde,
+  kannPrestige, prestige, prestigeSegen, prestigeSchwelle,
 } from '../js/logik/spiel.js';
 
-const [bibel, orgel] = MINISTRIES;
+// Für die Tests feste Plätze: die ersten 7 Ministries der Sammlung in dieser Reihenfolge.
+const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
+const bibel = aufPlatz(MINISTRIES[0], 1);
+const orgel = aufPlatz(MINISTRIES[1], 2);
 const neu = () => {
-  const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
+  const z = { lauf: neuerLauf(MINISTRIES, FEST), dauerhaft: neuDauerhaft(MINISTRIES) };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
   return z;
 };
+const A = (z) => aktiveMinistries(z);
 const speicherAttrappe = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 
 test('Zahlen mit Kürzeln', () => {
@@ -28,15 +35,47 @@ test('Zahlen mit Kürzeln', () => {
   assert.equal(zahl(999999), '1,00M');
 });
 
-test('Fünf Ministries in der richtigen Reihenfolge, jedes mit Mitarbeiter', () => {
+test('Acht Ministries in der Sammlung, jedes mit Mitarbeiter; sieben Plätze', () => {
   assert.deepEqual(MINISTRIES.map((m) => m.name),
-    ['Bibelstunde', 'Orgelgottesdienst', 'Jugendkreis', 'Seniorennachmittag', 'Lobpreisgottesdienst']);
-  MINISTRIES.forEach((m, i) => {
-    assert.equal(m.nr, i + 1);
+    ['Bibelstunde', 'Orgelgottesdienst', 'Jugendkreis', 'Seniorennachmittag', 'Lobpreisgottesdienst',
+      'Kinderkirche', 'Kirchenchor', 'Jugendgottesdienst']);
+  for (const m of MINISTRIES) {
     assert.ok(mitarbeiterFuer(m.id), `${m.id} hat keinen Mitarbeiter`);
-    if (i > 0) assert.ok(m.freischaltKosten > MINISTRIES[i - 1].freischaltKosten);
-  });
+    assert.ok(!('freischaltKosten' in m), `${m.id}: Kosten gehören an den Platz`);
+  }
   assert.equal(new Set(MITARBEITER.map((m) => m.ministry)).size, MITARBEITER.length);
+  assert.equal(PLAETZE.length, 7);
+  assert.equal(PLAETZE[0].freischaltKosten, 0);
+  PLAETZE.forEach((p, i) => { if (i > 0) assert.ok(p.freischaltKosten > PLAETZE[i - 1].freischaltKosten); });
+});
+
+test('Ziehen: 7 verschiedene aus 8, zufällige Reihenfolge, Platz 1 ist gebaut', () => {
+  const ids = ziehen(MINISTRIES, 7);
+  assert.equal(ids.length, 7);
+  assert.equal(new Set(ids).size, 7);
+  const lauf = neuerLauf(MINISTRIES);
+  assert.equal(lauf.plaetze.length, 7);
+  assert.equal(lauf.ministries[lauf.plaetze[0]].stufe, 1);
+  assert.equal(lauf.ministries[lauf.plaetze[1]].stufe, 0);
+  // verschiedene Zufallszahlen geben verschiedene Reihenfolgen
+  let n = 0; const z = () => ((n = (n * 9301 + 49297) % 233280) / 233280);
+  const reihen = new Set(Array.from({ length: 20 }, () => ziehen(MINISTRIES, 7, z).join()));
+  assert.ok(reihen.size > 5);
+});
+
+test('Ministry auf einem Platz bekommt die Werte des Platzes', () => {
+  const z = neu();
+  z.lauf = neuerLauf(MINISTRIES, ['lobpreis', 'bibel', 'orgel', 'jugendkreis', 'senioren', 'kinderkirche', 'kirchenchor']);
+  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  const [unten, zwei] = A(z);
+  assert.equal(unten.id, 'lobpreis');
+  assert.equal(unten.nr, 1);
+  assert.equal(unten.freischaltKosten, 0);
+  assert.equal(unten.basisErtrag, PLAETZE[0].basisErtrag);
+  assert.equal(zwei.id, 'bibel');
+  assert.equal(zwei.freischaltKosten, PLAETZE[1].freischaltKosten);
+  assert.equal(z.lauf.ministries.lobpreis.stufe, 1, 'Platz 1 ist gebaut');
+  assert.equal(ministryFuer(z, 'jugendgottesdienst').nr, undefined, 'nicht im Lauf');
 });
 
 test('Start: Bibelstunde gebaut, Hanna ist da, sonst nichts', () => {
@@ -49,9 +88,9 @@ test('Start: Bibelstunde gebaut, Hanna ist da, sonst nichts', () => {
 
 test('Ohne Automatisierung: läuft von selbst, wartet am Ende aufs Einsammeln', () => {
   const z = neu();
-  zeitVergeht(z, MINISTRIES, 1);
+  zeitVergeht(z, A(z), 1);
   assert.equal(bereit(z, bibel), false);
-  zeitVergeht(z, MINISTRIES, 5);
+  zeitVergeht(z, A(z), 5);
   assert.equal(bereit(z, bibel), true);
   assert.equal(z.lauf.spenden, 0, 'nichts ohne Antippen');
   assert.equal(einsammeln(z, bibel), 1);
@@ -115,10 +154,10 @@ test('Automatisieren braucht Mitarbeiter und Spenden', () => {
 test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () => {
   const z = neu();
   z.lauf.ministries.bibel.automatisch = true;
-  zeitVergeht(z, MINISTRIES, 10);
+  zeitVergeht(z, A(z), 10);
   assert.equal(z.lauf.spenden, 5);
   const jetzt = Date.now();
-  const r = nachholen(z, MINISTRIES, jetzt - 24 * 3600e3, jetzt);
+  const r = nachholen(z, A(z), jetzt - 24 * 3600e3, jetzt);
   assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
   assert.equal(r.verdient, r.sek / 2);
 });
@@ -126,7 +165,7 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
   const z = neu();
   const jetzt = Date.now();
-  const r = nachholen(z, MINISTRIES, jetzt - 3600e3, jetzt);
+  const r = nachholen(z, A(z), jetzt - 3600e3, jetzt);
   assert.equal(r.verdient, 0);
   assert.equal(bereit(z, bibel), true);
 });
@@ -154,6 +193,10 @@ test('Alter Spielstand (Version 1) wird übernommen', () => {
   const g = laden(MINISTRIES, s);
   assert.equal(g.lauf.ministries.bibel.stufe, 12);
   assert.equal(g.lauf.ministries.lobpreis.stufe, 0);
+  assert.deepEqual(g.lauf.plaetze.slice(0, 5), ['bibel', 'orgel', 'jugendkreis', 'senioren', 'lobpreis'], 'alte 5 bleiben unten');
+  assert.equal(g.lauf.plaetze.length, 7);
+  assert.ok(g.lauf.plaetze.slice(5).every((id) => ['kinderkirche', 'kirchenchor', 'jugendgottesdienst'].includes(id)), 'oben zwei neue');
+  assert.equal(g.dauerhaft.prestige, 0);
   assert.equal(g.dauerhaft.karten.bibel.level, 2, 'alte Ausstattung 1 wird Level 2');
   assert.equal(g.dauerhaft.mitarbeiter.hanna.level, 1);
 });
@@ -235,7 +278,7 @@ test('Meldung "Willkommen zurück" erst ab 60 Sekunden weg', () => {
   bauen(z, bibel); z.lauf.spenden = 1e9; automatisieren(z, bibel);
   const vorher = z.lauf.spenden;
   const jetzt = Date.now();
-  const r = nachholen(z, MINISTRIES, jetzt - 30e3, jetzt);
+  const r = nachholen(z, A(z), jetzt - 30e3, jetzt);
   assert.ok(r.verdient > 0);
   assert.equal(z.lauf.spenden, vorher + r.verdient);
   assert.equal(meldungZeigen(r.verdient, r.sek), false);
@@ -243,18 +286,68 @@ test('Meldung "Willkommen zurück" erst ab 60 Sekunden weg', () => {
 
 test('Spenden-Übersicht: nur automatisierte Ministries, größter Ertrag zuerst, Summe wie im Kopf', () => {
   const z = neu();
-  assert.deepEqual(spendenProSekunde(z, MINISTRIES), { summe: 0, liste: [] }, 'ohne AUTO ist die Liste leer');
+  assert.deepEqual(spendenProSekunde(z, A(z)), { summe: 0, liste: [] }, 'ohne AUTO ist die Liste leer');
   z.lauf.spenden = 1e12;
   bauen(z, orgel);
   z.lauf.ministries.bibel.automatisch = true;
-  let r = spendenProSekunde(z, MINISTRIES);
+  let r = spendenProSekunde(z, A(z));
   assert.deepEqual(r.liste.map((e) => e.ministry.id), ['bibel'], 'Orgel ohne AUTO fehlt');
   z.lauf.ministries.orgel.automatisch = true;
-  r = spendenProSekunde(z, MINISTRIES);
+  r = spendenProSekunde(z, A(z));
   assert.equal(r.liste.length, 2);
   assert.ok(r.liste[0].proSek >= r.liste[1].proSek, 'sortiert');
   const b = ertragProSekunde(bibel, 1, z.dauerhaft.karten.bibel, mitarbeiterLevel(z, 'bibel'));
   const o = ertragProSekunde(orgel, 1, z.dauerhaft.karten.orgel, mitarbeiterLevel(z, 'orgel'));
   assert.ok(Math.abs(r.summe - (b + o)) < 1e-9);
   assert.ok(Math.abs(r.liste.reduce((s, e) => s + e.anteil, 0) - 1) < 1e-9, 'Anteile ergeben 100 %');
+});
+
+test('Prestige: erst ab einem Kontostand über den Baukosten von Platz 7', () => {
+  const z = neu();
+  assert.equal(prestigeSchwelle(z), PLAETZE[6].freischaltKosten);
+  z.lauf.spenden = PLAETZE[6].freischaltKosten;
+  assert.equal(kannPrestige(z), false, 'genau gleich reicht nicht');
+  assert.equal(prestige(z, MINISTRIES), null);
+  z.lauf.spenden += 1;
+  assert.equal(kannPrestige(z), true);
+});
+
+test('Prestige: Spenden, Stufen und AUTO weg; Segen, Karten, Mitarbeiter bleiben; Segen 6, 7, 8 …', () => {
+  const z = neu();
+  z.lauf.spenden = 1e12;
+  bauen(z, orgel); stufenKaufen(z, bibel, 20); automatisieren(z, bibel);
+  z.dauerhaft.segen = 3;
+  z.dauerhaft.karten.bibel.level = 4;
+  z.dauerhaft.mitarbeiter.hanna.level = 5;
+  z.lauf.spenden = 1e12;
+  assert.equal(prestigeSegen(z), 6);
+  const r = prestige(z, MINISTRIES);
+  assert.deepEqual(r, { segen: 6, nummer: 1 });
+  assert.equal(z.dauerhaft.prestige, 1);
+  assert.equal(z.dauerhaft.segen, 9);
+  assert.equal(z.lauf.spenden, 0);
+  assert.equal(z.lauf.plaetze.length, 7);
+  const gebaut = z.lauf.plaetze.filter((id) => z.lauf.ministries[id].stufe > 0);
+  assert.deepEqual(gebaut, [z.lauf.plaetze[0]], 'nur Platz 1 gebaut, Stufe 1');
+  assert.equal(z.lauf.ministries[z.lauf.plaetze[0]].stufe, 1);
+  assert.ok(Object.values(z.lauf.ministries).every((l) => !l.automatisch), 'AUTO muss neu gekauft werden');
+  assert.equal(z.dauerhaft.karten.bibel.level, 4);
+  assert.equal(z.dauerhaft.karten.orgel.frei, true);
+  assert.equal(z.dauerhaft.mitarbeiter.hanna.level, 5);
+  assert.equal(z.dauerhaft.mitarbeiter.johann.level, 1);
+  assert.equal(prestigeSegen(z), 7);
+  z.lauf.spenden = 1e12;
+  assert.equal(prestige(z, MINISTRIES).segen, 7);
+  assert.equal(prestigeSegen(z), 8);
+});
+
+test('Prestige-Zähler und Plätze werden gespeichert', () => {
+  const s = speicherAttrappe();
+  const z = neu();
+  z.lauf.spenden = 1e12;
+  prestige(z, MINISTRIES);
+  speichern(z, 1000, s);
+  const g = laden(MINISTRIES, s);
+  assert.equal(g.dauerhaft.prestige, 1);
+  assert.deepEqual(g.lauf.plaetze, z.lauf.plaetze);
 });

@@ -5,6 +5,7 @@ export const TEXTE = {
   waehrung: {
     spenden: 'Spenden',
     segen: 'Segen',
+    prestige: 'Prestige', // Zähler oben im Kopf
   },
   proSekunde: (wert) => `+${wert}/s`,
 
@@ -34,7 +35,7 @@ export const TEXTE = {
   },
 
   karte: {
-    ministryNr: (nr, gesamt) => `Ministry ${nr} von ${gesamt}`,
+    ministryNr: (nr, gesamt) => `Platz ${nr} von ${gesamt}`,
     spendenProDurchlauf: 'Spenden pro Durchlauf',
     dauer: 'Dauer eines Durchlaufs',
     proSekunde: 'Spenden pro Sekunde',
@@ -46,6 +47,7 @@ export const TEXTE = {
     keinMitarbeiter: 'Kommt mit dem Bauen',
     laeuftAutomatisch: 'Läuft automatisch',
     automatisierenKostet: 'Automatisieren kostet',
+    nichtImLauf: 'In diesem Lauf nicht dabei',
   },
 
   level: {
@@ -86,6 +88,21 @@ export const TEXTE = {
     stufe: (n) => `Stufe ${n}`,
     anteil: (prozent) => `${prozent} %`,
     leer: 'Noch kein Ministry automatisiert',
+    schliessen: 'Schließen',
+  },
+
+  // Fenster beim Antippen des Prestige-Zählers (Platzhalter-Texte, Lukas kann sie ändern)
+  prestige: {
+    titel: 'Prestige',
+    bisher: (n) => `Bisher ${n}× Prestige`,
+    text: (anzahl) => `Neu anfangen: ${anzahl} Ministries werden zufällig neu gezogen und verteilt.`,
+    bekommst: 'Du bekommst',
+    zurueckgesetzt: 'Wird zurückgesetzt',
+    zurueckgesetztWas: 'Spenden, Stufen und AUTO',
+    bleibt: 'Bleibt',
+    bleibtWas: 'Segen, Karten-Level und Mitarbeiter',
+    knopf: 'Prestige!',
+    abKontostand: 'Möglich ab einem Kontostand von',
     schliessen: 'Schließen',
   },
 

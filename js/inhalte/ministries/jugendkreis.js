@@ -1,17 +1,10 @@
-// INHALT: Ministry 3 – Jugendkreis
-// Nur Werte und Namen. Aussehen (Symbol, Farben) steht in design/aussehen.js.
+// INHALT: Ministry – Jugendkreis
+// Name und Karte. Kosten, Ertrag und Dauer hängen am Platz (js/inhalte/plaetze.js),
+// weil die Ministries bei jedem Prestige zufällig auf die Plätze verteilt werden.
+// Aussehen (Symbol, Farben) steht in design/aussehen.js.
 export default {
   id: 'jugendkreis',
   name: 'Jugendkreis',
-  nr: 3,
-
-  freischaltKosten: 250000,   // so viele Spenden kostet das Bauen
-  basisKosten: 250000,
-  kostenFaktor: 1.14,
-  basisErtrag: 2500,
-  durchlaufSek: 15,
-
-  automatisierenKosten: 1500000,
 
   // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
   // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×

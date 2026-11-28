@@ -1,9 +1,10 @@
 // LOGIK: Spielstand auf dem Gerät (localStorage), in zwei Teilen:
 //  1. "lauf":      der aktuelle Durchlauf (Spenden, Stufen). Wird bei einem Prestige zurückgesetzt.
-//  2. "dauerhaft": Segen, Ministry-Karten und Mitarbeiter. Bleibt bei einem Prestige.
+//  2. "dauerhaft": Segen, Ministry-Karten, Mitarbeiter und Prestige-Zähler. Bleibt bei einem Prestige.
 
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+import { ziehen, anzahlPlaetze } from './plaetze.js';
 
 const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
@@ -12,18 +13,35 @@ const SCHLUESSEL = {
   meldung: 'idlechurch_meldung', // nur kurz, übers Neuladen bei einem Update
 };
 
-export const VERSION = 3;
+export const VERSION = 4;
 
-export function neuerLauf(ministries) {
-  const lauf = { version: VERSION, spenden: 0, ministries: {} };
-  for (const m of ministries) {
-    lauf.ministries[m.id] = { stufe: m.freischaltKosten === 0 ? 1 : 0, fortschritt: 0, automatisch: false };
-  }
+// Spielstände bis 0.3.0 hatten diese 5 Ministries fest auf Platz 1–5.
+// Sie bleiben dort, die freien Plätze darüber werden zufällig gefüllt.
+const ALTE_PLAETZE = ['bibel', 'orgel', 'jugendkreis', 'senioren', 'lobpreis'];
+
+function leererEintrag(platzIndex) {
+  // Platz 1 ist von Anfang an gebaut
+  return { stufe: platzIndex === 0 ? 1 : 0, fortschritt: 0, automatisch: false };
+}
+
+// plaetze: ids von Platz 1 nach oben. Fehlt die Liste, wird zufällig gezogen.
+export function neuerLauf(ministries, plaetze = ziehen(ministries, anzahlPlaetze(ministries))) {
+  const lauf = { version: VERSION, spenden: 0, plaetze: [...plaetze], ministries: {} };
+  lauf.plaetze.forEach((id, i) => { lauf.ministries[id] = leererEintrag(i); });
   return lauf;
 }
 
+// Gültige Platz-Liste: nur bekannte ids, keine doppelten, freie Plätze zufällig auffüllen.
+function plaetzePruefen(lauf, ministries) {
+  const bekannt = new Set(ministries.map((m) => m.id));
+  const anzahl = anzahlPlaetze(ministries);
+  let liste = Array.isArray(lauf.plaetze) ? lauf.plaetze : ALTE_PLAETZE;
+  liste = [...new Set(liste.filter((id) => bekannt.has(id)))].slice(0, anzahl);
+  return [...liste, ...ziehen(ministries, anzahl - liste.length, Math.random, liste)];
+}
+
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, karten: {}, mitarbeiter: {} };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {} };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false };
   return d;
 }
@@ -33,27 +51,34 @@ function zahl(wert) {
 }
 
 // Ergänzt fehlende Ministries (z. B. neue Dateien) und repariert kaputte Werte.
+// ministries = die ganze Sammlung. Im Lauf stehen nur die Ministries auf den Plätzen.
 export function ergaenzen(lauf, dauerhaft, ministries) {
-  const leerLauf = neuerLauf(ministries);
   const leerDauer = neuDauerhaft(ministries);
   lauf.spenden = zahl(lauf.spenden);
   dauerhaft.segen = zahl(dauerhaft.segen);
-  lauf.ministries = lauf.ministries || {};
+  dauerhaft.prestige = Math.floor(zahl(dauerhaft.prestige));
+  const alt = lauf.ministries || {};
   dauerhaft.karten = dauerhaft.karten || {};
   dauerhaft.mitarbeiter = dauerhaft.mitarbeiter || {};
+  lauf.plaetze = plaetzePruefen(lauf, ministries);
+  lauf.ministries = {};
+  lauf.plaetze.forEach((id, i) => {
+    const l = alt[id] || leererEintrag(i);
+    lauf.ministries[id] = { stufe: zahl(l.stufe), fortschritt: zahl(l.fortschritt), automatisch: l.automatisch === true };
+    if (i === 0 && lauf.ministries[id].stufe < 1) lauf.ministries[id].stufe = 1;
+  });
   for (const m of ministries) {
-    const l = lauf.ministries[m.id] || leerLauf.ministries[m.id];
-    lauf.ministries[m.id] = { stufe: zahl(l.stufe), fortschritt: zahl(l.fortschritt), automatisch: l.automatisch === true };
+    const gebaut = (lauf.ministries[m.id]?.stufe || 0) > 0;
     const k = dauerhaft.karten[m.id] || leerDauer.karten[m.id];
     // altes Format (ausstattung/tempo) wird in ein Level umgerechnet
     const level = k.level !== undefined ? zahl(k.level) : 1 + zahl(k.ausstattung) + zahl(k.tempo);
     dauerhaft.karten[m.id] = {
       level: Math.min(Math.max(level, 1), m.karte.level.length + 1),
-      frei: k.frei === true || lauf.ministries[m.id].stufe > 0, // Ministry-Karte freigeschaltet (bleibt bei Prestige)
+      frei: k.frei === true || gebaut, // Ministry-Karte freigeschaltet (bleibt bei Prestige)
     };
     // Mitarbeiter kommt mit dem Bauen: gebaute Ministries haben ihn immer
     const ma = mitarbeiterFuer(m.id);
-    if (ma && lauf.ministries[m.id].stufe > 0 && !dauerhaft.mitarbeiter[ma.id]) {
+    if (ma && gebaut && !dauerhaft.mitarbeiter[ma.id]) {
       dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel };
     }
   }
