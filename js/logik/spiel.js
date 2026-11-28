@@ -2,7 +2,7 @@
 // Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { ertragProDurchlauf, durchlaufDauer, preis, maxAnzahl, boniBis } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis } from './formeln.js';
 
 // ---------- Hilfen ----------
 export function mitarbeiterLevel(zustand, ministryId) {
@@ -23,6 +23,22 @@ export function dauer(zustand, ministry) {
 export function ertrag(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
   return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id));
+}
+
+// Spenden pro Sekunde je automatisiertem Ministry, größter Ertrag zuerst.
+// Ministries ohne AUTO zählen nicht (Entscheidung Lukas, 28.11.2026).
+export function spendenProSekunde(zustand, ministries) {
+  const liste = [];
+  for (const m of ministries) {
+    const l = zustand.lauf.ministries[m.id];
+    if (!l || l.stufe <= 0 || !l.automatisch) continue;
+    liste.push({ ministry: m, stufe: l.stufe,
+      proSek: ertragProSekunde(m, l.stufe, zustand.dauerhaft.karten[m.id], mitarbeiterLevel(zustand, m.id)) });
+  }
+  liste.sort((a, b) => b.proSek - a.proSek);
+  const summe = liste.reduce((s, e) => s + e.proSek, 0);
+  for (const e of liste) e.anteil = summe > 0 ? e.proSek / summe : 0;
+  return { summe, liste };
 }
 
 // Ist der Durchlauf fertig und wartet aufs Einsammeln?

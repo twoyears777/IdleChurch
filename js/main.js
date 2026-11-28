@@ -5,12 +5,11 @@ import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern, meldungMerken, meldungHolen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
-  mitarbeiterLevel, meldungZeigen,
+  meldungZeigen, spendenProSekunde,
 } from './logik/spiel.js';
-import { ertragProSekunde } from './logik/formeln.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, kartenAktualisieren } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, kartenAktualisieren } from './ansicht/karten.js';
 import { offlineMelden } from './ansicht/meldung.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
@@ -38,6 +37,7 @@ const aktionen = {
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
   ministryOeffnen(m) { ministryKarteOeffnen(ebene, m, zustand, aktionen); },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
+  spendenOeffnen() { spendenOeffnen(ebene, zustand, aktionen); },
   charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
   karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
   mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
@@ -70,13 +70,7 @@ zurueck();
 
 // ---------- Anzeige ----------
 function anzeigen() {
-  let proSek = 0; // nur automatisierte Ministries
-  for (const m of MINISTRIES) {
-    const l = zustand.lauf.ministries[m.id];
-    if (l.stufe > 0 && l.automatisch) {
-      proSek += ertragProSekunde(m, l.stufe, zustand.dauerhaft.karten[m.id], mitarbeiterLevel(zustand, m.id));
-    }
-  }
+  const proSek = spendenProSekunde(zustand, MINISTRIES).summe; // nur automatisierte Ministries
   rahmenAktualisieren(rahmen, zustand.lauf.spenden, zustand.dauerhaft.segen, proSek);
   weltAktualisieren(ansichten, zustand, MINISTRIES);
 }

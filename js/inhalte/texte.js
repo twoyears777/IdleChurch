@@ -80,6 +80,15 @@ export const TEXTE = {
     schliessen: 'Schließen',
   },
 
+  spendenUebersicht: {
+    titel: 'Spenden pro Sekunde',
+    gesamt: 'Zusammen',
+    stufe: (n) => `Stufe ${n}`,
+    anteil: (prozent) => `${prozent} %`,
+    leer: 'Noch kein Ministry automatisiert',
+    schliessen: 'Schließen',
+  },
+
   offline: {
     titel: 'Willkommen zurück!',
     text: (dauer) => `Während du weg warst (${dauer}):`,

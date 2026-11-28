@@ -22,6 +22,8 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   padding: 4px 10px 4px 6px;
 }
 .waehrung.segen { flex: 0 0 auto; }
+button.waehrung { font: inherit; color: inherit; text-align: left; }
+button.waehrung:active { transform: translateY(2px); }
 .w-symbol { font-size: 28px; line-height: 1; }
 .w-text { display: flex; flex-direction: column; min-width: 0; }
 .w-wert { color: var(--kopf-text); font-weight: var(--gewicht); font-size: 24px; line-height: 1.05; white-space: nowrap; }
@@ -162,6 +164,19 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .sammel-karte .sk-info { font-size: 10px; font-weight: var(--gewicht); color: var(--weiss); text-shadow: 0 1px 0 var(--rand); }
+
+/* Spenden-Übersicht */
+.spenden-summe {
+  display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: 12px; padding: 8px 12px;
+}
+.spenden-summe span { font-size: 14px; font-weight: 800; color: var(--leise); }
+.spenden-summe b { font-size: 20px; font-weight: var(--gewicht); }
+.spenden-zeile { width: 100%; text-align: left; font: inherit; color: inherit; }
+.spenden-zeile .z-text { flex: 1; min-width: 0; }
+.spenden-zeile .balken { margin-top: 4px; height: 8px; }
+.spenden-zeile .balken > div { background: var(--farbe); }
+.sz-wert { font-weight: var(--gewicht); font-size: 15px; white-space: nowrap; min-width: 96px; text-align: right; }
 
 /* ---------- Fenster ---------- */
 #ebene { position: fixed; inset: 0; z-index: 20; pointer-events: none; }

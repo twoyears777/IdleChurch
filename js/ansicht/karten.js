@@ -1,4 +1,5 @@
-// ANSICHT: Ministry-Karte und Charakter-Karte (Mitarbeiter) als Fenster von unten.
+// ANSICHT: Ministry-Karte, Charakter-Karte (Mitarbeiter), Karten-Sammlung und
+// Spenden-Übersicht als Fenster von unten.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
@@ -6,10 +7,10 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE } from '../../design/aussehen.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni } from '../logik/formeln.js';
-import { dauer, ertrag, mitarbeiterLevel, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei } from '../logik/spiel.js';
+import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei } from '../logik/spiel.js';
 import { zahl, sekunden, faktor, esc } from './format.js';
 
-let offen = null; // { art: 'ministry'|'charakter'|'sammlung', daten, verlauf, blatt, hg, html }
+let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
 // wenn man aus einem offenen Fenster heraus eine andere Karte öffnet.
 let verlaufFuerNaechstes = [];
@@ -25,6 +26,7 @@ function zurueckGehen(aktionen) {
   if (!ziel) return;
   verlaufFuerNaechstes = verlauf;
   if (ziel.art === 'sammlung') aktionen.sammlungOeffnen();
+  else if (ziel.art === 'spenden') aktionen.spendenOeffnen();
   else if (ziel.art === 'ministry') aktionen.ministryOeffnen(ziel.daten);
   else if (ziel.art === 'charakter') aktionen.charakterOeffnen(ziel.daten);
 }
@@ -33,7 +35,8 @@ function zurueckGehen(aktionen) {
 function zurueckKnopf() {
   const ziel = offen && offen.verlauf[offen.verlauf.length - 1];
   if (!ziel) return '';
-  const name = ziel.art === 'sammlung' ? TEXTE.sammlung.titel : ziel.daten.name;
+  const name = ziel.art === 'sammlung' ? TEXTE.sammlung.titel
+    : ziel.art === 'spenden' ? TEXTE.spendenUebersicht.titel : ziel.daten.name;
   return `<button class="zurueck" data-zurueck>${SYMBOLE.zurueck} ${esc(TEXTE.navigation.zurueckZu(name))}</button>`;
 }
 
@@ -86,6 +89,30 @@ export function charakterKarteOeffnen(ebene, mitarbeiter, zustand, aktionen) {
 export function sammlungOeffnen(ebene, zustand, aktionen) {
   fenster(ebene, 'sammlung', null, '', aktionen);
   kartenAktualisieren(zustand);
+}
+
+export function spendenOeffnen(ebene, zustand, aktionen) {
+  fenster(ebene, 'spenden', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function spendenHtml(zustand) {
+  const T = TEXTE.spendenUebersicht;
+  const { summe, liste } = spendenProSekunde(zustand, MINISTRIES);
+  const zeilen = liste.map((e) => {
+    const a = aussehenFuer(e.ministry.id);
+    const prozent = Math.round(e.anteil * 100);
+    return `<button class="zeile spenden-zeile" style="--farbe:${a.dach}" data-karte-ministry="${esc(e.ministry.id)}">
+      <span class="z-symbol">${a.symbol}</span>
+      <div class="z-text"><b>${esc(e.ministry.name)}</b><span>${esc(T.stufe(e.stufe))} · ${esc(T.anteil(prozent))}</span>
+        <div class="balken"><div style="width:${prozent}%"></div></div></div>
+      <span class="sz-wert">${SYMBOLE.spenden} ${esc(TEXTE.proSekunde(zahl(e.proSek)))}</span></button>`;
+  }).join('');
+  return `
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.spenden} ${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+    <div class="spenden-summe"><span>${esc(T.gesamt)}</span><b>${SYMBOLE.spenden} ${esc(TEXTE.proSekunde(zahl(summe)))}</b></div>
+    ${liste.length ? zeilen : `<div class="zeile"><div class="z-text"><b>${esc(T.leer)}</b></div></div>`}`;
 }
 
 function sammlungHtml(zustand) {
@@ -213,7 +240,8 @@ export function kartenAktualisieren(zustand) {
   if (!offen) return;
   const html = offen.art === 'ministry' ? ministryHtml(offen.daten, zustand)
     : offen.art === 'charakter' ? charakterHtml(offen.daten, zustand)
-      : sammlungHtml(zustand);
+      : offen.art === 'spenden' ? spendenHtml(zustand)
+        : sammlungHtml(zustand);
   if (html !== offen.html) {
     offen.html = html;
     offen.blatt.innerHTML = html;

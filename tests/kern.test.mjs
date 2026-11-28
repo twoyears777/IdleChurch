@@ -5,11 +5,11 @@ import { zahl } from '../js/ansicht/format.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
-import { preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni } from '../js/logik/formeln.js';
+import { ertragProSekunde, preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni } from '../js/logik/formeln.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
-  karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel, meldungZeigen,
+  karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel, meldungZeigen, spendenProSekunde,
 } from '../js/logik/spiel.js';
 
 const [bibel, orgel] = MINISTRIES;
@@ -239,4 +239,22 @@ test('Meldung "Willkommen zurück" erst ab 60 Sekunden weg', () => {
   assert.ok(r.verdient > 0);
   assert.equal(z.lauf.spenden, vorher + r.verdient);
   assert.equal(meldungZeigen(r.verdient, r.sek), false);
+});
+
+test('Spenden-Übersicht: nur automatisierte Ministries, größter Ertrag zuerst, Summe wie im Kopf', () => {
+  const z = neu();
+  assert.deepEqual(spendenProSekunde(z, MINISTRIES), { summe: 0, liste: [] }, 'ohne AUTO ist die Liste leer');
+  z.lauf.spenden = 1e12;
+  bauen(z, orgel);
+  z.lauf.ministries.bibel.automatisch = true;
+  let r = spendenProSekunde(z, MINISTRIES);
+  assert.deepEqual(r.liste.map((e) => e.ministry.id), ['bibel'], 'Orgel ohne AUTO fehlt');
+  z.lauf.ministries.orgel.automatisch = true;
+  r = spendenProSekunde(z, MINISTRIES);
+  assert.equal(r.liste.length, 2);
+  assert.ok(r.liste[0].proSek >= r.liste[1].proSek, 'sortiert');
+  const b = ertragProSekunde(bibel, 1, z.dauerhaft.karten.bibel, mitarbeiterLevel(z, 'bibel'));
+  const o = ertragProSekunde(orgel, 1, z.dauerhaft.karten.orgel, mitarbeiterLevel(z, 'orgel'));
+  assert.ok(Math.abs(r.summe - (b + o)) < 1e-9);
+  assert.ok(Math.abs(r.liste.reduce((s, e) => s + e.anteil, 0) - 1) < 1e-9, 'Anteile ergeben 100 %');
 });
