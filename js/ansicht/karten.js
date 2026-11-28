@@ -9,7 +9,33 @@ import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni } fr
 import { dauer, ertrag, mitarbeiterLevel, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei } from '../logik/spiel.js';
 import { zahl, sekunden, faktor, esc } from './format.js';
 
-let offen = null; // { art: 'ministry'|'charakter', daten, blatt, hg, html }
+let offen = null; // { art: 'ministry'|'charakter'|'sammlung', daten, verlauf, blatt, hg, html }
+// Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
+// wenn man aus einem offenen Fenster heraus eine andere Karte öffnet.
+let verlaufFuerNaechstes = [];
+
+function weiterOeffnen(aktion, ...werte) {
+  verlaufFuerNaechstes = [...offen.verlauf, { art: offen.art, daten: offen.daten }];
+  aktion(...werte);
+}
+
+function zurueckGehen(aktionen) {
+  const verlauf = [...offen.verlauf];
+  const ziel = verlauf.pop();
+  if (!ziel) return;
+  verlaufFuerNaechstes = verlauf;
+  if (ziel.art === 'sammlung') aktionen.sammlungOeffnen();
+  else if (ziel.art === 'ministry') aktionen.ministryOeffnen(ziel.daten);
+  else if (ziel.art === 'charakter') aktionen.charakterOeffnen(ziel.daten);
+}
+
+// Knopf oben links, nur wenn die Karte aus einem anderen Fenster geöffnet wurde
+function zurueckKnopf() {
+  const ziel = offen && offen.verlauf[offen.verlauf.length - 1];
+  if (!ziel) return '';
+  const name = ziel.art === 'sammlung' ? TEXTE.sammlung.titel : ziel.daten.name;
+  return `<button class="zurueck" data-zurueck>${SYMBOLE.zurueck} ${esc(TEXTE.navigation.zurueckZu(name))}</button>`;
+}
 
 export function schliessen() {
   if (!offen) return;
@@ -19,6 +45,8 @@ export function schliessen() {
 }
 
 function fenster(ebene, art, daten, farbe, aktionen) {
+  const verlauf = verlaufFuerNaechstes;
+  verlaufFuerNaechstes = [];
   schliessen();
   const hg = document.createElement('div');
   hg.className = 'hintergrund';
@@ -28,20 +56,21 @@ function fenster(ebene, art, daten, farbe, aktionen) {
   blatt.style.setProperty('--farbe', farbe);
   blatt.addEventListener('click', (e) => {
     if (e.target.closest('.schliessen')) return schliessen();
+    if (e.target.closest('[data-zurueck]')) return zurueckGehen(aktionen);
     const hoch = e.target.closest('[data-aufsteigen]');
     if (hoch && !hoch.disabled) {
       if (art === 'ministry') aktionen.karteAufsteigen(daten);
       else if (art === 'charakter') aktionen.mitarbeiterAufsteigen(daten);
     }
     const ma = e.target.closest('[data-mitarbeiter]');
-    if (ma) aktionen.charakterOeffnen(mitarbeiterFuer(daten.id));
+    if (ma) weiterOeffnen(aktionen.charakterOeffnen, mitarbeiterFuer(daten.id));
     const mk = e.target.closest('[data-karte-ministry]');
-    if (mk) aktionen.ministryOeffnen(MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
+    if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
     const ck = e.target.closest('[data-karte-charakter]');
-    if (ck) aktionen.charakterOeffnen(MITARBEITER.find((m) => m.id === ck.dataset.karteCharakter));
+    if (ck) weiterOeffnen(aktionen.charakterOeffnen, MITARBEITER.find((m) => m.id === ck.dataset.karteCharakter));
   });
   ebene.append(hg, blatt);
-  offen = { art, daten, hg, blatt, html: '' };
+  offen = { art, daten, verlauf, hg, blatt, html: '' };
 }
 
 export function ministryKarteOeffnen(ebene, ministry, zustand, aktionen) {
@@ -137,7 +166,7 @@ function ministryHtml(m, zustand) {
           <div class="z-text"><b>${esc(ma.name)}</b><span>${esc(T.keinMitarbeiter)}</span></div></div>`;
   }
 
-  return `
+  return `${zurueckKnopf()}
     <div class="karte-kopf">
       <div class="karte-bild">${aussehenFuer(m.id).symbol}</div>
       <div><h2 class="karte-titel">${esc(m.name)}</h2>
@@ -167,7 +196,7 @@ function charakterHtml(ma, zustand) {
   const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
     + levelZeile(level + 1, bringt, mitarbeiterLevelPreis(level), zustand.dauerhaft.segen);
   return `
-    <div class="karte-kopf"><button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+    <div class="karte-kopf">${zurueckKnopf()}<button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
     <div class="charakter-bild">${a.bild}</div>
     <h2 class="charakter-name">${esc(ma.name)}</h2>
     <div class="charakter-unter">${esc(T.zustaendig(ministry ? ministry.name : ''))}</div>

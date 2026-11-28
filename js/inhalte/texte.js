@@ -66,6 +66,10 @@ export const TEXTE = {
     schliessen: 'Schließen',
   },
 
+  navigation: {
+    zurueckZu: (ziel) => ziel, // Beschriftung des Zurück-Knopfs, z. B. „Karten“ (Pfeil kommt aus dem Design)
+  },
+
   sammlung: {
     titel: 'Karten',
     ministryKarten: 'Ministry-Karten',

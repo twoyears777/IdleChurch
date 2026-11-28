@@ -179,6 +179,12 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   width: 64px; height: 64px; border-radius: 16px; border: var(--linie) solid var(--rand);
   background: var(--farbe); display: grid; place-items: center; font-size: 36px; box-shadow: var(--schatten);
 }
+.zurueck {
+  display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 10px; margin-bottom: 10px;
+  border-radius: 18px; border: var(--linie-duenn) solid var(--rand); background: var(--weiss);
+  font-size: 16px; font-weight: var(--gewicht); color: inherit;
+}
+.karte-kopf > .zurueck { margin-bottom: 0; }
 .karte-titel { font-size: 22px; font-weight: var(--gewicht); margin: 0; }
 .karte-unter { font-weight: 800; color: var(--leise); font-size: 14px; }
 .schliessen {

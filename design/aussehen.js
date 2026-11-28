@@ -74,6 +74,7 @@ export const SYMBOLE = {
   level: '⬆️',
   tempo: '⚡',
   auto: '⚙️',
+  zurueck: '‹',
   deko: [
     bild(ASSETS.deko.baumRund, BAUM_RUND), bild(ASSETS.deko.baumSpitz, BAUM_SPITZ), bild(ASSETS.deko.busch, BUSCH),
     bild(ASSETS.deko.baumRund, BAUM_RUND), bild(ASSETS.deko.blume, BLUME), bild(ASSETS.deko.baumSpitz, BAUM_SPITZ),
