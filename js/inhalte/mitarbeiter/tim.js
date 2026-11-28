@@ -1,8 +1,8 @@
-// INHALT: Mitarbeiter-Charakter Tim (Jugendgottesdienst)
-// Name ist ein Platzhalter – hier einfach ändern. Aussehen steht in design/aussehen.js.
+// INHALT: Mitarbeiter-Charakter Thomas (Jugendgottesdienst) – Jünger Jesu: stellt kritische Fragen
+// Name hier einfach ändern (die id bleibt, sonst geht der Spielstand verloren). Aussehen steht in design/aussehen.js.
 export default {
   id: 'tim',
-  name: 'Tim',
+  name: 'Thomas',
   seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   ministry: 'jugendgottesdienst',   // für dieses Ministry zuständig
 };

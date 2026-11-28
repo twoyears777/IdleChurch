@@ -79,7 +79,7 @@ test('Ministry auf einem Platz bekommt die Werte des Platzes', () => {
   assert.equal(ministryFuer(z, 'jugendgottesdienst').nr, undefined, 'nicht im Lauf');
 });
 
-test('Start: Bibelstunde gebaut, Hanna ist da, sonst nichts', () => {
+test('Start: Bibelstunde gebaut, Matthäus ist da, sonst nichts', () => {
   const z = neu();
   assert.equal(z.lauf.ministries.bibel.stufe, 1);
   assert.equal(z.lauf.ministries.orgel.stufe, 0);

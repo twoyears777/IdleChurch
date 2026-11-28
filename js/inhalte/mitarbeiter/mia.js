@@ -1,8 +1,8 @@
-// INHALT: Mitarbeiter-Charakter Mia (Lobpreisgottesdienst)
-// Name ist ein Platzhalter – hier einfach ändern. Aussehen steht in design/aussehen.js.
+// INHALT: Mitarbeiter-Charakter Simon (Lobpreisgottesdienst) – Jünger Jesu: der Zelot, „der Eiferer“
+// Name hier einfach ändern (die id bleibt, sonst geht der Spielstand verloren). Aussehen steht in design/aussehen.js.
 export default {
   id: 'mia',
-  name: 'Mia',
+  name: 'Simon',
   seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   ministry: 'lobpreis',   // für dieses Ministry zuständig
 };
