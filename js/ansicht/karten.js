@@ -6,7 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE } from '../../design/aussehen.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni } from '../logik/formeln.js';
-import { dauer, ertrag, mitarbeiterLevel, kartenPreis, KARTEN_ARTEN, ministryKarteFrei } from '../logik/spiel.js';
+import { dauer, ertrag, mitarbeiterLevel, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei } from '../logik/spiel.js';
 import { zahl, sekunden, faktor, esc } from './format.js';
 
 let offen = null; // { art: 'ministry'|'charakter', daten, blatt, hg, html }
@@ -28,8 +28,11 @@ function fenster(ebene, art, daten, farbe, aktionen) {
   blatt.style.setProperty('--farbe', farbe);
   blatt.addEventListener('click', (e) => {
     if (e.target.closest('.schliessen')) return schliessen();
-    const upgrade = e.target.closest('[data-upgrade]');
-    if (upgrade && !upgrade.disabled) aktionen.karteVerbessern(daten, upgrade.dataset.upgrade);
+    const hoch = e.target.closest('[data-aufsteigen]');
+    if (hoch && !hoch.disabled) {
+      if (art === 'ministry') aktionen.karteAufsteigen(daten);
+      else if (art === 'charakter') aktionen.mitarbeiterAufsteigen(daten);
+    }
     const ma = e.target.closest('[data-mitarbeiter]');
     if (ma) aktionen.charakterOeffnen(mitarbeiterFuer(daten.id));
     const mk = e.target.closest('[data-karte-ministry]');
@@ -63,10 +66,9 @@ function sammlungHtml(zustand) {
   const mKarten = ministries.map((m) => {
     const a = aussehenFuer(m.id);
     const k = zustand.dauerhaft.karten[m.id];
-    const ausbau = KARTEN_ARTEN.reduce((summe, art) => summe + (k[art] || 0), 0);
     return `<button class="sammel-karte" style="--farbe:${a.dach}" data-karte-ministry="${esc(m.id)}">
       <span class="sk-bild">${a.symbol}</span><span class="sk-name">${esc(m.name)}</span>
-      <span class="sk-info">${ausbau > 0 ? esc(T.ausbau(ausbau)) : ''}</span></button>`;
+      <span class="sk-info">${esc(T.level(k.level || 1))}</span></button>`;
   }).join('');
   const cKarten = leute.map((ma) => {
     const a = mitarbeiterAussehen(ma.id);
@@ -81,6 +83,22 @@ function sammlungHtml(zustand) {
     <div class="raster">${mKarten}</div>
     <div class="sammlung-kopf"><h3>${esc(T.charakterKarten)}</h3><span class="zaehler">${esc(T.anzahl(leute.length, MITARBEITER.length))}</span></div>
     <div class="raster">${cKarten}</div>`;
+}
+
+// Eine Zeile "Nächstes Level": was es bringt und was es kostet (Segen)
+function levelZeile(naechstesLevel, bringt, kosten, segen) {
+  const L = TEXTE.level;
+  if (kosten === null || !bringt) {
+    return `<div class="zeile"><span class="z-symbol">${SYMBOLE.level}</span>
+      <div class="z-text"><b>${esc(L.hoechstes)}</b></div></div>`;
+  }
+  const teile = [];
+  if (bringt.ertrag && bringt.ertrag !== 1) teile.push(L.ertrag(faktor(bringt.ertrag)));
+  if (bringt.tempo && bringt.tempo !== 1) teile.push(L.tempo(faktor(bringt.tempo)));
+  const symbol = bringt.ertrag && bringt.ertrag !== 1 ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  return `<div class="zeile"><span class="z-symbol">${symbol}</span>
+    <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
+    <button class="segen-knopf" data-aufsteigen ${segen >= kosten ? '' : 'disabled'}>${SYMBOLE.segen} ${zahl(kosten)}</button></div>`;
 }
 
 function punkte(anzahl, an) {
@@ -100,19 +118,9 @@ function ministryHtml(m, zustand) {
   const maLevel = mitarbeiterLevel(zustand, m.id);
   const ma = mitarbeiterFuer(m.id);
 
-  let upgrades = '';
-  for (const art of KARTEN_ARTEN) {
-    const kosten = kartenPreis(m, k, art);
-    const fertig = kosten === null;
-    const genug = !fertig && zustand.dauerhaft.segen >= kosten;
-    upgrades += `
-      <div class="zeile">
-        <span class="z-symbol">${SYMBOLE[art]}</span>
-        <div class="z-text"><b>${esc(TEXTE.upgrades[art].titel)}</b><span>${esc(TEXTE.upgrades[art].text)}</span>${punkte(m.karte[art].length, k[art] || 0)}</div>
-        <button class="segen-knopf ${fertig ? 'fertig' : ''}" data-upgrade="${art}" ${fertig || !genug ? 'disabled' : ''}>
-          ${fertig ? esc(T.ausgebaut) : SYMBOLE.segen + ' ' + zahl(kosten)}</button>
-      </div>`;
-  }
+  const kLevel = k.level || 1;
+  const naechstesKL = m.karte.level[kLevel - 1] || null;
+  const levelHtml = levelZeile(kLevel + 1, naechstesKL, karteLevelPreis(m, k), zustand.dauerhaft.segen);
 
   let maZeile = '';
   if (ma) {
@@ -133,7 +141,8 @@ function ministryHtml(m, zustand) {
     <div class="karte-kopf">
       <div class="karte-bild">${aussehenFuer(m.id).symbol}</div>
       <div><h2 class="karte-titel">${esc(m.name)}</h2>
-        <div class="karte-unter">${esc(T.ministryNr(m.nr, MINISTRIES.length))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}</div></div>
+        <div class="karte-unter">${esc(T.ministryNr(m.nr, MINISTRIES.length))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}</div>
+        <span class="level-marke links">${esc(T.level(kLevel))}</span></div>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button>
     </div>
     <div class="werte">
@@ -144,7 +153,7 @@ function ministryHtml(m, zustand) {
         <div class="balken"><div style="width:${Math.round(anteil * 100)}%"></div></div></div>
     </div>
     ${ma ? `<h3 class="abschnitt">${esc(T.mitarbeiter)}</h3>${maZeile}` : ''}
-    <h3 class="abschnitt">${esc(T.verbessern)}</h3>${upgrades}`;
+    <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }
 
 function charakterHtml(ma, zustand) {
@@ -154,13 +163,9 @@ function charakterHtml(ma, zustand) {
   const level = mitarbeiterLevel(zustand, ma.ministry) || REGELN.mitarbeiterStartLevel;
   const jetzt = mitarbeiterBoni(level);
   const naechstes = level < REGELN.mitarbeiterMaxLevel ? mitarbeiterBoni(level + 1) : null;
-  let ausblick = `<div class="zeile"><div class="z-text"><b>${esc(T.maxLevel)}</b></div></div>`;
-  if (naechstes) {
-    const mehrErtrag = naechstes.ertrag !== jetzt.ertrag;
-    ausblick = `<div class="zeile"><span class="z-symbol">${mehrErtrag ? SYMBOLE.ausstattung : SYMBOLE.tempo}</span>
-      <div class="z-text"><b>${esc(T.naechstesLevel(level + 1))}</b>
-      <span>${esc(mehrErtrag ? T.ertrag : T.tempo)} ${esc(T.faktor(faktor(mehrErtrag ? naechstes.ertrag / jetzt.ertrag : naechstes.tempo / jetzt.tempo)))}</span></div></div>`;
-  }
+  const bringt = naechstes ? { ertrag: naechstes.ertrag / jetzt.ertrag, tempo: naechstes.tempo / jetzt.tempo } : null;
+  const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
+    + levelZeile(level + 1, bringt, mitarbeiterLevelPreis(level), zustand.dauerhaft.segen);
   return `
     <div class="karte-kopf"><button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
     <div class="charakter-bild">${a.bild}</div>

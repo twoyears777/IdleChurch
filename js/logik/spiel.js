@@ -136,20 +136,33 @@ export function ministryKarteFrei(zustand, ministryId) {
   return zustand.dauerhaft.karten[ministryId]?.frei === true;
 }
 
-// ---------- Ministry-Karte (kostet Segen, bleibt bei Prestige) ----------
-export const KARTEN_ARTEN = ['ausstattung', 'tempo'];
-
-export function kartenPreis(ministry, karte, art) {
-  const stufen = ministry.karte[art];
-  const i = karte[art] || 0;
-  return i < stufen.length ? stufen[i].kosten : null; // null = ganz ausgebaut
+// ---------- Ministry-Karte: nächstes Level (kostet Segen, bleibt bei Prestige) ----------
+export function karteLevelPreis(ministry, karte) {
+  const naechstes = ministry.karte.level[(karte.level || 1) - 1];
+  return naechstes ? naechstes.kosten : null; // null = höchstes Level
 }
 
-export function karteVerbessern(zustand, ministry, art) {
+export function karteAufsteigen(zustand, ministry) {
   const k = zustand.dauerhaft.karten[ministry.id];
-  const kosten = kartenPreis(ministry, k, art);
+  const kosten = karteLevelPreis(ministry, k);
   if (kosten === null || zustand.dauerhaft.segen < kosten) return false;
   zustand.dauerhaft.segen -= kosten;
-  k[art] = (k[art] || 0) + 1;
+  k.level += 1;
+  return true;
+}
+
+// ---------- Charakter-Karte: nächstes Level (kostet Segen, bleibt bei Prestige) ----------
+export function mitarbeiterLevelPreis(level) {
+  if (level < 1 || level >= REGELN.mitarbeiterMaxLevel) return null;
+  return REGELN.mitarbeiterLevelKosten[level - 1] ?? null;
+}
+
+export function mitarbeiterAufsteigen(zustand, mitarbeiterId) {
+  const eintrag = zustand.dauerhaft.mitarbeiter[mitarbeiterId];
+  if (!eintrag) return false;
+  const kosten = mitarbeiterLevelPreis(eintrag.level);
+  if (kosten === null || zustand.dauerhaft.segen < kosten) return false;
+  zustand.dauerhaft.segen -= kosten;
+  eintrag.level += 1;
   return true;
 }

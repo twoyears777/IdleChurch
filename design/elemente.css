@@ -222,6 +222,7 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 }
 .charakter-name { text-align: center; font-size: 24px; font-weight: var(--gewicht); margin: 0; }
 .charakter-unter { text-align: center; font-weight: 800; color: var(--leise); }
+.level-marke.links { margin: 4px 0 0; font-size: 12px; padding: 0 8px; }
 .level-marke {
   display: block; width: max-content; margin: 8px auto 0; background: var(--akzent);
   border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein); padding: 2px 12px; font-weight: var(--gewicht);

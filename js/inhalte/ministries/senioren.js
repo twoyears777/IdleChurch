@@ -13,19 +13,18 @@ export default {
 
   automatisierenKosten: 150000000,
 
-  // Verbesserungen auf der Ministry-Karte (kosten Segen, bleiben bei Prestige)
+  // Ministry-Karte: Level 2, 3, … (kosten Segen, bleiben bei Prestige).
+  // ertrag = Spenden pro Durchlauf ×, tempo = Dauer eines Durchlaufs ×
   karte: {
-    ausstattung: [
-      { kosten: 8, faktor: 2 },
-      { kosten: 20, faktor: 2 },
-      { kosten: 40, faktor: 3 },
-      { kosten: 100, faktor: 3 },
-      { kosten: 200, faktor: 5 },
-    ],
-    tempo: [
-      { kosten: 10, faktor: 0.8 },
-      { kosten: 24, faktor: 0.8 },
-      { kosten: 60, faktor: 0.75 },
+    level: [
+      { kosten: 8, ertrag: 2 },   // Level 2
+      { kosten: 10, tempo: 0.8 },   // Level 3
+      { kosten: 20, ertrag: 2 },   // Level 4
+      { kosten: 24, tempo: 0.8 },   // Level 5
+      { kosten: 40, ertrag: 3 },   // Level 6
+      { kosten: 60, tempo: 0.75 },   // Level 7
+      { kosten: 100, ertrag: 3 },   // Level 8
+      { kosten: 200, ertrag: 5 },   // Level 9
     ],
   },
 };

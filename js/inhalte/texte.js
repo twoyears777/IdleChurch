@@ -40,13 +40,20 @@ export const TEXTE = {
     proSekunde: 'Spenden pro Sekunde',
     naechsterBonus: 'Nächster Bonus',
     naechsterBonusWert: (n) => `Stufe ${n}`,
-    verbessern: 'Verbessern',
     schliessen: 'Schließen',
-    ausgebaut: '✓',
+    level: (n) => `Level ${n}`,
     mitarbeiter: 'Mitarbeiter',
     keinMitarbeiter: 'Kommt mit dem Bauen',
     laeuftAutomatisch: 'Läuft automatisch',
     automatisierenKostet: 'Automatisieren kostet',
+  },
+
+  level: {
+    naechstes: 'Nächstes Level',
+    bringt: (n) => `Level ${n} bringt`,
+    ertrag: (x) => `Spenden pro Durchlauf ×${x}`,
+    tempo: (x) => `Dauer eines Durchlaufs ×${x}`,
+    hoechstes: 'Höchstes Level erreicht',
   },
 
   charakter: {
@@ -56,14 +63,7 @@ export const TEXTE = {
     ertrag: 'Spenden pro Durchlauf',
     tempo: 'Dauer eines Durchlaufs',
     faktor: (x) => `×${x}`,
-    naechstesLevel: (n) => `Level ${n} bringt`,
-    maxLevel: 'Höchstes Level erreicht',
     schliessen: 'Schließen',
-  },
-
-  upgrades: {
-    ausstattung: { titel: 'Ausstattung', text: 'Mehr Spenden pro Durchlauf' },
-    tempo: { titel: 'Tempo', text: 'Kürzere Durchläufe' },
   },
 
   sammlung: {
@@ -72,7 +72,7 @@ export const TEXTE = {
     charakterKarten: 'Charakter-Karten',
     anzahl: (frei, gesamt) => `${frei}/${gesamt}`,
     level: (n) => `Lv. ${n}`,
-    ausbau: (n) => `${n}× verbessert`,
+
     schliessen: 'Schließen',
   },
 

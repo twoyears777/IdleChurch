@@ -9,7 +9,7 @@ import { preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, 
 import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
-  karteVerbessern, mitarbeiterLevel,
+  karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel,
 } from '../js/logik/spiel.js';
 
 const [bibel, orgel] = MINISTRIES;
@@ -87,7 +87,7 @@ test('Boni-Stufen', () => {
   assert.equal(naechsterBonus(25), 50);
   assert.equal(naechsterBonus(120), 150);
   assert.equal(vorherigerBonus(120), 100);
-  assert.equal(ertragProDurchlauf(bibel, 10, { ausstattung: 0, tempo: 0 }), 20);
+  assert.equal(ertragProDurchlauf(bibel, 10, { level: 1 }), 20);
 });
 
 test('Bauen gibt den Mitarbeiter', () => {
@@ -154,16 +154,33 @@ test('Alter Spielstand (Version 1) wird übernommen', () => {
   const g = laden(MINISTRIES, s);
   assert.equal(g.lauf.ministries.bibel.stufe, 12);
   assert.equal(g.lauf.ministries.lobpreis.stufe, 0);
-  assert.equal(g.dauerhaft.karten.bibel.ausstattung, 1);
+  assert.equal(g.dauerhaft.karten.bibel.level, 2, 'alte Ausstattung 1 wird Level 2');
   assert.equal(g.dauerhaft.mitarbeiter.hanna.level, 1);
 });
 
-test('Karten kosten Segen', () => {
+test('Ministry-Karte: Nächstes Level kostet Segen und bringt den Bonus aus der Datei', () => {
   const z = neu();
-  assert.equal(karteVerbessern(z, bibel, 'ausstattung'), false);
-  z.dauerhaft.segen = 2;
-  assert.equal(karteVerbessern(z, bibel, 'ausstattung'), true);
+  const k = z.dauerhaft.karten.bibel;
+  assert.equal(k.level, 1);
+  assert.equal(karteAufsteigen(z, bibel), false, 'ohne Segen nicht');
+  z.dauerhaft.segen = bibel.karte.level[0].kosten;
+  const vorher = ertragProDurchlauf(bibel, 1, k);
+  assert.equal(karteAufsteigen(z, bibel), true);
+  assert.equal(k.level, 2);
   assert.equal(z.dauerhaft.segen, 0);
+  assert.equal(ertragProDurchlauf(bibel, 1, k), vorher * bibel.karte.level[0].ertrag);
+  k.level = bibel.karte.level.length + 1;
+  assert.equal(karteLevelPreis(bibel, k), null, 'höchstes Level');
+});
+
+test('Charakter-Karte: Nächstes Level kostet Segen', () => {
+  const z = neu();
+  assert.equal(mitarbeiterAufsteigen(z, 'hanna'), false);
+  z.dauerhaft.segen = mitarbeiterLevelPreis(1);
+  assert.equal(mitarbeiterAufsteigen(z, 'hanna'), true);
+  assert.equal(mitarbeiterLevel(z, 'bibel'), 2);
+  assert.equal(mitarbeiterAufsteigen(z, 'johann'), false, 'nicht vorhandener Mitarbeiter');
+  assert.equal(mitarbeiterLevelPreis(REGELN.mitarbeiterMaxLevel), null);
 });
 
 test('Mitarbeiter-Level: abwechselnd Ertrag und Tempo', () => {

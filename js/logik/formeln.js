@@ -41,17 +41,23 @@ export function mitarbeiterBoni(level) {
   return { ertrag, tempo };
 }
 
-// ---------- Karten-Boni (bleiben bei Prestige) ----------
-function kartenFaktor(stufen, gekauft) {
-  let f = 1;
-  for (let i = 0; i < (gekauft || 0) && i < stufen.length; i++) f *= stufen[i].faktor;
-  return f;
+// ---------- Ministry-Karten-Level (bleiben bei Prestige) ----------
+// kartenLevel 1 = Grundwert, jedes weitere Level aus ministry.karte.level
+export function kartenBoni(ministry, kartenLevel) {
+  let ertrag = 1;
+  let tempo = 1;
+  const stufen = ministry.karte.level;
+  for (let i = 0; i < (kartenLevel || 1) - 1 && i < stufen.length; i++) {
+    if (stufen[i].ertrag) ertrag *= stufen[i].ertrag;
+    if (stufen[i].tempo) tempo *= stufen[i].tempo;
+  }
+  return { ertrag, tempo };
 }
 
-// maLevel = Level des Mitarbeiters (0 = keiner)
+// karte = { level }, maLevel = Level des Mitarbeiters (0 = keiner)
 export function durchlaufDauer(ministry, karte, maLevel = 0) {
   return ministry.durchlaufSek
-    * kartenFaktor(ministry.karte.tempo, karte.tempo)
+    * kartenBoni(ministry, karte.level).tempo
     * mitarbeiterBoni(maLevel).tempo;
 }
 
@@ -59,7 +65,7 @@ export function ertragProDurchlauf(ministry, stufe, karte, maLevel = 0) {
   if (stufe <= 0) return 0;
   return ministry.basisErtrag * stufe
     * Math.pow(REGELN.bonusFaktor, boniBis(stufe))
-    * kartenFaktor(ministry.karte.ausstattung, karte.ausstattung)
+    * kartenBoni(ministry, karte.level).ertrag
     * mitarbeiterBoni(maLevel).ertrag;
 }
 

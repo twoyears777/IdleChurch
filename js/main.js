@@ -4,7 +4,7 @@ import { REGELN } from './inhalte/regeln.js';
 import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern } from './logik/speicher.js';
 import {
-  zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteVerbessern,
+  zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
   mitarbeiterLevel,
 } from './logik/spiel.js';
 import { ertragProSekunde } from './logik/formeln.js';
@@ -39,7 +39,8 @@ const aktionen = {
   ministryOeffnen(m) { ministryKarteOeffnen(ebene, m, zustand, aktionen); },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
   charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
-  karteVerbessern(m, art) { if (karteVerbessern(zustand, m, art)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
+  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
+  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
 };
 
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);

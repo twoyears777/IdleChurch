@@ -17,6 +17,8 @@ export const REGELN = {
   mitarbeiterMaxLevel: 10,
   mitarbeiterErtragFaktor: 1.5,   // Spenden pro Durchlauf ×1,5
   mitarbeiterTempoFaktor: 0.9,    // Durchlauf dauert ×0,9
+  // Segen-Preis für Level 2, 3, … 10 eines Mitarbeiters
+  mitarbeiterLevelKosten: [2, 3, 5, 8, 12, 18, 25, 35, 50],
 
   // Offline-Einnahmen (nur automatisierte Ministries) höchstens so viele Stunden.
   offlineMaxStunden: 8,
