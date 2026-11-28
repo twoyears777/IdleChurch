@@ -1,0 +1,30 @@
+# Idle Church – Regeln für Claude
+
+Idle-/Tycoon-Game mit moderner Kirche als Thema, Web-App fürs iPhone (Hochformat, Homebildschirm-App).
+Live: https://twoyears777.github.io/IdleChurch/ (GitHub Pages aus `main`, Ordner `/`).
+Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/arbeitsweise.md“ im claude.ai-Projekt „Idle Game“.
+
+## Zusammenarbeit mit Lukas
+- Immer erst schreiben, was du machen willst, bevor du etwas startest.
+- Neue Funktionen erst planen und auf Lukas' Go warten. Bei offenen Fragen kurz nachfragen (gern mit Auswahl-Knöpfen).
+- Bei Vorschlägen/Annahmen immer sagen, woher sie kommen (z. B. „mein Vorschlag“, „aus der Simulation“).
+- Alles auf Deutsch.
+
+## Ablauf pro Update
+1. Eigener Zweig pro Version (z. B. `v0.2.0`). Nie direkt auf `main`.
+2. Bauen, `npm test` (alle Tests grün), im iPhone-Format (390 px) im Browser prüfen.
+3. Bei Balancing-Änderungen `npm run sim` und Zeiten berichten.
+4. `version.json` hochzählen – sonst holt sich die Homebildschirm-App das Update nicht.
+5. Release-Plan in Google Drive pflegen: Ordner „Idle Church – Release-Pläne“, ein Dokument pro Version „Idle Church – Release-Plan X.Y.Z“ (Abschnitte mit UMSETZUNG / GEPRÜFT / OFFEN, Stand mit Datum).
+6. Vorschau für Lukas schicken. Erst bei „veröffentlichen“ / „live“ den Zweig per Fast-Forward auf `main` bringen.
+
+## Architektur (strikt getrennt – Tests in tests/trennung.test.mjs prüfen das)
+- `js/logik/` – nur Rechnen und Regeln. Kein HTML, keine Texte, keine Farben.
+- `js/inhalte/` – reine Daten: `ministries/*.js` (eine Datei pro Ministry), `mitarbeiter/*.js` (eine Datei pro Charakter), `regeln.js`, `texte.js` (ALLE sichtbaren Texte).
+- `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG).
+- `js/ansicht/` – setzt nur zusammen, keine eigenen Texte/Farben/Werte.
+- `js/main.js`, `js/system/update.js`, `sw.js` – Start, Spielschleife, Updates (Service Worker + version.json).
+
+## Technik-Hinweise
+- Spielstand: localStorage in zwei Teilen – `idlechurch_lauf` (wird bei Prestige zurückgesetzt) und `idlechurch_dauerhaft` (Segen, Ministry-Karten, Mitarbeiter). Alte Spielstände in `speicher.js` → `ergaenzen()` weiter lesbar halten.
+- GitHub-Einstellungen (Pages, Repo anlegen) sind über die API aus der Sitzung gesperrt – Lukas macht das in Safari.
