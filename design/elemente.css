@@ -343,7 +343,10 @@ html, body { letter-spacing: .2px; }
 img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: middle; -webkit-user-drag: none; }
 .leiste-knopf img.asset { width: 36px; height: 36px; display: block; }
 .ring img.asset { width: 34px; height: 34px; }
-.ma-knopf img.asset, .z-symbol img.asset { width: 30px; height: 30px; }
+.z-symbol img.asset { width: 30px; height: 30px; }
+/* Charakter-Knopf in der Spielwelt: Ausschnitt mit Kopf und Oberkörper der Figur (ab 0.6.0) */
+.ma-knopf { overflow: hidden; }
+.ma-knopf img.asset { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.5); transform-origin: 50% 0; }
 .karte-bild img.asset { width: 48px; height: 48px; }
 .sk-bild img.asset { width: 44px; height: 44px; }
 .ms-symbol img.asset { width: 22px; height: 22px; }
@@ -495,10 +498,11 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   filter: drop-shadow(2px 3px 0 var(--rand));
   display: block;
 }
+.sammel-karte.tcg-mini.mit-rahmen { min-width: 0; }
 .tcg-mini.mit-rahmen .sk-name {
   position: absolute; left: 5.8%; top: 3.4%; width: 78%; height: 6.8%; padding: 0 3cqw;
-  background: none; border: 0; font-size: 8.5cqw; line-height: 1; display: flex; align-items: center;
-  justify-content: flex-start; text-align: left;
+  background: none; border: 0; font-size: 8.5cqw; line-height: 11.5cqw; display: block; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tcg-mini.mit-rahmen .sk-bild {
   position: absolute; left: 5.8%; top: 11.4%; width: 88.4%; height: 44.5%; border: 0; background: none; overflow: hidden;
@@ -510,6 +514,30 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   display: flex; align-items: center; justify-content: center; font-size: 7.5cqw;
 }
 .tcg-mini.mit-rahmen .tcg-selten { display: none; }
+
+/* ===== Bild im Kartenfenster: zwei Ebenen (ab 0.6.0) =====
+   Hinten der Hintergrund des Ministrys, vorne das Gebäude bzw. die Figur (design/aussehen.js → kartenBild…). */
+.karten-bild { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+.karten-bild .kb-vorne { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
+.kb-ministry .kb-vorne { padding: 0 12% 3%; }
+.kb-charakter .kb-emoji { font-size: 30cqw; line-height: 1.2; }
+.mit-rahmen .karten-bild img.asset.kb-hintergrund {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.mit-rahmen .kb-ministry .kb-vorne img.asset, .mit-rahmen .kb-ministry .kb-vorne .gebaeude-svg {
+  width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
+}
+.mit-rahmen .karten-bild img.asset.kb-figur { width: 100%; height: 96%; object-fit: contain; object-position: center bottom; }
+
+/* Ministry-Karte mit Rahmen: mehr Effekte als die Charakter-Karte, daher dichter und einzeilig */
+.mit-rahmen.tcg-ministry .tcg-effekte { padding: .6cqw 4.5cqw; overflow: hidden; }
+.mit-rahmen.tcg-ministry .tcg-effekt { padding: .45cqw 0; gap: 2cqw; border-bottom-width: .4cqw; line-height: 1.15; }
+.mit-rahmen.tcg-ministry .te-text b { font-size: 3.3cqw; }
+.mit-rahmen.tcg-ministry .te-text span { font-size: 2.7cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mit-rahmen.tcg-ministry .te-wert { font-size: 3.8cqw; }
+.mit-rahmen.tcg-ministry .te-symbol { font-size: 4.6cqw; width: 6cqw; }
+.mit-rahmen.tcg-ministry .te-symbol img.asset { width: 6cqw; height: 6cqw; }
+.mit-rahmen.tcg-ministry .te-text .balken { height: 1.6cqw; margin-top: .4cqw; }
 /* ===== Level-Rahmen (ab 0.6.0) =====
    Ring in Vollfarbe über dem Kartenrahmen, Farbe je nach Karten-Level (Stufen in js/inhalte/regeln.js → levelRahmen,
    Farben in thema.css → --lr-…). Der Ring liegt genau auf dem Rahmenband: beim gezeichneten Rahmen auf dem Rand

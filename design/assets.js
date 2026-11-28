@@ -15,9 +15,12 @@ export const ASSETS = {
   ministry: (id) => ({
     symbol: `assets/ministries/${id}/symbol.png`,
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,
+    // Hintergrund im Bildfenster der Karte (auch für den Charakter dieses Ministrys)
+    hintergrund: `assets/ministries/${id}/hintergrund.webp`,
   }),
   // Pro Mitarbeiter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
-  mitarbeiter: (id) => `assets/mitarbeiter/${id}.png`,
+  // Figur des Charakters, freigestellt (transparent); steht auf der Karte vor dem Hintergrund seines Ministrys
+  mitarbeiter: (id) => `assets/mitarbeiter/${id}.webp`,
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
   karte: (art, stufe) => `assets/karten/${art}-${stufe}.png`,
   // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)

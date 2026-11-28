@@ -20,8 +20,10 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Leiste: Einstellungen | `ui/leiste-einstellungen.png` ✅ | 192 × 192 |
 | Ministry-Symbol (Ring, Karte) | `ministries/<id>/symbol.png` | 192 × 192 |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 8 aus Canva) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
-| Mitarbeiter-Porträt | `mitarbeiter/<id>.png` | 384 × 384 (auf Karten mit Rahmen füllt es das Bildfenster, ca. 668 × 572) |
+| Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; im runden Knopf der Spielwelt wird oben (Kopf, Oberkörper) ausgeschnitten |
+| Karten-Hintergrund pro Ministry | `ministries/<id>/hintergrund.webp` ✅ (alle 8 aus Canva) | 720 × 576, **ohne** Transparenz. Bildfenster der Ministry-Karte (Gebäude davor) und der Charakter-Karte (Figur davor); wird mittig zugeschnitten, Mitte unten ruhig lassen |
 | Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.png` ✅ (aus Canva) | 756 × 1285, Ecken transparent |
+| Kartenrahmen Ministry, Gewöhnlich | `karten/ministry-gewoehnlich.png` ✅ (vorerst Kopie des Charakter-Rahmens) | 756 × 1285, Ecken transparent |
 | Spielwelt: Hintergrund | `welt/hintergrund.webp` ✅ (aus Canva) | 880 × 5820, **ohne** Transparenz (ganze Fläche), Mitte ruhig lassen |
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird auf 160 × 160 px pro Kachel gezeigt |
 | Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
@@ -47,6 +49,10 @@ Den Weg berechnet das Spiel selbst (Kurve zwischen den Gebäuden). Die Fläche f
 Rand (krakelig), Schatten und Grasbüschel zeichnet das Spiel dazu. Farben in `design/aussehen.js` (`weg…`, `gras`), Breite, Kachelgröße und Grasabstand in `KARTE_MASSE`.
 Eigene Textur: Datei ersetzen (quadratisch, nahtlos). Fehlt sie, ist der Weg einfarbig sandbeige.
 Canva-Bild: Media-ID `MAHcOxLqbow` (1264 × 1264), fürs Spiel nahtlos gemacht und verkleinert.
+
+## Kartenbilder (ab 0.6.0)
+Im Bildfenster jeder Karte liegen zwei Ebenen übereinander: hinten `ministries/<id>/hintergrund.webp`, vorne das Gebäude (Ministry-Karte) bzw. die Figur `mitarbeiter/<id>.webp` (Charakter-Karte, vor dem Hintergrund ihres Ministrys). Jede Ebene lässt sich einzeln ersetzen.
+Canva: Seiten „Karten-Hintergründe 0.6.0“ (8 × 1000 × 800 nebeneinander) und „Charaktere 0.6.0“ (8 × 800 × 1000, transparent) im Design „Idle Church – Ministry-Gebäude (Export)“. Reihenfolge: bibel, orgel, jugendkreis, senioren, lobpreis, kinderkirche, kirchenchor, jugendgottesdienst bzw. hanna, johann, jonas, gerda, mia, lena, martha, tim.
 
 ## Ministry-Gebäude (ab 0.5.0)
 Alle 8 Gebäude kommen aus Canva (Stil wie der Hintergrund der Spielwelt: Aquarell mit feiner Tusche).

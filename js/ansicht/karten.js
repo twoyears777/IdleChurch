@@ -5,7 +5,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild } from '../../design/aussehen.js';
 import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
@@ -253,14 +253,16 @@ function sammlungHtml(zustand) {
   const mKarten = ministries.map((m) => {
     const a = aussehenFuer(m.id);
     const k = zustand.dauerhaft.karten[m.id];
-    return miniKarte(`data-karte-ministry="${esc(m.id)}"`, '', a.dach, a.symbol, m.name, k.level || 1, m.seltenheit,
-      karteVerbesserbar(zustand, m));
+    const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
+    return miniKarte(`data-karte-ministry="${esc(m.id)}"`, 'ministry-karte', a.dach,
+      mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true)) : a.symbol, m.name, k.level || 1, m.seltenheit,
+      karteVerbesserbar(zustand, m), 'ministry');
   }).join('');
   const cKarten = leute.map((ma) => {
     const a = mitarbeiterAussehen(ma.id);
     const stufe = ma.seltenheit || 'gewoehnlich';
     return miniKarte(`data-karte-charakter="${esc(ma.id)}"`, 'charakter', a.farbe,
-      kartenRahmen('charakter', stufe) ? a.portraet : a.bild, ma.name,
+      kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry) : a.bild, ma.name,
       zustand.dauerhaft.mitarbeiter[ma.id].level, ma.seltenheit, mitarbeiterVerbesserbar(zustand, ma.id), 'charakter');
   }).join('');
   return `
@@ -333,13 +335,17 @@ function ministryHtml(m, zustand) {
         `<div class="balken"><div style="width:${Math.round(anteil * 100)}%"></div></div>`)
     : '';
   effekte += effekt(SYMBOLE.karten, TEXTE.tcg.kartenBonus, boniTeile.length ? boniTeile.join(' · ') : TEXTE.tcg.keinKartenBonus, '');
+  const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
+  // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Ministry ·“
+  const artText = mitRahmen ? '' : `${esc(TEXTE.tcg.ministry)} · `;
   const typ = imLauf
-    ? `${esc(TEXTE.tcg.ministry)} · ${esc(T.ministryNr(m.nr, anzahlPlaetze()))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}`
-    : `${esc(TEXTE.tcg.ministry)} · ${esc(T.nichtImLauf)}`;
+    ? `${artText}${esc(T.ministryNr(m.nr, anzahlPlaetze()))} · ${esc(l.stufe > 0 ? TEXTE.welt.stufe(l.stufe) : TEXTE.welt.nochNichtGebaut)}`
+    : `${artText}${esc(T.nichtImLauf)}`;
   const karte = tcgKarte({
     art: TEXTE.tcg.ministry, klasse: 'tcg-ministry', name: m.name, level: kLevel,
-    bildHtml: gebaeudeSvg(a, true), typ, effekte,
+    bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true)) : gebaeudeSvg(a, true), typ, effekte,
     nr: MINISTRIES.findIndex((x) => x.id === m.id) + 1, gesamt: MINISTRIES.length, seltenheit: m.seltenheit,
+    rahmenArt: 'ministry',
   });
 
   return `${blattKopf(T.schliessen)}
@@ -371,7 +377,7 @@ function charakterHtml(ma, zustand) {
     + effekt(SYMBOLE.tempo, T.tempo, '', esc(T.faktor(faktor(jetzt.tempo))));
   const karte = tcgKarte({
     art: TEXTE.tcg.mitarbeiter, klasse: 'tcg-charakter', name: ma.name, level,
-    bildHtml: mitRahmen ? a.portraet : `<span class="tcg-emoji">${a.bild}</span>`,
+    bildHtml: mitRahmen ? kartenBildCharakter(ma.id, ma.ministry) : `<span class="tcg-emoji">${a.bild}</span>`,
     // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Mitarbeiter ·“, damit der Ministry-Name Platz hat
     typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`,
     effekte, nr: MITARBEITER.findIndex((x) => x.id === ma.id) + 1, gesamt: MITARBEITER.length, seltenheit: ma.seltenheit,

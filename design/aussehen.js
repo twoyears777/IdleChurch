@@ -60,9 +60,27 @@ export const SELTENHEIT_AUSSEHEN = {
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
   charakter: ['gewoehnlich'],
+  ministry: ['gewoehnlich'],
 };
 export function kartenRahmen(art, stufe) {
   return (KARTEN_RAHMEN[art] || []).includes(stufe) ? ASSETS.karte(art, stufe) : null;
+}
+
+// Bild im Fenster einer Karte mit Rahmen (ab 0.6.0): zwei Ebenen übereinander.
+// Hinten der Hintergrund des Ministrys (assets/ministries/<id>/hintergrund.webp),
+// vorne das Gebäude (Ministry-Karte) bzw. die Figur (Charakter-Karte, steht vor dem Hintergrund ihres Ministrys).
+// Fehlt ein Bild, bleibt die Ebene leer bzw. es gilt der Platzhalter.
+function ebenen(hintergrundPfad, vorneHtml, art) {
+  return `<span class="karten-bild kb-${art}">${bild(hintergrundPfad, '', 'kb-hintergrund')}`
+    + `<span class="kb-vorne">${vorneHtml}</span></span>`;
+}
+export function kartenBildMinistry(id, gebaeudeHtml) {
+  return ebenen(ASSETS.ministry(id).hintergrund, gebaeudeHtml, 'ministry');
+}
+export function kartenBildCharakter(id, ministryId) {
+  const a = MITARBEITER_FARBEN[id] || STANDARD_MITARBEITER;
+  return ebenen(ASSETS.ministry(ministryId).hintergrund,
+    bild(ASSETS.mitarbeiter(id), `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
 }
 
 export function seltenheitAussehen(stufe) {
