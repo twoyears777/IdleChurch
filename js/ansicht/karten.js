@@ -131,13 +131,11 @@ function erfolgZeile(stand, rang = false) {
   const T = TEXTE.erfolge;
   const id = stand.erfolg.id;
   const name = rang ? T.rang : T[id].name;
-  const text = rang ? T.rangText : (stand.fertig ? T.fertig : T[id].text(zahl(stand.ziel)));
   const fortschritt = stand.fertig ? T.fertig : T.fortschritt(zahl(stand.wert), zahl(stand.ziel));
   return `<div class="erfolg ${rang ? 'erfolg-rang' : ''} ${stand.offen > 0 ? 'offen' : ''}">
       ${medaille(stand, rang)}
       <div class="erfolg-text">
         <div class="erfolg-name"><b>${esc(name)}</b></div>
-        <span class="erfolg-ziel">${esc(text)}</span>
         <div class="erfolg-balken"><div style="width:${Math.round(stand.anteil * 100)}%"></div><span>${esc(fortschritt)}</span></div>
       </div>
       ${erfolgKnopf(stand)}</div>`;

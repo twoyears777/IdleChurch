@@ -551,7 +551,6 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .erfolg-text { flex: 1; min-width: 0; }
 .erfolg-name { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .erfolg-name b { font-size: 15px; font-weight: var(--gewicht); line-height: 1.15; }
-.erfolg-ziel { display: block; font-size: 12px; font-weight: 800; color: var(--leise); margin-top: 1px; }
 .erfolg-balken {
   position: relative; height: 18px; margin-top: 5px; border: 2px solid var(--rand); border-radius: 9px;
   background: var(--balken-hg); overflow: hidden;
