@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Idle Church">
+  <meta name="theme-color" content="#2b3270">
+  <title>Idle Church</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="kopf">
+    <div class="waehrung spenden">
+      <span class="w-icon">🪙</span>
+      <div class="w-text">
+        <span class="w-wert" id="spenden-wert">0</span>
+        <span class="w-name">Spenden <span id="pro-sek"></span></span>
+      </div>
+    </div>
+    <div class="waehrung segen">
+      <span class="w-icon">✨</span>
+      <div class="w-text">
+        <span class="w-wert" id="segen-wert">0</span>
+        <span class="w-name">Segen</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="welt">
+    <div id="welt-inhalt"></div>
+  </main>
+
+  <nav id="leiste">
+    <button class="leiste-knopf" disabled><span>🛒</span><small>Shop</small></button>
+    <button class="leiste-knopf" disabled><span>🏆</span><small>Erfolge</small></button>
+    <button class="leiste-knopf" disabled><span>⚙️</span><small>Einstellungen</small></button>
+  </nav>
+
+  <div id="ebene"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
