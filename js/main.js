@@ -11,7 +11,7 @@ import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
-import { truheFuer, truheKaufen } from './logik/truhen.js';
+import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen } from '../design/aussehen.js';
@@ -61,6 +61,12 @@ const aktionen = {
     if (!r) return;
     const name = TEXTE.shop.truhen[id]?.name || id;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: id, karten: r.karten, spenden: r.spenden });
+    anzeigen(); sichern();
+  },
+  korbAbholen() {
+    const r = korbAbholen(zustand, Date.now());
+    if (!r) return;
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(TEXTE.shop.korb.name), truhe: 'korb', karten: r.karten, spenden: 0, segen: r.segen });
     anzeigen(); sichern();
   },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },

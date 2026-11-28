@@ -6,8 +6,8 @@ import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild } from '../../design/aussehen.js';
-import { TRUHEN } from '../inhalte/truhen.js';
-import { kannTruheKaufen } from '../logik/truhen.js';
+import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
+import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
 import { kartenStand, kartenSumme } from '../logik/karten.js';
 import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
@@ -16,7 +16,7 @@ import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kar
 import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
   kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
-import { zahl, sekunden, faktor, esc } from './format.js';
+import { zahl, sekunden, faktor, esc, dauer as zeitText } from './format.js';
 
 let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige'|'erfolge'|'shop'|'belohnung', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
@@ -79,6 +79,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
     if (tr && !tr.disabled) return aktionen.truheKaufen(tr.dataset.truhe);
+    const kb = e.target.closest('[data-korb]');
+    if (kb && !kb.disabled) return aktionen.korbAbholen();
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
     const mk = e.target.closest('[data-karte-ministry]');
     if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
@@ -115,7 +117,7 @@ export function shopOeffnen(ebene, zustand, aktionen) {
 }
 
 // Neue Karten zeigen (nach einer Truhe oder einem Prestige).
-// daten = { titel, truhe (id oder null), karten: [{ art, id, anzahl }], spenden }
+// daten = { titel, truhe (id oder null), karten: [{ art, id, anzahl }], spenden, segen (Kollekten-Korb) }
 export function belohnungOeffnen(ebene, zustand, aktionen, daten) {
   fenster(ebene, 'belohnung', daten, '', aktionen);
   kartenAktualisieren(zustand);
@@ -447,6 +449,21 @@ function charakterHtml(ma, zustand) {
     ${ausblick}`;
 }
 
+// Kollekten-Korb: gratis, einmal pro Stunde (ab 0.8.0-2)
+function korbHtml(zustand) {
+  const K = KOLLEKTEN_KORB;
+  const T = TEXTE.shop.korb;
+  const jetzt = Date.now();
+  const bereit = korbBereit(zustand, jetzt);
+  const knopf = bereit
+    ? `<small>${esc(T.gratis)}</small><b>${esc(T.abholen)}</b>`
+    : `<small>${esc(T.wartet)}</small><b>${esc(zeitText(Math.ceil(korbWartezeit(zustand, jetzt))))}</b>`;
+  return `<div class="zeile truhe-zeile korb-zeile">
+      <span class="truhe-bild">${truheBild(K.id)}</span>
+      <div class="z-text"><b>${esc(T.name)}</b><span>${esc(T.inhalt(K.karten, K.segenMin, K.segenMax))}</span></div>
+      <button class="segen-knopf truhe-knopf korb-knopf" data-korb ${bereit ? '' : 'disabled'}>${knopf}</button></div>`;
+}
+
 function shopHtml(zustand) {
   const T = TEXTE.shop;
   const truhen = TRUHEN.map((t) => `<div class="zeile truhe-zeile">
@@ -457,6 +474,8 @@ function shopHtml(zustand) {
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.shop} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+    <h3 class="abschnitt">${esc(T.korbTitel)}</h3>
+    ${korbHtml(zustand)}
     <h3 class="abschnitt">${esc(T.truhenTitel)}</h3>
     ${truhen}`;
 }
@@ -472,6 +491,10 @@ function belohnungHtml(daten, zustand) {
     const ma = MITARBEITER.find((x) => x.id === k.id);
     return ma && zustand.dauerhaft.mitarbeiter[ma.id] ? charakterMini(zustand, ma, extra) : '';
   }).join('');
+  const segen = daten.segen > 0
+    ? `<div class="zeile aufdecken" style="--i:${daten.karten.length}"><span class="z-symbol">${SYMBOLE.segen}</span>
+        <div class="z-text"><b>${esc(T.segen)}</b></div><span class="sz-wert">${SYMBOLE.segen} +${zahl(daten.segen)}</span></div>`
+    : '';
   const spenden = daten.spenden > 0
     ? `<div class="zeile aufdecken" style="--i:${daten.karten.length}"><span class="z-symbol">${SYMBOLE.spenden}</span>
         <div class="z-text"><b>${esc(T.spenden)}</b></div><span class="sz-wert">${SYMBOLE.spenden} +${zahl(daten.spenden)}</span></div>`
@@ -482,6 +505,7 @@ function belohnungHtml(daten, zustand) {
     ${daten.truhe ? `<div class="truhe-offen">${truheBild(daten.truhe)}</div>` : ''}
     <div class="karte-unter belohnung-zahl">${esc(T.karten(kartenSumme(daten.karten)))}</div>
     <div class="raster belohnung-raster">${karten}</div>
+    ${segen}
     ${spenden}
     <button class="segen-knopf prestige-knopf" data-belohnung-ok>${esc(T.knopf)}</button>`;
 }

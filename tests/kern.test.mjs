@@ -16,8 +16,8 @@ import {
   karteVerbesserbar, mitarbeiterVerbesserbar, etwasVerbesserbar,
 } from '../js/logik/spiel.js';
 import { kartenStand, zufallsKarten, kartenGeben, sammelbareKarten, kartenFuerLevel, kartenSumme } from '../js/logik/karten.js';
-import { truheFuer, truheKaufen, kannTruheKaufen, etwasImShop } from '../js/logik/truhen.js';
-import { TRUHEN } from '../js/inhalte/truhen.js';
+import { truheFuer, truheKaufen, kannTruheKaufen, etwasImShop, korbBereit, korbWartezeit, korbAbholen } from '../js/logik/truhen.js';
+import { TRUHEN, KOLLEKTEN_KORB } from '../js/inhalte/truhen.js';
 
 // Für die Tests feste Plätze: die ersten 7 Ministries der Sammlung in dieser Reihenfolge.
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
@@ -306,6 +306,7 @@ test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag
   assert.deepEqual(TRUHEN[0], { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10 });
   const z = neu();
   z.dauerhaft.segen = 9;
+  z.dauerhaft.korbZuletzt = Date.now(); // Kollekten-Korb gerade abgeholt
   assert.equal(kannTruheKaufen(z, holz), false);
   assert.equal(etwasImShop(z), false);
   assert.equal(truheKaufen(z, holz), null);
@@ -323,6 +324,37 @@ test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag
   const ohne = truheKaufen(z, holz, () => 0.99);
   assert.equal(ohne.spenden, 0, 'Pech: keine Spenden');
   assert.equal(z.dauerhaft.karten.bibel.anzahl + z.dauerhaft.mitarbeiter.hanna.anzahl, 10);
+});
+
+test('Kollekten-Korb: einmal pro Stunde gratis, 3 Karten und 1–3 Segen, sammelt sich nicht an', () => {
+  assert.deepEqual(KOLLEKTEN_KORB, { id: 'korb', abstandMinuten: 60, karten: 3, segenMin: 1, segenMax: 3 });
+  const z = neu();
+  const t0 = 1_800_000_000_000;
+  assert.equal(korbWartezeit(z, t0), 0, 'noch nie abgeholt: sofort bereit');
+  assert.equal(korbBereit(z, t0), true);
+  assert.equal(etwasImShop(z, t0), true, 'Punkt am Shop, auch ohne Segen');
+  const r = korbAbholen(z, t0, () => 0); // Pech beim Segen: 1
+  assert.equal(kartenSumme(r.karten), 3);
+  assert.equal(r.segen, 1);
+  assert.equal(z.dauerhaft.segen, 1);
+  assert.equal(korbAbholen(z, t0 + 1000), null, 'gleich danach nicht nochmal');
+  assert.equal(etwasImShop(z, t0 + 1000), false);
+  assert.equal(Math.round(korbWartezeit(z, t0 + 15 * 60_000)), 45 * 60);
+  assert.equal(korbWartezeit(z, t0 - 5 * 3600_000), 3600, 'Uhr zurückgestellt: höchstens eine Stunde warten');
+  // nach 5 Stunden wartet trotzdem nur ein Korb
+  const t5 = t0 + 5 * 3600_000;
+  assert.equal(korbBereit(z, t5), true);
+  const r2 = korbAbholen(z, t5, () => 0.999); // Glück beim Segen: 3
+  assert.equal(r2.segen, 3);
+  assert.equal(korbBereit(z, t5 + 1000), false);
+  assert.equal(z.dauerhaft.korbZuletzt, t5);
+  // bleibt über Prestige und Speichern erhalten (dauerhafter Teil)
+  const d = JSON.parse(JSON.stringify(z.dauerhaft));
+  ergaenzen(z.lauf, d, MINISTRIES);
+  assert.equal(d.korbZuletzt, t5);
+  const alt = neuDauerhaft(MINISTRIES); delete alt.korbZuletzt;
+  ergaenzen(neuerLauf(MINISTRIES), alt, MINISTRIES);
+  assert.equal(alt.korbZuletzt, 0, 'alter Spielstand: Korb sofort bereit');
 });
 
 test('Bonus: mit 25 % Chance eine Karte dieses Ministrys', () => {

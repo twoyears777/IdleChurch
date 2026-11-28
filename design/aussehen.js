@@ -137,7 +137,8 @@ const BLUME = `<svg viewBox="0 0 50 50"><path d="M25 48 C24 38 26 32 25 26" ${ST
 
 // Truhen (ab 0.8.0): gezeichneter Platzhalter, bis ein Bild in assets/truhen/ liegt
 const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#c98a5a" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#a8683f" ${STRICH}/><path d="M22 8 V60 M58 8 V60" stroke="#7a4a2a" stroke-width="4" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="33" y="22" width="14" height="16" rx="3" fill="#f2c14e" ${STRICH}/><circle cx="40" cy="30" r="2.5" fill="#3a2a1e"/><path d="M14 42 q6 -2 10 0 M50 48 q6 -2 12 0" fill="none" stroke="#8a5432" stroke-width="2" stroke-linecap="round"/></svg>`;
-const TRUHE_ERSATZ = { holz: TRUHE_HOLZ };
+const KORB = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#3a2a1e" stroke-width="7" stroke-linecap="round"/><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#c9955f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="27" rx="30" ry="6" fill="#f2c14e" ${STRICH}/><circle cx="30" cy="25" r="4.5" fill="#f7d774" ${STRICH}/><circle cx="44" cy="24" r="4.5" fill="#f7d774" ${STRICH}/><path d="M8 28 H72 L64 58 C63 60 61 61 59 61 H21 C19 61 17 60 16 58 Z" fill="#c9955f" ${STRICH}/><path d="M12 38 H68 M15 48 H65 M28 29 L30 60 M40 29 V61 M52 29 L50 60" stroke="#8a5a32" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 28 H72" ${STRICH} fill="none"/></svg>`;
+const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB };
 
 export function truheBild(id) {
   return bild(ASSETS.truhen(id), TRUHE_ERSATZ[id] || TRUHE_HOLZ, 'truhe-asset');

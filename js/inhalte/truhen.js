@@ -7,6 +7,13 @@
 //  spendenMinuten = so viele Minuten des aktuellen Ertrags aller gebauten Ministries
 // Holztruhe: Entscheidung Lukas, 28.11.2026 (Vorschlag Claude).
 
+// Kollekten-Korb (ab 0.8.0-2): einmal pro Stunde gratis im Shop. Name und Wunsch Lukas, 28.11.2026.
+//  abstandMinuten = so lange nach dem Abholen, bis der nächste Korb bereit ist
+//  karten         = so viele zufällige Karten sind drin (Vorschlag Claude: wie bei der Holztruhe)
+//  segenMin/Max   = zufällig so viel Segen (1–3, Entscheidung Lukas)
+// Körbe sammeln sich nicht an: Es wartet höchstens einer (Entscheidung Lukas).
+export const KOLLEKTEN_KORB = { id: 'korb', abstandMinuten: 60, karten: 3, segenMin: 1, segenMax: 3 };
+
 export const TRUHEN = [
   { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10 },
 ];

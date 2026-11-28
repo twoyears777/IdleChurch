@@ -155,6 +155,15 @@ export const TEXTE = {
       holz: { name: 'Holztruhe' },
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
+    // Kollekten-Korb (ab 0.8.0-2)
+    korbTitel: 'Jede Stunde gratis',
+    korb: {
+      name: 'Kollekten-Korb',
+      inhalt: (karten, min, max) => `${karten} zufällige Karten und ${min}–${max}\u00a0Segen`,
+      abholen: 'Abholen',
+      gratis: 'Gratis',
+      wartet: 'Nächster in',
+    },
     kaufen: 'Öffnen',
     schliessen: 'Schließen',
   },
@@ -166,6 +175,7 @@ export const TEXTE = {
     karten: (n) => (n === 1 ? '1 neue Karte' : `${n} neue Karten`),
     plus: (n) => `+${n}`,
     spenden: 'Spenden',
+    segen: 'Segen',
     knopf: 'Super!',
     schliessen: 'Schließen',
   },

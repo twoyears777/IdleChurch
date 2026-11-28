@@ -1,6 +1,6 @@
 // LOGIK: Truhen im Shop (ab 0.8.0) – mit Segen kaufen, Karten und ggf. Spenden bekommen.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/truhen.js.
-import { TRUHEN } from '../inhalte/truhen.js';
+import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { zufallsKarten, kartenGeben, sammelbareKarten } from './karten.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
@@ -13,9 +13,36 @@ export function kannTruheKaufen(zustand, truhe) {
   return !!truhe && zustand.dauerhaft.segen >= truhe.preisSegen && sammelbareKarten(zustand).length > 0;
 }
 
-// Irgendeine Truhe bezahlbar? (Punkt am Shop-Symbol)
-export function etwasImShop(zustand) {
-  return TRUHEN.some((t) => kannTruheKaufen(zustand, t));
+// Irgendeine Truhe bezahlbar oder der Kollekten-Korb bereit? (Punkt am Shop-Symbol)
+export function etwasImShop(zustand, jetzt = Date.now()) {
+  return korbBereit(zustand, jetzt) || TRUHEN.some((t) => kannTruheKaufen(zustand, t));
+}
+
+// ---------- Kollekten-Korb (ab 0.8.0-2): einmal pro Stunde gratis ----------
+// dauerhaft.korbZuletzt = Zeitpunkt (ms) des letzten Abholens, 0 = noch nie (dann sofort bereit).
+// Sekunden bis zum nächsten Korb (0 = bereit). Steht die Uhr des Geräts zurück, wartet man höchstens eine Stunde.
+export function korbWartezeit(zustand, jetzt, korb = KOLLEKTEN_KORB) {
+  const abstand = korb.abstandMinuten * 60;
+  const zuletzt = zustand.dauerhaft.korbZuletzt || 0;
+  if (!zuletzt) return 0;
+  const rest = (zuletzt - jetzt) / 1000 + abstand;
+  return Math.min(Math.max(rest, 0), abstand);
+}
+
+export function korbBereit(zustand, jetzt, korb = KOLLEKTEN_KORB) {
+  return korbWartezeit(zustand, jetzt, korb) <= 0 && sammelbareKarten(zustand).length > 0;
+}
+
+// Abholen. Rückgabe: { karten: [{ art, id, anzahl }], segen } oder null
+// zufall: erst die Karten, dann der Segen
+export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKTEN_KORB) {
+  if (!korbBereit(zustand, jetzt, korb)) return null;
+  zustand.dauerhaft.korbZuletzt = jetzt;
+  const karten = kartenGeben(zustand, zufallsKarten(zustand, korb.karten, zufall));
+  const spanne = korb.segenMax - korb.segenMin + 1;
+  const segen = korb.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));
+  zustand.dauerhaft.segen += segen;
+  return { karten, segen };
 }
 
 // Kaufen und öffnen. Rückgabe: { karten: [{ art, id, anzahl }], spenden } oder null

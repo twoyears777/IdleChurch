@@ -44,7 +44,7 @@ function plaetzePruefen(lauf, ministries) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {} };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {}, korbZuletzt: 0 };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -60,6 +60,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   lauf.spenden = zahl(lauf.spenden);
   dauerhaft.segen = zahl(dauerhaft.segen);
   dauerhaft.prestige = Math.floor(zahl(dauerhaft.prestige));
+  dauerhaft.korbZuletzt = zahl(dauerhaft.korbZuletzt); // Kollekten-Korb (ab 0.8.0-2)
   const alt = lauf.ministries || {};
   dauerhaft.karten = dauerhaft.karten || {};
   dauerhaft.mitarbeiter = dauerhaft.mitarbeiter || {};

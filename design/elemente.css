@@ -768,6 +768,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .truhe-bild img.asset, .truhe-bild .truhe-svg { width: 100%; height: 100%; object-fit: contain; }
 .truhe-knopf { display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 76px; }
 .truhe-knopf small { font-size: 12px; }
+.korb-knopf:disabled b { font-size: 13px; }
 
 /* Neue Karten (nach Truhe oder Prestige): Truhe springt auf, Karten werden nacheinander aufgedeckt */
 .truhe-offen { width: 110px; height: 88px; margin: 6px auto 0; animation: truhe-auf .6s ease-out both; filter: drop-shadow(0 0 12px var(--truhe-glanz)); }
