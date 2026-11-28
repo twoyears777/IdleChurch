@@ -181,3 +181,16 @@ test('Homebildschirm-App: version.json, Service Worker und Manifest vorhanden', 
   assert.equal(mf.display, 'standalone');
   assert.ok(readFileSync(wurzel + 'sw.js', 'utf8').includes("addEventListener('fetch'"));
 });
+
+test('Ministry-Karte wird mit dem Bauen freigeschaltet und bleibt', async () => {
+  const { ministryKarteFrei } = await import('../js/logik/spiel.js');
+  const z = neu();
+  assert.equal(ministryKarteFrei(z, 'bibel'), true);
+  assert.equal(ministryKarteFrei(z, 'orgel'), false);
+  z.lauf.spenden = orgel.freischaltKosten;
+  bauen(z, orgel);
+  assert.equal(ministryKarteFrei(z, 'orgel'), true);
+  z.lauf = neuerLauf(MINISTRIES); // wie bei einem späteren Prestige
+  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  assert.equal(ministryKarteFrei(z, 'orgel'), true);
+});

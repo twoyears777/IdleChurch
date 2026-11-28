@@ -10,7 +10,7 @@ import {
 import { ertragProSekunde } from './logik/formeln.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, kartenAktualisieren } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, kartenAktualisieren } from './ansicht/karten.js';
 import { offlineMelden } from './ansicht/meldung.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
@@ -19,7 +19,6 @@ const zustand = laden(MINISTRIES);
 const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
-const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'));
 
 function sichern() { speichern(zustand, Date.now()); }
 
@@ -38,10 +37,12 @@ const aktionen = {
   bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
   ministryOeffnen(m) { ministryKarteOeffnen(ebene, m, zustand, aktionen); },
+  sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
   charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
   karteVerbessern(m, art) { if (karteVerbessern(zustand, m, art)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
 };
 
+const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, MINISTRIES, aktionen);
 
 // ---------- Weggelegt: verpasste Zeit nachholen ----------

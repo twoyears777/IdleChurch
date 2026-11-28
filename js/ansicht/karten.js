@@ -3,10 +3,10 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE } from '../../design/aussehen.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni } from '../logik/formeln.js';
-import { dauer, ertrag, mitarbeiterLevel, kartenPreis, KARTEN_ARTEN } from '../logik/spiel.js';
+import { dauer, ertrag, mitarbeiterLevel, kartenPreis, KARTEN_ARTEN, ministryKarteFrei } from '../logik/spiel.js';
 import { zahl, sekunden, faktor, esc } from './format.js';
 
 let offen = null; // { art: 'ministry'|'charakter', daten, blatt, hg, html }
@@ -32,6 +32,10 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (upgrade && !upgrade.disabled) aktionen.karteVerbessern(daten, upgrade.dataset.upgrade);
     const ma = e.target.closest('[data-mitarbeiter]');
     if (ma) aktionen.charakterOeffnen(mitarbeiterFuer(daten.id));
+    const mk = e.target.closest('[data-karte-ministry]');
+    if (mk) aktionen.ministryOeffnen(MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
+    const ck = e.target.closest('[data-karte-charakter]');
+    if (ck) aktionen.charakterOeffnen(MITARBEITER.find((m) => m.id === ck.dataset.karteCharakter));
   });
   ebene.append(hg, blatt);
   offen = { art, daten, hg, blatt, html: '' };
@@ -45,6 +49,38 @@ export function ministryKarteOeffnen(ebene, ministry, zustand, aktionen) {
 export function charakterKarteOeffnen(ebene, mitarbeiter, zustand, aktionen) {
   fenster(ebene, 'charakter', mitarbeiter, mitarbeiterAussehen(mitarbeiter.id).farbe, aktionen);
   kartenAktualisieren(zustand);
+}
+
+export function sammlungOeffnen(ebene, zustand, aktionen) {
+  fenster(ebene, 'sammlung', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function sammlungHtml(zustand) {
+  const T = TEXTE.sammlung;
+  const ministries = MINISTRIES.filter((m) => ministryKarteFrei(zustand, m.id));
+  const leute = MITARBEITER.filter((ma) => zustand.dauerhaft.mitarbeiter[ma.id]);
+  const mKarten = ministries.map((m) => {
+    const a = aussehenFuer(m.id);
+    const k = zustand.dauerhaft.karten[m.id];
+    const ausbau = KARTEN_ARTEN.reduce((summe, art) => summe + (k[art] || 0), 0);
+    return `<button class="sammel-karte" style="--farbe:${a.dach}" data-karte-ministry="${esc(m.id)}">
+      <span class="sk-bild">${a.symbol}</span><span class="sk-name">${esc(m.name)}</span>
+      <span class="sk-info">${ausbau > 0 ? esc(T.ausbau(ausbau)) : ''}</span></button>`;
+  }).join('');
+  const cKarten = leute.map((ma) => {
+    const a = mitarbeiterAussehen(ma.id);
+    return `<button class="sammel-karte" style="--farbe:${a.farbe}" data-karte-charakter="${esc(ma.id)}">
+      <span class="sk-bild">${a.bild}</span><span class="sk-name">${esc(ma.name)}</span>
+      <span class="sk-info">${esc(T.level(zustand.dauerhaft.mitarbeiter[ma.id].level))}</span></button>`;
+  }).join('');
+  return `
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+    <div class="sammlung-kopf"><h3>${esc(T.ministryKarten)}</h3><span class="zaehler">${esc(T.anzahl(ministries.length, MINISTRIES.length))}</span></div>
+    <div class="raster">${mKarten}</div>
+    <div class="sammlung-kopf"><h3>${esc(T.charakterKarten)}</h3><span class="zaehler">${esc(T.anzahl(leute.length, MITARBEITER.length))}</span></div>
+    <div class="raster">${cKarten}</div>`;
 }
 
 function punkte(anzahl, an) {
@@ -141,7 +177,9 @@ function charakterHtml(ma, zustand) {
 
 export function kartenAktualisieren(zustand) {
   if (!offen) return;
-  const html = offen.art === 'ministry' ? ministryHtml(offen.daten, zustand) : charakterHtml(offen.daten, zustand);
+  const html = offen.art === 'ministry' ? ministryHtml(offen.daten, zustand)
+    : offen.art === 'charakter' ? charakterHtml(offen.daten, zustand)
+      : sammlungHtml(zustand);
   if (html !== offen.html) {
     offen.html = html;
     offen.blatt.innerHTML = html;

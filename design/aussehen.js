@@ -49,6 +49,7 @@ export const ZEICHEN_FARBEN = {
 export const SYMBOLE = {
   spenden: '🪙',
   segen: '✨',
+  karten: '🃏',
   shop: '🛒',
   erfolge: '🏆',
   einstellungen: '⚙️',

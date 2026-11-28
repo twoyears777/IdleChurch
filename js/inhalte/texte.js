@@ -9,6 +9,7 @@ export const TEXTE = {
   proSekunde: (wert) => `+${wert}/s`,
 
   leiste: {
+    karten: 'Karten',
     shop: 'Shop',
     erfolge: 'Erfolge',
     einstellungen: 'Einstellungen',
@@ -63,6 +64,16 @@ export const TEXTE = {
   upgrades: {
     ausstattung: { titel: 'Ausstattung', text: 'Mehr Spenden pro Durchlauf' },
     tempo: { titel: 'Tempo', text: 'Kürzere Durchläufe' },
+  },
+
+  sammlung: {
+    titel: 'Karten',
+    ministryKarten: 'Ministry-Karten',
+    charakterKarten: 'Charakter-Karten',
+    anzahl: (frei, gesamt) => `${frei}/${gesamt}`,
+    level: (n) => `Lv. ${n}`,
+    ausbau: (n) => `${n}× verbessert`,
+    schliessen: 'Schließen',
   },
 
   offline: {

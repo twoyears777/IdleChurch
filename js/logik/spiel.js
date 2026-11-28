@@ -84,6 +84,7 @@ export function bauen(zustand, ministry) {
   zustand.lauf.spenden -= ministry.freischaltKosten;
   l.stufe = 1;
   l.fortschritt = 0;
+  zustand.dauerhaft.karten[ministry.id].frei = true;
   mitarbeiterBekommen(zustand, ministry.id);
   return true;
 }
@@ -128,6 +129,11 @@ export function stufenKaufen(zustand, ministry, anzahl = 1) {
   const segen = boni * REGELN.segenProBonus;
   zustand.dauerhaft.segen += segen;
   return { gekauft: n, boni, segen };
+}
+
+// ---------- Karten-Sammlung ----------
+export function ministryKarteFrei(zustand, ministryId) {
+  return zustand.dauerhaft.karten[ministryId]?.frei === true;
 }
 
 // ---------- Ministry-Karte (kostet Segen, bleibt bei Prestige) ----------

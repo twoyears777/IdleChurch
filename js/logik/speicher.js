@@ -23,7 +23,7 @@ export function neuerLauf(ministries) {
 
 export function neuDauerhaft(ministries) {
   const d = { version: VERSION, segen: 0, karten: {}, mitarbeiter: {} };
-  for (const m of ministries) d.karten[m.id] = { ausstattung: 0, tempo: 0 };
+  for (const m of ministries) d.karten[m.id] = { ausstattung: 0, tempo: 0, frei: false };
   return d;
 }
 
@@ -44,7 +44,10 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
     const l = lauf.ministries[m.id] || leerLauf.ministries[m.id];
     lauf.ministries[m.id] = { stufe: zahl(l.stufe), fortschritt: zahl(l.fortschritt), automatisch: l.automatisch === true };
     const k = dauerhaft.karten[m.id] || leerDauer.karten[m.id];
-    dauerhaft.karten[m.id] = { ausstattung: zahl(k.ausstattung), tempo: zahl(k.tempo) };
+    dauerhaft.karten[m.id] = {
+      ausstattung: zahl(k.ausstattung), tempo: zahl(k.tempo),
+      frei: k.frei === true || lauf.ministries[m.id].stufe > 0, // Ministry-Karte freigeschaltet (bleibt bei Prestige)
+    };
     // Mitarbeiter kommt mit dem Bauen: gebaute Ministries haben ihn immer
     const ma = mitarbeiterFuer(m.id);
     if (ma && lauf.ministries[m.id].stufe > 0 && !dauerhaft.mitarbeiter[ma.id]) {

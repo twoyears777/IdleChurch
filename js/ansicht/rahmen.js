@@ -3,7 +3,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE } from '../../design/aussehen.js';
 import { zahl, setzen, esc } from './format.js';
 
-export function rahmenBauen(kopf, leiste) {
+export function rahmenBauen(kopf, leiste, aktionen) {
   const W = TEXTE.waehrung;
   kopf.innerHTML = `
     <div class="waehrung spenden">
@@ -17,9 +17,15 @@ export function rahmenBauen(kopf, leiste) {
         <span class="w-name">${esc(W.segen)}</span></div>
     </div>`;
   const L = TEXTE.leiste;
-  leiste.innerHTML = ['shop', 'erfolge', 'einstellungen']
-    .map((k) => `<button class="leiste-knopf" disabled><span>${SYMBOLE[k]}</span><small>${esc(L[k])}</small></button>`)
+  const aktiv = { karten: aktionen.sammlungOeffnen }; // die anderen kommen später
+  leiste.innerHTML = ['karten', 'shop', 'erfolge', 'einstellungen']
+    .map((k) => `<button class="leiste-knopf ${aktiv[k] ? 'haupt' : ''}" data-leiste="${k}" ${aktiv[k] ? '' : 'disabled'}>
+      <span>${SYMBOLE[k]}</span><small>${esc(L[k])}</small></button>`)
     .join('');
+  leiste.addEventListener('click', (e) => {
+    const k = e.target.closest('[data-leiste]');
+    if (k && aktiv[k.dataset.leiste]) aktiv[k.dataset.leiste]();
+  });
   return {
     spenden: kopf.querySelector('[data-wert="spenden"]'),
     segen: kopf.querySelector('[data-wert="segen"]'),

@@ -131,17 +131,37 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 /* ---------- untere Leiste ---------- */
 #leiste {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  padding: 8px 14px calc(var(--unten) + 8px); display: flex; justify-content: space-around;
+  padding: 8px 10px calc(var(--unten) + 8px); display: flex; justify-content: space-around; gap: 8px;
   background: var(--kopf); border-top: var(--linie) solid var(--rand);
 }
 .leiste-knopf {
-  width: 92px; height: 58px; border-radius: var(--rund-gross);
+  flex: 1; max-width: 88px; height: 58px; border-radius: var(--rund-gross);
   border: var(--linie) solid var(--rand); background: var(--gruen);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-size: 22px; line-height: 1; padding: 0;
 }
-.leiste-knopf small { font-size: 11px; font-weight: var(--gewicht); margin-top: 2px; }
+.leiste-knopf small { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: var(--gewicht); margin-top: 2px; }
 .leiste-knopf:disabled { opacity: .45; }
+.leiste-knopf.haupt { background: var(--akzent); }
+
+/* Karten-Sammlung */
+.sammlung-kopf { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; }
+.sammlung-kopf h3 { margin: 0; font-size: 16px; font-weight: var(--gewicht); }
+.zaehler { font-weight: var(--gewicht); font-size: 13px; background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--rund-klein); padding: 0 8px; }
+.raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sammel-karte {
+  aspect-ratio: 3 / 4; border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+  background: var(--farbe); box-shadow: var(--schatten); padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0;
+}
+.sammel-karte:active { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); }
+.sammel-karte .sk-bild { font-size: 36px; line-height: 1; }
+.sammel-karte .sk-name {
+  background: var(--weiss); border: 2px solid var(--rand); border-radius: 8px; padding: 1px 4px;
+  font-size: 11px; font-weight: var(--gewicht); text-align: center; line-height: 1.15; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sammel-karte .sk-info { font-size: 10px; font-weight: var(--gewicht); color: var(--weiss); text-shadow: 0 1px 0 var(--rand); }
 
 /* ---------- Fenster ---------- */
 #ebene { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
