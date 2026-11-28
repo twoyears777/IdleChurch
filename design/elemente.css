@@ -131,11 +131,11 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 /* ---------- untere Leiste ---------- */
 #leiste {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  padding: 8px 10px calc(var(--unten) + 8px); display: flex; justify-content: space-around; gap: 8px;
+  padding: 6px 10px calc(var(--unten) + 6px); display: flex; justify-content: space-around; gap: 8px;
   background: var(--kopf); border-top: var(--linie) solid var(--rand);
 }
 .leiste-knopf {
-  flex: 1; max-width: 88px; height: 58px; border-radius: var(--rund-gross);
+  flex: 1; max-width: 88px; height: 46px; border-radius: var(--rund-gross);
   border: var(--linie) solid var(--rand); background: var(--gruen);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-size: 22px; line-height: 1; padding: 0;
@@ -272,13 +272,13 @@ html, body { letter-spacing: .2px; }
 .deko svg { width: 46px; height: auto; display: block; }
 .flug { text-shadow: 0 2px 0 var(--rand); }
 /* Leiste nur mit Symbolen: Text unsichtbar, aber für Bildschirmleser da */
-.leiste-knopf { font-size: 30px; }
+.leiste-knopf { font-size: 24px; }
 .leiste-knopf small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Bilder (Assets) ----------
    Größe der Bilder an ihrem Platz. Maße der Dateien: assets/LIES-MICH.md */
 img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: middle; -webkit-user-drag: none; }
-.leiste-knopf img.asset { width: 44px; height: 44px; display: block; }
+.leiste-knopf img.asset { width: 36px; height: 36px; display: block; }
 .ring img.asset { width: 34px; height: 34px; }
 .ma-knopf img.asset, .z-symbol img.asset { width: 30px; height: 30px; }
 .karte-bild img.asset { width: 48px; height: 48px; }
