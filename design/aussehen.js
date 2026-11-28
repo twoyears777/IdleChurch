@@ -140,11 +140,11 @@ export const SYMBOLE = {
 
 // Aufteilung der Karte (in px)
 export const KARTE_MASSE = {
-  platzProMinistry: 390,
+  platzProMinistry: 330,
   obenFrei: 150,
   untenFrei: 30,
   randAbstand: 0.04,     // Abstand der Gebäude vom Rand (Anteil der Breite)
-  halbeBreite: 100,      // halbe Breite eines Ministry-Blocks
+  halbeBreite: 100,      // Abstand der Block-Mitte vom Rand (px), Platz für drei Knöpfe
   wegBreite: 64,
   wegInnen: 52,
   dekoAbstand: 170,

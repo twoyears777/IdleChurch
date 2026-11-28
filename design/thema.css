@@ -79,8 +79,8 @@
   /* Größen */
   --kopf-hoehe: 66px;
   --leiste-hoehe: 60px;
-  --gebaeude-breite: 170px;
-  --ring-groesse: 58px;
+  --gebaeude-breite: 150px;
+  --ring-groesse: 52px;
 
   /* iPhone-Ränder */
   --oben: env(safe-area-inset-top, 0px);

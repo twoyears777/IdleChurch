@@ -55,16 +55,17 @@ button.waehrung:active { transform: translateY(2px); }
 
 /* ---------- Ministry ---------- */
 .ministry {
-  position: absolute; width: 200px; transform: translateX(-50%);
+  position: absolute; width: 180px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center;
 }
 
-.oben-reihe { display: flex; align-items: center; gap: 6px; height: var(--ring-groesse); margin-bottom: 14px; }
+/* Obere Reihe sitzt direkt über dem Gebäude und liegt vor dessen durchsichtigem Bildrand */
+.oben-reihe { position: relative; z-index: 2; display: flex; align-items: center; gap: 5px; height: var(--ring-groesse); margin-bottom: 2px; }
 
 .ring {
   position: relative; width: var(--ring-groesse); height: var(--ring-groesse); border-radius: 50%;
   border: var(--linie) solid var(--rand); background: var(--weiss); padding: 0;
-  display: grid; place-items: center; font-size: 26px; box-shadow: var(--schatten);
+  display: grid; place-items: center; font-size: 23px; box-shadow: var(--schatten);
 }
 .ring svg { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
 .ring .ring-hg { fill: none; stroke: var(--balken-hg); stroke-width: 6; }
@@ -72,9 +73,9 @@ button.waehrung:active { transform: translateY(2px); }
 .ring.bereit { animation: huepfen .8s ease-in-out infinite; }
 .ring.bereit .ring-vg { stroke: var(--akzent); }
 .ring .blase {
-  position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
   background: var(--akzent); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
-  font-size: 12px; font-weight: var(--gewicht); padding: 0 7px; white-space: nowrap;
+  font-size: 11px; font-weight: var(--gewicht); padding: 0 6px; white-space: nowrap;
 }
 .ring .auto-marke {
   position: absolute; bottom: -8px; right: -10px; font-size: 10px; font-weight: var(--gewicht);
@@ -84,16 +85,21 @@ button.waehrung:active { transform: translateY(2px); }
 
 .ertrag-pille {
   background: var(--rand); color: var(--weiss); opacity: .85;
-  font-weight: var(--gewicht); font-size: 14px; padding: 3px 10px; border-radius: var(--rund-klein); white-space: nowrap;
+  font-weight: var(--gewicht); font-size: 13px; padding: 3px 9px; border-radius: var(--rund-klein); white-space: nowrap;
 }
 
 .ma-knopf {
-  width: 42px; height: 42px; border-radius: 50%; padding: 0; font-size: 22px;
+  width: 38px; height: 38px; border-radius: 50%; padding: 0; font-size: 20px;
   border: var(--linie-duenn) solid var(--rand); background: var(--ma-farbe, var(--weiss));
   box-shadow: 0 3px 0 var(--rand); display: grid; place-items: center;
 }
 
-.gebaeude { width: var(--gebaeude-breite); padding: 0; border: 0; background: none; display: block; }
+/* --leer-oben: durchsichtiger Rand oben im Gebäudebild (Anteil der Breite, misst design/gebaeude.js beim Laden).
+   Gebäude und Knöpfe bleiben an ihrem Platz, die obere Reihe rutscht um diesen Rand nach unten ans Dach. */
+.ministry { --leer-px: calc(var(--leer-oben, 0) * var(--gebaeude-breite)); }
+.oben-reihe { margin-top: var(--leer-px); }
+.gebaeude { width: var(--gebaeude-breite); padding: 0; border: 0; background: none; display: block;
+  margin-top: calc(var(--leer-px) * -1); }
 .gebaeude-svg { width: 100%; height: auto; display: block; overflow: visible; }
 .gebaeude:active { transform: scale(.97); }
 
@@ -101,30 +107,30 @@ button.waehrung:active { transform: translateY(2px); }
   margin-top: -6px; position: relative; z-index: 1;
   background: linear-gradient(var(--holz-hell), var(--holz)); color: var(--weiss);
   border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
-  font-weight: var(--gewicht); font-size: 14px; padding: 3px 12px; white-space: nowrap;
+  font-weight: var(--gewicht); font-size: 13px; padding: 3px 11px; white-space: nowrap;
   text-shadow: 0 2px 0 var(--rand); box-shadow: 0 3px 0 var(--rand);
 }
 
 .stufe-zeile {
-  margin-top: 8px; display: flex; align-items: center; gap: 6px;
+  margin-top: 6px; display: flex; align-items: center; gap: 5px;
   background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
-  padding: 2px 8px; font-weight: var(--gewicht); font-size: 12px; white-space: nowrap;
+  padding: 2px 7px; font-weight: var(--gewicht); font-size: 11px; white-space: nowrap;
 }
-.stufe-zeile .balken { width: 56px; margin: 0; height: 9px; }
+.stufe-zeile .balken { width: 50px; margin: 0; height: 8px; }
 .stufe-zeile .bis-bonus { color: var(--leise); }
 
-.kauf { margin-top: 10px; display: flex; gap: 6px; justify-content: center; }
+.kauf { margin-top: 7px; display: flex; gap: 5px; justify-content: center; }
 .kauf-knopf {
   border: var(--linie) solid var(--rand); border-radius: var(--rund);
   background: var(--akzent); box-shadow: var(--schatten);
-  font-weight: var(--gewicht); padding: 3px 9px; line-height: 1.1;
-  display: flex; flex-direction: column; align-items: center; min-width: 58px;
+  font-weight: var(--gewicht); padding: 3px 8px; line-height: 1.1;
+  display: flex; flex-direction: column; align-items: center; min-width: 52px;
 }
-.kauf-knopf .k-oben { font-size: 17px; }
-.kauf-knopf .k-unten { font-size: 12px; white-space: nowrap; }
+.kauf-knopf .k-oben { font-size: 15px; }
+.kauf-knopf .k-unten { font-size: 11px; white-space: nowrap; }
 .kauf-knopf:active:not(:disabled) { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); }
 .kauf-knopf:disabled { background: var(--aus); color: var(--aus-text); }
-.kauf-knopf.bauen { min-width: 120px; }
+.kauf-knopf.bauen { min-width: 108px; }
 .kauf-knopf.auto { background: var(--gruen); animation: huepfen 1s ease-in-out infinite; }
 
 .ministry.gesperrt .gebaeude-svg { filter: saturate(.25); }

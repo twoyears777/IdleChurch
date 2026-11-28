@@ -3,7 +3,7 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../design/aussehen.js';
-import { gebaeudeSvg, wegSvg } from '../../design/gebaeude.js';
+import { gebaeudeSvg, gebaeudeOben, wegSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren } from '../logik/spiel.js';
@@ -157,6 +157,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     if (a.gebautVorher !== gebaut) {
       a.gebautVorher = gebaut;
       a.gebaeude.innerHTML = gebaeudeSvg(a.aussehen, gebaut);
+      gebaeudeOben(a.gebaeude, a.box);
       a.box.classList.toggle('gesperrt', !gebaut);
       a.ring.style.visibility = gebaut ? 'visible' : 'hidden';
       a.ertragPille.style.visibility = gebaut ? 'visible' : 'hidden';

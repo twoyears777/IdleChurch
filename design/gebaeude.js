@@ -14,6 +14,44 @@ export function gebaeudeSvg(aussehen, gebaut = true) {
   return aussehen.gebaeudeBild ? bild(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg') : zeichnung;
 }
 
+// Misst den durchsichtigen Rand oben im Gebäudebild und setzt ihn als --leer-oben (Anteil der Bildbreite)
+// auf den Ministry-Block. So sitzt die obere Reihe bei jedem Bild gleich nah am Gebäude,
+// auch wenn ein eigenes Bild oben mehr oder weniger Luft hat. Ohne Bild (Zeichnung) bleibt es 0.
+const LEER_SCHWELLE = 20; // Deckkraft (0–255), ab der ein Pixel zum Gebäude zählt
+const leerCache = new Map();
+
+export function gebaeudeOben(platz, block = platz) {
+  block.style.removeProperty('--leer-oben');
+  const img = platz.querySelector('img.gebaeude-svg');
+  if (!img) return;
+  const setzen = () => {
+    const wert = leerObenMessen(img);
+    if (wert > 0) block.style.setProperty('--leer-oben', String(wert));
+  };
+  if (img.complete && img.naturalWidth) setzen();
+  else img.addEventListener('load', setzen, { once: true });
+}
+
+function leerObenMessen(img) {
+  if (leerCache.has(img.src)) return leerCache.get(img.src);
+  let wert = 0;
+  try {
+    const b = img.naturalWidth, h = img.naturalHeight;
+    const c = document.createElement('canvas');
+    c.width = b; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const daten = ctx.getImageData(0, 0, b, h).data;
+    let zeile = 0;
+    suche: for (; zeile < h; zeile++) {
+      for (let x = 0; x < b; x++) if (daten[(zeile * b + x) * 4 + 3] > LEER_SCHWELLE) break suche;
+    }
+    wert = zeile < h ? zeile / b : 0;
+  } catch { wert = 0; }
+  leerCache.set(img.src, wert);
+  return wert;
+}
+
 function gebaeudeZeichnung(aussehen, gebaut) {
   const dach = gebaut ? aussehen.dach : F.gesperrtDach;
   const dachHell = gebaut ? aussehen.dachHell : F.gesperrtWand;
