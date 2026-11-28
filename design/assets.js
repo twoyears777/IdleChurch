@@ -1,0 +1,38 @@
+// DESIGN: Bilder (Assets) und ihre Plätze im Spiel.
+// So setzt man ein Bild ein: Datei mit genau dem Namen aus dieser Liste in den Ordner assets/ legen – fertig.
+// Fehlt eine Datei, zeigt das Spiel automatisch den Platzhalter (Emoji oder Zeichnung).
+// Maße und Formate stehen in assets/LIES-MICH.md.
+
+export const ASSETS = {
+  // Untere Leiste
+  leiste: {
+    karten: 'assets/ui/leiste-karten.png',
+    shop: 'assets/ui/leiste-shop.png',
+    erfolge: 'assets/ui/leiste-erfolge.png',
+    einstellungen: 'assets/ui/leiste-einstellungen.png',
+  },
+  // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
+  ministry: (id) => ({
+    symbol: `assets/ministries/${id}/symbol.png`,
+    gebaeude: `assets/ministries/${id}/gebaeude.png`,
+  }),
+  // Pro Mitarbeiter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
+  mitarbeiter: (id) => `assets/mitarbeiter/${id}.png`,
+  // Deko am Wegrand
+  deko: {
+    baumRund: 'assets/deko/baum-rund.png',
+    baumSpitz: 'assets/deko/baum-spitz.png',
+    busch: 'assets/deko/busch.png',
+    blume: 'assets/deko/blume.png',
+  },
+};
+
+function attr(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Bild mit Platzhalter: lädt die Datei nicht, wird der Platzhalter eingesetzt.
+export function bild(pfad, platzhalter, klasse = '') {
+  return `<img class="asset ${klasse}" src="${attr(pfad)}" alt="" draggable="false"`
+    + ` data-ersatz="${attr(platzhalter)}" onerror="this.outerHTML=this.dataset.ersatz">`;
+}

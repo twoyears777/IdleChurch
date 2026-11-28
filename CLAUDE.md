@@ -21,7 +21,8 @@ Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/a
 ## Architektur (strikt getrennt – Tests in tests/trennung.test.mjs prüfen das)
 - `js/logik/` – nur Rechnen und Regeln. Kein HTML, keine Texte, keine Farben.
 - `js/inhalte/` – reine Daten: `ministries/*.js` (eine Datei pro Ministry), `mitarbeiter/*.js` (eine Datei pro Charakter), `regeln.js`, `texte.js` (ALLE sichtbaren Texte).
-- `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG).
+- `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG), `assets.js` (Plätze der Bilder).
+- `assets/` – Bilder von Lukas. Fester Dateiname pro Platz (siehe `assets/LIES-MICH.md`); fehlt eine Datei, zeigt das Spiel den Platzhalter. Stil ab 0.2.0: gemütlich, handgezeichnet.
 - `js/ansicht/` – setzt nur zusammen, keine eigenen Texte/Farben/Werte.
 - `js/main.js`, `js/system/update.js`, `sw.js` – Start, Spielschleife, Updates (Service Worker + version.json).
 

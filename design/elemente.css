@@ -240,3 +240,49 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent);
   box-shadow: var(--schatten); font-weight: var(--gewicht); font-size: 18px; padding: 8px 28px;
 }
+
+/* ---------- Handgezeichnet (Stil-Vorschau 0.2.0) ----------
+   Nur Aussehen: krumme Ecken, Papier-Struktur, leicht schiefe Schilder. */
+html, body { letter-spacing: .2px; }
+#kopf, #leiste { background-image: var(--papier-muster); background-color: var(--kopf); }
+#kopf { border-bottom-style: dashed; }
+#leiste { border-top-style: dashed; }
+#welt {
+  background:
+    var(--papier-muster),
+    radial-gradient(circle at 20% 30%, var(--gras-hell) 0 22px, transparent 23px),
+    radial-gradient(circle at 80% 70%, var(--gras-dunkel) 0 30px, transparent 31px),
+    var(--gras);
+  background-size: 160px 160px, 140px 160px, 190px 210px, auto;
+}
+.blatt, .meldung { background-image: var(--papier-muster); }
+.waehrung, .kauf-knopf, .zeile, .wert-box, .segen-knopf, .stufe-zeile, .sammel-karte, .meldung, .meldung button, .zaehler, .karte-bild, .charakter-bild { border-radius: var(--krumm); }
+.leiste-knopf { border-radius: var(--krumm-gross); }
+.blatt { border-radius: var(--krumm-gross); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.schild { transform: rotate(-2.5deg); border-radius: var(--krumm); background: var(--holz-hell); text-shadow: none; color: var(--weiss); }
+.ministry:nth-child(even) .schild { transform: rotate(2deg); }
+.kauf-knopf:nth-child(2) { transform: rotate(1.5deg); }
+.kauf-knopf:nth-child(1) { transform: rotate(-1deg); }
+.kauf-knopf:active:not(:disabled) { transform: translateY(3px) rotate(0); }
+.ertrag-pille { background: var(--weiss); color: var(--rand); opacity: 1; border: 2px solid var(--rand); border-radius: var(--krumm); transform: rotate(-1.5deg); }
+.ring { box-shadow: var(--schatten); }
+.sammel-karte { transform: rotate(-1deg); }
+.sammel-karte:nth-child(even) { transform: rotate(1.2deg); }
+.deko { font-size: 0; width: 46px; }
+.deko svg { width: 46px; height: auto; display: block; }
+.flug { text-shadow: 0 2px 0 var(--rand); }
+/* Leiste nur mit Symbolen: Text unsichtbar, aber für Bildschirmleser da */
+.leiste-knopf { font-size: 30px; }
+.leiste-knopf small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Bilder (Assets) ----------
+   Größe der Bilder an ihrem Platz. Maße der Dateien: assets/LIES-MICH.md */
+img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: middle; -webkit-user-drag: none; }
+.leiste-knopf img.asset { width: 44px; height: 44px; display: block; }
+.ring img.asset { width: 34px; height: 34px; }
+.ma-knopf img.asset, .z-symbol img.asset { width: 30px; height: 30px; }
+.karte-bild img.asset { width: 48px; height: 48px; }
+.sk-bild img.asset { width: 44px; height: 44px; }
+.charakter-bild img.asset { width: 96px; height: 96px; }
+.deko img.asset { width: 46px; height: auto; display: block; }
+.gebaeude img.asset.gebaeude-svg { width: 100%; height: auto; display: block; }

@@ -1,42 +1,62 @@
-// DESIGN: Zeichnung eines Ministry-Gebäudes (SVG).
+// DESIGN: Zeichnung eines Ministry-Gebäudes (SVG), handgezeichneter Stil.
 // Zum Umgestalten nur diese Datei und design/aussehen.js ändern.
 import { ZEICHEN_FARBEN as F } from './aussehen.js';
+import { bild } from './assets.js';
 
+// Filter für leicht krumme Linien (wie mit der Hand gezeichnet)
+const KRAKELIG = `<filter id="krakelig" x="-10%" y="-20%" width="120%" height="140%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+  <feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>`;
+
+// Liegt ein Gebäude-Bild in assets/ministries/<id>/gebaeude.png, wird es statt der Zeichnung gezeigt.
 export function gebaeudeSvg(aussehen, gebaut = true) {
+  const zeichnung = gebaeudeZeichnung(aussehen, gebaut);
+  return aussehen.gebaeudeBild ? bild(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg') : zeichnung;
+}
+
+function gebaeudeZeichnung(aussehen, gebaut) {
   const dach = gebaut ? aussehen.dach : F.gesperrtDach;
   const dachHell = gebaut ? aussehen.dachHell : F.gesperrtWand;
   const wand = gebaut ? aussehen.wand : F.gesperrtWand;
   const r = F.rand;
+  const s = `stroke="${r}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
   return `
 <svg viewBox="0 -24 180 174" class="gebaeude-svg" aria-hidden="true">
-  <ellipse cx="90" cy="138" rx="78" ry="10" fill="${F.schatten}"/>
-  <!-- Turm -->
-  <rect x="74" y="8" width="32" height="40" rx="3" fill="${wand}" stroke="${r}" stroke-width="4"/>
-  <path d="M70 12 L90 -6 L110 12 Z" fill="${dach}" stroke="${r}" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="87" y="-20" width="6" height="16" rx="1" fill="${F.kreuz}" stroke="${r}" stroke-width="2"/>
-  <rect x="82" y="-15" width="16" height="6" rx="1" fill="${F.kreuz}" stroke="${r}" stroke-width="2"/>
-  <!-- Haus -->
-  <rect x="20" y="62" width="140" height="72" rx="8" fill="${wand}" stroke="${r}" stroke-width="4"/>
-  <rect x="22" y="116" width="136" height="16" rx="4" fill="${r}" opacity=".08"/>
-  <!-- Dach -->
-  <path d="M8 68 L48 30 L132 30 L172 68 Z" fill="${dach}" stroke="${r}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M20 62 L52 36 L128 36 L160 62" fill="none" stroke="${dachHell}" stroke-width="4" stroke-linecap="round"/>
-  <!-- Fenster -->
-  <rect x="32" y="78" width="28" height="26" rx="13" fill="${F.glas}" stroke="${r}" stroke-width="4"/>
-  <line x1="46" y1="80" x2="46" y2="102" stroke="${r}" stroke-width="3"/>
-  <rect x="120" y="78" width="28" height="26" rx="13" fill="${F.glas}" stroke="${r}" stroke-width="4"/>
-  <line x1="134" y1="80" x2="134" y2="102" stroke="${r}" stroke-width="3"/>
-  <!-- Tür -->
-  <path d="M74 134 L74 100 Q90 84 106 100 L106 134 Z" fill="${F.holz}" stroke="${r}" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="100" cy="118" r="2.5" fill="${F.kreuz}"/>
+  <defs>${KRAKELIG}</defs>
+  <ellipse cx="90" cy="139" rx="80" ry="9" fill="${F.schatten}"/>
+  <g filter="url(#krakelig)">
+    <!-- Turm -->
+    <path d="M75 9 L105 7 L106 50 L74 49 Z" fill="${wand}" ${s}/>
+    <path d="M70 13 L90 -7 L111 12 Z" fill="${dach}" ${s}/>
+    <path d="M90 -21 L90 -5 M83 -14 L97 -13" stroke="${F.kreuz}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M90 -21 L90 -5 M83 -14 L97 -13" stroke="${r}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <!-- Haus -->
+    <path d="M21 62 L159 61 L160 135 L20 134 Z" fill="${wand}" ${s}/>
+    <path d="M30 122 q20 3 40 0 M110 123 q20 3 40 -1" fill="none" stroke="${r}" stroke-width="1.5" opacity=".35"/>
+    <!-- Dach mit Strichen -->
+    <path d="M7 69 L47 29 L133 31 L173 68 Z" fill="${dach}" ${s}/>
+    <path d="M30 58 L54 37 M50 60 L70 38 M72 61 L90 39 M94 61 L110 39 M116 61 L130 40 M138 62 L148 50" fill="none" stroke="${dachHell}" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Fenster -->
+    <path d="M33 104 L33 90 Q46 74 60 90 L60 104 Z" fill="${F.glas}" ${s}/>
+    <path d="M46 84 L46 104 M33 95 L60 95" stroke="${r}" stroke-width="2" fill="none"/>
+    <path d="M120 104 L120 90 Q134 74 148 90 L148 104 Z" fill="${F.glas}" ${s}/>
+    <path d="M134 84 L134 104 M120 95 L148 95" stroke="${r}" stroke-width="2" fill="none"/>
+    <!-- Tür -->
+    <path d="M74 135 L74 101 Q90 84 106 101 L106 135 Z" fill="${F.holz}" ${s}/>
+    <path d="M84 104 L84 132 M96 104 L96 132" stroke="${r}" stroke-width="1.5" opacity=".4"/>
+    <circle cx="100" cy="119" r="2.5" fill="${F.kreuz}"/>
+    <!-- Blumenkasten -->
+    <path d="M30 108 L63 108 L61 114 L32 114 Z" fill="${F.holz}" ${s} stroke-width="2"/>
+    <circle cx="38" cy="106" r="3" fill="#d9824f"/><circle cx="47" cy="105" r="3" fill="#f2c14e"/><circle cx="56" cy="106" r="3" fill="#c96f73"/>
+  </g>
 </svg>`;
 }
 
-// Weg über die Karte
+// Weg über die Karte (Trampelpfad mit Steinen)
 export function wegSvg(breite, hoehe, pfad, masse) {
   return `<svg class="weg" viewBox="0 0 ${breite} ${hoehe}" preserveAspectRatio="none" aria-hidden="true">
-    <path d="${pfad}" fill="none" stroke="${F.wegRand}" stroke-width="${masse.wegBreite}" stroke-linecap="round"/>
+    <path d="${pfad}" fill="none" stroke="${F.wegRand}" stroke-width="${masse.wegBreite}" stroke-linecap="round" opacity=".9"/>
     <path d="${pfad}" fill="none" stroke="${F.weg}" stroke-width="${masse.wegInnen}" stroke-linecap="round"/>
-    <path d="${pfad}" fill="none" stroke="${F.wegMitte}" stroke-width="10" stroke-dasharray="2 26" stroke-linecap="round"/>
+    <path d="${pfad}" fill="none" stroke="${F.wegMitte}" stroke-width="7" stroke-dasharray="1 22 3 30" stroke-linecap="round" opacity=".8"/>
   </svg>`;
 }
