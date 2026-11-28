@@ -87,3 +87,36 @@ test('System-Dateien (Updates, Service Worker) ohne sichtbare Texte und ohne Far
     assert.ok(!/#[0-9a-fA-F]{6}\b/.test(s), `${d} enthält eine Farbe`);
   }
 });
+
+// ---------- ab 0.7.0 (zusätzlich) ----------
+test('Design rechnet nicht: keine Spiellogik im Design-Ordner', () => {
+  for (const d of dateien('design', '.js')) {
+    const s = ohneKommentare(lies(d));
+    assert.ok(!/from '.*(logik|ansicht)\//.test(s), `${d} importiert Logik oder Ansicht`);
+    assert.ok(!/localStorage|\bzustand\b/.test(s), `${d} greift auf den Spielstand zu`);
+  }
+});
+
+test('Ansicht und Start: keine festen Symbole (gehören nach design/aussehen.js → SYMBOLE)', () => {
+  // erlaubt: Buchstaben mit Umlauten und Satzzeichen wie „“ – … ·
+  const symbol = /[^\x00-\x7FäöüÄÖÜß„“–…·×]/u;
+  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js']) {
+    ohneKommentare(lies(d)).split('\n').forEach((zeile, i) => {
+      assert.ok(!symbol.test(zeile), `${d}:${i + 1} enthält ein festes Symbol: ${zeile.trim()}`);
+    });
+  }
+});
+
+test('Ansicht und Start: keine festen Zeiten (gehören nach design/aussehen.js → ANIMATION)', () => {
+  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js']) {
+    const s = ohneKommentare(lies(d));
+    assert.ok(!/setTimeout\([^;]*,\s*\d{2,}\s*\)/.test(s), `${d} enthält eine feste Wartezeit`);
+  }
+});
+
+test('Ansicht: keine festen Pixel-Werte im HTML (gehören ins CSS oder nach KARTE_MASSE)', () => {
+  for (const d of dateien('js/ansicht', '.js')) {
+    const s = ohneKommentare(lies(d));
+    assert.ok(!/\d+px/.test(s), `${d} enthält einen festen Pixel-Wert`);
+  }
+});

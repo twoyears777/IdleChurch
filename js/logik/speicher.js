@@ -141,7 +141,7 @@ export function laden(ministries, speicher = globalThis.localStorage) {
   let dauerhaft = d && !kaputt(d) ? d.wert : null;
   let zuletzt = Number(lesen(speicher, SCHLUESSEL.zuletzt)) || null;
   let wiederhergestellt = false;
-  if (kaputt(l) || kaputt(d) || (!dauerhaft && lauf)) {
+  if (kaputt(l) || kaputt(d) || (!dauerhaft && lauf) || (!lauf && dauerhaft)) {
     const s = lesen(speicher, SCHLUESSEL.sicherung);
     if (istObjekt(s) && istObjekt(s.dauerhaft)) {
       if (!lauf || kaputt(l)) lauf = istObjekt(s.lauf) ? s.lauf : null;

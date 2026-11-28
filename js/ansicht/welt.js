@@ -10,7 +10,7 @@ import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
 import { zahl, setzen, esc } from './format.js';
 
-const RING = 2 * Math.PI * 25;
+const RING = 2 * Math.PI * M.ringRadius;
 const T = TEXTE.welt;
 
 function el(tag, klasse, html) {
@@ -34,7 +34,7 @@ function grasAmWeg(container) {
   const laenge = linie.getTotalLength();
   const abstand = M.wegBreite / 2 - 4;
   let html = '';
-  for (let s = 40, n = 0; s < laenge - 20; s += M.grasAbstand, n++) {
+  for (let s = M.grasStart, n = 0; s < laenge - M.grasEnde; s += M.grasAbstand, n++) {
     const a = linie.getPointAtLength(s), b = linie.getPointAtLength(Math.min(laenge, s + 1));
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
     const seite = n % 2 ? 1 : -1;
@@ -58,24 +58,24 @@ export function weltBauen(container, welt, ministries, aktionen) {
   });
 
   // Weg: schlängelt sich zwischen den Gebäuden nach oben
-  let vorher = { x: breite / 2, y: hoehe + 20 };
+  let vorher = { x: breite / 2, y: hoehe + M.wegStartUnter };
   const pfad = [`M ${vorher.x} ${vorher.y}`];
   for (const p of punkte) {
-    const ziel = { x: p.links ? breite * 0.7 : breite * 0.3, y: p.y + M.platzProMinistry * 0.45 };
+    const ziel = { x: breite * (p.links ? M.wegZielLinks : M.wegZielRechts), y: p.y + M.platzProMinistry * M.wegZielHoehe };
     const mitteY = (vorher.y + ziel.y) / 2;
     pfad.push(`C ${vorher.x} ${mitteY}, ${ziel.x} ${mitteY}, ${ziel.x} ${ziel.y}`);
     vorher = ziel;
   }
-  pfad.push(`C ${vorher.x} ${vorher.y - 120}, ${breite / 2} ${vorher.y - 120}, ${breite / 2} -20`);
+  pfad.push(`C ${vorher.x} ${vorher.y - M.wegBogenOben}, ${breite / 2} ${vorher.y - M.wegBogenOben}, ${breite / 2} ${-M.wegStartUnter}`);
   container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
   grasAmWeg(container);
 
   // Deko am Rand
-  for (let y = 40, n = 0; y < hoehe - 40; y += M.dekoAbstand, n++) {
+  for (let y = M.dekoStart, n = 0; y < hoehe - M.dekoStart; y += M.dekoAbstand, n++) {
     const d = el('span', 'deko', SYMBOLE.deko[n % SYMBOLE.deko.length]);
     d.style.top = y + 'px';
-    if (n % 2) d.style.left = (4 + (n * 13) % 16) + 'px';
-    else d.style.right = (4 + (n * 17) % 16) + 'px';
+    if (n % 2) d.style.left = (M.dekoRandMin + (n * 13) % M.dekoRandSpiel) + 'px';
+    else d.style.right = (M.dekoRandMin + (n * 17) % M.dekoRandSpiel) + 'px';
     container.appendChild(d);
   }
 
@@ -90,7 +90,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     leben.appendChild(d);
   }
   for (const f of LEBEN.falter) {
-    if (f.oben > hoehe - 60) continue;
+    if (f.oben > hoehe - M.falterUntenFrei) continue;
     const d = el('div', 'falter ' + (f.seite === 'links' ? 'links' : 'rechts'), LEBEN_BILD.falter(f.art));
     d.style.top = f.oben + 'px';
     d.style.setProperty('--tempo', f.tempo + 's');
@@ -112,8 +112,8 @@ export function weltBauen(container, welt, ministries, aktionen) {
     // obere Reihe: Fortschrittsring, Ertrag
     const reihe = el('div', 'oben-reihe');
     const ring = el('button', 'ring', `
-      <svg viewBox="0 0 58 58"><circle class="ring-hg" cx="29" cy="29" r="25"/>
-      <circle class="ring-vg" cx="29" cy="29" r="25" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg>
+      <svg viewBox="0 0 ${M.ringGroesse} ${M.ringGroesse}"><circle class="ring-hg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}"/>
+      <circle class="ring-vg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg>
       <span>${aussehen.symbol}</span>
       <span class="blase" hidden>${esc(T.einsammeln)}</span>
       <span class="auto-marke" hidden>${esc(T.auto)}</span>`);
@@ -251,7 +251,7 @@ export function fliegen(ansichten, id, text, klasse = '') {
   const f = el('div', 'flug ' + klasse);
   f.textContent = text;
   a.box.appendChild(f);
-  setTimeout(() => f.remove(), 1300);
+  setTimeout(() => f.remove(), ANIMATION.flugMs);
 }
 
 // Automatische Auszahlung als fliegende Zahl. Schnelle Ministries zahlen viele Male pro Sekunde aus:

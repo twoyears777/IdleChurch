@@ -1,4 +1,5 @@
 // ANSICHT: Zahlen und Zeiten fürs Anzeigen formatieren (1,50K, 2,56M, 1,67aa …).
+import { SYMBOLE } from '../../design/aussehen.js';
 const KURZ = ['', 'K', 'M', 'B', 'T'];
 const ABC = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -9,7 +10,7 @@ function kuerzel(stufe) {
 }
 
 export function zahl(wert) {
-  if (!Number.isFinite(wert)) return '∞';
+  if (!Number.isFinite(wert)) return SYMBOLE.unendlich;
   if (wert < 0) return '-' + zahl(-wert);
   if (wert < 1000) {
     if (wert < 10 && wert % 1 !== 0) return wert.toFixed(2).replace('.', ',');

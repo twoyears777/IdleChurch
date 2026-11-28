@@ -13,7 +13,7 @@ import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansi
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
-import { erfolgAussehen } from '../design/aussehen.js';
+import { erfolgAussehen, ANIMATION } from '../design/aussehen.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
 
@@ -35,7 +35,7 @@ const aktionen = {
     const r = stufenKaufen(zustand, m, anzahl);
     if (!r.gekauft) return;
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
-    if (r.segen > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.segen(r.segen), 'segen'), 350);
+    if (r.segen > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.segen(r.segen), 'segen'), ANIMATION.segenFlugNachBonusMs);
     anzeigen(); sichern();
   },
   bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
@@ -49,7 +49,7 @@ const aktionen = {
     ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
     anzeigen(); sichern();
     const erstes = aktive()[0];
-    if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), 300);
+    if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), ANIMATION.segenFlugNachPrestigeMs);
   },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
   erfolgeOeffnen() { erfolgeOeffnen(ebene, zustand, aktionen); },

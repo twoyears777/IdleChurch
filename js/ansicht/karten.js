@@ -9,7 +9,7 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, ka
 import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
-import { ertragProSekunde, mitarbeiterBoni, kartenBoni, levelRahmen, geschwindigkeit } from '../logik/formeln.js';
+import { ertragProSekunde, mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, geschwindigkeit } from '../logik/formeln.js';
 import { ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
   karteVerbesserbar, mitarbeiterVerbesserbar, kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
@@ -149,7 +149,7 @@ function erfolgeHtml(zustand) {
   const rest = staende.filter((s) => s !== rang);
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.erfolge} ${esc(T.titel)}</h2>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="erfolge-tafel">${erfolgZeile(rang, true)}</div>
     <div class="erfolge-liste">${rest.map((s) => erfolgZeile(s)).join('')}</div>`;
 }
@@ -168,7 +168,7 @@ function prestigeHtml(zustand) {
         <span class="sz-wert">${SYMBOLE.spenden} ${zahl(prestigeSchwelle(zustand))}</span></div>`;
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.titel)}</h2>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="karte-unter">${esc(T.bisher(zustand.dauerhaft.prestige))}</div>
     <p class="prestige-text">${esc(T.text(anzahlPlaetze()))}</p>
     <div class="zeile"><span class="z-symbol">${SYMBOLE.segen}</span>
@@ -195,7 +195,7 @@ function spendenHtml(zustand) {
   }).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.spenden} ${esc(T.titel)}</h2>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="spenden-summe"><span>${esc(T.gesamt)}</span><b>${SYMBOLE.spenden} ${esc(TEXTE.proSekunde(zahl(summe)))}</b></div>
     ${liste.length ? zeilen : `<div class="zeile"><div class="z-text"><b>${esc(T.leer)}</b></div></div>`}`;
 }
@@ -244,7 +244,7 @@ function effekt(symbol, titel, unter, wert, extra = '') {
 }
 
 function blattKopf(schliessenText) {
-  return `<div class="blatt-kopf">${zurueckKnopf()}<button class="schliessen" aria-label="${esc(schliessenText)}">✕</button></div>`;
+  return `<div class="blatt-kopf">${zurueckKnopf()}<button class="schliessen" aria-label="${esc(schliessenText)}">${SYMBOLE.schliessen}</button></div>`;
 }
 
 function sammlungHtml(zustand) {
@@ -268,7 +268,7 @@ function sammlungHtml(zustand) {
   }).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">✕</button></div>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="sammlung-kopf"><h3>${esc(T.ministryKarten)}</h3><span class="zaehler">${esc(T.anzahl(ministries.length, MINISTRIES.length))}</span></div>
     <div class="raster">${mKarten}</div>
     <div class="sammlung-kopf"><h3>${esc(T.charakterKarten)}</h3><span class="zaehler">${esc(T.anzahl(leute.length, MITARBEITER.length))}</span></div>
@@ -289,12 +289,6 @@ function levelZeile(naechstesLevel, bringt, kosten, segen) {
   return `<div class="zeile"><span class="z-symbol">${symbol}</span>
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf" data-aufsteigen ${segen >= kosten ? '' : 'disabled'}>${SYMBOLE.segen} ${zahl(kosten)}</button></div>`;
-}
-
-function punkte(anzahl, an) {
-  let s = '<div class="punkte">';
-  for (let i = 0; i < anzahl; i++) s += `<i class="${i < an ? 'an' : ''}"></i>`;
-  return s + '</div>';
 }
 
 function ministryHtml(m, zustand) {
@@ -356,7 +350,7 @@ function ministrySchild(ministry) {
   const a = aussehenFuer(ministry.id);
   return `<button class="ministry-schild" style="--farbe:${a.dach}" data-karte-ministry="${esc(ministry.id)}"
       aria-label="${esc(TEXTE.charakter.zumMinistry(ministry.name))}">
-      <span class="ms-symbol">${a.symbol}</span><span class="ms-name">${esc(ministry.name)}</span><span class="pfeil">›</span></button>`;
+      <span class="ms-symbol">${a.symbol}</span><span class="ms-name">${esc(ministry.name)}</span><span class="pfeil">${SYMBOLE.weiter}</span></button>`;
 }
 
 function charakterHtml(ma, zustand) {
@@ -365,8 +359,7 @@ function charakterHtml(ma, zustand) {
   const ministry = MINISTRIES.find((m) => m.id === ma.ministry);
   const level = mitarbeiterLevel(zustand, ma.ministry) || REGELN.mitarbeiterStartLevel;
   const jetzt = mitarbeiterBoni(level);
-  const naechstes = level < REGELN.mitarbeiterMaxLevel ? mitarbeiterBoni(level + 1) : null;
-  const bringt = naechstes ? { ertrag: naechstes.ertrag / jetzt.ertrag, geschwindigkeit: naechstes.geschwindigkeit / jetzt.geschwindigkeit } : null;
+  const bringt = mitarbeiterNaechstesBringt(level);
   const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
     + levelZeile(level + 1, bringt, mitarbeiterLevelPreis(level), zustand.dauerhaft.segen);
   const mitRahmen = !!kartenRahmen('charakter', ma.seltenheit || 'gewoehnlich');

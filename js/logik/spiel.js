@@ -66,6 +66,7 @@ export function zeitVergeht(zustand, ministries, sek) {
     const l = zustand.lauf.ministries[m.id];
     if (!l || l.stufe <= 0) continue;
     const d = dauer(zustand, m);
+    if (!(d > 0) || !(sek > 0)) continue; // Schutz: ohne gültige Dauer/Zeit läuft nichts (kein NaN im Spielstand)
     l.fortschritt += sek;
     if (!l.automatisch) {
       if (l.fortschritt > d) l.fortschritt = d;

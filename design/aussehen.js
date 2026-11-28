@@ -151,6 +151,9 @@ export const SYMBOLE = {
   tempo: '⚡',
   auto: '⚙️',
   zurueck: '‹',
+  schliessen: '✕', // Knopf oben rechts in Fenstern
+  weiter: '›',     // Pfeil am Ministry-Schild der Charakter-Karte
+  unendlich: '∞',  // Zahl zu groß zum Anzeigen
   fertig: '✓', // Erfolg: alle Stufen geschafft
   erfolgErreicht: '🎉', // Hinweis oben, wenn eine Erfolgs-Stufe geschafft ist
   deko: [
@@ -164,6 +167,12 @@ export const SYMBOLE = {
 export const ANIMATION = {
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
   flugAbstandMs: 450,
+  // Wie lange etwas zu sehen ist (in ms). Passt zu den Animationen in design/elemente.css.
+  flugMs: 1300,              // „+123“ über dem Gebäude (Animation „fliegen“)
+  hinweisAusblendenMs: 2600, // Hinweis oben („Erfolg erreicht!“) fängt an zu verschwinden …
+  hinweisWegMs: 3100,        // … und ist dann weg
+  segenFlugNachBonusMs: 350, // „+1 Segen“ kommt kurz nach „Bonus!“
+  segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht
 };
 
 // Aufteilung der Karte (in px)
@@ -178,4 +187,19 @@ export const KARTE_MASSE = {
   wegKachel: 160,         // Größe einer Weg-Kachel (Textur) in px
   grasAbstand: 95,        // Abstand der Grasbüschel am Wegrand
   dekoAbstand: 170,
+  // Verlauf des Wegs (ab 0.7.0 hier statt in js/ansicht/welt.js, Werte unverändert)
+  wegZielLinks: 0.7,      // Weg läuft bei einem linken Gebäude auf 70 % der Breite (rechts: 30 %)
+  wegZielRechts: 0.3,
+  wegZielHoehe: 0.45,     // Höhe des Wegpunkts im Platz (Anteil von platzProMinistry)
+  wegStartUnter: 20,      // Weg beginnt so weit unter dem unteren Rand
+  wegBogenOben: 120,      // Bogen des Wegs über dem obersten Gebäude
+  grasStart: 40,          // erstes Grasbüschel nach so vielen px Weg, letztes so weit vor dem Ende: grasEnde
+  grasEnde: 20,
+  dekoStart: 40,          // erste/letzte Deko so weit vom Rand der Welt
+  dekoRandMin: 4,         // Deko-Abstand zum Bildschirmrand: 4 px + kleine Verschiebung (0–15 px)
+  dekoRandSpiel: 16,
+  falterUntenFrei: 60,    // Schmetterlinge nicht tiefer als so weit über dem unteren Rand
+  // Fortschrittsring über dem Gebäude (SVG-Maße)
+  ringGroesse: 58,
+  ringRadius: 25,
 };

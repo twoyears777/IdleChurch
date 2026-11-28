@@ -49,6 +49,14 @@ export function mitarbeiterBoni(level) {
   return { ertrag, geschwindigkeit };
 }
 
+// Was das nächste Level eines Mitarbeiters bringt (Faktoren gegenüber jetzt). null = höchstes Level.
+export function mitarbeiterNaechstesBringt(level) {
+  if (level >= REGELN.mitarbeiterMaxLevel) return null;
+  const jetzt = mitarbeiterBoni(level);
+  const danach = mitarbeiterBoni(level + 1);
+  return { ertrag: danach.ertrag / jetzt.ertrag, geschwindigkeit: danach.geschwindigkeit / jetzt.geschwindigkeit };
+}
+
 // ---------- Ministry-Karten-Level (bleiben bei Prestige) ----------
 // kartenLevel 1 = Grundwert, jedes weitere Level aus ministry.karte.level
 export function kartenBoni(ministry, kartenLevel) {
