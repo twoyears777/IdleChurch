@@ -88,18 +88,13 @@ button.waehrung:active { transform: translateY(2px); }
   font-weight: var(--gewicht); font-size: 13px; padding: 3px 9px; border-radius: var(--rund-klein); white-space: nowrap;
 }
 
-.ma-knopf {
-  width: 38px; height: 38px; border-radius: 50%; padding: 0; font-size: 20px;
-  border: var(--linie-duenn) solid var(--rand); background: var(--ma-farbe, var(--weiss));
-  box-shadow: 0 3px 0 var(--rand); display: grid; place-items: center;
-}
 
 /* --leer-oben: durchsichtiger Rand oben im Gebäudebild (Anteil der Breite, misst design/gebaeude.js beim Laden).
    Gebäude und Knöpfe bleiben an ihrem Platz, die obere Reihe rutscht um diesen Rand nach unten ans Dach. */
 .ministry { --leer-px: calc(var(--leer-oben, 0) * var(--gebaeude-breite)); }
 .oben-reihe { margin-top: var(--leer-px); }
-.gebaeude { width: var(--gebaeude-breite); padding: 0; border: 0; background: none; display: block;
-  margin-top: calc(var(--leer-px) * -1); }
+.gebaeude-platz { position: relative; margin-top: calc(var(--leer-px) * -1); }
+.gebaeude { width: var(--gebaeude-breite); padding: 0; border: 0; background: none; display: block; }
 .gebaeude-svg { width: 100%; height: auto; display: block; overflow: visible; }
 .gebaeude:active { transform: scale(.97); }
 
@@ -345,8 +340,6 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .ring img.asset { width: 34px; height: 34px; }
 .z-symbol img.asset { width: 30px; height: 30px; }
 /* Charakter-Knopf in der Spielwelt: Ausschnitt mit Kopf und Oberkörper der Figur (ab 0.6.0) */
-.ma-knopf { overflow: hidden; }
-.ma-knopf img.asset { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.5); transform-origin: 50% 0; }
 .karte-bild img.asset { width: 48px; height: 48px; }
 .sk-bild img.asset { width: 44px; height: 44px; }
 .ms-symbol img.asset { width: 22px; height: 22px; }
@@ -700,3 +693,32 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 @media (prefers-reduced-motion: reduce) {
   .medaille.m-holo::after, .erfolg-knopf.bereit, .toast { animation: none; }
 }
+
+
+/* ---------- Charakter-Figur in der Spielwelt (ab 0.6.0-5) ----------
+   Steht neben dem Gebäude zum Weg hin, Füße auf Höhe des Gebäudesockels, etwa halb so hoch wie das Gebäude.
+   Darüber ein Schild „Lvl x“ in der Farbe des Level-Rahmens (.lr-<stufe>, Farben in thema.css). */
+.figur {
+  position: absolute; z-index: 3; bottom: var(--figur-sockel); height: var(--figur-hoehe); width: calc(var(--figur-hoehe) * .8);
+  padding: 0; border: 0; background: none; display: flex; align-items: flex-end; justify-content: center;
+}
+.figur[hidden] { display: none; }
+.figur-rechts .figur { left: calc(100% - var(--figur-ueberlappung)); }
+.figur-links .figur { right: calc(100% - var(--figur-ueberlappung)); }
+.figur:active { transform: scale(.95); }
+.figur img.figur-bild { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block;
+  filter: drop-shadow(0 2px 0 var(--rand)); }
+.figur-emoji { font-size: calc(var(--figur-hoehe) * .6); line-height: 1; }
+.figur-level {
+  position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-weight: var(--gewicht); font-size: 10px; line-height: 1; padding: 3px 6px; border-radius: var(--rund-klein);
+  color: var(--weiss); text-shadow: 0 1px 0 var(--rand); background: var(--lr-bronze);
+  border: var(--linie-duenn) solid var(--rand); box-shadow: 0 2px 0 var(--rand);
+}
+.figur-level.lr-bronze { background: var(--lr-bronze); }
+.figur-level.lr-silber { background: var(--lr-silber); }
+.figur-level.lr-gold { background: var(--lr-gold); }
+.figur-level.lr-smaragd { background: var(--lr-smaragd); }
+.figur-level.lr-amethyst { background: var(--lr-amethyst); }
+.figur-level.lr-regenbogen { background: var(--lr-regenbogen); background-size: 300% 300%; animation: lr-regenbogen-lauf 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .figur-level.lr-regenbogen { animation: none; } }

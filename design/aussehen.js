@@ -42,8 +42,10 @@ export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITE
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
   // Bild im Fenster der Karte mit Rahmen: ohne Porträt bleibt das Fenster leer
   portraet: bild(ASSETS.mitarbeiter(id), ''),
+  // ganze Figur in der Spielwelt neben dem Gebäude (ab 0.6.0-5), ohne Bild das Emoji
+  figur: bild(ASSETS.mitarbeiter(id), `<span class="figur-emoji">${a.bild}</span>`, 'figur-bild'),
 }]));
-export const STANDARD_MITARBEITER = { bild: '🙂', portraet: '', farbe: '#8a8fa8' };
+export const STANDARD_MITARBEITER = { bild: '🙂', portraet: '', figur: '<span class="figur-emoji">🙂</span>', farbe: '#8a8fa8' };
 
 export function mitarbeiterAussehen(id) {
   return MITARBEITER_AUSSEHEN[id] || STANDARD_MITARBEITER;

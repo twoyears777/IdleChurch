@@ -27,6 +27,7 @@ export const TEXTE = {
     nochNichtGebaut: 'Noch nicht gebaut',
     einsammeln: 'Einsammeln!',
     auto: 'AUTO',
+    figurLevel: (n) => `Lvl ${n}`,
   },
 
   flug: {

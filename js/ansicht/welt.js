@@ -5,8 +5,8 @@ import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
-import { preis, maxAnzahl, naechsterBonus, vorherigerBonus } from '../logik/formeln.js';
-import { dauer, ertrag, bereit, kannAutomatisieren } from '../logik/spiel.js';
+import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
+import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
 import { zahl, setzen, esc } from './format.js';
 
 const RING = 2 * Math.PI * 25;
@@ -108,7 +108,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     box.style.left = p.x + 'px';
     box.style.top = p.y + 'px';
 
-    // obere Reihe: Fortschrittsring, Ertrag, Mitarbeiter
+    // obere Reihe: Fortschrittsring, Ertrag
     const reihe = el('div', 'oben-reihe');
     const ring = el('button', 'ring', `
       <svg viewBox="0 0 58 58"><circle class="ring-hg" cx="29" cy="29" r="25"/>
@@ -119,19 +119,23 @@ export function weltBauen(container, welt, ministries, aktionen) {
     ring.addEventListener('click', () => aktionen.einsammeln(m));
     const ertragPille = el('div', 'ertrag-pille');
     reihe.append(ring, ertragPille);
-    let maKnopf = null;
-    if (ma) {
-      const ma_a = mitarbeiterAussehen(ma.id);
-      maKnopf = el('button', 'ma-knopf', ma_a.bild);
-      maKnopf.style.setProperty('--ma-farbe', ma_a.farbe);
-      maKnopf.setAttribute('aria-label', ma.name);
-      maKnopf.addEventListener('click', () => aktionen.charakterOeffnen(ma));
-      reihe.append(maKnopf);
-    }
 
     const gebaeude = el('button', 'gebaeude');
     gebaeude.setAttribute('aria-label', m.name);
     gebaeude.addEventListener('click', () => aktionen.ministryOeffnen(m));
+    // Gebäude und Charakter-Figur daneben (ab 0.6.0-5). Die Figur steht zum Weg hin:
+    // Ministry links vom Weg → Figur rechts, Ministry rechts vom Weg → Figur links.
+    const platz = el('div', 'gebaeude-platz ' + (p.links ? 'figur-rechts' : 'figur-links'));
+    platz.append(gebaeude);
+    let figur = null, figurLevel = null;
+    if (ma) {
+      figur = el('button', 'figur', `<span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
+      figur.setAttribute('aria-label', ma.name);
+      figur.hidden = true;
+      figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
+      figurLevel = figur.querySelector('.figur-level');
+      platz.append(figur);
+    }
     const schild = el('div', 'schild');
     schild.textContent = m.name;
 
@@ -149,12 +153,12 @@ export function weltBauen(container, welt, ministries, aktionen) {
     bauen.addEventListener('click', () => aktionen.bauen(m));
     kauf.append(eins, max, auto, bauen);
 
-    box.append(reihe, gebaeude, schild, stufe, kauf);
+    box.append(reihe, platz, schild, stufe, kauf);
     container.appendChild(box);
 
     ansichten.set(m.id, {
       box, ring, ringVg: ring.querySelector('.ring-vg'), blase: ring.querySelector('.blase'),
-      autoMarke: ring.querySelector('.auto-marke'), ertragPille, maKnopf, gebaeude, aussehen,
+      autoMarke: ring.querySelector('.auto-marke'), ertragPille, figur, figurLevel, levelVorher: null, gebaeude, aussehen,
       stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'),
       bisBonus: stufe.querySelector('.bis-bonus'), stufe,
       eins, max, auto, bauen, gebautVorher: null,
@@ -180,11 +184,21 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       a.box.classList.toggle('gesperrt', !gebaut);
       a.ring.style.visibility = gebaut ? 'visible' : 'hidden';
       a.ertragPille.style.visibility = gebaut ? 'visible' : 'hidden';
-      if (a.maKnopf) a.maKnopf.hidden = !gebaut;
       a.eins.hidden = !gebaut;
       a.max.hidden = !gebaut;
       a.stufe.querySelector('.balken').hidden = !gebaut;
       a.bauen.hidden = gebaut;
+    }
+
+    // Charakter-Figur: erscheint, sobald der Mitarbeiter da ist; Schild „Lvl x“ in der Farbe des Level-Rahmens
+    if (a.figur) {
+      const level = mitarbeiterLevel(zustand, m.id);
+      a.figur.hidden = !gebaut || level <= 0;
+      if (level > 0 && a.levelVorher !== level) {
+        a.levelVorher = level;
+        setzen(a.figurLevel, T.figurLevel(level));
+        a.figurLevel.className = 'figur-level lr-' + levelRahmen(level);
+      }
     }
 
     if (!gebaut) {
