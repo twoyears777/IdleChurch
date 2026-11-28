@@ -4,6 +4,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../design/aussehen.js';
 import { gebaeudeSvg, wegSvg } from '../../design/gebaeude.js';
+import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren } from '../logik/spiel.js';
 import { zahl, setzen, esc } from './format.js';
@@ -57,6 +58,26 @@ export function weltBauen(container, welt, ministries, aktionen) {
     else d.style.right = (4 + (n * 17) % 16) + 'px';
     container.appendChild(d);
   }
+
+  // Leben: ziehende Wölkchen und flatternde Schmetterlinge (nur Deko)
+  const leben = el('div', 'leben');
+  for (const w of LEBEN.wolken) {
+    const d = el('div', 'wolke', LEBEN_BILD.wolke);
+    d.style.top = w.oben + 'px';
+    d.style.setProperty('--groesse', w.groesse);
+    d.style.setProperty('--tempo', w.tempo + 's');
+    d.style.setProperty('--verzoegerung', w.verzoegerung + 's');
+    leben.appendChild(d);
+  }
+  for (const f of LEBEN.falter) {
+    if (f.oben > hoehe - 60) continue;
+    const d = el('div', 'falter ' + (f.seite === 'links' ? 'links' : 'rechts'), LEBEN_BILD.falter(f.art));
+    d.style.top = f.oben + 'px';
+    d.style.setProperty('--tempo', f.tempo + 's');
+    d.style.setProperty('--verzoegerung', f.verzoegerung + 's');
+    leben.appendChild(d);
+  }
+  container.appendChild(leben);
 
   const ansichten = new Map();
   for (const p of punkte) {

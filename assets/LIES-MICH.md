@@ -22,6 +22,9 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Ministry-Gebäude | `ministries/<id>/gebaeude.png` | 540 × 520 (Breite × Höhe), Gebäude unten bündig |
 | Mitarbeiter-Porträt | `mitarbeiter/<id>.png` | 384 × 384 (auf Karten mit Rahmen füllt es das Bildfenster, ca. 668 × 572) |
 | Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.png` ✅ (aus Canva) | 756 × 1285, Ecken transparent |
+| Spielwelt: Hintergrund | `welt/hintergrund.webp` ✅ (aus Canva) | 880 × 5820, **ohne** Transparenz (ganze Fläche), Mitte ruhig lassen |
+| Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
+| Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
 | Deko: runder Baum | `deko/baum-rund.png` | 180 × 210 |
 | Deko: spitzer Baum | `deko/baum-spitz.png` | 180 × 222 |
 | Deko: Busch | `deko/busch.png` | 180 × 120 |
@@ -34,6 +37,7 @@ Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `
 Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, Typ, Effekt und Nummer schreibt das Spiel selbst darauf.
 Welche Kartenart und Seltenheit einen Bild-Rahmen hat, steht in `design/aussehen.js` → `KARTEN_RAHMEN`;
 die Lage der Felder in `design/elemente.css` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.png` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
+Hinweis Hintergrund: Die Spielwelt ist 390–440 px breit und bei 7 Plätzen 2.910 px hoch (doppelt so groß angelegt für scharfe Darstellung). Das Bild wird unten bündig eingepasst; bei 390 px fallen links und rechts je ca. 25 px weg. Canva-Design: „Idle Church – Hintergrund Spielwelt (880 × 5820)“ im Canva-Ordner „Idle Church – Karten“. Als WebP exportieren (oder JPG und umbenennen lassen).
 
 ## Kommt später
 Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch eine kleine Änderung in der Ansicht).

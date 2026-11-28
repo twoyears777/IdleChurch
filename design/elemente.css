@@ -46,7 +46,10 @@ button.waehrung:active { transform: translateY(2px); }
     var(--gras);
   background-size: 140px 160px, 190px 210px, auto;
 }
-#welt-inhalt { position: relative; width: 100%; }
+#welt-inhalt {
+  position: relative; width: 100%;
+  background: var(--welt-bild) center bottom / cover no-repeat;
+}
 .weg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .deko { position: absolute; font-size: 34px; pointer-events: none; }
 
@@ -501,3 +504,34 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   display: flex; align-items: center; justify-content: center; font-size: 7.5cqw;
 }
 .tcg-mini.mit-rahmen .tcg-selten { display: none; }
+/* ---------- Leben: Wölkchen und Schmetterlinge (design/leben.js) ---------- */
+.leben { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.wolke { position: absolute; left: 0; width: calc(110px * var(--groesse, 1)); opacity: .92;
+  animation: wolke-ziehen var(--tempo, 80s) linear infinite; animation-delay: var(--verzoegerung, 0s); }
+.wolke svg, .wolke img.asset { width: 100%; height: auto; display: block; }
+@keyframes wolke-ziehen { from { transform: translateX(-130px); } to { transform: translateX(calc(100vw + 20px)); } }
+
+.falter { position: absolute; width: 42px; animation: falter-flug var(--tempo, 15s) ease-in-out infinite; animation-delay: var(--verzoegerung, 0s); }
+.falter.links { left: 6px; }
+.falter.rechts { right: 6px; animation-name: falter-flug-rechts; }
+.falter svg, .falter img.asset { width: 100%; height: auto; display: block; animation: falter-wippen .9s ease-in-out infinite; }
+.falter .fluegel-l, .falter .fluegel-r { transform-box: fill-box; animation: fluegel .28s ease-in-out infinite alternate; }
+.falter .fluegel-l { transform-origin: right center; }
+.falter .fluegel-r { transform-origin: left center; }
+@keyframes fluegel { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+@keyframes falter-wippen { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
+@keyframes falter-flug {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(38px, -46px); }
+  50% { transform: translate(12px, -90px); }
+  75% { transform: translate(52px, -40px); }
+}
+@keyframes falter-flug-rechts {
+  0%, 100% { transform: translate(0, 0) scaleX(-1); }
+  25% { transform: translate(-38px, -46px) scaleX(-1); }
+  50% { transform: translate(-12px, -90px) scaleX(-1); }
+  75% { transform: translate(-52px, -40px) scaleX(-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wolke, .falter, .falter svg, .falter img.asset, .falter .fluegel-l, .falter .fluegel-r { animation: none; }
+}

@@ -20,6 +20,13 @@ export const ASSETS = {
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.png`,
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
   karte: (art, stufe) => `assets/karten/${art}-${stufe}.png`,
+  // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)
+  // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
+  welt: {
+    hintergrund: 'assets/welt/hintergrund.webp',
+    wolke: 'assets/welt/wolke.png',
+    schmetterling: 'assets/welt/schmetterling.png',
+  },
   // Deko am Wegrand
   deko: {
     baumRund: 'assets/deko/baum-rund.png',
