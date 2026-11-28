@@ -81,14 +81,15 @@ export function erfolgAussehen(id) {
 }
 // Medaillen-Reihe, von unten nach oben. Die Stufen eines Erfolgs werden gleichmäßig darauf
 // verteilt (bei 15 Stufen: 1–3 Holz, 4–6 Bronze …). Farben in thema.css (--medaille-…),
-// Bilder in assets/erfolge/medaille-<art>.png (fehlt eines, bleibt die gemalte Medaille).
+// Bilder in assets/erfolge/medaille-<art>.webp (fehlt eines, bleibt die gemalte Medaille).
 export const MEDAILLEN = ['holz', 'bronze', 'silber', 'gold', 'holo'];
 export function medailleFuer(erreicht, gesamt) {
   if (erreicht <= 0) return 'leer';
   return MEDAILLEN[Math.min(MEDAILLEN.length - 1, Math.floor(((erreicht - 1) / gesamt) * MEDAILLEN.length))];
 }
+// Noch keine Stufe: graue Holz-Medaille (Graustufen kommen aus elemente.css, .m-leer)
 export function medailleBild(art) {
-  return art === 'leer' ? '' : ASSETS.erfolge.medaille(art);
+  return ASSETS.erfolge.medaille(art === 'leer' ? 'holz' : art);
 }
 
 // Gemeinsame Farben der Zeichnungen

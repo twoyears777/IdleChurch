@@ -30,8 +30,8 @@ export const ASSETS = {
   // Erfolge: ein Symbol pro Erfolg (id aus js/inhalte/erfolge.js) und eine Medaille pro Rang
   // (holz, bronze, silber, gold, holo – siehe MEDAILLEN in design/aussehen.js)
   erfolge: {
-    symbol: (id) => `assets/erfolge/symbol-${id}.png`,
-    medaille: (art) => `assets/erfolge/medaille-${art}.png`,
+    symbol: (id) => `assets/erfolge/symbol-${id}.webp`,
+    medaille: (art) => `assets/erfolge/medaille-${art}.webp`,
   },
   // Deko am Wegrand
   deko: {

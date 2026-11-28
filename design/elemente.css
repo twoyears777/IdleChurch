@@ -563,7 +563,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   font-size: 11px; font-weight: var(--gewicht); line-height: 1;
 }
 
-/* Medaille: gemalter Kreis in der Rang-Farbe; liegt ein Bild in assets/erfolge/, deckt es den Kreis ab */
+/* Medaille: gemalter Kreis in der Rang-Farbe; liegt ein Bild in assets/erfolge/, deckt es (img.md-bild) den Kreis ab */
 .medaille {
   --m-farbe: var(--medaille-leer); --groesse: 54px;
   position: relative; flex: none; width: var(--groesse); height: var(--groesse); border-radius: 50%;
@@ -571,9 +571,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   display: grid; place-items: center;
 }
 .medaille.gross { --groesse: 66px; }
-.medaille::before {
-  content: ''; position: absolute; inset: -10%; background: var(--medaille-bild, none) center / contain no-repeat;
-}
+.medaille img.md-bild { position: absolute; inset: -10%; width: 120%; height: 120%; max-width: none; }
 .medaille.m-holz { --m-farbe: var(--medaille-holz); }
 .medaille.m-bronze { --m-farbe: var(--medaille-bronze); }
 .medaille.m-silber { --m-farbe: var(--medaille-silber); }
@@ -583,9 +581,9 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   animation: holo-drehen 6s linear infinite;
 }
 @keyframes holo-drehen { to { transform: rotate(360deg); } }
-.medaille::before { z-index: 1; }
+.medaille img.md-bild { z-index: 1; }
 .md-symbol, .md-stufe { z-index: 2; }
-.medaille.m-leer .md-symbol { filter: grayscale(1); opacity: .5; }
+.medaille.m-leer .md-symbol, .medaille.m-leer img.md-bild { filter: grayscale(1); opacity: .55; }
 .md-symbol { position: relative; font-size: calc(var(--groesse) * .46); line-height: 1; }
 .md-symbol img.asset { width: calc(var(--groesse) * .62); height: calc(var(--groesse) * .62); display: block; }
 .md-stufe {

@@ -8,6 +8,7 @@ import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild } from '../../design/aussehen.js';
 import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
+import { bild } from '../../design/assets.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni } from '../logik/formeln.js';
 import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
   karteVerbesserbar, mitarbeiterVerbesserbar, kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
@@ -111,7 +112,7 @@ export function erfolgeOeffnen(ebene, zustand, aktionen) {
 function medaille(stand, gross = false) {
   const art = medailleFuer(stand.erreicht, stand.stufenGesamt);
   const bildUrl = medailleBild(art);
-  return `<div class="medaille m-${art} ${gross ? 'gross' : ''}" ${bildUrl ? `style="--medaille-bild:url('${esc(bildUrl)}')"` : ''}>
+  return `<div class="medaille m-${art} ${gross ? 'gross' : ''}">${bildUrl ? bild(bildUrl, '', 'md-bild') : ''}
       <span class="md-symbol">${erfolgAussehen(stand.erfolg.id).symbol}</span>
       <span class="md-stufe" aria-label="${esc(TEXTE.erfolge.stufe(stand.erreicht, stand.stufenGesamt))}">${esc(TEXTE.erfolge.stufeBand(stand.erreicht, stand.stufenGesamt))}</span></div>`;
 }
