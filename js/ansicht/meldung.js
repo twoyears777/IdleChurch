@@ -3,7 +3,8 @@ import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE } from '../../design/aussehen.js';
 import { zahl, dauer, esc } from './format.js';
 
-export function offlineMelden(ebene, verdient, sek) {
+// beiZu: wird aufgerufen, wenn die Meldung geschlossen wird.
+export function offlineMelden(ebene, verdient, sek, beiZu) {
   if (verdient <= 0) return;
   ebene.querySelectorAll('.offline').forEach((e) => e.remove());
   const T = TEXTE.offline;
@@ -16,7 +17,7 @@ export function offlineMelden(ebene, verdient, sek) {
     <p>${esc(T.text(dauer(sek)))}</p>
     <div class="gross">${SYMBOLE.spenden} +${zahl(verdient)}</div>
     <button>${esc(T.knopf)}</button>`;
-  const zu = () => { hg.remove(); box.remove(); };
+  const zu = () => { hg.remove(); box.remove(); if (beiZu) beiZu(); };
   box.querySelector('button').addEventListener('click', zu);
   hg.addEventListener('click', zu);
   ebene.append(hg, box);

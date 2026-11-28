@@ -2,7 +2,7 @@
 import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
 import { TEXTE } from './inhalte/texte.js';
-import { laden, speichern } from './logik/speicher.js';
+import { laden, speichern, meldungMerken, meldungHolen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
   mitarbeiterLevel,
@@ -47,11 +47,22 @@ const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementB
 let ansichten = weltBauen(inhalt, welt, MINISTRIES, aktionen);
 
 // ---------- Weggelegt: verpasste Zeit nachholen ----------
+// offeneMeldung: die gerade angezeigte Meldung. Lädt die App wegen eines Updates neu,
+// wird sie gemerkt und danach wieder gezeigt (sonst wäre sie einfach weg).
+let offeneMeldung = null;
+function melden(verdient, sek) {
+  if (verdient <= 0) return;
+  if (offeneMeldung) { verdient += offeneMeldung.verdient; sek += offeneMeldung.sek; }
+  offeneMeldung = { verdient, sek };
+  offlineMelden(ebene, verdient, sek, () => { offeneMeldung = null; });
+}
 function zurueck() {
   const { verdient, sek } = nachholen(zustand, MINISTRIES, zustand.zuletzt, Date.now());
   sichern();
-  offlineMelden(ebene, verdient, sek);
+  melden(verdient, sek);
 }
+const gerettet = meldungHolen();
+if (gerettet) melden(gerettet.verdient, gerettet.sek);
 zurueck();
 
 // ---------- Anzeige ----------
@@ -99,7 +110,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 // ---------- Automatische Updates (Homebildschirm-App) ----------
-updatesEinrichten(sichern);
+updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); });
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {

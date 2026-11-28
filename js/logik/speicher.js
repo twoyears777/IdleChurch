@@ -9,6 +9,7 @@ const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
   dauerhaft: 'idlechurch_dauerhaft',
   zuletzt: 'idlechurch_zuletzt',
+  meldung: 'idlechurch_meldung', // nur kurz, übers Neuladen bei einem Update
 };
 
 export const VERSION = 3;
@@ -94,4 +95,19 @@ export function speichern(zustand, jetzt, speicher = globalThis.localStorage) {
   schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft);
   schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
   zustand.zuletzt = jetzt;
+}
+
+// Meldung "Willkommen zurück" übers Neuladen bei einem Update retten.
+// sessionStorage: gilt nur für diese Sitzung der App, nicht dauerhaft.
+export function meldungMerken(meldung, speicher = globalThis.sessionStorage) {
+  if (!speicher || !meldung || !(meldung.verdient > 0)) return;
+  schreiben(speicher, SCHLUESSEL.meldung, { verdient: meldung.verdient, sek: zahl(meldung.sek) });
+}
+
+export function meldungHolen(speicher = globalThis.sessionStorage) {
+  if (!speicher) return null;
+  const m = lesen(speicher, SCHLUESSEL.meldung);
+  try { speicher.removeItem(SCHLUESSEL.meldung); } catch { /* egal */ }
+  if (!m || !(zahl(m.verdient) > 0)) return null;
+  return { verdient: m.verdient, sek: zahl(m.sek) };
 }

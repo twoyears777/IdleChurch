@@ -6,7 +6,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni } from '../js/logik/formeln.js';
-import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern } from '../js/logik/speicher.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
   karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel,
@@ -210,4 +210,16 @@ test('Ministry-Karte wird mit dem Bauen freigeschaltet und bleibt', async () => 
   z.lauf = neuerLauf(MINISTRIES); // wie bei einem späteren Prestige
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
   assert.equal(ministryKarteFrei(z, 'orgel'), true);
+});
+
+test('Meldung "Willkommen zurück" übersteht das Neuladen beim Update', () => {
+  const m = new Map();
+  const s = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  meldungMerken(null, s);
+  assert.equal(meldungHolen(s), null);
+  meldungMerken({ verdient: 0, sek: 60 }, s);
+  assert.equal(meldungHolen(s), null);
+  meldungMerken({ verdient: 1234, sek: 3600 }, s);
+  assert.deepEqual(meldungHolen(s), { verdient: 1234, sek: 3600 });
+  assert.equal(meldungHolen(s), null, 'nur einmal anzeigen');
 });
