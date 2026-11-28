@@ -40,8 +40,10 @@ const MITARBEITER_FARBEN = {
 };
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
+  // Bild im Fenster der Karte mit Rahmen: ohne Porträt bleibt das Fenster leer
+  portraet: bild(ASSETS.mitarbeiter(id), ''),
 }]));
-export const STANDARD_MITARBEITER = { bild: '🙂', farbe: '#8a8fa8' };
+export const STANDARD_MITARBEITER = { bild: '🙂', portraet: '', farbe: '#8a8fa8' };
 
 export function mitarbeiterAussehen(id) {
   return MITARBEITER_AUSSEHEN[id] || STANDARD_MITARBEITER;
@@ -53,6 +55,16 @@ export function mitarbeiterAussehen(id) {
 export const SELTENHEIT_AUSSEHEN = {
   gewoehnlich: { symbol: '●' },
 };
+// Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
+// Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
+// design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
+export const KARTEN_RAHMEN = {
+  charakter: ['gewoehnlich'],
+};
+export function kartenRahmen(art, stufe) {
+  return (KARTEN_RAHMEN[art] || []).includes(stufe) ? ASSETS.karte(art, stufe) : null;
+}
+
 export function seltenheitAussehen(stufe) {
   return SELTENHEIT_AUSSEHEN[stufe] || SELTENHEIT_AUSSEHEN.gewoehnlich;
 }

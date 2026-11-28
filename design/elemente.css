@@ -439,3 +439,65 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .tcg-mini.charakter .sk-bild { background: linear-gradient(var(--tcg-charakter), var(--farbe)); }
 .tcg-mini .sk-fuss { width: 100%; display: flex; justify-content: space-between; font-size: 10px; font-weight: var(--gewicht); padding: 0 2px; }
 .tcg-mini .sk-info { color: var(--rand); text-shadow: none; }
+
+/* ===== Karten mit Bild-Rahmen (aus Canva, ab 0.5.0) =====
+   Der Rahmen ist ein Bild (design/aussehen.js → KARTEN_RAHMEN, Datei assets/karten/<art>-<stufe>.png,
+   756 × 1285). Das Bild setzt die Ansicht als background-image. Die Felder unten liegen in Prozent genau auf den Flächen des Rahmens:
+   Kopf (Name | Level), Bildfenster, Typ-Banner, Effekt-Feld, Nummernfeld.
+   Schriftgrößen in cqw (Prozent der Kartenbreite), damit alles mit der Karte mitwächst. */
+.tcg-karte.mit-rahmen {
+  container-type: inline-size; aspect-ratio: 756 / 1285; padding: 0; border: 0; border-radius: 4.5% / 2.6%;
+  background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  box-shadow: none; filter: drop-shadow(3px 6px 0 var(--rand));
+}
+.mit-rahmen .tcg-innen { position: absolute; inset: 0; display: block; padding: 0; border: 0; background: none; }
+.mit-rahmen .tcg-kopf, .mit-rahmen .tcg-bild, .mit-rahmen .tcg-typ, .mit-rahmen .tcg-effekte, .mit-rahmen .tcg-fuss {
+  position: absolute; left: 5.8%; width: 88.4%; margin: 0;
+}
+.mit-rahmen .tcg-kopf { top: 3.4%; height: 6.8%; align-items: center; gap: 0; }
+.mit-rahmen .tcg-kopf-text { flex: 0 0 73.8%; padding: 0 4cqw; }
+.mit-rahmen .tcg-art { display: none; }
+.mit-rahmen .tcg-name {
+  font-size: 6.2cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal;
+}
+.mit-rahmen .tcg-level { flex: 1; text-align: center; font-size: 7cqw; }
+.mit-rahmen .tcg-level small { font-size: 3.6cqw; }
+.mit-rahmen .tcg-bild {
+  top: 11.4%; height: 44.5%; border: 0; border-radius: 3.5cqw; background: none; box-shadow: none;
+}
+.mit-rahmen .tcg-bild img.asset { width: 100%; height: 100%; object-fit: cover; }
+.mit-rahmen .tcg-typ {
+  top: 57.3%; left: 12%; width: 76%; height: 4.9%; padding: 0 2cqw; border: 0; background: none;
+  display: flex; align-items: center; justify-content: center; gap: 1cqw;
+  font-size: 3.4cqw; white-space: nowrap; overflow: hidden;
+}
+.mit-rahmen .tcg-typ .ministry-schild { min-width: 0; flex: 0 1 auto; margin: 0; font-size: 3.2cqw; }
+.mit-rahmen .tcg-typ .ms-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mit-rahmen .tcg-effekte {
+  top: 63.6%; height: 26.2%; padding: 1cqw 5cqw; border: 0; background: none; justify-content: center;
+}
+.mit-rahmen .tcg-fuss { top: 91.3%; width: 22.1%; height: 5.4%; justify-content: center; font-size: 3.4cqw; padding: 0; }
+.mit-rahmen .tcg-selten { display: none; }
+
+/* Kleine Karten in der Übersicht mit Bild-Rahmen */
+.sammel-karte.tcg-mini.mit-rahmen {
+  container-type: inline-size; aspect-ratio: 756 / 1285; padding: 0; border: 0; box-shadow: none;
+  background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  filter: drop-shadow(2px 3px 0 var(--rand));
+  display: block;
+}
+.tcg-mini.mit-rahmen .sk-name {
+  position: absolute; left: 5.8%; top: 3.4%; width: 78%; height: 6.8%; padding: 0 3cqw;
+  background: none; border: 0; font-size: 8.5cqw; line-height: 1; display: flex; align-items: center;
+  justify-content: flex-start; text-align: left;
+}
+.tcg-mini.mit-rahmen .sk-bild {
+  position: absolute; left: 5.8%; top: 11.4%; width: 88.4%; height: 44.5%; border: 0; background: none; overflow: hidden;
+}
+.tcg-mini.mit-rahmen .sk-bild img.asset { width: 100%; height: 100%; object-fit: cover; }
+.tcg-mini.mit-rahmen .sk-fuss { position: static; }
+.tcg-mini.mit-rahmen .sk-info {
+  position: absolute; left: 5.8%; top: 91.3%; width: 22.1%; height: 5.4%;
+  display: flex; align-items: center; justify-content: center; font-size: 7.5cqw;
+}
+.tcg-mini.mit-rahmen .tcg-selten { display: none; }

@@ -20,7 +20,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Leiste: Einstellungen | `ui/leiste-einstellungen.png` ✅ | 192 × 192 |
 | Ministry-Symbol (Ring, Karte) | `ministries/<id>/symbol.png` | 192 × 192 |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.png` | 540 × 520 (Breite × Höhe), Gebäude unten bündig |
-| Mitarbeiter-Porträt | `mitarbeiter/<id>.png` | 384 × 384 |
+| Mitarbeiter-Porträt | `mitarbeiter/<id>.png` | 384 × 384 (auf Karten mit Rahmen füllt es das Bildfenster, ca. 668 × 572) |
+| Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.png` ✅ (aus Canva) | 756 × 1285, Ecken transparent |
 | Deko: runder Baum | `deko/baum-rund.png` | 180 × 210 |
 | Deko: spitzer Baum | `deko/baum-spitz.png` | 180 × 222 |
 | Deko: Busch | `deko/busch.png` | 180 × 120 |
@@ -28,6 +29,11 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 
 Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`, `kinderkirche`, `kirchenchor`, `jugendgottesdienst`
 Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`
+
+## Kartenrahmen (ab 0.5.0)
+Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, Typ, Effekt und Nummer schreibt das Spiel selbst darauf.
+Welche Kartenart und Seltenheit einen Bild-Rahmen hat, steht in `design/aussehen.js` → `KARTEN_RAHMEN`;
+die Lage der Felder in `design/elemente.css` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.png` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
 
 ## Kommt später
 Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch eine kleine Änderung in der Ansicht).

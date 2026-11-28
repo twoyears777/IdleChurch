@@ -18,6 +18,8 @@ export const ASSETS = {
   }),
   // Pro Mitarbeiter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.png`,
+  // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
+  karte: (art, stufe) => `assets/karten/${art}-${stufe}.png`,
   // Deko am Wegrand
   deko: {
     baumRund: 'assets/deko/baum-rund.png',

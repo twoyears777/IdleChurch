@@ -5,7 +5,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, SYMBOLE } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, SYMBOLE } from '../../design/aussehen.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni } from '../logik/formeln.js';
 import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
@@ -150,18 +150,27 @@ function abzeichen() {
   return `<span class="sk-abzeichen" role="img" aria-label="${esc(TEXTE.sammlung.verbesserbar)}">${SYMBOLE.verbesserbar}</span>`;
 }
 
-function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit, verbesserbar) {
+// Bild-Rahmen (falls es für Art und Stufe einen gibt): Klasse und Stil für die Karte
+function rahmenAttr(rahmenArt, stufe) {
+  const rahmen = rahmenArt ? kartenRahmen(rahmenArt, stufe) : null;
+  // direkt als background-image (eine CSS-Variable würde den Pfad relativ zur CSS-Datei auflösen)
+  return rahmen ? { klasse: ' mit-rahmen', stil: `;background-image:url('${esc(rahmen)}')` } : { klasse: '', stil: '' };
+}
+
+function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit, verbesserbar, rahmenArt = null) {
   const stufe = seltenheit || 'gewoehnlich';
-  return `<button class="sammel-karte tcg-mini ${art} selten-${esc(stufe)}" style="--farbe:${farbe}" ${daten}>
+  const r = rahmenAttr(rahmenArt, stufe);
+  return `<button class="sammel-karte tcg-mini ${art} selten-${esc(stufe)}${r.klasse}" style="--farbe:${farbe}${r.stil}" ${daten}>
     ${verbesserbar ? abzeichen() : ''}<span class="sk-name">${esc(name)}</span><span class="sk-bild">${bildHtml}</span>
     <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(level))}</span>
       <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></button>`;
 }
 
 // Gerüst einer Sammelkarte: Kopf, Bildfenster, Typ-Zeile, Effekte, Fußzeile
-function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit }) {
+function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null }) {
   const stufe = seltenheit || 'gewoehnlich';
-  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)}"><div class="tcg-innen">
+  const r = rahmenAttr(rahmenArt, stufe);
+  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)}${r.klasse}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}><div class="tcg-innen">
     <div class="tcg-kopf"><div class="tcg-kopf-text"><span class="tcg-art">${esc(art)}</span>
       <h2 class="tcg-name">${esc(name)}</h2></div>
       <span class="tcg-level"><small>${esc(TEXTE.tcg.levelKurz)}</small>${level}</span></div>
@@ -195,8 +204,10 @@ function sammlungHtml(zustand) {
   }).join('');
   const cKarten = leute.map((ma) => {
     const a = mitarbeiterAussehen(ma.id);
-    return miniKarte(`data-karte-charakter="${esc(ma.id)}"`, 'charakter', a.farbe, a.bild, ma.name,
-      zustand.dauerhaft.mitarbeiter[ma.id].level, ma.seltenheit, mitarbeiterVerbesserbar(zustand, ma.id));
+    const stufe = ma.seltenheit || 'gewoehnlich';
+    return miniKarte(`data-karte-charakter="${esc(ma.id)}"`, 'charakter', a.farbe,
+      kartenRahmen('charakter', stufe) ? a.portraet : a.bild, ma.name,
+      zustand.dauerhaft.mitarbeiter[ma.id].level, ma.seltenheit, mitarbeiterVerbesserbar(zustand, ma.id), 'charakter');
   }).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
@@ -301,13 +312,16 @@ function charakterHtml(ma, zustand) {
   const bringt = naechstes ? { ertrag: naechstes.ertrag / jetzt.ertrag, tempo: naechstes.tempo / jetzt.tempo } : null;
   const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
     + levelZeile(level + 1, bringt, mitarbeiterLevelPreis(level), zustand.dauerhaft.segen);
+  const mitRahmen = !!kartenRahmen('charakter', ma.seltenheit || 'gewoehnlich');
   const effekte = effekt(SYMBOLE.ertrag, T.ertrag, '', esc(T.faktor(faktor(jetzt.ertrag))))
     + effekt(SYMBOLE.tempo, T.tempo, '', esc(T.faktor(faktor(jetzt.tempo))));
   const karte = tcgKarte({
     art: TEXTE.tcg.mitarbeiter, klasse: 'tcg-charakter', name: ma.name, level,
-    bildHtml: `<span class="tcg-emoji">${a.bild}</span>`,
-    typ: `${esc(TEXTE.tcg.mitarbeiter)} · ${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`,
+    bildHtml: mitRahmen ? a.portraet : `<span class="tcg-emoji">${a.bild}</span>`,
+    // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Mitarbeiter ·“, damit der Ministry-Name Platz hat
+    typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`,
     effekte, nr: MITARBEITER.findIndex((x) => x.id === ma.id) + 1, gesamt: MITARBEITER.length, seltenheit: ma.seltenheit,
+    rahmenArt: 'charakter',
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
