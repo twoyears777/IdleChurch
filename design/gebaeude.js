@@ -1,7 +1,7 @@
 // DESIGN: Zeichnung eines Ministry-Gebäudes (SVG), handgezeichneter Stil.
 // Zum Umgestalten nur diese Datei und design/aussehen.js ändern.
 import { ZEICHEN_FARBEN as F } from './aussehen.js';
-import { bild } from './assets.js';
+import { bild, ASSETS } from './assets.js';
 
 // Filter für leicht krumme Linien (wie mit der Hand gezeichnet)
 const KRAKELIG = `<filter id="krakelig" x="-10%" y="-20%" width="120%" height="140%">
@@ -91,10 +91,34 @@ function gebaeudeZeichnung(aussehen, gebaut) {
 }
 
 // Weg über die Karte (Trampelpfad mit Steinen)
+// Weg: Sandweg mit Textur aus Canva (assets/welt/weg.webp), krakeliger Rand im Sketch-Stil.
+// Fehlt die Textur, bleibt darunter die gemalte Sandfarbe sichtbar (Platzhalter).
+const WEG_RAND = `<filter id="weg-krakelig" filterUnits="userSpaceOnUse" x="-10%" y="-2%" width="120%" height="104%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3"/>
+  <feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
+
 export function wegSvg(breite, hoehe, pfad, masse) {
+  const k = masse.wegKachel;
   return `<svg class="weg" viewBox="0 0 ${breite} ${hoehe}" preserveAspectRatio="none" aria-hidden="true">
-    <path d="${pfad}" fill="none" stroke="${F.wegRand}" stroke-width="${masse.wegBreite}" stroke-linecap="round" opacity=".9"/>
-    <path d="${pfad}" fill="none" stroke="${F.weg}" stroke-width="${masse.wegInnen}" stroke-linecap="round"/>
-    <path d="${pfad}" fill="none" stroke="${F.wegMitte}" stroke-width="7" stroke-dasharray="1 22 3 30" stroke-linecap="round" opacity=".8"/>
+    <defs>${WEG_RAND}
+      <pattern id="weg-textur" patternUnits="userSpaceOnUse" width="${k}" height="${k}">
+        <image href="${ASSETS.welt.weg}" width="${k}" height="${k}" preserveAspectRatio="none"/>
+      </pattern>
+    </defs>
+    <path d="${pfad}" fill="none" stroke="${F.wegSchatten}" stroke-width="${masse.wegBreite + 6}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
+    <path class="weg-linie" d="${pfad}" fill="none" stroke="${F.wegRand}" stroke-width="${masse.wegBreite}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
+    <path d="${pfad}" fill="none" stroke="${F.weg}" stroke-width="${masse.wegInnen}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
+    <path d="${pfad}" fill="none" stroke="url(#weg-textur)" stroke-width="${masse.wegInnen}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
+    <g class="weg-gras"></g>
   </svg>`;
+}
+
+// Grasbüschel am Wegrand, steht aufrecht (x/y = Fußpunkt, seite 1/-1 spiegelt es)
+export function grasBueschelSvg(x, y, seite, gross) {
+  const s = gross ? 1.2 : 0.9;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s * seite} ${s})">
+    <path d="M-9 0 C-9 -6 -12 -10 -15 -13 M-4 0 C-4 -8 -5 -13 -6 -18 M1 0 C1 -8 3 -14 5 -19 M6 0 C7 -6 10 -10 14 -12"
+      fill="none" stroke="${F.gras}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-4 0 C-4 -8 -5 -13 -6 -18 M1 0 C1 -8 3 -14 5 -19" fill="none" stroke="${F.rand}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+  </g>`;
 }

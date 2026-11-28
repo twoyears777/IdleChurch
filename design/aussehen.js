@@ -104,6 +104,8 @@ export const ZEICHEN_FARBEN = {
   wegRand: '#b89a6a',
   weg: '#e8d3a6',
   wegMitte: '#c9ad7c',
+  wegSchatten: 'rgba(90,65,35,.18)',
+  gras: '#7fa86a',
 };
 
 // Handgezeichnete Deko (später durch Bilder aus assets/ ersetzbar)
@@ -147,5 +149,7 @@ export const KARTE_MASSE = {
   halbeBreite: 100,      // Abstand der Block-Mitte vom Rand (px), Platz für drei Knöpfe
   wegBreite: 64,
   wegInnen: 52,
+  wegKachel: 160,         // Größe einer Weg-Kachel (Textur) in px
+  grasAbstand: 95,        // Abstand der Grasbüschel am Wegrand
   dekoAbstand: 170,
 };

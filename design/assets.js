@@ -24,6 +24,7 @@ export const ASSETS = {
   // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
   welt: {
     hintergrund: 'assets/welt/hintergrund.webp',
+    weg: 'assets/welt/weg.webp', // nahtlose Kachel für den Sandweg
     wolke: 'assets/welt/wolke.png',
     schmetterling: 'assets/welt/schmetterling.png',
   },

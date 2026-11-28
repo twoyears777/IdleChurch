@@ -23,6 +23,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Mitarbeiter-Porträt | `mitarbeiter/<id>.png` | 384 × 384 (auf Karten mit Rahmen füllt es das Bildfenster, ca. 668 × 572) |
 | Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.png` ✅ (aus Canva) | 756 × 1285, Ecken transparent |
 | Spielwelt: Hintergrund | `welt/hintergrund.webp` ✅ (aus Canva) | 880 × 5820, **ohne** Transparenz (ganze Fläche), Mitte ruhig lassen |
+| Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird auf 160 × 160 px pro Kachel gezeigt |
 | Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
 | Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
 | Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.webp` ✅ (aus Canva) | 192 × 192, WebP mit Transparenz |
@@ -40,6 +41,12 @@ Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, 
 Welche Kartenart und Seltenheit einen Bild-Rahmen hat, steht in `design/aussehen.js` → `KARTEN_RAHMEN`;
 die Lage der Felder in `design/elemente.css` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.png` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
 Hinweis Hintergrund: Die Spielwelt ist 390–440 px breit und bei 7 Plätzen 2.910 px hoch (doppelt so groß angelegt für scharfe Darstellung). Das Bild wird unten bündig eingepasst; bei 390 px fallen links und rechts je ca. 25 px weg. Canva-Design: „Idle Church – Hintergrund Spielwelt (880 × 5820)“ im Canva-Ordner „Idle Church – Karten“. Als WebP exportieren (oder JPG und umbenennen lassen).
+
+## Weg (ab 0.6.0)
+Den Weg berechnet das Spiel selbst (Kurve zwischen den Gebäuden). Die Fläche füllt es mit der Kachel `welt/weg.webp`.
+Rand (krakelig), Schatten und Grasbüschel zeichnet das Spiel dazu. Farben in `design/aussehen.js` (`weg…`, `gras`), Breite, Kachelgröße und Grasabstand in `KARTE_MASSE`.
+Eigene Textur: Datei ersetzen (quadratisch, nahtlos). Fehlt sie, ist der Weg einfarbig sandbeige.
+Canva-Bild: Media-ID `MAHcOxLqbow` (1264 × 1264), fürs Spiel nahtlos gemacht und verkleinert.
 
 ## Ministry-Gebäude (ab 0.5.0)
 Alle 8 Gebäude kommen aus Canva (Stil wie der Hintergrund der Spielwelt: Aquarell mit feiner Tusche).

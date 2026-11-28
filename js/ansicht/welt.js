@@ -3,7 +3,7 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../design/aussehen.js';
-import { gebaeudeSvg, gebaeudeOben, wegSvg } from '../../design/gebaeude.js';
+import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren } from '../logik/spiel.js';
@@ -23,6 +23,24 @@ function knopf(klasse, oben) {
   const b = el('button', 'kauf-knopf ' + klasse, `<span class="k-oben">${esc(oben)}</span><span class="k-unten"></span>`);
   b.unten = b.querySelector('.k-unten');
   return b;
+}
+
+// Grasbüschel abwechselnd links und rechts entlang des Wegs
+function grasAmWeg(container) {
+  const linie = container.querySelector('.weg-linie');
+  const gruppe = container.querySelector('.weg-gras');
+  if (!linie || !gruppe || !linie.getTotalLength) return;
+  const laenge = linie.getTotalLength();
+  const abstand = M.wegBreite / 2 - 4;
+  let html = '';
+  for (let s = 40, n = 0; s < laenge - 20; s += M.grasAbstand, n++) {
+    const a = linie.getPointAtLength(s), b = linie.getPointAtLength(Math.min(laenge, s + 1));
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const seite = n % 2 ? 1 : -1;
+    const nx = (-dy / len) * seite, ny = (dx / len) * seite;
+    html += grasBueschelSvg(a.x + nx * abstand, a.y + ny * abstand + 6, n % 2 ? 1 : -1, n % 3 === 0);
+  }
+  gruppe.innerHTML = html;
 }
 
 export function weltBauen(container, welt, ministries, aktionen) {
@@ -49,6 +67,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
   }
   pfad.push(`C ${vorher.x} ${vorher.y - 120}, ${breite / 2} ${vorher.y - 120}, ${breite / 2} -20`);
   container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
+  grasAmWeg(container);
 
   // Deko am Rand
   for (let y = 40, n = 0; y < hoehe - 40; y += M.dekoAbstand, n++) {
