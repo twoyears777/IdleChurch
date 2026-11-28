@@ -1,7 +1,9 @@
 // ANSICHT: Kopfzeile (Spenden, Segen, Prestige-Zähler) und untere Leiste.
 import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE } from '../../design/aussehen.js';
-import { kannPrestige } from '../logik/spiel.js';
+import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
+import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { MITARBEITER } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc } from './format.js';
 
 export function rahmenBauen(kopf, leiste, aktionen) {
@@ -40,6 +42,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     proSek: kopf.querySelector('.w-pro-sek'),
     prestige: kopf.querySelector('[data-wert="prestige"]'),
     prestigeKnopf: kopf.querySelector('[data-kopf="prestige"]'),
+    kartenKnopf: leiste.querySelector('[data-leiste="karten"]'),
   };
 }
 
@@ -48,5 +51,7 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   setzen(r.segen, zahl(zustand.dauerhaft.segen));
   setzen(r.prestige, zahl(zustand.dauerhaft.prestige));
   r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
+  // Punkt am Karten-Symbol, wenn mindestens eine Karte mit dem Segen verbessert werden kann
+  r.kartenKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, MITARBEITER));
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
 }

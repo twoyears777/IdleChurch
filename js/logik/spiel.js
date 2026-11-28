@@ -190,6 +190,27 @@ export function mitarbeiterAufsteigen(zustand, mitarbeiterId) {
   return true;
 }
 
+// ---------- Was kann man mit dem aktuellen Segen verbessern? ----------
+export function karteVerbesserbar(zustand, ministry) {
+  const k = zustand.dauerhaft.karten[ministry.id];
+  if (!k || k.frei !== true) return false;
+  const kosten = karteLevelPreis(ministry, k);
+  return kosten !== null && zustand.dauerhaft.segen >= kosten;
+}
+
+export function mitarbeiterVerbesserbar(zustand, mitarbeiterId) {
+  const eintrag = zustand.dauerhaft.mitarbeiter[mitarbeiterId];
+  if (!eintrag) return false;
+  const kosten = mitarbeiterLevelPreis(eintrag.level);
+  return kosten !== null && zustand.dauerhaft.segen >= kosten;
+}
+
+// true, wenn mindestens eine freigeschaltete Karte verbessert werden kann
+export function etwasVerbesserbar(zustand, ministries, mitarbeiter) {
+  return ministries.some((m) => karteVerbesserbar(zustand, m))
+    || mitarbeiter.some((ma) => mitarbeiterVerbesserbar(zustand, ma.id));
+}
+
 // ---------- Prestige ----------
 // Geht, sobald der Kontostand höher ist als die Baukosten des höchsten Platzes.
 export function prestigeSchwelle(zustand) {

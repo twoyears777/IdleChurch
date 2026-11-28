@@ -90,6 +90,7 @@ export const SYMBOLE = {
   einstellungen: bild(ASSETS.leiste.einstellungen, '⚙️'),
   ertrag: '🎁',
   level: '⬆️',
+  verbesserbar: '⬆️', // Abzeichen in der Karten-Übersicht
   tempo: '⚡',
   auto: '⚙️',
   zurueck: '‹',

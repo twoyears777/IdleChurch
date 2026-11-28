@@ -9,7 +9,7 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, SYMBOLE } from '
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni } from '../logik/formeln.js';
 import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
-  kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
+  karteVerbesserbar, mitarbeiterVerbesserbar, kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zahl, sekunden, faktor, esc } from './format.js';
 
@@ -70,8 +70,6 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     }
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
-    const ma = e.target.closest('[data-mitarbeiter]');
-    if (ma) weiterOeffnen(aktionen.charakterOeffnen, mitarbeiterFuer(daten.id));
     const mk = e.target.closest('[data-karte-ministry]');
     if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
     const ck = e.target.closest('[data-karte-charakter]');
@@ -147,10 +145,15 @@ function spendenHtml(zustand) {
     ${liste.length ? zeilen : `<div class="zeile"><div class="z-text"><b>${esc(T.leer)}</b></div></div>`}`;
 }
 
-function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit) {
+// Kleines Abzeichen in der Ecke: diese Karte kann mit dem aktuellen Segen verbessert werden
+function abzeichen() {
+  return `<span class="sk-abzeichen" role="img" aria-label="${esc(TEXTE.sammlung.verbesserbar)}">${SYMBOLE.verbesserbar}</span>`;
+}
+
+function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit, verbesserbar) {
   const stufe = seltenheit || 'gewoehnlich';
   return `<button class="sammel-karte tcg-mini ${art} selten-${esc(stufe)}" style="--farbe:${farbe}" ${daten}>
-    <span class="sk-name">${esc(name)}</span><span class="sk-bild">${bildHtml}</span>
+    ${verbesserbar ? abzeichen() : ''}<span class="sk-name">${esc(name)}</span><span class="sk-bild">${bildHtml}</span>
     <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(level))}</span>
       <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></button>`;
 }
@@ -187,12 +190,13 @@ function sammlungHtml(zustand) {
   const mKarten = ministries.map((m) => {
     const a = aussehenFuer(m.id);
     const k = zustand.dauerhaft.karten[m.id];
-    return miniKarte(`data-karte-ministry="${esc(m.id)}"`, '', a.dach, a.symbol, m.name, k.level || 1, m.seltenheit);
+    return miniKarte(`data-karte-ministry="${esc(m.id)}"`, '', a.dach, a.symbol, m.name, k.level || 1, m.seltenheit,
+      karteVerbesserbar(zustand, m));
   }).join('');
   const cKarten = leute.map((ma) => {
     const a = mitarbeiterAussehen(ma.id);
     return miniKarte(`data-karte-charakter="${esc(ma.id)}"`, 'charakter', a.farbe, a.bild, ma.name,
-      zustand.dauerhaft.mitarbeiter[ma.id].level, ma.seltenheit);
+      zustand.dauerhaft.mitarbeiter[ma.id].level, ma.seltenheit, mitarbeiterVerbesserbar(zustand, ma.id));
   }).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
@@ -241,19 +245,14 @@ function ministryHtml(m, zustand) {
   const naechstesKL = m.karte.level[kLevel - 1] || null;
   const levelHtml = levelZeile(kLevel + 1, naechstesKL, karteLevelPreis(m, k), zustand.dauerhaft.segen);
 
-  let maZeile = '';
-  if (ma) {
-    const a = mitarbeiterAussehen(ma.id);
-    const status = !imLauf ? esc(T.nichtImLauf) : l.automatisch
-      ? esc(T.laeuftAutomatisch)
-      : `${esc(T.automatisierenKostet)} ${SYMBOLE.spenden} ${zahl(m.automatisierenKosten)}`;
-    maZeile = maLevel > 0
-      ? `<button class="zeile" data-mitarbeiter>
-          <span class="z-symbol">${a.bild}</span>
-          <div class="z-text"><b>${esc(ma.name)} · ${esc(TEXTE.charakter.level(maLevel))}</b><span>${status}</span></div>
-          <span class="pfeil">›</span></button>`
-      : `<div class="zeile"><span class="z-symbol">${a.bild}</span>
-          <div class="z-text"><b>${esc(ma.name)}</b><span>${esc(T.keinMitarbeiter)}</span></div></div>`;
+  // Kleine Zeile zur Automatisierung (ohne Mitarbeiter, nur im laufenden Durchgang)
+  let autoZeile = '';
+  if (ma && imLauf) {
+    const status = l.automatisch ? esc(T.laeuftAutomatisch)
+      : maLevel > 0 ? `${esc(T.automatisierenKostet)} ${SYMBOLE.spenden} ${zahl(m.automatisierenKosten)}`
+        : esc(T.automatisierenNachBauen);
+    autoZeile = `<div class="zeile auto-zeile"><span class="z-symbol">${SYMBOLE.auto}</span>
+      <div class="z-text"><b>${esc(T.automatisierung)}</b><span>${status}</span></div></div>`;
   }
 
   const a = aussehenFuer(m.id);
@@ -280,8 +279,16 @@ function ministryHtml(m, zustand) {
 
   return `${blattKopf(T.schliessen)}
     ${karte}
-    ${ma ? `<h3 class="abschnitt">${esc(T.mitarbeiter)}</h3>${maZeile}` : ''}
+    ${autoZeile}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
+}
+
+// Schildchen auf der Charakter-Karte: zu welchem Ministry der Mitarbeiter gehört (antippbar)
+function ministrySchild(ministry) {
+  const a = aussehenFuer(ministry.id);
+  return `<button class="ministry-schild" style="--farbe:${a.dach}" data-karte-ministry="${esc(ministry.id)}"
+      aria-label="${esc(TEXTE.charakter.zumMinistry(ministry.name))}">
+      <span class="ms-symbol">${a.symbol}</span><span class="ms-name">${esc(ministry.name)}</span><span class="pfeil">›</span></button>`;
 }
 
 function charakterHtml(ma, zustand) {
@@ -299,7 +306,7 @@ function charakterHtml(ma, zustand) {
   const karte = tcgKarte({
     art: TEXTE.tcg.mitarbeiter, klasse: 'tcg-charakter', name: ma.name, level,
     bildHtml: `<span class="tcg-emoji">${a.bild}</span>`,
-    typ: `${esc(TEXTE.tcg.mitarbeiter)} · ${esc(T.zustaendig(ministry ? ministry.name : ''))}`,
+    typ: `${esc(TEXTE.tcg.mitarbeiter)} · ${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`,
     effekte, nr: MITARBEITER.findIndex((x) => x.id === ma.id) + 1, gesamt: MITARBEITER.length, seltenheit: ma.seltenheit,
   });
   return `${blattKopf(T.schliessen)}

@@ -43,8 +43,8 @@ export const TEXTE = {
     naechsterBonusWert: (n) => `Stufe ${n}`,
     schliessen: 'Schließen',
     level: (n) => `Level ${n}`,
-    mitarbeiter: 'Mitarbeiter',
-    keinMitarbeiter: 'Kommt mit dem Bauen',
+    automatisierung: 'Automatisierung',
+    automatisierenNachBauen: 'Möglich, sobald das Ministry gebaut ist',
     laeuftAutomatisch: 'Läuft automatisch',
     automatisierenKostet: 'Automatisieren kostet',
     nichtImLauf: 'In diesem Lauf nicht dabei',
@@ -59,7 +59,8 @@ export const TEXTE = {
   },
 
   charakter: {
-    zustaendig: (ministry) => `Zuständig für ${ministry}`,
+    zustaendig: 'Zuständig für', // steht über dem Ministry-Schildchen
+    zumMinistry: (ministry) => `${ministry} öffnen`, // für Vorlese-Hilfen
     level: (n) => `Level ${n}`,
     boni: 'Boni',
     ertrag: 'Spenden pro Durchlauf',
@@ -91,7 +92,7 @@ export const TEXTE = {
     charakterKarten: 'Charakter-Karten',
     anzahl: (frei, gesamt) => `${frei}/${gesamt}`,
     level: (n) => `Lv. ${n}`,
-
+    verbesserbar: 'Kann mit deinem Segen verbessert werden', // für Vorlese-Hilfen am Abzeichen
     schliessen: 'Schließen',
   },
 

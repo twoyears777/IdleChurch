@@ -150,6 +150,12 @@ button.waehrung:active { transform: translateY(2px); }
 .leiste-knopf small { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: var(--gewicht); margin-top: 2px; }
 .leiste-knopf:disabled { opacity: .45; }
 .leiste-knopf.haupt { background: var(--akzent); }
+.leiste-knopf { position: relative; }
+/* Punkt: mindestens eine Karte kann verbessert werden */
+.leiste-knopf.hinweis::after {
+  content: ''; position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--hinweis); border: 2px solid var(--rand);
+}
 
 /* Karten-Sammlung */
 .sammlung-kopf { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; }
@@ -167,6 +173,13 @@ button.waehrung:active { transform: translateY(2px); }
   background: var(--weiss); border: 2px solid var(--rand); border-radius: 8px; padding: 1px 4px;
   font-size: 11px; font-weight: var(--gewicht); text-align: center; line-height: 1.15; max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sammel-karte { position: relative; }
+/* Abzeichen: Karte kann mit dem aktuellen Segen verbessert werden */
+.sk-abzeichen {
+  position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--akzent); border: 2px solid var(--rand); box-shadow: var(--schatten-gedrueckt);
+  display: grid; place-items: center; font-size: 13px; line-height: 1;
 }
 .sammel-karte .sk-info { font-size: 10px; font-weight: var(--gewicht); color: var(--weiss); text-shadow: 0 1px 0 var(--rand); }
 
@@ -252,6 +265,17 @@ button.waehrung:active { transform: translateY(2px); }
 }
 .charakter-name { text-align: center; font-size: 24px; font-weight: var(--gewicht); margin: 0; }
 .charakter-unter { text-align: center; font-weight: 800; color: var(--leise); }
+/* Ministry-Schildchen auf der Charakter-Karte (antippbar) */
+.ministry-schild {
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 0;
+  padding: 4px 12px 4px 6px; background: var(--farbe); border: var(--linie-duenn) solid var(--rand);
+  border-radius: var(--krumm); box-shadow: var(--schatten-gedrueckt); font-size: 16px; font-weight: var(--gewicht); color: inherit;
+}
+.ministry-schild:active { transform: translateY(2px); box-shadow: none; }
+.ms-symbol { width: 30px; height: 30px; border-radius: 50%; background: var(--weiss); border: 2px solid var(--rand); display: grid; place-items: center; font-size: 17px; }
+.ms-name { background: var(--weiss); border: 2px solid var(--rand); border-radius: 8px; padding: 0 8px; }
+.ministry-schild .pfeil { color: var(--rand); }
+.auto-zeile { margin-top: 4px; }
 .level-marke.links { margin: 4px 0 0; font-size: 12px; padding: 0 8px; }
 .level-marke {
   display: block; width: max-content; margin: 8px auto 0; background: var(--akzent);
@@ -313,6 +337,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .ma-knopf img.asset, .z-symbol img.asset { width: 30px; height: 30px; }
 .karte-bild img.asset { width: 48px; height: 48px; }
 .sk-bild img.asset { width: 44px; height: 44px; }
+.ms-symbol img.asset { width: 22px; height: 22px; }
 .charakter-bild img.asset { width: 96px; height: 96px; }
 .deko img.asset { width: 46px; height: auto; display: block; }
 .gebaeude img.asset.gebaeude-svg { width: 100%; height: auto; display: block; }
@@ -366,6 +391,15 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   padding: 1px 10px; font-size: 12px; font-weight: var(--gewicht); text-align: center; max-width: 100%;
 }
 .tcg-typ + .tcg-effekte { margin-top: -2px; }
+/* Ministry-Schildchen in der Typ-Zeile der Charakter-Karte */
+.tcg-typ .ministry-schild {
+  display: inline-flex; vertical-align: middle; margin: 2px 0 2px 2px; gap: 4px;
+  padding: 1px 6px 1px 2px; font-size: 12px; border-width: 2px;
+}
+.tcg-typ .ms-symbol { width: 20px; height: 20px; font-size: 12px; border-width: 1.5px; }
+.tcg-typ .ms-name { padding: 0 5px; border-width: 1.5px; border-radius: 6px; }
+.tcg-typ .ministry-schild .pfeil { font-size: 15px; }
+.tcg-typ .ms-symbol img.asset { width: 15px; height: 15px; }
 
 .tcg-effekte {
   display: flex; flex-direction: column; padding: 2px 8px;

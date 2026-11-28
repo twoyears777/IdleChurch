@@ -13,6 +13,7 @@ import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
   karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel, meldungZeigen, spendenProSekunde,
   kannPrestige, prestige, prestigeSegen, prestigeSchwelle,
+  karteVerbesserbar, mitarbeiterVerbesserbar, etwasVerbesserbar,
 } from '../js/logik/spiel.js';
 
 // Für die Tests feste Plätze: die ersten 7 Ministries der Sammlung in dieser Reihenfolge.
@@ -224,6 +225,29 @@ test('Charakter-Karte: Nächstes Level kostet Segen', () => {
   assert.equal(mitarbeiterLevel(z, 'bibel'), 2);
   assert.equal(mitarbeiterAufsteigen(z, 'johann'), false, 'nicht vorhandener Mitarbeiter');
   assert.equal(mitarbeiterLevelPreis(REGELN.mitarbeiterMaxLevel), null);
+});
+
+test('Karten-Übersicht: verbesserbar, sobald der Segen fürs nächste Level reicht', () => {
+  const z = neu();
+  z.dauerhaft.segen = 0;
+  assert.equal(etwasVerbesserbar(z, MINISTRIES, MITARBEITER), false, 'ohne Segen nichts');
+  const preis = bibel.karte.level[0].kosten;
+  z.dauerhaft.segen = preis - 1;
+  assert.equal(karteVerbesserbar(z, bibel), false, 'ein Segen zu wenig');
+  z.dauerhaft.segen = preis;
+  assert.equal(z.dauerhaft.karten.bibel.frei, true);
+  assert.equal(karteVerbesserbar(z, bibel), true);
+  assert.equal(etwasVerbesserbar(z, MINISTRIES, MITARBEITER), true);
+  z.dauerhaft.karten.bibel.frei = false;
+  assert.equal(karteVerbesserbar(z, bibel), false, 'nicht freigeschaltete Karte zählt nicht');
+  z.dauerhaft.karten.bibel.level = bibel.karte.level.length + 1;
+  z.dauerhaft.karten.bibel.frei = true;
+  z.dauerhaft.segen = 1e9;
+  assert.equal(karteVerbesserbar(z, bibel), false, 'höchstes Level zählt nicht');
+  assert.equal(mitarbeiterVerbesserbar(z, 'johann'), false, 'nicht vorhandener Mitarbeiter');
+  assert.equal(mitarbeiterVerbesserbar(z, 'hanna'), true);
+  z.dauerhaft.mitarbeiter.hanna.level = REGELN.mitarbeiterMaxLevel;
+  assert.equal(mitarbeiterVerbesserbar(z, 'hanna'), false, 'höchstes Level');
 });
 
 test('Mitarbeiter-Level: abwechselnd Ertrag und Tempo', () => {
