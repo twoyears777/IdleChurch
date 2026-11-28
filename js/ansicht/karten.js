@@ -9,7 +9,7 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, SY
 import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
-import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni } from '../logik/formeln.js';
+import { ertragProSekunde, naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, mitarbeiterLevel, spendenProSekunde, karteLevelPreis, mitarbeiterLevelPreis, ministryKarteFrei,
   karteVerbesserbar, mitarbeiterVerbesserbar, kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
@@ -214,7 +214,7 @@ function rahmenAttr(rahmenArt, stufe) {
 function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit, verbesserbar, rahmenArt = null) {
   const stufe = seltenheit || 'gewoehnlich';
   const r = rahmenAttr(rahmenArt, stufe);
-  return `<button class="sammel-karte tcg-mini ${art} selten-${esc(stufe)}${r.klasse}" style="--farbe:${farbe}${r.stil}" ${daten}>
+  return `<button class="sammel-karte tcg-mini ${art} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" style="--farbe:${farbe}${r.stil}" ${daten}>
     ${verbesserbar ? abzeichen() : ''}<span class="sk-name">${esc(name)}</span><span class="sk-bild">${bildHtml}</span>
     <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(level))}</span>
       <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></button>`;
@@ -224,7 +224,7 @@ function miniKarte(daten, art, farbe, bildHtml, name, level, seltenheit, verbess
 function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null }) {
   const stufe = seltenheit || 'gewoehnlich';
   const r = rahmenAttr(rahmenArt, stufe);
-  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)}${r.klasse}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}><div class="tcg-innen">
+  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}><div class="tcg-innen">
     <div class="tcg-kopf"><div class="tcg-kopf-text"><span class="tcg-art">${esc(art)}</span>
       <h2 class="tcg-name">${esc(name)}</h2></div>
       <span class="tcg-level"><small>${esc(TEXTE.tcg.levelKurz)}</small>${level}</span></div>

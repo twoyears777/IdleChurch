@@ -34,6 +34,15 @@
   --tcg-charakter: #efe6d2;
   --tcg-selten-gewoehnlich: #3a2a1e;
 
+  /* Level-Rahmen der Karten (Stufen in js/inhalte/regeln.js → levelRahmen). Vollfarbe, nur Regenbogen bewegt sich. */
+  --lr-bronze: #b0703a;
+  --lr-silber: #b7bfc8;
+  --lr-gold: #e6b422;
+  --lr-smaragd: #2e9e64;
+  --lr-amethyst: #9457c4;
+  --lr-regenbogen: linear-gradient(115deg, #ff5e7a, #ffa94d, #ffe45c, #5fdc8c, #4fc3f7, #8f7bff, #ff6ad5, #ff5e7a);
+  --lr-leuchten: rgba(255, 255, 255, .95);
+
   /* Erfolge: Medaillen-Reihe (Platzhalter, bis die Bilder aus assets/erfolge/ da sind) */
   --medaille-leer: #e2d6c0;
   --medaille-holz: #b8834f;

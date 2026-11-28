@@ -2,6 +2,13 @@
 // Kein HTML, keine Texte, keine Farben. Werte kommen aus js/inhalte/.
 import { REGELN } from '../inhalte/regeln.js';
 
+// ---------- Level-Rahmen der Karten (Stufe zum Karten-Level) ----------
+export function levelRahmen(level) {
+  let stufe = REGELN.levelRahmen[0].stufe;
+  for (const r of REGELN.levelRahmen) if (level >= r.ab) stufe = r.stufe;
+  return stufe;
+}
+
 // ---------- Boni (alle paar Stufen Ertrag ×2) ----------
 export function boniBis(stufe) {
   let anzahl = 0;

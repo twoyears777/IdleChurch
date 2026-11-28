@@ -504,6 +504,48 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   display: flex; align-items: center; justify-content: center; font-size: 7.5cqw;
 }
 .tcg-mini.mit-rahmen .tcg-selten { display: none; }
+/* ===== Level-Rahmen (ab 0.6.0) =====
+   Ring in Vollfarbe über dem Kartenrahmen, Farbe je nach Karten-Level (Stufen in js/inhalte/regeln.js → levelRahmen,
+   Farben in thema.css → --lr-…). Der Ring liegt genau auf dem Rahmenband: beim gezeichneten Rahmen auf dem Rand
+   um das Innenfeld, beim Canva-Rahmen auf dem äußeren braunen Band. Ab Level 50: leuchtender, laufender Regenbogen. */
+:where(.tcg-karte, .sammel-karte.tcg-mini) { --lr-fuell: none; --lr-dicke: 10px; --lr-rund: var(--krumm-gross); --lr-abstand: 0px; }
+.sammel-karte.tcg-mini { --lr-dicke: 4px; --lr-rund: var(--rund); }
+.tcg-karte.mit-rahmen, .sammel-karte.tcg-mini.mit-rahmen { --lr-dicke: 2.75cqw; --lr-rund: 4.2cqw; --lr-abstand: .45cqw; }
+.tcg-karte::after, .sammel-karte.tcg-mini::after {
+  content: ''; position: absolute; inset: var(--lr-abstand); pointer-events: none;
+  border: var(--lr-dicke) solid transparent; border-radius: var(--lr-rund);
+  background: var(--lr-fuell) border-box;
+  -webkit-mask: linear-gradient(black, black) padding-box, linear-gradient(black, black);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black, black) padding-box exclude, linear-gradient(black, black);
+}
+.sk-abzeichen { z-index: 2; }
+.lr-bronze { --lr-fuell: linear-gradient(var(--lr-bronze), var(--lr-bronze)); }
+.lr-silber { --lr-fuell: linear-gradient(var(--lr-silber), var(--lr-silber)); }
+.lr-gold { --lr-fuell: linear-gradient(var(--lr-gold), var(--lr-gold)); }
+.lr-smaragd { --lr-fuell: linear-gradient(var(--lr-smaragd), var(--lr-smaragd)); }
+.lr-amethyst { --lr-fuell: linear-gradient(var(--lr-amethyst), var(--lr-amethyst)); }
+.lr-regenbogen { --lr-fuell: var(--lr-regenbogen); }
+.lr-regenbogen::after { background-size: 300% 300%; animation: lr-regenbogen-lauf 4s linear infinite; }
+.tcg-karte.mit-rahmen.lr-regenbogen { animation: lr-leuchten 2.4s ease-in-out infinite; }
+.sammel-karte.tcg-mini.mit-rahmen.lr-regenbogen { animation: lr-leuchten-klein 2.4s ease-in-out infinite; }
+.tcg-karte.lr-regenbogen:not(.mit-rahmen), .sammel-karte.tcg-mini.lr-regenbogen:not(.mit-rahmen) { animation: lr-nur-leuchten 2.4s ease-in-out infinite; }
+@keyframes lr-regenbogen-lauf { from { background-position: 0% 50%; } to { background-position: 150% 50%; } }
+@keyframes lr-leuchten {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--lr-leuchten)) drop-shadow(3px 6px 0 var(--rand)); }
+  50% { filter: drop-shadow(0 0 12px var(--lr-leuchten)) drop-shadow(3px 6px 0 var(--rand)); }
+}
+@keyframes lr-leuchten-klein {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--lr-leuchten)) drop-shadow(2px 3px 0 var(--rand)); }
+  50% { filter: drop-shadow(0 0 7px var(--lr-leuchten)) drop-shadow(2px 3px 0 var(--rand)); }
+}
+@keyframes lr-nur-leuchten {
+  0%, 100% { filter: drop-shadow(0 0 3px var(--lr-leuchten)); }
+  50% { filter: drop-shadow(0 0 10px var(--lr-leuchten)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lr-regenbogen::after, .tcg-karte.lr-regenbogen, .sammel-karte.tcg-mini.lr-regenbogen { animation: none; }
+}
 /* ---------- Leben: Wölkchen und Schmetterlinge (design/leben.js) ---------- */
 .leben { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .wolke { position: absolute; left: 0; width: calc(110px * var(--groesse, 1)); opacity: .92;

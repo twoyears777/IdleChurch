@@ -430,3 +430,15 @@ test('Erfolge: alter Spielstand ohne Zähler bekommt die Boni des laufenden Durc
   assert.equal(dauerhaft.zaehler.boni, 3);
   assert.equal(dauerhaft.erfolge.boni, 0);
 });
+
+test('Level-Rahmen: Stufe passt zum Karten-Level', async () => {
+  const { levelRahmen } = await import('../js/logik/formeln.js');
+  assert.equal(levelRahmen(1), 'bronze');
+  assert.equal(levelRahmen(9), 'bronze');
+  assert.equal(levelRahmen(10), 'silber');
+  assert.equal(levelRahmen(29), 'gold');
+  assert.equal(levelRahmen(30), 'smaragd');
+  assert.equal(levelRahmen(49), 'amethyst');
+  assert.equal(levelRahmen(50), 'regenbogen');
+  assert.equal(levelRahmen(120), 'regenbogen');
+});

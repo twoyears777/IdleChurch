@@ -40,4 +40,16 @@ export const REGELN = {
   // in ihrer Datei (seltenheit: '…'). Namen in texte.js, Aussehen in design/aussehen.js.
   // Weitere Stufen legt Lukas später fest.
   seltenheiten: ['gewoehnlich'],
+
+  // Level-Rahmen (ab 0.6.0): Farbe des Kartenrahmens je nach Karten-Level.
+  // ab = ab welchem Level die Stufe gilt. Farben und Animation in design/ (thema.css, elemente.css).
+  // Gilt für Ministry- und Charakter-Karten. Die Seltenheit zeigt sich später NICHT über den Rahmen.
+  levelRahmen: [
+    { ab: 1, stufe: 'bronze' },
+    { ab: 10, stufe: 'silber' },
+    { ab: 20, stufe: 'gold' },
+    { ab: 30, stufe: 'smaragd' },
+    { ab: 40, stufe: 'amethyst' },
+    { ab: 50, stufe: 'regenbogen' },
+  ],
 };
