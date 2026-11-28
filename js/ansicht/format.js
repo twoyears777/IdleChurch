@@ -25,6 +25,11 @@ export function faktor(wert) {
   return (Math.round(wert * 100) / 100).toString().replace('.', ',');
 }
 
+// Großer Faktor (ab 0.8.0-5): ab 1000 kurz wie Zahlen (×1,05M), sonst wie faktor()
+export function faktorKurz(wert) {
+  return wert >= 1000 ? zahl(wert) : faktor(wert);
+}
+
 export function sekunden(sek) {
   if (sek < 60) return sek.toFixed(1).replace('.', ',') + ' s';
   return dauer(sek);

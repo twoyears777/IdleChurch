@@ -13,10 +13,10 @@ import { alleErfolgStaende } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
 import { naechsterBonus, vorherigerBonus, mitarbeiterBoni, kartenBoni, levelRahmen, alleMinistriesFaktor } from '../logik/formeln.js';
-import { dauer, ertrag, ertragSek, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
+import { dauer, ertrag, ertragSek, gesamtFaktor, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
   kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
-import { zahl, sekunden, faktor, esc, dauer as zeitText } from './format.js';
+import { zahl, sekunden, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 
 let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige'|'erfolge'|'shop'|'belohnung', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
@@ -399,7 +399,8 @@ function ministryHtml(m, zustand) {
   if (kb.ertrag !== 1) boniTeile.push(TEXTE.level.ertrag(faktor(kb.ertrag)));
   if (kb.tempo !== 1) boniTeile.push(TEXTE.level.tempo(faktor(kb.tempo)));
   let effekte = imLauf
-    ? effekt(SYMBOLE.spenden, T.spendenProDurchlauf, '', `${zahl(ertrag(zustand, m, stufe))}`)
+    ? effekt(SYMBOLE.spenden, T.spendenProDurchlauf, '',
+      `<span class="te-faktor">${esc(T.gesamtbonus(faktorKurz(gesamtFaktor(zustand, m, stufe))))}</span> ${zahl(ertrag(zustand, m, stufe))}`)
       + effekt(SYMBOLE.tempo, T.dauer, '', sekunden(dauer(zustand, m)))
       + effekt(SYMBOLE.ertrag, T.proSekunde, '', `${zahl(ertragSek(zustand, m, stufe))}`)
       + effekt(SYMBOLE.level, T.naechsterBonus, T.naechsterBonusWert(naechster), '',

@@ -422,6 +422,8 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .te-text span { display: block; font-size: 12px; font-weight: 700; color: var(--leise); }
 .te-text .balken { height: 8px; margin-top: 3px; }
 .te-wert { font-size: 17px; font-weight: var(--gewicht); white-space: nowrap; }
+/* Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5) */
+.te-faktor { font-size: .8em; color: var(--akzent-dunkel); margin-right: .15em; }
 
 .tcg-fuss {
   display: flex; justify-content: space-between; align-items: center;

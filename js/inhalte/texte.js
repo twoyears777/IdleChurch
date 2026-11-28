@@ -39,6 +39,7 @@ export const TEXTE = {
   karte: {
     ministryNr: (nr, gesamt) => `Platz ${nr} von ${gesamt}`,
     spendenProDurchlauf: 'Spenden pro Durchlauf',
+    gesamtbonus: (x) => `×${x}`, // Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5)
     dauer: 'Dauer eines Durchlaufs',
     proSekunde: 'Spenden pro Sekunde',
     naechsterBonus: 'Nächster Bonus',

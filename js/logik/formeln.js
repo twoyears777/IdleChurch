@@ -75,12 +75,17 @@ export function durchlaufDauer(ministry, karte, maLevel = 0) {
     * mitarbeiterBoni(maLevel).tempo;
 }
 
-export function ertragProDurchlauf(ministry, stufe, karte, maLevel = 0) {
-  if (stufe <= 0) return 0;
-  return ministry.basisErtrag * stufe
-    * Math.pow(REGELN.bonusFaktor, boniBis(stufe))
+// Gesamtbonus eines Ministrys (ab 0.8.0-5): alles, was die Spenden pro Durchlauf vervielfacht –
+// Boni (×2 je Bonus), Ministry-Karten-Level und Charakter-Karte. Geschwindigkeit zählt nicht mit.
+export function ertragFaktor(ministry, stufe, karte, maLevel = 0) {
+  return Math.pow(REGELN.bonusFaktor, boniBis(stufe))
     * kartenBoni(ministry, karte.level).ertrag
     * mitarbeiterBoni(maLevel).ertrag;
+}
+
+export function ertragProDurchlauf(ministry, stufe, karte, maLevel = 0) {
+  if (stufe <= 0) return 0;
+  return ministry.basisErtrag * stufe * ertragFaktor(ministry, stufe, karte, maLevel);
 }
 
 export function ertragProSekunde(ministry, stufe, karte, maLevel = 0) {
