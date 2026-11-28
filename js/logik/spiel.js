@@ -8,6 +8,12 @@ import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl,
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
+// Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
+function gutschreiben(zustand, betrag) {
+  const neu = zustand.lauf.spenden + betrag;
+  zustand.lauf.spenden = Number.isFinite(neu) ? neu : Number.MAX_VALUE;
+}
+
 export function mitarbeiterLevel(zustand, ministryId) {
   const ma = mitarbeiterFuer(ministryId);
   if (!ma) return 0;
@@ -98,6 +104,7 @@ export function zeitVergeht(zustand, ministries, sek) {
     const l = zustand.lauf.ministries[m.id];
     if (!l || l.stufe <= 0) continue;
     const d = dauer(zustand, m);
+    if (!(d > 0) || !(sek > 0)) continue; // Schutz: ohne gültige Dauer/Zeit läuft nichts (kein NaN im Spielstand)
     l.fortschritt += sek;
     if (!l.automatisch) {
       if (l.fortschritt > d) l.fortschritt = d;
@@ -110,7 +117,7 @@ export function zeitVergeht(zustand, ministries, sek) {
     verdient += betrag;
     ausgezahlt.push({ id: m.id, betrag });
   }
-  zustand.lauf.spenden += verdient;
+  gutschreiben(zustand, verdient);
   return { verdient, ausgezahlt };
 }
 
@@ -133,7 +140,7 @@ export function meldungZeigen(verdient, sek) {
 export function einsammeln(zustand, ministry) {
   if (!bereit(zustand, ministry)) return 0;
   const betrag = ertrag(zustand, ministry);
-  zustand.lauf.spenden += betrag;
+  gutschreiben(zustand, betrag);
   zustand.lauf.ministries[ministry.id].fortschritt = 0;
   return betrag;
 }

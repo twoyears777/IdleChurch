@@ -8,7 +8,6 @@
   --kopf-text: #fff7ea;
   --kopf-text-leise: #f1dcc3;
   --akzent: #f2c14e;
-  --akzent-dunkel: #d49a2a;
   --gruen: #8fb87a;
   --segen: #c9b3e6;
   --gras: #a9c98a;
@@ -24,6 +23,8 @@
   --balken-hg: #eadfc8;
   --abdunkeln: rgba(45, 30, 18, .5);
   --flug-text: #fff7ea;
+  --ring-leuchten: #f7d46a;                    /* Ring sehr schneller Ministries (ab 0.7.0) */
+  --ring-leuchten-schein: rgba(255, 214, 102, .9);
   --hinweis: #d9534f; /* Punkt an der Leiste: es gibt etwas zu verbessern */
 
   /* Karten sammeln (ab 0.8.0): Kartenbalken, leuchtet wenn voll */

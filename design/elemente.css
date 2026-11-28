@@ -71,6 +71,9 @@ button.waehrung:active { transform: translateY(2px); }
 .ring .ring-hg { fill: none; stroke: var(--balken-hg); stroke-width: 6; }
 .ring .ring-vg { fill: none; stroke: var(--gruen); stroke-width: 6; stroke-linecap: round; }
 .ring.bereit { animation: huepfen .8s ease-in-out infinite; }
+/* Sehr schnell (Durchlauf unter REGELN.ringLeuchtenUnterSek): voller, leuchtender Ring ohne Bewegung */
+.ring.leuchtet { box-shadow: var(--schatten), 0 0 10px 3px var(--ring-leuchten-schein); }
+.ring.leuchtet .ring-vg { stroke: var(--ring-leuchten); filter: drop-shadow(0 0 3px var(--ring-leuchten-schein)); }
 .ring.bereit .ring-vg { stroke: var(--akzent); }
 .ring .blase {
   position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
@@ -212,10 +215,6 @@ button.waehrung:active { transform: translateY(2px); }
 @keyframes hochfahren { from { transform: translateY(100%); } }
 
 .karte-kopf { display: flex; align-items: center; gap: 12px; }
-.karte-bild {
-  width: 64px; height: 64px; border-radius: 16px; border: var(--linie) solid var(--rand);
-  background: var(--farbe); display: grid; place-items: center; font-size: 36px; box-shadow: var(--schatten);
-}
 .zurueck {
   display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 10px; margin-bottom: 10px;
   border-radius: 18px; border: var(--linie-duenn) solid var(--rand); background: var(--weiss);
@@ -229,10 +228,6 @@ button.waehrung:active { transform: translateY(2px); }
   border: var(--linie-duenn) solid var(--rand); background: var(--weiss); font-size: 20px; font-weight: var(--gewicht);
 }
 
-.werte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
-.wert-box { background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: 12px; padding: 8px 10px; min-width: 0; }
-.wert-box b { display: block; font-size: 18px; font-weight: var(--gewicht); }
-.wert-box span { font-size: 12px; font-weight: 800; color: var(--leise); }
 .balken { height: 10px; border-radius: 6px; background: var(--balken-hg); border: 2px solid var(--rand); overflow: hidden; margin-top: 6px; }
 .balken > div { height: 100%; background: var(--gruen); }
 
@@ -246,9 +241,6 @@ button.waehrung:active { transform: translateY(2px); }
 .zeile .z-text { flex: 1; min-width: 0; }
 .zeile .z-text b { display: block; font-size: 16px; font-weight: var(--gewicht); }
 .zeile .z-text span { font-size: 13px; font-weight: 700; color: var(--leise); }
-.punkte { display: flex; gap: 3px; margin-top: 4px; }
-.punkte i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--rand); background: var(--balken-hg); }
-.punkte i.an { background: var(--akzent); }
 .segen-knopf {
   border: var(--linie-duenn) solid var(--rand); border-radius: 12px; background: var(--segen);
   box-shadow: 0 3px 0 var(--rand); font-weight: var(--gewicht); font-size: 15px; padding: 8px 10px; white-space: nowrap;
@@ -262,13 +254,6 @@ button.waehrung:active { transform: translateY(2px); }
 .pfeil { font-size: 22px; font-weight: var(--gewicht); color: var(--leise); }
 
 /* Charakter-Karte */
-.charakter-bild {
-  margin: 4px auto 10px; width: 120px; height: 120px; border-radius: 28px;
-  border: var(--linie) solid var(--rand); background: var(--farbe); box-shadow: var(--schatten);
-  display: grid; place-items: center; font-size: 70px;
-}
-.charakter-name { text-align: center; font-size: 24px; font-weight: var(--gewicht); margin: 0; }
-.charakter-unter { text-align: center; font-weight: 800; color: var(--leise); }
 /* Ministry-Schildchen auf der Charakter-Karte (antippbar) */
 .ministry-schild {
   display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 0;
@@ -280,11 +265,6 @@ button.waehrung:active { transform: translateY(2px); }
 .ms-name { background: var(--weiss); border: 2px solid var(--rand); border-radius: 8px; padding: 0 8px; }
 .ministry-schild .pfeil { color: var(--rand); }
 .auto-zeile { margin-top: 4px; }
-.level-marke.links { margin: 4px 0 0; font-size: 12px; padding: 0 8px; }
-.level-marke {
-  display: block; width: max-content; margin: 8px auto 0; background: var(--akzent);
-  border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein); padding: 2px 12px; font-weight: var(--gewicht);
-}
 
 .meldung {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -314,7 +294,7 @@ html, body { letter-spacing: .2px; }
   background-size: 160px 160px, 140px 160px, 190px 210px, auto;
 }
 .blatt, .meldung { background-image: var(--papier-muster); }
-.waehrung, .kauf-knopf, .zeile, .wert-box, .segen-knopf, .stufe-zeile, .sammel-karte, .meldung, .meldung button, .zaehler, .karte-bild, .charakter-bild { border-radius: var(--krumm); }
+.waehrung, .kauf-knopf, .zeile, .segen-knopf, .stufe-zeile, .sammel-karte, .meldung, .meldung button, .zaehler { border-radius: var(--krumm); }
 .leiste-knopf { border-radius: var(--krumm-gross); }
 .blatt { border-radius: var(--krumm-gross); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .schild { transform: rotate(-2.5deg); border-radius: var(--krumm); background: var(--holz-hell); text-shadow: none; color: var(--weiss); }
@@ -339,11 +319,8 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .leiste-knopf img.asset { width: 36px; height: 36px; display: block; }
 .ring img.asset { width: 34px; height: 34px; }
 .z-symbol img.asset { width: 30px; height: 30px; }
-/* Charakter-Knopf in der Spielwelt: Ausschnitt mit Kopf und Oberkörper der Figur (ab 0.6.0) */
-.karte-bild img.asset { width: 48px; height: 48px; }
 .sk-bild img.asset { width: 44px; height: 44px; }
 .ms-symbol img.asset { width: 22px; height: 22px; }
-.charakter-bild img.asset { width: 96px; height: 96px; }
 .deko img.asset { width: 46px; height: auto; display: block; }
 .gebaeude img.asset.gebaeude-svg { width: 100%; height: auto; display: block; }
 
@@ -795,7 +772,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 }
 
 /* ===== Seltenheit „Selten“ (ab 0.8.0-4) =====
-   Die Karte selbst ist silberblau (Canva-Rahmen assets/karten/charakter-selten.png), dazu läuft ein
+   Die Karte selbst ist silberblau (Canva-Rahmen assets/karten/charakter-selten.webp), dazu läuft ein
    Holo-Schimmer über das Bildfenster. Der Level-Rahmen (lr-…) bleibt davon unberührt. */
 .selten-selten .tcg-selten i { color: var(--tcg-selten-selten); }
 .selten-selten .tcg-bild, .selten-selten .sk-bild { position: relative; }

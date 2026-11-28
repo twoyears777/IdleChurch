@@ -1,6 +1,6 @@
 // ANSICHT: Meldung "Willkommen zurück" nach dem Weglegen der App.
 import { TEXTE } from '../inhalte/texte.js';
-import { SYMBOLE } from '../../design/aussehen.js';
+import { SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { zahl, dauer, esc } from './format.js';
 
 // beiZu: wird aufgerufen, wenn die Meldung geschlossen wird.
@@ -31,6 +31,6 @@ export function hinweisZeigen(ebene, symbolHtml, titel, text, beiTippen) {
   t.innerHTML = `<span class="toast-symbol">${symbolHtml}</span><span class="toast-text"><b>${esc(titel)}</b><small>${esc(text)}</small></span>`;
   t.addEventListener('click', () => { t.remove(); if (beiTippen) beiTippen(); });
   ebene.append(t);
-  setTimeout(() => t.classList.add('weg'), 2600);
-  setTimeout(() => t.remove(), 3100);
+  setTimeout(() => t.classList.add('weg'), ANIMATION.hinweisAusblendenMs);
+  setTimeout(() => t.remove(), ANIMATION.hinweisWegMs);
 }

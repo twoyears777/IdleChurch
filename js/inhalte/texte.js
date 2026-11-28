@@ -40,12 +40,10 @@ export const TEXTE = {
     ministryNr: (nr, gesamt) => `Platz ${nr} von ${gesamt}`,
     spendenProDurchlauf: 'Spenden pro Durchlauf',
     gesamtbonus: (x) => `×${x}`, // Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5)
-    dauer: 'Dauer eines Durchlaufs',
+    geschwindigkeit: 'Geschwindigkeit', // ab 0.7.0 statt „Dauer eines Durchlaufs“ (Lukas, 28.11.2026)
     proSekunde: 'Spenden pro Sekunde',
-    naechsterBonus: 'Nächster Bonus',
-    naechsterBonusWert: (n) => `Stufe ${n}`,
+    faktor: (x) => `×${x}`,
     schliessen: 'Schließen',
-    level: (n) => `Level ${n}`,
     automatisierung: 'Automatisierung',
     automatisierenNachBauen: 'Möglich, sobald das Ministry gebaut ist',
     laeuftAutomatisch: 'Läuft automatisch',
@@ -57,7 +55,7 @@ export const TEXTE = {
     naechstes: 'Nächstes Level',
     bringt: (n) => `Level ${n} bringt`,
     ertrag: (x) => `Spenden pro Durchlauf ×${x}`,
-    tempo: (x) => `Dauer eines Durchlaufs ×${x}`,
+    geschwindigkeit: (x) => `Geschwindigkeit ×${x}`,
     hoechstes: 'Höchstes Level erreicht',
     // Kartenbalken (ab 0.8.0): Level steigen mit gesammelten Karten
     kartenFortschritt: (hast, brauchst) => `${hast}/${brauchst} Karten für das nächste Level`,
@@ -75,7 +73,7 @@ export const TEXTE = {
     level: (n) => `Level ${n}`,
     boni: 'Boni',
     ertrag: 'Spenden pro Durchlauf',
-    tempo: 'Dauer eines Durchlaufs',
+    geschwindigkeit: 'Geschwindigkeit',
     faktor: (x) => `×${x}`,
     // Besondere Charaktere ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria)
     alleMinistries: 'alle Ministries',

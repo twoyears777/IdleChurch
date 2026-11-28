@@ -7,7 +7,7 @@ import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { aktiveMinistries, aufPlatz, ziehen, ministryFuer } from '../js/logik/plaetze.js';
-import { ertragProSekunde, preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni } from '../js/logik/formeln.js';
+import { ertragProSekunde, preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni, geschwindigkeit, durchlaufDauer } from '../js/logik/formeln.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
@@ -370,10 +370,24 @@ test('Bonus: mit 25 % Chance eine Karte dieses Ministrys', () => {
   assert.equal(z.dauerhaft.karten.bibel.anzahl, 1);
 });
 
-test('Mitarbeiter-Level: abwechselnd Ertrag und Tempo', () => {
-  assert.deepEqual(mitarbeiterBoni(1), { ertrag: 1, tempo: 1 });
+test('Mitarbeiter-Level: abwechselnd Ertrag und Geschwindigkeit', () => {
+  assert.deepEqual(mitarbeiterBoni(1), { ertrag: 1, geschwindigkeit: 1 });
   assert.equal(mitarbeiterBoni(2).ertrag, REGELN.mitarbeiterErtragFaktor);
-  assert.equal(mitarbeiterBoni(3).tempo, REGELN.mitarbeiterTempoFaktor);
+  assert.equal(mitarbeiterBoni(3).geschwindigkeit, REGELN.mitarbeiterGeschwindigkeitFaktor);
+});
+
+test('Geschwindigkeit: jedes Upgrade ×2, der Durchlauf dauert entsprechend kürzer (ab 0.7.0)', () => {
+  assert.equal(REGELN.mitarbeiterGeschwindigkeitFaktor, 2);
+  for (const m of MINISTRIES) {
+    const schnell = m.karte.level.filter((l) => 'geschwindigkeit' in l);
+    assert.ok(schnell.length > 0, `${m.id} hat kein Geschwindigkeits-Level`);
+    for (const l of schnell) assert.equal(l.geschwindigkeit, 2, `${m.id}: Upgrade nicht ×2`);
+    assert.ok(m.karte.level.every((l) => !('tempo' in l)), `${m.id}: alter Eintrag tempo`);
+  }
+  // Bibelstunde Karten-Level 3 (×2) und Mitarbeiter Level 3 (×2): viermal so schnell
+  assert.equal(geschwindigkeit(bibel, { level: 3 }, 3), 4);
+  assert.equal(durchlaufDauer(bibel, { level: 3 }, 3), bibel.durchlaufSek / 4);
+  assert.equal(durchlaufDauer(bibel, { level: 1 }, 0), bibel.durchlaufSek);
 });
 
 test('Homebildschirm-App: version.json, Service Worker und Manifest vorhanden', async () => {
@@ -564,4 +578,126 @@ test('Level-Rahmen: Stufe passt zum Karten-Level', async () => {
   assert.equal(levelRahmen(49), 'amethyst');
   assert.equal(levelRahmen(50), 'regenbogen');
   assert.equal(levelRahmen(120), 'regenbogen');
+});
+
+// ---------- 0.7.0: Stabilität ----------
+const speicherMitLoeschen = () => {
+  const m = new Map();
+  return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+};
+
+test('Spielstand kaputt: Sicherungskopie wird genommen statt Neustart', () => {
+  const s = speicherMitLoeschen();
+  const z = neu();
+  z.dauerhaft.segen = 42;
+  z.lauf.spenden = 1234;
+  speichern(z, 1000, s);
+  assert.ok(s.m.has('idlechurch_sicherung'), 'Sicherung beim ersten Speichern');
+  s.setItem('idlechurch_dauerhaft', '{kaputt');
+  const g = laden(MINISTRIES, s);
+  assert.equal(g.wiederhergestellt, true);
+  assert.equal(g.dauerhaft.segen, 42);
+  assert.equal(g.lauf.spenden, 1234, 'lesbarer Lauf bleibt');
+  s.setItem('idlechurch_lauf', '"nur Text"');
+  const h = laden(MINISTRIES, s);
+  assert.equal(h.lauf.spenden, 1234, 'Lauf aus der Sicherung');
+  // ohne Sicherung: wie bisher neu, aber kein Absturz
+  const leer = speicherMitLoeschen();
+  leer.setItem('idlechurch_dauerhaft', 'kaputt');
+  const n = laden(MINISTRIES, leer);
+  assert.equal(n.wiederhergestellt, false);
+  assert.equal(n.dauerhaft.segen, 0);
+});
+
+test('Sicherungskopie höchstens alle sicherungAlleSek', () => {
+  const s = speicherMitLoeschen();
+  const z = neu();
+  speichern(z, 10_000_000, s);
+  z.dauerhaft.segen = 7;
+  speichern(z, 10_000_000 + 5000, s);
+  assert.equal(JSON.parse(s.getItem('idlechurch_sicherung')).dauerhaft.segen, 0, 'nach 5 s noch die alte Sicherung');
+  speichern(z, 10_000_000 + REGELN.sicherungAlleSek * 1000, s);
+  assert.equal(JSON.parse(s.getItem('idlechurch_sicherung')).dauerhaft.segen, 7);
+});
+
+test('Voller Speicher: speichern meldet false, das Spiel läuft weiter', () => {
+  const voll = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
+  assert.equal(speichern(neu(), 1, voll), false);
+});
+
+test('Unendlich viele Spenden werden nicht zu 0 (größte Zahl statt Infinity)', () => {
+  const z = neu();
+  z.lauf.spenden = Number.MAX_VALUE;
+  z.lauf.ministries.bibel.automatisch = true;
+  zeitVergeht(z, A(z), 100);
+  assert.ok(Number.isFinite(z.lauf.spenden));
+  const lauf = JSON.parse(JSON.stringify({ ...z.lauf, spenden: Infinity }));
+  assert.equal(lauf.spenden, null, 'JSON kennt kein Infinity');
+  const d = { ...z.dauerhaft, segen: Infinity };
+  const l2 = { ...z.lauf, spenden: Infinity };
+  ergaenzen(l2, d, MINISTRIES);
+  assert.equal(l2.spenden, Number.MAX_VALUE);
+  assert.equal(d.segen, Number.MAX_VALUE);
+});
+
+test('Offline: zurückgestellte Uhr gibt nichts und nimmt nichts, Grenze 8 h', () => {
+  const z = neu();
+  z.lauf.ministries.bibel.automatisch = true;
+  const vorher = z.lauf.spenden;
+  assert.deepEqual(nachholen(z, A(z), 10_000, 5_000), { verdient: 0, sek: 0 });
+  assert.equal(z.lauf.spenden, vorher);
+  const r = nachholen(z, A(z), 0 + 1, 1 + 48 * 3600 * 1000);
+  assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
+});
+
+test('MAX bei riesigem Kontostand: genau bis zum nächsten Bonus', () => {
+  assert.equal(maxAnzahl(bibel, 10, 1e300), naechsterBonus(10) - 10);
+  assert.equal(maxAnzahl(bibel, 10, 0), 0);
+});
+
+test('Erfolge: dieselbe Stufe lässt sich nicht doppelt einsammeln', async () => {
+  const { erfolgEinsammeln } = await import('../js/logik/erfolge.js');
+  const z = neu();
+  z.dauerhaft.zaehler.boni = 10;
+  const erst = erfolgEinsammeln(z, 'boni');
+  assert.ok(erst > 0);
+  assert.equal(erfolgEinsammeln(z, 'boni'), 0);
+});
+
+test('Ring leuchtet unter einer festen Durchlaufdauer (Regel vorhanden)', () => {
+  assert.equal(typeof REGELN.ringLeuchtenUnterSek, 'number');
+  assert.ok(REGELN.ringLeuchtenUnterSek > 0 && REGELN.ringLeuchtenUnterSek < 2);
+});
+
+// ---------- 0.7.0: Zwischenspeicher pro Version ----------
+test('dateien.json ist aktuell und jede Datei darin gibt es', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { dateiliste } = await import('../werkzeuge/dateiliste.mjs');
+  const wurzel = new URL('..', import.meta.url).pathname;
+  assert.equal(readFileSync(wurzel + 'dateien.json', 'utf8'), dateiliste(), 'npm run dateien ausführen');
+  const { dateien } = JSON.parse(readFileSync(wurzel + 'dateien.json', 'utf8'));
+  for (const d of dateien) assert.ok(existsSync(wurzel + d), d);
+  assert.ok(dateien.includes('index.html') && dateien.includes('js/main.js'));
+});
+
+test('Service Worker: Speicher pro Version, version.json immer aus dem Netz', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.ok(sw.includes("'idlechurch-'"), 'Speichername pro Version');
+  assert.ok(sw.includes('dateien.json'));
+  assert.ok(/version\|dateien\)\\\.json/.test(sw), 'version.json/dateien.json gehen am Speicher vorbei');
+  assert.ok(!sw.includes("cache: 'no-cache' }"), 'nicht mehr jede Datei zuerst im Netz');
+});
+
+test('Bilder in design/assets.js: vorhandene Pfade gibt es wirklich', async () => {
+  const { existsSync } = await import('node:fs');
+  const { ASSETS } = await import('../design/assets.js');
+  const wurzel = new URL('..', import.meta.url).pathname;
+  for (const p of Object.values(ASSETS.leiste)) assert.ok(existsSync(wurzel + p), p);
+  for (const art of ['charakter', 'ministry']) assert.ok(existsSync(wurzel + ASSETS.karte(art, 'gewoehnlich')), art);
+  for (const m of MINISTRIES) {
+    assert.ok(existsSync(wurzel + ASSETS.ministry(m.id).gebaeude), m.id);
+    assert.ok(existsSync(wurzel + ASSETS.ministry(m.id).hintergrund), m.id);
+  }
+  for (const ma of MITARBEITER) assert.ok(existsSync(wurzel + ASSETS.mitarbeiter(ma.id)), ma.id);
 });

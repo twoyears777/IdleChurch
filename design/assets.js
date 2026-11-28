@@ -6,10 +6,10 @@
 export const ASSETS = {
   // Untere Leiste
   leiste: {
-    karten: 'assets/ui/leiste-karten.png',
-    shop: 'assets/ui/leiste-shop.png',
-    erfolge: 'assets/ui/leiste-erfolge.png',
-    einstellungen: 'assets/ui/leiste-einstellungen.png',
+    karten: 'assets/ui/leiste-karten.webp',
+    shop: 'assets/ui/leiste-shop.webp',
+    erfolge: 'assets/ui/leiste-erfolge.webp',
+    einstellungen: 'assets/ui/leiste-einstellungen.webp',
   },
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
@@ -22,7 +22,7 @@ export const ASSETS = {
   // Figur des Charakters, freigestellt (transparent); steht auf der Karte vor dem Hintergrund seines Ministrys
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.webp`,
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
-  karte: (art, stufe) => `assets/karten/${art}-${stufe}.png`,
+  karte: (art, stufe) => `assets/karten/${art}-${stufe}.webp`,
   // Hintergrund im Bildfenster einer seltenen Karte ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria),
   // stufe = Seltenheit, z. B. assets/karten/hintergrund-selten.webp
   kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
@@ -56,8 +56,27 @@ function attr(s) {
   return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// Bild mit Platzhalter: lädt die Datei nicht, wird der Platzhalter eingesetzt.
+// Bilder, die sich in dieser Sitzung nicht laden ließen (fehlende Datei). Für sie gibt es gleich
+// den Platzhalter, statt sie bei jedem Neuzeichnen wieder anzufragen (ab 0.7.0).
+const FEHLEND = (globalThis.__idlechurchFehlendeBilder ||= new Set());
+
+// Bild mit Platzhalter: lädt die Datei nicht, wird der Platzhalter eingesetzt (und gemerkt).
+// decoding="async": große Bilder werden im Hintergrund entpackt, das Spiel ruckelt nicht.
 export function bild(pfad, platzhalter, klasse = '') {
-  return `<img class="asset ${klasse}" src="${attr(pfad)}" alt="" draggable="false"`
-    + ` data-ersatz="${attr(platzhalter)}" onerror="this.outerHTML=this.dataset.ersatz">`;
+  if (FEHLEND.has(pfad)) return platzhalter;
+  return `<img class="asset ${klasse}" src="${attr(pfad)}" alt="" draggable="false" decoding="async"`
+    + ` data-ersatz="${attr(platzhalter)}"`
+    + ` onerror="globalThis.__idlechurchFehlendeBilder?.add(this.getAttribute('src'));this.outerHTML=this.dataset.ersatz">`;
+}
+
+// Bilder in einem fertigen Stück HTML (z. B. aus vorbereiteten Symbolen), die schon als fehlend
+// bekannt sind, gleich durch ihren Platzhalter ersetzen.
+export function fehlendeBilderErsetzen(wurzel) {
+  if (!FEHLEND.size) return;
+  for (const img of wurzel.querySelectorAll('img[data-ersatz]')) {
+    if (!FEHLEND.has(img.getAttribute('src'))) continue;
+    const t = document.createElement('template');
+    t.innerHTML = img.dataset.ersatz;
+    img.replaceWith(t.content);
+  }
 }
