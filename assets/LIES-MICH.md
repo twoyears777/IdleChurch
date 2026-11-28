@@ -17,7 +17,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Leiste: Karten | `ui/leiste-karten.png` ✅ | 192 × 192 |
 | Leiste: Shop | `ui/leiste-shop.png` ✅ | 192 × 192 |
 | Leiste: Erfolge | `ui/leiste-erfolge.png` ✅ | 192 × 192 |
-| Leiste: Einstellungen | `ui/leiste-einstellungen.png` | 192 × 192 |
+| Leiste: Einstellungen | `ui/leiste-einstellungen.png` ✅ | 192 × 192 |
 | Ministry-Symbol (Ring, Karte) | `ministries/<id>/symbol.png` | 192 × 192 |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.png` | 540 × 520 (Breite × Höhe), Gebäude unten bündig |
 | Mitarbeiter-Porträt | `mitarbeiter/<id>.png` | 384 × 384 |
