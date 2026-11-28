@@ -9,7 +9,7 @@ import { preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, 
 import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
-  karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel,
+  karteAufsteigen, mitarbeiterAufsteigen, karteLevelPreis, mitarbeiterLevelPreis, mitarbeiterLevel, meldungZeigen,
 } from '../js/logik/spiel.js';
 
 const [bibel, orgel] = MINISTRIES;
@@ -222,4 +222,21 @@ test('Meldung "Willkommen zurück" übersteht das Neuladen beim Update', () => {
   meldungMerken({ verdient: 1234, sek: 3600 }, s);
   assert.deepEqual(meldungHolen(s), { verdient: 1234, sek: 3600 });
   assert.equal(meldungHolen(s), null, 'nur einmal anzeigen');
+});
+
+test('Meldung "Willkommen zurück" erst ab 60 Sekunden weg', () => {
+  assert.equal(REGELN.offlineMeldungAbSekunden, 60);
+  assert.equal(meldungZeigen(500, 5), false);
+  assert.equal(meldungZeigen(500, 59.9), false);
+  assert.equal(meldungZeigen(500, 60), true);
+  assert.equal(meldungZeigen(0, 3600), false);
+  // Kurz weg: Spenden kommen trotzdem dazu
+  const z = neu();
+  bauen(z, bibel); z.lauf.spenden = 1e9; automatisieren(z, bibel);
+  const vorher = z.lauf.spenden;
+  const jetzt = Date.now();
+  const r = nachholen(z, MINISTRIES, jetzt - 30e3, jetzt);
+  assert.ok(r.verdient > 0);
+  assert.equal(z.lauf.spenden, vorher + r.verdient);
+  assert.equal(meldungZeigen(r.verdient, r.sek), false);
 });

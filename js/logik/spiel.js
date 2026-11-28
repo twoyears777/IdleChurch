@@ -68,6 +68,11 @@ export function nachholen(zustand, ministries, zuletzt, jetzt) {
   return { verdient, sek };
 }
 
+// Soll nach dem Weglegen die Meldung "Willkommen zurück" kommen?
+export function meldungZeigen(verdient, sek) {
+  return verdient > 0 && sek >= REGELN.offlineMeldungAbSekunden;
+}
+
 // Antippen am Ende eines Durchlaufs: einsammeln, nächster startet.
 export function einsammeln(zustand, ministry) {
   if (!bereit(zustand, ministry)) return 0;

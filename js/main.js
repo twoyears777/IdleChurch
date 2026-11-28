@@ -5,7 +5,7 @@ import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern, meldungMerken, meldungHolen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
-  mitarbeiterLevel,
+  mitarbeiterLevel, meldungZeigen,
 } from './logik/spiel.js';
 import { ertragProSekunde } from './logik/formeln.js';
 import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
@@ -59,7 +59,10 @@ function melden(verdient, sek) {
 function zurueck() {
   const { verdient, sek } = nachholen(zustand, MINISTRIES, zustand.zuletzt, Date.now());
   sichern();
-  melden(verdient, sek);
+  // Kurz weg (unter REGELN.offlineMeldungAbSekunden): keine Meldung, Spenden sind schon gutgeschrieben.
+  // Ist noch eine Meldung offen, wird sie trotzdem weiter hochgezählt.
+  if (offeneMeldung || meldungZeigen(verdient, sek)) melden(verdient, sek);
+  else if (verdient > 0) anzeigen();
 }
 const gerettet = meldungHolen();
 if (gerettet) melden(gerettet.verdient, gerettet.sek);

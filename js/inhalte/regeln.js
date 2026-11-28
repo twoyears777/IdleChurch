@@ -22,6 +22,9 @@ export const REGELN = {
 
   // Offline-Einnahmen (nur automatisierte Ministries) höchstens so viele Stunden.
   offlineMaxStunden: 8,
+  // Meldung "Willkommen zurück" erst, wenn man mindestens so viele Sekunden weg war.
+  // Kürzer weg: keine Meldung, die Spenden kommen trotzdem dazu.
+  offlineMeldungAbSekunden: 60,
 
   // Alle wie viele Sekunden automatisch gespeichert wird.
   speichernAlleSek: 5,
