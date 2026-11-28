@@ -5,13 +5,13 @@ export default {
   name: 'Jugendkreis',
   nr: 3,
 
-  freischaltKosten: 720,   // so viele Spenden kostet das Bauen
-  basisKosten: 720,
+  freischaltKosten: 250000,   // so viele Spenden kostet das Bauen
+  basisKosten: 250000,
   kostenFaktor: 1.14,
-  basisErtrag: 540,
-  durchlaufSek: 12,
+  basisErtrag: 2500,
+  durchlaufSek: 15,
 
-  automatisierenKosten: 100000,
+  automatisierenKosten: 1500000,
 
   // Verbesserungen auf der Ministry-Karte (kosten Segen, bleiben bei Prestige)
   karte: {

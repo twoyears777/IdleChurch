@@ -5,13 +5,13 @@ export default {
   name: 'Orgelgottesdienst',
   nr: 2,
 
-  freischaltKosten: 60,   // so viele Spenden kostet das Bauen
-  basisKosten: 60,
+  freischaltKosten: 250,   // so viele Spenden kostet das Bauen
+  basisKosten: 250,
   kostenFaktor: 1.15,
-  basisErtrag: 60,
+  basisErtrag: 40,
   durchlaufSek: 6,
 
-  automatisierenKosten: 15000,
+  automatisierenKosten: 5000,
 
   // Verbesserungen auf der Ministry-Karte (kosten Segen, bleiben bei Prestige)
   karte: {

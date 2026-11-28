@@ -5,13 +5,13 @@ export default {
   name: 'Lobpreisgottesdienst',
   nr: 5,
 
-  freischaltKosten: 103680,   // so viele Spenden kostet das Bauen
-  basisKosten: 103680,
+  freischaltKosten: 3000000000,   // so viele Spenden kostet das Bauen
+  basisKosten: 3000000000,
   kostenFaktor: 1.12,
-  basisErtrag: 51840,
-  durchlaufSek: 48,
+  basisErtrag: 20000000,
+  durchlaufSek: 90,
 
-  automatisierenKosten: 1200000,
+  automatisierenKosten: 30000000000,
 
   // Verbesserungen auf der Ministry-Karte (kosten Segen, bleiben bei Prestige)
   karte: {

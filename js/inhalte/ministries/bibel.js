@@ -11,7 +11,7 @@ export default {
   basisErtrag: 1,          // Spenden pro Durchlauf und Stufe
   durchlaufSek: 2,         // Dauer eines Durchlaufs in Sekunden
 
-  automatisierenKosten: 1000,   // Spenden fürs Automatisieren (braucht den Mitarbeiter)
+  automatisierenKosten: 500,   // Spenden fürs Automatisieren (braucht den Mitarbeiter)
 
   // Verbesserungen auf der Ministry-Karte (kosten Segen, bleiben bei Prestige)
   karte: {

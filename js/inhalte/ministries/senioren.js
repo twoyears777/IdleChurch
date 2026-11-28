@@ -5,13 +5,13 @@ export default {
   name: 'Seniorennachmittag',
   nr: 4,
 
-  freischaltKosten: 8640,   // so viele Spenden kostet das Bauen
-  basisKosten: 8640,
+  freischaltKosten: 15000000,   // so viele Spenden kostet das Bauen
+  basisKosten: 15000000,
   kostenFaktor: 1.13,
-  basisErtrag: 4320,
-  durchlaufSek: 24,
+  basisErtrag: 200000,
+  durchlaufSek: 40,
 
-  automatisierenKosten: 500000,
+  automatisierenKosten: 150000000,
 
   // Verbesserungen auf der Ministry-Karte (kosten Segen, bleiben bei Prestige)
   karte: {
