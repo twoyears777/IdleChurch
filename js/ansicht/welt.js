@@ -1,0 +1,196 @@
+// ANSICHT: die Spielwelt zum Hochscrollen – setzt Inhalte, Design und Logik zusammen.
+// Keine eigenen Texte, Farben oder Spielwerte.
+import { TEXTE } from '../inhalte/texte.js';
+import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../design/aussehen.js';
+import { gebaeudeSvg, wegSvg } from '../../design/gebaeude.js';
+import { preis, maxAnzahl, naechsterBonus, vorherigerBonus } from '../logik/formeln.js';
+import { dauer, ertrag, bereit, kannAutomatisieren } from '../logik/spiel.js';
+import { zahl, setzen, esc } from './format.js';
+
+const RING = 2 * Math.PI * 25;
+const T = TEXTE.welt;
+
+function el(tag, klasse, html) {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function knopf(klasse, oben) {
+  const b = el('button', 'kauf-knopf ' + klasse, `<span class="k-oben">${esc(oben)}</span><span class="k-unten"></span>`);
+  b.unten = b.querySelector('.k-unten');
+  return b;
+}
+
+export function weltBauen(container, welt, ministries, aktionen) {
+  const breite = container.clientWidth || 390;
+  const hoehe = Math.max(welt.clientHeight, ministries.length * M.platzProMinistry + M.obenFrei + M.untenFrei);
+  container.innerHTML = '';
+  container.style.height = hoehe + 'px';
+
+  const punkte = ministries.map((m, i) => {
+    const links = i % 2 === 0;
+    const x = links ? breite * M.randAbstand + M.halbeBreite : breite * (1 - M.randAbstand) - M.halbeBreite;
+    const y = hoehe - M.untenFrei - (i + 1) * M.platzProMinistry;
+    return { m, links, x, y };
+  });
+
+  // Weg: schlängelt sich zwischen den Gebäuden nach oben
+  let vorher = { x: breite / 2, y: hoehe + 20 };
+  const pfad = [`M ${vorher.x} ${vorher.y}`];
+  for (const p of punkte) {
+    const ziel = { x: p.links ? breite * 0.7 : breite * 0.3, y: p.y + M.platzProMinistry * 0.45 };
+    const mitteY = (vorher.y + ziel.y) / 2;
+    pfad.push(`C ${vorher.x} ${mitteY}, ${ziel.x} ${mitteY}, ${ziel.x} ${ziel.y}`);
+    vorher = ziel;
+  }
+  pfad.push(`C ${vorher.x} ${vorher.y - 120}, ${breite / 2} ${vorher.y - 120}, ${breite / 2} -20`);
+  container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
+
+  // Deko am Rand
+  for (let y = 40, n = 0; y < hoehe - 40; y += M.dekoAbstand, n++) {
+    const d = el('span', 'deko', SYMBOLE.deko[n % SYMBOLE.deko.length]);
+    d.style.top = y + 'px';
+    if (n % 2) d.style.left = (4 + (n * 13) % 16) + 'px';
+    else d.style.right = (4 + (n * 17) % 16) + 'px';
+    container.appendChild(d);
+  }
+
+  const ansichten = new Map();
+  for (const p of punkte) {
+    const { m } = p;
+    const aussehen = aussehenFuer(m.id);
+    const ma = mitarbeiterFuer(m.id);
+
+    const box = el('div', 'ministry');
+    box.style.left = p.x + 'px';
+    box.style.top = p.y + 'px';
+
+    // obere Reihe: Fortschrittsring, Ertrag, Mitarbeiter
+    const reihe = el('div', 'oben-reihe');
+    const ring = el('button', 'ring', `
+      <svg viewBox="0 0 58 58"><circle class="ring-hg" cx="29" cy="29" r="25"/>
+      <circle class="ring-vg" cx="29" cy="29" r="25" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg>
+      <span>${aussehen.symbol}</span>
+      <span class="blase" hidden>${esc(T.einsammeln)}</span>
+      <span class="auto-marke" hidden>${esc(T.auto)}</span>`);
+    ring.addEventListener('click', () => aktionen.einsammeln(m));
+    const ertragPille = el('div', 'ertrag-pille');
+    reihe.append(ring, ertragPille);
+    let maKnopf = null;
+    if (ma) {
+      const ma_a = mitarbeiterAussehen(ma.id);
+      maKnopf = el('button', 'ma-knopf', ma_a.bild);
+      maKnopf.style.setProperty('--ma-farbe', ma_a.farbe);
+      maKnopf.setAttribute('aria-label', ma.name);
+      maKnopf.addEventListener('click', () => aktionen.charakterOeffnen(ma));
+      reihe.append(maKnopf);
+    }
+
+    const gebaeude = el('button', 'gebaeude');
+    gebaeude.setAttribute('aria-label', m.name);
+    gebaeude.addEventListener('click', () => aktionen.ministryOeffnen(m));
+    const schild = el('div', 'schild');
+    schild.textContent = m.name;
+
+    const stufe = el('div', 'stufe-zeile', `<span class="s-stufe"></span>
+      <div class="balken"><div></div></div><span class="bis-bonus"></span>`);
+
+    const kauf = el('div', 'kauf');
+    const eins = knopf('', T.plusEins);
+    const max = knopf('', T.max);
+    const auto = knopf('auto', T.auto);
+    const bauen = knopf('bauen', T.bauen);
+    eins.addEventListener('click', () => aktionen.kaufen(m, 1));
+    max.addEventListener('click', () => aktionen.kaufen(m, 'max'));
+    auto.addEventListener('click', () => aktionen.automatisieren(m));
+    bauen.addEventListener('click', () => aktionen.bauen(m));
+    kauf.append(eins, max, auto, bauen);
+
+    box.append(reihe, gebaeude, schild, stufe, kauf);
+    container.appendChild(box);
+
+    ansichten.set(m.id, {
+      box, ring, ringVg: ring.querySelector('.ring-vg'), blase: ring.querySelector('.blase'),
+      autoMarke: ring.querySelector('.auto-marke'), ertragPille, maKnopf, gebaeude, aussehen,
+      stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'),
+      bisBonus: stufe.querySelector('.bis-bonus'), stufe,
+      eins, max, auto, bauen, gebautVorher: null,
+    });
+  }
+
+  welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
+  return ansichten;
+}
+
+export function weltAktualisieren(ansichten, zustand, ministries) {
+  const spenden = zustand.lauf.spenden;
+  for (const m of ministries) {
+    const a = ansichten.get(m.id);
+    if (!a) continue;
+    const l = zustand.lauf.ministries[m.id];
+    const gebaut = l.stufe > 0;
+
+    if (a.gebautVorher !== gebaut) {
+      a.gebautVorher = gebaut;
+      a.gebaeude.innerHTML = gebaeudeSvg(a.aussehen, gebaut);
+      a.box.classList.toggle('gesperrt', !gebaut);
+      a.ring.style.visibility = gebaut ? 'visible' : 'hidden';
+      a.ertragPille.style.visibility = gebaut ? 'visible' : 'hidden';
+      if (a.maKnopf) a.maKnopf.hidden = !gebaut;
+      a.eins.hidden = !gebaut;
+      a.max.hidden = !gebaut;
+      a.stufe.querySelector('.balken').hidden = !gebaut;
+      a.bauen.hidden = gebaut;
+    }
+
+    if (!gebaut) {
+      setzen(a.stufeText, T.nochNichtGebaut);
+      setzen(a.bisBonus, '');
+      setzen(a.bauen.unten, SYMBOLE.spenden + ' ' + zahl(m.freischaltKosten));
+      a.bauen.disabled = spenden < m.freischaltKosten;
+      a.auto.hidden = true;
+      continue;
+    }
+
+    // Fortschritt
+    const d = dauer(zustand, m);
+    const anteil = Math.min(1, l.fortschritt / d);
+    a.ringVg.style.strokeDashoffset = String(RING * (1 - anteil));
+    const istBereit = bereit(zustand, m);
+    a.ring.classList.toggle('bereit', istBereit);
+    a.blase.hidden = !istBereit;
+    a.autoMarke.hidden = !l.automatisch;
+    setzen(a.ertragPille, SYMBOLE.spenden + ' ' + zahl(ertrag(zustand, m)));
+
+    // Stufe und Weg zum nächsten Bonus
+    const naechster = naechsterBonus(l.stufe);
+    const vorher = vorherigerBonus(l.stufe);
+    setzen(a.stufeText, T.stufe(l.stufe));
+    setzen(a.bisBonus, T.bisBonus(l.stufe, naechster));
+    a.stufeBalken.style.width = Math.round(((l.stufe - vorher) / (naechster - vorher)) * 100) + '%';
+
+    // Kaufen
+    const p1 = preis(m, l.stufe, 1);
+    setzen(a.eins.unten, SYMBOLE.spenden + ' ' + zahl(p1));
+    a.eins.disabled = spenden < p1;
+    const n = maxAnzahl(m, l.stufe, spenden);
+    setzen(a.max.unten, n > 0 ? T.maxAnzahl(n) : T.nichtsKaufbar);
+    a.max.disabled = n <= 0;
+
+    // Automatisieren: Knopf erscheint, wenn Mitarbeiter und Spenden da sind
+    a.auto.hidden = !kannAutomatisieren(zustand, m);
+    setzen(a.auto.unten, SYMBOLE.spenden + ' ' + zahl(m.automatisierenKosten));
+  }
+}
+
+export function fliegen(ansichten, id, text, klasse = '') {
+  const a = ansichten.get(id);
+  if (!a) return;
+  const f = el('div', 'flug ' + klasse);
+  f.textContent = text;
+  a.box.appendChild(f);
+  setTimeout(() => f.remove(), 1300);
+}

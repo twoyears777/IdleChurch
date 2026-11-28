@@ -1,0 +1,149 @@
+// LOGIK: Zeit laufen lassen, einsammeln, kaufen, bauen, automatisieren, Karten verbessern.
+// Kein HTML, keine Texte, keine Farben.
+import { REGELN } from '../inhalte/regeln.js';
+import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+import { ertragProDurchlauf, durchlaufDauer, preis, maxAnzahl, boniBis } from './formeln.js';
+
+// ---------- Hilfen ----------
+export function mitarbeiterLevel(zustand, ministryId) {
+  const ma = mitarbeiterFuer(ministryId);
+  if (!ma) return 0;
+  const eintrag = zustand.dauerhaft.mitarbeiter[ma.id];
+  return eintrag ? eintrag.level : 0;
+}
+
+export function hatMitarbeiter(zustand, ministryId) {
+  return mitarbeiterLevel(zustand, ministryId) > 0;
+}
+
+export function dauer(zustand, ministry) {
+  return durchlaufDauer(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id));
+}
+
+export function ertrag(zustand, ministry, stufe) {
+  const l = zustand.lauf.ministries[ministry.id];
+  return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id));
+}
+
+// Ist der Durchlauf fertig und wartet aufs Einsammeln?
+export function bereit(zustand, ministry) {
+  const l = zustand.lauf.ministries[ministry.id];
+  return l.stufe > 0 && !l.automatisch && l.fortschritt >= dauer(zustand, ministry);
+}
+
+// ---------- Zeit ----------
+// Jedes gebaute Ministry läuft von selbst.
+//  - nicht automatisiert: am Ende wartet es, bis man einsammelt
+//  - automatisiert: sammelt selbst ein, der nächste Durchlauf startet sofort
+export function zeitVergeht(zustand, ministries, sek) {
+  let verdient = 0;
+  const ausgezahlt = [];
+  for (const m of ministries) {
+    const l = zustand.lauf.ministries[m.id];
+    if (!l || l.stufe <= 0) continue;
+    const d = dauer(zustand, m);
+    l.fortschritt += sek;
+    if (!l.automatisch) {
+      if (l.fortschritt > d) l.fortschritt = d;
+      continue;
+    }
+    if (l.fortschritt < d) continue;
+    const runden = Math.floor(l.fortschritt / d);
+    l.fortschritt -= runden * d;
+    const betrag = runden * ertrag(zustand, m);
+    verdient += betrag;
+    ausgezahlt.push({ id: m.id, betrag });
+  }
+  zustand.lauf.spenden += verdient;
+  return { verdient, ausgezahlt };
+}
+
+// Verpasste Zeit nachholen (App war weg), gedeckelt.
+export function nachholen(zustand, ministries, zuletzt, jetzt) {
+  if (!zuletzt) return { verdient: 0, sek: 0 };
+  const max = REGELN.offlineMaxStunden * 3600;
+  const sek = Math.min(Math.max(0, (jetzt - zuletzt) / 1000), max);
+  if (sek < 1) return { verdient: 0, sek };
+  const { verdient } = zeitVergeht(zustand, ministries, sek);
+  return { verdient, sek };
+}
+
+// Antippen am Ende eines Durchlaufs: einsammeln, nächster startet.
+export function einsammeln(zustand, ministry) {
+  if (!bereit(zustand, ministry)) return 0;
+  const betrag = ertrag(zustand, ministry);
+  zustand.lauf.spenden += betrag;
+  zustand.lauf.ministries[ministry.id].fortschritt = 0;
+  return betrag;
+}
+
+// ---------- Bauen, Mitarbeiter, Automatisieren ----------
+export function bauen(zustand, ministry) {
+  const l = zustand.lauf.ministries[ministry.id];
+  if (l.stufe > 0 || zustand.lauf.spenden < ministry.freischaltKosten) return false;
+  zustand.lauf.spenden -= ministry.freischaltKosten;
+  l.stufe = 1;
+  l.fortschritt = 0;
+  mitarbeiterBekommen(zustand, ministry.id);
+  return true;
+}
+
+// Vorerst bekommt man den Mitarbeiter mit dem Bauen (später aus Truhen).
+export function mitarbeiterBekommen(zustand, ministryId) {
+  const ma = mitarbeiterFuer(ministryId);
+  if (!ma || zustand.dauerhaft.mitarbeiter[ma.id]) return false;
+  zustand.dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel };
+  return true;
+}
+
+export function kannAutomatisieren(zustand, ministry) {
+  const l = zustand.lauf.ministries[ministry.id];
+  return l.stufe > 0 && !l.automatisch
+    && hatMitarbeiter(zustand, ministry.id)
+    && zustand.lauf.spenden >= ministry.automatisierenKosten;
+}
+
+export function automatisieren(zustand, ministry) {
+  if (!kannAutomatisieren(zustand, ministry)) return false;
+  zustand.lauf.spenden -= ministry.automatisierenKosten;
+  zustand.lauf.ministries[ministry.id].automatisch = true;
+  return true;
+}
+
+// ---------- Stufen kaufen ----------
+// anzahl: Zahl oder 'max' (bis zum nächsten Bonus). Jeder Bonus gibt Segen.
+export function stufenKaufen(zustand, ministry, anzahl = 1) {
+  const leer = { gekauft: 0, boni: 0, segen: 0 };
+  const l = zustand.lauf.ministries[ministry.id];
+  if (l.stufe <= 0) return leer;
+  const n = anzahl === 'max' ? maxAnzahl(ministry, l.stufe, zustand.lauf.spenden) : anzahl;
+  if (n <= 0) return leer;
+  const kosten = preis(ministry, l.stufe, n);
+  if (kosten > zustand.lauf.spenden) return leer;
+
+  const boniVorher = boniBis(l.stufe);
+  zustand.lauf.spenden -= kosten;
+  l.stufe += n;
+  const boni = boniBis(l.stufe) - boniVorher;
+  const segen = boni * REGELN.segenProBonus;
+  zustand.dauerhaft.segen += segen;
+  return { gekauft: n, boni, segen };
+}
+
+// ---------- Ministry-Karte (kostet Segen, bleibt bei Prestige) ----------
+export const KARTEN_ARTEN = ['ausstattung', 'tempo'];
+
+export function kartenPreis(ministry, karte, art) {
+  const stufen = ministry.karte[art];
+  const i = karte[art] || 0;
+  return i < stufen.length ? stufen[i].kosten : null; // null = ganz ausgebaut
+}
+
+export function karteVerbessern(zustand, ministry, art) {
+  const k = zustand.dauerhaft.karten[ministry.id];
+  const kosten = kartenPreis(ministry, k, art);
+  if (kosten === null || zustand.dauerhaft.segen < kosten) return false;
+  zustand.dauerhaft.segen -= kosten;
+  k[art] = (k[art] || 0) + 1;
+  return true;
+}

@@ -1,0 +1,51 @@
+// ANSICHT: Zahlen und Zeiten fürs Anzeigen formatieren (1,50K, 2,56M, 1,67aa …).
+const KURZ = ['', 'K', 'M', 'B', 'T'];
+const ABC = 'abcdefghijklmnopqrstuvwxyz';
+
+function kuerzel(stufe) {
+  if (stufe < KURZ.length) return KURZ[stufe];
+  const i = stufe - KURZ.length;
+  return ABC[Math.floor(i / 26) % 26] + ABC[i % 26];
+}
+
+export function zahl(wert) {
+  if (!Number.isFinite(wert)) return '∞';
+  if (wert < 0) return '-' + zahl(-wert);
+  if (wert < 1000) {
+    if (wert < 10 && wert % 1 !== 0) return wert.toFixed(2).replace('.', ',');
+    return String(Math.floor(wert));
+  }
+  let stufe = Math.floor(Math.log10(wert) / 3);
+  let basis = wert / Math.pow(1000, stufe);
+  if (basis >= 999.995) { stufe += 1; basis = wert / Math.pow(1000, stufe); }
+  return basis.toFixed(basis >= 100 ? 1 : 2).replace('.', ',') + kuerzel(stufe);
+}
+
+export function faktor(wert) {
+  return (Math.round(wert * 100) / 100).toString().replace('.', ',');
+}
+
+export function sekunden(sek) {
+  if (sek < 60) return sek.toFixed(1).replace('.', ',') + ' s';
+  return dauer(sek);
+}
+
+export function dauer(sek) {
+  sek = Math.max(0, Math.round(sek));
+  const h = Math.floor(sek / 3600);
+  const m = Math.floor((sek % 3600) / 60);
+  const s = sek % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${s}s`;
+  return `${s}s`;
+}
+
+// Kleiner Helfer: Text nur setzen, wenn er sich geändert hat
+export function setzen(element, text) {
+  if (element._text !== text) { element._text = text; element.textContent = text; }
+}
+
+// Sicheres Einfügen von Text in HTML-Vorlagen
+export function esc(text) {
+  return String(text).replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]));
+}

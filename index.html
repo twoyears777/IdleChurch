@@ -12,38 +12,15 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="design/thema.css">
+  <link rel="stylesheet" href="design/elemente.css">
 </head>
 <body>
-  <header id="kopf">
-    <div class="waehrung spenden">
-      <span class="w-icon">🪙</span>
-      <div class="w-text">
-        <span class="w-wert" id="spenden-wert">0</span>
-        <span class="w-name">Spenden <span id="pro-sek"></span></span>
-      </div>
-    </div>
-    <div class="waehrung segen">
-      <span class="w-icon">✨</span>
-      <div class="w-text">
-        <span class="w-wert" id="segen-wert">0</span>
-        <span class="w-name">Segen</span>
-      </div>
-    </div>
-  </header>
-
-  <main id="welt">
-    <div id="welt-inhalt"></div>
-  </main>
-
-  <nav id="leiste">
-    <button class="leiste-knopf" disabled><span>🛒</span><small>Shop</small></button>
-    <button class="leiste-knopf" disabled><span>🏆</span><small>Erfolge</small></button>
-    <button class="leiste-knopf" disabled><span>⚙️</span><small>Einstellungen</small></button>
-  </nav>
-
+  <!-- Nur das Gerüst. Texte kommen aus js/inhalte/texte.js, Aussehen aus design/. -->
+  <header id="kopf"></header>
+  <main id="welt"><div id="welt-inhalt"></div></main>
+  <nav id="leiste"></nav>
   <div id="ebene"></div>
-
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,120 +1,173 @@
-// Automatische Tests für Zahlen, Formeln und Spiellogik.
-// Ausführen: node --test tests/
+// Automatische Tests für Spielregeln und Logik. Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatZahl } from '../js/core/zahlen.js';
-import { preis, maxKaufbar, meilensteineBis, naechsterMeilenstein, vorherigerMeilenstein, ertragProZyklus } from '../js/core/formeln.js';
-import { neuerLauf, neuDauerhaft } from '../js/core/speicher.js';
-import { zeitVergeht, offlineNachholen, starten, freischalten, stufenKaufen, karteVerbessern, OFFLINE_MAX_SEK } from '../js/core/spiel.js';
-import { MINISTRIES } from '../js/ministries/index.js';
-import bibel from '../js/ministries/bibel.js';
-import orgel from '../js/ministries/orgel.js';
+import { zahl } from '../js/ansicht/format.js';
+import { REGELN } from '../js/inhalte/regeln.js';
+import { MINISTRIES } from '../js/inhalte/ministries/index.js';
+import { MITARBEITER, mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
+import { preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni } from '../js/logik/formeln.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern } from '../js/logik/speicher.js';
+import {
+  zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
+  karteVerbessern, mitarbeiterLevel,
+} from '../js/logik/spiel.js';
 
-const neu = () => ({ lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) });
+const [bibel, orgel] = MINISTRIES;
+const neu = () => {
+  const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
+  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  return z;
+};
+const speicherAttrappe = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 
-test('Zahlen werden mit Kürzeln angezeigt', () => {
-  assert.equal(formatZahl(0), '0');
-  assert.equal(formatZahl(999), '999');
-  assert.equal(formatZahl(1500), '1,50K');
-  assert.equal(formatZahl(2.56e6), '2,56M');
-  assert.equal(formatZahl(182.3e9), '182,3B');
-  assert.equal(formatZahl(1e15), '1,00aa');
-  assert.equal(formatZahl(1.67e18), '1,67ab');
-  assert.equal(formatZahl(999999), '1,00M');
+test('Zahlen mit Kürzeln', () => {
+  assert.equal(zahl(999), '999');
+  assert.equal(zahl(1500), '1,50K');
+  assert.equal(zahl(182.3e9), '182,3B');
+  assert.equal(zahl(1e15), '1,00aa');
+  assert.equal(zahl(999999), '1,00M');
 });
 
-test('Ministry-Dateien sind vollständig und eindeutig', () => {
-  const ids = new Set();
-  for (const m of MINISTRIES) {
-    for (const f of ['id', 'name', 'stufe', 'icon', 'freischaltKosten', 'basisKosten', 'kostenFaktor', 'basisErtrag', 'zyklusSek', 'karte']) {
-      assert.ok(m[f] !== undefined, `${m.id} fehlt ${f}`);
-    }
-    assert.ok(!ids.has(m.id)); ids.add(m.id);
-  }
-  assert.deepEqual(MINISTRIES.map((m) => m.name), ['Bibelstufe', 'Orgelgottesdienst']);
+test('Fünf Ministries in der richtigen Reihenfolge, jedes mit Mitarbeiter', () => {
+  assert.deepEqual(MINISTRIES.map((m) => m.name),
+    ['Bibelstunde', 'Orgelgottesdienst', 'Jugendkreis', 'Seniorennachmittag', 'Lobpreisgottesdienst']);
+  MINISTRIES.forEach((m, i) => {
+    assert.equal(m.nr, i + 1);
+    assert.ok(mitarbeiterFuer(m.id), `${m.id} hat keinen Mitarbeiter`);
+    if (i > 0) assert.ok(m.freischaltKosten > MINISTRIES[i - 1].freischaltKosten);
+  });
+  assert.equal(new Set(MITARBEITER.map((m) => m.ministry)).size, MITARBEITER.length);
 });
 
-test('Start: Bibelstufe gebaut, Orgel nicht, alles bei 0', () => {
+test('Start: Bibelstunde gebaut, Hanna ist da, sonst nichts', () => {
   const z = neu();
   assert.equal(z.lauf.ministries.bibel.stufe, 1);
   assert.equal(z.lauf.ministries.orgel.stufe, 0);
-  assert.equal(z.lauf.spenden, 0);
-  assert.equal(z.dauerhaft.segen, 0);
+  assert.equal(mitarbeiterLevel(z, 'bibel'), 1);
+  assert.equal(mitarbeiterLevel(z, 'orgel'), 0);
 });
 
-test('Ohne Mitarbeiter: Antippen startet genau einen Zyklus', () => {
+test('Ohne Automatisierung: läuft von selbst, wartet am Ende aufs Einsammeln', () => {
   const z = neu();
-  zeitVergeht(z, MINISTRIES, 10);
-  assert.equal(z.lauf.spenden, 0, 'ohne Antippen passiert nichts');
-  assert.ok(starten(z, bibel));
-  zeitVergeht(z, MINISTRIES, 1.9);
-  assert.equal(z.lauf.spenden, 0);
-  const { ausgezahlt } = zeitVergeht(z, MINISTRIES, 0.2);
+  zeitVergeht(z, MINISTRIES, 1);
+  assert.equal(bereit(z, bibel), false);
+  zeitVergeht(z, MINISTRIES, 5);
+  assert.equal(bereit(z, bibel), true);
+  assert.equal(z.lauf.spenden, 0, 'nichts ohne Antippen');
+  assert.equal(einsammeln(z, bibel), 1);
   assert.equal(z.lauf.spenden, 1);
-  assert.deepEqual(ausgezahlt, ['bibel']);
-  zeitVergeht(z, MINISTRIES, 10);
-  assert.equal(z.lauf.spenden, 1, 'wartet danach wieder');
+  assert.equal(bereit(z, bibel), false, 'nächster Durchlauf startet');
+  assert.equal(einsammeln(z, bibel), 0);
 });
 
-test('Preise steigen, MAX kauft so viel wie möglich', () => {
-  assert.ok(preis(bibel, 2) > preis(bibel, 1));
+test('MAX geht nur bis zum nächsten Bonus, Bonus gibt Segen', () => {
   const z = neu();
-  z.lauf.spenden = 100;
-  const n = maxKaufbar(bibel, 1, 100);
-  assert.ok(preis(bibel, 1, n) <= 100 && preis(bibel, 1, n + 1) > 100);
-  assert.equal(stufenKaufen(z, bibel, 'max'), n);
-  assert.equal(z.lauf.ministries.bibel.stufe, 1 + n);
-  assert.ok(z.lauf.spenden >= 0);
-  assert.equal(stufenKaufen(z, bibel, 1), z.lauf.spenden >= preis(bibel, 1 + n) ? 1 : 0);
+  z.lauf.spenden = 1e6;
+  assert.equal(maxAnzahl(bibel, 1, 1e6), 9);
+  const r = stufenKaufen(z, bibel, 'max');
+  assert.equal(r.gekauft, 9);
+  assert.equal(z.lauf.ministries.bibel.stufe, 10);
+  assert.equal(r.boni, 1);
+  assert.equal(z.dauerhaft.segen, REGELN.segenProBonus);
+  assert.equal(stufenKaufen(z, bibel, 'max').gekauft, 15, 'dann bis 25');
+  assert.equal(z.dauerhaft.segen, 2 * REGELN.segenProBonus);
 });
 
-test('Orgel freischalten kostet Spenden', () => {
+test('MAX ohne genug Geld kauft so viel wie bezahlbar', () => {
+  const n = bezahlbar(bibel, 1, 20);
+  assert.ok(n > 0 && n < 9);
+  assert.equal(maxAnzahl(bibel, 1, 20), n);
+  assert.ok(preis(bibel, 1, n) <= 20);
+});
+
+test('Boni-Stufen', () => {
+  assert.equal(boniBis(9), 0);
+  assert.equal(boniBis(10), 1);
+  assert.equal(boniBis(150), 5);
+  assert.equal(naechsterBonus(25), 50);
+  assert.equal(naechsterBonus(120), 150);
+  assert.equal(vorherigerBonus(120), 100);
+  assert.equal(ertragProDurchlauf(bibel, 10, { ausstattung: 0, tempo: 0 }), 20);
+});
+
+test('Bauen gibt den Mitarbeiter', () => {
   const z = neu();
-  z.lauf.spenden = 59;
-  assert.equal(freischalten(z, orgel), false);
-  z.lauf.spenden = 60;
-  assert.equal(freischalten(z, orgel), true);
-  assert.equal(z.lauf.ministries.orgel.stufe, 1);
+  z.lauf.spenden = orgel.freischaltKosten;
+  assert.equal(bauen(z, orgel), true);
+  assert.equal(mitarbeiterLevel(z, 'orgel'), 1);
+});
+
+test('Automatisieren braucht Mitarbeiter und Spenden', () => {
+  const z = neu();
+  z.lauf.spenden = bibel.automatisierenKosten - 1;
+  assert.equal(kannAutomatisieren(z, bibel), false);
+  z.lauf.spenden = bibel.automatisierenKosten;
+  assert.equal(kannAutomatisieren(z, orgel), false, 'Orgel nicht gebaut, kein Mitarbeiter');
+  assert.equal(automatisieren(z, bibel), true);
   assert.equal(z.lauf.spenden, 0);
-  assert.equal(stufenKaufen(z, orgel, 1), 0);
+  assert.equal(kannAutomatisieren(z, bibel), false, 'nur einmal');
+  delete z.dauerhaft.mitarbeiter.hanna;
+  z.lauf.ministries.bibel.automatisch = false;
+  z.lauf.spenden = 1e9;
+  assert.equal(kannAutomatisieren(z, bibel), false, 'ohne Mitarbeiter geht es nicht');
 });
 
-test('Meilensteine verdoppeln den Ertrag', () => {
-  assert.equal(meilensteineBis(9), 0);
-  assert.equal(meilensteineBis(10), 1);
-  assert.equal(meilensteineBis(100), 4);
-  assert.equal(meilensteineBis(150), 5);
-  assert.equal(naechsterMeilenstein(25), 50);
-  assert.equal(naechsterMeilenstein(120), 150);
-  assert.equal(vorherigerMeilenstein(120), 100);
-  const k = { mitarbeiter: false, ausstattung: 0, tempo: 0 };
-  assert.equal(ertragProZyklus(bibel, 10, k), 20);
-});
-
-test('Karten kosten Segen, ohne Segen geht nichts', () => {
+test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () => {
   const z = neu();
-  assert.equal(karteVerbessern(z, bibel, 'mitarbeiter'), false);
-  z.dauerhaft.segen = 3;
-  assert.equal(karteVerbessern(z, bibel, 'mitarbeiter'), true);
-  assert.equal(z.dauerhaft.segen, 2);
-  assert.equal(karteVerbessern(z, bibel, 'mitarbeiter'), false, 'nur einmal');
-  assert.equal(karteVerbessern(z, bibel, 'ausstattung'), true);
-  assert.equal(z.dauerhaft.karten.bibel.ausstattung, 1);
-});
-
-test('Mit Mitarbeiter läuft das Ministry automatisch und offline', () => {
-  const z = neu();
-  z.dauerhaft.karten.bibel.mitarbeiter = true;
+  z.lauf.ministries.bibel.automatisch = true;
   zeitVergeht(z, MINISTRIES, 10);
   assert.equal(z.lauf.spenden, 5);
   const jetzt = Date.now();
-  const { verdient, sek } = offlineNachholen(z, MINISTRIES, jetzt - 24 * 3600 * 1000, jetzt);
-  assert.equal(sek, OFFLINE_MAX_SEK, 'gedeckelt auf 8 Stunden');
-  assert.equal(verdient, OFFLINE_MAX_SEK / 2);
+  const r = nachholen(z, MINISTRIES, jetzt - 24 * 3600e3, jetzt);
+  assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
+  assert.equal(r.verdient, r.sek / 2);
 });
 
-test('Spielstand ist in Durchlauf und Dauerhaft getrennt', () => {
+test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
   const z = neu();
-  assert.ok('spenden' in z.lauf && !('segen' in z.lauf));
-  assert.ok('karten' in z.dauerhaft && !('spenden' in z.dauerhaft));
+  const jetzt = Date.now();
+  const r = nachholen(z, MINISTRIES, jetzt - 3600e3, jetzt);
+  assert.equal(r.verdient, 0);
+  assert.equal(bereit(z, bibel), true);
+});
+
+test('Spielstand speichern und laden (zwei Teile, Mitarbeiter dauerhaft)', () => {
+  const s = speicherAttrappe();
+  const z = neu();
+  z.lauf.spenden = 123;
+  z.lauf.ministries.bibel.automatisch = true;
+  z.dauerhaft.segen = 4;
+  speichern(z, 1000, s);
+  const g = laden(MINISTRIES, s);
+  assert.equal(g.lauf.spenden, 123);
+  assert.equal(g.lauf.ministries.bibel.automatisch, true);
+  assert.equal(g.dauerhaft.segen, 4);
+  assert.equal(g.dauerhaft.mitarbeiter.hanna.level, 1);
+  assert.equal(g.zuletzt, 1000);
+  assert.ok(!('mitarbeiter' in g.lauf) && !('spenden' in g.dauerhaft));
+});
+
+test('Alter Spielstand (Version 1) wird übernommen', () => {
+  const s = speicherAttrappe();
+  s.setItem('idlechurch_lauf', JSON.stringify({ version: 1, spenden: 50, ministries: { bibel: { stufe: 12, fortschritt: 1, laeuft: true } } }));
+  s.setItem('idlechurch_dauerhaft', JSON.stringify({ version: 1, segen: 2, karten: { bibel: { mitarbeiter: true, ausstattung: 1, tempo: 0 } } }));
+  const g = laden(MINISTRIES, s);
+  assert.equal(g.lauf.ministries.bibel.stufe, 12);
+  assert.equal(g.lauf.ministries.lobpreis.stufe, 0);
+  assert.equal(g.dauerhaft.karten.bibel.ausstattung, 1);
+  assert.equal(g.dauerhaft.mitarbeiter.hanna.level, 1);
+});
+
+test('Karten kosten Segen', () => {
+  const z = neu();
+  assert.equal(karteVerbessern(z, bibel, 'ausstattung'), false);
+  z.dauerhaft.segen = 2;
+  assert.equal(karteVerbessern(z, bibel, 'ausstattung'), true);
+  assert.equal(z.dauerhaft.segen, 0);
+});
+
+test('Mitarbeiter-Level: abwechselnd Ertrag und Tempo', () => {
+  assert.deepEqual(mitarbeiterBoni(1), { ertrag: 1, tempo: 1 });
+  assert.equal(mitarbeiterBoni(2).ertrag, REGELN.mitarbeiterErtragFaktor);
+  assert.equal(mitarbeiterBoni(3).tempo, REGELN.mitarbeiterTempoFaktor);
 });

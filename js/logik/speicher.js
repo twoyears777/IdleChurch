@@ -1,0 +1,92 @@
+// LOGIK: Spielstand auf dem Gerät (localStorage), in zwei Teilen:
+//  1. "lauf":      der aktuelle Durchlauf (Spenden, Stufen). Wird bei einem Prestige zurückgesetzt.
+//  2. "dauerhaft": Segen, Ministry-Karten und Mitarbeiter. Bleibt bei einem Prestige.
+
+import { REGELN } from '../inhalte/regeln.js';
+import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
+
+const SCHLUESSEL = {
+  lauf: 'idlechurch_lauf',
+  dauerhaft: 'idlechurch_dauerhaft',
+  zuletzt: 'idlechurch_zuletzt',
+};
+
+export const VERSION = 3;
+
+export function neuerLauf(ministries) {
+  const lauf = { version: VERSION, spenden: 0, ministries: {} };
+  for (const m of ministries) {
+    lauf.ministries[m.id] = { stufe: m.freischaltKosten === 0 ? 1 : 0, fortschritt: 0, automatisch: false };
+  }
+  return lauf;
+}
+
+export function neuDauerhaft(ministries) {
+  const d = { version: VERSION, segen: 0, karten: {}, mitarbeiter: {} };
+  for (const m of ministries) d.karten[m.id] = { ausstattung: 0, tempo: 0 };
+  return d;
+}
+
+function zahl(wert) {
+  return typeof wert === 'number' && Number.isFinite(wert) && wert >= 0 ? wert : 0;
+}
+
+// Ergänzt fehlende Ministries (z. B. neue Dateien) und repariert kaputte Werte.
+export function ergaenzen(lauf, dauerhaft, ministries) {
+  const leerLauf = neuerLauf(ministries);
+  const leerDauer = neuDauerhaft(ministries);
+  lauf.spenden = zahl(lauf.spenden);
+  dauerhaft.segen = zahl(dauerhaft.segen);
+  lauf.ministries = lauf.ministries || {};
+  dauerhaft.karten = dauerhaft.karten || {};
+  dauerhaft.mitarbeiter = dauerhaft.mitarbeiter || {};
+  for (const m of ministries) {
+    const l = lauf.ministries[m.id] || leerLauf.ministries[m.id];
+    lauf.ministries[m.id] = { stufe: zahl(l.stufe), fortschritt: zahl(l.fortschritt), automatisch: l.automatisch === true };
+    const k = dauerhaft.karten[m.id] || leerDauer.karten[m.id];
+    dauerhaft.karten[m.id] = { ausstattung: zahl(k.ausstattung), tempo: zahl(k.tempo) };
+    // Mitarbeiter kommt mit dem Bauen: gebaute Ministries haben ihn immer
+    const ma = mitarbeiterFuer(m.id);
+    if (ma && lauf.ministries[m.id].stufe > 0 && !dauerhaft.mitarbeiter[ma.id]) {
+      dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel };
+    }
+  }
+  for (const id of Object.keys(dauerhaft.mitarbeiter)) {
+    const level = zahl(dauerhaft.mitarbeiter[id] && dauerhaft.mitarbeiter[id].level);
+    dauerhaft.mitarbeiter[id] = { level: Math.min(Math.max(level, 1), REGELN.mitarbeiterMaxLevel) };
+  }
+  lauf.version = VERSION;
+  dauerhaft.version = VERSION;
+}
+
+function lesen(speicher, schluessel) {
+  try {
+    const roh = speicher.getItem(schluessel);
+    return roh ? JSON.parse(roh) : null;
+  } catch {
+    return null;
+  }
+}
+
+function schreiben(speicher, schluessel, wert) {
+  try {
+    speicher.setItem(schluessel, JSON.stringify(wert));
+  } catch {
+    // Speicher voll oder gesperrt: Spiel läuft trotzdem weiter
+  }
+}
+
+export function laden(ministries, speicher = globalThis.localStorage) {
+  const lauf = lesen(speicher, SCHLUESSEL.lauf) || neuerLauf(ministries);
+  const dauerhaft = lesen(speicher, SCHLUESSEL.dauerhaft) || neuDauerhaft(ministries);
+  ergaenzen(lauf, dauerhaft, ministries);
+  const zuletzt = Number(lesen(speicher, SCHLUESSEL.zuletzt)) || null;
+  return { lauf, dauerhaft, zuletzt };
+}
+
+export function speichern(zustand, jetzt, speicher = globalThis.localStorage) {
+  schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf);
+  schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft);
+  schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
+  zustand.zuletzt = jetzt;
+}

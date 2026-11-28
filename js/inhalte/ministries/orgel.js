@@ -1,20 +1,20 @@
-// Ministry Stufe 2: Orgelgottesdienst
-// Hier stehen nur Werte und Texte. Zum Anpassen einfach die Zahlen ändern.
+// INHALT: Ministry 2 – Orgelgottesdienst
+// Nur Werte und Namen. Aussehen (Symbol, Farben) steht in design/aussehen.js.
 export default {
   id: 'orgel',
   name: 'Orgelgottesdienst',
-  stufe: 2,
-  icon: '🎹',
-  farbe: '#7b6cf0',
+  nr: 2,
 
-  freischaltKosten: 60,  // so viele Spenden kostet das Bauen
+  freischaltKosten: 60,   // so viele Spenden kostet das Bauen
   basisKosten: 60,
   kostenFaktor: 1.15,
-  basisErtrag: 90,
-  zyklusSek: 8,
+  basisErtrag: 60,
+  durchlaufSek: 6,
 
+  automatisierenKosten: 15000,
+
+  // Verbesserungen auf der Ministry-Karte (kosten Segen, bleiben bei Prestige)
   karte: {
-    mitarbeiter: { kosten: 3 },
     ausstattung: [
       { kosten: 4, faktor: 2 },
       { kosten: 10, faktor: 2 },

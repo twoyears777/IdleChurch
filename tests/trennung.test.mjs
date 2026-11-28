@@ -1,0 +1,66 @@
+// Prüft, dass Logik, Inhalte, Design und Ansicht getrennt bleiben. Ausführen: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const WURZEL = new URL('..', import.meta.url).pathname;
+
+function dateien(ordner, endung) {
+  const pfad = join(WURZEL, ordner);
+  const ergebnis = [];
+  for (const name of readdirSync(pfad)) {
+    const voll = join(pfad, name);
+    if (statSync(voll).isDirectory()) ergebnis.push(...dateien(join(ordner, name), endung));
+    else if (name.endsWith(endung)) ergebnis.push(join(ordner, name));
+  }
+  return ergebnis;
+}
+const lies = (d) => readFileSync(join(WURZEL, d), 'utf8');
+const ohneKommentare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+
+test('Logik kennt weder Seite noch Design noch Ansicht', () => {
+  for (const d of dateien('js/logik', '.js')) {
+    const s = ohneKommentare(lies(d));
+    assert.ok(!/\bdocument\b|\bwindow\.|innerHTML/.test(s), `${d} greift auf die Seite zu`);
+    assert.ok(!/from '.*(design|ansicht)\//.test(s), `${d} importiert Design oder Ansicht`);
+  }
+});
+
+test('Inhalte sind reine Daten (keine Logik, kein Design, keine Farben)', () => {
+  for (const d of dateien('js/inhalte', '.js')) {
+    const s = ohneKommentare(lies(d));
+    assert.ok(!/from '.*(logik|design|ansicht)\//.test(s), `${d} importiert Logik/Design/Ansicht`);
+    assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(s), `${d} enthält einen Farbcode`);
+  }
+});
+
+test('Farbcodes nur im Design-Ordner', () => {
+  for (const d of [...dateien('js', '.js'), 'index.html']) {
+    const s = ohneKommentare(lies(d)).replace(/<meta name="theme-color"[^>]*>/, '');
+    assert.ok(!/#[0-9a-fA-F]{6}\b|rgba?\(/.test(s), `${d} enthält eine Farbe`);
+  }
+});
+
+test('Keine Texte im CSS', () => {
+  for (const d of dateien('design', '.css')) {
+    const s = ohneKommentare(lies(d));
+    for (const m of s.matchAll(/content:\s*(['"])(.*?)\1/g)) {
+      assert.equal(m[2], '', `${d}: Text "${m[2]}" im CSS`);
+    }
+  }
+});
+
+test('Farben im elemente.css nur über Variablen aus thema.css', () => {
+  const s = ohneKommentare(lies('design/elemente.css'));
+  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(s), 'elemente.css enthält feste Farbcodes');
+});
+
+test('Ansicht enthält keine festen deutschen Texte', () => {
+  const verdaechtig = /'(BAUEN|MAX|Stufe|Einsammeln|Willkommen|Verbessern|Mitarbeiter|Spenden|Segen)[^']*'/;
+  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js']) {
+    const s = ohneKommentare(lies(d));
+    assert.ok(!verdaechtig.test(s), `${d} enthält einen festen Text`);
+  }
+  assert.ok(!/>[A-Za-zÄÖÜäöü]{3,}</.test(lies('index.html').replace(/<title>.*<\/title>/, '')), 'index.html enthält Text');
+});

@@ -1,0 +1,221 @@
+/* DESIGN: Aussehen aller Bausteine. Nutzt nur Variablen aus thema.css.
+   Keine Texte hier – die stehen in js/inhalte/texte.js. */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--kopf); font-family: var(--schrift); color: var(--rand);
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+button { font-family: inherit; cursor: pointer; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- Kopfzeile ---------- */
+#kopf {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  padding: calc(var(--oben) + 8px) 10px 10px; display: flex; gap: 8px;
+  background: var(--kopf); border-bottom: var(--linie) solid var(--rand);
+}
+.waehrung {
+  flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
+  background: var(--kopf-feld); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+  padding: 4px 10px 4px 6px;
+}
+.waehrung.segen { flex: 0 0 auto; }
+.w-symbol { font-size: 28px; line-height: 1; }
+.w-text { display: flex; flex-direction: column; min-width: 0; }
+.w-wert { color: var(--kopf-text); font-weight: var(--gewicht); font-size: 24px; line-height: 1.05; white-space: nowrap; }
+.w-name { color: var(--kopf-text-leise); font-weight: 800; font-size: 12px; white-space: nowrap; }
+.w-pro-sek { color: var(--akzent); margin-left: 4px; }
+
+/* ---------- Welt ---------- */
+#welt {
+  position: fixed; left: 0; right: 0;
+  top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe));
+  overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(circle at 20% 30%, var(--gras-hell) 0 18px, transparent 19px),
+    radial-gradient(circle at 80% 70%, var(--gras-dunkel) 0 26px, transparent 27px),
+    var(--gras);
+  background-size: 140px 160px, 190px 210px, auto;
+}
+#welt-inhalt { position: relative; width: 100%; }
+.weg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.deko { position: absolute; font-size: 34px; pointer-events: none; }
+
+/* ---------- Ministry ---------- */
+.ministry {
+  position: absolute; width: 200px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.oben-reihe { display: flex; align-items: center; gap: 6px; height: var(--ring-groesse); margin-bottom: 14px; }
+
+.ring {
+  position: relative; width: var(--ring-groesse); height: var(--ring-groesse); border-radius: 50%;
+  border: var(--linie) solid var(--rand); background: var(--weiss); padding: 0;
+  display: grid; place-items: center; font-size: 26px; box-shadow: var(--schatten);
+}
+.ring svg { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
+.ring .ring-hg { fill: none; stroke: var(--balken-hg); stroke-width: 6; }
+.ring .ring-vg { fill: none; stroke: var(--gruen); stroke-width: 6; stroke-linecap: round; }
+.ring.bereit { animation: huepfen .8s ease-in-out infinite; }
+.ring.bereit .ring-vg { stroke: var(--akzent); }
+.ring .blase {
+  position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+  background: var(--akzent); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
+  font-size: 12px; font-weight: var(--gewicht); padding: 0 7px; white-space: nowrap;
+}
+.ring .auto-marke {
+  position: absolute; bottom: -8px; right: -10px; font-size: 10px; font-weight: var(--gewicht);
+  background: var(--gruen); border: 2px solid var(--rand); border-radius: 8px; padding: 0 4px;
+}
+@keyframes huepfen { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+.ertrag-pille {
+  background: var(--rand); color: var(--weiss); opacity: .85;
+  font-weight: var(--gewicht); font-size: 14px; padding: 3px 10px; border-radius: var(--rund-klein); white-space: nowrap;
+}
+
+.ma-knopf {
+  width: 42px; height: 42px; border-radius: 50%; padding: 0; font-size: 22px;
+  border: var(--linie-duenn) solid var(--rand); background: var(--ma-farbe, var(--weiss));
+  box-shadow: 0 3px 0 var(--rand); display: grid; place-items: center;
+}
+
+.gebaeude { width: var(--gebaeude-breite); padding: 0; border: 0; background: none; display: block; }
+.gebaeude-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.gebaeude:active { transform: scale(.97); }
+
+.schild {
+  margin-top: -6px; position: relative; z-index: 1;
+  background: linear-gradient(var(--holz-hell), var(--holz)); color: var(--weiss);
+  border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
+  font-weight: var(--gewicht); font-size: 14px; padding: 3px 12px; white-space: nowrap;
+  text-shadow: 0 2px 0 var(--rand); box-shadow: 0 3px 0 var(--rand);
+}
+
+.stufe-zeile {
+  margin-top: 8px; display: flex; align-items: center; gap: 6px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
+  padding: 2px 8px; font-weight: var(--gewicht); font-size: 12px; white-space: nowrap;
+}
+.stufe-zeile .balken { width: 56px; margin: 0; height: 9px; }
+.stufe-zeile .bis-bonus { color: var(--leise); }
+
+.kauf { margin-top: 10px; display: flex; gap: 6px; justify-content: center; }
+.kauf-knopf {
+  border: var(--linie) solid var(--rand); border-radius: var(--rund);
+  background: var(--akzent); box-shadow: var(--schatten);
+  font-weight: var(--gewicht); padding: 3px 9px; line-height: 1.1;
+  display: flex; flex-direction: column; align-items: center; min-width: 58px;
+}
+.kauf-knopf .k-oben { font-size: 17px; }
+.kauf-knopf .k-unten { font-size: 12px; white-space: nowrap; }
+.kauf-knopf:active:not(:disabled) { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); }
+.kauf-knopf:disabled { background: var(--aus); color: var(--aus-text); }
+.kauf-knopf.bauen { min-width: 120px; }
+.kauf-knopf.auto { background: var(--gruen); animation: huepfen 1s ease-in-out infinite; }
+
+.ministry.gesperrt .gebaeude-svg { filter: saturate(.25); }
+
+.flug {
+  position: absolute; z-index: 5; pointer-events: none; left: 50%; top: 4px;
+  font-weight: var(--gewicht); font-size: 18px; color: var(--flug-text); white-space: nowrap;
+  text-shadow: 0 2px 0 var(--rand), 0 0 6px var(--rand);
+  animation: fliegen 1.2s ease-out forwards;
+}
+.flug.segen { color: var(--segen); font-size: 20px; }
+@keyframes fliegen { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -60px); } }
+
+/* ---------- untere Leiste ---------- */
+#leiste {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  padding: 8px 14px calc(var(--unten) + 8px); display: flex; justify-content: space-around;
+  background: var(--kopf); border-top: var(--linie) solid var(--rand);
+}
+.leiste-knopf {
+  width: 92px; height: 58px; border-radius: var(--rund-gross);
+  border: var(--linie) solid var(--rand); background: var(--gruen);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 22px; line-height: 1; padding: 0;
+}
+.leiste-knopf small { font-size: 11px; font-weight: var(--gewicht); margin-top: 2px; }
+.leiste-knopf:disabled { opacity: .45; }
+
+/* ---------- Fenster ---------- */
+#ebene { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.hintergrund { position: absolute; inset: 0; background: var(--abdunkeln); pointer-events: auto; animation: einblenden .15s ease-out; }
+@keyframes einblenden { from { opacity: 0; } }
+.blatt {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; overflow-y: auto;
+  background: var(--papier); border-top: var(--linie) solid var(--rand); border-radius: var(--rund-gross) var(--rund-gross) 0 0;
+  padding: 18px 16px calc(var(--unten) + 18px); pointer-events: auto; animation: hochfahren .2s ease-out;
+}
+@keyframes hochfahren { from { transform: translateY(100%); } }
+
+.karte-kopf { display: flex; align-items: center; gap: 12px; }
+.karte-bild {
+  width: 64px; height: 64px; border-radius: 16px; border: var(--linie) solid var(--rand);
+  background: var(--farbe); display: grid; place-items: center; font-size: 36px; box-shadow: var(--schatten);
+}
+.karte-titel { font-size: 22px; font-weight: var(--gewicht); margin: 0; }
+.karte-unter { font-weight: 800; color: var(--leise); font-size: 14px; }
+.schliessen {
+  margin-left: auto; width: 40px; height: 40px; border-radius: 50%; flex: none;
+  border: var(--linie-duenn) solid var(--rand); background: var(--weiss); font-size: 20px; font-weight: var(--gewicht);
+}
+
+.werte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+.wert-box { background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.wert-box b { display: block; font-size: 18px; font-weight: var(--gewicht); }
+.wert-box span { font-size: 12px; font-weight: 800; color: var(--leise); }
+.balken { height: 10px; border-radius: 6px; background: var(--balken-hg); border: 2px solid var(--rand); overflow: hidden; margin-top: 6px; }
+.balken > div { height: 100%; background: var(--gruen); }
+
+.abschnitt { margin: 8px 0; font-size: 16px; font-weight: var(--gewicht); }
+.zeile {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+  padding: 10px; margin-bottom: 8px; font-size: inherit;
+}
+.zeile .z-symbol { font-size: 28px; }
+.zeile .z-text { flex: 1; min-width: 0; }
+.zeile .z-text b { display: block; font-size: 16px; font-weight: var(--gewicht); }
+.zeile .z-text span { font-size: 13px; font-weight: 700; color: var(--leise); }
+.punkte { display: flex; gap: 3px; margin-top: 4px; }
+.punkte i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--rand); background: var(--balken-hg); }
+.punkte i.an { background: var(--akzent); }
+.segen-knopf {
+  border: var(--linie-duenn) solid var(--rand); border-radius: 12px; background: var(--segen);
+  box-shadow: 0 3px 0 var(--rand); font-weight: var(--gewicht); font-size: 15px; padding: 8px 10px; white-space: nowrap;
+}
+.segen-knopf:disabled { background: var(--aus); color: var(--aus-text); }
+.segen-knopf.fertig { background: var(--gruen); }
+.pfeil { font-size: 22px; font-weight: var(--gewicht); color: var(--leise); }
+
+/* Charakter-Karte */
+.charakter-bild {
+  margin: 4px auto 10px; width: 120px; height: 120px; border-radius: 28px;
+  border: var(--linie) solid var(--rand); background: var(--farbe); box-shadow: var(--schatten);
+  display: grid; place-items: center; font-size: 70px;
+}
+.charakter-name { text-align: center; font-size: 24px; font-weight: var(--gewicht); margin: 0; }
+.charakter-unter { text-align: center; font-weight: 800; color: var(--leise); }
+.level-marke {
+  display: block; width: max-content; margin: 8px auto 0; background: var(--akzent);
+  border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein); padding: 2px 12px; font-weight: var(--gewicht);
+}
+
+.meldung {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(86%, 340px); background: var(--papier); border: var(--linie) solid var(--rand);
+  border-radius: 22px; padding: 22px 18px; text-align: center; pointer-events: auto; box-shadow: var(--schatten);
+}
+.meldung h2 { margin: 0 0 6px; font-size: 22px; font-weight: var(--gewicht); }
+.meldung p { margin: 0 0 4px; font-weight: 800; color: var(--leise); }
+.meldung .gross { font-size: 30px; font-weight: var(--gewicht); margin: 8px 0 14px; }
+.meldung button {
+  border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent);
+  box-shadow: var(--schatten); font-weight: var(--gewicht); font-size: 18px; padding: 8px 28px;
+}

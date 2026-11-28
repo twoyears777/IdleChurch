@@ -1,0 +1,91 @@
+// LOGIK: Formeln für Preise, Ertrag, Dauer und Boni.
+// Kein HTML, keine Texte, keine Farben. Werte kommen aus js/inhalte/.
+import { REGELN } from '../inhalte/regeln.js';
+
+// ---------- Boni (alle paar Stufen Ertrag ×2) ----------
+export function boniBis(stufe) {
+  let anzahl = 0;
+  for (const b of REGELN.bonusStufen) if (stufe >= b) anzahl++;
+  const letzte = REGELN.bonusStufen[REGELN.bonusStufen.length - 1];
+  if (stufe >= letzte + REGELN.bonusAbstandDanach) {
+    anzahl += Math.floor((stufe - letzte) / REGELN.bonusAbstandDanach);
+  }
+  return anzahl;
+}
+
+export function naechsterBonus(stufe) {
+  for (const b of REGELN.bonusStufen) if (stufe < b) return b;
+  const letzte = REGELN.bonusStufen[REGELN.bonusStufen.length - 1];
+  const abstand = REGELN.bonusAbstandDanach;
+  return letzte + (Math.floor((stufe - letzte) / abstand) + 1) * abstand;
+}
+
+export function vorherigerBonus(stufe) {
+  let vorher = 0;
+  for (const b of REGELN.bonusStufen) if (stufe >= b) vorher = b;
+  const letzte = REGELN.bonusStufen[REGELN.bonusStufen.length - 1];
+  if (stufe >= letzte) vorher = letzte + Math.floor((stufe - letzte) / REGELN.bonusAbstandDanach) * REGELN.bonusAbstandDanach;
+  return vorher;
+}
+
+// ---------- Mitarbeiter-Level ----------
+// level 0 = kein Mitarbeiter. Ab Level 2: gerade Level = Ertrag, ungerade = Tempo.
+export function mitarbeiterBoni(level) {
+  let ertrag = 1;
+  let tempo = 1;
+  const bis = Math.min(level || 0, REGELN.mitarbeiterMaxLevel);
+  for (let l = 2; l <= bis; l++) {
+    if (l % 2 === 0) ertrag *= REGELN.mitarbeiterErtragFaktor;
+    else tempo *= REGELN.mitarbeiterTempoFaktor;
+  }
+  return { ertrag, tempo };
+}
+
+// ---------- Karten-Boni (bleiben bei Prestige) ----------
+function kartenFaktor(stufen, gekauft) {
+  let f = 1;
+  for (let i = 0; i < (gekauft || 0) && i < stufen.length; i++) f *= stufen[i].faktor;
+  return f;
+}
+
+// maLevel = Level des Mitarbeiters (0 = keiner)
+export function durchlaufDauer(ministry, karte, maLevel = 0) {
+  return ministry.durchlaufSek
+    * kartenFaktor(ministry.karte.tempo, karte.tempo)
+    * mitarbeiterBoni(maLevel).tempo;
+}
+
+export function ertragProDurchlauf(ministry, stufe, karte, maLevel = 0) {
+  if (stufe <= 0) return 0;
+  return ministry.basisErtrag * stufe
+    * Math.pow(REGELN.bonusFaktor, boniBis(stufe))
+    * kartenFaktor(ministry.karte.ausstattung, karte.ausstattung)
+    * mitarbeiterBoni(maLevel).ertrag;
+}
+
+export function ertragProSekunde(ministry, stufe, karte, maLevel = 0) {
+  return ertragProDurchlauf(ministry, stufe, karte, maLevel) / durchlaufDauer(ministry, karte, maLevel);
+}
+
+// ---------- Preise ----------
+// Preis für die nächsten `anzahl` Stufen, wenn man gerade `stufe` hat.
+export function preis(ministry, stufe, anzahl = 1) {
+  const f = ministry.kostenFaktor;
+  const start = ministry.basisKosten * Math.pow(f, stufe);
+  return start * (Math.pow(f, anzahl) - 1) / (f - 1);
+}
+
+// Wie viele Stufen man sich leisten kann.
+export function bezahlbar(ministry, stufe, spenden) {
+  const f = ministry.kostenFaktor;
+  const start = ministry.basisKosten * Math.pow(f, stufe);
+  if (spenden < start) return 0;
+  let n = Math.floor(Math.log(spenden * (f - 1) / start + 1) / Math.log(f));
+  while (n > 0 && preis(ministry, stufe, n) > spenden) n--;
+  return n;
+}
+
+// MAX: so viele wie bezahlbar, aber höchstens bis zum nächsten Bonus.
+export function maxAnzahl(ministry, stufe, spenden) {
+  return Math.min(bezahlbar(ministry, stufe, spenden), naechsterBonus(stufe) - stufe);
+}

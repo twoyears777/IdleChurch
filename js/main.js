@@ -1,75 +1,67 @@
-// Start und Spielschleife von Idle Church.
-import { MINISTRIES } from './ministries/index.js';
-import { laden, speichern } from './core/speicher.js';
+// ARCHITEKTUR: Start und Spielschleife. Verbindet Logik, Inhalte und Ansicht.
+import { MINISTRIES } from './inhalte/ministries/index.js';
+import { REGELN } from './inhalte/regeln.js';
+import { TEXTE } from './inhalte/texte.js';
+import { laden, speichern } from './logik/speicher.js';
 import {
-  zeitVergeht, offlineNachholen, starten, freischalten, stufenKaufen, karteVerbessern,
-} from './core/spiel.js';
-import { ertragProSekunde, ertragProZyklus } from './core/formeln.js';
-import { formatZahl, formatDauer } from './core/zahlen.js';
-import { karteBauen, karteAktualisieren, zahlFliegen } from './ui/welt.js';
-import { ministryKarteOeffnen, ministryKarteAktualisieren } from './ui/ministrykarte.js';
+  zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteVerbessern,
+  mitarbeiterLevel,
+} from './logik/spiel.js';
+import { ertragProSekunde } from './logik/formeln.js';
+import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
+import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, kartenAktualisieren } from './ansicht/karten.js';
+import { offlineMelden } from './ansicht/meldung.js';
+import { zahl } from './ansicht/format.js';
 
 const zustand = laden(MINISTRIES);
 const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
-const spendenWert = document.getElementById('spenden-wert');
-const segenWert = document.getElementById('segen-wert');
-const proSek = document.getElementById('pro-sek');
+const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'));
+
+function sichern() { speichern(zustand, Date.now()); }
 
 const aktionen = {
-  starten(m) { if (starten(zustand, m)) aktualisieren(); },
-  kaufen(m, anzahl) { if (stufenKaufen(zustand, m, anzahl)) { aktualisieren(); speichern(zustand); } },
-  freischalten(m) { if (freischalten(zustand, m)) { aktualisieren(); speichern(zustand); } },
-  karteOeffnen(m) { ministryKarteOeffnen(ebene, m, zustand, aktionen); },
-  karteVerbessern(m, art) {
-    if (karteVerbessern(zustand, m, art)) { ministryKarteAktualisieren(); aktualisieren(); speichern(zustand); }
+  einsammeln(m) {
+    const betrag = einsammeln(zustand, m);
+    if (betrag > 0) { fliegen(ansichten, m.id, '+' + zahl(betrag)); anzeigen(); }
   },
+  kaufen(m, anzahl) {
+    const r = stufenKaufen(zustand, m, anzahl);
+    if (!r.gekauft) return;
+    if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
+    if (r.segen > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.segen(r.segen), 'segen'), 350);
+    anzeigen(); sichern();
+  },
+  bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
+  automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
+  ministryOeffnen(m) { ministryKarteOeffnen(ebene, m, zustand, aktionen); },
+  charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
+  karteVerbessern(m, art) { if (karteVerbessern(zustand, m, art)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
 };
 
-let ansichten = karteBauen(inhalt, welt, MINISTRIES, aktionen);
+let ansichten = weltBauen(inhalt, welt, MINISTRIES, aktionen);
 
-// ---------- Offline-Einnahmen ----------
-function offlineMelden(verdient, sek) {
-  if (verdient <= 0) return;
-  const box = document.createElement('div');
-  box.className = 'hintergrund';
-  const m = document.createElement('div');
-  m.className = 'meldung';
-  m.innerHTML = `
-    <h2>Willkommen zurück!</h2>
-    <p>Während du weg warst (${formatDauer(sek)}):</p>
-    <div class="gross">🪙 +${formatZahl(verdient)}</div>
-    <button>Super!</button>`;
-  const zu = () => { box.remove(); m.remove(); };
-  m.querySelector('button').addEventListener('click', zu);
-  box.addEventListener('click', zu);
-  ebene.append(box, m);
+// ---------- Weggelegt: verpasste Zeit nachholen ----------
+function zurueck() {
+  const { verdient, sek } = nachholen(zustand, MINISTRIES, zustand.zuletzt, Date.now());
+  sichern();
+  offlineMelden(ebene, verdient, sek);
 }
-
-function nachholen() {
-  const { verdient, sek } = offlineNachholen(zustand, MINISTRIES, zustand.zuletzt);
-  zustand.zuletzt = Date.now();
-  speichern(zustand);
-  offlineMelden(verdient, sek);
-}
-nachholen();
+zurueck();
 
 // ---------- Anzeige ----------
-function setzen(e, text) { if (e._text !== text) { e._text = text; e.textContent = text; } }
-
-function aktualisieren() {
-  setzen(spendenWert, formatZahl(zustand.lauf.spenden));
-  setzen(segenWert, formatZahl(zustand.dauerhaft.segen));
-  // pro Sekunde: nur Ministries, die automatisch laufen
-  let summe = 0;
+function anzeigen() {
+  let proSek = 0; // nur automatisierte Ministries
   for (const m of MINISTRIES) {
     const l = zustand.lauf.ministries[m.id];
-    const k = zustand.dauerhaft.karten[m.id];
-    if (l.stufe > 0 && k.mitarbeiter) summe += ertragProSekunde(m, l.stufe, k);
+    if (l.stufe > 0 && l.automatisch) {
+      proSek += ertragProSekunde(m, l.stufe, zustand.dauerhaft.karten[m.id], mitarbeiterLevel(zustand, m.id));
+    }
   }
-  setzen(proSek, summe > 0 ? `· +${formatZahl(summe)}/s` : '');
-  karteAktualisieren(ansichten, zustand, MINISTRIES);
+  rahmenAktualisieren(rahmen, zustand.lauf.spenden, zustand.dauerhaft.segen, proSek);
+  weltAktualisieren(ansichten, zustand, MINISTRIES);
 }
 
 // ---------- Spielschleife ----------
@@ -78,43 +70,35 @@ let seitKarte = 0;
 let seitSpeichern = 0;
 
 function schleife(jetzt) {
-  const dt = Math.min((jetzt - letzte) / 1000, 1); // große Lücken holt nachholen() nach
+  const dt = Math.min((jetzt - letzte) / 1000, 1); // größere Lücken holt zurueck() nach
   letzte = jetzt;
-
   const { ausgezahlt } = zeitVergeht(zustand, MINISTRIES, dt);
-  for (const id of ausgezahlt) {
-    const m = MINISTRIES.find((x) => x.id === id);
-    const l = zustand.lauf.ministries[id];
-    zahlFliegen(ansichten, id, '+' + formatZahl(ertragProZyklus(m, l.stufe, zustand.dauerhaft.karten[id])));
-  }
-  aktualisieren();
+  for (const a of ausgezahlt) fliegen(ansichten, a.id, '+' + zahl(a.betrag));
+  anzeigen();
 
   seitKarte += dt;
-  if (seitKarte > 0.25) { seitKarte = 0; ministryKarteAktualisieren(); }
-
+  if (seitKarte > 0.25) { seitKarte = 0; kartenAktualisieren(zustand); }
   seitSpeichern += dt;
-  if (seitSpeichern > 5) { seitSpeichern = 0; speichern(zustand); }
-
+  if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
   requestAnimationFrame(schleife);
 }
 requestAnimationFrame(schleife);
 
-// ---------- App im Hintergrund / wieder da ----------
+// ---------- App weg / wieder da ----------
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    speichern(zustand);
-    zustand.zuletzt = Date.now();
+    sichern();
   } else {
-    nachholen();
+    zurueck();
     letzte = performance.now();
   }
 });
-window.addEventListener('pagehide', () => speichern(zustand));
+window.addEventListener('pagehide', sichern);
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {
   if (window.innerWidth === breiteVorher) return;
   breiteVorher = window.innerWidth;
-  ansichten = karteBauen(inhalt, welt, MINISTRIES, aktionen);
-  aktualisieren();
+  ansichten = weltBauen(inhalt, welt, MINISTRIES, aktionen);
+  anzeigen();
 });

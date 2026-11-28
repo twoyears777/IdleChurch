@@ -1,0 +1,26 @@
+// INHALT: Spielregeln, die für alle Ministries gelten.
+// Nur Werte, keine Logik. Zum Anpassen einfach die Zahlen ändern.
+
+export const REGELN = {
+  // Ab diesen Stufen gibt es einen Bonus (Ertrag ×2).
+  // Danach geht es alle `bonusAbstandDanach` Stufen weiter (150, 200, 250 …).
+  bonusStufen: [10, 25, 50, 100],
+  bonusAbstandDanach: 50,
+  bonusFaktor: 2,
+
+  // So viel Segen gibt jeder erreichte Bonus.
+  segenProBonus: 1,
+
+  // Mitarbeiter-Level: ab Level 2 gibt jedes Level abwechselnd
+  // mehr Ertrag (gerade Level) und mehr Tempo (ungerade Level).
+  mitarbeiterStartLevel: 1,
+  mitarbeiterMaxLevel: 10,
+  mitarbeiterErtragFaktor: 1.5,   // Spenden pro Durchlauf ×1,5
+  mitarbeiterTempoFaktor: 0.9,    // Durchlauf dauert ×0,9
+
+  // Offline-Einnahmen (nur automatisierte Ministries) höchstens so viele Stunden.
+  offlineMaxStunden: 8,
+
+  // Alle wie viele Sekunden automatisch gespeichert wird.
+  speichernAlleSek: 5,
+};

@@ -1,0 +1,50 @@
+/* DESIGN: Thema – alle Farben, Schriften, Rundungen und Größen als Variablen.
+   Zum Umgestalten zuerst hier ändern. */
+:root {
+  /* Farben */
+  --rand: #1d2340;
+  --kopf: #2b3270;
+  --kopf-feld: #1f2558;
+  --kopf-text: #ffffff;
+  --kopf-text-leise: #c8cdf5;
+  --akzent: #ffd23f;
+  --akzent-dunkel: #e0a800;
+  --gruen: #3fbf9f;
+  --segen: #b9a6ff;
+  --gras: #7cc36b;
+  --gras-hell: rgba(255, 255, 255, .08);
+  --gras-dunkel: rgba(0, 0, 0, .05);
+  --holz: #a8683f;
+  --holz-hell: #c98a5a;
+  --papier: #f4f1e6;
+  --weiss: #ffffff;
+  --leise: #5b6080;
+  --aus: #d7d3c4;
+  --aus-text: #6b6f86;
+  --balken-hg: #d9dcef;
+  --abdunkeln: rgba(15, 18, 40, .55);
+  --flug-text: #ffffff;
+
+  /* Schrift */
+  --schrift: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
+  --gewicht: 900;
+
+  /* Formen */
+  --linie: 4px;
+  --linie-duenn: 3px;
+  --rund-klein: 10px;
+  --rund: 14px;
+  --rund-gross: 24px;
+  --schatten: 0 4px 0 var(--rand);
+  --schatten-gedrueckt: 0 1px 0 var(--rand);
+
+  /* Größen */
+  --kopf-hoehe: 66px;
+  --leiste-hoehe: 74px;
+  --gebaeude-breite: 170px;
+  --ring-groesse: 58px;
+
+  /* iPhone-Ränder */
+  --oben: env(safe-area-inset-top, 0px);
+  --unten: env(safe-area-inset-bottom, 0px);
+}
