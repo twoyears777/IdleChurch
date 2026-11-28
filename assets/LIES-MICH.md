@@ -28,6 +28,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird auf 160 × 160 px pro Kachel gezeigt |
 | Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
 | Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
+| Truhe im Shop (`holz`, `korb`) | `truhen/<id>.webp` ✅ (aus Canva) | 400 × 320, WebP mit Transparenz, unten bündig |
 | Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.webp` ✅ (aus Canva) | 192 × 192, WebP mit Transparenz |
 | Erfolg: Medaille (`holz`, `bronze`, `silber`, `gold`, `holo`) | `erfolge/medaille-<art>.webp` ✅ (aus Canva) | 192 × 192, runde Medaille, Mitte frei fürs Symbol, WebP mit Transparenz |
 | Deko: runder Baum | `deko/baum-rund.png` | 180 × 210 |
@@ -60,8 +61,10 @@ Arbeits-Design zum Exportieren: „Idle Church – Ministry-Gebäude (Export)“
 Ein eigenes Gebäude einsetzen: Datei `ministries/<id>/gebaeude.webp` ersetzen (540 × 520, transparent, Gebäude unten bündig, seitlich ca. 6 % Rand).
 
 ## Truhen (ab 0.8.0)
-Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z. B. `truhen/holz.webp`), ca. 400 × 320, transparent, Truhe unten bündig.
-Fehlt die Datei, zeigt das Spiel eine gezeichnete Holztruhe (`design/aussehen.js` → `TRUHE_HOLZ`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
+Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z. B. `truhen/holz.webp`), 400 × 320, WebP mit Transparenz, Truhe unten bündig, seitlich ca. 6 % Rand.
+✅ `truhen/holz.webp` (Holztruhe) und `truhen/korb.webp` (Kollekten-Korb, ab 0.8.0-2) aus Canva (0.8.0-3).
+Canva: Seite „Truhen 0.8.0“ (2 × 1000 × 800 nebeneinander: holz, korb) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs freigestellt `MAHcPOjLHsQ` (Truhe), `MAHcPHsiLnY` (Korb).
+Fehlt eine Datei, zeigt das Spiel eine gezeichnete Truhe bzw. einen gezeichneten Korb (`design/aussehen.js` → `TRUHE_HOLZ`, `KORB`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
 
 ## Kommt später
 Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch eine kleine Änderung in der Ansicht).
