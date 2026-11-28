@@ -17,3 +17,7 @@ Zwei Teile im localStorage:
 
 ## Tests
 `npm test` (Node 20+)
+
+## Homebildschirm-App und Updates
+- `sw.js` (Service Worker): holt online immer die neuesten Dateien, offline spielt die App aus dem Zwischenspeicher.
+- `version.json`: **bei jedem Update die Versionsnummer erhöhen.** Die App prüft sie beim Zurückholen und lädt sich dann selbst neu (Spielstand wird vorher gespeichert).

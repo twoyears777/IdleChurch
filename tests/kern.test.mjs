@@ -171,3 +171,13 @@ test('Mitarbeiter-Level: abwechselnd Ertrag und Tempo', () => {
   assert.equal(mitarbeiterBoni(2).ertrag, REGELN.mitarbeiterErtragFaktor);
   assert.equal(mitarbeiterBoni(3).tempo, REGELN.mitarbeiterTempoFaktor);
 });
+
+test('Homebildschirm-App: version.json, Service Worker und Manifest vorhanden', async () => {
+  const { readFileSync } = await import('node:fs');
+  const wurzel = new URL('..', import.meta.url).pathname;
+  const v = JSON.parse(readFileSync(wurzel + 'version.json', 'utf8'));
+  assert.equal(typeof v.version, 'string');
+  const mf = JSON.parse(readFileSync(wurzel + 'manifest.json', 'utf8'));
+  assert.equal(mf.display, 'standalone');
+  assert.ok(readFileSync(wurzel + 'sw.js', 'utf8').includes("addEventListener('fetch'"));
+});

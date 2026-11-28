@@ -13,6 +13,7 @@ import { weltBauen, weltAktualisieren, fliegen } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, kartenAktualisieren } from './ansicht/karten.js';
 import { offlineMelden } from './ansicht/meldung.js';
 import { zahl } from './ansicht/format.js';
+import { updatesEinrichten } from './system/update.js';
 
 const zustand = laden(MINISTRIES);
 const welt = document.getElementById('welt');
@@ -94,6 +95,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('pagehide', sichern);
+
+// ---------- Automatische Updates (Homebildschirm-App) ----------
+updatesEinrichten(sichern);
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {
