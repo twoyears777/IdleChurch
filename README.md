@@ -34,6 +34,12 @@ Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintrag
 - Shop und alle Fenster im gleichen Menü-Stil: Holzleiste als Kopf, Holzplanken, Farb-Panels mit dicker Kontur und hartem Schatten. Farben in `design/thema.css` (`--menue-*`), Shop-Farben pro Truhe in `design/aussehen.js` (`SHOP_AUSSEHEN`), Regeln in `design/elemente.css`.
 - Stil neuer Grafiken: `assets/STIL.md` (Spielwelt flacher Cartoon-Stil, Karten und Objekte Aquarell mit feiner Tusche).
 
+## Rangliste und Einstellungen (ab 0.12.0)
+- Kopfzeile: Spenden | Prestige | Segen | Rangliste-Knopf (Bildplatz `assets/ui/rangliste.webp`, bis dahin 🏅).
+- Rangliste zeigt nur Spitzname und Prestige (Top 50 + eigener Platz). Kein Login: anonyme Kennung + Geheimnis pro Gerät in `js/logik/profil.js` (localStorage `idlechurch_profil`, getrennt vom Spielstand).
+- Server: Supabase-Projekt „manna“, Tabelle `idlechurch_rangliste`, nur über die Funktionen `idlechurch_eintragen` und `idlechurch_rangliste_lesen`; Anbindung in `js/system/rangliste.js`.
+- Einstellungen (Knopf rechts in der unteren Leiste): nur dort wird der Spitzname eingestellt (2–16 Zeichen, `regeln.js`).
+
 ## Spielstand
 Im localStorage:
 - `idlechurch_lauf`: aktueller Durchlauf (Spenden, Stufen, Plätze), wird bei Prestige zurückgesetzt
