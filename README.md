@@ -13,23 +13,31 @@ Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintrag
 
 ## Währungen
 - **Spenden**: bringen die Ministries, damit kauft man Stufen, baut und automatisiert Ministries.
-- **Segen**: gibt es für Boni, Prestige, Erfolge, aus dem Kollekten-Korb und von König David (ab 0.9.0, Segen nach Zeit); damit kauft man Truhen im Shop (ab 0.8.0).
+- **Segen**: gibt es für Boni, Prestige, Erfolge, aus dem Kollekten-Korb und von König David (ab 0.9.0, Segen nach Zeit); damit kauft man Truhen im Shop (ab 0.8.0). Symbol ab 0.10.0: goldener Tropfen (`assets/ui/segen.webp`, über `SYMBOLE.segen`).
+- **Automatisieren** (ab 0.10.0): Der AUTO-Knopf steht immer neben dem gebauten Ministry, mit Preis, grau, solange die Spenden nicht reichen.
 
 ## Karten
 - Ministry- und Charakter-Karten steigen ab 0.8.0 mit gesammelten Karten derselben Karte im Level (`js/inhalte/regeln.js` → `kartenFuerLevel`).
 - Karten gibt es durch Prestige, Boni, Holz- und Eisentruhe und den stündlichen Kollekten-Korb.
-- Seltene Karten (◆ Selten): Maria (alle Ministries stärker) und König David (Segen nach Zeit). Sie kommen aus der Eisentruhe (5 % je Karte) und ab 0.9.0 mit 1 % je Karte aus dem Kollekten-Korb.
+- Seltene Karten (◆ Selten): Maria (alle Ministries stärker), König David (Segen nach Zeit) und ab 0.10.0 Daniel (gewöhnliche Karten nach Zeit, zufällig aus allen, `zeitKarten`). Sie kommen aus der Eisentruhe (5 % je Karte) und ab 0.9.0 mit 1 % je Karte aus dem Kollekten-Korb.
+- Kartenübersicht (ab 0.10.0): nur Karten, die man besitzt; sortierbar nach Level, Seltenheit, Nummer (je Kategorie, Richtung umschaltbar), Kategorien auf-/zuklappbar (`js/logik/sammlung.js`).
 - Ab 0.9.0 bekommt jedes Ministry einen Platz-Bonus: +25 % Spenden je Platz (Platz 7 ×2,5, `platzBonusProPlatz`).
 
 ## Spielwelt (ab 0.9.0)
 - Drei Ebenen: Grundtextur (`assets/welt/wiese.webp`, gekachelt), Weg (`assets/welt/weg.webp`), Deko (Bilder in `assets/deko/`, Einträge in `design/deko.js`).
+- Charakter-Bereich unter dem ersten Ministry (ab 0.10.0 ohne Markierung): David – Maria – Daniel, nur vorhandene Charaktere (`design/aussehen.js` → `charakterBereich.reihenfolge`).
+- Spendenring (ab 0.10.0) innen als Torte, die mit dem Durchlauf mitläuft.
 - Stil neuer Grafiken: `assets/STIL.md` (Spielwelt flacher Cartoon-Stil, Karten und Objekte Aquarell mit feiner Tusche).
 
 ## Spielstand
 Im localStorage:
 - `idlechurch_lauf`: aktueller Durchlauf (Spenden, Stufen, Plätze), wird bei Prestige zurückgesetzt
-- `idlechurch_dauerhaft`: Segen, Karten, Mitarbeiter, Prestige-Zähler, Erfolge, ab 0.9.0 auch der Countdown von König David (`zeitSegen`)
+- `idlechurch_dauerhaft`: Segen, Karten, Mitarbeiter, Prestige-Zähler, Erfolge, ab 0.9.0 auch die Countdowns von König David und (ab 0.10.0) Daniel (`zeitSegen`)
+- `idlechurch_ansicht` (ab 0.10.0): Sortierung und Auf/Zu der Kartenübersicht, getrennt vom Spielstand
 - `idlechurch_sicherung` (ab 0.7.0): Sicherungskopie, höchstens jede Minute. Ist ein Teil kaputt, wird sie beim Start genommen.
+
+## Schriften (ab 0.10.0)
+- Lilita One (Zahlen, Überschriften, Knöpfe) und Nunito (Text), beide SIL Open Font License, als WOFF in `design/schriften/` (offline, kein Google-Server). Welche Elemente die Titel-Schrift bekommen, steht am Ende von `design/elemente.css`.
 
 ## Tests und Werkzeuge
 - `npm test` (Node 20+)
