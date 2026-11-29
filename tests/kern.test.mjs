@@ -529,6 +529,19 @@ test('Erfolge: Stufen sind aufsteigend und der Sammler-Rang passt zur Summe alle
   assert.equal(belohnung(99), ERFOLGE.belohnungen.at(-1));
 });
 
+test('Erfolge: Balken zeigt den Gesamtstand passend zur Zahl (0.9.0)', () => {
+  const z = neu();
+  z.dauerhaft.zaehler = { ...(z.dauerhaft.zaehler || {}), boni: 21 };
+  const s = erfolgStand(z, erfolg('boni'));
+  assert.equal(s.wert, 21);
+  assert.equal(s.ziel, 25);
+  assert.equal(s.anteil, 21 / 25);
+  z.dauerhaft.zaehler.boni = 0;
+  assert.equal(erfolgStand(z, erfolg('boni')).anteil, 0);
+  z.dauerhaft.zaehler.boni = 1e6;
+  assert.equal(erfolgStand(z, erfolg('boni')).anteil, 1);
+});
+
 test('Erfolge: Boni beim Stufenkauf zählen dauerhaft, Einsammeln gibt Segen genau einmal', () => {
   const z = neu();
   z.lauf.spenden = 1e12;

@@ -35,8 +35,8 @@ export function erfolgStand(zustand, erfolg) {
   const eingesammelt = Math.min(zustand.dauerhaft.erfolge?.[erfolg.id] || 0, erreicht);
   const fertig = erreicht >= erfolg.stufen.length;
   const ziel = fertig ? erfolg.stufen[erfolg.stufen.length - 1] : erfolg.stufen[erreicht];
-  const vorher = erreicht > 0 ? erfolg.stufen[erreicht - 1] : 0;
-  const anteil = fertig ? 1 : Math.max(0, Math.min(1, (wert - vorher) / (ziel - vorher)));
+  // Balken zeigt den Gesamtstand passend zur Zahl „wert / ziel“ (ab 0.9.0)
+  const anteil = fertig ? 1 : Math.max(0, Math.min(1, ziel > 0 ? wert / ziel : 0));
   return {
     erfolg, wert, erreicht, eingesammelt, fertig, ziel, anteil,
     stufenGesamt: erfolg.stufen.length,
