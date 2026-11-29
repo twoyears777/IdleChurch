@@ -25,6 +25,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Ministry-Symbol (Ring, Karte) | `ministries/<id>/symbol.png` | 192 × 192 |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 8 aus Canva) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
 | Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; steht ab 0.6.0-5 außerdem als ganze Figur neben ihrem Gebäude in der Spielwelt (Höhe `--figur-hoehe` in `design/thema.css`) |
+| Charakter-Figur in der Spielwelt (ab 0.11.0-4) | `mitarbeiter/welt/<id>.webp` ✅ (alle 11 aus Canva, flacher Cartoon-Stil) | 480 × 600, WebP mit Transparenz, Füße unten bündig. Nur für die Spielwelt (neben dem Gebäude und im Charakter-Bereich); die Karte zeigt weiter die gemalte Figur. Fehlt die Datei, steht die gemalte Figur in der Spielwelt |
 | Karten-Hintergrund pro Ministry | `ministries/<id>/hintergrund.webp` ✅ (alle 8 aus Canva) | 720 × 576, **ohne** Transparenz. Bildfenster der Ministry-Karte (Gebäude davor) und der Charakter-Karte (Figur davor); wird mittig zugeschnitten, Mitte unten ruhig lassen |
 | Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.webp` ✅ (aus Canva) | 756 × 1285, Ecken transparent, WebP |
 | Kartenrahmen Charakter, Selten (ab 0.8.0-4) | `karten/charakter-selten.webp` ✅ (Rahmen „Gewöhnlich“ silberblau umgefärbt, Raute ◆ unten rechts) | 756 × 1285, Ecken transparent, WebP |

@@ -27,6 +27,9 @@ export const ASSETS = {
   // Pro Mitarbeiter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
   // Figur des Charakters, freigestellt (transparent); steht auf der Karte vor dem Hintergrund seines Ministrys
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.webp`,
+  // Figur des Charakters in der Spielwelt (ab 0.11.0-4), flacher Cartoon-Stil wie Wiese, Weg und Gebäude.
+  // Fehlt die Datei, steht dort die gemalte Figur von der Karte.
+  mitarbeiterWelt: (id) => `assets/mitarbeiter/welt/${id}.webp`,
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
   karte: (art, stufe) => `assets/karten/${art}-${stufe}.webp`,
   // Hintergrund im Bildfenster einer seltenen Karte ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria),
