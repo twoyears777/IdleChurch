@@ -22,6 +22,7 @@ Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/a
 - `js/logik/` – nur Rechnen und Regeln. Kein HTML, keine Texte, keine Farben.
 - `js/inhalte/` – reine Daten: `ministries/*.js` (eine Datei pro Ministry: Name + Karte), `plaetze.js` (Kosten/Ertrag/Dauer pro Platz 1–7), `mitarbeiter/*.js` (eine Datei pro Charakter), `regeln.js` (u. a. Karten pro Level, Prestige-Karten, Bonus-Karten-Chance), `truhen.js` (Truhen im Shop, ab 0.8.0), `texte.js` (ALLE sichtbaren Texte).
 - Ab 0.8.0: Karten-Level steigen mit gesammelten Karten (`js/logik/karten.js`), nicht mehr mit Segen. Segen kauft Truhen (`js/logik/truhen.js`).
+- Ab 0.9.0: Segen nach Zeit für Charaktere mit `zeitSegen` (König David) in `js/logik/zeitsegen.js`; Platz-Bonus über `platzFaktor` in `js/logik/formeln.js` (nicht im ×-Wert der Karte); Ausgleich der iOS-Lücke unter der Leiste in `js/system/bildschirm.js`; Deko der Spielwelt in `design/deko.js`.
 - Ab 0.3.0: Die Sammlung hat mehr Ministries als Plätze. Bei jedem Prestige werden 7 zufällig gezogen und gemischt (`js/logik/plaetze.js`, `lauf.plaetze`).
 - `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG), `assets.js` (Plätze der Bilder).
 - `assets/` – Bilder von Lukas. Fester Dateiname pro Platz (siehe `assets/LIES-MICH.md`); fehlt eine Datei, zeigt das Spiel den Platzhalter. Stil ab 0.2.0: gemütlich, handgezeichnet.

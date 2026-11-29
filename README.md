@@ -13,12 +13,22 @@ Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintrag
 
 ## Währungen
 - **Spenden**: bringen die Ministries, damit kauft man Stufen, baut und automatisiert Ministries.
-- **Segen**: gibt es für Boni, Prestige und Erfolge; damit steigen Ministry- und Charakter-Karten im Level.
+- **Segen**: gibt es für Boni, Prestige, Erfolge, aus dem Kollekten-Korb und von König David (ab 0.9.0, Segen nach Zeit); damit kauft man Truhen im Shop (ab 0.8.0).
+
+## Karten
+- Ministry- und Charakter-Karten steigen ab 0.8.0 mit gesammelten Karten derselben Karte im Level (`js/inhalte/regeln.js` → `kartenFuerLevel`).
+- Karten gibt es durch Prestige, Boni, Holz- und Eisentruhe und den stündlichen Kollekten-Korb.
+- Seltene Karten (◆ Selten): Maria (alle Ministries stärker) und König David (Segen nach Zeit). Sie kommen aus der Eisentruhe (5 % je Karte) und ab 0.9.0 mit 1 % je Karte aus dem Kollekten-Korb.
+- Ab 0.9.0 bekommt jedes Ministry einen Platz-Bonus: +25 % Spenden je Platz (Platz 7 ×2,5, `platzBonusProPlatz`).
+
+## Spielwelt (ab 0.9.0)
+- Drei Ebenen: Grundtextur (`assets/welt/wiese.webp`, gekachelt), Weg (`assets/welt/weg.webp`), Deko (Bilder in `assets/deko/`, Einträge in `design/deko.js`).
+- Stil neuer Grafiken: `assets/STIL.md` (Spielwelt flacher Cartoon-Stil, Karten und Objekte Aquarell mit feiner Tusche).
 
 ## Spielstand
 Im localStorage:
 - `idlechurch_lauf`: aktueller Durchlauf (Spenden, Stufen, Plätze), wird bei Prestige zurückgesetzt
-- `idlechurch_dauerhaft`: Segen, Karten, Mitarbeiter, Prestige-Zähler, Erfolge
+- `idlechurch_dauerhaft`: Segen, Karten, Mitarbeiter, Prestige-Zähler, Erfolge, ab 0.9.0 auch der Countdown von König David (`zeitSegen`)
 - `idlechurch_sicherung` (ab 0.7.0): Sicherungskopie, höchstens jede Minute. Ist ein Teil kaputt, wird sie beim Start genommen.
 
 ## Tests und Werkzeuge
