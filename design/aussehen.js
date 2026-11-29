@@ -220,4 +220,5 @@ export const KARTE_MASSE = {
   // Fortschrittsring über dem Gebäude (SVG-Maße)
   ringGroesse: 58,
   ringRadius: 25,
+  ringTorteRadius: 11,    // Torte in der Mitte: Radius 11 + halbe Strichbreite 11 = füllt bis an den Ring (ab 0.10.0)
 };

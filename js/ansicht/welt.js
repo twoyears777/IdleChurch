@@ -14,6 +14,7 @@ import { zeitSegenRest, zeitSegenWert } from '../logik/zeitsegen.js';
 import { zahl, setzen, esc } from './format.js';
 
 const RING = 2 * Math.PI * M.ringRadius;
+const TORTE = 2 * Math.PI * M.ringTorteRadius;
 const T = TEXTE.welt;
 
 function el(tag, klasse, html) {
@@ -118,7 +119,8 @@ export function weltBauen(container, welt, ministries, aktionen) {
     // obere Reihe: Fortschrittsring, Ertrag
     const reihe = el('div', 'oben-reihe');
     const ring = el('button', 'ring', `
-      <svg viewBox="0 0 ${M.ringGroesse} ${M.ringGroesse}"><circle class="ring-hg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}"/>
+      <svg viewBox="0 0 ${M.ringGroesse} ${M.ringGroesse}"><circle class="ring-torte" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringTorteRadius}" stroke-width="${M.ringTorteRadius * 2}" stroke-dasharray="${TORTE}" stroke-dashoffset="${TORTE}"/>
+      <circle class="ring-hg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}"/>
       <circle class="ring-vg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg>
       <span class="blase" hidden>${esc(T.einsammeln)}</span>
       <span class="auto-marke" hidden>${esc(T.auto)}</span>`);
@@ -163,7 +165,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     container.appendChild(box);
 
     ansichten.set(m.id, {
-      box, ring, ringVg: ring.querySelector('.ring-vg'), blase: ring.querySelector('.blase'),
+      box, ring, ringVg: ring.querySelector('.ring-vg'), ringTorte: ring.querySelector('.ring-torte'), blase: ring.querySelector('.blase'),
       autoMarke: ring.querySelector('.auto-marke'), ertragPille, figur, figurLevel, levelVorher: null, gebaeude, aussehen,
       stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'),
       stufe,
@@ -301,7 +303,11 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const leuchtet = d < REGELN.ringLeuchtenUnterSek;
     const anteil = leuchtet ? 1 : Math.min(1, l.fortschritt / d);
     const offset = String(RING * (1 - anteil));
-    if (a.ringOffset !== offset) { a.ringOffset = offset; a.ringVg.style.strokeDashoffset = offset; }
+    if (a.ringOffset !== offset) {
+      a.ringOffset = offset;
+      a.ringVg.style.strokeDashoffset = offset;
+      a.ringTorte.style.strokeDashoffset = String(TORTE * (1 - anteil));
+    }
     a.ring.classList.toggle('leuchtet', leuchtet && !istBereit);
     a.ring.classList.toggle('bereit', istBereit);
     a.blase.hidden = !istBereit;
