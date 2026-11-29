@@ -145,6 +145,20 @@ const KORB = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M14 26 C14 8 6
 const TRUHE_EISEN = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#7d6a5c" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#5f4d40" ${STRICH}/><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28" fill="none" stroke="#9aa3ad" stroke-width="5"/><path d="M19 8 V60 M61 8 V60" stroke="#9aa3ad" stroke-width="7" fill="none"/><path d="M8 28 H72" stroke="#9aa3ad" stroke-width="5" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="32" y="21" width="16" height="18" rx="3" fill="#c8ced6" ${STRICH}/><path d="M40 26 L44 30 L40 34 L36 30 Z" fill="#6f8fe0" stroke="#3a2a1e" stroke-width="1.5"/><path d="M12 44 q6 -2 10 0 M52 50 q6 -2 12 0" fill="none" stroke="#4a3a2e" stroke-width="2" stroke-linecap="round"/></svg>`;
 const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN };
 
+// Shop-Panels (ab 0.11.0-5): Farbe pro Truhe zeigt, wie wertvoll sie ist (Vorschlag Claude, Skizze von Lukas abgenommen).
+//  panel = Grundfarbe, info = dunklere Fläche rechts, bild = heller Grund der Bildkarte
+//  vorschau = „Chance auf:“ mit den seltenen Charakteren zeigen
+export const SHOP_AUSSEHEN = {
+  korb: { panel: '#8fc46a', info: '#5f8f43', bild: '#e5f0d2', vorschau: false },
+  holz: { panel: '#e6a44e', info: '#8a5a2b', bild: '#f3e2c2', vorschau: false },
+  eisen: { panel: '#8fb3d9', info: '#3f5f86', bild: '#d7e5f5', vorschau: true },
+};
+export const STANDARD_SHOP_AUSSEHEN = SHOP_AUSSEHEN.holz;
+export function shopAussehen(id) { return SHOP_AUSSEHEN[id] || STANDARD_SHOP_AUSSEHEN; }
+
+// kleines Karten-Symbol (zwei Karten übereinander) für den Shop, nur CSS
+export const KARTEN_STAPEL = '<span class="karten-stapel" aria-hidden="true"><i></i><i></i></span>';
+
 export function truheBild(id) {
   return bild(ASSETS.truhen(id), TRUHE_ERSATZ[id] || TRUHE_HOLZ, 'truhe-asset');
 }

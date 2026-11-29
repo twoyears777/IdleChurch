@@ -5,7 +5,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
 import { kartenStand, kartenSumme } from '../logik/karten.js';
@@ -71,6 +71,7 @@ function fenster(ebene, art, daten, farbe, aktionen) {
   hg.addEventListener('click', schliessen);
   const blatt = document.createElement('div');
   blatt.className = 'blatt';
+  blatt.dataset.art = art; // ab 0.11.0-5: Fenster können eigenes Aussehen haben (z. B. Shop)
   blatt.style.setProperty('--farbe', farbe);
   blatt.addEventListener('click', (e) => {
     if (e.target.closest('.schliessen')) return schliessen();
@@ -580,35 +581,72 @@ function charakterHtml(ma, zustand) {
     ${ausblick}`;
 }
 
+// Shop (ab 0.11.0-5, neues Design nach Skizze): ein farbiges Panel pro Truhe,
+// links große Truhe mit Preis-Sticker, rechts Name und Symbolzeilen.
+function panelStil(id) {
+  const a = shopAussehen(id);
+  return `--panel:${a.panel};--panel-info:${a.info};--panel-bild:${a.bild}`;
+}
+
+function shopChip(symbol, text) {
+  return `<span class="shop-chip">${symbol}<span>${esc(text)}</span></span>`;
+}
+
+// „Chance auf:“ mit den seltenen Charakteren; „NEU!“, wenn man sie noch nicht hat
+function chanceAuf(zustand) {
+  const T = TEXTE.shop;
+  const selten = ALLE_CHARAKTERE.filter((c) => c.seltenheit === 'selten');
+  if (!selten.length) return '';
+  const minis = selten.map((c) => {
+    const neu = !zustand.dauerhaft.mitarbeiter[c.id];
+    const a = mitarbeiterAussehen(c.id);
+    return `<span class="shop-mini"><span class="shop-mini-bild">${a.portraet || `<span class="tcg-emoji">${a.bild}</span>`}</span>${neu ? `<span class="shop-neu">${esc(T.neu)}</span>` : ''}</span>`;
+  }).join('');
+  return `<span class="shop-chance"><span class="shop-chance-text">${esc(T.chanceAuf)}</span>${minis}</span>`;
+}
+
 // Kollekten-Korb: gratis, einmal pro Stunde (ab 0.8.0-2)
 function korbHtml(zustand) {
   const K = KOLLEKTEN_KORB;
-  const T = TEXTE.shop.korb;
+  const T = TEXTE.shop;
   const jetzt = Date.now();
   const bereit = korbBereit(zustand, jetzt);
   const knopf = bereit
-    ? `<small>${esc(T.gratis)}</small><b>${esc(T.abholen)}</b>`
-    : `<small>${esc(T.wartet)}</small><b>${esc(zeitText(Math.ceil(korbWartezeit(zustand, jetzt))))}</b>`;
-  return `<div class="zeile truhe-zeile korb-zeile">
-      <span class="truhe-bild">${truheBild(K.id)}</span>
-      <div class="z-text"><b>${esc(T.name)}</b><span>${esc(T.inhalt(K.karten, K.segenMin, K.segenMax))}</span></div>
-      <button class="segen-knopf truhe-knopf korb-knopf" data-korb ${bereit ? '' : 'disabled'}>${knopf}</button></div>`;
+    ? esc(T.abholen)
+    : `<small>${esc(T.korb.wartet)}</small> ${esc(zeitText(Math.ceil(korbWartezeit(zustand, jetzt))))}`;
+  return `<div class="shop-panel" style="${panelStil(K.id)}">
+      <span class="shop-bild">${truheBild(K.id)}<span class="shop-preis gratis"><b>${esc(T.korb.gratis)}</b></span></span>
+      <span class="shop-rechts"><span class="shop-name">${esc(T.korb.name)}</span>
+        <span class="shop-info">
+          <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(K.karten))}${shopChip(SYMBOLE.segen, T.segenSpanne(K.segenMin, K.segenMax))}</span>
+          <button class="shop-knopf korb-knopf" data-korb ${bereit ? '' : 'disabled'}>${knopf}</button>
+        </span></span></div>`;
+}
+
+function truheHtml(zustand, t) {
+  const T = TEXTE.shop;
+  const a = shopAussehen(t.id);
+  const kann = kannTruheKaufen(zustand, t);
+  const spenden = t.spendenChance ? shopChip(SYMBOLE.spenden, T.spendenChance(Math.round(t.spendenChance * 100))) : '';
+  return `<button class="shop-panel shop-truhe" style="${panelStil(t.id)}" data-truhe="${esc(t.id)}" ${kann ? '' : 'disabled'}
+      aria-label="${esc(`${T.kaufen}: ${T.truhen[t.id]?.name || t.id}`)}">
+      <span class="shop-bild">${truheBild(t.id)}<span class="shop-preis">${SYMBOLE.segen}<b>${zahl(t.preisSegen)}</b></span></span>
+      <span class="shop-rechts"><span class="shop-name">${esc(T.truhen[t.id]?.name || t.id)}</span>
+        <span class="shop-info">
+          <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span>
+          ${spenden ? `<span class="shop-zeile">${spenden}</span>` : ''}
+          ${a.vorschau && t.selteneChance ? chanceAuf(zustand) : ''}
+        </span></span></button>`;
 }
 
 function shopHtml(zustand) {
   const T = TEXTE.shop;
-  const truhen = TRUHEN.map((t) => `<div class="zeile truhe-zeile">
-      <span class="truhe-bild">${truheBild(t.id)}</span>
-      <div class="z-text"><b>${esc(T.truhen[t.id]?.name || t.id)}</b><span>${esc((T.truhen[t.id]?.inhalt || T.inhalt)(t.karten))}</span></div>
-      <button class="segen-knopf truhe-knopf" data-truhe="${esc(t.id)}" ${kannTruheKaufen(zustand, t) ? '' : 'disabled'}>
-        <small>${esc(T.kaufen)}</small><b>${SYMBOLE.segen} ${zahl(t.preisSegen)}</b></button></div>`).join('');
   return `
-    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.shop} ${esc(T.titel)}</h2>
+    <div class="shop-kopf"><h2 class="shop-titel">${esc(T.titel)}</h2>
+      <span class="shop-konto" aria-label="${esc(T.kontoSegen)}">${SYMBOLE.segen}<b>${zahl(zustand.dauerhaft.segen)}</b></span>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
-    <h3 class="abschnitt">${esc(T.korbTitel)}</h3>
     ${korbHtml(zustand)}
-    <h3 class="abschnitt">${esc(T.truhenTitel)}</h3>
-    ${truhen}`;
+    ${TRUHEN.map((t) => truheHtml(zustand, t)).join('')}`;
 }
 
 function belohnungHtml(daten, zustand) {

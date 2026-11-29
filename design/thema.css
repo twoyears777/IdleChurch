@@ -79,6 +79,20 @@
   --tafel: #8a5a3a;
   --tafel-hell: #a8683f;
 
+  /* Menü-Stil „Shop“ (ab 0.11.0-5, Skizze von Lukas abgenommen 29.11.2026; Regeln in claude/stil.md, Abschnitt 4) */
+  --menue-kontur: #3a2314;          /* dicke dunkle Kontur und harte Schatten */
+  --menue-holz: #a8743f;            /* Holzleiste oben */
+  --menue-holz-hell: #c99560;
+  --menue-holz-dunkel: #8a5c2f;
+  --menue-planke: #7a5434;          /* Hintergrund aus Holzplanken */
+  --menue-planke-dunkel: #6a4629;
+  --menue-preis: #ffd24a;           /* gelber Preis-Sticker */
+  --menue-knopf: #5fd1a0;           /* Hauptaktion (mint) */
+  --menue-aus: #9aa39f;             /* ausgegraut */
+  --menue-zu: #e0533d;              /* runder Schließen-Knopf, „NEU!“ */
+  --menue-text: #fff;
+  --menue-zahl: #ffd86b;            /* Zahl im Kontostand */
+
   /* Schrift */
   /* Ab 0.10.0-7: Nunito für Text, Lilita One für Zahlen, Überschriften und Knöpfe (Dateien in design/schriften/) */
   --schrift: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;

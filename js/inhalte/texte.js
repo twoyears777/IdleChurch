@@ -217,6 +217,14 @@ export const TEXTE = {
     },
     kaufen: 'Öffnen',
     schliessen: 'Schließen',
+    // Neues Shop-Design (ab 0.11.0-5, Skizze von Lukas abgenommen 29.11.2026)
+    karten: (n) => (n === 1 ? '1 Karte' : `${n} Karten`),
+    spendenChance: (prozent) => `${prozent}\u00a0% Chance auf Spenden`, // Formulierung bei allen Truhen gleich (Lukas)
+    segenSpanne: (min, max) => `${min}\u2060–\u2060${max}`,
+    chanceAuf: 'Chance auf:',
+    neu: 'NEU!',
+    abholen: 'Abholen!',
+    kontoSegen: 'Dein Segen',
   },
 
   // Fenster mit den neuen Karten (nach einer Truhe oder einem Prestige)

@@ -816,13 +816,96 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 /* Fliegende Zahl „+1 Karte“ beim Bonus */
 .flug.karte { color: var(--karten-flug); font-size: 18px; }
 
-/* Shop */
-.truhe-zeile { gap: 12px; }
-.truhe-bild { width: 64px; height: 52px; flex: none; display: grid; place-items: center; }
-.truhe-bild img.asset, .truhe-bild .truhe-svg { width: 100%; height: 100%; object-fit: contain; }
-.truhe-knopf { display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 76px; }
-.truhe-knopf small { font-size: 12px; }
-.korb-knopf:disabled b { font-size: 13px; }
+/* Shop (ab 0.11.0-5): eigener Menü-Stil – Holzleiste, farbige Panels, dicke Konturen, harte Schatten */
+.blatt[data-art="shop"] {
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px;
+}
+.shop-kopf {
+  display: flex; align-items: center; gap: 10px; margin: 0 -12px 4px; padding: 14px 16px 16px;
+  position: sticky; top: 0; z-index: 2;
+  background: var(--menue-holz); border-bottom: 4px solid var(--menue-kontur);
+  box-shadow: inset 0 -6px 0 var(--menue-holz-dunkel), inset 0 3px 0 var(--menue-holz-hell);
+}
+.shop-titel, .shop-name, .shop-chip, .shop-chance-text, .shop-knopf, .shop-preis b, .shop-konto b, .shop-neu {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;
+}
+.shop-titel, .shop-name {
+  margin: 0; color: var(--menue-text); line-height: 1.05;
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; text-shadow: 0 3px 0 var(--menue-kontur);
+}
+.shop-titel { font-size: 32px; }
+.shop-konto {
+  margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 3px 12px 3px 4px;
+  background: var(--menue-kontur); border: 3px solid var(--menue-kontur); border-radius: 999px;
+}
+.shop-konto img.asset { width: 28px; height: 28px; }
+.shop-konto b { color: var(--menue-zahl); font-size: 19px; }
+.blatt[data-art="shop"] .schliessen {
+  margin-left: 0; width: 38px; height: 38px; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.shop-panel {
+  display: flex; gap: 12px; width: 100%; margin: 16px 0 0; padding: 12px; text-align: left;
+  font: inherit; color: inherit; background: var(--panel);
+  border: 3px solid var(--menue-kontur); border-radius: 20px; box-shadow: 0 6px 0 var(--menue-kontur);
+}
+button.shop-panel { cursor: pointer; }
+button.shop-panel:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 3px 0 var(--menue-kontur); }
+.shop-bild {
+  position: relative; width: 112px; height: 124px; flex: none; display: grid; place-items: center;
+  border: 3px solid var(--menue-kontur); border-radius: 14px; margin-bottom: 14px;
+  background: radial-gradient(circle at 50% 42%, var(--weiss) 0 38%, var(--panel-bild) 75%);
+}
+.shop-bild > img.asset, .shop-bild > .truhe-svg { width: 96px; height: 84px; object-fit: contain; margin-bottom: 14px; }
+.shop-preis {
+  position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; padding: 1px 12px 1px 3px; white-space: nowrap;
+  background: var(--menue-preis); border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.shop-preis.gratis { padding: 3px 12px; }
+.shop-preis img.asset { width: 28px; height: 28px; }
+.shop-preis b { font-size: 22px; color: var(--menue-kontur); }
+button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
+.shop-rechts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.shop-name { font-size: 23px; text-align: center; }
+.shop-info {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 10px;
+  background: var(--panel-info); border: 2px solid rgba(58, 35, 20, .5); border-radius: 14px;
+}
+.shop-zeile { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.shop-chip {
+  display: flex; align-items: center; gap: 6px; font-size: 16px; line-height: 1.1; color: var(--menue-text);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.shop-chip img.asset { width: 26px; height: 26px; flex: none; }
+.karten-stapel { position: relative; width: 24px; height: 28px; flex: none; }
+.karten-stapel i {
+  position: absolute; width: 17px; height: 23px; border: 2px solid var(--menue-kontur); border-radius: 4px; background: var(--tcg-charakter);
+}
+.karten-stapel i:first-child { left: 0; top: 3px; transform: rotate(-12deg); background: var(--tcg-rahmen-dunkel); }
+.karten-stapel i:last-child { left: 6px; top: 1px; transform: rotate(8deg); }
+.shop-knopf {
+  width: 100%; padding: 6px 8px 4px; font-size: 22px; color: var(--menue-text);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill;
+  background: var(--menue-knopf); border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.shop-knopf small { font-size: 15px; }
+.shop-knopf:disabled { background: var(--menue-aus); }
+.shop-knopf:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.shop-chance { display: flex; align-items: center; gap: 6px; padding: 6px; background: rgba(20, 30, 50, .45); border-radius: 10px; }
+.shop-chance-text {
+  width: 52px; font-size: 14px; line-height: 1.05; color: var(--menue-text);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.shop-mini { position: relative; width: 40px; height: 46px; flex: none; border: 3px solid var(--menue-kontur); border-radius: 8px; background: var(--panel-bild); }
+.shop-mini-bild { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; }
+.shop-mini-bild > img.asset { position: absolute; left: 50%; top: 1px; width: 300%; height: auto; max-width: none; transform: translateX(-50%); }
+.shop-mini-bild > .tcg-emoji { display: grid; place-items: center; height: 100%; font-size: 22px; }
+.shop-neu {
+  position: absolute; top: -10px; right: -12px; z-index: 1; padding: 0 4px; font-size: 11px;
+  color: var(--menue-text); background: var(--menue-zu); border: 2px solid var(--menue-kontur); border-radius: 8px; transform: rotate(12deg);
+}
 
 /* Neue Karten (nach Truhe oder Prestige): Truhe springt auf, Karten werden nacheinander aufgedeckt */
 .truhe-offen { width: 110px; height: 88px; margin: 6px auto 0; animation: truhe-auf .6s ease-out both; filter: drop-shadow(0 0 12px var(--truhe-glanz)); }
