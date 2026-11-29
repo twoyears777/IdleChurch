@@ -1,6 +1,6 @@
 // ANSICHT: Kopfzeile (Spenden, Segen, Prestige-Zähler) und untere Leiste.
 import { TEXTE } from '../inhalte/texte.js';
-import { SYMBOLE } from '../../design/aussehen.js';
+import { SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop } from '../logik/truhen.js';
@@ -41,6 +41,9 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   return {
     spenden: kopf.querySelector('[data-wert="spenden"]'),
     segen: kopf.querySelector('[data-wert="segen"]'),
+    segenKasten: kopf.querySelector('.waehrung.segen'),
+    segenSymbol: kopf.querySelector('.waehrung.segen .w-symbol'),
+    segenUnterwegs: 0, // Segen, der gerade zum Konto fliegt und noch nicht angezeigt wird (ab 0.9.0)
     proSek: kopf.querySelector('.w-pro-sek'),
     prestige: kopf.querySelector('[data-wert="prestige"]'),
     prestigeKnopf: kopf.querySelector('[data-kopf="prestige"]'),
@@ -52,7 +55,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
 
 export function rahmenAktualisieren(r, zustand, proSek) {
   setzen(r.spenden, zahl(zustand.lauf.spenden));
-  setzen(r.segen, zahl(zustand.dauerhaft.segen));
+  segenZeigen(r, zustand);
   setzen(r.prestige, zahl(zustand.dauerhaft.prestige));
   r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
   // Punkt am Karten-Symbol, wenn mindestens eine Karte genug Karten fürs nächste Level hat
@@ -62,4 +65,39 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   // Punkt am Shop-Symbol, wenn eine Truhe mit dem Segen bezahlbar ist
   r.shopKnopf.classList.toggle('hinweis', etwasImShop(zustand));
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
+}
+
+function segenZeigen(r, zustand) {
+  setzen(r.segen, zahl(Math.max(0, zustand.dauerhaft.segen - r.segenUnterwegs)));
+}
+
+// Segen fliegt vom Ministry zum Segen-Konto oben (ab 0.9.0, Wunsch Lukas). Die Anzeige zählt erst
+// beim Ankommen hoch und pulsiert kurz. Spiellogik unverändert: der Segen ist schon gutgeschrieben.
+export function segenZumKonto(r, zustand, von, betrag) {
+  if (!(betrag > 0)) return;
+  r.segenUnterwegs += betrag;
+  segenZeigen(r, zustand);
+  setTimeout(() => {
+    const ziel = r.segenSymbol.getBoundingClientRect();
+    const start = von ? von.getBoundingClientRect() : ziel;
+    const x = start.left + start.width / 2;
+    const y = Math.min(Math.max(start.top, 0), window.innerHeight);
+    const f = document.createElement('div');
+    f.className = 'segen-flieger';
+    f.innerHTML = `<span class="sf-symbol">${SYMBOLE.segen}</span><span class="sf-zahl">+${esc(zahl(betrag))}</span>`;
+    f.style.setProperty('--x', x + 'px');
+    f.style.setProperty('--y', y + 'px');
+    f.style.setProperty('--dx', (ziel.left + ziel.width / 2 - x) + 'px');
+    f.style.setProperty('--dy', (ziel.top + ziel.height / 2 - y) + 'px');
+    f.style.setProperty('--dauer', ANIMATION.segenZumKontoMs + 'ms');
+    document.body.appendChild(f);
+    setTimeout(() => {
+      f.remove();
+      r.segenUnterwegs = Math.max(0, r.segenUnterwegs - betrag);
+      segenZeigen(r, zustand);
+      r.segenKasten.classList.remove('puls');
+      void r.segenKasten.offsetWidth; // Animation neu starten
+      r.segenKasten.classList.add('puls');
+    }, ANIMATION.segenZumKontoMs);
+  }, ANIMATION.segenFlugNachBonusMs);
 }

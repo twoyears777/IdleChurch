@@ -738,6 +738,25 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .level-bereit .aufsteigen-knopf { animation: huepfen 1.2s ease-in-out infinite; }
 .karten-woher { margin: 0 2px 6px; font-size: 12px; font-weight: 700; color: var(--leise); }
 
+/* Segen fliegt beim Bonus vom Ministry zum Segen-Konto (ab 0.9.0). Dauer: ANIMATION.segenZumKontoMs */
+.segen-flieger {
+  position: fixed; z-index: 40; pointer-events: none; left: var(--x); top: var(--y);
+  display: flex; align-items: center; gap: 2px; white-space: nowrap;
+  font-weight: var(--gewicht); font-size: 18px; color: var(--segen);
+  text-shadow: 0 2px 0 var(--rand), 0 0 6px var(--rand);
+  animation: zum-konto var(--dauer) cubic-bezier(.45, 0, .7, 1) forwards;
+}
+.segen-flieger .sf-symbol { font-size: 28px; filter: drop-shadow(0 0 6px var(--segen)); }
+@keyframes zum-konto {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+  15%  { opacity: 1; transform: translate(-50%, calc(-50% - 26px)) scale(1.25); }
+  30%  { opacity: 1; transform: translate(-50%, calc(-50% - 32px)) scale(1.1); }
+  100% { opacity: .9; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.55); }
+}
+/* Segen-Konto pulsiert kurz, wenn der Segen ankommt */
+.waehrung.segen.puls { animation: konto-puls .45s ease-out; }
+@keyframes konto-puls { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
 /* Fliegende Zahl „+1 Karte“ beim Bonus */
 .flug.karte { color: var(--karten-flug); font-size: 18px; }
 

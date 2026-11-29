@@ -8,7 +8,7 @@ import {
   meldungZeigen, spendenProSekunde, prestige,
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
-import { rahmenBauen, rahmenAktualisieren } from './ansicht/rahmen.js';
+import { rahmenBauen, rahmenAktualisieren, segenZumKonto } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
@@ -37,7 +37,7 @@ const aktionen = {
     const r = stufenKaufen(zustand, m, anzahl);
     if (!r.gekauft) return;
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
-    if (r.segen > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.segen(r.segen), 'segen'), ANIMATION.segenFlugNachBonusMs);
+    if (r.segen > 0) segenZumKonto(rahmen, zustand, ansichten.get(m.id)?.box, r.segen); // fliegt zum Segen-Konto (ab 0.9.0)
     if (r.karten > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.karte(r.karten), 'karte'), ANIMATION.karteFlugNachBonusMs);
     anzeigen(); sichern();
   },

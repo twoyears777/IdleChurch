@@ -185,7 +185,8 @@ export const ANIMATION = {
   flugMs: 1300,              // „+123“ über dem Gebäude (Animation „fliegen“)
   hinweisAusblendenMs: 2600, // Hinweis oben („Erfolg erreicht!“) fängt an zu verschwinden …
   hinweisWegMs: 3100,        // … und ist dann weg
-  segenFlugNachBonusMs: 350, // „+1 Segen“ kommt kurz nach „Bonus!“
+  segenFlugNachBonusMs: 350, // Segen startet kurz nach „Bonus!“ …
+  segenZumKontoMs: 900,      // … und fliegt so lange zum Segen-Konto oben (ab 0.9.0, Animation „zum-konto“)
   segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht
   karteFlugNachBonusMs: 700,    // „+1 Karte“ nach „+1 Segen“ (ab 0.8.0)
 };
