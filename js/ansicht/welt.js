@@ -117,7 +117,6 @@ export function weltBauen(container, welt, ministries, aktionen) {
     const ring = el('button', 'ring', `
       <svg viewBox="0 0 ${M.ringGroesse} ${M.ringGroesse}"><circle class="ring-hg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}"/>
       <circle class="ring-vg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg>
-      <span>${aussehen.symbol}</span>
       <span class="blase" hidden>${esc(T.einsammeln)}</span>
       <span class="auto-marke" hidden>${esc(T.auto)}</span>`);
     ring.addEventListener('click', () => aktionen.einsammeln(m));

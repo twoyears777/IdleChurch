@@ -65,7 +65,7 @@ button.waehrung:active { transform: translateY(2px); }
 .ring {
   position: relative; width: var(--ring-groesse); height: var(--ring-groesse); border-radius: 50%;
   border: var(--linie) solid var(--rand); background: var(--weiss); padding: 0;
-  display: grid; place-items: center; font-size: 23px; box-shadow: var(--schatten);
+  display: grid; place-items: center; box-shadow: var(--schatten);
 }
 .ring svg { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
 .ring .ring-hg { fill: none; stroke: var(--balken-hg); stroke-width: 6; }
@@ -328,7 +328,6 @@ html, body { letter-spacing: .2px; }
    Größe der Bilder an ihrem Platz. Maße der Dateien: assets/LIES-MICH.md */
 img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: middle; -webkit-user-drag: none; }
 .leiste-knopf img.asset { width: 36px; height: 36px; display: block; }
-.ring img.asset { width: 34px; height: 34px; }
 .z-symbol img.asset { width: 30px; height: 30px; }
 .sk-bild img.asset { width: 44px; height: 44px; }
 .ms-symbol img.asset { width: 22px; height: 22px; }

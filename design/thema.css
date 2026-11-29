@@ -102,7 +102,7 @@
   --figur-hoehe: 72px;          /* Charakter-Figur neben dem Gebäude, etwa halb so hoch wie das Gebäude */
   --figur-sockel: 6px;          /* Füße über der Unterkante des Gebäudebilds */
   --figur-ueberlappung: 26px;   /* so weit steht die Figur vor dem Gebäuderand */
-  --ring-groesse: 52px;
+  --ring-groesse: 36px;
 
   /* iPhone-Ränder */
   --oben: env(safe-area-inset-top, 0px);
