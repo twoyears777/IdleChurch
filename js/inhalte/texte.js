@@ -129,9 +129,6 @@ export const TEXTE = {
     verbesserbar: 'Genug Karten für das nächste Level', // für Vorlese-Hilfen am Abzeichen
     karten: (hast, brauchst) => `${hast}/${brauchst}`, // kleiner Kartenbalken unter der Karte
     kartenMax: (hast) => `${hast}`, // höchstes Level: nur noch die Anzahl
-    // Seltene Karte, die man noch nicht hat (ab 0.8.0-3)
-    unbekannt: '???',
-    unbekanntInfo: 'Selten',
     schliessen: 'Schließen',
   },
 

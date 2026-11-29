@@ -4,7 +4,7 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { BESONDERE, ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
+import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
@@ -322,17 +322,6 @@ function ministryMini(zustand, m, extra = {}) {
   });
 }
 
-// Seltene Karte, die man noch nicht hat (ab 0.8.0-3): graue Silhouette mit „???“, nicht antippbar
-function unbekanntMini(ma) {
-  const T = TEXTE.sammlung;
-  const stufe = ma.seltenheit || 'gewoehnlich';
-  const r = rahmenAttr('charakter', stufe);
-  return `<div class="sk-zelle"><div class="sammel-karte tcg-mini charakter unbekannt selten-${esc(stufe)}${r.klasse}" style="--farbe:${mitarbeiterAussehen(ma.id).farbe}${r.stil}">
-    <span class="sk-name">${esc(T.unbekannt)}</span><span class="sk-bild">${kartenBildCharakter(ma.id, ma.ministry, stufe)}</span>
-    <span class="sk-fuss"><span class="sk-info">${esc(T.unbekanntInfo)}</span>
-      <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></div></div>`;
-}
-
 function charakterMini(zustand, ma, extra = {}) {
   const a = mitarbeiterAussehen(ma.id);
   const stufe = ma.seltenheit || 'gewoehnlich';
@@ -374,9 +363,9 @@ function sammlungHtml(zustand) {
   const T = TEXTE.sammlung;
   const ministries = MINISTRIES.filter((m) => ministryKarteFrei(zustand, m.id));
   const leute = ALLE_CHARAKTERE.filter((ma) => zustand.dauerhaft.mitarbeiter[ma.id]);
-  const unbekannt = BESONDERE.filter((ma) => !zustand.dauerhaft.mitarbeiter[ma.id]);
   const mKarten = ministries.map((m) => ministryMini(zustand, m)).join('');
-  const cKarten = leute.map((ma) => charakterMini(zustand, ma)).join('') + unbekannt.map(unbekanntMini).join('');
+  // Karten, die man noch nicht hat, erscheinen gar nicht (ab 0.10.0); der Zähler zeigt weiter frei/gesamt
+  const cKarten = leute.map((ma) => charakterMini(zustand, ma)).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>

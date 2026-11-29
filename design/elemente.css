@@ -830,17 +830,13 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
    Holo-Schimmer über das Bildfenster. Der Level-Rahmen (lr-…) bleibt davon unberührt. */
 .selten-selten .tcg-selten i { color: var(--tcg-selten-selten); }
 .selten-selten .tcg-bild, .selten-selten .sk-bild { position: relative; }
-.selten-selten:not(.unbekannt) .tcg-bild::after, .selten-selten:not(.unbekannt) .sk-bild::after {
+.selten-selten .tcg-bild::after, .selten-selten .sk-bild::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: var(--selten-holo); background-size: 250% 100%; animation: selten-holo 3.2s ease-in-out infinite;
 }
 @keyframes selten-holo { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
 .tcg-karte.selten-selten { filter: drop-shadow(0 0 8px var(--selten-schein)); }
 .sammel-karte.selten-selten { box-shadow: 0 0 8px var(--selten-schein); }
-/* Noch nicht gefunden: dunkle Silhouette, nicht antippbar */
-.sammel-karte.unbekannt { cursor: default; }
-.sammel-karte.unbekannt .kb-figur, .sammel-karte.unbekannt .kb-emoji { filter: brightness(0) opacity(.55); }
-.sammel-karte.unbekannt .kb-hintergrund { filter: grayscale(.6) brightness(.7); }
 /* „Neu!“ an einer seltenen Karte, die man zum ersten Mal bekommt */
 .sk-neu {
   position: absolute; top: -6px; right: -6px; z-index: 4; padding: 1px 7px; border-radius: 10px;
