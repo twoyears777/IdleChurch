@@ -352,7 +352,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .z-symbol img.asset { width: 30px; height: 30px; }
 .sk-bild img.asset { width: 44px; height: 44px; }
 .ms-symbol img.asset { width: 22px; height: 22px; }
-.deko img.asset { width: 46px; height: auto; display: block; }
+.deko img.asset { width: 100%; height: auto; display: block; }
 .gebaeude img.asset.gebaeude-svg { width: 100%; height: auto; display: block; }
 
 

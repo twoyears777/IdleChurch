@@ -39,6 +39,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.webp` ✅ (aus Canva) | 192 × 192, WebP mit Transparenz |
 | Erfolg: Medaille (`holz`, `bronze`, `silber`, `gold`, `holo`) | `erfolge/medaille-<art>.webp` ✅ (aus Canva) | 192 × 192, runde Medaille, Mitte frei fürs Symbol, WebP mit Transparenz |
 | Deko in der Spielwelt (ab 0.9.0-10) | `deko/<name>.webp` – beliebiger Name, eingetragen in `design/deko.js` | frei; WebP/PNG mit Transparenz, ca. 3× so groß wie angezeigt |
+| Deko: Bäume (ab 0.13.0-2) | `deko/baum-1.webp` (rund) ✅, `baum-2.webp` (groß) ✅, `baum-3.webp` (schmal) ✅ – aus einem Canva-Bogen (Bild `MAHcSlJOPUU`, Export-Design Seite 19) | 249 × 330, 336 × 395, 140 × 342, freigestellt, unten bündig |
 
 Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`, `kinderkirche`, `kirchenchor`, `jugendgottesdienst`
 Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`; seltene Charaktere: `maria`, `david` (König David, ab 0.9.0-6), `daniel` (Daniel, ab 0.10.0-4)

@@ -9,5 +9,13 @@
 //      breite = wie breit das Bild angezeigt wird, in px (Höhe ergibt sich aus dem Bild)
 //   3. npm run dateien
 // Beispiel: { bild: 'baum-rund.webp', seite: 'links', rand: 6, oben: 420, breite: 90 },
+// Ab 0.13.0-2: drei Bäume im Cartoon-Stil (ein Canva-Bogen), vereinzelt am Rand, abwechselnd links/rechts.
 export const DEKO = [
+  { bild: 'baum-2.webp', seite: 'links', rand: -14, oben: 60, breite: 90 },
+  { bild: 'baum-1.webp', seite: 'rechts', rand: -8, oben: 380, breite: 70 },
+  { bild: 'baum-3.webp', seite: 'links', rand: 8, oben: 520, breite: 34 },
+  { bild: 'baum-1.webp', seite: 'links', rand: -20, oben: 1040, breite: 60 },
+  { bild: 'baum-1.webp', seite: 'rechts', rand: -6, oben: 1310, breite: 70 },
+  { bild: 'baum-3.webp', seite: 'links', rand: 10, oben: 1570, breite: 34 },
+  { bild: 'baum-2.webp', seite: 'rechts', rand: -16, oben: 1990, breite: 90 },
 ];
