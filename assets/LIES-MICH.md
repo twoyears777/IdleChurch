@@ -27,14 +27,16 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Symbol: Karte (ab 0.14.0) | `ui/karte.webp` ✅ | 256 × 256 (einzelne Karte, Canva, Menü-Stil); sonst 🃏 |
 | Symbol: Level (ab 0.14.0) | `ui/level.webp` ✅ | 256 × 256 (Pfeil nach oben, Canva, Menü-Stil); sonst ⬆️ |
 | Symbol: Zurücksetzen (ab 0.14.0) | `ui/zuruecksetzen.webp` ✅ | 256 × 256 (zwei Pfeile im Kreis, Canva, Menü-Stil); sonst 🔄 |
-| Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 8 aus Canva) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
+| Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 13 aus Canva, ab 0.16.0 einheitlicher klarer Cartoon-Stil) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
 | Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; steht ab 0.6.0-5 außerdem als ganze Figur neben ihrem Gebäude in der Spielwelt (Höhe `--figur-hoehe` in `design/thema.css`) |
 | Charakter-Figur in der Spielwelt (ab 0.11.0-4) | `mitarbeiter/welt/<id>.webp` ✅ (alle 11 aus Canva, flacher Cartoon-Stil) | 480 × 600, WebP mit Transparenz, Füße unten bündig. Nur für die Spielwelt (neben dem Gebäude und im Charakter-Bereich); die Karte zeigt weiter die gemalte Figur. Fehlt die Datei, steht die gemalte Figur in der Spielwelt |
-| Karten-Hintergrund pro Ministry | `ministries/<id>/hintergrund.webp` ✅ (alle 8 aus Canva) | 720 × 576, **ohne** Transparenz. Bildfenster der Ministry-Karte (Gebäude davor) und der Charakter-Karte (Figur davor); wird mittig zugeschnitten, Mitte unten ruhig lassen |
+| Karten-Hintergrund pro Ministry | `ministries/<id>/hintergrund.webp` ✅ (alle 13 aus Canva) | 720 × 576, **ohne** Transparenz. Bildfenster der Ministry-Karte (Gebäude davor) und der Charakter-Karte (Figur davor); wird mittig zugeschnitten, Mitte unten ruhig lassen |
 | Kartenrahmen Charakter, Gewöhnlich | `karten/charakter-gewoehnlich.webp` ✅ (aus Canva) | 756 × 1285, Ecken transparent, WebP |
 | Kartenrahmen Charakter, Selten (ab 0.8.0-4) | `karten/charakter-selten.webp` ✅ (Rahmen „Gewöhnlich“ silberblau umgefärbt, Raute ◆ unten rechts) | 756 × 1285, Ecken transparent, WebP |
 | Bildhintergrund seltener Karten ohne Ministry (Maria) | `karten/hintergrund-selten.webp` ✅ (aus Canva, Sternenhimmel) | 720 × 576 |
 | Kartenrahmen Ministry, Gewöhnlich | `karten/ministry-gewoehnlich.webp` ✅ (vorerst Kopie des Charakter-Rahmens) | 756 × 1285, Ecken transparent, WebP |
+| Kartenrahmen Ministry, Selten (ab 0.16.0) | `karten/ministry-selten.webp` ✅ (Kopie des seltenen Charakter-Rahmens) | 756 × 1285, Ecken transparent, WebP |
+| Sprechblase (ab 0.16.0) | `ui/sprechblase.webp` ✅ (Canva, Menü-Stil, Zipfel oben) | 480 × 260, WebP mit Transparenz; wird auf die Textgröße gestreckt |
 | Spielwelt: Grundtextur (Wiese, ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12) | `welt/wiese.webp` ✅ (aus Canva) | 768 × 768, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird wiederholt (nie gestreckt), eine Kachel = 256 × 256 px auf dem Bildschirm (`--wiese-kachel` in `design/thema.css`) |
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; ab 0.9.0-12 Cartoon-Kachel 768 × 768, wird auf 220 × 220 px pro Kachel gezeigt |
 | Spielwelt: Wolke (ab 0.9.0-10 ausgeschaltet, `design/leben.js`) | `welt/wolke.png` | 240 × 120 |

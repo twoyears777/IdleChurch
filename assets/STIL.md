@@ -45,4 +45,5 @@ Für die untere Leiste (`ui/leiste-*.webp`, 192 × 192; ersetzen seit 0.14.0 Luk
 
 ## Offen
 - **Figuren gibt es ab 0.11.0-4 doppelt** (Lukas, 29.11.2026): auf den Karten gemalt (`mitarbeiter/<id>.webp`, Aquarell), in der Spielwelt im flachen Cartoon-Stil (`mitarbeiter/welt/<id>.webp`, 480 × 600, freigestellt, Füße unten bündig). Neue Charaktere brauchen beide Versionen.
+- **Ab 0.16.0 (Lukas: „genau das wollen wir als Stil“):** alle 13 Gebäude klarer und weniger detailreich – kräftige flache Farben, gleichmäßig dicke dunkelbraune Kontur, wenige große Formen, ovales Rasenstück. Quelle: Canva-Bögen `MAHcSzuvHUQ` (neue 5) und `MAHcSz3lTc0` (alte 8 neu).
 - **Ministry-Gebäude sind ab 0.11.0-3 im flachen Cartoon-Stil** (Lukas, 29.11.2026): flache Farben, dünne dunkelbraune Kontur, leicht von vorne, jedes auf einem kleinen flachen Rasenstück mit Kontur; freigestellt, unten bündig, 540 × 520. Sie stehen auch auf den Ministry-Karten (vor dem Aquarell-Hintergrund).
