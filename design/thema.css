@@ -1,3 +1,7 @@
+/* Schriften (ab 0.10.0-7), beide SIL Open Font License, Lizenzen in design/schriften/ */
+@font-face { font-family: "Nunito"; src: url("schriften/nunito.woff") format("woff"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Lilita One"; src: url("schriften/lilita-one.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+
 /* DESIGN: Thema – alle Farben, Schriften, Rundungen und Größen als Variablen.
    Zum Umgestalten zuerst hier ändern. */
 :root {
@@ -75,8 +79,12 @@
   --tafel-hell: #a8683f;
 
   /* Schrift */
-  --schrift: "Chalkboard SE", "Comic Neue", "Marker Felt", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-  --gewicht: 700;
+  /* Ab 0.10.0-7: Nunito für Text, Lilita One für Zahlen, Überschriften und Knöpfe (Dateien in design/schriften/) */
+  --schrift: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --gewicht: 800;
+  --schrift-titel: "Lilita One", "Nunito", ui-rounded, system-ui, sans-serif;
+  --gewicht-titel: 400; /* Lilita One gibt es nur in einer Stärke – nicht fetter rechnen lassen */
+  --abstand-titel: .01em;
 
   /* Formen */
   --linie: 3px;

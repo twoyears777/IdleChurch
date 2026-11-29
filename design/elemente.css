@@ -899,3 +899,16 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 /* Charakter-Karte: Stand des Countdowns unter der Karte */
 .zeit-segen-stand { margin: 6px 2px; font-size: 13px; font-weight: 700; color: var(--leise); text-align: center; }
 .zeit-segen-stand.bereit { color: var(--rand); }
+
+/* Titel-Schrift (ab 0.10.0-7): Lilita One für Zahlen, Überschriften und Knöpfe, alles andere Nunito.
+   Welche Elemente dazugehören, steht nur hier – zum Ändern einfach Selektoren ergänzen oder streichen. */
+.w-wert, .flug, .s-stufe,
+.kauf-knopf, .segen-knopf, .prestige-knopf, .meldung button, .ms-name,
+.karte-titel, .sammlung-kopf h3, .abschnitt, .zeile .z-text b,
+.spenden-summe b, .sz-wert, .meldung h2, .meldung .gross,
+.tcg-name, .tcg-level, .te-wert,
+.erfolg-name b, .erfolg-knopf b, .toast-text b,
+.segen-flieger, .zs-blase, .zaehler {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel);
+  letter-spacing: var(--abstand-titel); font-synthesis: none;
+}
