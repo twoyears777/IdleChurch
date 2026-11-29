@@ -21,4 +21,7 @@ export const TRUHEN = [
   // Eisentruhe (ab 0.8.0-3): Wunsch Lukas „bessere Truhe mit geringer Chance auf Selten“,
   // Werte Entscheidung Lukas, 28.11.2026 (Vorschlag Claude).
   { id: 'eisen', preisSegen: 30, karten: 10, spendenChance: 0.5, spendenMinuten: 20, selteneChance: 0.05 },
+  // Silbertruhe (ab 0.15.0): Wunsch Lukas „neue Truhe für sehr seltene Karten, Chance auf Selten höher als die Eisentruhe“.
+  //  sehrSelteneChance = Chance je Karte auf eine sehr seltene Karte (Abraham). Werte Vorschlag Claude, bestätigt Lukas 29.11.2026.
+  { id: 'silber', preisSegen: 80, karten: 12, spendenChance: 0.5, spendenMinuten: 30, selteneChance: 0.12, sehrSelteneChance: 0.03 },
 ];

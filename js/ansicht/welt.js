@@ -11,6 +11,7 @@ import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert, zeitListe } from '../logik/zeitsegen.js';
+import { karrenDa } from '../logik/karren.js';
 import { zahl, setzen, betragSetzen, esc } from './format.js';
 
 const RING = 2 * Math.PI * M.ringRadius;
@@ -66,9 +67,11 @@ export function weltBauen(container, welt, ministries, aktionen) {
   // Weg: schlängelt sich zwischen den Gebäuden nach oben
   let vorher = { x: breite / 2, y: hoehe + M.wegStartUnter };
   const pfad = [`M ${vorher.x} ${vorher.y}`];
+  const karrenPunkte = []; // ab 0.15.0: Stelle für den Bibel-Karren pro Ministry (Weg neben dem Gebäude)
   for (const p of punkte) {
     const ziel = { x: breite * (p.links ? M.wegZielLinks : M.wegZielRechts), y: p.y + M.platzProMinistry * M.wegZielHoehe };
     const mitteY = (vorher.y + ziel.y) / 2;
+    karrenPunkte.push({ x: ziel.x, y: ziel.y + M.karrenVersatz }); // auf dem Weg neben dem Gebäude, auf Höhe des Sockels
     pfad.push(`C ${vorher.x} ${mitteY}, ${ziel.x} ${mitteY}, ${ziel.x} ${ziel.y}`);
     vorher = ziel;
   }
@@ -144,8 +147,17 @@ export function weltBauen(container, welt, ministries, aktionen) {
       figurLevel = figur.querySelector('.figur-level');
       platz.append(figur);
     }
-    const schild = el('div', 'schild');
-    schild.textContent = m.name;
+    // Besondere Charaktere, die bei einem Ministry stehen (ab 0.15.0, Lazarus beim Lobpreisgottesdienst):
+    // auf der anderen Seite des Gebäudes, nur wenn man die Karte hat (und das Ministry in der Rotation ist).
+    const gaeste = BESONDERE.filter((c) => c.stehtBei === m.id).map((c) => {
+      const g = el('button', 'figur figur-besonders figur-gast' + (c.seltenheit === 'sehrSelten' ? ' sehr-selten' : ''), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(c.id).figur}`);
+      g.setAttribute('aria-label', c.name);
+      g.hidden = true;
+      g.addEventListener('click', () => aktionen.charakterOeffnen(c));
+      platz.append(g);
+      return { ma: c, figur: g, figurLevel: g.querySelector('.figur-level'), levelVorher: null };
+    });
+    const schild = el('div', 'schild', `<span class="schild-text">${esc(m.name)}</span>`); // ab 0.15.0 Titel-Schrift mit Kontur
 
     // Stufe steht im Balken (ab 0.9.0-9); der Balken zeigt den Weg zum nächsten Bonus
     const stufe = el('div', 'stufe-zeile', `<div class="balken"><i class="max-schatten"></i><div></div></div><span class="s-stufe"></span>`);
@@ -169,7 +181,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
       autoMarke: ring.querySelector('.auto-marke'), ertragPille, figur, figurLevel, levelVorher: null, gebaeude, aussehen,
       stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'), maxSchatten: stufe.querySelector('.max-schatten'),
       stufe,
-      eins, max, auto, bauen, gebautVorher: null,
+      eins, max, auto, bauen, gebautVorher: null, gaeste,
     });
   }
 
@@ -186,12 +198,12 @@ export function weltBauen(container, welt, ministries, aktionen) {
   bereich.style.width = bereichBreite + 'px';
   bereich.style.height = B.hoehe + 'px';
   const rang = (ma) => { const i = B.reihenfolge.indexOf(ma.id); return i < 0 ? B.reihenfolge.length : i; };
-  const imBereich = [...BESONDERE].sort((a, b) => rang(a) - rang(b));
+  const imBereich = BESONDERE.filter((c) => !c.stehtBei).sort((a, b) => rang(a) - rang(b));
   ansichten.bereichBreite = bereichBreite;
   ansichten.bereichSichtbar = null;
   ansichten.bereich = imBereich.map((ma) => {
     const platz = el('div', 'cb-platz');
-    const figur = el('button', 'figur figur-besonders', `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
+    const figur = el('button', 'figur figur-besonders' + (ma.seltenheit === 'sehrSelten' ? ' sehr-selten' : ''), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
     figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
     platz.append(figur);
@@ -209,6 +221,17 @@ export function weltBauen(container, welt, ministries, aktionen) {
     return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
   });
   container.appendChild(bereich);
+
+  // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.
+  const karren = el('button', 'karren', SYMBOLE.karren);
+  karren.setAttribute('aria-label', T.karrenEinsammeln);
+  karren.style.width = M.karrenBreite + 'px';
+  karren.hidden = true;
+  karren.addEventListener('click', () => aktionen.karrenEinsammeln(karren));
+  container.appendChild(karren);
+  ansichten.karren = karren;
+  ansichten.karrenPunkte = karrenPunkte;
+  ansichten.karrenStelle = null;
 
   welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
   return ansichten;
@@ -252,9 +275,34 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       b.blase.setAttribute('aria-label', w.segen ? T.zeitSegenEinsammeln(b.ma.name, n) : T.zeitKartenEinsammeln(b.ma.name, n));
     } else setzen(b.uhrZeit, T.zeitSegenUhr(rest));
   }
+  // Bibel-Karren (ab 0.15.0)
+  if (ansichten.karren) {
+    const da = karrenDa(zustand, jetztMs) && ansichten.karrenPunkte.length > 0;
+    ansichten.karren.hidden = !da;
+    if (da) {
+      const gebaute = Math.max(1, ministries.filter((m) => zustand.lauf.ministries[m.id]?.stufe > 0).length);
+      const n = Math.min(gebaute, ansichten.karrenPunkte.length);
+      const i = Math.min(n - 1, Math.floor((zustand.dauerhaft.karrenOrt || 0) * n));
+      if (ansichten.karrenStelle !== i) {
+        ansichten.karrenStelle = i;
+        const pkt = ansichten.karrenPunkte[i];
+        ansichten.karren.style.left = pkt.x + 'px';
+        ansichten.karren.style.top = pkt.y + 'px';
+      }
+    } else ansichten.karrenStelle = null;
+  }
   for (const m of ministries) {
     const a = ansichten.get(m.id);
     if (!a) continue;
+    for (const g of a.gaeste || []) {
+      const e = zustand.dauerhaft.mitarbeiter[g.ma.id];
+      g.figur.hidden = !e;
+      if (e && g.levelVorher !== e.level) {
+        g.levelVorher = e.level;
+        setzen(g.figurLevel, T.figurLevel(e.level));
+        g.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
+      }
+    }
     const l = zustand.lauf.ministries[m.id];
     const gebaut = l.stufe > 0;
 

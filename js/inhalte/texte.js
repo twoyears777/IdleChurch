@@ -44,6 +44,7 @@ export const TEXTE = {
     zeitSegenBereit: (n) => `+${n}`, // Zahl in der Segen-Blase über dem Kopf
     zeitSegenEinsammeln: (name, n) => `${n} Segen von ${name} einsammeln`, // für Vorlese-Hilfen
     zeitKartenEinsammeln: (name, n) => (n === 1 ? `1 Karte von ${name} einsammeln` : `${n} Karten von ${name} einsammeln`), // ab 0.10.0-4, Daniel
+    karrenEinsammeln: 'Bibel-Karren einsammeln', // ab 0.15.0, für Vorlese-Hilfen
   },
 
   flug: {
@@ -76,7 +77,9 @@ export const TEXTE = {
     kartenWoher: 'Karten gibt es durch Prestige, aus Truhen im Shop und manchmal bei einem Bonus',
     // Seltene Karten (ab 0.8.0-3, z. B. Maria)
     alle: (x) => `Spenden aller Ministries ×${x}`,
-    kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Eisentruhe oder dem Kollekten-Korb`,
+    kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Eisen- und Silbertruhe, dem Kollekten-Korb oder von Abraham`,
+    kartenWoherSehrSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Silbertruhe`, // ab 0.15.0
+    einMinistry: (name, x) => `Spenden ${name} ×${x}`, // ab 0.15.0, Lazarus
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
     zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
   },
@@ -105,6 +108,12 @@ export const TEXTE = {
     zeitKartenNaechster: (sek) => `Nächste Karte in ${uhrText(sek)}`,
     zeitKartenIstBereit: 'Karte ist bereit: über seinem Kopf antippen',
     zeitKartenAusAllen: 'Zufällig aus allen gewöhnlichen Karten, auch aus neuen',
+    // Seltene Karten nach Zeit (ab 0.15.0, Abraham)
+    zeitKartenWirkungSelten: 'Seltene Karten',
+    zeitKartenAusAllenSelten: 'Zufällig aus allen seltenen Karten, auch aus neuen',
+    // Bonus auf ein Ministry (ab 0.15.0, Lazarus)
+    einWirkung: 'Spenden',
+    nurInRotation: (name) => `Wirkt, solange ${name} in der Rotation ist`,
     schliessen: 'Schließen',
   },
 
@@ -120,6 +129,7 @@ export const TEXTE = {
   seltenheit: {
     gewoehnlich: 'Gewöhnlich',
     selten: 'Selten',
+    sehrSelten: 'Sehr Selten', // ab 0.15.0
   },
 
   navigation: {
@@ -234,6 +244,8 @@ export const TEXTE = {
       holz: { name: 'Holztruhe' },
       // Eisentruhe (ab 0.8.0-3); inhalt ersetzt hier den allgemeinen Text darunter
       eisen: { name: 'Eisentruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden und mit Glück eine seltene Karte` },
+      // Silbertruhe (ab 0.15.0)
+      silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, öfter seltene und mit Glück eine sehr seltene Karte` },
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
     // Kollekten-Korb (ab 0.8.0-2)

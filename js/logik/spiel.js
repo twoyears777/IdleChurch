@@ -36,10 +36,21 @@ export function alleFaktor(zustand) {
   return f;
 }
 
+// Faktor besonderer Charaktere auf EIN Ministry (ab 0.15.0, Lazarus → Lobpreisgottesdienst).
+// Wirkt nur, wenn das Ministry im Lauf ist (sonst wird es ohnehin nicht berechnet). Zählt in den ×-Wert der Karte.
+export function ministryBonusFaktor(zustand, ministryId) {
+  let f = 1;
+  for (const c of BESONDERE) {
+    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    if (e && c.ministryBonus && c.ministryBonus.ministry === ministryId) f *= alleMinistriesFaktor(c.ministryBonus, e.level);
+  }
+  return f;
+}
+
 // Ertrag pro Sekunde eines Ministrys auf einer Stufe, mit allen Boni
 export function ertragSek(zustand, ministry, stufe) {
   return ertragProSekunde(ministry, stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
-    * alleFaktor(zustand) * platzFaktor(ministry.nr);
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr);
 }
 
 // Gesamtbonus eines Ministrys (ab 0.8.0-5): Faktor, wie viel die Karte insgesamt bringt
@@ -48,7 +59,7 @@ export function ertragSek(zustand, ministry, stufe) {
 export function gesamtFaktor(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
   return ertragFaktor(ministry, stufe ?? (l ? l.stufe : 0), zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
-    * alleFaktor(zustand);
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id);
 }
 
 export function dauer(zustand, ministry) {
@@ -58,7 +69,7 @@ export function dauer(zustand, ministry) {
 export function ertrag(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
   return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
-    * alleFaktor(zustand) * platzFaktor(ministry.nr);
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr);
 }
 
 // Spenden pro Sekunde je automatisiertem Ministry, größter Ertrag zuerst.

@@ -13,6 +13,7 @@ import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansi
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen } from './logik/zeitsegen.js';
+import { karrenEinsammeln } from './logik/karren.js';
 import { kartenSumme } from './logik/karten.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
@@ -130,6 +131,12 @@ const aktionen = {
   zeitSegenEinsammeln(ma, von) {
     const segen = zeitSegenAbholen(zustand, ma, Date.now());
     if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+  },
+  // Bibel-Karren (ab 0.15.0): Karren auf dem Weg antippen → Segen fliegt zum Konto, Karren verschwindet
+  karrenEinsammeln(von) {
+    const ort = von.getBoundingClientRect(); // vor dem Ausblenden merken, von dort fliegt der Segen los
+    const segen = karrenEinsammeln(zustand, Date.now());
+    if (segen > 0) { segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },
   // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
   // Wird dabei eine Karte neu freigeschaltet, zeigt ein Hinweis oben, welche (Vorschlag Claude).

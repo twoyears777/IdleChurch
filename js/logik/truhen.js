@@ -51,7 +51,7 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
 export function truheKaufen(zustand, truhe, zufall = Math.random) {
   if (!kannTruheKaufen(zustand, truhe)) return null;
   zustand.dauerhaft.segen -= truhe.preisSegen;
-  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall));
+  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0));
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;

@@ -856,7 +856,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 }
 .shop-titel, .shop-name {
   margin: 0; color: var(--menue-text); line-height: 1.05;
-  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; text-shadow: 0 3px 0 var(--menue-kontur);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten);
 }
 .shop-titel { font-size: 32px; }
 .shop-konto {
@@ -1054,7 +1054,7 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .blatt .karte-titel {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
   font-size: 28px; line-height: 1.05; color: var(--menue-text);
-  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; text-shadow: 0 3px 0 var(--menue-kontur);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 0 4px;
 }
 .blatt .karte-titel img.asset { width: 32px; height: 32px; flex: none; }
@@ -1187,3 +1187,47 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .zs-uhr .zs-uhr-symbol img.asset { width: 14px; height: 14px; }
 .sk-abzeichen img.asset { width: 18px; height: 18px; display: block; }
 .sf-symbol img.asset { width: 32px; height: 32px; }
+
+/* ===== 0.15.0 ===== */
+/* Ministry-Namen in der Spielwelt (Schild) in der Titel-Schrift wie die Menü-Titel (Wunsch Lukas 29.11.2026):
+   weiß, dicke dunkle Kontur, ein harter Schatten (gleiche Regel wie .shop-name, siehe --titel-schatten) */
+.schild {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;
+  font-size: 15px; line-height: 1.1; padding: 3px 11px 4px; color: var(--menue-text); text-shadow: none;
+}
+.schild-text { display: inline-block; -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten-klein); }
+
+/* Seltenheit „Sehr Selten“ (Abraham): violette Karte (Rahmen assets/karten/charakter-sehrSelten.webp),
+   kräftigerer Holo-Schimmer in Regenbogen-Tönen und violetter Schein. Level-Rahmen bleibt unberührt. */
+.selten-sehrSelten .tcg-selten i { color: var(--tcg-selten-sehrSelten); }
+.selten-sehrSelten .tcg-bild, .selten-sehrSelten .sk-bild { position: relative; }
+.selten-sehrSelten .tcg-bild::after, .selten-sehrSelten .sk-bild::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: var(--sehrSelten-holo); background-size: 250% 100%; animation: selten-holo 2.6s ease-in-out infinite;
+}
+.tcg-karte.selten-sehrSelten { filter: drop-shadow(0 0 10px var(--sehrSelten-schein)); }
+.sammel-karte.selten-sehrSelten { box-shadow: 0 0 10px var(--sehrSelten-schein); }
+.figur-besonders.sehr-selten .figur-schein { background: radial-gradient(closest-side, var(--sehrSelten-schein), transparent); }
+@media (prefers-reduced-motion: reduce) { .selten-sehrSelten .tcg-bild::after, .selten-sehrSelten .sk-bild::after { animation: none; } }
+
+/* Lazarus beim Lobpreisgottesdienst: steht auf der anderen Seite des Gebäudes als der Mitarbeiter */
+.figur-rechts .figur-gast { left: auto; right: calc(100% - var(--figur-ueberlappung)); }
+.figur-links .figur-gast { right: auto; left: calc(100% - var(--figur-ueberlappung)); }
+
+/* Bibel-Karren auf dem Weg: Mitte unten auf dem Wegpunkt, wackelt leicht, Antippen sammelt ein */
+.karren {
+  position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translate(-50%, -78%); filter: drop-shadow(0 3px 0 rgba(58, 35, 20, .35)) drop-shadow(0 0 10px var(--segen));
+  animation: karren-wackeln 2.4s ease-in-out infinite;
+}
+.karren[hidden] { display: none; }
+.karren img.asset { width: 100%; height: auto; display: block; }
+.karren:active { transform: translate(-50%, -78%) scale(.93); }
+@keyframes karren-wackeln {
+  0%, 100% { transform: translate(-50%, -78%) rotate(0); }
+  50% { transform: translate(-50%, -80%) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) { .karren { animation: none; } }
+
+/* „Chance auf:“ mit mehr seltenen Karten (ab 0.15.0: Lazarus, Abraham) bricht in eine zweite Reihe um */
+.shop-minis { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 6px; padding-top: 6px; }

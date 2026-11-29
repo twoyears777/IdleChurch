@@ -514,9 +514,10 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.ertrag && bringt.ertrag !== 1) teile.push(L.ertrag(faktor(bringt.ertrag)));
   if (bringt.geschwindigkeit && bringt.geschwindigkeit !== 1) teile.push(L.geschwindigkeit(faktor(bringt.geschwindigkeit)));
   if (bringt.alle) teile.push(L.alle(faktor(bringt.alle)));
+  if (bringt.ein) teile.push(L.einMinistry(bringt.ein.name, faktor(bringt.ein.faktor))); // ab 0.15.0, Lazarus
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
-  const symbol = bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  const symbol = bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -584,7 +585,7 @@ function besondersHtml(ma, zustand) {
   const T = TEXTE.charakter;
   const stufe = ma.seltenheit || 'gewoehnlich';
   const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
-  const woher = TEXTE.level.kartenWoherSelten(ma.name);
+  const woher = stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name) : TEXTE.level.kartenWoherSelten(ma.name);
   let effekte, typ, bringt, extra = '';
   if (ma.zeitSegen) {
     // Segen nach Zeit (ab 0.9.0-6, König David)
@@ -601,14 +602,23 @@ function besondersHtml(ma, zustand) {
     // Karten nach Zeit (ab 0.10.0-4, Daniel)
     const w = (lv) => ma.zeitKarten[Math.min(lv, ma.zeitKarten.length) - 1];
     const jetzt = w(level);
-    effekte = effekt(SYMBOLE.karte, T.zeitKartenWirkung, '', esc(T.zeitKartenWert(jetzt.karten, jetzt.minuten)));
+    const selten = !!ma.kartenSeltenheit; // ab 0.15.0: Abraham bringt seltene Karten
+    effekte = effekt(SYMBOLE.karte, selten ? T.zeitKartenWirkungSelten : T.zeitKartenWirkung, '', esc(T.zeitKartenWert(jetzt.karten, jetzt.minuten)));
     typ = `<b class="alle-schild">${esc(T.kartenBringer)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { zeitKarten: w(level + 1), woher } : null;
     const rest = zeitSegenRest(zustand, ma, Date.now());
-    extra = `<p class="zeit-segen-stand">${esc(T.zeitKartenAusAllen)}</p>`;
+    extra = `<p class="zeit-segen-stand">${esc(selten ? T.zeitKartenAusAllenSelten : T.zeitKartenAusAllen)}</p>`;
     if (rest !== null) {
       extra += `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${SYMBOLE.karte} ${esc(rest === 0 ? T.zeitKartenIstBereit : T.zeitKartenNaechster(rest))}</p>`;
     }
+  } else if (ma.ministryBonus) {
+    // Bonus auf ein Ministry (ab 0.15.0, Lazarus → Lobpreisgottesdienst)
+    const ministry = MINISTRIES.find((m) => m.id === ma.ministryBonus.ministry);
+    const jetzt = alleMinistriesFaktor(ma.ministryBonus, level);
+    effekte = effekt(SYMBOLE.ertrag, T.einWirkung, '', esc(T.faktor(faktor(jetzt))));
+    typ = `${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { ein: { name: ministry?.name || '', faktor: alleMinistriesFaktor(ma.ministryBonus, level + 1) }, woher } : null;
+    if (ministry) extra = `<p class="zeit-segen-stand">${esc(T.nurInRotation(ministry.name))}</p>`;
   } else {
     const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
     effekte = effekt(SYMBOLE.ertrag, T.alleWirkung, '', esc(T.faktor(faktor(jetzt))));
@@ -672,16 +682,17 @@ function shopChip(symbol, text) {
 }
 
 // „Chance auf:“ mit den seltenen Charakteren; „NEU!“, wenn man sie noch nicht hat
-function chanceAuf(zustand) {
+// stufen (ab 0.15.0): welche Seltenheiten die Truhe bringen kann; sehr seltene zuerst (Silbertruhe: Abraham).
+function chanceAuf(zustand, stufen = ['selten']) {
   const T = TEXTE.shop;
-  const selten = ALLE_CHARAKTERE.filter((c) => c.seltenheit === 'selten');
+  const selten = [...stufen].reverse().flatMap((st) => ALLE_CHARAKTERE.filter((c) => c.seltenheit === st));
   if (!selten.length) return '';
   const minis = selten.map((c) => {
     const neu = !zustand.dauerhaft.mitarbeiter[c.id];
     const a = mitarbeiterAussehen(c.id);
     return `<span class="shop-mini"><span class="shop-mini-bild">${a.portraet || `<span class="tcg-emoji">${a.bild}</span>`}</span>${neu ? `<span class="shop-neu">${esc(T.neu)}</span>` : ''}</span>`;
   }).join('');
-  return `<span class="shop-chance"><span class="shop-chance-text">${esc(T.chanceAuf)}</span>${minis}</span>`;
+  return `<span class="shop-chance"><span class="shop-chance-text">${esc(T.chanceAuf)}</span><span class="shop-minis">${minis}</span></span>`;
 }
 
 // Kollekten-Korb: gratis, einmal pro Stunde (ab 0.8.0-2)
@@ -714,7 +725,7 @@ function truheHtml(zustand, t) {
         <span class="shop-info">
           <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span>
           ${spenden ? `<span class="shop-zeile">${spenden}</span>` : ''}
-          ${a.vorschau && t.selteneChance ? chanceAuf(zustand) : ''}
+          ${a.vorschau && t.selteneChance ? chanceAuf(zustand, t.sehrSelteneChance ? ['selten', 'sehrSelten'] : ['selten']) : ''}
         </span></span></button>`;
 }
 

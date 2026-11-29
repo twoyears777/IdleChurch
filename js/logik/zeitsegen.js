@@ -7,7 +7,7 @@
 // dauerhaft.zeitSegen[id] = Zeitpunkt (ms), an dem der laufende Countdown begonnen hat (für beide Arten).
 // Kein HTML, keine Texte, keine Farben.
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
-import { kartenGeben, zufallsKartenAusAllen } from './karten.js';
+import { kartenGeben, zufallsKartenAusAllen, selteneKartenAusAllen } from './karten.js';
 
 // Liste der Werte pro Level: zeitSegen (Segen) oder zeitKarten (Karten)
 export function zeitListe(ma) {
@@ -74,5 +74,7 @@ export function zeitKartenAbholen(zustand, ma, jetzt, zufall = Math.random) {
   if (!ma.zeitKarten || !zeitSegenBereit(zustand, ma, jetzt)) return [];
   const { karten } = zeitSegenWert(ma, level(zustand, ma));
   zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
-  return kartenGeben(zustand, zufallsKartenAusAllen(zustand, karten, zufall), { freischalten: true });
+  // ab 0.15.0: Abraham bringt seltene Karten (kartenSeltenheit), Daniel gewöhnliche
+  const gezogen = ma.kartenSeltenheit ? selteneKartenAusAllen(zustand, karten, zufall, ma.kartenSeltenheit) : zufallsKartenAusAllen(zustand, karten, zufall);
+  return kartenGeben(zustand, gezogen, { freischalten: true });
 }

@@ -40,6 +40,8 @@ const MITARBEITER_FARBEN = {
   maria:  { bild: '🙏', farbe: '#5b74b8' }, // seltene Karte (ab 0.8.0-3)
   david:  { bild: '👑', farbe: '#c9a13b' }, // seltene Karte (ab 0.9.0-6), steht im Charakter-Bereich
   daniel: { bild: '🦁', farbe: '#b9844a' }, // seltene Karte (ab 0.10.0-4), steht im Charakter-Bereich neben David
+  lazarus: { bild: '🕊️', farbe: '#9db6a0' }, // seltene Karte (ab 0.15.0), steht beim Lobpreisgottesdienst
+  abraham: { bild: '⭐', farbe: '#7a5cb8' }, // sehr seltene Karte (ab 0.15.0), steht im Charakter-Bereich
 };
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
@@ -62,12 +64,13 @@ export function mitarbeiterAussehen(id) {
 export const SELTENHEIT_AUSSEHEN = {
   gewoehnlich: { symbol: '●' },
   selten: { symbol: '◆' }, // ab 0.8.0-3: tiefblaue Karte mit Holo-Schimmer (elemente.css → .selten-selten)
+  sehrSelten: { symbol: '◆◆' }, // ab 0.15.0: violett-goldene Karte mit stärkerem Holo (elemente.css → .selten-sehrSelten)
 };
 // Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
-  charakter: ['gewoehnlich', 'selten'],
+  charakter: ['gewoehnlich', 'selten', 'sehrSelten'],
   ministry: ['gewoehnlich'],
 };
 export function kartenRahmen(art, stufe) {
@@ -143,7 +146,7 @@ const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8
 const KORB = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#3a2a1e" stroke-width="7" stroke-linecap="round"/><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#c9955f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="27" rx="30" ry="6" fill="#f2c14e" ${STRICH}/><circle cx="30" cy="25" r="4.5" fill="#f7d774" ${STRICH}/><circle cx="44" cy="24" r="4.5" fill="#f7d774" ${STRICH}/><path d="M8 28 H72 L64 58 C63 60 61 61 59 61 H21 C19 61 17 60 16 58 Z" fill="#c9955f" ${STRICH}/><path d="M12 38 H68 M15 48 H65 M28 29 L30 60 M40 29 V61 M52 29 L50 60" stroke="#8a5a32" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 28 H72" ${STRICH} fill="none"/></svg>`;
 // Eisentruhe (ab 0.8.0-3): dunkles Holz mit Eisenbeschlägen und blauem Schimmer im Schloss
 const TRUHE_EISEN = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#7d6a5c" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#5f4d40" ${STRICH}/><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28" fill="none" stroke="#9aa3ad" stroke-width="5"/><path d="M19 8 V60 M61 8 V60" stroke="#9aa3ad" stroke-width="7" fill="none"/><path d="M8 28 H72" stroke="#9aa3ad" stroke-width="5" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="32" y="21" width="16" height="18" rx="3" fill="#c8ced6" ${STRICH}/><path d="M40 26 L44 30 L40 34 L36 30 Z" fill="#6f8fe0" stroke="#3a2a1e" stroke-width="1.5"/><path d="M12 44 q6 -2 10 0 M52 50 q6 -2 12 0" fill="none" stroke="#4a3a2e" stroke-width="2" stroke-linecap="round"/></svg>`;
-const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN };
+const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN, silber: TRUHE_EISEN };
 
 // Shop-Panels (ab 0.11.0-5): Farbe pro Truhe zeigt, wie wertvoll sie ist (Vorschlag Claude, Skizze von Lukas abgenommen).
 //  panel = Grundfarbe, info = dunklere Fläche rechts, bild = heller Grund der Bildkarte
@@ -152,6 +155,7 @@ export const SHOP_AUSSEHEN = {
   korb: { panel: '#8fc46a', info: '#5f8f43', bild: '#e5f0d2', vorschau: false },
   holz: { panel: '#e6a44e', info: '#8a5a2b', bild: '#f3e2c2', vorschau: false },
   eisen: { panel: '#8fb3d9', info: '#3f5f86', bild: '#d7e5f5', vorschau: true },
+  silber: { panel: '#b79ae0', info: '#5d3f8f', bild: '#ece2f8', vorschau: true }, // ab 0.15.0, violett (Vorschlag Claude)
 };
 export const STANDARD_SHOP_AUSSEHEN = SHOP_AUSSEHEN.holz;
 export function shopAussehen(id) { return SHOP_AUSSEHEN[id] || STANDARD_SHOP_AUSSEHEN; }
@@ -165,6 +169,7 @@ export function truheBild(id) {
 
 // Symbole für Oberfläche und Karte
 export const SYMBOLE = {
+  karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙
   segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
   prestige: bild(ASSETS.symbole.prestige, '🕊️', 'symbol-prestige'), // ab 0.11.0-2 Bild (Krone mit Kreuz), sonst 🕊️
@@ -228,7 +233,7 @@ export const KARTE_MASSE = {
     hoehe: 160,          // Höhe des Bereichs (px)
     abstandZumWeg: 14,   // Abstand zum Wegrand (px)
     platzBreite: 66,     // höchstens so breit ist ein Platz (px); bei mehr Figuren werden die Plätze schmaler
-    reihenfolge: ['david', 'maria', 'daniel'], // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
+    reihenfolge: ['david', 'maria', 'daniel', 'abraham'], // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
   },
   // Verlauf des Wegs (ab 0.7.0 hier statt in js/ansicht/welt.js, Werte unverändert)
   wegZielLinks: 0.7,      // Weg läuft bei einem linken Gebäude auf 70 % der Breite (rechts: 30 %)
@@ -242,5 +247,8 @@ export const KARTE_MASSE = {
   // Fortschrittsring über dem Gebäude (SVG-Maße)
   ringGroesse: 58,
   ringRadius: 25,
+  // Bibel-Karren auf dem Weg (ab 0.15.0)
+  karrenBreite: 74,       // Breite des Karren-Bilds (px)
+  karrenVersatz: 34,      // so weit unter dem Wegpunkt neben dem Gebäude (px), etwa auf Höhe des Sockels
   ringTorteRadius: 11,    // Torte in der Mitte: Radius 11 + halbe Strichbreite 11 = füllt bis an den Ring (ab 0.10.0)
 };

@@ -76,8 +76,10 @@ export function istBesonders(art, id) {
 }
 
 // Eine seltene Karte ziehen: noch nicht gefundene oder nicht auf dem höchsten Level. null = keine mehr sinnvoll.
-export function selteneKarte(zustand, zufall = Math.random) {
+// stufe (ab 0.15.0): Seltenheit der Karte ('selten' oder 'sehrSelten').
+export function selteneKarte(zustand, zufall = Math.random, stufe = 'selten') {
   const topf = BESONDERE.filter((b) => {
+    if (b.seltenheit !== stufe) return false;
     const s = kartenStand(zustand, 'charakter', b.id);
     return !s || !s.hoechstes;
   }).map((b) => ({ art: 'charakter', id: b.id }));
@@ -86,10 +88,16 @@ export function selteneKarte(zustand, zufall = Math.random) {
 }
 
 // n Karten für eine Truhe: jede Karte ist mit selteneChance eine seltene, sonst eine normale Zufallskarte.
-export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random) {
+// sehrSelteneChance (ab 0.15.0, Silbertruhe): zuerst wird auf „Sehr Selten“ gewürfelt, dann auf „Selten“.
+export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random, sehrSelteneChance = 0) {
   const gezogen = [];
   for (let i = 0; i < n; i++) {
-    const selten = selteneChance > 0 && zufall() < selteneChance ? selteneKarte(zustand, zufall) : null;
+    let selten = null;
+    if (sehrSelteneChance > 0) {
+      const w = zufall();
+      if (w < sehrSelteneChance) selten = selteneKarte(zustand, zufall, 'sehrSelten');
+      else if (w < sehrSelteneChance + selteneChance) selten = selteneKarte(zustand, zufall);
+    } else if (selteneChance > 0 && zufall() < selteneChance) selten = selteneKarte(zustand, zufall);
     if (selten) gezogen.push(selten);
     else gezogen.push(...zufallsKarten(zustand, 1, zufall));
   }
@@ -116,6 +124,17 @@ function hatKarte(zustand, k) {
 export function zufallsKartenAusAllen(zustand, n, zufall = Math.random) {
   const alle = gewoehnlicheKarten();
   const offen = alle.filter((k) => !hatKarte(zustand, k) || !kartenStand(zustand, k.art, k.id).hoechstes);
+  const topf = offen.length ? offen : alle;
+  const gezogen = [];
+  for (let i = 0; i < n && topf.length; i++) gezogen.push(topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))]);
+  return gezogen;
+}
+
+// n zufällige seltene Karten aus allen (ab 0.15.0, Abraham): alle Karten der Seltenheit stufe, auch noch nicht
+// freigeschaltete. Karten auf dem höchsten Level nur, wenn alle anderen auch oben sind.
+export function selteneKartenAusAllen(zustand, n, zufall = Math.random, stufe = 'selten') {
+  const alle = BESONDERE.filter((b) => b.seltenheit === stufe).map((b) => ({ art: 'charakter', id: b.id }));
+  const offen = alle.filter((k) => !kartenStand(zustand, k.art, k.id)?.hoechstes);
   const topf = offen.length ? offen : alle;
   const gezogen = [];
   for (let i = 0; i < n && topf.length; i++) gezogen.push(topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))]);

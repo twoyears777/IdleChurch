@@ -47,6 +47,7 @@ export const ASSETS = {
     weg: 'assets/welt/weg.webp', // nahtlose Kachel für den Sandweg
     wolke: 'assets/welt/wolke.png',
     schmetterling: 'assets/welt/schmetterling.png',
+    karren: 'assets/welt/karren.webp', // Bibel-Karren auf dem Weg (ab 0.15.0), Cartoon-Stil, freigestellt
   },
   // Erfolge: ein Symbol pro Erfolg (id aus js/inhalte/erfolge.js) und eine Medaille pro Rang
   // (holz, bronze, silber, gold, holo – siehe MEDAILLEN in design/aussehen.js)

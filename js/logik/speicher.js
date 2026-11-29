@@ -45,7 +45,7 @@ function plaetzePruefen(lauf, ministries) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {} };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5 };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -64,6 +64,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.segen = zahl(dauerhaft.segen);
   dauerhaft.prestige = Math.floor(zahl(dauerhaft.prestige));
   dauerhaft.korbZuletzt = zahl(dauerhaft.korbZuletzt); // Kollekten-Korb (ab 0.8.0-2)
+  dauerhaft.karrenZuletzt = zahl(dauerhaft.karrenZuletzt); // Bibel-Karren (ab 0.15.0)
+  { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }
   // Segen nach Zeit (ab 0.9.0-6, König David): Start des laufenden Countdowns pro Charakter
   const altZeit = dauerhaft.zeitSegen && typeof dauerhaft.zeitSegen === 'object' ? dauerhaft.zeitSegen : {};
   dauerhaft.zeitSegen = {};

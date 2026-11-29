@@ -28,11 +28,11 @@ test('Daniel: seltene Karte ohne Ministry, im Charakter-Bereich, nicht aus norma
   assert.ok(BESONDERE.includes(daniel));
   assert.ok(!MITARBEITER.includes(daniel));
   assert.ok(ZEIT_SEGEN_CHARAKTERE.includes(daniel));
-  assert.deepEqual(ZEIT_KARTEN_CHARAKTERE, [daniel]);
+  assert.ok(ZEIT_KARTEN_CHARAKTERE.includes(daniel)); // ab 0.15.0 auch Abraham
   const z = neu();
   assert.ok(!sammelbareKarten(z).some((k) => k.id === 'daniel'));
   // kommt als seltene Karte aus Truhen
-  assert.ok(['maria', 'david', 'daniel'].includes(selteneKarte(z, () => 0.99).id));
+  assert.ok(['maria', 'david', 'daniel', 'lazarus'].includes(selteneKarte(z, () => 0.99).id)); // ab 0.15.0 auch Lazarus
 });
 
 test('Daniel: Lv. 1 = 1 Karte pro Stunde, mit jedem Level weniger Zeit oder mehr Karten', () => {
