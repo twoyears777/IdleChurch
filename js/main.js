@@ -298,7 +298,8 @@ window.addEventListener('pagehide', sichern);
 
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
-updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); });
+updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
+  (version) => hinweisZeigen(ebene, SYMBOLE.level, TEXTE.update.titel, TEXTE.update.text(version), null, 'toast-update')); // ab 0.19.3
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {

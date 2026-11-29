@@ -14,6 +14,11 @@ const uhrText = (sek) => {
 };
 
 export const TEXTE = {
+  // Meldung nach einem automatischen Update (ab 0.19.3, Wunsch Lukas)
+  update: {
+    titel: 'Update installiert!',
+    text: (version) => `Neu: Version ${version.replace(/-\d+$/, '')}`, // „0.19.3-1“ → „0.19.3“
+  },
   // Quest mit Quest-Truhe über der unteren Leiste (ab 0.19.0). Titel von Lukas.
   quests: {
     titel: {

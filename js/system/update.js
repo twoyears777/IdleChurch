@@ -6,6 +6,16 @@
 // Keine Texte, kein Design. In der Vorschau läuft das Spiel einfach normal.
 
 const VERSIONS_DATEI = 'version.json';
+// Ab 0.19.3 (Lukas: alle sollen eine Update-Benachrichtigung bekommen):
+//  - GESEHEN merkt sich auf dem Gerät, welche Version zuletzt lief. Läuft eine neuere (nach dem automatischen
+//    Neuladen), meldet updatesEinrichten das über beiNeuerVersion(version) – aber nur, wenn es schon einen
+//    Spielstand gab (neue Spieler bekommen keine Update-Meldung beim ersten Start).
+//  - Läuft die App lange im Vordergrund, wird zusätzlich alle PRUEF_ABSTAND_MS nach einem Update gefragt.
+const GESEHEN = 'idlechurch_version_gesehen';
+const PRUEF_ABSTAND_MS = 5 * 60 * 1000;
+// Vor main.js ausgewertet (Module laufen vor dem Code, der sie importiert): gab es schon einen Spielstand?
+const hatteSpielstand = (() => { try { return !!localStorage.getItem('idlechurch_dauerhaft'); } catch { return false; } })();
+let meldeNeu = null;
 let geladeneVersion = null;
 let pruefungLaeuft = false;
 let neueVersionBereit = false; // geladen, aber die App war gerade weg: beim nächsten Zurückholen neu laden
@@ -49,13 +59,27 @@ async function pruefen(vorNeuladen) {
     if (neueVersionBereit && !document.hidden) {
       vorNeuladen();
       location.reload();
+      return;
     }
+    if (!neueVersionBereit) await gesehenPruefen();
   } finally {
     pruefungLaeuft = false;
   }
 }
 
-export async function updatesEinrichten(vorNeuladen) {
+// Läuft die aktuelle Version zum ersten Mal auf diesem Gerät? Dann einmal melden und merken.
+async function gesehenPruefen() {
+  const v = await versionHolen();
+  if (!v) return; // offline: beim nächsten Mal
+  let alt = null;
+  try { alt = localStorage.getItem(GESEHEN); } catch { return; }
+  if (alt === v) return;
+  try { localStorage.setItem(GESEHEN, v); } catch { /* egal */ }
+  if ((alt || hatteSpielstand) && meldeNeu) meldeNeu(v);
+}
+
+export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null) {
+  meldeNeu = beiNeuerVersion;
   try {
     if ('serviceWorker' in navigator && window.isSecureContext) {
       await navigator.serviceWorker.register('sw.js');
@@ -73,4 +97,5 @@ export async function updatesEinrichten(vorNeuladen) {
     if (!document.hidden) pruefen(vorNeuladen);
   });
   pruefen(vorNeuladen);
+  setInterval(() => { if (!document.hidden) pruefen(vorNeuladen); }, PRUEF_ABSTAND_MS); // ab 0.19.3
 }
