@@ -13,6 +13,7 @@ import { ertrag, alleFaktor, ertragGesamtProSekunde, spendenProSekunde, prestige
 import { sammelbareKarten, zufallsKarten, truhenKarten, kartenStand, selteneKarte } from '../js/logik/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from '../js/logik/truhen.js';
 import * as TRUHEN_MODUL from '../js/inhalte/truhen.js';
+const prestigeBereit = (z) => { z.lauf.ministries[z.lauf.plaetze[z.lauf.plaetze.length - 1]].stufe = REGELN.prestigeAbStufe; }; // ab 0.11.0
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const bibel = aufPlatz(MINISTRIES[0], 1);
@@ -59,7 +60,8 @@ test('Maria kommt nicht aus normalen Ziehungen (Holztruhe, Korb mit Pech, Presti
   korbAbholen(z, Date.now(), () => 0.5); // über der 1-%-Chance: keine seltene Karte
   assert.equal(z.dauerhaft.mitarbeiter.maria, undefined);
   z.lauf.spenden = 1e15;
-  prestige(z, MINISTRIES, () => 0);
+  prestigeBereit(z);
+  assert.ok(prestige(z, MINISTRIES, () => 0));
   assert.equal(z.dauerhaft.mitarbeiter.maria, undefined);
 });
 
@@ -115,7 +117,8 @@ test('Spielstand: Maria bleibt nach Speichern/Laden und Prestige erhalten', () =
   ergaenzen(l, d, MINISTRIES);
   assert.deepEqual(d.mitarbeiter.maria, { level: 2, anzahl: 3 });
   z.lauf.spenden = 1e15;
-  prestige(z, MINISTRIES, () => 0.3);
+  prestigeBereit(z);
+  assert.ok(prestige(z, MINISTRIES, () => 0.3));
   assert.equal(z.dauerhaft.mitarbeiter.maria.level, 2);
 });
 

@@ -14,7 +14,7 @@ import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
 import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, geschwindigkeit, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
 import { ertrag, ertragSek, gesamtFaktor, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
-  kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
+  kannPrestige, prestigeFortschritt, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
@@ -240,10 +240,11 @@ export function prestigeOeffnen(ebene, zustand, aktionen) {
 function prestigeHtml(zustand) {
   const T = TEXTE.prestige;
   const geht = kannPrestige(zustand);
+  const f = prestigeFortschritt(zustand);
   const knopf = geht
     ? `<button class="segen-knopf prestige-knopf" data-prestige>${esc(T.knopf)}</button>`
-    : `<div class="zeile"><div class="z-text"><b>${esc(T.abKontostand)}</b></div>
-        <span class="sz-wert">${SYMBOLE.spenden} ${zahl(prestigeSchwelle(zustand))}</span></div>`;
+    : `<div class="zeile"><div class="z-text"><b>${esc(T.bedingung(f.platz, f.ziel))}</b></div>
+        <span class="sz-wert">${zahl(Math.min(f.stufe, f.ziel))}/${zahl(f.ziel)}</span></div>`;
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>

@@ -12,7 +12,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, me
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
   karteAufsteigen, mitarbeiterAufsteigen, mitarbeiterLevel, meldungZeigen, spendenProSekunde, ertragGesamtProSekunde,
-  kannPrestige, prestige, prestigeSegen, prestigeSchwelle,
+  kannPrestige, prestige, prestigeSegen, prestigeFortschritt,
   karteVerbesserbar, mitarbeiterVerbesserbar, etwasVerbesserbar,
 } from '../js/logik/spiel.js';
 import { kartenStand, zufallsKarten, kartenGeben, sammelbareKarten, kartenFuerLevel, kartenSumme } from '../js/logik/karten.js';
@@ -29,6 +29,7 @@ const neu = () => {
   return z;
 };
 const A = (z) => aktiveMinistries(z);
+const prestigeBereit = (z) => { z.lauf.ministries[z.lauf.plaetze[z.lauf.plaetze.length - 1]].stufe = REGELN.prestigeAbStufe; }; // ab 0.11.0
 const speicherAttrappe = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 
 test('Zahlen mit Kürzeln', () => {
@@ -462,14 +463,19 @@ test('Spenden-Übersicht: nur automatisierte Ministries, größter Ertrag zuerst
   assert.ok(Math.abs(r.liste.reduce((s, e) => s + e.anteil, 0) - 1) < 1e-9, 'Anteile ergeben 100 %');
 });
 
-test('Prestige: erst ab einem Kontostand über den Baukosten von Platz 7', () => {
+test('Prestige (ab 0.11.0): erst, wenn das Ministry auf Platz 7 Stufe 10 hat', () => {
   const z = neu();
-  assert.equal(prestigeSchwelle(z), PLAETZE[6].freischaltKosten);
-  z.lauf.spenden = PLAETZE[6].freischaltKosten;
-  assert.equal(kannPrestige(z), false, 'genau gleich reicht nicht');
+  const letzter = z.lauf.plaetze[z.lauf.plaetze.length - 1];
+  assert.deepEqual(prestigeFortschritt(z), { platz: PLAETZE.length, stufe: 0, ziel: REGELN.prestigeAbStufe });
+  z.lauf.spenden = 1e15; // Geld allein reicht nicht mehr
+  assert.equal(kannPrestige(z), false, 'nur Kontostand reicht nicht');
   assert.equal(prestige(z, MINISTRIES), null);
-  z.lauf.spenden += 1;
+  z.lauf.ministries[letzter].stufe = REGELN.prestigeAbStufe - 1;
+  assert.equal(kannPrestige(z), false, 'Stufe 9 reicht nicht');
+  z.lauf.ministries[letzter].stufe = REGELN.prestigeAbStufe;
   assert.equal(kannPrestige(z), true);
+  z.lauf.spenden = 0;
+  assert.equal(kannPrestige(z), true, 'Kontostand egal');
 });
 
 test('Prestige: Spenden, Stufen und AUTO weg; Segen, Karten, Mitarbeiter bleiben; Segen 6, 7, 8 …', () => {
@@ -480,6 +486,7 @@ test('Prestige: Spenden, Stufen und AUTO weg; Segen, Karten, Mitarbeiter bleiben
   z.dauerhaft.karten.bibel.level = 4;
   z.dauerhaft.mitarbeiter.hanna.level = 5;
   z.lauf.spenden = 1e12;
+  prestigeBereit(z);
   assert.equal(prestigeSegen(z), 6);
   const r = prestige(z, MINISTRIES);
   assert.equal(r.segen, 6);
@@ -500,6 +507,7 @@ test('Prestige: Spenden, Stufen und AUTO weg; Segen, Karten, Mitarbeiter bleiben
   assert.equal(z.dauerhaft.mitarbeiter.johann.level, 1);
   assert.equal(prestigeSegen(z), 7);
   z.lauf.spenden = 1e12;
+  prestigeBereit(z);
   assert.equal(prestige(z, MINISTRIES).segen, 7);
   assert.equal(prestigeSegen(z), 8);
 });
@@ -508,7 +516,8 @@ test('Prestige-Zähler und Plätze werden gespeichert', () => {
   const s = speicherAttrappe();
   const z = neu();
   z.lauf.spenden = 1e12;
-  prestige(z, MINISTRIES);
+  prestigeBereit(z);
+  assert.ok(prestige(z, MINISTRIES));
   speichern(z, 1000, s);
   const g = laden(MINISTRIES, s);
   assert.equal(g.dauerhaft.prestige, 1);

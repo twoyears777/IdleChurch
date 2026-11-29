@@ -166,7 +166,8 @@ export const TEXTE = {
     bleibt: 'Bleibt',
     bleibtWas: 'Segen, Karten, Karten-Level und Mitarbeiter',
     knopf: 'Prestige!',
-    abKontostand: 'Möglich ab einem Kontostand von',
+    // ab 0.11.0, Wortlaut Lukas (29.11.2026); platz = höchster Platz, stufe = nötige Stufe
+    bedingung: (platz, stufe) => `Benötigt das ${platz}. Ministry auf Stufe ${stufe}`,
     schliessen: 'Schließen',
   },
 

@@ -236,14 +236,18 @@ export function etwasVerbesserbar(zustand, ministries, mitarbeiter) {
 }
 
 // ---------- Prestige ----------
-// Geht, sobald der Kontostand höher ist als die Baukosten des höchsten Platzes.
-export function prestigeSchwelle(zustand) {
+// Ab 0.11.0: geht, sobald das Ministry auf dem höchsten Platz REGELN.prestigeAbStufe erreicht hat.
+// Gibt Platz-Nummer, aktuelle Stufe dort (0 = noch nicht gebaut) und Ziel-Stufe zurück.
+export function prestigeFortschritt(zustand) {
   const aktive = aktiveMinistries(zustand);
-  return aktive.length ? aktive[aktive.length - 1].freischaltKosten : Infinity;
+  const letzter = aktive[aktive.length - 1];
+  const l = letzter && zustand.lauf.ministries[letzter.id];
+  return { platz: aktive.length, stufe: l ? l.stufe : 0, ziel: REGELN.prestigeAbStufe };
 }
 
 export function kannPrestige(zustand) {
-  return zustand.lauf.spenden > prestigeSchwelle(zustand);
+  const f = prestigeFortschritt(zustand);
+  return f.platz > 0 && f.stufe >= f.ziel;
 }
 
 // Segen für das nächste Prestige: 5 + 1 je Prestige (das erste gibt 6).

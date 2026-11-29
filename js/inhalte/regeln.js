@@ -33,8 +33,10 @@ export const REGELN = {
   // Chance pro Bonus auf 1 Karte des Ministrys, das den Bonus erreicht (Vorschlag Claude: 25 %).
   bonusKarteChance: 0.25,
 
-  // Prestige: geht, sobald man mehr Spenden auf dem Konto hat, als das Bauen des
-  // höchsten Platzes kostet. Spenden, Stufen und AUTO werden zurückgesetzt, danach werden
+  // Prestige: geht, sobald das Ministry auf dem höchsten Platz (Platz 7) diese Stufe erreicht hat
+  // (ab 0.11.0, Entscheidung Lukas, 29.11.2026; vorher: Kontostand über den Baukosten von Platz 7).
+  prestigeAbStufe: 10,
+  // Spenden, Stufen und AUTO werden zurückgesetzt, danach werden
   // die Ministries neu gezogen. Segen pro Prestige = segenGrund + segenProPrestige × (Nummer
   // dieses Prestiges), also 6, 7, 8 … (Entscheidung Lukas, 28.11.2026).
   prestigeSegenGrund: 5,
