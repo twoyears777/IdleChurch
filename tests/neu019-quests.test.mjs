@@ -112,3 +112,27 @@ test('Kaputte Quest im Spielstand wird ersetzt', () => {
   assert.equal(questSichern(z), true);
   assert.ok(QUESTS.some((q) => q.art === z.lauf.quest.art));
 });
+
+// ---------- 0.19.2: Filter in der Kartenübersicht ----------
+import { ansichtPruefen, filterUmschalten, charakterAufFeld, neueAnsicht } from '../js/logik/sammlung.js';
+import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
+
+test('0.19.2: Filter Verbesserbar/Aktuell live schalten, werden gemerkt und geprüft', () => {
+  let a = neueAnsicht();
+  assert.deepEqual(a.filter, { verbesserbar: false, live: false });
+  a = filterUmschalten(a, 'live');
+  assert.equal(a.filter.live, true);
+  assert.deepEqual(ansichtPruefen(JSON.parse(JSON.stringify(a))).filter, { verbesserbar: false, live: true });
+  assert.deepEqual(ansichtPruefen({ filter: { live: 'ja' } }).filter, { verbesserbar: false, live: false });
+});
+
+test('0.19.2: Charaktere auf dem Feld', () => {
+  const c = (id) => ALLE_CHARAKTERE.find((x) => x.id === id);
+  const lazarus = c('lazarus'), maria = c('maria');
+  const mitMinistry = ALLE_CHARAKTERE.find((x) => x.ministry);
+  assert.equal(charakterAufFeld(mitMinistry, [mitMinistry.ministry]), true);
+  assert.equal(charakterAufFeld(mitMinistry, []), false);
+  assert.equal(charakterAufFeld(lazarus, ['lobpreis']), true);
+  assert.equal(charakterAufFeld(lazarus, ['bibel']), false);
+  assert.equal(charakterAufFeld(maria, []), true);
+});

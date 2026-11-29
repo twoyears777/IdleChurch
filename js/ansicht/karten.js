@@ -14,12 +14,12 @@ import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
 import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, geschwindigkeit, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
 import { ertrag, ertragSek, gesamtFaktor, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
-  kannPrestige, prestigeFortschritt, prestigeSegen } from '../logik/spiel.js';
+  kannPrestige, prestigeFortschritt, prestigeSegen, karteVerbesserbar, mitarbeiterVerbesserbar } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
-import { ansichtLaden, ansichtSpeichern, sortierungWaehlen, kategorieUmschalten, kartenSortieren, SORTIERUNGEN } from '../logik/sammlung.js';
+import { ansichtLaden, ansichtSpeichern, sortierungWaehlen, kategorieUmschalten, kartenSortieren, SORTIERUNGEN, FILTER, filterUmschalten, charakterAufFeld } from '../logik/sammlung.js';
 
 let sammlungAnsicht = null; // Sortierung und Auf/Zu der Kartenübersicht (ab 0.10.0-8), beim ersten Öffnen geladen
 let letzterZustand = null;  // damit Sortieren/Zuklappen sofort neu zeichnen kann
@@ -97,6 +97,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
     const so = e.target.closest('[data-sortieren]');
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(sammlungAnsicht, so.dataset.sortieren));
+    const fi = e.target.closest('[data-filter]');
+    if (fi) return sammlungAnsichtAendern(filterUmschalten(sammlungAnsicht, fi.dataset.filter));
     const kl = e.target.closest('[data-klappen]');
     if (kl) return sammlungAnsichtAendern(kategorieUmschalten(sammlungAnsicht, kl.dataset.klappen));
     const mk = e.target.closest('[data-karte-ministry]');
@@ -471,7 +473,13 @@ function sortierLeiste(ansicht) {
     const label = aktiv ? `${T.sortierung[s]}, ${T.richtung[ansicht.richtung]}` : T.sortierung[s];
     return `<button class="sort-knopf ${aktiv ? 'aktiv' : ''}" data-sortieren="${s}" aria-pressed="${aktiv}" aria-label="${esc(label)}">${esc(T.sortierung[s])}${pfeil}</button>`;
   }).join('');
-  return `<div class="sortier-leiste"><span class="sort-titel">${esc(T.sortieren)}</span>${knoepfe}</div>`;
+  // Filter (ab 0.19.2): einzeln an/aus, aktiv gelb wie die Sortierung
+  const filter = FILTER.map((f) => {
+    const an = ansicht.filter[f];
+    return `<button class="sort-knopf ${an ? 'aktiv' : ''}" data-filter="${f}" aria-pressed="${an}">${esc(T.filter[f])}</button>`;
+  }).join('');
+  return `<div class="sortier-leiste"><span class="sort-titel">${esc(T.sortieren)}</span>${knoepfe}</div>
+    <div class="sortier-leiste"><span class="sort-titel">${esc(T.filtern)}</span>${filter}</div>`;
 }
 
 // Eine Kategorie: Überschrift zum Auf-/Zuklappen, darunter die sortierten Karten
@@ -486,13 +494,18 @@ function sammlungHtml(zustand) {
   const T = TEXTE.sammlung;
   if (!sammlungAnsicht) sammlungAnsicht = ansichtLaden();
   const a = sammlungAnsicht;
+  const aktiveIds = zustand.lauf.plaetze || []; // ab 0.19.2: Filter „Aktuell live“
   // Karten, die man noch nicht hat, erscheinen gar nicht (ab 0.10.0); der Zähler zeigt weiter frei/gesamt
   const ministries = kartenSortieren(MINISTRIES
     .map((m, i) => ({ m, nr: i + 1, level: zustand.dauerhaft.karten[m.id]?.level || 1, seltenheit: m.seltenheit }))
-    .filter((e) => ministryKarteFrei(zustand, e.m.id)), a.sortierung, a.richtung);
+    .filter((e) => ministryKarteFrei(zustand, e.m.id))
+    .filter((e) => !a.filter.verbesserbar || karteVerbesserbar(zustand, e.m))
+    .filter((e) => !a.filter.live || aktiveIds.includes(e.m.id)), a.sortierung, a.richtung);
   const leute = kartenSortieren(ALLE_CHARAKTERE
     .map((ma, i) => ({ ma, nr: i + 1, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit }))
-    .filter((e) => zustand.dauerhaft.mitarbeiter[e.ma.id]), a.sortierung, a.richtung);
+    .filter((e) => zustand.dauerhaft.mitarbeiter[e.ma.id])
+    .filter((e) => !a.filter.verbesserbar || mitarbeiterVerbesserbar(zustand, e.ma.id))
+    .filter((e) => !a.filter.live || charakterAufFeld(e.ma, aktiveIds)), a.sortierung, a.richtung);
   const mKarten = ministries.map((e) => ministryMini(zustand, e.m)).join('');
   const cKarten = leute.map((e) => charakterMini(zustand, e.ma)).join('');
   return `

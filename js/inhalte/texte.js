@@ -193,6 +193,8 @@ export const TEXTE = {
     sortieren: 'Sortieren',
     sortierung: { level: 'Level', seltenheit: 'Seltenheit', nummer: 'Nummer' },
     richtung: { auf: 'aufsteigend', ab: 'absteigend' }, // für Vorlese-Hilfen am Sortier-Knopf
+    filtern: 'Filter', // ab 0.19.2 (Wunsch Lukas)
+    filter: { verbesserbar: 'Verbesserbar', live: 'Aktuell live' },
     aufklappen: 'Aufklappen',
     zuklappen: 'Zuklappen',
     anzahl: (frei, gesamt) => `${frei}/${gesamt}`,

@@ -9,13 +9,18 @@ const SCHLUESSEL = 'idlechurch_ansicht';
 
 export const SORTIERUNGEN = ['level', 'seltenheit', 'nummer'];
 export const KATEGORIEN = ['ministry', 'charakter'];
+// Filter (ab 0.19.2, Wunsch Lukas): einzeln an/aus, kombinierbar.
+//  verbesserbar = nur Karten mit genug Karten fürs nächste Level
+//  live         = nur was gerade auf dem Feld ist: die 7 Ministries des Durchlaufs und ihre Charaktere
+export const FILTER = ['verbesserbar', 'live'];
 
 // Richtung, mit der eine Sortierung beim ersten Antippen startet (Vorschlag Claude):
 // höchstes Level bzw. seltenste Karte zuerst, Nummer aufsteigend. Nochmal antippen dreht um.
 const START_RICHTUNG = { level: 'ab', seltenheit: 'ab', nummer: 'auf' };
 
 export function neueAnsicht() {
-  return { sortierung: 'nummer', richtung: START_RICHTUNG.nummer, zu: { ministry: false, charakter: false } };
+  return { sortierung: 'nummer', richtung: START_RICHTUNG.nummer, zu: { ministry: false, charakter: false },
+    filter: { verbesserbar: false, live: false } };
 }
 
 // Ungültiges oder Fehlendes wird durch die Grundeinstellung ersetzt
@@ -27,6 +32,7 @@ export function ansichtPruefen(roh) {
     a.richtung = roh.richtung === 'auf' || roh.richtung === 'ab' ? roh.richtung : START_RICHTUNG[roh.sortierung];
   }
   if (roh.zu && typeof roh.zu === 'object') for (const k of KATEGORIEN) a.zu[k] = roh.zu[k] === true;
+  if (roh.filter && typeof roh.filter === 'object') for (const f of FILTER) a.filter[f] = roh.filter[f] === true;
   return a;
 }
 
@@ -57,6 +63,19 @@ export function sortierungWaehlen(ansicht, sortierung) {
 export function kategorieUmschalten(ansicht, kategorie) {
   if (!KATEGORIEN.includes(kategorie)) return ansicht;
   return { ...ansicht, zu: { ...ansicht.zu, [kategorie]: !ansicht.zu[kategorie] } };
+}
+
+export function filterUmschalten(ansicht, filter) {
+  if (!FILTER.includes(filter)) return ansicht;
+  return { ...ansicht, filter: { ...ansicht.filter, [filter]: !ansicht.filter[filter] } };
+}
+
+// Steht ein Charakter gerade auf dem Feld? (ab 0.19.2)
+// Charaktere eines Ministrys bzw. Gäste (stehtBei, z. B. Lazarus, Zachäus) nur, wenn ihr Ministry im Durchlauf ist;
+// Charaktere ohne Ministry (Maria, David, Daniel, Abraham, Timotheus) stehen immer im Charakter-Bereich (Annahme Claude).
+export function charakterAufFeld(charakter, aktiveIds) {
+  const bei = charakter.ministry || charakter.stehtBei;
+  return bei ? aktiveIds.includes(bei) : true;
 }
 
 function seltenheitRang(stufe) {
