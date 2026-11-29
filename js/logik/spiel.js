@@ -4,7 +4,7 @@ import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
 import { ziehen, anzahlPlaetze, aktiveMinistries } from './plaetze.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
@@ -39,12 +39,12 @@ export function alleFaktor(zustand) {
 // Ertrag pro Sekunde eines Ministrys auf einer Stufe, mit allen Boni
 export function ertragSek(zustand, ministry, stufe) {
   return ertragProSekunde(ministry, stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
-    * alleFaktor(zustand);
+    * alleFaktor(zustand) * platzFaktor(ministry.nr);
 }
 
 // Gesamtbonus eines Ministrys (ab 0.8.0-5): Faktor, wie viel die Karte insgesamt bringt
 // (Boni, Karten-Level, Charakter-Karte und besondere Charaktere wie Maria).
-// Spenden pro Durchlauf = Grundertrag × Stufe × gesamtFaktor.
+// Ohne Platz-Bonus (ab 0.9.0-5): der steht in der Spenden-Übersicht, nicht auf der Karte.
 export function gesamtFaktor(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
   return ertragFaktor(ministry, stufe ?? (l ? l.stufe : 0), zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
@@ -58,7 +58,7 @@ export function dauer(zustand, ministry) {
 export function ertrag(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
   return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
-    * alleFaktor(zustand);
+    * alleFaktor(zustand) * platzFaktor(ministry.nr);
 }
 
 // Spenden pro Sekunde je automatisiertem Ministry, größter Ertrag zuerst.

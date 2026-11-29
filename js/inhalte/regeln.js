@@ -8,6 +8,10 @@ export const REGELN = {
   bonusAbstandDanach: 50,
   bonusFaktor: 2,
 
+  // Platz-Bonus (ab 0.9.0-5, Wunsch Lukas): je weiter hinten ein Ministry steht, desto mehr
+  // Spenden bringt es. Platz 1 ×1, jeder weitere Platz +0,25 (Platz 7 ×2,5).
+  platzBonusProPlatz: 0.25,
+
   // So viel Segen gibt jeder erreichte Bonus.
   segenProBonus: 1,
 

@@ -37,7 +37,6 @@ export const TEXTE = {
   },
 
   karte: {
-    ministryNr: (nr, gesamt) => `Platz ${nr} von ${gesamt}`,
     spendenProDurchlauf: 'Spenden pro Durchlauf',
     gesamtbonus: (x) => `×${x}`, // Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5)
     geschwindigkeit: 'Geschwindigkeit', // ab 0.7.0 statt „Dauer eines Durchlaufs“ (Lukas, 28.11.2026)
@@ -118,6 +117,7 @@ export const TEXTE = {
     titel: 'Spenden pro Sekunde',
     gesamt: 'Zusammen',
     stufe: (n) => `Stufe ${n}`,
+    platzBonus: (x) => `Platz-Bonus ×${x}`, // ab 0.9.0-5
     anteil: (prozent) => `${prozent} %`,
     leer: 'Noch kein Ministry automatisiert',
     schliessen: 'Schließen',

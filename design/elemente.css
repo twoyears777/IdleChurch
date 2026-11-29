@@ -200,6 +200,7 @@ button.waehrung:active { transform: translateY(2px); }
 .spenden-zeile { width: 100%; text-align: left; font: inherit; color: inherit; }
 .spenden-zeile .z-text { flex: 1; min-width: 0; }
 .spenden-zeile .balken { margin-top: 4px; height: 8px; }
+.spenden-zeile .sz-platz { display: block; } /* Platz-Bonus (ab 0.9.0-5) */
 .spenden-zeile .balken > div { background: var(--farbe); }
 .sz-wert { font-weight: var(--gewicht); font-size: 15px; white-space: nowrap; min-width: 96px; text-align: right; }
 

@@ -12,7 +12,7 @@ import { kartenStand, kartenSumme } from '../logik/karten.js';
 import { alleErfolgStaende, erfolgStand, erfolgStufen, erfolgFuer } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
-import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, geschwindigkeit, alleMinistriesFaktor } from '../logik/formeln.js';
+import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, geschwindigkeit, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
 import { ertrag, ertragSek, gesamtFaktor, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
   kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
@@ -263,6 +263,7 @@ function spendenHtml(zustand) {
     return `<button class="zeile spenden-zeile" style="--farbe:${a.dach}" data-karte-ministry="${esc(e.ministry.id)}">
       <span class="z-symbol">${a.symbol}</span>
       <div class="z-text"><b>${esc(e.ministry.name)}</b><span>${esc(T.stufe(e.stufe))} · ${esc(T.anteil(prozent))}</span>
+        <span class="sz-platz">${esc(T.platzBonus(faktorKurz(platzFaktor(e.ministry.nr))))}</span>
         <div class="balken"><div style="width:${prozent}%"></div></div></div>
       <span class="sz-wert">${SYMBOLE.spenden} ${esc(TEXTE.proSekunde(zahl(e.proSek)))}</span></button>`;
   }).join('');
@@ -450,10 +451,13 @@ function ministryHtml(m, zustand) {
   effekte += effekt(SYMBOLE.karten, TEXTE.tcg.kartenBonus, boniTeile.length ? boniTeile.join(' · ') : TEXTE.tcg.keinKartenBonus, '');
   const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
   // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Ministry ·“
-  const artText = mitRahmen ? '' : `${esc(TEXTE.tcg.ministry)} · `;
-  const typ = imLauf
-    ? `${artText}${esc(T.ministryNr(m.nr, anzahlPlaetze()))}${l.stufe > 0 ? '' : ` · ${esc(TEXTE.welt.nochNichtGebaut)}`}`
-    : `${artText}${esc(T.nichtImLauf)}`;
+  // Ab 0.9.0-5 ohne Platz auf der Karte (Wunsch Lukas): der Platz-Bonus steht in der Spenden-Übersicht.
+  const typTeile = mitRahmen ? [] : [esc(TEXTE.tcg.ministry)];
+  if (!imLauf) typTeile.push(esc(T.nichtImLauf));
+  else if (!(l.stufe > 0)) typTeile.push(esc(TEXTE.welt.nochNichtGebaut));
+  // Das Band im Kartenrahmen soll nicht leer bleiben: dann steht dort „Ministry“
+  if (!typTeile.length) typTeile.push(esc(TEXTE.tcg.ministry));
+  const typ = typTeile.join(' · ');
   const karte = tcgKarte({
     art: TEXTE.tcg.ministry, klasse: 'tcg-ministry', name: m.name, level: kLevel,
     bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true)) : gebaeudeSvg(a, true), typ, effekte,

@@ -454,8 +454,10 @@ test('Spenden-Übersicht: nur automatisierte Ministries, größter Ertrag zuerst
   r = spendenProSekunde(z, A(z));
   assert.equal(r.liste.length, 2);
   assert.ok(r.liste[0].proSek >= r.liste[1].proSek, 'sortiert');
-  const b = ertragProSekunde(bibel, 1, z.dauerhaft.karten.bibel, mitarbeiterLevel(z, 'bibel'));
-  const o = ertragProSekunde(orgel, 1, z.dauerhaft.karten.orgel, mitarbeiterLevel(z, 'orgel'));
+  // ab 0.9.0-5 mit Platz-Bonus
+  const pf = (nr) => 1 + REGELN.platzBonusProPlatz * (nr - 1);
+  const b = ertragProSekunde(bibel, 1, z.dauerhaft.karten.bibel, mitarbeiterLevel(z, 'bibel')) * pf(bibel.nr);
+  const o = ertragProSekunde(orgel, 1, z.dauerhaft.karten.orgel, mitarbeiterLevel(z, 'orgel')) * pf(orgel.nr);
   assert.ok(Math.abs(r.summe - (b + o)) < 1e-9);
   assert.ok(Math.abs(r.liste.reduce((s, e) => s + e.anteil, 0) - 1) < 1e-9, 'Anteile ergeben 100 %');
 });
@@ -726,4 +728,20 @@ test('Bilder in design/assets.js: vorhandene Pfade gibt es wirklich', async () =
     assert.ok(existsSync(wurzel + ASSETS.ministry(m.id).hintergrund), m.id);
   }
   for (const ma of MITARBEITER) assert.ok(existsSync(wurzel + ASSETS.mitarbeiter(ma.id)), ma.id);
+});
+
+test('Platz-Bonus (0.9.0-5): je weiter hinten, desto mehr Spenden; Gesamtbonus auf der Karte ohne Platz', async () => {
+  const { platzFaktor } = await import('../js/logik/formeln.js');
+  const { ertrag, gesamtFaktor } = await import('../js/logik/spiel.js');
+  assert.equal(platzFaktor(1), 1);
+  assert.equal(platzFaktor(4), 1.75);
+  assert.equal(platzFaktor(7), 2.5);
+  assert.equal(platzFaktor(undefined), 1);
+  const m = MINISTRIES[0];
+  const zustand = { lauf: { ministries: { [m.id]: { stufe: 5 } } }, dauerhaft: { karten: { [m.id]: { level: 1 } }, mitarbeiter: {} } };
+  const vorne = aufPlatz(m, 1), hinten = aufPlatz(m, 7);
+  const ohne = ertragProDurchlauf(hinten, 5, { level: 1 }, 0);
+  assert.equal(ertrag(zustand, hinten), ohne * 2.5);
+  assert.equal(ertrag(zustand, vorne), ertragProDurchlauf(vorne, 5, { level: 1 }, 0));
+  assert.equal(gesamtFaktor(zustand, hinten), gesamtFaktor(zustand, vorne));
 });

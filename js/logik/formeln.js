@@ -64,6 +64,13 @@ export function alleMinistriesFaktor(wirkung, level) {
   return Math.round((wirkung.start + wirkung.proLevel * (level - 1)) * 100) / 100;
 }
 
+// ---------- Platz-Bonus (ab 0.9.0-5) ----------
+// Faktor auf den Ertrag nach dem Platz im Lauf (nr ab 1). Ohne Platz = 1.
+export function platzFaktor(nr) {
+  if (!nr || nr < 1) return 1;
+  return Math.round((1 + REGELN.platzBonusProPlatz * (nr - 1)) * 100) / 100;
+}
+
 // ---------- Ministry-Karten-Level (bleiben bei Prestige) ----------
 // kartenLevel 1 = Grundwert, jedes weitere Level aus ministry.karte.level
 export function kartenBoni(ministry, kartenLevel) {
