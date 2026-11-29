@@ -11,6 +11,10 @@ export const ASSETS = {
     erfolge: 'assets/ui/leiste-erfolge.webp',
     einstellungen: 'assets/ui/leiste-einstellungen.webp',
   },
+  // Währungs-Symbole (ab 0.10.0-5): ersetzen das Emoji überall, wo die Währung angezeigt wird
+  symbole: {
+    segen: 'assets/ui/segen.webp', // goldener Tropfen (Canva, Aquarell)
+  },
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     symbol: `assets/ministries/${id}/symbol.png`,

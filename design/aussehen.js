@@ -150,7 +150,7 @@ export function truheBild(id) {
 // Symbole für Oberfläche und Karte
 export const SYMBOLE = {
   spenden: '🪙',
-  segen: '✨',
+  segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
   prestige: '🕊️',
   zuruecksetzen: '🔄',
   karten: bild(ASSETS.leiste.karten, '🃏'),
