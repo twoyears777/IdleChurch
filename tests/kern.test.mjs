@@ -327,7 +327,7 @@ test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag
 });
 
 test('Kollekten-Korb: einmal pro Stunde gratis, 3 Karten und 1–3 Segen, sammelt sich nicht an', () => {
-  assert.deepEqual(KOLLEKTEN_KORB, { id: 'korb', abstandMinuten: 60, karten: 3, segenMin: 1, segenMax: 3 });
+  assert.deepEqual(KOLLEKTEN_KORB, { id: 'korb', abstandMinuten: 60, karten: 3, segenMin: 1, segenMax: 3, selteneChance: 0.01 });
   const z = neu();
   const t0 = 1_800_000_000_000;
   assert.equal(korbWartezeit(z, t0), 0, 'noch nie abgeholt: sofort bereit');

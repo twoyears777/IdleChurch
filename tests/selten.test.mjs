@@ -12,6 +12,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { ertrag, alleFaktor, ertragGesamtProSekunde, spendenProSekunde, prestige, etwasVerbesserbar } from '../js/logik/spiel.js';
 import { sammelbareKarten, zufallsKarten, truhenKarten, kartenStand, selteneKarte } from '../js/logik/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from '../js/logik/truhen.js';
+import * as TRUHEN_MODUL from '../js/inhalte/truhen.js';
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const bibel = aufPlatz(MINISTRIES[0], 1);
@@ -49,13 +50,13 @@ test('Maria-Faktor: Lv. 1 ×1,3, +0,1 pro Level, Lv. 10 ×2,2', () => {
   assert.equal(alleMinistriesFaktor(w, 0), 1);
 });
 
-test('Maria kommt nicht aus normalen Ziehungen (Holztruhe, Korb, Prestige)', () => {
+test('Maria kommt nicht aus normalen Ziehungen (Holztruhe, Korb mit Pech, Prestige)', () => {
   const z = neu();
   z.dauerhaft.segen = 1000;
   assert.ok(!sammelbareKarten(z).some((k) => k.id === 'maria'));
   for (let i = 0; i < 50; i++) assert.ok(!zufallsKarten(z, 10).some((k) => k.id === 'maria'));
   truheKaufen(z, truheFuer('holz'), () => 0);
-  korbAbholen(z, Date.now(), () => 0);
+  korbAbholen(z, Date.now(), () => 0.5); // über der 1-%-Chance: keine seltene Karte
   assert.equal(z.dauerhaft.mitarbeiter.maria, undefined);
   z.lauf.spenden = 1e15;
   prestige(z, MINISTRIES, () => 0);
@@ -116,4 +117,21 @@ test('Spielstand: Maria bleibt nach Speichern/Laden und Prestige erhalten', () =
   z.lauf.spenden = 1e15;
   prestige(z, MINISTRIES, () => 0.3);
   assert.equal(z.dauerhaft.mitarbeiter.maria.level, 2);
+});
+
+test('Kollekten-Korb (ab 0.9.0-7): 1 % je Karte auf eine seltene Karte, kleiner als die Eisentruhe', () => {
+  const { KOLLEKTEN_KORB } = TRUHEN_MODUL;
+  assert.equal(KOLLEKTEN_KORB.selteneChance, 0.01);
+  assert.ok(KOLLEKTEN_KORB.selteneChance < truheFuer('eisen').selteneChance);
+  // Glück bei der ersten Karte (0,005 < 1 %), dann normale Karten und Segen
+  const z = neu();
+  const r = korbAbholen(z, Date.now(), folge(0.005, 0, 0.5));
+  const selten = r.karten.filter((k) => BESONDERE.some((b) => b.id === k.id));
+  assert.equal(selten.length, 1, 'genau eine seltene Karte');
+  assert.equal(selten[0].neu, true, 'erste Karte schaltet den Charakter frei');
+  assert.equal(r.karten.reduce((s, k) => s + k.anzahl, 0), 3);
+  // Pech (0,5 > 1 %): nur normale Karten
+  const z2 = neu();
+  const r2 = korbAbholen(z2, Date.now(), () => 0.5);
+  assert.ok(!r2.karten.some((k) => BESONDERE.some((b) => b.id === k.id)));
 });

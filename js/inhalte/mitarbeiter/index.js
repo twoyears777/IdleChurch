@@ -14,7 +14,7 @@ import david from './david.js';
 // Mitarbeiter: je einer pro Ministry, kommen mit dem Bauen
 export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim];
 
-// Besondere Charaktere (ab 0.8.0-3): ohne eigenes Ministry, selten, nur aus der Eisentruhe
+// Besondere Charaktere (ab 0.8.0-3): ohne eigenes Ministry, selten, nur aus der Eisentruhe (ab 0.9.0-7 auch selten aus dem Kollekten-Korb)
 // David (ab 0.9.0-6) steht im Charakter-Bereich unter dem ersten Ministry und bringt Segen nach Zeit.
 export const BESONDERE = [maria, david];
 

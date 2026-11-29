@@ -1,6 +1,6 @@
 // INHALT: Charakter Maria – die erste seltene Karte (ab 0.8.0-3, Wunsch Lukas, 28.11.2026).
 // Maria gehört zu keinem Ministry. Sie wirkt auf ALLE Ministries und steht am Weganfang der Spielwelt.
-// Man bekommt sie nur aus der Eisentruhe (Entscheidung Lukas): Die erste Karte schaltet sie frei,
+// Man bekommt sie nur aus der Eisentruhe (Entscheidung Lukas; ab 0.9.0-7 selten auch aus dem Kollekten-Korb): Die erste Karte schaltet sie frei,
 // weitere Karten bringen sie wie die anderen Charaktere aufs nächste Level.
 // Name hier einfach ändern (die id bleibt, sonst geht der Spielstand verloren). Aussehen in design/aussehen.js.
 export default {

@@ -38,7 +38,8 @@ export function korbBereit(zustand, jetzt, korb = KOLLEKTEN_KORB) {
 export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKTEN_KORB) {
   if (!korbBereit(zustand, jetzt, korb)) return null;
   zustand.dauerhaft.korbZuletzt = jetzt;
-  const karten = kartenGeben(zustand, zufallsKarten(zustand, korb.karten, zufall));
+  // ab 0.9.0-7: mit kleiner Chance auch seltene Karten (korb.selteneChance)
+  const karten = kartenGeben(zustand, truhenKarten(zustand, korb.karten, korb.selteneChance || 0, zufall));
   const spanne = korb.segenMax - korb.segenMin + 1;
   const segen = korb.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));
   zustand.dauerhaft.segen += segen;

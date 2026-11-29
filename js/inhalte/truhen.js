@@ -12,8 +12,9 @@
 //  abstandMinuten = so lange nach dem Abholen, bis der nächste Korb bereit ist
 //  karten         = so viele zufällige Karten sind drin (Vorschlag Claude: wie bei der Holztruhe)
 //  segenMin/Max   = zufällig so viel Segen (1–3, Entscheidung Lukas)
+//  selteneChance  = Chance je Karte auf eine seltene Karte (ab 0.9.0-7: 1 %, kleiner als die Eisentruhe; Entscheidung Lukas, 29.11.2026, Wert Vorschlag Claude)
 // Körbe sammeln sich nicht an: Es wartet höchstens einer (Entscheidung Lukas).
-export const KOLLEKTEN_KORB = { id: 'korb', abstandMinuten: 60, karten: 3, segenMin: 1, segenMax: 3 };
+export const KOLLEKTEN_KORB = { id: 'korb', abstandMinuten: 60, karten: 3, segenMin: 1, segenMax: 3, selteneChance: 0.01 };
 
 export const TRUHEN = [
   { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10 },

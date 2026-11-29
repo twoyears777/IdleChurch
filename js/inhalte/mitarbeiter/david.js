@@ -1,7 +1,7 @@
 // INHALT: Charakter König David – zweite seltene Karte (ab 0.9.0-6, Wunsch Lukas, 29.11.2026).
 // David gehört zu keinem Ministry. Er steht im Charakter-Bereich unter dem ersten Ministry
 // und bringt in festen Abständen Segen, der über seinem Kopf erscheint und per Antippen eingesammelt wird.
-// Karten nur aus der Eisentruhe, wie Maria (Entscheidung Lukas).
+// Karten nur aus der Eisentruhe, wie Maria (Entscheidung Lukas); ab 0.9.0-7 selten auch aus dem Kollekten-Korb.
 // Name hier einfach ändern (die id bleibt, sonst geht der Spielstand verloren). Aussehen in design/aussehen.js.
 export default {
   id: 'david',

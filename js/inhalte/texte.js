@@ -79,7 +79,7 @@ export const TEXTE = {
     kartenWoher: 'Karten gibt es durch Prestige, aus Truhen im Shop und manchmal bei einem Bonus',
     // Seltene Karten (ab 0.8.0-3, z. B. Maria)
     alle: (x) => `Spenden aller Ministries ×${x}`,
-    kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Eisentruhe`,
+    kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Eisentruhe oder dem Kollekten-Korb`,
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
   },
 
@@ -201,7 +201,7 @@ export const TEXTE = {
     korbTitel: 'Jede Stunde gratis',
     korb: {
       name: 'Kollekten-Korb',
-      inhalt: (karten, min, max) => `${karten} zufällige Karten und ${min}–${max}\u00a0Segen`,
+      inhalt: (karten, min, max) => `${karten} zufällige Karten, ${min}\u2060–\u2060${max}\u00a0Segen und mit viel Glück eine seltene Karte`,
       abholen: 'Abholen',
       gratis: 'Gratis',
       wartet: 'Nächster in',
