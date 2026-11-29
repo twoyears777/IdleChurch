@@ -27,8 +27,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Kartenrahmen Charakter, Selten (ab 0.8.0-4) | `karten/charakter-selten.webp` ✅ (Rahmen „Gewöhnlich“ silberblau umgefärbt, Raute ◆ unten rechts) | 756 × 1285, Ecken transparent, WebP |
 | Bildhintergrund seltener Karten ohne Ministry (Maria) | `karten/hintergrund-selten.webp` ✅ (aus Canva, Sternenhimmel) | 720 × 576 |
 | Kartenrahmen Ministry, Gewöhnlich | `karten/ministry-gewoehnlich.webp` ✅ (vorerst Kopie des Charakter-Rahmens) | 756 × 1285, Ecken transparent, WebP |
-| Spielwelt: Grundtextur (Wiese, ab 0.9.0-10) | `welt/wiese.webp` ✅ (aus Canva) | 768 × 768, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird wiederholt (nie gestreckt), eine Kachel = 256 × 256 px auf dem Bildschirm (`--wiese-kachel` in `design/thema.css`) |
-| Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird auf 160 × 160 px pro Kachel gezeigt |
+| Spielwelt: Grundtextur (Wiese, ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12) | `welt/wiese.webp` ✅ (aus Canva) | 768 × 768, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird wiederholt (nie gestreckt), eine Kachel = 256 × 256 px auf dem Bildschirm (`--wiese-kachel` in `design/thema.css`) |
+| Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; ab 0.9.0-12 Cartoon-Kachel 768 × 768, wird auf 220 × 220 px pro Kachel gezeigt |
 | Spielwelt: Wolke (ab 0.9.0-10 ausgeschaltet, `design/leben.js`) | `welt/wolke.png` | 240 × 120 |
 | Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
 | Truhe im Shop (`holz`, `korb`, `eisen`) | `truhen/<id>.webp` ✅ (aus Canva) | 400 × 320, WebP mit Transparenz, unten bündig |
@@ -79,3 +79,10 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 - **Grundtextur:** `welt/wiese.webp`, nahtlose Wiesen-Kachel (768 × 768). Canva: Bild Media-ID `MAHcRrUOf5I` (1264 × 1264, mit dem Weg als Stilvorlage erzeugt), Design „Idle Church – Wiese“ (`DAHcRgX07Qc`); fürs Spiel nahtlos gemacht, Farbe Richtung Salbeigrün gezogen und verkleinert. Eigene Textur: Datei ersetzen (quadratisch, nahtlos).
 - **Deko:** Die Welt startet ohne Deko. Neues Asset: Bild nach `assets/deko/` legen, in `design/deko.js` eine Zeile eintragen (Bild, Seite, Rand, Abstand von oben, Breite), `npm run dateien`. Es gibt keine gezeichneten Platzhalter mehr.
 - Schmetterlinge bleiben, Wolken sind aus (`design/leben.js`). Das alte große Hintergrundbild `welt/hintergrund.webp` ist entfernt.
+
+## Cartoon-Stil für Boden und Weg (ab 0.9.0-12, Wunsch Lukas, Vorbild: Aufbau wie bei Idle Miner Tycoon)
+- **Wiese** `welt/wiese.webp`: flaches Grün (#5d9b56) mit einzelnen Grasbüscheln, Blümchen und Pünktchen. Canva-Bild `MAHcRkx97BI`, Export-Design `DAHcRvmgNpo`.
+- **Sandweg** `welt/weg.webp`: flaches Sandbeige (#dec29e) mit einzelnen Kieseln. Canva-Bild `MAHcRvXGoEM`, Export-Design `DAHcRhrP9Zg`.
+- Nahtlos gemacht, indem alle Motive, die an den Bildrand stoßen, entfernt wurden; die Fläche ist einfarbig, deshalb gibt es keine Kanten.
+- Wegrand: klare dunkle Kontur `#5c4028` (`design/aussehen.js` → `ZEICHEN_FARBEN.wegRand`), ohne krakeligen Rand (`KARTE_MASSE.wegKrakelig`) und ohne gemalte Grasbüschel (`grasAbstand: 0`).
+- Eigene Kacheln: Dateien ersetzen (quadratisch, nahtlos, flache Grundfarbe).

@@ -125,8 +125,8 @@ export const ZEICHEN_FARBEN = {
   schatten: 'rgba(70,50,25,.2)',
   gesperrtDach: '#b9ab98',
   gesperrtWand: '#ece3d3',
-  wegRand: '#b89a6a',
-  weg: '#e8d3a6',
+  wegRand: '#5c4028', // ab 0.9.0-12: klare dunkle Kontur im Cartoon-Stil (vorher '#b89a6a')
+  weg: '#dec29e', // Grundfarbe der Weg-Kachel (ab 0.9.0-12), sichtbar, falls die Textur fehlt
   wegMitte: '#c9ad7c',
   wegSchatten: 'rgba(90,65,35,.18)',
   gras: '#7fa86a',
@@ -191,10 +191,11 @@ export const KARTE_MASSE = {
   untenFrei: 30,
   randAbstand: 0.04,     // Abstand der Gebäude vom Rand (Anteil der Breite)
   halbeBreite: 100,      // Abstand der Block-Mitte vom Rand (px), Platz für drei Knöpfe
-  wegBreite: 64,
+  wegBreite: 59,          // ab 0.9.0-12: Innen 52 + Kontur 3,5 px je Seite (vorher 64)
   wegInnen: 52,
-  wegKachel: 160,         // Größe einer Weg-Kachel (Textur) in px
-  grasAbstand: 95,        // Abstand der Grasbüschel am Wegrand
+  wegKachel: 220,         // Größe einer Weg-Kachel (Textur) in px (ab 0.9.0-12 Cartoon-Kachel, vorher 160)
+  grasAbstand: 0,         // Abstand der Grasbüschel am Wegrand; 0 = keine (ab 0.9.0-12, Cartoon-Stil; vorher 95)
+  wegKrakelig: false,     // krakeliger Sketch-Rand am Weg (bis 0.9.0-11 an)
   // Seltene Charaktere am Weganfang (ab 0.8.0-3, Maria; Platz Entscheidung Lukas): Platz unter dem untersten Ministry
   weganfangFrei: 195,     // 0.9.0-6: von 150 auf 195, damit der Charakter-Bereich mit Uhr und Segen-Blase Platz hat
   // Charakter-Bereich unter dem ersten Ministry, links vom Weg (ab 0.9.0-6, König David; Wunsch Lukas)

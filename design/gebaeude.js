@@ -91,7 +91,8 @@ function gebaeudeZeichnung(aussehen, gebaut) {
 }
 
 // Weg über die Karte (Trampelpfad mit Steinen)
-// Weg: Sandweg mit Textur aus Canva (assets/welt/weg.webp), krakeliger Rand im Sketch-Stil.
+// Weg: Sandweg mit Textur aus Canva (assets/welt/weg.webp). Ab 0.9.0-12 klare Kontur im Cartoon-Stil;
+// der krakelige Sketch-Rand lässt sich über KARTE_MASSE.wegKrakelig wieder einschalten.
 // Fehlt die Textur, bleibt darunter die gemalte Sandfarbe sichtbar (Platzhalter).
 const WEG_RAND = `<filter id="weg-krakelig" filterUnits="userSpaceOnUse" x="-10%" y="-2%" width="120%" height="104%">
   <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3"/>
@@ -99,16 +100,17 @@ const WEG_RAND = `<filter id="weg-krakelig" filterUnits="userSpaceOnUse" x="-10%
 
 export function wegSvg(breite, hoehe, pfad, masse) {
   const k = masse.wegKachel;
+  const f = masse.wegKrakelig ? ' filter="url(#weg-krakelig)"' : '';
   return `<svg class="weg" viewBox="0 0 ${breite} ${hoehe}" preserveAspectRatio="none" aria-hidden="true">
     <defs>${WEG_RAND}
       <pattern id="weg-textur" patternUnits="userSpaceOnUse" width="${k}" height="${k}">
         <image href="${ASSETS.welt.weg}" width="${k}" height="${k}" preserveAspectRatio="none"/>
       </pattern>
     </defs>
-    <path d="${pfad}" fill="none" stroke="${F.wegSchatten}" stroke-width="${masse.wegBreite + 6}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
-    <path class="weg-linie" d="${pfad}" fill="none" stroke="${F.wegRand}" stroke-width="${masse.wegBreite}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
-    <path d="${pfad}" fill="none" stroke="${F.weg}" stroke-width="${masse.wegInnen}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
-    <path d="${pfad}" fill="none" stroke="url(#weg-textur)" stroke-width="${masse.wegInnen}" stroke-linecap="round" filter="url(#weg-krakelig)"/>
+    <path d="${pfad}" fill="none" stroke="${F.wegSchatten}" stroke-width="${masse.wegBreite + 6}" stroke-linecap="round"${f}/>
+    <path class="weg-linie" d="${pfad}" fill="none" stroke="${F.wegRand}" stroke-width="${masse.wegBreite}" stroke-linecap="round"${f}/>
+    <path d="${pfad}" fill="none" stroke="${F.weg}" stroke-width="${masse.wegInnen}" stroke-linecap="round"${f}/>
+    <path d="${pfad}" fill="none" stroke="url(#weg-textur)" stroke-width="${masse.wegInnen}" stroke-linecap="round"${f}/>
     <g class="weg-gras"></g>
   </svg>`;
 }

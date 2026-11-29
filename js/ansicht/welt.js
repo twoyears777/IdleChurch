@@ -33,7 +33,7 @@ function knopf(klasse, oben) {
 function grasAmWeg(container) {
   const linie = container.querySelector('.weg-linie');
   const gruppe = container.querySelector('.weg-gras');
-  if (!linie || !gruppe || !linie.getTotalLength) return;
+  if (!M.grasAbstand || !linie || !gruppe || !linie.getTotalLength) return;
   const laenge = linie.getTotalLength();
   const abstand = M.wegBreite / 2 - 4;
   let html = '';

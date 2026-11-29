@@ -40,7 +40,7 @@ button.waehrung:active { transform: translateY(2px); }
   position: fixed; left: 0; right: 0;
   top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten));
   overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-  background: var(--gras);
+  background: var(--wiese-farbe);
 }
 #welt-inhalt {
   position: relative; width: 100%;
