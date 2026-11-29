@@ -36,8 +36,12 @@ Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil g
 - **Truhen, Medaillen, Erfolgs-Symbole**: gleicher Aquarell-Look, Metall in Gold/Messing, freigestellt.
 - Maße und Dateinamen stehen in `assets/LIES-MICH.md`.
 
-## 3. Lukas' eigene Symbole
-Die Leisten-Symbole (`ui/leiste-*.webp`) zeichnet Lukas selbst (graue Bleistift-Skizze). Claude ersetzt sie nicht.
+## 3. Menü-Symbole (ab 0.14.0, Lukas: „im Stil der Menüs“)
+Für die untere Leiste (`ui/leiste-*.webp`, 192 × 192; ersetzen seit 0.14.0 Lukas' Bleistift-Skizzen), den Rangliste-Knopf (`ui/rangliste.webp`) und kleine Spiel-Symbole (`ui/uhr.webp`, `ui/karte.webp`, `ui/level.webp`, `ui/zuruecksetzen.webp`, je 256 × 256). Die Währungs-Symbole Segen/Spenden/Prestige bleiben Aquarell.
+- Dicke Mobile-Game-UI-Icons: flache kräftige Farben, höchstens ein heller Glanzpunkt, sehr dicke dunkelbraune Kontur `#3a2314`, keine Verläufe, keine Schatten, kein Text.
+- Farben wie im Shop: Holz-Ocker `#e6a44e`, Gold `#ffd24a`, Mint `#5fd1a0`, Silberblau `#8fb3d9`, gedämpftes Rot, Creme.
+- Quelle: ein Canva-Bogen mit allen 9 (Bild `MAHcSjmN_9Y`, Raster 3 × 3 auf Weiß), freigestellt.
+- Lieber kein Symbol als ein unnötiges (Lukas, 0.14.0): Ministry-Symbole, Ertrag und Geschwindigkeit nur als Text; die Kopfzeile dagegen nur Symbole ohne Beschriftung.
 
 ## Offen
 - **Figuren gibt es ab 0.11.0-4 doppelt** (Lukas, 29.11.2026): auf den Karten gemalt (`mitarbeiter/<id>.webp`, Aquarell), in der Spielwelt im flachen Cartoon-Stil (`mitarbeiter/welt/<id>.webp`, 480 × 600, freigestellt, Füße unten bündig). Neue Charaktere brauchen beide Versionen.
