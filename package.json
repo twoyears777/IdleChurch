@@ -4,6 +4,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "sim": "node werkzeuge/simulation.mjs",
-    "dateien": "node werkzeuge/dateiliste.mjs"
+    "dateien": "node werkzeuge/dateiliste.mjs",
+    "sim:prestige": "node werkzeuge/prestige-simulation.mjs"
   }
 }

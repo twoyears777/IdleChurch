@@ -27,8 +27,12 @@ export function ziehen(ministries, anzahl, zufall = Math.random, ohne = []) {
 }
 
 // Ministry auf einem Platz (nr ab 1): Werte des Platzes kommen dazu.
-export function aufPlatz(ministry, nr) {
-  return { ...ministry, ...PLAETZE[nr - 1], nr };
+// kosten (ab 0.19.0): Kostenfaktor des Platzes in diesem Durchlauf (lauf.kosten), gilt für Bauen, Stufen und AUTO.
+export function aufPlatz(ministry, nr, kosten = 1) {
+  const p = PLAETZE[nr - 1];
+  const k = kosten > 0 && Number.isFinite(kosten) ? kosten : 1;
+  return { ...ministry, ...p, nr, kosten: k,
+    freischaltKosten: p.freischaltKosten * k, basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
 }
 
 // Die Ministries des aktuellen Laufs, von Platz 1 nach oben. Wird zwischengespeichert,
@@ -36,11 +40,12 @@ export function aufPlatz(ministry, nr) {
 let merker = { schluessel: null, liste: [] };
 export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   const ids = zustand.lauf.plaetze || [];
-  const schluessel = ids.join('|');
+  const kosten = Array.isArray(zustand.lauf.kosten) ? zustand.lauf.kosten : [];
+  const schluessel = ids.join('|') + '#' + kosten.join('|');
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? aufPlatz(m, i + 1) : null;
+    return m ? aufPlatz(m, i + 1, kosten[i]) : null;
   }).filter(Boolean);
   merker = { schluessel, quelle: ministries, liste };
   return liste;

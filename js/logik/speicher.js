@@ -122,6 +122,10 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   for (const e of [...ERFOLGE.liste, ERFOLGE.gesamt]) {
     dauerhaft.erfolge[e.id] = Math.min(Math.floor(zahl(alteErfolge[e.id])), e.stufen.length);
   }
+  // Kostenfaktor pro Platz (ab 0.19.0, wird beim Prestige gesetzt). Fehlt er (neuer Spielstand oder
+  // Durchlauf von vor 0.19.0), gilt 1 – der laufende Durchlauf wird nicht nachträglich teurer.
+  const altKosten = Array.isArray(lauf.kosten) ? lauf.kosten : [];
+  lauf.kosten = lauf.plaetze.map((_, i) => { const k = Number(altKosten[i]); return Number.isFinite(k) && k >= 1 ? k : 1; });
   lauf.version = VERSION;
   dauerhaft.version = VERSION;
 }

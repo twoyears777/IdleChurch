@@ -114,6 +114,13 @@ export function ertragProSekunde(ministry, stufe, karte, maLevel = 0) {
   return ertragProDurchlauf(ministry, stufe, karte, maLevel) / durchlaufDauer(ministry, karte, maLevel);
 }
 
+// ---------- Schwierigkeit pro Prestige (ab 0.19.0) ----------
+// Kostenfaktor eines Platzes aus der Kartenstärke seines Ministrys (nie unter 1).
+export function kostenFaktor(staerke) {
+  if (!(staerke > 1) || !Number.isFinite(staerke)) return 1;
+  return Math.pow(staerke, REGELN.kostenStaerkeHochzahl);
+}
+
 // ---------- Preise ----------
 // Preis für die nächsten `anzahl` Stufen, wenn man gerade `stufe` hat.
 export function preis(ministry, stufe, anzahl = 1) {

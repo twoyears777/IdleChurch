@@ -4,7 +4,7 @@ import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
 import { ziehen, anzahlPlaetze, aktiveMinistries, verfuegbareMinistries } from './plaetze.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
@@ -252,6 +252,25 @@ export function etwasVerbesserbar(zustand, ministries, mitarbeiter) {
     || mitarbeiter.some((ma) => mitarbeiterVerbesserbar(zustand, ma.id));
 }
 
+// ---------- Schwierigkeit pro Prestige (ab 0.19.0) ----------
+// Kartenstärke eines Ministrys: Faktor auf die Spenden pro Sekunde aus Ministry-Karte (Ertrag × Geschwindigkeit),
+// Charakter (Ertrag × Geschwindigkeit) und besonderen Charakteren (Maria, Lazarus, Zachäus).
+// Ohne Stufen-Boni und ohne Platz-Bonus (die gehören zum Durchlauf, nicht zur Sammlung).
+export function kartenStaerke(zustand, ministry) {
+  const kb = kartenBoni(ministry, zustand.dauerhaft.karten[ministry.id]?.level || 1);
+  const mb = mitarbeiterBoni(mitarbeiterLevel(zustand, ministry.id));
+  return kb.ertrag * kb.geschwindigkeit * mb.ertrag * mb.geschwindigkeit
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id);
+}
+
+// Kostenfaktoren für die Plätze des aktuellen Laufs (Platz 1 zuerst). ministries = ganze Sammlung.
+export function kostenFaktoren(zustand, ministries) {
+  return (zustand.lauf.plaetze || []).map((id) => {
+    const m = ministries.find((x) => x.id === id);
+    return m ? kostenFaktor(kartenStaerke(zustand, m)) : 1;
+  });
+}
+
 // ---------- Prestige ----------
 // Ab 0.11.0: geht, sobald das Ministry auf dem höchsten Platz REGELN.prestigeAbStufe erreicht hat.
 // Gibt Platz-Nummer, aktuelle Stufe dort (0 = noch nicht gebaut) und Ziel-Stufe zurück.
@@ -286,5 +305,7 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
   zustand.lauf = neuerLauf(topf, ziehen(topf, anzahlPlaetze(topf), zufall));
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
+  // ab 0.19.0: Kosten pro Platz nach der Kartenstärke (nach den Prestige-Karten, damit sie schon zählen)
+  zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
   return { segen, nummer: zustand.dauerhaft.prestige, karten };
 }

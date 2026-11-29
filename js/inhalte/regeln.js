@@ -51,6 +51,15 @@ export const REGELN = {
   // die Ministries neu gezogen. Segen pro Prestige = segenGrund + segenProPrestige × (Nummer
   // dieses Prestiges), also 6, 7, 8 … (Entscheidung Lukas, 28.11.2026).
   prestigeSegenGrund: 5,
+
+  // Schwierigkeit pro Prestige (ab 0.19.0, Lukas 29.11.2026: „ein leichter Fortschritt soll spürbar sein,
+  // am Ende darf es nicht zu schnell gehen“). Beim Prestige bekommt jeder Platz einen Kostenfaktor:
+  // Kartenstärke des dort gezogenen Ministrys hoch diesen Wert. Kartenstärke = Faktor auf die Spenden pro Sekunde
+  // aus Ministry-Karte, Charakter, Maria, Lazarus/Zachäus. Er gilt für Bauen, Stufen und AUTO und bleibt den
+  // ganzen Durchlauf fest. 1 = Karten bringen gar keinen Zeitgewinn, kleiner = mehr Zeitgewinn.
+  // Wert 0,9 aus der Simulation (npm run sim:prestige, Vorschlag Claude): Viel-Spieler ca. 23 h → 12–13 h,
+  // pendelt sich dort ein, weil die Karten irgendwann voll sind.
+  kostenStaerkeHochzahl: 0.9,
   prestigeSegenProPrestige: 1,
 
   // Offline-Einnahmen (nur automatisierte Ministries) höchstens so viele Stunden.
