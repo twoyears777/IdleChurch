@@ -5,7 +5,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
 import { kartenStand, kartenSumme } from '../logik/karten.js';
@@ -687,11 +687,14 @@ function chanceAuf(zustand, stufen = ['selten']) {
   const T = TEXTE.shop;
   const selten = [...stufen].reverse().flatMap((st) => ALLE_CHARAKTERE.filter((c) => c.seltenheit === st));
   if (!selten.length) return '';
-  const minis = selten.map((c) => {
+  // ab 0.15.1 (Hotfix, Wunsch Lukas): nie eine zweite Reihe – passen nicht alle, die ersten und dahinter „…“
+  const max = SHOP_CHANCE_MAX;
+  const zuViele = selten.length > max;
+  const minis = (zuViele ? selten.slice(0, max - 1) : selten).map((c) => {
     const neu = !zustand.dauerhaft.mitarbeiter[c.id];
     const a = mitarbeiterAussehen(c.id);
     return `<span class="shop-mini"><span class="shop-mini-bild">${a.portraet || `<span class="tcg-emoji">${a.bild}</span>`}</span>${neu ? `<span class="shop-neu">${esc(T.neu)}</span>` : ''}</span>`;
-  }).join('');
+  }).join('') + (zuViele ? `<span class="shop-mehr" aria-hidden="true">${esc(T.chanceMehr)}</span>` : '');
   return `<span class="shop-chance"><span class="shop-chance-text">${esc(T.chanceAuf)}</span><span class="shop-minis">${minis}</span></span>`;
 }
 

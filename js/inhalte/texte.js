@@ -264,6 +264,7 @@ export const TEXTE = {
     spendenChance: (prozent) => `${prozent}\u00a0% Chance auf Spenden`, // Formulierung bei allen Truhen gleich (Lukas)
     segenSpanne: (min, max) => `${min}\u2060–\u2060${max}`,
     chanceAuf: 'Chance auf:',
+    chanceMehr: '…', // ab 0.15.1: steht hinter den Mini-Porträts, wenn nicht alle in eine Reihe passen
     neu: 'NEU!',
     abholen: 'Abholen!',
     kontoSegen: 'Dein Segen',

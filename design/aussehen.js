@@ -157,6 +157,9 @@ export const SHOP_AUSSEHEN = {
   eisen: { panel: '#8fb3d9', info: '#3f5f86', bild: '#d7e5f5', vorschau: true },
   silber: { panel: '#b79ae0', info: '#5d3f8f', bild: '#ece2f8', vorschau: true }, // ab 0.15.0, violett (Vorschlag Claude)
 };
+// „Chance auf:“ im Shop (ab 0.15.1): höchstens so viele Mini-Porträts in einer Reihe (390 px); sind es mehr,
+// werden eins weniger gezeigt und dahinter „…“
+export const SHOP_CHANCE_MAX = 3;
 export const STANDARD_SHOP_AUSSEHEN = SHOP_AUSSEHEN.holz;
 export function shopAussehen(id) { return SHOP_AUSSEHEN[id] || STANDARD_SHOP_AUSSEHEN; }
 

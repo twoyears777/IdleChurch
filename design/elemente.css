@@ -1229,5 +1229,9 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 }
 @media (prefers-reduced-motion: reduce) { .karren { animation: none; } }
 
-/* „Chance auf:“ mit mehr seltenen Karten (ab 0.15.0: Lazarus, Abraham) bricht in eine zweite Reihe um */
-.shop-minis { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 6px; padding-top: 6px; }
+/* „Chance auf:“: immer nur eine Reihe (ab 0.15.1, Hotfix); passen nicht alle, steht dahinter „…“ */
+.shop-minis { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding-top: 6px; overflow: hidden; }
+.shop-mehr {
+  flex: none; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 22px; line-height: 1;
+  color: var(--menue-text); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill;
+}
