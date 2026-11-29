@@ -68,7 +68,7 @@ Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z
 ✅ `truhen/holz.webp` (Holztruhe) und `truhen/korb.webp` (Kollekten-Korb, ab 0.8.0-2) aus Canva (0.8.0-3).
 Canva: Seite „Truhen 0.8.0“ (2 × 1000 × 800 nebeneinander: holz, korb) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs freigestellt `MAHcPOjLHsQ` (Truhe), `MAHcPHsiLnY` (Korb).
 ✅ `truhen/eisen.webp` (Eisentruhe, ab 0.8.0-4) aus Canva im selben Stil, Seite „Eisentruhe 0.8.0-4“ (1000 × 800) im selben Design; Media-ID freigestellt `MAHcPD-9SHY`.
-✅ `mitarbeiter/david.webp` (König David, ab 0.9.0-6) aus Canva im Stil der anderen Figuren, Seite „König David 0.9.0-6“ (960 × 1200) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs `MAHcRTBttQY` (Original), `MAHcRQkNT9c` (freigestellt). Ins Spiel aus der 480-px-Vorschau übernommen (Download aus Canva ist aus der Sitzung gesperrt); für volle Auflösung die Seite als PNG mit transparentem Hintergrund exportieren und auf 480 × 600 bringen.
+✅ `mitarbeiter/david.webp` (König David, ab 0.9.0-6) aus Canva im Stil der anderen Figuren, Seite „König David 0.9.0-6“ (960 × 1200) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs `MAHcRTBttQY` (Original), `MAHcRQkNT9c` (freigestellt). Ab 0.9.0-8 aus dem PNG-Export in voller Auflösung (960 × 1200, transparent) auf 480 × 600 gebracht, gleicher Bildausschnitt wie vorher.
 Fehlt eine Datei, zeigt das Spiel eine gezeichnete Truhe bzw. einen gezeichneten Korb (`design/aussehen.js` → `TRUHE_HOLZ`, `KORB`, `TRUHE_EISEN`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
 
 ## Kommt später
@@ -76,4 +76,4 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 
 ## Seltene Karten (ab 0.8.0-4)
 - `mitarbeiter/maria.webp` (480 × 600, freigestellt): Maria aus Canva, Seite „Maria 0.8.0-4“ (960 × 1200) im Design „Idle Church – Ministry-Gebäude (Export)“, Media-ID freigestellt `MAHcPDh0GcM`. Steht auf ihrer Karte vor `karten/hintergrund-selten.webp` (Seite „Hintergrund Selten 0.8.0-4“, Media-ID `MAHcPM8YDTc`) und in der Spielwelt am Weganfang.
-- Vorläufig: Maria, Eisentruhe und Hintergrund wurden aus der 600-px-Vorschau der Canva-Seiten übernommen (Export-Download war aus dem Container nicht erreichbar). Für schärfere Bilder den PNG-Export der Seiten 15–17 einsetzen.
+- Ab 0.9.0-8: Maria, Eisentruhe und Hintergrund kommen aus dem PNG-Export der Seiten 15–17 in voller Auflösung (vorher nur aus der 600-px-Vorschau), gleicher Bildausschnitt wie vorher. Weg dafür: Export-Link im eingebauten Browser auf Lukas' PC laden, in „Downloads“ speichern, von dort in die Sitzung holen.
