@@ -25,6 +25,7 @@ Ausführliche Arbeitsweise und alle Entscheidungen: Projekt-Dokument „claude/a
 - Ab 0.3.0: Die Sammlung hat mehr Ministries als Plätze. Bei jedem Prestige werden 7 zufällig gezogen und gemischt (`js/logik/plaetze.js`, `lauf.plaetze`).
 - `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG), `assets.js` (Plätze der Bilder).
 - `assets/` – Bilder von Lukas. Fester Dateiname pro Platz (siehe `assets/LIES-MICH.md`); fehlt eine Datei, zeigt das Spiel den Platzhalter. Stil ab 0.2.0: gemütlich, handgezeichnet.
+- **Stil neuer Grafiken: immer nach `assets/STIL.md`** (Lukas, 29.11.2026). Spielwelt (Boden, Weg, Deko) = flacher Cartoon-Stil; Karten- und Objektbilder (Gebäude, Karten-Hintergründe, Figuren, Rahmen, Truhen, Medaillen) = Aquarell mit feiner Tusche.
 - `js/ansicht/` – setzt nur zusammen, keine eigenen Texte/Farben/Werte.
 - `js/main.js`, `js/system/update.js`, `sw.js` – Start, Spielschleife, Updates. Ab 0.7.0: Zwischenspeicher pro Version (`idlechurch-<version>`, Dateien aus `dateien.json`), nur `version.json` geht immer ins Netz.
 - Offene Fenster werden ab 0.7.0 nicht mehr per innerHTML neu gebaut, sondern abgeglichen (`js/ansicht/abgleich.js`), damit Bilder nicht neu laden.

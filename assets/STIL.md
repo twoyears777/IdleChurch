@@ -1,0 +1,44 @@
+# Idle Church – Stilrichtlinie für Grafiken
+
+Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil gebaut, der zu ihrem Platz gehört.** Es gibt zwei Stile: die **Spielwelt** (flacher Cartoon) und die **Karten- und Objektbilder** (Aquarell mit feiner Tusche). Gibt es Zweifel, welcher Stil gilt, fragt Claude kurz nach.
+
+## 1. Spielwelt: flacher Cartoon-Stil (ab 0.9.0-12)
+
+**Gilt für:** Boden, Weg und alle Assets, die in der Spielwelt (auf der Karte zum Hochscrollen) liegen, z. B. Deko wie Bäume, Büsche, Zäune, Steine, Blumenbeete.
+
+**Vorbild:** Aufbau wie bei Idle Miner Tycoon (Screenshot von Lukas), nur als Wiese mit Weg statt als Mine. Nur der Stil ist Vorbild, nichts davon wird nachgebaut.
+
+**Merkmale**
+- Flache Farbflächen, keine Verläufe, keine Unschärfe, keine Foto- oder Malstruktur.
+- Klare, dünne dunkle Kontur (Wegrand `#5c4028`, Motive dunkelgrün bzw. dunkelbraun).
+- Ruhig und aufgeräumt: viel freie Fläche, einzelne Details locker verteilt. **Nicht wimmelig** (Lukas: Probe mit vielen Büscheln „viel zu wimmelig“), aber auch **nicht leer** (fast leere Probe → „etwas mehr Details“). Maßstab ist die jetzige Wiese: ca. 8–10 kleine Büschel, 2–3 Blümchen und ein paar Pünktchen pro Kachel.
+- Draufsicht bzw. leicht frontal für Objekte, keine 3D-Perspektive, keine Inseln/Dioramen.
+- Farben: Wiese `#5d9b56` (Grund), Büschel heller und dunkler grün, Blümchen weiß/creme; Weg `#dec29e` (Grund), Kiesel hellbraun/hellgrau.
+
+**Bodenkacheln** (`welt/wiese.webp`, `welt/weg.webp`): 768 × 768, nahtlos, ohne Transparenz. Nahtlos machen: Grundfarbe flach neu füllen, nur Motive behalten, die den Bildrand nicht berühren.
+
+**Deko-Objekte** (`assets/deko/<name>.webp`): freigestellt (transparent), etwa 3× so groß wie angezeigt, unten bündig, gleiche Kontur und Farbwelt wie der Boden; Eintrag in `design/deko.js`.
+
+**Canva-Beschreibung (Vorlage, technisch formulieren, sonst kommen Szenen):**
+- Kachel: „Nahtlos kachelbare Bodentextur, exakt von oben (Draufsicht), sauberer flacher 2D-Cartoon-Vektorstil wie in Mobile-Idle-Games. Ruhige, flache Fläche in … ohne Verlauf. Darauf locker verteilt etwa acht … mit dezenter, dünner Kontur. Clean und aufgeräumt mit viel freier Fläche, aber nicht leer. Keine Objekte, kein Horizont, nur die Fläche bis an alle Bildkanten.“
+- Objekt: „Einzelnes … im sauberen flachen 2D-Cartoon-Vektorstil wie in Mobile-Idle-Games, flache Farben ohne Verlauf, dünne dunkle Kontur, leicht von vorne, freigestellt auf transparentem Hintergrund, keine Szene, kein Boden.“
+
+## 2. Karten- und Objektbilder: Aquarell mit feiner Tusche (ab 0.5.0)
+
+**Gilt für:** Ministry-Gebäude, Karten-Hintergründe, Charakter-Figuren, Kartenrahmen, Truhen, Erfolgs-Symbole und Medaillen, also alles, was auf Karten, im Shop und in Fenstern erscheint.
+
+**Merkmale**
+- Gemalter Aquarell-Look mit feinen Tusche-Linien, warm und gemütlich, detailreich.
+- Warme Palette: Holz, Ocker, Gold, Creme, gedämpftes Rot und Grün; Licht warm-golden.
+- **Gebäude** (`ministries/<id>/gebaeude.webp`): ein freistehendes Gebäude mit etwas Gras/Blumen am Fuß, freigestellt, unten bündig.
+- **Karten-Hintergründe** (`ministries/<id>/hintergrund.webp`): passender Innenraum bzw. Ort des Ministrys, warmes Licht, Mitte unten ruhig (dort steht das Gebäude bzw. die Figur).
+- **Figuren** (`mitarbeiter/<id>.webp`): ganze Figur von Kopf bis Fuß, freundlich, biblisch-zeitlose Kleidung mit modernen Details, freigestellt, Füße unten bündig.
+- **Kartenrahmen** (`karten/*.webp`): Pergament/Creme mit warmem Holz-/Braunrand; Seltenheit über Farbe (Selten: silberblau), Kartenlevel über die Rahmenfarbe des Spiels.
+- **Truhen, Medaillen, Erfolgs-Symbole**: gleicher Aquarell-Look, Metall in Gold/Messing, freigestellt.
+- Maße und Dateinamen stehen in `assets/LIES-MICH.md`.
+
+## 3. Lukas' eigene Symbole
+Die Leisten-Symbole (`ui/leiste-*.webp`) zeichnet Lukas selbst (graue Bleistift-Skizze). Claude ersetzt sie nicht.
+
+## Offen
+- Die Gebäude und Figuren stehen auch in der Spielwelt und sind dort noch im Aquarell-Stil. Ob sie für die Spielwelt eine Cartoon-Fassung bekommen, entscheidet Lukas.
