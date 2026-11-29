@@ -328,8 +328,10 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     setzen(a.max.unten, n > 0 ? T.maxAnzahl(n) : T.nichtsKaufbar);
     a.max.disabled = n <= 0;
 
-    // Automatisieren: Knopf erscheint, wenn Mitarbeiter und Spenden da sind
-    a.auto.hidden = !kannAutomatisieren(zustand, m);
+    // Automatisieren (ab 0.10.0-3): Knopf immer sichtbar, solange das Ministry nicht automatisiert ist;
+    // grau, solange es nicht geht (zu wenig Spenden oder kein Mitarbeiter)
+    a.auto.hidden = l.automatisch;
+    a.auto.disabled = !kannAutomatisieren(zustand, m);
     setzen(a.auto.unten, SYMBOLE.spenden + ' ' + zahl(m.automatisierenKosten));
   }
 }

@@ -58,10 +58,6 @@ export const TEXTE = {
     proSekunde: 'Spenden pro Sekunde',
     faktor: (x) => `×${x}`,
     schliessen: 'Schließen',
-    automatisierung: 'Automatisierung',
-    automatisierenNachBauen: 'Möglich, sobald das Ministry gebaut ist',
-    laeuftAutomatisch: 'Läuft automatisch',
-    automatisierenKostet: 'Automatisieren kostet',
     nichtImLauf: 'In diesem Lauf nicht dabei',
   },
 

@@ -410,22 +410,11 @@ function ministryHtml(m, zustand) {
   const k = zustand.dauerhaft.karten[m.id];
   const stufe = Math.max(l.stufe, 1);
   const maLevel = mitarbeiterLevel(zustand, m.id);
-  const ma = mitarbeiterFuer(m.id);
 
   const kLevel = k.level || 1;
   const naechstesKL = m.karte.level[kLevel - 1] || null;
   const stand = kartenStand(zustand, 'ministry', m.id);
   const levelHtml = levelZeile(kLevel + 1, naechstesKL, stand);
-
-  // Kleine Zeile zur Automatisierung (ohne Mitarbeiter, nur im laufenden Durchgang)
-  let autoZeile = '';
-  if (ma && imLauf) {
-    const status = l.automatisch ? esc(T.laeuftAutomatisch)
-      : maLevel > 0 ? `${esc(T.automatisierenKostet)} ${SYMBOLE.spenden} ${zahl(m.automatisierenKosten)}`
-        : esc(T.automatisierenNachBauen);
-    autoZeile = `<div class="zeile auto-zeile"><span class="z-symbol">${SYMBOLE.auto}</span>
-      <div class="z-text"><b>${esc(T.automatisierung)}</b><span>${status}</span></div></div>`;
-  }
 
   const a = aussehenFuer(m.id);
   const kb = kartenBoni(m, kLevel);
@@ -459,7 +448,6 @@ function ministryHtml(m, zustand) {
   return `${blattKopf(T.schliessen)}
     ${karte}
     ${kartenLeiste(stand)}
-    ${autoZeile}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }
 

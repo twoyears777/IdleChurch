@@ -140,6 +140,8 @@ button.waehrung:active { transform: translateY(2px); }
 .kauf-knopf:disabled { background: var(--aus); color: var(--aus-text); }
 .kauf-knopf.bauen { min-width: 108px; }
 .kauf-knopf.auto { background: var(--gruen); animation: huepfen 1s ease-in-out infinite; }
+/* Ab 0.10.0-3 immer sichtbar: grau und ruhig, solange das Geld nicht reicht */
+.kauf-knopf.auto:disabled { background: var(--aus); animation: none; }
 
 .ministry.gesperrt .gebaeude-svg { filter: saturate(.25); }
 
@@ -275,7 +277,6 @@ button.waehrung:active { transform: translateY(2px); }
 .ms-symbol { width: 30px; height: 30px; border-radius: 50%; background: var(--weiss); border: 2px solid var(--rand); display: grid; place-items: center; font-size: 17px; }
 .ms-name { background: var(--weiss); border: 2px solid var(--rand); border-radius: 8px; padding: 0 8px; }
 .ministry-schild .pfeil { color: var(--rand); }
-.auto-zeile { margin-top: 4px; }
 
 .meldung {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
