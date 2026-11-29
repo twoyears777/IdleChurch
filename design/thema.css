@@ -51,9 +51,6 @@
   --selten-holo: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 42%, rgba(160,200,255,.45) 47%, rgba(255,230,160,.35) 52%, transparent 64%);
   --selten-schein: rgba(150, 190, 255, .75);
   /* Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6) */
-  --bereich-boden: rgba(240, 214, 160, .55);   /* sandiger Platz */
-  --bereich-rand: rgba(120, 84, 50, .45);      /* gestrichelter, gezeichneter Rand */
-  --bereich-sockel: rgba(90, 62, 38, .22);     /* Schatten-Sockel pro Platz */
   --uhr-hg: rgba(58, 42, 30, .82);             /* Countdown-Uhr über dem Kopf */
 
   /* Level-Rahmen der Karten (Stufen in js/inhalte/regeln.js → levelRahmen). Vollfarbe, nur Regenbogen bewegt sich. */

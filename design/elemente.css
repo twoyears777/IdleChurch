@@ -850,7 +850,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 }
 /* Typ-Zeile „Zuständig für alle Ministries“ */
 .tcg-typ .alle-schild { font-weight: var(--gewicht); }
-/* Seltene Charaktere am Weganfang (Maria): sanfter Schein hinter der Figur */
+/* Seltene Charaktere im Charakter-Bereich (Maria, David, Daniel): sanfter Schein hinter der Figur */
 .figur-besonders { position: absolute; }
 .figur-schein {
   position: absolute; left: 50%; bottom: -6px; width: 150%; height: 70%; transform: translateX(-50%);
@@ -863,18 +863,11 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 }
 
 /* ---------- Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, König David) ----------
-   Sandiger Platz links vom Weg mit Sockeln für mehrere Figuren (weitere Charaktere kommen später).
+   Platz links vom Weg für die seltenen Charaktere (Maria, David, Daniel); ab 0.10.0-6 ohne sichtbare Markierung.
    Über der Figur eine kleine Uhr; ist die Zeit um, eine hüpfende Segen-Blase zum Antippen.
    Maße in design/aussehen.js → KARTE_MASSE.charakterBereich. */
-.charakter-bereich {
-  position: absolute; z-index: 2; border-radius: 46% 54% 40% 60% / 34% 30% 70% 66%;
-  background: radial-gradient(ellipse at 50% 70%, var(--bereich-boden), transparent 75%);
-  border: 2px dashed var(--bereich-rand);
-}
-.cb-sockel {
-  position: absolute; bottom: 10px; width: 50px; height: 14px; transform: translateX(-50%);
-  border-radius: 50%; background: var(--bereich-sockel);
-}
+.charakter-bereich { position: absolute; z-index: 2; pointer-events: none; }
+.charakter-bereich .cb-platz { pointer-events: auto; }
 .cb-platz { position: absolute; bottom: 14px; height: calc(100% - 14px); }
 .cb-platz[hidden] { display: none; }
 .cb-platz .figur { left: 50%; transform: translateX(-50%); bottom: 0; }

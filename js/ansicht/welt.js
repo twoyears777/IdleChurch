@@ -50,7 +50,7 @@ function grasAmWeg(container) {
 
 export function weltBauen(container, welt, ministries, aktionen) {
   const breite = container.clientWidth || 390;
-  // Unten bleibt Platz für die seltenen Charaktere am Weganfang (ab 0.8.0-3, Maria)
+  // Unten bleibt Platz für den Charakter-Bereich mit den seltenen Charakteren (ab 0.9.0-6)
   const unten = M.untenFrei + M.weganfangFrei;
   const hoehe = Math.max(welt.clientHeight, ministries.length * M.platzProMinistry + M.obenFrei + unten);
   container.innerHTML = '';
@@ -173,23 +173,10 @@ export function weltBauen(container, welt, ministries, aktionen) {
     });
   }
 
-  // Seltene Charaktere ohne Ministry (ab 0.8.0-3, Maria) stehen am Weganfang neben dem Weg
-  // (Entscheidung Lukas). Sie erscheinen, sobald man ihre Karte hat.
-  const amWeganfang = BESONDERE.filter((ma) => !zeitListe(ma));
-  ansichten.besondere = amWeganfang.map((ma, i) => {
-    const figur = el('button', 'figur figur-besonders', `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
-    figur.setAttribute('aria-label', ma.name);
-    figur.style.left = (breite / 2 + M.wegBreite / 2 + M.besondereAbstand + i * M.besondereNebeneinander) + 'px';
-    figur.style.bottom = (M.untenFrei + M.besondereUnten) + 'px';
-    figur.hidden = true;
-    figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
-    container.appendChild(figur);
-    return { ma, figur, figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
-  });
-
-  // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, Wunsch Lukas): eigener Platz links vom Weg,
-  // in dem Charaktere wie König David stehen. Ab 0.10.0-4 steht Daniel daneben (bringt Karten statt Segen).
-  // Weitere Plätze sind schon vorgesehen (leere Sockel).
+  // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, Wunsch Lukas): Platz links vom Weg für die
+  // seltenen Charaktere. Ab 0.10.0-6 (Wunsch Lukas) ohne sichtbare Markierung, und Maria steht hier statt am
+  // Weganfang. Reihenfolge aus design/aussehen.js (David – Maria – Daniel, damit die Uhren nicht übereinanderliegen).
+  // Nur Charaktere, die man hat, stehen da; sie werden gleichmäßig verteilt (weltAktualisieren).
   const B = M.charakterBereich;
   const bereichLinks = breite * M.randAbstand;
   const bereichBreite = Math.max(B.platzBreite, breite / 2 - M.wegBreite / 2 - B.abstandZumWeg - bereichLinks);
@@ -198,30 +185,28 @@ export function weltBauen(container, welt, ministries, aktionen) {
   bereich.style.bottom = (M.untenFrei + B.unten) + 'px';
   bereich.style.width = bereichBreite + 'px';
   bereich.style.height = B.hoehe + 'px';
-  const imBereich = BESONDERE.filter((ma) => zeitListe(ma));
-  const plaetze = Math.max(imBereich.length, Math.floor(bereichBreite / B.platzBreite));
-  const rand = (bereichBreite - plaetze * B.platzBreite) / 2;
-  for (let i = 0; i < plaetze; i++) {
-    const sockel = el('span', 'cb-sockel');
-    sockel.style.left = (rand + i * B.platzBreite + B.platzBreite / 2) + 'px';
-    bereich.appendChild(sockel);
-  }
-  ansichten.bereich = imBereich.map((ma, i) => {
+  const rang = (ma) => { const i = B.reihenfolge.indexOf(ma.id); return i < 0 ? B.reihenfolge.length : i; };
+  const imBereich = [...BESONDERE].sort((a, b) => rang(a) - rang(b));
+  ansichten.bereichBreite = bereichBreite;
+  ansichten.bereichSichtbar = null;
+  ansichten.bereich = imBereich.map((ma) => {
     const platz = el('div', 'cb-platz');
-    platz.style.left = (rand + i * B.platzBreite) + 'px';
-    platz.style.width = B.platzBreite + 'px';
     const figur = el('button', 'figur figur-besonders', `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
     figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
-    const uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
-    const karten = !ma.zeitSegen; // Daniel (ab 0.10.0-4): Karte statt Segen
-    const blase = el('button', 'zs-blase' + (karten ? ' zs-karten' : ''), `<span class="zs-symbol">${karten ? SYMBOLE.karte : SYMBOLE.segen}</span><span class="zs-zahl"></span>`);
-    blase.hidden = true;
-    blase.addEventListener('click', () => (karten ? aktionen.zeitKartenEinsammeln(ma, blase) : aktionen.zeitSegenEinsammeln(ma, blase)));
-    platz.append(figur, uhr, blase);
+    platz.append(figur);
+    let uhr = null, blase = null;
+    if (zeitListe(ma)) {
+      uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
+      const karten = !ma.zeitSegen; // Daniel (ab 0.10.0-4): Karte statt Segen
+      blase = el('button', 'zs-blase' + (karten ? ' zs-karten' : ''), `<span class="zs-symbol">${karten ? SYMBOLE.karte : SYMBOLE.segen}</span><span class="zs-zahl"></span>`);
+      blase.hidden = true;
+      blase.addEventListener('click', () => (karten ? aktionen.zeitKartenEinsammeln(ma, blase) : aktionen.zeitSegenEinsammeln(ma, blase)));
+      platz.append(uhr, blase);
+    }
     platz.hidden = true;
     bereich.appendChild(platz);
-    return { ma, platz, figur, uhr, uhrZeit: uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
+    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
   });
   container.appendChild(bereich);
 
@@ -231,17 +216,21 @@ export function weltBauen(container, welt, ministries, aktionen) {
 
 export function weltAktualisieren(ansichten, zustand, ministries) {
   const spenden = zustand.lauf.spenden;
-  for (const b of ansichten.besondere || []) {
-    const e = zustand.dauerhaft.mitarbeiter[b.ma.id];
-    b.figur.hidden = !e;
-    if (e && b.levelVorher !== e.level) {
-      b.levelVorher = e.level;
-      setzen(b.figurLevel, T.figurLevel(e.level));
-      b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
-    }
-  }
-  // Charakter-Bereich (ab 0.9.0-6): Uhr über dem Kopf, bei 0 die Segen-Blase zum Antippen
+  // Charakter-Bereich (ab 0.9.0-6): nur vorhandene Charaktere, gleichmäßig verteilt (ab 0.10.0-6);
+  // über David und Daniel die Uhr, bei 0 die Blase zum Antippen
+  const B = M.charakterBereich;
   const jetztMs = Date.now();
+  const sichtbar = (ansichten.bereich || []).filter((b) => zustand.dauerhaft.mitarbeiter[b.ma.id]);
+  const schluessel = sichtbar.map((b) => b.ma.id).join(',');
+  if (ansichten.bereichSichtbar !== schluessel) {
+    ansichten.bereichSichtbar = schluessel;
+    const platz = Math.min(B.platzBreite, ansichten.bereichBreite / Math.max(1, sichtbar.length));
+    const rand = (ansichten.bereichBreite - sichtbar.length * platz) / 2;
+    sichtbar.forEach((b, i) => {
+      b.platz.style.left = (rand + i * platz) + 'px';
+      b.platz.style.width = platz + 'px';
+    });
+  }
   for (const b of ansichten.bereich || []) {
     const e = zustand.dauerhaft.mitarbeiter[b.ma.id];
     b.platz.hidden = !e;
@@ -251,6 +240,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       setzen(b.figurLevel, T.figurLevel(e.level));
       b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
     }
+    if (!b.uhr) continue; // Maria: nichts nach Zeit
     const rest = zeitSegenRest(zustand, b.ma, jetztMs);
     const istBereit = rest === 0;
     b.uhr.hidden = istBereit;

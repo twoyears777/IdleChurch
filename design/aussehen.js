@@ -206,11 +206,9 @@ export const KARTE_MASSE = {
     unten: 0,            // Abstand über untenFrei (px)
     hoehe: 160,          // Höhe des Bereichs (px)
     abstandZumWeg: 14,   // Abstand zum Wegrand (px)
-    platzBreite: 66,     // Breite eines Platzes für eine Figur (px); so viele Plätze, wie in die Breite passen
+    platzBreite: 66,     // höchstens so breit ist ein Platz (px); bei mehr Figuren werden die Plätze schmaler
+    reihenfolge: ['david', 'maria', 'daniel'], // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
   },
-  besondereAbstand: 26,   // Abstand der Figur vom Wegrand (px)
-  besondereNebeneinander: 70, // Abstand mehrerer seltener Figuren nebeneinander (px)
-  besondereUnten: 12,     // Höhe der Figur über dem unteren Rand (px)
   // Verlauf des Wegs (ab 0.7.0 hier statt in js/ansicht/welt.js, Werte unverändert)
   wegZielLinks: 0.7,      // Weg läuft bei einem linken Gebäude auf 70 % der Breite (rechts: 30 %)
   wegZielRechts: 0.3,
