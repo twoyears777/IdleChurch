@@ -368,8 +368,11 @@ function abzeichen() {
 // Bild-Rahmen (falls es für Art und Stufe einen gibt): Klasse und Stil für die Karte
 function rahmenAttr(rahmenArt, stufe) {
   const rahmen = rahmenArt ? kartenRahmen(rahmenArt, stufe) : null;
-  // direkt als background-image (eine CSS-Variable würde den Pfad relativ zur CSS-Datei auflösen)
-  return rahmen ? { klasse: ' mit-rahmen', stil: `;background-image:url('${esc(rahmen)}')` } : { klasse: '', stil: '' };
+  // ab 0.13.0 als CSS-Variable --rahmen-bild (Bild auf ::before, Maske des Level-Rahmens auf ::after).
+  // Absolute Adresse, sonst würde die Variable den Pfad relativ zur CSS-Datei auflösen.
+  if (!rahmen) return { klasse: '', stil: '' };
+  const adresse = new URL(rahmen, document.baseURI).href;
+  return { klasse: ' mit-rahmen', stil: `;--rahmen-bild:url('${esc(adresse)}')` };
 }
 
 // Kleiner Kartenbalken unter einer Karte in der Übersicht (ab 0.8.0)

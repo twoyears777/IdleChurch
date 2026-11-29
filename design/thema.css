@@ -66,6 +66,12 @@
   --lr-amethyst: #9457c4;
   --lr-regenbogen: linear-gradient(115deg, #ff5e7a, #ffa94d, #ffe45c, #5fdc8c, #4fc3f7, #8f7bff, #ff6ad5, #ff5e7a);
   --lr-leuchten: rgba(255, 255, 255, .95);
+  /* ab 0.13.0: wie weit der Level-Rahmen hinter der Karte hervorschaut (Prozent der Kartenbreite) und Kontur */
+  --lr-ueber-gross: 2.4cqw;
+  --lr-ueber-klein: 3cqw;
+  --lr-kontur: 1.2px;
+  /* ab 0.13.0: MAX-Vorschau im Stufen-Balken (grauer Schatten) */
+  --max-schatten: rgba(58, 42, 30, .28);
 
   /* Erfolge: Medaillen-Reihe (Platzhalter, bis die Bilder aus assets/erfolge/ da sind) */
   --medaille-leer: #e2d6c0;

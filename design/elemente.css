@@ -116,6 +116,10 @@ button.waehrung:active { transform: translateY(2px); }
 }
 .stufe-zeile > * { grid-area: 1 / 1; }
 .stufe-zeile .balken { width: 100%; margin: 0; height: var(--stufe-balken-hoehe); }
+.stufe-zeile .balken { position: relative; }
+.stufe-zeile .balken > div { position: relative; }
+/* MAX-Vorschau (ab 0.13.0): grauer Schatten hinter der Füllung, so weit man mit MAX käme (js/ansicht/welt.js) */
+.stufe-zeile .max-schatten { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--max-schatten); }
 .stufe-zeile .s-stufe {
   position: relative; line-height: 1; color: var(--rand);
   text-shadow: 0 0 2px var(--weiss), 0 0 2px var(--weiss), 0 0 3px var(--weiss);
@@ -543,7 +547,27 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
    um das Innenfeld, beim Canva-Rahmen auf dem äußeren braunen Band. Ab Level 50: leuchtender, laufender Regenbogen. */
 :where(.tcg-karte, .sammel-karte.tcg-mini) { --lr-fuell: none; --lr-dicke: 10px; --lr-rund: var(--krumm-gross); --lr-abstand: 0px; }
 .sammel-karte.tcg-mini { --lr-dicke: 4px; --lr-rund: var(--rund); }
-.tcg-karte.mit-rahmen, .sammel-karte.tcg-mini.mit-rahmen { --lr-dicke: 2.75cqw; --lr-rund: 4.2cqw; --lr-abstand: .45cqw; }
+/* Ab 0.13.0: Bei Karten mit Bild-Rahmen liegt der Level-Rahmen HINTER der Karte und schaut nur ringsum hervor
+   (Wunsch Lukas). Die Farbfläche nutzt das Rahmenbild selbst als Maske, hat also genau die Form der Karte, nur
+   um --lr-ueber größer. Das Rahmenbild liegt dafür auf ::before (statt als Hintergrund der Karte), die Farbfläche
+   auf ::after mit z-index -1. Das Bild kommt als --rahmen-bild (absolute Adresse) aus js/ansicht/karten.js. */
+.tcg-karte.mit-rahmen, .sammel-karte.tcg-mini.mit-rahmen { isolation: isolate; background-image: none; }
+.tcg-karte.mit-rahmen { --lr-ueber: var(--lr-ueber-gross); }
+.sammel-karte.tcg-mini.mit-rahmen { --lr-ueber: var(--lr-ueber-klein); }
+.tcg-karte.mit-rahmen::before, .sammel-karte.tcg-mini.mit-rahmen::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: var(--rahmen-bild) center / 100% 100% no-repeat;
+}
+.tcg-karte.mit-rahmen::after, .sammel-karte.tcg-mini.mit-rahmen::after {
+  inset: calc(var(--lr-ueber) * -1); z-index: -1; border: 0; border-radius: 0;
+  background: var(--lr-fuell);
+  -webkit-mask: var(--rahmen-bild) center / 100% 100% no-repeat; -webkit-mask-composite: source-over;
+  mask: var(--rahmen-bild) center / 100% 100% no-repeat; mask-composite: add;
+  filter: drop-shadow(var(--lr-kontur) 0 0 var(--rand)) drop-shadow(calc(var(--lr-kontur) * -1) 0 0 var(--rand))
+          drop-shadow(0 var(--lr-kontur) 0 var(--rand)) drop-shadow(0 calc(var(--lr-kontur) * -1) 0 var(--rand));
+}
+.tcg-karte.mit-rahmen.lr-regenbogen::after, .sammel-karte.tcg-mini.mit-rahmen.lr-regenbogen::after { background: var(--lr-fuell) 0 0 / 300% 300%; }
+.tcg-karte.mit-rahmen { margin-top: var(--lr-ueber); }
 .tcg-karte::after, .sammel-karte.tcg-mini::after {
   content: ''; position: absolute; inset: var(--lr-abstand); pointer-events: none;
   border: var(--lr-dicke) solid transparent; border-radius: var(--lr-rund);

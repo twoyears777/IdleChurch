@@ -148,7 +148,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     schild.textContent = m.name;
 
     // Stufe steht im Balken (ab 0.9.0-9); der Balken zeigt den Weg zum nächsten Bonus
-    const stufe = el('div', 'stufe-zeile', `<div class="balken"><div></div></div><span class="s-stufe"></span>`);
+    const stufe = el('div', 'stufe-zeile', `<div class="balken"><i class="max-schatten"></i><div></div></div><span class="s-stufe"></span>`);
 
     const kauf = el('div', 'kauf');
     const eins = knopf('', T.plusEins);
@@ -167,7 +167,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     ansichten.set(m.id, {
       box, ring, ringVg: ring.querySelector('.ring-vg'), ringTorte: ring.querySelector('.ring-torte'), blase: ring.querySelector('.blase'),
       autoMarke: ring.querySelector('.auto-marke'), ertragPille, figur, figurLevel, levelVorher: null, gebaeude, aussehen,
-      stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'),
+      stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'), maxSchatten: stufe.querySelector('.max-schatten'),
       stufe,
       eins, max, auto, bauen, gebautVorher: null,
     });
@@ -320,6 +320,8 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const n = maxAnzahl(m, l.stufe, spenden);
     setzen(a.max.unten, n > 0 ? T.maxAnzahl(n) : T.nichtsKaufbar);
     a.max.disabled = n <= 0;
+    // MAX-Vorschau (ab 0.13.0): grauer Schatten im Stufen-Balken bis dahin, wo man mit MAX käme
+    a.maxSchatten.style.width = n > 0 ? Math.round(((l.stufe + n - vorher) / (naechster - vorher)) * 1000) / 10 + '%' : '0%';
 
     // Automatisieren (ab 0.10.0-4): Knopf immer sichtbar, solange das Ministry nicht automatisiert ist;
     // grau, solange es nicht geht (zu wenig Spenden oder kein Mitarbeiter)
