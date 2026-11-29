@@ -40,6 +40,11 @@ Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintrag
 - Server: Supabase-Projekt „manna“, Tabelle `idlechurch_rangliste`, nur über die Funktionen `idlechurch_eintragen` und `idlechurch_rangliste_lesen`; Anbindung in `js/system/rangliste.js`.
 - Einstellungen (Knopf rechts in der unteren Leiste): nur dort wird der Spitzname eingestellt (2–16 Zeichen, `regeln.js`).
 
+## Feinschliff (ab 0.13.0)
+- Level-Rahmen der Karten liegt hinter der Karte und schaut ringsum hervor: Rahmenbild auf `::before` (`--rahmen-bild` aus `rahmenAttr` in `js/ansicht/karten.js`), Farbfläche auf `::after` mit dem Rahmenbild als Maske. Randbreite/Kontur: `--lr-ueber-gross`, `--lr-ueber-klein`, `--lr-kontur` in `design/thema.css`.
+- MAX-Vorschau: grauer Schatten im Stufen-Balken bis dahin, wo ein MAX-Kauf reicht (`.max-schatten` in `js/ansicht/welt.js`, Farbe `--max-schatten`).
+- Deko in der Spielwelt: Bäume (`assets/deko/baum-1…3.webp`) und Blumen (`assets/deko/blumen-1…5.webp`), Stellen in `design/deko.js`.
+
 ## Spielstand
 Im localStorage:
 - `idlechurch_lauf`: aktueller Durchlauf (Spenden, Stufen, Plätze), wird bei Prestige zurückgesetzt
