@@ -130,6 +130,12 @@ export const TEXTE = {
     titel: 'Karten',
     ministryKarten: 'Ministry-Karten',
     charakterKarten: 'Charakter-Karten',
+    // Sortieren und Auf-/Zuklappen (ab 0.10.0-8)
+    sortieren: 'Sortieren',
+    sortierung: { level: 'Level', seltenheit: 'Seltenheit', nummer: 'Nummer' },
+    richtung: { auf: 'aufsteigend', ab: 'absteigend' }, // für Vorlese-Hilfen am Sortier-Knopf
+    aufklappen: 'Aufklappen',
+    zuklappen: 'Zuklappen',
     anzahl: (frei, gesamt) => `${frei}/${gesamt}`,
     level: (n) => `Lv. ${n}`,
     verbesserbar: 'Genug Karten für das nächste Level', // für Vorlese-Hilfen am Abzeichen

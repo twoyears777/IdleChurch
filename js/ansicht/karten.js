@@ -19,7 +19,10 @@ import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
+import { ansichtLaden, ansichtSpeichern, sortierungWaehlen, kategorieUmschalten, kartenSortieren, SORTIERUNGEN } from '../logik/sammlung.js';
 
+let sammlungAnsicht = null; // Sortierung und Auf/Zu der Kartenübersicht (ab 0.10.0-8), beim ersten Öffnen geladen
+let letzterZustand = null;  // damit Sortieren/Zuklappen sofort neu zeichnen kann
 let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige'|'erfolge'|'shop'|'belohnung', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
 // wenn man aus einem offenen Fenster heraus eine andere Karte öffnet.
@@ -88,6 +91,10 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     const kb = e.target.closest('[data-korb]');
     if (kb && !kb.disabled) return aktionen.korbAbholen();
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
+    const so = e.target.closest('[data-sortieren]');
+    if (so) return sammlungAnsichtAendern(sortierungWaehlen(sammlungAnsicht, so.dataset.sortieren));
+    const kl = e.target.closest('[data-klappen]');
+    if (kl) return sammlungAnsichtAendern(kategorieUmschalten(sammlungAnsicht, kl.dataset.klappen));
     const mk = e.target.closest('[data-karte-ministry]');
     if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
     const ck = e.target.closest('[data-karte-charakter]');
@@ -359,20 +366,51 @@ function blattKopf(schliessenText) {
   return `<div class="blatt-kopf">${zurueckKnopf()}<button class="schliessen" aria-label="${esc(schliessenText)}">${SYMBOLE.schliessen}</button></div>`;
 }
 
+function sammlungAnsichtAendern(neu) {
+  sammlungAnsicht = neu;
+  ansichtSpeichern(neu);
+  if (letzterZustand) kartenAktualisieren(letzterZustand);
+}
+
+// Sortier-Knöpfe (ab 0.10.0-8): aktiver Knopf mit Pfeil; nochmal antippen dreht die Richtung um
+function sortierLeiste(ansicht) {
+  const T = TEXTE.sammlung;
+  const knoepfe = SORTIERUNGEN.map((s) => {
+    const aktiv = ansicht.sortierung === s;
+    const pfeil = aktiv ? `<i class="sort-pfeil">${ansicht.richtung === 'ab' ? SYMBOLE.sortierenAb : SYMBOLE.sortierenAuf}</i>` : '';
+    const label = aktiv ? `${T.sortierung[s]}, ${T.richtung[ansicht.richtung]}` : T.sortierung[s];
+    return `<button class="sort-knopf ${aktiv ? 'aktiv' : ''}" data-sortieren="${s}" aria-pressed="${aktiv}" aria-label="${esc(label)}">${esc(T.sortierung[s])}${pfeil}</button>`;
+  }).join('');
+  return `<div class="sortier-leiste"><span class="sort-titel">${esc(T.sortieren)}</span>${knoepfe}</div>`;
+}
+
+// Eine Kategorie: Überschrift zum Auf-/Zuklappen, darunter die sortierten Karten
+function kategorieHtml(kategorie, titel, zaehler, kartenHtml, zu) {
+  const T = TEXTE.sammlung;
+  return `<button class="sammlung-kopf klapp-kopf ${zu ? 'zu' : ''}" data-klappen="${kategorie}" aria-expanded="${!zu}" aria-label="${esc(`${titel}, ${zu ? T.aufklappen : T.zuklappen}`)}">
+      <span class="kopf-titel"><i class="klapp-pfeil">${zu ? SYMBOLE.zugeklappt : SYMBOLE.aufgeklappt}</i>${esc(titel)}</span><span class="zaehler">${esc(zaehler)}</span></button>
+    <div class="raster" ${zu ? 'hidden' : ''}>${kartenHtml}</div>`;
+}
+
 function sammlungHtml(zustand) {
   const T = TEXTE.sammlung;
-  const ministries = MINISTRIES.filter((m) => ministryKarteFrei(zustand, m.id));
-  const leute = ALLE_CHARAKTERE.filter((ma) => zustand.dauerhaft.mitarbeiter[ma.id]);
-  const mKarten = ministries.map((m) => ministryMini(zustand, m)).join('');
+  if (!sammlungAnsicht) sammlungAnsicht = ansichtLaden();
+  const a = sammlungAnsicht;
   // Karten, die man noch nicht hat, erscheinen gar nicht (ab 0.10.0); der Zähler zeigt weiter frei/gesamt
-  const cKarten = leute.map((ma) => charakterMini(zustand, ma)).join('');
+  const ministries = kartenSortieren(MINISTRIES
+    .map((m, i) => ({ m, nr: i + 1, level: zustand.dauerhaft.karten[m.id]?.level || 1, seltenheit: m.seltenheit }))
+    .filter((e) => ministryKarteFrei(zustand, e.m.id)), a.sortierung, a.richtung);
+  const leute = kartenSortieren(ALLE_CHARAKTERE
+    .map((ma, i) => ({ ma, nr: i + 1, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit }))
+    .filter((e) => zustand.dauerhaft.mitarbeiter[e.ma.id]), a.sortierung, a.richtung);
+  const mKarten = ministries.map((e) => ministryMini(zustand, e.m)).join('');
+  const cKarten = leute.map((e) => charakterMini(zustand, e.ma)).join('');
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
-    <div class="sammlung-kopf"><h3>${esc(T.ministryKarten)}</h3><span class="zaehler">${esc(T.anzahl(ministries.length, MINISTRIES.length))}</span></div>
-    <div class="raster">${mKarten}</div>
-    <div class="sammlung-kopf"><h3>${esc(T.charakterKarten)}</h3><span class="zaehler">${esc(T.anzahl(leute.length, ALLE_CHARAKTERE.length))}</span></div>
-    <div class="raster">${cKarten}</div>`;
+    ${sortierLeiste(a)}
+    ${kategorieHtml('ministry', T.ministryKarten, T.anzahl(ministries.length, MINISTRIES.length), mKarten, a.zu.ministry)}
+    ${kategorieHtml('charakter', T.charakterKarten, T.anzahl(leute.length, ALLE_CHARAKTERE.length), cKarten, a.zu.charakter)}`;
 }
 
 // Kartenbalken direkt unter der großen Karte (ab 0.8.0): „x/x Karten für das nächste Level“.
@@ -603,6 +641,7 @@ function belohnungHtml(daten, zustand) {
 }
 
 export function kartenAktualisieren(zustand) {
+  letzterZustand = zustand;
   if (!offen) return;
   const html = offen.art === 'ministry' ? ministryHtml(offen.daten, zustand)
     : offen.art === 'charakter' ? charakterHtml(offen.daten, zustand)

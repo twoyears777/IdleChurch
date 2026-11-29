@@ -168,6 +168,10 @@ export const SYMBOLE = {
   schliessen: '✕', // Knopf oben rechts in Fenstern
   weiter: '›',     // Pfeil am Ministry-Schild der Charakter-Karte
   unendlich: '∞',  // Zahl zu groß zum Anzeigen
+  sortierenAuf: '▲', // Sortier-Knopf in der Kartenübersicht (ab 0.10.0-8)
+  sortierenAb: '▼',
+  aufgeklappt: '▾', // Kategorie in der Kartenübersicht offen / zu (ab 0.10.0-8)
+  zugeklappt: '▸',
   fertig: '✓', // Erfolg: alle Stufen geschafft
   erfolgErreicht: '🎉', // Hinweis oben, wenn eine Erfolgs-Stufe geschafft ist
 };

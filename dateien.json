@@ -102,6 +102,7 @@
   "js/logik/formeln.js",
   "js/logik/karten.js",
   "js/logik/plaetze.js",
+  "js/logik/sammlung.js",
   "js/logik/speicher.js",
   "js/logik/spiel.js",
   "js/logik/truhen.js",

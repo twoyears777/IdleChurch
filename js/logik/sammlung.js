@@ -1,0 +1,75 @@
+// LOGIK: Kartenübersicht sortieren und Kategorien auf-/zuklappen (ab 0.10.0-8, Wunsch Lukas).
+// Sortiert wird immer nur innerhalb einer Kategorie (Ministry-Karten bzw. Charakter-Karten).
+// Die Einstellung wird auf dem Gerät gemerkt, getrennt vom Spielstand (kein Teil von Prestige o. Ä.).
+// Kein HTML, keine Texte, keine Farben.
+
+import { REGELN } from '../inhalte/regeln.js';
+
+const SCHLUESSEL = 'idlechurch_ansicht';
+
+export const SORTIERUNGEN = ['level', 'seltenheit', 'nummer'];
+export const KATEGORIEN = ['ministry', 'charakter'];
+
+// Richtung, mit der eine Sortierung beim ersten Antippen startet (Vorschlag Claude):
+// höchstes Level bzw. seltenste Karte zuerst, Nummer aufsteigend. Nochmal antippen dreht um.
+const START_RICHTUNG = { level: 'ab', seltenheit: 'ab', nummer: 'auf' };
+
+export function neueAnsicht() {
+  return { sortierung: 'nummer', richtung: START_RICHTUNG.nummer, zu: { ministry: false, charakter: false } };
+}
+
+// Ungültiges oder Fehlendes wird durch die Grundeinstellung ersetzt
+export function ansichtPruefen(roh) {
+  const a = neueAnsicht();
+  if (!roh || typeof roh !== 'object') return a;
+  if (SORTIERUNGEN.includes(roh.sortierung)) {
+    a.sortierung = roh.sortierung;
+    a.richtung = roh.richtung === 'auf' || roh.richtung === 'ab' ? roh.richtung : START_RICHTUNG[roh.sortierung];
+  }
+  if (roh.zu && typeof roh.zu === 'object') for (const k of KATEGORIEN) a.zu[k] = roh.zu[k] === true;
+  return a;
+}
+
+export function ansichtLaden(speicher = globalThis.localStorage) {
+  try {
+    return ansichtPruefen(JSON.parse(speicher?.getItem(SCHLUESSEL) || 'null'));
+  } catch {
+    return neueAnsicht();
+  }
+}
+
+export function ansichtSpeichern(ansicht, speicher = globalThis.localStorage) {
+  try {
+    speicher?.setItem(SCHLUESSEL, JSON.stringify(ansicht));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Andere Sortierung antippen: wechselt mit ihrer Start-Richtung. Dieselbe nochmal: Richtung umdrehen.
+export function sortierungWaehlen(ansicht, sortierung) {
+  if (!SORTIERUNGEN.includes(sortierung)) return ansicht;
+  if (ansicht.sortierung === sortierung) return { ...ansicht, richtung: ansicht.richtung === 'auf' ? 'ab' : 'auf' };
+  return { ...ansicht, sortierung, richtung: START_RICHTUNG[sortierung] };
+}
+
+export function kategorieUmschalten(ansicht, kategorie) {
+  if (!KATEGORIEN.includes(kategorie)) return ansicht;
+  return { ...ansicht, zu: { ...ansicht.zu, [kategorie]: !ansicht.zu[kategorie] } };
+}
+
+function seltenheitRang(stufe) {
+  const i = REGELN.seltenheiten.indexOf(stufe || 'gewoehnlich');
+  return i < 0 ? 0 : i;
+}
+
+// eintraege: [{ nr, level, seltenheit, … }] – gibt eine neue, sortierte Liste zurück.
+// Bei Gleichstand immer nach Nummer aufsteigend, damit die Reihenfolge fest bleibt.
+export function kartenSortieren(eintraege, sortierung = 'nummer', richtung = 'auf') {
+  const wert = sortierung === 'level' ? (e) => e.level || 1
+    : sortierung === 'seltenheit' ? (e) => seltenheitRang(e.seltenheit)
+      : (e) => e.nr;
+  const vz = richtung === 'ab' ? -1 : 1;
+  return [...eintraege].sort((a, b) => (wert(a) - wert(b)) * vz || a.nr - b.nr);
+}
