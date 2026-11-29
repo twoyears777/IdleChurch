@@ -50,10 +50,17 @@ Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintrag
 - Ministries haben kein Symbol mehr (nur der Name), Ertrag und Geschwindigkeit in den Kartendetails nur als Text.
 - Kopfzeile nur mit Symbol und Zahl, ohne Beschriftung (`js/ansicht/rahmen.js`).
 
+## Sehr Selten (ab 0.15.0)
+- Bibel-Karren: einmal pro Stunde nach dem Einsammeln steht ein Karren auf dem Weg neben einem gebauten Ministry, Antippen = 2 Segen (`js/logik/karren.js`, Werte `karrenAbstandSek`/`karrenSegen` in `regeln.js`, Bild `assets/welt/karren.webp`).
+- Neue Seltenheit „Sehr Selten“ (`sehrSelten`): violette Karte mit Regenbogen-Holo (`.selten-sehrSelten`, Rahmen `assets/karten/charakter-sehrSelten.webp`). Erste Karte: Abraham, bringt seltene Karten nach Zeit (`kartenSeltenheit` in `mitarbeiter/abraham.js`).
+- Silbertruhe (80 Segen, 12 Karten, 3 % Sehr Selten, 12 % Selten je Karte) in `js/inhalte/truhen.js` (`sehrSelteneChance`).
+- Lazarus (selten) steht beim Lobpreisgottesdienst (`stehtBei`) und verstärkt nur ihn (`ministryBonus`, `ministryBonusFaktor` in `js/logik/spiel.js`).
+- Titel-Schrift mit Kontur: Schatten über `--titel-schatten` (filter: drop-shadow) statt text-shadow; Ministry-Schilder in Lilita One.
+
 ## Spielstand
 Im localStorage:
 - `idlechurch_lauf`: aktueller Durchlauf (Spenden, Stufen, Plätze), wird bei Prestige zurückgesetzt
-- `idlechurch_dauerhaft`: Segen, Karten, Mitarbeiter, Prestige-Zähler, Erfolge, ab 0.9.0 auch die Countdowns von König David und (ab 0.10.0) Daniel (`zeitSegen`)
+- `idlechurch_dauerhaft`: Segen, Karten, Mitarbeiter, Prestige-Zähler, Erfolge, ab 0.9.0 auch die Countdowns von König David und (ab 0.10.0) Daniel und (ab 0.15.0) Abraham (`zeitSegen`), ab 0.15.0 der Bibel-Karren (`karrenZuletzt`, `karrenOrt`)
 - `idlechurch_ansicht` (ab 0.10.0): Sortierung und Auf/Zu der Kartenübersicht, getrennt vom Spielstand
 - `idlechurch_sicherung` (ab 0.7.0): Sicherungskopie, höchstens jede Minute. Ist ein Teil kaputt, wird sie beim Start genommen.
 
