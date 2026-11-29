@@ -146,3 +146,13 @@ test('0.19.2: Charaktere auf dem Feld', () => {
   assert.equal(charakterAufFeld(lazarus, ['bibel']), false);
   assert.equal(charakterAufFeld(maria, []), true);
 });
+
+test('0.19.4: geöffnete Quest-Truhe zählt für „Öffne Truhen“', () => {
+  const z = neu();
+  z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'truhen');
+  z.lauf.quests[1] = questZiehen(z, () => 0); // Ziel 2
+  questZaehlen(z, 'stufen', 50);
+  questTruheOeffnen(z, 0, () => 0.5);
+  assert.equal(z.lauf.quests[1].art, 'truhen');
+  assert.equal(z.lauf.quests[1].stand, 1);
+});
