@@ -20,11 +20,13 @@ export const REGELN = {
   // So viel Segen gibt jeder erreichte Bonus.
   segenProBonus: 1,
 
-  // Mitarbeiter-Level: ab Level 2 gibt jedes Level abwechselnd
+  // Level der Charaktere eines Ministrys (intern „Mitarbeiter“): ab 0.18.0 schon auf Level 1 Spenden ×1,3
+  // (Wunsch Lukas, vorher ×1,0). Ab Level 2 gibt jedes Level abwechselnd
   // mehr Ertrag (gerade Level) und mehr Geschwindigkeit (ungerade Level).
   mitarbeiterStartLevel: 1,
   mitarbeiterMaxLevel: 10,
-  mitarbeiterErtragFaktor: 1.5,   // Spenden pro Durchlauf ×1,5
+  mitarbeiterStartErtrag: 1.3,    // ab 0.18.0 (Wunsch Lukas): Spenden ×1,3 schon auf Level 1
+  mitarbeiterErtragFaktor: 2,     // Spenden pro Durchlauf ×2 (ab 0.18.0, Wunsch Lukas; vorher ×1,5)
   mitarbeiterGeschwindigkeitFaktor: 2, // doppelt so schnell (Wunsch Lukas, 28.11.2026; vorher Dauer ×0,9)
 
   // Karten-Level (ab 0.8.0): Ein Level steigt nicht mehr mit Segen, sondern mit gesammelten Karten derselben Art.

@@ -18,8 +18,12 @@ export const ERFOLGE = {
     // Jedes Level-Up einer Ministry-Karte zählt 1 (64 = alle 8 Ministry-Karten auf Level 9)
     { id: 'ministry', zaehlt: 'ministryLevel',
       stufen: [1, 2, 3, 5, 8, 12, 16, 20, 25, 32, 40, 50, 64] },
+    // Ab 0.18.0 (Wunsch Lukas): jede verschiedene Karte im Besitz zählt 1 (Ministry- und Charakter-Karten).
+    // Erste Stufe 25 (Lukas); weitere Stufen Vorschlag Claude – sind mit den heutigen 28 Karten noch nicht erreichbar.
+    { id: 'karten', zaehlt: 'karten',
+      stufen: [25, 50, 75, 100] },
   ],
 
   // Gesamt-Erfolg „Sammler-Rang“: jede erreichte Stufe der Erfolge oben zählt 1 Punkt
-  gesamt: { id: 'rang', zaehlt: 'rang', stufen: [3, 6, 10, 15, 20, 25, 30, 35, 42] },
+  gesamt: { id: 'rang', zaehlt: 'rang', stufen: [3, 6, 10, 15, 20, 25, 30, 35, 42, 46] },
 };

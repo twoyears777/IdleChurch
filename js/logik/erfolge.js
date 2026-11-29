@@ -23,6 +23,8 @@ export function erfolgWert(zustand, erfolg) {
   if (erfolg.zaehlt === 'boni') return d.zaehler?.boni || 0;
   // Level-Ups = Level über Level 1, rückwirkend aus dem Spielstand
   if (erfolg.zaehlt === 'charakterLevel') return Object.values(d.mitarbeiter).reduce((s, e) => s + Math.max(0, e.level - 1), 0);
+  // ab 0.18.0: verschiedene Karten im Besitz (freigeschaltete Ministry-Karten + vorhandene Charaktere)
+  if (erfolg.zaehlt === 'karten') return Object.values(d.karten).filter((k) => k.frei === true).length + Object.keys(d.mitarbeiter).length;
   if (erfolg.zaehlt === 'ministryLevel') return Object.values(d.karten).reduce((s, k) => s + Math.max(0, (k.level || 1) - 1), 0);
   if (erfolg.zaehlt === 'rang') return ERFOLGE.liste.reduce((s, e) => s + erreichteStufen(e.stufen, erfolgWert(zustand, e)), 0);
   return 0;

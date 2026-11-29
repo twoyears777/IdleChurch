@@ -1,4 +1,4 @@
-// INHALT: Liste aller Mitarbeiter-Charaktere.
+// INHALT: Liste aller Charaktere.
 // Neuer Charakter: Datei anlegen, hier importieren und eintragen.
 import hanna from './hanna.js';
 import johann from './johann.js';
@@ -13,8 +13,11 @@ import david from './david.js';
 import daniel from './daniel.js';
 import abraham from './abraham.js';
 import lazarus from './lazarus.js';
+import timotheus from './timotheus.js';
+import zachaeus from './zachaeus.js';
 
-// Mitarbeiter: je einer pro Ministry, kommen mit dem Bauen
+// Zugehörige Charaktere der alten Ministries (intern weiter „Mitarbeiter“, damit alte Spielstände passen).
+// Ab 0.18.0 heißt es im Spiel nicht mehr „Mitarbeiter“ (Wunsch Lukas).
 export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim];
 
 // Besondere Charaktere (ab 0.8.0-3): ohne eigenes Ministry, selten, nur aus der Eisentruhe (ab 0.9.0-7 auch selten aus dem Kollekten-Korb)
@@ -22,7 +25,12 @@ export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim]
 // Daniel (ab 0.10.0-4) steht daneben und bringt gewöhnliche Karten nach Zeit.
 // Abraham (ab 0.15.0, Sehr Selten) steht ebenfalls im Charakter-Bereich und bringt seltene Karten nach Zeit.
 // Lazarus (ab 0.15.0) steht beim Lobpreisgottesdienst (stehtBei) und verstärkt nur dieses Ministry.
-export const BESONDERE = [maria, david, daniel, lazarus, abraham];
+// Ab 0.18.0: Timotheus (gewöhnlich, Spenden nach Zeit, Charakter-Bereich) und Zachäus (gewöhnlich, bei der Krabbelgruppe).
+export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus];
+
+// Ab 0.18.0: gewöhnliche Charaktere ohne eigenes Ministry kommen wie die anderen gewöhnlichen Karten aus
+// normalen Ziehungen (Truhen, Korb, Prestige, Daniel), nicht nur aus den Selten-Chancen.
+export const GEWOEHNLICHE_CHARAKTERE = [...MITARBEITER, ...BESONDERE].filter((c) => (c.seltenheit || 'gewoehnlich') === 'gewoehnlich');
 
 // Alle Charakter-Karten (für Übersicht und Kartennummern)
 export const ALLE_CHARAKTERE = [...MITARBEITER, ...BESONDERE];

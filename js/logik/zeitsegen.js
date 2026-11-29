@@ -8,21 +8,24 @@
 // Kein HTML, keine Texte, keine Farben.
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { kartenGeben, zufallsKartenAusAllen, selteneKartenAusAllen } from './karten.js';
+import { spendenProSekunde, spendenGutschreiben } from './spiel.js';
 
 // Liste der Werte pro Level: zeitSegen (Segen) oder zeitKarten (Karten)
+// Ab 0.18.0 auch zeitSpenden (Timotheus): Spenden für `hochrechnung` Minuten nach dem aktuellen Ertrag.
 export function zeitListe(ma) {
-  const l = ma?.zeitSegen || ma?.zeitKarten;
+  const l = ma?.zeitSegen || ma?.zeitKarten || ma?.zeitSpenden;
   return Array.isArray(l) && l.length ? l : null;
 }
 
 // Alle Charaktere mit Belohnung nach Zeit (stehen im Charakter-Bereich): David, Daniel …
 export const ZEIT_SEGEN_CHARAKTERE = BESONDERE.filter((c) => zeitListe(c));
-export const ZEIT_KARTEN_CHARAKTERE = ZEIT_SEGEN_CHARAKTERE.filter((c) => !c.zeitSegen);
+export const ZEIT_KARTEN_CHARAKTERE = ZEIT_SEGEN_CHARAKTERE.filter((c) => c.zeitKarten);
 
 // Werte eines Levels: { segen, sek } bzw. { karten, sek }. Level außerhalb der Liste: erstes bzw. letztes Level.
 export function zeitSegenWert(ma, level) {
   const liste = zeitListe(ma);
   const e = liste[Math.min(Math.max((level || 1) - 1, 0), liste.length - 1)];
+  if (ma.zeitSpenden) return { hochrechnung: e.hochrechnung, sek: e.minuten * 60 };
   return ma.zeitSegen ? { segen: e.segen, sek: e.minuten * 60 } : { karten: e.karten, sek: e.minuten * 60 };
 }
 
@@ -77,4 +80,24 @@ export function zeitKartenAbholen(zustand, ma, jetzt, zufall = Math.random) {
   // ab 0.15.0: Abraham bringt seltene Karten (kartenSeltenheit), Daniel gewöhnliche
   const gezogen = ma.kartenSeltenheit ? selteneKartenAusAllen(zustand, karten, zufall, ma.kartenSeltenheit) : zufallsKartenAusAllen(zustand, karten, zufall);
   return kartenGeben(zustand, gezogen, { freischalten: true });
+}
+
+// Spenden nach Zeit (ab 0.18.0, Timotheus): so viel, wie alle automatisierten Ministries gerade pro Sekunde
+// bringen, hochgerechnet auf `hochrechnung` Minuten. Der Betrag gilt im Moment des Abholens.
+export function zeitSpendenBetrag(zustand, ma, ministries) {
+  if (!ma.zeitSpenden) return 0;
+  const lv = level(zustand, ma);
+  if (!lv) return 0;
+  const { hochrechnung } = zeitSegenWert(ma, lv);
+  return spendenProSekunde(zustand, ministries).summe * hochrechnung * 60;
+}
+
+// Einsammeln. Rückgabe: Spenden (0, wenn noch nicht bereit). Auch ohne automatisierte Ministries beginnt
+// danach ein neuer Countdown (dann gibt es eben 0 Spenden – Annahme Claude, damit nichts hängen bleibt).
+export function zeitSpendenAbholen(zustand, ma, jetzt, ministries) {
+  if (!ma.zeitSpenden || !zeitSegenBereit(zustand, ma, jetzt)) return 0;
+  const betrag = zeitSpendenBetrag(zustand, ma, ministries);
+  if (betrag > 0) spendenGutschreiben(zustand, betrag);
+  zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
+  return betrag;
 }

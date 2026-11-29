@@ -101,8 +101,9 @@ test('Ohne Automatisierung: läuft von selbst, wartet am Ende aufs Einsammeln', 
   zeitVergeht(z, A(z), 5);
   assert.equal(bereit(z, bibel), true);
   assert.equal(z.lauf.spenden, 0, 'nichts ohne Antippen');
-  assert.equal(einsammeln(z, bibel), 1);
-  assert.equal(z.lauf.spenden, 1);
+  // ab 0.18.0: der Start-Charakter bringt schon auf Lv. 1 Spenden ×1,3
+  assert.equal(einsammeln(z, bibel), REGELN.mitarbeiterStartErtrag);
+  assert.equal(z.lauf.spenden, REGELN.mitarbeiterStartErtrag);
   assert.equal(bereit(z, bibel), false, 'nächster Durchlauf startet');
   assert.equal(einsammeln(z, bibel), 0);
 });
@@ -164,11 +165,11 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
   const z = neu();
   z.lauf.ministries.bibel.automatisch = true;
   zeitVergeht(z, A(z), 10);
-  assert.equal(z.lauf.spenden, 5);
+  assert.equal(z.lauf.spenden, 5 * REGELN.mitarbeiterStartErtrag); // ab 0.18.0: Start-Charakter ×1,3
   const jetzt = Date.now();
   const r = nachholen(z, A(z), jetzt - 24 * 3600e3, jetzt);
   assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
-  assert.equal(r.verdient, r.sek / 2);
+  assert.equal(r.verdient, r.sek / 2 * REGELN.mitarbeiterStartErtrag);
 });
 
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
@@ -379,8 +380,11 @@ test('Bonus: mit 25 % Chance eine Karte dieses Ministrys', () => {
 });
 
 test('Mitarbeiter-Level: abwechselnd Ertrag und Geschwindigkeit', () => {
-  assert.deepEqual(mitarbeiterBoni(1), { ertrag: 1, geschwindigkeit: 1 });
-  assert.equal(mitarbeiterBoni(2).ertrag, REGELN.mitarbeiterErtragFaktor);
+  // ab 0.18.0: Lv. 1 schon Spenden ×1,3, jedes gerade Level ×2 (Wunsch Lukas)
+  assert.deepEqual(mitarbeiterBoni(0), { ertrag: 1, geschwindigkeit: 1 });
+  assert.deepEqual(mitarbeiterBoni(1), { ertrag: 1.3, geschwindigkeit: 1 });
+  assert.equal(REGELN.mitarbeiterErtragFaktor, 2);
+  assert.equal(mitarbeiterBoni(2).ertrag, REGELN.mitarbeiterStartErtrag * REGELN.mitarbeiterErtragFaktor);
   assert.equal(mitarbeiterBoni(3).geschwindigkeit, REGELN.mitarbeiterGeschwindigkeitFaktor);
 });
 

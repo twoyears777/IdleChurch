@@ -36,10 +36,11 @@ export function vorherigerBonus(stufe) {
 }
 
 // ---------- Mitarbeiter-Level ----------
-// level 0 = kein Mitarbeiter. Ab Level 2: gerade Level = Ertrag, ungerade = Geschwindigkeit.
+// level 0 = kein Charakter. Ab 0.18.0 schon auf Level 1 Spenden ×mitarbeiterStartErtrag (×1,3, Wunsch Lukas).
+// Ab Level 2: gerade Level = Ertrag, ungerade = Geschwindigkeit.
 // geschwindigkeit = Durchläufe pro Zeit (×2 = doppelt so schnell, ab 0.7.0; vorher Dauer ×0,9)
 export function mitarbeiterBoni(level) {
-  let ertrag = 1;
+  let ertrag = (level || 0) >= 1 ? REGELN.mitarbeiterStartErtrag : 1;
   let geschwindigkeit = 1;
   const bis = Math.min(level || 0, REGELN.mitarbeiterMaxLevel);
   for (let l = 2; l <= bis; l++) {

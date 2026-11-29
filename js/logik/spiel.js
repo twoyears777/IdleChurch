@@ -148,6 +148,11 @@ export function meldungZeigen(verdient, sek) {
   return verdient > 0 && sek >= REGELN.offlineMeldungAbSekunden;
 }
 
+// Ab 0.18.0 (Timotheus): Spenden von außerhalb eines Durchlaufs gutschreiben
+export function spendenGutschreiben(zustand, betrag) {
+  gutschreiben(zustand, betrag);
+}
+
 // Antippen am Ende eines Durchlaufs: einsammeln, nächster startet.
 export function einsammeln(zustand, ministry) {
   if (!bereit(zustand, ministry)) return 0;

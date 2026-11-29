@@ -72,8 +72,10 @@ test('Daniel: Countdown, wartet ohne zu stapeln, bringt gewöhnliche Karten', ()
 test('Daniel: zufällig aus allen gewöhnlichen Karten, schaltet neue Karten frei', () => {
   const alle = gewoehnlicheKarten();
   // ab 0.16.0 gibt es auch seltene Ministries – die zählen nicht dazu
-  assert.equal(alle.length, MINISTRIES.filter((m) => (m.seltenheit || 'gewoehnlich') === 'gewoehnlich').length + MITARBEITER.length);
-  assert.ok(!alle.some((k) => BESONDERE.some((b) => b.id === k.id)));
+  // ab 0.18.0 auch gewöhnliche Charaktere ohne Ministry (Timotheus, Zachäus); seltene bleiben draußen
+  const gew = (x) => (x.seltenheit || 'gewoehnlich') === 'gewoehnlich';
+  assert.equal(alle.length, MINISTRIES.filter(gew).length + MITARBEITER.length + BESONDERE.filter(gew).length);
+  assert.ok(!alle.some((k) => BESONDERE.some((b) => b.id === k.id && !gew(b))));
   const z = neu();
   const ministry = MINISTRIES.find((m) => z.dauerhaft.karten[m.id].frei !== true);
   // Ministry-Karte, die man noch nicht hat: wird freigeschaltet (Lv. 1, 0 Karten)

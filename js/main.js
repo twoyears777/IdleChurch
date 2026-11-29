@@ -12,7 +12,7 @@ import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from 
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
-import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen } from './logik/zeitsegen.js';
+import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kartenSumme } from './logik/karten.js';
@@ -138,6 +138,13 @@ const aktionen = {
   zeitSegenEinsammeln(ma, von) {
     const segen = zeitSegenAbholen(zustand, ma, Date.now());
     if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+  },
+  // Timotheus (ab 0.18.0): Spenden über dem Kopf antippen → Betrag fliegt über dem ersten Ministry hoch, neuer Countdown
+  zeitSpendenEinsammeln(ma, von) {
+    const betrag = zeitSpendenAbholen(zustand, ma, Date.now(), aktive());
+    const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
+    if (betrag > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(betrag));
+    kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // Bibel-Karren (ab 0.15.0): Karren auf dem Weg antippen → Segen fliegt zum Konto, Karren verschwindet
   karrenEinsammeln(von) {

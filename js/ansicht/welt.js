@@ -10,7 +10,7 @@ import { DEKO } from '../../design/deko.js';
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
-import { zeitSegenRest, zeitSegenWert, zeitListe } from '../logik/zeitsegen.js';
+import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../logik/zeitsegen.js';
 import { karrenDa } from '../logik/karren.js';
 import { zahl, setzen, betragSetzen, esc } from './format.js';
 
@@ -211,10 +211,13 @@ export function weltBauen(container, welt, ministries, aktionen) {
     let uhr = null, blase = null;
     if (zeitListe(ma)) {
       uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
-      const karten = !ma.zeitSegen; // Daniel (ab 0.10.0-4): Karte statt Segen
-      blase = el('button', 'zs-blase' + (karten ? ' zs-karten' : ''), `<span class="zs-symbol">${karten ? SYMBOLE.karte : SYMBOLE.segen}</span><span class="zs-zahl"></span>`);
+      const karten = !!ma.zeitKarten; // Daniel (ab 0.10.0-4): Karte statt Segen
+      const spenden = !!ma.zeitSpenden; // Timotheus (ab 0.18.0): Spenden statt Segen
+      const symbol = spenden ? SYMBOLE.spenden : karten ? SYMBOLE.karte : SYMBOLE.segen;
+      blase = el('button', 'zs-blase' + (karten ? ' zs-karten' : '') + (spenden ? ' zs-spenden' : ''), `<span class="zs-symbol">${symbol}</span><span class="zs-zahl"></span>`);
       blase.hidden = true;
-      blase.addEventListener('click', () => (karten ? aktionen.zeitKartenEinsammeln(ma, blase) : aktionen.zeitSegenEinsammeln(ma, blase)));
+      blase.addEventListener('click', () => (spenden ? aktionen.zeitSpendenEinsammeln(ma, blase)
+        : karten ? aktionen.zeitKartenEinsammeln(ma, blase) : aktionen.zeitSegenEinsammeln(ma, blase)));
       platz.append(uhr, blase);
     }
     platz.hidden = true;
@@ -271,9 +274,16 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     b.blase.hidden = !istBereit;
     if (istBereit) {
       const w = zeitSegenWert(b.ma, e.level);
-      const n = w.segen ?? w.karten;
-      setzen(b.zahl, T.zeitSegenBereit(n));
-      b.blase.setAttribute('aria-label', w.segen ? T.zeitSegenEinsammeln(b.ma.name, n) : T.zeitKartenEinsammeln(b.ma.name, n));
+      if (b.ma.zeitSpenden) {
+        // Timotheus (ab 0.18.0): Betrag nach dem aktuellen Ertrag der automatisierten Ministries
+        const betrag = zahl(zeitSpendenBetrag(zustand, b.ma, ministries));
+        setzen(b.zahl, T.zeitSegenBereit(betrag));
+        b.blase.setAttribute('aria-label', T.zeitSpendenEinsammeln(b.ma.name, betrag));
+      } else {
+        const n = w.segen ?? w.karten;
+        setzen(b.zahl, T.zeitSegenBereit(n));
+        b.blase.setAttribute('aria-label', w.segen ? T.zeitSegenEinsammeln(b.ma.name, n) : T.zeitKartenEinsammeln(b.ma.name, n));
+      }
     } else setzen(b.uhrZeit, T.zeitSegenUhr(rest));
   }
   // Bibel-Karren (ab 0.15.0)

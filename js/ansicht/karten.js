@@ -439,6 +439,13 @@ function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt
   </div></div>`;
 }
 
+// Werte-Tabelle auf den Karten (ab 0.18.0, Wunsch Lukas): Bezeichnung links, Wert rechts, immer gleiche Zeilen
+// je Kartenart. zeilen = [[Bezeichnung (Text), Wert (HTML)], …]. Aussehen in design/elemente.css (.tcg-tabelle).
+function tabelle(zeilen) {
+  return `<div class="tcg-tabelle" role="table">${zeilen.map(([name, wert]) =>
+    `<div class="tt-zeile" role="row"><span class="tt-name" role="cell">${esc(name)}</span><span class="tt-wert" role="cell">${wert}</span></div>`).join('')}</div>`;
+}
+
 function effekt(symbol, titel, unter, wert, extra = '') {
   return `<div class="tcg-effekt"><span class="te-symbol">${symbol}</span>
     <div class="te-text"><b>${esc(titel)}</b>${unter ? `<span>${esc(unter)}</span>` : ''}${extra}</div>
@@ -519,7 +526,8 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.ein) teile.push(L.einMinistry(bringt.ein.name, faktor(bringt.ein.faktor))); // ab 0.15.0, Lazarus
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
-  const symbol = bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
+  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -542,16 +550,18 @@ function ministryHtml(m, zustand) {
   const a = aussehenFuer(m.id);
   const kb = kartenBoni(m, kLevel);
   const boniTeile = [];
-  if (kb.ertrag !== 1) boniTeile.push(TEXTE.level.ertrag(faktor(kb.ertrag)));
-  if (kb.geschwindigkeit !== 1) boniTeile.push(TEXTE.level.geschwindigkeit(faktor(kb.geschwindigkeit)));
+  if (kb.ertrag !== 1) boniTeile.push(T.bonusSpenden(faktor(kb.ertrag)));
+  if (kb.geschwindigkeit !== 1) boniTeile.push(T.bonusTempo(faktor(kb.geschwindigkeit)));
   // Ab 0.7.0 ohne Stufe auf der Karte (Wunsch Lukas): die Stufe steht nur in der Spielwelt.
-  let effekte = imLauf
-    ? effekt(SYMBOLE.spenden, T.spendenProDurchlauf, '',
-      `<span class="te-faktor">${esc(T.gesamtbonus(faktorKurz(gesamtFaktor(zustand, m, stufe))))}</span> ${zahl(ertrag(zustand, m, stufe))}`)
-      + effekt(SYMBOLE.tempo, T.geschwindigkeit, '', esc(T.faktor(faktor(geschwindigkeit(m, k, maLevel)))))
-      + effekt(SYMBOLE.ertrag, T.proSekunde, '', `${zahl(ertragSek(zustand, m, stufe))}`)
-    : '';
-  effekte += effekt(SYMBOLE.karten, TEXTE.tcg.kartenBonus, boniTeile.length ? boniTeile.join(' · ') : TEXTE.tcg.keinKartenBonus, '');
+  // Ab 0.18.0 (Wunsch Lukas): immer dieselbe Tabelle mit 4 Zeilen; nicht im Durchlauf → „–“ (Annahme Claude).
+  const leer = esc(T.leer);
+  const effekte = tabelle([
+    [T.tabelleSpendenProDurchlauf, imLauf
+      ? `<span class="te-faktor">${esc(T.gesamtbonus(faktorKurz(gesamtFaktor(zustand, m, stufe))))}</span> ${zahl(ertrag(zustand, m, stufe))}` : leer],
+    [T.tabelleGeschwindigkeit, imLauf ? esc(T.faktor(faktor(geschwindigkeit(m, k, maLevel)))) : leer],
+    [T.tabelleProSekunde, imLauf ? zahl(ertragSek(zustand, m, stufe)) : leer],
+    [T.tabelleKartenBonus, esc(boniTeile.length ? boniTeile.join(' · ') : T.keinBonus)],
+  ]);
   const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
   // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Ministry ·“
   // Ab 0.9.0-5 ohne Platz auf der Karte (Wunsch Lukas): der Platz-Bonus steht in der Spenden-Übersicht.
@@ -587,13 +597,26 @@ function besondersHtml(ma, zustand) {
   const T = TEXTE.charakter;
   const stufe = ma.seltenheit || 'gewoehnlich';
   const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
-  const woher = stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name) : TEXTE.level.kartenWoherSelten(ma.name);
+  const woher = stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name)
+    : stufe === 'gewoehnlich' ? TEXTE.level.kartenWoherGewoehnlich : TEXTE.level.kartenWoherSelten(ma.name);
   let effekte, typ, bringt, extra = '';
-  if (ma.zeitSegen) {
+  if (ma.zeitSpenden) {
+    // Spenden nach Zeit (ab 0.18.0, Timotheus)
+    const w = (lv) => ma.zeitSpenden[Math.min(lv, ma.zeitSpenden.length) - 1];
+    const jetzt = w(level);
+    effekte = tabelle([[T.zeitSpendenWirkung, esc(T.zeitSpendenWert(jetzt.hochrechnung, jetzt.minuten))]]);
+    typ = `<b class="alle-schild">${esc(T.spendenBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { zeitSpenden: w(level + 1), woher } : null;
+    const rest = zeitSegenRest(zustand, ma, Date.now());
+    extra = `<p class="zeit-segen-stand">${esc(T.zeitSpendenErklaerung)}</p>`;
+    if (rest !== null) {
+      extra += `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${SYMBOLE.spenden} ${esc(rest === 0 ? T.zeitSpendenIstBereit : T.zeitSpendenNaechster(rest))}</p>`;
+    }
+  } else if (ma.zeitSegen) {
     // Segen nach Zeit (ab 0.9.0-6, König David)
     const w = (lv) => ma.zeitSegen[Math.min(lv, ma.zeitSegen.length) - 1];
     const jetzt = w(level);
-    effekte = effekt(SYMBOLE.segen, T.zeitSegenWirkung, '', esc(T.zeitSegenWert(jetzt.segen, jetzt.minuten)));
+    effekte = tabelle([[T.zeitSegenWirkung, esc(T.zeitSegenWert(jetzt.segen, jetzt.minuten))]]);
     typ = `<b class="alle-schild">${esc(T.segenBringer)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { zeitSegen: w(level + 1), woher } : null;
     const rest = zeitSegenRest(zustand, ma, Date.now());
@@ -605,7 +628,7 @@ function besondersHtml(ma, zustand) {
     const w = (lv) => ma.zeitKarten[Math.min(lv, ma.zeitKarten.length) - 1];
     const jetzt = w(level);
     const selten = !!ma.kartenSeltenheit; // ab 0.15.0: Abraham bringt seltene Karten
-    effekte = effekt(SYMBOLE.karte, selten ? T.zeitKartenWirkungSelten : T.zeitKartenWirkung, '', esc(T.zeitKartenWert(jetzt.karten, jetzt.minuten)));
+    effekte = tabelle([[selten ? T.zeitKartenWirkungSelten : T.zeitKartenWirkung, esc(T.zeitKartenWert(jetzt.karten, jetzt.minuten))]]);
     typ = `<b class="alle-schild">${esc(T.kartenBringer)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { zeitKarten: w(level + 1), woher } : null;
     const rest = zeitSegenRest(zustand, ma, Date.now());
@@ -617,13 +640,13 @@ function besondersHtml(ma, zustand) {
     // Bonus auf ein Ministry (ab 0.15.0, Lazarus → Lobpreisgottesdienst)
     const ministry = MINISTRIES.find((m) => m.id === ma.ministryBonus.ministry);
     const jetzt = alleMinistriesFaktor(ma.ministryBonus, level);
-    effekte = effekt(SYMBOLE.ertrag, T.einWirkung, '', esc(T.faktor(faktor(jetzt))));
+    effekte = tabelle([[ministry ? T.einWirkungFuer(ministry.name) : T.einWirkung, esc(T.faktor(faktor(jetzt)))]]);
     typ = `${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { ein: { name: ministry?.name || '', faktor: alleMinistriesFaktor(ma.ministryBonus, level + 1) }, woher } : null;
     if (ministry) extra = `<p class="zeit-segen-stand">${esc(T.nurInRotation(ministry.name))}</p>`;
   } else {
     const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
-    effekte = effekt(SYMBOLE.ertrag, T.alleWirkung, '', esc(T.faktor(faktor(jetzt))));
+    effekte = tabelle([[T.alleWirkung, esc(T.faktor(faktor(jetzt)))]]);
     typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { alle: alleMinistriesFaktor(ma.alleMinistries, level + 1), woher } : null;
   }
@@ -656,8 +679,10 @@ function charakterHtml(ma, zustand) {
   const ausblick = `<h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>`
     + levelZeile(level + 1, bringt, stand);
   const mitRahmen = !!kartenRahmen('charakter', ma.seltenheit || 'gewoehnlich');
-  const effekte = effekt(SYMBOLE.ertrag, T.ertrag, '', esc(T.faktor(faktor(jetzt.ertrag))))
-    + effekt(SYMBOLE.tempo, T.geschwindigkeit, '', esc(T.faktor(faktor(jetzt.geschwindigkeit))));
+  const effekte = tabelle([
+    [T.tabelleErtrag, esc(T.faktor(faktor(jetzt.ertrag)))],
+    [T.tabelleGeschwindigkeit, esc(T.faktor(faktor(jetzt.geschwindigkeit)))],
+  ]);
   const karte = tcgKarte({
     art: TEXTE.tcg.mitarbeiter, klasse: 'tcg-charakter', name: ma.name, level,
     bildHtml: mitRahmen ? kartenBildCharakter(ma.id, ma.ministry, ma.seltenheit) : `<span class="tcg-emoji">${a.bild}</span>`,

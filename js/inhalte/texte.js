@@ -53,6 +53,7 @@ export const TEXTE = {
     zeitSegenBereit: (n) => `+${n}`, // Zahl in der Segen-Blase über dem Kopf
     zeitSegenEinsammeln: (name, n) => `${n} Segen von ${name} einsammeln`, // für Vorlese-Hilfen
     zeitKartenEinsammeln: (name, n) => (n === 1 ? `1 Karte von ${name} einsammeln` : `${n} Karten von ${name} einsammeln`), // ab 0.10.0-4, Daniel
+    zeitSpendenEinsammeln: (name, betrag) => `${betrag} Spenden von ${name} einsammeln`, // ab 0.18.0, Timotheus
     karrenEinsammeln: 'Bibel-Karren einsammeln', // ab 0.15.0, für Vorlese-Hilfen
   },
 
@@ -65,6 +66,15 @@ export const TEXTE = {
   },
 
   karte: {
+    // Tabelle auf der Ministry-Karte (ab 0.18.0, Wunsch Lukas): immer diese 4 Zeilen in dieser Reihenfolge
+    tabelleSpendenProDurchlauf: 'Spenden pro Durchlauf',
+    tabelleGeschwindigkeit: 'Aktuelle Geschwindigkeit',
+    tabelleProSekunde: 'Aktuelle Spenden pro Sekunde',
+    tabelleKartenBonus: 'Bonus durch Kartenlevel',
+    leer: '–', // Wert, wenn das Ministry gerade nicht im Durchlauf ist
+    bonusSpenden: (x) => `Spenden ×${x}`,
+    bonusTempo: (x) => `Tempo ×${x}`,
+    keinBonus: '–',
     spendenProDurchlauf: 'Spenden pro Durchlauf',
     gesamtbonus: (x) => `×${x}`, // Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5)
     geschwindigkeit: 'Geschwindigkeit', // ab 0.7.0 statt „Dauer eines Durchlaufs“ (Lukas, 28.11.2026)
@@ -92,10 +102,12 @@ export const TEXTE = {
     einMinistry: (name, x) => `Spenden ${name} ×${x}`, // ab 0.15.0, Lazarus
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
     zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
+    zeitSpenden: (hochrechnung, minuten) => `Spenden für ${dauerText(hochrechnung)} alle ${dauerText(minuten)}`, // ab 0.18.0, Timotheus
+    kartenWoherGewoehnlich: 'Karten gibt es durch Prestige, aus Truhen im Shop, aus dem Kollekten-Korb und von Daniel', // ab 0.18.0
   },
 
   charakter: {
-    zustaendig: 'Zuständig für', // steht über dem Ministry-Schildchen
+    zustaendig: 'Gehört zu', // steht über dem Ministry-Schildchen (ab 0.18.0 statt „Zuständig für“, ohne „Mitarbeiter“)
     zumMinistry: (ministry) => `${ministry} öffnen`, // für Vorlese-Hilfen
     level: (n) => `Level ${n}`,
     boni: 'Boni',
@@ -123,14 +135,25 @@ export const TEXTE = {
     zeitKartenAusAllenSelten: 'Zufällig aus allen seltenen Karten, auch aus neuen',
     // Bonus auf ein Ministry (ab 0.15.0, Lazarus)
     einWirkung: 'Spenden',
+    einWirkungFuer: (name) => `Spenden ${name}`, // ab 0.18.0, Tabellen-Zeile bei Lazarus/Zachäus
     nurInRotation: (name) => `Wirkt, solange ${name} in der Rotation ist`,
+    // Spenden nach Zeit (ab 0.18.0, Timotheus)
+    spendenBringer: 'bringt Spenden',
+    zeitSpendenWirkung: 'Spenden',
+    zeitSpendenWert: (hochrechnung, minuten) => `${dauerText(hochrechnung)} alle ${dauerText(minuten)}`,
+    zeitSpendenErklaerung: 'So viel, wie alle automatisierten Ministries in dieser Zeit bringen',
+    zeitSpendenNaechster: (sek) => `Nächste Spenden in ${uhrText(sek)}`,
+    zeitSpendenIstBereit: 'Spenden sind bereit: über seinem Kopf antippen',
+    // Tabellen-Zeilen der Charakter-Karten (ab 0.18.0, gleiche Optik wie bei den Ministries)
+    tabelleErtrag: 'Spenden pro Durchlauf',
+    tabelleGeschwindigkeit: 'Geschwindigkeit',
     schliessen: 'Schließen',
   },
 
   // Sammelkarten (Ministry- und Charakter-Karten)
   tcg: {
     ministry: 'Ministry',
-    mitarbeiter: 'Mitarbeiter',
+    mitarbeiter: 'Charakter', // ab 0.18.0 statt „Mitarbeiter“ (Wunsch Lukas)
     levelKurz: 'Lv.',
     nummer: (nr, gesamt) => `${String(nr).padStart(3, '0')}/${String(gesamt).padStart(3, '0')}`,
     kartenBonus: 'Karten-Bonus',
@@ -184,7 +207,7 @@ export const TEXTE = {
     zurueckgesetzt: 'Wird zurückgesetzt',
     zurueckgesetztWas: 'Spenden, Stufen und AUTO',
     bleibt: 'Bleibt',
-    bleibtWas: 'Segen, Karten, Karten-Level und Mitarbeiter',
+    bleibtWas: 'Segen, Karten, Karten-Level und Charaktere',
     knopf: 'Prestige!',
     // ab 0.11.0, Wortlaut Lukas (29.11.2026); platz = höchster Platz, stufe = nötige Stufe
     bedingung: (platz, stufe) => `Benötigt das ${platz}. Ministry auf Stufe ${stufe}`,
@@ -228,6 +251,7 @@ export const TEXTE = {
     boni: { name: 'Gesammelte Boni', zaehlt: 'Jeder erreichte Bonus zählt 1.' },
     charakter: { name: 'Verbesserte Charakter-Karten', zaehlt: 'Jedes Level-up einer Charakter-Karte zählt 1.' },
     ministry: { name: 'Verbesserte Ministry-Karten', zaehlt: 'Jedes Level-up einer Ministry-Karte zählt 1.' },
+    karten: { name: 'Gesammelte Karten', zaehlt: 'Jede verschiedene Karte, die du hast, zählt 1.' }, // ab 0.18.0
     rangZaehlt: 'Jede erreichte Stufe der anderen Erfolge zählt 1.',
     stufe: (n, gesamt) => `Stufe ${n}/${gesamt}`,
     stufeBand: (n, gesamt) => `${n}/${gesamt}`, // Band unter der Medaille

@@ -48,6 +48,10 @@ const MITARBEITER_FARBEN = {
   daniel: { bild: '🦁', farbe: '#b9844a' }, // seltene Karte (ab 0.10.0-4), steht im Charakter-Bereich neben David
   lazarus: { bild: '🕊️', farbe: '#9db6a0' }, // seltene Karte (ab 0.15.0), steht beim Lobpreisgottesdienst
   abraham: { bild: '⭐', farbe: '#7a5cb8' }, // sehr seltene Karte (ab 0.15.0), steht im Charakter-Bereich
+  // ab 0.18.0: gewöhnliche Karten ohne eigenes Ministry. hintergrund = Ministry, dessen Karten-Hintergrund
+  // hinter der Figur steht (es gibt keinen eigenen „gewöhnlich“-Hintergrund).
+  timotheus: { bild: '📜', farbe: '#8fa86a', hintergrund: 'bibel' }, // Spenden nach Zeit, Charakter-Bereich
+  zachaeus: { bild: '🌳', farbe: '#c49a5a', hintergrund: 'krabbelgruppe' }, // steht bei der Krabbelgruppe
 };
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
@@ -96,6 +100,7 @@ export function kartenBildMinistry(id, gebaeudeHtml) {
 }
 // Ohne Ministry (seltene Charaktere wie Maria) liegt der Hintergrund ihrer Seltenheit dahinter.
 export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
+  ministryId = ministryId || MITARBEITER_FARBEN[id]?.hintergrund || null; // ab 0.18.0
   const a = MITARBEITER_FARBEN[id] || STANDARD_MITARBEITER;
   return ebenen(ministryId ? ASSETS.ministry(ministryId).hintergrund : ASSETS.kartenHintergrund(stufe),
     bild(ASSETS.mitarbeiter(id), `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
@@ -111,6 +116,7 @@ export const ERFOLG_AUSSEHEN = {
   charakter: { symbol: bild(ASSETS.erfolge.symbol('charakter'), '🙌') },
   ministry: { symbol: bild(ASSETS.erfolge.symbol('ministry'), '⛪') },
   rang: { symbol: bild(ASSETS.erfolge.symbol('rang'), '🏅') },
+  karten: { symbol: bild(ASSETS.symbole.karte, '🃏') }, // ab 0.18.0: vorhandenes Karten-Symbol, kein neues Asset
 };
 export function erfolgAussehen(id) {
   return ERFOLG_AUSSEHEN[id] || { symbol: '🏆' };
@@ -244,7 +250,7 @@ export const KARTE_MASSE = {
     hoehe: 160,          // Höhe des Bereichs (px)
     abstandZumWeg: 14,   // Abstand zum Wegrand (px)
     platzBreite: 66,     // höchstens so breit ist ein Platz (px); bei mehr Figuren werden die Plätze schmaler
-    reihenfolge: ['david', 'maria', 'daniel', 'abraham'], // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
+    reihenfolge: ['david', 'maria', 'daniel', 'timotheus', 'abraham'], // ab 0.18.0 mit Timotheus // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
   },
   // Verlauf des Wegs (ab 0.7.0 hier statt in js/ansicht/welt.js, Werte unverändert)
   wegZielLinks: 0.7,      // Weg läuft bei einem linken Gebäude auf 70 % der Breite (rechts: 30 %)

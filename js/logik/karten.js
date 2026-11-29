@@ -4,7 +4,7 @@
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/regeln.js.
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { MITARBEITER, BESONDERE } from '../inhalte/mitarbeiter/index.js';
+import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 
 // art: 'ministry' (Eintrag in dauerhaft.karten) oder 'charakter' (Eintrag in dauerhaft.mitarbeiter)
 function eintrag(zustand, art, id) {
@@ -54,7 +54,7 @@ export function mitKartenAufsteigen(zustand, art, id) {
 export function sammelbareKarten(zustand) {
   const liste = [];
   for (const m of MINISTRIES) if (zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
-  for (const ma of MITARBEITER) if (zustand.dauerhaft.mitarbeiter[ma.id]) liste.push({ art: 'charakter', id: ma.id });
+  for (const ma of GEWOEHNLICHE_CHARAKTERE) if (zustand.dauerhaft.mitarbeiter[ma.id]) liste.push({ art: 'charakter', id: ma.id });
   return liste;
 }
 
@@ -64,7 +64,7 @@ function gesperrt(x) { return (x.seltenheit || 'gewoehnlich') === 'gewoehnlich';
 export function nochZiehbareKarten(zustand) {
   const liste = [];
   for (const m of MINISTRIES) if (m.start === false && gesperrt(m) && zustand.dauerhaft.karten[m.id]?.frei !== true) liste.push({ art: 'ministry', id: m.id });
-  for (const ma of MITARBEITER) if (gesperrt(ma) && !zustand.dauerhaft.mitarbeiter[ma.id]) liste.push({ art: 'charakter', id: ma.id });
+  for (const ma of GEWOEHNLICHE_CHARAKTERE) if (gesperrt(ma) && !zustand.dauerhaft.mitarbeiter[ma.id]) liste.push({ art: 'charakter', id: ma.id });
   return liste;
 }
 
@@ -124,7 +124,7 @@ export function gewoehnlicheKarten() {
   const gewoehnlich = (x) => (x.seltenheit || 'gewoehnlich') === 'gewoehnlich';
   return [
     ...MINISTRIES.filter(gewoehnlich).map((m) => ({ art: 'ministry', id: m.id })),
-    ...MITARBEITER.filter(gewoehnlich).map((ma) => ({ art: 'charakter', id: ma.id })),
+    ...GEWOEHNLICHE_CHARAKTERE.map((ma) => ({ art: 'charakter', id: ma.id })),
   ];
 }
 

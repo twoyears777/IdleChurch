@@ -1352,3 +1352,24 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .tempo-knopf[data-phase="abklingen"] .tempo-ring { opacity: 1; }
 .tempo-knopf[data-phase="abklingen"] .tempo-ring circle { filter: drop-shadow(0 0 1px var(--tempo-ring-hg)); }
 @media (prefers-reduced-motion: reduce) { .tempo-knopf[data-phase="aktiv"] .tempo-bild { animation: none; } }
+
+/* ===== ab 0.18.0: Werte-Tabelle auf allen Karten (Wunsch Lukas) =====
+   Immer dieselben Zeilen je Kartenart (Ministry: Spenden pro Durchlauf, Geschwindigkeit, Spenden pro Sekunde,
+   Bonus durch Kartenlevel). Bezeichnung links (Nunito), Wert rechts (Lilita One), feine gestrichelte Trennlinien
+   wie bisher zwischen den Effekten – keine sichtbare Gitter-Tabelle. */
+.tcg-tabelle { display: flex; flex-direction: column; width: 100%; }
+.tt-zeile {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 5px 2px; border-bottom: 2px dashed var(--rand);
+}
+.tt-zeile:last-child { border-bottom: 0; }
+.tt-name { flex: 1; min-width: 0; font-size: 13px; font-weight: var(--gewicht); line-height: 1.15; }
+.tt-wert { flex: none; font-family: var(--schrift-titel); font-size: 16px; white-space: nowrap; text-align: right; }
+.tt-wert .te-faktor { font-family: var(--schrift-titel); }
+.mit-rahmen .tcg-tabelle { justify-content: center; }
+.mit-rahmen .tt-zeile { padding: .7cqw 0; gap: 2cqw; border-bottom-width: .4cqw; }
+.mit-rahmen .tt-name { font-size: 3.4cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mit-rahmen .tt-wert { font-size: 4cqw; }
+.mit-rahmen.tcg-ministry .tt-zeile { padding: .55cqw 0; }
+.mit-rahmen.tcg-ministry .tt-name { font-size: 3.3cqw; }
+.mit-rahmen.tcg-ministry .tt-wert { font-size: 3.8cqw; }
