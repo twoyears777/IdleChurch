@@ -27,17 +27,14 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Kartenrahmen Charakter, Selten (ab 0.8.0-4) | `karten/charakter-selten.webp` ✅ (Rahmen „Gewöhnlich“ silberblau umgefärbt, Raute ◆ unten rechts) | 756 × 1285, Ecken transparent, WebP |
 | Bildhintergrund seltener Karten ohne Ministry (Maria) | `karten/hintergrund-selten.webp` ✅ (aus Canva, Sternenhimmel) | 720 × 576 |
 | Kartenrahmen Ministry, Gewöhnlich | `karten/ministry-gewoehnlich.webp` ✅ (vorerst Kopie des Charakter-Rahmens) | 756 × 1285, Ecken transparent, WebP |
-| Spielwelt: Hintergrund | `welt/hintergrund.webp` ✅ (aus Canva) | 880 × 5820, **ohne** Transparenz (ganze Fläche), Mitte ruhig lassen |
+| Spielwelt: Grundtextur (Wiese, ab 0.9.0-10) | `welt/wiese.webp` ✅ (aus Canva) | 768 × 768, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird wiederholt (nie gestreckt), eine Kachel = 256 × 256 px auf dem Bildschirm (`--wiese-kachel` in `design/thema.css`) |
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird auf 160 × 160 px pro Kachel gezeigt |
-| Spielwelt: Wolke (zieht oben vorbei) | `welt/wolke.png` | 240 × 120 |
+| Spielwelt: Wolke (ab 0.9.0-10 ausgeschaltet, `design/leben.js`) | `welt/wolke.png` | 240 × 120 |
 | Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
 | Truhe im Shop (`holz`, `korb`, `eisen`) | `truhen/<id>.webp` ✅ (aus Canva) | 400 × 320, WebP mit Transparenz, unten bündig |
 | Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.webp` ✅ (aus Canva) | 192 × 192, WebP mit Transparenz |
 | Erfolg: Medaille (`holz`, `bronze`, `silber`, `gold`, `holo`) | `erfolge/medaille-<art>.webp` ✅ (aus Canva) | 192 × 192, runde Medaille, Mitte frei fürs Symbol, WebP mit Transparenz |
-| Deko: runder Baum | `deko/baum-rund.png` | 180 × 210 |
-| Deko: spitzer Baum | `deko/baum-spitz.png` | 180 × 222 |
-| Deko: Busch | `deko/busch.png` | 180 × 120 |
-| Deko: Blume | `deko/blume.png` | 150 × 150 |
+| Deko in der Spielwelt (ab 0.9.0-10) | `deko/<name>.webp` – beliebiger Name, eingetragen in `design/deko.js` | frei; WebP/PNG mit Transparenz, ca. 3× so groß wie angezeigt |
 
 Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`, `kinderkirche`, `kirchenchor`, `jugendgottesdienst`
 Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`; seltene Charaktere: `maria`, `david` (König David, ab 0.9.0-6)
@@ -46,7 +43,7 @@ Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `
 Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, Typ, Effekt und Nummer schreibt das Spiel selbst darauf.
 Welche Kartenart und Seltenheit einen Bild-Rahmen hat, steht in `design/aussehen.js` → `KARTEN_RAHMEN`;
 die Lage der Felder in `design/elemente.css` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.webp` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
-Hinweis Hintergrund: Die Spielwelt ist 390–440 px breit und bei 7 Plätzen 2.910 px hoch (doppelt so groß angelegt für scharfe Darstellung). Das Bild wird unten bündig eingepasst; bei 390 px fallen links und rechts je ca. 25 px weg. Canva-Design: „Idle Church – Hintergrund Spielwelt (880 × 5820)“ im Canva-Ordner „Idle Church – Karten“. Als WebP exportieren (oder JPG und umbenennen lassen).
+Hinweis Spielwelt (ab 0.9.0-10): Statt eines großen, gestreckten Hintergrundbilds liegt eine Wiesen-Kachel (`welt/wiese.webp`) überall gleich scharf. Darauf kommen nach und nach einzelne Deko-Bilder (siehe unten „Grundtextur und Deko“).
 
 ## Weg (ab 0.6.0)
 Den Weg berechnet das Spiel selbst (Kurve zwischen den Gebäuden). Die Fläche füllt es mit der Kachel `welt/weg.webp`.
@@ -77,3 +74,8 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 ## Seltene Karten (ab 0.8.0-4)
 - `mitarbeiter/maria.webp` (480 × 600, freigestellt): Maria aus Canva, Seite „Maria 0.8.0-4“ (960 × 1200) im Design „Idle Church – Ministry-Gebäude (Export)“, Media-ID freigestellt `MAHcPDh0GcM`. Steht auf ihrer Karte vor `karten/hintergrund-selten.webp` (Seite „Hintergrund Selten 0.8.0-4“, Media-ID `MAHcPM8YDTc`) und in der Spielwelt am Weganfang.
 - Ab 0.9.0-8: Maria, Eisentruhe und Hintergrund kommen aus dem PNG-Export der Seiten 15–17 in voller Auflösung (vorher nur aus der 600-px-Vorschau), gleicher Bildausschnitt wie vorher. Weg dafür: Export-Link im eingebauten Browser auf Lukas' PC laden, in „Downloads“ speichern, von dort in die Sitzung holen.
+
+## Grundtextur und Deko (ab 0.9.0-10)
+- **Grundtextur:** `welt/wiese.webp`, nahtlose Wiesen-Kachel (768 × 768). Canva: Bild Media-ID `MAHcRrUOf5I` (1264 × 1264, mit dem Weg als Stilvorlage erzeugt), Design „Idle Church – Wiese“ (`DAHcRgX07Qc`); fürs Spiel nahtlos gemacht, Farbe Richtung Salbeigrün gezogen und verkleinert. Eigene Textur: Datei ersetzen (quadratisch, nahtlos).
+- **Deko:** Die Welt startet ohne Deko. Neues Asset: Bild nach `assets/deko/` legen, in `design/deko.js` eine Zeile eintragen (Bild, Seite, Rand, Abstand von oben, Breite), `npm run dateien`. Es gibt keine gezeichneten Platzhalter mehr.
+- Schmetterlinge bleiben, Wolken sind aus (`design/leben.js`). Das alte große Hintergrundbild `welt/hintergrund.webp` ist entfernt.

@@ -6,6 +6,8 @@ import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
+import { DEKO } from '../../design/deko.js';
+import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert } from '../logik/zeitsegen.js';
@@ -73,12 +75,13 @@ export function weltBauen(container, welt, ministries, aktionen) {
   container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
   grasAmWeg(container);
 
-  // Deko am Rand
-  for (let y = M.dekoStart, n = 0; y < hoehe - M.dekoStart; y += M.dekoAbstand, n++) {
-    const d = el('span', 'deko', SYMBOLE.deko[n % SYMBOLE.deko.length]);
-    d.style.top = y + 'px';
-    if (n % 2) d.style.left = (M.dekoRandMin + (n * 13) % M.dekoRandSpiel) + 'px';
-    else d.style.right = (M.dekoRandMin + (n * 17) % M.dekoRandSpiel) + 'px';
+  // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
+  for (const k of DEKO) {
+    if (k.oben > hoehe) continue;
+    const d = el('span', 'deko', bild(ASSETS.deko(k.bild), ''));
+    d.style.top = k.oben + 'px';
+    d.style.width = k.breite + 'px';
+    d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
     container.appendChild(d);
   }
 

@@ -27,11 +27,9 @@ const FALTER = [
 // Was wo fliegt. oben = px von oben in der Welt, seite = Rand, an dem der Falter flattert.
 // tempo = Sekunden für einen Rundflug, verzoegerung = Startversatz (negativ = schon unterwegs).
 export const LEBEN = {
-  wolken: [
-    { oben: 18, groesse: 1.0, tempo: 70, verzoegerung: -10 },
-    { oben: 95, groesse: 0.7, tempo: 95, verzoegerung: -55 },
-    { oben: 190, groesse: 0.85, tempo: 80, verzoegerung: -30 },
-  ],
+  // Wolken ab 0.9.0-10 aus (Wunsch Lukas: nur Grundtextur + Weg, Deko kommt nach und nach).
+  // Wieder einschalten: Einträge wie { oben: 18, groesse: 1.0, tempo: 70, verzoegerung: -10 } eintragen.
+  wolken: [],
   falter: [
     { oben: 330, seite: 'rechts', art: 0, tempo: 14, verzoegerung: 0 },
     { oben: 760, seite: 'links', art: 1, tempo: 17, verzoegerung: -6 },

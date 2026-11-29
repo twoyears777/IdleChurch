@@ -134,10 +134,6 @@ export const ZEICHEN_FARBEN = {
 
 // Handgezeichnete Deko (später durch Bilder aus assets/ ersetzbar)
 const STRICH = 'stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-const BAUM_RUND = `<svg viewBox="0 0 60 70"><path d="M28 68 L29 44 M32 68 L31 44" ${STRICH} fill="none"/><path d="M30 6 C14 6 6 18 9 30 C4 40 14 50 26 46 C34 52 50 46 50 36 C58 28 50 12 38 12 C36 8 33 6 30 6 Z" fill="#8fb87a" ${STRICH}/><path d="M18 26 q4 -4 8 0 M34 20 q4 -3 7 1 M26 36 q4 -3 8 0" fill="none" stroke="#6e9a5c" stroke-width="2.5" stroke-linecap="round"/></svg>`;
-const BAUM_SPITZ = `<svg viewBox="0 0 60 74"><path d="M30 72 L30 56" ${STRICH} fill="none"/><path d="M30 4 L14 30 L22 29 L9 48 L20 47 L7 60 L53 59 L40 47 L51 48 L38 29 L46 30 Z" fill="#6f9a66" ${STRICH}/></svg>`;
-const BUSCH = `<svg viewBox="0 0 60 40"><path d="M6 36 C0 26 10 16 18 20 C20 8 36 6 40 16 C50 12 60 24 54 36 Z" fill="#9cc287" ${STRICH}/><circle cx="22" cy="26" r="2.5" fill="#d9824f"/><circle cx="38" cy="24" r="2.5" fill="#d9824f"/></svg>`;
-const BLUME = `<svg viewBox="0 0 50 50"><path d="M25 48 C24 38 26 32 25 26" ${STRICH} fill="none"/><path d="M25 38 q-8 -6 -12 0 q6 4 12 0" fill="#8fb87a" ${STRICH}/><circle cx="25" cy="18" r="11" fill="#f2c14e" ${STRICH}/><circle cx="25" cy="18" r="4" fill="#d9824f"/></svg>`;
 
 // Truhen (ab 0.8.0): gezeichneter Platzhalter, bis ein Bild in assets/truhen/ liegt
 const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#c98a5a" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#a8683f" ${STRICH}/><path d="M22 8 V60 M58 8 V60" stroke="#7a4a2a" stroke-width="4" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="33" y="22" width="14" height="16" rx="3" fill="#f2c14e" ${STRICH}/><circle cx="40" cy="30" r="2.5" fill="#3a2a1e"/><path d="M14 42 q6 -2 10 0 M50 48 q6 -2 12 0" fill="none" stroke="#8a5432" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -172,11 +168,6 @@ export const SYMBOLE = {
   unendlich: '∞',  // Zahl zu groß zum Anzeigen
   fertig: '✓', // Erfolg: alle Stufen geschafft
   erfolgErreicht: '🎉', // Hinweis oben, wenn eine Erfolgs-Stufe geschafft ist
-  deko: [
-    bild(ASSETS.deko.baumRund, BAUM_RUND), bild(ASSETS.deko.baumSpitz, BAUM_SPITZ), bild(ASSETS.deko.busch, BUSCH),
-    bild(ASSETS.deko.baumRund, BAUM_RUND), bild(ASSETS.deko.blume, BLUME), bild(ASSETS.deko.baumSpitz, BAUM_SPITZ),
-    bild(ASSETS.deko.busch, BUSCH), bild(ASSETS.deko.baumRund, BAUM_RUND),
-  ],
 };
 
 // Bewegung in der Spielwelt
@@ -216,7 +207,6 @@ export const KARTE_MASSE = {
   besondereAbstand: 26,   // Abstand der Figur vom Wegrand (px)
   besondereNebeneinander: 70, // Abstand mehrerer seltener Figuren nebeneinander (px)
   besondereUnten: 12,     // Höhe der Figur über dem unteren Rand (px)
-  dekoAbstand: 170,
   // Verlauf des Wegs (ab 0.7.0 hier statt in js/ansicht/welt.js, Werte unverändert)
   wegZielLinks: 0.7,      // Weg läuft bei einem linken Gebäude auf 70 % der Breite (rechts: 30 %)
   wegZielRechts: 0.3,
@@ -225,9 +215,6 @@ export const KARTE_MASSE = {
   wegBogenOben: 120,      // Bogen des Wegs über dem obersten Gebäude
   grasStart: 40,          // erstes Grasbüschel nach so vielen px Weg, letztes so weit vor dem Ende: grasEnde
   grasEnde: 20,
-  dekoStart: 40,          // erste/letzte Deko so weit vom Rand der Welt
-  dekoRandMin: 4,         // Deko-Abstand zum Bildschirmrand: 4 px + kleine Verschiebung (0–15 px)
-  dekoRandSpiel: 16,
   falterUntenFrei: 60,    // Schmetterlinge nicht tiefer als so weit über dem unteren Rand
   // Fortschrittsring über dem Gebäude (SVG-Maße)
   ringGroesse: 58,

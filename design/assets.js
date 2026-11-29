@@ -29,7 +29,7 @@ export const ASSETS = {
   // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)
   // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
   welt: {
-    hintergrund: 'assets/welt/hintergrund.webp',
+    wiese: 'assets/welt/wiese.webp', // Grundtextur der Spielwelt (ab 0.9.0-10), nahtlose Kachel
     weg: 'assets/welt/weg.webp', // nahtlose Kachel für den Sandweg
     wolke: 'assets/welt/wolke.png',
     schmetterling: 'assets/welt/schmetterling.png',
@@ -44,12 +44,8 @@ export const ASSETS = {
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
   // Deko am Wegrand
-  deko: {
-    baumRund: 'assets/deko/baum-rund.png',
-    baumSpitz: 'assets/deko/baum-spitz.png',
-    busch: 'assets/deko/busch.png',
-    blume: 'assets/deko/blume.png',
-  },
+  // Deko in der Spielwelt (ab 0.9.0-10): Bilder in assets/deko/, eingetragen in design/deko.js
+  deko: (datei) => 'assets/deko/' + datei,
 };
 
 function attr(s) {

@@ -40,18 +40,15 @@ button.waehrung:active { transform: translateY(2px); }
   position: fixed; left: 0; right: 0;
   top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten));
   overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-  background:
-    radial-gradient(circle at 20% 30%, var(--gras-hell) 0 18px, transparent 19px),
-    radial-gradient(circle at 80% 70%, var(--gras-dunkel) 0 26px, transparent 27px),
-    var(--gras);
-  background-size: 140px 160px, 190px 210px, auto;
+  background: var(--gras);
 }
 #welt-inhalt {
   position: relative; width: 100%;
-  background: var(--welt-bild) center bottom / cover no-repeat;
+  background: var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
 }
 .weg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.deko { position: absolute; font-size: 34px; pointer-events: none; }
+.deko { position: absolute; pointer-events: none; }
+.deko img { display: block; width: 100%; height: auto; }
 
 /* ---------- Ministry ---------- */
 .ministry {
