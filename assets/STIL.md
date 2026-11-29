@@ -41,4 +41,4 @@ Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil g
 Die Leisten-Symbole (`ui/leiste-*.webp`) zeichnet Lukas selbst (graue Bleistift-Skizze). Claude ersetzt sie nicht.
 
 ## Offen
-- Die Gebäude und Figuren stehen auch in der Spielwelt und sind dort noch im Aquarell-Stil. Ob sie für die Spielwelt eine Cartoon-Fassung bekommen, entscheidet Lukas.
+- Gebäude und Figuren in der Spielwelt bleiben vorerst im Aquarell-Stil (Lukas, 29.11.2026). Später werden sie an den Cartoon-Stil der Spielwelt angepasst; wann und wie, legt Lukas fest.
