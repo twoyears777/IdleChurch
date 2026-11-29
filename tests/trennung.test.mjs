@@ -81,7 +81,7 @@ test('Spielwerte der Ministries nur in js/inhalte/ (keine Zahlen für Dauer/Kost
 });
 
 test('System-Dateien (Updates, Service Worker) ohne sichtbare Texte und ohne Farben', () => {
-  for (const d of ['js/system/update.js', 'sw.js']) {
+  for (const d of ['js/system/update.js', 'js/system/bildschirm.js', 'sw.js']) {
     const s = ohneKommentare(lies(d));
     assert.ok(!/innerHTML|textContent/.test(s), `${d} schreibt Text auf die Seite`);
     assert.ok(!/#[0-9a-fA-F]{6}\b/.test(s), `${d} enthält eine Farbe`);

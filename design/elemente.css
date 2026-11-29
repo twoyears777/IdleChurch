@@ -38,7 +38,7 @@ button.waehrung:active { transform: translateY(2px); }
 /* ---------- Welt ---------- */
 #welt {
   position: fixed; left: 0; right: 0;
-  top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe));
+  top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten));
   overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
   background:
     radial-gradient(circle at 20% 30%, var(--gras-hell) 0 18px, transparent 19px),
@@ -144,7 +144,7 @@ button.waehrung:active { transform: translateY(2px); }
 
 /* ---------- untere Leiste ---------- */
 #leiste {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  position: fixed; left: 0; right: 0; bottom: calc(-1 * var(--luecke-unten)); z-index: 10;
   padding: 6px 10px calc(var(--unten) + 6px); display: flex; justify-content: space-around; gap: 8px;
   background: var(--kopf); border-top: var(--linie) solid var(--rand);
 }
@@ -204,7 +204,7 @@ button.waehrung:active { transform: translateY(2px); }
 .sz-wert { font-weight: var(--gewicht); font-size: 15px; white-space: nowrap; min-width: 96px; text-align: right; }
 
 /* ---------- Fenster ---------- */
-#ebene { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+#ebene { position: fixed; inset: 0; bottom: calc(-1 * var(--luecke-unten)); z-index: 20; pointer-events: none; }
 .hintergrund { position: absolute; inset: 0; background: var(--abdunkeln); pointer-events: auto; animation: einblenden .15s ease-out; }
 @keyframes einblenden { from { opacity: 0; } }
 .blatt {

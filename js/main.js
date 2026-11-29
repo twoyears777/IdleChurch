@@ -17,6 +17,7 @@ import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION } from '../design/aussehen.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
+import { bildschirmEinrichten } from './system/bildschirm.js';
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 const zustand = laden(MINISTRIES);
@@ -172,6 +173,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 // ---------- Automatische Updates (Homebildschirm-App) ----------
+bildschirmEinrichten();
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); });
 
 let breiteVorher = window.innerWidth;

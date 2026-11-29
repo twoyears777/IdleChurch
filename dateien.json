@@ -95,6 +95,7 @@
   "js/logik/spiel.js",
   "js/logik/truhen.js",
   "js/main.js",
+  "js/system/bildschirm.js",
   "js/system/update.js",
   "manifest.json"
  ]
