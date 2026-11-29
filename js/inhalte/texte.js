@@ -35,7 +35,6 @@ export const TEXTE = {
     maxAnzahl: (n) => `+${n}`,
     nichtsKaufbar: '–',
     stufe: (n) => `Stufe ${n}`,
-    bisBonus: (stufe, bonus) => `${stufe}/${bonus}`,
     nochNichtGebaut: 'Noch nicht gebaut',
     einsammeln: 'Einsammeln!',
     auto: 'AUTO',

@@ -110,12 +110,22 @@ button.waehrung:active { transform: translateY(2px); }
 }
 
 .stufe-zeile {
-  margin-top: 6px; display: flex; align-items: center; gap: 5px;
-  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
-  padding: 2px 7px; font-weight: var(--gewicht); font-size: 11px; white-space: nowrap;
+  /* ab 0.9.0-9: ein dicker Balken, die Stufe steht mittig darin */
+  margin-top: 6px; display: grid; place-items: center; width: var(--stufe-balken-breite);
+  font-weight: var(--gewicht); font-size: 12px; white-space: nowrap;
 }
-.stufe-zeile .balken { width: 50px; margin: 0; height: 8px; }
-.stufe-zeile .bis-bonus { color: var(--leise); }
+.stufe-zeile > * { grid-area: 1 / 1; }
+.stufe-zeile .balken { width: 100%; margin: 0; height: var(--stufe-balken-hoehe); }
+.stufe-zeile .s-stufe {
+  position: relative; line-height: 1; color: var(--rand);
+  text-shadow: 0 0 2px var(--weiss), 0 0 2px var(--weiss), 0 0 3px var(--weiss);
+}
+/* Noch nicht gebaut: nur der Text, wie bisher als kleines Schild */
+.ministry.gesperrt .stufe-zeile {
+  width: auto; background: var(--weiss); border: var(--linie-duenn) solid var(--rand);
+  padding: 2px 7px; font-size: 11px;
+}
+.ministry.gesperrt .stufe-zeile .s-stufe { text-shadow: none; }
 
 .kauf { margin-top: 7px; display: flex; gap: 5px; justify-content: center; }
 .kauf-knopf {

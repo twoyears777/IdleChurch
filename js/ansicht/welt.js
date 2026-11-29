@@ -143,8 +143,8 @@ export function weltBauen(container, welt, ministries, aktionen) {
     const schild = el('div', 'schild');
     schild.textContent = m.name;
 
-    const stufe = el('div', 'stufe-zeile', `<span class="s-stufe"></span>
-      <div class="balken"><div></div></div><span class="bis-bonus"></span>`);
+    // Stufe steht im Balken (ab 0.9.0-9); der Balken zeigt den Weg zum nächsten Bonus
+    const stufe = el('div', 'stufe-zeile', `<div class="balken"><div></div></div><span class="s-stufe"></span>`);
 
     const kauf = el('div', 'kauf');
     const eins = knopf('', T.plusEins);
@@ -164,7 +164,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
       box, ring, ringVg: ring.querySelector('.ring-vg'), blase: ring.querySelector('.blase'),
       autoMarke: ring.querySelector('.auto-marke'), ertragPille, figur, figurLevel, levelVorher: null, gebaeude, aussehen,
       stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'),
-      bisBonus: stufe.querySelector('.bis-bonus'), stufe,
+      stufe,
       eins, max, auto, bauen, gebautVorher: null,
     });
   }
@@ -287,7 +287,6 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
 
     if (!gebaut) {
       setzen(a.stufeText, T.nochNichtGebaut);
-      setzen(a.bisBonus, '');
       setzen(a.bauen.unten, SYMBOLE.spenden + ' ' + zahl(m.freischaltKosten));
       a.bauen.disabled = spenden < m.freischaltKosten;
       a.auto.hidden = true;
@@ -311,7 +310,6 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const naechster = naechsterBonus(l.stufe);
     const vorher = vorherigerBonus(l.stufe);
     setzen(a.stufeText, T.stufe(l.stufe));
-    setzen(a.bisBonus, T.bisBonus(l.stufe, naechster));
     a.stufeBalken.style.width = Math.round(((l.stufe - vorher) / (naechster - vorher)) * 100) + '%';
 
     // Kaufen

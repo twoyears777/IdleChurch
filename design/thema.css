@@ -21,6 +21,8 @@
   --aus: #e2d6c0;
   --aus-text: #9a8a76;
   --balken-hg: #eadfc8;
+  --stufe-balken-breite: 120px; /* Balken unter dem Ministry (ab 0.9.0-9) */
+  --stufe-balken-hoehe: 18px;
   --abdunkeln: rgba(45, 30, 18, .5);
   --flug-text: #fff7ea;
   --ring-leuchten: #f7d46a;                    /* Ring sehr schneller Ministries (ab 0.7.0) */
