@@ -20,16 +20,18 @@ export function rahmenBauen(kopf, leiste, aktionen) {
       <span class="w-symbol">${SYMBOLE.prestige}</span>
       <div class="w-text"><span class="w-wert" data-wert="prestige">0</span></div>
     </button>
-    <div class="waehrung segen">
+    <button class="waehrung segen" data-name="segen" aria-label="${esc(TEXTE.waehrung.namen.segen)}">
       <span class="w-symbol">${SYMBOLE.segen}</span>
       <div class="w-text"><span class="w-wert" data-wert="segen">0</span></div>
-    </div>
+    </button>
     <button class="waehrung rangliste" data-kopf="rangliste" aria-label="${esc(TEXTE.rangliste.titel)}">
       <span class="w-symbol">${SYMBOLE.rangliste}</span>
     </button>`;
   kopf.querySelector('[data-kopf="spenden"]').addEventListener('click', aktionen.spendenOeffnen);
   kopf.querySelector('[data-kopf="prestige"]').addEventListener('click', aktionen.prestigeOeffnen);
   kopf.querySelector('[data-kopf="rangliste"]').addEventListener('click', aktionen.ranglisteOeffnen);
+  // ab 0.16.0: Symbole ohne eigenes Fenster zeigen beim Antippen kurz ihren Namen als Sprechblase
+  kopf.querySelectorAll('[data-name]').forEach((k) => k.addEventListener('click', () => nameZeigen(k)));
   const L = TEXTE.leiste;
   const aktiv = { karten: aktionen.sammlungOeffnen, shop: aktionen.shopOeffnen, erfolge: aktionen.erfolgeOeffnen,
     einstellungen: aktionen.einstellungenOeffnen }; // Einstellungen ab 0.12.0
@@ -54,6 +56,15 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     erfolgeKnopf: leiste.querySelector('[data-leiste="erfolge"]'),
     shopKnopf: leiste.querySelector('[data-leiste="shop"]'),
   };
+}
+
+function nameZeigen(knopf) {
+  knopf.querySelector('.namens-blase')?.remove();
+  const b = document.createElement('span');
+  b.className = 'namens-blase';
+  b.textContent = TEXTE.waehrung.namen[knopf.dataset.name] || '';
+  knopf.append(b);
+  setTimeout(() => b.remove(), ANIMATION.namensBlaseMs);
 }
 
 export function rahmenAktualisieren(r, zustand, proSek) {

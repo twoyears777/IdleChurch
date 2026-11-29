@@ -6,6 +6,7 @@ export default {
   id: 'senioren',
   name: 'Seniorennachmittag',
   seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
+  start: false,   // ab 0.16.0 (Lukas): erst mit der Karte in der Auswahl; wer ihn schon hat, behält ihn
 
   // Ministry-Karte: Level 2, 3, … (steigen mit gesammelten Karten, bleiben bei Prestige).
   // Wie viele Karten ein Level braucht, steht in js/inhalte/regeln.js → kartenFuerLevel.

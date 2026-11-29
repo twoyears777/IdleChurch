@@ -5,7 +5,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, charakterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
-import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logik/speicher.js';
 import { alleFaktor } from '../js/logik/spiel.js';
 import { sammelbareKarten, kartenGeben } from '../js/logik/karten.js';
 import { ZEIT_SEGEN_CHARAKTERE, zeitSegenWert, zeitSegenPruefen, zeitSegenRest, zeitSegenBereit, zeitSegenAbholen } from '../js/logik/zeitsegen.js';
@@ -14,6 +14,7 @@ const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES, FEST), dauerhaft: neuDauerhaft(MINISTRIES) };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  startMitarbeiter(z.lauf, z.dauerhaft); // ab 0.16.0: neuer Spielstand = Mitarbeiter von Platz 1
   return z;
 };
 const david = charakterFuer('david');

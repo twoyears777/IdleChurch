@@ -3,19 +3,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { zahl } from '../js/ansicht/format.js';
 import { REGELN } from '../js/inhalte/regeln.js';
-import { MINISTRIES } from '../js/inhalte/ministries/index.js';
+import { MINISTRIES, START_MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER, mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { aktiveMinistries, aufPlatz, ziehen, ministryFuer } from '../js/logik/plaetze.js';
 import { ertragProSekunde, preis, bezahlbar, maxAnzahl, boniBis, naechsterBonus, vorherigerBonus, ertragProDurchlauf, mitarbeiterBoni, geschwindigkeit, durchlaufDauer } from '../js/logik/formeln.js';
-import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen } from '../js/logik/speicher.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, meldungHolen, startMitarbeiter } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
   karteAufsteigen, mitarbeiterAufsteigen, mitarbeiterLevel, meldungZeigen, spendenProSekunde, ertragGesamtProSekunde,
   kannPrestige, prestige, prestigeSegen, prestigeFortschritt,
   karteVerbesserbar, mitarbeiterVerbesserbar, etwasVerbesserbar,
 } from '../js/logik/spiel.js';
-import { kartenStand, zufallsKarten, kartenGeben, sammelbareKarten, kartenFuerLevel, kartenSumme } from '../js/logik/karten.js';
+import { kartenStand, zufallsKarten, kartenGeben, sammelbareKarten, nochZiehbareKarten, kartenFuerLevel, kartenSumme } from '../js/logik/karten.js';
 import { truheFuer, truheKaufen, kannTruheKaufen, etwasImShop, korbBereit, korbWartezeit, korbAbholen } from '../js/logik/truhen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../js/inhalte/truhen.js';
 
@@ -26,6 +26,7 @@ const orgel = aufPlatz(MINISTRIES[1], 2);
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES, FEST), dauerhaft: neuDauerhaft(MINISTRIES) };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  startMitarbeiter(z.lauf, z.dauerhaft); // ab 0.16.0: neuer Spielstand = Mitarbeiter von Platz 1
   return z;
 };
 const A = (z) => aktiveMinistries(z);
@@ -40,14 +41,16 @@ test('Zahlen mit Kürzeln', () => {
   assert.equal(zahl(999999), '1,00M');
 });
 
-test('Acht Ministries in der Sammlung, jedes mit Mitarbeiter; sieben Plätze', () => {
+test('13 Ministries in der Sammlung, genau 7 zum Start; die alten 8 mit Mitarbeiter; sieben Plätze', () => {
   assert.deepEqual(MINISTRIES.map((m) => m.name),
     ['Bibelstunde', 'Orgelgottesdienst', 'Jugendkreis', 'Seniorennachmittag', 'Lobpreisgottesdienst',
-      'Kinderkirche', 'Kirchenchor', 'Jugendgottesdienst']);
-  for (const m of MINISTRIES) {
-    assert.ok(mitarbeiterFuer(m.id), `${m.id} hat keinen Mitarbeiter`);
-    assert.ok(!('freischaltKosten' in m), `${m.id}: Kosten gehören an den Platz`);
-  }
+      'Kinderkirche', 'Kirchenchor', 'Jugendgottesdienst',
+      'Krabbelgruppe', 'Blasorchester', 'Pfadfinder', 'Gemischte Jungschar', 'Männerchor']);
+  assert.equal(START_MINISTRIES.length, 7, 'ab 0.16.0 genau 7 zum Start (Lukas)');
+  assert.ok(!START_MINISTRIES.some((m) => m.id === 'senioren'), 'Seniorennachmittag erst mit der Karte');
+  for (const m of MINISTRIES.slice(0, 8)) assert.ok(mitarbeiterFuer(m.id), `${m.id} hat keinen Mitarbeiter`);
+  for (const m of MINISTRIES.slice(8)) assert.equal(mitarbeiterFuer(m.id), null, `${m.id}: neue Ministries ohne Mitarbeiter`);
+  for (const m of MINISTRIES) assert.ok(!('freischaltKosten' in m), `${m.id}: Kosten gehören an den Platz`);
   assert.equal(new Set(MITARBEITER.map((m) => m.ministry)).size, MITARBEITER.length);
   assert.equal(PLAETZE.length, 7);
   assert.equal(PLAETZE[0].freischaltKosten, 0);
@@ -134,26 +137,27 @@ test('Boni-Stufen', () => {
   assert.equal(ertragProDurchlauf(bibel, 10, { level: 1 }), 20);
 });
 
-test('Bauen gibt den Mitarbeiter', () => {
+test('Bauen gibt ab 0.16.0 keinen Mitarbeiter mehr (den muss man ziehen)', () => {
   const z = neu();
   z.lauf.spenden = orgel.freischaltKosten;
   assert.equal(bauen(z, orgel), true);
-  assert.equal(mitarbeiterLevel(z, 'orgel'), 1);
+  assert.equal(mitarbeiterLevel(z, 'orgel'), 0);
+  assert.equal(z.dauerhaft.karten.orgel.frei, true);
 });
 
-test('Automatisieren braucht Mitarbeiter und Spenden', () => {
+test('Automatisieren braucht Spenden (ab 0.16.0 keinen Mitarbeiter mehr)', () => {
   const z = neu();
   z.lauf.spenden = bibel.automatisierenKosten - 1;
   assert.equal(kannAutomatisieren(z, bibel), false);
   z.lauf.spenden = bibel.automatisierenKosten;
-  assert.equal(kannAutomatisieren(z, orgel), false, 'Orgel nicht gebaut, kein Mitarbeiter');
+  assert.equal(kannAutomatisieren(z, orgel), false, 'Orgel nicht gebaut');
   assert.equal(automatisieren(z, bibel), true);
   assert.equal(z.lauf.spenden, 0);
   assert.equal(kannAutomatisieren(z, bibel), false, 'nur einmal');
   delete z.dauerhaft.mitarbeiter.hanna;
   z.lauf.ministries.bibel.automatisch = false;
   z.lauf.spenden = 1e9;
-  assert.equal(kannAutomatisieren(z, bibel), false, 'ohne Mitarbeiter geht es nicht');
+  assert.equal(kannAutomatisieren(z, bibel), true, 'ohne Mitarbeiter geht es ab 0.16.0 auch');
 });
 
 test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () => {
@@ -289,13 +293,16 @@ test('Karten-Übersicht: verbesserbar, sobald genug Karten da sind', () => {
 test('Zufallskarten: nur freigeschaltete Karten, höchstes Level nur, wenn alles oben ist', () => {
   const z = neu();
   assert.deepEqual(sammelbareKarten(z), [{ art: 'ministry', id: 'bibel' }, { art: 'charakter', id: 'hanna' }]);
-  const gezogen = zufallsKarten(z, 20);
-  assert.equal(gezogen.length, 20);
-  assert.ok(gezogen.every((k) => k.id === 'bibel' || k.id === 'hanna'));
+  // ab 0.16.0 kommen auch Karten, die man noch nicht hat: gewöhnliche Ministries ohne Start-Platz und Mitarbeiter
+  const erlaubt = new Set([...sammelbareKarten(z), ...nochZiehbareKarten(z)].map((k) => k.id));
+  assert.ok(erlaubt.has('senioren') && erlaubt.has('krabbelgruppe') && erlaubt.has('johann'));
+  assert.ok(!erlaubt.has('orgel'), 'nicht gebaute Start-Ministries nicht');
+  assert.ok(!erlaubt.has('pfadfinder') && !erlaubt.has('maria'), 'seltene nur über selteneChance');
+  const gezogen = zufallsKarten(z, 40);
+  assert.equal(gezogen.length, 40);
+  assert.ok(gezogen.every((k) => erlaubt.has(k.id)));
   z.dauerhaft.karten.bibel.level = bibel.karte.level.length + 1;
-  assert.ok(zufallsKarten(z, 20).every((k) => k.id === 'hanna'), 'Karte auf höchstem Level kommt nicht mehr');
-  z.dauerhaft.mitarbeiter.hanna.level = REGELN.mitarbeiterMaxLevel;
-  assert.equal(zufallsKarten(z, 4).length, 4, 'alles oben: dann doch');
+  assert.ok(zufallsKarten(z, 40).every((k) => k.id !== 'bibel'), 'Karte auf höchstem Level kommt nicht mehr');
   const zusammen = kartenGeben(z, [{ art: 'charakter', id: 'hanna' }, { art: 'ministry', id: 'bibel' }, { art: 'charakter', id: 'hanna' }]);
   assert.deepEqual(zusammen, [{ art: 'charakter', id: 'hanna', anzahl: 2 }, { art: 'ministry', id: 'bibel', anzahl: 1 }]);
   assert.equal(kartenSumme(zusammen), 3);
@@ -324,7 +331,7 @@ test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag
   assert.equal(z.lauf.spenden, r.spenden);
   const ohne = truheKaufen(z, holz, () => 0.99);
   assert.equal(ohne.spenden, 0, 'Pech: keine Spenden');
-  assert.equal(z.dauerhaft.karten.bibel.anzahl + z.dauerhaft.mitarbeiter.hanna.anzahl, 10);
+  assert.equal(kartenSumme(r.karten) + kartenSumme(ohne.karten), 10);
 });
 
 test('Kollekten-Korb: einmal pro Stunde gratis, 3 Karten und 1–3 Segen, sammelt sich nicht an', () => {
@@ -504,7 +511,6 @@ test('Prestige: Spenden, Stufen und AUTO weg; Segen, Karten, Mitarbeiter bleiben
   assert.equal(z.dauerhaft.karten.bibel.level, 4);
   assert.equal(z.dauerhaft.karten.orgel.frei, true);
   assert.equal(z.dauerhaft.mitarbeiter.hanna.level, 5);
-  assert.equal(z.dauerhaft.mitarbeiter.johann.level, 1);
   assert.equal(prestigeSegen(z), 7);
   z.lauf.spenden = 1e12;
   prestigeBereit(z);

@@ -5,7 +5,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, charakterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
-import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logik/speicher.js';
 import { sammelbareKarten, kartenGeben, gewoehnlicheKarten, zufallsKartenAusAllen, kartenSumme, selteneKarte } from '../js/logik/karten.js';
 import {
   ZEIT_SEGEN_CHARAKTERE, ZEIT_KARTEN_CHARAKTERE, zeitSegenWert, zeitSegenPruefen, zeitSegenRest, zeitSegenAbholen, zeitKartenAbholen,
@@ -15,6 +15,7 @@ const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES, FEST), dauerhaft: neuDauerhaft(MINISTRIES) };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  startMitarbeiter(z.lauf, z.dauerhaft); // ab 0.16.0: neuer Spielstand = Mitarbeiter von Platz 1
   return z;
 };
 const daniel = charakterFuer('daniel');
@@ -32,7 +33,7 @@ test('Daniel: seltene Karte ohne Ministry, im Charakter-Bereich, nicht aus norma
   const z = neu();
   assert.ok(!sammelbareKarten(z).some((k) => k.id === 'daniel'));
   // kommt als seltene Karte aus Truhen
-  assert.ok(['maria', 'david', 'daniel', 'lazarus'].includes(selteneKarte(z, () => 0.99).id)); // ab 0.15.0 auch Lazarus
+  assert.ok(['maria', 'david', 'daniel', 'lazarus', 'pfadfinder', 'jungschar', 'maennerchor'].includes(selteneKarte(z, () => 0.99).id)); // ab 0.15.0 auch Lazarus, ab 0.16.0 seltene Ministries
 });
 
 test('Daniel: Lv. 1 = 1 Karte pro Stunde, mit jedem Level weniger Zeit oder mehr Karten', () => {
@@ -70,7 +71,8 @@ test('Daniel: Countdown, wartet ohne zu stapeln, bringt gewöhnliche Karten', ()
 
 test('Daniel: zufällig aus allen gewöhnlichen Karten, schaltet neue Karten frei', () => {
   const alle = gewoehnlicheKarten();
-  assert.equal(alle.length, MINISTRIES.length + MITARBEITER.length);
+  // ab 0.16.0 gibt es auch seltene Ministries – die zählen nicht dazu
+  assert.equal(alle.length, MINISTRIES.filter((m) => (m.seltenheit || 'gewoehnlich') === 'gewoehnlich').length + MITARBEITER.length);
   assert.ok(!alle.some((k) => BESONDERE.some((b) => b.id === k.id)));
   const z = neu();
   const ministry = MINISTRIES.find((m) => z.dauerhaft.karten[m.id].frei !== true);

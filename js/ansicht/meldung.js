@@ -24,10 +24,10 @@ export function offlineMelden(ebene, verdient, sek, beiZu) {
 }
 
 // Kurzer Hinweis oben (z. B. „Erfolg erreicht!“), verschwindet von selbst. Antippen öffnet beiTippen.
-export function hinweisZeigen(ebene, symbolHtml, titel, text, beiTippen) {
+export function hinweisZeigen(ebene, symbolHtml, titel, text, beiTippen, klasse = '') {
   ebene.querySelectorAll('.toast').forEach((e) => e.remove());
   const t = document.createElement('button');
-  t.className = 'toast';
+  t.className = 'toast' + (klasse ? ' ' + klasse : ''); // ab 0.16.0: 'toast-neu' für „Neue Karte!“
   t.innerHTML = `<span class="toast-symbol">${symbolHtml}</span><span class="toast-text"><b>${esc(titel)}</b><small>${esc(text)}</small></span>`;
   t.addEventListener('click', () => { t.remove(); if (beiTippen) beiTippen(); });
   ebene.append(t);

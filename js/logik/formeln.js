@@ -73,13 +73,15 @@ export function platzFaktor(nr) {
 
 // ---------- Ministry-Karten-Level (bleiben bei Prestige) ----------
 // kartenLevel 1 = Grundwert, jedes weitere Level aus ministry.karte.level
+// Ab 0.16.0: seltene Ministries ×ministrySeltenFaktor auf den Grundwert und auf jedes Level.
 export function kartenBoni(ministry, kartenLevel) {
-  let ertrag = 1;
-  let geschwindigkeit = 1;
+  const f = REGELN.ministrySeltenFaktor?.[ministry.seltenheit || 'gewoehnlich'] ?? 1;
+  let ertrag = f;
+  let geschwindigkeit = f;
   const stufen = ministry.karte.level;
   for (let i = 0; i < (kartenLevel || 1) - 1 && i < stufen.length; i++) {
-    if (stufen[i].ertrag) ertrag *= stufen[i].ertrag;
-    if (stufen[i].geschwindigkeit) geschwindigkeit *= stufen[i].geschwindigkeit;
+    if (stufen[i].ertrag) ertrag *= stufen[i].ertrag * f;
+    if (stufen[i].geschwindigkeit) geschwindigkeit *= stufen[i].geschwindigkeit * f;
   }
   return { ertrag, geschwindigkeit };
 }

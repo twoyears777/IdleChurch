@@ -5,6 +5,12 @@
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
 
+// Ab 0.16.0: Ministries, die bei einem Prestige gezogen werden können – alle ohne `start: false`
+// und die, deren Karte man schon hat (dauerhaft.karten[id].frei).
+export function verfuegbareMinistries(ministries, dauerhaft) {
+  return ministries.filter((m) => m.start !== false || dauerhaft?.karten?.[m.id]?.frei === true);
+}
+
 export function anzahlPlaetze(ministries = MINISTRIES) {
   return Math.min(PLAETZE.length, ministries.length);
 }

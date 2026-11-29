@@ -3,7 +3,7 @@
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
-import { ziehen, anzahlPlaetze, aktiveMinistries } from './plaetze.js';
+import { ziehen, anzahlPlaetze, aktiveMinistries, verfuegbareMinistries } from './plaetze.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, kartenGeben } from './karten.js';
 
@@ -164,11 +164,11 @@ export function bauen(zustand, ministry) {
   l.stufe = 1;
   l.fortschritt = 0;
   zustand.dauerhaft.karten[ministry.id].frei = true;
-  mitarbeiterBekommen(zustand, ministry.id);
+  // ab 0.16.0 kein Mitarbeiter mehr mit dem Bauen (Lukas): den muss man als Karte ziehen
   return true;
 }
 
-// Vorerst bekommt man den Mitarbeiter mit dem Bauen (später aus Truhen).
+// Mitarbeiter direkt geben (bis 0.15.x beim Bauen; ab 0.16.0 nur noch für Tests/Sonderfälle).
 export function mitarbeiterBekommen(zustand, ministryId) {
   const ma = mitarbeiterFuer(ministryId);
   if (!ma || zustand.dauerhaft.mitarbeiter[ma.id]) return false;
@@ -178,8 +178,8 @@ export function mitarbeiterBekommen(zustand, ministryId) {
 
 export function kannAutomatisieren(zustand, ministry) {
   const l = zustand.lauf.ministries[ministry.id];
+  // ab 0.16.0 ohne Mitarbeiter möglich (Mitarbeiter muss man jetzt ziehen, neue Ministries haben keinen)
   return l.stufe > 0 && !l.automatisch
-    && hatMitarbeiter(zustand, ministry.id)
     && zustand.lauf.spenden >= ministry.automatisierenKosten;
 }
 
@@ -275,7 +275,9 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
   const karten = kartenGeben(zustand, zufallsKarten(zustand, REGELN.prestigeKarten, zufall));
-  zustand.lauf = neuerLauf(ministries, ziehen(ministries, anzahlPlaetze(ministries), zufall));
+  // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten)
+  const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
+  zustand.lauf = neuerLauf(topf, ziehen(topf, anzahlPlaetze(topf), zufall));
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
   return { segen, nummer: zustand.dauerhaft.prestige, karten };
 }

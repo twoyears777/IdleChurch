@@ -72,6 +72,17 @@
   --lr-kontur: 1.2px;
   /* ab 0.13.0: MAX-Vorschau im Stufen-Balken (grauer Schatten) */
   --max-schatten: rgba(58, 42, 30, .28);
+  /* ab 0.16.0 (Lukas: mehr Kontrast): kräftigeres Grün im Stufen-Balken, dunklerer Grund, MAX-Schatten etwas heller */
+  --stufe-fuellung: #2f9e44;
+  --stufe-fuellung-glanz: #63c96f;
+  --stufe-hg: #cfc2a6;
+  --stufe-max-schatten: rgba(58, 42, 30, .22);
+  /* ab 0.16.0: leuchtende Münze im Ring, wenn ein Durchlauf fertig ist */
+  --muenze-schein: rgba(255, 210, 74, .95);
+  /* ab 0.16.0: „Neue Karte!“ */
+  --neu-strahl: rgba(255, 214, 90, .75);
+  --neu-banner: #ffd24a;
+  --maske: #000; /* nur für CSS-Masken (Deckkraft), keine sichtbare Farbe */
 
   /* Erfolge: Medaillen-Reihe (Platzhalter, bis die Bilder aus assets/erfolge/ da sind) */
   --medaille-leer: #e2d6c0;

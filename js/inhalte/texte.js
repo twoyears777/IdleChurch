@@ -18,6 +18,8 @@ export const TEXTE = {
     spenden: 'Spenden',
     segen: 'Segen',
     prestige: 'Prestige', // Zähler oben im Kopf
+    // ab 0.16.0: kurze Sprechblase beim Antippen der Symbole oben, die kein eigenes Fenster öffnen
+    namen: { segen: 'Segen' },
   },
   proSekunde: (wert) => `+${wert}/s`,
 
@@ -51,7 +53,7 @@ export const TEXTE = {
     bonus: 'BONUS ×2!',
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
-    neueKarte: 'Neue Karte freigeschaltet!', // Hinweis oben, wenn Daniel eine neue Karte bringt (ab 0.10.0-4)
+    neueKarte: 'Neue Karte!', // Hinweis oben, wenn Daniel/Abraham eine neue Karte bringt (ab 0.10.0-4, Text ab 0.16.0)
   },
 
   karte: {
@@ -279,6 +281,7 @@ export const TEXTE = {
     spenden: 'Spenden',
     segen: 'Segen',
     neu: 'Neu!', // Abzeichen an einer seltenen Karte, die man zum ersten Mal bekommt (ab 0.8.0-3)
+    neueKarte: 'Neue Karte!', // Banner über einer neu freigeschalteten Karte beim Aufdecken (ab 0.16.0)
     knopf: 'Super!',
     schliessen: 'Schließen',
   },

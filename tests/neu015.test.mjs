@@ -6,7 +6,7 @@ import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { BESONDERE, charakterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { TRUHEN } from '../js/inhalte/truhen.js';
-import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logik/speicher.js';
 import { selteneKarte, truhenKarten, selteneKartenAusAllen, sammelbareKarten } from '../js/logik/karten.js';
 import { zeitSegenWert, zeitKartenAbholen, ZEIT_KARTEN_CHARAKTERE } from '../js/logik/zeitsegen.js';
 import { karrenRest, karrenDa, karrenEinsammeln } from '../js/logik/karren.js';
@@ -16,6 +16,7 @@ const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES, FEST), dauerhaft: neuDauerhaft(MINISTRIES) };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  startMitarbeiter(z.lauf, z.dauerhaft); // ab 0.16.0: neuer Spielstand = Mitarbeiter von Platz 1
   return z;
 };
 const STUNDE = 3600 * 1000;

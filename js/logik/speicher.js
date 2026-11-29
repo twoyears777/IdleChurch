@@ -4,7 +4,7 @@
 
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { ziehen, anzahlPlaetze } from './plaetze.js';
+import { ziehen, anzahlPlaetze, verfuegbareMinistries } from './plaetze.js';
 import { boniBis } from './formeln.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 
@@ -36,12 +36,15 @@ export function neuerLauf(ministries, plaetze = ziehen(ministries, anzahlPlaetze
 }
 
 // Gültige Platz-Liste: nur bekannte ids, keine doppelten, freie Plätze zufällig auffüllen.
-function plaetzePruefen(lauf, ministries) {
+// Ab 0.16.0 wird nur aus den verfügbaren Ministries aufgefüllt (Start-Ministries + freigeschaltete Karten);
+// was schon auf einem Platz steht, bleibt (z. B. der Seniorennachmittag bei alten Spielständen).
+function plaetzePruefen(lauf, ministries, dauerhaft) {
   const bekannt = new Set(ministries.map((m) => m.id));
-  const anzahl = anzahlPlaetze(ministries);
+  const topf = verfuegbareMinistries(ministries, dauerhaft);
+  const anzahl = anzahlPlaetze(topf);
   let liste = Array.isArray(lauf.plaetze) ? lauf.plaetze : ALTE_PLAETZE;
   liste = [...new Set(liste.filter((id) => bekannt.has(id)))].slice(0, anzahl);
-  return [...liste, ...ziehen(ministries, anzahl - liste.length, Math.random, liste)];
+  return [...liste, ...ziehen(topf, anzahl - liste.length, Math.random, liste)];
 }
 
 export function neuDauerhaft(ministries) {
@@ -71,9 +74,11 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.zeitSegen = {};
   for (const [id, t] of Object.entries(altZeit)) if (zahl(t) > 0) dauerhaft.zeitSegen[id] = zahl(t);
   const alt = lauf.ministries || {};
+  // Spielstände vor Version 5 (bis 0.7.x) bekamen den Mitarbeiter beim Laden; das bleibt für sie so
+  const altesFormat = (Number(dauerhaft.version) || 1) < VERSION;
   dauerhaft.karten = dauerhaft.karten || {};
   dauerhaft.mitarbeiter = dauerhaft.mitarbeiter || {};
-  lauf.plaetze = plaetzePruefen(lauf, ministries);
+  lauf.plaetze = plaetzePruefen(lauf, ministries, dauerhaft);
   lauf.ministries = {};
   lauf.plaetze.forEach((id, i) => {
     const l = alt[id] || leererEintrag(i);
@@ -90,9 +95,10 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
       frei: k.frei === true || gebaut, // Ministry-Karte freigeschaltet (bleibt bei Prestige)
       anzahl: Math.floor(zahl(k.anzahl)), // gesammelte Karten fürs nächste Level (ab 0.8.0)
     };
-    // Mitarbeiter kommt mit dem Bauen: gebaute Ministries haben ihn immer
+    // Bis 0.15.x kam der Mitarbeiter mit dem Bauen. Ab 0.16.0 (Lukas) muss man ihn als Karte ziehen;
+    // wer ihn schon hat, behält ihn. Ein neuer Spielstand startet mit dem Mitarbeiter von Platz 1 (laden).
     const ma = mitarbeiterFuer(m.id);
-    if (ma && gebaut && !dauerhaft.mitarbeiter[ma.id]) {
+    if (altesFormat && ma && gebaut && !dauerhaft.mitarbeiter[ma.id]) {
       dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
     }
   }
@@ -144,6 +150,12 @@ function schreiben(speicher, schluessel, wert) {
   }
 }
 
+// Ab 0.16.0 (Lukas): Wer neu anfängt, hat nur den Mitarbeiter des Ministrys auf Platz 1.
+export function startMitarbeiter(lauf, dauerhaft) {
+  const ma = mitarbeiterFuer(lauf.plaetze[0]);
+  if (ma && !dauerhaft.mitarbeiter[ma.id]) dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
+}
+
 // Ist ein Teil des Spielstands kaputt (nicht lesbar oder kein Objekt), wird die Sicherungskopie
 // genommen statt neu anzufangen (ab 0.7.0). wiederhergestellt = true, wenn das passiert ist.
 export function laden(ministries, speicher = globalThis.localStorage) {
@@ -163,9 +175,11 @@ export function laden(ministries, speicher = globalThis.localStorage) {
       wiederhergestellt = true;
     }
   }
-  lauf = lauf || neuerLauf(ministries);
+  const neuesSpiel = !lauf && !dauerhaft;
   dauerhaft = dauerhaft || neuDauerhaft(ministries);
+  lauf = lauf || neuerLauf(verfuegbareMinistries(ministries, dauerhaft));
   ergaenzen(lauf, dauerhaft, ministries);
+  if (neuesSpiel) startMitarbeiter(lauf, dauerhaft);
   return { lauf, dauerhaft, zuletzt, wiederhergestellt };
 }
 

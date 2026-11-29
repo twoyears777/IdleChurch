@@ -125,8 +125,9 @@ export function weltBauen(container, welt, ministries, aktionen) {
       <svg viewBox="0 0 ${M.ringGroesse} ${M.ringGroesse}"><circle class="ring-torte" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringTorteRadius}" stroke-width="${M.ringTorteRadius * 2}" stroke-dasharray="${TORTE}" stroke-dashoffset="${TORTE}"/>
       <circle class="ring-hg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}"/>
       <circle class="ring-vg" cx="${M.ringGroesse / 2}" cy="${M.ringGroesse / 2}" r="${M.ringRadius}" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg>
-      <span class="blase" hidden>${esc(T.einsammeln)}</span>
+      <span class="ring-muenze" hidden>${SYMBOLE.spenden}</span>
       <span class="auto-marke" hidden>${esc(T.auto)}</span>`);
+    ring.setAttribute('aria-label', T.einsammeln); // Text nur noch für Vorlese-Hilfen (ab 0.16.0)
     ring.addEventListener('click', () => aktionen.einsammeln(m));
     const ertragPille = el('div', 'ertrag-pille');
     reihe.append(ring, ertragPille);
@@ -177,7 +178,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     container.appendChild(box);
 
     ansichten.set(m.id, {
-      box, ring, ringVg: ring.querySelector('.ring-vg'), ringTorte: ring.querySelector('.ring-torte'), blase: ring.querySelector('.blase'),
+      box, ring, ringVg: ring.querySelector('.ring-vg'), ringTorte: ring.querySelector('.ring-torte'), muenze: ring.querySelector('.ring-muenze'),
       autoMarke: ring.querySelector('.auto-marke'), ertragPille, figur, figurLevel, levelVorher: null, gebaeude, aussehen,
       stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'), maxSchatten: stufe.querySelector('.max-schatten'),
       stufe,
@@ -351,7 +352,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     }
     a.ring.classList.toggle('leuchtet', leuchtet && !istBereit);
     a.ring.classList.toggle('bereit', istBereit);
-    a.blase.hidden = !istBereit;
+    a.muenze.hidden = !istBereit; // ab 0.16.0 große leuchtende Münze statt „Einsammeln“
     a.autoMarke.hidden = !l.automatisch;
     betragSetzen(a.ertragPille, SYMBOLE.spenden, zahl(ertrag(zustand, m)));
 

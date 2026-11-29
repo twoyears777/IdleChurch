@@ -390,8 +390,10 @@ function miniKarte(k) {
   const stufe = k.seltenheit || 'gewoehnlich';
   const r = rahmenAttr(k.rahmenArt, stufe);
   const aufdecken = k.nr !== undefined ? ` aufdecken" style="--i:${k.nr}` : '';
-  return `<div class="sk-zelle${aufdecken}"><button class="sammel-karte tcg-mini ${k.art} selten-${esc(stufe)} lr-${levelRahmen(k.level)}${r.klasse}" style="--farbe:${k.farbe}${r.stil}" ${k.daten}>
-    ${k.stand?.voll ? abzeichen() : ''}${k.plus ? `<span class="sk-plus">${esc(TEXTE.belohnung.plus(k.plus))}</span>` : ''}${k.neu ? `<span class="sk-neu">${esc(TEXTE.belohnung.neu)}</span>` : ''}
+  // ab 0.16.0: neu freigeschaltete Karte groß mit Lichtstrahlen und Banner „Neue Karte!“
+  const neu = k.neu && k.nr !== undefined;
+  return `<div class="sk-zelle${neu ? ' neu-karte' : ''}${aufdecken}">${neu ? `<span class="neu-strahlen" aria-hidden="true"></span><span class="neu-banner">${esc(TEXTE.belohnung.neueKarte)}</span>` : ''}<button class="sammel-karte tcg-mini ${k.art} selten-${esc(stufe)} lr-${levelRahmen(k.level)}${r.klasse}" style="--farbe:${k.farbe}${r.stil}" ${k.daten}>
+    ${k.stand?.voll ? abzeichen() : ''}${k.plus ? `<span class="sk-plus">${esc(TEXTE.belohnung.plus(k.plus))}</span>` : ''}${k.neu && !neu ? `<span class="sk-neu">${esc(TEXTE.belohnung.neu)}</span>` : ''}
     <span class="sk-name">${esc(k.name)}</span><span class="sk-bild">${k.bildHtml}</span>
     <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(k.level))}</span>
       <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i></span></span></button>${miniBalken(k.stand)}</div>`;

@@ -69,6 +69,9 @@ export const REGELN = {
   // Weitere Stufen legt Lukas später fest. „selten“ ab 0.8.0-3 (Wunsch Lukas, erste Karte: Maria).
   // „sehrSelten“ ab 0.15.0 (Wunsch Lukas, erste Karte: Abraham).
   seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten'],
+  // Seltene Ministry-Karten (ab 0.16.0, Lukas: +10 %): Ertrag und Geschwindigkeit der Karte ×Faktor,
+  // und jedes Karten-Level noch einmal ×Faktor (bessere Skalierung).
+  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1 },
 
   // Bibel-Karren (ab 0.15.0, Wunsch Lukas 29.11.2026): erscheint so viele Sekunden nach dem letzten Einsammeln
   // auf dem Weg (Countdown unsichtbar) und bringt beim Antippen so viel Segen.

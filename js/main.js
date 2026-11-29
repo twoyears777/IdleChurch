@@ -147,7 +147,7 @@ const aktionen = {
     const neu = karten.find((k) => k.neu);
     if (neu) {
       const name = neu.art === 'ministry' ? MINISTRIES.find((m) => m.id === neu.id)?.name : charakterFuer(neu.id)?.name;
-      setTimeout(() => hinweisZeigen(ebene, SYMBOLE.karte, TEXTE.flug.neueKarte, name || '', aktionen.sammlungOeffnen), ANIMATION.karteZurLeisteMs);
+      setTimeout(() => hinweisZeigen(ebene, SYMBOLE.karte, TEXTE.flug.neueKarte, name || '', aktionen.sammlungOeffnen, 'toast-neu'), ANIMATION.karteZurLeisteMs);
     }
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },

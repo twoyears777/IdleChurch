@@ -58,15 +58,33 @@ export function sammelbareKarten(zustand) {
   return liste;
 }
 
+// Ab 0.16.0 (Lukas): Karten, die man noch nicht hat, aber wie gewohnt aus Truhen, Korb und Prestige ziehen kann –
+// gewöhnliche Ministries ohne Start-Platz (start: false) und gewöhnliche Mitarbeiter. Die erste Karte schaltet sie frei.
+function gesperrt(x) { return (x.seltenheit || 'gewoehnlich') === 'gewoehnlich'; }
+export function nochZiehbareKarten(zustand) {
+  const liste = [];
+  for (const m of MINISTRIES) if (m.start === false && gesperrt(m) && zustand.dauerhaft.karten[m.id]?.frei !== true) liste.push({ art: 'ministry', id: m.id });
+  for (const ma of MITARBEITER) if (gesperrt(ma) && !zustand.dauerhaft.mitarbeiter[ma.id]) liste.push({ art: 'charakter', id: ma.id });
+  return liste;
+}
+
 // n zufällige Karten (gleich wahrscheinlich). Karten auf dem höchsten Level kommen nur,
 // wenn alle anderen auch schon oben sind (Vorschlag Claude), damit keine Karte ins Leere geht.
 export function zufallsKarten(zustand, n, zufall = Math.random) {
-  const alle = sammelbareKarten(zustand);
-  const offen = alle.filter((k) => !kartenStand(zustand, k.art, k.id).hoechstes);
+  const alle = [...sammelbareKarten(zustand), ...nochZiehbareKarten(zustand)];
+  const offen = alle.filter((k) => !kartenStand(zustand, k.art, k.id)?.hoechstes);
   const topf = offen.length ? offen : alle;
   const gezogen = [];
   for (let i = 0; i < n && topf.length; i++) gezogen.push(topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))]);
   return gezogen;
+}
+
+// Ab 0.16.0: alle Karten einer Seltenheit – besondere Charaktere und seltene Ministries (Pfadfinder …)
+function karteDerStufe(stufe) {
+  return [
+    ...BESONDERE.filter((b) => b.seltenheit === stufe).map((b) => ({ art: 'charakter', id: b.id })),
+    ...MINISTRIES.filter((m) => m.seltenheit === stufe).map((m) => ({ art: 'ministry', id: m.id })),
+  ];
 }
 
 // ---------- Seltene Karten (ab 0.8.0-3) ----------
@@ -78,11 +96,7 @@ export function istBesonders(art, id) {
 // Eine seltene Karte ziehen: noch nicht gefundene oder nicht auf dem höchsten Level. null = keine mehr sinnvoll.
 // stufe (ab 0.15.0): Seltenheit der Karte ('selten' oder 'sehrSelten').
 export function selteneKarte(zustand, zufall = Math.random, stufe = 'selten') {
-  const topf = BESONDERE.filter((b) => {
-    if (b.seltenheit !== stufe) return false;
-    const s = kartenStand(zustand, 'charakter', b.id);
-    return !s || !s.hoechstes;
-  }).map((b) => ({ art: 'charakter', id: b.id }));
+  const topf = karteDerStufe(stufe).filter((k) => !kartenStand(zustand, k.art, k.id)?.hoechstes);
   if (!topf.length) return null;
   return topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))];
 }
@@ -133,7 +147,7 @@ export function zufallsKartenAusAllen(zustand, n, zufall = Math.random) {
 // n zufällige seltene Karten aus allen (ab 0.15.0, Abraham): alle Karten der Seltenheit stufe, auch noch nicht
 // freigeschaltete. Karten auf dem höchsten Level nur, wenn alle anderen auch oben sind.
 export function selteneKartenAusAllen(zustand, n, zufall = Math.random, stufe = 'selten') {
-  const alle = BESONDERE.filter((b) => b.seltenheit === stufe).map((b) => ({ art: 'charakter', id: b.id }));
+  const alle = karteDerStufe(stufe);
   const offen = alle.filter((k) => !kartenStand(zustand, k.art, k.id)?.hoechstes);
   const topf = offen.length ? offen : alle;
   const gezogen = [];
@@ -150,12 +164,14 @@ export function kartenGeben(zustand, karten, { freischalten = false } = {}) {
   for (const k of karten) {
     let e = eintrag(zustand, k.art, k.id);
     let neu = false;
-    if (!e && (istBesonders(k.art, k.id) || (freischalten && k.art === 'charakter' && MITARBEITER.some((m) => m.id === k.id)))) {
+    // ab 0.16.0 schaltet jede Charakter-Karte frei (man startet nur mit einem Mitarbeiter)
+    if (!e && k.art === 'charakter' && (istBesonders(k.art, k.id) || MITARBEITER.some((m) => m.id === k.id))) {
       e = zustand.dauerhaft.mitarbeiter[k.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
       neu = true;
     } else if (!e) continue;
     else if (k.art === 'ministry' && e.frei !== true) {
-      if (!freischalten) continue;
+      // ab 0.16.0: Ministries ohne Start-Platz (start: false) werden mit ihrer ersten Karte immer freigeschaltet
+      if (!freischalten && MINISTRIES.find((m) => m.id === k.id)?.start !== false) continue;
       e.frei = true;
       e.level = e.level || 1;
       e.anzahl = e.anzahl || 0;

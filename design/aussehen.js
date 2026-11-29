@@ -13,6 +13,12 @@ const MINISTRY_FARBEN = {
   kinderkirche:       { dach: '#e0a83c', dachHell: '#f0c66e', wand: '#fdf3dc' },
   kirchenchor:        { dach: '#7a8f5a', dachHell: '#9fb47e', wand: '#f4f0e2' },
   jugendgottesdienst: { dach: '#b85c4a', dachHell: '#d4826f', wand: '#fbece4' },
+  // ab 0.16.0 (erst mit der Karte dabei)
+  krabbelgruppe:      { dach: '#d95b4a', dachHell: '#ec8a7a', wand: '#fdf1e6' },
+  blasorchester:      { dach: '#3f7f6a', dachHell: '#6aa58f', wand: '#f4efe2' },
+  pfadfinder:         { dach: '#6b8a3e', dachHell: '#93b062', wand: '#f2ecd8' },
+  jungschar:          { dach: '#8a5a3a', dachHell: '#b07f5c', wand: '#f7ecdf' },
+  maennerchor:        { dach: '#a8483c', dachHell: '#c9706a', wand: '#f8ebe4' },
 };
 export const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map(([id, a]) => [id, {
   ...a,
@@ -71,7 +77,7 @@ export const SELTENHEIT_AUSSEHEN = {
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
   charakter: ['gewoehnlich', 'selten', 'sehrSelten'],
-  ministry: ['gewoehnlich'],
+  ministry: ['gewoehnlich', 'selten'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens)
 };
 export function kartenRahmen(art, stufe) {
   return (KARTEN_RAHMEN[art] || []).includes(stufe) ? ASSETS.karte(art, stufe) : null;
@@ -209,6 +215,7 @@ export const ANIMATION = {
   flugMs: 1300,              // „+123“ über dem Gebäude (Animation „fliegen“)
   hinweisAusblendenMs: 2600, // Hinweis oben („Erfolg erreicht!“) fängt an zu verschwinden …
   hinweisWegMs: 3100,        // … und ist dann weg
+  namensBlaseMs: 1500,       // Sprechblase mit dem Namen unter einem Symbol oben (ab 0.16.0)
   segenFlugNachBonusMs: 350, // Segen startet kurz nach „Bonus!“ …
   segenZumKontoMs: 900,      // … und fliegt so lange zum Segen-Konto oben (ab 0.9.0, Animation „zum-konto“)
   segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht

@@ -6,7 +6,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { MITARBEITER } from '../js/inhalte/mitarbeiter/index.js';
 import { aktiveMinistries } from '../js/logik/plaetze.js';
-import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern } from '../js/logik/speicher.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, startMitarbeiter } from '../js/logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen, prestige,
 } from '../js/logik/spiel.js';
@@ -19,6 +19,7 @@ const speicherAttrappe = () => {
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  startMitarbeiter(z.lauf, z.dauerhaft); // ab 0.16.0: neuer Spielstand = Mitarbeiter von Platz 1
   return z;
 };
 // gleichbleibender Zufall für reproduzierbare Tests
