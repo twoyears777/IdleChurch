@@ -1,13 +1,13 @@
-// LOGIK: Quests mit Quest-Truhe (ab 0.19.0, Wunsch Lukas 29.11.2026).
-// Immer genau eine Quest; sie liegt im Lauf (lauf.quest) und wird deshalb bei jedem Prestige neu gezogen.
-// Welche Quest als nächste kommt, merkt sich der dauerhafte Spielstand (dauerhaft.questNr, im Wechsel).
-//  lauf.quest = { art, ziel, stand, basisSegen, basisSpenden }
+// LOGIK: Quests mit Quest-Truhe (ab 0.19.0, Wunsch Lukas 29.11.2026; ab 0.19.3 drei gleichzeitig).
+// Die Quests liegen im Lauf (lauf.quests, Liste mit QUESTS_GLEICHZEITIG Einträgen) und werden deshalb bei jedem
+// Prestige neu gezogen. Welche Quest als nächste kommt, merkt sich der dauerhafte Spielstand (dauerhaft.questNr,
+// im Wechsel); eine Art, die schon läuft, wird übersprungen (nie zweimal dieselbe gleichzeitig).
+//  Quest = { art, ziel, stand, basisSegen, basisSpenden }
 // Gezählt wird auf zwei Arten:
-//  - Ereignisse (Stufen, Level up, Truhen, Karren) meldet main.js über questZaehlen().
-//  - Segen und Spenden: questPruefen() vergleicht den Kontostand mit dem letzten Stand und zählt nur Zuwachs
-//    (Ausgaben setzen nur den Vergleichswert neu).
+//  - Ereignisse (Stufen, Level up, Truhen, Karren) meldet main.js über questZaehlen() – zählt für jede passende Quest.
+//  - Segen und Spenden: questPruefen() vergleicht den Kontostand mit dem letzten Stand und zählt nur Zuwachs.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/quests.js.
-import { QUESTS, QUEST_TRUHE } from '../inhalte/quests.js';
+import { QUESTS, QUEST_TRUHE, QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { kartenGeben, truhenKarten } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
@@ -35,74 +35,90 @@ export function questZiel(zustand, vorlage, zufall = Math.random) {
   return vorlage.ziel;
 }
 
-// Nächste Quest aus der Liste ziehen (im Wechsel)
-export function questZiehen(zustand, zufall = Math.random) {
+function gueltig(q) {
+  return q && typeof q === 'object' && ARTEN.has(q.art)
+    && Number.isFinite(q.ziel) && q.ziel > 0 && Number.isFinite(q.stand) && q.stand >= 0;
+}
+
+// Nächste Quest aus der Liste (im Wechsel), ohne Arten, die gerade schon laufen
+export function questZiehen(zustand, zufall = Math.random, belegt = []) {
   const d = zustand.dauerhaft;
-  const nr = Math.floor(d.questNr || 0) % QUESTS.length;
+  let nr = Math.floor(d.questNr || 0) % QUESTS.length;
+  for (let i = 0; i < QUESTS.length && belegt.includes(QUESTS[nr].art); i++) nr = (nr + 1) % QUESTS.length;
   const vorlage = QUESTS[nr];
   d.questNr = (nr + 1) % QUESTS.length;
-  zustand.lauf.quest = {
+  return {
     art: vorlage.art, ziel: questZiel(zustand, vorlage, zufall), stand: 0,
     basisSegen: d.segen, basisSpenden: zustand.lauf.spenden,
   };
-  return zustand.lauf.quest;
 }
 
-// Sorgt dafür, dass eine gültige Quest da ist (neuer Spielstand, nach Prestige, kaputte Werte).
-// true = neu gezogen
+// Sorgt dafür, dass genau QUESTS_GLEICHZEITIG gültige Quests da sind (neuer Spielstand, nach Prestige, kaputte Werte,
+// alter Spielstand mit lauf.quest aus 0.19.0–0.19.2). true = mindestens eine neu gezogen
 export function questSichern(zustand, zufall = Math.random) {
-  const q = zustand.lauf.quest;
-  const ok = q && typeof q === 'object' && ARTEN.has(q.art)
-    && Number.isFinite(q.ziel) && q.ziel > 0 && Number.isFinite(q.stand) && q.stand >= 0;
-  if (ok) {
+  const lauf = zustand.lauf;
+  let liste = Array.isArray(lauf.quests) ? lauf.quests : [];
+  if (lauf.quest) { liste = [lauf.quest, ...liste]; delete lauf.quest; }
+  const arten = [];
+  liste = liste.filter((q) => gueltig(q) && !arten.includes(q.art) && arten.push(q.art)).slice(0, QUESTS_GLEICHZEITIG);
+  let neu = liste.length < QUESTS_GLEICHZEITIG;
+  for (const q of liste) {
     if (!Number.isFinite(q.basisSegen)) q.basisSegen = zustand.dauerhaft.segen;
-    if (!Number.isFinite(q.basisSpenden)) q.basisSpenden = zustand.lauf.spenden;
-    return false;
+    if (!Number.isFinite(q.basisSpenden)) q.basisSpenden = lauf.spenden;
   }
-  questZiehen(zustand, zufall);
-  return true;
+  while (liste.length < QUESTS_GLEICHZEITIG) liste.push(questZiehen(zustand, zufall, liste.map((q) => q.art)));
+  lauf.quests = liste;
+  return neu;
 }
 
-export function questFertig(zustand) {
-  const q = zustand.lauf.quest;
+export function questFertig(zustand, i) {
+  const q = zustand.lauf.quests?.[i];
   return !!q && q.stand >= q.ziel;
 }
 
-// Ereignis melden (art wie in QUESTS). Zählt nur, wenn die laufende Quest diese Art hat.
+// Ereignis melden (art wie in QUESTS). Zählt für jede laufende Quest dieser Art.
 export function questZaehlen(zustand, art, menge = 1) {
-  const q = zustand.lauf.quest;
-  if (!q || q.art !== art || !(menge > 0)) return false;
-  q.stand = Math.min(q.ziel, q.stand + menge);
-  return true;
+  if (!(menge > 0)) return false;
+  let gezaehlt = false;
+  for (const q of zustand.lauf.quests || []) {
+    if (q.art !== art) continue;
+    q.stand = Math.min(q.ziel, q.stand + menge);
+    gezaehlt = true;
+  }
+  return gezaehlt;
 }
 
 // Zuwachs bei Segen und Spenden zählen (bei jeder Anzeige aufrufen)
 export function questPruefen(zustand) {
-  const q = zustand.lauf.quest;
-  if (!q) return;
   const segen = zustand.dauerhaft.segen, spenden = zustand.lauf.spenden;
-  if (q.art === 'segen' && segen > q.basisSegen) questZaehlen(zustand, 'segen', segen - q.basisSegen);
-  if (q.art === 'spenden' && spenden > q.basisSpenden) questZaehlen(zustand, 'spenden', spenden - q.basisSpenden);
-  q.basisSegen = segen;
-  q.basisSpenden = spenden;
+  for (const q of zustand.lauf.quests || []) {
+    if (q.art === 'segen' && segen > q.basisSegen) q.stand = Math.min(q.ziel, q.stand + segen - q.basisSegen);
+    if (q.art === 'spenden' && spenden > q.basisSpenden) q.stand = Math.min(q.ziel, q.stand + spenden - q.basisSpenden);
+    q.basisSegen = segen;
+    q.basisSpenden = spenden;
+  }
 }
 
 // Anteil 0–1 für den Balken
-export function questAnteil(zustand) {
-  const q = zustand.lauf.quest;
+export function questAnteil(zustand, i) {
+  const q = zustand.lauf.quests?.[i];
   return q ? Math.min(1, q.stand / q.ziel) : 0;
 }
 
-// Quest-Truhe öffnen: nur wenn die Quest geschafft ist. Danach kommt die nächste Quest.
+// Quest-Truhe Nr. i öffnen: nur wenn diese Quest geschafft ist. Danach kommt an ihre Stelle die nächste Quest.
 // Rückgabe: { karten, segen, spenden } oder null
-export function questTruheOeffnen(zustand, zufall = Math.random, truhe = QUEST_TRUHE) {
-  if (!questFertig(zustand)) return null;
+export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUEST_TRUHE) {
+  if (!questFertig(zustand, i)) return null;
   const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance, zufall, truhe.sehrSelteneChance));
   const spanne = truhe.segenMax - truhe.segenMin + 1;
   const segen = truhe.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));
   zustand.dauerhaft.segen += segen;
   const spenden = ertragProSek(zustand) * truhe.spendenMinuten * 60;
   spendenGutschreiben(zustand, spenden);
-  questZiehen(zustand, zufall); // Vergleichswerte erst nach der Belohnung: sie zählt nicht für die nächste Quest
+  const liste = zustand.lauf.quests;
+  // Belohnung zählt nicht für die anderen Quests: Vergleichswerte nachziehen
+  for (const q of liste) { q.basisSegen = zustand.dauerhaft.segen; q.basisSpenden = zustand.lauf.spenden; }
+  const belegt = liste.filter((_, j) => j !== i).map((q) => q.art);
+  liste[i] = questZiehen(zustand, zufall, [...belegt, liste[i].art]);
   return { karten, segen, spenden };
 }

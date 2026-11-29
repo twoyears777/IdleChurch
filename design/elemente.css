@@ -1381,46 +1381,47 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   content: ''; position: absolute; inset: calc(-1 * var(--muenze-tippflaeche)); border-radius: 50%;
 }
 
-/* ===== ab 0.19.0: Quest mit Quest-Truhe (Wunsch Lukas) =====
-   Unten links über der Leiste, neben dem Tempo-Knopf. Menü-Stil: dunkles Holz-Panel, dicke Kontur, harter Schatten.
-   Symbol im hellen Kreis, Titel weiß mit Kontur, mint Balken „x/y“, rechts die Holztruhe. Geschafft: Truhe wackelt. */
-.quest {
-  /* ab 0.19.1 (Lukas): oben in der Mitte unter der Kopfzeile, deutlich schmaler */
-  position: fixed; z-index: 9; left: 50%; transform: translateX(-50%);
+/* ===== ab 0.19.0: Quests mit Quest-Truhe (Wunsch Lukas) =====
+   Ab 0.19.3: drei Quests nebeneinander oben unter der Kopfzeile (wie im Vorbild-Screenshot).
+   Menü-Stil: dunkles Holz-Panel, dicke Kontur, harter Schatten. Oben der Titel über die ganze Breite (bis 2 Zeilen),
+   unten Symbol im hellen Kreis, mint Balken „x/y“ und die Holztruhe am rechten Ende. Geschafft: Balken gold „Öffnen!“, Truhe wackelt. */
+.quests {
+  position: fixed; z-index: 9; left: var(--quest-abstand); right: var(--quest-abstand);
   top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-abstand));
-  width: var(--quest-breite); max-width: calc(100% - 2 * var(--quest-abstand));
-  height: var(--quest-hoehe); padding: 5px 52px 5px 5px; margin: 0;
-  display: flex; align-items: center; gap: 6px; text-align: left; color: var(--menue-text);
-  background: var(--quest-panel); border: 3px solid var(--menue-kontur); border-radius: 14px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--quest-abstand); pointer-events: none;
+}
+.quest {
+  position: relative; pointer-events: auto; min-width: 0; height: var(--quest-hoehe); margin: 0; padding: 5px 6px 6px;
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: var(--menue-text);
+  background: var(--quest-panel); border: 3px solid var(--menue-kontur); border-radius: 12px;
   box-shadow: 0 4px 0 var(--menue-kontur); -webkit-tap-highlight-color: transparent; font: inherit;
 }
 .quest:disabled { opacity: 1; cursor: default; }
-.quest.fertig:active { transform: translate(-50%, 2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+.quest.fertig:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+.quest-unten { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .quest-symbol {
-  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--quest-kreis); border: 3px solid var(--menue-kontur); font-size: 24px; line-height: 1; overflow: hidden;
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--quest-kreis); border: 2px solid var(--menue-kontur); font-size: 17px; line-height: 1; overflow: hidden;
 }
-.quest-symbol img.asset { width: 33px; height: 33px; object-fit: contain; display: block; }
-.quest-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.quest-symbol img.asset { width: 23px; height: 23px; object-fit: contain; display: block; }
 .quest-titel {
-  font-family: var(--schrift-titel); font-size: 13px; line-height: 1.05; color: var(--menue-text);
-  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten-klein);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: block; min-width: 0; padding: 0 2px; font-family: var(--schrift-titel); font-size: 11px; line-height: 1.1; color: var(--menue-text);
+  -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .quest-balken {
-  position: relative; display: block; height: 18px; border-radius: 9px; overflow: hidden;
+  position: relative; display: block; flex: 1; min-width: 0; height: 18px; margin-right: 20px; border-radius: 9px; overflow: hidden;
   background: var(--quest-balken-hg); border: 2px solid var(--menue-kontur);
 }
 .quest-balken i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--quest-balken); transition: width .3s; }
 .quest.fertig .quest-balken i { background: var(--quest-fertig); }
 .quest-stand {
-  position: relative; display: block; padding-left: 7px; font-family: var(--schrift-titel); font-size: 12px; line-height: 14px;
-  color: var(--menue-text); -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill;
+  position: relative; display: block; padding-left: 6px; font-family: var(--schrift-titel); font-size: 11px; line-height: 14px;
+  white-space: nowrap; color: var(--menue-text); -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill;
 }
 .quest-truhe {
-  /* ab 0.19.1: kleiner und ganz im Rahmen */
-  position: absolute; right: 5px; top: 50%; margin-top: -21px; width: 42px; height: 42px; pointer-events: none;
-  filter: drop-shadow(0 3px 0 var(--menue-kontur));
+  position: absolute; right: 2px; bottom: 3px; width: 32px; height: 32px; pointer-events: none;
+  filter: drop-shadow(0 2px 0 var(--menue-kontur));
 }
 .quest-truhe img.asset, .quest-truhe svg { width: 100%; height: 100%; object-fit: contain; display: block; }
 .quest.fertig .quest-truhe { animation: quest-wackeln 1.4s ease-in-out infinite; transform-origin: 50% 90%; }

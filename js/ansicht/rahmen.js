@@ -5,6 +5,7 @@ import { SYMBOLE, ANIMATION, QUEST_SYMBOLE, QUEST_TRUHE_BILD, truheBild } from '
 import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
 import { tempoStatus } from '../logik/tempo.js';
 import { questFertig, questAnteil } from '../logik/quests.js';
+import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop } from '../logik/truhen.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
@@ -55,18 +56,24 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
   tempo.addEventListener('click', aktionen.tempoStarten);
   document.body.appendChild(tempo);
-  // Quest mit Quest-Truhe (ab 0.19.0; ab 0.19.1 oben in der Mitte unter der Kopfzeile)
-  const quest = document.createElement('button');
-  quest.className = 'quest';
-  quest.innerHTML = `<span class="quest-symbol"></span>
-    <span class="quest-text"><span class="quest-titel"></span>
-      <span class="quest-balken"><i></i><span class="quest-stand"></span></span></span>
-    <span class="quest-truhe">${truheBild(QUEST_TRUHE_BILD)}</span>`;
-  quest.addEventListener('click', aktionen.questTruheOeffnen);
-  document.body.appendChild(quest);
+  // Quests mit Quest-Truhe (ab 0.19.0; ab 0.19.1 oben in der Mitte; ab 0.19.3 drei nebeneinander, Wunsch Lukas)
+  const questLeiste = document.createElement('div');
+  questLeiste.className = 'quests';
+  const quests = [];
+  for (let i = 0; i < QUESTS_GLEICHZEITIG; i++) {
+    const q = document.createElement('button');
+    q.className = 'quest';
+    q.innerHTML = `<span class="quest-titel"></span>
+      <span class="quest-unten"><span class="quest-symbol"></span><span class="quest-balken"><i></i><span class="quest-stand"></span></span></span>
+      <span class="quest-truhe">${truheBild(QUEST_TRUHE_BILD)}</span>`;
+    q.addEventListener('click', () => aktionen.questTruheOeffnen(i));
+    questLeiste.appendChild(q);
+    quests.push({ knopf: q, art: null, symbol: q.querySelector('.quest-symbol'), titel: q.querySelector('.quest-titel'),
+      fuellung: q.querySelector('.quest-balken i'), stand: q.querySelector('.quest-stand') });
+  }
+  document.body.appendChild(questLeiste);
   return {
-    quest, questArt: null, questSymbol: quest.querySelector('.quest-symbol'), questTitel: quest.querySelector('.quest-titel'),
-    questFuellung: quest.querySelector('.quest-balken i'), questStand: quest.querySelector('.quest-stand'),
+    quests,
     tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
     spenden: kopf.querySelector('[data-wert="spenden"]'),
     segen: kopf.querySelector('[data-wert="segen"]'),
@@ -107,24 +114,27 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   questZeigen(r, zustand);
 }
 
-// Quest (ab 0.19.0): Symbol, Titel, Balken „x/y“; geschafft = Truhe wackelt, Balken sagt „Öffnen!“
+// Quests (ab 0.19.0, ab 0.19.3 drei): Symbol, Titel, Balken „x/y“; geschafft = Truhe wackelt, Balken sagt „Öffnen!“
 function questZeigen(r, zustand) {
-  const q = zustand.lauf.quest;
-  if (!q) return;
   const T = TEXTE.quests;
-  if (r.questArt !== q.art) {
-    r.questArt = q.art;
-    r.questSymbol.innerHTML = QUEST_SYMBOLE[q.art] || '';
-    setzen(r.questTitel, T.titel[q.art] || '');
-  }
-  const fertig = questFertig(zustand);
-  r.quest.classList.toggle('fertig', fertig);
-  r.quest.disabled = !fertig;
-  const breite = (questAnteil(zustand) * 100).toFixed(1) + '%';
-  if (r.questFuellung.style.width !== breite) r.questFuellung.style.width = breite;
-  setzen(r.questStand, fertig ? T.fertig : T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel)));
-  const label = fertig ? T.oeffnen : `${T.titel[q.art]} ${T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel))}`;
-  if (r.quest.getAttribute('aria-label') !== label) r.quest.setAttribute('aria-label', label);
+  r.quests.forEach((el, i) => {
+    const q = zustand.lauf.quests?.[i];
+    if (!q) return;
+    if (el.art !== q.art) {
+      el.art = q.art;
+      el.symbol.innerHTML = QUEST_SYMBOLE[q.art] || '';
+      setzen(el.titel, T.titel[q.art] || '');
+    }
+    const fertig = questFertig(zustand, i);
+    el.knopf.classList.toggle('fertig', fertig);
+    el.knopf.disabled = !fertig;
+    const breite = (questAnteil(zustand, i) * 100).toFixed(1) + '%';
+    if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
+    const stand = T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));
+    setzen(el.stand, fertig ? T.fertig : stand);
+    const label = fertig ? T.oeffnen : `${T.titel[q.art]} ${stand}`;
+    if (el.knopf.getAttribute('aria-label') !== label) el.knopf.setAttribute('aria-label', label);
+  });
 }
 
 // Tempo-Knopf (ab 0.17.0, Entscheidung Lukas): während ×2 läuft der Countdown auf dem Knopf,

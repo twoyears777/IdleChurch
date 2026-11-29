@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
-import { QUESTS, QUEST_TRUHE } from '../js/inhalte/quests.js';
+import { QUESTS, QUEST_TRUHE, QUESTS_GLEICHZEITIG } from '../js/inhalte/quests.js';
 import { laden, speichern } from '../js/logik/speicher.js';
 import { bauen, prestige } from '../js/logik/spiel.js';
 import { kartenSumme } from '../js/logik/karten.js';
@@ -14,103 +14,113 @@ import {
 const speicherAttrappe = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 const neu = () => { const z = laden(MINISTRIES, speicherAttrappe()); questSichern(z); return z; };
 
-test('Es gibt immer genau eine Quest, im Wechsel in der Reihenfolge der Liste', () => {
+test('0.19.3: immer drei Quests, verschiedene Arten, im Wechsel', () => {
   const z = neu();
-  assert.equal(z.lauf.quest.art, QUESTS[0].art);
-  const arten = [z.lauf.quest.art];
-  for (let i = 1; i < QUESTS.length + 1; i++) arten.push(questZiehen(z).art);
-  assert.deepEqual(arten, [...QUESTS.map((q) => q.art), QUESTS[0].art]);
+  assert.equal(z.lauf.quests.length, QUESTS_GLEICHZEITIG);
+  assert.deepEqual(z.lauf.quests.map((q) => q.art), QUESTS.slice(0, 3).map((q) => q.art));
+  assert.equal(new Set(z.lauf.quests.map((q) => q.art)).size, 3);
 });
 
-test('Ziele: Truhen 1–3, Spenden nach dem Ertrag, mindestens 1', () => {
+test('Ziele: Truhen 2–4, Spenden nach dem Ertrag, mindestens 1', () => {
   const z = neu();
   z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'truhen');
-  assert.equal(questZiehen(z, () => 0).ziel, 1);
+  assert.equal(questZiehen(z, () => 0).ziel, 2);
   z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'truhen');
-  assert.equal(questZiehen(z, () => 0.999).ziel, 3);
+  assert.equal(questZiehen(z, () => 0.999).ziel, 4);
   z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'spenden');
   assert.ok(questZiehen(z).ziel >= 1);
   assert.equal(schoeneZahl(12345), 13000);
   assert.equal(schoeneZahl(0), 1);
 });
 
+test('Ziehen überspringt Arten, die schon laufen', () => {
+  const z = neu();
+  z.dauerhaft.questNr = 0;
+  assert.equal(questZiehen(z, Math.random, [QUESTS[0].art, QUESTS[1].art]).art, QUESTS[2].art);
+});
+
 test('Ereignisse zählen nur für die passende Quest und höchstens bis zum Ziel', () => {
-  const z = neu(); // stufen, 25
-  assert.equal(questZaehlen(z, 'truhen'), false);
+  const z = neu(); // stufen 50 auf Platz 0
+  assert.equal(questZaehlen(z, 'karren'), false);
   questZaehlen(z, 'stufen', 10);
-  assert.equal(questAnteil(z), 10 / 25);
-  questZaehlen(z, 'stufen', 100);
-  assert.equal(z.lauf.quest.stand, 25);
-  assert.ok(questFertig(z));
+  assert.equal(questAnteil(z, 0), 10 / 50);
+  questZaehlen(z, 'stufen', 1000);
+  assert.equal(z.lauf.quests[0].stand, 50);
+  assert.ok(questFertig(z, 0));
+  assert.ok(!questFertig(z, 1));
 });
 
 test('Segen und Spenden zählen nur Zuwachs, Ausgaben nicht', () => {
   const z = neu();
   z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'segen');
-  questZiehen(z);
+  z.lauf.quests[0] = questZiehen(z);
   z.dauerhaft.segen += 3; questPruefen(z);
   z.dauerhaft.segen -= 10; questPruefen(z); // Truhe gekauft
   z.dauerhaft.segen += 1; questPruefen(z);
-  assert.equal(z.lauf.quest.stand, 4);
+  assert.equal(z.lauf.quests[0].stand, 4);
   z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'spenden');
-  questZiehen(z);
-  z.lauf.spenden += z.lauf.quest.ziel; questPruefen(z);
-  assert.ok(questFertig(z));
+  z.lauf.quests[0] = questZiehen(z);
+  z.lauf.spenden += z.lauf.quests[0].ziel; questPruefen(z);
+  assert.ok(questFertig(z, 0));
 });
 
-test('Quest-Truhe: nur wenn geschafft; gibt Karten, Segen, Spenden; danach nächste Quest', () => {
+test('Quest-Truhe: nur wenn geschafft; gibt Karten, Segen, Spenden; an ihre Stelle kommt eine neue Art', () => {
   const z = neu();
-  assert.equal(questTruheOeffnen(z), null);
-  questZaehlen(z, 'stufen', 25);
+  assert.equal(questTruheOeffnen(z, 0), null);
+  questZaehlen(z, 'stufen', 50);
   const segen = z.dauerhaft.segen, spenden = z.lauf.spenden;
-  const r = questTruheOeffnen(z, () => 0.5);
+  const r = questTruheOeffnen(z, 0, () => 0.5);
   assert.equal(kartenSumme(r.karten), QUEST_TRUHE.karten);
   assert.ok(r.segen >= QUEST_TRUHE.segenMin && r.segen <= QUEST_TRUHE.segenMax);
   assert.equal(z.dauerhaft.segen, segen + r.segen);
   assert.ok(r.spenden > 0 && z.lauf.spenden > spenden);
-  assert.equal(z.lauf.quest.art, QUESTS[1].art);
-  assert.equal(z.lauf.quest.stand, 0);
+  assert.equal(z.lauf.quests[0].art, QUESTS[3].art);
+  assert.equal(z.lauf.quests[0].stand, 0);
+  assert.equal(new Set(z.lauf.quests.map((q) => q.art)).size, 3);
 });
 
-test('Belohnung zählt nicht für die nächste Segen-Quest', () => {
+test('Belohnung zählt nicht für eine laufende Segen-Quest', () => {
   const z = neu();
-  z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'segen') - 1;
-  questZiehen(z);
-  questZaehlen(z, z.lauf.quest.art, 1e9);
-  questTruheOeffnen(z, () => 0.5);
-  assert.equal(z.lauf.quest.art, 'segen');
+  z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'segen');
+  z.lauf.quests[1] = questZiehen(z);
+  questZaehlen(z, 'stufen', 1e9);
+  questTruheOeffnen(z, 0, () => 0.5);
   questPruefen(z);
-  assert.equal(z.lauf.quest.stand, 0);
+  assert.equal(z.lauf.quests[1].stand, 0);
 });
 
 test('Quest-Truhe kann seltene Karten geben', () => {
   const z = neu();
-  questZaehlen(z, 'stufen', 25);
-  const r = questTruheOeffnen(z, () => 0.001);
+  questZaehlen(z, 'stufen', 50);
+  const r = questTruheOeffnen(z, 0, () => 0.001);
   assert.ok(r.karten.length > 0);
 });
 
-test('Prestige: Quest wird neu gezogen, Fortschritt weg; Spielstand behält die Quest', () => {
+test('Prestige: Quests neu gezogen, Fortschritt weg; Spielstand behält sie; alter Stand mit lauf.quest wird übernommen', () => {
   const sp = speicherAttrappe();
   const z = laden(MINISTRIES, sp); questSichern(z);
   questZaehlen(z, 'stufen', 7);
   speichern(z, Date.now(), sp);
   const z2 = laden(MINISTRIES, sp);
   assert.equal(questSichern(z2), false);
-  assert.equal(z2.lauf.quest.stand, 7);
+  assert.equal(z2.lauf.quests[0].stand, 7);
   for (const id of z2.lauf.plaetze) { z2.lauf.spenden = 1e15; bauen(z2, MINISTRIES.find((x) => x.id === id)); }
   z2.lauf.ministries[z2.lauf.plaetze[6]].stufe = REGELN.prestigeAbStufe;
   assert.ok(prestige(z2, MINISTRIES));
   assert.equal(questSichern(z2), true);
-  assert.equal(z2.lauf.quest.stand, 0);
-  assert.equal(z2.lauf.quest.art, QUESTS[1].art);
+  assert.ok(z2.lauf.quests.every((q) => q.stand === 0));
+  const alt = neu(); delete alt.lauf.quests; alt.lauf.quest = { art: 'karren', ziel: 1, stand: 1 };
+  questSichern(alt);
+  assert.equal(alt.lauf.quests[0].art, 'karren');
+  assert.equal(alt.lauf.quests.length, 3);
 });
 
 test('Kaputte Quest im Spielstand wird ersetzt', () => {
   const z = neu();
-  z.lauf.quest = { art: 'quatsch', ziel: NaN };
+  z.lauf.quests[1] = { art: 'quatsch', ziel: NaN };
   assert.equal(questSichern(z), true);
-  assert.ok(QUESTS.some((q) => q.art === z.lauf.quest.art));
+  assert.equal(z.lauf.quests.length, 3);
+  assert.ok(z.lauf.quests.every((q) => QUESTS.some((v) => v.art === q.art)));
 });
 
 // ---------- 0.19.2: Filter in der Kartenübersicht ----------

@@ -1,5 +1,5 @@
 // INHALT: Quests mit Quest-Truhe (ab 0.19.0, Wunsch Lukas 29.11.2026). Nur Werte, keine Logik.
-// Über der unteren Leiste steht immer genau eine Quest. Ist sie geschafft, gibt es eine Truhe zum Öffnen,
+// Ab 0.19.3 stehen oben 3 Quests nebeneinander (vorher eine). Ist sie geschafft, gibt es eine Truhe zum Öffnen,
 // danach kommt die nächste Quest aus der Liste (im Wechsel, Reihenfolge wie hier). Titel stehen in texte.js → quests.
 // Bei jedem Prestige wird die laufende Quest verworfen und die nächste gezogen (Entscheidung Lukas).
 //
@@ -7,14 +7,18 @@
 //  ziel        = feste Zahl
 //  zielMin/Max = zufällige Zahl dazwischen
 //  minuten     = nur bei Spenden: so viele Minuten des aktuellen Ertrags aller gebauten Ministries
+// Ab 0.19.3 (Lukas): 3 Quests gleichzeitig, jede mit eigener Truhe, Ziele etwas schwerer (Werte Vorschlag Claude;
+// bis 0.19.2: 25 Stufen, 1, 1, 5 Segen, 15 min, 1–3 Truhen, 1 Karren).
+export const QUESTS_GLEICHZEITIG = 3;
+
 export const QUESTS = [
-  { art: 'stufen', ziel: 25 },              // Baue Ministries aus: Stufen kaufen
-  { art: 'charakterLevel', ziel: 1 },       // Verbessere Charakter-Karten: Level up
-  { art: 'ministryLevel', ziel: 1 },        // Verbessere Ministry-Karten: Level up
-  { art: 'segen', ziel: 5 },                // Sammel Segen (alles, was dazukommt)
-  { art: 'spenden', minuten: 15 },          // Sammel Spenden (nach dem aktuellen Ertrag, beim Ziehen festgelegt)
-  { art: 'truhen', zielMin: 1, zielMax: 3 }, // Öffne Truhen (Shop-Truhen und Kollekten-Korb)
-  { art: 'karren', ziel: 1 },               // Leere den Karren
+  { art: 'stufen', ziel: 50 },              // Baue Ministries aus: Stufen kaufen
+  { art: 'charakterLevel', ziel: 2 },       // Verbessere Charakter-Karten: Level up
+  { art: 'ministryLevel', ziel: 2 },        // Verbessere Ministry-Karten: Level up
+  { art: 'segen', ziel: 10 },               // Sammel Segen (alles, was dazukommt)
+  { art: 'spenden', minuten: 30 },          // Sammel Spenden (nach dem aktuellen Ertrag, beim Ziehen festgelegt)
+  { art: 'truhen', zielMin: 2, zielMax: 4 }, // Öffne Truhen (Shop-Truhen und Kollekten-Korb)
+  { art: 'karren', ziel: 2 },               // Leere den Karren
 ];
 
 // Belohnung: Quest-Holztruhe (Lukas: „erstmal nur eine Holztruhe“, gibt Segen, Spenden und Karten,

@@ -80,7 +80,7 @@ const aktionen = {
   prestige() {
     const r = prestige(zustand, MINISTRIES);
     if (!r) return;
-    questSichern(zustand); // neuer Lauf = neue Quest (Lukas, ab 0.19.0)
+    questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
     schliessen();
     ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
     anzeigen(); sichern();
@@ -172,8 +172,8 @@ const aktionen = {
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // Quest-Truhe (ab 0.19.0): geschaffte Quest antippen → Truhe öffnet sich, nächste Quest
-  questTruheOeffnen() {
-    const r = questTruheOeffnen(zustand);
+  questTruheOeffnen(i) { // ab 0.19.3: i = welche der 3 Quests
+    const r = questTruheOeffnen(zustand, i);
     if (!r) return;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     anzeigen(); sichern();
@@ -183,7 +183,7 @@ const aktionen = {
 };
 
 zeitSegenPruefen(zustand, Date.now()); // ab 0.9.0-6
-questSichern(zustand); // ab 0.19.0: immer genau eine Quest
+questSichern(zustand); // ab 0.19.0 Quests (ab 0.19.3 immer drei)
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
