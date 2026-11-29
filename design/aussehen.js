@@ -168,6 +168,7 @@ export const SYMBOLE = {
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙
   segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
   prestige: bild(ASSETS.symbole.prestige, '🕊️', 'symbol-prestige'), // ab 0.11.0-2 Bild (Krone mit Kreuz), sonst 🕊️
+  rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.12.0, Platzhalter bis zum Canva-Bild (0.14.0)
   zuruecksetzen: '🔄',
   karten: bild(ASSETS.leiste.karten, '🃏'),
   shop: bild(ASSETS.leiste.shop, '🛒'),

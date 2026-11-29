@@ -43,6 +43,7 @@ function zurueckGehen(aktionen) {
   else if (ziel.art === 'ministry') aktionen.ministryOeffnen(ziel.daten);
   else if (ziel.art === 'charakter') aktionen.charakterOeffnen(ziel.daten);
   else if (ziel.art === 'erfolge') aktionen.erfolgeOeffnen();
+  else if (ziel.art === 'rangliste') aktionen.ranglisteOeffnen();
 }
 
 // Knopf oben links, nur wenn die Karte aus einem anderen Fenster geöffnet wurde
@@ -51,7 +52,8 @@ function zurueckKnopf() {
   if (!ziel) return '';
   const name = ziel.art === 'sammlung' ? TEXTE.sammlung.titel
     : ziel.art === 'spenden' ? TEXTE.spendenUebersicht.titel
-      : ziel.art === 'erfolge' ? TEXTE.erfolge.titel : ziel.daten.name;
+      : ziel.art === 'erfolge' ? TEXTE.erfolge.titel
+        : ziel.art === 'rangliste' ? TEXTE.rangliste.titel : ziel.daten.name;
   return `<button class="zurueck" data-zurueck>${SYMBOLE.zurueck} ${esc(TEXTE.navigation.zurueckZu(name))}</button>`;
 }
 
@@ -92,6 +94,7 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     const kb = e.target.closest('[data-korb]');
     if (kb && !kb.disabled) return aktionen.korbAbholen();
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
+    if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
     const so = e.target.closest('[data-sortieren]');
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(sammlungAnsicht, so.dataset.sortieren));
     const kl = e.target.closest('[data-klappen]');
@@ -100,6 +103,15 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
     const ck = e.target.closest('[data-karte-charakter]');
     if (ck) weiterOeffnen(aktionen.charakterOeffnen, charakterFuer(ck.dataset.karteCharakter));
+  });
+  // Spitzname speichern (ab 0.12.0): Knopf oder Eingabetaste im Feld
+  blatt.addEventListener('submit', (e) => {
+    const form = e.target.closest('[data-spitzname]');
+    if (!form) return;
+    e.preventDefault();
+    const feld = form.querySelector('input');
+    feld.blur(); // Tastatur zu
+    aktionen.spitznameSpeichern(feld.value);
   });
   ebene.append(hg, blatt);
   offen = { art, daten, verlauf, hg, blatt, html: '' };
@@ -230,6 +242,71 @@ function erfolgeHtml(zustand) {
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="erfolge-tafel">${erfolgZeile(rang, true)}</div>
     <div class="erfolge-liste">${rest.map((s) => erfolgZeile(s)).join('')}</div>`;
+}
+
+// Rangliste (ab 0.12.0, Wunsch Lukas): nur Name und Prestige.
+// daten = { status: 'laedt' | 'fehler' | 'fertig', liste: [{ platz, spitzname, prestige, ich }], hatName }
+// Die Liste kommt später aus dem Netz; main.js ändert daten und ruft kartenAktualisieren.
+export function ranglisteOeffnen(ebene, zustand, aktionen, daten) {
+  fenster(ebene, 'rangliste', daten, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function ranglisteHtml(daten) {
+  const T = TEXTE.rangliste;
+  let inhalt;
+  if (daten.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(T.laedt)}</p>`;
+  else if (daten.status === 'fehler') inhalt = `<p class="rangliste-hinweis">${esc(T.fehler)}</p>`;
+  else if (!daten.liste.length) inhalt = `<p class="rangliste-hinweis">${esc(T.leer)}</p>`;
+  else {
+    let vorher = 0;
+    inhalt = `<div class="rangliste-kopf"><span>${esc(T.name)}</span><span>${esc(T.prestige)}</span></div>
+      <ol class="rangliste-liste">${daten.liste.map((e, i) => {
+        const luecke = i > 0 && e.ich && e.platz > vorher + 1 ? ' luecke' : ''; // eigener Platz weiter unten
+        vorher = e.platz;
+        return `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}${luecke}">
+          <span class="rang-platz">${esc(T.platz(e.platz))}</span>
+          <div class="z-text"><b>${esc(e.ich ? T.du(e.spitzname) : e.spitzname)}</b></div>
+          <span class="sz-wert">${SYMBOLE.prestige} ${zahl(e.prestige)}</span></li>`;
+      }).join('')}</ol>`;
+  }
+  const ohneName = daten.hatName ? '' : `<div class="zeile rang-ohne-name"><div class="z-text"><b>${esc(T.ohneName)}</b></div></div>
+    <button class="segen-knopf breit-knopf" data-zu-einstellungen>${esc(T.zuEinstellungen)}</button>`;
+  return `
+    ${zurueckKnopf()}
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.rangliste} ${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    ${ohneName}
+    ${inhalt}`;
+}
+
+// Einstellungen (ab 0.12.0, Wunsch Lukas): nur hier wird der Spitzname eingestellt.
+// daten = { name, meldung: null | 'gespeichert' | 'offline' | 'kurz' | 'lang' }
+export function einstellungenOeffnen(ebene, zustand, aktionen, daten) {
+  fenster(ebene, 'einstellungen', daten, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function einstellungenHtml(daten) {
+  const T = TEXTE.einstellungen;
+  const meldung = daten.meldung === 'kurz' ? T.kurz(REGELN.spitznameMin)
+    : daten.meldung === 'lang' ? T.lang(REGELN.spitznameMax)
+      : daten.meldung === 'offline' ? T.offline
+        : daten.meldung === 'gespeichert' ? T.gespeichert : '';
+  const fehler = daten.meldung === 'kurz' || daten.meldung === 'lang';
+  return `
+    ${zurueckKnopf()}
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.einstellungen} ${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    <form class="zeile einstellung" data-spitzname>
+      <label class="z-text" for="spitzname"><b>${esc(T.spitzname)}</b><span>${esc(T.spitznameText)}</span></label>
+      <div class="spitzname-zeile">
+        <input id="spitzname" class="spitzname-feld" type="text" value="${esc(daten.name)}" placeholder="${esc(T.platzhalter)}"
+          maxlength="${REGELN.spitznameMax}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button class="segen-knopf" type="submit">${esc(T.speichern)}</button>
+      </div>
+      <span class="einstellung-meldung${fehler ? ' fehler' : ''}" aria-live="polite">${esc(meldung)}</span>
+    </form>`;
 }
 
 export function prestigeOeffnen(ebene, zustand, aktionen) {
@@ -689,6 +766,8 @@ export function kartenAktualisieren(zustand) {
           : offen.art === 'erfolg' ? erfolgDetailHtml(offen.daten, zustand)
           : offen.art === 'shop' ? shopHtml(zustand)
           : offen.art === 'belohnung' ? belohnungHtml(offen.daten, zustand)
+          : offen.art === 'rangliste' ? ranglisteHtml(offen.daten)
+          : offen.art === 'einstellungen' ? einstellungenHtml(offen.daten)
           : sammlungHtml(zustand);
   if (html !== offen.html) {
     offen.html = html;

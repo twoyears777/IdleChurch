@@ -2,6 +2,11 @@
 // Nur Werte, keine Logik. Zum Anpassen einfach die Zahlen ändern.
 
 export const REGELN = {
+  // Rangliste und Spitzname (ab 0.12.0, Wunsch Lukas): Länge des Spitznamens und wie viele Plätze die Liste zeigt
+  spitznameMin: 2,
+  spitznameMax: 16,
+  ranglisteAnzahl: 50,
+
   // Ab diesen Stufen gibt es einen Bonus (Ertrag ×2).
   // Danach geht es alle `bonusAbstandDanach` Stufen weiter (150, 200, 250 …).
   bonusStufen: [10, 25, 50, 100],

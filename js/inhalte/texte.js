@@ -171,6 +171,36 @@ export const TEXTE = {
     schliessen: 'Schließen',
   },
 
+  // Rangliste (ab 0.12.0, Wunsch Lukas): nur Name und Prestige. Platzhalter-Texte, Lukas kann sie ändern.
+  rangliste: {
+    titel: 'Rangliste',
+    knopf: 'Rangliste', // kleiner Text unter dem Symbol oben in der Kopfzeile
+    laedt: 'Rangliste wird geladen …',
+    fehler: 'Die Rangliste ist gerade nicht erreichbar. Versuch es später nochmal.',
+    leer: 'Noch niemand in der Rangliste.',
+    ohneName: 'Leg in den Einstellungen einen Spitznamen fest, dann erscheinst du hier.',
+    zuEinstellungen: 'Spitzname festlegen',
+    platz: (n) => `${n}.`,
+    du: (name) => `${name} (du)`,
+    name: 'Name',
+    prestige: 'Prestige',
+    schliessen: 'Schließen',
+  },
+
+  // Einstellungen (ab 0.12.0, Wunsch Lukas): nur hier wird der Spitzname eingestellt
+  einstellungen: {
+    titel: 'Einstellungen',
+    spitzname: 'Spitzname',
+    spitznameText: 'So heißt du in der Rangliste.',
+    platzhalter: 'Dein Spitzname',
+    speichern: 'Speichern',
+    gespeichert: 'Gespeichert!',
+    offline: 'Gespeichert. Die Rangliste holt es nach, sobald du online bist.',
+    kurz: (n) => `Mindestens ${n} Zeichen`,
+    lang: (n) => `Höchstens ${n} Zeichen`,
+    schliessen: 'Schließen',
+  },
+
   // Erfolge (Namen von Lukas, 28.11.2026; ohne Untertitel)
   erfolge: {
     titel: 'Erfolge',

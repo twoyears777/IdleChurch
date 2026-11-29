@@ -16,6 +16,7 @@ export const ASSETS = {
     segen: 'assets/ui/segen.webp', // goldener Tropfen (Canva, Aquarell)
     spenden: 'assets/ui/spenden.webp', // ab 0.11.0-2: Münze mit Kreuz (Canva, Aquarell)
     prestige: 'assets/ui/prestige.webp', // ab 0.11.0-2: Krone mit Kreuz (Canva, Aquarell)
+    rangliste: 'assets/ui/rangliste.webp', // ab 0.12.0: Rangliste-Knopf oben (Platzhalter 🏅, Canva-Bild kommt mit 0.14.0)
   },
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({

@@ -1,4 +1,5 @@
-// ANSICHT: Kopfzeile (Spenden, Segen, Prestige-Zähler) und untere Leiste.
+// ANSICHT: Kopfzeile (Spenden, Prestige-Zähler, Segen, ab 0.12.0 Rangliste-Knopf) und untere Leiste.
+// Ab 0.12.0 (Wunsch Lukas): Prestige steht links neben Segen, an seiner alten Stelle der Rangliste-Knopf.
 import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
@@ -16,20 +17,26 @@ export function rahmenBauen(kopf, leiste, aktionen) {
       <div class="w-text"><span class="w-wert" data-wert="spenden">0</span>
         <span class="w-name">${esc(W.spenden)}<span class="w-pro-sek"></span></span></div>
     </button>
+    <button class="waehrung prestige" data-kopf="prestige" aria-label="${esc(TEXTE.prestige.titel)}">
+      <span class="w-symbol">${SYMBOLE.prestige}</span>
+      <div class="w-text"><span class="w-wert" data-wert="prestige">0</span>
+        <span class="w-name">${esc(W.prestige)}</span></div>
+    </button>
     <div class="waehrung segen">
       <span class="w-symbol">${SYMBOLE.segen}</span>
       <div class="w-text"><span class="w-wert" data-wert="segen">0</span>
         <span class="w-name">${esc(W.segen)}</span></div>
     </div>
-    <button class="waehrung prestige" data-kopf="prestige" aria-label="${esc(TEXTE.prestige.titel)}">
-      <span class="w-symbol">${SYMBOLE.prestige}</span>
-      <div class="w-text"><span class="w-wert" data-wert="prestige">0</span>
-        <span class="w-name">${esc(W.prestige)}</span></div>
+    <button class="waehrung rangliste" data-kopf="rangliste" aria-label="${esc(TEXTE.rangliste.titel)}">
+      <span class="w-symbol">${SYMBOLE.rangliste}</span>
+      <span class="w-name">${esc(TEXTE.rangliste.knopf)}</span>
     </button>`;
   kopf.querySelector('[data-kopf="spenden"]').addEventListener('click', aktionen.spendenOeffnen);
   kopf.querySelector('[data-kopf="prestige"]').addEventListener('click', aktionen.prestigeOeffnen);
+  kopf.querySelector('[data-kopf="rangliste"]').addEventListener('click', aktionen.ranglisteOeffnen);
   const L = TEXTE.leiste;
-  const aktiv = { karten: aktionen.sammlungOeffnen, shop: aktionen.shopOeffnen, erfolge: aktionen.erfolgeOeffnen }; // Einstellungen kommt später
+  const aktiv = { karten: aktionen.sammlungOeffnen, shop: aktionen.shopOeffnen, erfolge: aktionen.erfolgeOeffnen,
+    einstellungen: aktionen.einstellungenOeffnen }; // Einstellungen ab 0.12.0
   leiste.innerHTML = ['karten', 'shop', 'erfolge', 'einstellungen']
     .map((k) => `<button class="leiste-knopf ${aktiv[k] ? 'haupt' : ''}" data-leiste="${k}" ${aktiv[k] ? '' : 'disabled'}>
       <span>${SYMBOLE[k]}</span><small>${esc(L[k])}</small></button>`)

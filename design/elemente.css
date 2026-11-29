@@ -1103,3 +1103,58 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .blatt .sort-knopf.aktiv { background: var(--menue-preis); }
 .blatt .erfolg-knopf.bereit small { font-size: 11px; -webkit-text-stroke-width: 2.5px; }
 .blatt .erfolg-knopf.bereit b { font-size: 17px; }
+
+/* ---------- Ab 0.12.0: Rangliste-Knopf oben, Rangliste und Einstellungen (Wunsch Lukas) ---------- */
+/* Kopfzeile: Spenden | Prestige | Segen | Rangliste. Die Spenden-Kachel gibt dafür Platz ab. */
+#kopf { gap: 6px; padding-left: 8px; padding-right: 8px; }
+.waehrung.spenden { padding-right: 6px; }
+.waehrung.spenden .w-symbol { font-size: 24px; }
+.waehrung.spenden .w-wert { font-size: 21px; }
+.waehrung.segen { padding-right: 8px; }
+.waehrung.rangliste {
+  flex: 0 0 auto; flex-direction: column; justify-content: center; gap: 0; padding: 3px 6px; text-align: center;
+}
+.waehrung.rangliste .w-symbol { font-size: 24px; }
+.waehrung.rangliste img.asset { width: 28px; height: 28px; display: block; }
+.waehrung.rangliste .w-name { font-size: 10px; }
+
+/* Rangliste */
+.rangliste-hinweis { font-weight: 800; font-size: 15px; text-align: center; margin: 18px 0; }
+.rangliste-kopf {
+  display: flex; justify-content: space-between; padding: 0 16px 6px 58px;
+  font-size: 13px; font-weight: 800; color: var(--menue-text); opacity: .85;
+}
+.rangliste-liste { list-style: none; margin: 0; padding: 0; }
+.blatt .rang-zeile { padding: 8px 12px; margin-bottom: 8px; }
+.rang-platz {
+  flex: none; min-width: 34px; text-align: center;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 20px;
+}
+.rang-zeile .z-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rang-zeile .sz-wert { min-width: 0; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+.rang-zeile .sz-wert img.asset { width: 22px; height: 22px; }
+.rang-zeile.oben1 .rang-platz, .rang-zeile.oben2 .rang-platz, .rang-zeile.oben3 .rang-platz { font-size: 24px; }
+.rang-zeile.ich { background: var(--menue-preis); }
+.rang-zeile.luecke { margin-top: 22px; }
+.rang-ohne-name .z-text b { font-size: 15px; }
+.breit-knopf { display: block; width: 100%; margin: 0 0 16px; }
+
+/* Einstellungen */
+.blatt form.einstellung { flex-direction: column; align-items: stretch; gap: 8px; }
+.spitzname-zeile { display: flex; gap: 8px; align-items: center; }
+.spitzname-feld {
+  flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 800; color: var(--menue-kontur);
+  padding: 8px 12px; border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--weiss);
+}
+.spitzname-feld:focus { outline: 3px solid var(--menue-preis); outline-offset: 1px; }
+.einstellung-meldung { font-size: 13px; font-weight: 800; min-height: 1.2em; color: var(--leise); }
+.einstellung-meldung.fehler { color: var(--menue-zu); }
+/* Kopfzeile ab 0.12.0: Prestige und Segen kompakt, damit Spenden auch bei großen Zahlen lesbar bleiben */
+.waehrung.prestige, .waehrung.segen { gap: 4px; padding: 4px 7px 4px 4px; }
+.waehrung.prestige .w-symbol, .waehrung.segen .w-symbol { font-size: 20px; }
+.waehrung.prestige img.asset, .waehrung.segen img.asset { width: 22px; height: 22px; }
+.waehrung.prestige .w-wert, .waehrung.segen .w-wert { font-size: 18px; }
+.waehrung.prestige .w-name, .waehrung.segen .w-name { font-size: 10px; }
+.waehrung.spenden { gap: 5px; padding-left: 4px; }
+.waehrung.spenden .w-text { overflow: hidden; }
+.waehrung.spenden .w-wert { font-size: 19px; }

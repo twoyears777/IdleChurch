@@ -115,6 +115,7 @@
   "js/logik/formeln.js",
   "js/logik/karten.js",
   "js/logik/plaetze.js",
+  "js/logik/profil.js",
   "js/logik/sammlung.js",
   "js/logik/speicher.js",
   "js/logik/spiel.js",
@@ -122,6 +123,7 @@
   "js/logik/zeitsegen.js",
   "js/main.js",
   "js/system/bildschirm.js",
+  "js/system/rangliste.js",
   "js/system/update.js",
   "manifest.json"
  ]

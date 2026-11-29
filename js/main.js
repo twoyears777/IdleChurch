@@ -10,7 +10,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen } from './logik/zeitsegen.js';
 import { kartenSumme } from './logik/karten.js';
@@ -21,6 +21,8 @@ import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
+import { profilLaden, profilSpeichern, spitznamePruefen, meldenNoetig } from './logik/profil.js';
+import { eintragen, lesen } from './system/rangliste.js';
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 const zustand = laden(MINISTRIES);
@@ -30,6 +32,23 @@ const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
 
 function sichern() { speichern(zustand, Date.now()); }
+
+// ---------- Rangliste (ab 0.12.0, Wunsch Lukas) ----------
+// Profil (Spitzname + anonyme Kennung) liegt getrennt vom Spielstand auf dem Gerät.
+// Gemeldet wird nur mit Spitznamen und nur, wenn sich Prestige geändert hat (oder der Name).
+const profil = profilLaden();
+let meldetGerade = null;
+let einstellungenDaten = { name: '', meldung: null }; // Daten des offenen Einstellungen-Fensters
+function ranglisteMelden() {
+  if (!meldenNoetig(profil, zustand.dauerhaft.prestige)) return Promise.resolve(true);
+  if (meldetGerade) return meldetGerade;
+  const prestigeJetzt = zustand.dauerhaft.prestige;
+  meldetGerade = eintragen(profil, prestigeJetzt)
+    .then(() => { profil.gemeldet = prestigeJetzt; profilSpeichern(profil); return true; })
+    .catch(() => false) // offline o. Ä.: beim nächsten Start oder Prestige nochmal
+    .finally(() => { meldetGerade = null; });
+  return meldetGerade;
+}
 
 const aktionen = {
   einsammeln(m) {
@@ -57,6 +76,32 @@ const aktionen = {
     const erstes = aktive()[0];
     if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), ANIMATION.segenFlugNachPrestigeMs);
     if (r.karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.prestige, truhe: null, karten: r.karten, spenden: 0 });
+    ranglisteMelden();
+  },
+  ranglisteOeffnen() {
+    const daten = { status: 'laedt', liste: [], hatName: !!profil.spitzname };
+    ranglisteOeffnen(ebene, zustand, aktionen, daten);
+    ranglisteMelden()
+      .then(() => lesen(profil.kennung, REGELN.ranglisteAnzahl))
+      .then((liste) => { daten.status = 'fertig'; daten.liste = liste; })
+      .catch(() => { daten.status = 'fehler'; })
+      .finally(() => kartenAktualisieren(zustand));
+  },
+  einstellungenOeffnen() {
+    einstellungenDaten = { name: profil.spitzname, meldung: null };
+    einstellungenOeffnen(ebene, zustand, aktionen, einstellungenDaten);
+  },
+  spitznameSpeichern(text) {
+    const p = spitznamePruefen(text);
+    const daten = einstellungenDaten; // Fenster bleibt offen und zeigt die Meldung
+    daten.name = p.ok ? p.name : text;
+    daten.meldung = p.fehler;
+    kartenAktualisieren(zustand);
+    if (!p.ok) return;
+    if (p.name !== profil.spitzname) { profil.spitzname = p.name; profil.gemeldet = -1; profilSpeichern(profil); }
+    daten.meldung = 'gespeichert';
+    kartenAktualisieren(zustand);
+    ranglisteMelden().then((ok) => { if (!ok) { daten.meldung = 'offline'; kartenAktualisieren(zustand); } });
   },
   shopOeffnen() { shopOeffnen(ebene, zustand, aktionen); },
   truheKaufen(id) {
@@ -128,6 +173,7 @@ function zurueck() {
 const gerettet = meldungHolen();
 if (gerettet) melden(gerettet.verdient, gerettet.sek);
 zurueck();
+ranglisteMelden(); // z. B. wenn beim letzten Prestige kein Netz da war
 
 // ---------- Anzeige ----------
 function anzeigen() {
