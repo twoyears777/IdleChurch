@@ -18,4 +18,14 @@ export const DEKO = [
   { bild: 'baum-1.webp', seite: 'rechts', rand: -6, oben: 1310, breite: 70 },
   { bild: 'baum-3.webp', seite: 'links', rand: 10, oben: 1570, breite: 34 },
   { bild: 'baum-2.webp', seite: 'rechts', rand: -16, oben: 1990, breite: 90 },
+  // Ab 0.13.0-3: kleine bunte Blumengruppen (ein Canva-Bogen), locker zwischen den Bäumen verteilt.
+  { bild: 'blumen-1.webp', seite: 'links', rand: 92, oben: 172, breite: 32 },
+  { bild: 'blumen-4.webp', seite: 'rechts', rand: 8, oben: 213, breite: 30 },
+  { bild: 'blumen-2.webp', seite: 'links', rand: 14, oben: 690, breite: 34 },
+  { bild: 'blumen-3.webp', seite: 'rechts', rand: 10, oben: 730, breite: 30 },
+  { bild: 'blumen-5.webp', seite: 'rechts', rand: 6, oben: 970, breite: 32 },
+  { bild: 'blumen-4.webp', seite: 'links', rand: 20, oben: 1234, breite: 30 },
+  { bild: 'blumen-1.webp', seite: 'links', rand: 12, oben: 1680, breite: 34 },
+  { bild: 'blumen-3.webp', seite: 'rechts', rand: 70, oben: 2095, breite: 30 },
+  { bild: 'blumen-2.webp', seite: 'links', rand: 40, oben: 2193, breite: 32 },
 ];
