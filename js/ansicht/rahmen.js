@@ -1,9 +1,10 @@
 // ANSICHT: Kopfzeile (Spenden, Prestige-Zähler, Segen, ab 0.12.0 Rangliste-Knopf) und untere Leiste.
 // Ab 0.12.0 (Wunsch Lukas): Prestige steht links neben Segen, an seiner alten Stelle der Rangliste-Knopf.
 import { TEXTE } from '../inhalte/texte.js';
-import { SYMBOLE, ANIMATION } from '../../design/aussehen.js';
+import { SYMBOLE, ANIMATION, QUEST_SYMBOLE, QUEST_TRUHE_BILD, truheBild } from '../../design/aussehen.js';
 import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
 import { tempoStatus } from '../logik/tempo.js';
+import { questFertig, questAnteil } from '../logik/quests.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop } from '../logik/truhen.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
@@ -54,7 +55,18 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
   tempo.addEventListener('click', aktionen.tempoStarten);
   document.body.appendChild(tempo);
+  // Quest mit Quest-Truhe (ab 0.19.0): unten links über der Leiste, neben dem Tempo-Knopf
+  const quest = document.createElement('button');
+  quest.className = 'quest';
+  quest.innerHTML = `<span class="quest-symbol"></span>
+    <span class="quest-text"><span class="quest-titel"></span>
+      <span class="quest-balken"><i></i><span class="quest-stand"></span></span></span>
+    <span class="quest-truhe">${truheBild(QUEST_TRUHE_BILD)}</span>`;
+  quest.addEventListener('click', aktionen.questTruheOeffnen);
+  document.body.appendChild(quest);
   return {
+    quest, questArt: null, questSymbol: quest.querySelector('.quest-symbol'), questTitel: quest.querySelector('.quest-titel'),
+    questFuellung: quest.querySelector('.quest-balken i'), questStand: quest.querySelector('.quest-stand'),
     tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
     spenden: kopf.querySelector('[data-wert="spenden"]'),
     segen: kopf.querySelector('[data-wert="segen"]'),
@@ -92,6 +104,27 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   r.shopKnopf.classList.toggle('hinweis', etwasImShop(zustand));
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
   tempoZeigen(r, zustand);
+  questZeigen(r, zustand);
+}
+
+// Quest (ab 0.19.0): Symbol, Titel, Balken „x/y“; geschafft = Truhe wackelt, Balken sagt „Öffnen!“
+function questZeigen(r, zustand) {
+  const q = zustand.lauf.quest;
+  if (!q) return;
+  const T = TEXTE.quests;
+  if (r.questArt !== q.art) {
+    r.questArt = q.art;
+    r.questSymbol.innerHTML = QUEST_SYMBOLE[q.art] || '';
+    setzen(r.questTitel, T.titel[q.art] || '');
+  }
+  const fertig = questFertig(zustand);
+  r.quest.classList.toggle('fertig', fertig);
+  r.quest.disabled = !fertig;
+  const breite = (questAnteil(zustand) * 100).toFixed(1) + '%';
+  if (r.questFuellung.style.width !== breite) r.questFuellung.style.width = breite;
+  setzen(r.questStand, fertig ? T.fertig : T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel)));
+  const label = fertig ? T.oeffnen : `${T.titel[q.art]} ${T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel))}`;
+  if (r.quest.getAttribute('aria-label') !== label) r.quest.setAttribute('aria-label', label);
 }
 
 // Tempo-Knopf (ab 0.17.0, Entscheidung Lukas): während ×2 läuft der Countdown auf dem Knopf,

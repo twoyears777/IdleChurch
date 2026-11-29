@@ -182,6 +182,18 @@ export function truheBild(id) {
   return bild(ASSETS.truhen(id), TRUHE_ERSATZ[id] || TRUHE_HOLZ, 'truhe-asset');
 }
 
+// Quest-Symbole (ab 0.19.0) je Quest-Art; Segen/Spenden wie oben in der Kopfzeile (Lukas: vorhandene nutzen)
+export const QUEST_SYMBOLE = {
+  stufen: bild(ASSETS.quest('stufen'), '🔨', 'quest-bild'),
+  charakterLevel: bild(ASSETS.quest('charakterLevel'), '🧑', 'quest-bild'),
+  ministryLevel: bild(ASSETS.quest('ministryLevel'), '⛪', 'quest-bild'),
+  segen: bild(ASSETS.symbole.segen, '✨', 'quest-bild'),
+  spenden: bild(ASSETS.symbole.spenden, '🪙', 'quest-bild'),
+  truhen: bild(ASSETS.quest('truhen'), '🎁', 'quest-bild'),
+  karren: bild(ASSETS.quest('karren'), '🛒', 'quest-bild'),
+};
+export const QUEST_TRUHE_BILD = 'holz'; // Bild der Quest-Truhe (assets/truhen/holz.webp)
+
 // Symbole für Oberfläche und Karte
 export const SYMBOLE = {
   karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
@@ -234,7 +246,7 @@ export const ANIMATION = {
 export const KARTE_MASSE = {
   platzProMinistry: 270,  // senkrechter Abstand der Ministries (0.7.0: von 330 enger zusammen, Wunsch Lukas)
   obenFrei: 150,
-  untenFrei: 30,
+  untenFrei: 104,        // ab 0.19.0 Platz für die Quest über der Leiste (vorher 30)
   randAbstand: 0.04,     // Abstand der Gebäude vom Rand (Anteil der Breite)
   halbeBreite: 100,      // Abstand der Block-Mitte vom Rand (px), Platz für drei Knöpfe
   wegBreite: 59,          // ab 0.9.0-12: Innen 52 + Kontur 3,5 px je Seite (vorher 64)

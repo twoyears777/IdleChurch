@@ -16,6 +16,7 @@ import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbhol
 import { karrenEinsammeln } from './logik/karren.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kartenSumme } from './logik/karten.js';
+import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
@@ -60,6 +61,7 @@ const aktionen = {
   kaufen(m, anzahl) {
     const r = stufenKaufen(zustand, m, anzahl);
     if (!r.gekauft) return;
+    questZaehlen(zustand, 'stufen', r.gekauft); // Quest „Baue Ministries aus“ (ab 0.19.0)
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
     if (r.segen > 0) segenZumKonto(rahmen, zustand, ansichten.get(m.id)?.box, r.segen); // fliegt zum Segen-Konto (ab 0.9.0)
     if (r.karten > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.karte(r.karten), 'karte'), ANIMATION.karteFlugNachBonusMs);
@@ -78,6 +80,7 @@ const aktionen = {
   prestige() {
     const r = prestige(zustand, MINISTRIES);
     if (!r) return;
+    questSichern(zustand); // neuer Lauf = neue Quest (Lukas, ab 0.19.0)
     schliessen();
     ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
     anzeigen(); sichern();
@@ -116,6 +119,7 @@ const aktionen = {
     const truhe = truheFuer(id);
     const r = truheKaufen(zustand, truhe);
     if (!r) return;
+    questZaehlen(zustand, 'truhen');
     const name = TEXTE.shop.truhen[id]?.name || id;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: id, karten: r.karten, spenden: r.spenden });
     anzeigen(); sichern();
@@ -123,6 +127,7 @@ const aktionen = {
   korbAbholen() {
     const r = korbAbholen(zustand, Date.now());
     if (!r) return;
+    questZaehlen(zustand, 'truhen'); // der stündliche Korb zählt mit (Lukas)
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(TEXTE.shop.korb.name), truhe: 'korb', karten: r.karten, spenden: 0, segen: r.segen });
     anzeigen(); sichern();
   },
@@ -150,6 +155,7 @@ const aktionen = {
   karrenEinsammeln(von) {
     const ort = von.getBoundingClientRect(); // vor dem Ausblenden merken, von dort fliegt der Segen los
     const segen = karrenEinsammeln(zustand, Date.now());
+    if (segen > 0) questZaehlen(zustand, 'karren');
     if (segen > 0) { segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },
   // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
@@ -165,11 +171,19 @@ const aktionen = {
     }
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
-  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
-  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
+  // Quest-Truhe (ab 0.19.0): geschaffte Quest antippen → Truhe öffnet sich, nächste Quest
+  questTruheOeffnen() {
+    const r = questTruheOeffnen(zustand);
+    if (!r) return;
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
+    anzeigen(); sichern();
+  },
+  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); kartenAktualisieren(zustand); anzeigen(); sichern(); } },
+  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); kartenAktualisieren(zustand); anzeigen(); sichern(); } },
 };
 
 zeitSegenPruefen(zustand, Date.now()); // ab 0.9.0-6
+questSichern(zustand); // ab 0.19.0: immer genau eine Quest
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
@@ -205,6 +219,7 @@ ranglisteMelden(); // z. B. wenn beim letzten Prestige kein Netz da war
 // ---------- Anzeige ----------
 function anzeigen() {
   const proSek = spendenProSekunde(zustand, aktive()).summe; // nur automatisierte Ministries
+  questPruefen(zustand); // Zuwachs bei Segen/Spenden für die Quest (ab 0.19.0)
   rahmenAktualisieren(rahmen, zustand, proSek);
   weltAktualisieren(ansichten, zustand, aktive());
 }

@@ -164,6 +164,12 @@
      gemessen; ausgeglichen werden nur Lücken bis --luecke-max (ab 0.9.0). */
   --luecke-unten: 0px;
   /* Tempo-Knopf x2 (ab 0.17.0) */
+  --quest-hoehe: 64px;          /* ab 0.19.0: Quest über der Leiste (links neben dem Tempo-Knopf) */
+  --quest-panel: #7a5434;       /* dunkles Holz wie die Fenster-Planken */
+  --quest-kreis: #f3e2c2;       /* heller Kreis hinter dem Symbol */
+  --quest-balken-hg: #4a3020;
+  --quest-balken: #5fd1a0;      /* mint wie die Hauptknöpfe */
+  --quest-fertig: #ffd24a;      /* Balken gold, wenn geschafft */
   --tempo-groesse: 62px;
   --tempo-abstand: 10px;
   --tempo-ring: #ffd24a;

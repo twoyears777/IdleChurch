@@ -14,6 +14,22 @@ const uhrText = (sek) => {
 };
 
 export const TEXTE = {
+  // Quest mit Quest-Truhe über der unteren Leiste (ab 0.19.0). Titel von Lukas.
+  quests: {
+    titel: {
+      stufen: 'Baue Ministries aus',
+      charakterLevel: 'Verbessere Charakter-Karten',
+      ministryLevel: 'Verbessere Ministry-Karten',
+      segen: 'Sammel Segen',
+      spenden: 'Sammel Spenden',
+      truhen: 'Öffne Truhen',
+      karren: 'Leere den Karren',
+    },
+    stand: (stand, ziel) => `${stand}/${ziel}`,
+    fertig: 'Öffnen!', // steht im Balken, sobald die Quest geschafft ist
+    oeffnen: 'Quest geschafft: Truhe öffnen', // für Vorlese-Hilfen
+    belohnung: 'Quest-Truhe geöffnet!',
+  },
   // Tempo-Knopf x2 unten rechts in der Spielwelt (ab 0.17.0, Wunsch Lukas). Auf dem Knopf steht nur die Restzeit.
   tempo: {
     knopf: 'Tempo ×2: alle Ministries 1 Minute doppelt so schnell', // für Vorlese-Hilfen
