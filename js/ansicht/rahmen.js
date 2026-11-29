@@ -10,26 +10,22 @@ import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc } from './format.js';
 
 export function rahmenBauen(kopf, leiste, aktionen) {
-  const W = TEXTE.waehrung;
   kopf.innerHTML = `
     <button class="waehrung spenden" data-kopf="spenden" aria-label="${esc(TEXTE.spendenUebersicht.titel)}">
       <span class="w-symbol">${SYMBOLE.spenden}</span>
       <div class="w-text"><span class="w-wert" data-wert="spenden">0</span>
-        <span class="w-name">${esc(W.spenden)}<span class="w-pro-sek"></span></span></div>
+        <span class="w-name"><span class="w-pro-sek"></span></span></div>
     </button>
     <button class="waehrung prestige" data-kopf="prestige" aria-label="${esc(TEXTE.prestige.titel)}">
       <span class="w-symbol">${SYMBOLE.prestige}</span>
-      <div class="w-text"><span class="w-wert" data-wert="prestige">0</span>
-        <span class="w-name">${esc(W.prestige)}</span></div>
+      <div class="w-text"><span class="w-wert" data-wert="prestige">0</span></div>
     </button>
     <div class="waehrung segen">
       <span class="w-symbol">${SYMBOLE.segen}</span>
-      <div class="w-text"><span class="w-wert" data-wert="segen">0</span>
-        <span class="w-name">${esc(W.segen)}</span></div>
+      <div class="w-text"><span class="w-wert" data-wert="segen">0</span></div>
     </div>
     <button class="waehrung rangliste" data-kopf="rangliste" aria-label="${esc(TEXTE.rangliste.titel)}">
       <span class="w-symbol">${SYMBOLE.rangliste}</span>
-      <span class="w-name">${esc(TEXTE.rangliste.knopf)}</span>
     </button>`;
   kopf.querySelector('[data-kopf="spenden"]').addEventListener('click', aktionen.spendenOeffnen);
   kopf.querySelector('[data-kopf="prestige"]').addEventListener('click', aktionen.prestigeOeffnen);

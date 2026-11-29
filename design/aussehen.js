@@ -5,23 +5,23 @@ import { ASSETS, bild } from './assets.js';
 
 // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
 const MINISTRY_FARBEN = {
-  bibel:       { symbol: '📖', dach: '#7fa37a', dachHell: '#a3c29d', wand: '#fbf1dc' },
-  orgel:       { symbol: '🎹', dach: '#9a7fb8', dachHell: '#bba3d3', wand: '#f6efe6' },
-  jugendkreis: { symbol: '🎮', dach: '#d9824f', dachHell: '#eba57a', wand: '#fcefe0' },
-  senioren:    { symbol: '☕', dach: '#c96f73', dachHell: '#de9396', wand: '#fbeee8' },
-  lobpreis:    { symbol: '🎤', dach: '#5f8fae', dachHell: '#86afc9', wand: '#eef2ee' },
-  kinderkirche:       { symbol: '🧸', dach: '#e0a83c', dachHell: '#f0c66e', wand: '#fdf3dc' },
-  kirchenchor:        { symbol: '🎶', dach: '#7a8f5a', dachHell: '#9fb47e', wand: '#f4f0e2' },
-  jugendgottesdienst: { symbol: '🔥', dach: '#b85c4a', dachHell: '#d4826f', wand: '#fbece4' },
+  bibel:       { dach: '#7fa37a', dachHell: '#a3c29d', wand: '#fbf1dc' },
+  orgel:       { dach: '#9a7fb8', dachHell: '#bba3d3', wand: '#f6efe6' },
+  jugendkreis: { dach: '#d9824f', dachHell: '#eba57a', wand: '#fcefe0' },
+  senioren:    { dach: '#c96f73', dachHell: '#de9396', wand: '#fbeee8' },
+  lobpreis:    { dach: '#5f8fae', dachHell: '#86afc9', wand: '#eef2ee' },
+  kinderkirche:       { dach: '#e0a83c', dachHell: '#f0c66e', wand: '#fdf3dc' },
+  kirchenchor:        { dach: '#7a8f5a', dachHell: '#9fb47e', wand: '#f4f0e2' },
+  jugendgottesdienst: { dach: '#b85c4a', dachHell: '#d4826f', wand: '#fbece4' },
 };
 export const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map(([id, a]) => [id, {
   ...a,
-  symbol: bild(ASSETS.ministry(id).symbol, a.symbol),
+  symbol: '', // ab 0.14.0 ohne Symbol (Wunsch Lukas: der Name reicht)
   gebaeudeBild: ASSETS.ministry(id).gebaeude,
 }]));
 
 // Fallback, falls ein neues Ministry hier noch nicht eingetragen ist
-export const STANDARD_AUSSEHEN = { symbol: '⛪', dach: '#8a8fa8', dachHell: '#a9aec4', wand: '#f4f4f4' };
+export const STANDARD_AUSSEHEN = { symbol: '', dach: '#8a8fa8', dachHell: '#a9aec4', wand: '#f4f4f4' };
 
 export function aussehenFuer(id) {
   return MINISTRY_AUSSEHEN[id] || STANDARD_AUSSEHEN;
@@ -168,18 +168,18 @@ export const SYMBOLE = {
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙
   segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
   prestige: bild(ASSETS.symbole.prestige, '🕊️', 'symbol-prestige'), // ab 0.11.0-2 Bild (Krone mit Kreuz), sonst 🕊️
-  rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.12.0, Platzhalter bis zum Canva-Bild (0.14.0)
-  zuruecksetzen: '🔄',
+  rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.14.0 Bild (Medaille), sonst 🏅
+  zuruecksetzen: bild(ASSETS.symbole.zuruecksetzen, '🔄'), // ab 0.14.0 Bild
   karten: bild(ASSETS.leiste.karten, '🃏'),
   shop: bild(ASSETS.leiste.shop, '🛒'),
   erfolge: bild(ASSETS.leiste.erfolge, '🏆'),
   einstellungen: bild(ASSETS.leiste.einstellungen, '⚙️'),
-  ertrag: '🎁',
-  level: '⬆️',
-  verbesserbar: '⬆️', // Abzeichen in der Karten-Übersicht: genug Karten fürs nächste Level
-  tempo: '⚡',
-  uhr: '⏳', // Countdown über König David (ab 0.9.0-6) und Daniel (ab 0.10.0-4)
-  karte: '🃏', // eine Karte: Blase über Daniel und fliegende Karte zum Karten-Knopf (ab 0.10.0-4)
+  ertrag: '', // ab 0.14.0 ohne Symbol (Wunsch Lukas)
+  level: bild(ASSETS.symbole.level, '⬆️'), // ab 0.14.0 Bild
+  verbesserbar: bild(ASSETS.symbole.level, '⬆️'), // ab 0.14.0 Bild; Abzeichen in der Karten-Übersicht: genug Karten fürs nächste Level
+  tempo: '', // ab 0.14.0 ohne Symbol (Wunsch Lukas)
+  uhr: bild(ASSETS.symbole.uhr, '⏳'), // ab 0.14.0 Bild; Countdown über König David (ab 0.9.0-6) und Daniel (ab 0.10.0-4)
+  karte: bild(ASSETS.symbole.karte, '🃏'), // ab 0.14.0 Bild; eine Karte: Blase über Daniel und fliegende Karte zum Karten-Knopf (ab 0.10.0-4)
   auto: '⚙️',
   zurueck: '‹',
   schliessen: '✕', // Knopf oben rechts in Fenstern

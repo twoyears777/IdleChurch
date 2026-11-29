@@ -33,7 +33,7 @@ button.waehrung:active { transform: translateY(2px); }
 .w-text { display: flex; flex-direction: column; min-width: 0; }
 .w-wert { color: var(--kopf-text); font-weight: var(--gewicht); font-size: 24px; line-height: 1.05; white-space: nowrap; }
 .w-name { color: var(--kopf-text-leise); font-weight: 800; font-size: 12px; white-space: nowrap; }
-.w-pro-sek { color: var(--akzent); margin-left: 4px; }
+.w-pro-sek { color: var(--akzent); }
 
 /* ---------- Welt ---------- */
 #welt {
@@ -1182,3 +1182,8 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .waehrung.spenden { gap: 5px; padding-left: 4px; }
 .waehrung.spenden .w-text { overflow: hidden; }
 .waehrung.spenden .w-wert { font-size: 19px; }
+
+/* 0.14.0 „Asset-Update“: Größen der neuen Symbole (Canva, Menü-Stil) */
+.zs-uhr .zs-uhr-symbol img.asset { width: 14px; height: 14px; }
+.sk-abzeichen img.asset { width: 18px; height: 18px; display: block; }
+.sf-symbol img.asset { width: 32px; height: 32px; }

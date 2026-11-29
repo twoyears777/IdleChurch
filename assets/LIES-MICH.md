@@ -15,14 +15,18 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 
 | Platz | Datei | Maße |
 |---|---|---|
-| Leiste: Karten | `ui/leiste-karten.webp` ✅ | 192 × 192, WebP mit Transparenz |
-| Leiste: Shop | `ui/leiste-shop.webp` ✅ | 192 × 192, WebP mit Transparenz |
-| Leiste: Erfolge | `ui/leiste-erfolge.webp` ✅ | 192 × 192, WebP mit Transparenz |
-| Leiste: Einstellungen | `ui/leiste-einstellungen.webp` ✅ | 192 × 192, WebP mit Transparenz |
+| Leiste: Karten | `ui/leiste-karten.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
+| Leiste: Shop | `ui/leiste-shop.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
+| Leiste: Erfolge | `ui/leiste-erfolge.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
+| Leiste: Einstellungen | `ui/leiste-einstellungen.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
 | Symbol: Segen (ab 0.10.0-5) | `ui/segen.webp` ✅ | 512 × 512, WebP mit Transparenz (goldener Tropfen, Canva, Aquarell); fehlt die Datei, erscheint ✨ |
 | Symbol: Spenden (ab 0.11.0-2) | `ui/spenden.webp` ✅ | 512 × 512, WebP mit Transparenz (Münze mit Kreuz, Messing/Kupfer, Canva, Aquarell); fehlt die Datei, erscheint 🪙 |
 | Symbol: Prestige (ab 0.11.0-2) | `ui/prestige.webp` ✅ | 512 × 512, WebP mit Transparenz (Krone mit Kreuz, Canva, Aquarell); fehlt die Datei, erscheint 🕊️ |
-| Ministry-Symbol (Ring, Karte) | `ministries/<id>/symbol.png` | 192 × 192 |
+| Symbol: Rangliste (ab 0.14.0) | `ui/rangliste.webp` ✅ | 256 × 256, WebP mit Transparenz (Medaille, Canva, Menü-Stil); fehlt die Datei, erscheint 🏅 |
+| Symbol: Uhr (ab 0.14.0) | `ui/uhr.webp` ✅ | 256 × 256 (Sanduhr, Canva, Menü-Stil); sonst ⏳ |
+| Symbol: Karte (ab 0.14.0) | `ui/karte.webp` ✅ | 256 × 256 (einzelne Karte, Canva, Menü-Stil); sonst 🃏 |
+| Symbol: Level (ab 0.14.0) | `ui/level.webp` ✅ | 256 × 256 (Pfeil nach oben, Canva, Menü-Stil); sonst ⬆️ |
+| Symbol: Zurücksetzen (ab 0.14.0) | `ui/zuruecksetzen.webp` ✅ | 256 × 256 (zwei Pfeile im Kreis, Canva, Menü-Stil); sonst 🔄 |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 8 aus Canva) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
 | Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; steht ab 0.6.0-5 außerdem als ganze Figur neben ihrem Gebäude in der Spielwelt (Höhe `--figur-hoehe` in `design/thema.css`) |
 | Charakter-Figur in der Spielwelt (ab 0.11.0-4) | `mitarbeiter/welt/<id>.webp` ✅ (alle 11 aus Canva, flacher Cartoon-Stil) | 480 × 600, WebP mit Transparenz, Füße unten bündig. Nur für die Spielwelt (neben dem Gebäude und im Charakter-Bereich); die Karte zeigt weiter die gemalte Figur. Fehlt die Datei, steht die gemalte Figur in der Spielwelt |

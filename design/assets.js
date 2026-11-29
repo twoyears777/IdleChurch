@@ -11,16 +11,20 @@ export const ASSETS = {
     erfolge: 'assets/ui/leiste-erfolge.webp',
     einstellungen: 'assets/ui/leiste-einstellungen.webp',
   },
-  // Währungs-Symbole (ab 0.10.0-5): ersetzen das Emoji überall, wo die Währung angezeigt wird
+  // Symbole (ab 0.10.0-5): ersetzen das Emoji überall, wo sie angezeigt werden
   symbole: {
     segen: 'assets/ui/segen.webp', // goldener Tropfen (Canva, Aquarell)
     spenden: 'assets/ui/spenden.webp', // ab 0.11.0-2: Münze mit Kreuz (Canva, Aquarell)
     prestige: 'assets/ui/prestige.webp', // ab 0.11.0-2: Krone mit Kreuz (Canva, Aquarell)
-    rangliste: 'assets/ui/rangliste.webp', // ab 0.12.0: Rangliste-Knopf oben (Platzhalter 🏅, Canva-Bild kommt mit 0.14.0)
+    rangliste: 'assets/ui/rangliste.webp', // ab 0.14.0: Medaille (Canva, Menü-Stil), Rangliste-Knopf oben
+    // ab 0.14.0 (Canva, Menü-Stil): ersetzen die übrigen Emojis
+    uhr: 'assets/ui/uhr.webp', // Sanduhr: Countdown über König David und Daniel
+    karte: 'assets/ui/karte.webp', // eine Karte: Daniels Blase, fliegende Karte, Meldung „+X Karten“
+    level: 'assets/ui/level.webp', // Pfeil nach oben: Level in den Kartendetails, Abzeichen „verbesserbar“
+    zuruecksetzen: 'assets/ui/zuruecksetzen.webp', // zwei Pfeile im Kreis: Prestige-Fenster
   },
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
-    symbol: `assets/ministries/${id}/symbol.png`,
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,
     // Hintergrund im Bildfenster der Karte (auch für den Charakter dieses Ministrys)
     hintergrund: `assets/ministries/${id}/hintergrund.webp`,

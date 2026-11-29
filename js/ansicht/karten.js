@@ -347,7 +347,7 @@ function spendenHtml(zustand) {
     const a = aussehenFuer(e.ministry.id);
     const prozent = Math.round(e.anteil * 100);
     return `<button class="zeile spenden-zeile" style="--farbe:${a.dach}" data-karte-ministry="${esc(e.ministry.id)}">
-      <span class="z-symbol">${a.symbol}</span>
+      ${a.symbol ? `<span class="z-symbol">${a.symbol}</span>` : ''}
       <div class="z-text"><b>${esc(e.ministry.name)}</b><span>${esc(T.stufe(e.stufe))} · ${esc(T.anteil(prozent))}</span>
         <span class="sz-platz">${esc(T.platzBonus(faktorKurz(platzFaktor(e.ministry.nr))))}</span>
         <div class="balken"><div style="width:${prozent}%"></div></div></div>
@@ -517,7 +517,7 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   const symbol = bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle ? SYMBOLE.ertrag : SYMBOLE.tempo;
-  return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}"><span class="z-symbol">${symbol}</span>
+  return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
     <p class="karten-woher">${esc(bringt.woher || L.kartenWoher)}</p>`;
@@ -576,7 +576,7 @@ function ministrySchild(ministry) {
   const a = aussehenFuer(ministry.id);
   return `<button class="ministry-schild" style="--farbe:${a.dach}" data-karte-ministry="${esc(ministry.id)}"
       aria-label="${esc(TEXTE.charakter.zumMinistry(ministry.name))}">
-      <span class="ms-symbol">${a.symbol}</span><span class="ms-name">${esc(ministry.name)}</span><span class="pfeil">${SYMBOLE.weiter}</span></button>`;
+      ${a.symbol ? `<span class="ms-symbol">${a.symbol}</span>` : ''}<span class="ms-name">${esc(ministry.name)}</span><span class="pfeil">${SYMBOLE.weiter}</span></button>`;
 }
 
 // Besonderer Charakter ohne Ministry (ab 0.8.0-3, z. B. Maria): wirkt auf alle Ministries
