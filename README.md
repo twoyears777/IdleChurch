@@ -12,8 +12,9 @@ Idle-/Tycoon-Game mit moderner Kirche als Thema. Web-App fürs iPhone (Hochforma
 Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintragen, einen Mitarbeiter in `js/inhalte/mitarbeiter/` anlegen, Aussehen in `design/aussehen.js`.
 
 ## Währungen
-- **Spenden**: bringen die Ministries, damit kauft man Stufen, baut und automatisiert Ministries.
+- **Spenden**: bringen die Ministries, damit kauft man Stufen, baut und automatisiert Ministries. Symbol ab 0.11.0: Münze mit Kreuz (`assets/ui/spenden.webp`, über `SYMBOLE.spenden`).
 - **Segen**: gibt es für Boni, Prestige, Erfolge, aus dem Kollekten-Korb und von König David (ab 0.9.0, Segen nach Zeit); damit kauft man Truhen im Shop (ab 0.8.0). Symbol ab 0.10.0: goldener Tropfen (`assets/ui/segen.webp`, über `SYMBOLE.segen`).
+- **Prestige** (ab 0.11.0): möglich, sobald das Ministry auf dem letzten Platz (Platz 7) Stufe 10 hat (`prestigeAbStufe` in `regeln.js`, `prestigeFortschritt` in `js/logik/spiel.js`); der Kontostand spielt keine Rolle mehr. Symbol: Krone mit Kreuz (`assets/ui/prestige.webp`).
 - **Automatisieren** (ab 0.10.0): Der AUTO-Knopf steht immer neben dem gebauten Ministry, mit Preis, grau, solange die Spenden nicht reichen.
 
 ## Karten
@@ -27,6 +28,10 @@ Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintrag
 - Drei Ebenen: Grundtextur (`assets/welt/wiese.webp`, gekachelt), Weg (`assets/welt/weg.webp`), Deko (Bilder in `assets/deko/`, Einträge in `design/deko.js`).
 - Charakter-Bereich unter dem ersten Ministry (ab 0.10.0 ohne Markierung): David – Maria – Daniel, nur vorhandene Charaktere (`design/aussehen.js` → `charakterBereich.reihenfolge`).
 - Spendenring (ab 0.10.0) innen als Torte, die mit dem Durchlauf mitläuft.
+- Ab 0.11.0 sind auch die Ministry-Gebäude im flachen Cartoon-Stil. Die Charaktere gibt es doppelt: gemalt auf den Karten (`assets/mitarbeiter/<id>.webp`), als Cartoon-Figur in der Spielwelt (`assets/mitarbeiter/welt/<id>.webp`, `ASSETS.mitarbeiterWelt`).
+
+## Menüs (ab 0.11.0)
+- Shop und alle Fenster im gleichen Menü-Stil: Holzleiste als Kopf, Holzplanken, Farb-Panels mit dicker Kontur und hartem Schatten. Farben in `design/thema.css` (`--menue-*`), Shop-Farben pro Truhe in `design/aussehen.js` (`SHOP_AUSSEHEN`), Regeln in `design/elemente.css`.
 - Stil neuer Grafiken: `assets/STIL.md` (Spielwelt flacher Cartoon-Stil, Karten und Objekte Aquarell mit feiner Tusche).
 
 ## Spielstand
