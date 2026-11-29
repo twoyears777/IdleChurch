@@ -211,8 +211,7 @@ function erfolgDetailHtml(id, zustand) {
   const stufen = erfolgStufen(zustand, erfolg).map((st) => ({ ...st, wert: stand.wert }));
   const fortschritt = stand.fertig ? T.fertig : T.fortschritt(zahl(stand.wert), zahl(stand.ziel));
   return `
-    ${zurueckKnopf()}
-    <div class="karte-kopf"><h2 class="karte-titel">${esc(erfolgName(id))}</h2>
+    <div class="karte-kopf">${zurueckKnopf()}<h2 class="karte-titel">${esc(erfolgName(id))}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="erfolg-detail-kopf">${medaille(stand, true)}
       <div class="erfolg-text"><div class="karte-unter">${esc(id === 'rang' ? T.rangZaehlt : T[id].zaehlt)}</div>
