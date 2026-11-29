@@ -1,0 +1,34 @@
+// LOGIK: Tempo-Knopf x2 (ab 0.17.0, Wunsch Lukas 29.11.2026).
+// Antippen: alle Ministries auf den Plätzen laufen REGELN.tempoDauerSek lang REGELN.tempoFaktor-mal so schnell,
+// danach REGELN.tempoAbklingSek Abklingzeit, bevor man wieder tippen kann.
+// Entscheidungen Lukas (Vorschläge Claude, 29.11.2026): Boost und Abklingzeit laufen in echter Zeit weiter,
+// auch wenn die App zu ist; offline (nachholen) gibt es kein x2.
+// Annahme Claude: liegt im dauerhaften Spielstand, ein laufender Boost bleibt also bei Prestige erhalten.
+// dauerhaft.tempoStart = Zeitpunkt (ms) des letzten Antippens (0 = noch nie).
+// Kein HTML, keine Texte, keine Farben.
+import { REGELN } from '../inhalte/regeln.js';
+
+// Zustand des Knopfs: 'bereit' | 'aktiv' | 'abklingen', dazu Restsekunden und Anteil (0–1) der laufenden Phase.
+// Steht die Uhr des Geräts zurück (jetzt < Start), gilt der Knopf als bereit.
+export function tempoStatus(zustand, jetzt) {
+  const start = zustand.dauerhaft.tempoStart || 0;
+  const vergangen = (jetzt - start) / 1000;
+  if (!start || vergangen < 0) return { phase: 'bereit', rest: 0, anteil: 1 };
+  const dauer = REGELN.tempoDauerSek;
+  const abkling = REGELN.tempoAbklingSek;
+  if (vergangen < dauer) return { phase: 'aktiv', rest: dauer - vergangen, anteil: vergangen / dauer };
+  if (vergangen < dauer + abkling) return { phase: 'abklingen', rest: dauer + abkling - vergangen, anteil: (vergangen - dauer) / abkling };
+  return { phase: 'bereit', rest: 0, anteil: 1 };
+}
+
+// Faktor für die Geschwindigkeit aller Ministries gerade jetzt (1 = normal).
+export function tempoFaktor(zustand, jetzt) {
+  return tempoStatus(zustand, jetzt).phase === 'aktiv' ? REGELN.tempoFaktor : 1;
+}
+
+// Antippen. Rückgabe: true, wenn der Boost gestartet wurde.
+export function tempoStarten(zustand, jetzt) {
+  if (tempoStatus(zustand, jetzt).phase !== 'bereit') return false;
+  zustand.dauerhaft.tempoStart = jetzt;
+  return true;
+}

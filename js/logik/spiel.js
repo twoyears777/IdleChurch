@@ -5,7 +5,7 @@ import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
 import { ziehen, anzahlPlaetze, aktiveMinistries, verfuegbareMinistries } from './plaetze.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor } from './formeln.js';
-import { kartenStand, mitKartenAufsteigen, zufallsKarten, kartenGeben } from './karten.js';
+import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -108,7 +108,8 @@ export function bereit(zustand, ministry) {
 // Jedes gebaute Ministry läuft von selbst.
 //  - nicht automatisiert: am Ende wartet es, bis man einsammelt
 //  - automatisiert: sammelt selbst ein, der nächste Durchlauf startet sofort
-export function zeitVergeht(zustand, ministries, sek) {
+// tempo = Faktor des Tempo-Knopfs x2 (ab 0.17.0): die Zeit läuft für alle Ministries so viel schneller. Offline immer 1.
+export function zeitVergeht(zustand, ministries, sek, tempo = 1) {
   let verdient = 0;
   const ausgezahlt = [];
   for (const m of ministries) {
@@ -116,7 +117,7 @@ export function zeitVergeht(zustand, ministries, sek) {
     if (!l || l.stufe <= 0) continue;
     const d = dauer(zustand, m);
     if (!(d > 0) || !(sek > 0)) continue; // Schutz: ohne gültige Dauer/Zeit läuft nichts (kein NaN im Spielstand)
-    l.fortschritt += sek;
+    l.fortschritt += sek * (tempo > 0 ? tempo : 1);
     if (!l.automatisch) {
       if (l.fortschritt > d) l.fortschritt = d;
       continue;
@@ -274,7 +275,8 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   const segen = prestigeSegen(zustand);
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
-  const karten = kartenGeben(zustand, zufallsKarten(zustand, REGELN.prestigeKarten, zufall));
+  // ab 0.17.0 mit kleiner Chance auf seltene und sehr seltene Karten (wie in den Truhen)
+  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten, REGELN.prestigeSelteneChance, zufall, REGELN.prestigeSehrSelteneChance));
   // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten)
   const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
   zustand.lauf = neuerLauf(topf, ziehen(topf, anzahlPlaetze(topf), zufall));

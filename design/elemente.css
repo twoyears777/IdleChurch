@@ -1320,3 +1320,35 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   .neu-strahlen, .neu-banner { opacity: 1; animation: none; }
   .namens-blase { animation: none; }
 }
+
+/* ---------- ab 0.17.0: Tempo-Knopf x2 unten rechts auf der Spielwelt (über der Leiste, nicht auf dem Holz) ---------- */
+.tempo-knopf {
+  position: fixed; z-index: 9; right: var(--tempo-abstand);
+  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--tempo-abstand));
+  width: var(--tempo-groesse); height: var(--tempo-groesse); padding: 0; border: 0; background: none;
+  border-radius: 50%; -webkit-tap-highlight-color: transparent;
+}
+.tempo-knopf .tempo-bild, .tempo-knopf .tempo-bild img.asset { display: block; width: 100%; height: 100%; }
+.tempo-knopf .tempo-bild { font-size: calc(var(--tempo-groesse) * .6); line-height: var(--tempo-groesse); text-align: center;
+  filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: filter .2s, transform .1s; }
+.tempo-knopf:active .tempo-bild { transform: scale(.92); }
+.tempo-knopf .tempo-ring { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); opacity: 0; pointer-events: none; }
+.tempo-ring-vg { fill: none; stroke: var(--tempo-ring); stroke-width: 3.5; stroke-linecap: round;
+  stroke-dasharray: calc(var(--tempo-anteil, 0) * 100) 100; }
+.tempo-knopf .tempo-zeit {
+  position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); min-width: 40px; padding: 0 6px;
+  font-family: var(--schrift-titel); font-size: 14px; line-height: 20px; color: var(--tempo-zeit-text); white-space: nowrap;
+  background: var(--menue-kontur); border-radius: 10px; pointer-events: none;
+}
+.tempo-knopf .tempo-zeit:empty { display: none; }
+/* läuft: Knopf leuchtet und pulsiert */
+.tempo-knopf[data-phase="aktiv"] .tempo-bild { animation: tempo-puls 1s ease-in-out infinite; }
+@keyframes tempo-puls {
+  0%, 100% { filter: drop-shadow(0 3px 0 var(--menue-kontur)) drop-shadow(0 0 4px var(--tempo-leuchten)); }
+  50% { filter: drop-shadow(0 3px 0 var(--menue-kontur)) drop-shadow(0 0 14px var(--tempo-leuchten)); }
+}
+/* Abklingzeit: grau, ein Ring füllt sich */
+.tempo-knopf[data-phase="abklingen"] .tempo-bild { filter: grayscale(1) brightness(.85) drop-shadow(0 3px 0 var(--menue-kontur)); opacity: .8; }
+.tempo-knopf[data-phase="abklingen"] .tempo-ring { opacity: 1; }
+.tempo-knopf[data-phase="abklingen"] .tempo-ring circle { filter: drop-shadow(0 0 1px var(--tempo-ring-hg)); }
+@media (prefers-reduced-motion: reduce) { .tempo-knopf[data-phase="aktiv"] .tempo-bild { animation: none; } }

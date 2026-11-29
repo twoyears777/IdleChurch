@@ -22,6 +22,7 @@ export const ASSETS = {
     karte: 'assets/ui/karte.webp', // eine Karte: Daniels Blase, fliegende Karte, Meldung „+X Karten“
     level: 'assets/ui/level.webp', // Pfeil nach oben: Level in den Kartendetails, Abzeichen „verbesserbar“
     zuruecksetzen: 'assets/ui/zuruecksetzen.webp', // zwei Pfeile im Kreis: Prestige-Fenster
+    tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf x2 unten rechts in der Spielwelt
   },
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
   sprechblase: 'assets/ui/sprechblase.webp',

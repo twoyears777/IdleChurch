@@ -14,6 +14,7 @@ import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOe
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
+import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kartenSumme } from './logik/karten.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
@@ -65,6 +66,12 @@ const aktionen = {
     anzeigen(); sichern();
   },
   bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
+  // Tempo-Knopf x2 (ab 0.17.0): alle Ministries 1 Minute doppelt so schnell, danach Abklingzeit
+  tempoStarten() {
+    if (!tempoStarten(zustand, Date.now())) return;
+    for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
+    anzeigen(); sichern();
+  },
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
   prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
@@ -169,8 +176,14 @@ function melden(verdient, sek) {
   offeneMeldung = { verdient, sek };
   offlineMelden(ebene, verdient, sek, () => { offeneMeldung = null; });
 }
+// Ab 0.17.0 (Lukas: Timer liefen nach dem Schließen nicht weiter): nachgeholt wird ab dem letzten Bild der
+// Spielschleife (tickZuletzt) oder dem letzten Speichern, je nachdem, was später war – so wird nichts doppelt gezählt.
+let tickZuletzt = 0;
 function zurueck() {
-  const { verdient, sek } = nachholen(zustand, aktive(), zustand.zuletzt, Date.now());
+  const jetztMs = Date.now();
+  const ab = Math.max(zustand.zuletzt || 0, tickZuletzt) || null;
+  tickZuletzt = jetztMs;
+  const { verdient, sek } = nachholen(zustand, aktive(), ab, jetztMs);
   sichern();
   // Kurz weg (unter REGELN.offlineMeldungAbSekunden): keine Meldung, Spenden sind schon gutgeschrieben.
   // Ist noch eine Meldung offen, wird sie trotzdem weiter hochgezählt.
@@ -224,9 +237,18 @@ function schleife(jetzt) {
   }
 }
 function schritt(jetzt) {
+  // Ab 0.17.0: Lücke nach echter Uhrzeit prüfen. iOS meldet das Zurückkommen in die Homebildschirm-App nicht
+  // immer (kein visibilitychange) – dann holt die Spielschleife die verpasste Zeit selbst nach, bevor gespeichert wird.
+  const jetztMs = Date.now();
+  if (tickZuletzt && jetztMs - tickZuletzt > REGELN.lueckeNachholenAbSek * 1000) {
+    letzte = jetzt;
+    zurueck();
+    return;
+  }
+  tickZuletzt = jetztMs;
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt);
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs)); // ab 0.17.0 mit Tempo-Knopf x2
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   anzeigen();
 

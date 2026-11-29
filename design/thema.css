@@ -162,5 +162,12 @@
   /* Streifen unter der Leiste, den iOS 26 manchmal falsch frei lässt. Wird von js/system/bildschirm.js
      gemessen; ausgeglichen werden nur Lücken bis --luecke-max (ab 0.9.0). */
   --luecke-unten: 0px;
+  /* Tempo-Knopf x2 (ab 0.17.0) */
+  --tempo-groesse: 62px;
+  --tempo-abstand: 10px;
+  --tempo-ring: #ffd24a;
+  --tempo-ring-hg: rgba(58, 35, 20, .45);
+  --tempo-leuchten: rgba(255, 210, 74, .85);
+  --tempo-zeit-text: #ffffff;
   --luecke-max: 40px;
 }

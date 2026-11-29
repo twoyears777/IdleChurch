@@ -3,6 +3,7 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
+import { tempoStatus } from '../logik/tempo.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop } from '../logik/truhen.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
@@ -43,7 +44,18 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     const k = e.target.closest('[data-leiste]');
     if (k && aktiv[k.dataset.leiste]) aktiv[k.dataset.leiste]();
   });
+  // Tempo-Knopf x2 (ab 0.17.0): unten rechts über der Leiste, liegt auf der Spielwelt (nicht auf dem Holz)
+  const tempo = document.createElement('button');
+  tempo.className = 'tempo-knopf';
+  tempo.dataset.phase = 'bereit';
+  tempo.innerHTML = `<span class="tempo-bild">${SYMBOLE.tempoKnopf}</span>
+    <svg class="tempo-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="tempo-ring-vg" cx="20" cy="20" r="18" pathLength="100"/></svg>
+    <span class="tempo-zeit"></span>`;
+  tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
+  tempo.addEventListener('click', aktionen.tempoStarten);
+  document.body.appendChild(tempo);
   return {
+    tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
     spenden: kopf.querySelector('[data-wert="spenden"]'),
     segen: kopf.querySelector('[data-wert="segen"]'),
     segenKasten: kopf.querySelector('.waehrung.segen'),
@@ -79,6 +91,24 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   // Punkt am Shop-Symbol, wenn eine Truhe mit dem Segen bezahlbar ist
   r.shopKnopf.classList.toggle('hinweis', etwasImShop(zustand));
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
+  tempoZeigen(r, zustand);
+}
+
+// Tempo-Knopf (ab 0.17.0, Entscheidung Lukas): während ×2 läuft der Countdown auf dem Knopf,
+// beim Abklingen ist er grau und ein Ring füllt sich, bis er wieder bereit ist.
+function tempoZeigen(r, zustand) {
+  const s = tempoStatus(zustand, Date.now());
+  if (r.tempo.dataset.phase !== s.phase) {
+    r.tempo.dataset.phase = s.phase;
+    r.tempo.disabled = s.phase !== 'bereit';
+    if (s.phase === 'bereit') r.tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
+  }
+  setzen(r.tempoZeit, s.phase === 'aktiv' ? TEXTE.tempo.rest(s.rest) : '');
+  if (s.phase === 'abklingen') r.tempo.style.setProperty('--tempo-anteil', s.anteil.toFixed(3));
+  if (s.phase !== 'bereit') {
+    const text = s.phase === 'aktiv' ? TEXTE.tempo.aktiv(s.rest) : TEXTE.tempo.abklingen(s.rest);
+    if (r.tempo.getAttribute('aria-label') !== text) r.tempo.setAttribute('aria-label', text);
+  }
 }
 
 function segenZeigen(r, zustand) {

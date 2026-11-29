@@ -14,6 +14,13 @@ const uhrText = (sek) => {
 };
 
 export const TEXTE = {
+  // Tempo-Knopf x2 unten rechts in der Spielwelt (ab 0.17.0, Wunsch Lukas). Auf dem Knopf steht nur die Restzeit.
+  tempo: {
+    knopf: 'Tempo ×2: alle Ministries 1 Minute doppelt so schnell', // für Vorlese-Hilfen
+    rest: uhrText, // Countdown auf dem Knopf, solange ×2 läuft
+    aktiv: (sek) => `Tempo ×2 läuft noch ${uhrText(sek)}`,
+    abklingen: (sek) => `Tempo ×2 wieder bereit in ${uhrText(sek)}`,
+  },
   waehrung: {
     spenden: 'Spenden',
     segen: 'Segen',
@@ -51,6 +58,7 @@ export const TEXTE = {
 
   flug: {
     bonus: 'BONUS ×2!',
+    tempo: 'TEMPO ×2!', // ab 0.17.0, über jedem gebauten Ministry beim Antippen des Tempo-Knopfs
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
     neueKarte: 'Neue Karte!', // Hinweis oben, wenn Daniel/Abraham eine neue Karte bringt (ab 0.10.0-4, Text ab 0.16.0)

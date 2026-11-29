@@ -34,6 +34,10 @@ export const REGELN = {
 
   // Karten pro Prestige, zufällig auf die freigeschalteten Karten verteilt (Entscheidung Lukas, 28.11.2026).
   prestigeKarten: 15,
+  // ab 0.17.0 (Wunsch Lukas: kleine Chance auf Selten und Sehr Selten beim Prestige), Werte Vorschlag Claude:
+  // Chance je Prestige-Karte. Bei 15 Karten ≈ 26 % auf mindestens eine seltene, ≈ 7 % auf eine sehr seltene.
+  prestigeSelteneChance: 0.02,
+  prestigeSehrSelteneChance: 0.005,
 
   // Chance pro Bonus auf 1 Karte des Ministrys, das den Bonus erreicht (Vorschlag Claude: 25 %).
   bonusKarteChance: 0.25,
@@ -60,6 +64,9 @@ export const REGELN = {
 
   // Alle wie viele Sekunden automatisch gespeichert wird.
   speichernAlleSek: 5,
+  // Ab 0.17.0: Liegt zwischen zwei Bildern der Spielschleife mehr als so viele Sekunden echte Zeit
+  // (App war weg, ohne dass iOS es gemeldet hat), wird die Zeit wie nach dem Weglegen nachgeholt.
+  lueckeNachholenAbSek: 2,
   // Alle wie viele Sekunden zusätzlich eine Sicherungskopie geschrieben wird (ab 0.7.0).
   // Ist der Spielstand einmal kaputt, wird sie beim Start genommen.
   sicherungAlleSek: 60,
@@ -77,6 +84,12 @@ export const REGELN = {
   // auf dem Weg (Countdown unsichtbar) und bringt beim Antippen so viel Segen.
   karrenAbstandSek: 3600,
   karrenSegen: 2,
+
+  // Tempo-Knopf x2 (ab 0.17.0, Wunsch Lukas 29.11.2026): alle Ministries auf den Plätzen laufen
+  // tempoDauerSek lang tempoFaktor-mal so schnell, danach tempoAbklingSek Abklingzeit.
+  tempoFaktor: 2,
+  tempoDauerSek: 60,
+  tempoAbklingSek: 300,
 
   // Level-Rahmen (ab 0.6.0): Farbe des Kartenrahmens je nach Karten-Level.
   // ab = ab welchem Level die Stufe gilt. Farben und Animation in design/ (thema.css, elemente.css).
