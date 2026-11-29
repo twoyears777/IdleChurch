@@ -11,7 +11,7 @@ import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert, zeitListe } from '../logik/zeitsegen.js';
-import { zahl, setzen, esc } from './format.js';
+import { zahl, setzen, betragSetzen, esc } from './format.js';
 
 const RING = 2 * Math.PI * M.ringRadius;
 const TORTE = 2 * Math.PI * M.ringTorteRadius;
@@ -284,7 +284,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
 
     if (!gebaut) {
       setzen(a.stufeText, T.nochNichtGebaut);
-      setzen(a.bauen.unten, SYMBOLE.spenden + ' ' + zahl(m.freischaltKosten));
+      betragSetzen(a.bauen.unten, SYMBOLE.spenden, zahl(m.freischaltKosten));
       a.bauen.disabled = spenden < m.freischaltKosten;
       a.auto.hidden = true;
       continue;
@@ -305,7 +305,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     a.ring.classList.toggle('bereit', istBereit);
     a.blase.hidden = !istBereit;
     a.autoMarke.hidden = !l.automatisch;
-    setzen(a.ertragPille, SYMBOLE.spenden + ' ' + zahl(ertrag(zustand, m)));
+    betragSetzen(a.ertragPille, SYMBOLE.spenden, zahl(ertrag(zustand, m)));
 
     // Stufe und Weg zum nächsten Bonus
     const naechster = naechsterBonus(l.stufe);
@@ -315,7 +315,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
 
     // Kaufen
     const p1 = preis(m, l.stufe, 1);
-    setzen(a.eins.unten, SYMBOLE.spenden + ' ' + zahl(p1));
+    betragSetzen(a.eins.unten, SYMBOLE.spenden, zahl(p1));
     a.eins.disabled = spenden < p1;
     const n = maxAnzahl(m, l.stufe, spenden);
     setzen(a.max.unten, n > 0 ? T.maxAnzahl(n) : T.nichtsKaufbar);
@@ -325,7 +325,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     // grau, solange es nicht geht (zu wenig Spenden oder kein Mitarbeiter)
     a.auto.hidden = l.automatisch;
     a.auto.disabled = !kannAutomatisieren(zustand, m);
-    setzen(a.auto.unten, SYMBOLE.spenden + ' ' + zahl(m.automatisierenKosten));
+    betragSetzen(a.auto.unten, SYMBOLE.spenden, zahl(m.automatisierenKosten));
   }
 }
 

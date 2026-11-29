@@ -14,6 +14,8 @@ export const ASSETS = {
   // Währungs-Symbole (ab 0.10.0-5): ersetzen das Emoji überall, wo die Währung angezeigt wird
   symbole: {
     segen: 'assets/ui/segen.webp', // goldener Tropfen (Canva, Aquarell)
+    spenden: 'assets/ui/spenden.webp', // ab 0.11.0-2: Münze mit Kreuz (Canva, Aquarell)
+    prestige: 'assets/ui/prestige.webp', // ab 0.11.0-2: Krone mit Kreuz (Canva, Aquarell)
   },
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({

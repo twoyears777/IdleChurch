@@ -20,6 +20,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Leiste: Erfolge | `ui/leiste-erfolge.webp` ✅ | 192 × 192, WebP mit Transparenz |
 | Leiste: Einstellungen | `ui/leiste-einstellungen.webp` ✅ | 192 × 192, WebP mit Transparenz |
 | Symbol: Segen (ab 0.10.0-5) | `ui/segen.webp` ✅ | 512 × 512, WebP mit Transparenz (goldener Tropfen, Canva, Aquarell); fehlt die Datei, erscheint ✨ |
+| Symbol: Spenden (ab 0.11.0-2) | `ui/spenden.webp` ✅ | 512 × 512, WebP mit Transparenz (Münze mit Kreuz, Messing/Kupfer, Canva, Aquarell); fehlt die Datei, erscheint 🪙 |
+| Symbol: Prestige (ab 0.11.0-2) | `ui/prestige.webp` ✅ | 512 × 512, WebP mit Transparenz (Krone mit Kreuz, Canva, Aquarell); fehlt die Datei, erscheint 🕊️ |
 | Ministry-Symbol (Ring, Karte) | `ministries/<id>/symbol.png` | 192 × 192 |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 8 aus Canva) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
 | Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; steht ab 0.6.0-5 außerdem als ganze Figur neben ihrem Gebäude in der Spielwelt (Höhe `--figur-hoehe` in `design/thema.css`) |

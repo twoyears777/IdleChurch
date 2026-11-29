@@ -149,9 +149,9 @@ export function truheBild(id) {
 
 // Symbole für Oberfläche und Karte
 export const SYMBOLE = {
-  spenden: '🪙',
+  spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙
   segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
-  prestige: '🕊️',
+  prestige: bild(ASSETS.symbole.prestige, '🕊️', 'symbol-prestige'), // ab 0.11.0-2 Bild (Krone mit Kreuz), sonst 🕊️
   zuruecksetzen: '🔄',
   karten: bild(ASSETS.leiste.karten, '🃏'),
   shop: bild(ASSETS.leiste.shop, '🛒'),

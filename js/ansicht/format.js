@@ -46,6 +46,17 @@ export function setzen(element, text) {
   if (element._text !== text) { element._text = text; element.textContent = text; }
 }
 
+// Betrag mit Symbol (ab 0.11.0-2): Symbole können Bilder sein, deshalb kommt das Symbol einmal als HTML
+// hinein und danach wird nur noch die Zahl als Text gesetzt (das Bild lädt nicht neu).
+export function betragSetzen(element, symbolHtml, text) {
+  if (element._betragSymbol !== symbolHtml) {
+    element._betragSymbol = symbolHtml;
+    element.innerHTML = `<span class="betrag-symbol">${symbolHtml}</span> <span class="betrag-zahl"></span>`;
+    element._betragZahl = element.querySelector('.betrag-zahl');
+  }
+  setzen(element._betragZahl, text);
+}
+
 // Sicheres Einfügen von Text in HTML-Vorlagen
 export function esc(text) {
   return String(text).replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]));
