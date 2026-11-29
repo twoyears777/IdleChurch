@@ -9,7 +9,7 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, ka
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
 import { kartenStand, kartenSumme } from '../logik/karten.js';
-import { alleErfolgStaende } from '../logik/erfolge.js';
+import { alleErfolgStaende, erfolgStand, erfolgStufen, erfolgFuer } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
 import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, geschwindigkeit, alleMinistriesFaktor } from '../logik/formeln.js';
@@ -38,6 +38,7 @@ function zurueckGehen(aktionen) {
   else if (ziel.art === 'spenden') aktionen.spendenOeffnen();
   else if (ziel.art === 'ministry') aktionen.ministryOeffnen(ziel.daten);
   else if (ziel.art === 'charakter') aktionen.charakterOeffnen(ziel.daten);
+  else if (ziel.art === 'erfolge') aktionen.erfolgeOeffnen();
 }
 
 // Knopf oben links, nur wenn die Karte aus einem anderen Fenster geöffnet wurde
@@ -45,7 +46,8 @@ function zurueckKnopf() {
   const ziel = offen && offen.verlauf[offen.verlauf.length - 1];
   if (!ziel) return '';
   const name = ziel.art === 'sammlung' ? TEXTE.sammlung.titel
-    : ziel.art === 'spenden' ? TEXTE.spendenUebersicht.titel : ziel.daten.name;
+    : ziel.art === 'spenden' ? TEXTE.spendenUebersicht.titel
+      : ziel.art === 'erfolge' ? TEXTE.erfolge.titel : ziel.daten.name;
   return `<button class="zurueck" data-zurueck>${SYMBOLE.zurueck} ${esc(TEXTE.navigation.zurueckZu(name))}</button>`;
 }
 
@@ -76,6 +78,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     }
     const er = e.target.closest('[data-erfolg-einsammeln]');
     if (er && !er.disabled) return aktionen.erfolgEinsammeln(er.dataset.erfolgEinsammeln);
+    const ed = e.target.closest('[data-erfolg-details]');
+    if (ed) return weiterOeffnen(aktionen.erfolgOeffnen, ed.dataset.erfolgDetails);
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
@@ -124,6 +128,13 @@ export function belohnungOeffnen(ebene, zustand, aktionen, daten) {
   kartenAktualisieren(zustand);
 }
 
+// Ein Erfolg mit allen Stufen (ab 0.9.0-4); daten = id des Erfolgs
+export function erfolgOeffnen(ebene, zustand, aktionen, id) {
+  if (!erfolgFuer(id)) return;
+  fenster(ebene, 'erfolg', id, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
 export function erfolgeOeffnen(ebene, zustand, aktionen) {
   fenster(ebene, 'erfolge', null, '', aktionen);
   kartenAktualisieren(zustand);
@@ -153,13 +164,52 @@ function erfolgZeile(stand, rang = false) {
   const id = stand.erfolg.id;
   const name = rang ? T.rang : T[id].name;
   const fortschritt = stand.fertig ? T.fertig : T.fortschritt(zahl(stand.wert), zahl(stand.ziel));
-  return `<div class="erfolg ${rang ? 'erfolg-rang' : ''} ${stand.offen > 0 ? 'offen' : ''}">
+  return `<div class="erfolg ${rang ? 'erfolg-rang' : ''} ${stand.offen > 0 ? 'offen' : ''}" data-erfolg-details="${esc(id)}" role="button" aria-label="${esc(T.details(name))}">
       ${medaille(stand, rang)}
       <div class="erfolg-text">
         <div class="erfolg-name"><b>${esc(name)}</b></div>
         <div class="erfolg-balken"><div style="width:${Math.round(stand.anteil * 100)}%"></div><span>${esc(fortschritt)}</span></div>
       </div>
       ${erfolgKnopf(stand)}</div>`;
+}
+
+function erfolgName(id) {
+  return id === 'rang' ? TEXTE.erfolge.rang : TEXTE.erfolge[id].name;
+}
+
+// Eine Stufe im Detail-Fenster: Nummer als kleine Medaille, Ziel, Balken bzw. Status, Belohnung
+function stufeZeile(st, gesamt, erfolgId) {
+  const T = TEXTE.erfolge;
+  const art = medailleFuer(st.status === 'gesperrt' || st.status === 'aktuell' ? 0 : st.nr, gesamt);
+  const mitte = st.status === 'aktuell'
+    ? `<div class="erfolg-balken"><div style="width:${Math.round(st.anteil * 100)}%"></div><span>${esc(T.fortschritt(zahl(st.wert), zahl(st.ziel)))}</span></div>`
+    : `<small>${esc(st.status === 'gesperrt' ? T.gesperrt : st.status === 'eingesammelt' ? T.eingesammelt : T.geschafft)}</small>`;
+  const rechts = st.naechsteBereit
+    ? `<button class="erfolg-knopf bereit" data-erfolg-einsammeln="${esc(erfolgId)}"><small>${esc(T.einsammeln)}</small><b>${SYMBOLE.segen} ${zahl(st.segen)}</b></button>`
+    : st.status === 'eingesammelt'
+      ? `<div class="erfolg-knopf fertig" aria-label="${esc(T.eingesammelt)}"><small>${SYMBOLE.fertig}</small><b>${SYMBOLE.segen} ${zahl(st.segen)}</b></div>`
+      : `<div class="erfolg-knopf" aria-label="${esc(T.belohnung)}"><small>${esc(T.belohnung)}</small><b>${SYMBOLE.segen} ${zahl(st.segen)}</b></div>`;
+  return `<div class="stufe s-${st.status}">
+      <span class="stufe-nr medaille klein m-${art}"><span class="md-symbol">${zahl(st.nr)}</span></span>
+      <div class="erfolg-text"><div class="erfolg-name"><b>${esc(T.stufeNr(st.nr))}</b><span class="stufe-ziel">${zahl(st.ziel)}</span></div>${mitte}</div>
+      ${rechts}</div>`;
+}
+
+function erfolgDetailHtml(id, zustand) {
+  const T = TEXTE.erfolge;
+  const erfolg = erfolgFuer(id);
+  const stand = erfolgStand(zustand, erfolg);
+  const stufen = erfolgStufen(zustand, erfolg).map((st) => ({ ...st, wert: stand.wert }));
+  const fortschritt = stand.fertig ? T.fertig : T.fortschritt(zahl(stand.wert), zahl(stand.ziel));
+  return `
+    ${zurueckKnopf()}
+    <div class="karte-kopf"><h2 class="karte-titel">${esc(erfolgName(id))}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    <div class="erfolg-detail-kopf">${medaille(stand, true)}
+      <div class="erfolg-text"><div class="karte-unter">${esc(id === 'rang' ? T.rangZaehlt : T[id].zaehlt)}</div>
+        <div class="erfolg-balken"><div style="width:${Math.round(stand.anteil * 100)}%"></div><span>${esc(fortschritt)}</span></div></div></div>
+    <h3 class="abschnitt">${esc(T.stufenKopf(stand.erreicht, stand.stufenGesamt))}</h3>
+    <div class="stufen-liste">${stufen.map((st) => stufeZeile(st, stand.stufenGesamt, id)).join('')}</div>`;
 }
 
 function erfolgeHtml(zustand) {
@@ -546,6 +596,7 @@ export function kartenAktualisieren(zustand) {
       : offen.art === 'spenden' ? spendenHtml(zustand)
         : offen.art === 'prestige' ? prestigeHtml(zustand)
           : offen.art === 'erfolge' ? erfolgeHtml(zustand)
+          : offen.art === 'erfolg' ? erfolgDetailHtml(offen.daten, zustand)
           : offen.art === 'shop' ? shopHtml(zustand)
           : offen.art === 'belohnung' ? belohnungHtml(offen.daten, zustand)
           : sammlungHtml(zustand);

@@ -45,6 +45,22 @@ export function erfolgStand(zustand, erfolg) {
   };
 }
 
+// Alle Stufen eines Erfolgs für das Detail-Fenster (ab 0.9.0-4).
+// status: 'eingesammelt' | 'bereit' (erreicht, wartet aufs Einsammeln) | 'aktuell' (nächstes Ziel) | 'gesperrt'
+export function erfolgStufen(zustand, erfolg) {
+  const s = erfolgStand(zustand, erfolg);
+  return erfolg.stufen.map((ziel, i) => {
+    const nr = i + 1;
+    const status = nr <= s.eingesammelt ? 'eingesammelt' : nr <= s.erreicht ? 'bereit' : nr === s.erreicht + 1 ? 'aktuell' : 'gesperrt';
+    const anteil = status === 'aktuell' ? Math.max(0, Math.min(1, ziel > 0 ? s.wert / ziel : 0)) : status === 'gesperrt' ? 0 : 1;
+    return { nr, ziel, segen: belohnung(nr), status, anteil, naechsteBereit: status === 'bereit' && nr === s.eingesammelt + 1 };
+  });
+}
+
+export function erfolgFuer(id) {
+  return ALLE_ERFOLGE.find((e) => e.id === id) || null;
+}
+
 export function alleErfolgStaende(zustand) {
   return ALLE_ERFOLGE.map((e) => erfolgStand(zustand, e));
 }

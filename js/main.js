@@ -10,7 +10,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
@@ -72,6 +72,7 @@ const aktionen = {
   },
   sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
   erfolgeOeffnen() { erfolgeOeffnen(ebene, zustand, aktionen); },
+  erfolgOeffnen(id) { erfolgOeffnen(ebene, zustand, aktionen, id); },
   erfolgEinsammeln(id) {
     if (erfolgEinsammeln(zustand, id) > 0) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },

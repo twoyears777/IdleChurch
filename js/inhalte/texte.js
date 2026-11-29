@@ -143,9 +143,10 @@ export const TEXTE = {
   erfolge: {
     titel: 'Erfolge',
     rang: 'Sammler-Rang',
-    boni: { name: 'Gesammelte Boni' },
-    charakter: { name: 'Verbesserte Charakter-Karten' },
-    ministry: { name: 'Verbesserte Ministry-Karten' },
+    boni: { name: 'Gesammelte Boni', zaehlt: 'Jeder erreichte Bonus zählt 1.' },
+    charakter: { name: 'Verbesserte Charakter-Karten', zaehlt: 'Jedes Level-up einer Charakter-Karte zählt 1.' },
+    ministry: { name: 'Verbesserte Ministry-Karten', zaehlt: 'Jedes Level-up einer Ministry-Karte zählt 1.' },
+    rangZaehlt: 'Jede erreichte Stufe der anderen Erfolge zählt 1.',
     stufe: (n, gesamt) => `Stufe ${n}/${gesamt}`,
     stufeBand: (n, gesamt) => `${n}/${gesamt}`, // Band unter der Medaille
     fortschritt: (wert, ziel) => `${wert} / ${ziel}`,
@@ -154,6 +155,13 @@ export const TEXTE = {
     fertig: 'Alle Stufen geschafft!',
     erreicht: 'Erfolg erreicht!',
     schliessen: 'Schließen',
+    // Detail-Fenster mit allen Stufen (ab 0.9.0-4)
+    stufenKopf: (n, gesamt) => `Stufen · ${n} von ${gesamt} geschafft`,
+    stufeNr: (n) => `Stufe ${n}`,
+    eingesammelt: 'Eingesammelt',
+    geschafft: 'Geschafft! Jetzt einsammeln',
+    gesperrt: 'Noch gesperrt',
+    details: (name) => `${name}: Stufen ansehen`,
   },
 
   // Shop (ab 0.8.0). Weitere Truhen: Namen hier unter truhen eintragen (id wie in js/inhalte/truhen.js).

@@ -515,7 +515,7 @@ test('Prestige-Zähler und Plätze werden gespeichert', () => {
 
 // ---------- Erfolge (0.5.0) ----------
 import { ERFOLGE } from '../js/inhalte/erfolge.js';
-import { erreichteStufen, belohnung, erfolgStand, erfolgEinsammeln, etwasEinsammelbar, ALLE_ERFOLGE } from '../js/logik/erfolge.js';
+import { erreichteStufen, belohnung, erfolgStand, erfolgEinsammeln, etwasEinsammelbar, ALLE_ERFOLGE, erfolgStufen } from '../js/logik/erfolge.js';
 
 const erfolg = (id) => ALLE_ERFOLGE.find((e) => e.id === id);
 
@@ -540,6 +540,19 @@ test('Erfolge: Balken zeigt den Gesamtstand passend zur Zahl (0.9.0)', () => {
   assert.equal(erfolgStand(z, erfolg('boni')).anteil, 0);
   z.dauerhaft.zaehler.boni = 1e6;
   assert.equal(erfolgStand(z, erfolg('boni')).anteil, 1);
+});
+
+test('Erfolge: Detail-Fenster kennt jede Stufe mit Status und Belohnung (0.9.0-4)', () => {
+  const z = neu();
+  z.dauerhaft.zaehler = { ...(z.dauerhaft.zaehler || {}), boni: 30 };
+  z.dauerhaft.erfolge = { ...(z.dauerhaft.erfolge || {}), boni: 1 };
+  const st = erfolgStufen(z, erfolg('boni'));
+  assert.equal(st.length, erfolg('boni').stufen.length);
+  assert.deepEqual(st.slice(0, 4).map((s) => s.status), ['eingesammelt', 'bereit', 'aktuell', 'gesperrt']);
+  assert.ok(st[1].naechsteBereit);
+  assert.equal(st[2].anteil, 30 / 50);
+  assert.equal(st[3].anteil, 0);
+  st.forEach((s) => assert.equal(s.segen, belohnung(s.nr)));
 });
 
 test('Erfolge: Boni beim Stufenkauf zählen dauerhaft, Einsammeln gibt Segen genau einmal', () => {

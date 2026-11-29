@@ -655,6 +655,31 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .erfolg-knopf.fertig b { font-size: 22px; }
 @keyframes erfolg-wippen { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) scale(1.04); } }
 
+/* Erfolg antippen → Detail-Fenster mit allen Stufen (ab 0.9.0-4) */
+.erfolge-tafel .erfolg, .erfolge-liste .erfolg { cursor: pointer; }
+.erfolge-liste .erfolg:active, .erfolge-tafel .erfolg:active { transform: translateY(2px); box-shadow: var(--schatten-gedrueckt); }
+.erfolg-detail-kopf {
+  display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; padding: 10px;
+  border: var(--linie) solid var(--rand); border-radius: var(--krumm-gross);
+  background: var(--weiss); box-shadow: var(--schatten);
+}
+.erfolg-detail-kopf .karte-unter { font-size: 13px; line-height: 1.25; }
+.stufen-liste { display: flex; flex-direction: column; gap: 8px; }
+.stufe {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--krumm);
+}
+.stufe .erfolg-text small { display: block; margin-top: 3px; font-size: 12px; font-weight: 800; color: var(--leise); }
+.stufe-ziel { font-size: 13px; font-weight: var(--gewicht); color: var(--leise); }
+.stufe.s-bereit { background: var(--erfolg-offen); box-shadow: var(--schatten); }
+.stufe.s-aktuell { box-shadow: var(--schatten); }
+.stufe.s-gesperrt { opacity: .55; }
+.stufe.s-gesperrt .erfolg-knopf, .stufe.s-aktuell .erfolg-knopf { background: var(--aus); }
+.stufe .erfolg-knopf { min-height: 40px; }
+.stufe .erfolg-knopf.fertig b { font-size: 14px; }
+.medaille.klein { --groesse: 34px; flex: none; }
+.medaille.klein .md-symbol { font-size: 14px; font-weight: var(--gewicht); color: var(--rand); }
+
 /* Hinweis oben: „Erfolg erreicht!“ */
 .toast {
   position: absolute; left: 50%; top: calc(var(--oben) + var(--kopf-hoehe) + 8px); transform: translateX(-50%);
