@@ -45,6 +45,11 @@ Neues Ministry: Datei in `js/inhalte/ministries/` anlegen, in `index.js` eintrag
 - MAX-Vorschau: grauer Schatten im Stufen-Balken bis dahin, wo ein MAX-Kauf reicht (`.max-schatten` in `js/ansicht/welt.js`, Farbe `--max-schatten`).
 - Deko in der Spielwelt: Bäume (`assets/deko/baum-1…3.webp`) und Blumen (`assets/deko/blumen-1…5.webp`), Stellen in `design/deko.js`.
 
+## Asset-Update (ab 0.14.0)
+- Menü-Symbole aus Canva (Stil in `assets/STIL.md`, Abschnitt 3): untere Leiste `assets/ui/leiste-*.webp`, Rangliste-Knopf `ui/rangliste.webp`, dazu `ui/uhr.webp`, `ui/karte.webp`, `ui/level.webp`, `ui/zuruecksetzen.webp` (Plätze in `design/assets.js` → `ASSETS.symbole`, Einsatz über `SYMBOLE` in `design/aussehen.js`).
+- Ministries haben kein Symbol mehr (nur der Name), Ertrag und Geschwindigkeit in den Kartendetails nur als Text.
+- Kopfzeile nur mit Symbol und Zahl, ohne Beschriftung (`js/ansicht/rahmen.js`).
+
 ## Spielstand
 Im localStorage:
 - `idlechurch_lauf`: aktueller Durchlauf (Spenden, Stufen, Plätze), wird bei Prestige zurückgesetzt
