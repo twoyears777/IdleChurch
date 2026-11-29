@@ -8,14 +8,16 @@ import {
   meldungZeigen, spendenProSekunde, prestige,
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
-import { rahmenBauen, rahmenAktualisieren, segenZumKonto } from './ansicht/rahmen.js';
+import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
-import { zeitSegenPruefen, zeitSegenAbholen } from './logik/zeitsegen.js';
+import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen } from './logik/zeitsegen.js';
+import { kartenSumme } from './logik/karten.js';
+import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
-import { erfolgAussehen, ANIMATION } from '../design/aussehen.js';
+import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
@@ -83,6 +85,19 @@ const aktionen = {
   zeitSegenEinsammeln(ma, von) {
     const segen = zeitSegenAbholen(zustand, ma, Date.now());
     if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+  },
+  // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
+  // Wird dabei eine Karte neu freigeschaltet, zeigt ein Hinweis oben, welche (Vorschlag Claude).
+  zeitKartenEinsammeln(ma, von) {
+    const karten = zeitKartenAbholen(zustand, ma, Date.now());
+    if (!karten.length) return;
+    karteZurLeiste(rahmen, von, kartenSumme(karten));
+    const neu = karten.find((k) => k.neu);
+    if (neu) {
+      const name = neu.art === 'ministry' ? MINISTRIES.find((m) => m.id === neu.id)?.name : charakterFuer(neu.id)?.name;
+      setTimeout(() => hinweisZeigen(ebene, SYMBOLE.karte, TEXTE.flug.neueKarte, name || '', aktionen.sammlungOeffnen), ANIMATION.karteZurLeisteMs);
+    }
+    kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
   mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },

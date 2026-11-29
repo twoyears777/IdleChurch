@@ -43,12 +43,14 @@ export const TEXTE = {
     zeitSegenUhr: uhrText,
     zeitSegenBereit: (n) => `+${n}`, // Zahl in der Segen-Blase über dem Kopf
     zeitSegenEinsammeln: (name, n) => `${n} Segen von ${name} einsammeln`, // für Vorlese-Hilfen
+    zeitKartenEinsammeln: (name, n) => (n === 1 ? `1 Karte von ${name} einsammeln` : `${n} Karten von ${name} einsammeln`), // ab 0.10.0-4, Daniel
   },
 
   flug: {
     bonus: 'BONUS ×2!',
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
+    neueKarte: 'Neue Karte freigeschaltet!', // Hinweis oben, wenn Daniel eine neue Karte bringt (ab 0.10.0-4)
   },
 
   karte: {
@@ -76,6 +78,7 @@ export const TEXTE = {
     alle: (x) => `Spenden aller Ministries ×${x}`,
     kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Eisentruhe oder dem Kollekten-Korb`,
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
+    zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
   },
 
   charakter: {
@@ -95,6 +98,13 @@ export const TEXTE = {
     zeitSegenWert: (segen, minuten) => `${segen} alle ${dauerText(minuten)}`,
     zeitSegenNaechster: (sek) => `Nächster Segen in ${uhrText(sek)}`,
     zeitSegenIstBereit: 'Segen ist bereit: über seinem Kopf antippen',
+    // Karten nach Zeit (ab 0.10.0-4, Daniel)
+    kartenBringer: 'bringt Karten',
+    zeitKartenWirkung: 'Gewöhnliche Karten',
+    zeitKartenWert: (karten, minuten) => `${karten} alle ${dauerText(minuten)}`,
+    zeitKartenNaechster: (sek) => `Nächste Karte in ${uhrText(sek)}`,
+    zeitKartenIstBereit: 'Karte ist bereit: über seinem Kopf antippen',
+    zeitKartenAusAllen: 'Zufällig aus allen gewöhnlichen Karten, auch aus neuen',
     schliessen: 'Schließen',
   },
 

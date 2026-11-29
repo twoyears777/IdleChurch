@@ -10,13 +10,15 @@ import martha from './martha.js';
 import tim from './tim.js';
 import maria from './maria.js';
 import david from './david.js';
+import daniel from './daniel.js';
 
 // Mitarbeiter: je einer pro Ministry, kommen mit dem Bauen
 export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim];
 
 // Besondere Charaktere (ab 0.8.0-3): ohne eigenes Ministry, selten, nur aus der Eisentruhe (ab 0.9.0-7 auch selten aus dem Kollekten-Korb)
 // David (ab 0.9.0-6) steht im Charakter-Bereich unter dem ersten Ministry und bringt Segen nach Zeit.
-export const BESONDERE = [maria, david];
+// Daniel (ab 0.10.0-4) steht daneben und bringt gewöhnliche Karten nach Zeit.
+export const BESONDERE = [maria, david, daniel];
 
 // Alle Charakter-Karten (für Übersicht und Kartennummern)
 export const ALLE_CHARAKTERE = [...MITARBEITER, ...BESONDERE];

@@ -37,7 +37,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Deko in der Spielwelt (ab 0.9.0-10) | `deko/<name>.webp` – beliebiger Name, eingetragen in `design/deko.js` | frei; WebP/PNG mit Transparenz, ca. 3× so groß wie angezeigt |
 
 Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`, `kinderkirche`, `kirchenchor`, `jugendgottesdienst`
-Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`; seltene Charaktere: `maria`, `david` (König David, ab 0.9.0-6)
+Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`; seltene Charaktere: `maria`, `david` (König David, ab 0.9.0-6), `daniel` (Daniel, ab 0.10.0-4)
 
 ## Kartenrahmen (ab 0.5.0)
 Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, Typ, Effekt und Nummer schreibt das Spiel selbst darauf.
@@ -66,6 +66,7 @@ Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z
 Canva: Seite „Truhen 0.8.0“ (2 × 1000 × 800 nebeneinander: holz, korb) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs freigestellt `MAHcPOjLHsQ` (Truhe), `MAHcPHsiLnY` (Korb).
 ✅ `truhen/eisen.webp` (Eisentruhe, ab 0.8.0-4) aus Canva im selben Stil, Seite „Eisentruhe 0.8.0-4“ (1000 × 800) im selben Design; Media-ID freigestellt `MAHcPD-9SHY`.
 ✅ `mitarbeiter/david.webp` (König David, ab 0.9.0-6) aus Canva im Stil der anderen Figuren, Seite „König David 0.9.0-6“ (960 × 1200) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs `MAHcRTBttQY` (Original), `MAHcRQkNT9c` (freigestellt). Ab 0.9.0-8 aus dem PNG-Export in voller Auflösung (960 × 1200, transparent) auf 480 × 600 gebracht, gleicher Bildausschnitt wie vorher.
+✅ `mitarbeiter/daniel.webp` (Daniel, ab 0.10.0-4) aus Canva im Stil von König David (Aquarell mit feiner Tusche, Schriftrolle, kleiner Löwe): generiert mit David als Stil-Vorlage, Media-ID `MAHcR8nCXJ8`, Design „Daniel 0.10.0-4“ (`DAHcRxuJQ9I`), aus dem PNG-Export (1264 × 1264) freigestellt und auf 480 × 600 gebracht (Höhe wie David, Füße unten bündig).
 Fehlt eine Datei, zeigt das Spiel eine gezeichnete Truhe bzw. einen gezeichneten Korb (`design/aussehen.js` → `TRUHE_HOLZ`, `KORB`, `TRUHE_EISEN`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
 
 ## Kommt später

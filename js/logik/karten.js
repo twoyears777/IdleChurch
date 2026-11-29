@@ -96,18 +96,52 @@ export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random
   return gezogen;
 }
 
+// ---------- Gewöhnliche Karten aus allen (ab 0.10.0-4, Daniel) ----------
+// Alle gewöhnlichen Karten im Spiel, auch solche, die man noch nicht hat (Entscheidung Lukas).
+export function gewoehnlicheKarten() {
+  const gewoehnlich = (x) => (x.seltenheit || 'gewoehnlich') === 'gewoehnlich';
+  return [
+    ...MINISTRIES.filter(gewoehnlich).map((m) => ({ art: 'ministry', id: m.id })),
+    ...MITARBEITER.filter(gewoehnlich).map((ma) => ({ art: 'charakter', id: ma.id })),
+  ];
+}
+
+function hatKarte(zustand, k) {
+  const e = eintrag(zustand, k.art, k.id);
+  return !!e && (k.art !== 'ministry' || e.frei === true);
+}
+
+// n zufällige gewöhnliche Karten aus allen (gleich wahrscheinlich). Wie bei zufallsKarten kommen Karten
+// auf dem höchsten Level nur, wenn alle anderen auch oben sind (Vorschlag Claude).
+export function zufallsKartenAusAllen(zustand, n, zufall = Math.random) {
+  const alle = gewoehnlicheKarten();
+  const offen = alle.filter((k) => !hatKarte(zustand, k) || !kartenStand(zustand, k.art, k.id).hoechstes);
+  const topf = offen.length ? offen : alle;
+  const gezogen = [];
+  for (let i = 0; i < n && topf.length; i++) gezogen.push(topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))]);
+  return gezogen;
+}
+
 // Karten gutschreiben. Rückgabe zusammengefasst, in der Reihenfolge des ersten Auftauchens: [{ art, id, anzahl, neu }]
 // Die erste Karte eines besonderen Charakters schaltet ihn frei (Lv. 1, neu: true), weitere zählen fürs Level.
-export function kartenGeben(zustand, karten) {
+// freischalten (ab 0.10.0-4, Daniel): auch gewöhnliche Karten, die man noch nicht hat, werden mit der ersten Karte freigeschaltet.
+// Ohne freischalten gehen Karten noch nicht freigeschalteter Ministries ins Leere (vorher wurden sie still mitgezählt).
+export function kartenGeben(zustand, karten, { freischalten = false } = {}) {
   const summe = new Map();
   for (const k of karten) {
     let e = eintrag(zustand, k.art, k.id);
     let neu = false;
-    if (!e && istBesonders(k.art, k.id)) {
+    if (!e && (istBesonders(k.art, k.id) || (freischalten && k.art === 'charakter' && MITARBEITER.some((m) => m.id === k.id)))) {
       e = zustand.dauerhaft.mitarbeiter[k.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
       neu = true;
     } else if (!e) continue;
-    else e.anzahl = (e.anzahl || 0) + 1;
+    else if (k.art === 'ministry' && e.frei !== true) {
+      if (!freischalten) continue;
+      e.frei = true;
+      e.level = e.level || 1;
+      e.anzahl = e.anzahl || 0;
+      neu = true;
+    } else e.anzahl = (e.anzahl || 0) + 1;
     const schluessel = `${k.art}:${k.id}`;
     if (!summe.has(schluessel)) summe.set(schluessel, { art: k.art, id: k.id, anzahl: 0 });
     const z = summe.get(schluessel);

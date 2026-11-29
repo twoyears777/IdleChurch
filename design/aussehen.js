@@ -39,6 +39,7 @@ const MITARBEITER_FARBEN = {
   tim:    { bild: '🧑‍🎸', farbe: '#d4826f' },
   maria:  { bild: '🙏', farbe: '#5b74b8' }, // seltene Karte (ab 0.8.0-3)
   david:  { bild: '👑', farbe: '#c9a13b' }, // seltene Karte (ab 0.9.0-6), steht im Charakter-Bereich
+  daniel: { bild: '🦁', farbe: '#b9844a' }, // seltene Karte (ab 0.10.0-4), steht im Charakter-Bereich neben David
 };
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
@@ -160,7 +161,8 @@ export const SYMBOLE = {
   level: '⬆️',
   verbesserbar: '⬆️', // Abzeichen in der Karten-Übersicht: genug Karten fürs nächste Level
   tempo: '⚡',
-  uhr: '⏳', // Countdown über König David (ab 0.9.0-6)
+  uhr: '⏳', // Countdown über König David (ab 0.9.0-6) und Daniel (ab 0.10.0-4)
+  karte: '🃏', // eine Karte: Blase über Daniel und fliegende Karte zum Karten-Knopf (ab 0.10.0-4)
   auto: '⚙️',
   zurueck: '‹',
   schliessen: '✕', // Knopf oben rechts in Fenstern
@@ -182,6 +184,7 @@ export const ANIMATION = {
   segenZumKontoMs: 900,      // … und fliegt so lange zum Segen-Konto oben (ab 0.9.0, Animation „zum-konto“)
   segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht
   karteFlugNachBonusMs: 700,    // „+1 Karte“ nach „+1 Segen“ (ab 0.8.0)
+  karteZurLeisteMs: 900,        // Karte von Daniel fliegt so lange zum Karten-Knopf unten (ab 0.10.0-4, Animation „zum-konto“)
 };
 
 // Aufteilung der Karte (in px)

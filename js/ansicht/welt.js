@@ -10,7 +10,7 @@ import { DEKO } from '../../design/deko.js';
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
-import { zeitSegenRest, zeitSegenWert } from '../logik/zeitsegen.js';
+import { zeitSegenRest, zeitSegenWert, zeitListe } from '../logik/zeitsegen.js';
 import { zahl, setzen, esc } from './format.js';
 
 const RING = 2 * Math.PI * M.ringRadius;
@@ -175,7 +175,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
 
   // Seltene Charaktere ohne Ministry (ab 0.8.0-3, Maria) stehen am Weganfang neben dem Weg
   // (Entscheidung Lukas). Sie erscheinen, sobald man ihre Karte hat.
-  const amWeganfang = BESONDERE.filter((ma) => !ma.zeitSegen);
+  const amWeganfang = BESONDERE.filter((ma) => !zeitListe(ma));
   ansichten.besondere = amWeganfang.map((ma, i) => {
     const figur = el('button', 'figur figur-besonders', `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
@@ -188,7 +188,8 @@ export function weltBauen(container, welt, ministries, aktionen) {
   });
 
   // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, Wunsch Lukas): eigener Platz links vom Weg,
-  // in dem Charaktere wie König David stehen. Weitere Plätze sind schon vorgesehen (leere Sockel).
+  // in dem Charaktere wie König David stehen. Ab 0.10.0-4 steht Daniel daneben (bringt Karten statt Segen).
+  // Weitere Plätze sind schon vorgesehen (leere Sockel).
   const B = M.charakterBereich;
   const bereichLinks = breite * M.randAbstand;
   const bereichBreite = Math.max(B.platzBreite, breite / 2 - M.wegBreite / 2 - B.abstandZumWeg - bereichLinks);
@@ -197,7 +198,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
   bereich.style.bottom = (M.untenFrei + B.unten) + 'px';
   bereich.style.width = bereichBreite + 'px';
   bereich.style.height = B.hoehe + 'px';
-  const imBereich = BESONDERE.filter((ma) => ma.zeitSegen);
+  const imBereich = BESONDERE.filter((ma) => zeitListe(ma));
   const plaetze = Math.max(imBereich.length, Math.floor(bereichBreite / B.platzBreite));
   const rand = (bereichBreite - plaetze * B.platzBreite) / 2;
   for (let i = 0; i < plaetze; i++) {
@@ -213,9 +214,10 @@ export function weltBauen(container, welt, ministries, aktionen) {
     figur.setAttribute('aria-label', ma.name);
     figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
     const uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
-    const blase = el('button', 'zs-blase', `<span class="zs-symbol">${SYMBOLE.segen}</span><span class="zs-zahl"></span>`);
+    const karten = !ma.zeitSegen; // Daniel (ab 0.10.0-4): Karte statt Segen
+    const blase = el('button', 'zs-blase' + (karten ? ' zs-karten' : ''), `<span class="zs-symbol">${karten ? SYMBOLE.karte : SYMBOLE.segen}</span><span class="zs-zahl"></span>`);
     blase.hidden = true;
-    blase.addEventListener('click', () => aktionen.zeitSegenEinsammeln(ma, blase));
+    blase.addEventListener('click', () => (karten ? aktionen.zeitKartenEinsammeln(ma, blase) : aktionen.zeitSegenEinsammeln(ma, blase)));
     platz.append(figur, uhr, blase);
     platz.hidden = true;
     bereich.appendChild(platz);
@@ -254,9 +256,10 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     b.uhr.hidden = istBereit;
     b.blase.hidden = !istBereit;
     if (istBereit) {
-      const n = zeitSegenWert(b.ma, e.level).segen;
+      const w = zeitSegenWert(b.ma, e.level);
+      const n = w.segen ?? w.karten;
       setzen(b.zahl, T.zeitSegenBereit(n));
-      b.blase.setAttribute('aria-label', T.zeitSegenEinsammeln(b.ma.name, n));
+      b.blase.setAttribute('aria-label', w.segen ? T.zeitSegenEinsammeln(b.ma.name, n) : T.zeitKartenEinsammeln(b.ma.name, n));
     } else setzen(b.uhrZeit, T.zeitSegenUhr(rest));
   }
   for (const m of ministries) {
@@ -328,7 +331,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     setzen(a.max.unten, n > 0 ? T.maxAnzahl(n) : T.nichtsKaufbar);
     a.max.disabled = n <= 0;
 
-    // Automatisieren (ab 0.10.0-3): Knopf immer sichtbar, solange das Ministry nicht automatisiert ist;
+    // Automatisieren (ab 0.10.0-4): Knopf immer sichtbar, solange das Ministry nicht automatisiert ist;
     // grau, solange es nicht geht (zu wenig Spenden oder kein Mitarbeiter)
     a.auto.hidden = l.automatisch;
     a.auto.disabled = !kannAutomatisieren(zustand, m);

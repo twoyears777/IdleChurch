@@ -140,7 +140,7 @@ button.waehrung:active { transform: translateY(2px); }
 .kauf-knopf:disabled { background: var(--aus); color: var(--aus-text); }
 .kauf-knopf.bauen { min-width: 108px; }
 .kauf-knopf.auto { background: var(--gruen); animation: huepfen 1s ease-in-out infinite; }
-/* Ab 0.10.0-3 immer sichtbar: grau und ruhig, solange das Geld nicht reicht */
+/* Ab 0.10.0-4 immer sichtbar: grau und ruhig, solange das Geld nicht reicht */
 .kauf-knopf.auto:disabled { background: var(--aus); animation: none; }
 
 .ministry.gesperrt .gebaeude-svg { filter: saturate(.25); }
@@ -789,6 +789,10 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   30%  { opacity: 1; transform: translate(-50%, calc(-50% - 32px)) scale(1.1); }
   100% { opacity: .9; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.55); }
 }
+/* Karte von Daniel fliegt zum Karten-Knopf unten (ab 0.10.0-4). Dauer: ANIMATION.karteZurLeisteMs */
+.karten-flieger { color: var(--karten-flug); }
+.karten-flieger .sf-symbol { filter: drop-shadow(0 0 6px var(--karten-flug)); }
+[data-leiste="karten"].puls { animation: konto-puls .45s ease-out; }
 /* Segen-Konto pulsiert kurz, wenn der Segen ankommt */
 .waehrung.segen.puls { animation: konto-puls .45s ease-out; }
 @keyframes konto-puls { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -892,6 +896,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   animation: zs-schweben 1.6s ease-in-out infinite;
 }
 .zs-blase .zs-symbol { font-size: 18px; filter: drop-shadow(0 0 4px var(--segen)); }
+.zs-blase.zs-karten .zs-symbol { filter: drop-shadow(0 0 4px var(--karten-flug)); } /* Daniel (ab 0.10.0-4) */
 .zs-blase:active { transform: translateX(-50%) scale(.92); }
 @keyframes zs-schweben {
   0%, 100% { transform: translate(-50%, 0); }

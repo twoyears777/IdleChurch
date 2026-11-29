@@ -1,18 +1,29 @@
-// LOGIK: Segen nach Zeit (ab 0.9.0-6, König David).
-// Charaktere mit `zeitSegen` (js/inhalte/mitarbeiter/*.js) bringen alle x Minuten Segen.
+// LOGIK: Segen nach Zeit (ab 0.9.0-6, König David) und Karten nach Zeit (ab 0.10.0-4, Daniel).
+// Charaktere mit `zeitSegen` (js/inhalte/mitarbeiter/*.js) bringen alle x Minuten Segen,
+// Charaktere mit `zeitKarten` alle x Minuten gewöhnliche Karten (zufällig aus allen, auch noch nicht freigeschaltete).
 // Ist die Zeit um, wartet der Segen, bis er eingesammelt wird (er stapelt sich nicht), dann beginnt
 // ein neuer Countdown. Die Zeit läuft in echter Zeit, also auch, wenn die App zu ist.
-// dauerhaft.zeitSegen[id] = Zeitpunkt (ms), an dem der laufende Countdown begonnen hat.
+// Ist die Zeit um, wartet die Belohnung ebenso (Entscheidung Lukas für Daniel: wie bei David).
+// dauerhaft.zeitSegen[id] = Zeitpunkt (ms), an dem der laufende Countdown begonnen hat (für beide Arten).
 // Kein HTML, keine Texte, keine Farben.
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
+import { kartenGeben, zufallsKartenAusAllen } from './karten.js';
 
-export const ZEIT_SEGEN_CHARAKTERE = BESONDERE.filter((c) => Array.isArray(c.zeitSegen) && c.zeitSegen.length);
+// Liste der Werte pro Level: zeitSegen (Segen) oder zeitKarten (Karten)
+export function zeitListe(ma) {
+  const l = ma?.zeitSegen || ma?.zeitKarten;
+  return Array.isArray(l) && l.length ? l : null;
+}
 
-// Werte eines Levels: { segen, sek }. Level außerhalb der Liste: erstes bzw. letztes Level.
+// Alle Charaktere mit Belohnung nach Zeit (stehen im Charakter-Bereich): David, Daniel …
+export const ZEIT_SEGEN_CHARAKTERE = BESONDERE.filter((c) => zeitListe(c));
+export const ZEIT_KARTEN_CHARAKTERE = ZEIT_SEGEN_CHARAKTERE.filter((c) => !c.zeitSegen);
+
+// Werte eines Levels: { segen, sek } bzw. { karten, sek }. Level außerhalb der Liste: erstes bzw. letztes Level.
 export function zeitSegenWert(ma, level) {
-  const liste = ma.zeitSegen;
+  const liste = zeitListe(ma);
   const e = liste[Math.min(Math.max((level || 1) - 1, 0), liste.length - 1)];
-  return { segen: e.segen, sek: e.minuten * 60 };
+  return ma.zeitSegen ? { segen: e.segen, sek: e.minuten * 60 } : { karten: e.karten, sek: e.minuten * 60 };
 }
 
 function level(zustand, ma) {
@@ -48,11 +59,20 @@ export function zeitSegenBereit(zustand, ma, jetzt) {
   return zeitSegenRest(zustand, ma, jetzt) === 0;
 }
 
-// Einsammeln. Rückgabe: Anzahl Segen (0, wenn noch nicht bereit).
+// Einsammeln. Rückgabe: Anzahl Segen (0, wenn noch nicht bereit oder kein Segen-Charakter).
 export function zeitSegenAbholen(zustand, ma, jetzt) {
-  if (!zeitSegenBereit(zustand, ma, jetzt)) return 0;
+  if (!ma.zeitSegen || !zeitSegenBereit(zustand, ma, jetzt)) return 0;
   const { segen } = zeitSegenWert(ma, level(zustand, ma));
   zustand.dauerhaft.segen += segen;
   zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
   return segen;
+}
+
+// Karten einsammeln (ab 0.10.0-4, Daniel). Rückgabe wie kartenGeben: [{ art, id, anzahl, neu }],
+// leer, wenn noch nicht bereit. Noch nicht freigeschaltete Karten werden mit der ersten Karte freigeschaltet.
+export function zeitKartenAbholen(zustand, ma, jetzt, zufall = Math.random) {
+  if (!ma.zeitKarten || !zeitSegenBereit(zustand, ma, jetzt)) return [];
+  const { karten } = zeitSegenWert(ma, level(zustand, ma));
+  zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
+  return kartenGeben(zustand, zufallsKartenAusAllen(zustand, karten, zufall), { freischalten: true });
 }

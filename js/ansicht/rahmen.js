@@ -101,3 +101,28 @@ export function segenZumKonto(r, zustand, von, betrag) {
     }, ANIMATION.segenZumKontoMs);
   }, ANIMATION.segenFlugNachBonusMs);
 }
+
+// Karte von Daniel fliegt zum Karten-Knopf unten in der Leiste (ab 0.10.0-4, Wunsch Lukas: Animation wie beim Segen).
+// Spiellogik unverändert: die Karten sind schon gutgeschrieben, der Knopf pulsiert beim Ankommen.
+export function karteZurLeiste(r, von, anzahl) {
+  if (!(anzahl > 0)) return;
+  const ziel = r.kartenKnopf.getBoundingClientRect();
+  const start = von ? von.getBoundingClientRect() : ziel;
+  const x = start.left + start.width / 2;
+  const y = Math.min(Math.max(start.top, 0), window.innerHeight);
+  const f = document.createElement('div');
+  f.className = 'segen-flieger karten-flieger';
+  f.innerHTML = `<span class="sf-symbol">${SYMBOLE.karte}</span><span class="sf-zahl">+${esc(zahl(anzahl))}</span>`;
+  f.style.setProperty('--x', x + 'px');
+  f.style.setProperty('--y', y + 'px');
+  f.style.setProperty('--dx', (ziel.left + ziel.width / 2 - x) + 'px');
+  f.style.setProperty('--dy', (ziel.top + ziel.height / 2 - y) + 'px');
+  f.style.setProperty('--dauer', ANIMATION.karteZurLeisteMs + 'ms');
+  document.body.appendChild(f);
+  setTimeout(() => {
+    f.remove();
+    r.kartenKnopf.classList.remove('puls');
+    void r.kartenKnopf.offsetWidth; // Animation neu starten
+    r.kartenKnopf.classList.add('puls');
+  }, ANIMATION.karteZurLeisteMs);
+}

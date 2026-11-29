@@ -396,7 +396,8 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.geschwindigkeit && bringt.geschwindigkeit !== 1) teile.push(L.geschwindigkeit(faktor(bringt.geschwindigkeit)));
   if (bringt.alle) teile.push(L.alle(faktor(bringt.alle)));
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
-  const symbol = bringt.zeitSegen ? SYMBOLE.segen : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
+  const symbol = bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}"><span class="z-symbol">${symbol}</span>
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -476,6 +477,18 @@ function besondersHtml(ma, zustand) {
     const rest = zeitSegenRest(zustand, ma, Date.now());
     if (rest !== null) {
       extra = `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${SYMBOLE.segen} ${esc(rest === 0 ? T.zeitSegenIstBereit : T.zeitSegenNaechster(rest))}</p>`;
+    }
+  } else if (ma.zeitKarten) {
+    // Karten nach Zeit (ab 0.10.0-4, Daniel)
+    const w = (lv) => ma.zeitKarten[Math.min(lv, ma.zeitKarten.length) - 1];
+    const jetzt = w(level);
+    effekte = effekt(SYMBOLE.karte, T.zeitKartenWirkung, '', esc(T.zeitKartenWert(jetzt.karten, jetzt.minuten)));
+    typ = `<b class="alle-schild">${esc(T.kartenBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { zeitKarten: w(level + 1), woher } : null;
+    const rest = zeitSegenRest(zustand, ma, Date.now());
+    extra = `<p class="zeit-segen-stand">${esc(T.zeitKartenAusAllen)}</p>`;
+    if (rest !== null) {
+      extra += `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${SYMBOLE.karte} ${esc(rest === 0 ? T.zeitKartenIstBereit : T.zeitKartenNaechster(rest))}</p>`;
     }
   } else {
     const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
