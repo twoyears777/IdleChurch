@@ -81,13 +81,14 @@ test('Eisentruhe ohne Glück: nur gewöhnliche Karten', () => {
   assert.ok(karten.every((k) => k.id !== 'maria'));
 });
 
-test('Maria auf höchstem Level: keine seltene Karte mehr, stattdessen gewöhnliche', () => {
+test('Alle seltenen Karten auf höchstem Level: keine seltene Karte mehr, stattdessen gewöhnliche', () => {
   const z = neu();
-  z.dauerhaft.mitarbeiter.maria = { level: REGELN.mitarbeiterMaxLevel, anzahl: 0 };
+  // ab 0.9.0-6 gibt es zwei seltene Karten (Maria, König David)
+  for (const b of BESONDERE) z.dauerhaft.mitarbeiter[b.id] = { level: REGELN.mitarbeiterMaxLevel, anzahl: 0 };
   assert.equal(selteneKarte(z, () => 0), null);
   const karten = truhenKarten(z, 5, 1, () => 0);
   assert.equal(karten.length, 5);
-  assert.ok(karten.every((k) => k.id !== 'maria'));
+  assert.ok(karten.every((k) => !BESONDERE.some((b) => b.id === k.id)));
 });
 
 test('Maria wirkt auf alle Ministries (Einsammeln, Spenden pro Sekunde, Spenden in Truhen)', () => {

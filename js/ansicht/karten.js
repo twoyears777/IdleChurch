@@ -16,6 +16,7 @@ import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, g
 import { ertrag, ertragSek, gesamtFaktor, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
   kannPrestige, prestigeSchwelle, prestigeSegen } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
+import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 
@@ -405,7 +406,8 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.ertrag && bringt.ertrag !== 1) teile.push(L.ertrag(faktor(bringt.ertrag)));
   if (bringt.geschwindigkeit && bringt.geschwindigkeit !== 1) teile.push(L.geschwindigkeit(faktor(bringt.geschwindigkeit)));
   if (bringt.alle) teile.push(L.alle(faktor(bringt.alle)));
-  const symbol = (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
+  const symbol = bringt.zeitSegen ? SYMBOLE.segen : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}"><span class="z-symbol">${symbol}</span>
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -485,21 +487,38 @@ function besondersHtml(ma, zustand) {
   const T = TEXTE.charakter;
   const stufe = ma.seltenheit || 'gewoehnlich';
   const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
-  const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
-  const bringt = level < REGELN.mitarbeiterMaxLevel
-    ? { alle: alleMinistriesFaktor(ma.alleMinistries, level + 1), woher: TEXTE.level.kartenWoherSelten(ma.name) } : null;
+  const woher = TEXTE.level.kartenWoherSelten(ma.name);
+  let effekte, typ, bringt, extra = '';
+  if (ma.zeitSegen) {
+    // Segen nach Zeit (ab 0.9.0-6, König David)
+    const w = (lv) => ma.zeitSegen[Math.min(lv, ma.zeitSegen.length) - 1];
+    const jetzt = w(level);
+    effekte = effekt(SYMBOLE.segen, T.zeitSegenWirkung, '', esc(T.zeitSegenWert(jetzt.segen, jetzt.minuten)));
+    typ = `<b class="alle-schild">${esc(T.segenBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { zeitSegen: w(level + 1), woher } : null;
+    const rest = zeitSegenRest(zustand, ma, Date.now());
+    if (rest !== null) {
+      extra = `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${SYMBOLE.segen} ${esc(rest === 0 ? T.zeitSegenIstBereit : T.zeitSegenNaechster(rest))}</p>`;
+    }
+  } else {
+    const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
+    effekte = effekt(SYMBOLE.ertrag, T.alleWirkung, '', esc(T.faktor(faktor(jetzt))));
+    typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { alle: alleMinistriesFaktor(ma.alleMinistries, level + 1), woher } : null;
+  }
   const stand = kartenStand(zustand, 'charakter', ma.id);
   const mitRahmen = !!kartenRahmen('charakter', stufe);
   const karte = tcgKarte({
     art: TEXTE.tcg.mitarbeiter, klasse: 'tcg-charakter', name: ma.name, level,
     bildHtml: mitRahmen ? kartenBildCharakter(ma.id, null, stufe) : `<span class="tcg-emoji">${mitarbeiterAussehen(ma.id).bild}</span>`,
-    typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`,
-    effekte: effekt(SYMBOLE.ertrag, T.alleWirkung, '', esc(T.faktor(faktor(jetzt)))),
+    typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${typ}`,
+    effekte,
     nr: ALLE_CHARAKTERE.findIndex((x) => x.id === ma.id) + 1, gesamt: ALLE_CHARAKTERE.length, seltenheit: ma.seltenheit,
     rahmenArt: 'charakter',
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
+    ${extra}
     ${kartenLeiste(stand)}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelZeile(level + 1, bringt, stand)}`;
 }

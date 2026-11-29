@@ -38,6 +38,7 @@ const MITARBEITER_FARBEN = {
   martha: { bild: '👩‍🦳', farbe: '#9fb47e' },
   tim:    { bild: '🧑‍🎸', farbe: '#d4826f' },
   maria:  { bild: '🙏', farbe: '#5b74b8' }, // seltene Karte (ab 0.8.0-3)
+  david:  { bild: '👑', farbe: '#c9a13b' }, // seltene Karte (ab 0.9.0-6), steht im Charakter-Bereich
 };
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
@@ -163,6 +164,7 @@ export const SYMBOLE = {
   level: '⬆️',
   verbesserbar: '⬆️', // Abzeichen in der Karten-Übersicht: genug Karten fürs nächste Level
   tempo: '⚡',
+  uhr: '⏳', // Countdown über König David (ab 0.9.0-6)
   auto: '⚙️',
   zurueck: '‹',
   schliessen: '✕', // Knopf oben rechts in Fenstern
@@ -203,7 +205,14 @@ export const KARTE_MASSE = {
   wegKachel: 160,         // Größe einer Weg-Kachel (Textur) in px
   grasAbstand: 95,        // Abstand der Grasbüschel am Wegrand
   // Seltene Charaktere am Weganfang (ab 0.8.0-3, Maria; Platz Entscheidung Lukas): Platz unter dem untersten Ministry
-  weganfangFrei: 150,
+  weganfangFrei: 195,     // 0.9.0-6: von 150 auf 195, damit der Charakter-Bereich mit Uhr und Segen-Blase Platz hat
+  // Charakter-Bereich unter dem ersten Ministry, links vom Weg (ab 0.9.0-6, König David; Wunsch Lukas)
+  charakterBereich: {
+    unten: 0,            // Abstand über untenFrei (px)
+    hoehe: 160,          // Höhe des Bereichs (px)
+    abstandZumWeg: 14,   // Abstand zum Wegrand (px)
+    platzBreite: 66,     // Breite eines Platzes für eine Figur (px); so viele Plätze, wie in die Breite passen
+  },
   besondereAbstand: 26,   // Abstand der Figur vom Wegrand (px)
   besondereNebeneinander: 70, // Abstand mehrerer seltener Figuren nebeneinander (px)
   besondereUnten: 12,     // Höhe der Figur über dem unteren Rand (px)

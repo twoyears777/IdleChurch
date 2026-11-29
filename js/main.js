@@ -12,6 +12,7 @@ import { rahmenBauen, rahmenAktualisieren, segenZumKonto } from './ansicht/rahme
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
+import { zeitSegenPruefen, zeitSegenAbholen } from './logik/zeitsegen.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION } from '../design/aussehen.js';
@@ -78,10 +79,16 @@ const aktionen = {
   },
   spendenOeffnen() { spendenOeffnen(ebene, zustand, aktionen); },
   charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
+  // König David (ab 0.9.0-6): Segen über dem Kopf antippen → fliegt zum Konto, neuer Countdown
+  zeitSegenEinsammeln(ma, von) {
+    const segen = zeitSegenAbholen(zustand, ma, Date.now());
+    if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+  },
   karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
   mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } },
 };
 
+zeitSegenPruefen(zustand, Date.now()); // ab 0.9.0-6
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
@@ -156,7 +163,11 @@ function schritt(jetzt) {
   anzeigen();
 
   seitKarte += dt;
-  if (seitKarte > 0.25) { seitKarte = 0; kartenAktualisieren(zustand); erfolgePruefen(); }
+  if (seitKarte > 0.25) {
+    seitKarte = 0;
+    if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
+    kartenAktualisieren(zustand); erfolgePruefen();
+  }
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
 }

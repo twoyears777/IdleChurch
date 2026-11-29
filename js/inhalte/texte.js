@@ -1,6 +1,18 @@
 // INHALT: alle Texte, die im Spiel sichtbar sind.
 // Nur hier Texte ändern, nirgends sonst.
 
+// Dauer in Minuten als Text, z. B. 180 → „3 h“, 160 → „2 h 40 min“, 45 → „45 min“ (ab 0.9.0-6)
+const dauerText = (minuten) => {
+  const h = Math.floor(minuten / 60), m = Math.round(minuten % 60);
+  return h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`;
+};
+// Countdown-Uhr über König David (ab 0.9.0-6): ab 1 h „2:41 h“, darunter „41:05“
+const uhrText = (sek) => {
+  const s = Math.max(0, Math.ceil(sek));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')} h` : `${m}:${String(r).padStart(2, '0')}`;
+};
+
 export const TEXTE = {
   waehrung: {
     spenden: 'Spenden',
@@ -28,6 +40,10 @@ export const TEXTE = {
     einsammeln: 'Einsammeln!',
     auto: 'AUTO',
     figurLevel: (n) => `Lvl ${n}`,
+    // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, König David)
+    zeitSegenUhr: uhrText,
+    zeitSegenBereit: (n) => `+${n}`, // Zahl in der Segen-Blase über dem Kopf
+    zeitSegenEinsammeln: (name, n) => `${n} Segen von ${name} einsammeln`, // für Vorlese-Hilfen
   },
 
   flug: {
@@ -64,6 +80,7 @@ export const TEXTE = {
     // Seltene Karten (ab 0.8.0-3, z. B. Maria)
     alle: (x) => `Spenden aller Ministries ×${x}`,
     kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Eisentruhe`,
+    zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
   },
 
   charakter: {
@@ -77,6 +94,12 @@ export const TEXTE = {
     // Besondere Charaktere ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria)
     alleMinistries: 'alle Ministries',
     alleWirkung: 'Spenden aller Ministries',
+    // Segen nach Zeit (ab 0.9.0-6, König David)
+    segenBringer: 'bringt Segen',
+    zeitSegenWirkung: 'Segen',
+    zeitSegenWert: (segen, minuten) => `${segen} alle ${dauerText(minuten)}`,
+    zeitSegenNaechster: (sek) => `Nächster Segen in ${uhrText(sek)}`,
+    zeitSegenIstBereit: 'Segen ist bereit: über seinem Kopf antippen',
     schliessen: 'Schließen',
   },
 

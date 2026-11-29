@@ -40,7 +40,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Deko: Blume | `deko/blume.png` | 150 × 150 |
 
 Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`, `kinderkirche`, `kirchenchor`, `jugendgottesdienst`
-Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`
+Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`; seltene Charaktere: `maria`, `david` (König David, ab 0.9.0-6)
 
 ## Kartenrahmen (ab 0.5.0)
 Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, Typ, Effekt und Nummer schreibt das Spiel selbst darauf.
@@ -68,6 +68,7 @@ Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z
 ✅ `truhen/holz.webp` (Holztruhe) und `truhen/korb.webp` (Kollekten-Korb, ab 0.8.0-2) aus Canva (0.8.0-3).
 Canva: Seite „Truhen 0.8.0“ (2 × 1000 × 800 nebeneinander: holz, korb) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs freigestellt `MAHcPOjLHsQ` (Truhe), `MAHcPHsiLnY` (Korb).
 ✅ `truhen/eisen.webp` (Eisentruhe, ab 0.8.0-4) aus Canva im selben Stil, Seite „Eisentruhe 0.8.0-4“ (1000 × 800) im selben Design; Media-ID freigestellt `MAHcPD-9SHY`.
+✅ `mitarbeiter/david.webp` (König David, ab 0.9.0-6) aus Canva im Stil der anderen Figuren, Seite „König David 0.9.0-6“ (960 × 1200) im Design „Idle Church – Ministry-Gebäude (Export)“; Media-IDs `MAHcRTBttQY` (Original), `MAHcRQkNT9c` (freigestellt). Ins Spiel aus der 480-px-Vorschau übernommen (Download aus Canva ist aus der Sitzung gesperrt); für volle Auflösung die Seite als PNG mit transparentem Hintergrund exportieren und auf 480 × 600 bringen.
 Fehlt eine Datei, zeigt das Spiel eine gezeichnete Truhe bzw. einen gezeichneten Korb (`design/aussehen.js` → `TRUHE_HOLZ`, `KORB`, `TRUHE_EISEN`). Weitere Truhen (Eisen, Silber …) einfach mit ihrer id ablegen.
 
 ## Kommt später

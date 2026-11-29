@@ -8,6 +8,7 @@ import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
+import { zeitSegenRest, zeitSegenWert } from '../logik/zeitsegen.js';
 import { zahl, setzen, esc } from './format.js';
 
 const RING = 2 * Math.PI * M.ringRadius;
@@ -170,7 +171,8 @@ export function weltBauen(container, welt, ministries, aktionen) {
 
   // Seltene Charaktere ohne Ministry (ab 0.8.0-3, Maria) stehen am Weganfang neben dem Weg
   // (Entscheidung Lukas). Sie erscheinen, sobald man ihre Karte hat.
-  ansichten.besondere = BESONDERE.map((ma, i) => {
+  const amWeganfang = BESONDERE.filter((ma) => !ma.zeitSegen);
+  ansichten.besondere = amWeganfang.map((ma, i) => {
     const figur = el('button', 'figur figur-besonders', `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
     figur.style.left = (breite / 2 + M.wegBreite / 2 + M.besondereAbstand + i * M.besondereNebeneinander) + 'px';
@@ -180,6 +182,42 @@ export function weltBauen(container, welt, ministries, aktionen) {
     container.appendChild(figur);
     return { ma, figur, figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
   });
+
+  // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, Wunsch Lukas): eigener Platz links vom Weg,
+  // in dem Charaktere wie König David stehen. Weitere Plätze sind schon vorgesehen (leere Sockel).
+  const B = M.charakterBereich;
+  const bereichLinks = breite * M.randAbstand;
+  const bereichBreite = Math.max(B.platzBreite, breite / 2 - M.wegBreite / 2 - B.abstandZumWeg - bereichLinks);
+  const bereich = el('div', 'charakter-bereich');
+  bereich.style.left = bereichLinks + 'px';
+  bereich.style.bottom = (M.untenFrei + B.unten) + 'px';
+  bereich.style.width = bereichBreite + 'px';
+  bereich.style.height = B.hoehe + 'px';
+  const imBereich = BESONDERE.filter((ma) => ma.zeitSegen);
+  const plaetze = Math.max(imBereich.length, Math.floor(bereichBreite / B.platzBreite));
+  const rand = (bereichBreite - plaetze * B.platzBreite) / 2;
+  for (let i = 0; i < plaetze; i++) {
+    const sockel = el('span', 'cb-sockel');
+    sockel.style.left = (rand + i * B.platzBreite + B.platzBreite / 2) + 'px';
+    bereich.appendChild(sockel);
+  }
+  ansichten.bereich = imBereich.map((ma, i) => {
+    const platz = el('div', 'cb-platz');
+    platz.style.left = (rand + i * B.platzBreite) + 'px';
+    platz.style.width = B.platzBreite + 'px';
+    const figur = el('button', 'figur figur-besonders', `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
+    figur.setAttribute('aria-label', ma.name);
+    figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
+    const uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
+    const blase = el('button', 'zs-blase', `<span class="zs-symbol">${SYMBOLE.segen}</span><span class="zs-zahl"></span>`);
+    blase.hidden = true;
+    blase.addEventListener('click', () => aktionen.zeitSegenEinsammeln(ma, blase));
+    platz.append(figur, uhr, blase);
+    platz.hidden = true;
+    bereich.appendChild(platz);
+    return { ma, platz, figur, uhr, uhrZeit: uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
+  });
+  container.appendChild(bereich);
 
   welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
   return ansichten;
@@ -195,6 +233,27 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       setzen(b.figurLevel, T.figurLevel(e.level));
       b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
     }
+  }
+  // Charakter-Bereich (ab 0.9.0-6): Uhr über dem Kopf, bei 0 die Segen-Blase zum Antippen
+  const jetztMs = Date.now();
+  for (const b of ansichten.bereich || []) {
+    const e = zustand.dauerhaft.mitarbeiter[b.ma.id];
+    b.platz.hidden = !e;
+    if (!e) continue;
+    if (b.levelVorher !== e.level) {
+      b.levelVorher = e.level;
+      setzen(b.figurLevel, T.figurLevel(e.level));
+      b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
+    }
+    const rest = zeitSegenRest(zustand, b.ma, jetztMs);
+    const istBereit = rest === 0;
+    b.uhr.hidden = istBereit;
+    b.blase.hidden = !istBereit;
+    if (istBereit) {
+      const n = zeitSegenWert(b.ma, e.level).segen;
+      setzen(b.zahl, T.zeitSegenBereit(n));
+      b.blase.setAttribute('aria-label', T.zeitSegenEinsammeln(b.ma.name, n));
+    } else setzen(b.uhrZeit, T.zeitSegenUhr(rest));
   }
   for (const m of ministries) {
     const a = ansichten.get(m.id);

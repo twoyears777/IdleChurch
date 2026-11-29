@@ -851,3 +851,47 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 @media (prefers-reduced-motion: reduce) {
   .selten-selten .tcg-bild::after, .selten-selten .sk-bild::after, .figur-schein { animation: none; }
 }
+
+/* ---------- Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, König David) ----------
+   Sandiger Platz links vom Weg mit Sockeln für mehrere Figuren (weitere Charaktere kommen später).
+   Über der Figur eine kleine Uhr; ist die Zeit um, eine hüpfende Segen-Blase zum Antippen.
+   Maße in design/aussehen.js → KARTE_MASSE.charakterBereich. */
+.charakter-bereich {
+  position: absolute; z-index: 2; border-radius: 46% 54% 40% 60% / 34% 30% 70% 66%;
+  background: radial-gradient(ellipse at 50% 70%, var(--bereich-boden), transparent 75%);
+  border: 2px dashed var(--bereich-rand);
+}
+.cb-sockel {
+  position: absolute; bottom: 10px; width: 50px; height: 14px; transform: translateX(-50%);
+  border-radius: 50%; background: var(--bereich-sockel);
+}
+.cb-platz { position: absolute; bottom: 14px; height: calc(100% - 14px); }
+.cb-platz[hidden] { display: none; }
+.cb-platz .figur { left: 50%; transform: translateX(-50%); bottom: 0; }
+.cb-platz .figur:active { transform: translateX(-50%) scale(.95); }
+.zs-uhr {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--figur-hoehe) + 22px);
+  white-space: nowrap; font-weight: var(--gewicht); font-size: 11px; line-height: 1;
+  padding: 3px 6px 3px 5px; border-radius: 999px; color: var(--weiss); background: var(--uhr-hg);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.zs-uhr .zs-uhr-symbol { margin-right: 3px; font-size: 10px; }
+.zs-uhr[hidden], .zs-blase[hidden] { display: none; }
+.zs-blase {
+  position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 21px); z-index: 4;
+  display: flex; align-items: center; gap: 1px; padding: 4px 9px 4px 6px; border-radius: 999px;
+  border: var(--linie-duenn) solid var(--rand); background: var(--weiss); color: var(--rand);
+  font-weight: var(--gewicht); font-size: 14px; line-height: 1;
+  box-shadow: 0 2px 0 var(--rand), 0 0 12px 3px var(--segen);
+  animation: zs-schweben 1.6s ease-in-out infinite;
+}
+.zs-blase .zs-symbol { font-size: 18px; filter: drop-shadow(0 0 4px var(--segen)); }
+.zs-blase:active { transform: translateX(-50%) scale(.92); }
+@keyframes zs-schweben {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -6px); }
+}
+@media (prefers-reduced-motion: reduce) { .zs-blase { animation: none; transform: translateX(-50%); } }
+/* Charakter-Karte: Stand des Countdowns unter der Karte */
+.zeit-segen-stand { margin: 6px 2px; font-size: 13px; font-weight: 700; color: var(--leise); text-align: center; }
+.zeit-segen-stand.bereit { color: var(--rand); }
