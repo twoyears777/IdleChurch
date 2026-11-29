@@ -1373,3 +1373,10 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .mit-rahmen.tcg-ministry .tt-zeile { padding: .55cqw 0; }
 .mit-rahmen.tcg-ministry .tt-name { font-size: 3.3cqw; }
 .mit-rahmen.tcg-ministry .tt-wert { font-size: 3.8cqw; }
+
+/* ===== ab 0.18.1 ===== */
+/* Größere Tippfläche für die fertige Münze im Ring (Lukas: verfehlt sie manchmal); unsichtbar, deckt die ganze sichtbare Münze ab */
+.ring.bereit { z-index: 3; } /* liegt dann über der Ertrag-Pille daneben, die nicht antippbar ist */
+.ring.bereit::after {
+  content: ''; position: absolute; inset: calc(-1 * var(--muenze-tippflaeche)); border-radius: 50%;
+}
