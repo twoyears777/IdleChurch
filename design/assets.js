@@ -14,7 +14,7 @@ export const ASSETS = {
   // Symbole (ab 0.10.0-5): ersetzen das Emoji überall, wo sie angezeigt werden
   symbole: {
     segen: 'assets/ui/segen.webp', // goldener Tropfen (Canva, Aquarell)
-    spenden: 'assets/ui/spenden.webp', // ab 0.11.0-2: Münze mit Kreuz (Canva, Aquarell)
+    spenden: 'assets/ui/spenden.webp', // ab 0.11.0-2 Münze mit Kreuz; ab 0.18.1 im Stil des Tempo-Knopfs (Canva, dicke Kontur)
     prestige: 'assets/ui/prestige.webp', // ab 0.11.0-2: Krone mit Kreuz (Canva, Aquarell)
     rangliste: 'assets/ui/rangliste.webp', // ab 0.14.0: Medaille (Canva, Menü-Stil), Rangliste-Knopf oben
     // ab 0.14.0 (Canva, Menü-Stil): ersetzen die übrigen Emojis
