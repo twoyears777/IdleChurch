@@ -55,7 +55,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
   tempo.addEventListener('click', aktionen.tempoStarten);
   document.body.appendChild(tempo);
-  // Quest mit Quest-Truhe (ab 0.19.0): unten links über der Leiste, neben dem Tempo-Knopf
+  // Quest mit Quest-Truhe (ab 0.19.0; ab 0.19.1 oben in der Mitte unter der Kopfzeile)
   const quest = document.createElement('button');
   quest.className = 'quest';
   quest.innerHTML = `<span class="quest-symbol"></span>

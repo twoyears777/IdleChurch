@@ -246,7 +246,7 @@ export const ANIMATION = {
 export const KARTE_MASSE = {
   platzProMinistry: 270,  // senkrechter Abstand der Ministries (0.7.0: von 330 enger zusammen, Wunsch Lukas)
   obenFrei: 150,
-  untenFrei: 104,        // ab 0.19.0 Platz für die Quest über der Leiste (vorher 30)
+  untenFrei: 30,         // ab 0.19.1 wieder 30 (Quest steht jetzt oben)
   randAbstand: 0.04,     // Abstand der Gebäude vom Rand (Anteil der Breite)
   halbeBreite: 100,      // Abstand der Block-Mitte vom Rand (px), Platz für drei Knöpfe
   wegBreite: 59,          // ab 0.9.0-12: Innen 52 + Kontur 3,5 px je Seite (vorher 64)

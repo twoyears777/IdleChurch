@@ -1385,39 +1385,41 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
    Unten links über der Leiste, neben dem Tempo-Knopf. Menü-Stil: dunkles Holz-Panel, dicke Kontur, harter Schatten.
    Symbol im hellen Kreis, Titel weiß mit Kontur, mint Balken „x/y“, rechts die Holztruhe. Geschafft: Truhe wackelt. */
 .quest {
-  position: fixed; z-index: 9; left: var(--tempo-abstand);
-  right: calc(var(--tempo-groesse) + 2 * var(--tempo-abstand));
-  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--tempo-abstand));
-  height: var(--quest-hoehe); padding: 6px 54px 6px 6px; margin: 0;
-  display: flex; align-items: center; gap: 8px; text-align: left; color: var(--menue-text);
-  background: var(--quest-panel); border: 3px solid var(--menue-kontur); border-radius: 16px;
+  /* ab 0.19.1 (Lukas): oben in der Mitte unter der Kopfzeile, deutlich schmaler */
+  position: fixed; z-index: 9; left: 50%; transform: translateX(-50%);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-abstand));
+  width: var(--quest-breite); max-width: calc(100% - 2 * var(--quest-abstand));
+  height: var(--quest-hoehe); padding: 5px 52px 5px 5px; margin: 0;
+  display: flex; align-items: center; gap: 6px; text-align: left; color: var(--menue-text);
+  background: var(--quest-panel); border: 3px solid var(--menue-kontur); border-radius: 14px;
   box-shadow: 0 4px 0 var(--menue-kontur); -webkit-tap-highlight-color: transparent; font: inherit;
 }
 .quest:disabled { opacity: 1; cursor: default; }
-.quest.fertig:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+.quest.fertig:active { transform: translate(-50%, 2px); box-shadow: 0 2px 0 var(--menue-kontur); }
 .quest-symbol {
-  flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   background: var(--quest-kreis); border: 3px solid var(--menue-kontur); font-size: 24px; line-height: 1; overflow: hidden;
 }
-.quest-symbol img.asset { width: 38px; height: 38px; object-fit: contain; display: block; }
+.quest-symbol img.asset { width: 33px; height: 33px; object-fit: contain; display: block; }
 .quest-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .quest-titel {
-  font-family: var(--schrift-titel); font-size: 15px; line-height: 1.05; color: var(--menue-text);
+  font-family: var(--schrift-titel); font-size: 13px; line-height: 1.05; color: var(--menue-text);
   -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten-klein);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .quest-balken {
-  position: relative; display: block; height: 20px; border-radius: 10px; overflow: hidden;
+  position: relative; display: block; height: 18px; border-radius: 9px; overflow: hidden;
   background: var(--quest-balken-hg); border: 2px solid var(--menue-kontur);
 }
 .quest-balken i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--quest-balken); transition: width .3s; }
 .quest.fertig .quest-balken i { background: var(--quest-fertig); }
 .quest-stand {
-  position: relative; display: block; padding-left: 8px; font-family: var(--schrift-titel); font-size: 13px; line-height: 16px;
+  position: relative; display: block; padding-left: 7px; font-family: var(--schrift-titel); font-size: 12px; line-height: 14px;
   color: var(--menue-text); -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill;
 }
 .quest-truhe {
-  position: absolute; right: -6px; bottom: 2px; width: 60px; height: 60px; pointer-events: none;
+  /* ab 0.19.1: kleiner und ganz im Rahmen */
+  position: absolute; right: 5px; top: 50%; margin-top: -21px; width: 42px; height: 42px; pointer-events: none;
   filter: drop-shadow(0 3px 0 var(--menue-kontur));
 }
 .quest-truhe img.asset, .quest-truhe svg { width: 100%; height: 100%; object-fit: contain; display: block; }
