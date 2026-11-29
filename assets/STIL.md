@@ -25,12 +25,11 @@ Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil g
 
 ## 2. Karten- und Objektbilder: Aquarell mit feiner Tusche (ab 0.5.0)
 
-**Gilt für:** Ministry-Gebäude, Karten-Hintergründe, Charakter-Figuren, Kartenrahmen, Truhen, Erfolgs-Symbole und Medaillen, also alles, was auf Karten, im Shop und in Fenstern erscheint.
+**Gilt für:** Karten-Hintergründe, Charakter-Figuren, Kartenrahmen, Truhen, Erfolgs-Symbole und Medaillen, also alles, was auf Karten, im Shop und in Fenstern erscheint.
 
 **Merkmale**
 - Gemalter Aquarell-Look mit feinen Tusche-Linien, warm und gemütlich, detailreich.
 - Warme Palette: Holz, Ocker, Gold, Creme, gedämpftes Rot und Grün; Licht warm-golden.
-- **Gebäude** (`ministries/<id>/gebaeude.webp`): ein freistehendes Gebäude mit etwas Gras/Blumen am Fuß, freigestellt, unten bündig.
 - **Karten-Hintergründe** (`ministries/<id>/hintergrund.webp`): passender Innenraum bzw. Ort des Ministrys, warmes Licht, Mitte unten ruhig (dort steht das Gebäude bzw. die Figur).
 - **Figuren** (`mitarbeiter/<id>.webp`): ganze Figur von Kopf bis Fuß, freundlich, biblisch-zeitlose Kleidung mit modernen Details, freigestellt, Füße unten bündig.
 - **Kartenrahmen** (`karten/*.webp`): Pergament/Creme mit warmem Holz-/Braunrand; Seltenheit über Farbe (Selten: silberblau), Kartenlevel über die Rahmenfarbe des Spiels.
@@ -41,4 +40,5 @@ Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil g
 Die Leisten-Symbole (`ui/leiste-*.webp`) zeichnet Lukas selbst (graue Bleistift-Skizze). Claude ersetzt sie nicht.
 
 ## Offen
-- Gebäude und Figuren in der Spielwelt bleiben vorerst im Aquarell-Stil (Lukas, 29.11.2026). Später werden sie an den Cartoon-Stil der Spielwelt angepasst; wann und wie, legt Lukas fest.
+- Figuren in der Spielwelt bleiben vorerst im Aquarell-Stil (Lukas, 29.11.2026). Später werden sie an den Cartoon-Stil der Spielwelt angepasst; wann und wie, legt Lukas fest.
+- **Ministry-Gebäude sind ab 0.11.0-3 im flachen Cartoon-Stil** (Lukas, 29.11.2026): flache Farben, dünne dunkelbraune Kontur, leicht von vorne, jedes auf einem kleinen flachen Rasenstück mit Kontur; freigestellt, unten bündig, 540 × 520. Sie stehen auch auf den Ministry-Karten (vor dem Aquarell-Hintergrund).
