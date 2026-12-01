@@ -7,7 +7,7 @@ import { tempoStatus } from '../logik/tempo.js';
 import { questFertig, questAnteil } from '../logik/quests.js';
 import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
-import { etwasImShop } from '../logik/truhen.js';
+import { etwasImShop, korbBereit } from '../logik/truhen.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc } from './format.js';
@@ -42,6 +42,13 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     .map((k) => `<button class="leiste-knopf ${aktiv[k] ? 'haupt' : ''}" data-leiste="${k}" ${aktiv[k] ? '' : 'disabled'}>
       <span>${SYMBOLE[k]}</span><small>${esc(L[k])}</small></button>`)
     .join('');
+  // Abzeichen „GRATIS!“ über dem Shop-Symbol, solange der Kollekten-Korb bereit ist (ab 0.20.0, Wunsch Lukas)
+  const gratis = document.createElement('span');
+  gratis.className = 'gratis-abzeichen';
+  gratis.hidden = true;
+  gratis.setAttribute('aria-hidden', 'true');
+  gratis.innerHTML = `${SYMBOLE.gratis}<b>${esc(L.gratis)}</b>`;
+  leiste.querySelector('[data-leiste="shop"]').appendChild(gratis);
   leiste.addEventListener('click', (e) => {
     const k = e.target.closest('[data-leiste]');
     if (k && aktiv[k.dataset.leiste]) aktiv[k.dataset.leiste]();
@@ -50,7 +57,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   const tempo = document.createElement('button');
   tempo.className = 'tempo-knopf';
   tempo.dataset.phase = 'bereit';
-  tempo.innerHTML = `<span class="tempo-bild">${SYMBOLE.tempoKnopf}</span>
+  tempo.innerHTML = `<span class="tempo-uhr">${SYMBOLE.tempoUhr}</span><span class="tempo-bild">${SYMBOLE.tempoKnopf}</span>
     <svg class="tempo-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="tempo-ring-vg" cx="20" cy="20" r="18" pathLength="100"/></svg>
     <span class="tempo-zeit"></span>`;
   tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
@@ -86,6 +93,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     kartenKnopf: leiste.querySelector('[data-leiste="karten"]'),
     erfolgeKnopf: leiste.querySelector('[data-leiste="erfolge"]'),
     shopKnopf: leiste.querySelector('[data-leiste="shop"]'),
+    gratis,
   };
 }
 
@@ -109,6 +117,11 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   r.erfolgeKnopf.classList.toggle('hinweis', etwasEinsammelbar(zustand));
   // Punkt am Shop-Symbol, wenn eine Truhe mit dem Segen bezahlbar ist
   r.shopKnopf.classList.toggle('hinweis', etwasImShop(zustand));
+  const gratisDa = korbBereit(zustand, Date.now()); // ab 0.20.0: Abzeichen „GRATIS!“, auch wenn man nicht im Shop ist
+  if (r.gratis.hidden === gratisDa) {
+    r.gratis.hidden = !gratisDa;
+    r.shopKnopf.setAttribute('aria-label', gratisDa ? `${TEXTE.leiste.shop}: ${TEXTE.leiste.gratis}` : TEXTE.leiste.shop);
+  }
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
   tempoZeigen(r, zustand);
   questZeigen(r, zustand);
@@ -146,8 +159,9 @@ function tempoZeigen(r, zustand) {
     r.tempo.disabled = s.phase !== 'bereit';
     if (s.phase === 'bereit') r.tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
   }
-  setzen(r.tempoZeit, s.phase === 'aktiv' ? TEXTE.tempo.rest(s.rest) : '');
-  if (s.phase === 'abklingen') r.tempo.style.setProperty('--tempo-anteil', s.anteil.toFixed(3));
+  // ab 0.20.0: Timer „0:42“ über der Uhr in beiden Phasen; Ring leert sich beim Boost und füllt sich beim Abklingen
+  setzen(r.tempoZeit, s.phase === 'bereit' ? '' : TEXTE.tempo.rest(s.rest));
+  if (s.phase !== 'bereit') r.tempo.style.setProperty('--tempo-anteil', (s.phase === 'aktiv' ? 1 - s.anteil : s.anteil).toFixed(3));
   if (s.phase !== 'bereit') {
     const text = s.phase === 'aktiv' ? TEXTE.tempo.aktiv(s.rest) : TEXTE.tempo.abklingen(s.rest);
     if (r.tempo.getAttribute('aria-label') !== text) r.tempo.setAttribute('aria-label', text);

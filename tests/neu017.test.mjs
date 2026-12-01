@@ -21,7 +21,7 @@ const t0 = 1_000_000_000_000;
 const S = 1000;
 
 test('Tempo-Knopf: Regeln 1 min ×2, danach 5 min Abklingzeit', () => {
-  assert.equal(REGELN.tempoFaktor, 2);
+  assert.equal(REGELN.tempoFaktor, 3);
   assert.equal(REGELN.tempoDauerSek, 60);
   assert.equal(REGELN.tempoAbklingSek, 300);
 });
@@ -33,7 +33,7 @@ test('Tempo-Knopf: bereit → aktiv → abklingen → bereit', () => {
   assert.ok(tempoStarten(z, t0));
   assert.equal(tempoStatus(z, t0 + 10 * S).phase, 'aktiv');
   assert.equal(Math.round(tempoStatus(z, t0 + 10 * S).rest), 50);
-  assert.equal(tempoFaktor(z, t0 + 59 * S), 2);
+  assert.equal(tempoFaktor(z, t0 + 59 * S), 3);
   assert.equal(tempoStarten(z, t0 + 30 * S), false, 'während des Boosts nicht nochmal');
   assert.equal(tempoStatus(z, t0 + 61 * S).phase, 'abklingen');
   assert.equal(tempoFaktor(z, t0 + 61 * S), 1);

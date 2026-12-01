@@ -1,5 +1,7 @@
 // INHALT: alle Texte, die im Spiel sichtbar sind.
 // Nur hier Texte ändern, nirgends sonst.
+import { REGELN } from './regeln.js';
+const TEMPO_X = REGELN.tempoFaktor; // ab 0.20.0: Tempo-Faktor aus den Regeln, nicht fest im Text
 
 // Dauer in Minuten als Text, z. B. 180 → „3 h“, 160 → „2 h 40 min“, 45 → „45 min“ (ab 0.9.0-6)
 const dauerText = (minuten) => {
@@ -37,10 +39,10 @@ export const TEXTE = {
   },
   // Tempo-Knopf x2 unten rechts in der Spielwelt (ab 0.17.0, Wunsch Lukas). Auf dem Knopf steht nur die Restzeit.
   tempo: {
-    knopf: 'Tempo ×2: alle Ministries 1 Minute doppelt so schnell', // für Vorlese-Hilfen
+    knopf: `Tempo ×${TEMPO_X}: alle Ministries 1 Minute ${TEMPO_X}-mal so schnell`, // für Vorlese-Hilfen
     rest: uhrText, // Countdown auf dem Knopf, solange ×2 läuft
-    aktiv: (sek) => `Tempo ×2 läuft noch ${uhrText(sek)}`,
-    abklingen: (sek) => `Tempo ×2 wieder bereit in ${uhrText(sek)}`,
+    aktiv: (sek) => `Tempo ×${TEMPO_X} läuft noch ${uhrText(sek)}`,
+    abklingen: (sek) => `Tempo ×${TEMPO_X} wieder bereit in ${uhrText(sek)}`,
   },
   waehrung: {
     spenden: 'Spenden',
@@ -56,6 +58,7 @@ export const TEXTE = {
     shop: 'Shop',
     erfolge: 'Erfolge',
     einstellungen: 'Einstellungen',
+    gratis: 'GRATIS!', // ab 0.20.0, Wunsch Lukas: Abzeichen über dem Shop-Symbol, wenn der Kollekten-Korb bereit ist
   },
 
   welt: {
@@ -68,7 +71,7 @@ export const TEXTE = {
     nochNichtGebaut: 'Noch nicht gebaut',
     einsammeln: 'Einsammeln!',
     auto: 'AUTO',
-    figurLevel: (n) => `Lvl ${n}`,
+    figurLevel: (n) => `LVL ${n}`,
     // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, König David)
     zeitSegenUhr: uhrText,
     zeitSegenBereit: (n) => `+${n}`, // Zahl in der Segen-Blase über dem Kopf
@@ -80,7 +83,7 @@ export const TEXTE = {
 
   flug: {
     bonus: 'BONUS ×2!',
-    tempo: 'TEMPO ×2!', // ab 0.17.0, über jedem gebauten Ministry beim Antippen des Tempo-Knopfs
+    tempo: `TEMPO ×${TEMPO_X}!`, // ab 0.17.0, über jedem gebauten Ministry beim Antippen des Tempo-Knopfs
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
     neueKarte: 'Neue Karte!', // Hinweis oben, wenn Daniel/Abraham eine neue Karte bringt (ab 0.10.0-4, Text ab 0.16.0)
@@ -108,6 +111,7 @@ export const TEXTE = {
   level: {
     naechstes: 'Nächstes Level',
     bringt: (n) => `Level ${n} bringt`,
+    levelHoch: (n) => `LEVEL ${n}!`, // ab 0.20.0, Wunsch Lukas: Schriftzug beim Aufsteigen einer Karte
     ertrag: (x) => `Spenden pro Durchlauf ×${x}`,
     geschwindigkeit: (x) => `Geschwindigkeit ×${x}`,
     hoechstes: 'Höchstes Level erreicht',

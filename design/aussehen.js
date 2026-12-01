@@ -203,6 +203,9 @@ export const SYMBOLE = {
   rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.14.0 Bild (Medaille), sonst 🏅
   zuruecksetzen: bild(ASSETS.symbole.zuruecksetzen, '🔄'), // ab 0.14.0 Bild
   tempoKnopf: bild(ASSETS.symbole.tempoKnopf, '⏩', 'symbol-tempo'), // ab 0.17.0: Tempo-Knopf x2 (nicht verwechseln mit „tempo“ = Geschwindigkeit, ohne Symbol)
+  // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)
+  tempoUhr: bild(ASSETS.symbole.tempoUhr, '', 'symbol-tempo-uhr'),
+  gratis: bild(ASSETS.symbole.gratis, '', 'symbol-gratis'),
   karten: bild(ASSETS.leiste.karten, '🃏'),
   shop: bild(ASSETS.leiste.shop, '🛒'),
   erfolge: bild(ASSETS.leiste.erfolge, '🏆'),
@@ -239,6 +242,8 @@ export const ANIMATION = {
   segenZumKontoMs: 900,      // … und fliegt so lange zum Segen-Konto oben (ab 0.9.0, Animation „zum-konto“)
   segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht
   karteFlugNachBonusMs: 700,    // „+1 Karte“ nach „+1 Segen“ (ab 0.8.0)
+  karrenWegMs: 1100,            // Bibel-Karren hüpft und fährt weg (ab 0.20.0, Animation „karren-weg“)
+  levelHochMs: 2400,            // „LEVEL x!“ auf der Karte beim Aufsteigen (ab 0.20.0, Animation „level-hoch“)
   karteZurLeisteMs: 900,        // Karte von Daniel fliegt so lange zum Karten-Knopf unten (ab 0.10.0-4, Animation „zum-konto“)
 };
 

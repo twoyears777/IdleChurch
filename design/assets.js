@@ -23,6 +23,8 @@ export const ASSETS = {
     level: 'assets/ui/level.webp', // Pfeil nach oben: Level in den Kartendetails, Abzeichen „verbesserbar“
     zuruecksetzen: 'assets/ui/zuruecksetzen.webp', // zwei Pfeile im Kreis: Prestige-Fenster
     tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf x2 unten rechts in der Spielwelt
+    tempoUhr: 'assets/ui/tempo-uhr.webp', // ab 0.20.0 (kommt aus Canva): Zifferblatt hinter dem Tempo-Symbol; fehlt die Datei, zeichnet CSS die Uhr
+    gratis: 'assets/ui/gratis.webp', // ab 0.20.0 (kommt aus Canva): Abzeichen „GRATIS!“ über dem Shop-Symbol; fehlt die Datei, zeichnet CSS die Plakette
   },
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
   sprechblase: 'assets/ui/sprechblase.webp',
@@ -96,4 +98,18 @@ export function fehlendeBilderErsetzen(wurzel) {
     t.innerHTML = img.dataset.ersatz;
     img.replaceWith(t.content);
   }
+}
+
+// Bilder, die beim Spielstart im Leerlauf vorgeladen werden (ab 0.20.0, Wunsch Lukas: Kartenübersicht soll sofort da sein).
+// Die Listen (Ministry-, Charakter-, Truhen-Ids, Seltenheiten) liefert main.js aus den Inhalten.
+export function vorladePfade({ ministries = [], charaktere = [], truhen = [], seltenheiten = [] }) {
+  const pfade = [];
+  for (const id of ministries) pfade.push(ASSETS.ministry(id).hintergrund);
+  for (const id of charaktere) pfade.push(ASSETS.mitarbeiter(id));
+  for (const st of seltenheiten) {
+    pfade.push(ASSETS.karte('ministry', st), ASSETS.karte('charakter', st), ASSETS.kartenHintergrund(st));
+  }
+  for (const id of truhen) pfade.push(ASSETS.truhen(id));
+  pfade.push(ASSETS.symbole.level, ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden);
+  return [...new Set(pfade)];
 }

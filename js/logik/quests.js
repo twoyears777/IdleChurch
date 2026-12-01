@@ -118,8 +118,8 @@ export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUES
   const liste = zustand.lauf.quests;
   // ab 0.19.4 (Lukas): eine geöffnete Quest-Truhe zählt für „Öffne Truhen“ (bei den anderen laufenden Quests)
   liste.forEach((q, j) => { if (j !== i && q.art === 'truhen') q.stand = Math.min(q.ziel, q.stand + 1); });
-  // Belohnung zählt nicht für die anderen Quests: Vergleichswerte nachziehen
-  for (const q of liste) { q.basisSegen = zustand.dauerhaft.segen; q.basisSpenden = zustand.lauf.spenden; }
+  // ab 0.20.0 (Wunsch Lukas): Quests hängen am Kontostand – Segen und Spenden aus der Quest-Truhe zählen für die anderen Quests mit
+  // (vorher wurden die Vergleichswerte hier nachgezogen, dadurch ging der Zuwachs verloren)
   const belegt = liste.filter((_, j) => j !== i).map((q) => q.art);
   liste[i] = questZiehen(zustand, zufall, [...belegt, liste[i].art]);
   return { karten, segen, spenden };

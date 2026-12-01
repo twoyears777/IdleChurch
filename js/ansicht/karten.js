@@ -6,6 +6,7 @@ import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
+import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
 import { kartenStand, kartenSumme } from '../logik/karten.js';
@@ -810,6 +811,42 @@ function belohnungHtml(daten, zustand) {
     ${segen}
     ${spenden}
     <button class="segen-knopf prestige-knopf" data-belohnung-ok>${esc(T.knopf)}</button>`;
+}
+
+// Level-Up-Animation (ab 0.20.0, Wunsch Lukas): die Karte leuchtet kurz auf und hüpft, dahinter drehen sich Strahlen,
+// Funken fliegen heraus und der Schriftzug „LEVEL x!“ poppt auf. Liegt als eigene Ebene (fixed) über der Karte, damit
+// der Abgleich des Fensters (abgleich.js) sie nicht entfernt; sie räumt sich selbst nach ANIMATION.levelHochMs weg.
+const FUNKEN = 10;
+export function levelHochZeigen(level) {
+  if (!offen) return;
+  const karte = offen.blatt.querySelector('.tcg-karte');
+  if (!karte) return;
+  const r = karte.getBoundingClientRect();
+  document.querySelectorAll('.level-hoch').forEach((e) => e.remove());
+  const f = document.createElement('div');
+  f.className = 'level-hoch';
+  f.setAttribute('aria-hidden', 'true');
+  f.style.left = (r.left + r.width / 2) + 'px';
+  f.style.top = (r.top + r.height / 2) + 'px';
+  f.style.setProperty('--breite', r.width + 'px');
+  f.style.setProperty('--dauer', ANIMATION.levelHochMs + 'ms');
+  let funken = '';
+  for (let i = 0; i < FUNKEN; i++) {
+    const w = (360 / FUNKEN) * i + (i % 2 ? 9 : -9);
+    funken += `<i style="--w:${w.toFixed(0)}deg;--d:${(0.15 + (i % 3) * 0.06).toFixed(2)}s;--w2:${(r.width * (i % 2 ? 0.62 : 0.5)).toFixed(0)}px"></i>`;
+  }
+  f.innerHTML = `<span class="lh-strahlen"></span><span class="lh-schein"></span><span class="lh-funken">${funken}</span>
+    <b class="lh-text">${esc(TEXTE.level.levelHoch(level))}</b>`;
+  document.body.appendChild(f);
+  if (karte.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    karte.animate([
+      { transform: 'scale(1)', filter: 'brightness(1)' },
+      { transform: 'scale(1.07)', filter: 'brightness(1.45)', offset: 0.25 },
+      { transform: 'scale(.98)', filter: 'brightness(1.1)', offset: 0.5 },
+      { transform: 'scale(1)', filter: 'brightness(1)' },
+    ], { duration: 900, easing: 'ease-out' });
+  }
+  setTimeout(() => f.remove(), ANIMATION.levelHochMs);
 }
 
 export function kartenAktualisieren(zustand) {

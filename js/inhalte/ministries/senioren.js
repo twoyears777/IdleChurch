@@ -7,6 +7,10 @@ export default {
   name: 'Seniorennachmittag',
   seltenheit: 'gewoehnlich',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   start: false,   // ab 0.16.0 (Lukas): erst mit der Karte in der Auswahl; wer ihn schon hat, behält ihn
+  // ab 0.20.0 (Wunsch Lukas, Zahlen Vorschlag Claude): Start-Dauer ×5,0 statt ×1,1; Spenden pro Durchlauf ×4,09
+  // (= Dauer-Faktor ÷ 1,1 × 0,9, also leicht unter Ausgleich, damit die Einnahmen pro Sekunde nur wenig sinken)
+  startDauerFaktor: 5.0,
+  startSpendenFaktor: 4.09,
 
   // Ministry-Karte: Level 2, 3, … (steigen mit gesammelten Karten, bleiben bei Prestige).
   // Wie viele Karten ein Level braucht, steht in js/inhalte/regeln.js → kartenFuerLevel.

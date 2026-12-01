@@ -8,6 +8,10 @@ export default {
   name: 'Pfadfinder',
   seltenheit: 'selten',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   start: false,
+  // ab 0.20.0 (Wunsch Lukas, Zahlen Vorschlag Claude): Start-Dauer ×1,5 statt ×1,1; Spenden pro Durchlauf ×1,23
+  // (= Dauer-Faktor ÷ 1,1 × 0,9, also leicht unter Ausgleich, damit die Einnahmen pro Sekunde nur wenig sinken)
+  startDauerFaktor: 1.5,
+  startSpendenFaktor: 1.23,
 
   // Ministry-Karte: Level 2, 3, … (steigen mit gesammelten Karten, bleiben bei Prestige).
   // ertrag = Spenden pro Durchlauf ×, geschwindigkeit = Durchläufe pro Zeit ×

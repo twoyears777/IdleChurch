@@ -390,6 +390,21 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
   }
 }
 
+// Bibel-Karren eingesammelt (ab 0.20.0, Wunsch Lukas): eine Kopie hüpft kurz, fährt weich nach rechts weg und blendet aus,
+// während der echte Karren sofort ausgeblendet wird. Der Segen fliegt separat zur Anzeige (segenZumKonto).
+export function karrenAbfahren(karren) {
+  const r = karren.getBoundingClientRect();
+  const k = karren.cloneNode(true);
+  k.removeAttribute('hidden');
+  k.disabled = true;
+  k.className = 'karren karren-weg';
+  k.style.position = 'fixed';
+  k.style.left = (r.left + r.width / 2) + 'px';
+  k.style.top = (r.bottom - r.height * 0.22) + 'px'; // dieselbe Stelle wie translate(-50%, -78%) am Wegpunkt
+  document.body.appendChild(k);
+  setTimeout(() => k.remove(), ANIMATION.karrenWegMs);
+}
+
 export function fliegen(ansichten, id, text, klasse = '') {
   const a = ansichten.get(id);
   if (!a) return;

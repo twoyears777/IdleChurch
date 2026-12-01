@@ -8,6 +8,10 @@ export default {
   name: 'Männerchor',
   seltenheit: 'selten',   // Seltenheit der Karte (Stufen in js/inhalte/regeln.js)
   start: false,
+  // ab 0.20.0 (Wunsch Lukas, Zahlen Vorschlag Claude): Start-Dauer ×3,0 statt ×1,1; Spenden pro Durchlauf ×2,45
+  // (= Dauer-Faktor ÷ 1,1 × 0,9, also leicht unter Ausgleich, damit die Einnahmen pro Sekunde nur wenig sinken)
+  startDauerFaktor: 3.0,
+  startSpendenFaktor: 2.45,
 
   // Ministry-Karte: Level 2, 3, … (steigen mit gesammelten Karten, bleiben bei Prestige).
   // ertrag = Spenden pro Durchlauf ×, geschwindigkeit = Durchläufe pro Zeit ×

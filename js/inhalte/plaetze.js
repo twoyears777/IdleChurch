@@ -8,6 +8,9 @@
 //   basisErtrag          Spenden pro Durchlauf und Stufe
 //   durchlaufSek         Dauer eines Durchlaufs in Sekunden
 //   automatisierenKosten Spenden fürs Automatisieren (braucht den Mitarbeiter)
+// ab 0.20.0 (Wunsch Lukas): alle Start-Dauern ×1,1. Ein Ministry kann in seiner Datei `startDauerFaktor`
+// (ersetzt diesen Faktor) und `startSpendenFaktor` (Spenden pro Durchlauf ×) setzen.
+export const DAUER_FAKTOR = 1.1;
 export const PLAETZE = [
   { freischaltKosten: 0, basisKosten: 4, kostenFaktor: 1.07, basisErtrag: 1, durchlaufSek: 2, automatisierenKosten: 500 },   // Platz 1
   { freischaltKosten: 63, basisKosten: 63, kostenFaktor: 1.123, basisErtrag: 12, durchlaufSek: 4, automatisierenKosten: 2300 },   // Platz 2

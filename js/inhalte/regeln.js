@@ -27,7 +27,7 @@ export const REGELN = {
   mitarbeiterMaxLevel: 10,
   mitarbeiterStartErtrag: 1.3,    // ab 0.18.0 (Wunsch Lukas): Spenden ×1,3 schon auf Level 1
   mitarbeiterErtragFaktor: 2,     // Spenden pro Durchlauf ×2 (ab 0.18.0, Wunsch Lukas; vorher ×1,5)
-  mitarbeiterGeschwindigkeitFaktor: 2, // doppelt so schnell (Wunsch Lukas, 28.11.2026; vorher Dauer ×0,9)
+  mitarbeiterGeschwindigkeitFaktor: 1.8, // ab 0.20.0 ×1,8 (Wunsch Lukas; vorher ×2, davor Dauer ×0,9)
 
   // Karten-Level (ab 0.8.0): Ein Level steigt nicht mehr mit Segen, sondern mit gesammelten Karten derselben Art.
   // Gilt für Ministry- und Charakter-Karten. Eintrag 1 = Karten für Level 2, Eintrag 2 = für Level 3 …
@@ -94,11 +94,11 @@ export const REGELN = {
   // Bibel-Karren (ab 0.15.0, Wunsch Lukas 29.11.2026): erscheint so viele Sekunden nach dem letzten Einsammeln
   // auf dem Weg (Countdown unsichtbar) und bringt beim Antippen so viel Segen.
   karrenAbstandSek: 3600,
-  karrenSegen: 2,
+  karrenSegen: 5, // ab 0.20.0 (Wunsch Lukas; vorher 2)
 
   // Tempo-Knopf x2 (ab 0.17.0, Wunsch Lukas 29.11.2026): alle Ministries auf den Plätzen laufen
   // tempoDauerSek lang tempoFaktor-mal so schnell, danach tempoAbklingSek Abklingzeit.
-  tempoFaktor: 2,
+  tempoFaktor: 3, // ab 0.20.0 (Wunsch Lukas; vorher 2)
   tempoDauerSek: 60,
   tempoAbklingSek: 300,
 

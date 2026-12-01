@@ -135,7 +135,7 @@ test('Kollekten-Korb (ab 0.9.0-7): 1 % je Karte auf eine seltene Karte, kleiner 
   const selten = r.karten.filter((k) => BESONDERE.some((b) => b.id === k.id));
   assert.equal(selten.length, 1, 'genau eine seltene Karte');
   assert.equal(selten[0].neu, true, 'erste Karte schaltet den Charakter frei');
-  assert.equal(r.karten.reduce((s, k) => s + k.anzahl, 0), 3);
+  assert.equal(r.karten.reduce((s, k) => s + k.anzahl, 0), 5);
   // Pech (0,5 > 1 %): nur normale Karten
   const z2 = neu();
   const r2 = korbAbholen(z2, Date.now(), () => 0.5);

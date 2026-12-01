@@ -3,7 +3,7 @@
 // Kosten, Ertrag und Dauer. Zusammen ergibt das das Ministry, mit dem gespielt wird.
 // Kein HTML, keine Texte, keine Farben.
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { PLAETZE } from '../inhalte/plaetze.js';
+import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 
 // Ab 0.16.0: Ministries, die bei einem Prestige gezogen werden können – alle ohne `start: false`
 // und die, deren Karte man schon hat (dauerhaft.karten[id].frei).
@@ -31,7 +31,11 @@ export function ziehen(ministries, anzahl, zufall = Math.random, ohne = []) {
 export function aufPlatz(ministry, nr, kosten = 1) {
   const p = PLAETZE[nr - 1];
   const k = kosten > 0 && Number.isFinite(kosten) ? kosten : 1;
-  return { ...ministry, ...p, nr, kosten: k,
+  // ab 0.20.0 (Wunsch Lukas): Start-Dauer ×DAUER_FAKTOR; einzelne Ministries haben eigene Faktoren
+  // (startDauerFaktor ersetzt DAUER_FAKTOR, startSpendenFaktor hebt die Spenden pro Durchlauf an)
+  const dauer = p.durchlaufSek * (ministry.startDauerFaktor ?? DAUER_FAKTOR);
+  const ertrag = p.basisErtrag * (ministry.startSpendenFaktor ?? 1);
+  return { ...ministry, ...p, durchlaufSek: dauer, basisErtrag: ertrag, nr, kosten: k,
     freischaltKosten: p.freischaltKosten * k, basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
 }
 

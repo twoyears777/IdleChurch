@@ -165,11 +165,11 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
   const z = neu();
   z.lauf.ministries.bibel.automatisch = true;
   zeitVergeht(z, A(z), 10);
-  assert.equal(z.lauf.spenden, 5 * REGELN.mitarbeiterStartErtrag); // ab 0.18.0: Start-Charakter ×1,3
+  assert.equal(z.lauf.spenden, Math.floor(10 / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag); // ab 0.18.0: Start-Charakter ×1,3
   const jetzt = Date.now();
   const r = nachholen(z, A(z), jetzt - 24 * 3600e3, jetzt);
   assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
-  assert.equal(r.verdient, r.sek / 2 * REGELN.mitarbeiterStartErtrag);
+  assert.equal(r.verdient, Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag);
 });
 
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
@@ -335,15 +335,15 @@ test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag
   assert.equal(kartenSumme(r.karten) + kartenSumme(ohne.karten), 10);
 });
 
-test('Kollekten-Korb: einmal pro Stunde gratis, 3 Karten und 1–3 Segen, sammelt sich nicht an', () => {
-  assert.deepEqual(KOLLEKTEN_KORB, { id: 'korb', abstandMinuten: 60, karten: 3, segenMin: 1, segenMax: 3, selteneChance: 0.01 });
+test('Kollekten-Korb: einmal pro Stunde gratis, 5 Karten und 1–3 Segen, sammelt sich nicht an', () => {
+  assert.deepEqual(KOLLEKTEN_KORB, { id: 'korb', abstandMinuten: 60, karten: 5, segenMin: 1, segenMax: 3, selteneChance: 0.01 });
   const z = neu();
   const t0 = 1_800_000_000_000;
   assert.equal(korbWartezeit(z, t0), 0, 'noch nie abgeholt: sofort bereit');
   assert.equal(korbBereit(z, t0), true);
   assert.equal(etwasImShop(z, t0), true, 'Punkt am Shop, auch ohne Segen');
   const r = korbAbholen(z, t0, () => 0); // Pech beim Segen: 1
-  assert.equal(kartenSumme(r.karten), 3);
+  assert.equal(kartenSumme(r.karten), 5);
   assert.equal(r.segen, 1);
   assert.equal(z.dauerhaft.segen, 1);
   assert.equal(korbAbholen(z, t0 + 1000), null, 'gleich danach nicht nochmal');
@@ -389,7 +389,7 @@ test('Mitarbeiter-Level: abwechselnd Ertrag und Geschwindigkeit', () => {
 });
 
 test('Geschwindigkeit: jedes Upgrade ×2, der Durchlauf dauert entsprechend kürzer (ab 0.7.0)', () => {
-  assert.equal(REGELN.mitarbeiterGeschwindigkeitFaktor, 2);
+  assert.equal(REGELN.mitarbeiterGeschwindigkeitFaktor, 1.8);
   for (const m of MINISTRIES) {
     const schnell = m.karte.level.filter((l) => 'geschwindigkeit' in l);
     assert.ok(schnell.length > 0, `${m.id} hat kein Geschwindigkeits-Level`);
@@ -397,8 +397,8 @@ test('Geschwindigkeit: jedes Upgrade ×2, der Durchlauf dauert entsprechend kür
     assert.ok(m.karte.level.every((l) => !('tempo' in l)), `${m.id}: alter Eintrag tempo`);
   }
   // Bibelstunde Karten-Level 3 (×2) und Mitarbeiter Level 3 (×2): viermal so schnell
-  assert.equal(geschwindigkeit(bibel, { level: 3 }, 3), 4);
-  assert.equal(durchlaufDauer(bibel, { level: 3 }, 3), bibel.durchlaufSek / 4);
+  assert.equal(geschwindigkeit(bibel, { level: 3 }, 3), 2 * REGELN.mitarbeiterGeschwindigkeitFaktor); // ab 0.20.0: Charakter ×1,8
+  assert.equal(durchlaufDauer(bibel, { level: 3 }, 3), bibel.durchlaufSek / (2 * REGELN.mitarbeiterGeschwindigkeitFaktor));
   assert.equal(durchlaufDauer(bibel, { level: 1 }, 0), bibel.durchlaufSek);
 });
 

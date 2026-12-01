@@ -79,14 +79,15 @@ test('Quest-Truhe: nur wenn geschafft; gibt Karten, Segen, Spenden; an ihre Stel
   assert.equal(new Set(z.lauf.quests.map((q) => q.art)).size, 3);
 });
 
-test('Belohnung zählt nicht für eine laufende Segen-Quest', () => {
+test('ab 0.20.0: Segen aus der Quest-Truhe zählt für eine laufende Segen-Quest (Kontostand)', () => {
   const z = neu();
   z.dauerhaft.questNr = QUESTS.findIndex((q) => q.art === 'segen');
   z.lauf.quests[1] = questZiehen(z);
   questZaehlen(z, 'stufen', 1e9);
-  questTruheOeffnen(z, 0, () => 0.5);
+  const r = questTruheOeffnen(z, 0, () => 0.5);
   questPruefen(z);
-  assert.equal(z.lauf.quests[1].stand, 0);
+  assert.equal(z.lauf.quests[1].stand, Math.min(z.lauf.quests[1].ziel, r.segen));
+  assert.ok(r.segen > 0);
 });
 
 test('Quest-Truhe kann seltene Karten geben', () => {

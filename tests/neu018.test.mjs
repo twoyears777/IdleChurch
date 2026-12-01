@@ -30,7 +30,7 @@ const zachaeus = charakterFuer('zachaeus');
 test('Charaktere der Ministries: Lv. 1 Spenden ×1,3, gerade Level ×2, ungerade Geschwindigkeit ×2', () => {
   assert.deepEqual(mitarbeiterBoni(1), { ertrag: 1.3, geschwindigkeit: 1 });
   assert.deepEqual(mitarbeiterBoni(2), { ertrag: 2.6, geschwindigkeit: 1 });
-  assert.deepEqual(mitarbeiterBoni(3), { ertrag: 2.6, geschwindigkeit: 2 });
+  assert.deepEqual(mitarbeiterBoni(3), { ertrag: 2.6, geschwindigkeit: REGELN.mitarbeiterGeschwindigkeitFaktor });
 });
 
 test('Timotheus und Zachäus sind gewöhnlich und kommen aus normalen Ziehungen', () => {

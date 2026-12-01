@@ -24,20 +24,20 @@ const t0 = 1_000_000_000_000;
 const abraham = charakterFuer('abraham');
 const lazarus = charakterFuer('lazarus');
 
-test('Bibel-Karren: beim ersten Mal sofort da, 2 Segen, dann 1 h unsichtbarer Countdown', () => {
+test('Bibel-Karren: beim ersten Mal sofort da, 5 Segen, dann 1 h unsichtbarer Countdown', () => {
   const z = neu();
   assert.equal(REGELN.karrenAbstandSek, 3600);
-  assert.equal(REGELN.karrenSegen, 2);
+  assert.equal(REGELN.karrenSegen, 5);
   assert.ok(karrenDa(z, t0));
   const segen = z.dauerhaft.segen;
-  assert.equal(karrenEinsammeln(z, t0, () => 0.25), 2);
-  assert.equal(z.dauerhaft.segen, segen + 2);
+  assert.equal(karrenEinsammeln(z, t0, () => 0.25), 5);
+  assert.equal(z.dauerhaft.segen, segen + 5);
   assert.equal(z.dauerhaft.karrenOrt, 0.25);
   assert.ok(!karrenDa(z, t0 + STUNDE - 1000));
   assert.equal(karrenEinsammeln(z, t0 + 1000), 0);
   assert.ok(karrenDa(z, t0 + STUNDE));
   // wartet, bis er eingesammelt wird (stapelt sich nicht)
-  assert.equal(karrenEinsammeln(z, t0 + 5 * STUNDE), 2);
+  assert.equal(karrenEinsammeln(z, t0 + 5 * STUNDE), 5);
   // Uhr zurückgestellt: höchstens ein Abstand
   assert.ok(karrenRest(z, t0) <= REGELN.karrenAbstandSek);
 });

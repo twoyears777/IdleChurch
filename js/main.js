@@ -9,8 +9,8 @@ import {
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
-import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen } from './ansicht/karten.js';
+import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen, levelHochZeigen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
@@ -24,6 +24,10 @@ import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
+import { bilderVorladen } from './system/vorladen.js';
+import { vorladePfade } from '../design/assets.js';
+import { TRUHEN, KOLLEKTEN_KORB } from './inhalte/truhen.js';
+import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
 import { profilLaden, profilSpeichern, spitznamePruefen, meldenNoetig } from './logik/profil.js';
 import { eintragen, lesen } from './system/rangliste.js';
 
@@ -156,7 +160,7 @@ const aktionen = {
     const ort = von.getBoundingClientRect(); // vor dem Ausblenden merken, von dort fliegt der Segen los
     const segen = karrenEinsammeln(zustand, Date.now());
     if (segen > 0) questZaehlen(zustand, 'karren');
-    if (segen > 0) { segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+    if (segen > 0) { karrenAbfahren(von); segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },
   // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
   // Wird dabei eine Karte neu freigeschaltet, zeigt ein Hinweis oben, welche (Vorschlag Claude).
@@ -178,8 +182,9 @@ const aktionen = {
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     anzeigen(); sichern();
   },
-  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); kartenAktualisieren(zustand); anzeigen(); sichern(); } },
-  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); kartenAktualisieren(zustand); anzeigen(); sichern(); } },
+  // ab 0.20.0: Level-Up-Animation auf der Karte (Wunsch Lukas)
+  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.karten[m.id]?.level); anzeigen(); sichern(); } },
+  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.mitarbeiter[ma.id]?.level); anzeigen(); sichern(); } },
 };
 
 zeitSegenPruefen(zustand, Date.now()); // ab 0.9.0-6
@@ -251,6 +256,12 @@ let seitSpeichern = 0;
 let fehlerGemeldet = false;
 function schleife(jetzt) {
   requestAnimationFrame(schleife);
+
+// Bilder der Kartenübersicht, des Shops und der Karten im Leerlauf vorladen (ab 0.20.0, Wunsch Lukas)
+requestAnimationFrame(() => requestAnimationFrame(() => bilderVorladen(vorladePfade({
+  ministries: MINISTRIES.map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
+  truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
+}))));
   try {
     schritt(jetzt);
   } catch (fehler) {
