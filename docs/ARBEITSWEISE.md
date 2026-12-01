@@ -25,6 +25,7 @@ Claude Code braucht Zugriff auf Google Drive/Docs/Sheets, Canva und Supabase (cl
 7. Release-Plan: Status „LIVE seit TT.MM.JJJJ, HH:MM“, Abschnitt „X.Y.Z Veröffentlicht“ ausfüllen.
 8. Studio-Log eintragen (Format unten).
 9. Karten-Doc aktualisieren (Stand-Zeile, Art-Stand, neue Karten, Änderungsprotokoll).
+   Balancing-Sheet „Wert im Spiel“ aus `main` aktualisieren (Skill `werte-checken`, Teil C; ab 0.22.0).
 10. Sheet: Gebautes in Tab „Erledigt“ verschieben (siehe START-ABLAUF).
 11. Repo-Doku nachziehen: `CLAUDE.md` (nur Stand-Zeile), `docs/ARCHITEKTUR.md` (neue Dateien/Funktionen kurz), `docs/SPIELKONZEPT.md`, `assets/LIES-MICH.md`, `assets/STIL.md`. `docs/NAECHSTES-UPDATE.md` auf die nächste Version umstellen und deren Release-Plan-Doc gleich anlegen.
 
