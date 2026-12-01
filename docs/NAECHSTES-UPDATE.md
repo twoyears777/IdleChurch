@@ -1,15 +1,14 @@
 # Idle Church – Nächstes Update: 0.20.0
 
-Live: 0.19.4 (29.11.2026, 16:06, `main` b17550d, version.json `0.19.4-1`). 0.20.0 von `main` aus bauen, Zweig `v0.20.0` erst beim Go, version.json dann `0.20.0-1`.
+Live: 0.19.4 (29.11.2026, 16:06, `main` b17550d, version.json `0.19.4-1`). Zweig `v0.20.0` angelegt, version.json `0.20.0-1`.
 Release-Plan-Doc „Idle Church – Release-Plan 0.20.0“: `15BMLtzuoARh0TDz2maWp_KazAwYWATziLSdTo5MSFIA`.
 Maßgeblich sind das Sammel-Sheet (Tab „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.20.0 (Stand 29.11.2026)
-- Neue Charaktere: Adam (Selten, Männerchor, ×2 Geschwindigkeit), Jona (Selten, Pfadfinder, ×2), Ester (Sehr Selten, Charakter-Bereich, ×2 auf alle), Gideon (Selten, Blasorchester, ×2), Elia (Ultra Selten, Pfadfinder, ×4).
-- Neue Seltenheit Ultra Selten mit Kartenstandard und neue Truhe für 100 Segen.
-- Wunsch aus dem Sheet: Level-Schild über Figuren „LVL 3“ in Großbuchstaben, Schrift wie bei den Quests.
+## Stand 0.20.0 (01.12.2026)
+- Alles aus dem Sheet „Idle Church – Planung“ gebaut als 0.20.0-1 auf Zweig v0.20.0 (15 Aufträge + 5 Charaktere). Details im Release-Plan-Doc.
+- Auf dem Gerät prüfen: Vorladen der Kartenansicht (iPhone), Titel-Kontur auf Samsung A16 (Versionsgrenze Chrome 123 / Samsung Internet 27 = Annahme Claude), fehlende Titelschrift auf A14 (Browser-Version erfragen).
 
 ## Offen / Später
 - Uhren über den Charakteren im Charakter-Bereich überlappen (David, Daniel, Timotheus, Abraham).

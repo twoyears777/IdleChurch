@@ -1,6 +1,6 @@
 # Idle Church – Architektur (bei Bedarf lesen, nicht komplett)
 
-Nur den Abschnitt lesen, der zur Aufgabe passt (per Grep auf Dateiname/Begriff). Stand 0.19.4.
+Nur den Abschnitt lesen, der zur Aufgabe passt (per Grep auf Dateiname/Begriff). Stand 0.20.0.
 
 ## Schichten (strikt getrennt – Tests in tests/trennung.test.mjs prüfen das)
 - `js/logik/` – nur Rechnen und Regeln. Kein HTML, keine Texte, keine Farben.
@@ -20,6 +20,7 @@ Nur den Abschnitt lesen, der zur Aufgabe passt (per Grep auf Dateiname/Begriff).
 - Ab 0.19.0: Quests mit Quest-Truhe, ab 0.19.3 drei gleichzeitig (`QUESTS_GLEICHZEITIG`) oben unter der Kopfzeile (`.quests`), nie dieselbe Art doppelt. Quests und Truhe in `js/inhalte/quests.js` (im Wechsel), Logik in `js/logik/quests.js` (`lauf.quests`, alte `lauf.quest` wird übernommen; bei Prestige neu gezogen; Reihenfolge `dauerhaft.questNr`; `questTruheOeffnen(zustand, i)`). Ereignisse meldet `main.js` über `questZaehlen`, Segen/Spenden zählt `questPruefen` als Zuwachs. Panel in `rahmen.js` (`.quest`), Symbole `assets/ui/quest-*.webp` über `QUEST_SYMBOLE`.
 - Ab 0.19.2: Filter „Verbesserbar“/„Aktuell live“ in der Kartenübersicht (`FILTER`, `filterUmschalten`, `charakterAufFeld` in `sammlung.js`).
 - Ab 0.19.3: Update-Meldung „Update installiert!“ einmal pro Version für Spieler mit Spielstand (`idlechurch_version_gesehen`, `beiNeuerVersion` in `js/system/update.js`), Update-Prüfung zusätzlich alle 5 min im Vordergrund.
+- Ab 0.20.0: Seltenheit `ultraSelten` (Elia; Lava-Karte per CSS, `prestigeUltraSelteneChance`), Truhen Holz/Eisen/Bronze/Silber (`truhenKarten(…, ultraSelteneChance)`); Geschwindigkeits-Bonus von Charakteren (`geschwindigkeitBonus` pro Ministry, `alleGeschwindigkeit`; `geschwindigkeitBonusFaktor` in `spiel.js`, Parameter `bonus` in `formeln.js`); Start-Dauer ×`DAUER_FAKTOR` (plaetze.js), je Ministry `startDauerFaktor`/`startSpendenFaktor`; Quests zählen jeden Segen-/Spenden-Zuwachs (auch aus Quest-Truhen); Bilder-Vorladen `js/system/vorladen.js` + `vorladePfade` (assets.js); Animationen Karren-Abfahrt, Level-Up („LEVEL x!“, `levelHochZeigen` in karten.js), Quest gold, GRATIS-Abzeichen, Tempo-Uhr mit Timer (Tempo ×3); Spielwelt enger (200 px pro Ministry) mit kurvigem Weg; Android: `.ohne-paint-order` (bildschirm.js) als Kontur-Ersatz.
 - Ab 0.3.0: Die Sammlung hat mehr Ministries als Plätze. Bei jedem Prestige werden 7 zufällig gezogen und gemischt (`js/logik/plaetze.js`, `lauf.plaetze`).
 - `design/` – Aussehen: `thema.css` (Variablen), `elemente.css`, `aussehen.js` (Symbole, Farben, Abstände), `gebaeude.js` (SVG), `assets.js` (Plätze der Bilder).
 - `assets/` – Bilder von Lukas. Fester Dateiname pro Platz (siehe `assets/LIES-MICH.md`); fehlt eine Datei, zeigt das Spiel den Platzhalter. Stil ab 0.2.0: gemütlich, handgezeichnet.
