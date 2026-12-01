@@ -12,6 +12,8 @@
 //  dauerTage   = Countdown im Spiel (14 Tage, Wunsch Lukas); die 25 Stufen sind auf ca. 12 Tage viel Spielen ausgelegt.
 //  xpStufe1 / xpWachstum = XP für Stufe n: xpStufe1 × xpWachstum^(n−1), auf 5 gerundet (skalierend, Wunsch Lukas).
 //    75 × 1,07^(n−1): Stufe 1 = 75 XP, Stufe 25 ≈ 380 XP, zusammen ≈ 4.750 XP (≈ 400 XP pro Tag bei viel Spielen).
+//    Ab 0.23.1 (Balancing-Chat, aus der Simulation): XP-Quellen ≈ ×0,6 → viel Stufe 25 an Tag 12, wenig Stufe 13 an Tag 14.
+//    Prüfen: npm run sim:prestige (Zeilen „Pass-XP pro Tag“ und „Pass-Stufe nach Tag“).
 //  xp          = Pass-XP je Ereignis (Quellen Wunsch Lukas: Truhen öffnen, Karten verbessern, Prestige, Boni).
 //    bonusMaxProLauf: Boni zählen pro Durchlauf höchstens so viele XP (Wunsch Lukas: nach dem Prestige kommen sehr viele Boni schnell).
 //
@@ -35,7 +37,7 @@ export const PAESSE = [
     folgt: null,
     xpStufe1: 75,
     xpWachstum: 1.07,
-    xp: { truhe: 10, korb: 5, questTruhe: 10, karteVerbessert: 15, prestige: 60, bonus: 1, bonusMaxProLauf: 30 },
+    xp: { truhe: 6, korb: 3, questTruhe: 6, karteVerbessert: 9, prestige: 35, bonus: 1, bonusMaxProLauf: 20 },
     stufen: [
       { art: 'karte', charakter: 'eva', anzahl: 1 },          // 1
       { art: 'segen', menge: 5 },                             // 2

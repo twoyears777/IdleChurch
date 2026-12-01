@@ -1,13 +1,14 @@
 # Idle Church – Nächstes Update: 0.24.0
 
-Live: 0.23.0 (01.12.2026, 12:38, `main` 854e747, version.json `0.23.0-2`). 0.24.0 von `main` aus bauen, Zweig `v0.24.0` beim Bauen, version.json dann `0.24.0-1`.
+Live: 0.23.0 (01.12.2026, 12:38); 0.23.1 (Balancing: Pass-XP, Simulation) – siehe unten. 0.24.0 von `main` aus bauen, Zweig `v0.24.0` beim Bauen, version.json dann `0.24.0-1`.
 Release-Plan-Doc „Idle Church – Release-Plan 0.24.0“: `1jqw8Eyo0c_SewktM9NsjQM8bCt5xWVoroWtf0Kl9r60`.
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.24.0
-- (noch keine)
+- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat): Viel-Spieler ca. 24 h pro Prestige – darf schwanken, soll aber auf Dauer bei ca. 24 h bleiben; das erste Prestige schon nach wenigen Stunden. Sim 0.23.1: erstes Prestige 17,7 h, danach Ø 10–14 h (wird schneller) → Plan mit Werten vorlegen, Go abwarten.
+- **Prestige-Zeiten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, mit `npm run sim:prestige` vergleichen.
 
 ## Aus 0.23.0 (live 01.12.2026 12:38) offen / auf dem Gerät prüfen
 - Release-Plan-Doc 0.23.0: `1qylSh7oXfnQZVJcD-Q9XXYhMvNu5aPeNfNSq1y8T-Os`. Supabase: Tabellen `idlechurch_prestige_zeiten`, `idlechurch_feedback` (beide schon vor dem Release angewendet).

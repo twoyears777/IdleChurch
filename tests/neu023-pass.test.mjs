@@ -47,8 +47,10 @@ test('Pass startet beim ersten Start, endet nach 14 Tagen und verschwindet', () 
 test('Pass-XP, Stufen und Abholen', () => {
   const z = neu();
   passSichern(z, T0);
-  passXp(z, 'prestige', 1, T0); // 60
-  passXp(z, 'karteVerbessert', 1, T0); // 15 → 75 = Stufe 1
+  // unabhängig von den Balancing-Werten: genau so viel XP wie Stufe 1 braucht
+  passXp(z, 'prestige', 1, T0);
+  while (z.dauerhaft.paesse[AKTUELLER_PASS].xp < xpFuerStufe(pass, 1)) passXp(z, 'korb', 1, T0);
+  z.dauerhaft.paesse[AKTUELLER_PASS].xp = Math.min(z.dauerhaft.paesse[AKTUELLER_PASS].xp, xpFuerStufe(pass, 1) + xpFuerStufe(pass, 2) - 1);
   const f = passFortschritt(pass, z.dauerhaft.paesse[AKTUELLER_PASS]);
   assert.equal(f.stufe, 1);
   assert.equal(passAbholbar(z, T0), 1);
