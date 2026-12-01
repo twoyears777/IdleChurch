@@ -1,6 +1,6 @@
 # Idle Church – Nächstes Update: 0.22.0
 
-Live: 0.21.0 (01.12.2026, 10:13, `main` 1e3fc89, version.json `0.21.0-1`). 0.22.0 von `main` aus bauen, Zweig `v0.22.0` beim Bauen, version.json dann `0.22.0-1`.
+Live: 0.21.1 (Hotfix Marktplatz, 01.12.2026, 10:22, `main` 268488d, version.json `0.21.1-1`). 0.22.0 von `main` aus bauen, Zweig `v0.22.0` beim Bauen, version.json dann `0.22.0-1`.
 Release-Plan-Doc „Idle Church – Release-Plan 0.22.0“: `14lDlDF2TbrqD6lMlkTCIc8xhFK2YckfrKVZ5mAP_rS0`.
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`).
 
