@@ -117,6 +117,6 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 | Leiste Ministries / Charaktere (ersetzen `leiste-karten`) | `ui/leiste-ministries.webp`, `ui/leiste-charaktere.webp` ✅ | 192 × 192 |
 | Eva, Stephanus (Karte, Aquarell) | `mitarbeiter/eva.webp`, `mitarbeiter/stephanus.webp` ✅ | 480 × 600 |
 | Eva, Stephanus (Spielwelt, Cartoon) | `mitarbeiter/welt/eva.webp`, `mitarbeiter/welt/stephanus.webp` ✅ | 960 × 1200 |
-| Marktplatz (Charakter-Bereich), Ränder transparent | `welt/marktplatz.webp` ✅ | 1200 × 900 |
+| Marktplatz ab 0.21.1 ohne Boden: einzelne Teile (aus dem 0.21.0-Bild ausgeschnitten) | `welt/markt-stand-rot.webp` (343 × 337), `markt-stand-gruen.webp` (397 × 282), `markt-stand-gelb.webp` (327 × 359), `markt-brunnen.webp` (378 × 300) ✅ | Platz/Größe in `design/marktplatz.js` → `teile` |
 | Deko Marktplatz | `deko/apfelbaum.webp` (384 × 450), `deko/fahne.webp` (307 × 540), `deko/kaefig.webp` (414 × 420) ✅ | |
 | Vögel (Flügel oben / unten) | `welt/vogel-1.webp`, `welt/vogel-2.webp` ✅ | 192 × 128 |

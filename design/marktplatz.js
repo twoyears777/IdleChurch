@@ -3,14 +3,14 @@
 // Marktplatz passend zum Design stehen. Auch sowas wie ne animierte Fahne oder andere Assets, die das ganze lebendiger
 // wirken lassen, sollen drin sein.“
 // Alle Plätze als Anteil (0–1) der Marktplatz-Fläche: x von links, y von oben; bei Figuren = Stelle der Füße.
-// Die Fläche ist so breit wie die Spielwelt und 3/4 so hoch (Bild 1200 × 900). Bewegung steht in elemente.css („Marktplatz“).
+// Die Fläche ist so breit wie die Spielwelt und 3/4 so hoch (ab 0.21.1 ohne Boden-Bild). Bewegung steht in elemente.css („Marktplatz“).
 import { ASSETS, bild } from './assets.js';
 
 const RAND = '#3a2a1e';
 const STRICH = `stroke="${RAND}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
 
 export const MARKTPLATZ = {
-  seitenverhaeltnis: 0.75, // Höhe ÷ Breite (Bild 1200 × 900)
+  seitenverhaeltnis: 0.75, // Höhe ÷ Breite der Fläche
   abstandUnten: 0,         // px über KARTE_MASSE.untenFrei
   abstandOben: 34,         // px Luft zwischen Marktplatz und dem ersten Ministry
   // Feste Plätze (Vorschlag Claude). Mit id = fester Platz dieses Charakters; ohne id = frei für neue Charaktere
@@ -33,6 +33,15 @@ export const MARKTPLATZ = {
     { x: 0.08, y: 0.68 },
     { x: 0.88, y: 0.82 },
   ],
+  // ab 0.21.1 (Wunsch Lukas: „wirkt wie random reingesetzt … aus einzelnen Assets zusammenbauen, Boden weg“):
+  // kein Pflaster-Bild mehr, sondern einzelne Teile direkt auf der Wiese (ausgeschnitten aus dem 0.21.0-Bild).
+  // x/y = Mitte unten als Anteil der Fläche, breite = Anteil der Flächen-Breite; Ebene nach Tiefe (y).
+  teile: [
+    { bild: 'standGruen', x: 0.63, y: 0.29, breite: 0.27 }, // hinten Mitte-rechts
+    { bild: 'standRot', x: 0.235, y: 0.41, breite: 0.235 }, // links
+    { bild: 'standGelb', x: 0.86, y: 0.545, breite: 0.225 }, // rechts
+    { bild: 'brunnen', x: 0.495, y: 0.635, breite: 0.26 },  // Mitte
+  ],
   // Deko (Bild nimmt die Breite in px; x/y = Mitte unten). Bilder: apfelbaum 384 × 450, fahne 307 × 540, kaefig 414 × 420.
   apfelbaum: { x: 0.05, y: 0.82, breite: 88 },
   fahne: { x: 0.48, y: 0.27, breite: 50, mastAnteil: 0.17 }, // hinten zwischen rotem und grünem Stand; mastAnteil = Mast links im Bild
@@ -46,7 +55,7 @@ export const MARKTPLATZ = {
 
 const WIMPEL_FARBEN = ['#f2c14e', '#c96f73', '#8fb87a', '#9fc6e0', '#d9824f', '#fffaf0'];
 
-// Ersatz-Platz, solange assets/welt/marktplatz.webp fehlt: gepflasterte Ellipse, Brunnen, zwei Marktstände
+// Marktstand als einfache Zeichnung (Ersatz, falls ein Bild fehlt)
 function stand(x, farbe) {
   return `<g transform="translate(${x} 34)">
     <rect x="0" y="26" width="64" height="30" rx="3" fill="#c49a5a" ${STRICH}/>
@@ -55,20 +64,6 @@ function stand(x, farbe) {
     <path d="M-6 26 L70 26 L62 6 L2 6 Z" fill="none" ${STRICH}/>
   </g>`;
 }
-const PLATZ_ERSATZ = `<svg class="markt-ersatz" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-  <defs><radialGradient id="markt-rand" cx="50%" cy="52%" r="50%">
-    <stop offset="80%" stop-color="#d8c7a2"/><stop offset="100%" stop-color="#d8c7a2" stop-opacity="0"/></radialGradient>
-    <pattern id="markt-pflaster" width="22" height="14" patternUnits="userSpaceOnUse">
-      <rect x="1" y="1" width="20" height="12" rx="4" fill="none" stroke="#bda57c" stroke-width="1.5"/></pattern></defs>
-  <ellipse cx="200" cy="158" rx="200" ry="142" fill="url(#markt-rand)"/>
-  <ellipse cx="200" cy="158" rx="168" ry="118" fill="url(#markt-pflaster)" opacity=".7"/>
-  ${stand(36, '#c96f73')}${stand(300, '#8fb87a')}
-  <ellipse cx="200" cy="168" rx="56" ry="26" fill="#b9b2a4" ${STRICH}/>
-  <ellipse cx="200" cy="162" rx="44" ry="18" fill="#9fc6e0" ${STRICH}/>
-  <rect x="193" y="128" width="14" height="34" rx="4" fill="#cfc8b8" ${STRICH}/>
-  <ellipse cx="200" cy="128" rx="16" ry="6" fill="#cfc8b8" ${STRICH}/>
-</svg>`;
-
 // Fahne ohne Bild: Mast + Tuch (Tuch einzeln, damit es im CSS weht)
 const FAHNE_ERSATZ = `<svg class="fahne-ersatz" viewBox="0 0 60 120" aria-hidden="true">
   <g class="fahne-tuch-svg"><path d="M10 10 C24 4 36 16 54 10 L54 40 C36 46 24 34 10 40 Z" fill="#c96f73" ${STRICH}/>
@@ -93,8 +88,19 @@ const KAEFIG_ERSATZ = `<svg viewBox="0 0 80 100" preserveAspectRatio="none" aria
   <path d="M40 2 L40 -6" ${STRICH}/>
 </svg>`;
 
+// Ersatz für die einzelnen Teile (ab 0.21.1), falls ein Bild fehlt
+const STAND_ERSATZ = (farbe) => `<svg viewBox="-8 0 80 60" aria-hidden="true">${stand(0, farbe).replace('translate(0 34)', 'translate(0 0)')}</svg>`;
+const BRUNNEN_ERSATZ = `<svg viewBox="140 120 120 80" aria-hidden="true">
+  <ellipse cx="200" cy="168" rx="56" ry="26" fill="#b9b2a4" ${STRICH}/>
+  <ellipse cx="200" cy="162" rx="44" ry="18" fill="#9fc6e0" ${STRICH}/>
+  <rect x="193" y="128" width="14" height="34" rx="4" fill="#cfc8b8" ${STRICH}/>
+</svg>`;
+
 export const MARKT_BILD = {
-  platz: bild(ASSETS.welt.marktplatz, PLATZ_ERSATZ, 'markt-bild'),
+  standRot: bild(ASSETS.markt.standRot, STAND_ERSATZ('#c96f73')),
+  standGruen: bild(ASSETS.markt.standGruen, STAND_ERSATZ('#8fb87a')),
+  standGelb: bild(ASSETS.markt.standGelb, STAND_ERSATZ('#f2c14e')),
+  brunnen: bild(ASSETS.markt.brunnen, BRUNNEN_ERSATZ),
   fahne: bild(ASSETS.marktDeko.fahne, FAHNE_ERSATZ, 'fahne-bild'),
   apfelbaum: bild(ASSETS.marktDeko.apfelbaum, APFELBAUM_ERSATZ),
   kaefig: bild(ASSETS.marktDeko.kaefig, KAEFIG_ERSATZ),

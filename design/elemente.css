@@ -1033,11 +1033,11 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .zeit-segen-stand.bereit { color: var(--rand); }
 
 /* ---------- Marktplatz (ab 0.21.0, Wunsch Lukas) ----------
-   Ersetzt die Fläche des Charakter-Bereichs: so breit wie die Welt, Bild assets/welt/marktplatz.webp dahinter.
+   Ersetzt die Fläche des Charakter-Bereichs: so breit wie die Welt; ab 0.21.1 ohne Boden, Stände/Brunnen als einzelne Teile.
    Plätze/Deko in design/marktplatz.js (Anteile der Fläche, left/top = Füße bzw. Mitte unten). */
 .marktplatz { left: 0; }
-.marktplatz .markt-boden { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.marktplatz .markt-boden img.asset, .marktplatz .markt-boden svg { display: block; width: 100%; height: 100%; }
+
+
 .marktplatz .wimpelkette { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
 .wimpel { transform-box: fill-box; transform-origin: 50% 0; animation: wimpel-schaukeln 2.6s ease-in-out infinite alternate;
   animation-delay: calc(var(--nr, 0) * -.37s); }

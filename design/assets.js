@@ -64,12 +64,17 @@ export const ASSETS = {
     wolke: 'assets/welt/wolke.png',
     schmetterling: 'assets/welt/schmetterling.png',
     karren: 'assets/welt/karren.webp', // Bibel-Karren auf dem Weg (ab 0.15.0), Cartoon-Stil, freigestellt
-    // ab 0.21.0 (Wunsch Lukas): Marktplatz unten in der Spielwelt (1200 × 900, Ränder weich/transparent) –
-    // fehlt die Datei, zeichnet design/marktplatz.js einen einfachen Platz mit Brunnen
-    marktplatz: 'assets/welt/marktplatz.webp',
     // ab 0.21.0: Vögel, die ab und zu über die Welt fliegen (Flügel oben / unten, 192 × 128); sonst SVG-Silhouette
     vogel1: 'assets/welt/vogel-1.webp',
     vogel2: 'assets/welt/vogel-2.webp',
+  },
+  // ab 0.21.1 (Wunsch Lukas): Marktplatz aus einzelnen Teilen ohne Boden (ausgeschnitten aus dem Canva-Bild von 0.21.0,
+  // freigestellt); fehlt eine Datei, zeichnet design/marktplatz.js einen Ersatz
+  markt: {
+    standRot: 'assets/welt/markt-stand-rot.webp',     // 343 × 337, mit Busch, Kiste, Korb
+    standGruen: 'assets/welt/markt-stand-gruen.webp', // 397 × 282, mit Busch, Korb
+    standGelb: 'assets/welt/markt-stand-gelb.webp',   // 327 × 359, mit Busch, Kiste, Korb
+    brunnen: 'assets/welt/markt-brunnen.webp',        // 378 × 300
   },
   // ab 0.21.0: Deko auf dem Marktplatz (Platz und Größe in design/marktplatz.js); fehlt eine Datei, zeichnet SVG/CSS einen Ersatz
   marktDeko: {
@@ -137,6 +142,6 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   for (const id of truhen) pfade.push(ASSETS.truhen(id));
   pfade.push(ASSETS.symbole.level, ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden);
   // ab 0.21.0: Marktplatz, seine Deko und die Vögel (fliegen erst später los – vorher geladen, damit kein Bild fehlt)
-  pfade.push(ASSETS.welt.marktplatz, ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
+  pfade.push(...Object.values(ASSETS.markt), ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
   return [...new Set(pfade)];
 }

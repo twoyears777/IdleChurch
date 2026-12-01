@@ -224,7 +224,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
   // sich nicht überlappen. Dazu Wimpelkette, wehende Fahne, Apfelbaum (Eva), Käfig (Stephanus) und Glitzern am Brunnen.
   // Nur Charaktere, die man hat, stehen da (weltAktualisieren).
   const MP = MARKTPLATZ;
-  const bereich = el('div', 'charakter-bereich marktplatz', `<div class="markt-boden">${MARKT_BILD.platz}</div>${wimpelSvg(breite, marktHoehe)}`);
+  const bereich = el('div', 'charakter-bereich marktplatz', wimpelSvg(breite, marktHoehe));
   bereich.style.bottom = (M.untenFrei + MP.abstandUnten) + 'px';
   bereich.style.width = breite + 'px';
   bereich.style.height = marktHoehe + 'px';
@@ -239,12 +239,20 @@ export function weltBauen(container, welt, ministries, aktionen) {
   fahne.style.setProperty('--mast', (MP.fahne.mastAnteil * 100) + '%');
   hinstellen(fahne, MP.fahne);
   fahne.style.zIndex = '1';
+  // ab 0.21.1: Stände und Brunnen als einzelne Teile ohne Boden (Ebene nach Tiefe, Figuren davor/dahinter)
+  for (const t of MP.teile) {
+    const teil = el('span', 'markt-deko markt-teil', MARKT_BILD[t.bild]);
+    teil.style.width = (t.breite * 100) + '%';
+    hinstellen(teil, t);
+    bereich.appendChild(teil);
+  }
+  const brunnenEbene = String(Math.round((MP.teile.find((t) => t.bild === 'brunnen')?.y ?? 0) * 100) + 1);
   const glitzer = el('span', 'brunnen-glitzer', Array.from({ length: MP.funkeln }, (_, i) => `<i class="funkel" style="--nr:${i}"></i>`).join(''));
   hinstellen(glitzer, MP.brunnen);
-  glitzer.style.zIndex = '';
+  glitzer.style.zIndex = brunnenEbene;
   const fontaene = el('span', 'fontaene', '<i class="tropfen" style="--nr:0"></i><i class="tropfen" style="--nr:1"></i><i class="tropfen" style="--nr:2"></i>');
   hinstellen(fontaene, MP.fontaene);
-  fontaene.style.zIndex = '';
+  fontaene.style.zIndex = brunnenEbene;
   bereich.append(baum, fahne, glitzer, fontaene);
   // Plätze verteilen: erst die festen (id), dann neue Charaktere auf die freien Plätze, in Listen-Reihenfolge (stabil)
   const imBereich = BESONDERE.filter((c) => !c.stehtBei);
