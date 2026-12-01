@@ -23,7 +23,7 @@ export function brotNachRueckkehr(ansichten, sek) {
   const versuchen = () => {
     const markt = ansichten?.marktplatz;
     if (!markt || !markt.isConnected) return;
-    if (!document.hidden && sichtbar(markt, BROT.y)) { brotSpielen(markt, ansichten.marktWegX(BROT.y)); return; }
+    if (!document.hidden && sichtbar(markt, 1 + BROT.unterMarkt / (markt.clientHeight || 1))) { brotSpielen(markt); return; }
     gewartet += BROT.pruefenAlle;
     if (gewartet <= BROT.wartenMax) brotWarten = setTimeout(versuchen, BROT.pruefenAlle * 1000);
   };
@@ -39,16 +39,16 @@ function sichtbar(markt, anteil) {
   return y > oben && y < unten;
 }
 
-function brotSpielen(markt, wegX) {
+function brotSpielen(markt) {
   markt.querySelector('.szene-brot')?.remove();
   const B = BROT;
   const breite = markt.clientWidth;
   const s = el('div', 'szene-brot');
   const korbBreite = Math.min(breite * B.koerbeBreite, B.koerbeMax);
-  s.style.left = (wegX + breite * B.xVersatz) + 'px';
-  s.style.top = (B.y * 100) + '%';
+  s.style.left = B.links + 'px';
+  s.style.top = `calc(100% + ${B.unterMarkt}px)`;
   s.style.width = korbBreite + 'px';
-  s.style.zIndex = String(Math.round(B.y * 100));
+  s.style.zIndex = '100';
   s.style.setProperty('--dauer', B.dauer + 's');
   s.style.setProperty('--rx', (korbBreite * B.rundeX).toFixed(1) + 'px');
   s.style.setProperty('--ry', (korbBreite * B.rundeY).toFixed(1) + 'px');

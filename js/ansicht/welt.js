@@ -130,7 +130,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // ab 0.27.0 (Designupdate Teil 1): Passanten laufen auf dem Weg, in einer Ebene direkt über dem Weg (hinter den Gebäuden)
   const passanten = el('div', 'passanten');
   container.appendChild(passanten);
-  if (!optionen.ohneTiere) passantenPlanen(welt, passanten, wegX, auslaufY);
+  // ab 0.27.0-4: Passanten laufen auf der (freien) Straße durch den Marktplatz bis zum Wiesenstreifen darunter
+  if (!optionen.ohneTiere) passantenPlanen(welt, passanten, wegX, hoehe - M.untenFrei - MARKTPLATZ.abstandUnten / 2);
   else passantenPlanen(welt, passanten, null, 0, true);
 
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
@@ -352,9 +353,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   });
   container.appendChild(bereich);
   ansichten.marktplatz = bereich; // ab 0.27.0: Brot-Szene (js/ansicht/szenen.js)
-  // Wegmitte (px) auf einer Höhe im Marktplatz (Anteil 0–1 von oben)
-  const marktOben = hoehe - (M.untenFrei + MP.abstandUnten) - marktHoehe;
-  ansichten.marktWegX = (anteil) => wegX(marktOben + anteil * marktHoehe);
   }
 
   // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.

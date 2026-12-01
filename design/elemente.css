@@ -2360,10 +2360,10 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 @keyframes sb-huepfen { from { transform: translateY(0) scaleY(.94); } to { transform: translateY(-34%) scaleY(1.02); } }
 @keyframes sb-arm-jubel { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
 /* Nachzählen: Kopf schief, Arm zum Kopf und kratzen */
-@keyframes sb-wundern { 0% { transform: rotate(0); } 25%, 100% { transform: rotate(-7deg); } }
-@keyframes sb-arm-kratzen {
-  0% { transform: rotate(0); } 25% { transform: rotate(-58deg); } 40% { transform: rotate(-48deg); }
-  55% { transform: rotate(-60deg); } 70% { transform: rotate(-48deg); } 85%, 100% { transform: rotate(-58deg); }
+@keyframes sb-wundern { 0% { transform: rotate(0); } 25%, 100% { transform: rotate(7deg); } }
+@keyframes sb-arm-kratzen { /* Arm sitzt links: im Uhrzeigersinn dreht die Hand zum Kopf */
+  0% { transform: rotate(0); } 25% { transform: rotate(48deg); } 40% { transform: rotate(38deg); }
+  55% { transform: rotate(50deg); } 70% { transform: rotate(38deg); } 85%, 100% { transform: rotate(48deg); }
 }
 /* Taube: kommt von oben rechts, landet auf einem Korb, pickt, fliegt mit dem Brot nach links oben davon */
 @keyframes sb-taube-flug {

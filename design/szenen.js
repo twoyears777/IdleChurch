@@ -6,7 +6,8 @@
 // Figuren als Ausschneide-Teile: Jedes Teil einer Figur ist ein eigenes Bild mit DERSELBEN Leinwand (gleich groß,
 // Teil an seiner Stelle, Rest transparent). So liegen die Teile ohne Nachjustieren übereinander, und CSS dreht z. B.
 // nur den Arm um die Schulter. Fehlt ein Bild, steht die Zeichnung unten (Leinwand 60 × 80).
-// Bilder ab 0.27.0-3 aus Canva (Export-Design DAHcOurUO84, Seiten 77–78): Bäcker 340 × 400, Tauben 160 × 120, Körbe 480 × 258.
+// Bilder aus Canva (Export-Design DAHcOurUO84): Körbe Seite 78 (480 × 258); ab 0.27.0-4 mit Stilvorlage (Spielwelt-Figur)
+// Bäcker + Tauben Seite 79 (340 × 400 / 160 × 120), Passanten Seiten 80–81 (300 × 400).
 import { ASSETS, bild } from './assets.js';
 
 const RAND = '#3a2314';
@@ -20,15 +21,17 @@ export const BROT = {
   dauer: 8,           // Sekunden für die ganze Szene
   wartenMax: 20,      // ist der Marktplatz nicht zu sehen, wartet die Szene so viele Sekunden, sonst fällt sie aus
   pruefenAlle: 1,     // so oft (Sekunden) wird währenddessen nachgesehen
-  y: 0.56,            // Fußlinie der Körbe als Anteil der Marktplatz-Höhe (neben dem Brotstand); waagerecht mitten auf dem Weg
-  koerbeBreite: 0.3,  // Breite des Korb-Rings als Anteil der Marktplatz-Breite …
-  koerbeMax: 120,     // … aber höchstens so viele px (sonst stößt er bei 440 px an den Brunnen)
-  xVersatz: 0,        // Szene so viel (Anteil der Breite) rechts von der Wegmitte
-  rundeX: 0.55,       // halbe Breite der Hüpf-Runde als Anteil der Korb-Breite
+  // Platz (ab 0.27.0-4, Lukas: nichts steht auf der Straße): auf dem Wiesenstreifen unter dem Marktplatz
+  // (MARKTPLATZ.abstandUnten), links der Straße – dort ist bei 360–440 px Breite immer frei.
+  unterMarkt: 72,     // Fußlinie der Körbe so viele px unter der Unterkante des Marktplatzes
+  links: 66,          // Mitte der Szene so viele px vom linken Rand
+  koerbeBreite: 0.26, // Breite des Korb-Rings als Anteil der Marktplatz-Breite …
+  koerbeMax: 95,      // … aber höchstens so viele px (rechts beginnt die Straße)
+  rundeX: 0.5,        // halbe Breite der Hüpf-Runde als Anteil der Korb-Breite
   rundeY: 0.25,       // halbe Tiefe der Hüpf-Runde als Anteil der Korb-Breite
   baeckerHoehe: 0.9,  // Höhe des Bäckers als Anteil von --figur-hoehe (etwas kleiner als die Charaktere: Nebenfigur)
   huepfSek: 0.42,     // ein Hüpfer
-  armSchulter: { x: 0.649, y: 0.422 }, // Drehpunkt des Arms auf der Leinwand (Anteile; Bilder 340 × 400)
+  armSchulter: { x: 0.372, y: 0.372 }, // Drehpunkt des Arms (linke Schulter) auf der Leinwand (Anteile; Bilder 340 × 400)
   taubeBreite: 0.07,  // Breite der Taube als Anteil der Marktplatz-Breite
 };
 
@@ -81,8 +84,8 @@ const TAUBE_FLIEGT_ERSATZ = `<svg viewBox="0 0 40 30" aria-hidden="true">
 </svg>`;
 
 // ---------- Passanten auf dem Weg ----------
-// Gemeindeleute laufen ab und zu ein Stück den Weg hinunter zum Marktplatz (zum Betrachter hin, passend zur Ansicht
-// von vorne) und blenden dort aus. Jede Art hat einen kleinen Gag im Bild. Immer höchstens einer gleichzeitig.
+// Gemeindeleute laufen ab und zu ein Stück den Weg hinunter, durch den Marktplatz (zum Betrachter hin, passend zur
+// Ansicht von vorne) und blenden unten aus. Jede Art hat einen kleinen Gag im Bild. Immer höchstens einer gleichzeitig.
 export const PASSANTEN = {
   abstandMinSek: 25,  // Pause zwischen zwei Passanten (zufällig zwischen min und max)
   abstandMaxSek: 45,
@@ -92,7 +95,7 @@ export const PASSANTEN = {
   streckeMin: 140,    // kürzer lohnt nicht (px)
   schritt: 16,        // Abstand der Punkte der Laufstrecke (px)
   spur: 8,            // px neben der Wegmitte (er geht leicht versetzt)
-  hoehe: 0.72,        // Höhe als Anteil von --figur-hoehe (Nebenfiguren kleiner als die Charaktere)
+  hoehe: 0.8,         // Höhe als Anteil von --figur-hoehe (Nebenfiguren etwas kleiner als die Charaktere)
   wippenSek: 0.5,     // ein Schritt
   arten: [
     { id: 'auflauf' },  // Frau mit viel zu großer Auflaufform (Gemeindefest, Mitbring-Buffet)

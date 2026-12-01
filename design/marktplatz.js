@@ -11,7 +11,8 @@ const STRICH = `stroke="${RAND}" stroke-width="2.5" stroke-linejoin="round" stro
 
 export const MARKTPLATZ = {
   seitenverhaeltnis: 1.0,  // Höhe ÷ Breite der Fläche (ab 0.27.0 von 0,75: Platz für die S-Kurve der Straße)
-  abstandUnten: 0,         // px über KARTE_MASSE.untenFrei
+  abstandUnten: 90,        // px über KARTE_MASSE.untenFrei (ab 0.27.0: Wiesenstreifen unter dem Markt für die Brot-Szene,
+                           // verschiebt Markt und Ministries gemeinsam – die Straßenkurve im Markt bleibt gleich)
   abstandOben: 34,         // px Luft zwischen Marktplatz und dem ersten Ministry
   // Feste Plätze (Vorschlag Claude). Mit id = fester Platz dieses Charakters; ohne id = frei für neue Charaktere
   // (in der Reihenfolge der Liste). x/y = Stelle der Füße als Anteil der Fläche. Vorne rechts liegt der Tempo-Knopf.
