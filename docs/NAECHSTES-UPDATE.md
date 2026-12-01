@@ -1,18 +1,22 @@
-# Idle Church – Nächstes Update: 0.27.0
+# Idle Church – Nächstes Update: 0.29.0
 
-Live: 0.26.0 (01.12.2026, 20:58, `main` d087fa8, version.json `0.26.0-1`; Straße als Serpentine, Pass-Belohnungsbahn, Ultra-Rahmen, Update-Meldung mit Neuigkeiten – Release-Plan `1KQ99ook1Mqss-TY_10769CSr6Q65UNn2RUOaMzulLYk`). 0.27.0 von `main` aus bauen, Zweig `v0.27.0`, version.json dann `0.27.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.27.0“: `1CBhx33aEtWO-bifAXOxGNu27BVj_bRILueN6QEkW2do`.
+Live: 0.28.0 (01.12.2026, 22:47, `main` 772a31d, version.json `0.28.0-2`; Leben zwischen den Ministries – Release-Plan `1ozRiUPPswYFGDHdA4MAbaphUCMiw4Sc1a4fr1Mv65vI`). Davor 0.27.0 (22:24, Designupdate Teil 1) und Hotfix 0.27.1 (22:30, Brot-Szene ohne AUTO). 0.29.0 von `main` aus bauen, Zweig `v0.29.0`, version.json dann `0.29.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.29.0“: `1SOzlk9XfQy9BP93pzppxwB68DnK6JMKWD7zB0uIy6Bg`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.27.0
-- **Designupdate Teil 1: Lebendige Karte** (Wunsch Lukas, 01.12.2026, Art-Director-Chat; Go für Umfang 1b): Brot-Szene „12 Körbe“ am Brotstand (Rückkehr ab 30 min offline, ca. 8 s, Bäcker hüpft, Taube klaut Krümel) + 2–3 Passanten auf dem Weg. Ausschneide-Animation (Canva-Teile + CSS transform), neue Datei `design/szenen.js`. Erst Stilprobe „12 Körbe“, dann Passanten. 0.27.0-4 (Lukas: alles fertig, nichts auf der Straße): Bäcker/Taube neu mit Stilvorlage, 3 Passanten (Canva Export-Design Seiten 79–81, Drive Spielwelt + Übersicht-Sheet), Brot-Szene auf Wiesenstreifen unter dem Markt (`MARKTPLATZ.abstandUnten` 90), Passanten laufen durch den Markt. Teil 1 fertig gebaut – wartet auf „live“. Leitlinien: Google Doc „Idle Church – Design-Leitlinien“ (`1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`) – vor jeder Design-Arbeit lesen.
-- **Straße unten als Schlangenlinie + Marktplatz neu** (Wunsch Lukas, 01.12.2026, 0.27.0-2): Serpentine läuft bis unten durch (kein gerader Auslauf mehr). Marktplatz quadratisch (Seitenverhältnis 0,75 → 1,0, Vorschlag Claude: Platz für die S-Kurve), alle Stände/Deko/Charakter-Plätze neu, keine Hintergrund-Deko mehr im Marktplatz, Wimpelkette quer über die Straße, Brot-Szene neben dem Brotstand. Event-Bereich (Weihnachten) ebenfalls neu verteilt (Krippe rechts). Geprüft bei 360/390/440 px mit allen Charakteren: keine Kollision mit Straße, Ständen oder Bäumen.
-- **Designupdate Teil 2 → 0.28.0** (Lukas): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit.
-- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.25.0 und 0.26.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Seit 0.24.0 offline nur 50 %.
-- **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, Skill „Werte live checken“ + `npm run sim:prestige`.
+## Wünsche für 0.29.0
+- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
+- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0/0.28.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
+- **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
+
+## Aus 0.27.0/0.27.1/0.28.0 (live 01.12.2026) offen / auf dem Gerät prüfen
+- Brot-Szene (nach ≥ 30 min weg, auf dem Wiesenstreifen unter dem Markt), Passanten (alle 25–45 s), Marktplatz quadratisch + neue Plätze, Straße unten als Serpentine, Weihnachts-Bereich neu, Deko zwischen den Ministries mit Animationen (Rauch, Taube, Gießen, Drachen) – alles nur im Browser (Chromium) geprüft, nicht in Safari/WebKit (hier nicht installiert).
+- Prüf-Werkzeuge (nicht im Repo, bei Bedarf neu schreiben): Marktplatz-Prüfer (alle Plätze sichtbar, Straße/Uhren/Tempo-Knopf), Deko-Prüfer (Straße, Ministry-Teile, Deko untereinander; mehrfach laufen lassen, weil die Ministries zufällig gezogen werden).
+- Deko skaliert mit der Welthöhe (`DEKO_WELTHOEHE`): bei mehr Plätzen nach vielen Prestiges neu prüfen.
+- Neuigkeiten 0.27.0/0.28.0 sind Vorschläge von Claude (B2 war leer) – Lukas kann sie anpassen.
 
 ## Aus 0.26.0 (live 01.12.2026 20:58) offen / auf dem Gerät prüfen
 - Straße (Serpentine, Haupt- + Event-Welt), Schmetterlinge vor Marktständen (liegen jetzt auch vor Gebäuden), Pass-Belohnungsbahn (Zustände „Abholen“/Haken nur im Code geprüft, Screenshot nur mit gesperrten Stufen), Ultra-Rahmen auf Elias/Evas Karte, Update-Meldung mit „OK“ (nicht im Browser angesehen). Canva Export-Design Seiten 74–76.
