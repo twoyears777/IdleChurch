@@ -1,14 +1,17 @@
-# Idle Church – Nächstes Update: 0.20.0
+# Idle Church – Nächstes Update: 0.21.0
 
-Live: 0.19.4 (29.11.2026, 16:06, `main` b17550d, version.json `0.19.4-1`). Zweig `v0.20.0` angelegt, version.json `0.20.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.20.0“: `15BMLtzuoARh0TDz2maWp_KazAwYWATziLSdTo5MSFIA`.
-Maßgeblich sind das Sammel-Sheet (Tab „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung.
+Live: 0.20.0 (01.12.2026, 08:55, `main` 3048bc8, version.json `0.20.0-1`). 0.21.0 von `main` aus bauen, Zweig `v0.21.0` beim Bauen, version.json dann `0.21.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.21.0“: `1mdCLtRFyPRjrJLdHa2yD3wbtdGNe0fAYnrz4QBj1iyE`.
+Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`).
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Stand 0.20.0 (01.12.2026)
-- Alles aus dem Sheet „Idle Church – Planung“ gebaut als 0.20.0-1 auf Zweig v0.20.0 (15 Aufträge + 5 Charaktere). Details im Release-Plan-Doc.
-- Auf dem Gerät prüfen: Vorladen der Kartenansicht (iPhone), Titel-Kontur auf Samsung A16 (Versionsgrenze Chrome 123 / Samsung Internet 27 = Annahme Claude), fehlende Titelschrift auf A14 (Browser-Version erfragen).
+## Wünsche für 0.21.0
+- noch keine
+
+## Auf dem Gerät prüfen (aus 0.20.0)
+- Kartenansicht lädt sofort (iPhone); Titel-Kontur Samsung A16 (Grenze Chrome 123 / Samsung Internet 27 = Annahme Claude); Titelschrift A14 (Browser-Version erfragen).
+- Ultra-Selten-Rahmenbild fehlt (CSS-Ersatz); bei 360 px Wegrand unter AUTO; Tempo-Knopf kann Ertrag unten rechts verdecken.
 
 ## Offen / Später
 - Uhren über den Charakteren im Charakter-Bereich überlappen (David, Daniel, Timotheus, Abraham).
