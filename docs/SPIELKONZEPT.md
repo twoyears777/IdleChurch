@@ -14,6 +14,7 @@
 - **Seltenheiten (Planung):** Gewöhnlich, Selten, Sehr Selten, Ultra Selten (ab 0.20.0, Elia, Lava-Karte), Episch, Legendär, Rainbow.
 - **Bibel-Karren:** 1 h nach dem Einsammeln neben einem zufälligen Ministry, 5 Segen (ab 0.20.0).
 - **Pfarrer (ab 0.29.0):** läuft alle 5 min die ganze Straße hinunter; Antippen = 10 Segen, danach kommt er 10 min nicht. Daneben laufen Passanten (nur Deko, 8 Arten, bis 4 gleichzeitig).
+- **Dorfrand (ab 0.30.0):** oben auf der Karte, wo die Straße ins Dorf führt: Teich, Pavillon, Picknickplatz, Heuballen, Zäune, Hecken, Feldwege (nur Kulisse, später Platz für Charaktere).
 - **Tempo-Knopf ×3** (ab 0.20.0, vorher ×2): 1 min dreimal so schnell, Timer über der Uhr, 5 min Abklingzeit, Echtzeit, bleibt bei Prestige.
 - **Quests:** 3 gleichzeitig oben, je eigene Holztruhe (3 Karten, 2–4 Segen, Spenden), nie dieselbe Art doppelt, bei Prestige neu gezogen. Arten: Ministries ausbauen, Charakter-/Ministry-Karten verbessern, Segen/Spenden sammeln, Truhen öffnen, Karren leeren.
 - **Kartenübersicht:** nur Karten im Besitz (Zähler frei/gesamt), sortierbar (Level/Seltenheit/Nummer), klappbar, Filter „Verbesserbar“/„Aktuell live“.
