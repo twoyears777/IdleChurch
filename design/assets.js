@@ -13,9 +13,9 @@ export const ASSETS = {
   },
   // Symbole (ab 0.10.0-5): ersetzen das Emoji überall, wo sie angezeigt werden
   symbole: {
-    segen: 'assets/ui/segen.webp', // goldener Tropfen (Canva, Aquarell)
+    segen: 'assets/ui/segen.webp', // goldener Tropfen (Canva; ab 0.20.0 im Menü-Icon-Stil)
     spenden: 'assets/ui/spenden.webp', // ab 0.11.0-2 Münze mit Kreuz; ab 0.18.1 im Stil des Tempo-Knopfs (Canva, dicke Kontur)
-    prestige: 'assets/ui/prestige.webp', // ab 0.11.0-2: Krone mit Kreuz (Canva, Aquarell)
+    prestige: 'assets/ui/prestige.webp', // ab 0.11.0-2: Krone mit Kreuz (Canva; ab 0.20.0 im Menü-Icon-Stil)
     rangliste: 'assets/ui/rangliste.webp', // ab 0.14.0: Medaille (Canva, Menü-Stil), Rangliste-Knopf oben
     // ab 0.14.0 (Canva, Menü-Stil): ersetzen die übrigen Emojis
     uhr: 'assets/ui/uhr.webp', // Sanduhr: Countdown über König David und Daniel
@@ -23,7 +23,7 @@ export const ASSETS = {
     level: 'assets/ui/level.webp', // Pfeil nach oben: Level in den Kartendetails, Abzeichen „verbesserbar“
     zuruecksetzen: 'assets/ui/zuruecksetzen.webp', // zwei Pfeile im Kreis: Prestige-Fenster
     tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf x2 unten rechts in der Spielwelt
-    tempoUhr: 'assets/ui/tempo-uhr.webp', // ab 0.20.0 (kommt aus Canva): Zifferblatt hinter dem Tempo-Symbol; fehlt die Datei, zeichnet CSS die Uhr
+    tempoUhr: 'assets/ui/tempo-uhr.webp', // ab 0.20.0 (Canva, Menü-Stil): Zifferblatt hinter dem Tempo-Symbol; fehlt die Datei, zeichnet CSS die Uhr
     gratis: 'assets/ui/gratis.webp', // ab 0.20.0 (kommt aus Canva): Abzeichen „GRATIS!“ über dem Shop-Symbol; fehlt die Datei, zeichnet CSS die Plakette
   },
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
@@ -42,13 +42,13 @@ export const ASSETS = {
   mitarbeiterWelt: (id) => `assets/mitarbeiter/welt/${id}.webp`,
   // Vorläufige Bilder (ab 0.20.0): Solange die eigenen Canva-Bilder der neuen Charaktere fehlen
   // (assets/mitarbeiter/<id>.webp und assets/mitarbeiter/welt/<id>.webp), steht dort das Bild dieses Charakters.
-  // Liegt die eigene Datei da, wird sie automatisch genommen; die Zeile kann dann weg (Vorschlag Claude).
-  mitarbeiterVorlaeufig: { adam: 'johann', jona: 'jonas', gideon: 'david', ester: 'maria', elia: 'daniel' },
+  // Liegt die eigene Datei da, wird sie automatisch genommen. Seit 0.20.0 haben alle eigene Bilder → leer.
+  mitarbeiterVorlaeufig: {},
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
   karte: (art, stufe) => `assets/karten/${art}-${stufe}.webp`,
   // Hintergrund im Bildfenster einer seltenen Karte ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria),
   // stufe = Seltenheit, z. B. assets/karten/hintergrund-selten.webp
-  // Ab 0.20.0: assets/karten/hintergrund-ultraSelten.webp (Lava, kommt aus Canva); solange sie fehlt,
+  // Ab 0.20.0: assets/karten/hintergrund-ultraSelten.webp (Lava, Canva); fehlt sie,
   // zeigt das Bildfenster die Lava aus CSS (design/elemente.css → .selten-ultraSelten).
   kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
   // Vorläufige Kartenrahmen (ab 0.20.0): Solange assets/karten/charakter-ultraSelten.webp fehlt, nimmt die Karte den
@@ -72,8 +72,8 @@ export const ASSETS = {
   // Truhen im Shop (ab 0.8.0), eine Datei pro Truhe (id aus js/inhalte/truhen.js), z. B. assets/truhen/holz.webp,
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
-  // Vorläufig (ab 0.20.0): Solange assets/truhen/bronze.webp fehlt, zeigt die Bronzetruhe das Bild der Silbertruhe.
-  truhenVorlaeufig: { bronze: 'silber' },
+  // Vorläufige Truhenbilder (id → Bild einer anderen Truhe), solange die eigene Datei fehlt. Seit 0.20.0 leer (bronze.webp da).
+  truhenVorlaeufig: {},
   // Quest-Symbole (ab 0.19.0, Canva, Menü-Icon-Stil): assets/ui/quest-<art>.webp, art aus js/inhalte/quests.js.
   // Segen und Spenden nutzen ihre normalen Symbole (design/aussehen.js → QUEST_SYMBOLE).
   quest: (art) => `assets/ui/quest-${art}.webp`,
