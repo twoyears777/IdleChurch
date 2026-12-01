@@ -22,6 +22,7 @@ import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './l
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen, updateMelden } from './ansicht/meldung.js';
+import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl, faktor } from './ansicht/format.js';
@@ -338,7 +339,8 @@ function melden(verdient, sek) {
   if (verdient <= 0) return;
   if (offeneMeldung) { verdient += offeneMeldung.verdient; sek += offeneMeldung.sek; }
   offeneMeldung = { verdient, sek };
-  offlineMelden(ebene, verdient, sek, () => { offeneMeldung = null; });
+  // ab 0.27.0: nach dem Schließen läuft auf dem Marktplatz die Brot-Szene „12 Körbe“ (js/ansicht/szenen.js)
+  offlineMelden(ebene, verdient, sek, () => { offeneMeldung = null; brotNachRueckkehr(ansichten, sek); });
 }
 // Ab 0.17.0 (Lukas: Timer liefen nach dem Schließen nicht weiter): nachgeholt wird ab dem letzten Bild der
 // Spielschleife (tickZuletzt) oder dem letzten Speichern, je nachdem, was später war – so wird nichts doppelt gezählt.

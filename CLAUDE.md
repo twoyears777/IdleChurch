@@ -18,6 +18,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 | `docs/SPIELKONZEPT.md` | Spielregeln/Balancing nachschlagen |
 | `docs/BALANCING-PRUEFEN.md` | Zahl geändert (Regel 12) → Zeile eintragen |
 | `assets/STIL.md` | neue Grafiken |
+| Google Doc „Idle Church – Design-Leitlinien“ (`1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`) | Design, Szenen, Animationen, Humor (Lukas pflegt es, einmal pro Sitzung lesen) |
 | `assets/LIES-MICH.md` | Bildmaße, Dateinamen |
 | `docs/MONETARISIERUNG.md` | nur wenn Lukas danach fragt |
 

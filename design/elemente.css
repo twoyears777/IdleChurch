@@ -2298,3 +2298,95 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 .ev-gruppe { position: relative; display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--menue-kontur); }
 .ev-gruppe-zahl { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border-radius: 999px;
   background: var(--menue-preis); color: var(--menue-kontur); font: var(--gewicht-titel) 11px/1.2 var(--schrift-titel); border: 2px solid var(--menue-kontur); }
+
+/* ---------- 0.27.0 Szenen (Designupdate Teil 1, design/szenen.js, js/ansicht/szenen.js) ----------
+   Brot-Szene „12 Körbe“: Bäcker hüpft zwei Runden um die Körbe (hinten hinter den Körben: z-index 1), zählt dann nach
+   und kratzt sich am Kopf; eine Taube holt sich ein Brot. Alles auf einer Zeitachse (--dauer), Anteile in Prozent.
+   Die Punkte der Runde sind ausgerechnet (Oval mit --rx/--ry): vorne, vorne-rechts, rechts, hinten-rechts … */
+.szene-brot { position: absolute; transform: translate(-50%, -100%); pointer-events: none;
+  animation: sb-auftritt var(--dauer) linear both; }
+.szene-brot img.asset, .szene-brot svg { display: block; width: 100%; height: auto; }
+.sb-koerbe { position: relative; z-index: 2; display: block; transform-origin: 50% 100%;
+  animation: sb-koerbe-rein var(--dauer) ease-out both; }
+.sb-baecker { position: absolute; left: 50%; bottom: 33%; z-index: 3;
+  height: calc(var(--figur-hoehe) * var(--baecker-hoehe)); aspect-ratio: 3 / 4;
+  animation: sb-runde var(--dauer) linear both; }
+.sb-blick, .sb-huepf { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.sb-blick { animation: sb-blick var(--dauer) linear both; }
+.sb-huepf { animation: sb-huepfen var(--huepf) ease-in-out calc(var(--dauer) * .08) var(--huepfer) alternate,
+  sb-wundern calc(var(--dauer) * .2) ease-in-out calc(var(--dauer) * .72) 1 forwards; }
+.sb-teil { position: absolute; inset: 0; }
+.sb-teil img.asset, .sb-teil svg { width: 100%; height: 100%; }
+.sb-arm { transform-origin: var(--schulter-x) var(--schulter-y);
+  animation: sb-arm-jubel var(--huepf) ease-in-out calc(var(--dauer) * .08) var(--huepfer) alternate,
+  sb-arm-kratzen calc(var(--dauer) * .2) ease-in-out calc(var(--dauer) * .72) 1 forwards; }
+.sb-taube { position: absolute; left: 70%; bottom: 52%; z-index: 2; width: var(--taube-breite);
+  animation: sb-taube-flug var(--dauer) ease-in-out both; }
+.sb-taube-fliegt { display: block; animation: sb-taube-fliegt var(--dauer) linear both; }
+.sb-taube-sitzt { position: absolute; inset: 0; transform-origin: 30% 90%; animation: sb-taube-sitzt var(--dauer) linear both; }
+
+@keyframes sb-auftritt { 0% { opacity: 0; } 4% { opacity: 1; } 93% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sb-koerbe-rein { 0% { transform: scale(.6); } 6% { transform: scale(1.06); } 9%, 100% { transform: scale(1); } }
+@keyframes sb-runde {
+  0% { transform: translate(calc(-50% + var(--rx) * 0), calc(var(--ry) * 1)); z-index: 3; }
+  8% { transform: translate(calc(-50% + var(--rx) * 0.0), calc(var(--ry) * 1.0)); z-index: 3; }
+  11.6% { transform: translate(calc(-50% + var(--rx) * 0.707), calc(var(--ry) * 0.707)); z-index: 3; }
+  15.2% { transform: translate(calc(-50% + var(--rx) * 1.0), calc(var(--ry) * 0.0)); z-index: 3; }
+  18.9% { transform: translate(calc(-50% + var(--rx) * 0.707), calc(var(--ry) * -0.707)); z-index: 1; }
+  22.5% { transform: translate(calc(-50% + var(--rx) * 0.0), calc(var(--ry) * -1.0)); z-index: 1; }
+  26.1% { transform: translate(calc(-50% + var(--rx) * -0.707), calc(var(--ry) * -0.707)); z-index: 1; }
+  29.8% { transform: translate(calc(-50% + var(--rx) * -1.0), calc(var(--ry) * -0.0)); z-index: 3; }
+  33.4% { transform: translate(calc(-50% + var(--rx) * -0.707), calc(var(--ry) * 0.707)); z-index: 3; }
+  37% { transform: translate(calc(-50% + var(--rx) * -0.0), calc(var(--ry) * 1.0)); z-index: 3; }
+  40.6% { transform: translate(calc(-50% + var(--rx) * 0.707), calc(var(--ry) * 0.707)); z-index: 3; }
+  44.2% { transform: translate(calc(-50% + var(--rx) * 1.0), calc(var(--ry) * 0.0)); z-index: 3; }
+  47.9% { transform: translate(calc(-50% + var(--rx) * 0.707), calc(var(--ry) * -0.707)); z-index: 1; }
+  51.5% { transform: translate(calc(-50% + var(--rx) * 0.0), calc(var(--ry) * -1.0)); z-index: 1; }
+  55.1% { transform: translate(calc(-50% + var(--rx) * -0.707), calc(var(--ry) * -0.707)); z-index: 1; }
+  58.8% { transform: translate(calc(-50% + var(--rx) * -1.0), calc(var(--ry) * -0.0)); z-index: 3; }
+  62.4% { transform: translate(calc(-50% + var(--rx) * -0.707), calc(var(--ry) * 0.707)); z-index: 3; }
+  66% { transform: translate(calc(-50% + var(--rx) * -0.0), calc(var(--ry) * 1.0)); z-index: 3; }
+  66.01% { z-index: 1; }
+  71%, 100% { transform: translate(-50%, calc(var(--ry) * -1.45)); z-index: 1; } /* zum Zählen hinter die Körbe: schaut über sie (Brunnen links bei 440 px) */
+}
+@keyframes sb-blick {
+  0% { transform: scaleX(1); }
+  15.24% { transform: scaleX(1); } 15.25% { transform: scaleX(-1); }
+  29.74% { transform: scaleX(-1); } 29.75% { transform: scaleX(1); }
+  44.24% { transform: scaleX(1); } 44.25% { transform: scaleX(-1); }
+  58.74% { transform: scaleX(-1); } 58.75% { transform: scaleX(1); }
+  100% { transform: scaleX(1); }
+}
+@keyframes sb-huepfen { from { transform: translateY(0) scaleY(.94); } to { transform: translateY(-34%) scaleY(1.02); } }
+@keyframes sb-arm-jubel { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+/* Nachzählen: Kopf schief, Arm zum Kopf und kratzen */
+@keyframes sb-wundern { 0% { transform: rotate(0); } 25%, 100% { transform: rotate(-7deg); } }
+@keyframes sb-arm-kratzen {
+  0% { transform: rotate(0); } 25% { transform: rotate(-58deg); } 40% { transform: rotate(-48deg); }
+  55% { transform: rotate(-60deg); } 70% { transform: rotate(-48deg); } 85%, 100% { transform: rotate(-58deg); }
+}
+/* Taube: kommt von oben rechts, landet auf einem Korb, pickt, fliegt mit dem Brot nach links oben davon */
+@keyframes sb-taube-flug {
+  0%, 22% { transform: translate(260%, -420%); opacity: 0; } 23% { opacity: 1; }
+  32%, 62% { transform: translate(0, 0); opacity: 1; }
+  78% { transform: translate(-320%, -480%); opacity: 1; } 82%, 100% { transform: translate(-320%, -480%); opacity: 0; }
+}
+@keyframes sb-taube-fliegt { 0%, 31.9% { opacity: 1; } 32%, 61.9% { opacity: 0; } 62%, 100% { opacity: 1; } }
+@keyframes sb-taube-sitzt {
+  0%, 31.9% { opacity: 0; transform: rotate(0); } 32% { opacity: 1; }
+  38%, 46%, 54% { transform: rotate(0); } 41%, 49%, 57% { transform: rotate(18deg); }
+  61.9% { opacity: 1; transform: rotate(0); } 62%, 100% { opacity: 0; }
+}
+
+/* Passanten: laufen auf der Wegkurve (offset-path aus js/ansicht/szenen.js), Füße auf der Linie, bleiben aufrecht */
+.passanten { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.passant { position: absolute; left: 0; top: 0; height: calc(var(--figur-hoehe) * var(--passant-hoehe)); aspect-ratio: 3 / 4;
+  offset-anchor: 50% 100%; offset-rotate: 0deg; animation: passant-laufen var(--lauf) linear forwards; }
+.passant-figur { position: absolute; inset: 0; transform-origin: 50% 100%; animation: passant-wippen var(--wippen) ease-in-out infinite alternate; }
+.passant-figur img.asset, .passant-figur svg { width: 100%; height: 100%; display: block; }
+@keyframes passant-laufen { 0% { offset-distance: 0%; opacity: 0; } 5% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes passant-wippen { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6%) rotate(3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .szene-brot, .passant { display: none; }
+}

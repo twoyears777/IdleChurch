@@ -119,6 +119,16 @@ export const ASSETS = eventUmleiten({
     vogel1: 'assets/welt/vogel-1.webp',
     vogel2: 'assets/welt/vogel-2.webp',
   },
+  // ab 0.27.0 (Designupdate Teil 1): Szenen in der Spielwelt (design/szenen.js). Teile einer Figur haben dieselbe
+  // Leinwand (Teil an seiner Stelle, Rest transparent); fehlt eine Datei, zeichnet design/szenen.js einen Ersatz
+  szenen: {
+    koerbe: 'assets/szenen/brot-koerbe.webp',
+    baeckerKoerper: 'assets/szenen/baecker-koerper.webp',
+    baeckerArm: 'assets/szenen/baecker-arm.webp',
+    taubeSitzt: 'assets/szenen/taube-sitzt.webp',
+    taubeFliegt: 'assets/szenen/taube-fliegt.webp',
+    passant: (id) => `assets/szenen/passant-${id}.webp`,
+  },
   // ab 0.21.1 (Wunsch Lukas): Marktplatz aus einzelnen Teilen ohne Boden (ausgeschnitten aus dem Canva-Bild von 0.21.0,
   // freigestellt); fehlt eine Datei, zeichnet design/marktplatz.js einen Ersatz
   markt: {

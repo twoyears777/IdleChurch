@@ -2,6 +2,8 @@
 
 Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil gebaut, der zu ihrem Platz gehört.** Es gibt zwei Stile: die **Spielwelt** (flacher Cartoon) und die **Karten- und Objektbilder** (Aquarell mit feiner Tusche). Gibt es Zweifel, welcher Stil gilt, fragt Claude kurz nach.
 
+**Ton, Humor und Szenen** (ab 0.27.0): Google Doc „Idle Church – Design-Leitlinien“ (`1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`). Das Doc gilt vor dieser Datei, wenn sich etwas widerspricht.
+
 ## 1. Spielwelt: flacher Cartoon-Stil (ab 0.9.0-12)
 
 **Gilt für:** Boden, Weg und alle Assets, die in der Spielwelt (auf der Karte zum Hochscrollen) liegen, z. B. Deko wie Bäume, Büsche, Zäune, Steine, Blumenbeete.

@@ -6,6 +6,7 @@ import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
+import { passantenPlanen } from './szenen.js';
 import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../design/marktplatz.js';
 import { evaStatus, evaWerte } from '../logik/eva.js';
 import { alleOhneAktiv } from '../logik/spiel.js';
@@ -133,6 +134,11 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   }
   container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
   grasAmWeg(container);
+  // ab 0.27.0 (Designupdate Teil 1): Passanten laufen auf dem Weg, in einer Ebene direkt über dem Weg (hinter den Gebäuden)
+  const passanten = el('div', 'passanten');
+  container.appendChild(passanten);
+  if (!optionen.ohneTiere) passantenPlanen(welt, passanten, wegX, auslaufY);
+  else passantenPlanen(welt, passanten, null, 0, true);
 
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
   const dekoFaktor = Math.min(1, hoehe / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
@@ -351,6 +357,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, aktivVorher: null };
   });
   container.appendChild(bereich);
+  ansichten.marktplatz = bereich; // ab 0.27.0: Brot-Szene (js/ansicht/szenen.js)
+  ansichten.wegMarktX = auslaufX;
   }
 
   // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.
