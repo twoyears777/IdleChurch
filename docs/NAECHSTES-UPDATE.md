@@ -8,6 +8,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 
 ## Wünsche für 0.24.0
 - **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat): Viel-Spieler ca. 24 h pro Prestige – darf schwanken, soll aber auf Dauer bei ca. 24 h bleiben; das erste Prestige schon nach wenigen Stunden. Sim 0.23.1: erstes Prestige 17,7 h, danach Ø 10–14 h (wird schneller) → Plan mit Werten vorlegen, Go abwarten.
+- **Weihnachts-Event „Stern über Bethlehem“** (Wunsch Lukas, 01.12.2026): eigener Event-Lauf (Sterne, 7 Event-Ministries, Quests, Geschenke-Schlitten, Adventskalender, Event-Rangliste) bis 25.12.2026 18:00, als wiederverwendbare Event-Vorlage; dazu Josef/Hirte/Gabriel, Offline 50 %, Weihnachts-Truhe 50 Segen, Weihnachtsbaum auf dem Marktplatz, Ranglisten-Belohnungen. Plan im Release-Plan-Doc 0.24.0, wartet auf Go und Texte von Lukas.
 - **Prestige-Zeiten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, mit `npm run sim:prestige` vergleichen.
 
 ## Aus 0.23.0 (live 01.12.2026 12:38) offen / auf dem Gerät prüfen
