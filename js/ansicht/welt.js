@@ -4,7 +4,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
-import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
+import { gebaeudeSvg, gebaeudeOben, wegSvg, feldwegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { passantenPlanen } from './szenen.js';
 import { SZENEN_BILD } from '../../design/szenen.js';
@@ -12,6 +12,7 @@ import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../des
 import { evaStatus, evaWerte } from '../logik/eva.js';
 import { alleOhneAktiv } from '../logik/spiel.js';
 import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
+import { DORFRAND, DORF_DEKO } from '../../design/dorfrand.js'; // ab 0.30.0
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen, ministryLookStufe } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, autoPreis, mitarbeiterLevel } from '../logik/spiel.js';
@@ -100,7 +101,9 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   const unten = M.untenFrei + MARKTPLATZ.abstandUnten + marktHoehe + MARKTPLATZ.abstandOben;
   // ab 0.20.0 enger (Wunsch Lukas); auf sehr schmalen Bildschirmen etwas mehr Abstand, sonst stoßen die Blöcke aneinander
   const platz = breite < M.engUnter ? M.platzProMinistryEng : M.platzProMinistry;
-  const hoehe = Math.max(welt.clientHeight, ministries.length * platz + M.obenFrei + unten);
+  // ab 0.30.0: Dorfrand oben (nur Hauptwelt) – die Welt wird um diesen Streifen höher, alles andere rutscht mit
+  const dorf = optionen.marktplatz === false ? 0 : DORFRAND.hoehe;
+  const hoehe = Math.max(welt.clientHeight, ministries.length * platz + M.obenFrei + unten + dorf);
   container.innerHTML = '';
   container.style.height = hoehe + 'px';
 
@@ -138,6 +141,15 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const r = (v) => Math.round(v * 10) / 10;
     pfad.push(`C ${r(p1.x + (p2.x - p0.x) / 6)} ${r(p1.y + (p2.y - p0.y) / 6)}, ${r(p2.x - (p3.x - p1.x) / 6)} ${r(p2.y - (p3.y - p1.y) / 6)}, ${r(p2.x)} ${r(p2.y)}`);
   }
+  // ab 0.30.0: Feldwege im Dorfrand (unter der Straße, damit die Einmündung sauber aussieht)
+  if (dorf) {
+    const wege = DORFRAND.feldwege.map((f) => {
+      const zx = f.seite === 'rechts' ? breite - f.rand : f.rand;
+      const sx = wegX(f.von), mx = (sx + zx) / 2;
+      return `M ${sx.toFixed(1)} ${f.von} C ${mx.toFixed(1)} ${f.von}, ${mx.toFixed(1)} ${f.oben}, ${zx.toFixed(1)} ${f.oben}`;
+    });
+    container.insertAdjacentHTML('beforeend', feldwegSvg(breite, dorf, wege, DORFRAND.feldwegBreite));
+  }
   container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
   grasAmWeg(container);
   // ab 0.27.0 (Designupdate Teil 1): Passanten laufen auf dem Weg, in einer Ebene direkt über dem Weg (hinter den Gebäuden)
@@ -152,25 +164,27 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   else passantenPlanen(welt, passanten, null, 0, true);
 
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
-  const dekoFaktor = Math.min(1, hoehe / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
-  for (const k of DEKO) {
-    if (optionen.ohneBlumen && k.bild.startsWith('blumen')) continue; // ab 0.24.0: Winter-Welt ohne Blumen
-    const oben = Math.round(k.oben * dekoFaktor);
+  // ab 0.30.0: „oben“ zählt unterhalb des Dorfrands; dazu Zäune/Hecken (DORF_DEKO) und die Kulisse im Dorfrand
+  const dekoFaktor = Math.min(1, (hoehe - dorf) / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
+  const dekoSetzen = (k, oben) => {
+    if (optionen.ohneBlumen && k.bild.startsWith('blumen')) return; // ab 0.24.0: Winter-Welt ohne Blumen
     // ab 0.24.0 (Event-Lauf): keine Deko, die in den Event-Bereich unten ragt (sonst steht z. B. der Weihnachtsbaum vor einem Baum)
     // ab 0.27.0 auch beim Marktplatz: dort steht nur seine eigene Deko (design/marktplatz.js), damit nichts kollidiert
-    if (oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) continue;
-    if (oben > hoehe) continue;
+    if (oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) return;
+    if (oben > hoehe) return;
     // ab 0.26.0: keine Deko auf dem Weg – geprüft wird der untere Teil des Bilds (Stamm/Fuß), Bildränder sind meist leer
     const links = k.seite === 'rechts' ? breite - k.rand - k.breite : k.rand;
     const innen = k.breite * M.dekoRandLeer;
-    if (aufWeg(wegX, links + innen, links + k.breite - innen, oben + k.breite * M.dekoFussAb, oben + k.breite * M.dekoFussBis)) continue;
+    if (aufWeg(wegX, links + innen, links + k.breite - innen, oben + k.breite * M.dekoFussAb, oben + k.breite * M.dekoFussBis)) return;
     const d = el('span', 'deko', bild(ASSETS.deko(k.bild), ''));
     d.style.top = oben + 'px';
     d.style.width = k.breite + 'px';
     d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
     if (k.anim) dekoLeben(d, k.anim); // ab 0.28.0: kleine Bewegung (Rauch, Taube, Gießen, Drachen)
     container.appendChild(d);
-  }
+  };
+  for (const k of [...DEKO, ...(dorf ? DORF_DEKO : [])]) dekoSetzen(k, dorf + Math.round(k.oben * dekoFaktor));
+  if (dorf) for (const k of DORFRAND.teile) dekoSetzen(k, k.oben);
 
   // Leben: ziehende Wölkchen und flatternde Schmetterlinge (nur Deko)
   const leben = el('div', 'leben');

@@ -1,13 +1,14 @@
 # Idle Church – Nächstes Update: 0.30.0
 
 Live: 0.29.0 (01.12.2026, 22:59, `main` 070335b, version.json `0.29.0-1`; Passanten und Pfarrer – Release-Plan `1SOzlk9XfQy9BP93pzppxwB68DnK6JMKWD7zB0uIy6Bg`). Davor 0.28.0 (22:47, Leben zwischen den Ministries). 0.30.0 von `main` aus bauen, Zweig `v0.30.0`, version.json dann `0.30.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.30.0“: (wird angelegt). Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.30.0“: `123ZDNRyZDSiHKEk8BcUDDDGdNut2v1PnjoWf3PaPz6Y`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.30.0
+- **Dörfliche Landschaft** (Lukas, 01.12.2026, gebaut 0.30.0-1): Dorfrand oben (330 px) mit Teich + Steg, Pavillon, Picknicktisch, Heuballen, Rosenbogen, Zaun, Hecke und zwei Feldwegen; Zaun/Hecke/Mauer/Rosenbogen zwischen den Ministries. Kulisse ist Platz für spätere Charaktere. Plätze/Motive Vorschlag Claude, Canva Export-Design Seiten 88–91. Geprüft (Chromium, 390/440 px) ohne Überschneidungen.
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0/0.29.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
 - **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.29.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
