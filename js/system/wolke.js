@@ -9,6 +9,7 @@ import {
   kontoLaden, kontoSpeichern, beimLogin, abgleich, syncFaellig, standZusammenfassung,
   benutzernamePruefen, passwortPruefen, emailPruefen, codePruefen, benutzernameVorschlag,
 } from '../logik/konto.js';
+import { REGELN } from '../inhalte/regeln.js';
 
 const MELDUNG = 'idlechurch_wolke_geladen'; // sessionStorage: Hinweis nach dem Übernehmen (übers Neuladen)
 const KEEPALIVE_MAX = 60000; // fetch mit keepalive darf höchstens 64 kB schicken
@@ -155,10 +156,11 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   }
 
   const aktionen = {
-    'weg-email': () => zeigen({ schritt: 'email', meldung: null }),
+    'weg-email': () => (REGELN.emailLogin ? zeigen({ schritt: 'email', meldung: null }) : undefined), // Hotfix 0.22.0-3
     'weg-passwort': () => zeigen({ schritt: 'passwort', meldung: null }),
     zurueck: () => { zugang = null; zeigen({ schritt: 'start', meldung: null, laedt: false }); },
     'code-senden': (w) => {
+      if (!REGELN.emailLogin) return;
       const e = emailPruefen(w.email);
       ansicht.email = e.email;
       if (!e.ok) return zeigen({ meldung: 'email' });
@@ -168,6 +170,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       });
     },
     'code-pruefen': (w) => {
+      if (!REGELN.emailLogin) return;
       const c = codePruefen(w.code);
       if (!c.ok) return zeigen({ meldung: 'code' });
       return mitNetz(async () => {
@@ -180,6 +183,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       });
     },
     'email-name': (w) => {
+      if (!REGELN.emailLogin) return;
       const n = benutzernamePruefen(w.name);
       ansicht.name = n.name;
       if (!n.ok) return zeigen({ meldung: 'name_' + n.fehler });

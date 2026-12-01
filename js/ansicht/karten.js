@@ -365,7 +365,7 @@ function kontoHtml(k) {
       <div class="konto-knoepfe">${zurueck}${knopf('registrieren', T.registrieren)}${knopf('anmelden', T.einloggen)}</div></form>`;
   } else {
     inhalt = `<span class="konto-text konto-einladung">${esc(T.einladung)}</span>
-      <div class="konto-knoepfe">${knopf('weg-email', T.mitEmail)}${knopf('weg-passwort', T.mitPasswort)}</div>`;
+      <div class="konto-knoepfe">${REGELN.emailLogin ? knopf('weg-email', T.mitEmail) : ''}${knopf('weg-passwort', T.mitPasswort)}</div>`;
   }
   return `<div class="zeile einstellung konto-bereich">${kopf}${inhalt}${meldung}</div>`;
 }
