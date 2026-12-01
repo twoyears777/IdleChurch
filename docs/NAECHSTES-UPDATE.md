@@ -1,18 +1,22 @@
-# Idle Church – Nächstes Update: 0.31.0
+# Idle Church – Nächstes Update: 0.32.0
 
-Live: 0.30.1 (01.12.2026, 23:17, `main` fc8a118, version.json `0.30.1-1`; Hotfix: Feldwege entfernt), davor 0.30.0 (01.12.2026, 23:14, `main` caf23db, version.json `0.30.0-1`; Dörfliche Landschaft – Release-Plan `123ZDNRyZDSiHKEk8BcUDDDGdNut2v1PnjoWf3PaPz6Y`). Davor 0.29.0 (22:59, Passanten und Pfarrer). 0.31.0 von `main` aus bauen, Zweig `v0.31.0`, version.json dann `0.31.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.31.0“: `1--9zbdJc5t_7vc9PFv4LYVrctr-wDCYnmnU_ulXSj8M`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.31.0 (02.12.2026, 00:03, `main` a01ed65, version.json `0.31.0-4`; Stau vor dem Bibel-Karren + Android-Kompatibilität – Release-Plan `1--9zbdJc5t_7vc9PFv4LYVrctr-wDCYnmnU_ulXSj8M`), davor 0.30.1 (01.12.2026, 23:17, Hotfix: Feldwege entfernt) und 0.30.0 (23:14, Dörfliche Landschaft). 0.32.0 von `main` aus bauen, Zweig `v0.32.0`, version.json dann `0.32.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.32.0“: (ID folgt, Doc wird gerade angelegt). Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.31.0
-- **Android-Kompatibilität (Samsung A40/A16)** (Lukas, 01.12.2026) – gebaut auf `v0.31.0` (`0.31.0-2`): (A) Lücken-Ausgleich unter der Leiste nur noch auf dem iPhone (`js/system/bildschirm.js`; auf Android-Homebildschirm-Apps mit Gestensteuerung rutschte die Leiste in der Simulation 24–30 px unter den Rand – auf echtem Gerät nicht bestätigt). (C) Geräte-Check `npm run geraete` (`werkzeuge/geraete-check.mjs`, 360/384/390/440 px, alle Menüs: Ersatzschrift, Überlauf, Leiste) – vor jedem Release laufen lassen. **Offen:** Lukas testet A16 als Homebildschirm-App mit Gestensteuerung (untere Leiste). `0.31.0-3` (Go Lukas): Zeichen ✕ ▲ ▼ ▸ ▾ ✓ sind gezeichnet (SVG in `design/aussehen.js`, `.zeichen` in `design/elemente.css`) statt Systemschrift – überall gleich. Geprüft per Screenshot: ✕, ▲, ▸; **nicht gesehen:** ▼, ▾ und der Haken ✓ bei fertigen Erfolgen (frischer Spielstand) → auf dem Gerät ansehen. ∞ (Zahl zu groß) bleibt Systemschrift. Vorschlag Claude, nicht gebaut: Hinweis „Browser aktualisieren“ für sehr alte Browser (< Chrome 105 / Samsung Internet 20, sonst braune Fläche).
-- **Stau vor dem Bibel-Karren** (Lukas, 01.12.2026) – gebaut auf `v0.31.0`: Steht der Karren auf dem Weg, bleiben Passanten (und der Pfarrer) davor stehen und stellen sich an. Der Erste sagt einmal pro Karren für ca. 3 s „Ey was macht denn dieser Karren hier!“. Dafür wird die vorhandene `assets/ui/sprechblase.webp` gespiegelt, also kein neues Canva-Asset. Nach dem Einsammeln laufen alle nacheinander weiter. Im Event (Schlitten) gibt es keinen Stau (Wahl Lukas). Abstände/Zeiten in `PASSANTEN.stau*` (Vorschlag Claude). Nur in Chromium geprüft (390/440 px), auf dem iPhone prüfen.
-- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0/0.29.0/0.30.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
-- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.30.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
+## Wünsche für 0.32.0
+- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.31.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
+- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.31.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
+
+## Aus 0.31.0 (live 02.12.2026 00:03) offen / auf dem Gerät prüfen
+- **Lukas testet:** A16 als Homebildschirm-App mit Gestensteuerung (untere Leiste bündig?) – der Fehler ist nur simuliert (24–30 px unter dem Rand), nicht auf echtem Gerät bestätigt. Gezeichnete Zeichen ▼, ▾ und Haken ✓ bei fertigen Erfolgen ansehen (im Check nur ✕, ▲, ▸ gesehen).
+- Android (gebaut): Lücken-Ausgleich nur noch iOS (`js/system/bildschirm.js`), Zeichen ✕ ▲ ▼ ▸ ▾ ✓ als SVG (`design/aussehen.js`, `.zeichen`), Geräte-Check `npm run geraete` (frischer Spielstand, Chromium – kein echter Samsung-Browser, kein Event-Lauf). ∞ bleibt Systemschrift.
+- Vorschlag Claude, nicht gebaut: Hinweis „Browser aktualisieren“ für sehr alte Browser (< Chrome 105 / Samsung Internet 20, sonst braune Fläche).
+- Stau vor dem Bibel-Karren: nur in Chromium (390/440 px) geprüft; Abstände und Zeiten Vorschlag Claude. Neuigkeiten 0.31.0 sind Vorschlag Claude (B2 war leer) – Lukas kann sie anpassen.
 
 ## Aus 0.30.0 (live 01.12.2026 23:14) offen / auf dem Gerät prüfen
 - Dorfrand oben (Teich, Pavillon, Picknicktisch, Heuballen, Rosenbogen, Zaun, Hecke; Feldwege seit 0.30.1 entfernt) + Zaun/Hecke/Mauer/Rosenbogen zwischen den Ministries. Geprüft nur in Chromium (390/440 px), Deko-Prüfer nicht im Repo. Oben rechts liegen feste Knöpfe (Event/Shop) – dort nichts hinstellen.
