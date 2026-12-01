@@ -469,7 +469,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       a.gebautVorher = gebaut;
       a.lookVorher = look;
       a.gebaeude.innerHTML = gebaeudeSvg(a.aussehen, gebaut, look);
-      if (a.lichter && gebaut) a.gebaeude.appendChild(a.lichter); // ab 0.24.0: Lichterkette (Event-Lauf) nur an gebauten Gebäuden
+      if (a.lichter) a.gebaeude.appendChild(a.lichter); // ab 0.24.0: Lichterkette (Event-Lauf); ab 0.25.0 an allen Event-Gebäuden, auch ungebauten (Wunsch Lukas)
       gebaeudeOben(a.gebaeude, a.box);
       if (lookWechsel && gebaut) {
         a.gebaeude.classList.remove('look-glanz');

@@ -90,8 +90,8 @@ const aktionen = {
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus); // Bonus ×2 wie im Spiel, ohne Segen und Karten
     anzeigen(); sichern();
   },
-  bauen(m) { if (bauen(stand, m)) { questZaehlen(stand, 'bauen'); anzeigen(); sichern(); } },
-  automatisieren(m) { if (automatisieren(stand, m)) { questZaehlen(stand, 'auto'); anzeigen(); sichern(); } },
+  bauen(m) { if (bauen(stand, m)) { anzeigen(); sichern(); } },
+  automatisieren(m) { if (automatisieren(stand, m)) { anzeigen(); sichern(); } },
   tempoStarten() {
     if (!tempoStarten(stand, Date.now())) return;
     for (const m of aktive()) if (stand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
@@ -118,6 +118,7 @@ const aktionen = {
   tuerOeffnen(n) {
     const r = tuerOeffnen(stand, event, ministries, n);
     if (!r) return;
+    questZaehlen(stand, 'geschenke'); // Quest „Öffne Geschenke“ (nur Türchen, nicht die Quest-Geschenke)
     geschenkOeffnen(ebene, aktionen, { titel: E.kalender.geoeffnet(n), zeilen: tuerZeilen(event, r), ok: E.geschenk.ok });
     anzeigen(); sichern(); fensterZeichnen();
   },

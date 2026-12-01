@@ -164,6 +164,28 @@ test('Event-Quests: 3 verschiedene, Geschenk-Truhe bringt Sterne', () => {
   assert.ok(s.lauf.quests.some((q) => q.art !== 'spenden' || q.stand >= q.ziel));
 });
 
+test('Event-Quests (ab 0.25.0): Arten wie im Hauptspiel, alte Quests bauen/auto werden ersetzt', () => {
+  assert.deepEqual(E.quests.map((q) => q.art).sort(), ['geschenke', 'schlitten', 'spenden', 'stufen']);
+  const s = neuerEventStand(E, EM, IM_EVENT);
+  s.lauf.quests = [{ art: 'bauen', ziel: 1, stand: 0, basisSegen: 0, basisSpenden: 0 }, { art: 'auto', ziel: 1, stand: 0 },
+    { art: 'stufen', ziel: 100, stand: 40, basisSegen: 0, basisSpenden: 0 }];
+  eventQuestsSichern(s, E, EM);
+  assert.equal(s.lauf.quests.length, 3);
+  assert.ok(s.lauf.quests.every((q) => ['geschenke', 'schlitten', 'spenden', 'stufen'].includes(q.art)));
+  assert.equal(s.lauf.quests.find((q) => q.art === 'stufen').stand, 40);
+});
+
+test('Event-Quests: Türchen zählt „Öffne Geschenke“, Hauptspiel-Stand bleibt unberührt', () => {
+  const s = neuerEventStand(E, EM, IM_EVENT);
+  s.lauf.quests = [{ art: 'geschenke', ziel: 1, stand: 0, basisSegen: 0, basisSpenden: 0 }];
+  eventQuestsSichern(s, E, EM);
+  const haupt = { lauf: { quests: [{ art: 'truhen', ziel: 3, stand: 0 }] } };
+  assert.ok(tuerOeffnen(s, E, EM, 10, IM_EVENT));
+  questZaehlen(s, 'geschenke');
+  assert.equal(s.lauf.quests.find((q) => q.art === 'geschenke').stand, 1);
+  assert.equal(haupt.lauf.quests[0].stand, 0);
+});
+
 test('Adventskalender: heute gratis, verpasste gegen Sterne, Zukunft zu; Segen/Karte warten aufs Spiel', () => {
   const s = neuerEventStand(E, EM, IM_EVENT);
   assert.equal(kalenderTag(E, IM_EVENT), 10);

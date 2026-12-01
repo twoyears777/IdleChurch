@@ -38,12 +38,20 @@ const SCHNEEMANN_ERSATZ = `<svg viewBox="0 0 60 80" aria-hidden="true">
 
 export const EVENT_WELT = {
   weihnachten: {
+    // ab 0.25.0 (Wunsch Lukas „Winterwonderland“, nichts überschneidet sich): feste px-Plätze (links = Mitte in px,
+    // unten = Unterkante in px über dem Bereichsboden), geplant für die kleinste Fläche (320 px breit → 240 px hoch).
+    // Links vom Weg (0–208 px) drei Reihen, rechts vom Weg nur schmale Motive am Rand.
     teile: [
-      { bild: 'krippe', x: 0.28, y: 0.62, breite: 140 },
-      { bild: 'weihnachtsbaum', rechts: 2, y: 0.55, breite: 48 },
-      { bild: 'laterne', x: 0.06, y: 0.70, breite: 22 },
-      { bild: 'laterne', x: 0.43, y: 0.92, breite: 22 },
-      { bild: 'schneemann', x: 0.18, y: 0.96, breite: 46 },
+      { bild: 'schneemann', links: 36, unten: 4, breite: 46 },
+      { bild: 'eislaufbahn', links: 128, unten: 4, breite: 96 },
+      { bild: 'laterne', links: 192, unten: 6, breite: 22 },
+      { bild: 'schneezaun', links: 105, unten: 66, breite: 50 },
+      { bild: 'laterne', links: 16, unten: 66, breite: 22 },
+      { bild: 'krippe', links: 140, unten: 102, breite: 120 },
+      { bild: 'marktbude', links: 42, unten: 152, breite: 60 },
+      { bild: 'rentier', rechts: 10, unten: 58, breite: 34 },
+      { bild: 'weihnachtsbaum', rechts: 2, unten: 120, breite: 48 },
+      { bild: 'tanne', rechts: 10, unten: 194, breite: 32 },
     ],
     schneeflocken: 26, // Anzahl Flocken (aus bei prefers-reduced-motion, elemente.css)
     flocke: { dauerSek: [8, 18], groesse: [3, 7], wehen: [-30, 30] }, // Fallzeit, Größe (px), seitliches Wehen (px)

@@ -14,6 +14,7 @@ Vor jeder Prognose lesen. Nach jedem Update eine Zeile ergänzen und die Faustre
 - Daraus für die erste Prognose: Start + max(längstes Code-Paket, Anzahl Canva-Bilder × 1,7 min) + 10 min (Pakete nacheinander anstoßen, Prüfen, Abschluss). Ab 0.22.0: Canva ≈ 1 min pro Bild (Bogen mit 2 Motiven ≈ 2 min).
 
 - Ab 0.23.0: Neues System mit eigenem Fenster (z. B. Pass) ca. 15–20 min; Subagent mit Supabase-MCP wartet ggf. auf Lukas' Freigabe → früh starten.
+- Ab 0.25.0: Sonnet-Pakete mit klarer Ursache ≈ 1 min; Opus-Paket mit neuem System + Screenshots ≈ 7 min; Server-Paket mit Freigabe ≈ 12 min. Deko platzieren (3 Breiten prüfen) zusätzlich ≈ 8 min einplanen.
 
 ## Protokoll
 | Version | Inhalt | Start | Prognose (erste) | Code fertig | Canva | Fertig gebaut | Abweichung |
@@ -24,3 +25,4 @@ Vor jeder Prognose lesen. Nach jedem Update eine Zeile ergänzen und die Faustre
 | 0.22.1-1 | Sicherheits-Check: Server-Audit + Migration (Claude), App-Audit (Sonnet-Subagent, ~1 min), 5 Code-Fixes, CSP-Test im Browser | 11:33 | 12:10 | 11:38 | – | 11:46 (inkl. Hotfix 0.22.0-3 dazwischen) | Prognose 24 min zu hoch (echt 13 min); Container-Neustart kostete einen Subagent-Lauf |
 | 0.23.0-1 | 3 Aufträge: Karten-Fenster (Sonnet, ~1 min), Prestige-Zeiten inkl. Supabase (Sonnet, ~11 min, davon Warten auf Freigabe), Pass „Die gute Rase“ (neues System, Claude selbst ~15 min), 2 Canva-Motive auf 1 Bogen | 11:55 | 12:25 | ca. 12:12 | 12:01–12:09 | 12:12 | Prognose passte gut; großes neues System selbst gebaut dauert ≈ 15–20 min, Supabase-Freigabe kann Subagents blockieren |
 | 0.23.0-2 | 4 Aufträge: AUTO-Kosten + Prestige-Chance (Sonnet, ~1,5 min), Belohnungskarten antippen (Sonnet, ~2 min), Feedback-Button inkl. Supabase + Skill (Claude, ~6 min), 1 Canva-Motiv | 12:28 | 12:50 | 12:34 | 12:29–12:31 | 12:35 | Prognose 15 min zu hoch: kleine Systeme mit bekanntem Muster (Fenster, RPC) ≈ 5–8 min |
+| 0.25.0-1 | 6 Aufträge, 4 Code-Pakete parallel (A Lichterkette+Animation Sonnet ~0,5 min, B Event-Quests Sonnet ~1 min, C Karten-Shop Opus ~7 min, D Nutzungsdaten+Supabase Opus ~11,5 min inkl. Warten auf Freigabe), 5 Canva-Motive aus 3 Generierungen + Platzierung ohne Überschneidung | 15:24 | 15:55 | ca. 15:37 | 15:30–15:45 (inkl. Drive, Übersicht-Sheet, Screenshots 3 Breiten) | ca. 15:50 | Prognose passte (5 min zu hoch); Supabase-Freigabe hielt D auf, Deko-Platzierung mit Screenshots ≈ 8 min |

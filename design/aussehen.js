@@ -207,6 +207,7 @@ export const SHOP_AUSSEHEN = {
   eisen: { panel: '#8fb3d9', info: '#3f5f86', bild: '#d7e5f5', vorschau: true },
   bronze: { panel: '#d9a073', info: '#8a5230', bild: '#f6e3d2', vorschau: true }, // ab 0.20.0, bronzefarben (Vorschlag Claude)
   silber: { panel: '#b79ae0', info: '#5d3f8f', bild: '#ece2f8', vorschau: true }, // ab 0.15.0, violett (Vorschlag Claude)
+  karten: { panel: '#6cbfb4', info: '#2f6f68', bild: '#d9f0ec', vorschau: false }, // Karten-Shop (ab 0.25.0), türkis (Vorschlag Claude)
 };
 // „Chance auf:“ im Shop (ab 0.15.1): höchstens so viele Mini-Porträts in einer Reihe (390 px); sind es mehr,
 // werden eins weniger gezeigt und dahinter „…“

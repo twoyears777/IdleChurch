@@ -9,6 +9,7 @@ import { boniBis } from './formeln.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { neueZeiten, zeitenPruefen } from './zeiten.js';
 import { passErgaenzen } from './pass.js';
+import { kartenshopErgaenzen } from './kartenshop.js';
 import { EVENTS } from '../inhalte/events/index.js';
 
 const SCHLUESSEL = {
@@ -142,6 +143,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   const altAuto = Array.isArray(lauf.autoSchwierigkeit) ? lauf.autoSchwierigkeit : [];
   lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.hasOwn(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
+  kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
   lauf.version = VERSION;
   dauerhaft.version = VERSION;
 }

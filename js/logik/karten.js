@@ -91,7 +91,7 @@ export function zufallsKarten(zustand, n, zufall = Math.random) {
 }
 
 // Ab 0.16.0: alle Karten einer Seltenheit – besondere Charaktere und seltene Ministries (Pfadfinder …)
-function karteDerStufe(stufe) {
+export function karteDerStufe(stufe) { // ab 0.25.0 exportiert (Karten-Shop)
   return [
     ...BESONDERE.filter((b) => b.seltenheit === stufe && imTopf(b)).map((b) => ({ art: 'charakter', id: b.id })), // ab 0.24.0 Event-Charaktere nur im Event
     ...MINISTRIES.filter((m) => m.seltenheit === stufe).map((m) => ({ art: 'ministry', id: m.id })),

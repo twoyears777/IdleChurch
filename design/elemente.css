@@ -940,6 +940,45 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   color: var(--menue-text); background: var(--menue-zu); border: 2px solid var(--menue-kontur); border-radius: 8px; transform: rotate(12deg);
 }
 
+/* Karten-Shop (ab 0.25.0): 3 kleine Karten nebeneinander, darunter der Countdown (Vorbild „CARDS“, im Shop-Stil) */
+.shop-panel.kartenshop { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 8px 12px; }
+.ks-felder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ks-feld {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 12px 6px 8px;
+  background: var(--panel-info); border: 2px solid rgba(58, 35, 20, .5); border-radius: 14px;
+}
+.ks-feld .sk-zelle { gap: 4px; }
+.ks-feld .sammel-karte { transform: none; cursor: default; }
+.ks-feld .sammel-karte:active { transform: none; }
+.ks-feld .sk-karten b { color: var(--menue-text); font-family: var(--schrift-titel); font-size: 13px; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.ks-stueck, .ks-selten, .ks-kaufen b, .ks-leer, .ks-timer {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;
+}
+.ks-stueck {
+  position: absolute; top: -10px; left: -6px; z-index: 5; padding: 0 7px; font-size: 16px; color: var(--menue-kontur);
+  background: var(--menue-preis); border: 2px solid var(--menue-kontur); border-radius: 999px; transform: rotate(-8deg);
+}
+.ks-selten {
+  align-self: center; max-width: 100%; margin-top: auto; padding: 1px 8px; font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--menue-text); background: var(--tcg-selten-selten); border: 2px solid var(--menue-kontur); border-radius: 999px;
+}
+.ks-feld[data-stufe="sehrSelten"] .ks-selten { background: var(--tcg-selten-sehrSelten); }
+.ks-feld[data-stufe="ultraSelten"] .ks-selten { background: var(--tcg-selten-ultraSelten); }
+.ks-kaufen {
+  display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; padding: 1px 6px 1px 2px; cursor: pointer;
+  background: var(--menue-preis); border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.ks-kaufen img.asset { width: 24px; height: 24px; flex: none; }
+.ks-kaufen b { font-size: 19px; color: var(--menue-kontur); }
+.ks-kaufen:disabled { background: var(--menue-aus); cursor: default; }
+.ks-kaufen:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.ks-feld.leer { justify-content: center; align-items: center; min-height: 160px; border-style: dashed; }
+.ks-leer { font-size: 15px; text-align: center; color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.ks-timer {
+  align-self: center; padding: 2px 14px; font-size: 15px; color: var(--menue-text); white-space: nowrap;
+  background: var(--panel-info); border: 2px solid var(--menue-kontur); border-radius: 999px;
+}
+
 /* Neue Karten (nach Truhe oder Prestige): Truhe springt auf, Karten werden nacheinander aufgedeckt */
 .truhe-offen { width: 110px; height: 88px; margin: 6px auto 0; animation: truhe-auf .6s ease-out both; filter: drop-shadow(0 0 12px var(--truhe-glanz)); }
 .truhe-offen img.asset, .truhe-offen .truhe-svg { width: 100%; height: 100%; object-fit: contain; }
@@ -1283,6 +1322,18 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .konto-zeile .z-text b { display: block; font-size: 16px; font-weight: var(--gewicht); }
 .konto-zeile .z-text span { font-size: 13px; font-weight: 700; color: var(--leise); }
 .blatt .konto-stand { margin-bottom: 0; }
+/* Schalter „Nutzungsdaten teilen“ in den Einstellungen (ab 0.25.0) */
+.nutzung-zeile .z-text b { font-size: 16px; font-weight: var(--gewicht); }
+.schalter {
+  position: relative; flex: 0 0 auto; width: 52px; height: 30px; padding: 0; border-radius: 15px;
+  border: 3px solid var(--menue-kontur); background: var(--aus); cursor: pointer; transition: background .2s;
+}
+.schalter i {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--weiss); border: 2px solid var(--menue-kontur); transition: transform .2s;
+}
+.schalter.an { background: var(--gruen); }
+.schalter.an i { transform: translateX(22px); }
 /* Neuigkeiten in den Einstellungen (ab 0.21.0): aufklappbare Liste, pro Version ein Panel mit kurzen Punkten */
 .blatt > .sammlung-kopf[data-neuigkeiten] { margin-top: 8px; }
 .neuigkeiten-liste { margin-top: 6px; }
@@ -1752,7 +1803,7 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .ohne-paint-order :is(.shop-titel, .shop-name, .shop-knopf, .karte-titel, .schild-text, .shop-mehr, .prestige-text,
   .prestige-knopf, .lh-text) { text-shadow: var(--umriss-dick); }
 .ohne-paint-order :is(.shop-chip, .shop-chance-text, .abschnitt, .karte-unter, .karten-woher, .sort-titel, .kopf-titel,
-  .klapp-pfeil, .sk-karten b, .segen-knopf, .erfolg-knopf.bereit, .quest-titel, .quest-stand, .gratis-abzeichen b) { text-shadow: var(--umriss-duenn); }
+  .klapp-pfeil, .sk-karten b, .segen-knopf, .erfolg-knopf.bereit, .quest-titel, .quest-stand, .gratis-abzeichen b, .ks-leer) { text-shadow: var(--umriss-duenn); }
 
 /* ===== ab 0.22.0: Ministry-Look (Wunsch Lukas: sichtbarer Fortschritt der Ministries) =====
    Fortschrittsbalken „Neuer Look und Rahmen“ unten in der Ministry-Karte im Menü-Stil (dunkler Grund, Füllung grün
@@ -2072,6 +2123,8 @@ html[data-event="weihnachten"] .quest-truhe img.asset { width: 100%; height: aut
 .event-geschenk { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 6px; gap: 4px; }
 .event-geschenk .geschenk-gross { width: 96px; height: 96px; font-size: 64px; line-height: 96px; }
 .event-geschenk .geschenk-gross img.asset { width: 100%; height: 100%; object-fit: contain; }
+/* ab 0.25.0 (Wunsch Lukas): Geschenk öffnet sich wie die Truhe (Animation truhe-auf von .truhe-offen); Quest-Geschenke und Türchen */
+.event-geschenk .geschenk-gross.truhe-offen { margin: 0 auto; }
 .event-geschenk .breit-knopf { margin-top: 10px; }
 
 /* Adventskalender: 24 Türchen, 4 pro Reihe */

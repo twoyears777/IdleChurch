@@ -156,7 +156,9 @@ function questVorlage(stand, event, belegt) {
 }
 export function eventQuestZiehen(stand, event, ministries, belegt = []) {
   const v = questVorlage(stand, event, belegt);
-  const ziel = v.minuten ? schoeneZahl(Math.max(1, ertragProSek(stand, ministries)) * v.minuten * 60) : v.ziel;
+  let ziel = v.ziel;
+  if (v.minuten) ziel = schoeneZahl(Math.max(1, ertragProSek(stand, ministries)) * v.minuten * 60);
+  else if (v.zielMin !== undefined) ziel = v.zielMin + Math.floor(Math.random() * (v.zielMax - v.zielMin + 1));
   return { art: v.art, ziel, stand: 0, basisSegen: 0, basisSpenden: stand.lauf.spenden };
 }
 export function eventQuestsSichern(stand, event, ministries) {

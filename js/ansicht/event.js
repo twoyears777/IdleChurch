@@ -67,7 +67,7 @@ export function eventRahmenBauen(kopf, leiste, aktionen, event) {
   };
 }
 
-const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, bauen: () => QUEST_SYMBOLE.stufen, auto: () => QUEST_SYMBOLE.stufen };
+const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, geschenke: () => QUEST_SYMBOLE.truhen };
 
 export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
   const E = T(r.event);
@@ -108,9 +108,11 @@ export function eventBereichBauen(event) {
       e.innerHTML = eventDekoBild(t.bild);
       e.style.width = t.breite + 'px';
       if (t.rechts !== undefined) { e.style.left = 'auto'; e.style.right = t.rechts + 'px'; e.style.transform = 'translate(0, -100%)'; } // fester Abstand zum rechten Rand
+      else if (t.links !== undefined) e.style.left = t.links + 'px'; // ab 0.25.0: Mitte in px vom linken Rand
       else e.style.left = (t.x * 100) + '%';
-      e.style.top = (t.y * 100) + '%';
-      e.style.zIndex = String(Math.round(t.y * 100));
+      // ab 0.25.0: unten = Unterkante in px über dem Bereichsboden (sonst y als Anteil von oben)
+      e.style.top = t.unten !== undefined ? `calc(100% - ${t.unten}px)` : (t.y * 100) + '%';
+      e.style.zIndex = String(t.unten !== undefined ? Math.max(1, 100 - Math.round(t.unten / 3)) : Math.round(t.y * 100));
       bereich.appendChild(e);
     }
   };
@@ -255,7 +257,7 @@ function ranglisteHtml(event, daten) {
 
 function geschenkHtml(daten) {
   return `<div class="event-geschenk">
-    <span class="geschenk-gross">${daten.symbol || EVENT_SYMBOLE.geschenk}</span>
+    <span class="geschenk-gross truhe-offen">${daten.symbol || EVENT_SYMBOLE.geschenk}</span>
     <h2 class="karte-titel">${esc(daten.titel)}</h2>
     ${daten.zeilen.map((z) => `<p class="event-text">${esc(z)}</p>`).join('')}
     <button class="segen-knopf breit-knopf" data-ok>${esc(daten.ok)}</button></div>`;

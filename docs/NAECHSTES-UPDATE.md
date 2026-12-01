@@ -12,6 +12,10 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - **Prestige-Zeiten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, mit `npm run sim:prestige` vergleichen.
 - **Nutzungsdaten** (Plan B, Go Lukas im Chat, 01.12.2026; Sheet Update-Auftrag Zeile 10): Schalter „Nutzungsdaten teilen“ in den Einstellungen, standardmäßig an, ohne Abfrage/Hinweis. Keine Geräte-ID, nur gesammelt auswerten. Meilensteine (erster Kauf je Gebäude, Prestige – auf `idlechurch_prestige_zeiten` aufbauen, Sitzungsdauer) + Quellen/Senken als Summen (ca. alle 15 min / beim Schließen, offline puffern). Skill „Werte live checken“ (Vergleich mit `npm run sim`). Remote-Config erst später (Vorschlag Claude). 3–5 Spieler.
 
+## Gebaut in 0.25.0-1 (Zweig v0.25.0, 01.12.2026, noch nicht live)
+- Lichterkette an allen Event-Ministries (auch ungebaut), Geschenke im Event mit Truhen-Animation, Winterwonderland-Deko (Tanne, Rentier, Marktbude, Schneezaun, Eislaufbahn; Canva Export-Design Seiten 71–73), Event-Quests wie im Hauptspiel, Karten-Shop (3 Felder, alle 4 h), Nutzungsdaten (Schalter „Nutzungsdaten teilen“, Supabase-Migration `werkzeuge/supabase-0.25.0-nutzungsdaten.sql` schon angewendet, Skill „Werte live checken“).
+- Offen (Vorschlag Claude, Lukas entscheidet): Pass-XP für Karten-Shop-Kauf? Belohnungsfenster nach Kauf? Shop-Karten antippbar? Lichterkette an ausgegrauten Gebäuden zu hell? Silbertruhe pro Segen günstiger als Karten-Shop (Balancing-Chat).
+
 ## 0.24.1 (Event-Nachbesserung, Wunsch Lukas 01.12.2026)
 - Event-Ministries alle baubar, aber Baupreise über 24 Tage (`bauenKosten`, Sim `werkzeuge/event-simulation.mjs`), Schneehaube statt Linie, Kalender ohne Texte, Knopf „Zurück zum Spiel“ oben links, Eventseite neu (Banner, Countdown, Pokale, Top-Karten), Event für alle zurückgesetzt (Stand-Version 2, Türchen wieder zu, Rangliste geleert).
 

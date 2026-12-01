@@ -10,6 +10,7 @@ import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen } from '../logik/truhen.js';
 import { eventVonCharakter, imTopf } from '../logik/events.js';
+import { kartenshopAngebot, kartenshopRestSek } from '../logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 
 // Abzeichen der Event-Charaktere (ab 0.24.0): Text aus texte.js → events.<id>.abzeichen, sonst leer
 function eventAbzeichen(ma) {
@@ -108,6 +109,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
     if (tr && !tr.disabled) return aktionen.truheKaufen(tr.dataset.truhe);
+    const ks = e.target.closest('[data-kartenshop]'); // Karten-Shop (ab 0.25.0): eine Karte kaufen
+    if (ks && !ks.disabled) return aktionen.kartenshopKaufen(Number(ks.dataset.kartenshop));
     const kb = e.target.closest('[data-korb]');
     if (kb && !kb.disabled) return aktionen.korbAbholen();
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
@@ -119,6 +122,7 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
     const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
+    if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
     if (e.target.closest('[data-neuigkeiten]')) { neuigkeitenOffen = !neuigkeitenOffen; return letzterZustand && kartenAktualisieren(letzterZustand); }
     const so = e.target.closest('[data-sortieren]');
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(sammlungAnsicht, so.dataset.sortieren));
@@ -329,7 +333,17 @@ function einstellungenHtml(daten) {
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.einstellungen} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${kontoHtml(daten.konto)}
+    ${nutzungHtml(daten.nutzungAn)}
     ${neuigkeitenHtml(daten.version)}`;
+}
+
+// Schalter „Nutzungsdaten teilen“ (ab 0.25.0, Auftrag Lukas): anonyme Nutzungsdaten, Standard an. an = () => true/false
+function nutzungHtml(an) {
+  if (!an) return '';
+  const T = TEXTE.einstellungen;
+  const ein = an();
+  return `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(T.nutzungsdaten)}</b></div>
+    <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(T.nutzungsdaten)}" data-nutzung-schalter><i></i></button></div>`;
 }
 
 // Werte aller Felder im Formular des Knopfs (Konto, ab 0.21.0)
@@ -513,7 +527,7 @@ function charakterMini(zustand, ma, extra = {}) {
   return miniKarte({
     daten: `data-karte-charakter="${esc(ma.id)}"`, art: 'charakter', farbe: a.farbe,
     bildHtml: kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry, stufe) : a.bild,
-    name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id].level, seltenheit: ma.seltenheit, rahmenArt: 'charakter',
+    name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit, rahmenArt: 'charakter',
     stand: kartenStand(zustand, 'charakter', ma.id), ...extra,
   });
 }
@@ -949,6 +963,42 @@ function truheHtml(zustand, t) {
         </span></span></button>`;
 }
 
+// Karten-Shop (ab 0.25.0, Wunsch Lukas): 3 Karten ab Selten einzeln für Segen, neues Angebot alle 4 Stunden.
+// Je Feld: kleine Karte (Bild, Name, Level), Seltenheit, Fortschritt zum nächsten Level, Anzahl verfügbar, Preis als Kaufknopf.
+function kartenshopFeld(zustand, f, i) {
+  const T = TEXTE.shop.kartenshop;
+  if (!f) return `<div class="ks-feld leer"><span class="ks-leer">${esc(T.ausverkauft)}</span></div>`;
+  const extra = { daten: '', ...(f.neu ? { stand: null, neu: true } : {}) };
+  let karte = '';
+  let name = f.id;
+  if (f.art === 'ministry') {
+    const m = MINISTRIES.find((x) => x.id === f.id);
+    name = m.name;
+    karte = ministryMini(zustand, m, extra);
+  } else {
+    const ma = charakterFuer(f.id);
+    name = ma.name;
+    karte = charakterMini(zustand, ma, extra);
+  }
+  return `<div class="ks-feld" data-stufe="${esc(f.stufe)}">
+      <span class="ks-stueck">${esc(T.stueck(f.rest))}</span>
+      ${karte}
+      <span class="ks-selten">${esc(TEXTE.seltenheit[f.stufe] || '')}</span>
+      <button class="ks-kaufen" data-kartenshop="${i}" ${f.kann ? '' : 'disabled'} aria-label="${esc(T.kaufen(name))}">${SYMBOLE.segen}<b>${zahl(f.preis)}</b></button>
+    </div>`;
+}
+
+function kartenshopHtml(zustand) {
+  const T = TEXTE.shop.kartenshop;
+  const jetzt = Date.now();
+  const felder = kartenshopAngebot(zustand, jetzt);
+  return `<div class="shop-panel kartenshop" style="${panelStil('karten')}">
+      <span class="shop-name">${esc(T.titel)}</span>
+      <div class="ks-felder">${felder.map((f, i) => kartenshopFeld(zustand, f, i)).join('')}</div>
+      <span class="ks-timer">${esc(T.neuIn(zeitText(Math.ceil(kartenshopRestSek(jetzt)))))}</span>
+    </div>`;
+}
+
 function shopHtml(zustand) {
   const T = TEXTE.shop;
   return `
@@ -956,6 +1006,7 @@ function shopHtml(zustand) {
       <span class="shop-konto" aria-label="${esc(T.kontoSegen)}">${SYMBOLE.segen}<b>${zahl(zustand.dauerhaft.segen)}</b></span>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${korbHtml(zustand)}
+    ${kartenshopHtml(zustand)}
     ${shopTruhen().map((t) => truheHtml(zustand, t)).join('')}`; // ab 0.24.0 mit Event-Truhe
 }
 

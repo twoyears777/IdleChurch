@@ -25,13 +25,14 @@ export default {
   // (Viel-Spieler: P2 Tag 1,6 · P3 3,6 · P4 7 · P5 9 · P6 14 · P7 19; Wenig-Spieler: P2 2,5 · P3 6 · P4 8 · P5 10 · P6 13 · P7 15,5).
   bauenKosten: [0, 8.3e6, 4.8e7, 2.7e8, 1.1e9, 1.6e10, 1.4e11],
   // Quests: wie im Spiel 3 gleichzeitig, Belohnung = Geschenk-Truhe mit Sternen (Minuten des Event-Ertrags, mind. sterneMin)
+  // Ab 0.25.0 (Wunsch Lukas): dieselben Aufgaben wie im Hauptspiel (js/inhalte/quests.js), mit Zielen wie dort; ohne Ministry bauen/AUTO,
+  // Segen und Karten-Level. Ziele Vorschlag Claude (aus dem Hauptspiel übernommen). Der Schlitten kommt alle 30 min (2 = knapp eine Stunde),
+  // das Türchen 1× am Tag (Ziel 1: ein Türchen, auch ein nachgeholtes; die Quest-Geschenke zählen nicht mit).
   quests: [
-    { art: 'stufen', ziel: 50 },
+    { art: 'stufen', ziel: 50 },         // „Baue Ministries aus“
     { art: 'spenden', minuten: 30 },     // „Sammle Sterne“
-    { art: 'schlitten', ziel: 2 },
-    { art: 'stufen', ziel: 100 },
-    { art: 'bauen', ziel: 1 },
-    { art: 'auto', ziel: 1 },
+    { art: 'schlitten', ziel: 2 },       // „Leere den Schlitten“
+    { art: 'geschenke', ziel: 1 },       // „Öffne Geschenke“ (Adventskalender-Türchen)
   ],
   questTruhe: { sterneMinuten: 15, sterneMin: 50 },
   // Geschenke-Schlitten (Nachbau Bibel-Karren): alle abstandSek, bringt Sterne = Minuten des Event-Ertrags (mind. sterneMin)

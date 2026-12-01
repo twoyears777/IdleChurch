@@ -374,6 +374,7 @@ export const TEXTE = {
     kurz: (n) => `Mindestens ${n} Zeichen`,
     lang: (n) => `Höchstens ${n} Zeichen`,
     schliessen: 'Schließen',
+    nutzungsdaten: 'Nutzungsdaten teilen', // ab 0.25.0, Formulierung Lukas (Schalter, Standard an)
   },
 
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,
@@ -527,6 +528,14 @@ export const TEXTE = {
     neu: 'NEU!',
     abholen: 'Abholen!',
     kontoSegen: 'Dein Segen',
+    // Karten-Shop (ab 0.25.0, Wunsch Lukas) – Texte Vorschlag Claude
+    kartenshop: {
+      titel: 'Karten',
+      stueck: (n) => `×${n}`,
+      neuIn: (zeit) => `Neu in ${zeit}`,
+      ausverkauft: 'Ausverkauft',
+      kaufen: (name) => `Kaufen: ${name}`,
+    },
   },
 
   // Fenster mit den neuen Karten (nach einer Truhe oder einem Prestige)
@@ -565,7 +574,7 @@ export const TEXTE = {
       leiste: { kalender: 'Kalender', info: 'Event', rangliste: 'Rangliste' },
       zurueckSpiel: 'Zurück zum Spiel', // ab 0.24.1, Knopf oben links (Wahl Lukas)
       quests: {
-        titel: { stufen: 'Baue Ministries aus', spenden: 'Sammle Sterne', schlitten: 'Leere den Schlitten', bauen: 'Baue ein Ministry', auto: 'Kaufe ein AUTO' },
+        titel: { stufen: 'Baue Ministries aus', spenden: 'Sammle Sterne', schlitten: 'Leere den Schlitten', geschenke: 'Öffne Geschenke' },
         belohnung: 'Geschenk geöffnet!',
       },
       schlitten: 'Geschenke-Schlitten einsammeln',

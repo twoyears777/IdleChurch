@@ -12,6 +12,7 @@ import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from 
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
+import { kartenshopSichern, kartenshopKaufen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
@@ -35,6 +36,7 @@ import { zeitenStarten, zeitAktiv, zeitenAbschliessen, meldeName } from './logik
 import { lesenKonten, prestigeZeitMelden } from './system/rangliste.js';
 import { feedbackSenden } from './system/konto.js';
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
+import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
 import { aktuellesEvent, belohnungZeit, staffelFuer } from './logik/events.js';
@@ -174,9 +176,19 @@ const aktionen = {
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion() }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an }); },
+  nutzungUmschalten() { nutzung.umschalten(); kartenAktualisieren(zustand); }, // Schalter „Nutzungsdaten teilen“ (ab 0.25.0)
   kontoAktion(name, werte) { wolke.aktion(name, werte); }, // Knöpfe/Formulare im Konto-Bereich (ab 0.21.0)
-  shopOeffnen() { shopOeffnen(ebene, zustand, aktionen); },
+  shopOeffnen() {
+    if (kartenshopSichern(zustand, Date.now())) sichern(); // Karten-Shop (ab 0.25.0): Angebot des Zeitblocks würfeln/merken
+    shopOeffnen(ebene, zustand, aktionen);
+  },
+  // Karten-Shop (ab 0.25.0): 1 Karte kaufen. Zählt nicht für die Quest „Öffne Truhen“ (Lukas). Shop bleibt offen.
+  kartenshopKaufen(i) {
+    const r = kartenshopKaufen(zustand, i, Date.now());
+    if (r) neueKartenZeigen(zustand, r.karten); // „Neue Karte!“, falls die Karte neu ist
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
   truheKaufen(id) {
     const truhe = truheFuer(id);
     const r = truheKaufen(zustand, truhe);
@@ -278,6 +290,8 @@ const aktionen = {
   karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.karten[m.id]?.level); anzeigen(); sichern(); } },
   mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.mitarbeiter[ma.id]?.level); anzeigen(); sichern(); } },
 };
+// ab 0.25.0 (Auftrag Lukas): jede Aktion wird für die anonymen Nutzungsdaten gemessen (Quellen/Senken der Währungen)
+const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 
 // ---------- Events (ab 0.24.0) ----------
 // Geschenke aus dem Adventskalender (Segen, Event-Charakter-Karten) aus dem Event-Stand übernehmen.
@@ -333,7 +347,7 @@ function zurueck() {
   const jetztMs = Date.now();
   const ab = Math.max(zustand.zuletzt || 0, tickZuletzt) || null;
   tickZuletzt = jetztMs;
-  const { verdient, sek } = nachholen(zustand, aktive(), ab, jetztMs);
+  const { verdient, sek } = nutzung.messen('offline', () => nachholen(zustand, aktive(), ab, jetztMs)); // Nutzungsdaten (ab 0.25.0)
   sichern();
   // Kurz weg (unter REGELN.offlineMeldungAbSekunden): keine Meldung, Spenden sind schon gutgeschrieben.
   // Ist noch eine Meldung offen, wird sie trotzdem weiter hochgezählt.
@@ -344,7 +358,7 @@ const gerettet = meldungHolen();
 if (gerettet) melden(gerettet.verdient, gerettet.sek);
 zurueck();
 wolke.start(lokalZeitStart); // ab 0.21.0: neuerer Stand im Konto (anderes Gerät)? → übernehmen
-eventGeschenkePruefen(); // ab 0.24.0
+nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
 if (wolkeMeldungHolen()) hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update');
 
@@ -426,6 +440,7 @@ function schritt(jetzt) {
     seitKarte = 0;
     if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
     if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
+    if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now())) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
     kartenAktualisieren(zustand); erfolgePruefen();
     if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0
   }
