@@ -18,8 +18,8 @@
 // geladen wird – dann gelten die Event-Bilder nur im Event-Lauf, das normale Spiel bleibt unberührt.
 export const EVENT = globalThis.__idlechurchEventBilder || null;
 export const EVENT_BILDER = {
-  // Weihnachts-Event (ab 0.24.0): Schnee-Wiese und Schneeweg per Skript aus wiese/weg (werkzeuge/schnee.py)
-  weihnachten: { ordner: 'assets/events/weihnachten/', dateien: ['welt/wiese.webp', 'welt/weg.webp'] },
+  // Weihnachts-Event (ab 0.24.0): Schnee-Wiese und Schneeweg per Skript aus wiese/weg (werkzeuge/schnee.py), Rest aus Canva
+  weihnachten: { ordner: 'assets/events/weihnachten/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp'] }, // Schlitten statt Karren, Stern statt Münze (Canva 0.24.0)
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
@@ -138,7 +138,7 @@ export const ASSETS = eventUmleiten({
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
   // Vorläufige Truhenbilder (id → Bild einer anderen Truhe), solange die eigene Datei fehlt. Seit 0.20.0 leer (bronze.webp da).
-  truhenVorlaeufig: { weihnachten: 'silber' }, // ab 0.24.0: Weihnachts-Truhe nimmt das Silber-Bild, bis das eigene da ist
+  truhenVorlaeufig: {},
   // Quest-Symbole (ab 0.19.0, Canva, Menü-Icon-Stil): assets/ui/quest-<art>.webp, art aus js/inhalte/quests.js.
   // Segen und Spenden nutzen ihre normalen Symbole (design/aussehen.js → QUEST_SYMBOLE).
   quest: (art) => `assets/ui/quest-${art}.webp`,

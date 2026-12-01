@@ -1,6 +1,6 @@
 -- Idle Church 0.24.0 – Weihnachts-Event „Stern über Bethlehem“: Event-Rangliste + Rangliste-Belohnungen (Wunsch Lukas).
--- Rein additiv (neue Tabellen + neue RPCs), die Live-App 0.23.x ruft sie nicht auf. NOCH NICHT ANGEWENDET –
--- vor dem Release mit Go von Lukas per apply_migration „idlechurch_0240_event“ anwenden.
+-- Rein additiv (neue Tabellen + neue RPCs), die Live-App 0.23.x ruft sie nicht auf. ANGEWENDET am 01.12.2026 (Go Lukas)
+-- per apply_migration „idlechurch_0240_event“.
 -- Nur eingeloggte Spieler (Token wie beim Spielstand). Zeitgrenzen stehen auf dem Server (Tabelle idlechurch_events),
 -- damit eine verstellte Geräte-Uhr nichts ändert: Sterne werden nur bis rangliste_ende angenommen (danach eingefroren),
 -- Belohnungen nur zwischen rangliste_ende und ende abgeholt, je Konto einmal.
