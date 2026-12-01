@@ -13,6 +13,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 | `docs/ARBEITSWEISE.md` | Release, Google-Docs-Pflege, Canva, IDs aller Docs/Ordner |
 | `docs/ARCHITEKTUR.md` | Code ändern – nur den passenden Abschnitt (per Grep) |
 | `docs/SPIELKONZEPT.md` | Spielregeln/Balancing nachschlagen |
+| `docs/BALANCING-PRUEFEN.md` | Zahl geändert (Regel 12) → Zeile eintragen |
 | `assets/STIL.md` | neue Grafiken |
 | `assets/LIES-MICH.md` | Bildmaße, Dateinamen |
 | `docs/MONETARISIERUNG.md` | nur wenn Lukas danach fragt |
@@ -29,6 +30,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 9. Datenschutz: Dateien mit personenbezogenen Daten (z. B. Listen mit Personen) nie automatisch öffnen. Stößt du darauf: sofort aufhören, nichts zitieren/speichern, Lukas Datei und Art der Daten nennen und fragen.
 10. Canva: keine Markenvorlagen (Brand Templates) verwenden; KI-Guthaben sparen (vor jeder Generierung fragen, ob noch weitere Assets dazukommen; Motive bündeln, max. 2 scharfe Motive pro Bild). Alle Grafiken in Drive-Ordner „Idle Church – Assets“ + Übersicht-Sheet pflegen.
 11. Subagents/kleinere Modelle (Haiku/Sonnet) automatisch nutzen, wenn das Tokens spart – Lukas jedes Mal kurz sagen, welches Modell wofür.
+12. **Economy & Balancing hat einen eigenen Chat.** Zahlen (Kosten, Erträge, Multiplikatoren, Formeln, Drop-Raten, Timer, Belohnungen – v. a. `js/inhalte/*` außer `texte.js`, `js/logik/formeln.js`) dürfen andere Chats im Rahmen eines Updates ändern, müssen **jede** solche Änderung aber in `docs/BALANCING-PRUEFEN.md` eintragen (Status „offen“). Der Balancing-Chat prüft und hakt ab.
 
 ## Nutzung sparen (wichtig)
 - Diese Datei bleibt kurz. Docs nur bei Bedarf und nur den nötigen Abschnitt lesen (Grep statt ganze Datei; v. a. `design/elemente.css`, `js/ansicht/karten.js`, `js/inhalte/texte.js` sind groß).
