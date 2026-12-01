@@ -21,6 +21,9 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Leiste: Einstellungen | `ui/leiste-einstellungen.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
 | Symbol: Segen (ab 0.10.0-5) | `ui/segen.webp` ✅ | 512 × 512, WebP mit Transparenz (Tropfen mit Funkel, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint ✨ |
 | Symbol: Spenden (ab 0.11.0-2) | `ui/spenden.webp` ✅ | 512 × 512, WebP mit Transparenz (Münze mit Kreuz, Canva; ab 0.18.1 im Stil des Tempo-Knopfs: flaches Gold, dicke dunkelbraune Kontur); fehlt die Datei, erscheint 🪙 |
+| Symbol: Pass „Die gute Rase“ (ab 0.23.0) | `ui/pass.webp` ✅ | 256 × 256, WebP mit Transparenz (Ticket mit Schleife, Canva, Menü-Icon-Stil); fehlt die Datei, erscheint 🎟️ |
+| Banner Pass-Titel (ab 0.23.0) | `ui/pass-banner.webp` ✅ | 720 × 313, WebP mit Transparenz (leeres Band, Titel als Schrift darüber, Canva) |
+| Symbol: Feedback (ab 0.23.0) | `ui/feedback.webp` ✅ | 256 × 256, WebP mit Transparenz (Sprechblase mit Stift, Canva, Menü-Icon-Stil); fehlt die Datei, erscheint 💬 |
 | Symbol: Prestige (ab 0.11.0-2) | `ui/prestige.webp` ✅ | 512 × 512, WebP mit Transparenz (Krone mit Kreuz, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint 🕊️ |
 | Fortschrittsbalken (ab 0.22.0) | `ui/fortschritt-balken.webp` ✅ | 640 × 101, WebP mit Transparenz (leerer Holzrahmen mit Stern, Canva; Füllung per CSS); fehlt die Datei, zeichnet CSS den Balken |
 | Ministry-Gebäude Lv. 10 (ab 0.22.0) | `ministries/<id>/gebaeude-10.webp` ✅ | 540 × 520 wie `gebaeude.webp` (ausgebaut, Canva); weitere Look-Stufen über `REGELN.ministryLook` |
