@@ -113,6 +113,11 @@
      Kontur und Füllung zusammen (filter statt text-shadow – Safari zeichnete text-shadow doppelt unter Kontur und Füllung). */
   --titel-schatten: drop-shadow(0 3px 0 var(--menue-kontur));
   --titel-schatten-klein: drop-shadow(0 2px 0 var(--menue-kontur));
+  /* ab 0.20.0: Ersatz-Kontur aus Schatten für ältere Android-Browser ohne paint-order (.ohne-paint-order in elemente.css) */
+  --umriss-dick: 2px 0 0 var(--menue-kontur), -2px 0 0 var(--menue-kontur), 0 2px 0 var(--menue-kontur), 0 -2px 0 var(--menue-kontur),
+    1.5px 1.5px 0 var(--menue-kontur), -1.5px 1.5px 0 var(--menue-kontur), 1.5px -1.5px 0 var(--menue-kontur), -1.5px -1.5px 0 var(--menue-kontur);
+  --umriss-duenn: 1.3px 0 0 var(--menue-kontur), -1.3px 0 0 var(--menue-kontur), 0 1.3px 0 var(--menue-kontur), 0 -1.3px 0 var(--menue-kontur),
+    1px 1px 0 var(--menue-kontur), -1px 1px 0 var(--menue-kontur), 1px -1px 0 var(--menue-kontur), -1px -1px 0 var(--menue-kontur);
   --tcg-selten-sehrSelten: #8a4fd6;   /* ab 0.15.0: Seltenheit „Sehr Selten“ (violett) */
   --sehrSelten-holo: linear-gradient(115deg, transparent 22%, rgba(255,240,180,.6) 36%, rgba(220,170,255,.55) 44%, rgba(160,230,255,.5) 52%, rgba(255,200,240,.45) 60%, transparent 72%);
   --sehrSelten-schein: rgba(200, 150, 255, .85);

@@ -36,7 +36,18 @@ function bald() {
   setTimeout(messen, 600);
 }
 
+// Ab 0.20.0 (Screenshot Samsung A16): ältere Chromium-Browser (Chrome < 123, Samsung Internet < 27) malen die
+// Text-Kontur über die Schrift, weil sie paint-order bei Text nicht kennen. Per CSS lässt sich das nicht abfragen
+// (paint-order gilt dort für SVG), daher hier über die Browser-Version; design/elemente.css nutzt dann .ohne-paint-order.
+function ohnePaintOrder(ua) {
+  const samsung = /SamsungBrowser\/(\d+)/.exec(ua);
+  if (samsung) return Number(samsung[1]) < 27;
+  const chrome = /Chrome\/(\d+)/.exec(ua);
+  return !!chrome && Number(chrome[1]) < 123; // iOS meldet CriOS statt Chrome/ – iPhone bleibt unberührt
+}
+
 export function bildschirmEinrichten() {
+  if (ohnePaintOrder(window.navigator.userAgent || '')) wurzel.classList.add('ohne-paint-order');
   bald();
   window.addEventListener('resize', bald);
   window.addEventListener('orientationchange', bald);

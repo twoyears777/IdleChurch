@@ -12,6 +12,9 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-192.png">
+  <!-- ab 0.20.0: Schriften früh laden (auf langsamen Android-Geräten erschien sonst die Ersatzschrift) -->
+  <link rel="preload" href="design/schriften/lilita-one.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="design/schriften/nunito.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="design/thema.css">
   <link rel="stylesheet" href="design/elemente.css">
 </head>
