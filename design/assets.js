@@ -3,7 +3,42 @@
 // Fehlt eine Datei, zeigt das Spiel automatisch den Platzhalter (Emoji oder Zeichnung).
 // Maße und Formate stehen in assets/LIES-MICH.md.
 
-export const ASSETS = {
+// ── EVENT-SCHALTER (ab 0.22.0, Wunsch Lukas: „alle Assets für ein Event austauschen“) ─────────────────────
+// So geht's:
+//  1. Ordner anlegen, z. B. assets/events/weihnachten/, darin dieselbe Ordnerstruktur wie in assets/
+//     (z. B. assets/events/weihnachten/ui/segen.webp ersetzt assets/ui/segen.webp,
+//      assets/events/weihnachten/ministries/bibel/gebaeude.webp ersetzt das Bibel-Gebäude).
+//  2. Unten bei EVENT_BILDER einen Eintrag anlegen und JEDE ausgetauschte Datei in `dateien` eintragen
+//     (Pfad ab assets/, ohne „assets/“). Nur diese Dateien werden umgeleitet – alles andere bleibt das normale Bild.
+//     So gibt es keine Anfragen nach Dateien, die es gar nicht gibt.
+//  3. EVENT = 'weihnachten' setzen, `npm run dateien`, version.json hochzählen. Zum Beenden wieder EVENT = null.
+// Standard: EVENT = null → das Spiel nimmt genau die normalen Bilder (keine Änderung).
+// Gilt für alle Bilder aus dieser Datei, auch Wiese und Sprechblase aus dem CSS (--wiese-bild, --sprechblase-bild).
+export const EVENT = null;
+export const EVENT_BILDER = {
+  // Beispiel (noch ohne Dateien, deshalb ohne Wirkung):
+  weihnachten: { ordner: 'assets/events/weihnachten/', dateien: [] },
+};
+
+// Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
+export function eventPfad(pfad, event = EVENT_BILDER[EVENT]) {
+  if (!event || typeof pfad !== 'string' || !pfad.startsWith('assets/')) return pfad;
+  const rest = pfad.slice('assets/'.length);
+  return event.dateien.includes(rest) ? event.ordner + rest : pfad;
+}
+
+// Leitet alle Pfade in ASSETS (Texte und Pfad-Funktionen) über eventPfad. Ohne Event bleibt alles, wie es ist.
+function eventUmleiten(wert, event = EVENT_BILDER[EVENT]) {
+  if (!event || !event.dateien.length) return wert;
+  if (typeof wert === 'string') return eventPfad(wert, event);
+  if (typeof wert === 'function') return (...a) => eventUmleiten(wert(...a), event);
+  if (wert && typeof wert === 'object') {
+    return Object.fromEntries(Object.entries(wert).map(([k, v]) => [k, eventUmleiten(v, event)]));
+  }
+  return wert;
+}
+
+export const ASSETS = eventUmleiten({
   // Untere Leiste
   leiste: {
     karten: 'assets/ui/leiste-karten.webp', // bleibt als Ersatzbild für die beiden neuen Knöpfe, bis deren Bilder da sind
@@ -28,11 +63,15 @@ export const ASSETS = {
     tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf unten rechts in der Spielwelt; ab 0.21.0 Vorspul-Pfeile mit Faktor (Wunsch Lukas, statt Uhr)
     gratis: 'assets/ui/gratis.webp', // ab 0.20.0 (kommt aus Canva): Abzeichen „GRATIS!“ über dem Shop-Symbol; fehlt die Datei, zeichnet CSS die Plakette
   },
+  // ab 0.22.0: leerer Rahmen des Fortschrittsbalkens auf der Ministry-Karte (Füllung per CSS); fehlt die Datei, zeichnet CSS den Balken
+  fortschrittBalken: 'assets/ui/fortschritt-balken.webp',
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
   sprechblase: 'assets/ui/sprechblase.webp',
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,
+    // ab 0.22.0: ausgebauter Look je Stufe (Dateiname aus REGELN.ministryLook); fehlt die Datei, bleibt gebaeude.webp
+    gebaeudeLook: (datei) => `assets/ministries/${id}/${datei}.webp`,
     // Hintergrund im Bildfenster der Karte (auch für den Charakter dieses Ministrys)
     hintergrund: `assets/ministries/${id}/hintergrund.webp`,
   }),
@@ -99,7 +138,14 @@ export const ASSETS = {
   // Deko am Wegrand
   // Deko in der Spielwelt (ab 0.9.0-10): Bilder in assets/deko/, eingetragen in design/deko.js
   deko: (datei) => 'assets/deko/' + datei,
-};
+});
+
+// Bilder aus dem CSS (thema.css: --wiese-bild, --sprechblase-bild) bei aktivem Event ebenfalls umstellen
+if (EVENT_BILDER[EVENT]?.dateien.length && globalThis.document) {
+  const stil = document.documentElement.style;
+  stil.setProperty('--wiese-bild', `url("${ASSETS.welt.wiese}")`);
+  stil.setProperty('--sprechblase-bild', `url("${ASSETS.sprechblase}")`);
+}
 
 function attr(s) {
   return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -132,16 +178,22 @@ export function fehlendeBilderErsetzen(wurzel) {
 
 // Bilder, die beim Spielstart im Leerlauf vorgeladen werden (ab 0.20.0, Wunsch Lukas: Kartenübersicht soll sofort da sein).
 // Die Listen (Ministry-, Charakter-, Truhen-Ids, Seltenheiten) liefert main.js aus den Inhalten.
-export function vorladePfade({ ministries = [], charaktere = [], truhen = [], seltenheiten = [] }) {
-  const pfade = [];
-  for (const id of ministries) pfade.push(ASSETS.ministry(id).hintergrund);
-  for (const id of charaktere) pfade.push(ASSETS.mitarbeiter(id));
-  for (const st of seltenheiten) {
-    pfade.push(ASSETS.karte('ministry', st), ASSETS.karte('charakter', st), ASSETS.kartenHintergrund(st));
-  }
-  for (const id of truhen) pfade.push(ASSETS.truhen(id));
-  pfade.push(ASSETS.symbole.level, ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden);
+export function vorladePfade({ ministries = [], charaktere = [], truhen = [], seltenheiten = [], looks = [] }) {
+  // ab 0.22.0 (Wunsch Lukas: Ladezeit der Kartenübersicht): erst alles, was die Übersicht (Ministries/Charaktere) zeigt,
+  // mit Vorrang – Rahmen, dann Hintergrund + Gebäude je Ministry (vorher fehlten die Gebäude), dann die Figuren
+  const vorrang = [];
+  for (const st of seltenheiten) vorrang.push(ASSETS.karte('ministry', st), ASSETS.karte('charakter', st));
+  for (const id of ministries) vorrang.push(ASSETS.ministry(id).hintergrund, ASSETS.ministry(id).gebaeude);
+  for (const id of charaktere) vorrang.push(ASSETS.mitarbeiter(id));
+  for (const st of seltenheiten) vorrang.push(ASSETS.kartenHintergrund(st));
+  vorrang.push(ASSETS.symbole.level);
+  const rest = [];
+  // ab 0.22.0: Gebäude im neuen Look (REGELN.ministryLook) – nur ab Lv. 10 sichtbar, daher ohne Vorrang
+  for (const id of ministries) for (const datei of looks) rest.push(ASSETS.ministry(id).gebaeudeLook(datei));
+  for (const id of truhen) rest.push(ASSETS.truhen(id));
+  rest.push(ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden);
   // ab 0.21.0: Marktplatz, seine Deko und die Vögel (fliegen erst später los – vorher geladen, damit kein Bild fehlt)
-  pfade.push(...Object.values(ASSETS.markt), ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
-  return [...new Set(pfade)];
+  rest.push(...Object.values(ASSETS.markt), ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
+  const erste = [...new Set(vorrang)];
+  return { vorrang: erste, rest: [...new Set(rest)].filter((p) => !erste.includes(p)) };
 }

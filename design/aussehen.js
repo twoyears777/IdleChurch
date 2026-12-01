@@ -24,13 +24,18 @@ export const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARB
   ...a,
   symbol: '', // ab 0.14.0 ohne Symbol (Wunsch Lukas: der Name reicht)
   gebaeudeBild: ASSETS.ministry(id).gebaeude,
+  gebaeudeLook: ASSETS.ministry(id).gebaeudeLook, // ab 0.22.0
 }]));
 
 // Fallback, falls ein neues Ministry hier noch nicht eingetragen ist
 export const STANDARD_AUSSEHEN = { symbol: '', dach: '#8a8fa8', dachHell: '#a9aec4', wand: '#f4f4f4' };
 
+// Ab 0.22.0: Auch ein neues Ministry ohne Eintrag in MINISTRY_FARBEN bekommt sein Gebäude-Bild
+// (assets/ministries/<id>/gebaeude.webp), nur die Farben sind dann Standard. Der Eintrag oben ist also optional.
+const NEUE_MINISTRIES = {};
 export function aussehenFuer(id) {
-  return MINISTRY_AUSSEHEN[id] || STANDARD_AUSSEHEN;
+  if (MINISTRY_AUSSEHEN[id] || !id) return MINISTRY_AUSSEHEN[id] || STANDARD_AUSSEHEN;
+  return (NEUE_MINISTRIES[id] ||= { ...STANDARD_AUSSEHEN, gebaeudeBild: ASSETS.ministry(id).gebaeude });
 }
 
 // Pro Mitarbeiter-Charakter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
@@ -79,8 +84,20 @@ export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITE
 }]));
 export const STANDARD_MITARBEITER = { bild: '🙂', portraet: '', figur: '<span class="figur-emoji">🙂</span>', farbe: '#8a8fa8' };
 
+// Ab 0.22.0: Auch ein neuer Charakter ohne Eintrag in MITARBEITER_FARBEN bekommt seine Bilder
+// (assets/mitarbeiter/<id>.webp, assets/mitarbeiter/welt/<id>.webp); fehlen sie, steht das Standard-Emoji da.
+// Der Eintrag oben ist also optional (nur für eigenes Emoji, Farbe oder `hintergrund`).
+const NEUE_CHARAKTERE = {};
 export function mitarbeiterAussehen(id) {
-  return MITARBEITER_AUSSEHEN[id] || STANDARD_MITARBEITER;
+  if (MITARBEITER_AUSSEHEN[id] || !id) return MITARBEITER_AUSSEHEN[id] || STANDARD_MITARBEITER;
+  const emoji = STANDARD_MITARBEITER.bild;
+  return (NEUE_CHARAKTERE[id] ||= {
+    ...STANDARD_MITARBEITER,
+    bild: figurBild(ASSETS.mitarbeiter, id, emoji),
+    portraet: figurBild(ASSETS.mitarbeiter, id, ''),
+    figur: figurBild(ASSETS.mitarbeiterWelt, id,
+      figurBild(ASSETS.mitarbeiter, id, `<span class="figur-emoji">${emoji}</span>`, 'figur-bild'), 'figur-bild figur-welt'),
+  });
 }
 
 // Seltenheit der Karten (Schlüssel = Stufe aus js/inhalte/regeln.js → seltenheiten).
@@ -273,6 +290,7 @@ export const ANIMATION = {
   prestigeMs: 2800,             // Prestige-Animation (ab 0.21.0, Wunsch Lukas, Animation „pa-…“)
   prestigeWechselMs: 1100,      // … so lange, bis der Bildschirm weiß/golden ist und der neue Lauf dahinter startet
   levelHochMs: 2400,            // „LEVEL x!“ auf der Karte beim Aufsteigen (ab 0.20.0, Animation „level-hoch“)
+  neueKarteNachBelohnungMs: 1500, // große neue Karte erscheint erst, wenn das Aufdecken in der Belohnung durch ist (ab 0.22.0)
   karteZurLeisteMs: 900,        // Karte von Daniel fliegt so lange zum Karten-Knopf unten (ab 0.10.0-4, Animation „zum-konto“)
 };
 

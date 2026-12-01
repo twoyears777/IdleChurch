@@ -1,5 +1,16 @@
 // INHALT: Liste aller Charaktere.
-// Neuer Charakter: Datei anlegen, hier importieren und eintragen.
+//
+// ── NEUER CHARAKTER IN 4 SCHRITTEN (ab 0.22.0) ─────────────────────────────────────────────
+//  1. Einen ähnlichen Charakter kopieren und umbenennen (Dateiname = id, id NIE mehr ändern):
+//     gewöhnlich bei einem Ministry → zachaeus.js · Tempo-Bonus bei einem Ministry → adam.js ·
+//     Segen nach Zeit → david.js · Karten nach Zeit → daniel.js · Spenden nach Zeit → timotheus.js ·
+//     alle Ministries schneller → ester.js. Darin name, seltenheit und die Werte anpassen.
+//  2. Hier importieren und HINTEN an BESONDERE anhängen (Reihenfolge = Kartennummer; MITARBEITER bleibt für die alten 8).
+//  3. Bilder: assets/mitarbeiter/<id>.webp (Karte) und assets/mitarbeiter/welt/<id>.webp (Spielwelt).
+//     Ohne Ministry/stehtBei steht er auf dem Marktplatz auf dem nächsten freien Reserve-Platz (design/marktplatz.js).
+//  4. `npm run dateien`, `npm test`, version.json hochzählen.
+// Optional: Emoji/Farbe/Karten-Hintergrund in design/aussehen.js → MITARBEITER_FARBEN, fester Marktplatz-Platz.
+// Nur eine ganz NEUE Fähigkeit (nicht kopierbar) braucht zusätzlich Logik (js/logik/) und Texte (js/inhalte/texte.js).
 import hanna from './hanna.js';
 import johann from './johann.js';
 import jonas from './jonas.js';

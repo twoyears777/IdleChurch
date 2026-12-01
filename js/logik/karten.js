@@ -3,6 +3,7 @@
 // Überzählige Karten bleiben liegen und zählen fürs nächste Level.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/regeln.js.
 import { REGELN } from '../inhalte/regeln.js';
+import { naechsterFortschritt } from './formeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 
@@ -38,6 +39,14 @@ export function kartenStand(zustand, art, id) {
     voll: !hoechstes && anzahl >= noetig,
     anteil: hoechstes ? 1 : Math.min(1, anzahl / noetig),
   };
+}
+
+// Fortschrittsbalken „Neuer Look und Rahmen“ auf der Ministry-Karte (ab 0.22.0), mit gesammelten Karten.
+// Ohne Deckel durch das höchste Karten-Level: erreicht ein Ministry sein Maximum vor dem Ziel, bleibt der Balken stehen.
+export function ministryFortschritt(zustand, id) {
+  const s = kartenStand(zustand, 'ministry', id);
+  if (!s) return null;
+  return naechsterFortschritt(s.level, s.hoechstes ? 0 : s.anteil, Infinity);
 }
 
 // Nächstes Level: verbraucht die nötigen Karten, der Rest bleibt

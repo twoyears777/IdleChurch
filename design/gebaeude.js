@@ -9,9 +9,12 @@ const KRAKELIG = `<filter id="krakelig" x="-10%" y="-20%" width="120%" height="1
   <feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>`;
 
 // Liegt ein Gebäude-Bild in assets/ministries/<id>/gebaeude.webp, wird es statt der Zeichnung gezeigt.
-export function gebaeudeSvg(aussehen, gebaut = true) {
+// Ab 0.22.0 mit look (Datei-Name der Look-Stufe, z. B. 'gebaeude-10'): zuerst das Look-Bild, fehlt es gebaeude.webp, dann die Zeichnung.
+export function gebaeudeSvg(aussehen, gebaut = true, look = null) {
   const zeichnung = gebaeudeZeichnung(aussehen, gebaut);
-  return aussehen.gebaeudeBild ? bild(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg') : zeichnung;
+  if (!aussehen.gebaeudeBild) return zeichnung;
+  const normal = bild(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg');
+  return look && gebaut && aussehen.gebaeudeLook ? bild(aussehen.gebaeudeLook(look), normal, 'gebaeude-svg gebaeude-look') : normal;
 }
 
 // Misst den durchsichtigen Rand oben im Gebäudebild und setzt ihn als --leer-oben (Anteil der Bildbreite)

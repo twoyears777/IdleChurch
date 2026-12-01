@@ -20,12 +20,21 @@ let geladeneVersion = null;
 let pruefungLaeuft = false;
 let neueVersionBereit = false; // geladen, aber die App war gerade weg: beim nächsten Zurückholen neu laden
 
+// ab 0.22.0 (Wunsch Lukas: „Aktuelle Version“ oben bei den Neuigkeiten): die zuletzt gelesene Version aus version.json,
+// ohne Hotfix-Zähler („0.22.0-1“ → „0.22.0“). null, solange sie noch nicht gelesen wurde (offline).
+let bekannteVersion = null;
+export function aktuelleVersion() {
+  return bekannteVersion ? bekannteVersion.replace(/-\d+$/, '') : null;
+}
+
 async function versionHolen() {
   try {
     const antwort = await fetch(`${VERSIONS_DATEI}?t=${Date.now()}`, { cache: 'no-store' });
     if (!antwort.ok) return null;
     const daten = await antwort.json();
-    return typeof daten.version === 'string' ? daten.version : null;
+    if (typeof daten.version !== 'string') return null;
+    bekannteVersion = daten.version;
+    return daten.version;
   } catch {
     return null;
   }
@@ -80,6 +89,7 @@ async function gesehenPruefen() {
 
 export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null) {
   meldeNeu = beiNeuerVersion;
+  versionHolen(); // ab 0.22.0: Version für die Anzeige in den Neuigkeiten merken
   try {
     if ('serviceWorker' in navigator && window.isSecureContext) {
       await navigator.serviceWorker.register('sw.js');

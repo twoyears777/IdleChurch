@@ -105,6 +105,11 @@ export const TEXTE = {
     tabelleProSekunde: 'Aktuelle Spenden pro Sekunde',
     tabelleKartenBonus: 'Bonus durch Kartenlevel',
     leer: '–', // Wert, wenn das Ministry gerade nicht im Durchlauf ist
+    // Fortschrittsbalken unten auf der Ministry-Karte (ab 0.22.0): Text Lukas; 'rahmen' und 'fertig' Vorschlag Claude
+    fortschrittLook: 'Neuer Look und Rahmen',
+    fortschrittRahmen: 'Neuer Rahmen',
+    fortschrittFertig: 'Neuer Look und Rahmen freigeschaltet',
+    fortschrittZiel: (level) => `Lv. ${level}`,
     bonusSpenden: (x) => `Spenden ×${x}`,
     bonusTempo: (x) => `Tempo ×${x}`,
     keinBonus: '–',
@@ -315,6 +320,7 @@ export const TEXTE = {
     aufklappen: 'Aufklappen',
     zuklappen: 'Zuklappen',
     version: (v) => `Version ${v}`,
+    aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
       { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },
       { version: '0.20.0', punkte: ['Neue Charaktere: Adam, Jona, Gideon, Ester und Elia', 'Ultra seltene Karten', 'Bronzetruhe', 'Performance und Design'] },
@@ -464,6 +470,7 @@ export const TEXTE = {
     segen: 'Segen',
     neu: 'Neu!', // Abzeichen an einer seltenen Karte, die man zum ersten Mal bekommt (ab 0.8.0-3)
     neueKarte: 'Neue Karte!', // Banner über einer neu freigeschalteten Karte beim Aufdecken (ab 0.16.0)
+    neueKarteWeiter: 'Tippen zum Weiter', // Hinweis unter der großen neuen Karte in der Mitte (ab 0.22.0)
     knopf: 'Super!',
     schliessen: 'Schließen',
   },

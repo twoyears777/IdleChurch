@@ -129,6 +129,12 @@
   --ultraSelten-glut: linear-gradient(0deg, rgba(255,190,70,.55), rgba(255,90,30,.15) 45%, transparent 75%);
   --ultraSelten-schein: rgba(255, 110, 40, .85);
   --menue-zahl: #ffd86b;            /* Zahl im Kontostand */
+  /* ab 0.22.0: Fortschrittsbalken „Neuer Look und Rahmen“ auf der Ministry-Karte */
+  --fortschritt-grund: #2b1c10;
+  --fortschritt-fuellung: #2f9e44;
+  --fortschritt-glanz: #63c96f;
+  --fortschritt-fertig: #f2c14e;
+  --fortschritt-fertig-glanz: #ffe083;
 
   /* Schrift */
   /* Ab 0.10.0-7: Nunito für Text, Lilita One für Zahlen, Überschriften und Knöpfe (Dateien in design/schriften/) */
@@ -155,6 +161,7 @@
   /* Spielwelt-Grundtextur (ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12): nahtlose Wiesen-Kachel aus Canva, wird wiederholt statt gestreckt.
      Fehlt die Datei, bleibt die Fläche einfarbig --gras. Kachelgröße = wie groß eine Kachel auf dem Bildschirm ist. */
   --wiese-bild: url("../assets/welt/wiese.webp");
+  --sprechblase-bild: url("../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
   --wiese-kachel: 256px;
   --wiese-farbe: #5d9b56; /* Grundfarbe der Wiesen-Kachel (ab 0.9.0-12), sichtbar, solange die Kachel lädt */
 

@@ -109,6 +109,13 @@ export const REGELN = {
   // Level-Rahmen (ab 0.6.0): Farbe des Kartenrahmens je nach Karten-Level.
   // ab = ab welchem Level die Stufe gilt. Farben und Animation in design/ (thema.css, elemente.css).
   // Gilt für Ministry- und Charakter-Karten. Die Seltenheit zeigt sich später NICHT über den Rahmen.
+  // Sichtbarer Fortschritt der Ministries (ab 0.22.0, Wunsch Lukas): ab diesem Karten-Level zeigt das Gebäude
+  // ein ausgebautes, geschmücktes Bild (assets/ministries/<id>/<datei>.webp; fehlt es, bleibt gebaeude.webp).
+  // Weitere Stufen später einfach unten anhängen (ab aufsteigend), z. B. { ab: 20, datei: 'gebaeude-20' }.
+  ministryLook: [
+    { ab: 10, datei: 'gebaeude-10' },
+  ],
+
   levelRahmen: [
     { ab: 1, stufe: 'bronze' },
     { ab: 10, stufe: 'silber' },

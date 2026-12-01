@@ -9,14 +9,14 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, ka
 import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
-import { kartenStand, kartenSumme } from '../logik/karten.js';
+import { kartenStand, kartenSumme, ministryFortschritt } from '../logik/karten.js';
 import { alleErfolgStaende, erfolgStand, erfolgStufen, erfolgFuer } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
-import { bild } from '../../design/assets.js';
-import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
+import { bild, ASSETS } from '../../design/assets.js';
+import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, ministryLookStufe, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
 import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
   kannPrestige, prestigeFortschritt, prestigeSegen, karteVerbesserbar, mitarbeiterVerbesserbar } from '../logik/spiel.js';
-import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
+import { aktiveMinistries, anzahlPlaetze, ministryFuer } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../logik/eva.js';
 import { alleOhneAktiv } from '../logik/spiel.js';
@@ -310,7 +310,7 @@ function einstellungenHtml(daten) {
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.einstellungen} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${kontoHtml(daten.konto)}
-    ${neuigkeitenHtml()}`;
+    ${neuigkeitenHtml(daten.version)}`;
 }
 
 // Werte aller Felder im Formular des Knopfs (Konto, ab 0.21.0)
@@ -371,10 +371,12 @@ function kontoHtml(k) {
 }
 
 // Neuigkeiten (ab 0.21.0, Wunsch Lukas): aufklappbar, neueste Version oben, pro Version wenige kurze Punkte
-function neuigkeitenHtml() {
+// ab 0.22.0 (Wunsch Lukas): ganz oben „Aktuelle Version: …“ (version kommt aus js/system/update.js über main.js; ohne Wert keine Zeile)
+function neuigkeitenHtml(aktuell) {
   const N = TEXTE.neuigkeiten;
   const zu = !neuigkeitenOffen;
-  const liste = N.versionen.map((v) => `<div class="zeile neu-version"><div class="z-text"><b>${esc(N.version(v.version))}</b>
+  const aktuelleZeile = aktuell ? `<div class="zeile neu-version"><div class="z-text"><b>${esc(N.aktuelleVersion(aktuell))}</b></div></div>` : '';
+  const liste = aktuelleZeile + N.versionen.map((v) => `<div class="zeile neu-version"><div class="z-text"><b>${esc(N.version(v.version))}</b>
       ${v.punkte.map((p) => `<span class="nv-punkt">${esc(p)}</span>`).join('')}</div></div>`).join('');
   return `<button class="sammlung-kopf klapp-kopf ${zu ? 'zu' : ''}" data-neuigkeiten aria-expanded="${!zu}" aria-label="${esc(`${N.titel}, ${zu ? N.aufklappen : N.zuklappen}`)}">
       <span class="kopf-titel"><i class="klapp-pfeil">${zu ? SYMBOLE.zugeklappt : SYMBOLE.aufgeklappt}</i>${esc(N.titel)}</span></button>
@@ -465,7 +467,7 @@ function miniKarte(k) {
   const r = rahmenAttr(k.rahmenArt, stufe);
   const aufdecken = k.nr !== undefined ? ` aufdecken" style="--i:${k.nr}` : '';
   // ab 0.16.0: neu freigeschaltete Karte groß mit Lichtstrahlen und Banner „Neue Karte!“
-  const neu = k.neu && k.nr !== undefined;
+  const neu = k.neu && k.nr !== undefined && !k.abzeichenNeu; // ab 0.22.0: in der Belohnung nur Abzeichen, die große Karte kommt als Overlay
   return `<div class="sk-zelle${neu ? ' neu-karte' : ''}${aufdecken}">${neu ? `<span class="neu-strahlen" aria-hidden="true"></span><span class="neu-banner">${esc(TEXTE.belohnung.neueKarte)}</span>` : ''}<button class="sammel-karte tcg-mini ${k.art} selten-${esc(stufe)} lr-${levelRahmen(k.level)}${r.klasse}" style="--farbe:${k.farbe}${r.stil}" ${k.daten}>
     ${k.stand?.voll ? abzeichen() : ''}${k.plus ? `<span class="sk-plus">${esc(TEXTE.belohnung.plus(k.plus))}</span>` : ''}${k.neu && !neu ? `<span class="sk-neu">${esc(TEXTE.belohnung.neu)}</span>` : ''}
     <span class="sk-name">${esc(k.name)}</span><span class="sk-bild">${k.bildHtml}</span>
@@ -480,7 +482,7 @@ function ministryMini(zustand, m, extra = {}) {
   const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
   return miniKarte({
     daten: `data-karte-ministry="${esc(m.id)}"`, art: 'ministry-karte', farbe: a.dach,
-    bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true)) : a.symbol,
+    bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, ministryLookStufe(k.level || 1)?.datei ?? null)) : a.symbol,
     name: m.name, level: k.level || 1, seltenheit: m.seltenheit, rahmenArt: 'ministry',
     stand: kartenStand(zustand, 'ministry', m.id), ...extra,
   });
@@ -608,6 +610,17 @@ function kartenLeiste(stand) {
       <b>${esc(TEXTE.level.kartenFortschritt(stand.anzahl, stand.noetig))}</b></div></div>`;
 }
 
+// Fortschrittsbalken unten in der Ministry-Karte (ab 0.22.0, Wunsch Lukas): „Neuer Look und Rahmen“ bis Lv. 10,
+// danach bis zum nächsten Rahmen; ganz am Ende voll. Rahmenbild assets/ui/fortschritt-balken.webp optional (sonst CSS).
+function fortschrittBalken(f) {
+  if (!f) return '';
+  const T = TEXTE.karte;
+  const text = f.art === 'look' ? T.fortschrittLook : f.art === 'rahmen' ? T.fortschrittRahmen : T.fortschrittFertig;
+  return `<div class="tcg-fortschritt ${f.art === 'fertig' ? 'fertig' : ''}"><div class="tf-balken">${bild(ASSETS.fortschrittBalken, '', 'tf-rahmen')}`
+    + `<span class="tf-innen"><i style="width:${Math.round(f.anteil * 100)}%"></i><b>${esc(text)}</b>`
+    + `${f.ziel ? `<em>${esc(T.fortschrittZiel(f.ziel))}</em>` : ''}</span></div></div>`;
+}
+
 // Eine Zeile "Nächstes Level": was es bringt, Knopf aktiv, sobald genug Karten da sind
 function levelZeile(naechstesLevel, bringt, stand) {
   const L = TEXTE.level;
@@ -660,7 +673,8 @@ function ministryHtml(m, zustand) {
     [T.tabelleGeschwindigkeit, imLauf ? esc(T.faktor(faktor(geschwindigkeitGesamt(zustand, m)))) : leer], // ab 0.20.0 mit Geschwindigkeits-Charakteren
     [T.tabelleProSekunde, imLauf ? zahl(ertragSek(zustand, m, stufe)) : leer],
     [T.tabelleKartenBonus, esc(boniTeile.length ? boniTeile.join(' · ') : T.keinBonus)],
-  ]);
+  ]) + fortschrittBalken(ministryFortschritt(zustand, m.id));
+  const lookDatei = ministryLookStufe(kLevel)?.datei ?? null; // ab 0.22.0
   const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
   // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Ministry ·“
   // Ab 0.9.0-5 ohne Platz auf der Karte (Wunsch Lukas): der Platz-Bonus steht in der Spenden-Übersicht.
@@ -672,7 +686,7 @@ function ministryHtml(m, zustand) {
   const typ = typTeile.join(' · ');
   const karte = tcgKarte({
     art: TEXTE.tcg.ministry, klasse: 'tcg-ministry', name: m.name, level: kLevel,
-    bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true)) : gebaeudeSvg(a, true), typ, effekte,
+    bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, lookDatei)) : gebaeudeSvg(a, true, lookDatei), typ, effekte,
     nr: MINISTRIES.findIndex((x) => x.id === m.id) + 1, gesamt: MINISTRIES.length, seltenheit: m.seltenheit,
     rahmenArt: 'ministry',
   });
@@ -911,7 +925,7 @@ function shopHtml(zustand) {
 function belohnungHtml(daten, zustand) {
   const T = TEXTE.belohnung;
   const karten = daten.karten.map((k, i) => {
-    const extra = { plus: k.anzahl, nr: i, daten: '', neu: k.neu };
+    const extra = { plus: k.anzahl, nr: i, daten: '', neu: k.neu, abzeichenNeu: true };
     if (k.art === 'ministry') {
       const m = MINISTRIES.find((x) => x.id === k.id);
       return m ? ministryMini(zustand, m, extra) : '';
@@ -996,6 +1010,52 @@ export function prestigeAnimieren(aktion) {
   document.body.appendChild(f);
   setTimeout(() => { try { aktion(); } catch (e) { console.error(e); } }, ANIMATION.prestigeWechselMs);
   setTimeout(() => f.remove(), ANIMATION.prestigeMs);
+}
+
+// Neue Karte groß in der Mitte (ab 0.22.0, Wunsch Lukas): „Eine neue Karte soll einmal groß in der Mitte auftauchen und dort
+// stehen bleiben … Dort kann man sie wegklicken.“ Gilt für alle Wege (Truhe, Quest-Truhe, Korb, Prestige, Daniel/Abraham).
+// Liegt als eigene Ebene (fixed) über allem, damit der Abgleich der Fenster (abgleich.js) sie nicht entfernt.
+// Mehrere neue Karten kommen nacheinander: Tippen = nächste, nach der letzten schließt es. Die Spielschleife läuft weiter.
+// verzoegerungMs: so lange warten (z. B. bis das Aufdecken in der Belohnung fertig ist).
+const neueKarteSchlange = [];
+let neueKarteAktiv = false;
+export function neueKartenZeigen(zustand, karten, verzoegerungMs = 0) {
+  for (const k of karten || []) {
+    if (k && k.neu && !neueKarteSchlange.some((x) => x.art === k.art && x.id === k.id)) neueKarteSchlange.push({ art: k.art, id: k.id });
+  }
+  if (neueKarteAktiv || !neueKarteSchlange.length) return;
+  neueKarteAktiv = true;
+  setTimeout(() => neueKarteNaechste(zustand), verzoegerungMs);
+}
+
+function neueKarteNaechste(zustand) {
+  document.querySelectorAll('.neue-karte-gross').forEach((e) => e.remove());
+  const n = neueKarteSchlange.shift();
+  if (!n) { neueKarteAktiv = false; return; }
+  let karte = null;
+  try {
+    const m = n.art === 'ministry' ? ministryFuer(zustand, n.id) : null;
+    const ma = n.art === 'ministry' ? null : charakterFuer(n.id);
+    const html = m ? ministryHtml(m, zustand) : ma ? charakterHtml(ma, zustand) : '';
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    karte = t.content.querySelector('.tcg-karte');
+  } catch (e) { console.error(e); }
+  if (!karte) { neueKarteNaechste(zustand); return; }
+  const f = document.createElement('div');
+  f.className = 'neue-karte-gross';
+  f.setAttribute('role', 'dialog');
+  f.setAttribute('aria-modal', 'true');
+  f.setAttribute('aria-label', TEXTE.belohnung.neueKarte);
+  f.innerHTML = `<div class="nkg-buehne"><span class="neu-strahlen" aria-hidden="true"></span>
+      <span class="neu-banner">${esc(TEXTE.belohnung.neueKarte)}</span>
+      <div class="nkg-karte">${karte.outerHTML}</div></div>
+    <span class="nkg-blitz" aria-hidden="true"></span>
+    <p class="nkg-weiter">${esc(TEXTE.belohnung.neueKarteWeiter)}</p>`;
+  const start = Date.now();
+  // kurze Sperre, damit der Tipp, der die Karte ausgelöst hat, sie nicht gleich wieder wegwischt
+  f.addEventListener('click', () => { if (Date.now() - start > 600) neueKarteNaechste(zustand); });
+  document.body.appendChild(f);
 }
 
 export function kartenAktualisieren(zustand) {

@@ -10,7 +10,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
@@ -23,7 +23,7 @@ import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl, faktor } from './ansicht/format.js';
-import { updatesEinrichten } from './system/update.js';
+import { updatesEinrichten, aktuelleVersion } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { bilderVorladen } from './system/vorladen.js';
 import { vorladePfade } from '../design/assets.js';
@@ -110,6 +110,8 @@ const aktionen = {
     const erstes = aktive()[0];
     if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), ANIMATION.segenFlugNachPrestigeMs);
     if (r.karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.prestige, truhe: null, karten: r.karten, spenden: 0 });
+    // ab 0.22.0: große neue Karte, wenn die Prestige-Animation ausgeblendet hat (läuft noch bis prestigeMs)
+    neueKartenZeigen(zustand, r.karten, ANIMATION.prestigeMs - ANIMATION.prestigeWechselMs + ANIMATION.neueKarteNachBelohnungMs);
   },
   ranglisteOeffnen() {
     const daten = { status: 'laedt', liste: [], hatName: wolke.angemeldet() }; // hatName = eingeloggt (ab 0.21.0)
@@ -119,7 +121,7 @@ const aktionen = {
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion() }); },
   kontoAktion(name, werte) { wolke.aktion(name, werte); }, // Knöpfe/Formulare im Konto-Bereich (ab 0.21.0)
   shopOeffnen() { shopOeffnen(ebene, zustand, aktionen); },
   truheKaufen(id) {
@@ -129,6 +131,7 @@ const aktionen = {
     questZaehlen(zustand, 'truhen');
     const name = TEXTE.shop.truhen[id]?.name || id;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: id, karten: r.karten, spenden: r.spenden });
+    neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0, Wunsch Lukas: nach dem Aufdecken
     anzeigen(); sichern();
   },
   korbAbholen() {
@@ -136,6 +139,7 @@ const aktionen = {
     if (!r) return;
     questZaehlen(zustand, 'truhen'); // der stündliche Korb zählt mit (Lukas)
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(TEXTE.shop.korb.name), truhe: 'korb', karten: r.karten, spenden: 0, segen: r.segen });
+    neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     anzeigen(); sichern();
   },
   sammlungOeffnen(bereich) { sammlungOeffnen(ebene, zustand, aktionen, bereich); }, // bereich ab 0.21.0: 'ministry' | 'charakter'
@@ -166,16 +170,13 @@ const aktionen = {
     if (segen > 0) { karrenAbfahren(von); segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },
   // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
-  // Wird dabei eine Karte neu freigeschaltet, zeigt ein Hinweis oben, welche (Vorschlag Claude).
+  // Wird dabei eine Karte neu freigeschaltet, erscheint sie groß in der Mitte (ab 0.22.0; vorher Hinweis oben).
   zeitKartenEinsammeln(ma, von) {
     const karten = zeitKartenAbholen(zustand, ma, Date.now());
     if (!karten.length) return;
     karteZurLeiste(rahmen, von, kartenSumme(karten));
-    const neu = karten.find((k) => k.neu);
-    if (neu) {
-      const name = neu.art === 'ministry' ? MINISTRIES.find((m) => m.id === neu.id)?.name : charakterFuer(neu.id)?.name;
-      setTimeout(() => hinweisZeigen(ebene, SYMBOLE.karte, TEXTE.flug.neueKarte, name || '', () => aktionen.sammlungOeffnen(neu.art), 'toast-neu'), ANIMATION.karteZurLeisteMs);
-    }
+    // ab 0.22.0 (Wunsch Lukas): statt des Hinweises oben kommt die neue Karte groß in die Mitte, sobald die Karte unten angekommen ist
+    neueKartenZeigen(zustand, karten, ANIMATION.karteZurLeisteMs);
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // Quest-Truhe (ab 0.19.0): geschaffte Quest antippen → Truhe öffnet sich, nächste Quest
@@ -183,6 +184,7 @@ const aktionen = {
     const r = questTruheOeffnen(zustand, i);
     if (!r) return;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
+    neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     anzeigen(); sichern();
   },
   // ab 0.20.0: Level-Up-Animation auf der Karte (Wunsch Lukas)
@@ -251,10 +253,15 @@ function erfolgePruefen() {
 }
 
 // Bilder der Kartenübersicht, des Shops und der Karten im Leerlauf vorladen (ab 0.20.0, Wunsch Lukas)
-requestAnimationFrame(() => requestAnimationFrame(() => bilderVorladen(vorladePfade({
-  ministries: MINISTRIES.map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
-  truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
-}))));
+// ab 0.22.0 (Wunsch Lukas): Bilder der Kartenübersicht mit Vorrang und parallel, der Rest danach
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  const { vorrang, rest } = vorladePfade({
+    ministries: MINISTRIES.map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
+    truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
+    looks: REGELN.ministryLook.map((l) => l.datei), // ab 0.22.0: Gebäude im neuen Look (ohne Vorrang)
+  });
+  bilderVorladen(rest, vorrang);
+}));
 
 // ---------- Spielschleife ----------
 let letzte = performance.now();

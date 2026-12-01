@@ -1,8 +1,18 @@
 // INHALT: Liste aller Ministries (die ganze Sammlung).
 // Im Lauf sind davon so viele dabei, wie es Plätze gibt (js/inhalte/plaetze.js).
 // Bei jedem Prestige werden sie zufällig gezogen und zufällig auf die Plätze verteilt.
-// Neues Ministry: Datei in diesem Ordner anlegen, hier importieren und eintragen,
-// optional einen Mitarbeiter in js/inhalte/mitarbeiter/ anlegen (ab 0.16.0 haben neue Ministries keinen). Das Aussehen kommt in design/aussehen.js.
+//
+// ── NEUES MINISTRY IN 4 SCHRITTEN (ab 0.22.0) ──────────────────────────────────────────────
+//  1. Eine bestehende Datei kopieren (z. B. maennerchor.js = selten, krabbelgruppe.js = gewöhnlich) und umbenennen:
+//     Dateiname = id (nur Kleinbuchstaben, keine Umlaute), id NIE mehr ändern (Spielstand hängt daran).
+//     Darin: name, seltenheit, start: false (kommt erst mit der Karte), karte.level (8 Einträge für Level 2–9),
+//     optional startDauerFaktor / startSpendenFaktor.
+//  2. Hier unten importieren und HINTEN an MINISTRIES anhängen (die Reihenfolge ergibt die Kartennummer).
+//  3. Bilder: assets/ministries/<id>/gebaeude.webp und hintergrund.webp (Maße in assets/LIES-MICH.md).
+//  4. `npm run dateien`, `npm test`, version.json hochzählen.
+// Optional: Dachfarben in design/aussehen.js → MINISTRY_FARBEN (sonst Standard-Farben, das Bild kommt trotzdem),
+// ein Charakter dazu (js/inhalte/mitarbeiter/index.js). Nichts in texte.js nötig: der Name steht in der Datei.
+// tests/skalierung.test.mjs prüft, dass jede Datei hier eingetragen ist und id = Dateiname.
 import bibel from './bibel.js';
 import orgel from './orgel.js';
 import jugendkreis from './jugendkreis.js';

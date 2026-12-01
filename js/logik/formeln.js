@@ -9,6 +9,27 @@ export function levelRahmen(level) {
   return stufe;
 }
 
+// ---------- Look des Ministrys (ab 0.22.0) ----------
+// Höchste Look-Stufe { ab, datei }, die zum Karten-Level gilt; null = normales Gebäude
+export function ministryLookStufe(level) {
+  let stufe = null;
+  for (const l of REGELN.ministryLook) if (level >= l.ab) stufe = l;
+  return stufe;
+}
+
+// Nächster sichtbarer Fortschritt (neuer Look und/oder neuer Rahmen) ab dem Karten-Level.
+// teil = Anteil der gesammelten Karten fürs nächste Level (0–1), hoechstes = höchstes Level der Karte.
+// → { ziel (Level), anteil (0–1), art: 'look' | 'rahmen' | 'fertig' }; 'fertig' = nichts mehr zu erreichen.
+export function naechsterFortschritt(level, teil = 0, hoechstes = Infinity) {
+  const looks = REGELN.ministryLook.map((l) => l.ab);
+  const stufen = [...new Set([...looks, ...REGELN.levelRahmen.map((r) => r.ab)])].sort((a, b) => a - b);
+  const ziel = stufen.find((ab) => ab > level && ab <= hoechstes);
+  if (ziel === undefined) return { ziel: null, anteil: 1, art: 'fertig' };
+  const vorher = stufen.filter((ab) => ab <= level).pop() ?? 1;
+  const anteil = Math.max(0, Math.min(1, (level - vorher + Math.max(0, Math.min(1, teil))) / (ziel - vorher)));
+  return { ziel, anteil, art: looks.includes(ziel) ? 'look' : 'rahmen' };
+}
+
 // ---------- Boni (alle paar Stufen Ertrag ×2) ----------
 export function boniBis(stufe) {
   let anzahl = 0;

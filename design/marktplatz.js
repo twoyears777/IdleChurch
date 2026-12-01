@@ -20,13 +20,13 @@ export const MARKTPLATZ = {
   plaetze: [
     // Charaktere mit Uhr: je zwei links und rechts vom Brunnen, versetzt in Höhe und Breite (Uhr ≈ 0,31 Höhe über den Füßen)
     { id: 'david', x: 0.11, y: 0.52 },      // vor dem roten Stand
-    { id: 'timotheus', x: 0.32, y: 0.42 },  // zwischen rotem Stand und Brunnen
-    { id: 'daniel', x: 0.69, y: 0.42 },     // vor dem grünen Stand
-    { id: 'abraham', x: 0.88, y: 0.60 },    // vor dem gelben Stand
-    { id: 'maria', x: 0.30, y: 0.74 },      // vorne links am Brunnen
-    { id: 'ester', x: 0.70, y: 0.74 },      // vorne rechts am Brunnen
+    { id: 'timotheus', x: 0.52, y: 0.40 },  // am gelben Stand, neben dem Weg (ab 0.22.0)
+    { id: 'daniel', x: 0.76, y: 0.46 },     // vor dem grünen Stand (ab 0.22.0 weiter rechts)
+    { id: 'abraham', x: 0.60, y: 0.62 },    // auf dem Weg in der Mitte (ab 0.22.0, der gelbe Stand steht jetzt links)
+    { id: 'maria', x: 0.42, y: 0.90 },      // vorne rechts am Brunnen (ab 0.22.0)
+    { id: 'ester', x: 0.76, y: 0.80 },      // rechts neben dem Käfig (ab 0.22.0)
     { id: 'eva', x: 0.16, y: 0.93 },        // neben dem Apfelbaum (links vorne)
-    { id: 'stephanus', x: 0.50, y: 0.90 },  // im Käfig vorne in der Mitte
+    { id: 'stephanus', x: 0.60, y: 0.92 },  // im Käfig vorne, rechts vom Brunnen (ab 0.22.0)
     // Reserve für neue Charaktere
     { x: 0.72, y: 0.92 },
     { x: 0.33, y: 0.97 },
@@ -36,21 +36,25 @@ export const MARKTPLATZ = {
   // ab 0.21.1 (Wunsch Lukas: „wirkt wie random reingesetzt … aus einzelnen Assets zusammenbauen, Boden weg“):
   // kein Pflaster-Bild mehr, sondern einzelne Teile direkt auf der Wiese (ausgeschnitten aus dem 0.21.0-Bild).
   // x/y = Mitte unten als Anteil der Fläche, breite = Anteil der Flächen-Breite; Ebene nach Tiefe (y).
+  // ab 0.22.0 (Wunsch Lukas: „Der Brunnen und der grüne Marktstand sollten nicht auf der Straße stehen und es sollte sich
+  // nichts mit Assets im Hintergrund überlappen“): Der Weg läuft in der Welt bei festen px (Mitte ≈ 238 px von links, 59 px breit),
+  // also bei 390 px Breite ≈ 0,53–0,69 und bei 440 px ≈ 0,47–0,61 der Fläche. Teile stehen deshalb links (x ≤ 0,46) oder rechts
+  // (x ≥ 0,72); rechts nur hinten (über dem Hintergrund-Baum und der Blume am rechten Rand), der Rest links gestaffelt.
   teile: [
-    { bild: 'standGruen', x: 0.63, y: 0.29, breite: 0.27 }, // hinten Mitte-rechts
-    { bild: 'standRot', x: 0.235, y: 0.41, breite: 0.235 }, // links
-    { bild: 'standGelb', x: 0.86, y: 0.545, breite: 0.225 }, // rechts
-    { bild: 'brunnen', x: 0.495, y: 0.635, breite: 0.26 },  // Mitte
+    { bild: 'standGruen', x: 0.85, y: 0.30, breite: 0.26 }, // hinten rechts, über dem Hintergrund-Baum
+    { bild: 'standRot', x: 0.115, y: 0.31, breite: 0.21 },  // hinten links
+    { bild: 'standGelb', x: 0.36, y: 0.52, breite: 0.19 },  // links, vor der Fahne
+    { bild: 'brunnen', x: 0.33, y: 0.80, breite: 0.24 },    // links vorne
   ],
   // Deko (Bild nimmt die Breite in px; x/y = Mitte unten). Bilder: apfelbaum 384 × 450, fahne 307 × 540, kaefig 414 × 420.
   apfelbaum: { x: 0.05, y: 0.82, breite: 88 },
-  fahne: { x: 0.48, y: 0.27, breite: 50, mastAnteil: 0.17 }, // hinten zwischen rotem und grünem Stand; mastAnteil = Mast links im Bild
+  fahne: { x: 0.40, y: 0.23, breite: 34, mastAnteil: 0.17 }, // hinten zwischen rotem und gelbem Stand (ab 0.22.0 links vom Weg); mastAnteil = Mast links im Bild
   kaefig: { breite: 1.5, hoehe: 1.2 },   // Käfig vor Stephanus, in Figur-Breiten/-Höhen
-  brunnen: { x: 0.5, y: 0.51 },          // Mitte der Wasserfläche im Bild: dort glitzert das Wasser
-  fontaene: { x: 0.5, y: 0.34 },         // Spitze der Fontäne: dort springen Tropfen
+  brunnen: { x: 0.335, y: 0.685 },      // Mitte der Wasserfläche im Bild: dort glitzert das Wasser
+  fontaene: { x: 0.335, y: 0.528 },     // Spitze der Fontäne: dort springen Tropfen
   funkeln: 5,                            // Glitzer-Punkte am Brunnen
   // Wimpelkette (SVG) vom roten Stand zum Fahnenmast: von – bis, Durchhang, Anzahl Wimpel
-  wimpel: { x1: 0.27, y1: 0.12, x2: 0.425, y2: 0.03, durchhang: 0.04, anzahl: 6 },
+  wimpel: { x1: 0.20, y1: 0.10, x2: 0.365, y2: 0.03, durchhang: 0.04, anzahl: 5 },
 };
 
 const WIMPEL_FARBEN = ['#f2c14e', '#c96f73', '#8fb87a', '#9fc6e0', '#d9824f', '#fffaf0'];

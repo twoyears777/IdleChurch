@@ -11,7 +11,7 @@ import { evaStatus, evaWerte } from '../logik/eva.js';
 import { alleOhneAktiv } from '../logik/spiel.js';
 import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
 import { ASSETS, bild } from '../../design/assets.js';
-import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
+import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen, ministryLookStufe } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../logik/zeitsegen.js';
 import { karrenDa } from '../logik/karren.js';
@@ -436,10 +436,19 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const l = zustand.lauf.ministries[m.id];
     const gebaut = l.stufe > 0;
 
-    if (a.gebautVorher !== gebaut) {
+    // ab 0.22.0: ab Karten-Level 10 das ausgebaute Gebäude (REGELN.ministryLook); beim Wechsel ein kurzer Glanz
+    const look = ministryLookStufe(zustand.dauerhaft.karten[m.id]?.level || 1)?.datei ?? null;
+    const lookWechsel = a.lookVorher !== undefined && a.lookVorher !== look && a.gebautVorher === gebaut;
+    if (a.gebautVorher !== gebaut || a.lookVorher !== look) {
       a.gebautVorher = gebaut;
-      a.gebaeude.innerHTML = gebaeudeSvg(a.aussehen, gebaut);
+      a.lookVorher = look;
+      a.gebaeude.innerHTML = gebaeudeSvg(a.aussehen, gebaut, look);
       gebaeudeOben(a.gebaeude, a.box);
+      if (lookWechsel && gebaut) {
+        a.gebaeude.classList.remove('look-glanz');
+        void a.gebaeude.offsetWidth;
+        a.gebaeude.classList.add('look-glanz');
+      }
       a.box.classList.toggle('gesperrt', !gebaut);
       a.ring.style.visibility = gebaut ? 'visible' : 'hidden';
       a.ertragPille.style.visibility = gebaut ? 'visible' : 'hidden';
