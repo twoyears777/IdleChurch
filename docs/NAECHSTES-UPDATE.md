@@ -1,7 +1,7 @@
 # Idle Church – Nächstes Update: 0.31.0
 
-Live: 0.30.1 (Hotfix: Feldwege entfernt), davor 0.30.0 (01.12.2026, 23:14, `main` caf23db, version.json `0.30.0-1`; Dörfliche Landschaft – Release-Plan `123ZDNRyZDSiHKEk8BcUDDDGdNut2v1PnjoWf3PaPz6Y`). Davor 0.29.0 (22:59, Passanten und Pfarrer). 0.31.0 von `main` aus bauen, Zweig `v0.31.0`, version.json dann `0.31.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.31.0“: (wird angelegt). Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.30.1 (01.12.2026, 23:17, `main` fc8a118, version.json `0.30.1-1`; Hotfix: Feldwege entfernt), davor 0.30.0 (01.12.2026, 23:14, `main` caf23db, version.json `0.30.0-1`; Dörfliche Landschaft – Release-Plan `123ZDNRyZDSiHKEk8BcUDDDGdNut2v1PnjoWf3PaPz6Y`). Davor 0.29.0 (22:59, Passanten und Pfarrer). 0.31.0 von `main` aus bauen, Zweig `v0.31.0`, version.json dann `0.31.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.31.0“: `1--9zbdJc5t_7vc9PFv4LYVrctr-wDCYnmnU_ulXSj8M`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
