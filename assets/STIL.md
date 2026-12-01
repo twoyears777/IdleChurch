@@ -43,7 +43,24 @@ Für die untere Leiste (`ui/leiste-*.webp`, 192 × 192; ersetzen seit 0.14.0 Luk
 - Quelle: ein Canva-Bogen mit allen 9 (Bild `MAHcSjmN_9Y`, Raster 3 × 3 auf Weiß), freigestellt.
 - Lieber kein Symbol als ein unnötiges (Lukas, 0.14.0): Ministry-Symbole, Ertrag und Geschwindigkeit nur als Text; die Kopfzeile dagegen nur Symbole ohne Beschriftung.
 
-## Offen
+## Gebäude und Figuren (Stand 0.17.0)
 - **Figuren gibt es ab 0.11.0-4 doppelt** (Lukas, 29.11.2026): auf den Karten gemalt (`mitarbeiter/<id>.webp`, Aquarell), in der Spielwelt im flachen Cartoon-Stil (`mitarbeiter/welt/<id>.webp`, ab 0.17.0 960 × 1200 im klaren Stil der Gebäude: kräftige flache Farben, dicke dunkelbraune Kontur, wenige große Formen; freigestellt, Füße unten bündig). Neue Charaktere brauchen beide Versionen.
 - **Ab 0.16.0 (Lukas: „genau das wollen wir als Stil“):** alle 13 Gebäude klarer und weniger detailreich – kräftige flache Farben, gleichmäßig dicke dunkelbraune Kontur, wenige große Formen, ovales Rasenstück. Ab 0.16.1 ohne Rasenstück (stehen direkt auf dem Hintergrund) und scharf: höchstens 2 Gebäude pro Canva-Bild (ein Bild hat nur ca. 1776 × 896 px), Bilder `MAHcTJ_CdwM`, `MAHcTCmY-Kk`, `MAHcTD3P0CQ`, `MAHcTIeCnaA`, `MAHcTEzXG7s`, `MAHcTDa7FeU`, `MAHcTLespgQ`.
 - **Ministry-Gebäude sind ab 0.11.0-3 im flachen Cartoon-Stil** (Lukas, 29.11.2026): flache Farben, dünne dunkelbraune Kontur, leicht von vorne, jedes auf einem kleinen flachen Rasenstück mit Kontur; freigestellt, unten bündig, 540 × 520. Sie stehen auch auf den Ministry-Karten (vor dem Aquarell-Hintergrund).
+
+## 4. Menü-Stil für Fenster und Bedienelemente („Shop-Stil“, Lukas: „peak“)
+Ab 0.11.0 für alle Fenster, nach und nach auch für Bedienelemente auf der Spielwelt. **Neue Fenster/Bedienelemente gleich so bauen.** Variablen `--menue-*`, `--quest-*`, `--tempo-*`, `--titel-schatten` in `design/thema.css`; Block „Alle Fenster im Menü-Stil“ und je Version ein Block am Ende von `design/elemente.css`.
+- Farben: Kontur/harte Schatten `#3a2314`; Holzleiste `#a8743f` (hell `#c99560`, dunkel `#8a5c2f`); Planken `#7a5434`/`#6a4629`; Sticker/„Fertig“ `#ffd24a`; Zahl im Kontostand `#ffd86b`; Hauptaktion mint `#5fd1a0`; ausgegraut `#9aa39f`; Schließen/„NEU!“ rot `#e0533d`; Text weiß.
+- Schrift: Lilita One für Zahlen, Titel, Knöpfe, Werte (nur eine Stärke); Nunito 800 für Text.
+- Titel: weiß, Kontur per `-webkit-text-stroke` (Fenstertitel ~5px, Schild 4px, klein 2,5px), `paint-order: stroke fill`, Schatten über `filter: var(--titel-schatten)` (nicht `text-shadow`, Safari).
+- Holzleiste als Kopf (sticky), rechts Kontostand-Pille und roter runder Schließen-Knopf; Hintergrund dunkle Holzplanken.
+- Panels: eigene Farbe je Element (Korb grün `#8fc46a`, Holz ocker `#e6a44e`, Eisen/Selten silberblau `#8fb3d9`, Silbertruhe violett), Kontur 3px, Radius 12–20px, harter Schatten `0 4–6px 0 #3a2314`, gedrückt 2px tiefer. Symbolzeilen statt Sätzen, gleiche Formulierung überall.
+- Knöpfe: dicke Pille mit Kontur und hartem Schatten; Auswahl-Knöpfe hell, aktiv gelb. Balken: dunkler Grund, Füllung mint, geschafft gold; Stufen-Balken `#2f9e44` mit Glanz `#63c96f` auf `#cfc2a6`.
+- Spielwelt-Elemente: Quest-Panels (3 oben, Holz, Höhe 74px), Tempo-Knopf 62px unten rechts, Ministry-Schild Lilita 15px mit Kontur, leuchtende Münze im Ring, Sprechblase, „Neue Karte!“ mit goldenen Strahlen. Animationen immer mit `prefers-reduced-motion` abschaltbar.
+- Noch im alten Papier-Stil (Lukas fragen, ob angleichen): Kauf-Knöpfe am Ministry, Toasts/Hinweise, Level-Schild über Figuren.
+
+## 5. Seltenheitsstufen (Planung, Lukas 29.11.2026)
+Gewöhnlich · Selten (blau `#4a6fd6`, silberblaues Holo) · Sehr Selten (violett `#8a4fd6`, Regenbogen-Holo) · Ultra Selten (0.20.0 geplant, Design offen) · Episch · Legendär · Rainbow. Seltenheit **nicht** über den Rahmen (der zeigt das Karten-Level: Bronze, Silber, Gold, Smaragd, Amethyst, ab ca. Lv. 50 animierter Regenbogen), sondern über Kartenfarbe, Full-Art, Holo.
+
+## 6. Werte auf den Karten (feste Regel, Lukas 29.11.2026)
+Immer als Tabelle (`.tcg-tabelle`/`.tt-zeile`: Bezeichnung links Nunito, Wert rechts Lilita, gestrichelte Trennlinien, kein Gitter); jede Karte einer Art mit denselben Zeilen. Ministry-Karten genau 4 Zeilen: Spenden pro Durchlauf · Aktuelle Geschwindigkeit · Aktuelle Spenden pro Sekunde · Bonus durch Kartenlevel (nicht im Durchlauf: „–“, Annahme Claude).

@@ -1,0 +1,57 @@
+# Idle Church – Arbeitsweise (Claude Code)
+
+Umgezogen aus dem claude.ai-Projekt „Idle Game“ am 01.12.2026. Ab jetzt ist das Repo die Quelle für alle Regeln; die Google Docs/Sheets bleiben wie bisher in Gebrauch (Lukas, 01.12.2026).
+
+## Voraussetzung: Connectoren
+Claude Code braucht Zugriff auf Google Drive/Docs/Sheets, Canva und Supabase (claude.ai-Connectoren, gleicher Account). Prüfen mit `/mcp`. Fehlt einer: Lukas Bescheid sagen und nichts „von Hand“ nachbauen.
+
+## Links und IDs
+- **Repo:** `twoyears777/IdleChurch`, Live über GitHub Pages aus `main`.
+- **Sammel-Sheet** „Idle Church – Neue Charaktere“ (`1Qe9nmkmnTBx7goLuDkmJPS84gxT4Pf8hWLMLnrXe6sI`), Ablauf: `docs/START-ABLAUF.md`.
+- **Release-Pläne:** Drive-Ordner „Idle Church – Release-Pläne“ (`1tpOmORuJmDfsZIDMwLzSmf9s9Fg67fU2`), ein Google Doc pro Version „Idle Church – Release-Plan X.Y.Z“. 0.20.0: `15BMLtzuoARh0TDz2maWp_KazAwYWATziLSdTo5MSFIA`. Letzte: 0.19.0 `1PQkRrB_h4-2KAW0EIva3fwdEjpjD4PBNK5FyQEqsrnY`, 0.19.1 `1IBZ1myYnsvjTyxXbXgYPaW70VnElxkN8dOdRFIp8zE4`, 0.19.2 `1dyCEvdN2Ze09wN5VZz8gRvHM2KBA7WolgBxz_VY3-VA`, 0.19.3 `1k5I_ZFi0tBEkIQDAsSsjYzZMe1AG6zqie7z36XZ8XdU`, 0.19.4 `1oaJDBfhgPoZBHcyKZ-nbmJ8JXUZ9Q1BpSKRO69XbZqg`. Doppeltes leeres Doc „Release-Plan 0.11.0“ (`1hUvEfTmMYA4tKAHnY79Co-zB8U-zSX3IgCuzsPkQ8ug`) nicht benutzen. Vor dem Anlegen eines neuen Docs im Ordner suchen, ob es schon existiert.
+- **Karten-Doc** „Idle Church – Karten“ (`1I_OAZRY7wuqRqUpk0ACJi5TIQY31cVzEEYYSfkVMIT4`), selber Ordner.
+- **Studio-Release-Log** „twoyears Studio“ (`1Nbq1cxtLI1tYiNHKZjJG455G9TZY9ozyf4l0KbQhseU`), alle Projekte, nach Kalenderwoche.
+- **Assets:** Drive „Idle Church – Assets“ (`1Lanx-PC8wYqzmXoyHfcGQ9_wqJJPwWfc`; Unterordner Spielwelt `1ThPU1DYAZGK9N-W_AERuNPZW6-JCrhXA`, Symbole `11cA9uHYXqMkTHFgaxF56rL2AFJf4hd9K`, Karten-Hintergründe `1GUj_pa053zKVRhkBO3BSxFX0vBz2PwfM`), Übersicht-Sheet `1jhZdWYing_hIr4wtD0_YYiffsagKNPTR9QBUS3aCNSo`.
+- **Rangliste:** Supabase-Projekt „manna“ (`atdfiktajxmhjqrhwgbb`), Tabelle `idlechurch_rangliste` (RLS, nur RPC `idlechurch_eintragen`, `idlechurch_rangliste_lesen`).
+- **Canva:** Export-Design „Idle Church – Ministry-Gebäude (Export)“ (`DAHcOurUO84`).
+
+## Ablauf pro Update
+1. Plan im Chat, auf Go warten. Dabei Karten-Doc lesen: Änderungen von Lukas kommen mit in den Plan.
+2. Zweig `vX.Y.Z` von `main`.
+3. Bauen, `npm test` grün; im iPhone-Format prüfen (390 px, zusätzlich 440 px für Lukas' iPhone 17 Pro Max), nur bei sichtbaren Änderungen. Balancing: `npm run sim` / `npm run sim:prestige`. Neue Dateien: `npm run dateien`.
+4. `version.json` hochzählen.
+5. Release-Plan-Doc pflegen (Aufbau unten).
+6. Bei „live“/„veröffentlichen“/„release“: Release-Plan-Doc und Karten-Doc frisch lesen; Neues seit dem Plan → nachfragen. Prüfen, ob alles aus dem Plan gebaut ist; fehlt etwas, fragen (bauen / ohne live / warten). `git fetch origin main`, Fast-Forward prüfen (ggf. `main` in den Zweig mergen, nie rebase/force), `git push origin vX.Y.Z:main`. Live-Uhrzeit = GitHub-Pages-Deployment (`gh api repos/twoyears777/IdleChurch/deployments`, UTC → deutsche Zeit).
+7. Release-Plan: Status „LIVE seit TT.MM.JJJJ, HH:MM“, Abschnitt „X.Y.Z Veröffentlicht“ ausfüllen.
+8. Studio-Log eintragen (Format unten).
+9. Karten-Doc aktualisieren (Stand-Zeile, Art-Stand, neue Karten, Änderungsprotokoll).
+10. Sheet: Gebautes in Tab „Erledigt“ verschieben (siehe START-ABLAUF).
+11. Repo-Doku nachziehen: `CLAUDE.md` (nur Stand-Zeile), `docs/ARCHITEKTUR.md` (neue Dateien/Funktionen kurz), `docs/SPIELKONZEPT.md`, `assets/LIES-MICH.md`, `assets/STIL.md`. `docs/NAECHSTES-UPDATE.md` auf die nächste Version umstellen und deren Release-Plan-Doc gleich anlegen.
+
+Ab 0.16.0 (Lukas): gesammelt wird bis zum Schluss, gebaut alles auf einmal direkt vor dem Release; Wünsche, die beim Bauen dazukommen, gleich mitbauen. Wünsche ohne Go wandern in die nächste Version.
+
+## Release-Plan-Doc: Aufbau (wie bei Manna und Church-Sim)
+- Fette Zeile „IDLE CHURCH · RELEASE-PLAN“, darunter Überschrift 1 „Version X.Y.Z“.
+- Status-Zeile, Teile mit „ · “: vorher „NOCH NICHT LIVE · Gebaut: X.Y.Z-n auf Zweig vX.Y.Z (Commit …) · Live in der App: … · Stand: TT.MM.JJJJ, HH:MM“; live „LIVE seit TT.MM.JJJJ, HH:MM · Live in der App: X.Y.Z-n · Link · Stand: …“, darunter „Alle Wünsche dieser Version sind gebaut und live.“
+- Ein Abschnitt pro Wunsch: Überschrift 1 „X.Y.Z Titel“, 1–2 Sätze (was, von wem), fette Zeile **UMSETZUNG** mit Stichpunkten, Absatz mit fettem **GEPRÜFT** + drei Leerzeichen, ggf. **OFFEN**. Neue Wünsche = eigener Abschnitt; Nachträge als Stichpunkt.
+- Vorletzter Abschnitt „X.Y.Z Veröffentlicht“, zuletzt „Später (nicht in X.Y.Z)“ (nie Fertiges darunter).
+- Achtung: `replaceAllText` übernimmt die Formatierung des ersten Zeichens – bei GEPRÜFT/OFFEN danach Fett im Rest entfernen.
+
+## Studio-Log „twoyears Studio“
+- Unter der Kalenderwoche (fehlt sie: Überschrift „Kalenderwoche NN · TT.–TT.MM.JJJJ“ oben anlegen; KW 49 beginnt 30.11.2026) eine Überschrift 3: „Idle Church X.Y.Z  ·  Titel  ·  N Änderungen  ·  Größe“. Nur „Idle Church X.Y.Z“ verlinkt auf den Release-Plan (Inter 600 12 pt); „  ·  Titel“ Inter 600 12 pt #21242b; Rest Inter 400 10,5 pt grau #6b7380. N = Abschnitte ohne „Veröffentlicht“/„Später“; 1–2 kleines, 3–5 mittleres, ab 6 großes Update.
+- Darunter graue Zeile „Wt TT.MM.JJJJ · HH:MM Uhr“ (Inter 400, 9,5 pt), neueste oben. Titel: 1–2 Wörter, professionell, frei gewählt.
+- Geplante Versionen stehen mit „· GEPLANT“; beim Release nur das entfernen und Zeit setzen. Zählzeile der Woche, Projekt-Tabelle oben und „Stand:“ aktualisieren.
+- Achtung: Text am Anfang einer Überschrift wird zu Normaltext → danach Überschrift 3 setzen; Länge beim Einfügen in UTF-16 zählen. Nie über die Grenze Link/Titel/grauer Teil hinweg ersetzen.
+
+## Karten-Doc
+Bei jedem Update mit `js/inhalte/` abgleichen. Lukas' Änderungen (Spalte „Neuer Name“, überschriebene Zahlen, „Weitere Wünsche“) nur in die Inhalts-Dateien übernehmen, danach in „Name im Spiel“/Tabellen eintragen und „Neuer Name“ leeren. Spalte „Art-Stand“ (Bild, Gebäudebild nur Ministries, Seltenheit, Name: „Platzhalter“/„vorläufig“/„fertig“) und Zählzeile pflegen. Bild = fertig, wenn Lukas' eigene Datei in `assets/ministries` bzw. `assets/mitarbeiter` liegt. Zeile ins Änderungsprotokoll. Offen: Ministries 009–013 als Tabellenzeilen nachtragen.
+
+## Canva-Assets (Claude Code)
+- Vor jeder Generierung fragen, ob weitere Assets dazukommen; alles in einer Generierung bündeln; Gebäude/Figuren max. 2 pro Bild (Canva-Bild ca. 1776 × 896). Keine Probe-Generierungen. Lieber kein Symbol als ein unnötiges; vorhandene Bilder/CSS prüfen.
+- Kostenlos ohne Rückfrage: Stilreferenz per `upload-asset-from-url` (raw.githubusercontent-URL aus `main`), Seiten im Export-Design anlegen, exportieren.
+- Ablauf: auf weißem Grund generieren → im Export-Design `DAHcOurUO84` Seite anlegen (z. B. 2400 × 1350 für 16:9), Bild füllend einsetzen, als PNG exportieren → Export-URL lokal mit `curl` laden → in Python freistellen (scipy `ndimage.label` zum Trennen, Weiß vom Rand her entfernen, Maske 2 px schrumpfen) → Zielmaße (Gebäude 540 × 520 unten bündig, Karten-Hintergründe 720 × 576, Spielwelt-Figuren 960 × 1200 Kopf bei 24 px) → WebP. Bogen vor dem Schneiden prüfen (Canva lässt bei großen Bögen Motive weg).
+- Danach ins Drive „Idle Church – Assets“ (passender Unterordner) + Übersicht-Sheet.
+
+## Sonstiges
+- Update-Benachrichtigung für alle Spieler bei jedem Release (gebaut 0.19.3) vor dem Live-Gang prüfen.
+- Ziel später: iOS-App (App Store), nicht Steam.
