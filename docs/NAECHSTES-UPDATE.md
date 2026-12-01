@@ -1,15 +1,20 @@
-# Idle Church – Nächstes Update: 0.26.0
+# Idle Church – Nächstes Update: 0.27.0
 
-Live: 0.25.0 (01.12.2026, 15:46, `main` 8d72d09, version.json `0.25.0-2`; Karten-Shop, Nutzungsdaten, Event-Feinschliff – Release-Plan `1K4o636gFxUV2JMegI7iC87RCy5-8VOv9Kem9GXpsbaU`). 0.26.0 von `main` aus bauen, Zweig `v0.26.0`, version.json dann `0.26.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.26.0“: `1KQ99ook1Mqss-TY_10769CSr6Q65UNn2RUOaMzulLYk`.
+Live: 0.26.0 (01.12.2026, 20:58, `main` d087fa8, version.json `0.26.0-1`; Straße als Serpentine, Pass-Belohnungsbahn, Ultra-Rahmen, Update-Meldung mit Neuigkeiten – Release-Plan `1KQ99ook1Mqss-TY_10769CSr6Q65UNn2RUOaMzulLYk`). 0.27.0 von `main` aus bauen, Zweig `v0.27.0`, version.json dann `0.27.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.27.0“: `1CBhx33aEtWO-bifAXOxGNu27BVj_bRILueN6QEkW2do`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.26.0
-- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.25.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Seit 0.24.0 offline nur 50 %.
+## Wünsche für 0.27.0
+- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.25.0 und 0.26.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Seit 0.24.0 offline nur 50 %.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, Skill „Werte live checken“ + `npm run sim:prestige`.
+
+## Aus 0.26.0 (live 01.12.2026 20:58) offen / auf dem Gerät prüfen
+- Straße (Serpentine, Haupt- + Event-Welt), Schmetterlinge vor Marktständen (liegen jetzt auch vor Gebäuden), Pass-Belohnungsbahn (Zustände „Abholen“/Haken nur im Code geprüft, Screenshot nur mit gesperrten Stufen), Ultra-Rahmen auf Elias/Evas Karte, Update-Meldung mit „OK“ (nicht im Browser angesehen). Canva Export-Design Seiten 74–76.
+- Neuigkeiten-Feld A2/B2 im Update-Auftrag: nach „Alles bauen“ Vorschlag eintragen, beim Release nach `TEXTE.update.neuigkeiten`.
+- Vorschlag Claude: Bei 390/440 px schwingt die Straße nur ±44 px (Ringe/Knöpfe begrenzen) – mehr Schwung ginge nur hinter den Knöpfen.
 
 ## Aus 0.25.0 (live 01.12.2026 15:46) offen / auf dem Gerät prüfen
 - Lichterkette an allen Event-Ministries (auch ungebaut), Geschenke im Event mit Truhen-Animation, Winterwonderland-Deko (Tanne, Rentier, Marktbude, Schneezaun, Eislaufbahn; Canva Export-Design Seiten 71–73), Event-Quests wie im Hauptspiel, Karten-Shop (3 Felder, alle 4 h), Nutzungsdaten (Schalter „Nutzungsdaten teilen“, Supabase-Migration `werkzeuge/supabase-0.25.0-nutzungsdaten.sql` schon angewendet, Skill „Werte live checken“).
