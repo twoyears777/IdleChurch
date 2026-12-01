@@ -188,6 +188,8 @@ export const TEXTE = {
     // Seltene Karten (ab 0.8.0-3, z. B. Maria)
     alle: (x) => `Spenden aller Ministries ×${x}`,
     kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Eisen-, Bronze- und Silbertruhe, dem Kollekten-Korb oder von Abraham`, // ab 0.20.0 mit Bronzetruhe
+    // ab 0.24.0 (Event-Charaktere) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+    kartenWoherEvent: (name, laeuft) => (laeuft ? `Karten von ${name} gibt es nur während des Weihnachts-Events: aus allen Truhen, der Weihnachts-Truhe und dem Adventskalender` : `Karten von ${name} gab es nur während des Weihnachts-Events`),
     kartenWoherSehrSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Bronze- und Silbertruhe`, // ab 0.15.0, ab 0.20.0 mit Bronzetruhe
     kartenWoherUltraSelten: (name) => `Karten von ${name} gibt es nur mit viel Glück aus der Silbertruhe oder beim Prestige`, // ab 0.20.0 (Vorschlag Claude)
     einTempo: (name, x) => `Geschwindigkeit ${name} ×${x}`, // ab 0.20.0, Adam/Jona/Gideon/Elia
@@ -384,6 +386,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.24.0', punkte: ['Weihnachts-Event „Stern über Bethlehem“', 'Neue Charaktere: Josef, Hirte und Engel Gabriel', 'Weihnachts-Truhe', 'Offline-Belohnung jetzt 50 %'] }, // PLATZHALTER Vorschlag Claude – Lukas formuliert
       { version: '0.23.0', punkte: ['Neu: Die gute Rase mit 25 Stufen', 'Feedback-Button', 'Karten in Belohnungen antippen', 'AUTO kostet je nach Einkommen', 'Design'] }, // Vorschlag Claude
       { version: '0.22.0', punkte: ['Ministries bis Level 30', 'Neuer Look für Ministries ab Level 10', 'Neue Karten groß in der Mitte', 'Karten laden schneller', 'Design'] }, // Vorschlag Claude
       { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },

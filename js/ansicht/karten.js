@@ -9,7 +9,7 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, ka
 import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen } from '../logik/truhen.js';
-import { eventVonCharakter } from '../logik/events.js';
+import { eventVonCharakter, imTopf } from '../logik/events.js';
 
 // Abzeichen der Event-Charaktere (ab 0.24.0): Text aus texte.js → events.<id>.abzeichen, sonst leer
 function eventAbzeichen(ma) {
@@ -732,7 +732,8 @@ function besondersHtml(ma, zustand) {
   const T = TEXTE.charakter;
   const stufe = ma.seltenheit || 'gewoehnlich';
   const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
-  const woher = stufe === 'ultraSelten' ? TEXTE.level.kartenWoherUltraSelten(ma.name) // ab 0.20.0
+  const woher = ma.event ? TEXTE.level.kartenWoherEvent(ma.name, imTopf(ma)) // ab 0.24.0, Event-Charaktere
+    : stufe === 'ultraSelten' ? TEXTE.level.kartenWoherUltraSelten(ma.name) // ab 0.20.0
     : stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name)
     : stufe === 'gewoehnlich' ? TEXTE.level.kartenWoherGewoehnlich : TEXTE.level.kartenWoherSelten(ma.name);
   let effekte, typ, bringt, extra = '';
