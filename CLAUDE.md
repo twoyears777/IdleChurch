@@ -8,6 +8,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 | Datei | Wann lesen |
 |---|---|
 | `docs/START-ABLAUF.md` | Lukas schreibt „start“ |
+| `.claude/skills/release-check/SKILL.md` | Lukas schreibt „Release-Check“ |
 | `docs/NAECHSTES-UPDATE.md` | Planen/Bauen der nächsten Version, Offen-Liste |
 | `docs/ARBEITSWEISE.md` | Release, Google-Docs-Pflege, Canva, IDs aller Docs/Ordner |
 | `docs/ARCHITEKTUR.md` | Code ändern – nur den passenden Abschnitt (per Grep) |

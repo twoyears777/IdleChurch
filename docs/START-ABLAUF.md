@@ -4,8 +4,9 @@ Lukas sammelt alle Wünsche, neuen Charaktere und Änderungen im Google Sheet �
 
 ## Tabs
 - **Charaktere** (sheetId 0): A Name, B Seltenheit, C Steht bei, D Wirkung Lv. 1, E Steigerung, F Herkunft, G Bildidee, H Version, I Status, J Notizen, K Rückfrage von Claude, L Antwort Lukas. Charaktere stehen NICHT zusätzlich im Update-Auftrag.
-- **Update-Auftrag** (sheetId 1): B1 Version, B2 „Nach dem Bauen direkt live?“, B3 Hinweis zum Release, Zeile 4 Erklärung. Ab Zeile 6 je Änderung: A Nr (je Zeile Formel `=IF(C6&D6="";"";ROW()-5)` bis Zeile 300, Semikolon, keine ARRAYFORMULA), B Hotfix (Häkchen), C Bereich, D Was, E Betrifft, F Details/Werte, G Sichtbarer Text (Lukas' Formulierung, wörtlich übernehmen), H Grafik nötig?, I Status, J Rückfrage von Claude, K Antwort Lukas.
+- **Update-Auftrag** (sheetId 1): B1 Version, B3 Hinweis zum Release, D1/E1/F1 Haken „Alles bauen“ + Anzeige, D2/E2/F2 Haken „Release“ + Anzeige, Zeile 4 Erklärung. Ab Zeile 6 je Änderung: A Nr (je Zeile Formel `=IF(C6&D6="";"";ROW()-5)` bis Zeile 300, Semikolon, keine ARRAYFORMULA), B Hotfix (Häkchen), C Bereich, D Was, E Betrifft, F Details/Werte, G Sichtbarer Text (Lukas' Formulierung, wörtlich übernehmen), H Grafik nötig?, I Status, J Rückfrage von Claude, K Antwort Lukas.
 - **Erledigt** (sheetId 2): A Version, B Live am, C Aus Tab, D Name / Was, E Details, F Hotfix, G Notizen.
+- Status nur aus der Auswahlliste: Neu, Rückfrage offen, Klar zum Bauen, Gebaut, Verschoben.
 - Zeilen werden per bedingter Formatierung gelb, solange eine Rückfrage steht und die Antwort leer ist.
 
 ## Was bei „start“ passiert
@@ -14,4 +15,8 @@ Lukas sammelt alle Wünsche, neuen Charaktere und Änderungen im Google Sheet �
 3. **Hotfix-Zeilen** (Haken in B): direkt bauen und sicher live bringen, ohne weiteres Go (vorher prüfen, dass nichts kaputtgeht).
 4. Übrige Zeilen und neue Charaktere: Lukas kurz sagen, ob sich ein Update lohnt und was hineinkommt (Ziel: Nutzung sparen, gezielt sammeln). Gebaut wird erst nach Go.
 5. Fehlendes als Rückfrage in die Rückfrage-Spalte (mit Quelle bei Vorschlägen).
+## „Release-Check“
+Lukas schreibt **„Release-Check“** → Ablauf in `.claude/skills/release-check/SKILL.md` (Bestandsaufnahme, Status, Sortierung, B3, Haken „Alles bauen“/„Release“).
+
+## Nach dem Update
 6. Beim Update die Charaktere aus dem Tab Charaktere einbauen. Nach dem Live-Gang alles Gebaute nach „Erledigt“ verschieben (dort anlegen, im Ursprung löschen, danach Nr-Formeln in Spalte A am Ende wieder auffüllen).
