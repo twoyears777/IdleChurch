@@ -53,13 +53,13 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     const k = e.target.closest('[data-leiste]');
     if (k && aktiv[k.dataset.leiste]) aktiv[k.dataset.leiste]();
   });
-  // Tempo-Knopf x2 (ab 0.17.0): unten rechts über der Leiste, liegt auf der Spielwelt (nicht auf dem Holz)
+  // Tempo-Knopf (ab 0.17.0, Faktor REGELN.tempoFaktor): unten rechts über der Leiste, liegt auf der Spielwelt (nicht auf dem Holz)
   const tempo = document.createElement('button');
   tempo.className = 'tempo-knopf';
   tempo.dataset.phase = 'bereit';
-  tempo.innerHTML = `<span class="tempo-uhr">${SYMBOLE.tempoUhr}</span><span class="tempo-bild">${SYMBOLE.tempoKnopf}</span>
+  tempo.innerHTML = `<span class="tempo-bild">${SYMBOLE.tempoKnopf}</span>
     <svg class="tempo-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="tempo-ring-vg" cx="20" cy="20" r="18" pathLength="100"/></svg>
-    <span class="tempo-zeit"></span>`;
+    <span class="tempo-faktor">${esc(TEXTE.tempo.faktorLabel)}</span><span class="tempo-zeit"></span>`;
   tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
   tempo.addEventListener('click', aktionen.tempoStarten);
   document.body.appendChild(tempo);
@@ -115,7 +115,7 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   r.kartenKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, ALLE_CHARAKTERE));
   // Punkt am Erfolge-Symbol, wenn eine Erfolgs-Stufe aufs Einsammeln wartet
   r.erfolgeKnopf.classList.toggle('hinweis', etwasEinsammelbar(zustand));
-  // Punkt am Shop-Symbol, wenn eine Truhe mit dem Segen bezahlbar ist
+  // Punkt am Shop-Symbol nur, wenn der Kollekten-Korb bereit ist (ab 0.21.0: bezahlbare Truhen zählen nicht mehr)
   r.shopKnopf.classList.toggle('hinweis', etwasImShop(zustand));
   const gratisDa = korbBereit(zustand, Date.now()); // ab 0.20.0: Abzeichen „GRATIS!“, auch wenn man nicht im Shop ist
   if (r.gratis.hidden === gratisDa) {
@@ -150,7 +150,7 @@ function questZeigen(r, zustand) {
   });
 }
 
-// Tempo-Knopf (ab 0.17.0, Entscheidung Lukas): während ×2 läuft der Countdown auf dem Knopf,
+// Tempo-Knopf (ab 0.17.0, Entscheidung Lukas): während das Tempo läuft der Countdown auf dem Knopf,
 // beim Abklingen ist er grau und ein Ring füllt sich, bis er wieder bereit ist.
 function tempoZeigen(r, zustand) {
   const s = tempoStatus(zustand, Date.now());

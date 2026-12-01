@@ -5,12 +5,12 @@ import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern, meldungMerken, meldungHolen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
-  meldungZeigen, spendenProSekunde, prestige,
+  meldungZeigen, spendenProSekunde, prestige, kannPrestige,
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen, levelHochZeigen } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
@@ -72,7 +72,7 @@ const aktionen = {
     anzeigen(); sichern();
   },
   bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
-  // Tempo-Knopf x2 (ab 0.17.0): alle Ministries 1 Minute doppelt so schnell, danach Abklingzeit
+  // Tempo-Knopf (ab 0.17.0): alle Ministries 1 Minute lang REGELN.tempoFaktor-mal so schnell, danach Abklingzeit
   tempoStarten() {
     if (!tempoStarten(zustand, Date.now())) return;
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
@@ -81,7 +81,12 @@ const aktionen = {
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
   prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
+  // ab 0.21.0: erst die Prestige-Animation, beim Höhepunkt läuft der eigentliche Neustart (prestigeAusfuehren)
   prestige() {
+    if (!kannPrestige(zustand)) return;
+    prestigeAnimieren(() => aktionen.prestigeAusfuehren());
+  },
+  prestigeAusfuehren() {
     const r = prestige(zustand, MINISTRIES);
     if (!r) return;
     questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
@@ -282,7 +287,7 @@ function schritt(jetzt) {
   tickZuletzt = jetztMs;
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs)); // ab 0.17.0 mit Tempo-Knopf x2
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs)); // ab 0.17.0 mit Tempo-Knopf
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   anzeigen();
 

@@ -1,8 +1,8 @@
-// LOGIK: Tempo-Knopf x2 (ab 0.17.0, Wunsch Lukas 29.11.2026).
+// LOGIK: Tempo-Knopf (Faktor REGELN.tempoFaktor) (ab 0.17.0, Wunsch Lukas 29.11.2026).
 // Antippen: alle Ministries auf den Plätzen laufen REGELN.tempoDauerSek lang REGELN.tempoFaktor-mal so schnell,
 // danach REGELN.tempoAbklingSek Abklingzeit, bevor man wieder tippen kann.
 // Entscheidungen Lukas (Vorschläge Claude, 29.11.2026): Boost und Abklingzeit laufen in echter Zeit weiter,
-// auch wenn die App zu ist; offline (nachholen) gibt es kein x2.
+// auch wenn die App zu ist; offline (nachholen) gibt es kein Tempo.
 // Annahme Claude: liegt im dauerhaften Spielstand, ein laufender Boost bleibt also bei Prestige erhalten.
 // dauerhaft.tempoStart = Zeitpunkt (ms) des letzten Antippens (0 = noch nie).
 // Kein HTML, keine Texte, keine Farben.

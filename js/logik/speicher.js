@@ -68,7 +68,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.prestige = Math.floor(zahl(dauerhaft.prestige));
   dauerhaft.korbZuletzt = zahl(dauerhaft.korbZuletzt); // Kollekten-Korb (ab 0.8.0-2)
   dauerhaft.karrenZuletzt = zahl(dauerhaft.karrenZuletzt); // Bibel-Karren (ab 0.15.0)
-  dauerhaft.tempoStart = zahl(dauerhaft.tempoStart); // Tempo-Knopf x2 (ab 0.17.0)
+  dauerhaft.tempoStart = zahl(dauerhaft.tempoStart); // Tempo-Knopf (ab 0.17.0)
   dauerhaft.questNr = Math.floor(zahl(dauerhaft.questNr)); // nächste Quest im Wechsel (ab 0.19.0)
   { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }
   // Segen nach Zeit (ab 0.9.0-6, König David): Start des laufenden Countdowns pro Charakter

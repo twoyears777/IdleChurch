@@ -870,6 +870,27 @@ export function levelHochZeigen(level) {
   setTimeout(() => f.remove(), ANIMATION.levelHochMs);
 }
 
+// Prestige-Animation (ab 0.21.0, Wunsch Lukas): Strahlen drehen sich, Symbol wächst und dreht sich, Funken, goldenes Aufblenden.
+// Beim Höhepunkt (prestigeWechselMs) läuft aktion(), also der echte Neustart, hinter dem Schein; danach blendet alles aus.
+// Die Logik bleibt unverändert, die Animation liegt nur darüber. Ein zweiter Aufruf während der Animation wird ignoriert.
+export function prestigeAnimieren(aktion) {
+  if (document.querySelector('.prestige-anim')) return;
+  const f = document.createElement('div');
+  f.className = 'prestige-anim';
+  f.setAttribute('aria-hidden', 'true');
+  f.style.setProperty('--dauer', ANIMATION.prestigeMs + 'ms');
+  let funken = '';
+  for (let i = 0; i < 28; i++) {
+    const w = (360 / 28) * i + (i % 2 ? 5 : -5);
+    funken += `<i style="--w:${w.toFixed(0)}deg;--d:${(0.25 + (i % 5) * 0.07).toFixed(2)}s;--w2:${130 + (i % 4) * 45}px"></i>`;
+  }
+  f.innerHTML = `<span class="pa-strahlen"></span><span class="pa-schein"></span><span class="pa-funken">${funken}</span>
+    <span class="pa-symbol">${SYMBOLE.prestige}</span><b class="pa-text">${esc(TEXTE.level.prestigeAnim)}</b><span class="pa-blitz"></span>`;
+  document.body.appendChild(f);
+  setTimeout(() => { try { aktion(); } catch (e) { console.error(e); } }, ANIMATION.prestigeWechselMs);
+  setTimeout(() => f.remove(), ANIMATION.prestigeMs);
+}
+
 export function kartenAktualisieren(zustand) {
   letzterZustand = zustand;
   if (!offen) return;

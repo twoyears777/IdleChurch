@@ -320,7 +320,7 @@ test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag
   assert.equal(etwasImShop(z), false);
   assert.equal(truheKaufen(z, holz), null);
   z.dauerhaft.segen = 25;
-  assert.equal(etwasImShop(z), true);
+  assert.equal(etwasImShop(z), false, 'ab 0.21.0: bezahlbare Truhe allein gibt keinen Punkt');
   // zufall: erst 5 × Karte, dann Spenden-Wurf
   const wuerfe = [0, 0, 0.9, 0.9, 0.9, 0.1];
   const r = truheKaufen(z, holz, () => wuerfe.shift());

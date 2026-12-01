@@ -6,7 +6,9 @@
 export const ASSETS = {
   // Untere Leiste
   leiste: {
-    karten: 'assets/ui/leiste-karten.webp',
+    karten: 'assets/ui/leiste-karten.webp', // bleibt als Ersatzbild für die beiden neuen Knöpfe, bis deren Bilder da sind
+    ministries: 'assets/ui/leiste-ministries.webp', // ab 0.21.0 (Wunsch Lukas): ersetzt den einen Karten-Knopf
+    charaktere: 'assets/ui/leiste-charaktere.webp', // ab 0.21.0
     shop: 'assets/ui/leiste-shop.webp',
     erfolge: 'assets/ui/leiste-erfolge.webp',
     einstellungen: 'assets/ui/leiste-einstellungen.webp',
@@ -22,8 +24,7 @@ export const ASSETS = {
     karte: 'assets/ui/karte.webp', // eine Karte: Daniels Blase, fliegende Karte, Meldung „+X Karten“
     level: 'assets/ui/level.webp', // Pfeil nach oben: Level in den Kartendetails, Abzeichen „verbesserbar“
     zuruecksetzen: 'assets/ui/zuruecksetzen.webp', // zwei Pfeile im Kreis: Prestige-Fenster
-    tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf x2 unten rechts in der Spielwelt
-    tempoUhr: 'assets/ui/tempo-uhr.webp', // ab 0.20.0 (Canva, Menü-Stil): Zifferblatt hinter dem Tempo-Symbol; fehlt die Datei, zeichnet CSS die Uhr
+    tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf unten rechts in der Spielwelt; ab 0.21.0 Vorspul-Pfeile mit Faktor (Wunsch Lukas, statt Uhr)
     gratis: 'assets/ui/gratis.webp', // ab 0.20.0 (kommt aus Canva): Abzeichen „GRATIS!“ über dem Shop-Symbol; fehlt die Datei, zeichnet CSS die Plakette
   },
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben

@@ -100,7 +100,7 @@ export const REGELN = {
   karrenAbstandSek: 3600,
   karrenSegen: 5, // ab 0.20.0 (Wunsch Lukas; vorher 2)
 
-  // Tempo-Knopf x2 (ab 0.17.0, Wunsch Lukas 29.11.2026): alle Ministries auf den Plätzen laufen
+  // Tempo-Knopf (ab 0.17.0, Wunsch Lukas 29.11.2026): alle Ministries auf den Plätzen laufen
   // tempoDauerSek lang tempoFaktor-mal so schnell, danach tempoAbklingSek Abklingzeit.
   tempoFaktor: 3, // ab 0.20.0 (Wunsch Lukas; vorher 2)
   tempoDauerSek: 60,

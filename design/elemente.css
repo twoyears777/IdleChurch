@@ -1365,7 +1365,7 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   .namens-blase { animation: none; }
 }
 
-/* ---------- ab 0.17.0: Tempo-Knopf x2 unten rechts auf der Spielwelt (über der Leiste, nicht auf dem Holz) ---------- */
+/* ---------- ab 0.17.0: Tempo-Knopf unten rechts auf der Spielwelt (über der Leiste, nicht auf dem Holz) ---------- */
 .tempo-knopf {
   position: fixed; z-index: 9; right: var(--tempo-abstand);
   bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--tempo-abstand));
@@ -1539,31 +1539,21 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .leiste-knopf .gratis-abzeichen img.asset { width: auto; height: 34px; display: block; filter: drop-shadow(0 2px 0 var(--menue-kontur)); }
 @media (prefers-reduced-motion: reduce) { .leiste-knopf .gratis-abzeichen { animation: none; } }
 
-/* Tempo-Knopf: Zifferblatt hinter dem Symbol, Timer über der Uhr (Schrift wie bei den Quests) */
-.tempo-knopf .tempo-uhr {
-  position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
-  background:
-    radial-gradient(closest-side, var(--uhr-zifferblatt) 0 80%, transparent 82%),
-    repeating-conic-gradient(from -1.5deg, var(--uhr-strich) 0 3deg, transparent 3deg 30deg),
-    var(--uhr-rand);
-  transition: filter .2s;
-}
-.tempo-knopf .tempo-uhr img.asset { display: block; width: 100%; height: 100%; }
-.tempo-knopf .tempo-uhr:has(img) { border: 0; box-shadow: none; background: none; }
-.tempo-knopf .tempo-bild { position: relative; transform: scale(.7); }
-.tempo-knopf:active .tempo-bild { transform: scale(.64); }
+/* Tempo-Knopf (ab 0.21.0, Wunsch Lukas): Vorspul-Symbol statt Uhr; Ring und Timer „0:42“ bleiben, Timer sitzt unten am Symbol */
+.tempo-knopf .tempo-bild { position: relative; }
 .tempo-knopf .tempo-ring { z-index: 1; }
+/* „×3“ unten am Symbol (Schrift wie „LEVEL x!“), nur im Bereit-Zustand; sonst hat der Timer Vorrang */
+.tempo-knopf .tempo-faktor { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); z-index: 2; pointer-events: none; white-space: nowrap;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 24px; line-height: 1; color: var(--tempo-zeit-text);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: drop-shadow(0 2px 0 var(--menue-kontur)); }
+.tempo-knopf:not([data-phase="bereit"]) .tempo-faktor { display: none; }
 .tempo-knopf[data-phase="aktiv"] .tempo-ring, .tempo-knopf[data-phase="abklingen"] .tempo-ring { opacity: 1; }
-.tempo-knopf[data-phase="aktiv"] .tempo-uhr { animation: tempo-puls 1s ease-in-out infinite; }
-.tempo-knopf[data-phase="aktiv"] .tempo-bild { animation: none; }
-.tempo-knopf[data-phase="abklingen"] .tempo-uhr { filter: grayscale(.85) brightness(.9); }
 .tempo-knopf .tempo-zeit {
   z-index: 2; bottom: -9px; min-width: 44px; padding: 0 7px; font-size: 15px; line-height: 20px; text-align: center;
   color: var(--tempo-zeit-text); background: var(--menue-kontur); border: 2px solid var(--menue-holz-hell); border-radius: 12px;
   box-shadow: 0 2px 0 var(--menue-kontur);
 }
 .tempo-knopf[data-phase="aktiv"] .tempo-zeit { color: var(--tempo-zeit-aktiv); }
-@media (prefers-reduced-motion: reduce) { .tempo-knopf[data-phase="aktiv"] .tempo-uhr { animation: none; } }
 
 /* Level-Up auf der Karte: Schein, Strahlen, Funken und Schriftzug „LEVEL x!“ (Vorbild: „Neue Karte!“) */
 .level-hoch { position: fixed; z-index: 45; width: 0; height: 0; pointer-events: none; }
@@ -1612,6 +1602,42 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   .level-hoch .lh-text { animation: lh-text-ruhig var(--dauer) linear forwards; }
 }
 @keyframes lh-text-ruhig { 0%, 80% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -50%); } }
+
+/* Prestige-Animation (ab 0.21.0, Wunsch Lukas): Vollbild über allem, Dauer --dauer (ANIMATION.prestigeMs), Höhepunkt bei ca. 40 % */
+.prestige-anim { position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: auto; touch-action: none;
+  animation: pa-hg var(--dauer) ease-in-out forwards; }
+@keyframes pa-hg { 0% { background: rgba(30, 18, 8, 0); } 25% { background: rgba(30, 18, 8, .7); } 40%, 52% { background: var(--neu-banner); } 100% { background: rgba(255, 210, 74, 0); } }
+.prestige-anim > * { position: absolute; left: 50%; top: 46%; }
+.pa-strahlen { width: 190vmax; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(var(--neu-strahl) 0deg 9deg, transparent 9deg 24deg);
+  -webkit-mask: radial-gradient(closest-side, var(--maske) 12%, transparent 62%); mask: radial-gradient(closest-side, var(--maske) 12%, transparent 62%);
+  opacity: 0; animation: pa-strahlen var(--dauer) ease-out forwards; }
+@keyframes pa-strahlen { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(0deg); } 20% { opacity: 1; } 55% { opacity: .9; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(120deg); } }
+.pa-schein { width: 120vmin; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--quest-glanz), var(--quest-glanz-aus)); opacity: 0; animation: pa-schein var(--dauer) ease-out forwards; }
+@keyframes pa-schein { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 40% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); } }
+.pa-funken i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; background: var(--neu-banner); border: 1.5px solid var(--menue-kontur);
+  opacity: 0; transform: rotate(var(--w)) translateY(0) rotate(45deg); animation: pa-funke 1.3s ease-out forwards; animation-delay: var(--d); }
+@keyframes pa-funke { 0% { opacity: 0; transform: rotate(var(--w)) translateY(0) rotate(45deg) scale(.4); } 15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--w)) translateY(calc(-1 * var(--w2) - 60px)) rotate(225deg) scale(1.1); } }
+.pa-symbol { width: 150px; height: 150px; margin: -75px 0 0 -75px; opacity: 0; filter: drop-shadow(0 6px 0 var(--menue-kontur)) drop-shadow(0 0 18px var(--tempo-leuchten));
+  animation: pa-symbol var(--dauer) cubic-bezier(.2, 1.2, .4, 1) forwards; }
+.pa-symbol img.asset { display: block; width: 100%; height: 100%; }
+@keyframes pa-symbol { 0% { opacity: 0; transform: scale(.1) rotate(-180deg); } 25% { opacity: 1; transform: scale(1.3) rotate(0deg); } 40% { transform: scale(1.7) rotate(180deg); }
+  55% { opacity: 1; transform: scale(1.7) rotate(360deg); } 100% { opacity: 0; transform: scale(2.4) rotate(360deg); } }
+.pa-text { white-space: nowrap; margin-top: 110px; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 34px; line-height: 1;
+  color: var(--neu-banner); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; filter: drop-shadow(0 4px 0 var(--menue-kontur));
+  opacity: 0; transform: translate(-50%, 0); animation: pa-text var(--dauer) cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes pa-text { 0%, 20% { opacity: 0; transform: translate(-50%, 0) scale(.3); } 32% { opacity: 1; transform: translate(-50%, 0) scale(1.25); } 40% { transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -6px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -20px) scale(1); } }
+.pa-blitz { inset: 0; left: 0; top: 0; background: var(--weiss); opacity: 0; animation: pa-blitz var(--dauer) ease-in-out forwards; }
+@keyframes pa-blitz { 0%, 30% { opacity: 0; } 42%, 48% { opacity: .85; } 75%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pa-strahlen, .pa-schein, .pa-funken, .pa-symbol, .pa-text { display: none; }
+  .prestige-anim { animation: pa-hg-ruhig var(--dauer) ease-in-out forwards; }
+  .pa-blitz { animation: pa-hg-ruhig var(--dauer) ease-in-out forwards; background: var(--weiss); }
+}
+@keyframes pa-hg-ruhig { 0% { opacity: 0; } 40%, 50% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ===== Ältere Chromium-Browser auf Android (ab 0.20.0, Screenshot Samsung A16) =====
    Samsung Internet vor Version 27 bzw. Chrome vor 123 kennen „paint-order“ bei normalem Text nicht: die dicke

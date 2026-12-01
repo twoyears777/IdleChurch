@@ -37,10 +37,11 @@ export const TEXTE = {
     oeffnen: 'Quest geschafft: Truhe öffnen', // für Vorlese-Hilfen
     belohnung: 'Quest-Truhe geöffnet!',
   },
-  // Tempo-Knopf x2 unten rechts in der Spielwelt (ab 0.17.0, Wunsch Lukas). Auf dem Knopf steht nur die Restzeit.
+  // Tempo-Knopf unten rechts in der Spielwelt (ab 0.17.0, Wunsch Lukas). Auf dem Knopf steht nur die Restzeit.
   tempo: {
     knopf: `Tempo ×${TEMPO_X}: alle Ministries 1 Minute ${TEMPO_X}-mal so schnell`, // für Vorlese-Hilfen
-    rest: uhrText, // Countdown auf dem Knopf, solange ×2 läuft
+    faktorLabel: `×${TEMPO_X}`, // ab 0.21.0: Label auf dem Knopf, solange er bereit ist (Wunsch Lukas)
+    rest: uhrText, // Countdown auf dem Knopf, solange das Tempo läuft
     aktiv: (sek) => `Tempo ×${TEMPO_X} läuft noch ${uhrText(sek)}`,
     abklingen: (sek) => `Tempo ×${TEMPO_X} wieder bereit in ${uhrText(sek)}`,
   },
@@ -55,6 +56,8 @@ export const TEXTE = {
 
   leiste: {
     karten: 'Karten',
+    ministries: 'Ministries', // ab 0.21.0 (Wunsch Lukas): zwei Knöpfe statt „Karten“
+    charaktere: 'Charaktere',
     shop: 'Shop',
     erfolge: 'Erfolge',
     einstellungen: 'Einstellungen',
@@ -111,6 +114,7 @@ export const TEXTE = {
   level: {
     naechstes: 'Nächstes Level',
     bringt: (n) => `Level ${n} bringt`,
+    prestigeAnim: 'NEUER ANFANG!', // ab 0.21.0, Wunsch Lukas: Schriftzug in der Prestige-Animation
     levelHoch: (n) => `LEVEL ${n}!`, // ab 0.20.0, Wunsch Lukas: Schriftzug beim Aufsteigen einer Karte
     ertrag: (x) => `Spenden pro Durchlauf ×${x}`,
     geschwindigkeit: (x) => `Geschwindigkeit ×${x}`,
@@ -276,6 +280,32 @@ export const TEXTE = {
     kurz: (n) => `Mindestens ${n} Zeichen`,
     lang: (n) => `Höchstens ${n} Zeichen`,
     schliessen: 'Schließen',
+  },
+
+  // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,
+  // aber jeden Charakter, sonst „Performance“ oder „Design“; kein Datum, keine Uhrzeit). Neueste Version zuerst.
+  // Bei jedem Update oben eine Version ergänzen (Quelle der Einträge: Vorschlag Claude aus ARCHITEKTUR.md und Git-Verlauf).
+  neuigkeiten: {
+    titel: 'Neuigkeiten',
+    aufklappen: 'Aufklappen',
+    zuklappen: 'Zuklappen',
+    version: (v) => `Version ${v}`,
+    versionen: [
+      { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },
+      { version: '0.20.0', punkte: ['Neue Charaktere: Adam, Jona, Gideon, Ester und Elia', 'Ultra seltene Karten', 'Bronzetruhe', 'Performance und Design'] },
+      { version: '0.19.0', punkte: ['Quests mit Quest-Truhen', 'Schwierigkeit steigt mit jedem Prestige', 'Filter in den Karten'] },
+      { version: '0.18.0', punkte: ['Neue Charaktere: Timotheus und Zachäus', 'Erfolg „Gesammelte Karten“', 'Design'] },
+      { version: '0.17.0', punkte: ['Tempo-Knopf', 'Design'] },
+      { version: '0.16.0', punkte: ['Neue Ministries', 'Neue-Karte-Animation', 'Design'] },
+      { version: '0.15.0', punkte: ['Neue Charaktere: Abraham und Lazarus', 'Bibel-Karren', 'Silbertruhe'] },
+      { version: '0.14.0', punkte: ['Design'] },
+      { version: '0.13.0', punkte: ['Design'] },
+      { version: '0.12.0', punkte: ['Rangliste', 'Einstellungen mit Spitzname'] },
+      { version: '0.11.0', punkte: ['Neuer Shop', 'Design'] },
+      { version: '0.10.0', punkte: ['Neuer Charakter: Daniel', 'Karten sortieren', 'Design'] },
+      { version: '0.9.0', punkte: ['Neuer Charakter: König David', 'Seltene Karten'] },
+      { version: '0.8.0', punkte: ['Truhen und Kollekten-Korb', 'Karten-Level', 'Neuer Charakter: Maria'] },
+    ],
   },
 
   // Erfolge (Namen von Lukas, 28.11.2026; ohne Untertitel)

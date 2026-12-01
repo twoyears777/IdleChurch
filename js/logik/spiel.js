@@ -127,7 +127,7 @@ export function bereit(zustand, ministry) {
 // Jedes gebaute Ministry läuft von selbst.
 //  - nicht automatisiert: am Ende wartet es, bis man einsammelt
 //  - automatisiert: sammelt selbst ein, der nächste Durchlauf startet sofort
-// tempo = Faktor des Tempo-Knopfs x2 (ab 0.17.0): die Zeit läuft für alle Ministries so viel schneller. Offline immer 1.
+// tempo = Faktor des Tempo-Knopfs (ab 0.17.0): die Zeit läuft für alle Ministries so viel schneller. Offline immer 1.
 export function zeitVergeht(zustand, ministries, sek, tempo = 1) {
   let verdient = 0;
   const ausgezahlt = [];

@@ -13,9 +13,10 @@ export function kannTruheKaufen(zustand, truhe) {
   return !!truhe && zustand.dauerhaft.segen >= truhe.preisSegen && sammelbareKarten(zustand).length > 0;
 }
 
-// Irgendeine Truhe bezahlbar oder der Kollekten-Korb bereit? (Punkt am Shop-Symbol)
+// Kollekten-Korb bereit? (Punkt am Shop-Symbol)
+// Ab 0.21.0 (Wunsch Lukas): bezahlbare Truhen lösen keinen Punkt mehr aus – wer auf höhere Kisten spart, hätte ihn immer.
 export function etwasImShop(zustand, jetzt = Date.now()) {
-  return korbBereit(zustand, jetzt) || TRUHEN.some((t) => kannTruheKaufen(zustand, t));
+  return korbBereit(zustand, jetzt);
 }
 
 // ---------- Kollekten-Korb (ab 0.8.0-2): einmal pro Stunde gratis ----------

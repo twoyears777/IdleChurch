@@ -175,7 +175,7 @@
   /* Streifen unter der Leiste, den iOS 26 manchmal falsch frei lässt. Wird von js/system/bildschirm.js
      gemessen; ausgeglichen werden nur Lücken bis --luecke-max (ab 0.9.0). */
   --luecke-unten: 0px;
-  /* Tempo-Knopf x2 (ab 0.17.0) */
+  /* Tempo-Knopf (ab 0.17.0) */
   --quest-hoehe: 74px;          /* ab 0.19.0 Quest; ab 0.19.3 drei nebeneinander oben unter der Kopfzeile */
   --quest-abstand: 6px;
   --quest-panel: #7a5434;       /* dunkles Holz wie die Fenster-Planken */
@@ -194,10 +194,6 @@
   --tempo-ring-hg: rgba(58, 35, 20, .45);
   --tempo-leuchten: rgba(255, 210, 74, .85);
   --tempo-zeit-text: #ffffff;
-  /* ab 0.20.0: Zifferblatt hinter dem Tempo-Symbol (CSS-Uhr, bis tempo-uhr.webp aus Canva da ist) */
-  --uhr-zifferblatt: #fff4d6;
-  --uhr-rand: #e8a23a;
-  --uhr-strich: #3a2314;
   --tempo-zeit-aktiv: #ffd86b;
   /* ab 0.20.0: Abzeichen „GRATIS!“ über dem Shop-Symbol (CSS-Plakette, bis gratis.webp aus Canva da ist) */
   --gratis-hg: #e0533d;

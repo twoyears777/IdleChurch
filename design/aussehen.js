@@ -223,11 +223,13 @@ export const SYMBOLE = {
   prestige: bild(ASSETS.symbole.prestige, '🕊️', 'symbol-prestige'), // ab 0.11.0-2 Bild (Krone mit Kreuz), sonst 🕊️
   rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.14.0 Bild (Medaille), sonst 🏅
   zuruecksetzen: bild(ASSETS.symbole.zuruecksetzen, '🔄'), // ab 0.14.0 Bild
-  tempoKnopf: bild(ASSETS.symbole.tempoKnopf, '⏩', 'symbol-tempo'), // ab 0.17.0: Tempo-Knopf x2 (nicht verwechseln mit „tempo“ = Geschwindigkeit, ohne Symbol)
+  tempoKnopf: bild(ASSETS.symbole.tempoKnopf, '⏩', 'symbol-tempo'), // ab 0.17.0: Tempo-Knopf (nicht verwechseln mit „tempo“ = Geschwindigkeit, ohne Symbol)
   // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)
-  tempoUhr: bild(ASSETS.symbole.tempoUhr, '', 'symbol-tempo-uhr'),
   gratis: bild(ASSETS.symbole.gratis, '', 'symbol-gratis'),
   karten: bild(ASSETS.leiste.karten, '🃏'),
+  // ab 0.21.0: zwei Knöpfe statt „Karten“; fehlt das eigene Bild, kommt erst leiste-karten.webp, dann das Emoji
+  ministries: bild(ASSETS.leiste.ministries, bild(ASSETS.leiste.karten, '🃏')),
+  charaktere: bild(ASSETS.leiste.charaktere, bild(ASSETS.leiste.karten, '🃏')),
   shop: bild(ASSETS.leiste.shop, '🛒'),
   erfolge: bild(ASSETS.leiste.erfolge, '🏆'),
   einstellungen: bild(ASSETS.leiste.einstellungen, '⚙️'),
@@ -264,6 +266,8 @@ export const ANIMATION = {
   segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht
   karteFlugNachBonusMs: 700,    // „+1 Karte“ nach „+1 Segen“ (ab 0.8.0)
   karrenWegMs: 1100,            // Bibel-Karren hüpft und fährt weg (ab 0.20.0, Animation „karren-weg“)
+  prestigeMs: 2800,             // Prestige-Animation (ab 0.21.0, Wunsch Lukas, Animation „pa-…“)
+  prestigeWechselMs: 1100,      // … so lange, bis der Bildschirm weiß/golden ist und der neue Lauf dahinter startet
   levelHochMs: 2400,            // „LEVEL x!“ auf der Karte beim Aufsteigen (ab 0.20.0, Animation „level-hoch“)
   karteZurLeisteMs: 900,        // Karte von Daniel fliegt so lange zum Karten-Knopf unten (ab 0.10.0-4, Animation „zum-konto“)
 };
