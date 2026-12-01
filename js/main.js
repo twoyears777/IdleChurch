@@ -354,7 +354,10 @@ function zurueck() {
   // Kurz weg (unter REGELN.offlineMeldungAbSekunden): keine Meldung, Spenden sind schon gutgeschrieben.
   // Ist noch eine Meldung offen, wird sie trotzdem weiter hochgezählt.
   if (offeneMeldung || meldungZeigen(verdient, sek)) melden(verdient, sek);
-  else if (verdient > 0) anzeigen();
+  else {
+    if (verdient > 0) anzeigen();
+    brotNachRueckkehr(ansichten, sek); // ab 0.27.1 (Hotfix): Brot-Szene auch ohne Offline-Meldung (ohne AUTO kein Ertrag → keine Meldung)
+  }
 }
 const gerettet = meldungHolen();
 if (gerettet) melden(gerettet.verdient, gerettet.sek);
