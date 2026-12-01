@@ -2390,3 +2390,33 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 @media (prefers-reduced-motion: reduce) {
   .szene-brot, .passant { display: none; }
 }
+
+/* ---------- 0.28.0 Deko-Leben (design/deko.js → anim, js/ansicht/welt.js → dekoLeben) ----------
+   Kleine, ruhige Bewegungen an Deko-Bildern zwischen den Ministries. Stelle = Punkt im Bild (left/top in %). */
+.deko-leben { position: absolute; width: 0; height: 0; pointer-events: none; }
+.deko-rauch i { position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--deko-rauch); border: 2px solid var(--rand); opacity: 0;
+  animation: deko-rauch 4.5s ease-out infinite; animation-delay: calc(var(--nr) * 1.5s); }
+@keyframes deko-rauch {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); } 15% { opacity: .95; }
+  100% { opacity: 0; transform: translate(10px, -34px) scale(1.4); }
+}
+.deko-giessen i { position: absolute; width: 3px; height: 5px; border-radius: 2px; background: var(--deko-wasser); opacity: 0;
+  left: calc(var(--nr) * 3px); animation: deko-tropfen 1.1s ease-in infinite; animation-delay: calc(var(--nr) * .35s); }
+@keyframes deko-tropfen { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(18px); } }
+.deko-taube { }
+.deko-taube-bild { position: absolute; left: 0; bottom: 0; width: 22px; display: block; transform-origin: 30% 90%; animation: deko-picken 3.2s ease-in-out infinite; }
+.deko-taube-bild img.asset, .deko-taube-bild svg { width: 100%; height: auto; display: block; }
+@keyframes deko-picken { 0%, 55%, 100% { transform: rotate(0); } 62%, 76% { transform: rotate(22deg); } 69%, 83% { transform: rotate(4deg); } }
+/* Drachen: Schnur von den Händen schräg nach oben, Drachen am Ende; alles schaukelt um die Hände */
+.deko-drachen { transform-origin: 0 0; animation: deko-drachen 5s ease-in-out infinite alternate; }
+.drachen-schnur { position: absolute; left: 0; bottom: 0; width: 1.5px; height: 60px; background: var(--deko-schnur);
+  transform-origin: 50% 100%; transform: rotate(68deg); } /* flach: zwischen den Ministries ist wenig Höhe */
+.drachen-bild { position: absolute; left: 41px; bottom: -40px; width: 30px; display: block; transform-origin: 50% 22%; /* Mitte des Drachens = Ende der Schnur */ animation: deko-drachen-wackeln 1.8s ease-in-out infinite alternate; }
+.drachen-bild img.asset { width: 100%; height: auto; display: block; }
+@keyframes deko-drachen { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+@keyframes deko-drachen-wackeln { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .deko-rauch i, .deko-giessen i { animation: none; opacity: 0; }
+  .deko-taube-bild, .deko-drachen, .drachen-bild { animation: none; }
+}

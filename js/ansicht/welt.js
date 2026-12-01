@@ -7,6 +7,7 @@ import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { passantenPlanen } from './szenen.js';
+import { SZENEN_BILD } from '../../design/szenen.js';
 import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../design/marktplatz.js';
 import { evaStatus, evaWerte } from '../logik/eva.js';
 import { alleOhneAktiv } from '../logik/spiel.js';
@@ -65,6 +66,18 @@ function wegSchwung(breite, platz) {
   const kaufEnde = breite * M.randAbstand + M.halbeBreite + M.kaufBreite / 2;
   const grenze = platz < M.knopfReiheUnten ? breite - M.reiheRand - M.ringReiheBreite : breite - M.wegBreite / 2 - 4;
   return Math.max(M.wegSchwungMin, (kaufEnde + grenze) / 2 - breite / 2);
+}
+
+// ab 0.28.0: kleine Bewegung an einem Deko-Bild (Aussehen in elemente.css „0.28.0 Deko-Leben“), Stelle als Anteil des Bilds
+function dekoLeben(d, a) {
+  const stelle = el('span', 'deko-leben deko-' + a.art);
+  stelle.style.left = (a.x * 100) + '%';
+  stelle.style.top = (a.y * 100) + '%';
+  if (a.art === 'rauch') stelle.innerHTML = '<i style="--nr:0"></i><i style="--nr:1"></i><i style="--nr:2"></i>';
+  if (a.art === 'giessen') stelle.innerHTML = '<i style="--nr:0"></i><i style="--nr:1"></i><i style="--nr:2"></i>';
+  if (a.art === 'taube') stelle.innerHTML = `<span class="deko-taube-bild">${SZENEN_BILD.taubeSitzt}</span>`;
+  if (a.art === 'drachen') stelle.innerHTML = `<span class="drachen-schnur"></span><span class="drachen-bild">${bild(ASSETS.deko('drachen.webp'), '')}</span>`;
+  d.appendChild(stelle);
 }
 
 // liegt das Rechteck (x1–x2, y1–y2) auf dem Weg? (wegX = Mitte des Wegs je Höhe)
@@ -151,6 +164,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     d.style.top = oben + 'px';
     d.style.width = k.breite + 'px';
     d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
+    if (k.anim) dekoLeben(d, k.anim); // ab 0.28.0: kleine Bewegung (Rauch, Taube, Gießen, Drachen)
     container.appendChild(d);
   }
 

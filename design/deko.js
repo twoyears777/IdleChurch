@@ -9,26 +9,31 @@
 //      breite = wie breit das Bild angezeigt wird, in px (Höhe ergibt sich aus dem Bild)
 //   3. npm run dateien
 // Beispiel: { bild: 'baum-rund.webp', seite: 'links', rand: 6, oben: 420, breite: 90 },
+// ab 0.28.0: zwei Bäume und eine Blumengruppe raus, wo jetzt Kind, Fahrräder und Schild stehen (nicht wimmelig)
 // Ab 0.13.0-2: drei Bäume im Cartoon-Stil (ein Canva-Bogen), vereinzelt am Rand, abwechselnd links/rechts.
 // Ab 0.20.0 (Ministries enger, Wunsch Lukas): die Werte für „oben“ gelten für eine Welt dieser Höhe (7 Plätze à 270 px).
 // js/ansicht/welt.js staucht sie auf die tatsächliche Höhe, damit die Deko zwischen den Ministries bleibt.
 export const DEKO_WELTHOEHE = 2265;
 export const DEKO = [
   { bild: 'baum-2.webp', seite: 'links', rand: -14, oben: 60, breite: 90 },
-  { bild: 'baum-1.webp', seite: 'rechts', rand: -8, oben: 380, breite: 70 },
-  { bild: 'baum-3.webp', seite: 'links', rand: 8, oben: 520, breite: 34 },
-  { bild: 'baum-1.webp', seite: 'links', rand: -20, oben: 1040, breite: 60 },
-  { bild: 'baum-1.webp', seite: 'rechts', rand: -6, oben: 1310, breite: 70 },
-  { bild: 'baum-3.webp', seite: 'links', rand: 10, oben: 1570, breite: 34 },
+  { bild: 'baum-1.webp', seite: 'rechts', rand: -8, oben: 150, breite: 70 }, // ab 0.28.0 oben unter den Knöpfen (vorher 380, berührte das Gebäude)
+  { bild: 'baum-3.webp', seite: 'links', rand: 66, oben: 1315, breite: 34 }, // ab 0.28.0 neben dem Schaukasten (vorher 1570, berührte Knöpfe)
   { bild: 'baum-2.webp', seite: 'rechts', rand: -16, oben: 1990, breite: 90 },
   // Ab 0.13.0-3: kleine bunte Blumengruppen (ein Canva-Bogen), locker zwischen den Bäumen verteilt.
-  { bild: 'blumen-1.webp', seite: 'links', rand: 92, oben: 172, breite: 32 },
-  { bild: 'blumen-4.webp', seite: 'rechts', rand: 8, oben: 213, breite: 30 },
+  // ab 0.28.0: rosa Gruppe rechts oben und blau-lila rechts Mitte entfernt (dort stehen Häuschen und Hochbeet)
+  { bild: 'blumen-1.webp', seite: 'links', rand: 90, oben: 112, breite: 32 }, // ab 0.28.0 über dem ersten Gebäude (vorher berührt)
   { bild: 'blumen-2.webp', seite: 'links', rand: 14, oben: 690, breite: 34 },
-  { bild: 'blumen-3.webp', seite: 'rechts', rand: 10, oben: 730, breite: 30 },
-  { bild: 'blumen-5.webp', seite: 'rechts', rand: 6, oben: 970, breite: 32 },
-  { bild: 'blumen-4.webp', seite: 'links', rand: 20, oben: 1234, breite: 30 },
+  { bild: 'blumen-4.webp', seite: 'links', rand: 20, oben: 1268, breite: 30 }, // ab 0.28.0 tiefer (Schild darüber)
   { bild: 'blumen-1.webp', seite: 'links', rand: 12, oben: 1680, breite: 34 },
   { bild: 'blumen-3.webp', seite: 'rechts', rand: 70, oben: 2095, breite: 30 },
   { bild: 'blumen-2.webp', seite: 'links', rand: 40, oben: 2193, breite: 32 },
+  // ab 0.28.0 (Wunsch Lukas: „mehr Assets zwischen den Ministrys … Häuser, Personen, teilweise animiert“; Plätze Vorschlag
+  // Claude): je eine Szene in den freien Randflächen gegenüber den Gebäuden (Canva, Export-Design Seiten 82–84).
+  // anim = kleine Bewegung, die design/elemente.css („0.28.0 Deko-Leben“) zeichnet: x/y = Stelle im Bild (Anteile).
+  { bild: 'haus.webp', seite: 'rechts', rand: 4, oben: 292, breite: 78, anim: { art: 'rauch', x: 0.69, y: 0.05 } },
+  { bild: 'bank.webp', seite: 'links', rand: 6, oben: 440, breite: 70, anim: { art: 'taube', x: 1.02, y: 1 } },
+  { bild: 'hochbeet.webp', seite: 'rechts', rand: 2, oben: 655, breite: 78, anim: { art: 'giessen', x: 0.42, y: 0.49 } },
+  { bild: 'kind.webp', seite: 'links', rand: 22, oben: 926, breite: 32, anim: { art: 'drachen', x: 0.86, y: 0.05 } },
+  { bild: 'fahrraeder.webp', seite: 'rechts', rand: 4, oben: 1150, breite: 72 },
+  { bild: 'schaukasten.webp', seite: 'links', rand: 18, oben: 1330, breite: 42 },
 ];

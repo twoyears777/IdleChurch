@@ -21,6 +21,9 @@
   --holz-hell: #c98a5a;
   --papier: #f7eedb;
   --weiss: #fffaf0;
+  --deko-rauch: #e9e6e0;    /* ab 0.28.0: Rauch aus dem Schornstein */
+  --deko-wasser: #8fc9ec;   /* ab 0.28.0: Tropfen aus der Gießkanne */
+  --deko-schnur: #fffaf0;   /* ab 0.28.0: Drachenschnur */
   --leise: #7a6553;
   --aus: #e2d6c0;
   --aus-text: #9a8a76;
