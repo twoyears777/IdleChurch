@@ -7,7 +7,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.23.0
-- noch keine
+- **Prestige-Zeiten tracken** (Wunsch Lukas, 01.12.2026, fürs Balancing): pro Prestige Echtzeit + aktive Spielzeit seit letztem Prestige (+ Prestige-Nr., Version, Datum) messen (`js/logik/`), an Supabase „manna“ schicken (neue Tabelle `idlechurch_prestige_zeiten`, nur per RPC wie Rangliste). Alle Spieler, ohne Spitzname „anonym“. Kein Hinweis im Spiel (Entscheidung Lukas). Auswertung: Balancing-Chat holt Daten ins Sheet „Idle Church – Prestige-Zeiten“ (Name · Prestige-Nr. · Echtzeit · aktive Zeit · Version · Datum). Rückwirkend gibt es keine Daten.
 
 ## Aus 0.22.0 offen / auf dem Gerät prüfen
 - Neue-Karte-Animation bei Quest-Truhe, Korb, Prestige, Daniel/Abraham nur eingebaut, im Browser nur mit Silbertruhe getestet.
