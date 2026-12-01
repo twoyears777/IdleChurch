@@ -23,6 +23,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Symbol: Spenden (ab 0.11.0-2) | `ui/spenden.webp` ✅ | 512 × 512, WebP mit Transparenz (Münze mit Kreuz, Canva; ab 0.18.1 im Stil des Tempo-Knopfs: flaches Gold, dicke dunkelbraune Kontur); fehlt die Datei, erscheint 🪙 |
 | Symbol: Pass „Die gute Rase“ (ab 0.23.0) | `ui/pass.webp` ✅ | 256 × 256, WebP mit Transparenz (Ticket mit Schleife, Canva, Menü-Icon-Stil); fehlt die Datei, erscheint 🎟️ |
 | Banner Pass-Titel (ab 0.23.0) | `ui/pass-banner.webp` ✅ | 720 × 313, WebP mit Transparenz (leeres Band, Titel als Schrift darüber, Canva) |
+| Pass-Belohnungsbahn (ab 0.26.0) | `ui/pass-feld.webp` ✅, `ui/pass-raute.webp` ✅, `ui/pass-schloss.webp` ✅, `ui/pass-haken.webp` ✅ | Feld 468 × 640, Raute 256 × 276, Schloss/Haken ≈ 256 hoch, WebP mit Transparenz (Canva, Menü-Icon-Stil); fehlt Feld/Raute, zeichnet CSS sie, sonst 🔒/✅ |
 | Symbol: Feedback (ab 0.23.0) | `ui/feedback.webp` ✅ | 256 × 256, WebP mit Transparenz (Sprechblase mit Stift, Canva, Menü-Icon-Stil); fehlt die Datei, erscheint 💬 |
 | Symbol: Prestige (ab 0.11.0-2) | `ui/prestige.webp` ✅ | 512 × 512, WebP mit Transparenz (Krone mit Kreuz, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint 🕊️ |
 | Fortschrittsbalken (ab 0.22.0) | `ui/fortschritt-balken.webp` ✅ | 640 × 101, WebP mit Transparenz (leerer Holzrahmen mit Stern, Canva; Füllung per CSS); fehlt die Datei, zeichnet CSS den Balken |
