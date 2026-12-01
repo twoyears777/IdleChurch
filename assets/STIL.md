@@ -37,7 +37,7 @@ Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil g
 - Maße und Dateinamen stehen in `assets/LIES-MICH.md`.
 
 ## 3. Menü-Symbole (ab 0.14.0, Lukas: „im Stil der Menüs“)
-Für die untere Leiste (`ui/leiste-*.webp`, 192 × 192; ersetzen seit 0.14.0 Lukas' Bleistift-Skizzen), den Rangliste-Knopf (`ui/rangliste.webp`) und kleine Spiel-Symbole (`ui/uhr.webp`, `ui/karte.webp`, `ui/level.webp`, `ui/zuruecksetzen.webp`, je 256 × 256). Ab 0.18.1 auch die Spenden-Münze (`ui/spenden.webp`, 512 × 512, Wunsch Lukas: wie der Tempo-Knopf). Ab 0.19.0 die Quest-Symbole (`ui/quest-stufen.webp`, `quest-charakterLevel.webp`, `quest-ministryLevel.webp`, `quest-truhen.webp`, `quest-karren.webp`, je 256 × 256, ein Canva-Bogen mit Tempo-Knopf und Münze als Stilreferenz). Segen und Prestige bleiben Aquarell.
+Für die untere Leiste (`ui/leiste-*.webp`, 192 × 192; ersetzen seit 0.14.0 Lukas' Bleistift-Skizzen), den Rangliste-Knopf (`ui/rangliste.webp`) und kleine Spiel-Symbole (`ui/uhr.webp`, `ui/karte.webp`, `ui/level.webp`, `ui/zuruecksetzen.webp`, je 256 × 256). Ab 0.20.0 auch Segen-Tropfen, Prestige-Krone und Tempo-Uhr; ab 0.18.1 auch die Spenden-Münze (`ui/spenden.webp`, 512 × 512, Wunsch Lukas: wie der Tempo-Knopf). Ab 0.19.0 die Quest-Symbole (`ui/quest-stufen.webp`, `quest-charakterLevel.webp`, `quest-ministryLevel.webp`, `quest-truhen.webp`, `quest-karren.webp`, je 256 × 256, ein Canva-Bogen mit Tempo-Knopf und Münze als Stilreferenz). Segen und Prestige bleiben Aquarell.
 - Dicke Mobile-Game-UI-Icons: flache kräftige Farben, höchstens ein heller Glanzpunkt, sehr dicke dunkelbraune Kontur `#3a2314`, keine Verläufe, keine Schatten, kein Text.
 - Farben wie im Shop: Holz-Ocker `#e6a44e`, Gold `#ffd24a`, Mint `#5fd1a0`, Silberblau `#8fb3d9`, gedämpftes Rot, Creme.
 - Quelle: ein Canva-Bogen mit allen 9 (Bild `MAHcSjmN_9Y`, Raster 3 × 3 auf Weiß), freigestellt.
@@ -60,7 +60,7 @@ Ab 0.11.0 für alle Fenster, nach und nach auch für Bedienelemente auf der Spie
 - Noch im alten Papier-Stil (Lukas fragen, ob angleichen): Kauf-Knöpfe am Ministry, Toasts/Hinweise, Level-Schild über Figuren.
 
 ## 5. Seltenheitsstufen (Planung, Lukas 29.11.2026)
-Gewöhnlich · Selten (blau `#4a6fd6`, silberblaues Holo) · Sehr Selten (violett `#8a4fd6`, Regenbogen-Holo) · Ultra Selten (0.20.0 geplant, Design offen) · Episch · Legendär · Rainbow. Seltenheit **nicht** über den Rahmen (der zeigt das Karten-Level: Bronze, Silber, Gold, Smaragd, Amethyst, ab ca. Lv. 50 animierter Regenbogen), sondern über Kartenfarbe, Full-Art, Holo.
+Gewöhnlich · Selten (blau `#4a6fd6`, silberblaues Holo) · Sehr Selten (violett `#8a4fd6`, Regenbogen-Holo) · Ultra Selten (ab 0.20.0: Lava – orange/rot glühend, leicht animiert, noch steigerbar; Hintergrund `karten/hintergrund-ultraSelten.webp`, Rahmen vorläufig per CSS) · Episch · Legendär · Rainbow. Seltenheit **nicht** über den Rahmen (der zeigt das Karten-Level: Bronze, Silber, Gold, Smaragd, Amethyst, ab ca. Lv. 50 animierter Regenbogen), sondern über Kartenfarbe, Full-Art, Holo.
 
 ## 6. Werte auf den Karten (feste Regel, Lukas 29.11.2026)
 Immer als Tabelle (`.tcg-tabelle`/`.tt-zeile`: Bezeichnung links Nunito, Wert rechts Lilita, gestrichelte Trennlinien, kein Gitter); jede Karte einer Art mit denselben Zeilen. Ministry-Karten genau 4 Zeilen: Spenden pro Durchlauf · Aktuelle Geschwindigkeit · Aktuelle Spenden pro Sekunde · Bonus durch Kartenlevel (nicht im Durchlauf: „–“, Annahme Claude).
