@@ -58,6 +58,24 @@ function grasAmWeg(container) {
   gruppe.innerHTML = html;
 }
 
+// Ausschlag der Weg-Serpentine (ab 0.26.0): Scheitel mittig in der freien Lücke neben den Kauf-Knöpfen eines Blocks –
+// rechts begrenzt vom Ring des Blocks darunter (wenn der auf gleicher Höhe steht) oder vom Bildrand.
+function wegSchwung(breite, platz) {
+  const kaufEnde = breite * M.randAbstand + M.halbeBreite + M.kaufBreite / 2;
+  const grenze = platz < M.knopfReiheUnten ? breite - M.reiheRand - M.ringReiheBreite : breite - M.wegBreite / 2 - 4;
+  return Math.max(M.wegSchwungMin, (kaufEnde + grenze) / 2 - breite / 2);
+}
+
+// liegt das Rechteck (x1–x2, y1–y2) auf dem Weg? (wegX = Mitte des Wegs je Höhe)
+function aufWeg(wegX, x1, x2, y1, y2) {
+  const halb = M.wegBreite / 2;
+  for (let y = y1; y <= y2; y += 6) {
+    const x = wegX(y);
+    if (x + halb > x1 && x - halb < x2) return true;
+  }
+  return false;
+}
+
 // optionen (ab 0.24.0, Event-Lauf): { marktplatz: false, bereichBauen(bereich, breite, hoehe), ohneBlumen, ohneTiere,
 //  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel } – ohne optionen alles wie bisher.
 export function weltBauen(container, welt, ministries, aktionen, optionen = {}) {
@@ -79,26 +97,33 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     return { m, links, x, y };
   });
 
-  // Weg (ab 0.20.0 kurviger, Wunsch Lukas): läuft neben jedem Gebäude hinter der Charakter-Figur vorbei und wechselt
-  // zwischen zwei Blöcken die Seite – durch die Lücke zwischen Ring/Ertrag des unteren und den Kauf-Knöpfen des oberen Blocks.
+  // Weg (ab 0.26.0 gleichmäßige Serpentine, Wunsch Lukas): schlängelt sich als Sinus symmetrisch um die Bildmitte,
+  // eine Welle pro zwei Blöcke. Scheitel jeweils auf Höhe der Kauf-Knöpfe, auf der Seite gegenüber dem Gebäude;
+  // dazwischen kreuzt er die Mitte neben dem Gebäude (hinter der Charakter-Figur).
   const wegRand = M.wegBreite / 2 + 4;
   const imBild = (x) => Math.min(breite - wegRand, Math.max(wegRand, x));
-  const wegPunkte = [];
-  const karrenPunkte = []; // ab 0.15.0: Stelle für den Bibel-Karren pro Ministry (Weg neben dem Gebäude)
-  punkte.forEach((p, i) => {
-    const seite = { x: imBild(p.x + (p.links ? M.wegSeite : -M.wegSeite)), y: p.y + M.wegSeiteHoehe };
-    if (i === 0) wegPunkte.push({ x: seite.x, y: hoehe + M.wegStartUnter });
-    wegPunkte.push(seite);
-    karrenPunkte.push({ x: seite.x, y: seite.y + M.karrenVersatz }); // auf dem Weg neben dem Gebäude, auf Höhe des Sockels
-    const oben = punkte[i + 1];
-    if (!oben) return;
-    // Lücke: Ring + Ertrag des unteren Blocks stehen am Bildschirmrand, die Kauf-Knöpfe des oberen Blocks mittig darüber
-    const ringEnde = p.links ? M.reiheRand + M.ringReiheBreite : breite - M.reiheRand - M.ringReiheBreite;
-    const kaufAnfang = p.links ? oben.x - M.kaufBreite / 2 : oben.x + M.kaufBreite / 2;
-    wegPunkte.push({ x: imBild((ringEnde + kaufAnfang) / 2), y: p.y + M.wegKreuzungHoehe });
+  const mitte = breite / 2;
+  const schwung = Math.min(mitte - wegRand, wegSchwung(breite, platz));
+  const y0 = punkte.length ? punkte[0].y + M.wegScheitel : hoehe; // Scheitel rechts neben dem untersten (linken) Block
+  const sinus = (y) => mitte + schwung * Math.cos(Math.PI * (y - y0) / platz);
+  // unten läuft der Weg in den Marktplatz/Event-Bereich aus, an der gewohnten Stelle (Deko dort ist darauf abgestimmt)
+  const auslaufX = punkte.length ? imBild(punkte[0].x + M.wegSeite) : mitte;
+  const auslaufY = hoehe - unten;
+  const blendAb = y0 - platz / 2; // ab der letzten Kreuzung der Mitte weich in den Auslauf übergehen
+  const wegX = (y) => {
+    if (y <= blendAb) return sinus(y);
+    if (y >= auslaufY) return auslaufX;
+    const t = (y - blendAb) / (auslaufY - blendAb), s = t * t * (3 - 2 * t);
+    return sinus(y) + (auslaufX - sinus(y)) * s;
+  };
+  const wegPunkte = [{ x: auslaufX, y: hoehe + M.wegStartUnter }];
+  const schritt = platz / M.wegPunkteProBlock;
+  for (let y = auslaufY; y > -M.wegStartUnter - schritt; y -= schritt) wegPunkte.push({ x: wegX(y), y });
+  // ab 0.15.0: Stelle für den Bibel-Karren pro Ministry – auf dem Weg, auf Höhe des Gebäude-Sockels
+  const karrenPunkte = punkte.map((p) => {
+    const y = p.y + M.wegSeiteHoehe + M.karrenVersatz;
+    return { x: wegX(y), y };
   });
-  const letzter = wegPunkte[wegPunkte.length - 1];
-  wegPunkte.push({ x: letzter.x, y: letzter.y - M.wegBogenOben }, { x: breite / 2, y: -M.wegStartUnter });
   // weiche Kurve durch alle Punkte (Catmull-Rom als kubische Bézier-Stücke)
   const pfad = [`M ${wegPunkte[0].x} ${wegPunkte[0].y}`];
   for (let i = 0; i < wegPunkte.length - 1; i++) {
@@ -117,6 +142,10 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     // ab 0.24.0 (Event-Lauf): keine Deko, die in den Event-Bereich unten ragt (sonst steht z. B. der Weihnachtsbaum vor einem Baum)
     if (optionen.marktplatz === false && oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) continue;
     if (oben > hoehe) continue;
+    // ab 0.26.0: keine Deko auf dem Weg – geprüft wird der untere Teil des Bilds (Stamm/Fuß), Bildränder sind meist leer
+    const links = k.seite === 'rechts' ? breite - k.rand - k.breite : k.rand;
+    const innen = k.breite * M.dekoRandLeer;
+    if (aufWeg(wegX, links + innen, links + k.breite - innen, oben + k.breite * M.dekoFussAb, oben + k.breite * M.dekoFussBis)) continue;
     const d = el('span', 'deko', bild(ASSETS.deko(k.bild), ''));
     d.style.top = oben + 'px';
     d.style.width = k.breite + 'px';

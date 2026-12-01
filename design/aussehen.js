@@ -113,7 +113,7 @@ export const SELTENHEIT_AUSSEHEN = {
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
-  charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten'], // ultraSelten ab 0.20.0, vorerst mit Ersatz-Rahmen (ASSETS.kartenRahmenVorlaeufig)
+  charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten'], // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0
   ministry: ['gewoehnlich', 'selten'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens)
 };
 export function kartenRahmen(art, stufe) {
@@ -251,6 +251,10 @@ export const SYMBOLE = {
   feedback: bild(ASSETS.symbole.feedback, '💬', 'symbol-feedback'), // ab 0.23.0: Feedback-Button
   pass: bild(ASSETS.symbole.pass, '🎟️', 'symbol-pass'), // ab 0.23.0: Pass „Die gute Rase“
   passBanner: bild(ASSETS.passBanner, '', 'pass-banner-bild'), // ab 0.23.0: Banner hinter dem Pass-Titel
+  passFeld: bild(ASSETS.passFeld, '', 'pass-feld-bild'), // ab 0.26.0: Rahmen eines Belohnungsfelds im Pass
+  passRaute: bild(ASSETS.passRaute, '', 'pass-raute-bild'), // ab 0.26.0: Raute mit der Stufen-Nummer auf der Pass-Schiene
+  passSchloss: bild(ASSETS.passSchloss, '🔒', 'pass-schloss-bild'), // ab 0.26.0: Stufe noch nicht erreicht
+  passHaken: bild(ASSETS.passHaken, '✅', 'pass-haken-bild'), // ab 0.26.0: Stufe abgeholt
   karten: bild(ASSETS.leiste.karten, '🃏'),
   // ab 0.21.0: zwei Knöpfe statt „Karten“; fehlt das eigene Bild, kommt erst leiste-karten.webp, dann das Emoji
   ministries: bild(ASSETS.leiste.ministries, bild(ASSETS.leiste.karten, '🃏')),
@@ -301,6 +305,9 @@ export const ANIMATION = {
 
 // Aufteilung der Karte (in px)
 export const KARTE_MASSE = {
+  dekoRandLeer: 0.12,  // ab 0.26.0: so viel der Deko-Breite ist links/rechts meist leer (Prüfung „Deko auf dem Weg“)
+  dekoFussAb: 0.6,     // ab 0.26.0: Stamm/Fuß des Deko-Bilds (von–bis als Anteil der Breite, gemessen von oben) darf nicht auf dem Weg stehen
+  dekoFussBis: 1.1,
   dekoHoeheFaktor: 1.4, // ab 0.24.0: Deko-Bild ist höchstens so viel höher als breit (Event-Lauf: Deko nicht im Bereich unten)
   platzProMinistry: 200,  // senkrechter Abstand der Ministries (0.7.0: von 330 enger zusammen; ab 0.20.0 von 270, damit 3–4 sichtbar sind – Wunsch Lukas)
   obenFrei: 150,
@@ -329,11 +336,14 @@ export const KARTE_MASSE = {
   reiheRand: 8,           // Ring + Ertrag stehen zum Bildschirmrand hin, so weit vom Rand (px) – lässt in der Mitte Platz für den Weg
   ringReiheBreite: 130,   // ungefähre Breite von Ring + Ertrag (px), für die Lücke, durch die der Weg läuft
   kaufBreite: 200,        // ungefähre Breite der drei Kauf-Knöpfe (px)
-  wegSeite: 126,          // Weg neben dem Gebäude: so weit von der Block-Mitte (px), hinter der Charakter-Figur
-  wegSeiteHoehe: 100,     // Höhe dieses Wegpunkts unter der Block-Oberkante (px), etwa Mitte Gebäude
-  wegKreuzungHoehe: 24,   // Weg wechselt die Seite so weit unter der Oberkante des unteren Blocks (zwischen Ring und Knöpfen darüber)
+  wegSeite: 126,          // unterer Auslauf des Wegs (Marktplatz/Event-Bereich): so weit rechts von der Mitte des untersten Blocks (px)
+  wegSeiteHoehe: 100,     // Bibel-Karren: Bezugshöhe unter der Block-Oberkante (px), dazu karrenVersatz
   wegStartUnter: 20,      // Weg beginnt so weit unter dem unteren Rand
-  wegBogenOben: 120,      // Bogen des Wegs über dem obersten Gebäude
+  // ab 0.26.0 (Wunsch Lukas): Weg als gleichmäßige, symmetrische Serpentine (Sinus um die Bildmitte, welt.js → wegSchwung)
+  wegScheitel: 180,       // Scheitel der Kurve so weit unter der Block-Oberkante (Höhe der Kauf-Knöpfe), gegenüber dem Gebäude
+  wegSchwungMin: 44,      // kleinster Ausschlag nach links/rechts (px)
+  knopfReiheUnten: 220,   // Unterkante der Kauf-Knöpfe unter der Block-Oberkante (px): steht der Ring darunter höher, begrenzt er den Ausschlag
+  wegPunkteProBlock: 8,   // Stützpunkte der Kurve pro Block
   grasStart: 40,          // erstes Grasbüschel nach so vielen px Weg, letztes so weit vor dem Ende: grasEnde
   grasEnde: 20,
   falterUntenFrei: 60,    // Schmetterlinge nicht tiefer als so weit über dem unteren Rand

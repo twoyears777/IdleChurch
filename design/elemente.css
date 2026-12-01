@@ -2016,7 +2016,7 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .pass-stufe[data-status="abgeholt"] .pass-belohnung-bild, .pass-stufe[data-status="abgeholt"] .pass-belohnung-text { opacity: .55; }
 @keyframes pass-bereit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .pass-belohnung-bild {
-  flex: none; width: 62%; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; font-size: 34px;
+  flex: none; width: 76%; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; font-size: 40px;
   border-radius: 12px;
 }
 .pass-stufe[data-seltenheit] .pass-belohnung-bild { border: 3px solid var(--menue-kontur); background: radial-gradient(circle at 50% 42%, var(--weiss) 0 38%, var(--menue-holz-hell) 80%); }
