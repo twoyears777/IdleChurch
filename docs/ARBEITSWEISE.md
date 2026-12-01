@@ -7,7 +7,7 @@ Claude Code braucht Zugriff auf Google Drive/Docs/Sheets, Canva und Supabase (cl
 
 ## Links und IDs
 - **Repo:** `twoyears777/IdleChurch`, Live über GitHub Pages aus `main`.
-- **Sammel-Sheet** „Idle Church – Neue Charaktere“ (`1Qe9nmkmnTBx7goLuDkmJPS84gxT4Pf8hWLMLnrXe6sI`), Ablauf: `docs/START-ABLAUF.md`.
+- **Sammel-Sheet** „Idle Church – Planung“ (bis 01.12.2026 „Neue Charaktere“) (`1Qe9nmkmnTBx7goLuDkmJPS84gxT4Pf8hWLMLnrXe6sI`), Ablauf: `docs/START-ABLAUF.md`.
 - **Release-Pläne:** Drive-Ordner „Idle Church – Release-Pläne“ (`1tpOmORuJmDfsZIDMwLzSmf9s9Fg67fU2`), ein Google Doc pro Version „Idle Church – Release-Plan X.Y.Z“. 0.20.0: `15BMLtzuoARh0TDz2maWp_KazAwYWATziLSdTo5MSFIA`. Letzte: 0.19.0 `1PQkRrB_h4-2KAW0EIva3fwdEjpjD4PBNK5FyQEqsrnY`, 0.19.1 `1IBZ1myYnsvjTyxXbXgYPaW70VnElxkN8dOdRFIp8zE4`, 0.19.2 `1dyCEvdN2Ze09wN5VZz8gRvHM2KBA7WolgBxz_VY3-VA`, 0.19.3 `1k5I_ZFi0tBEkIQDAsSsjYzZMe1AG6zqie7z36XZ8XdU`, 0.19.4 `1oaJDBfhgPoZBHcyKZ-nbmJ8JXUZ9Q1BpSKRO69XbZqg`. Doppeltes leeres Doc „Release-Plan 0.11.0“ (`1hUvEfTmMYA4tKAHnY79Co-zB8U-zSX3IgCuzsPkQ8ug`) nicht benutzen. Vor dem Anlegen eines neuen Docs im Ordner suchen, ob es schon existiert.
 - **Karten-Doc** „Idle Church – Karten“ (`1I_OAZRY7wuqRqUpk0ACJi5TIQY31cVzEEYYSfkVMIT4`), selber Ordner.
 - **Studio-Release-Log** „twoyears Studio“ (`1Nbq1cxtLI1tYiNHKZjJG455G9TZY9ozyf4l0KbQhseU`), alle Projekte, nach Kalenderwoche.

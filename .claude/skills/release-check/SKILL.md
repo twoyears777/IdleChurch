@@ -1,6 +1,6 @@
 ---
 name: release-check
-description: Idle Church Bestandsaufnahme + Haken „Alles bauen“/„Release“ im Sammel-Sheet. Auslöser: Lukas schreibt „Release-Check“.
+description: Idle Church Bestandsaufnahme im Sheet „Idle Church – Planung“ + Haken „Alles bauen“/„Release“ im Sammel-Sheet. Auslöser: Lukas schreibt „Release-Check“.
 ---
 
 # Release-Check
@@ -35,10 +35,10 @@ Eine Zeile: Live-Version / nächste Version, Anzahl klar / Rückfragen, ob sich 
 
 ## 6. Haken oben im Update-Auftrag
 F1/F2 zeigen per Formel „Noch zu tun: …“ (was Lukas tun muss) oder „✓ Bereit …“.
-- **E1 „Alles bauen“** angehakt und F1 beginnt mit „✓“ (keine Zeile in beiden Tabs auf `Neu`/leer/`Rückfrage offen`; `Gebaut` und `Verschoben` zählen nicht): Plan kurz nennen und direkt bauen (Ablauf CLAUDE.md, Zweig `vX.Y.Z`, `npm test`, `version.json`). Gebaute Zeilen → `Gebaut`. Haken danach auf FALSE.
+- **E1 „Alles bauen“** angehakt und F1 beginnt mit „✓“ (keine Zeile in beiden Tabs auf `Neu`/leer/`Rückfrage offen`; `Gebaut` und `Verschoben` zählen nicht): zuerst grobe Prognose als Uhrzeit (deutsche Zeit) in **G1** schreiben („Fertig gebaut ca. HH:MM (Prognose Claude)“), Plan kurz nennen und direkt bauen (Ablauf CLAUDE.md, Zweig `vX.Y.Z`, `npm test`, `version.json`). Gebaute Zeilen → `Gebaut`. Haken danach auf FALSE.
 - **E2 „Release“** angehakt und F2 beginnt mit „✓“ (alle Zeilen außer `Verschoben` auf `Gebaut`): Release wie bei „live“ (docs/ARBEITSWEISE.md, Schritt 6 ff.). Haken danach auf FALSE.
 - Haken gesetzt, Bedingung nicht erfüllt: nichts bauen/releasen, Lukas sagen, was fehlt.
-- Hotfix-Zeilen weiter wie in `docs/START-ABLAUF.md`.
+- **Hotfix-Haken (Spalte B):** immer zuerst, unabhängig von E1/E2. Fehlt Info → Rückfrage, sonst ohne weiteres Go: Zweig `vX.Y.(Z+1)` von `main` (z. B. 0.19.5), bauen, `npm test`, `version.json`, direkt live (Fast-Forward auf `main`), Zeile nach „Erledigt“ (Spalte Hotfix = Ja). Danach `main` in den laufenden Update-Zweig mergen (nie rebase).
 
 ## 7. Chat
 Nur 3 Zeilen: geprüft / klar zum Bauen / Rückfragen (bzw. was gebaut oder released wurde). Dann warten.

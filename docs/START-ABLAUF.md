@@ -1,6 +1,6 @@
 # Idle Church – Ablauf mit „start“
 
-Lukas sammelt alle Wünsche, neuen Charaktere und Änderungen im Google Sheet „Idle Church – Neue Charaktere“ (Ordner „Idle Church – Release-Pläne“, ID `1Qe9nmkmnTBx7goLuDkmJPS84gxT4Pf8hWLMLnrXe6sI`). Im Chat schreibt er nur **„start“**. Claude beobachtet das Sheet nicht laufend.
+Lukas sammelt alle Wünsche, neuen Charaktere und Änderungen im Google Sheet „Idle Church – Planung“ (bis 01.12.2026 „Neue Charaktere“) (Ordner „Idle Church – Release-Pläne“, ID `1Qe9nmkmnTBx7goLuDkmJPS84gxT4Pf8hWLMLnrXe6sI`). Im Chat schreibt er nur **„start“**. Claude beobachtet das Sheet nicht laufend.
 
 ## Tabs
 - **Charaktere** (sheetId 0): A Name, B Seltenheit, C Steht bei, D Wirkung Lv. 1, E Steigerung, F Herkunft, G Bildidee, H Version, I Status, J Notizen, K Rückfrage von Claude, L Antwort Lukas. Charaktere stehen NICHT zusätzlich im Update-Auftrag.
