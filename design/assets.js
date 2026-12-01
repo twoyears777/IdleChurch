@@ -246,7 +246,7 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   rest.push(...Object.values(ASSETS.markt), ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
   // ab 0.27.0: Szenen-Bilder (Brot-Szene, Passanten)
   const S = ASSETS.szenen;
-  rest.push(S.koerbe, S.baeckerKoerper, S.baeckerArm, S.taubeSitzt, S.taubeFliegt, ...['auflauf', 'kaffee', 'stuehle'].map(S.passant));
+  rest.push(S.koerbe, S.baeckerKoerper, S.baeckerArm, S.taubeSitzt, S.taubeFliegt, ...['auflauf', 'kaffee', 'stuehle', 'gitarre', 'kinderwagen', 'ballons', 'hausmeister', 'rollator', 'pfarrer'].map(S.passant));
   const erste = [...new Set(vorrang)];
   return { vorrang: erste, rest: [...new Set(rest)].filter((p) => !erste.includes(p)) };
 }

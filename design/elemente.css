@@ -2384,7 +2384,14 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
   offset-anchor: 50% 100%; offset-rotate: 0deg; animation: passant-laufen var(--lauf) linear forwards; }
 .passant-figur { position: absolute; inset: 0; transform-origin: 50% 100%; animation: passant-wippen var(--wippen) ease-in-out infinite alternate; }
 .passant-figur img.asset, .passant-figur svg { width: 100%; height: 100%; display: block; }
-@keyframes passant-laufen { 0% { offset-distance: 0%; opacity: 0; } 5% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+/* ab 0.29.0: Strecke = ganze Karte, darum kürzeres Ein-/Ausblenden (Anteil der Laufzeit) */
+@keyframes passant-laufen { 0% { offset-distance: 0%; opacity: 0; } 1.5% { opacity: 1; } 98.5% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+/* Pfarrer (ab 0.29.0): antippbar (+Segen), größere Tippfläche; danach ein kleiner Freudensprung, nicht mehr antippbar */
+.passant-pfarrer { pointer-events: auto; cursor: pointer; }
+.passant-pfarrer::before { content: ''; position: absolute; inset: -30% -40% -10%; }
+.passant-pfarrer.gesegnet { pointer-events: none; }
+.passant-pfarrer.gesegnet .passant-figur { animation: passant-wippen var(--wippen) ease-in-out infinite alternate, pfarrer-freude 0.7s ease-out 1; }
+@keyframes pfarrer-freude { 0%, 100% { translate: 0 0; } 40% { translate: 0 -35%; } 70% { translate: 0 -10%; } }
 @keyframes passant-wippen { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6%) rotate(3deg); } }
 
 @media (prefers-reduced-motion: reduce) {

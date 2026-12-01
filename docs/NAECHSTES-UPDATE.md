@@ -8,6 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.29.0
+- **Passanten + Pfarrer** (Lukas, 01.12.2026, gebaut 0.29.0-1): Passanten laufen vom obersten Kartenrand bis ganz unten, 5 neue Passanten (Gitarre, Kinderwagen, Ballons, Hausmeister, Rollator; Vorschläge Claude) + Pfarrer. Pfarrer alle 5 min, Antippen = 10 Segen, danach 10 min Pause. Canva Export-Design Seiten 85–87. Nur in Chromium geprüft.
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
 - **Prestige-Tempo** (Balancing-Chat; aus 0.27.0/0.28.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.

@@ -15,6 +15,7 @@ import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
+import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarrer.js'; // ab 0.29.0
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
 import { kartenSumme } from './logik/karten.js';
@@ -236,6 +237,14 @@ const aktionen = {
     const segen = karrenEinsammeln(zustand, Date.now());
     if (segen > 0) questZaehlen(zustand, 'karren');
     if (segen > 0) { karrenAbfahren(von); segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+  },
+  // Pfarrer auf der Straße (ab 0.29.0): die Ansicht fragt, ob er losgehen darf, meldet den Start und das Antippen
+  pfarrerFaellig() { return pfarrerFaellig(zustand, Date.now()); },
+  pfarrerLos() { pfarrerLosgehen(zustand, Date.now()); sichern(); },
+  pfarrerAntippen(von) {
+    const segen = pfarrerAntippen(zustand, Date.now());
+    if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+    return segen;
   },
   // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
   // Wird dabei eine Karte neu freigeschaltet, erscheint sie groß in der Mitte (ab 0.22.0; vorher Hinweis oben).

@@ -69,34 +69,64 @@ function brotSpielen(markt) {
 }
 
 // ---------- Passanten auf dem Weg ----------
-// Ab und zu läuft eine Person ein Stück den Weg hinunter Richtung Marktplatz – nur im sichtbaren Bereich, höchstens
-// eine gleichzeitig. Die Strecke folgt der Wegkurve (CSS offset-path); ohne diese Fähigkeit gibt es keine Passanten.
+// Ab und zu läuft eine Person die ganze Straße hinunter, vom oberen Kartenrand bis ganz unten (ab 0.29.0, Wunsch
+// Lukas; vorher nur ein Stück im sichtbaren Bereich), mehrere gleichzeitig. Dazu der Pfarrer: Wann er losgehen darf
+// und was das Antippen bringt, entscheidet die Logik (aktionen.pfarrerFaellig/pfarrerLos/pfarrerAntippen aus main.js);
+// ohne diese Aktionen (z. B. Event-Lauf) kommt kein Pfarrer. Die Strecke folgt der Wegkurve (CSS offset-path);
+// ohne diese Fähigkeit gibt es keine Passanten.
 let passantZeitgeber = null;
-export function passantenPlanen(welt, ebene, wegX, endeY, aus = false) {
+let pfarrerZeitgeber = null;
+export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen = null, vorn = ebene) {
   clearTimeout(passantZeitgeber);
+  clearTimeout(pfarrerZeitgeber);
   if (aus || bewegungAus() || !globalThis.CSS?.supports?.('offset-path', "path('M 0 0 L 1 1')")) return;
   const P = PASSANTEN;
-  passantZeitgeber = setTimeout(() => {
-    if (!ebene.isConnected) return;
-    if (!document.hidden && !ebene.querySelector('.passant')) passantLosschicken(welt, ebene, wegX, endeY);
-    passantenPlanen(welt, ebene, wegX, endeY);
-  }, zufall(P.abstandMinSek, P.abstandMaxSek) * 1000);
+  const naechster = () => {
+    passantZeitgeber = setTimeout(() => {
+      if (!ebene.isConnected) return;
+      if (!document.hidden && ebene.querySelectorAll('.passant:not(.passant-pfarrer)').length < P.maxGleichzeitig) {
+        passantLosschicken(ebene, wegX, endeY, P.arten[Math.floor(Math.random() * P.arten.length)].id);
+      }
+      naechster();
+    }, zufall(P.abstandMinSek, P.abstandMaxSek) * 1000);
+  };
+  naechster();
+  if (!aktionen?.pfarrerFaellig) return;
+  const pfarrerPruefen = () => {
+    pfarrerZeitgeber = setTimeout(() => {
+      if (!vorn.isConnected) return;
+      if (!document.hidden && !vorn.querySelector('.passant-pfarrer') && aktionen.pfarrerFaellig()) {
+        const p = passantLosschicken(vorn, wegX, endeY, P.pfarrer);
+        if (p) {
+          aktionen.pfarrerLos();
+          p.classList.add('passant-pfarrer');
+          p.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (p.classList.contains('gesegnet')) return;
+            if (aktionen.pfarrerAntippen(p.querySelector('.passant-figur') || p) > 0) p.classList.add('gesegnet');
+          });
+        }
+      }
+      pfarrerPruefen();
+    }, P.pfarrerPruefenSek * 1000);
+  };
+  pfarrerPruefen();
 }
 
-function passantLosschicken(welt, ebene, wegX, endeY) {
+function passantLosschicken(ebene, wegX, endeY, id) {
   const P = PASSANTEN;
-  const start = welt.scrollTop + welt.clientHeight * P.startOben;
-  const ende = Math.min(start + welt.clientHeight * P.strecke, endeY);
-  if (ende - start < P.streckeMin) return;
+  const start = 0; // oberster Kartenrand (die Figur steht mit den Füßen auf der Linie, kommt also von oben herein)
+  const ende = endeY;
+  if (ende - start < P.schritt * 2) return null;
   const punkte = [];
   for (let y = start; y < ende; y += P.schritt) punkte.push(`${(wegX(y) + P.spur).toFixed(1)} ${y.toFixed(1)}`);
   punkte.push(`${(wegX(ende) + P.spur).toFixed(1)} ${ende.toFixed(1)}`);
-  const art = P.arten[Math.floor(Math.random() * P.arten.length)];
-  const p = el('div', 'passant', `<span class="passant-figur">${SZENEN_BILD.passant(art.id)}</span>`);
+  const p = el('div', 'passant', `<span class="passant-figur">${SZENEN_BILD.passant(id)}</span>`);
   p.style.offsetPath = `path('M ${punkte.join(' L ')}')`;
   p.style.setProperty('--lauf', ((ende - start) / P.tempo).toFixed(1) + 's');
   p.style.setProperty('--wippen', P.wippenSek + 's');
   p.style.setProperty('--passant-hoehe', String(P.hoehe));
   p.addEventListener('animationend', (e) => { if (e.target === p) p.remove(); });
   ebene.appendChild(p);
+  return p;
 }

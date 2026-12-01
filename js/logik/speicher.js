@@ -56,7 +56,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, tempoStart: 0, questNr: 0, evaStart: 0, zeiten: neueZeiten(true) };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, zeiten: neueZeiten(true) };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -76,6 +76,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.prestige = Math.floor(zahl(dauerhaft.prestige));
   dauerhaft.korbZuletzt = zahl(dauerhaft.korbZuletzt); // Kollekten-Korb (ab 0.8.0-2)
   dauerhaft.karrenZuletzt = zahl(dauerhaft.karrenZuletzt); // Bibel-Karren (ab 0.15.0)
+  dauerhaft.pfarrerNaechster = zahl(dauerhaft.pfarrerNaechster); // Pfarrer auf der Straße (ab 0.29.0); alte Spielstände = 0
+  dauerhaft.pfarrerUnterwegs = zahl(dauerhaft.pfarrerUnterwegs);
   dauerhaft.tempoStart = zahl(dauerhaft.tempoStart); // Tempo-Knopf (ab 0.17.0)
   dauerhaft.evaStart = zahl(dauerhaft.evaStart); // Evas Tempo zum Antippen (ab 0.21.0); alte Spielstände ohne Wert = 0
   dauerhaft.zeiten = zeitenPruefen(dauerhaft.zeiten); // Prestige-Zeiten (ab 0.23.0); alte Spielstände = unvollständig

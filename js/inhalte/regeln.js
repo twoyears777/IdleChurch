@@ -117,6 +117,13 @@ export const REGELN = {
   karrenAbstandSek: 3600,
   karrenSegen: 5, // ab 0.20.0 (Wunsch Lukas; vorher 2)
 
+  // Pfarrer auf der Straße (ab 0.29.0, Wunsch Lukas 01.12.2026): läuft alle pfarrerAbstandSek die Straße hinunter,
+  // Antippen bringt pfarrerSegen Segen, danach kommt er pfarrerPauseSek lang nicht.
+  pfarrerAbstandSek: 300,
+  pfarrerPauseSek: 600,
+  pfarrerSegen: 10,
+  pfarrerGangMaxSek: 900, // so lange nach dem Losgehen zählt ein Antippen höchstens (länger dauert kein Gang; Annahme Claude)
+
   // Tempo-Knopf (ab 0.17.0, Wunsch Lukas 29.11.2026): alle Ministries auf den Plätzen laufen
   // tempoDauerSek lang tempoFaktor-mal so schnell, danach tempoAbklingSek Abklingzeit.
   tempoFaktor: 3, // ab 0.20.0 (Wunsch Lukas; vorher 2)

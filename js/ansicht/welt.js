@@ -143,8 +143,12 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // ab 0.27.0 (Designupdate Teil 1): Passanten laufen auf dem Weg, in einer Ebene direkt über dem Weg (hinter den Gebäuden)
   const passanten = el('div', 'passanten');
   container.appendChild(passanten);
+  // ab 0.29.0: der Pfarrer läuft in einer eigenen Ebene ganz vorne (wird unten als Letztes angehängt), sonst liegen
+  // Gebäude-Blöcke über ihm und das Antippen kommt nicht an
+  const passantenVorn = el('div', 'passanten passanten-vorn');
   // ab 0.27.0-4: Passanten laufen auf der (freien) Straße durch den Marktplatz bis zum Wiesenstreifen darunter
-  if (!optionen.ohneTiere) passantenPlanen(welt, passanten, wegX, hoehe - M.untenFrei - MARKTPLATZ.abstandUnten / 2);
+  // ab 0.29.0: vom oberen Kartenrand bis ganz unten, dazu der Pfarrer (über die Aktionen aus main.js)
+  if (!optionen.ohneTiere) passantenPlanen(welt, passanten, wegX, hoehe - M.untenFrei - MARKTPLATZ.abstandUnten / 2, false, aktionen, passantenVorn);
   else passantenPlanen(welt, passanten, null, 0, true);
 
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
@@ -380,6 +384,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   ansichten.karrenPunkte = karrenPunkte;
   ansichten.karrenStelle = null;
   ansichten.optionen = optionen;
+  container.appendChild(passantenVorn); // ab 0.29.0: Pfarrer-Ebene über allem
 
   welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
   return ansichten;

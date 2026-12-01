@@ -84,24 +84,30 @@ const TAUBE_FLIEGT_ERSATZ = `<svg viewBox="0 0 40 30" aria-hidden="true">
 </svg>`;
 
 // ---------- Passanten auf dem Weg ----------
-// Gemeindeleute laufen ab und zu ein Stück den Weg hinunter, durch den Marktplatz (zum Betrachter hin, passend zur
-// Ansicht von vorne) und blenden unten aus. Jede Art hat einen kleinen Gag im Bild. Immer höchstens einer gleichzeitig.
+// Gemeindeleute laufen die ganze Straße hinunter, vom oberen Kartenrand bis ganz unten durch den Marktplatz
+// (ab 0.29.0, Wunsch Lukas; vorher nur ein Stück im sichtbaren Bereich). Jede Art hat einen kleinen Gag im Bild.
+// Ab 0.29.0 mehrere gleichzeitig und dazu der Pfarrer (Zeiten/Segen in js/inhalte/regeln.js, Logik js/logik/pfarrer.js).
 export const PASSANTEN = {
   abstandMinSek: 25,  // Pause zwischen zwei Passanten (zufällig zwischen min und max)
   abstandMaxSek: 45,
-  tempo: 18,          // px pro Sekunde
-  startOben: 0.22,    // Start so weit unter dem oberen Bildschirmrand (Anteil, unter den Quest-Panels)
-  strecke: 0.55,      // so viel der Bildschirmhöhe läuft ein Passant (höchstens)
-  streckeMin: 140,    // kürzer lohnt nicht (px)
+  maxGleichzeitig: 4, // ab 0.29.0: so viele Passanten höchstens zugleich auf der Straße (ohne Pfarrer; Vorschlag Claude)
+  tempo: 22,          // px pro Sekunde (ab 0.29.0, vorher 18 – die Strecke ist jetzt die ganze Karte; Vorschlag Claude)
   schritt: 16,        // Abstand der Punkte der Laufstrecke (px)
   spur: 8,            // px neben der Wegmitte (er geht leicht versetzt)
   hoehe: 0.8,         // Höhe als Anteil von --figur-hoehe (Nebenfiguren etwas kleiner als die Charaktere)
   wippenSek: 0.5,     // ein Schritt
+  pfarrerPruefenSek: 5, // so oft schaut die Ansicht, ob der Pfarrer losgehen darf
   arten: [
-    { id: 'auflauf' },  // Frau mit viel zu großer Auflaufform (Gemeindefest, Mitbring-Buffet)
-    { id: 'kaffee' },   // älterer Herr mit Thermoskanne und Stapel Becher (Kirchenkaffee)
-    { id: 'stuehle' },  // Jugendlicher mit einem Turm Klappstühle (Stuhlkreis)
+    { id: 'auflauf' },     // Frau mit viel zu großer Auflaufform (Gemeindefest, Mitbring-Buffet)
+    { id: 'kaffee' },      // älterer Herr mit Thermoskanne und Stapel Becher (Kirchenkaffee)
+    { id: 'stuehle' },     // Jugendlicher mit einem Turm Klappstühle (Stuhlkreis)
+    { id: 'gitarre' },     // ab 0.29.0: Lobpreis-Gitarrist mit viel zu vielen Notenständern
+    { id: 'kinderwagen' }, // ab 0.29.0: Mutter, im Kinderwagen liegen Gesangbücher statt Baby
+    { id: 'ballons' },     // ab 0.29.0: Mädchen, das mit seinen Luftballons fast abhebt (Kinderkirche)
+    { id: 'hausmeister' }, // ab 0.29.0: Hausmeister mit Leiter und genau einer Glühbirne
+    { id: 'rollator' },    // ab 0.29.0: Oma mit Streuselkuchen-Blech auf dem Rollator
   ],
+  pfarrer: 'pfarrer',     // ab 0.29.0: winkender Pfarrer mit Bibel und Coffee-to-go (antippbar)
 };
 
 const PASSANT_ERSATZ = {
