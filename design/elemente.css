@@ -58,6 +58,10 @@ button.waehrung:active { transform: translateY(2px); }
 
 /* Obere Reihe sitzt direkt über dem Gebäude und liegt vor dessen durchsichtigem Bildrand */
 .oben-reihe { position: relative; z-index: 2; display: flex; align-items: center; gap: 5px; height: var(--ring-groesse); margin-bottom: 2px; }
+/* ab 0.20.0 (Ministries enger, Wunsch Lukas): Ring + Ertrag rücken zum Bildschirmrand, damit der Weg zwischen ihnen
+   und den Kauf-Knöpfen des Blocks darüber durchpasst. --zum-rand setzt js/ansicht/welt.js. */
+.ministry.links .oben-reihe { left: calc(var(--zum-rand, 0px) * -1); }
+.ministry.rechts .oben-reihe { left: var(--zum-rand, 0px); }
 
 .ring {
   position: relative; width: var(--ring-groesse); height: var(--ring-groesse); border-radius: 50%;
@@ -94,7 +98,8 @@ button.waehrung:active { transform: translateY(2px); }
 
 /* --leer-oben: durchsichtiger Rand oben im Gebäudebild (Anteil der Breite, misst design/gebaeude.js beim Laden).
    Gebäude und Knöpfe bleiben an ihrem Platz, die obere Reihe rutscht um diesen Rand nach unten ans Dach. */
-.ministry { --leer-px: calc(var(--leer-oben, 0) * var(--gebaeude-breite)); }
+/* ab 0.20.0 höchstens 25 % der Breite: sonst rutscht der Ertrag bei flachen Gebäuden auf das Level-Schild der Gäste am Rand */
+.ministry { --leer-px: calc(min(var(--leer-oben, 0), .25) * var(--gebaeude-breite)); }
 .oben-reihe { margin-top: var(--leer-px); }
 .gebaeude-platz { position: relative; margin-top: calc(var(--leer-px) * -1); }
 .gebaeude { width: var(--gebaeude-breite); padding: 0; border: 0; background: none; display: block; }
@@ -131,11 +136,11 @@ button.waehrung:active { transform: translateY(2px); }
 }
 .ministry.gesperrt .stufe-zeile .s-stufe { text-shadow: none; }
 
-.kauf { margin-top: 5px; display: flex; gap: 5px; justify-content: center; }
+.kauf { margin-top: 5px; display: flex; gap: 4px; justify-content: center; } /* ab 0.20.0 etwas schmaler (vorher Abstand 5, Innenrand 8) */
 .kauf-knopf {
   border: var(--linie) solid var(--rand); border-radius: var(--rund);
   background: var(--akzent); box-shadow: var(--schatten);
-  font-weight: var(--gewicht); padding: 3px 8px; line-height: 1.1;
+  font-weight: var(--gewicht); padding: 3px 6px; line-height: 1.1;
   display: flex; flex-direction: column; align-items: center; min-width: 52px;
 }
 .kauf-knopf .k-oben { font-size: 15px; }

@@ -10,6 +10,9 @@
 //   3. npm run dateien
 // Beispiel: { bild: 'baum-rund.webp', seite: 'links', rand: 6, oben: 420, breite: 90 },
 // Ab 0.13.0-2: drei Bäume im Cartoon-Stil (ein Canva-Bogen), vereinzelt am Rand, abwechselnd links/rechts.
+// Ab 0.20.0 (Ministries enger, Wunsch Lukas): die Werte für „oben“ gelten für eine Welt dieser Höhe (7 Plätze à 270 px).
+// js/ansicht/welt.js staucht sie auf die tatsächliche Höhe, damit die Deko zwischen den Ministries bleibt.
+export const DEKO_WELTHOEHE = 2265;
 export const DEKO = [
   { bild: 'baum-2.webp', seite: 'links', rand: -14, oben: 60, breite: 90 },
   { bild: 'baum-1.webp', seite: 'rechts', rand: -8, oben: 380, breite: 70 },

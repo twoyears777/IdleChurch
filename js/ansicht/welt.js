@@ -6,7 +6,7 @@ import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
-import { DEKO } from '../../design/deko.js';
+import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
@@ -59,37 +59,56 @@ export function weltBauen(container, welt, ministries, aktionen) {
   const breite = container.clientWidth || 390;
   // Unten bleibt Platz für den Charakter-Bereich mit den seltenen Charakteren (ab 0.9.0-6)
   const unten = M.untenFrei + M.weganfangFrei;
-  const hoehe = Math.max(welt.clientHeight, ministries.length * M.platzProMinistry + M.obenFrei + unten);
+  // ab 0.20.0 enger (Wunsch Lukas); auf sehr schmalen Bildschirmen etwas mehr Abstand, sonst stoßen die Blöcke aneinander
+  const platz = breite < M.engUnter ? M.platzProMinistryEng : M.platzProMinistry;
+  const hoehe = Math.max(welt.clientHeight, ministries.length * platz + M.obenFrei + unten);
   container.innerHTML = '';
   container.style.height = hoehe + 'px';
 
   const punkte = ministries.map((m, i) => {
     const links = i % 2 === 0;
     const x = links ? breite * M.randAbstand + M.halbeBreite : breite * (1 - M.randAbstand) - M.halbeBreite;
-    const y = hoehe - unten - (i + 1) * M.platzProMinistry;
+    const y = hoehe - unten - (i + 1) * platz;
     return { m, links, x, y };
   });
 
-  // Weg: schlängelt sich zwischen den Gebäuden nach oben
-  let vorher = { x: breite / 2, y: hoehe + M.wegStartUnter };
-  const pfad = [`M ${vorher.x} ${vorher.y}`];
+  // Weg (ab 0.20.0 kurviger, Wunsch Lukas): läuft neben jedem Gebäude hinter der Charakter-Figur vorbei und wechselt
+  // zwischen zwei Blöcken die Seite – durch die Lücke zwischen Ring/Ertrag des unteren und den Kauf-Knöpfen des oberen Blocks.
+  const wegRand = M.wegBreite / 2 + 4;
+  const imBild = (x) => Math.min(breite - wegRand, Math.max(wegRand, x));
+  const wegPunkte = [];
   const karrenPunkte = []; // ab 0.15.0: Stelle für den Bibel-Karren pro Ministry (Weg neben dem Gebäude)
-  for (const p of punkte) {
-    const ziel = { x: breite * (p.links ? M.wegZielLinks : M.wegZielRechts), y: p.y + M.platzProMinistry * M.wegZielHoehe };
-    const mitteY = (vorher.y + ziel.y) / 2;
-    karrenPunkte.push({ x: ziel.x, y: ziel.y + M.karrenVersatz }); // auf dem Weg neben dem Gebäude, auf Höhe des Sockels
-    pfad.push(`C ${vorher.x} ${mitteY}, ${ziel.x} ${mitteY}, ${ziel.x} ${ziel.y}`);
-    vorher = ziel;
+  punkte.forEach((p, i) => {
+    const seite = { x: imBild(p.x + (p.links ? M.wegSeite : -M.wegSeite)), y: p.y + M.wegSeiteHoehe };
+    if (i === 0) wegPunkte.push({ x: seite.x, y: hoehe + M.wegStartUnter });
+    wegPunkte.push(seite);
+    karrenPunkte.push({ x: seite.x, y: seite.y + M.karrenVersatz }); // auf dem Weg neben dem Gebäude, auf Höhe des Sockels
+    const oben = punkte[i + 1];
+    if (!oben) return;
+    // Lücke: Ring + Ertrag des unteren Blocks stehen am Bildschirmrand, die Kauf-Knöpfe des oberen Blocks mittig darüber
+    const ringEnde = p.links ? M.reiheRand + M.ringReiheBreite : breite - M.reiheRand - M.ringReiheBreite;
+    const kaufAnfang = p.links ? oben.x - M.kaufBreite / 2 : oben.x + M.kaufBreite / 2;
+    wegPunkte.push({ x: imBild((ringEnde + kaufAnfang) / 2), y: p.y + M.wegKreuzungHoehe });
+  });
+  const letzter = wegPunkte[wegPunkte.length - 1];
+  wegPunkte.push({ x: letzter.x, y: letzter.y - M.wegBogenOben }, { x: breite / 2, y: -M.wegStartUnter });
+  // weiche Kurve durch alle Punkte (Catmull-Rom als kubische Bézier-Stücke)
+  const pfad = [`M ${wegPunkte[0].x} ${wegPunkte[0].y}`];
+  for (let i = 0; i < wegPunkte.length - 1; i++) {
+    const p0 = wegPunkte[Math.max(0, i - 1)], p1 = wegPunkte[i], p2 = wegPunkte[i + 1], p3 = wegPunkte[Math.min(wegPunkte.length - 1, i + 2)];
+    const r = (v) => Math.round(v * 10) / 10;
+    pfad.push(`C ${r(p1.x + (p2.x - p0.x) / 6)} ${r(p1.y + (p2.y - p0.y) / 6)}, ${r(p2.x - (p3.x - p1.x) / 6)} ${r(p2.y - (p3.y - p1.y) / 6)}, ${r(p2.x)} ${r(p2.y)}`);
   }
-  pfad.push(`C ${vorher.x} ${vorher.y - M.wegBogenOben}, ${breite / 2} ${vorher.y - M.wegBogenOben}, ${breite / 2} ${-M.wegStartUnter}`);
   container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
   grasAmWeg(container);
 
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
+  const dekoFaktor = Math.min(1, hoehe / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
   for (const k of DEKO) {
-    if (k.oben > hoehe) continue;
+    const oben = Math.round(k.oben * dekoFaktor);
+    if (oben > hoehe) continue;
     const d = el('span', 'deko', bild(ASSETS.deko(k.bild), ''));
-    d.style.top = k.oben + 'px';
+    d.style.top = oben + 'px';
     d.style.width = k.breite + 'px';
     d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
     container.appendChild(d);
@@ -121,8 +140,10 @@ export function weltBauen(container, welt, ministries, aktionen) {
     const aussehen = aussehenFuer(m.id);
     const ma = mitarbeiterFuer(m.id);
 
-    const box = el('div', 'ministry');
+    const box = el('div', 'ministry ' + (p.links ? 'links' : 'rechts'));
     box.style.left = p.x + 'px';
+    // ab 0.20.0: Ring + Ertrag rücken zum Bildschirmrand (design/elemente.css), damit der Weg in der Mitte durchpasst
+    box.style.setProperty('--zum-rand', Math.max(0, (p.links ? p.x : breite - p.x) - M.reiheRand - M.ringReiheBreite / 2) + 'px');
     box.style.top = p.y + 'px';
 
     // obere Reihe: Fortschrittsring, Ertrag
