@@ -270,11 +270,11 @@ export const ANIMATION = {
 
 // Aufteilung der Karte (in px)
 export const KARTE_MASSE = {
-  platzProMinistry: 270,  // senkrechter Abstand der Ministries (0.7.0: von 330 enger zusammen, Wunsch Lukas)
+  platzProMinistry: 200,  // senkrechter Abstand der Ministries (0.7.0: von 330 enger zusammen; ab 0.20.0 von 270, damit 3–4 sichtbar sind – Wunsch Lukas)
   obenFrei: 150,
   untenFrei: 30,         // ab 0.19.1 wieder 30 (Quest steht jetzt oben)
   randAbstand: 0.04,     // Abstand der Gebäude vom Rand (Anteil der Breite)
-  halbeBreite: 100,      // Abstand der Block-Mitte vom Rand (px), Platz für drei Knöpfe
+  halbeBreite: 96,       // Abstand der Block-Mitte vom Rand (px), Platz für drei Knöpfe (ab 0.20.0 von 100, näher am Rand)
   wegBreite: 59,          // ab 0.9.0-12: Innen 52 + Kontur 3,5 px je Seite (vorher 64)
   wegInnen: 52,
   wegKachel: 220,         // Größe einer Weg-Kachel (Textur) in px (ab 0.9.0-12 Cartoon-Kachel, vorher 160)
@@ -290,10 +290,16 @@ export const KARTE_MASSE = {
     platzBreite: 66,     // höchstens so breit ist ein Platz (px); bei mehr Figuren werden die Plätze schmaler
     reihenfolge: ['david', 'maria', 'daniel', 'timotheus', 'abraham', 'ester'], // ab 0.20.0 mit Ester // ab 0.18.0 mit Timotheus // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
   },
-  // Verlauf des Wegs (ab 0.7.0 hier statt in js/ansicht/welt.js, Werte unverändert)
-  wegZielLinks: 0.7,      // Weg läuft bei einem linken Gebäude auf 70 % der Breite (rechts: 30 %)
-  wegZielRechts: 0.3,
-  wegZielHoehe: 0.45,     // Höhe des Wegpunkts im Platz (Anteil von platzProMinistry)
+  // Ab 0.20.0 (Wunsch Lukas: 3–4 Ministries gleichzeitig sichtbar): Ministries stehen enger, der Weg schlängelt sich
+  // in engeren Kurven abwechselnd neben den Gebäuden vorbei und zwischen den Blöcken hindurch (js/ansicht/welt.js).
+  platzProMinistryEng: 250, // schmale Bildschirme (unter engUnter px): mehr Abstand, sonst stoßen die Blöcke aneinander
+  engUnter: 350,
+  reiheRand: 8,           // Ring + Ertrag stehen zum Bildschirmrand hin, so weit vom Rand (px) – lässt in der Mitte Platz für den Weg
+  ringReiheBreite: 130,   // ungefähre Breite von Ring + Ertrag (px), für die Lücke, durch die der Weg läuft
+  kaufBreite: 200,        // ungefähre Breite der drei Kauf-Knöpfe (px)
+  wegSeite: 126,          // Weg neben dem Gebäude: so weit von der Block-Mitte (px), hinter der Charakter-Figur
+  wegSeiteHoehe: 100,     // Höhe dieses Wegpunkts unter der Block-Oberkante (px), etwa Mitte Gebäude
+  wegKreuzungHoehe: 24,   // Weg wechselt die Seite so weit unter der Oberkante des unteren Blocks (zwischen Ring und Knöpfen darüber)
   wegStartUnter: 20,      // Weg beginnt so weit unter dem unteren Rand
   wegBogenOben: 120,      // Bogen des Wegs über dem obersten Gebäude
   grasStart: 40,          // erstes Grasbüschel nach so vielen px Weg, letztes so weit vor dem Ende: grasEnde
@@ -303,7 +309,7 @@ export const KARTE_MASSE = {
   ringGroesse: 58,
   ringRadius: 25,
   // Bibel-Karren auf dem Weg (ab 0.15.0)
-  karrenBreite: 74,       // Breite des Karren-Bilds (px)
-  karrenVersatz: 34,      // so weit unter dem Wegpunkt neben dem Gebäude (px), etwa auf Höhe des Sockels
+  karrenBreite: 64,       // Breite des Karren-Bilds (px) (ab 0.20.0 von 74, passend zu den kleineren Gebäuden)
+  karrenVersatz: 44,      // so weit unter dem Wegpunkt neben dem Gebäude (px), etwa auf Höhe des Sockels
   ringTorteRadius: 11,    // Torte in der Mitte: Radius 11 + halbe Strichbreite 11 = füllt bis an den Ring (ab 0.10.0)
 };

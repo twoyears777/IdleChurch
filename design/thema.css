@@ -156,10 +156,10 @@
   /* Größen */
   --kopf-hoehe: 66px;
   --leiste-hoehe: 60px;
-  --gebaeude-breite: 150px;
-  --figur-hoehe: 72px;          /* Charakter-Figur neben dem Gebäude, etwa halb so hoch wie das Gebäude */
+  --gebaeude-breite: 128px;     /* ab 0.20.0 von 150 kleiner, damit 3–4 Ministries auf den Bildschirm passen (Wunsch Lukas) */
+  --figur-hoehe: 64px;          /* ab 0.20.0 von 72 (passend zum kleineren Gebäude) */          /* Charakter-Figur neben dem Gebäude, etwa halb so hoch wie das Gebäude */
   --figur-sockel: 6px;          /* Füße über der Unterkante des Gebäudebilds */
-  --figur-ueberlappung: 26px;   /* so weit steht die Figur vor dem Gebäuderand */
+  --figur-ueberlappung: 22px;   /* so weit steht die Figur vor dem Gebäuderand */
   --ring-groesse: 36px;
 
   /* iPhone-Ränder */

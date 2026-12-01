@@ -102,7 +102,7 @@ button.waehrung:active { transform: translateY(2px); }
 .gebaeude:active { transform: scale(.97); }
 
 .schild {
-  margin-top: -6px; position: relative; z-index: 1;
+  margin-top: -12px; /* ab 0.20.0 enger am Gebäude (vorher -6) */ position: relative; z-index: 1;
   background: linear-gradient(var(--holz-hell), var(--holz)); color: var(--weiss);
   border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
   font-weight: var(--gewicht); font-size: 13px; padding: 3px 11px; white-space: nowrap;
@@ -111,7 +111,7 @@ button.waehrung:active { transform: translateY(2px); }
 
 .stufe-zeile {
   /* ab 0.9.0-9: ein dicker Balken, die Stufe steht mittig darin */
-  margin-top: 6px; display: grid; place-items: center; width: var(--stufe-balken-breite);
+  margin-top: 4px; display: grid; place-items: center; width: var(--stufe-balken-breite);
   font-weight: var(--gewicht); font-size: 12px; white-space: nowrap;
 }
 .stufe-zeile > * { grid-area: 1 / 1; }
@@ -131,7 +131,7 @@ button.waehrung:active { transform: translateY(2px); }
 }
 .ministry.gesperrt .stufe-zeile .s-stufe { text-shadow: none; }
 
-.kauf { margin-top: 7px; display: flex; gap: 5px; justify-content: center; }
+.kauf { margin-top: 5px; display: flex; gap: 5px; justify-content: center; }
 .kauf-knopf {
   border: var(--linie) solid var(--rand); border-radius: var(--rund);
   background: var(--akzent); box-shadow: var(--schatten);
