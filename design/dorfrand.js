@@ -1,5 +1,5 @@
 // DESIGN: Dorfrand oben in der Spielwelt (ab 0.30.0, Wunsch Lukas 01.12.2026: „Zäune und Hecken … nette dörfliche
-// Struktur … hier und da ein Feldweg und viel Kulisse, wo wir später auch Charaktere reinpacken können“).
+// Struktur … viel Kulisse, wo wir später auch Charaktere reinpacken können“).
 // Ein eigener Streifen über dem obersten Ministry, durch den die Straße ins Dorf führt. Nur in der Hauptwelt
 // (nicht im Event-Lauf). Alle Plätze/Zahlen sind Vorschläge von Claude und frei änderbar.
 // Bilder: assets/deko/*.webp (Canva, Export-Design DAHcOurUO84 Seiten 88–91), freigestellt, unten bündig.
@@ -7,7 +7,7 @@
 // teile:  bild = Datei in assets/deko/, seite = 'links'/'rechts' (Bezug für rand), rand = Abstand zum Rand (px),
 //         oben = Oberkante im Streifen (px, 0 = oberer Kartenrand; oben liegen die Quest-Panels, also ab ca. 90),
 //         breite = Anzeigebreite (px). Kulisse (Pavillon, Steg, Picknicktisch, Rosenbogen) ist Platz für spätere Figuren.
-// feldwege: schmale Erdwege von der Straße (bei Höhe von) zu einem Punkt (seite/rand/oben = Ziel, px wie oben).
+// Feldwege gab es in 0.30.0, mit Hotfix 0.30.1 wieder entfernt (Wunsch Lukas: „hässlich“).
 export const DORFRAND = {
   hoehe: 330, // so viel höher wird die Welt oben (px)
   teile: [
@@ -19,11 +19,6 @@ export const DORFRAND = {
     { bild: 'hecke.webp', seite: 'links', rand: -14, oben: 288, breite: 92 },
     { bild: 'zaun.webp', seite: 'rechts', rand: -10, oben: 292, breite: 96 },
   ],
-  feldwege: [
-    { von: 196, seite: 'rechts', rand: 108, oben: 186 }, // zum Pavillon
-    { von: 270, seite: 'links', rand: 56, oben: 268 },  // zum Picknicktisch
-  ],
-  feldwegBreite: 20, // px (Hauptstraße: KARTE_MASSE.wegBreite)
 };
 
 // Zäune, Hecken, Mauern zwischen den Ministries (gleiches Format wie design/deko.js, „oben“ gilt für die Welt ohne

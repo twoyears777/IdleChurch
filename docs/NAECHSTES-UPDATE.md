@@ -1,6 +1,6 @@
 # Idle Church – Nächstes Update: 0.31.0
 
-Live: 0.30.0 (01.12.2026, 23:14, `main` caf23db, version.json `0.30.0-1`; Dörfliche Landschaft – Release-Plan `123ZDNRyZDSiHKEk8BcUDDDGdNut2v1PnjoWf3PaPz6Y`). Davor 0.29.0 (22:59, Passanten und Pfarrer). 0.31.0 von `main` aus bauen, Zweig `v0.31.0`, version.json dann `0.31.0-1`.
+Live: 0.30.1 (Hotfix: Feldwege entfernt), davor 0.30.0 (01.12.2026, 23:14, `main` caf23db, version.json `0.30.0-1`; Dörfliche Landschaft – Release-Plan `123ZDNRyZDSiHKEk8BcUDDDGdNut2v1PnjoWf3PaPz6Y`). Davor 0.29.0 (22:59, Passanten und Pfarrer). 0.31.0 von `main` aus bauen, Zweig `v0.31.0`, version.json dann `0.31.0-1`.
 Release-Plan-Doc „Idle Church – Release-Plan 0.31.0“: (wird angelegt). Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
@@ -13,7 +13,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
 
 ## Aus 0.30.0 (live 01.12.2026 23:14) offen / auf dem Gerät prüfen
-- Dorfrand oben (Teich, Pavillon, Picknicktisch, Heuballen, Rosenbogen, Zaun, Hecke, 2 Feldwege) + Zaun/Hecke/Mauer/Rosenbogen zwischen den Ministries. Geprüft nur in Chromium (390/440 px), Deko-Prüfer nicht im Repo. Oben rechts liegen feste Knöpfe (Event/Shop) – dort nichts hinstellen.
+- Dorfrand oben (Teich, Pavillon, Picknicktisch, Heuballen, Rosenbogen, Zaun, Hecke; Feldwege seit 0.30.1 entfernt) + Zaun/Hecke/Mauer/Rosenbogen zwischen den Ministries. Geprüft nur in Chromium (390/440 px), Deko-Prüfer nicht im Repo. Oben rechts liegen feste Knöpfe (Event/Shop) – dort nichts hinstellen.
 - Kulisse (Pavillon, Steg, Picknicktisch, Rosenbogen) ist für spätere Charaktere gedacht (Lukas). Bei mehr Plätzen nach Prestiges: `DORF_DEKO` skaliert wie die Deko (`DEKO_WELTHOEHE`), neu prüfen.
 
 ## Aus 0.29.0 (live 01.12.2026 22:59) offen / auf dem Gerät prüfen

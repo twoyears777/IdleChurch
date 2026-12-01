@@ -2427,4 +2427,3 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
   .deko-rauch i, .deko-giessen i { animation: none; opacity: 0; }
   .deko-taube-bild, .deko-drachen, .drachen-bild { animation: none; }
 }
-.weg.feldwege { bottom: auto; } /* ab 0.30.0: Feldwege nur im Dorfrand oben (Höhe aus design/gebaeude.js) */

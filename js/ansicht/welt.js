@@ -4,7 +4,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
-import { gebaeudeSvg, gebaeudeOben, wegSvg, feldwegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
+import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { passantenPlanen } from './szenen.js';
 import { SZENEN_BILD } from '../../design/szenen.js';
@@ -140,15 +140,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const p0 = wegPunkte[Math.max(0, i - 1)], p1 = wegPunkte[i], p2 = wegPunkte[i + 1], p3 = wegPunkte[Math.min(wegPunkte.length - 1, i + 2)];
     const r = (v) => Math.round(v * 10) / 10;
     pfad.push(`C ${r(p1.x + (p2.x - p0.x) / 6)} ${r(p1.y + (p2.y - p0.y) / 6)}, ${r(p2.x - (p3.x - p1.x) / 6)} ${r(p2.y - (p3.y - p1.y) / 6)}, ${r(p2.x)} ${r(p2.y)}`);
-  }
-  // ab 0.30.0: Feldwege im Dorfrand (unter der Straße, damit die Einmündung sauber aussieht)
-  if (dorf) {
-    const wege = DORFRAND.feldwege.map((f) => {
-      const zx = f.seite === 'rechts' ? breite - f.rand : f.rand;
-      const sx = wegX(f.von), mx = (sx + zx) / 2;
-      return `M ${sx.toFixed(1)} ${f.von} C ${mx.toFixed(1)} ${f.von}, ${mx.toFixed(1)} ${f.oben}, ${zx.toFixed(1)} ${f.oben}`;
-    });
-    container.insertAdjacentHTML('beforeend', feldwegSvg(breite, dorf, wege, DORFRAND.feldwegBreite));
   }
   container.insertAdjacentHTML('beforeend', wegSvg(breite, hoehe, pfad.join(' '), M));
   grasAmWeg(container);

@@ -118,14 +118,6 @@ export function wegSvg(breite, hoehe, pfad, masse) {
   </svg>`;
 }
 
-// ab 0.30.0: schmale Feldwege im Dorfrand (gleiche Farben wie die Straße, ohne Textur-Kachel)
-export function feldwegSvg(breite, hoehe, pfade, b) {
-  const linien = pfade.map((d) => `<path d="${d}" fill="none" stroke="${F.wegSchatten}" stroke-width="${b + 4}" stroke-linecap="round"/>
-    <path d="${d}" fill="none" stroke="${F.wegRand}" stroke-width="${b}" stroke-linecap="round"/>
-    <path d="${d}" fill="none" stroke="${F.weg}" stroke-width="${b - 6}" stroke-linecap="round"/>`).join('');
-  return `<svg class="weg feldwege" viewBox="0 0 ${breite} ${hoehe}" style="height:${hoehe}px" preserveAspectRatio="none" aria-hidden="true">${linien}</svg>`;
-}
-
 // Grasbüschel am Wegrand, steht aufrecht (x/y = Fußpunkt, seite 1/-1 spiegelt es)
 export function grasBueschelSvg(x, y, seite, gross) {
   const s = gross ? 1.2 : 0.9;
