@@ -49,3 +49,5 @@ export const spielstandSpeichern = (token, stand, zeit, basis, erzwingen = false
   rufen('idlechurch_spielstand_speichern', { p_token: token, p_spielstand: stand, p_zeit: zeit, p_basis: basis, p_erzwingen: erzwingen }, { keepalive });
 
 export const abmelden = (token) => rufen('idlechurch_abmelden', { p_token: token });
+// Feedback-Button (ab 0.23.0, Wunsch Lukas): nur eingeloggt, art 'bug' | 'wunsch', Text bis REGELN.feedbackMaxZeichen
+export const feedbackSenden = (token, art, text, version) => rufen('idlechurch_feedback_senden', { p_token: token, p_art: art, p_text: text, p_version: version });

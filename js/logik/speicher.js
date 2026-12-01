@@ -4,7 +4,7 @@
 
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
-import { ziehen, anzahlPlaetze, verfuegbareMinistries } from './plaetze.js';
+import { ziehen, anzahlPlaetze, verfuegbareMinistries, autoSchwierigkeitZiehen } from './plaetze.js';
 import { boniBis } from './formeln.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { neueZeiten, zeitenPruefen } from './zeiten.js';
@@ -135,6 +135,9 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   // Durchlauf von vor 0.19.0), gilt 1 – der laufende Durchlauf wird nicht nachträglich teurer.
   const altKosten = Array.isArray(lauf.kosten) ? lauf.kosten : [];
   lauf.kosten = lauf.plaetze.map((_, i) => { const k = Number(altKosten[i]); return Number.isFinite(k) && k >= 1 ? k : 1; });
+  // AUTO-Schwierigkeit pro Platz (ab 0.23.0, wird beim Prestige gezogen). Fehlt sie (alter Durchlauf), ist alles leicht.
+  const altAuto = Array.isArray(lauf.autoSchwierigkeit) ? lauf.autoSchwierigkeit : [];
+  lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.hasOwn(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   lauf.version = VERSION;
   dauerhaft.version = VERSION;
@@ -212,6 +215,7 @@ export function laden(ministries, speicher = globalThis.localStorage) {
       neuesSpiel = true; zuletzt = null;
     }
   }
+  if (neuesSpiel) lauf.autoSchwierigkeit = autoSchwierigkeitZiehen(lauf.plaetze.length); // ab 0.23.0: neues Spiel zieht wie ein Prestige
   if (neuesSpiel) startMitarbeiter(lauf, dauerhaft);
   return { lauf, dauerhaft, zuletzt, wiederhergestellt };
 }

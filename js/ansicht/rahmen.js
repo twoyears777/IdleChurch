@@ -89,7 +89,16 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   pass.setAttribute('aria-label', TEXTE.pass.knopf);
   pass.addEventListener('click', aktionen.passOeffnen);
   document.body.appendChild(pass);
+  // Feedback-Button (ab 0.23.0, Wunsch Lukas): links unter den Quests, genau gegenüber vom Pass; nur eingeloggt sichtbar
+  const feedback = document.createElement('button');
+  feedback.className = 'feedback-knopf';
+  feedback.hidden = true;
+  feedback.innerHTML = `<span class="feedback-bild">${SYMBOLE.feedback}</span>`;
+  feedback.setAttribute('aria-label', TEXTE.feedback.knopf);
+  feedback.addEventListener('click', aktionen.feedbackOeffnen);
+  document.body.appendChild(feedback);
   return {
+    feedback, feedbackSichtbar: aktionen.feedbackSichtbar,
     pass, passZahl: pass.querySelector('.pass-zahl'), passTempo: pass.querySelector('.pass-tempo'),
     quests,
     tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
@@ -139,6 +148,8 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   tempoZeigen(r, zustand);
   questZeigen(r, zustand);
   passZeigen(r, zustand);
+  const fb = !!r.feedbackSichtbar?.(); // Feedback nur eingeloggt (ab 0.23.0)
+  if (r.feedback.hidden === fb) r.feedback.hidden = !fb;
 }
 
 // Pass-Symbol (ab 0.23.0): nur solange der Pass läuft; rote Zahl = abholbare Stufen; darunter die Restzeit eines Pass-Tempos

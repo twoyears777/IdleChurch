@@ -3,7 +3,7 @@
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
-import { ziehen, anzahlPlaetze, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
+import { ziehen, anzahlPlaetze, autoSchwierigkeitZiehen, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
 
@@ -207,16 +207,25 @@ export function mitarbeiterBekommen(zustand, ministryId) {
   return true;
 }
 
+// AUTO-Preis (ab 0.23.0, Wunsch Lukas): der größere von festem Platzpreis und autoSekunden × Einkommen pro Sekunde
+// aller gebauten Ministries (auch ohne AUTO). Live berechnet; Ansicht und automatisieren() nutzen dieselbe Funktion.
+export function autoPreis(zustand, ministry) {
+  const art = zustand.lauf.autoSchwierigkeit?.[(ministry.nr || 1) - 1];
+  const sek = Object.hasOwn(REGELN.autoSekunden, art) ? REGELN.autoSekunden[art] : 0;
+  if (!(sek > 0)) return ministry.automatisierenKosten;
+  return Math.max(ministry.automatisierenKosten, sek * ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)));
+}
+
 export function kannAutomatisieren(zustand, ministry) {
   const l = zustand.lauf.ministries[ministry.id];
   // ab 0.16.0 ohne Mitarbeiter möglich (Mitarbeiter muss man jetzt ziehen, neue Ministries haben keinen)
   return l.stufe > 0 && !l.automatisch
-    && zustand.lauf.spenden >= ministry.automatisierenKosten;
+    && zustand.lauf.spenden >= autoPreis(zustand, ministry);
 }
 
 export function automatisieren(zustand, ministry) {
   if (!kannAutomatisieren(zustand, ministry)) return false;
-  zustand.lauf.spenden -= ministry.automatisierenKosten;
+  zustand.lauf.spenden -= autoPreis(zustand, ministry);
   zustand.lauf.ministries[ministry.id].automatisch = true;
   return true;
 }
@@ -311,6 +320,13 @@ export function kannPrestige(zustand) {
   return f.platz > 0 && f.stufe >= f.ziel;
 }
 
+// Faktor auf die Prestige-Chancen für Selten/Sehr Selten/Ultra Selten (ab 0.23.0, Wunsch Lukas):
+// 1 + MaxPlus × (1 − e^(−Prestiges/Tempo)). prestigeAnzahl = bisherige Prestiges (vor dem neuen).
+export function prestigeChanceFaktor(prestigeAnzahl) {
+  const n = Math.max(0, Number(prestigeAnzahl) || 0);
+  return 1 + REGELN.prestigeChanceMaxPlus * (1 - Math.exp(-n / REGELN.prestigeChanceTempo));
+}
+
 // Segen für das nächste Prestige: 5 + 1 je Prestige (das erste gibt 6).
 export function prestigeSegen(zustand) {
   return REGELN.prestigeSegenGrund + (zustand.dauerhaft.prestige + 1) * REGELN.prestigeSegenProPrestige;
@@ -322,15 +338,18 @@ export function prestigeSegen(zustand) {
 export function prestige(zustand, ministries, zufall = Math.random) {
   if (!kannPrestige(zustand)) return null;
   const segen = prestigeSegen(zustand);
+  const chanceFaktor = prestigeChanceFaktor(zustand.dauerhaft.prestige); // ab 0.23.0, vor dem Hochzählen
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
   // ab 0.17.0 mit kleiner Chance auf seltene und sehr seltene Karten (wie in den Truhen)
-  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten, REGELN.prestigeSelteneChance, zufall, REGELN.prestigeSehrSelteneChance, REGELN.prestigeUltraSelteneChance));
+  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten, REGELN.prestigeSelteneChance * chanceFaktor, zufall, REGELN.prestigeSehrSelteneChance * chanceFaktor, REGELN.prestigeUltraSelteneChance * chanceFaktor));
   // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten)
   const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
   zustand.lauf = neuerLauf(topf, ziehen(topf, anzahlPlaetze(topf), zufall));
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
   // ab 0.19.0: Kosten pro Platz nach der Kartenstärke (nach den Prestige-Karten, damit sie schon zählen)
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
+  // ab 0.23.0: AUTO-Schwierigkeit pro Platz zufällig, aber ausgewogen (Platz 1 leicht)
+  zustand.lauf.autoSchwierigkeit = autoSchwierigkeitZiehen(zustand.lauf.plaetze.length, zufall);
   return { segen, nummer: zustand.dauerhaft.prestige, karten };
 }

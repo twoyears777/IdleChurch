@@ -3,6 +3,7 @@
 // Kosten, Ertrag und Dauer. Zusammen ergibt das das Ministry, mit dem gespielt wird.
 // Kein HTML, keine Texte, keine Farben.
 import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 
 // Ab 0.16.0: Ministries, die bei einem Prestige gezogen werden können – alle ohne `start: false`
@@ -24,6 +25,19 @@ export function ziehen(ministries, anzahl, zufall = Math.random, ohne = []) {
     [topf[i], topf[j]] = [topf[j], topf[i]];
   }
   return topf.slice(0, Math.max(0, anzahl));
+}
+
+// AUTO-Schwierigkeit pro Platz (ab 0.23.0, Wunsch Lukas): Platz 1 immer leicht, die übrigen Plätze
+// möglichst gleich oft leicht/mittel/knifflig, gemischt. Liste von Namen aus REGELN.autoSekunden, Platz 1 zuerst.
+export function autoSchwierigkeitZiehen(anzahl, zufall = Math.random) {
+  const stufen = Object.keys(REGELN.autoSekunden);
+  const rest = [];
+  for (let i = 0; i < anzahl - 1; i++) rest.push(stufen[i % stufen.length]);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(zufall() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return anzahl > 0 ? ['leicht', ...rest] : [];
 }
 
 // Ministry auf einem Platz (nr ab 1): Werte des Platzes kommen dazu.

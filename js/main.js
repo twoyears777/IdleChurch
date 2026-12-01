@@ -10,7 +10,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
@@ -33,6 +33,7 @@ import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
 import { profilLaden } from './logik/profil.js';
 import { zeitenStarten, zeitAktiv, zeitenAbschliessen, meldeName } from './logik/zeiten.js';
 import { lesenKonten, prestigeZeitMelden } from './system/rangliste.js';
+import { feedbackSenden } from './system/konto.js';
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
@@ -43,6 +44,7 @@ const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
 
+let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
 function sichern() {
   if (uebernimmt) return;
@@ -206,6 +208,22 @@ const aktionen = {
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     anzeigen(); sichern();
+  },
+  // Feedback-Button (ab 0.23.0, Wunsch Lukas): nur eingeloggt; Bug/Wunsch + kurzer Text → Supabase (idlechurch_feedback)
+  feedbackSichtbar: () => wolke.angemeldet(),
+  feedbackOeffnen() { if (wolke.angemeldet()) feedbackOeffnen(ebene, zustand, aktionen, (feedbackOffen = { status: 'bereit' })); },
+  feedbackSenden(werte) {
+    const daten = offeneArt() === 'feedback' ? feedbackOffen : null;
+    const text = String(werte.text || '').trim().slice(0, REGELN.feedbackMaxZeichen);
+    if (!daten || !text || !['bug', 'wunsch'].includes(werte.art)) return;
+    daten.status = 'sendet'; kartenAktualisieren(zustand);
+    feedbackSenden(wolke.token(), werte.art, text, aktuelleVersion() || '')
+      .then((r) => {
+        if (r?.ok) { if (offeneArt() === 'feedback') schliessen(); hinweisZeigen(ebene, SYMBOLE.feedback, TEXTE.feedback.danke, '', null); }
+        else daten.status = r?.fehler === 'zu_oft' ? 'zu_oft' : 'fehler';
+      })
+      .catch(() => { daten.status = 'fehler'; })
+      .finally(() => kartenAktualisieren(zustand));
   },
   // Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas): Symbol rechts unter den Quests öffnet das Fenster
   passOeffnen() { passSichern(zustand, Date.now()); passOeffnen(ebene, zustand, aktionen); },

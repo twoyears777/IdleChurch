@@ -247,6 +247,7 @@ export const SYMBOLE = {
   tempoKnopf: bild(ASSETS.symbole.tempoKnopf, '⏩', 'symbol-tempo'), // ab 0.17.0: Tempo-Knopf (nicht verwechseln mit „tempo“ = Geschwindigkeit, ohne Symbol)
   // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)
   gratis: bild(ASSETS.symbole.gratis, '', 'symbol-gratis'),
+  feedback: bild(ASSETS.symbole.feedback, '💬', 'symbol-feedback'), // ab 0.23.0: Feedback-Button
   pass: bild(ASSETS.symbole.pass, '🎟️', 'symbol-pass'), // ab 0.23.0: Pass „Die gute Rase“
   passBanner: bild(ASSETS.passBanner, '', 'pass-banner-bild'), // ab 0.23.0: Banner hinter dem Pass-Titel
   karten: bild(ASSETS.leiste.karten, '🃏'),

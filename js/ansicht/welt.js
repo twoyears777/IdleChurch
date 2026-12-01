@@ -12,7 +12,7 @@ import { alleOhneAktiv } from '../logik/spiel.js';
 import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen, ministryLookStufe } from '../logik/formeln.js';
-import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
+import { dauer, ertrag, bereit, kannAutomatisieren, autoPreis, mitarbeiterLevel } from '../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../logik/zeitsegen.js';
 import { karrenDa } from '../logik/karren.js';
 import { zahl, setzen, betragSetzen, esc, faktor } from './format.js';
@@ -514,7 +514,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     // grau, solange es nicht geht (zu wenig Spenden oder kein Mitarbeiter)
     a.auto.hidden = l.automatisch;
     a.auto.disabled = !kannAutomatisieren(zustand, m);
-    betragSetzen(a.auto.unten, SYMBOLE.spenden, zahl(m.automatisierenKosten));
+    betragSetzen(a.auto.unten, SYMBOLE.spenden, zahl(autoPreis(zustand, m)));
   }
 }
 

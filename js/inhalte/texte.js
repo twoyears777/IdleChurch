@@ -45,6 +45,20 @@ export const TEXTE = {
     aktiv: (sek) => `Tempo ×${TEMPO_X} läuft noch ${uhrText(sek)}`,
     abklingen: (sek) => `Tempo ×${TEMPO_X} wieder bereit in ${uhrText(sek)}`,
   },
+  // Feedback-Button (ab 0.23.0, Wunsch Lukas: kurz halten). „Danke!“ von Lukas, übrige Texte Vorschlag Claude.
+  feedback: {
+    knopf: 'Feedback', // für Vorlese-Hilfen am Symbol
+    titel: 'Feedback',
+    bug: 'Bug',
+    wunsch: 'Wunsch',
+    platzhalter: 'Was ist los?',
+    senden: 'Senden',
+    sendet: 'Sendet …',
+    danke: 'Danke!',
+    fehler: 'Hat nicht geklappt. Nochmal?',
+    zuOft: 'Zu viel auf einmal. Später nochmal.',
+    schliessen: 'Schließen',
+  },
   // Pass „Die gute Rase“ (ab 0.23.0). Titel von Lukas (mit a, gewollt!); übrige Texte Vorschlag Claude (Lukas: „mach“).
   pass: {
     titel: 'Die gute Rase',
@@ -358,7 +372,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.23.0', punkte: ['Neu: Die gute Rase mit 25 Stufen', 'Karten-Fenster bleibt immer gleich groß', 'Design'] }, // Vorschlag Claude
+      { version: '0.23.0', punkte: ['Neu: Die gute Rase mit 25 Stufen', 'Feedback-Button', 'Karten in Belohnungen antippen', 'AUTO kostet je nach Einkommen', 'Design'] }, // Vorschlag Claude
       { version: '0.22.0', punkte: ['Ministries bis Level 30', 'Neuer Look für Ministries ab Level 10', 'Neue Karten groß in der Mitte', 'Karten laden schneller', 'Design'] }, // Vorschlag Claude
       { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },
       { version: '0.20.0', punkte: ['Neue Charaktere: Adam, Jona, Gideon, Ester und Elia', 'Ultra seltene Karten', 'Bronzetruhe', 'Performance und Design'] },

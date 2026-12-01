@@ -1829,6 +1829,11 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   .nkg-weiter { animation: none; opacity: .9; }
 }
 
+/* ab 0.23.0: Belohnungskarten antippen (große Karte ohne Banner, ohne Lichtstrahlen; schließt per Tippen) */
+.nkg-antippen .nkg-buehne { animation: none; }
+.nkg-antippen .nkg-karte { animation-duration: .35s; }
+.sk-zelle:has([data-gross-art]) { cursor: pointer; }
+
 /* ---------- Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas) ---------- */
 /* Symbol rechts unter den Quests, rote Zahl = Belohnungen zum Abholen (genretypisch) */
 .pass-knopf {
@@ -1949,3 +1954,41 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 @media (prefers-reduced-motion: reduce) {
   .pass-zahl, .pass-stufe[data-status="bereit"], .pass-blase { animation: none; }
 }
+
+/* ---------- Feedback-Button (ab 0.23.0, Wunsch Lukas) ---------- */
+/* links unter den Quests, genau gegenüber vom Pass-Symbol */
+.feedback-knopf {
+  position: fixed; z-index: 9; left: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.feedback-knopf[hidden] { display: none; }
+.feedback-knopf .feedback-bild, .feedback-knopf .feedback-bild img.asset { display: block; width: 100%; height: 100%; object-fit: contain; }
+.feedback-knopf .feedback-bild { font-size: calc(var(--pass-groesse) * .6); line-height: var(--pass-groesse); text-align: center;
+  filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: transform .1s; }
+.feedback-knopf:active .feedback-bild { transform: scale(.92); }
+/* Fenster im Shop-Stil */
+.blatt[data-art="feedback"] {
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px;
+}
+.blatt[data-art="feedback"] .schliessen {
+  margin-left: auto; width: 38px; height: 38px; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.feedback-form { display: flex; flex-direction: column; gap: 14px; margin: 16px 0 24px; }
+.feedback-art { display: flex; gap: 10px; }
+.feedback-art label { flex: 1; }
+.feedback-art input { position: absolute; opacity: 0; pointer-events: none; }
+.feedback-art span {
+  display: block; padding: 10px; text-align: center; font-family: var(--schrift-titel); font-size: 18px; color: var(--menue-kontur);
+  background: var(--weiss); border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.feedback-art input:checked + span { background: var(--menue-preis); }
+.feedback-art input:focus-visible + span { outline: 3px solid var(--menue-knopf); }
+.feedback-form textarea {
+  width: 100%; box-sizing: border-box; padding: 12px; resize: none; font: inherit; font-size: 16px; color: var(--menue-kontur);
+  background: var(--weiss); border: 3px solid var(--menue-kontur); border-radius: 16px;
+}
+.feedback-meldung { margin: 0; text-align: center; font-family: var(--schrift-titel); color: var(--menue-zahl); }

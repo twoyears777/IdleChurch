@@ -64,6 +64,9 @@ function zurueckKnopf() {
   return `<button class="zurueck" data-zurueck>${SYMBOLE.zurueck} ${esc(TEXTE.navigation.zurueckZu(name))}</button>`;
 }
 
+// Art des offenen Fensters (ab 0.23.0, z. B. damit „Danke!“ nur das Feedback-Fenster schließt)
+export function offeneArt() { return offen?.art || null; }
+
 export function schliessen() {
   if (!offen) return;
   offen.hg.remove();
@@ -101,6 +104,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     const kb = e.target.closest('[data-korb]');
     if (kb && !kb.disabled) return aktionen.korbAbholen();
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
+    const fs = e.target.closest('[data-feedback-senden]'); // Feedback (ab 0.23.0)
+    if (fs && !fs.disabled) return aktionen.feedbackSenden(kontoWerte(fs));
     const ps = e.target.closest('[data-pass-stufe]'); // Pass (ab 0.23.0): erreichte Stufe abholen
     if (ps && !ps.disabled) return aktionen.passAbholen(Number(ps.dataset.passStufe), ps);
     if (e.target.closest('[data-pass-balken]')) { passBlaseOffen = !passBlaseOffen; return letzterZustand && kartenAktualisieren(letzterZustand); }
@@ -116,6 +121,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (kl) return sammlungAnsichtAendern(kategorieUmschalten(sammlungAnsicht, kl.dataset.klappen));
     const mk = e.target.closest('[data-karte-ministry]');
     if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
+    const gk = e.target.closest('[data-gross-art]'); // Belohnungs-Fenster (ab 0.23.0): Karte antippen = groß in die Mitte
+    if (gk) return karteGrossZeigen(letzterZustand, gk.dataset.grossArt, gk.dataset.grossId);
     const ck = e.target.closest('[data-karte-charakter]');
     if (ck) weiterOeffnen(aktionen.charakterOeffnen, charakterFuer(ck.dataset.karteCharakter));
   });
@@ -927,6 +934,31 @@ function shopHtml(zustand) {
     ${TRUHEN.map((t) => truheHtml(zustand, t)).join('')}`;
 }
 
+// ---------- Feedback (ab 0.23.0, Wunsch Lukas) ----------
+// daten = { status: 'bereit' | 'sendet' | 'fehler' | 'zu_oft' }. Das Formular bleibt beim Abgleich stehen (Eingabe bleibt erhalten),
+// gelesen wird erst beim Senden (FormData wie beim Konto).
+export function feedbackOeffnen(ebene, zustand, aktionen, daten) {
+  fenster(ebene, 'feedback', daten, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function feedbackHtml(daten) {
+  const T = TEXTE.feedback;
+  const sendet = daten.status === 'sendet';
+  const meldung = daten.status === 'fehler' ? T.fehler : daten.status === 'zu_oft' ? T.zuOft : '';
+  return `<div class="shop-kopf"><h2 class="shop-titel">${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    <form class="feedback-form" data-feedback>
+      <div class="feedback-art">
+        <label><input type="radio" name="art" value="bug" checked><span>${esc(T.bug)}</span></label>
+        <label><input type="radio" name="art" value="wunsch"><span>${esc(T.wunsch)}</span></label>
+      </div>
+      <textarea name="text" maxlength="${REGELN.feedbackMaxZeichen}" placeholder="${esc(T.platzhalter)}" rows="5"></textarea>
+      ${meldung ? `<p class="feedback-meldung">${esc(meldung)}</p>` : ''}
+      <button type="button" class="segen-knopf prestige-knopf" data-feedback-senden ${sendet ? 'disabled' : ''}>${esc(sendet ? T.sendet : T.senden)}</button>
+    </form>`;
+}
+
 // ---------- Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas) ----------
 export function passOeffnen(ebene, zustand, aktionen) {
   passBlaseOffen = false;
@@ -985,7 +1017,7 @@ function passHtml(zustand) {
 function belohnungHtml(daten, zustand) {
   const T = TEXTE.belohnung;
   const karten = daten.karten.map((k, i) => {
-    const extra = { plus: k.anzahl, nr: i, daten: '', neu: k.neu, abzeichenNeu: true };
+    const extra = { plus: k.anzahl, nr: i, daten: `data-gross-art="${esc(k.art)}" data-gross-id="${esc(k.id)}"`, neu: k.neu, abzeichenNeu: true };
     if (k.art === 'ministry') {
       const m = MINISTRIES.find((x) => x.id === k.id);
       return m ? ministryMini(zustand, m, extra) : '';
@@ -1088,6 +1120,30 @@ export function neueKartenZeigen(zustand, karten, verzoegerungMs = 0) {
   setTimeout(() => neueKarteNaechste(zustand), verzoegerungMs);
 }
 
+// Belohnungs-Fenster (ab 0.23.0, Wunsch Lukas): erhaltene Karte antippen = groß in der Mitte, ohne Banner; erneut tippen schließt.
+// Das Belohnungs-Fenster bleibt dahinter offen.
+function karteGrossZeigen(zustand, art, id) {
+  if (!zustand || document.querySelector('.neue-karte-gross')) return;
+  let karte = null;
+  try {
+    const m = art === 'ministry' ? ministryFuer(zustand, id) : null;
+    const ma = art === 'ministry' ? null : charakterFuer(id);
+    const html = m ? ministryHtml(m, zustand) : ma ? charakterHtml(ma, zustand) : '';
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    karte = t.content.querySelector('.tcg-karte');
+  } catch (e) { console.error(e); }
+  if (!karte) return;
+  const f = document.createElement('div');
+  f.className = 'neue-karte-gross nkg-antippen';
+  f.setAttribute('role', 'dialog');
+  f.setAttribute('aria-modal', 'true');
+  f.innerHTML = `<div class="nkg-buehne"><div class="nkg-karte">${karte.outerHTML}</div></div>`;
+  const start = Date.now();
+  f.addEventListener('click', () => { if (Date.now() - start > 250) f.remove(); });
+  document.body.appendChild(f);
+}
+
 function neueKarteNaechste(zustand) {
   document.querySelectorAll('.neue-karte-gross').forEach((e) => e.remove());
   const n = neueKarteSchlange.shift();
@@ -1130,6 +1186,7 @@ export function kartenAktualisieren(zustand) {
           : offen.art === 'shop' ? shopHtml(zustand)
           : offen.art === 'belohnung' ? belohnungHtml(offen.daten, zustand)
           : offen.art === 'pass' ? passHtml(zustand)
+          : offen.art === 'feedback' ? feedbackHtml(offen.daten)
           : offen.art === 'rangliste' ? ranglisteHtml(offen.daten)
           : offen.art === 'einstellungen' ? einstellungenHtml(offen.daten)
           : sammlungHtml(zustand);

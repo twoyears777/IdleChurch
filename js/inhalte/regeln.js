@@ -48,6 +48,14 @@ export const REGELN = {
   // ab 0.20.0 (Wunsch Lukas: Ultra Selten auch beim Prestige), Wert Vorschlag Claude: 0,1 % je Prestige-Karte,
   // bei 15 Karten ≈ 1,5 % pro Prestige. Sonst gibt es ultra seltene Karten nur aus der Silbertruhe.
   prestigeUltraSelteneChance: 0.001,
+  // ab 0.23.0 (Wunsch Lukas): die Chancen auf Selten, Sehr Selten und Ultra Selten steigen mit jedem Prestige, mit der Zeit langsamer:
+  // Faktor = 1 + prestigeChanceMaxPlus × (1 − e^(−Prestiges / prestigeChanceTempo)). Bei 20 Prestiges ≈ ×1,63, am Ende höchstens ×2.
+  prestigeChanceMaxPlus: 1,
+  prestigeChanceTempo: 20,
+  // ab 0.23.0 (Wunsch Lukas): AUTO-Preis eines Platzes = der größere von festem Platzpreis und autoSekunden × Einkommen pro Sekunde
+  // (alle gebauten Ministries, auch ohne AUTO). Die Schwierigkeit pro Platz wird beim Prestige zufällig, aber ausgewogen gezogen
+  // (Platz 1 immer leicht, der Rest gleichmäßig leicht/mittel/knifflig).
+  autoSekunden: { leicht: 0, mittel: 120, knifflig: 600 },
 
   // Chance pro Bonus auf 1 Karte des Ministrys, das den Bonus erreicht (Vorschlag Claude: 25 %).
   bonusKarteChance: 0.25,
@@ -129,4 +137,5 @@ export const REGELN = {
     { ab: 40, stufe: 'amethyst' },
     { ab: 50, stufe: 'regenbogen' },
   ],
+  feedbackMaxZeichen: 500, // Feedback-Button (ab 0.23.0): höchstens so viele Zeichen (Entscheidung Lukas); Server prüft dasselbe
 };

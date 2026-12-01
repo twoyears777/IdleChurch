@@ -61,6 +61,7 @@ export const ASSETS = eventUmleiten({
     level: 'assets/ui/level.webp', // Pfeil nach oben: Level in den Kartendetails, Abzeichen „verbesserbar“
     zuruecksetzen: 'assets/ui/zuruecksetzen.webp', // zwei Pfeile im Kreis: Prestige-Fenster
     tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf unten rechts in der Spielwelt; ab 0.21.0 Vorspul-Pfeile mit Faktor (Wunsch Lukas, statt Uhr)
+    feedback: 'assets/ui/feedback.webp', // ab 0.23.0 (Canva, Menü-Stil): Feedback-Button links unter den Quests
     pass: 'assets/ui/pass.webp', // ab 0.23.0 (Canva, Menü-Stil): Symbol des Passes „Die gute Rase“ rechts unter den Quests
     gratis: 'assets/ui/gratis.webp', // ab 0.20.0 (kommt aus Canva): Abzeichen „GRATIS!“ über dem Shop-Symbol; fehlt die Datei, zeichnet CSS die Plakette
   },

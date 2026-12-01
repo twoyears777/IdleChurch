@@ -3,15 +3,20 @@
 // Aufruf: npm run sim   (optional: eigene Platz-Werte als JSON-Liste, wie in js/inhalte/plaetze.js)
 import { MINISTRIES as ALLE } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
-import { aktiveMinistries } from '../js/logik/plaetze.js';
+import { aktiveMinistries, autoSchwierigkeitZiehen } from '../js/logik/plaetze.js';
 import { kannPrestige } from '../js/logik/spiel.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
-import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen } from '../js/logik/spiel.js';
+import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen, autoPreis } from '../js/logik/spiel.js';
 import { preis } from '../js/logik/formeln.js';
 
 const P = JSON.parse(process.argv[2] || 'null');
 if (P) P.forEach((p, i) => Object.assign(PLAETZE[i], p));
 let MINISTRIES = [];
+// Standard: festes ausgewogenes Muster (Platz 1 leicht, Rest je 2× leicht/mittel/knifflig); Aufruf: node werkzeuge/simulation.mjs null [alle-leicht|muster|zufall]
+const MODUS = process.argv[3] || 'muster';
+const SCHW = MODUS === 'alle-leicht' ? PLAETZE.map(() => 'leicht')
+  : MODUS === 'zufall' ? autoSchwierigkeitZiehen(PLAETZE.length)
+  : ['leicht', 'mittel', 'knifflig', 'leicht', 'mittel', 'knifflig', 'leicht'].slice(0, PLAETZE.length);
 
 function session(z, sek, gebaut, t0) {
   for (let s = 0; s < sek; s += 0.5) {
@@ -20,7 +25,7 @@ function session(z, sek, gebaut, t0) {
     for (let r = 0; r < 50; r++) {
       let best = null;
       for (const m of MINISTRIES) {
-        if (kannAutomatisieren(z, m)) automatisieren(z, m);
+        if (kannAutomatisieren(z, m)) { automatisieren(z, m); gebaut['auto' + m.nr] = t0 + s; }
         const l = z.lauf.ministries[m.id];
         const ps = (st) => ertrag(z, m, st) / dauer(z, m);
         if (l.stufe === 0) { const c = m.freischaltKosten, w = c / ps(1); if (!best || w < best.w) best = { w, c, f: () => bauen(z, m) }; continue; }
@@ -35,6 +40,8 @@ function session(z, sek, gebaut, t0) {
 function sim(sessions) { // sessions: [[startSek, dauerSek], ...] pro Tag, wiederholt
   const z = { lauf: neuerLauf(ALLE, ALLE.slice(0, PLAETZE.length).map((m) => m.id)), dauerhaft: neuDauerhaft(ALLE) };
   ergaenzen(z.lauf, z.dauerhaft, ALLE);
+  // ab 0.23.0: AUTO-Schwierigkeit je Platz (Platz 1 leicht, Rest ausgewogen); Standard: Reihenfolge fest, sonst Aufruf-Argument 3 = JSON-Liste
+  z.lauf.autoSchwierigkeit = SCHW;
   MINISTRIES = aktiveMinistries(z);
   const letzter = MINISTRIES[MINISTRIES.length - 1].id;
   const gebaut = {}; let t = 0;
@@ -56,4 +63,5 @@ for (const [name, plan] of [['viel', viel], ['wenig', wenig]]) {
   const g = sim(plan); const start = plan[0][0];
   console.log(name.padEnd(6), MINISTRIES.map((m) => `P${m.nr}: ${m.id in g ? zeit(g[m.id] - start) : '–'}`).join(' | '),
     `| Prestige: ${'prestige' in g ? zeit(g.prestige - start) : '–'}`);
+  console.log('   AUTO ', MINISTRIES.map((m) => `P${m.nr}: ${('auto' + m.nr) in g ? zeit(g['auto' + m.nr] - start) : '–'}`).join(' | '), `[${SCHW.join(',')}]`);
 }
