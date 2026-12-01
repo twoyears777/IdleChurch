@@ -20,6 +20,19 @@ export const TEXTE = {
   update: {
     titel: 'Update installiert!',
     text: (version) => `Neu: Version ${version.replace(/-\d+$/, '')}`, // „0.19.3-1“ → „0.19.3“
+    knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
+    // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
+    neuigkeiten: {
+      '0.26.0': [
+        'Die Straße schlängelt sich jetzt schön durch die Welt',
+        'Der Pass hat ein neues Aussehen',
+        'Ultra-seltene Karten haben einen eigenen Rahmen',
+      ],
+    },
+    // Stichpunkte für eine Version (ohne Hotfix-Zähler); leer, wenn es keine gibt.
+    punkteFuer(version) {
+      return (this.neuigkeiten[String(version || '').replace(/-\d+$/, '')]) || [];
+    },
   },
   // Quest mit Quest-Truhe über der unteren Leiste (ab 0.19.0). Titel von Lukas.
   quests: {

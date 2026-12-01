@@ -112,7 +112,7 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 - `ui/tempo-uhr.webp` 512 × 512 (Zifferblatt hinter dem Tempo-Knopf; fehlt sie, zeichnet CSS) · `ui/gratis.webp` optional (ca. 240 × 96; fehlt sie, CSS-Banderole)
 - `truhen/bronze.webp`, `truhen/silber.webp` (neu) 400 × 320
 - `mitarbeiter/{adam,jona,gideon,ester,elia}.webp` 480 × 600 · `mitarbeiter/welt/{…}.webp` 960 × 1200
-- `karten/hintergrund-ultraSelten.webp` 720 × 576 (Lava) · `karten/charakter-ultraSelten.webp` 756 × 1285 fehlt noch (CSS färbt den Sehr-Selten-Rahmen)
+- `karten/hintergrund-ultraSelten.webp` 720 × 576 (Lava) · `karten/charakter-ultraSelten.webp` 756 × 1285 ✅ (ab 0.26.0, Canva, Glut-Flammen)
 
 ## Neu in 0.21.0 (Canva, Export-Design Seiten 45–51)
 | Platz | Datei | Maße |

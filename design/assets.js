@@ -71,6 +71,12 @@ export const ASSETS = eventUmleiten({
   fortschrittBalken: 'assets/ui/fortschritt-balken.webp',
   // ab 0.23.0 (Canva): Banner hinter dem Titel „Die gute Rase“ im Pass-Fenster (Titel als Schrift darüber); fehlt die Datei, zeichnet CSS das Band
   passBanner: 'assets/ui/pass-banner.webp',
+  // ab 0.26.0 (Canva, Menü-Stil, Wunsch Lukas: Pass grafisch aufwendiger): Belohnungsfeld, Stufen-Raute, Schloss, Haken-Siegel.
+  // Fehlt eine Datei, zeichnet CSS Feld/Raute bzw. es erscheint das Emoji.
+  passFeld: 'assets/ui/pass-feld.webp',
+  passRaute: 'assets/ui/pass-raute.webp',
+  passSchloss: 'assets/ui/pass-schloss.webp',
+  passHaken: 'assets/ui/pass-haken.webp',
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
   sprechblase: 'assets/ui/sprechblase.webp',
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
@@ -98,9 +104,9 @@ export const ASSETS = eventUmleiten({
   // Ab 0.20.0: assets/karten/hintergrund-ultraSelten.webp (Lava, Canva); fehlt sie,
   // zeigt das Bildfenster die Lava aus CSS (design/elemente.css → .selten-ultraSelten).
   kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
-  // Vorläufige Kartenrahmen (ab 0.20.0): Solange assets/karten/charakter-ultraSelten.webp fehlt, nimmt die Karte den
-  // Rahmen „Sehr Selten“ und färbt ihn per CSS glutrot (.rahmen-ersatz). Mit der Canva-Datei: Zeile löschen.
-  kartenRahmenVorlaeufig: { 'charakter-ultraSelten': 'sehrSelten' },
+  // Vorläufige Kartenrahmen (ab 0.20.0): Eintrag { 'art-stufe': 'ersatzStufe' } nimmt einen anderen Rahmen und färbt ihn
+  // per CSS (.rahmen-ersatz). Ab 0.26.0 leer: charakter-ultraSelten.webp kommt aus Canva (Wunsch Lukas).
+  kartenRahmenVorlaeufig: {},
   // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)
   // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
   welt: {

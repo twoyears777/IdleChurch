@@ -205,6 +205,12 @@
   --pass-selten: #5b8fd9;       /* Rand der Belohnung je Seltenheit */
   --pass-sehr-selten: #a65bd9;
   --pass-ultra-selten: #ff7a2e;
+  /* ab 0.26.0: Belohnungsbahn – goldene Schiene, Ersatz-Feld ohne Canva-Bild, Leuchten bei „Abholen“ */
+  --pass-schiene: #f2b632;
+  --pass-schiene-hell: #ffe08a;
+  --pass-schiene-dunkel: #b9771c;
+  --pass-feld-innen: #f6dfb0;
+  --pass-leuchten: #ffe36b;
   /* ab 0.20.0: fertige Quest = ganzes Feld gelb/gold (Wunsch Lukas), dazu leichtes Wackeln und Pulsieren */
   --quest-panel-fertig: #f0b429;
   --quest-balken-fertig: #fff3b0;

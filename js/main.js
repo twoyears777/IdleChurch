@@ -21,7 +21,7 @@ import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
-import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl, faktor } from './ansicht/format.js';
@@ -466,7 +466,7 @@ window.addEventListener('pagehide', sichern);
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
-  (version) => hinweisZeigen(ebene, SYMBOLE.level, TEXTE.update.titel, TEXTE.update.text(version), null, 'toast-update')); // ab 0.19.3
+  (version) => updateMelden(ebene, version)); // ab 0.19.3; ab 0.26.0 als Fenster mit OK
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {

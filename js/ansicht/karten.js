@@ -1071,12 +1071,17 @@ function passHtml(zustand) {
     const st = stufeStatus(a.pass, a.stand, i);
     const bel = passBelohnung(b);
     const knopf = st === 'bereit' ? esc(T.abholen) : st === 'abgeholt' ? esc(T.abgeholt) : '';
-    return `<button class="pass-stufe" data-status="${st}" ${bel.seltenheit ? `data-seltenheit="${esc(bel.seltenheit)}"` : ''} data-pass-stufe="${i}" ${st === 'bereit' ? '' : 'disabled'}
+    // ab 0.26.0 (Wunsch Lukas): Belohnungsbahn – Felder im Zickzack links/rechts, Raute mit Nummer auf der Schiene in der Mitte
+    const marke = st === 'gesperrt' ? `<span class="pass-marke">${SYMBOLE.passSchloss}</span>`
+      : st === 'abgeholt' ? `<span class="pass-marke">${SYMBOLE.passHaken}</span>` : '';
+    return `<div class="pass-zeile" data-seite="${i % 2 ? 'rechts' : 'links'}" data-status="${st}">
+      <span class="pass-raute">${SYMBOLE.passRaute}<span class="pass-nr">${i + 1}</span></span>
+      <button class="pass-stufe" data-status="${st}" ${bel.seltenheit ? `data-seltenheit="${esc(bel.seltenheit)}"` : ''} data-pass-stufe="${i}" ${st === 'bereit' ? '' : 'disabled'}
         aria-label="${esc(`${T.stufe(i + 1)}: ${bel.text}`)}">
-        <span class="pass-nr">${i + 1}</span>
+        ${SYMBOLE.passFeld}
         <span class="pass-belohnung-bild">${bel.bild}</span>
         <span class="pass-belohnung-text">${esc(bel.text)}</span>
-        <span class="pass-status">${knopf}</span></button>`;
+        ${knopf && st === 'bereit' ? `<span class="pass-status">${knopf}</span>` : ''}${marke}</button></div>`;
   }).join('');
   return `${kopf}
     <div class="pass-endet">${SYMBOLE.uhr}<span>${esc(T.endetIn(tage, std))}</span></div>

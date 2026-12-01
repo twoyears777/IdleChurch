@@ -314,6 +314,8 @@ button.waehrung:active { transform: translateY(2px); }
 }
 .meldung h2 { margin: 0 0 6px; font-size: 22px; font-weight: var(--gewicht); }
 .meldung p { margin: 0 0 4px; font-weight: 800; color: var(--leise); }
+.meldung .update-liste { margin: 8px 0 14px; padding-left: 20px; text-align: left; font-weight: 800; font-size: 14px; }
+.meldung .update-liste li { margin-bottom: 4px; }
 .meldung .gross { font-size: 30px; font-weight: var(--gewicht); margin: 8px 0 14px; }
 .meldung button {
   border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent);
@@ -619,7 +621,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .wolke svg, .wolke img.asset { width: 100%; height: auto; display: block; }
 @keyframes wolke-ziehen { from { transform: translateX(-130px); } to { transform: translateX(calc(100vw + 20px)); } }
 
-.falter { position: absolute; width: 42px; animation: falter-flug var(--tempo, 15s) ease-in-out infinite; animation-delay: var(--verzoegerung, 0s); }
+.falter { position: absolute; z-index: 3; /* ab 0.26.0: vor dem Marktplatz/Event-Bereich (.charakter-bereich = 2) */ width: 42px; animation: falter-flug var(--tempo, 15s) ease-in-out infinite; animation-delay: var(--verzoegerung, 0s); }
 .falter.links { left: 6px; }
 .falter.rechts { right: 6px; animation-name: falter-flug-rechts; }
 .falter svg, .falter img.asset { width: 100%; height: auto; display: block; animation: falter-wippen .9s ease-in-out infinite; }
@@ -1394,8 +1396,6 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 @keyframes ultra-glut { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
 .tcg-karte.selten-ultraSelten { filter: drop-shadow(0 0 10px var(--ultraSelten-schein)); }
 .sammel-karte.selten-ultraSelten { box-shadow: 0 0 10px var(--ultraSelten-schein); }
-/* Vorläufig: Rahmen „Sehr Selten“ glutrot gefärbt, bis assets/karten/charakter-ultraSelten.webp da ist (design/assets.js) */
-.rahmen-ersatz.selten-ultraSelten::before { filter: hue-rotate(115deg) saturate(1.4) brightness(1.05); }
 /* Elia in der Spielwelt: glühender Schein hinter der Figur und ein leichter Glut-Rand */
 .figur-besonders.ultra-selten .figur-schein { background: radial-gradient(closest-side, var(--ultraSelten-schein), transparent); }
 .figur-besonders.ultra-selten img.figur-bild { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 3px var(--ultraSelten-schein)); animation: ultra-figur 3s ease-in-out infinite; }
@@ -1971,37 +1971,70 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 }
 .pass-blase b { font-size: 15px; }
 @keyframes pass-blase { from { opacity: 0; transform: translate(-50%, -6px) scale(.85); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-.pass-liste { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 24px; }
-.pass-stufe {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px 6px 6px; text-align: left;
-  font: inherit; color: var(--menue-text); background: var(--menue-holz);
-  border: 3px solid var(--menue-kontur); border-radius: 16px; box-shadow: 0 4px 0 var(--menue-kontur);
-  -webkit-tap-highlight-color: transparent;
+/* ab 0.26.0 (Wunsch Lukas: „viel mehr grafisch aufwendig“): Belohnungsbahn statt Liste. Goldene Schiene in der Mitte,
+   darauf je Stufe eine Raute mit Nummer; die Felder (Canva-Rahmen) stehen im Zickzack links/rechts und überlappen
+   sich in der Höhe, damit die Bahn kompakt bleibt. Status: Schloss (gesperrt), leuchtend + „Abholen“ (bereit), Haken (abgeholt). */
+.pass-liste {
+  --feld-b: min(38vw, 150px); --feld-h: calc(var(--feld-b) * 1.37); --zeile-h: calc(var(--feld-h) * .62);
+  position: relative; margin: 14px 0 24px; padding-bottom: calc(var(--feld-h) - var(--zeile-h));
 }
-.pass-stufe:disabled { opacity: 1; cursor: default; }
-.pass-stufe[data-status="gesperrt"] { filter: saturate(.35) brightness(.8); }
-.pass-stufe[data-status="bereit"] { background: var(--menue-knopf); animation: pass-bereit 1.4s ease-in-out infinite; }
-.pass-stufe[data-status="bereit"]:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
-.pass-stufe[data-status="abgeholt"] { opacity: .6; }
-@keyframes pass-bereit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+.pass-liste::before {
+  content: ''; position: absolute; left: 50%; top: calc(var(--feld-h) / 2); bottom: calc(var(--feld-h) / 2); width: 12px;
+  transform: translateX(-50%); border: 3px solid var(--menue-kontur); border-radius: 999px;
+  background: linear-gradient(90deg, var(--pass-schiene-dunkel), var(--pass-schiene) 40%, var(--pass-schiene-hell) 55%, var(--pass-schiene-dunkel));
+}
+.pass-zeile { position: relative; height: var(--zeile-h); }
+.pass-raute {
+  position: absolute; z-index: 2; left: 50%; top: calc(var(--feld-h) / 2); width: 50px; height: 54px;
+  transform: translate(-50%, -50%); display: grid; place-items: center;
+}
+.pass-raute img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pass-raute:not(:has(img.asset)) { background: var(--pass-schiene); border: 3px solid var(--menue-kontur); border-radius: 8px;
+  width: 38px; height: 38px; rotate: 45deg; }
+.pass-raute:not(:has(img.asset)) .pass-nr { rotate: -45deg; }
 .pass-nr {
-  flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
-  font-family: var(--schrift-titel); font-size: 17px; color: var(--menue-zahl);
-  background: var(--menue-kontur);
+  position: relative; font-family: var(--schrift-titel); font-size: 19px; color: var(--weiss);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill;
 }
+.pass-zeile[data-status="gesperrt"] .pass-raute { filter: saturate(.4) brightness(.85); }
+.pass-stufe {
+  position: absolute; top: 0; width: var(--feld-b); height: var(--feld-h); padding: 16% 12% 14%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; color: var(--weiss); text-align: center; background: none; border: 0;
+  filter: drop-shadow(0 4px 0 var(--menue-kontur)); -webkit-tap-highlight-color: transparent;
+}
+.pass-zeile[data-seite="links"] .pass-stufe { right: calc(50% + 32px); }
+.pass-zeile[data-seite="rechts"] .pass-stufe { left: calc(50% + 32px); }
+.pass-stufe > img.pass-feld-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: -1; }
+.pass-stufe:not(:has(> img.pass-feld-bild)) { background: radial-gradient(circle at 50% 45%, var(--weiss), var(--pass-feld-innen) 75%);
+  border: 6px solid var(--pass-schiene); outline: 3px solid var(--menue-kontur); border-radius: 14px; }
+.pass-stufe:disabled { opacity: 1; cursor: default; }
+.pass-stufe[data-status="gesperrt"] .pass-belohnung-bild, .pass-stufe[data-status="gesperrt"] .pass-belohnung-text { filter: saturate(.3) brightness(.85); }
+.pass-stufe[data-status="bereit"] { animation: pass-bereit 1.4s ease-in-out infinite;
+  filter: drop-shadow(0 4px 0 var(--menue-kontur)) drop-shadow(0 0 10px var(--pass-leuchten)); }
+.pass-stufe[data-status="bereit"]:active { transform: translateY(2px); }
+.pass-stufe[data-status="abgeholt"] .pass-belohnung-bild, .pass-stufe[data-status="abgeholt"] .pass-belohnung-text { opacity: .55; }
+@keyframes pass-bereit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .pass-belohnung-bild {
-  flex: none; width: 52px; height: 52px; display: grid; place-items: center; overflow: hidden; font-size: 30px;
-  border: 3px solid var(--menue-kontur); border-radius: 12px;
-  background: radial-gradient(circle at 50% 42%, var(--weiss) 0 38%, var(--menue-holz-hell) 80%);
+  flex: none; width: 62%; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; font-size: 34px;
+  border-radius: 12px;
 }
+.pass-stufe[data-seltenheit] .pass-belohnung-bild { border: 3px solid var(--menue-kontur); background: radial-gradient(circle at 50% 42%, var(--weiss) 0 38%, var(--menue-holz-hell) 80%); }
 .pass-stufe[data-seltenheit="selten"] .pass-belohnung-bild { border-color: var(--pass-selten); }
 .pass-stufe[data-seltenheit="sehrSelten"] .pass-belohnung-bild { border-color: var(--pass-sehr-selten); }
 .pass-stufe[data-seltenheit="ultraSelten"] .pass-belohnung-bild { border-color: var(--pass-ultra-selten); box-shadow: 0 0 10px var(--pass-ultra-selten); }
 .pass-belohnung-bild img.asset { width: 100%; height: 100%; object-fit: contain; }
-.pass-belohnung-text { flex: 1; min-width: 0; font-family: var(--schrift-titel); font-size: 16px; line-height: 1.1;
+.pass-belohnung-text { font-family: var(--schrift-titel); font-size: 14px; line-height: 1.05; overflow-wrap: break-word; hyphens: auto;
   -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
-.pass-status { flex: none; font-family: var(--schrift-titel); font-size: 14px; color: var(--menue-zahl);
-  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.pass-status {
+  position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); white-space: nowrap;
+  padding: 3px 12px 4px; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-knopf);
+  box-shadow: 0 3px 0 var(--menue-kontur);
+  font-family: var(--schrift-titel); font-size: 14px; color: var(--weiss); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.pass-marke { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 26px; }
+.pass-stufe[data-status="abgeholt"] .pass-marke { top: 50%; right: 50%; transform: translate(50%, -60%); width: 56px; height: 56px; font-size: 38px; }
+.pass-marke img.asset { width: 100%; height: 100%; object-fit: contain; }
 @media (prefers-reduced-motion: reduce) {
   .pass-zahl, .pass-stufe[data-status="bereit"], .pass-blase { animation: none; }
 }

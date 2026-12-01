@@ -23,6 +23,25 @@ export function offlineMelden(ebene, verdient, sek, beiZu) {
   ebene.append(hg, box);
 }
 
+// ab 0.26.0: Update-Meldung als Fenster; bleibt, bis man auf OK tippt. Titel, Version, Stichpunkte (falls vorhanden).
+export function updateMelden(ebene, version) {
+  ebene.querySelectorAll('.update-meldung').forEach((e) => e.remove());
+  const T = TEXTE.update;
+  const punkte = T.punkteFuer(version);
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund update-meldung';
+  const box = document.createElement('div');
+  box.className = 'meldung update-meldung';
+  box.innerHTML = `
+    <h2>${esc(T.titel)}</h2>
+    <p>${esc(T.text(version))}</p>
+    ${punkte.length ? `<ul class="update-liste">${punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    <button>${esc(T.knopf)}</button>`;
+  const zu = () => { hg.remove(); box.remove(); };
+  box.querySelector('button').addEventListener('click', zu);
+  ebene.append(hg, box);
+}
+
 // Kurzer Hinweis oben (z. B. „Erfolg erreicht!“), verschwindet von selbst. Antippen öffnet beiTippen.
 export function hinweisZeigen(ebene, symbolHtml, titel, text, beiTippen, klasse = '') {
   ebene.querySelectorAll('.toast').forEach((e) => e.remove());
