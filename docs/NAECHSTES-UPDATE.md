@@ -1,15 +1,22 @@
-# Idle Church – Nächstes Update: 0.24.0
+# Idle Church – Nächstes Update: 0.25.0
 
-Live: 0.23.1 (01.12.2026, 13:00, `main` 4316507, version.json `0.23.1-1`; Balancing: Pass-XP, Simulation – Release-Plan `1OqUBmSPW3jDENFA1k5-lFFyUk9uyQJtnvDxyHacSrjA`). 0.24.0 von `main` aus bauen, Zweig `v0.24.0` beim Bauen, version.json dann `0.24.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.24.0“: `1jqw8Eyo0c_SewktM9NsjQM8bCt5xWVoroWtf0Kl9r60`.
+Live: 0.24.0 (01.12.2026, 14:07, `main` 9b4f569, version.json `0.24.0-2`; Weihnachts-Event „Stern über Bethlehem“ – Release-Plan `1jqw8Eyo0c_SewktM9NsjQM8bCt5xWVoroWtf0Kl9r60`). 0.25.0 von `main` aus bauen, Zweig `v0.25.0` beim Bauen, version.json dann `0.25.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.25.0“: `1K4o636gFxUV2JMegI7iC87RCy5-8VOv9Kem9GXpsbaU`.
+
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.24.0
-- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat): Viel-Spieler ca. 24 h pro Prestige – darf schwanken, soll aber auf Dauer bei ca. 24 h bleiben; das erste Prestige schon nach wenigen Stunden. Sim 0.23.1: erstes Prestige 17,7 h, danach Ø 10–14 h (wird schneller) → Plan mit Werten vorlegen, Go abwarten.
-- **Weihnachts-Event „Stern über Bethlehem“** (Wunsch Lukas, 01.12.2026): eigener Event-Lauf (Sterne, 7 Event-Ministries, Quests, Geschenke-Schlitten, Adventskalender, Event-Rangliste) bis 25.12.2026 18:00, als wiederverwendbare Event-Vorlage; dazu Josef/Hirte/Gabriel, Offline 50 %, Weihnachts-Truhe 50 Segen, Weihnachtsbaum auf dem Marktplatz, Ranglisten-Belohnungen. Plan im Release-Plan-Doc 0.24.0, wartet auf Go und Texte von Lukas.
+## Wünsche für 0.25.0
+- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.24.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Achtung: seit 0.24.0 offline nur 50 % (Sim: erstes Prestige Viel 1,5 Tage, Wenig 3,0 Tage).
 - **Prestige-Zeiten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, mit `npm run sim:prestige` vergleichen.
+
+## Aus 0.24.0 (Weihnachts-Event, live 01.12.2026 14:07) offen / auf dem Gerät prüfen
+- Event endet 25.12.2026 18:00 (Rangliste 24.12. 18:00), danach verschwinden Knopf und Lauf automatisch. Für das nächste Event: neue Datei in `js/inhalte/events/` (Vorlage `weihnachten-2026.js`), Texte-Block in `TEXTE.events`, Bilder in `assets/events/<bilder>/`, Server-Zeile in `idlechurch_events`.
+- Auf dem Gerät prüfen: echte Event-Rangliste mit Konto (Sterne melden, Platz), Belohnung am 24.12. ab 18:00, Schneefall/Lichterketten auf dem iPhone, Konto-Sync des Event-Stands zwischen zwei Geräten.
+- Supabase: Migration `werkzeuge/supabase-0.24.0-event.sql` angewendet. Schummeln bei den Sternen ist nicht abgesichert (nur „steigt nur“ + 20 s Abstand) – Plausibilitätsprüfung offen.
+- Balancing-Chat: Zeilen 0.24.0 in `docs/BALANCING-PRUEFEN.md` (Offline 50 %, Hirte, Josef, Gabriel, Weihnachts-Truhe, Staffeln, Kalender) – Status offen.
+- Abzeichen „Weihnachten 2026“ nur auf der großen Karte, nicht in der Kartenübersicht.
 
 ## Aus 0.23.0 (live 01.12.2026 12:38) offen / auf dem Gerät prüfen
 - Release-Plan-Doc 0.23.0: `1qylSh7oXfnQZVJcD-Q9XXYhMvNu5aPeNfNSq1y8T-Os`. Supabase: Tabellen `idlechurch_prestige_zeiten`, `idlechurch_feedback` (beide schon vor dem Release angewendet).
