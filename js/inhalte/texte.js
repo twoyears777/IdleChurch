@@ -23,6 +23,10 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.31.0': [ // Vorschlag Claude
+        'Passanten stauen sich vor dem Bibel-Karren',
+        'Bessere Darstellung auf Android-Handys',
+      ],
       '0.30.1': [ // Hotfix: wie 0.30.0 (ohne Feldwege), damit auch Spieler, die 0.30.0 übersprungen haben, die Punkte sehen
         'Ganz oben wartet jetzt ein kleines Dorf mit Teich, Pavillon und Picknickplatz',
         'Zäune und Hecken in der Landschaft',
@@ -424,6 +428,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.31.0', punkte: ['Stau vor dem Bibel-Karren', 'Bessere Darstellung auf Android-Handys', 'Design'] }, // Vorschlag Claude
       { version: '0.30.0', punkte: ['Dorfrand oben mit Teich, Pavillon, Picknickplatz', 'Zäune und Hecken', 'Design'] }, // Vorschlag Claude
       { version: '0.29.0', punkte: ['Passanten laufen die ganze Straße entlang', 'Neue Passanten', 'Pfarrer antippen: 10 Segen'] }, // Vorschlag Claude
       { version: '0.28.0', punkte: ['Mehr Leben zwischen den Ministries', 'Neue Nachbarn mit kleinen Animationen', 'Design'] }, // Vorschlag Claude
