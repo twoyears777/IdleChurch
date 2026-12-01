@@ -5,10 +5,21 @@
 // --luecke-unten gesetzt; design/elemente.css schiebt Leiste und Spielwelt um diesen Wert nach unten.
 // Die Grenze kommt aus dem Design (--luecke-max in design/thema.css). Keine Texte, keine Farben.
 
-const wurzel = document.documentElement;
+const wurzel = typeof document === 'undefined' ? null : document.documentElement; // im Test (Node) gibt es kein document
 
+// Ab 0.31.0: nur noch iPhone/iPad. navigator.standalone kennt nur iOS; die frühere Zusatzabfrage
+// (display-mode: standalone) traf auch Android-Homebildschirm-Apps. Dort ist „Bildschirmhöhe minus Fensterhöhe“
+// die Status-/Navigationsleiste – mit Gestensteuerung oft ≤ --luecke-max, die Leiste rutschte dann unter den Rand.
 function alsHomebildschirmApp() {
-  return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  return window.navigator.standalone === true;
+}
+
+// Rechnet die Lücke unter der Leiste aus (ohne Browser prüfbar, tests/neu031-bildschirm.test.mjs).
+export function lueckeBerechnen({ iosApp, hochformat, bildschirmHoehe, fensterHoehe, grenze }) {
+  if (!iosApp || !hochformat) return 0;
+  const fehlt = Math.round(bildschirmHoehe - fensterHoehe);
+  // Nur kleine Lücken unten ausgleichen. Größere Unterschiede (z. B. Statusleiste oben) bleiben unangetastet.
+  return fehlt > 0 && fehlt <= grenze ? fehlt : 0;
 }
 
 function grenze() {
@@ -17,15 +28,11 @@ function grenze() {
 }
 
 function messen() {
-  let luecke = 0;
+  const iosApp = alsHomebildschirmApp();
   const hochformat = window.innerHeight > window.innerWidth;
-  if (alsHomebildschirmApp() && hochformat) {
-    // Die Seite darf nicht verschoben sein (iOS 26 setzt das nach dem Zurückholen nicht immer zurück)
-    if (window.scrollY || (window.visualViewport && window.visualViewport.offsetTop)) window.scrollTo(0, 0);
-    const fehlt = Math.round(window.screen.height - window.innerHeight);
-    // Nur kleine Lücken unten ausgleichen. Größere Unterschiede (z. B. Statusleiste oben) bleiben unangetastet.
-    if (fehlt > 0 && fehlt <= grenze()) luecke = fehlt;
-  }
+  // Die Seite darf nicht verschoben sein (iOS 26 setzt das nach dem Zurückholen nicht immer zurück)
+  if (iosApp && hochformat && (window.scrollY || (window.visualViewport && window.visualViewport.offsetTop))) window.scrollTo(0, 0);
+  const luecke = lueckeBerechnen({ iosApp, hochformat, bildschirmHoehe: window.screen.height, fensterHoehe: window.innerHeight, grenze: grenze() });
   wurzel.style.setProperty('--luecke-unten', `${luecke}px`);
 }
 
@@ -39,7 +46,7 @@ function bald() {
 // Ab 0.20.0 (Screenshot Samsung A16): ältere Chromium-Browser (Chrome < 123, Samsung Internet < 27) malen die
 // Text-Kontur über die Schrift, weil sie paint-order bei Text nicht kennen. Per CSS lässt sich das nicht abfragen
 // (paint-order gilt dort für SVG), daher hier über die Browser-Version; design/elemente.css nutzt dann .ohne-paint-order.
-function ohnePaintOrder(ua) {
+export function ohnePaintOrder(ua) {
   const samsung = /SamsungBrowser\/(\d+)/.exec(ua);
   if (samsung) return Number(samsung[1]) < 27;
   const chrome = /Chrome\/(\d+)/.exec(ua);

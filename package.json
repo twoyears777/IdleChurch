@@ -5,6 +5,7 @@
     "test": "node --test tests/*.test.mjs",
     "sim": "node werkzeuge/simulation.mjs",
     "dateien": "node werkzeuge/dateiliste.mjs",
+    "geraete": "node werkzeuge/geraete-check.mjs",
     "sim:prestige": "node werkzeuge/prestige-simulation.mjs",
     "balancing": "node werkzeuge/balancing.mjs"
   }

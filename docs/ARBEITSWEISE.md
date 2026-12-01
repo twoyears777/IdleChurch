@@ -20,7 +20,7 @@ Claude Code braucht Zugriff auf Google Drive/Docs/Sheets, Canva und Supabase (cl
 ## Ablauf pro Update
 1. Plan im Chat, auf Go warten. Dabei Karten-Doc lesen: Änderungen von Lukas kommen mit in den Plan.
 2. Zweig `vX.Y.Z` von `main`.
-3. Bauen, `npm test` grün; im iPhone-Format prüfen (390 px, zusätzlich 440 px für Lukas' iPhone 17 Pro Max), nur bei sichtbaren Änderungen. Balancing: `npm run sim` / `npm run sim:prestige`. Neue Dateien: `npm run dateien`.
+3. Bauen, `npm test` grün; im iPhone-Format prüfen (390 px, zusätzlich 440 px für Lukas' iPhone 17 Pro Max), nur bei sichtbaren Änderungen; dann vor dem Release auch `npm run geraete` (Android 360/384 px + iPhone, alle Menüs: Ersatzschrift, Überlauf, Leiste). Balancing: `npm run sim` / `npm run sim:prestige`. Neue Dateien: `npm run dateien`.
 4. `version.json` hochzählen.
 5. Release-Plan-Doc pflegen (Aufbau unten).
 6. Bei „live“/„veröffentlichen“/„release“: Release-Plan-Doc und Karten-Doc frisch lesen; Neues seit dem Plan → nachfragen. Prüfen, ob alles aus dem Plan gebaut ist; fehlt etwas, fragen (bauen / ohne live / warten). `git fetch origin main`, Fast-Forward prüfen (ggf. `main` in den Zweig mergen, nie rebase/force), `git push origin vX.Y.Z:main`. Live-Uhrzeit = GitHub-Pages-Deployment (`gh api repos/twoyears777/IdleChurch/deployments`, UTC → deutsche Zeit).

@@ -45,7 +45,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 - Nach jedem Release Lukas an `/clear` erinnern (neue Version = neue Sitzung).
 
 ## Ablauf pro Update (Kurzform, Details in docs/ARBEITSWEISE.md)
-1. Plan → Go. 2. Zweig `vX.Y.Z`. 3. Bauen, `npm test` grün, bei Balancing `npm run sim` / `npm run sim:prestige`, nach neuen/umbenannten Dateien `npm run dateien`.
+1. Plan → Go. 2. Zweig `vX.Y.Z`. 3. Bauen, `npm test` grün, bei Balancing `npm run sim` / `npm run sim:prestige`, nach neuen/umbenannten Dateien `npm run dateien`, bei sichtbaren Änderungen vor dem Release `npm run geraete` (Android/iPhone-Größen: Schrift, Überlauf, Leiste).
 4. `version.json` hochzählen (`X.Y.Z-n`), sonst lädt die Homebildschirm-App das Update nicht.
 5. Release-Plan-Doc pflegen. 6. Bei „live“: Fast-Forward auf `main`, pushen, Live-Uhrzeit aus GitHub-Pages-Deployment, Studio-Log, Karten-Doc, Sheet „Erledigt“, Docs im Repo nachziehen.
 
