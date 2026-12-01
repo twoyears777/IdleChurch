@@ -1,6 +1,8 @@
 // DESIGN: Event-Welt (ab 0.24.0, Weihnachts-Event): Deko im Bereich unten (statt Marktplatz), Schneefall, Symbole.
 // Pro Bilder-Ordner eines Events (js/inhalte/events/*.js → bilder) ein Eintrag. Plätze als Anteil (0–1) der Fläche:
 // x von links, y von oben (= Mitte unten des Bilds), breite in px. Fehlt ein Bild, zeichnet SVG einen Ersatz.
+// rechts (px) statt x: fester Abstand zum rechten Rand. Der Weg liegt fest bei ≈ 208–268 px (Mitte 238 px), deshalb
+// rechts vom Weg nur schmale Motive mit festem Randabstand (bei 320 px Breite bleiben dort nur ≈ 50 px).
 import { ASSETS, bild } from './assets.js';
 import { WEIHNACHTSBAUM_ERSATZ } from './marktplatz.js';
 
@@ -37,10 +39,10 @@ const SCHNEEMANN_ERSATZ = `<svg viewBox="0 0 60 80" aria-hidden="true">
 export const EVENT_WELT = {
   weihnachten: {
     teile: [
-      { bild: 'krippe', x: 0.30, y: 0.62, breite: 150 },
-      { bild: 'weihnachtsbaum', x: 0.84, y: 0.48, breite: 70 },
-      { bild: 'laterne', x: 0.08, y: 0.70, breite: 22 },
-      { bild: 'laterne', x: 0.74, y: 0.86, breite: 22 },
+      { bild: 'krippe', x: 0.28, y: 0.62, breite: 140 },
+      { bild: 'weihnachtsbaum', rechts: 2, y: 0.55, breite: 48 },
+      { bild: 'laterne', x: 0.06, y: 0.70, breite: 22 },
+      { bild: 'laterne', x: 0.43, y: 0.92, breite: 22 },
       { bild: 'schneemann', x: 0.18, y: 0.96, breite: 46 },
     ],
     schneeflocken: 26, // Anzahl Flocken (aus bei prefers-reduced-motion, elemente.css)

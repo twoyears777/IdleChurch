@@ -54,8 +54,9 @@ export const MARKTPLATZ = {
   apfelbaum: { x: 0.05, y: 0.82, breite: 88 },
   fahne: { x: 0.40, y: 0.23, breite: 34, mastAnteil: 0.17 }, // hinten zwischen rotem und gelbem Stand (ab 0.22.0 links vom Weg); mastAnteil = Mast links im Bild
   kaefig: { breite: 1.5, hoehe: 1.2 },
-  // ab 0.24.0 (Wunsch Lukas, dauerhaft): Weihnachtsbaum hinten zwischen Weg und grünem Stand. Bild assets/deko/weihnachtsbaum.webp
-  weihnachtsbaum: { x: 0.70, y: 0.30, breite: 62 },   // Käfig vor Stephanus, in Figur-Breiten/-Höhen
+  // ab 0.24.0 (Wunsch Lukas, dauerhaft): Weihnachtsbaum hinten links zwischen rotem Stand und Fahne – links vom Weg
+  // (Weg ≈ 208–268 px fest; bei x 0,70 stand er bei 320–390 px auf dem Weg). Bild assets/deko/weihnachtsbaum.webp
+  weihnachtsbaum: { x: 0.27, y: 0.30, breite: 52 },   // Käfig vor Stephanus, in Figur-Breiten/-Höhen
   brunnen: { x: 0.335, y: 0.685 },      // Mitte der Wasserfläche im Bild: dort glitzert das Wasser
   fontaene: { x: 0.335, y: 0.528 },     // Spitze der Fontäne: dort springen Tropfen
   funkeln: 5,                            // Glitzer-Punkte am Brunnen

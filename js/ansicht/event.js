@@ -107,7 +107,8 @@ export function eventBereichBauen(event) {
       e.className = 'markt-deko event-deko ' + t.bild;
       e.innerHTML = eventDekoBild(t.bild);
       e.style.width = t.breite + 'px';
-      e.style.left = (t.x * 100) + '%';
+      if (t.rechts !== undefined) { e.style.left = 'auto'; e.style.right = t.rechts + 'px'; e.style.transform = 'translate(0, -100%)'; } // fester Abstand zum rechten Rand
+      else e.style.left = (t.x * 100) + '%';
       e.style.top = (t.y * 100) + '%';
       e.style.zIndex = String(Math.round(t.y * 100));
       bereich.appendChild(e);
