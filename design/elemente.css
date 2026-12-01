@@ -2244,6 +2244,8 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 .ev-fuss { margin: 14px 4px 18px; text-align: center; font: 800 12px/1.35 var(--schrift); color: var(--menue-text); opacity: .85; }
 .event-blatt .kalender-gitter { margin-top: 4px; }
 .event-blatt .rangliste-kopf, .event-blatt .rangliste-hinweis { color: var(--menue-text); }
+/* ab 0.25.0-2 (Bugfix Lukas): Event-Fenster hat weiße Schrift, die Ranglisten-Zeilen sind weiß → dunkle Schrift wie im Hauptspiel */
+.event-blatt .zeile { color: var(--rand); }
 .ev-gruppe { position: relative; display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--menue-kontur); }
 .ev-gruppe-zahl { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border-radius: 999px;
   background: var(--menue-preis); color: var(--menue-kontur); font: var(--gewicht-titel) 11px/1.2 var(--schrift-titel); border: 2px solid var(--menue-kontur); }

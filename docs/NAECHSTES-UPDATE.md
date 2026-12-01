@@ -14,6 +14,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 
 ## Gebaut in 0.25.0-1 (Zweig v0.25.0, 01.12.2026, noch nicht live)
 - Lichterkette an allen Event-Ministries (auch ungebaut), Geschenke im Event mit Truhen-Animation, Winterwonderland-Deko (Tanne, Rentier, Marktbude, Schneezaun, Eislaufbahn; Canva Export-Design Seiten 71–73), Event-Quests wie im Hauptspiel, Karten-Shop (3 Felder, alle 4 h), Nutzungsdaten (Schalter „Nutzungsdaten teilen“, Supabase-Migration `werkzeuge/supabase-0.25.0-nutzungsdaten.sql` schon angewendet, Skill „Werte live checken“).
+- 0.25.0-2: Event-Rangliste lesbar (dunkle Schrift in den Zeilen, Bugfix Lukas).
 - Offen (Vorschlag Claude, Lukas entscheidet): Pass-XP für Karten-Shop-Kauf? Belohnungsfenster nach Kauf? Shop-Karten antippbar? Lichterkette an ausgegrauten Gebäuden zu hell? Silbertruhe pro Segen günstiger als Karten-Shop (Balancing-Chat).
 
 ## 0.24.1 (Event-Nachbesserung, Wunsch Lukas 01.12.2026)
