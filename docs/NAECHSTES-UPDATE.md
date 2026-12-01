@@ -10,6 +10,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 ## Wünsche für 0.25.0
 - **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.24.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Achtung: seit 0.24.0 offline nur 50 % (Sim: erstes Prestige Viel 1,5 Tage, Wenig 3,0 Tage).
 - **Prestige-Zeiten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, mit `npm run sim:prestige` vergleichen.
+- **Nutzungsdaten** (Plan B, Go Lukas im Chat, 01.12.2026; Sheet Update-Auftrag Zeile 10): Schalter „Nutzungsdaten teilen“ in den Einstellungen, standardmäßig an, ohne Abfrage/Hinweis. Keine Geräte-ID, nur gesammelt auswerten. Meilensteine (erster Kauf je Gebäude, Prestige – auf `idlechurch_prestige_zeiten` aufbauen, Sitzungsdauer) + Quellen/Senken als Summen (ca. alle 15 min / beim Schließen, offline puffern). Skill „Werte live checken“ (Vergleich mit `npm run sim`). Remote-Config erst später (Vorschlag Claude). 3–5 Spieler.
 
 ## 0.24.1 (Event-Nachbesserung, Wunsch Lukas 01.12.2026)
 - Event-Ministries alle baubar, aber Baupreise über 24 Tage (`bauenKosten`, Sim `werkzeuge/event-simulation.mjs`), Schneehaube statt Linie, Kalender ohne Texte, Knopf „Zurück zum Spiel“ oben links, Eventseite neu (Banner, Countdown, Pokale, Top-Karten), Event für alle zurückgesetzt (Stand-Version 2, Türchen wieder zu, Rangliste geleert).
