@@ -1,7 +1,7 @@
 # Idle Church – Nächstes Update: 0.32.0
 
 Live: 0.31.0 (02.12.2026, 00:03, `main` a01ed65, version.json `0.31.0-4`; Stau vor dem Bibel-Karren + Android-Kompatibilität – Release-Plan `1--9zbdJc5t_7vc9PFv4LYVrctr-wDCYnmnU_ulXSj8M`), davor 0.30.1 (01.12.2026, 23:17, Hotfix: Feldwege entfernt) und 0.30.0 (23:14, Dörfliche Landschaft). 0.32.0 von `main` aus bauen, Zweig `v0.32.0`, version.json dann `0.32.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.32.0“: (ID folgt, Doc wird gerade angelegt). Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.32.0“: `1ZcP2PNjRiG_mbBpRzr9Mcpv0WLvcuOfjsfGKPCq09Z0`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
