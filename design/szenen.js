@@ -97,6 +97,11 @@ export const PASSANTEN = {
   hoehe: 0.8,         // Höhe als Anteil von --figur-hoehe (Nebenfiguren etwas kleiner als die Charaktere)
   wippenSek: 0.5,     // ein Schritt
   pfarrerPruefenSek: 5, // so oft schaut die Ansicht, ob der Pfarrer losgehen darf
+  // ab 0.31.0 (Wunsch Lukas): Stau vor dem Bibel-Karren – Werte Vorschlag Claude
+  stauVorKarren: 34,    // so viel Weg (px) bleibt der Erste vor der Karren-Stelle stehen
+  stauAbstand: 24,      // Weg (px) zwischen zwei Wartenden in der Schlange
+  stauWeiterMs: 450,    // nach dem Einsammeln läuft jeder Wartende so viel später los als sein Vordermann
+  stauBlaseMs: 3000,    // so lange zeigt der Erste seine Sprechblase (einmal pro Karren)
   arten: [
     { id: 'auflauf' },     // Frau mit viel zu großer Auflaufform (Gemeindefest, Mitbring-Buffet)
     { id: 'kaffee' },      // älterer Herr mit Thermoskanne und Stapel Becher (Kirchenkaffee)

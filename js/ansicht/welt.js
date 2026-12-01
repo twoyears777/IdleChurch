@@ -6,7 +6,7 @@ import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
-import { passantenPlanen } from './szenen.js';
+import { passantenPlanen, stauSetzen } from './szenen.js';
 import { SZENEN_BILD } from '../../design/szenen.js';
 import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../design/marktplatz.js';
 import { evaStatus, evaWerte } from '../logik/eva.js';
@@ -386,6 +386,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   karren.addEventListener('click', () => aktionen.karrenEinsammeln(karren));
   container.appendChild(karren);
   ansichten.karren = karren;
+  ansichten.passantenEbenen = optionen.ohneTiere ? null : [passanten, passantenVorn]; // ab 0.31.0: für den Stau vor dem Karren
   ansichten.karrenPunkte = karrenPunkte;
   ansichten.karrenStelle = null;
   ansichten.optionen = optionen;
@@ -498,6 +499,8 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
         ansichten.karren.style.top = pkt.y + 'px';
       }
     } else ansichten.karrenStelle = null;
+    // ab 0.31.0 (Wunsch Lukas): Passanten stauen sich vor dem Karren (nicht im Event, dort laufen keine Passanten)
+    if (ansichten.passantenEbenen) stauSetzen(da ? ansichten.karrenPunkte[ansichten.karrenStelle].y : null, ansichten.passantenEbenen);
   }
   for (const m of ministries) {
     const a = ansichten.get(m.id);

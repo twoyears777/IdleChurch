@@ -168,6 +168,7 @@ export const TEXTE = {
     zeitKartenEinsammeln: (name, n) => (n === 1 ? `1 Karte von ${name} einsammeln` : `${n} Karten von ${name} einsammeln`), // ab 0.10.0-4, Daniel
     zeitSpendenEinsammeln: (name, betrag) => `${betrag} Spenden von ${name} einsammeln`, // ab 0.18.0, Timotheus
     karrenEinsammeln: 'Bibel-Karren einsammeln', // ab 0.15.0, für Vorlese-Hilfen
+    karrenStau: 'Ey was macht denn dieser Karren hier!', // ab 0.31.0 (Lukas, wörtlich): Sprechblase des ersten Passanten im Stau vor dem Karren
     // Eva auf dem Marktplatz (ab 0.21.0): Restzeit über ihr, Texte für Vorlese-Hilfen
     evaUhr: uhrText,
     evaBereit: (name, x) => `${name} antippen: alle Ministries ×${x} schneller`,

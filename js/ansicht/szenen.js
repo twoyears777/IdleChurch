@@ -1,6 +1,7 @@
 // ANSICHT: Szenen in der Spielwelt (ab 0.27.0, Designupdate Teil 1). Nur Ablauf: wann eine Szene startet und wo sie steht.
 // Aussehen, Zeiten und Größen stehen in design/szenen.js, die Bewegung in design/elemente.css („Szenen“).
 import { BROT, PASSANTEN, SZENEN_BILD } from '../../design/szenen.js';
+import { TEXTE } from '../inhalte/texte.js';
 
 const bewegungAus = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const zufall = (a, b) => a + Math.random() * (b - a);
@@ -79,6 +80,7 @@ let pfarrerZeitgeber = null;
 export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen = null, vorn = ebene) {
   clearTimeout(passantZeitgeber);
   clearTimeout(pfarrerZeitgeber);
+  stauLeeren(); // neue Welt: der Stau wird beim nächsten Aktualisieren neu gesetzt
   if (aus || bewegungAus() || !globalThis.CSS?.supports?.('offset-path', "path('M 0 0 L 1 1')")) return;
   const P = PASSANTEN;
   const naechster = () => {
@@ -123,10 +125,97 @@ function passantLosschicken(ebene, wegX, endeY, id) {
   punkte.push(`${(wegX(ende) + P.spur).toFixed(1)} ${ende.toFixed(1)}`);
   const p = el('div', 'passant', `<span class="passant-figur">${SZENEN_BILD.passant(id)}</span>`);
   p.style.offsetPath = `path('M ${punkte.join(' L ')}')`;
+  p._strecke = streckeMessen(punkte); // für den Stau vor dem Karren (ab 0.31.0)
   p.style.setProperty('--lauf', ((ende - start) / P.tempo).toFixed(1) + 's');
   p.style.setProperty('--wippen', P.wippenSek + 's');
   p.style.setProperty('--passant-hoehe', String(P.hoehe));
-  p.addEventListener('animationend', (e) => { if (e.target === p) p.remove(); });
+  p.addEventListener('animationend', (e) => { if (e.target === p) { p.remove(); stau.wartende = stau.wartende.filter((w) => w !== p); } });
   ebene.appendChild(p);
+  if (stau.y !== null) anstellen(p);
   return p;
+}
+
+// ---------- Stau vor dem Bibel-Karren (ab 0.31.0, Wunsch Lukas) ----------
+// Steht der Karren auf dem Weg, bleiben Passanten (und der Pfarrer) davor stehen und stellen sich hintereinander an.
+// Der Erste sagt einmal pro Karren seinen Satz. Nach dem Einsammeln laufen alle nacheinander weiter.
+// welt.js meldet die Karren-Stelle über stauSetzen(y) (null = kein Karren). Im Event gibt es keine Passanten.
+const stau = { y: null, wartende: [], blaseGezeigt: false };
+
+function streckeMessen(punkte) {
+  const pkt = punkte.map((t) => t.split(' ').map(Number));
+  let s = 0;
+  const liste = [{ y: pkt[0][1], s: 0 }];
+  for (let i = 1; i < pkt.length; i++) {
+    s += Math.hypot(pkt[i][0] - pkt[i - 1][0], pkt[i][1] - pkt[i - 1][1]);
+    liste.push({ y: pkt[i][1], s });
+  }
+  return { liste, laenge: s };
+}
+
+// Weg (px) vom Start bis zur Höhe y (Laufrichtung immer von oben nach unten)
+function streckeBis(strecke, y) {
+  const l = strecke.liste;
+  for (let i = 1; i < l.length; i++) {
+    if (l[i].y >= y) return l[i - 1].s + (l[i].s - l[i - 1].s) * ((y - l[i - 1].y) / ((l[i].y - l[i - 1].y) || 1));
+  }
+  return strecke.laenge;
+}
+
+const laufAnimation = (p) => p.getAnimations?.().find((a) => a.animationName === 'passant-laufen');
+
+function anstellen(p) {
+  const a = laufAnimation(p);
+  if (!a || !p._strecke) return;
+  const dauer = Number(a.effect?.getTiming?.().duration) || 0;
+  if (!dauer) return;
+  const L = p._strecke.laenge;
+  const jetzt = (Number(a.currentTime) || 0) / dauer * L;
+  const karren = streckeBis(p._strecke, stau.y);
+  if (jetzt >= karren) return; // schon vorbei
+  const platz = stau.wartende.length;
+  const ziel = Math.max(0, karren - PASSANTEN.stauVorKarren - platz * PASSANTEN.stauAbstand);
+  stau.wartende.push(p);
+  const anhalten = () => {
+    if (!p.isConnected || stau.y === null || !stau.wartende.includes(p)) return;
+    a.pause();
+    a.currentTime = Math.max(Number(a.currentTime) || 0, ziel / L * dauer);
+    p.classList.add('steht');
+    if (stau.wartende[0] === p && !stau.blaseGezeigt) blaseZeigen(p);
+  };
+  const warten = (ziel / L * dauer) - (Number(a.currentTime) || 0);
+  if (warten <= 0) anhalten();
+  else p._stauZeit = setTimeout(anhalten, warten);
+}
+
+function blaseZeigen(p) {
+  stau.blaseGezeigt = true;
+  const b = el('span', 'passant-blase');
+  b.textContent = TEXTE.welt.karrenStau;
+  b.style.setProperty('--blase-ms', PASSANTEN.stauBlaseMs + 'ms');
+  p.appendChild(b);
+  setTimeout(() => b.remove(), PASSANTEN.stauBlaseMs);
+}
+
+function stauLeeren() {
+  stau.wartende.forEach((p, i) => {
+    clearTimeout(p._stauZeit);
+    if (!p.classList.contains('steht')) return;
+    setTimeout(() => { p.classList.remove('steht'); laufAnimation(p)?.play(); }, i * PASSANTEN.stauWeiterMs);
+  });
+  stau.wartende = [];
+  stau.y = null;
+  stau.blaseGezeigt = false;
+}
+
+export function stauSetzen(y, ebenen = []) {
+  const neu = y ?? null;
+  if (neu === stau.y) return;
+  stauLeeren();
+  stau.y = neu;
+  if (neu === null) return;
+  // Passanten, die schon unterwegs sind, stellen sich ebenfalls an (vorderste zuerst)
+  const laufende = ebenen.flatMap((e) => [...e.querySelectorAll('.passant')])
+    .map((p) => ({ p, t: Number(laufAnimation(p)?.currentTime) || 0 }))
+    .sort((x, z) => z.t - x.t);
+  laufende.forEach(({ p }) => anstellen(p));
 }

@@ -8,6 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.31.0
+- **Stau vor dem Bibel-Karren** (Lukas, 01.12.2026) – gebaut auf `v0.31.0`: Steht der Karren auf dem Weg, bleiben Passanten (und der Pfarrer) davor stehen und stellen sich an. Der Erste sagt einmal pro Karren für ca. 3 s „Ey was macht denn dieser Karren hier!“. Dafür wird die vorhandene `assets/ui/sprechblase.webp` gespiegelt, also kein neues Canva-Asset. Nach dem Einsammeln laufen alle nacheinander weiter. Im Event (Schlitten) gibt es keinen Stau (Wahl Lukas). Abstände/Zeiten in `PASSANTEN.stau*` (Vorschlag Claude). Nur in Chromium geprüft (390/440 px), auf dem iPhone prüfen.
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0/0.29.0/0.30.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
 - **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.30.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.

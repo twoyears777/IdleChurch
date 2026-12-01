@@ -2393,6 +2393,23 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 .passant-pfarrer.gesegnet .passant-figur { animation: passant-wippen var(--wippen) ease-in-out infinite alternate, pfarrer-freude 0.7s ease-out 1; }
 @keyframes pfarrer-freude { 0%, 100% { translate: 0 0; } 40% { translate: 0 -35%; } 70% { translate: 0 -10%; } }
 @keyframes passant-wippen { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6%) rotate(3deg); } }
+/* Stau vor dem Bibel-Karren (ab 0.31.0, js/ansicht/szenen.js → stauSetzen): Wartende stehen still, der Erste sagt einmal seinen Satz.
+   Sprechblase = vorhandenes Bild (--sprechblase-bild), gespiegelt, damit die Spitze nach unten zum Kopf zeigt. */
+.passant.steht .passant-figur { animation: none; }
+.passant-blase {
+  position: absolute; left: 50%; bottom: calc(100% + 2px); z-index: 1; transform: translateX(-50%);
+  width: max-content; max-width: 170px; padding: 7px 12px 13px; text-align: center; white-space: normal;
+  font-family: var(--schrift-titel); font-size: 12px; line-height: 1.15; color: var(--menue-kontur, var(--rand));
+  animation: passant-blase var(--blase-ms, 3s) ease-out both;
+}
+.passant-blase::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleY(-1);
+  background: var(--sprechblase-bild) center / 100% 100% no-repeat; }
+@keyframes passant-blase {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); }
+  10% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+  16%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -4px) scale(.95); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .szene-brot, .passant { display: none; }
