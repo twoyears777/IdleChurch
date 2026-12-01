@@ -8,6 +8,7 @@ description: Idle Church Bestandsaufnahme im Sheet „Idle Church – Planung“
 Regeln aus CLAUDE.md gelten (v. a. Nutzung sparen). IDs: Sheet in `docs/START-ABLAUF.md`, Karten-Doc in `docs/ARBEITSWEISE.md`.
 
 ## 1. Lesen (so wenig wie möglich)
+- `'Anweisungen'!A3:G40` zuerst: alle Zeilen mit Status „Aktiv“ gelten für die ganze Sitzung (wie Regeln aus CLAUDE.md). Unklare Anweisung → Rückfrage in Spalte E; Antwort in F → Inhalt kurz als „Geklärt: …“ in G übernehmen, E und F leeren. Anweisungen von Lukas nie umformulieren; ändern/neu anlegen nur, wenn Lukas es im Chat sagt.
 - `'Update-Auftrag'!A1:K40` (kein offener Bereich: Haken-Spalte liefert sonst ~290 leere Zeilen; nur erweitern, wenn Zeile 40 belegt) und `'Charaktere'!A1:L` per `get_values`.
 - „Letzter Check: …“ steht am Ende von B3.
 - `'Erledigt'!J1` lesen: steht dort „⚠ … x von y geprüft“, Lukas im Chat kurz daran erinnern, die orangen Zeilen zu testen und abzuhaken.
