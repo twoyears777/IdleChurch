@@ -64,3 +64,8 @@ export const EVENT_SYMBOLE = {
   info: bild(ASSETS.event.info, '📜', 'symbol-event-info'),
   geschenk: bild(ASSETS.event.geschenk, '🎁', 'geschenk-bild'),
 };
+
+// Lichterkette an einem Event-Gebäude (gebaeude = id des Vorbild-Gebäudes): zwei Bilder, die abwechselnd leuchten
+export function lichterBilder(bilder) {
+  return (gebaeude) => ['a', 'b'].map((t) => bild(ASSETS.event.lichter(bilder, gebaeude, t), '', 'lichter-' + t)).join('');
+}

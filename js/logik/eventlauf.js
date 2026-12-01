@@ -7,14 +7,14 @@
 // bis das normale Spiel sie abholt (eventGeschenkeUebernehmen). Kein HTML, keine Texte, keine Farben.
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
-import { neuerLauf, neuDauerhaft } from './speicher.js';
+import { neuerLauf, neuDauerhaft, EVENT_PRAEFIX } from './speicher.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { schoeneZahl } from './quests.js';
 import { kartenGeben, selteneKarte } from './karten.js';
 import { aktiveMinistries } from './plaetze.js';
 import { zeitMs, eventLaeuft } from './events.js';
 
-export const SPEICHER_PRAEFIX = 'idlechurch_event_';
+export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
 const VERSION = 1;
 
 // Ministries des Events: Karte (Werte Lv. 1) vom Vorbild-Ministry (bildVon), eigene id. Namen stehen in texte.js.

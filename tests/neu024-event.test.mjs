@@ -187,3 +187,21 @@ test('Adventskalender: heute gratis, verpasste gegen Sterne, Zukunft zu; Segen/K
   assert.equal(h.dauerhaft.mitarbeiter.hirte.level, 1);
   assert.equal(eventGeschenkeUebernehmen(h, s), null, 'nur einmal');
 });
+
+test('Konto: Event-Stand reist im Spielstand mit (events) und wird beim Übernehmen zurückgeschrieben', async () => {
+  const { standUebernehmen, eventStaendeLesen, hauptStandRoh, EVENT_PRAEFIX } = await import('../js/logik/speicher.js');
+  const sp = speicher();
+  const s = neuerEventStand(E, EM, IM_EVENT);
+  sterneGutschreiben(s, 1234);
+  eventSpeichern(E, s, sp, IM_EVENT);
+  assert.equal(eventStaendeLesen(sp)[E.id].event.gesammelt, 1234);
+  const h = neu();
+  const ziel = speicher();
+  assert.equal(standUebernehmen({ lauf: h.lauf, dauerhaft: h.dauerhaft, zuletzt: 5, events: eventStaendeLesen(sp) }, null, ziel), true);
+  assert.equal(eventLaden(E, EM, ziel, IM_EVENT).event.gesammelt, 1234);
+  assert.equal(hauptStandRoh(ziel).zuletzt, 5);
+  // unbekannte Events und Nicht-Objekte werden ignoriert
+  standUebernehmen({ lauf: h.lauf, dauerhaft: h.dauerhaft, zuletzt: 5, events: { fremd: { a: 1 }, [E.id]: 'kaputt' } }, null, ziel);
+  assert.equal(ziel.getItem(EVENT_PRAEFIX + 'fremd'), null);
+  assert.equal(eventLaden(E, EM, ziel, IM_EVENT).event.gesammelt, 1234);
+});

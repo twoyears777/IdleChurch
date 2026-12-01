@@ -188,13 +188,13 @@ export const TEXTE = {
     // Seltene Karten (ab 0.8.0-3, z. B. Maria)
     alle: (x) => `Spenden aller Ministries ×${x}`,
     kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Eisen-, Bronze- und Silbertruhe, dem Kollekten-Korb oder von Abraham`, // ab 0.20.0 mit Bronzetruhe
-    // ab 0.24.0 (Event-Charaktere) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+    // ab 0.24.0 (Event-Charaktere) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
     kartenWoherEvent: (name, laeuft) => (laeuft ? `Karten von ${name} gibt es nur während des Weihnachts-Events: aus allen Truhen, der Weihnachts-Truhe und dem Adventskalender` : `Karten von ${name} gab es nur während des Weihnachts-Events`),
     kartenWoherSehrSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Bronze- und Silbertruhe`, // ab 0.15.0, ab 0.20.0 mit Bronzetruhe
     kartenWoherUltraSelten: (name) => `Karten von ${name} gibt es nur mit viel Glück aus der Silbertruhe oder beim Prestige`, // ab 0.20.0 (Vorschlag Claude)
     einTempo: (name, x) => `Geschwindigkeit ${name} ×${x}`, // ab 0.20.0, Adam/Jona/Gideon/Elia
     alleTempo: (x) => `Geschwindigkeit aller Ministries ×${x}`, // ab 0.20.0, Ester
-    // ab 0.24.0 (Weihnachts-Event) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+    // ab 0.24.0 (Weihnachts-Event) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
     verstaerkt: (name, x) => `${name} +${x}`,
     offline: (x) => `Offline-Belohnung ×${x}`,
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
@@ -240,7 +240,7 @@ export const TEXTE = {
     // Bonus auf die Geschwindigkeit (ab 0.20.0, Adam, Jona, Gideon, Elia; Ester auf alle Ministries)
     tempoWirkungFuer: (name) => `Geschwindigkeit ${name}`,
     alleTempoWirkung: 'Geschwindigkeit aller Ministries',
-    // ab 0.24.0 (Josef, Hirte) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+    // ab 0.24.0 (Josef, Hirte) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
     verstaerktWirkung: (name) => `Bonus von ${name}`,
     verstaerktBringer: (name) => `Verstärkt ${name}`,
     verstaerktFehlt: (name) => `Wirkt, sobald du ${name} hast.`,
@@ -386,7 +386,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.24.0', punkte: ['Weihnachts-Event „Stern über Bethlehem“', 'Neue Charaktere: Josef, Hirte und Engel Gabriel', 'Weihnachts-Truhe', 'Offline-Belohnung jetzt 50 %'] }, // PLATZHALTER Vorschlag Claude – Lukas formuliert
+      { version: '0.24.0', punkte: ['Weihnachts-Event „Stern über Bethlehem“', 'Neue Charaktere: Josef, Hirte und Engel Gabriel', 'Weihnachts-Truhe', 'Offline-Belohnung jetzt 50 %'] }, // Vorschlag Claude, von Lukas freigegeben (01.12.2026)
       { version: '0.23.0', punkte: ['Neu: Die gute Rase mit 25 Stufen', 'Feedback-Button', 'Karten in Belohnungen antippen', 'AUTO kostet je nach Einkommen', 'Design'] }, // Vorschlag Claude
       { version: '0.22.0', punkte: ['Ministries bis Level 30', 'Neuer Look für Ministries ab Level 10', 'Neue Karten groß in der Mitte', 'Karten laden schneller', 'Design'] }, // Vorschlag Claude
       { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },
@@ -503,7 +503,7 @@ export const TEXTE = {
       bronze: { name: 'Bronzetruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, öfter seltene und mit Glück eine sehr seltene Karte` },
       // Silbertruhe (ab 0.15.0, ab 0.20.0 neu mit Ultra Selten)
       silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, viele seltene, öfter sehr seltene und mit viel Glück eine ultra seltene Karte` },
-      // ab 0.24.0 (Weihnachts-Event, nur während des Events) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+      // ab 0.24.0 (Weihnachts-Event, nur während des Events) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
       weihnachten: { name: 'Weihnachts-Truhe', inhalt: (karten) => `${karten} Karten wie in der Silbertruhe, dazu viele Karten von Josef, Hirte und Engel Gabriel` },
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
@@ -550,7 +550,7 @@ export const TEXTE = {
     knopf: 'Super!',
   },
 
-  // ── EVENTS (ab 0.24.0) ── ALLES PLATZHALTER (Vorschlag Claude) – Lukas formuliert, seine Fassung wird übernommen.
+  // ── EVENTS (ab 0.24.0) ── Vorschlag Claude, von Lukas freigegeben (01.12.2026); Eventseite Absatz 1–2 Formulierung Lukas.
   // Neues Event: Block kopieren, Schlüssel = id aus js/inhalte/events/*.js.
   events: {
     'weihnachten-2026': {

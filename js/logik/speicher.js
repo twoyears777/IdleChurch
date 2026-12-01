@@ -9,6 +9,7 @@ import { boniBis } from './formeln.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { neueZeiten, zeitenPruefen } from './zeiten.js';
 import { passErgaenzen } from './pass.js';
+import { EVENTS } from '../inhalte/events/index.js';
 
 const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
@@ -258,6 +259,8 @@ export function meldungHolen(speicher = globalThis.sessionStorage) {
 // stand = { lauf, dauerhaft, zuletzt }. → true, wenn geschrieben
 export function standUebernehmen(stand, alt, speicher = globalThis.localStorage) {
   if (!istObjekt(stand) || !istObjekt(stand.dauerhaft) || !istObjekt(stand.lauf)) return false;
+  // ab 0.24.0: Event-Spielstände aus dem Konto mit übernehmen (nur bekannte Events, nur Objekte)
+  if (istObjekt(stand.events)) for (const e of EVENTS) if (istObjekt(stand.events[e.id])) schreiben(speicher, EVENT_PRAEFIX + e.id, stand.events[e.id]);
   if (alt && istObjekt(alt.dauerhaft)) {
     const kopie = { lauf: alt.lauf, dauerhaft: alt.dauerhaft, zuletzt: alt.zuletzt || null };
     schreiben(speicher, SCHLUESSEL.vorWolke, kopie);
@@ -266,4 +269,21 @@ export function standUebernehmen(stand, alt, speicher = globalThis.localStorage)
   return !!(schreiben(speicher, SCHLUESSEL.lauf, stand.lauf)
     & schreiben(speicher, SCHLUESSEL.dauerhaft, stand.dauerhaft)
     & schreiben(speicher, SCHLUESSEL.zuletzt, Number(stand.zuletzt) || Date.now()));
+}
+
+// ---------- Events (ab 0.24.0, Wunsch Lukas: Event-Spielstand MUSS ins Konto) ----------
+// Jeder Event-Lauf hat einen eigenen Schlüssel (idlechurch_event_<id>). Fürs Konto werden alle vorhandenen
+// Event-Stände als stand.events = { <id>: stand } mitgeschickt und beim Übernehmen zurückgeschrieben.
+export const EVENT_PRAEFIX = 'idlechurch_event_';
+export function eventStaendeLesen(speicher = globalThis.localStorage) {
+  const alle = {};
+  for (const e of EVENTS) {
+    const w = lesen(speicher, EVENT_PRAEFIX + e.id);
+    if (istObjekt(w)) alle[e.id] = w;
+  }
+  return alle;
+}
+// Roher Stand des normalen Spiels (für das Konto aus dem Event-Lauf heraus; dort wird das Spiel nicht geladen)
+export function hauptStandRoh(speicher = globalThis.localStorage) {
+  return { lauf: lesen(speicher, SCHLUESSEL.lauf), dauerhaft: lesen(speicher, SCHLUESSEL.dauerhaft), zuletzt: Number(lesen(speicher, SCHLUESSEL.zuletzt)) || null };
 }

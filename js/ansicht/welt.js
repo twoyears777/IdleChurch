@@ -172,7 +172,9 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     reihe.append(ring, ertragPille);
 
     const gebaeude = el('button', 'gebaeude');
-    if (m.bildVon) gebaeude.dataset.event = 'ja'; // ab 0.24.0: Event-Gebäude (Schneehaube im CSS)
+    if (m.bildVon) gebaeude.dataset.event = 'ja'; // ab 0.24.0: Event-Gebäude (Schnee im CSS)
+    // ab 0.24.0 (Wunsch Lukas): leuchtende Lichterkette an der Dachkante, zwei Bilder leuchten abwechselnd (elemente.css)
+    const lichter = m.bildVon && optionen.lichter ? el('span', 'lichter', optionen.lichter(m.bildVon)) : null;
     gebaeude.setAttribute('aria-label', m.name);
     gebaeude.addEventListener('click', () => aktionen.ministryOeffnen(m));
     // Gebäude und Charakter-Figur daneben (ab 0.6.0-5). Die Figur steht zum Weg hin:
@@ -222,7 +224,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
       autoMarke: ring.querySelector('.auto-marke'), ertragPille, figur, figurLevel, levelVorher: null, gebaeude, aussehen,
       stufeText: stufe.querySelector('.s-stufe'), stufeBalken: stufe.querySelector('.balken > div'), maxSchatten: stufe.querySelector('.max-schatten'),
       stufe,
-      eins, max, auto, bauen, gebautVorher: null, gaeste,
+      eins, max, auto, bauen, gebautVorher: null, gaeste, lichter,
     });
   }
 
@@ -467,6 +469,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       a.gebautVorher = gebaut;
       a.lookVorher = look;
       a.gebaeude.innerHTML = gebaeudeSvg(a.aussehen, gebaut, look);
+      if (a.lichter && gebaut) a.gebaeude.appendChild(a.lichter); // ab 0.24.0: Lichterkette (Event-Lauf) nur an gebauten Gebäuden
       gebaeudeOben(a.gebaeude, a.box);
       if (lookWechsel && gebaut) {
         a.gebaeude.classList.remove('look-glanz');

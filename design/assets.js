@@ -153,6 +153,8 @@ export const ASSETS = eventUmleiten({
     info: 'assets/ui/event-info.webp',
     geschenk: 'assets/truhen/geschenk.webp',
     deko: (name) => `assets/deko/${name}.webp`,
+    // Lichterketten der Event-Gebäude (werkzeuge/lichterketten.py), teil 'a' oder 'b' (leuchten abwechselnd)
+    lichter: (bilder, gebaeude, teil) => `assets/events/${bilder}/lichter/${gebaeude}-${teil}.webp`,
   },
 });
 

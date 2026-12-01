@@ -14,12 +14,15 @@ import { aktiveMinistries } from './logik/plaetze.js';
 import { questZaehlen, questPruefen } from './logik/quests.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kontoLaden } from './logik/konto.js';
+import { standUebernehmen, eventStaendeLesen, hauptStandRoh } from './logik/speicher.js';
+import { wolkeEinrichten } from './system/wolke.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
 import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
   eventRanglisteOeffnen, geschenkOeffnen, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
 import { offlineMelden } from './ansicht/meldung.js';
+import { lichterBilder } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
 import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
 import { updatesEinrichten } from './system/update.js';
@@ -36,7 +39,26 @@ const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
 document.documentElement.dataset.event = event.bilder; // Winter-Aussehen (elemente.css: [data-event="weihnachten"])
 
-function sichern() { eventSpeichern(event, stand); }
+let uebernimmt = false; // Stand aus dem Konto wird übernommen: nichts mehr speichern, Seite lädt neu
+function sichern() { if (uebernimmt) return; eventSpeichern(event, stand); wolke?.geaendert(); }
+
+// Konto (Wunsch Lukas: Event-Spielstand MUSS ins Konto): derselbe Ablauf wie im Spiel (js/system/wolke.js).
+// Hochgeladen wird der Stand des normalen Spiels (unverändert aus dem Gerätespeicher) plus alle Event-Stände.
+function gesamtStand() {
+  const h = hauptStandRoh();
+  return { lauf: h.lauf, dauerhaft: h.dauerhaft, zuletzt: h.zuletzt, events: { ...eventStaendeLesen(), [event.id]: stand } };
+}
+const lokalZeit = () => Math.max(Number(hauptStandRoh().zuletzt) || 0, Number(stand.zuletzt) || 0);
+const lokalZeitStart = lokalZeit();
+const wolke = wolkeEinrichten({
+  stand: gesamtStand,
+  uebernehmen(s) {
+    uebernimmt = true;
+    if (standUebernehmen(s, hauptStandRoh())) location.reload();
+    else uebernimmt = false;
+  },
+  neuZeichnen: () => {},
+});
 function token() { return kontoLaden()?.token || null; }
 
 // Gesammelte Sterne an die Event-Rangliste (nur eingeloggt, nur bis zur Auswertung, höchstens alle 60 s)
@@ -51,7 +73,7 @@ function melden(sofort = false) {
 }
 
 function zurueckZumSpiel() {
-  sichern(); melden(true);
+  sichern(); melden(true); wolke.hintergrund();
   try { localStorage.removeItem(MODUS); } catch { /* egal */ }
   location.reload();
 }
@@ -118,6 +140,7 @@ eventQuestsSichern(stand, event, ministries);
 const rahmen = eventRahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen, event);
 const weltOptionen = {
   marktplatz: false, bereichBauen: eventBereichBauen(event), ohneBlumen: true, ohneTiere: true, karrenLabel: E.schlitten,
+  lichter: lichterBilder(event.bilder),
   karrenDa: (s, jetzt) => schlittenDa(s, event, jetzt), karrenOrt: (s) => s.event.schlittenOrt,
 };
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
@@ -136,6 +159,7 @@ function zurueckKommen() {
   if (meldungZeigen(verdient, sek)) offlineMelden(ebene, verdient, sek, () => {});
 }
 zurueckKommen();
+wolke.start(lokalZeitStart); // neuerer Stand im Konto (anderes Gerät)? → übernehmen
 
 function anzeigen() {
   const proSek = spendenProSekunde(stand, aktive()).summe;
@@ -174,7 +198,7 @@ function schritt(jetzt) {
 requestAnimationFrame(schleife);
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { sichern(); melden(true); } else { zurueckKommen(); letzte = performance.now(); }
+  if (document.hidden) { sichern(); melden(true); wolke.hintergrund(); } else { wolke.vordergrund(lokalZeit()); zurueckKommen(); letzte = performance.now(); }
 });
 window.addEventListener('pagehide', sichern);
 
