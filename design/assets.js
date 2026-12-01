@@ -19,6 +19,7 @@ export const ASSETS = {
     spenden: 'assets/ui/spenden.webp', // ab 0.11.0-2 Münze mit Kreuz; ab 0.18.1 im Stil des Tempo-Knopfs (Canva, dicke Kontur)
     prestige: 'assets/ui/prestige.webp', // ab 0.11.0-2: Krone mit Kreuz (Canva; ab 0.20.0 im Menü-Icon-Stil)
     rangliste: 'assets/ui/rangliste.webp', // ab 0.14.0: Medaille (Canva, Menü-Stil), Rangliste-Knopf oben
+    konto: 'assets/ui/konto.webp', // ab 0.21.0: Person mit Schloss (Menü-Stil), Konto-Bereich in den Einstellungen
     // ab 0.14.0 (Canva, Menü-Stil): ersetzen die übrigen Emojis
     uhr: 'assets/ui/uhr.webp', // Sanduhr: Countdown über König David und Daniel
     karte: 'assets/ui/karte.webp', // eine Karte: Daniels Blase, fliegende Karte, Meldung „+X Karten“
@@ -63,6 +64,18 @@ export const ASSETS = {
     wolke: 'assets/welt/wolke.png',
     schmetterling: 'assets/welt/schmetterling.png',
     karren: 'assets/welt/karren.webp', // Bibel-Karren auf dem Weg (ab 0.15.0), Cartoon-Stil, freigestellt
+    // ab 0.21.0 (Wunsch Lukas): Marktplatz unten in der Spielwelt (1200 × 900, Ränder weich/transparent) –
+    // fehlt die Datei, zeichnet design/marktplatz.js einen einfachen Platz mit Brunnen
+    marktplatz: 'assets/welt/marktplatz.webp',
+    // ab 0.21.0: Vögel, die ab und zu über die Welt fliegen (Flügel oben / unten, 192 × 128); sonst SVG-Silhouette
+    vogel1: 'assets/welt/vogel-1.webp',
+    vogel2: 'assets/welt/vogel-2.webp',
+  },
+  // ab 0.21.0: Deko auf dem Marktplatz (Platz und Größe in design/marktplatz.js); fehlt eine Datei, zeichnet SVG/CSS einen Ersatz
+  marktDeko: {
+    fahne: 'assets/deko/fahne.webp',         // Fahne an Mast (Mast links), weht per CSS
+    apfelbaum: 'assets/deko/apfelbaum.webp', // Apfelbaum am Rand, Eva steht daneben
+    kaefig: 'assets/deko/kaefig.webp',       // Käfig mit Gitterstäben (dazwischen transparent), steht vor Stephanus
   },
   // Erfolge: ein Symbol pro Erfolg (id aus js/inhalte/erfolge.js) und eine Medaille pro Rang
   // (holz, bronze, silber, gold, holo – siehe MEDAILLEN in design/aussehen.js)
@@ -123,5 +136,7 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   }
   for (const id of truhen) pfade.push(ASSETS.truhen(id));
   pfade.push(ASSETS.symbole.level, ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden);
+  // ab 0.21.0: Marktplatz, seine Deko und die Vögel (fliegen erst später los – vorher geladen, damit kein Bild fehlt)
+  pfade.push(ASSETS.welt.marktplatz, ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
   return [...new Set(pfade)];
 }

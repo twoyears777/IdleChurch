@@ -839,7 +839,7 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 /* Karte von Daniel fliegt zum Karten-Knopf unten (ab 0.10.0-4). Dauer: ANIMATION.karteZurLeisteMs */
 .karten-flieger { color: var(--karten-flug); }
 .karten-flieger .sf-symbol { filter: drop-shadow(0 0 6px var(--karten-flug)); }
-[data-leiste="karten"].puls { animation: konto-puls .45s ease-out; }
+[data-leiste="ministries"].puls, [data-leiste="charaktere"].puls { animation: konto-puls .45s ease-out; }
 /* Segen-Konto pulsiert kurz, wenn der Segen ankommt */
 .waehrung.segen.puls { animation: konto-puls .45s ease-out; }
 @keyframes konto-puls { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -1032,6 +1032,86 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .zeit-segen-stand { margin: 6px 2px; font-size: 13px; font-weight: 700; color: var(--leise); text-align: center; }
 .zeit-segen-stand.bereit { color: var(--rand); }
 
+/* ---------- Marktplatz (ab 0.21.0, Wunsch Lukas) ----------
+   Ersetzt die Fläche des Charakter-Bereichs: so breit wie die Welt, Bild assets/welt/marktplatz.webp dahinter.
+   Plätze/Deko in design/marktplatz.js (Anteile der Fläche, left/top = Füße bzw. Mitte unten). */
+.marktplatz { left: 0; }
+.marktplatz .markt-boden { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.marktplatz .markt-boden img.asset, .marktplatz .markt-boden svg { display: block; width: 100%; height: 100%; }
+.marktplatz .wimpelkette { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.wimpel { transform-box: fill-box; transform-origin: 50% 0; animation: wimpel-schaukeln 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--nr, 0) * -.37s); }
+@keyframes wimpel-schaukeln { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.marktplatz .cb-platz { bottom: auto; height: var(--figur-hoehe); width: calc(var(--figur-hoehe) * .8); transform: translate(-50%, -100%); }
+.markt-deko { position: absolute; transform: translate(-50%, -100%); pointer-events: none; }
+.markt-deko img.asset, .markt-deko svg { display: block; width: 100%; height: auto; }
+/* Fahne: Mast steht still, das Tuch (zweite Kopie des Bilds, Mast weggeschnitten) weht vom Mast aus */
+.fahne .fahne-mast, .fahne .fahne-tuch { display: block; }
+.fahne .fahne-mast { clip-path: inset(0 calc(100% - var(--mast, 20%)) 0 0); }
+.fahne .fahne-tuch { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--mast, 20%)); transform-origin: var(--mast, 20%) 20%;
+  animation: fahne-wehen 1.8s ease-in-out infinite; }
+@keyframes fahne-wehen {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  25% { transform: skewY(-3deg) scaleX(.96); }
+  50% { transform: skewY(1.5deg) scaleX(.93); }
+  75% { transform: skewY(3deg) scaleX(.97); }
+}
+/* Brunnen: Glitzern auf dem Wasser und springende Tropfen an der Fontäne */
+.brunnen-glitzer, .fontaene { position: absolute; width: 0; height: 0; z-index: 1; pointer-events: none; }
+.funkel { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--wasser-glitzer);
+  box-shadow: 0 0 4px 1px var(--wasser-glitzer); opacity: 0;
+  left: calc((var(--nr) - 2) * 13px); top: -6px;
+  animation: funkeln 2.4s ease-in-out infinite; animation-delay: calc(var(--nr) * .47s); }
+.funkel:nth-child(even) { top: 3px; }
+.funkel:nth-child(3n) { top: -1px; }
+@keyframes funkeln { 0%, 100% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1); } 60% { opacity: 0; transform: scale(.4); } }
+.tropfen { position: absolute; left: -2px; top: 0; width: 4px; height: 6px; border-radius: 50%; background: var(--wasser-tropfen); opacity: 0;
+  animation: tropfen 1.5s ease-out infinite; animation-delay: calc(var(--nr) * .5s); }
+@keyframes tropfen {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc((var(--nr) - 1) * 14px), 18px); }
+}
+/* Stephanus im Käfig: Käfig vor der Figur; ausgegraut, solange seine Bedingung nicht erfüllt ist */
+.kaefig { position: absolute; left: 50%; bottom: -4px; z-index: 4; transform: translateX(-50%); pointer-events: none;
+  width: calc(var(--figur-hoehe) * .8 * var(--kaefig-breite, 1.5)); height: calc(var(--figur-hoehe) * var(--kaefig-hoehe, 1.2)); }
+.kaefig img.asset, .kaefig svg { display: block; width: 100%; height: 100%; object-fit: fill; filter: drop-shadow(0 2px 0 var(--rand)); }
+.kaefig-platz .figur-level { bottom: calc(var(--figur-hoehe) * var(--kaefig-hoehe, 1.2) - var(--figur-hoehe) + 100% + 2px); z-index: 5; }
+.cb-platz.inaktiv .figur img.figur-bild, .cb-platz.inaktiv .figur .figur-emoji { filter: grayscale(.85) brightness(.9) drop-shadow(0 2px 0 var(--rand)); }
+.cb-platz.inaktiv .figur-schein { opacity: .2; animation: none; }
+/* Eva: bereit = hüpfendes Tempo-Symbol über dem Kopf + Leuchten; aktiv = Ring + Restzeit; Abklingen = grau */
+.eva-hinweis, .eva-uhr { position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 20px); transform: translateX(-50%); pointer-events: none; display: none; }
+.eva-hinweis { width: 26px; height: 26px; font-size: 18px; line-height: 26px; text-align: center; animation: zs-schweben 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px var(--eva-leuchten)); }
+.eva-hinweis img.asset { display: block; width: 100%; height: 100%; }
+.eva-platz[data-phase="bereit"] .eva-hinweis { display: block; }
+.eva-platz[data-phase="bereit"] .figur img.figur-bild { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 6px var(--eva-leuchten)); }
+.eva-uhr { align-items: center; gap: 3px; white-space: nowrap; padding: 2px 6px 2px 3px; border-radius: 999px; background: var(--uhr-hg);
+  color: var(--eva-ring); font-family: var(--schrift-titel); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; }
+.eva-platz[data-phase="aktiv"] .eva-uhr, .eva-platz[data-phase="abklingen"] .eva-uhr { display: flex; }
+.eva-ring { width: 16px; height: 16px; transform: rotate(-90deg); }
+.eva-ring-hg { fill: none; stroke: var(--eva-ring-hg); stroke-width: 3; }
+.eva-ring-vg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--eva-anteil, 1) * 100) 100; }
+.eva-platz[data-phase="aktiv"] .eva-uhr { box-shadow: 0 0 8px var(--eva-leuchten); }
+.eva-platz[data-phase="abklingen"] .eva-uhr { background: var(--eva-grau); color: var(--weiss); }
+@media (prefers-reduced-motion: reduce) {
+  .wimpel, .fahne .fahne-tuch, .funkel, .tropfen, .eva-hinweis { animation: none; }
+}
+/* Vögel (ab 0.21.0): kleiner Schwarm fliegt quer über die Welt, Flügelschlag = Wechsel zweier Bilder (design/marktplatz.js) */
+.vogel-schwarm { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; animation: vogel-flug var(--flug, 11s) linear forwards; }
+.vogel-schwarm.nach-links { animation-name: vogel-flug-links; }
+.vogel-schwarm.nach-links .vogel { transform: scaleX(-1); }
+@keyframes vogel-flug { from { transform: translate(-60px, 0); } to { transform: translate(var(--strecke), -40px); } }
+@keyframes vogel-flug-links { from { transform: translate(var(--strecke), 0); } to { transform: translate(-60px, -40px); } }
+.vogel { position: absolute; aspect-ratio: 3 / 2; }
+.vogel-a, .vogel-b { position: absolute; inset: 0; }
+.vogel-a img.asset, .vogel-b img.asset, .vogel-a svg, .vogel-b svg { display: block; width: 100%; height: 100%; }
+.vogel-a { animation: vogel-schlag-a .34s steps(1) infinite; animation-delay: calc(var(--nr, 0) * -.11s); }
+.vogel-b { animation: vogel-schlag-b .34s steps(1) infinite; animation-delay: calc(var(--nr, 0) * -.11s); }
+@keyframes vogel-schlag-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes vogel-schlag-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vogel-schwarm { display: none; } }
+
 /* Titel-Schrift (ab 0.10.0-7): Lilita One für Zahlen, Überschriften und Knöpfe, alles andere Nunito.
    Welche Elemente dazugehören, steht nur hier – zum Ändern einfach Selektoren ergänzen oder streichen. */
 .w-wert, .flug, .s-stufe,
@@ -1184,6 +1264,29 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .spitzname-feld:focus { outline: 3px solid var(--menue-preis); outline-offset: 1px; }
 .einstellung-meldung { font-size: 13px; font-weight: 800; min-height: 1.2em; color: var(--leise); }
 .einstellung-meldung.fehler { color: var(--menue-zu); }
+/* Konto in den Einstellungen (ab 0.21.0) */
+.blatt .konto-bereich { flex-direction: column; align-items: stretch; gap: 8px; }
+.konto-titel { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: var(--gewicht); }
+.konto-titel img.asset { width: 32px; height: 32px; }
+.konto-text { display: block; font-size: 14px; font-weight: 700; color: var(--leise); }
+.konto-einladung { font-size: 15px; color: var(--menue-kontur); }
+.konto-form { display: flex; flex-direction: column; gap: 8px; }
+.konto-form label { display: flex; flex-direction: column; gap: 4px; }
+.konto-label { font-size: 14px; font-weight: var(--gewicht); }
+.konto-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.konto-knoepfe .segen-knopf { flex: 1 1 auto; }
+.konto-knoepfe .konto-zurueck { flex: 0 0 auto; background: var(--weiss); }
+.konto-zeile { display: flex; align-items: center; gap: 10px; }
+.konto-zeile .z-text { flex: 1; min-width: 0; }
+.konto-zeile .z-text b { display: block; font-size: 16px; font-weight: var(--gewicht); }
+.konto-zeile .z-text span { font-size: 13px; font-weight: 700; color: var(--leise); }
+.blatt .konto-stand { margin-bottom: 0; }
+/* Neuigkeiten in den Einstellungen (ab 0.21.0): aufklappbare Liste, pro Version ein Panel mit kurzen Punkten */
+.blatt > .sammlung-kopf[data-neuigkeiten] { margin-top: 8px; }
+.neuigkeiten-liste { margin-top: 6px; }
+.neuigkeiten-liste[hidden] { display: none; }
+.neu-version .z-text .nv-punkt { display: block; font-size: 14px; line-height: 1.3; margin-top: 2px; }
+.neu-version .z-text .nv-punkt::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 7px; vertical-align: middle; }
 /* Kopfzeile ab 0.12.0: Prestige und Segen kompakt, damit Spenden auch bei großen Zahlen lesbar bleiben */
 .waehrung.prestige, .waehrung.segen { gap: 4px; padding: 4px 7px 4px 4px; }
 .waehrung.prestige .w-symbol, .waehrung.segen .w-symbol { font-size: 20px; }

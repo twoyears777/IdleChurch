@@ -195,6 +195,13 @@
   --tempo-leuchten: rgba(255, 210, 74, .85);
   --tempo-zeit-text: #ffffff;
   --tempo-zeit-aktiv: #ffd86b;
+  /* ab 0.21.0: Marktplatz (Eva, Stephanus, Brunnen, Vögel) */
+  --eva-ring: #8fe07a;                    /* Ring + Restzeit, solange Evas Tempo läuft */
+  --eva-leuchten: rgba(143, 224, 122, .9);
+  --eva-grau: rgba(90, 84, 78, .85);      /* Restzeit in der Abklingzeit */
+  --eva-ring-hg: rgba(255, 255, 255, .35);
+  --wasser-glitzer: rgba(255, 255, 255, .95);
+  --wasser-tropfen: rgba(190, 232, 255, .95);
   /* ab 0.20.0: Abzeichen „GRATIS!“ über dem Shop-Symbol (CSS-Plakette, bis gratis.webp aus Canva da ist) */
   --gratis-hg: #e0533d;
   --gratis-stern: #ffd24a;

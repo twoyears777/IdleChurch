@@ -36,9 +36,10 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   // ab 0.16.0: Symbole ohne eigenes Fenster zeigen beim Antippen kurz ihren Namen als Sprechblase
   kopf.querySelectorAll('[data-name]').forEach((k) => k.addEventListener('click', () => nameZeigen(k)));
   const L = TEXTE.leiste;
-  const aktiv = { karten: aktionen.sammlungOeffnen, shop: aktionen.shopOeffnen, erfolge: aktionen.erfolgeOeffnen,
+  // ab 0.21.0 (Wunsch Lukas): zwei Knöpfe statt „Karten“, jeder öffnet nur seinen Bereich der Kartenübersicht
+  const aktiv = { ministries: () => aktionen.sammlungOeffnen('ministry'), charaktere: () => aktionen.sammlungOeffnen('charakter'), shop: aktionen.shopOeffnen, erfolge: aktionen.erfolgeOeffnen,
     einstellungen: aktionen.einstellungenOeffnen }; // Einstellungen ab 0.12.0
-  leiste.innerHTML = ['karten', 'shop', 'erfolge', 'einstellungen']
+  leiste.innerHTML = ['ministries', 'charaktere', 'shop', 'erfolge', 'einstellungen']
     .map((k) => `<button class="leiste-knopf ${aktiv[k] ? 'haupt' : ''}" data-leiste="${k}" ${aktiv[k] ? '' : 'disabled'}>
       <span>${SYMBOLE[k]}</span><small>${esc(L[k])}</small></button>`)
     .join('');
@@ -90,7 +91,8 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     proSek: kopf.querySelector('.w-pro-sek'),
     prestige: kopf.querySelector('[data-wert="prestige"]'),
     prestigeKnopf: kopf.querySelector('[data-kopf="prestige"]'),
-    kartenKnopf: leiste.querySelector('[data-leiste="karten"]'),
+    ministriesKnopf: leiste.querySelector('[data-leiste="ministries"]'),
+    charaktereKnopf: leiste.querySelector('[data-leiste="charaktere"]'),
     erfolgeKnopf: leiste.querySelector('[data-leiste="erfolge"]'),
     shopKnopf: leiste.querySelector('[data-leiste="shop"]'),
     gratis,
@@ -111,8 +113,9 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   segenZeigen(r, zustand);
   setzen(r.prestige, zahl(zustand.dauerhaft.prestige));
   r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
-  // Punkt am Karten-Symbol, wenn mindestens eine Karte genug Karten fürs nächste Level hat
-  r.kartenKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, ALLE_CHARAKTERE));
+  // Punkt an Ministries bzw. Charaktere, wenn mindestens eine Karte dieses Bereichs genug Karten fürs nächste Level hat (ab 0.21.0 getrennt)
+  r.ministriesKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, []));
+  r.charaktereKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, [], ALLE_CHARAKTERE));
   // Punkt am Erfolge-Symbol, wenn eine Erfolgs-Stufe aufs Einsammeln wartet
   r.erfolgeKnopf.classList.toggle('hinweis', etwasEinsammelbar(zustand));
   // Punkt am Shop-Symbol nur, wenn der Kollekten-Korb bereit ist (ab 0.21.0: bezahlbare Truhen zählen nicht mehr)
@@ -207,7 +210,10 @@ export function segenZumKonto(r, zustand, von, betrag) {
 // Spiellogik unverändert: die Karten sind schon gutgeschrieben, der Knopf pulsiert beim Ankommen.
 export function karteZurLeiste(r, von, anzahl) {
   if (!(anzahl > 0)) return;
-  const ziel = r.kartenKnopf.getBoundingClientRect();
+  // ab 0.21.0: die Karte kann Ministry oder Charakter sein, daher fliegt sie zwischen beide Knöpfe, beide pulsieren
+  const a = r.ministriesKnopf.getBoundingClientRect();
+  const b = r.charaktereKnopf.getBoundingClientRect();
+  const ziel = { left: Math.min(a.left, b.left), top: a.top, width: Math.max(a.right, b.right) - Math.min(a.left, b.left), height: a.height };
   const start = von ? von.getBoundingClientRect() : ziel;
   const x = start.left + start.width / 2;
   const y = Math.min(Math.max(start.top, 0), window.innerHeight);
@@ -222,8 +228,10 @@ export function karteZurLeiste(r, von, anzahl) {
   document.body.appendChild(f);
   setTimeout(() => {
     f.remove();
-    r.kartenKnopf.classList.remove('puls');
-    void r.kartenKnopf.offsetWidth; // Animation neu starten
-    r.kartenKnopf.classList.add('puls');
+    for (const k of [r.ministriesKnopf, r.charaktereKnopf]) {
+      k.classList.remove('puls');
+      void k.offsetWidth; // Animation neu starten
+      k.classList.add('puls');
+    }
   }, ANIMATION.karteZurLeisteMs);
 }

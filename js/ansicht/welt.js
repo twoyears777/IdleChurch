@@ -6,13 +6,16 @@ import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION } from '../../design/aussehen.js';
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
+import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../design/marktplatz.js';
+import { evaStatus, evaWerte } from '../logik/eva.js';
+import { alleOhneAktiv } from '../logik/spiel.js';
 import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, mitarbeiterLevel } from '../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../logik/zeitsegen.js';
 import { karrenDa } from '../logik/karren.js';
-import { zahl, setzen, betragSetzen, esc } from './format.js';
+import { zahl, setzen, betragSetzen, esc, faktor } from './format.js';
 
 // Klasse für den Schein besonderer Figuren nach Seltenheit (Aussehen in design/elemente.css):
 // sehr selten violett (ab 0.15.0), ultra selten glühend (ab 0.20.0, Elia)
@@ -58,7 +61,9 @@ function grasAmWeg(container) {
 export function weltBauen(container, welt, ministries, aktionen) {
   const breite = container.clientWidth || 390;
   // Unten bleibt Platz für den Charakter-Bereich mit den seltenen Charakteren (ab 0.9.0-6)
-  const unten = M.untenFrei + M.weganfangFrei;
+  // Ab 0.21.0 (Wunsch Lukas): dort steht der Marktplatz, so breit wie die Welt (Höhe aus dem Bild-Seitenverhältnis)
+  const marktHoehe = Math.round(breite * MARKTPLATZ.seitenverhaeltnis);
+  const unten = M.untenFrei + MARKTPLATZ.abstandUnten + marktHoehe + MARKTPLATZ.abstandOben;
   // ab 0.20.0 enger (Wunsch Lukas); auf sehr schmalen Bildschirmen etwas mehr Abstand, sonst stoßen die Blöcke aneinander
   const platz = breite < M.engUnter ? M.platzProMinistryEng : M.platzProMinistry;
   const hoehe = Math.max(welt.clientHeight, ministries.length * platz + M.obenFrei + unten);
@@ -133,6 +138,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     leben.appendChild(d);
   }
   container.appendChild(leben);
+  voegelPlanen(welt, leben, breite); // ab 0.21.0: ab und zu ein kleiner Vogelschwarm
 
   const ansichten = new Map();
   for (const p of punkte) {
@@ -213,29 +219,46 @@ export function weltBauen(container, welt, ministries, aktionen) {
     });
   }
 
-  // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, Wunsch Lukas): Platz links vom Weg für die
-  // seltenen Charaktere. Ab 0.10.0-6 (Wunsch Lukas) ohne sichtbare Markierung, und Maria steht hier statt am
-  // Weganfang. Reihenfolge aus design/aussehen.js (David – Maria – Daniel, damit die Uhren nicht übereinanderliegen).
-  // Nur Charaktere, die man hat, stehen da; sie werden gleichmäßig verteilt (weltAktualisieren).
-  const B = M.charakterBereich;
-  const bereichLinks = breite * M.randAbstand;
-  const bereichBreite = Math.max(B.platzBreite, breite / 2 - M.wegBreite / 2 - B.abstandZumWeg - bereichLinks);
-  const bereich = el('div', 'charakter-bereich');
-  bereich.style.left = bereichLinks + 'px';
-  bereich.style.bottom = (M.untenFrei + B.unten) + 'px';
-  bereich.style.width = bereichBreite + 'px';
-  bereich.style.height = B.hoehe + 'px';
-  const rang = (ma) => { const i = B.reihenfolge.indexOf(ma.id); return i < 0 ? B.reihenfolge.length : i; };
-  const imBereich = BESONDERE.filter((c) => !c.stehtBei).sort((a, b) => rang(a) - rang(b));
-  ansichten.bereichBreite = bereichBreite;
-  ansichten.bereichSichtbar = null;
+  // Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, Wunsch Lukas). Ab 0.21.0 (Wunsch Lukas) ein Marktplatz
+  // so breit wie die Welt: Charaktere ohne Ministry stehen auf festen Plätzen (design/marktplatz.js), damit die Uhren
+  // sich nicht überlappen. Dazu Wimpelkette, wehende Fahne, Apfelbaum (Eva), Käfig (Stephanus) und Glitzern am Brunnen.
+  // Nur Charaktere, die man hat, stehen da (weltAktualisieren).
+  const MP = MARKTPLATZ;
+  const bereich = el('div', 'charakter-bereich marktplatz', `<div class="markt-boden">${MARKT_BILD.platz}</div>${wimpelSvg(breite, marktHoehe)}`);
+  bereich.style.bottom = (M.untenFrei + MP.abstandUnten) + 'px';
+  bereich.style.width = breite + 'px';
+  bereich.style.height = marktHoehe + 'px';
+  // Stelle im Marktplatz (Anteile), Ebene nach Tiefe: weiter vorne = weiter oben
+  const hinstellen = (e, p) => { e.style.left = (p.x * 100) + '%'; e.style.top = (p.y * 100) + '%'; e.style.zIndex = String(Math.round(p.y * 100)); };
+  const baum = el('span', 'markt-deko', MARKT_BILD.apfelbaum);
+  baum.style.width = MP.apfelbaum.breite + 'px';
+  hinstellen(baum, MP.apfelbaum);
+  baum.style.zIndex = '1'; // Baum und Fahne immer hinter den Figuren
+  const fahne = el('span', 'markt-deko fahne', `<span class="fahne-mast">${MARKT_BILD.fahne}</span><span class="fahne-tuch">${MARKT_BILD.fahne}</span>`);
+  fahne.style.width = MP.fahne.breite + 'px';
+  fahne.style.setProperty('--mast', (MP.fahne.mastAnteil * 100) + '%');
+  hinstellen(fahne, MP.fahne);
+  fahne.style.zIndex = '1';
+  const glitzer = el('span', 'brunnen-glitzer', Array.from({ length: MP.funkeln }, (_, i) => `<i class="funkel" style="--nr:${i}"></i>`).join(''));
+  hinstellen(glitzer, MP.brunnen);
+  glitzer.style.zIndex = '';
+  const fontaene = el('span', 'fontaene', '<i class="tropfen" style="--nr:0"></i><i class="tropfen" style="--nr:1"></i><i class="tropfen" style="--nr:2"></i>');
+  hinstellen(fontaene, MP.fontaene);
+  fontaene.style.zIndex = '';
+  bereich.append(baum, fahne, glitzer, fontaene);
+  // Plätze verteilen: erst die festen (id), dann neue Charaktere auf die freien Plätze, in Listen-Reihenfolge (stabil)
+  const imBereich = BESONDERE.filter((c) => !c.stehtBei);
+  const frei = MP.plaetze.filter((p) => !p.id || !imBereich.some((c) => c.id === p.id));
+  const platzFuer = (ma) => MP.plaetze.find((p) => p.id === ma.id) || frei.shift() || MP.plaetze[MP.plaetze.length - 1];
   ansichten.bereich = imBereich.map((ma) => {
     const platz = el('div', 'cb-platz');
+    hinstellen(platz, platzFuer(ma));
     const figur = el('button', 'figur figur-besonders' + seltenKlasse(ma), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
-    figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
+    // Eva (ab 0.21.0): Antippen startet ihr Tempo (ist es nicht bereit, öffnet sich ihre Karte)
+    figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : aktionen.charakterOeffnen(ma)));
     platz.append(figur);
-    let uhr = null, blase = null;
+    let uhr = null, blase = null, eva = null;
     if (zeitListe(ma)) {
       uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
       const karten = !!ma.zeitKarten; // Daniel (ab 0.10.0-4): Karte statt Segen
@@ -247,9 +270,25 @@ export function weltBauen(container, welt, ministries, aktionen) {
         : karten ? aktionen.zeitKartenEinsammeln(ma, blase) : aktionen.zeitSegenEinsammeln(ma, blase)));
       platz.append(uhr, blase);
     }
+    if (ma.evaBoost) {
+      // Eva (ab 0.21.0): bereit = Hinweis zum Antippen, aktiv = Restzeit + Ring, Abklingen = Restzeit grau
+      platz.classList.add('eva-platz');
+      const hinweis = el('span', 'eva-hinweis', SYMBOLE.tempoKnopf);
+      const evaUhr = el('span', 'eva-uhr', `<svg class="eva-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="eva-ring-hg" cx="10" cy="10" r="7.5"/><circle class="eva-ring-vg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span class="eva-zeit"></span>`);
+      platz.append(hinweis, evaUhr);
+      eva = { zeit: evaUhr.querySelector('.eva-zeit'), phase: null };
+    }
+    if (ma.alleOhne) {
+      // Stephanus (ab 0.21.0): steht in einem Käfig (Käfig als Ebene vor der Figur)
+      platz.classList.add('kaefig-platz');
+      const kaefig = el('span', 'kaefig', MARKT_BILD.kaefig);
+      kaefig.style.setProperty('--kaefig-breite', MP.kaefig.breite);
+      kaefig.style.setProperty('--kaefig-hoehe', MP.kaefig.hoehe);
+      platz.append(kaefig);
+    }
     platz.hidden = true;
     bereich.appendChild(platz);
-    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null };
+    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, aktivVorher: null };
   });
   container.appendChild(bereich);
 
@@ -268,23 +307,59 @@ export function weltBauen(container, welt, ministries, aktionen) {
   return ansichten;
 }
 
+// Eva auf dem Marktplatz (ab 0.21.0): Phase als data-phase (Aussehen in elemente.css), Restzeit und Ring-Anteil
+function evaZeigen(b, zustand, jetzt) {
+  const st = evaStatus(zustand, jetzt);
+  if (b.eva.phase !== st.phase) {
+    b.eva.phase = st.phase;
+    b.platz.dataset.phase = st.phase;
+  }
+  if (st.phase === 'aktiv' || st.phase === 'abklingen') {
+    setzen(b.eva.zeit, T.evaUhr(st.rest));
+    // aktiv: Ring läuft leer; Abklingen: Ring füllt sich
+    b.platz.style.setProperty('--eva-anteil', String(Math.round((st.phase === 'aktiv' ? 1 - st.anteil : st.anteil) * 1000) / 1000));
+    b.figur.setAttribute('aria-label', st.phase === 'aktiv' ? T.evaAktiv(b.ma.name, st.rest) : T.evaAbklingen(b.ma.name, st.rest));
+  } else if (st.phase === 'bereit') {
+    b.figur.setAttribute('aria-label', T.evaBereit(b.ma.name, faktor(evaWerte(zustand.dauerhaft.mitarbeiter[b.ma.id]?.level || 1, b.ma).faktor)));
+  }
+}
+
+// Vögel (ab 0.21.0, geklärt mit Lukas): ab und zu fliegt ein kleiner Schwarm (1–3) über den sichtbaren Teil der Welt.
+// Nur ein Zeitgeber für die ganze App; beim Neubau der Welt wird er neu gestellt. Ohne Bewegung (prefers-reduced-motion) keine Vögel.
+let vogelZeitgeber = null;
+function voegelPlanen(welt, leben, breite) {
+  clearTimeout(vogelZeitgeber);
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const V = VOEGEL;
+  const zufall = (a, b) => a + Math.random() * (b - a);
+  vogelZeitgeber = setTimeout(() => {
+    if (!leben.isConnected) return;
+    if (!document.hidden) {
+      const n = Math.min(V.anzahlMax, Math.floor(zufall(V.anzahlMin, V.anzahlMax + 1)));
+      const schwarm = el('div', 'vogel-schwarm' + (Math.random() < 0.5 ? ' nach-links' : ''));
+      schwarm.style.top = Math.round(welt.scrollTop + welt.clientHeight * zufall(V.hoeheBereich[0], V.hoeheBereich[1])) + 'px';
+      schwarm.style.setProperty('--flug', zufall(V.flugSekMin, V.flugSekMax).toFixed(1) + 's');
+      schwarm.style.setProperty('--strecke', (breite + V.breite * 2 + V.versatz * n) + 'px');
+      for (let i = 0; i < n; i++) {
+        const v = el('div', 'vogel', VOGEL_BILD);
+        v.style.width = V.breite + 'px';
+        v.style.left = (-i * V.versatz) + 'px';
+        v.style.top = ((i % 2 ? 1 : -1) * Math.ceil(i / 2) * V.versatz * 0.6) + 'px';
+        v.style.setProperty('--nr', i);
+        schwarm.appendChild(v);
+      }
+      schwarm.addEventListener('animationend', (e) => { if (e.target === schwarm) schwarm.remove(); });
+      leben.appendChild(schwarm);
+    }
+    voegelPlanen(welt, leben, breite);
+  }, zufall(V.abstandMinSek, V.abstandMaxSek) * 1000);
+}
+
 export function weltAktualisieren(ansichten, zustand, ministries) {
   const spenden = zustand.lauf.spenden;
-  // Charakter-Bereich (ab 0.9.0-6): nur vorhandene Charaktere, gleichmäßig verteilt (ab 0.10.0-6);
-  // über David und Daniel die Uhr, bei 0 die Blase zum Antippen
-  const B = M.charakterBereich;
+  // Charakter-Bereich / Marktplatz (ab 0.9.0-6, ab 0.21.0 feste Plätze): nur vorhandene Charaktere;
+  // über David, Daniel, Timotheus und Abraham die Uhr, bei 0 die Blase zum Antippen
   const jetztMs = Date.now();
-  const sichtbar = (ansichten.bereich || []).filter((b) => zustand.dauerhaft.mitarbeiter[b.ma.id]);
-  const schluessel = sichtbar.map((b) => b.ma.id).join(',');
-  if (ansichten.bereichSichtbar !== schluessel) {
-    ansichten.bereichSichtbar = schluessel;
-    const platz = Math.min(B.platzBreite, ansichten.bereichBreite / Math.max(1, sichtbar.length));
-    const rand = (ansichten.bereichBreite - sichtbar.length * platz) / 2;
-    sichtbar.forEach((b, i) => {
-      b.platz.style.left = (rand + i * platz) + 'px';
-      b.platz.style.width = platz + 'px';
-    });
-  }
   for (const b of ansichten.bereich || []) {
     const e = zustand.dauerhaft.mitarbeiter[b.ma.id];
     b.platz.hidden = !e;
@@ -293,6 +368,12 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       b.levelVorher = e.level;
       setzen(b.figurLevel, T.figurLevel(e.level));
       b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
+    }
+    if (b.eva) evaZeigen(b, zustand, jetztMs);
+    if (b.ma.alleOhne) {
+      // Stephanus (ab 0.21.0): leicht ausgegraut, solange seine Bedingung nicht erfüllt ist
+      const aktiv = alleOhneAktiv(zustand, b.ma);
+      if (b.aktivVorher !== aktiv) { b.aktivVorher = aktiv; b.platz.classList.toggle('inaktiv', !aktiv); }
     }
     if (!b.uhr) continue; // Maria: nichts nach Zeit
     const rest = zeitSegenRest(zustand, b.ma, jetztMs);

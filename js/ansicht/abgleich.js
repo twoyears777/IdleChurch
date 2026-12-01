@@ -32,6 +32,8 @@ function kinderAbgleichen(alt, neu) {
     }
     // Bild mit anderer Adresse: komplett tauschen (sonst bliebe kurz das alte Bild stehen)
     if (a.nodeName === 'IMG' && a.getAttribute('src') !== n.getAttribute('src')) { alt.replaceChild(n, a); continue; }
+    // Eingabefeld für etwas anderes (ab 0.21.0, Konto): tauschen, sonst bliebe die alte Eingabe stehen
+    if (a.nodeName === 'INPUT' && (a.getAttribute('name') !== n.getAttribute('name') || a.type !== n.getAttribute('type'))) { alt.replaceChild(n, a); continue; }
     attributeAbgleichen(a, n);
     kinderAbgleichen(a, n);
   }

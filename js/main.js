@@ -2,7 +2,7 @@
 import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
 import { TEXTE } from './inhalte/texte.js';
-import { laden, speichern, meldungMerken, meldungHolen } from './logik/speicher.js';
+import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
   meldungZeigen, spendenProSekunde, prestige, kannPrestige,
@@ -15,47 +15,53 @@ import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
+import { evaStarten, evaFaktor } from './logik/eva.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
-import { zahl } from './ansicht/format.js';
+import { zahl, faktor } from './ansicht/format.js';
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { bilderVorladen } from './system/vorladen.js';
 import { vorladePfade } from '../design/assets.js';
 import { TRUHEN, KOLLEKTEN_KORB } from './inhalte/truhen.js';
 import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
-import { profilLaden, profilSpeichern, spitznamePruefen, meldenNoetig } from './logik/profil.js';
-import { eintragen, lesen } from './system/rangliste.js';
+import { profilLaden } from './logik/profil.js';
+import { lesenKonten } from './system/rangliste.js';
+import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 const zustand = laden(MINISTRIES);
+const lokalZeitStart = zustand.zuletzt; // letztes Speichern vor diesem Start (für den Abgleich mit dem Konto, ab 0.21.0)
 const aktive = () => aktiveMinistries(zustand);
 const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
 
-function sichern() { speichern(zustand, Date.now()); }
-
-// ---------- Rangliste (ab 0.12.0, Wunsch Lukas) ----------
-// Profil (Spitzname + anonyme Kennung) liegt getrennt vom Spielstand auf dem Gerät.
-// Gemeldet wird nur mit Spitznamen und nur, wenn sich Prestige geändert hat (oder der Name).
-const profil = profilLaden();
-let meldetGerade = null;
-let einstellungenDaten = { name: '', meldung: null }; // Daten des offenen Einstellungen-Fensters
-function ranglisteMelden() {
-  if (!meldenNoetig(profil, zustand.dauerhaft.prestige)) return Promise.resolve(true);
-  if (meldetGerade) return meldetGerade;
-  const prestigeJetzt = zustand.dauerhaft.prestige;
-  meldetGerade = eintragen(profil, prestigeJetzt)
-    .then(() => { profil.gemeldet = prestigeJetzt; profilSpeichern(profil); return true; })
-    .catch(() => false) // offline o. Ä.: beim nächsten Start oder Prestige nochmal
-    .finally(() => { meldetGerade = null; });
-  return meldetGerade;
+let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
+function sichern() {
+  if (uebernimmt) return;
+  speichern(zustand, Date.now());
+  wolke.geaendert(); // ab 0.21.0: höchstens alle 60 s ins Konto
 }
+
+// ---------- Konto und Rangliste (ab 0.21.0, Wunsch Lukas) ----------
+// Login in den Einstellungen; der Spielstand wird geräteübergreifend gesichert (js/system/wolke.js).
+// In der Rangliste steht nur, wer eingeloggt ist (Name = Benutzername, Prestige aus dem gesicherten Stand).
+// Der alte Spitzname (Profil ab 0.12.0) dient nur noch als Vorschlag für den Benutzernamen.
+const wolke = wolkeEinrichten({
+  stand: () => ({ lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt }),
+  uebernehmen(stand) {
+    uebernimmt = true;
+    if (standUebernehmen(stand, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt })) location.reload();
+    else uebernimmt = false;
+  },
+  neuZeichnen: () => kartenAktualisieren(zustand),
+  spitzname: profilLaden().spitzname,
+});
 
 const aktionen = {
   einsammeln(m) {
@@ -78,6 +84,14 @@ const aktionen = {
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
     anzeigen(); sichern();
   },
+  // Eva antippen (ab 0.21.0, Wunsch Lukas): bereit → Tempo für alle Ministries starten; sonst ihre Karte öffnen
+  evaAntippen(ma) {
+    const jetzt = Date.now();
+    if (!evaStarten(zustand, jetzt)) { aktionen.charakterOeffnen(ma); return; }
+    const text = TEXTE.flug.eva(faktor(evaFaktor(zustand, jetzt)));
+    for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
+    anzeigen(); sichern();
+  },
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
   prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
@@ -96,33 +110,17 @@ const aktionen = {
     const erstes = aktive()[0];
     if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), ANIMATION.segenFlugNachPrestigeMs);
     if (r.karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.prestige, truhe: null, karten: r.karten, spenden: 0 });
-    ranglisteMelden();
   },
   ranglisteOeffnen() {
-    const daten = { status: 'laedt', liste: [], hatName: !!profil.spitzname };
+    const daten = { status: 'laedt', liste: [], hatName: wolke.angemeldet() }; // hatName = eingeloggt (ab 0.21.0)
     ranglisteOeffnen(ebene, zustand, aktionen, daten);
-    ranglisteMelden()
-      .then(() => lesen(profil.kennung, REGELN.ranglisteAnzahl))
+    lesenKonten(wolke.token(), REGELN.ranglisteAnzahl)
       .then((liste) => { daten.status = 'fertig'; daten.liste = liste; })
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
   },
-  einstellungenOeffnen() {
-    einstellungenDaten = { name: profil.spitzname, meldung: null };
-    einstellungenOeffnen(ebene, zustand, aktionen, einstellungenDaten);
-  },
-  spitznameSpeichern(text) {
-    const p = spitznamePruefen(text);
-    const daten = einstellungenDaten; // Fenster bleibt offen und zeigt die Meldung
-    daten.name = p.ok ? p.name : text;
-    daten.meldung = p.fehler;
-    kartenAktualisieren(zustand);
-    if (!p.ok) return;
-    if (p.name !== profil.spitzname) { profil.spitzname = p.name; profil.gemeldet = -1; profilSpeichern(profil); }
-    daten.meldung = 'gespeichert';
-    kartenAktualisieren(zustand);
-    ranglisteMelden().then((ok) => { if (!ok) { daten.meldung = 'offline'; kartenAktualisieren(zustand); } });
-  },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht }); },
+  kontoAktion(name, werte) { wolke.aktion(name, werte); }, // Knöpfe/Formulare im Konto-Bereich (ab 0.21.0)
   shopOeffnen() { shopOeffnen(ebene, zustand, aktionen); },
   truheKaufen(id) {
     const truhe = truheFuer(id);
@@ -140,7 +138,7 @@ const aktionen = {
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(TEXTE.shop.korb.name), truhe: 'korb', karten: r.karten, spenden: 0, segen: r.segen });
     anzeigen(); sichern();
   },
-  sammlungOeffnen() { sammlungOeffnen(ebene, zustand, aktionen); },
+  sammlungOeffnen(bereich) { sammlungOeffnen(ebene, zustand, aktionen, bereich); }, // bereich ab 0.21.0: 'ministry' | 'charakter'
   erfolgeOeffnen() { erfolgeOeffnen(ebene, zustand, aktionen); },
   erfolgOeffnen(id) { erfolgOeffnen(ebene, zustand, aktionen, id); },
   erfolgEinsammeln(id) {
@@ -176,7 +174,7 @@ const aktionen = {
     const neu = karten.find((k) => k.neu);
     if (neu) {
       const name = neu.art === 'ministry' ? MINISTRIES.find((m) => m.id === neu.id)?.name : charakterFuer(neu.id)?.name;
-      setTimeout(() => hinweisZeigen(ebene, SYMBOLE.karte, TEXTE.flug.neueKarte, name || '', aktionen.sammlungOeffnen, 'toast-neu'), ANIMATION.karteZurLeisteMs);
+      setTimeout(() => hinweisZeigen(ebene, SYMBOLE.karte, TEXTE.flug.neueKarte, name || '', () => aktionen.sammlungOeffnen(neu.art), 'toast-neu'), ANIMATION.karteZurLeisteMs);
     }
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
@@ -224,7 +222,8 @@ function zurueck() {
 const gerettet = meldungHolen();
 if (gerettet) melden(gerettet.verdient, gerettet.sek);
 zurueck();
-ranglisteMelden(); // z. B. wenn beim letzten Prestige kein Netz da war
+wolke.start(lokalZeitStart); // ab 0.21.0: neuerer Stand im Konto (anderes Gerät)? → übernehmen
+if (wolkeMeldungHolen()) hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update');
 
 // ---------- Anzeige ----------
 function anzeigen() {
@@ -281,13 +280,15 @@ function schritt(jetzt) {
   const jetztMs = Date.now();
   if (tickZuletzt && jetztMs - tickZuletzt > REGELN.lueckeNachholenAbSek * 1000) {
     letzte = jetzt;
+    wolke.vordergrund(zustand.zuletzt); // ab 0.21.0: auch hier den Stand im Konto prüfen
     zurueck();
     return;
   }
   tickZuletzt = jetztMs;
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs)); // ab 0.17.0 mit Tempo-Knopf
+  // ab 0.17.0 mit Tempo-Knopf; ab 0.21.0 × Evas Tempo (Annahme Claude: beide multiplizieren sich)
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs));
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   anzeigen();
 
@@ -306,7 +307,9 @@ requestAnimationFrame(schleife);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     sichern();
+    wolke.hintergrund(); // ab 0.21.0: sofort ins Konto
   } else {
+    wolke.vordergrund(zustand.zuletzt); // vor zurueck(), das neu speichert
     zurueck();
     letzte = performance.now();
   }

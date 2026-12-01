@@ -3,7 +3,7 @@
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
-import { ziehen, anzahlPlaetze, aktiveMinistries, verfuegbareMinistries } from './plaetze.js';
+import { ziehen, anzahlPlaetze, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
 
@@ -32,8 +32,14 @@ export function alleFaktor(zustand) {
   for (const c of BESONDERE) {
     const e = zustand.dauerhaft.mitarbeiter[c.id];
     if (e && c.alleMinistries) f *= alleMinistriesFaktor(c.alleMinistries, e.level);
+    if (e && c.alleOhne && alleOhneAktiv(zustand, c)) f *= alleMinistriesFaktor(c.alleOhne, e.level); // ab 0.21.0, Stephanus
   }
   return f;
+}
+
+// Ab 0.21.0 (Wunsch Lukas, Stephanus): wirkt, solange das Ministry alleOhne.ohne im aktuellen Durchlauf auf keinem Platz steht.
+export function alleOhneAktiv(zustand, c) {
+  return !!c?.alleOhne && !imLauf(zustand, c.alleOhne.ohne);
 }
 
 // Faktor besonderer Charaktere auf EIN Ministry (ab 0.15.0, Lazarus → Lobpreisgottesdienst).

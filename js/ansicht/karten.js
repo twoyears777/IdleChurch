@@ -18,11 +18,15 @@ import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLeve
   kannPrestige, prestigeFortschritt, prestigeSegen, karteVerbesserbar, mitarbeiterVerbesserbar } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
+import { evaWerte, evaStatus } from '../logik/eva.js';
+import { alleOhneAktiv } from '../logik/spiel.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
+import { minutenSeit, NAME_MAX } from '../logik/konto.js';
 import { ansichtLaden, ansichtSpeichern, sortierungWaehlen, kategorieUmschalten, kartenSortieren, SORTIERUNGEN, FILTER, filterUmschalten, charakterAufFeld } from '../logik/sammlung.js';
 
 let sammlungAnsicht = null; // Sortierung und Auf/Zu der Kartenübersicht (ab 0.10.0-8), beim ersten Öffnen geladen
+let neuigkeitenOffen = false; // ab 0.21.0: Neuigkeiten in den Einstellungen auf/zu (beim Öffnen des Fensters zu)
 let letzterZustand = null;  // damit Sortieren/Zuklappen sofort neu zeichnen kann
 let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige'|'erfolge'|'shop'|'belohnung', daten, verlauf, blatt, hg, html }
 // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
@@ -39,7 +43,7 @@ function zurueckGehen(aktionen) {
   const ziel = verlauf.pop();
   if (!ziel) return;
   verlaufFuerNaechstes = verlauf;
-  if (ziel.art === 'sammlung') aktionen.sammlungOeffnen();
+  if (ziel.art === 'sammlung') aktionen.sammlungOeffnen(ziel.daten); // ab 0.21.0: daten = 'ministry' | 'charakter' | null
   else if (ziel.art === 'spenden') aktionen.spendenOeffnen();
   else if (ziel.art === 'ministry') aktionen.ministryOeffnen(ziel.daten);
   else if (ziel.art === 'charakter') aktionen.charakterOeffnen(ziel.daten);
@@ -51,7 +55,7 @@ function zurueckGehen(aktionen) {
 function zurueckKnopf() {
   const ziel = offen && offen.verlauf[offen.verlauf.length - 1];
   if (!ziel) return '';
-  const name = ziel.art === 'sammlung' ? TEXTE.sammlung.titel
+  const name = ziel.art === 'sammlung' ? sammlungTitel(ziel.daten)
     : ziel.art === 'spenden' ? TEXTE.spendenUebersicht.titel
       : ziel.art === 'erfolge' ? TEXTE.erfolge.titel
         : ziel.art === 'rangliste' ? TEXTE.rangliste.titel : ziel.daten.name;
@@ -96,6 +100,9 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (kb && !kb.disabled) return aktionen.korbAbholen();
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
     if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
+    const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
+    if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
+    if (e.target.closest('[data-neuigkeiten]')) { neuigkeitenOffen = !neuigkeitenOffen; return letzterZustand && kartenAktualisieren(letzterZustand); }
     const so = e.target.closest('[data-sortieren]');
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(sammlungAnsicht, so.dataset.sortieren));
     const fi = e.target.closest('[data-filter]');
@@ -107,14 +114,13 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     const ck = e.target.closest('[data-karte-charakter]');
     if (ck) weiterOeffnen(aktionen.charakterOeffnen, charakterFuer(ck.dataset.karteCharakter));
   });
-  // Spitzname speichern (ab 0.12.0): Knopf oder Eingabetaste im Feld
+  // Konto (ab 0.21.0): Eingabetaste im Formular = Hauptaktion (data-konto). Ersetzt das Spitzname-Feld von 0.12.0.
   blatt.addEventListener('submit', (e) => {
-    const form = e.target.closest('[data-spitzname]');
+    const form = e.target.closest('[data-konto]');
     if (!form) return;
     e.preventDefault();
-    const feld = form.querySelector('input');
-    feld.blur(); // Tastatur zu
-    aktionen.spitznameSpeichern(feld.value);
+    document.activeElement?.blur?.(); // Tastatur zu
+    aktionen.kontoAktion(form.dataset.konto, kontoWerte(form));
   });
   ebene.append(hg, blatt);
   offen = { art, daten, verlauf, hg, blatt, html: '' };
@@ -130,9 +136,15 @@ export function charakterKarteOeffnen(ebene, mitarbeiter, zustand, aktionen) {
   kartenAktualisieren(zustand);
 }
 
-export function sammlungOeffnen(ebene, zustand, aktionen) {
-  fenster(ebene, 'sammlung', null, '', aktionen);
+// bereich (ab 0.21.0, Wunsch Lukas): 'ministry' = nur Ministry-Karten, 'charakter' = nur Charakter-Karten, sonst beide
+export function sammlungOeffnen(ebene, zustand, aktionen, bereich = null) {
+  fenster(ebene, 'sammlung', bereich === 'ministry' || bereich === 'charakter' ? bereich : null, '', aktionen);
   kartenAktualisieren(zustand);
+}
+
+function sammlungTitel(bereich) {
+  const T = TEXTE.sammlung;
+  return bereich === 'ministry' ? T.ministryKarten : bereich === 'charakter' ? T.charakterKarten : T.titel;
 }
 
 export function spendenOeffnen(ebene, zustand, aktionen) {
@@ -283,33 +295,90 @@ function ranglisteHtml(daten) {
     ${inhalt}`;
 }
 
-// Einstellungen (ab 0.12.0, Wunsch Lukas): nur hier wird der Spitzname eingestellt.
-// daten = { name, meldung: null | 'gespeichert' | 'offline' | 'kurz' | 'lang' }
+// Einstellungen (ab 0.12.0, Wunsch Lukas). Ab 0.21.0: Konto statt Spitzname (Name in der Rangliste = Benutzername).
+// daten = { konto } – konto = ansicht aus js/system/wolke.js (wird dort geändert, alle 0,25 s neu gezeichnet)
 export function einstellungenOeffnen(ebene, zustand, aktionen, daten) {
+  neuigkeitenOffen = false;
   fenster(ebene, 'einstellungen', daten, '', aktionen);
   kartenAktualisieren(zustand);
 }
 
 function einstellungenHtml(daten) {
   const T = TEXTE.einstellungen;
-  const meldung = daten.meldung === 'kurz' ? T.kurz(REGELN.spitznameMin)
-    : daten.meldung === 'lang' ? T.lang(REGELN.spitznameMax)
-      : daten.meldung === 'offline' ? T.offline
-        : daten.meldung === 'gespeichert' ? T.gespeichert : '';
-  const fehler = daten.meldung === 'kurz' || daten.meldung === 'lang';
   return `
     ${zurueckKnopf()}
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.einstellungen} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
-    <form class="zeile einstellung" data-spitzname>
-      <label class="z-text" for="spitzname"><b>${esc(T.spitzname)}</b><span>${esc(T.spitznameText)}</span></label>
-      <div class="spitzname-zeile">
-        <input id="spitzname" class="spitzname-feld" type="text" value="${esc(daten.name)}" placeholder="${esc(T.platzhalter)}"
-          maxlength="${REGELN.spitznameMax}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
-        <button class="segen-knopf" type="submit">${esc(T.speichern)}</button>
-      </div>
-      <span class="einstellung-meldung${fehler ? ' fehler' : ''}" aria-live="polite">${esc(meldung)}</span>
-    </form>`;
+    ${kontoHtml(daten.konto)}
+    ${neuigkeitenHtml()}`;
+}
+
+// Werte aller Felder im Formular des Knopfs (Konto, ab 0.21.0)
+function kontoWerte(el) {
+  const form = el.closest('form');
+  return form ? Object.fromEntries(new FormData(form)) : {};
+}
+
+// Konto (ab 0.21.0, Wunsch Lukas): einloggen per E-Mail-Code oder Benutzername + Passwort, danach Sync-Status.
+// k = { angemeldet, benutzername, gesichert, status, frage, schritt, meldung, laedt, email, name }
+function kontoHtml(k) {
+  if (!k) return '';
+  const T = TEXTE.konto;
+  const aus = k.laedt ? ' disabled' : '';
+  const knopf = (aktion, text, extra = '') => `<button type="button" class="segen-knopf${extra}" data-konto-knopf="${aktion}"${aus}>${esc(text)}</button>`;
+  const zurueck = knopf('zurueck', T.zurueck, ' konto-zurueck');
+  const feld = (name, typ, wert, platzhalter, mehr = '') => `<input class="spitzname-feld" name="${name}" type="${typ}" value="${esc(wert)}"
+    placeholder="${esc(platzhalter)}" autocapitalize="off" autocorrect="off" spellcheck="false" ${mehr}>`;
+  const text = k.laedt ? T.laedt : k.meldung === 'code_gesendet' ? T.codeText(k.email) : (T.meldungen[k.meldung] || '');
+  const fehler = !k.laedt && k.meldung && k.meldung !== 'code_gesendet';
+  const meldung = `<span class="einstellung-meldung${fehler ? ' fehler' : ''}" aria-live="polite">${esc(text)}</span>`;
+  const kopf = `<b class="konto-titel">${SYMBOLE.konto} ${esc(T.titel)}</b>`;
+  let inhalt;
+  if (k.angemeldet && k.frage) {
+    const stand = (art, titel, z) => `<div class="zeile konto-stand"><div class="z-text"><b>${esc(titel)}</b>
+      <span>${esc(T.uebersicht(zahl(z.prestige), zahl(z.karten), zahl(z.segen)))}</span></div>${knopf(art, T.behalten)}</div>`;
+    inhalt = `<b>${esc(T.frageTitel)}</b><span class="konto-text">${esc(T.frageText)}</span>
+      ${stand('behalten-lokal', T.dieses, k.frage.lokal)}${stand('behalten-wolke', T.imKonto, k.frage.wolke)}`;
+  } else if (k.angemeldet) {
+    const min = k.gesichert ? minutenSeit(Date.now(), k.gesichert) : -1;
+    const status = k.status === 'speichert' ? T.speichert : k.status === 'offline' ? T.offline
+      : k.status === 'fehler' ? T.fehlerStatus : min < 0 ? T.nochNicht : min < 1 ? T.gespeichertJetzt : T.gespeichertVor(min);
+    inhalt = `<div class="konto-zeile"><div class="z-text"><b>${esc(T.angemeldetAls(k.benutzername))}</b><span>${esc(status)}</span></div>
+      ${knopf('abmelden', T.abmelden)}</div>`;
+  } else if (k.schritt === 'email') {
+    inhalt = `<form class="konto-form" data-konto="code-senden"><span class="konto-text">${esc(T.emailText)}</span>
+      <label><span class="konto-label">${esc(T.email)}</span>${feld('email', 'email', k.email, T.emailPlatzhalter, 'autocomplete="email" inputmode="email" enterkeyhint="send"')}</label>
+      <div class="konto-knoepfe">${zurueck}${knopf('code-senden', T.codeSenden)}</div></form>`;
+  } else if (k.schritt === 'code') {
+    inhalt = `<form class="konto-form" data-konto="code-pruefen">
+      <label><span class="konto-label">${esc(T.code)}</span>${feld('code', 'text', '', T.codePlatzhalter, 'autocomplete="one-time-code" inputmode="numeric" maxlength="10" enterkeyhint="go"')}</label>
+      <div class="konto-knoepfe">${zurueck}${knopf('code-pruefen', T.einloggen)}</div></form>`;
+  } else if (k.schritt === 'emailName') {
+    inhalt = `<form class="konto-form" data-konto="email-name">
+      <label><span class="konto-label">${esc(T.benutzername)}</span><span class="konto-text">${esc(T.benutzernameText)}</span>
+        ${feld('name', 'text', k.name, T.benutzernamePlatzhalter, `autocomplete="username" maxlength="${NAME_MAX}" enterkeyhint="done"`)}</label>
+      <div class="konto-knoepfe">${zurueck}${knopf('email-name', T.kontoErstellen)}</div></form>`;
+  } else if (k.schritt === 'passwort') {
+    inhalt = `<form class="konto-form" data-konto="anmelden">
+      <label><span class="konto-label">${esc(T.benutzername)}</span>${feld('name', 'text', k.name, T.benutzernamePlatzhalter, `autocomplete="username" maxlength="${NAME_MAX}"`)}</label>
+      <label><span class="konto-label">${esc(T.passwort)}</span>${feld('passwort', 'password', '', T.passwortPlatzhalter, 'autocomplete="current-password" enterkeyhint="go"')}</label>
+      <div class="konto-knoepfe">${zurueck}${knopf('registrieren', T.registrieren)}${knopf('anmelden', T.einloggen)}</div></form>`;
+  } else {
+    inhalt = `<span class="konto-text konto-einladung">${esc(T.einladung)}</span>
+      <div class="konto-knoepfe">${knopf('weg-email', T.mitEmail)}${knopf('weg-passwort', T.mitPasswort)}</div>`;
+  }
+  return `<div class="zeile einstellung konto-bereich">${kopf}${inhalt}${meldung}</div>`;
+}
+
+// Neuigkeiten (ab 0.21.0, Wunsch Lukas): aufklappbar, neueste Version oben, pro Version wenige kurze Punkte
+function neuigkeitenHtml() {
+  const N = TEXTE.neuigkeiten;
+  const zu = !neuigkeitenOffen;
+  const liste = N.versionen.map((v) => `<div class="zeile neu-version"><div class="z-text"><b>${esc(N.version(v.version))}</b>
+      ${v.punkte.map((p) => `<span class="nv-punkt">${esc(p)}</span>`).join('')}</div></div>`).join('');
+  return `<button class="sammlung-kopf klapp-kopf ${zu ? 'zu' : ''}" data-neuigkeiten aria-expanded="${!zu}" aria-label="${esc(`${N.titel}, ${zu ? N.aufklappen : N.zuklappen}`)}">
+      <span class="kopf-titel"><i class="klapp-pfeil">${zu ? SYMBOLE.zugeklappt : SYMBOLE.aufgeklappt}</i>${esc(N.titel)}</span></button>
+    <div class="neuigkeiten-liste" ${zu ? 'hidden' : ''}>${liste}</div>`;
 }
 
 export function prestigeOeffnen(ebene, zustand, aktionen) {
@@ -511,6 +580,17 @@ function sammlungHtml(zustand) {
     .filter((e) => !a.filter.live || charakterAufFeld(e.ma, aktiveIds)), a.sortierung, a.richtung);
   const mKarten = ministries.map((e) => ministryMini(zustand, e.m)).join('');
   const cKarten = leute.map((e) => charakterMini(zustand, e.ma)).join('');
+  // ab 0.21.0: aus dem Knopf „Ministries“ bzw. „Charaktere“ nur der eine Bereich (immer offen, Anzahl unter dem Titel)
+  const bereich = offen?.daten === 'ministry' || offen?.daten === 'charakter' ? offen.daten : null;
+  if (bereich) {
+    const ministry = bereich === 'ministry';
+    return `
+    <div class="karte-kopf"><h2 class="karte-titel">${ministry ? SYMBOLE.ministries : SYMBOLE.charaktere} ${esc(sammlungTitel(bereich))}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    <div class="karte-unter">${esc(ministry ? T.anzahl(ministries.length, MINISTRIES.length) : T.anzahl(leute.length, ALLE_CHARAKTERE.length))}</div>
+    ${sortierLeiste(a)}
+    <div class="raster">${ministry ? mKarten : cKarten}</div>`;
+  }
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
@@ -542,10 +622,12 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.ein) teile.push(L.einMinistry(bringt.ein.name, faktor(bringt.ein.faktor))); // ab 0.15.0, Lazarus
   if (bringt.einTempo) teile.push(L.einTempo(bringt.einTempo.name, faktor(bringt.einTempo.faktor))); // ab 0.20.0, Adam/Jona/Gideon/Elia
   if (bringt.alleTempo) teile.push(L.alleTempo(faktor(bringt.alleTempo))); // ab 0.20.0, Ester
+  if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
+  if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
-  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -676,6 +758,31 @@ function besondersHtml(ma, zustand) {
     effekte = tabelle([[T.alleTempoWirkung, esc(T.faktor(faktor(jetzt)))]]);
     typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { alleTempo: alleMinistriesFaktor(ma.alleGeschwindigkeit, level + 1), woher } : null;
+  } else if (ma.evaBoost) {
+    // Tempo zum Antippen (ab 0.21.0, Eva): Dauer, Faktor, Abklingzeit; darunter der aktuelle Stand
+    const w = evaWerte(level, ma);
+    effekte = tabelle([
+      [T.evaDauer, esc(T.evaDauerWert(w.dauerSek / 60))],
+      [T.evaFaktor, esc(T.faktor(faktor(w.faktor)))],
+      [T.evaAbklingzeit, esc(T.evaDauerWert(w.abklingSek / 60))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.evaBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { eva: evaWerte(level + 1, ma), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.evaErklaerung(ma.name))}</p>`;
+    const st = evaStatus(zustand, Date.now());
+    if (st.phase !== 'fehlt') {
+      const text = st.phase === 'bereit' ? T.evaIstBereit : st.phase === 'aktiv' ? T.evaLaeuft(st.rest) : T.evaWiederBereit(st.rest);
+      extra += `<p class="zeit-segen-stand ${st.phase === 'bereit' ? 'bereit' : ''}">${SYMBOLE.tempo || ''} ${esc(text)}</p>`;
+    }
+  } else if (ma.alleOhne) {
+    // Spenden aller Ministries ohne ein bestimmtes Ministry im Durchlauf (ab 0.21.0, Stephanus)
+    const ohne = MINISTRIES.find((m) => m.id === ma.alleOhne.ohne);
+    const jetzt = alleMinistriesFaktor(ma.alleOhne, level);
+    const aktiv = alleOhneAktiv(zustand, ma);
+    effekte = tabelle([[T.ohneWirkung, esc(T.faktor(faktor(jetzt)))], [T.ohneAktiv, esc(aktiv ? T.ja : T.nein)]]);
+    typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { ohne: { name: ohne?.name || '', faktor: alleMinistriesFaktor(ma.alleOhne, level + 1) }, woher } : null;
+    if (ohne) extra = `<p class="zeit-segen-stand ${aktiv ? 'bereit' : ''}">${esc(T.ohneBedingung(ohne.name))}</p>`;
   } else {
     const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
     effekte = tabelle([[T.alleWirkung, esc(T.faktor(faktor(jetzt)))]]);

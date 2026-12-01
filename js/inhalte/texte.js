@@ -82,11 +82,17 @@ export const TEXTE = {
     zeitKartenEinsammeln: (name, n) => (n === 1 ? `1 Karte von ${name} einsammeln` : `${n} Karten von ${name} einsammeln`), // ab 0.10.0-4, Daniel
     zeitSpendenEinsammeln: (name, betrag) => `${betrag} Spenden von ${name} einsammeln`, // ab 0.18.0, Timotheus
     karrenEinsammeln: 'Bibel-Karren einsammeln', // ab 0.15.0, für Vorlese-Hilfen
+    // Eva auf dem Marktplatz (ab 0.21.0): Restzeit über ihr, Texte für Vorlese-Hilfen
+    evaUhr: uhrText,
+    evaBereit: (name, x) => `${name} antippen: alle Ministries ×${x} schneller`,
+    evaAktiv: (name, sek) => `${name}: Tempo läuft noch ${uhrText(sek)}`,
+    evaAbklingen: (name, sek) => `${name} wieder bereit in ${uhrText(sek)}`,
   },
 
   flug: {
     bonus: 'BONUS ×2!',
     tempo: `TEMPO ×${TEMPO_X}!`, // ab 0.17.0, über jedem gebauten Ministry beim Antippen des Tempo-Knopfs
+    eva: (x) => `EVA ×${x}!`, // ab 0.21.0 (Vorschlag Claude), über jedem gebauten Ministry beim Antippen von Eva
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
     neueKarte: 'Neue Karte!', // Hinweis oben, wenn Daniel/Abraham eine neue Karte bringt (ab 0.10.0-4, Text ab 0.16.0)
@@ -131,6 +137,8 @@ export const TEXTE = {
     kartenWoherUltraSelten: (name) => `Karten von ${name} gibt es nur mit viel Glück aus der Silbertruhe oder beim Prestige`, // ab 0.20.0 (Vorschlag Claude)
     einTempo: (name, x) => `Geschwindigkeit ${name} ×${x}`, // ab 0.20.0, Adam/Jona/Gideon/Elia
     alleTempo: (x) => `Geschwindigkeit aller Ministries ×${x}`, // ab 0.20.0, Ester
+    eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
+    ohne: (name, x) => `Spenden aller Ministries ×${x} ohne ${name}`, // ab 0.21.0, Stephanus
     einMinistry: (name, x) => `Spenden ${name} ×${x}`, // ab 0.15.0, Lazarus
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
     zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
@@ -172,6 +180,22 @@ export const TEXTE = {
     // Bonus auf die Geschwindigkeit (ab 0.20.0, Adam, Jona, Gideon, Elia; Ester auf alle Ministries)
     tempoWirkungFuer: (name) => `Geschwindigkeit ${name}`,
     alleTempoWirkung: 'Geschwindigkeit aller Ministries',
+    // Eva (ab 0.21.0): Tempo zum Antippen (Vorschlag Claude)
+    evaBringer: 'Tempo zum Antippen',
+    evaDauer: 'Dauer',
+    evaDauerWert: (minuten) => dauerText(minuten),
+    evaFaktor: 'Geschwindigkeit aller Ministries',
+    evaAbklingzeit: 'Abklingzeit',
+    evaErklaerung: (name) => `${name} auf dem Marktplatz antippen, um das Tempo zu starten`,
+    evaIstBereit: 'Bereit: Eva auf dem Marktplatz antippen',
+    evaLaeuft: (sek) => `Tempo läuft noch ${uhrText(sek)}`,
+    evaWiederBereit: (sek) => `Wieder bereit in ${uhrText(sek)}`,
+    // Stephanus (ab 0.21.0): Spenden aller Ministries, solange ein Ministry nicht im Durchlauf ist
+    ohneWirkung: 'Spenden aller Ministries',
+    ohneAktiv: 'Wirkt gerade',
+    ja: 'ja',
+    nein: 'nein',
+    ohneBedingung: (name) => `Wirkt nur, solange ${name} in diesem Durchlauf auf keinem Platz steht`,
     // Spenden nach Zeit (ab 0.18.0, Timotheus)
     spendenBringer: 'bringt Spenden',
     zeitSpendenWirkung: 'Spenden',
@@ -259,8 +283,9 @@ export const TEXTE = {
     laedt: 'Rangliste wird geladen …',
     fehler: 'Die Rangliste ist gerade nicht erreichbar. Versuch es später nochmal.',
     leer: 'Noch niemand in der Rangliste.',
-    ohneName: 'Leg in den Einstellungen einen Spitznamen fest, dann erscheinst du hier.',
-    zuEinstellungen: 'Spitzname festlegen',
+    // ab 0.21.0: Eintrag nur mit Login (Wortlaut Lukas)
+    ohneName: 'Logg dich kostenlos ein um dein Spielstand zu sichern und im Highscore aufzutauchen!',
+    zuEinstellungen: 'Einloggen',
     platz: (n) => `${n}.`,
     du: (name) => `${name} (du)`,
     name: 'Name',
@@ -306,6 +331,65 @@ export const TEXTE = {
       { version: '0.9.0', punkte: ['Neuer Charakter: König David', 'Seltene Karten'] },
       { version: '0.8.0', punkte: ['Truhen und Kollekten-Korb', 'Karten-Level', 'Neuer Charakter: Maria'] },
     ],
+  },
+
+  // Konto in den Einstellungen (ab 0.21.0, Wunsch Lukas). Einladung = Wortlaut Lukas, Rest Platzhalter (Vorschlag Claude).
+  konto: {
+    titel: 'Konto',
+    einladung: 'Logg dich kostenlos ein um dein Spielstand zu sichern und im Highscore aufzutauchen!',
+    mitEmail: 'Mit E-Mail',
+    mitPasswort: 'Mit Benutzername & Passwort',
+    emailText: 'Wir schicken dir einen Code per E-Mail. Kein Passwort nötig.',
+    email: 'E-Mail',
+    emailPlatzhalter: 'name@beispiel.de',
+    codeSenden: 'Code senden',
+    code: 'Code aus der E-Mail',
+    codePlatzhalter: '123456',
+    codeText: (email) => `Code an ${email} geschickt. Schau auch im Spam-Ordner nach.`,
+    einloggen: 'Einloggen',
+    registrieren: 'Neues Konto',
+    benutzername: 'Benutzername',
+    benutzernameText: 'So heißt du in der Rangliste.',
+    benutzernamePlatzhalter: 'Dein Benutzername',
+    passwort: 'Passwort',
+    passwortPlatzhalter: 'Mindestens 6 Zeichen',
+    kontoErstellen: 'Konto erstellen',
+    zurueck: 'Zurück',
+    laedt: 'Einen Moment …',
+    angemeldetAls: (name) => `Eingeloggt als ${name}`,
+    gespeichertJetzt: 'Spielstand gerade gesichert',
+    gespeichertVor: (min) => `Spielstand gesichert vor ${min} min`,
+    nochNicht: 'Spielstand wird gleich gesichert',
+    speichert: 'Spielstand wird gesichert …',
+    offline: 'Offline – wird gesichert, sobald du wieder online bist',
+    fehlerStatus: 'Sichern hat nicht geklappt. Versuch es später nochmal.',
+    abmelden: 'Abmelden',
+    frageTitel: 'Welchen Spielstand möchtest du behalten?',
+    frageText: 'In deinem Konto ist schon ein Spielstand gespeichert. Der andere wird ersetzt.',
+    dieses: 'Dieses Gerät',
+    imKonto: 'Im Konto gespeichert',
+    uebersicht: (prestige, karten, segen) => `Prestige ${prestige} · ${karten} Karten · ${segen} Segen`,
+    behalten: 'Diesen behalten',
+    geladenTitel: 'Spielstand geladen',
+    geladenText: 'Dein neuerer Spielstand aus dem Konto ist jetzt auf diesem Gerät.',
+    // Meldungen (Codes aus js/system/wolke.js bzw. der Datenbank)
+    meldungen: {
+      name_kurz: 'Benutzername: mindestens 3 Zeichen',
+      name_lang: 'Benutzername: höchstens 16 Zeichen',
+      name_zeichen: 'Benutzername: nur Buchstaben, Ziffern, _ . -',
+      name_ungueltig: 'Benutzername: 3–16 Zeichen, nur Buchstaben, Ziffern, _ . -',
+      name_vergeben: 'Dieser Benutzername ist schon vergeben.',
+      passwort_kurz: 'Passwort: mindestens 6 Zeichen',
+      falsch: 'Benutzername oder Passwort stimmt nicht.',
+      gesperrt: 'Zu viele Versuche. Warte 5 Minuten.',
+      email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+      zu_oft: 'Zu viele Versuche. Versuch es später nochmal.',
+      code: 'Der Code stimmt nicht oder ist abgelaufen.',
+      code_gesendet: '',
+      offline: 'Keine Verbindung. Versuch es später nochmal.',
+      sitzung: 'Du wurdest abgemeldet. Bitte logg dich neu ein.',
+      fehler: 'Das hat nicht geklappt. Versuch es später nochmal.',
+    },
   },
 
   // Erfolge (Namen von Lukas, 28.11.2026; ohne Untertitel)

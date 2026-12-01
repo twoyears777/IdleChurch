@@ -59,6 +59,9 @@ const MITARBEITER_FARBEN = {
   gideon: { bild: '🎺', farbe: '#b8894a', hintergrund: 'blasorchester' }, // steht beim Blasorchester
   ester: { bild: '👸', farbe: '#9a6fc8' }, // sehr selten, Charakter-Bereich
   elia: { bild: '🔥', farbe: '#d9542f' }, // ultra selten, steht bei den Pfadfindern
+  // ab 0.21.0 (Emoji + Farbe Vorschlag Claude): beide auf dem Marktplatz (design/marktplatz.js)
+  eva: { bild: '🍏', farbe: '#7fae5a' }, // ultra selten, Tempo zum Antippen, neben dem Apfelbaum
+  stephanus: { bild: '🪨', farbe: '#8a7f72' }, // sehr selten, Spenden ohne Lobpreis, im Käfig
 };
 // Figur mit vorläufigem Bild (ab 0.20.0, ASSETS.mitarbeiterVorlaeufig): erst das eigene Bild, dann das geliehene, dann der Platzhalter
 function figurBild(pfad, id, ersatz, klasse) {
@@ -222,6 +225,7 @@ export const SYMBOLE = {
   segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
   prestige: bild(ASSETS.symbole.prestige, '🕊️', 'symbol-prestige'), // ab 0.11.0-2 Bild (Krone mit Kreuz), sonst 🕊️
   rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.14.0 Bild (Medaille), sonst 🏅
+  konto: bild(ASSETS.symbole.konto, '👤', 'symbol-konto'), // ab 0.21.0 Konto-Bereich der Einstellungen
   zuruecksetzen: bild(ASSETS.symbole.zuruecksetzen, '🔄'), // ab 0.14.0 Bild
   tempoKnopf: bild(ASSETS.symbole.tempoKnopf, '⏩', 'symbol-tempo'), // ab 0.17.0: Tempo-Knopf (nicht verwechseln mit „tempo“ = Geschwindigkeit, ohne Symbol)
   // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)
