@@ -23,6 +23,11 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.27.0': [ // Vorschlag Claude (B2 im Update-Auftrag war leer)
+        'Auf dem Marktplatz ist jetzt mehr los',
+        'Wer länger weg war, wird vom Bäcker begrüßt',
+        'Die Straße schlängelt sich bis ganz nach unten',
+      ],
       '0.26.0': [
         'Die Straße schlängelt sich jetzt schön durch die Welt',
         'Der Pass hat ein neues Aussehen',
@@ -400,6 +405,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.27.0', punkte: ['Mehr Leben auf dem Marktplatz', 'Brot-Szene nach der Rückkehr', 'Passanten auf der Straße', 'Design'] }, // Vorschlag Claude
       { version: '0.24.0', punkte: ['Weihnachts-Event „Stern über Bethlehem“', 'Neue Charaktere: Josef, Hirte und Engel Gabriel', 'Weihnachts-Truhe', 'Offline-Belohnung jetzt 50 %'] }, // Vorschlag Claude, von Lukas freigegeben (01.12.2026)
       { version: '0.23.0', punkte: ['Neu: Die gute Rase mit 25 Stufen', 'Feedback-Button', 'Karten in Belohnungen antippen', 'AUTO kostet je nach Einkommen', 'Design'] }, // Vorschlag Claude
       { version: '0.22.0', punkte: ['Ministries bis Level 30', 'Neuer Look für Ministries ab Level 10', 'Neue Karten groß in der Mitte', 'Karten laden schneller', 'Design'] }, // Vorschlag Claude
