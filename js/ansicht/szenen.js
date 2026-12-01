@@ -23,7 +23,7 @@ export function brotNachRueckkehr(ansichten, sek) {
   const versuchen = () => {
     const markt = ansichten?.marktplatz;
     if (!markt || !markt.isConnected) return;
-    if (!document.hidden && sichtbar(markt, BROT.y)) { brotSpielen(markt, ansichten.wegMarktX); return; }
+    if (!document.hidden && sichtbar(markt, BROT.y)) { brotSpielen(markt, ansichten.marktWegX(BROT.y)); return; }
     gewartet += BROT.pruefenAlle;
     if (gewartet <= BROT.wartenMax) brotWarten = setTimeout(versuchen, BROT.pruefenAlle * 1000);
   };

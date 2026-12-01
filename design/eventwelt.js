@@ -1,8 +1,7 @@
 // DESIGN: Event-Welt (ab 0.24.0, Weihnachts-Event): Deko im Bereich unten (statt Marktplatz), Schneefall, Symbole.
 // Pro Bilder-Ordner eines Events (js/inhalte/events/*.js → bilder) ein Eintrag. Plätze als Anteil (0–1) der Fläche:
 // x von links, y von oben (= Mitte unten des Bilds), breite in px. Fehlt ein Bild, zeichnet SVG einen Ersatz.
-// rechts (px) statt x: fester Abstand zum rechten Rand. Der Weg liegt fest bei ≈ 208–268 px (Mitte 238 px), deshalb
-// rechts vom Weg nur schmale Motive mit festem Randabstand (bei 320 px Breite bleiben dort nur ≈ 50 px).
+// rechts (px) statt x: fester Abstand zum rechten Rand. Lage der Straße: siehe Kommentar bei den Teilen (ab 0.27.0).
 import { ASSETS, bild } from './assets.js';
 import { WEIHNACHTSBAUM_ERSATZ } from './marktplatz.js';
 
@@ -39,19 +38,21 @@ const SCHNEEMANN_ERSATZ = `<svg viewBox="0 0 60 80" aria-hidden="true">
 export const EVENT_WELT = {
   weihnachten: {
     // ab 0.25.0 (Wunsch Lukas „Winterwonderland“, nichts überschneidet sich): feste px-Plätze (links = Mitte in px,
-    // unten = Unterkante in px über dem Bereichsboden), geplant für die kleinste Fläche (320 px breit → 240 px hoch).
-    // Links vom Weg (0–208 px) drei Reihen, rechts vom Weg nur schmale Motive am Rand.
+    // unten = Unterkante in px über dem Bereichsboden).
+    // ab 0.27.0 (Wunsch Lukas: Straße auch unten als Schlangenlinie): Die Fläche ist so hoch wie breit, die Straße macht
+    // eine S-Kurve – unten Mitte ≈ 230 px, ab ≈ 150 px Höhe nach links (≈ 140–165 px). Darum links drei Reihen, die nach
+    // oben schmaler werden, und rechts oben die große Bucht für die Krippe. Geprüft bei 360/390/440 px.
     teile: [
-      { bild: 'schneemann', links: 36, unten: 4, breite: 46 },
-      { bild: 'eislaufbahn', links: 128, unten: 4, breite: 96 },
-      { bild: 'laterne', links: 192, unten: 6, breite: 22 },
-      { bild: 'schneezaun', links: 105, unten: 66, breite: 50 },
+      { bild: 'schneemann', links: 28, unten: 4, breite: 46 },
+      { bild: 'eislaufbahn', links: 108, unten: 4, breite: 96 },
       { bild: 'laterne', links: 16, unten: 66, breite: 22 },
-      { bild: 'krippe', links: 140, unten: 102, breite: 120 },
-      { bild: 'marktbude', links: 42, unten: 152, breite: 60 },
-      { bild: 'rentier', rechts: 10, unten: 58, breite: 34 },
-      { bild: 'weihnachtsbaum', rechts: 2, unten: 120, breite: 48 },
-      { bild: 'tanne', rechts: 10, unten: 194, breite: 32 },
+      { bild: 'schneezaun', links: 100, unten: 62, breite: 50 },
+      { bild: 'marktbude', links: 46, unten: 118, breite: 60 },
+      { bild: 'laterne', links: 96, unten: 112, breite: 22 },
+      { bild: 'krippe', rechts: 8, unten: 112, breite: 120 },
+      { bild: 'weihnachtsbaum', rechts: 20, unten: 214, breite: 48 },
+      { bild: 'tanne', rechts: 92, unten: 232, breite: 32 },
+      { bild: 'rentier', rechts: 130, unten: 214, breite: 34 },
     ],
     schneeflocken: 26, // Anzahl Flocken (aus bei prefers-reduced-motion, elemente.css)
     flocke: { dauerSek: [8, 18], groesse: [3, 7], wehen: [-30, 30] }, // Fallzeit, Größe (px), seitliches Wehen (px)

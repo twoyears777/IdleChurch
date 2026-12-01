@@ -19,10 +19,10 @@ export const BROT = {
   dauer: 8,           // Sekunden für die ganze Szene
   wartenMax: 20,      // ist der Marktplatz nicht zu sehen, wartet die Szene so viele Sekunden, sonst fällt sie aus
   pruefenAlle: 1,     // so oft (Sekunden) wird währenddessen nachgesehen
-  y: 0.78,            // Fußlinie der Körbe als Anteil der Marktplatz-Höhe; waagerecht steht die Szene mitten auf dem Weg
+  y: 0.56,            // Fußlinie der Körbe als Anteil der Marktplatz-Höhe (neben dem Brotstand); waagerecht mitten auf dem Weg
   koerbeBreite: 0.3,  // Breite des Korb-Rings als Anteil der Marktplatz-Breite …
   koerbeMax: 120,     // … aber höchstens so viele px (sonst stößt er bei 440 px an den Brunnen)
-  xVersatz: 0.04,     // Szene so viel (Anteil der Breite) rechts von der Wegmitte – links steht der Brunnen
+  xVersatz: 0,        // Szene so viel (Anteil der Breite) rechts von der Wegmitte
   rundeX: 0.5,        // halbe Breite der Hüpf-Runde als Anteil der Korb-Breite
   rundeY: 0.17,       // halbe Tiefe der Hüpf-Runde als Anteil der Korb-Breite
   baeckerHoehe: 0.8,  // Höhe des Bäckers als Anteil von --figur-hoehe (etwas kleiner als die Charaktere: Nebenfigur)

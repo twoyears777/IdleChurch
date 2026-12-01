@@ -102,24 +102,17 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // eine Welle pro zwei Blöcke. Scheitel jeweils auf Höhe der Kauf-Knöpfe, auf der Seite gegenüber dem Gebäude;
   // dazwischen kreuzt er die Mitte neben dem Gebäude (hinter der Charakter-Figur).
   const wegRand = M.wegBreite / 2 + 4;
-  const imBild = (x) => Math.min(breite - wegRand, Math.max(wegRand, x));
   const mitte = breite / 2;
   const schwung = Math.min(mitte - wegRand, wegSchwung(breite, platz));
   const y0 = punkte.length ? punkte[0].y + M.wegScheitel : hoehe; // Scheitel rechts neben dem untersten (linken) Block
   const sinus = (y) => mitte + schwung * Math.cos(Math.PI * (y - y0) / platz);
-  // unten läuft der Weg in den Marktplatz/Event-Bereich aus, an der gewohnten Stelle (Deko dort ist darauf abgestimmt)
-  const auslaufX = punkte.length ? imBild(punkte[0].x + M.wegSeite) : mitte;
+  // ab 0.27.0 (Wunsch Lukas): auch unten im Marktplatz/Event-Bereich keine Gerade mehr – die Serpentine läuft
+  // gleichmäßig bis zum unteren Rand weiter
   const auslaufY = hoehe - unten;
-  const blendAb = y0 - platz / 2; // ab der letzten Kreuzung der Mitte weich in den Auslauf übergehen
-  const wegX = (y) => {
-    if (y <= blendAb) return sinus(y);
-    if (y >= auslaufY) return auslaufX;
-    const t = (y - blendAb) / (auslaufY - blendAb), s = t * t * (3 - 2 * t);
-    return sinus(y) + (auslaufX - sinus(y)) * s;
-  };
-  const wegPunkte = [{ x: auslaufX, y: hoehe + M.wegStartUnter }];
+  const wegX = (y) => sinus(y);
+  const wegPunkte = [];
   const schritt = platz / M.wegPunkteProBlock;
-  for (let y = auslaufY; y > -M.wegStartUnter - schritt; y -= schritt) wegPunkte.push({ x: wegX(y), y });
+  for (let y = hoehe + M.wegStartUnter; y > -M.wegStartUnter - schritt; y -= schritt) wegPunkte.push({ x: wegX(y), y });
   // ab 0.15.0: Stelle für den Bibel-Karren pro Ministry – auf dem Weg, auf Höhe des Gebäude-Sockels
   const karrenPunkte = punkte.map((p) => {
     const y = p.y + M.wegSeiteHoehe + M.karrenVersatz;
@@ -146,7 +139,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     if (optionen.ohneBlumen && k.bild.startsWith('blumen')) continue; // ab 0.24.0: Winter-Welt ohne Blumen
     const oben = Math.round(k.oben * dekoFaktor);
     // ab 0.24.0 (Event-Lauf): keine Deko, die in den Event-Bereich unten ragt (sonst steht z. B. der Weihnachtsbaum vor einem Baum)
-    if (optionen.marktplatz === false && oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) continue;
+    // ab 0.27.0 auch beim Marktplatz: dort steht nur seine eigene Deko (design/marktplatz.js), damit nichts kollidiert
+    if (oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) continue;
     if (oben > hoehe) continue;
     // ab 0.26.0: keine Deko auf dem Weg – geprüft wird der untere Teil des Bilds (Stamm/Fuß), Bildränder sind meist leer
     const links = k.seite === 'rechts' ? breite - k.rand - k.breite : k.rand;
@@ -358,7 +352,9 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   });
   container.appendChild(bereich);
   ansichten.marktplatz = bereich; // ab 0.27.0: Brot-Szene (js/ansicht/szenen.js)
-  ansichten.wegMarktX = auslaufX;
+  // Wegmitte (px) auf einer Höhe im Marktplatz (Anteil 0–1 von oben)
+  const marktOben = hoehe - (M.untenFrei + MP.abstandUnten) - marktHoehe;
+  ansichten.marktWegX = (anteil) => wegX(marktOben + anteil * marktHoehe);
   }
 
   // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.

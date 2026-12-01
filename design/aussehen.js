@@ -338,7 +338,7 @@ export const KARTE_MASSE = {
   reiheRand: 8,           // Ring + Ertrag stehen zum Bildschirmrand hin, so weit vom Rand (px) – lässt in der Mitte Platz für den Weg
   ringReiheBreite: 130,   // ungefähre Breite von Ring + Ertrag (px), für die Lücke, durch die der Weg läuft
   kaufBreite: 200,        // ungefähre Breite der drei Kauf-Knöpfe (px)
-  wegSeite: 126,          // unterer Auslauf des Wegs (Marktplatz/Event-Bereich): so weit rechts von der Mitte des untersten Blocks (px)
+  wegSeite: 126,          // bis 0.26.0 gerader Auslauf des Wegs unten; ab 0.27.0 unbenutzt (Serpentine läuft bis unten durch)
   wegSeiteHoehe: 100,     // Bibel-Karren: Bezugshöhe unter der Block-Oberkante (px), dazu karrenVersatz
   wegStartUnter: 20,      // Weg beginnt so weit unter dem unteren Rand
   // ab 0.26.0 (Wunsch Lukas): Weg als gleichmäßige, symmetrische Serpentine (Sinus um die Bildmitte, welt.js → wegSchwung)

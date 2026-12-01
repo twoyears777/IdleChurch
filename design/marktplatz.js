@@ -10,58 +10,52 @@ const RAND = '#3a2a1e';
 const STRICH = `stroke="${RAND}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
 
 export const MARKTPLATZ = {
-  seitenverhaeltnis: 0.75, // Höhe ÷ Breite der Fläche
+  seitenverhaeltnis: 1.0,  // Höhe ÷ Breite der Fläche (ab 0.27.0 von 0,75: Platz für die S-Kurve der Straße)
   abstandUnten: 0,         // px über KARTE_MASSE.untenFrei
   abstandOben: 34,         // px Luft zwischen Marktplatz und dem ersten Ministry
   // Feste Plätze (Vorschlag Claude). Mit id = fester Platz dieses Charakters; ohne id = frei für neue Charaktere
-  // (in der Reihenfolge der Liste). Die Charaktere mit Uhr (David, Timotheus, Daniel, Abraham) stehen hinten in einer
-  // Reihe mit genug Abstand, damit die Uhren sich nicht überlappen; vorne stehen nur Figuren ohne Uhr (außer Eva links).
-  // Vorne rechts bleibt frei (dort liegt der Tempo-Knopf).
+  // (in der Reihenfolge der Liste). x/y = Stelle der Füße als Anteil der Fläche. Vorne rechts liegt der Tempo-Knopf.
   plaetze: [
-    // Charaktere mit Uhr: je zwei links und rechts vom Brunnen, versetzt in Höhe und Breite (Uhr ≈ 0,31 Höhe über den Füßen)
-    { id: 'david', x: 0.11, y: 0.52 },      // vor dem roten Stand
-    { id: 'timotheus', x: 0.52, y: 0.40 },  // am gelben Stand, neben dem Weg (ab 0.22.0)
-    { id: 'daniel', x: 0.76, y: 0.46 },     // vor dem grünen Stand (ab 0.22.0 weiter rechts)
-    { id: 'abraham', x: 0.60, y: 0.62 },    // auf dem Weg in der Mitte (ab 0.22.0, der gelbe Stand steht jetzt links)
-    { id: 'maria', x: 0.42, y: 0.90 },      // vorne rechts am Brunnen (ab 0.22.0)
-    { id: 'ester', x: 0.76, y: 0.80 },      // rechts neben dem Käfig (ab 0.22.0)
-    { id: 'eva', x: 0.16, y: 0.93 },        // neben dem Apfelbaum (links vorne)
-    { id: 'stephanus', x: 0.60, y: 0.92 },  // im Käfig vorne, rechts vom Brunnen (ab 0.22.0)
-    // ab 0.24.0 (Weihnachts-Event, Vorschlag Claude): Josef neben Maria, Gabriel (mit Uhr) hinten rechts, Hirte links
-    { id: 'josef', x: 0.50, y: 0.97 },
-    { id: 'gabriel', x: 0.93, y: 0.62 },
-    { id: 'hirte', x: 0.25, y: 0.66 },
+    // ab 0.27.0 (Wunsch Lukas: Straße auch unten als Schlangenlinie, nichts kollidiert mit Straße oder Bäumen) neu verteilt.
+    // Die Straße macht im Marktplatz eine S-Kurve nach links (Mitte ≈ 0,58 oben, 0,39 bei 40 %, 0,60 bei 80 % der Höhe).
+    // Daraus zwei Buchten: rechts der Platz am Brunnen, links unten der Apfelbaum. Unten rechts liegt der Tempo-Knopf.
+    // Charaktere mit Uhr stehen so, dass die Uhren (≈ 0,23 Höhe über den Füßen) nicht übereinanderliegen.
+    // Geprüft mit dem Marktplatz-Prüfer bei 360/390/440 px (alle Plätze sichtbar).
+    { id: 'david', x: 0.13, y: 0.33 },      // vor dem roten Stand
+    { id: 'timotheus', x: 0.62, y: 0.45 },  // vor dem Weihnachtsbaum (vor Abraham gestaffelt: Uhren getrennt)
+    { id: 'abraham', x: 0.79, y: 0.36 },    // vor dem grünen Stand
+    { id: 'daniel', x: 0.95, y: 0.29 },     // rechts vor dem grünen Stand (etwas weiter hinten: Uhr nicht neben Abrahams)
+    { id: 'maria', x: 0.78, y: 0.87 },      // vorne, links vom Tempo-Knopf
+    { id: 'ester', x: 0.22, y: 0.72 },      // zwischen Brotstand und Apfelbaum
+    { id: 'eva', x: 0.30, y: 0.96 },        // vor dem Apfelbaum
+    { id: 'stephanus', x: 0.94, y: 0.84 },  // im Käfig rechts vorne (über dem Tempo-Knopf)
+    { id: 'josef', x: 0.83, y: 0.64 },      // vor dem Brunnen, hinter Maria
+    { id: 'gabriel', x: 0.71, y: 0.67 },    // links vor dem Brunnen (mit Uhr)
+    { id: 'hirte', x: 0.09, y: 0.66 },      // vor dem Brotstand
     // Reserve für neue Charaktere
-    { x: 0.72, y: 0.92 },
-    { x: 0.33, y: 0.97 },
-    { x: 0.08, y: 0.68 },
-    { x: 0.88, y: 0.82 },
+    { x: 0.44, y: 0.14 },
+    { x: 0.66, y: 0.82 },
+    { x: 0.08, y: 0.84 },
+    { x: 0.52, y: 0.24 },
   ],
-  // ab 0.21.1 (Wunsch Lukas: „wirkt wie random reingesetzt … aus einzelnen Assets zusammenbauen, Boden weg“):
-  // kein Pflaster-Bild mehr, sondern einzelne Teile direkt auf der Wiese (ausgeschnitten aus dem 0.21.0-Bild).
-  // x/y = Mitte unten als Anteil der Fläche, breite = Anteil der Flächen-Breite; Ebene nach Tiefe (y).
-  // ab 0.22.0 (Wunsch Lukas: „Der Brunnen und der grüne Marktstand sollten nicht auf der Straße stehen und es sollte sich
-  // nichts mit Assets im Hintergrund überlappen“): Der Weg läuft in der Welt bei festen px (Mitte ≈ 238 px von links, 59 px breit),
-  // also bei 390 px Breite ≈ 0,53–0,69 und bei 440 px ≈ 0,47–0,61 der Fläche. Teile stehen deshalb links (x ≤ 0,46) oder rechts
-  // (x ≥ 0,72); rechts nur hinten (über dem Hintergrund-Baum und der Blume am rechten Rand), der Rest links gestaffelt.
+  // Stände und Brunnen: x/y = Mitte unten als Anteil der Fläche, breite = Anteil der Flächen-Breite; Ebene nach Tiefe (y).
   teile: [
-    { bild: 'standGruen', x: 0.85, y: 0.30, breite: 0.26 }, // hinten rechts, über dem Hintergrund-Baum
-    { bild: 'standRot', x: 0.115, y: 0.31, breite: 0.21 },  // hinten links
-    { bild: 'standGelb', x: 0.36, y: 0.52, breite: 0.19 },  // links, vor der Fahne
-    { bild: 'brunnen', x: 0.33, y: 0.80, breite: 0.24 },    // links vorne
+    { bild: 'standRot', x: 0.13, y: 0.22, breite: 0.21 },   // oben links
+    { bild: 'standGruen', x: 0.84, y: 0.21, breite: 0.26 }, // oben rechts
+    { bild: 'standGelb', x: 0.13, y: 0.58, breite: 0.19 },  // links Mitte (Brotstand – dort läuft die Brot-Szene)
+    { bild: 'brunnen', x: 0.87, y: 0.56, breite: 0.20 },    // rechts Mitte, Herz des Platzes
   ],
   // Deko (Bild nimmt die Breite in px; x/y = Mitte unten). Bilder: apfelbaum 384 × 450, fahne 307 × 540, kaefig 414 × 420.
-  apfelbaum: { x: 0.05, y: 0.82, breite: 88 },
-  fahne: { x: 0.40, y: 0.23, breite: 34, mastAnteil: 0.17 }, // hinten zwischen rotem und gelbem Stand (ab 0.22.0 links vom Weg); mastAnteil = Mast links im Bild
-  kaefig: { breite: 1.5, hoehe: 1.2 },
-  // ab 0.24.0 (Wunsch Lukas, dauerhaft): Weihnachtsbaum hinten links zwischen rotem Stand und Fahne – links vom Weg
-  // (Weg ≈ 208–268 px fest; bei x 0,70 stand er bei 320–390 px auf dem Weg). Bild assets/deko/weihnachtsbaum.webp
-  weihnachtsbaum: { x: 0.27, y: 0.30, breite: 52 },   // Käfig vor Stephanus, in Figur-Breiten/-Höhen
-  brunnen: { x: 0.335, y: 0.685 },      // Mitte der Wasserfläche im Bild: dort glitzert das Wasser
-  fontaene: { x: 0.335, y: 0.528 },     // Spitze der Fontäne: dort springen Tropfen
+  apfelbaum: { x: 0.10, y: 1.0, breite: 84 },
+  fahne: { x: 0.30, y: 0.19, breite: 34, mastAnteil: 0.17 }, // zwischen rotem Stand und Straße; mastAnteil = Mast links im Bild
+  kaefig: { breite: 1.3, hoehe: 1.2 },  // Käfig vor Stephanus, in Figur-Breiten/-Höhen
+  weihnachtsbaum: { x: 0.66, y: 0.26, breite: 46 }, // ab 0.24.0 (Wunsch Lukas, dauerhaft), zwischen Straße und grünem Stand
+  brunnen: { x: 0.875, y: 0.487 },       // Mitte der Wasserfläche im Bild: dort glitzert das Wasser
+  fontaene: { x: 0.875, y: 0.387 },      // Spitze der Fontäne: dort springen Tropfen
   funkeln: 5,                            // Glitzer-Punkte am Brunnen
   // Wimpelkette (SVG) vom roten Stand zum Fahnenmast: von – bis, Durchhang, Anzahl Wimpel
-  wimpel: { x1: 0.20, y1: 0.10, x2: 0.365, y2: 0.03, durchhang: 0.04, anzahl: 5 },
+  // ab 0.27.0: von der Fahne quer über die Straße zum grünen Stand (wie ein Eingang zum Markt)
+  wimpel: { x1: 0.27, y1: 0.05, x2: 0.73, y2: 0.06, durchhang: 0.04, anzahl: 8 },
 };
 
 const WIMPEL_FARBEN = ['#f2c14e', '#c96f73', '#8fb87a', '#9fc6e0', '#d9824f', '#fffaf0'];
