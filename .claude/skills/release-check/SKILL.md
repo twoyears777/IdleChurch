@@ -23,7 +23,9 @@ Erlaubt: `Neu`, `Rückfrage offen`, `Klar zum Bauen`, `Gebaut`, `Verschoben`.
 - Infos fehlen → `Rückfrage offen` + Frage in „Rückfrage von Claude“ (kurz, Quelle bei Vorschlägen, z. B. „Vorschlag Claude“)
 - Texte von Lukas nie ändern, nichts löschen.
 
-## 4. Sortieren (Update-Auftrag ab Zeile 6)
+- Antworten von Lukas: Inhalt kurz als „Geklärt: …“ plus Antwort wörtlich in Details (Update-Auftrag F) bzw. Notizen (Charaktere J) übernehmen, dann Rückfrage und Antwort leeren (gelb verschwindet). Bleibt etwas offen: neue Rückfrage.
+
+## 4. Sortieren (Update-Auftrag ab Zeile 5, Zeile 4 = Kopfzeile)
 Hotfix-Haken → Klar zum Bauen → Rückfrage offen → Neu → Gebaut → Verschoben. Spalten B:K umschreiben, Spalte A (Nr-Formeln) nicht anfassen, danach A kurz prüfen.
 
 ## 5. B3 „Hinweis zum Release“
