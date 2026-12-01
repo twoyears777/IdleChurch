@@ -292,6 +292,8 @@ export const ANIMATION = {
   hinweisWegMs: 3100,        // … und ist dann weg
   namensBlaseMs: 1500,       // Sprechblase mit dem Namen unter einem Symbol oben (ab 0.16.0)
   segenFlugNachBonusMs: 350, // Segen startet kurz nach „Bonus!“ …
+  geschenkAufMs: 800,        // Event-Quest-Geschenk springt auf der Quest-Karte auf (Hotfix 0.26.1, Animation „geschenk-pop“) …
+  geschenkFlugNachMs: 300,   // … die Sterne starten kurz danach und fliegen segenZumKontoMs lang zum Sterne-Zähler
   segenZumKontoMs: 900,      // … und fliegt so lange zum Segen-Konto oben (ab 0.9.0, Animation „zum-konto“)
   segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht
   karteFlugNachBonusMs: 700,    // „+1 Karte“ nach „+1 Segen“ (ab 0.8.0)

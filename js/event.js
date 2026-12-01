@@ -19,7 +19,7 @@ import { wolkeEinrichten } from './system/wolke.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
 import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
-  eventRanglisteOeffnen, geschenkOeffnen, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
+  eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
 import { offlineMelden } from './ansicht/meldung.js';
 import { lichterBilder } from '../design/eventwelt.js';
@@ -111,7 +111,7 @@ const aktionen = {
   questTruheOeffnen(i) {
     const r = eventQuestTruheOeffnen(stand, event, ministries, i);
     if (!r) return;
-    geschenkOeffnen(ebene, aktionen, { titel: E.quests.belohnung, zeilen: [E.geschenk.text(zahl(r.sterne))], ok: E.geschenk.ok });
+    geschenkZumKonto(rahmen, i, r.sterne); // Hotfix 0.26.1: Animation statt Fenster (Wunsch Lukas)
     anzeigen(); sichern();
   },
   kalenderOeffnen() { kalenderOeffnen(ebene, aktionen); fensterZeichnen(); },

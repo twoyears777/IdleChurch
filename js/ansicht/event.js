@@ -2,7 +2,7 @@
 // Rangliste, Geschenk), Deko-Bereich und Schneefall. Setzt nur zusammen: Texte aus texte.js → events.<id>, Bilder/Plätze aus
 // design/eventwelt.js, Regeln aus js/logik/eventlauf.js. Aussehen in design/elemente.css (Abschnitt „Event-Lauf“).
 import { TEXTE } from '../inhalte/texte.js';
-import { SYMBOLE, QUEST_SYMBOLE } from '../../design/aussehen.js';
+import { SYMBOLE, QUEST_SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { EVENT_WELT, EVENT_SYMBOLE, eventDekoBild } from '../../design/eventwelt.js';
 import { questFertig, questAnteil } from '../logik/quests.js';
 import { tempoStatus } from '../logik/tempo.js';
@@ -173,6 +173,42 @@ function kopfHtml(symbol, titel, mitBanner = false) {
 export function kalenderOeffnen(ebene, aktionen) { fenster(ebene, 'kalender', null, aktionen); }
 export function infoOeffnen(ebene, aktionen) { fenster(ebene, 'info', null, aktionen); }
 export function eventRanglisteOeffnen(ebene, aktionen, daten) { fenster(ebene, 'rangliste', daten, aktionen); }
+// Quest-Geschenk öffnen (Hotfix 0.26.1, Wunsch Lukas): kein Fenster mehr, sondern Animation wie bei der Quest-Truhe –
+// das Geschenk springt auf der Quest-Karte auf, die Sterne fliegen zum Sterne-Zähler oben, der kurz pulsiert.
+export function geschenkZumKonto(r, i, betrag) {
+  const q = r.quests[i]?.knopf;
+  if (!q || !(betrag > 0)) return;
+  const start = (q.querySelector('.quest-truhe') || q).getBoundingClientRect();
+  const kasten = r.sterne.closest('.waehrung');
+  const ziel = (kasten.querySelector('.w-symbol') || kasten).getBoundingClientRect();
+  const x = start.left + start.width / 2, y = start.top + start.height / 2;
+  const pop = document.createElement('div');
+  pop.className = 'geschenk-pop';
+  pop.innerHTML = EVENT_SYMBOLE.geschenk;
+  pop.style.setProperty('--x', x + 'px');
+  pop.style.setProperty('--y', y + 'px');
+  pop.style.setProperty('--dauer', ANIMATION.geschenkAufMs + 'ms');
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), ANIMATION.geschenkAufMs);
+  setTimeout(() => {
+    const f = document.createElement('div');
+    f.className = 'segen-flieger sterne-flieger';
+    f.innerHTML = `<span class="sf-symbol">${SYMBOLE.spenden}</span><span class="sf-zahl">+${esc(zahl(betrag))}</span>`;
+    f.style.setProperty('--x', x + 'px');
+    f.style.setProperty('--y', y + 'px');
+    f.style.setProperty('--dx', (ziel.left + ziel.width / 2 - x) + 'px');
+    f.style.setProperty('--dy', (ziel.top + ziel.height / 2 - y) + 'px');
+    f.style.setProperty('--dauer', ANIMATION.segenZumKontoMs + 'ms');
+    document.body.appendChild(f);
+    setTimeout(() => {
+      f.remove();
+      kasten.classList.remove('puls');
+      void kasten.offsetWidth; // Animation neu starten
+      kasten.classList.add('puls');
+    }, ANIMATION.segenZumKontoMs);
+  }, ANIMATION.geschenkFlugNachMs);
+}
+
 // Geschenk/Belohnung: daten = { titel, zeilen: [text] }
 export function geschenkOeffnen(ebene, aktionen, daten) { fenster(ebene, 'geschenk', daten, aktionen); }
 // Rangliste-Belohnung im normalen Spiel: daten = { event, platz, staffel, status }

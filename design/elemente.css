@@ -846,6 +846,22 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 [data-leiste="ministries"].puls, [data-leiste="charaktere"].puls { animation: konto-puls .45s ease-out; }
 /* Segen-Konto pulsiert kurz, wenn der Segen ankommt */
 .waehrung.segen.puls { animation: konto-puls .45s ease-out; }
+/* Event-Quest-Geschenk springt auf, Sterne fliegen zum Sterne-Zähler (Hotfix 0.26.1). Dauer: ANIMATION.geschenkAufMs */
+.geschenk-pop {
+  position: fixed; z-index: 40; pointer-events: none; left: var(--x); top: var(--y); width: 64px; height: 64px;
+  filter: drop-shadow(0 0 12px var(--truhe-glanz)); animation: geschenk-pop var(--dauer) ease-out forwards;
+}
+.geschenk-pop img.asset, .geschenk-pop svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+@keyframes geschenk-pop {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.5) rotate(-8deg); }
+  25%  { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(6deg); }
+  45%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  70%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1) rotate(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+.sterne-flieger { color: var(--event-gold); }
+.sterne-flieger .sf-symbol { filter: drop-shadow(0 0 6px var(--event-gold)); }
+.waehrung.sterne.puls { animation: konto-puls .45s ease-out; }
 @keyframes konto-puls { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
 /* Fliegende Zahl „+1 Karte“ beim Bonus */
