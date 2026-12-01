@@ -1,19 +1,22 @@
-# Idle Church – Nächstes Update: 0.22.0
+# Idle Church – Nächstes Update: 0.23.0
 
-Live: 0.21.1 (Hotfix Marktplatz, 01.12.2026, 10:22, `main` 268488d, version.json `0.21.1-1`). 0.22.0 von `main` aus bauen, Zweig `v0.22.0` beim Bauen, version.json dann `0.22.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.22.0“: `14lDlDF2TbrqD6lMlkTCIc8xhFK2YckfrKVZ5mAP_rS0`.
-Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`).
+Live: 0.22.0 (01.12.2026, 11:09, `main` 45651b5, version.json `0.22.0-2`). 0.23.0 von `main` aus bauen, Zweig `v0.23.0` beim Bauen, version.json dann `0.23.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.23.0“: `1qylSh7oXfnQZVJcD-Q9XXYhMvNu5aPeNfNSq1y8T-Os`.
+Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.22.0 (gebaut auf Zweig v0.22.0, version.json 0.22.0-1, noch nicht live)
-- Marktplatz: Brunnen und grüner Stand nicht auf der Straße, keine Überlappung (gebaut).
-- Neuigkeiten: „Aktuelle Version: …“ (gebaut).
-- Ladezeit Kartenübersicht: Vorladen mit Vorrang, nicht verkleinert (gebaut).
-- Neue Karte groß in der Mitte, Tippen = weiter (gebaut).
-- Skalierbare Architektur + Event-Schalter + Mindmap im Drive (gebaut).
-- Ministry-Look ab Lv. 10 + Fortschrittsbalken „Neuer Look und Rahmen“ (gebaut) – Ministries jetzt bis Lv. 30 (Entscheidung Lukas; Werte Vorschlag Claude: Ertrag ×3 auf Lv. 10/20/30, sonst Ertrag ×1,5 / Tempo ×1,25; Karten 60–450).
-- Balancing-Werkzeug (`npm run balancing`), Sheet „Idle Church – Balancing“, Skill „werte-checken“ (Wunsch Lukas).
+## Wünsche für 0.23.0
+- noch keine
+
+## Aus 0.22.0 offen / auf dem Gerät prüfen
+- Neue-Karte-Animation bei Quest-Truhe, Korb, Prestige, Daniel/Abraham nur eingebaut, im Browser nur mit Silbertruhe getestet.
+- Glanz beim Look-Wechsel (Lv. 10) in der Spielwelt nicht per Screenshot geprüft.
+- Marktplatz nur mit 7 Plätzen geprüft; Brunnen berührt leicht den Apfelbaum, Ester bei 440 px knapp an einer Blume.
+- Feste Animations-Zahlen in `js/ansicht/karten.js` (900/600 ms, Funken) gehören nach `ANIMATION` (aussehen.js).
+- Event-Schalter: App-Icon/Manifest nicht umschaltbar; Event-Bilder würden auch bei aus mit in den Offline-Speicher.
+- Ungenutzt: Toast-Code „Neue Karte!“ in meldung.js, `TEXTE.flug.neueKarte`.
+- Balancing-Werte Lv. 10–30 in `docs/BALANCING-PRUEFEN.md` (Status offen) – prüft der Balancing-Chat.
 
 ## Aus 0.21.0 offen / auf dem Gerät prüfen
 - E-Mail-Login: Supabase-Dashboard „manna“ → E-Mail-Vorlagen „Magic Link“/„Confirm signup“ um `{{ .Token }}` ergänzen, eigenes SMTP einrichten (sonst kommen keine Codes an). Name + Passwort läuft ohne.

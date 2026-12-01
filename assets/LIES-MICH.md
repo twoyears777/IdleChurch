@@ -22,6 +22,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Symbol: Segen (ab 0.10.0-5) | `ui/segen.webp` ✅ | 512 × 512, WebP mit Transparenz (Tropfen mit Funkel, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint ✨ |
 | Symbol: Spenden (ab 0.11.0-2) | `ui/spenden.webp` ✅ | 512 × 512, WebP mit Transparenz (Münze mit Kreuz, Canva; ab 0.18.1 im Stil des Tempo-Knopfs: flaches Gold, dicke dunkelbraune Kontur); fehlt die Datei, erscheint 🪙 |
 | Symbol: Prestige (ab 0.11.0-2) | `ui/prestige.webp` ✅ | 512 × 512, WebP mit Transparenz (Krone mit Kreuz, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint 🕊️ |
+| Fortschrittsbalken (ab 0.22.0) | `ui/fortschritt-balken.webp` ✅ | 640 × 101, WebP mit Transparenz (leerer Holzrahmen mit Stern, Canva; Füllung per CSS); fehlt die Datei, zeichnet CSS den Balken |
+| Ministry-Gebäude Lv. 10 (ab 0.22.0) | `ministries/<id>/gebaeude-10.webp` ✅ | 540 × 520 wie `gebaeude.webp` (ausgebaut, Canva); weitere Look-Stufen über `REGELN.ministryLook` |
 | Symbol: Rangliste (ab 0.14.0) | `ui/rangliste.webp` ✅ | 256 × 256, WebP mit Transparenz (Medaille, Canva, Menü-Stil); fehlt die Datei, erscheint 🏅 |
 | Symbol: Uhr (ab 0.14.0) | `ui/uhr.webp` ✅ | 256 × 256 (Sanduhr, Canva, Menü-Stil); sonst ⏳ |
 | Symbol: Karte (ab 0.14.0) | `ui/karte.webp` ✅ | 256 × 256 (einzelne Karte, Canva, Menü-Stil); sonst 🃏 |
