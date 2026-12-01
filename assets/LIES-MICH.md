@@ -19,9 +19,9 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Leiste: Shop | `ui/leiste-shop.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
 | Leiste: Erfolge | `ui/leiste-erfolge.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
 | Leiste: Einstellungen | `ui/leiste-einstellungen.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
-| Symbol: Segen (ab 0.10.0-5) | `ui/segen.webp` ✅ | 512 × 512, WebP mit Transparenz (goldener Tropfen, Canva, Aquarell); fehlt die Datei, erscheint ✨ |
+| Symbol: Segen (ab 0.10.0-5) | `ui/segen.webp` ✅ | 512 × 512, WebP mit Transparenz (Tropfen mit Funkel, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint ✨ |
 | Symbol: Spenden (ab 0.11.0-2) | `ui/spenden.webp` ✅ | 512 × 512, WebP mit Transparenz (Münze mit Kreuz, Canva; ab 0.18.1 im Stil des Tempo-Knopfs: flaches Gold, dicke dunkelbraune Kontur); fehlt die Datei, erscheint 🪙 |
-| Symbol: Prestige (ab 0.11.0-2) | `ui/prestige.webp` ✅ | 512 × 512, WebP mit Transparenz (Krone mit Kreuz, Canva, Aquarell); fehlt die Datei, erscheint 🕊️ |
+| Symbol: Prestige (ab 0.11.0-2) | `ui/prestige.webp` ✅ | 512 × 512, WebP mit Transparenz (Krone mit Kreuz, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint 🕊️ |
 | Symbol: Rangliste (ab 0.14.0) | `ui/rangliste.webp` ✅ | 256 × 256, WebP mit Transparenz (Medaille, Canva, Menü-Stil); fehlt die Datei, erscheint 🏅 |
 | Symbol: Uhr (ab 0.14.0) | `ui/uhr.webp` ✅ | 256 × 256 (Sanduhr, Canva, Menü-Stil); sonst ⏳ |
 | Symbol: Karte (ab 0.14.0) | `ui/karte.webp` ✅ | 256 × 256 (einzelne Karte, Canva, Menü-Stil); sonst 🃏 |
@@ -101,3 +101,10 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 - Nahtlos gemacht, indem alle Motive, die an den Bildrand stoßen, entfernt wurden; die Fläche ist einfarbig, deshalb gibt es keine Kanten.
 - Wegrand: klare dunkle Kontur `#5c4028` (`design/aussehen.js` → `ZEICHEN_FARBEN.wegRand`), ohne krakeligen Rand (`KARTE_MASSE.wegKrakelig`) und ohne gemalte Grasbüschel (`grasAbstand: 0`).
 - Eigene Kacheln: Dateien ersetzen (quadratisch, nahtlos, flache Grundfarbe).
+
+
+## Neu in 0.20.0 (Canva, vorläufig)
+- `ui/tempo-uhr.webp` 512 × 512 (Zifferblatt hinter dem Tempo-Knopf; fehlt sie, zeichnet CSS) · `ui/gratis.webp` optional (ca. 240 × 96; fehlt sie, CSS-Banderole)
+- `truhen/bronze.webp`, `truhen/silber.webp` (neu) 400 × 320
+- `mitarbeiter/{adam,jona,gideon,ester,elia}.webp` 480 × 600 · `mitarbeiter/welt/{…}.webp` 960 × 1200
+- `karten/hintergrund-ultraSelten.webp` 720 × 576 (Lava) · `karten/charakter-ultraSelten.webp` 756 × 1285 fehlt noch (CSS färbt den Sehr-Selten-Rahmen)
