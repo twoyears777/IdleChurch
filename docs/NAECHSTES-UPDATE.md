@@ -1,16 +1,15 @@
-# Idle Church – Nächstes Update: 0.21.0
+# Idle Church – Nächstes Update: 0.22.0
 
-Live: 0.20.0 (01.12.2026, 08:55, `main` 3048bc8, version.json `0.20.0-1`). 0.21.0 von `main` aus bauen, Zweig `v0.21.0` beim Bauen, version.json dann `0.21.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.21.0“: `1mdCLtRFyPRjrJLdHa2yD3wbtdGNe0fAYnrz4QBj1iyE`.
+Live: 0.21.0 (01.12.2026, 10:13, `main` 1e3fc89, version.json `0.21.0-1`). 0.22.0 von `main` aus bauen, Zweig `v0.22.0` beim Bauen, version.json dann `0.22.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.22.0“: `14lDlDF2TbrqD6lMlkTCIc8xhFK2YckfrKVZ5mAP_rS0`.
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`).
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.21.0 (alle gebaut 01.12.2026, Zweig v0.21.0, 0.21.0-1)
-- Tempo-Knopf ▶▶ ×3 (Bezug 0.20-11), Marktplatz mit Deko/Animationen, Changelog „Neuigkeiten“, Prestige-Animation, Leiste Ministries/Charaktere, Shop-Punkt nur Korb, Login + Cloud-Spielstand, Vögel.
-- Charaktere: Eva (Ultra Selten, antippen → ×2 Tempo 5 Min), Stephanus (Sehr Selten, ×2 Spenden ohne Lobpreis).
+## Wünsche für 0.22.0
+- noch keine
 
-## Vor dem Release 0.21.0
+## Aus 0.21.0 offen / auf dem Gerät prüfen
 - E-Mail-Login: Supabase-Dashboard „manna“ → E-Mail-Vorlagen „Magic Link“/„Confirm signup“ um `{{ .Token }}` ergänzen, eigenes SMTP einrichten (sonst kommen keine Codes an). Name + Passwort läuft ohne.
 - Entscheidung Lukas: „manna“ wird mit einer anderen App geteilt (gemeinsame Auth-Nutzer) – eigenes Supabase-Projekt für Idle Church?
 - Ende-zu-Ende-Test Login vom iPhone (aus dem Container ist Supabase per HTTP nicht erreichbar).
