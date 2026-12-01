@@ -114,6 +114,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   for (const k of DEKO) {
     if (optionen.ohneBlumen && k.bild.startsWith('blumen')) continue; // ab 0.24.0: Winter-Welt ohne Blumen
     const oben = Math.round(k.oben * dekoFaktor);
+    // ab 0.24.0 (Event-Lauf): keine Deko, die in den Event-Bereich unten ragt (sonst steht z. B. der Weihnachtsbaum vor einem Baum)
+    if (optionen.marktplatz === false && oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) continue;
     if (oben > hoehe) continue;
     const d = el('span', 'deko', bild(ASSETS.deko(k.bild), ''));
     d.style.top = oben + 'px';

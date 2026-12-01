@@ -300,6 +300,7 @@ export const ANIMATION = {
 
 // Aufteilung der Karte (in px)
 export const KARTE_MASSE = {
+  dekoHoeheFaktor: 1.4, // ab 0.24.0: Deko-Bild ist höchstens so viel höher als breit (Event-Lauf: Deko nicht im Bereich unten)
   platzProMinistry: 200,  // senkrechter Abstand der Ministries (0.7.0: von 330 enger zusammen; ab 0.20.0 von 270, damit 3–4 sichtbar sind – Wunsch Lukas)
   obenFrei: 150,
   untenFrei: 30,         // ab 0.19.1 wieder 30 (Quest steht jetzt oben)
