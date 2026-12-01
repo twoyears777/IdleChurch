@@ -25,7 +25,7 @@ export const MARKTPLATZ = {
     { id: 'abraham', x: 0.88, y: 0.60 },    // vor dem gelben Stand
     { id: 'maria', x: 0.30, y: 0.74 },      // vorne links am Brunnen
     { id: 'ester', x: 0.70, y: 0.74 },      // vorne rechts am Brunnen
-    { id: 'eva', x: 0.15, y: 0.88 },        // neben dem Apfelbaum (links vorne)
+    { id: 'eva', x: 0.16, y: 0.93 },        // neben dem Apfelbaum (links vorne)
     { id: 'stephanus', x: 0.50, y: 0.90 },  // im Käfig vorne in der Mitte
     // Reserve für neue Charaktere
     { x: 0.72, y: 0.92 },

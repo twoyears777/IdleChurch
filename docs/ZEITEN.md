@@ -8,9 +8,12 @@ Vor jeder Prognose lesen. Nach jedem Update eine Zeile ergänzen und die Faustre
 - Abschluss (version.json, Docs, Release-Plan-Doc, Sheet): ca. 5–10 min.
 - Fehler der ersten Schätzung 0.20.0: 4 h geschätzt, Code war nach ~30 min fertig → nicht pro Zeile rechnen, sondern pro paralleles Paket.
 
+- Login/Server-Pakete (Supabase, Migration + RPC-Tests) ca. 15 min, neue Charaktere + Spielwelt-Umbau ca. 15 min (0.21.0).
+- Canva 0.21.0: 7 Generierungen (14 Bilder) inkl. Export, Schneiden, Drive, Übersicht-Sheet ca. 15 min, parallel zum Code.
 - Daraus für die erste Prognose: Start + max(längstes Code-Paket, Anzahl Canva-Bilder × 1,7 min) + 15 min (Pakete nacheinander anstoßen, Prüfen, Abschluss).
 
 ## Protokoll
 | Version | Inhalt | Start | Prognose (erste) | Code fertig | Canva | Fertig gebaut | Abweichung |
 |---|---|---|---|---|---|---|---|
 | 0.20.0-1 | 15 Aufträge + 5 Charaktere, 4 Code-Pakete (A 2 min, C 6 min, B 11 min, D 15 min), 11 Canva-Bilder | 08:16 | 12:30 | ca. 08:48 | 08:36–08:52 (11 Bilder) | 08:55 | Prognose 3,5 h zu hoch (echt ca. 40 min) |
+| 0.21.0-1 | 8 Aufträge + 2 Charaktere, 4 Code-Pakete (D 1,5 min, A 3 min, C 14 min, B 15 min), 14 Canva-Bilder aus 7 Generierungen | 09:41 | 10:25 | ca. 09:57 | 09:44–09:55 | 10:02 | Prognose 23 min zu hoch (echt 21 min) – Formel passt, Puffer kleiner ansetzen |

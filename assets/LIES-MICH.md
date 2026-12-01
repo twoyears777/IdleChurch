@@ -108,3 +108,15 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 - `truhen/bronze.webp`, `truhen/silber.webp` (neu) 400 × 320
 - `mitarbeiter/{adam,jona,gideon,ester,elia}.webp` 480 × 600 · `mitarbeiter/welt/{…}.webp` 960 × 1200
 - `karten/hintergrund-ultraSelten.webp` 720 × 576 (Lava) · `karten/charakter-ultraSelten.webp` 756 × 1285 fehlt noch (CSS färbt den Sehr-Selten-Rahmen)
+
+## Neu in 0.21.0 (Canva, Export-Design Seiten 45–51)
+| Platz | Datei | Maße |
+|---|---|---|
+| Tempo-Knopf (Vorspul-Pfeile, „×3“ als Text im Spiel; `ui/tempo-uhr.webp` entfernt) | `ui/tempo.webp` ✅ | 512 × 512 |
+| Konto-Symbol (Login) | `ui/konto.webp` ✅ | 256 × 256 |
+| Leiste Ministries / Charaktere (ersetzen `leiste-karten`) | `ui/leiste-ministries.webp`, `ui/leiste-charaktere.webp` ✅ | 192 × 192 |
+| Eva, Stephanus (Karte, Aquarell) | `mitarbeiter/eva.webp`, `mitarbeiter/stephanus.webp` ✅ | 480 × 600 |
+| Eva, Stephanus (Spielwelt, Cartoon) | `mitarbeiter/welt/eva.webp`, `mitarbeiter/welt/stephanus.webp` ✅ | 960 × 1200 |
+| Marktplatz (Charakter-Bereich), Ränder transparent | `welt/marktplatz.webp` ✅ | 1200 × 900 |
+| Deko Marktplatz | `deko/apfelbaum.webp` (384 × 450), `deko/fahne.webp` (307 × 540), `deko/kaefig.webp` (414 × 420) ✅ | |
+| Vögel (Flügel oben / unten) | `welt/vogel-1.webp`, `welt/vogel-2.webp` ✅ | 192 × 128 |
