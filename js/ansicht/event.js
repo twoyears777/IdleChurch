@@ -8,6 +8,8 @@ import { questFertig, questAnteil } from '../logik/quests.js';
 import { tempoStatus } from '../logik/tempo.js';
 import { tuerZustand, tuerInhalt, nachholenPreis, kalenderBereit } from '../logik/eventlauf.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
+import { zeitMs } from '../logik/events.js';
+import { ASSETS, bild } from '../../design/assets.js';
 import { zahl, setzen, esc } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 
@@ -16,17 +18,15 @@ const T = (event) => TEXTE.events[event.id];
 // ---------- Kopfzeile, Leiste, Quests, Tempo ----------
 export function eventRahmenBauen(kopf, leiste, aktionen, event) {
   const E = T(event);
+  // ab 0.24.1 (Wunsch Lukas): oben links ein Knopf „Zurück zum Spiel“ statt des Symbols in der Leiste
   kopf.innerHTML = `
+    <button class="event-zurueck" data-kopf="zurueck"><span class="ez-pfeil">${SYMBOLE.zurueck}</span><span class="ez-text">${esc(E.zurueckSpiel)}</span></button>
     <button class="waehrung spenden sterne" aria-label="${esc(E.sterne)}">
       <span class="w-symbol">${SYMBOLE.spenden}</span>
       <div class="w-text"><span class="w-wert" data-wert="sterne">0</span><span class="w-name"><span class="w-pro-sek"></span></span></div>
-    </button>
-    <button class="waehrung rangliste" data-kopf="rangliste" aria-label="${esc(E.rangliste.titel)}">
-      <span class="w-symbol">${SYMBOLE.rangliste}</span>
     </button>`;
-  kopf.querySelector('[data-kopf="rangliste"]').addEventListener('click', aktionen.ranglisteOeffnen);
+  kopf.querySelector('[data-kopf="zurueck"]').addEventListener('click', aktionen.zurueck);
   const knoepfe = [
-    ['zurueck', SYMBOLE.ministries, aktionen.zurueck], // Kirche = zurück zur eigenen Gemeinde
     ['kalender', EVENT_SYMBOLE.kalender, aktionen.kalenderOeffnen],
     ['info', EVENT_SYMBOLE.info, aktionen.infoOeffnen],
     ['rangliste', SYMBOLE.rangliste, aktionen.ranglisteOeffnen],
@@ -161,8 +161,10 @@ function fenster(ebene, art, daten, aktionen) {
   ebene.append(hg, blatt);
   offen = { art, daten, hg, blatt, html: '' };
 }
-function kopfHtml(symbol, titel) {
-  return `<div class="karte-kopf"><h2 class="karte-titel">${symbol} ${esc(titel)}</h2>
+// Fenster-Kopf im Menü-Stil (Holzleiste, Titel mit Kontur); mitBanner = Event-Banner hinter dem Titel
+function kopfHtml(symbol, titel, mitBanner = false) {
+  const t = `<h2 class="ev-titel">${esc(titel)}</h2>`;
+  return `<div class="ev-kopf">${mitBanner ? `<span class="ev-banner">${EVENT_SYMBOLE.banner}${t}</span>` : `<span class="ev-symbol">${symbol}</span>${t}`}
     <button class="schliessen" aria-label="${esc(TEXTE.rangliste.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
 }
 
@@ -184,37 +186,53 @@ function kalenderHtml(stand, event, ministries, jetzt) {
     if (z === 'offen') {
       const t = tuerInhalt(stand, event, ministries, n);
       innen += `<span class="tuer-inhalt">${t.karte ? SYMBOLE.karte : t.segen ? SYMBOLE.segen : SYMBOLE.spenden}</span>`;
-    } else if (z === 'heute') innen += `<span class="tuer-heute">${esc(E.heute)}</span>`;
-    else if (z === 'verpasst') innen += `<span class="tuer-preis">${SYMBOLE.spenden}${esc(E.nachholen(zahl(preis)))}</span>`;
+    } else if (z === 'verpasst') innen += `<span class="tuer-preis">${SYMBOLE.spenden}${esc(E.nachholen(zahl(preis)))}</span>`;
     const kann = z === 'heute' || (z === 'verpasst' && stand.lauf.spenden >= preis);
     return `<button class="tuer ${z}${n === event.kalender.tuerchen.length ? ' letzte' : ''}" data-tuer="${n}" ${kann ? '' : 'disabled'}
       aria-label="${esc(E.geoeffnet(n))}">${innen}</button>`;
   }).join('');
   return `${kopfHtml(EVENT_SYMBOLE.kalender, E.titel)}
-    <p class="event-hinweis">${esc(E.hinweis)}</p>
-    <div class="kalender-gitter">${tueren}</div>
-    <p class="event-hinweis klein">${esc(E.fuersSpiel)}</p>`;
+    <div class="kalender-gitter">${tueren}</div>`; // ab 0.24.1 (Wunsch Lukas): keine Texte im Kalender
 }
 
+// Eventseite (ab 0.24.1, Wunsch Lukas: „wie eine Event-Seite aus einem Game, in meinem Design“): Banner, Countdown,
+// Erklärung auf dunklem Holz, Belohnungs-Staffeln als Panels mit Pokal und den möglichen Top-Karten
+const PLATZ_SYMBOL = ['platz1', 'platz2', 'platz3', 'medaille', 'geschenk'];
+const ULTRA_KARTEN = ['elia', 'eva']; // mögliche ultra seltene Karten (Anzeige)
+function miniKarte(id, anzahl = '') {
+  const c = charakterFuer(id);
+  if (!c) return '';
+  return `<span class="ev-mini selten-${esc(c.seltenheit || 'gewoehnlich')}"><span class="ev-mini-bild">${bild(ASSETS.mitarbeiter(id), '')}</span>
+    ${anzahl ? `<b class="ev-mini-zahl">${esc(anzahl)}</b>` : ''}<small class="ev-mini-name">${esc(c.name)}</small></span>`;
+}
 function staffelnHtml(event) {
   const I = T(event).info;
   let von = 1;
-  return `<div class="event-staffeln">${event.belohnungen.map((b) => {
-    const teile = [I.segen(zahl(b.segen)), b.ultra ? I.ultra(b.ultra) : '', b.je ? I.je(b.je) : ''].filter(Boolean);
-    const z = `<div class="zeile event-staffel"><span class="rang-platz">${esc(I.platz(von, b.bis))}</span>
-      <div class="z-text">${teile.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>`;
+  return `<div class="ev-staffeln">${event.belohnungen.map((b, i) => {
+    const karten = [
+      // ultra seltene: eine davon zufällig – als Gruppe mit einer Zahl
+      b.ultra ? `<span class="ev-gruppe"><b class="ev-gruppe-zahl">${esc(I.oder(b.ultra))}</b>${ULTRA_KARTEN.map((id) => miniKarte(id)).join('')}</span>` : '',
+      ...(b.je ? event.charaktere.map((id) => miniKarte(id, I.mal(b.je))) : []),
+    ].join('');
+    const z = `<div class="ev-staffel" data-platz="${i}">
+      <span class="ev-pokal">${EVENT_SYMBOLE[PLATZ_SYMBOL[i]] || EVENT_SYMBOLE.geschenk}</span>
+      <div class="ev-staffel-inhalt"><b class="ev-platz">${esc(I.platz(von, b.bis))}</b>
+        <span class="ev-segen">${SYMBOLE.segen}<b>${esc(zahl(b.segen))}</b></span>
+        <span class="ev-karten">${karten}</span></div></div>`;
     von = (b.bis ?? von) + 1;
     return z;
   }).join('')}</div>`;
 }
 
-function infoHtml(event) {
+function infoHtml(event, jetzt = Date.now()) {
   const I = T(event).info;
-  return `${kopfHtml(EVENT_SYMBOLE.info, I.titel)}
-    ${I.absaetze.map((a) => `<p class="event-text">${esc(a)}</p>`).join('')}
-    <h3 class="event-zwischen">${esc(I.belohnungenTitel)}</h3>
+  const rest = Math.max(0, (zeitMs(event.ranglisteEnde) - jetzt) / 1000);
+  return `${kopfHtml(null, I.titel, true)}
+    <div class="ev-countdown">${SYMBOLE.uhr}<span>${esc(I.endetIn(Math.floor(rest / 86400), Math.floor((rest % 86400) / 3600)))}</span></div>
+    <div class="ev-text">${I.absaetze.map((a) => `<p>${esc(a)}</p>`).join('')}</div>
+    <h3 class="ev-zwischen">${esc(I.belohnungenTitel)}</h3>
     ${staffelnHtml(event)}
-    <p class="event-hinweis klein">${esc(I.nurLogin)} ${esc(I.ende)}</p>`;
+    <p class="ev-fuss">${esc(I.nurLogin)} ${esc(I.ende)}</p>`;
 }
 
 function ranglisteHtml(event, daten) {
@@ -259,7 +277,7 @@ function belohnungHtml(daten) {
 export function eventFensterAktualisieren(stand, event, ministries, jetzt = Date.now()) {
   if (!offen) return;
   const html = offen.art === 'kalender' ? kalenderHtml(stand, event, ministries, jetzt)
-    : offen.art === 'info' ? infoHtml(event)
+    : offen.art === 'info' ? infoHtml(event, jetzt)
       : offen.art === 'rangliste' ? ranglisteHtml(event, offen.daten)
         : offen.art === 'belohnung' ? belohnungHtml(offen.daten)
           : geschenkHtml(offen.daten);

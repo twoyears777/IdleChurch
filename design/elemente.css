@@ -2092,3 +2092,105 @@ html[data-event="weihnachten"] .quest-truhe img.asset { width: 100%; height: aut
 .tuer.letzte { border-color: var(--event-gold); }
 @keyframes tuer-wackeln { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .tuer.heute { animation: none; } }
+
+
+/* ---------- 0.24.1: Event-Lauf nachgebessert (Wunsch Lukas) ---------- */
+/* Zurück-Knopf oben links (Menü-Stil-Pille) */
+.event-zurueck {
+  display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px 0 8px; flex: none;
+  border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-knopf); color: var(--menue-text);
+  box-shadow: 0 4px 0 var(--menue-kontur); font: var(--gewicht-titel) 15px/1 var(--schrift-titel); letter-spacing: var(--abstand-titel);
+}
+.event-zurueck .ez-text { -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; white-space: nowrap; }
+.event-zurueck .ez-pfeil { font-size: 22px; line-height: 1; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.event-zurueck:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event] #kopf { gap: 8px; }
+html[data-event] #kopf .waehrung.sterne { flex: 1; }
+
+/* Schneehaube statt gerader Linie: Bild liegt auf der Kante (Kopf unten, Leiste oben) */
+html[data-event="weihnachten"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: none; position: relative; }
+html[data-event="weihnachten"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: none; }
+html[data-event="weihnachten"] #kopf::after, html[data-event="weihnachten"] #leiste::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 22px; pointer-events: none; z-index: 2;
+  background: var(--event-schneehaube) no-repeat 0 0 / 100% 100%;
+}
+html[data-event="weihnachten"] #kopf::after { bottom: -14px; }
+html[data-event="weihnachten"] #leiste::before { top: -13px; }
+
+/* Event-Fenster im Menü-Stil (Planken, Holzkopf) */
+.blatt.event-blatt {
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px; color: var(--menue-text);
+}
+.ev-kopf {
+  display: flex; align-items: center; gap: 10px; margin: 0 -12px 8px; padding: 10px 16px 12px;
+  position: sticky; top: 0; z-index: 3;
+  background: var(--menue-holz); border-bottom: 4px solid var(--menue-kontur);
+  box-shadow: inset 0 -6px 0 var(--menue-holz-dunkel), inset 0 3px 0 var(--menue-holz-hell);
+}
+.ev-symbol { width: 40px; height: 40px; font-size: 30px; line-height: 40px; flex: none; }
+.ev-symbol img.asset { width: 100%; height: 100%; object-fit: contain; }
+.ev-banner { position: relative; flex: 1; min-width: 0; height: 74px; display: grid; place-items: center; }
+.ev-banner img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ev-titel {
+  position: relative; flex: 1; margin: 0; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 24px;
+  letter-spacing: var(--abstand-titel); color: var(--menue-text); line-height: 1.05;
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten);
+}
+.ev-banner .ev-titel { flex: none; font-size: 22px; color: var(--menue-zahl); transform: rotate(-2deg); text-align: center; padding: 0 18%; }
+.event-blatt .schliessen {
+  margin-left: 0; width: 38px; height: 38px; flex: none; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); border-radius: 50%; box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.ev-countdown {
+  display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px auto 10px; width: fit-content;
+  padding: 5px 14px; border-radius: 999px; background: var(--menue-kontur); color: var(--menue-zahl);
+  font: var(--gewicht-titel) 15px/1 var(--schrift-titel); letter-spacing: var(--abstand-titel);
+}
+.ev-countdown img.asset { width: 20px; height: 20px; }
+.ev-text {
+  background: var(--menue-holz-dunkel); border: 3px solid var(--menue-kontur); border-radius: 14px; padding: 10px 12px;
+  box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.ev-text p { margin: 0 0 6px; font: 800 15px/1.35 var(--schrift); color: var(--menue-text); }
+.ev-text p:first-child { font: var(--gewicht-titel) 19px/1.15 var(--schrift-titel); color: var(--menue-zahl);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; letter-spacing: var(--abstand-titel); }
+.ev-text p:last-child { margin-bottom: 0; }
+.ev-zwischen {
+  margin: 16px 0 8px; text-align: center; font: var(--gewicht-titel) 20px/1 var(--schrift-titel); color: var(--menue-text);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; letter-spacing: var(--abstand-titel); filter: var(--titel-schatten);
+}
+.ev-staffeln { display: flex; flex-direction: column; gap: 10px; }
+.ev-staffel {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px;
+  background: var(--menue-holz); border: 3px solid var(--menue-kontur); box-shadow: 0 5px 0 var(--menue-kontur);
+}
+.ev-staffel[data-platz="0"] { background: var(--menue-preis); }
+.ev-staffel[data-platz="1"] { background: var(--menue-holz-hell); }
+.ev-pokal { width: 54px; height: 54px; flex: none; font-size: 40px; line-height: 54px; text-align: center; }
+.ev-pokal img.asset { width: 100%; height: 100%; object-fit: contain; }
+.ev-staffel-inhalt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.ev-platz { font: var(--gewicht-titel) 19px/1 var(--schrift-titel); color: var(--menue-text); letter-spacing: var(--abstand-titel);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.ev-segen { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 4px; border-radius: 999px;
+  background: var(--menue-kontur); color: var(--menue-zahl); font: var(--gewicht-titel) 15px/1 var(--schrift-titel); }
+.ev-segen img.asset { width: 20px; height: 20px; }
+.ev-karten { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; }
+.ev-mini {
+  position: relative; width: 46px; height: 60px; border-radius: 7px; border: 2px solid var(--menue-kontur);
+  background: var(--menue-holz-hell); overflow: hidden; box-shadow: 0 2px 0 var(--menue-kontur);
+}
+.ev-mini.selten-selten { background: var(--tcg-selten-selten); }
+.ev-mini.selten-sehrSelten { background: var(--tcg-selten-sehrSelten); }
+.ev-mini.selten-ultraSelten { background: var(--tcg-selten-ultraSelten); }
+.ev-mini-bild img.asset { position: absolute; left: 0; right: 0; bottom: 10px; width: 100%; height: 50px; object-fit: contain; object-position: bottom; }
+.ev-mini-zahl { position: absolute; top: 1px; right: 2px; font: var(--gewicht-titel) 11px/1 var(--schrift-titel); color: var(--menue-text);
+  -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill; }
+.ev-mini-name { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--menue-kontur); color: var(--menue-text);
+  font: 800 8px/12px var(--schrift); text-align: center; white-space: nowrap; overflow: hidden; }
+.ev-fuss { margin: 14px 4px 18px; text-align: center; font: 800 12px/1.35 var(--schrift); color: var(--menue-text); opacity: .85; }
+.event-blatt .kalender-gitter { margin-top: 4px; }
+.event-blatt .rangliste-kopf, .event-blatt .rangliste-hinweis { color: var(--menue-text); }
+.ev-gruppe { position: relative; display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--menue-kontur); }
+.ev-gruppe-zahl { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border-radius: 999px;
+  background: var(--menue-preis); color: var(--menue-kontur); font: var(--gewicht-titel) 11px/1.2 var(--schrift-titel); border: 2px solid var(--menue-kontur); }

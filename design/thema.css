@@ -173,6 +173,7 @@
   --event-gruen: #3f7d4e;
   --event-tuer: #b8473f;
   --event-tuer-offen: #f5ead6;
+  --event-schneehaube: url("../assets/ui/schneehaube.webp");
 
   /* Größen */
   --kopf-hoehe: 66px;

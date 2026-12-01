@@ -11,6 +11,9 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.24.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Achtung: seit 0.24.0 offline nur 50 % (Sim: erstes Prestige Viel 1,5 Tage, Wenig 3,0 Tage).
 - **Prestige-Zeiten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, mit `npm run sim:prestige` vergleichen.
 
+## 0.24.1 (Event-Nachbesserung, Wunsch Lukas 01.12.2026)
+- Event-Ministries alle baubar, aber Baupreise über 24 Tage (`bauenKosten`, Sim `werkzeuge/event-simulation.mjs`), Schneehaube statt Linie, Kalender ohne Texte, Knopf „Zurück zum Spiel“ oben links, Eventseite neu (Banner, Countdown, Pokale, Top-Karten), Event für alle zurückgesetzt (Stand-Version 2, Türchen wieder zu, Rangliste geleert).
+
 ## Aus 0.24.0 (Weihnachts-Event, live 01.12.2026 14:07) offen / auf dem Gerät prüfen
 - Event endet 25.12.2026 18:00 (Rangliste 24.12. 18:00), danach verschwinden Knopf und Lauf automatisch. Für das nächste Event: neue Datei in `js/inhalte/events/` (Vorlage `weihnachten-2026.js`), Texte-Block in `TEXTE.events`, Bilder in `assets/events/<bilder>/`, Server-Zeile in `idlechurch_events`.
 - Auf dem Gerät prüfen: echte Event-Rangliste mit Konto (Sterne melden, Platz), Belohnung am 24.12. ab 18:00, Schneefall/Lichterketten auf dem iPhone, Konto-Sync des Event-Stands zwischen zwei Geräten.

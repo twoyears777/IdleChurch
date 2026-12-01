@@ -152,6 +152,10 @@ export const ASSETS = eventUmleiten({
     kalender: 'assets/ui/kalender.webp',
     info: 'assets/ui/event-info.webp',
     geschenk: 'assets/truhen/geschenk.webp',
+    // ab 0.24.1 (Eventseite neu, Canva): Banner hinter dem Titel, Platz-Symbole der Belohnungen, Schneehaube der Leisten
+    banner: 'assets/ui/event-banner.webp',
+    platz: (art) => `assets/ui/platz-${art}.webp`,   // gold, silber, bronze, medaille
+    schneehaube: 'assets/ui/schneehaube.webp',
     deko: (name) => `assets/deko/${name}.webp`,
     // Lichterketten der Event-Gebäude (werkzeuge/lichterketten.py), teil 'a' oder 'b' (leuchten abwechselnd)
     lichter: (bilder, gebaeude, teil) => `assets/events/${bilder}/lichter/${gebaeude}-${teil}.webp`,

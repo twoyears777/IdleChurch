@@ -50,7 +50,8 @@ export function aufPlatz(ministry, nr, kosten = 1) {
   const dauer = p.durchlaufSek * (ministry.startDauerFaktor ?? DAUER_FAKTOR);
   const ertrag = p.basisErtrag * (ministry.startSpendenFaktor ?? 1);
   return { ...ministry, ...p, durchlaufSek: dauer, basisErtrag: ertrag, nr, kosten: k,
-    freischaltKosten: p.freischaltKosten * k, basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
+    // ab 0.24.1: freischaltFaktor (Event-Ministries) macht nur das Bauen teurer; im normalen Spiel immer 1
+    freischaltKosten: p.freischaltKosten * k * (ministry.freischaltFaktor ?? 1), basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
 }
 
 // Die Ministries des aktuellen Laufs, von Platz 1 nach oben. Wird zwischengespeichert,

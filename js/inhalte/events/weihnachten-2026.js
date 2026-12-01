@@ -20,6 +20,10 @@ export default {
     { id: 'adventsfenster', bildVon: 'jugendkreis' },      // „Lebendiger Adventskalender“, Vorschlag Claude, bestätigt Lukas
     { id: 'krippenausstellung', bildVon: 'bibel' },        // Vorschlag Claude, bestätigt Lukas
   ],
+  // Baupreise der Plätze 1–7 in Sternen (ab 0.24.1, Wunsch Lukas: alle Plätze von Anfang an baubar, aber so teuer, dass man
+  // sie über die 24 Tage nach und nach freischaltet). Stufen und AUTO wie im Spiel. Werte per werkzeuge/event-simulation.mjs
+  // (Viel-Spieler: P2 Tag 1,6 · P3 3,6 · P4 7 · P5 9 · P6 14 · P7 19; Wenig-Spieler: P2 2,5 · P3 6 · P4 8 · P5 10 · P6 13 · P7 15,5).
+  bauenKosten: [0, 8.3e6, 4.8e7, 2.7e8, 1.1e9, 1.6e10, 1.4e11],
   // Quests: wie im Spiel 3 gleichzeitig, Belohnung = Geschenk-Truhe mit Sternen (Minuten des Event-Ertrags, mind. sterneMin)
   quests: [
     { art: 'stufen', ziel: 50 },

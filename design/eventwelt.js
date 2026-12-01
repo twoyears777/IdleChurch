@@ -63,6 +63,11 @@ export const EVENT_SYMBOLE = {
   kalender: bild(ASSETS.event.kalender, '📅', 'symbol-kalender'),
   info: bild(ASSETS.event.info, '📜', 'symbol-event-info'),
   geschenk: bild(ASSETS.event.geschenk, '🎁', 'geschenk-bild'),
+  banner: bild(ASSETS.event.banner, '', 'ev-banner-bild'), // ab 0.24.1
+  platz1: bild(ASSETS.event.platz('gold'), '🏆', 'platz-bild'),
+  platz2: bild(ASSETS.event.platz('silber'), '🥈', 'platz-bild'),
+  platz3: bild(ASSETS.event.platz('bronze'), '🥉', 'platz-bild'),
+  medaille: bild(ASSETS.event.platz('medaille'), '🏅', 'platz-bild'),
 };
 
 // Lichterkette an einem Event-Gebäude (gebaeude = id des Vorbild-Gebäudes): zwei Bilder, die abwechselnd leuchten

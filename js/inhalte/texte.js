@@ -562,7 +562,8 @@ export const TEXTE = {
         krippenspiel: 'Krippenspiel', christvesper: 'Christvesper', adventsbasar: 'Adventsbasar', sternsinger: 'Sternsinger',
         plaetzchenbacken: 'Plätzchenbacken', adventsfenster: 'Lebendiger Adventskalender', krippenausstellung: 'Krippenausstellung',
       },
-      leiste: { zurueck: 'Zurück', kalender: 'Kalender', info: 'Event', rangliste: 'Rangliste' },
+      leiste: { kalender: 'Kalender', info: 'Event', rangliste: 'Rangliste' },
+      zurueckSpiel: 'Zurück zum Spiel', // ab 0.24.1, Knopf oben links (Wahl Lukas)
       quests: {
         titel: { stufen: 'Baue Ministries aus', spenden: 'Sammle Sterne', schlitten: 'Leere den Schlitten', bauen: 'Baue ein Ministry', auto: 'Kaufe ein AUTO' },
         belohnung: 'Geschenk geöffnet!',
@@ -571,14 +572,12 @@ export const TEXTE = {
       geschenk: { titel: 'Geschenk!', text: (sterne) => `+${sterne} Sterne`, ok: 'Danke!' },
       kalender: {
         titel: 'Adventskalender',
-        hinweis: 'Jeden Tag ein Türchen. Verpasste Türchen kannst du mit Sternen nachholen.',
-        heute: 'Heute',
         nachholen: (preis) => `${preis}`,
         zuWenig: 'Nicht genug Sterne',
         sterne: (n) => `+${n} Sterne`,
         segen: (n) => `+${n} Segen`,
         karte: (name) => `Karte: ${name}`,
-        fuersSpiel: 'Segen und Karten bekommst du im normalen Spiel.',
+        fuersSpiel: 'Segen und Karten bekommst du im normalen Spiel.', // nur noch im Geschenk-Fenster eines Türchens
         geoeffnet: (n) => `Türchen ${n}`,
       },
       info: { // Eventseite: von Lukas freigegeben (01.12.2026)
@@ -595,6 +594,10 @@ export const TEXTE = {
         ultra: (n) => (n === 1 ? '1 ultra seltene Karte' : `${n} ultra seltene Karten`),
         je: (n) => `je ${n} Karten Josef, Hirte, Gabriel`,
         nurLogin: 'Für die Rangliste musst du eingeloggt sein.',
+        // ab 0.24.1 (neue Eventseite) – Vorschlag Claude
+        endetIn: (tage, std) => (tage > 0 ? `Rangliste endet in ${tage} T ${std} Std` : `Rangliste endet in ${std} Std`),
+        mal: (n) => `×${n}`,
+        oder: (n) => `${n}×`, // Zahl über der Gruppe der möglichen ultra seltenen Karten
         ende: 'Das Event endet am 25.12. um 18:00 Uhr. Übrige Sterne verfallen.',
       },
       rangliste: {

@@ -124,17 +124,18 @@ test('Event-Lauf: eigener Stand, Sterne gesammelt, Bauen/Stufen wie im Spiel', (
   assert.equal(s.lauf.ministries.krippenspiel.stufe, 1);
   const A = aktiveMinistries(s, EM);
   assert.equal(A.length, 7);
-  sterneGutschreiben(s, 1e6);
-  assert.equal(s.event.gesammelt, 1e6);
+  sterneGutschreiben(s, 1e8);
+  assert.equal(s.event.gesammelt, 1e8);
+  assert.equal(A[1].freischaltKosten, E.bauenKosten[1], 'Baupreis aus der Event-Datei (ab 0.24.1)');
   assert.equal(bauen(s, A[1]), true);
   const r = stufenKaufen(s, A[0], 10);
   assert.equal(r.gekauft, 10);
-  assert.equal(s.event.gesammelt, 1e6, 'Ausgaben zählen nicht');
+  assert.equal(s.event.gesammelt, 1e8, 'Ausgaben zählen nicht');
   assert.equal(Object.keys(s.dauerhaft.mitarbeiter).length, 0);
   const sp = speicher();
   eventSpeichern(E, s, sp, IM_EVENT);
   const geladen = eventLaden(E, EM, sp, IM_EVENT);
-  assert.equal(geladen.event.gesammelt, 1e6);
+  assert.equal(geladen.event.gesammelt, 1e8);
   assert.equal(geladen.lauf.ministries.krippenspiel.stufe, 11);
   assert.equal(eventStandPruefen({ kaputt: 1 }, E, EM).event.gesammelt, 0);
 });
@@ -204,4 +205,20 @@ test('Konto: Event-Stand reist im Spielstand mit (events) und wird beim Überneh
   standUebernehmen({ lauf: h.lauf, dauerhaft: h.dauerhaft, zuletzt: 5, events: { fremd: { a: 1 }, [E.id]: 'kaputt' } }, null, ziel);
   assert.equal(ziel.getItem(EVENT_PRAEFIX + 'fremd'), null);
   assert.equal(eventLaden(E, EM, ziel, IM_EVENT).event.gesammelt, 1234);
+});
+
+test('0.24.1: alter Event-Stand (Version 1) startet neu, Türchen wieder zu, offene Geschenke bleiben', () => {
+  const s = neuerEventStand(E, EM, IM_EVENT);
+  sterneGutschreiben(s, 1e9);
+  s.lauf.ministries.krippenspiel.stufe = 99;
+  s.event.version = 1; s.event.kalender = [1, 2]; s.event.fuersSpiel = { segen: 3, karten: ['hirte'] };
+  const r = eventStandPruefen(JSON.parse(JSON.stringify(s)), E, EM, IM_EVENT);
+  assert.equal(r.event.gesammelt, 0);
+  assert.equal(r.lauf.spenden, 0);
+  assert.equal(r.lauf.ministries.krippenspiel.stufe, 1);
+  assert.deepEqual(r.event.kalender, []);
+  assert.deepEqual(r.event.fuersSpiel, { segen: 3, karten: ['hirte'] });
+  const ok = eventStandPruefen(JSON.parse(JSON.stringify(r)), E, EM, IM_EVENT);
+  ok.lauf.ministries.krippenspiel.stufe = 5;
+  assert.equal(eventStandPruefen(ok, E, EM, IM_EVENT).lauf.ministries.krippenspiel.stufe, 5, 'neuer Stand bleibt');
 });

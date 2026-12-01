@@ -12,17 +12,28 @@ import { ertragGesamtProSekunde } from './spiel.js';
 import { schoeneZahl } from './quests.js';
 import { kartenGeben, selteneKarte } from './karten.js';
 import { aktiveMinistries } from './plaetze.js';
+import { PLAETZE } from '../inhalte/plaetze.js';
 import { zeitMs, eventLaeuft } from './events.js';
 
 export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
-const VERSION = 1;
+// Stand-Version: wird sie erhöht, startet jeder ältere Event-Stand neu (Lauf, Sterne, Quests, Schlitten).
+// Noch nicht ans Spiel übergebene Geschenke bleiben; Kalender-Türchen gehen wieder zu (Wunsch Lukas: neu öffnen).
+// 2 = ab 0.24.1 (Wunsch Lukas: Event für alle zurücksetzen, neue Baupreise über die 24 Tage)
+export const VERSION = 2;
+
+// Baupreis eines Event-Platzes (ab 0.24.1, Wunsch Lukas: über die 24 Tage nach und nach freischalten):
+// event.bauenKosten[i] = fester Preis in Sternen; als Faktor auf den Platzpreis aus plaetze.js (Stufen/AUTO bleiben normal)
+function bauFaktor(event, i) {
+  const fest = event.bauenKosten?.[i], basis = PLAETZE[i]?.freischaltKosten;
+  return fest > 0 && basis > 0 ? fest / basis : 1;
+}
 
 // Ministries des Events: Karte (Werte Lv. 1) vom Vorbild-Ministry (bildVon), eigene id. Namen stehen in texte.js.
 export function eventMinistries(event, namen = {}) {
-  return event.ministries.map((e) => {
+  return event.ministries.map((e, i) => {
     const vorbild = MINISTRIES.find((m) => m.id === e.bildVon) || MINISTRIES[0];
     return { ...vorbild, id: e.id, name: namen[e.id] || e.id, bildVon: e.bildVon, start: true, seltenheit: 'gewoehnlich',
-      startDauerFaktor: undefined, startSpendenFaktor: undefined };
+      startDauerFaktor: undefined, startSpendenFaktor: undefined, freischaltFaktor: bauFaktor(event, i) };
   });
 }
 
@@ -45,6 +56,13 @@ const zahl = (w) => (typeof w === 'number' && Number.isFinite(w) && w >= 0 ? w :
 export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) {
   if (!stand || typeof stand !== 'object' || stand.event?.id !== event.id || !stand.lauf || !stand.dauerhaft) return neuerEventStand(event, ministries, jetzt);
   const neu = neuerEventStand(event, ministries, jetzt);
+  if (!(stand.event.version >= VERSION)) {
+    // Reset (ab 0.24.1): neuer Lauf, alle Türchen wieder zu (Lukas: Belohnungen neu abholbar); offene Geschenke fürs Spiel bleiben
+    const alt = stand.event;
+    const f = alt.fuersSpiel || {};
+    neu.event.fuersSpiel = { segen: zahl(f.segen), karten: Array.isArray(f.karten) ? f.karten.filter((id) => event.charaktere.includes(id)) : [] };
+    return neu;
+  }
   const l = stand.lauf;
   l.spenden = zahl(l.spenden);
   l.plaetze = neu.lauf.plaetze;
