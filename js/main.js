@@ -246,6 +246,12 @@ function erfolgePruefen() {
   erfolgeVorher = jetzt;
 }
 
+// Bilder der Kartenübersicht, des Shops und der Karten im Leerlauf vorladen (ab 0.20.0, Wunsch Lukas)
+requestAnimationFrame(() => requestAnimationFrame(() => bilderVorladen(vorladePfade({
+  ministries: MINISTRIES.map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
+  truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
+}))));
+
 // ---------- Spielschleife ----------
 let letzte = performance.now();
 let seitKarte = 0;
@@ -257,11 +263,6 @@ let fehlerGemeldet = false;
 function schleife(jetzt) {
   requestAnimationFrame(schleife);
 
-// Bilder der Kartenübersicht, des Shops und der Karten im Leerlauf vorladen (ab 0.20.0, Wunsch Lukas)
-requestAnimationFrame(() => requestAnimationFrame(() => bilderVorladen(vorladePfade({
-  ministries: MINISTRIES.map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
-  truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
-}))));
   try {
     schritt(jetzt);
   } catch (fehler) {
