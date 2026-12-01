@@ -1,10 +1,16 @@
 # Idle Church – Nächstes Update: 0.23.0
 
-Live: 0.22.0 (01.12.2026, 11:09, `main` 45651b5, version.json `0.22.0-2`). 0.23.0 von `main` aus bauen, Zweig `v0.23.0` beim Bauen, version.json dann `0.23.0-1`.
+Live: 0.22.0-3 (Hotfix 01.12.2026, 11:40, `main` 7481e77). 0.23.0 von `main` aus bauen, Zweig `v0.23.0` beim Bauen, version.json dann `0.23.0-1`.
 Release-Plan-Doc „Idle Church – Release-Plan 0.23.0“: `1qylSh7oXfnQZVJcD-Q9XXYhMvNu5aPeNfNSq1y8T-Os`.
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
+
+## Vorher: 0.22.1 Sicherheits-Update (gebaut, noch nicht live)
+Zweig `v0.22.1`, version.json `0.22.1-2`, Release-Plan-Doc „Idle Church – Release-Plan 0.22.1“: `1UpLLxWHaX6ypxEqkeI-0dr2QIM73tWFPUoSIDrvBLtY`.
+- Beim Release **zuerst** `werkzeuge/supabase-0.22.1-teil2.sql` als Migration `idlechurch_0221_sicherheit_teil2` anwenden (längere Login-Sperre, Passwort ≥ 8), dann Fast-Forward auf `main`. Server-Teil 1 ist seit 01.12.2026 aktiv.
+- Hotfix 0.22.0-3 (live 01.12.2026, 11:40): E-Mail-Login aus (`REGELN.emailLogin`, Server-Funktion `idlechurch_email_anmelden` gesperrt). Wieder an: Schalter auf true + `grant execute … to authenticated`.
+- Offen (Lukas entscheidet): E-Mail-Provider in „manna“ abschalten? Prestige-Plausibilitätsprüfung für die Rangliste? Eigene Domain/eigenes Supabase-Projekt?
 
 ## Wünsche für 0.23.0
 - **Prestige-Zeiten tracken** (Wunsch Lukas, 01.12.2026, fürs Balancing): pro Prestige Echtzeit + aktive Spielzeit seit letztem Prestige (+ Prestige-Nr., Version, Datum) messen (`js/logik/`), an Supabase „manna“ schicken (neue Tabelle `idlechurch_prestige_zeiten`, nur per RPC wie Rangliste). Alle Spieler, ohne Spitzname „anonym“. Kein Hinweis im Spiel (Entscheidung Lukas). Auswertung: Balancing-Chat holt Daten ins Sheet „Idle Church – Prestige-Zeiten“ (Name · Prestige-Nr. · Echtzeit · aktive Zeit · Version · Datum). Rückwirkend gibt es keine Daten.

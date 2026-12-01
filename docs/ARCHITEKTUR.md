@@ -39,4 +39,5 @@ Nur den Abschnitt lesen, der zur Aufgabe passt (per Grep auf Dateiname/Begriff).
 
 ## Technik-Hinweise
 - Spielstand: localStorage in zwei Teilen (+ Sicherungskopie `idlechurch_sicherung` ab 0.7.0) – `idlechurch_lauf` (wird bei Prestige zurückgesetzt) und `idlechurch_dauerhaft` (Segen, Ministry-Karten, Mitarbeiter, gesammelte Karten `anzahl`, Prestige-Zähler). Alte Spielstände in `speicher.js` → `ergaenzen()` weiter lesbar halten.
+- Sicherheit (ab 0.22.1): CSP in `index.html` (nur eigene Dateien + Supabase; keine Inline-Skripte/`on…=`-Attribute, Ersatzbilder über Zuhörer in `design/assets.js`). Laden stürzt nie ab: kaputter Stand → `idlechurch_kaputt`, dann Sicherung/neues Spiel. Server nur über RPCs (RLS ohne Policies), Migrationen für den Release in `werkzeuge/supabase-*.sql`.
 - GitHub-Einstellungen (Pages, Repo anlegen) sind über die API aus der Sitzung gesperrt – Lukas macht das in Safari.
