@@ -322,6 +322,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.22.0', punkte: ['Ministries bis Level 30', 'Neuer Look für Ministries ab Level 10', 'Neue Karten groß in der Mitte', 'Karten laden schneller', 'Design'] }, // Vorschlag Claude
       { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },
       { version: '0.20.0', punkte: ['Neue Charaktere: Adam, Jona, Gideon, Ester und Elia', 'Ultra seltene Karten', 'Bronzetruhe', 'Performance und Design'] },
       { version: '0.19.0', punkte: ['Quests mit Quest-Truhen', 'Schwierigkeit steigt mit jedem Prestige', 'Filter in den Karten'] },
