@@ -17,6 +17,7 @@ const SCHLUESSEL = {
   // ab 0.21.0: Stand dieses Geräts, bevor er durch den Stand aus dem Konto ersetzt wurde. Eigener Schlüssel,
   // weil idlechurch_sicherung beim ersten Speichern nach dem Neuladen überschrieben würde (Annahme Claude).
   vorWolke: 'idlechurch_vor_wolke',
+  kaputt: 'idlechurch_kaputt', // ab 0.22.1: Spielstand, der beim Laden abgestürzt wäre (zum Retten aufgehoben)
 };
 
 // 5 = ab 0.8.0: gesammelte Karten (anzahl) pro Ministry- und Charakter-Karte
@@ -79,11 +80,11 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   const altZeit = dauerhaft.zeitSegen && typeof dauerhaft.zeitSegen === 'object' ? dauerhaft.zeitSegen : {};
   dauerhaft.zeitSegen = {};
   for (const [id, t] of Object.entries(altZeit)) if (zahl(t) > 0) dauerhaft.zeitSegen[id] = zahl(t);
-  const alt = lauf.ministries || {};
+  const alt = istObjekt(lauf.ministries) ? lauf.ministries : {}; // ab 0.22.1: falscher Typ (z. B. Text) ließ den Start abstürzen
   // Spielstände vor Version 5 (bis 0.7.x) bekamen den Mitarbeiter beim Laden; das bleibt für sie so
   const altesFormat = (Number(dauerhaft.version) || 1) < VERSION;
-  dauerhaft.karten = dauerhaft.karten || {};
-  dauerhaft.mitarbeiter = dauerhaft.mitarbeiter || {};
+  dauerhaft.karten = istObjekt(dauerhaft.karten) ? dauerhaft.karten : {};
+  dauerhaft.mitarbeiter = istObjekt(dauerhaft.mitarbeiter) ? dauerhaft.mitarbeiter : {};
   lauf.plaetze = plaetzePruefen(lauf, ministries, dauerhaft);
   lauf.ministries = {};
   lauf.plaetze.forEach((id, i) => {
@@ -93,7 +94,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   });
   for (const m of ministries) {
     const gebaut = (lauf.ministries[m.id]?.stufe || 0) > 0;
-    const k = dauerhaft.karten[m.id] || leerDauer.karten[m.id];
+    const k = istObjekt(dauerhaft.karten[m.id]) ? dauerhaft.karten[m.id] : leerDauer.karten[m.id];
     // altes Format (ausstattung/tempo) wird in ein Level umgerechnet
     const level = k.level !== undefined ? zahl(k.level) : 1 + zahl(k.ausstattung) + zahl(k.tempo);
     dauerhaft.karten[m.id] = {
@@ -185,10 +186,28 @@ export function laden(ministries, speicher = globalThis.localStorage) {
       wiederhergestellt = true;
     }
   }
-  const neuesSpiel = !lauf && !dauerhaft;
+  let neuesSpiel = !lauf && !dauerhaft;
   dauerhaft = dauerhaft || neuDauerhaft(ministries);
   lauf = lauf || neuerLauf(verfuegbareMinistries(ministries, dauerhaft));
-  ergaenzen(lauf, dauerhaft, ministries);
+  try {
+    ergaenzen(lauf, dauerhaft, ministries);
+  } catch {
+    // ab 0.22.1 (Sicherheits-Check): ein Spielstand, der lesbar, aber innen kaputt ist (z. B. manipuliert),
+    // darf das Spiel nicht dauerhaft weiß lassen. Kaputten Stand aufheben, dann Sicherung, sonst neu anfangen.
+    schreiben(speicher, SCHLUESSEL.kaputt, { lauf: l?.wert ?? null, dauerhaft: d?.wert ?? null });
+    const s = lesen(speicher, SCHLUESSEL.sicherung);
+    try {
+      if (!istObjekt(s) || !istObjekt(s.dauerhaft) || !istObjekt(s.lauf)) throw new Error('keine Sicherung');
+      lauf = s.lauf; dauerhaft = s.dauerhaft; zuletzt = Number(s.zuletzt) || zuletzt;
+      ergaenzen(lauf, dauerhaft, ministries);
+      wiederhergestellt = true;
+    } catch {
+      dauerhaft = neuDauerhaft(ministries);
+      lauf = neuerLauf(verfuegbareMinistries(ministries, dauerhaft));
+      ergaenzen(lauf, dauerhaft, ministries);
+      neuesSpiel = true; zuletzt = null;
+    }
+  }
   if (neuesSpiel) startMitarbeiter(lauf, dauerhaft);
   return { lauf, dauerhaft, zuletzt, wiederhergestellt };
 }

@@ -8,7 +8,7 @@ const SCHLUESSEL = 'idlechurch_konto';
 export const NAME_MIN = 3;
 export const NAME_MAX = 16;
 const NAME_ZEICHEN = /^[A-Za-z0-9ÄÖÜäöüß_.-]+$/;
-export const PASSWORT_MIN = 6;
+export const PASSWORT_MIN = 8; // ab 0.22.1 (Sicherheits-Check, Vorschlag Claude): vorher 6; gilt nur für neue Konten
 export const SYNC_ALLE_MS = 60 * 1000; // höchstens alle 60 s hochladen
 
 // → { ok, name, fehler: 'kurz' | 'lang' | 'zeichen' | null }

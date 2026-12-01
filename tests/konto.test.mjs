@@ -28,8 +28,8 @@ test('Benutzername: 3–16 Zeichen, nur Buchstaben/Ziffern/_ . -', () => {
 });
 
 test('Passwort, E-Mail und Code', () => {
-  assert.equal(passwortPruefen('12345').ok, false);
-  assert.equal(passwortPruefen('123456').ok, true);
+  assert.equal(passwortPruefen('1234567').ok, false);
+  assert.equal(passwortPruefen('12345678').ok, true);
   assert.deepEqual(emailPruefen(' Max@Beispiel.DE '), { ok: true, email: 'max@beispiel.de' });
   assert.equal(emailPruefen('max@').ok, false);
   assert.deepEqual(codePruefen('123 456'), { ok: true, code: '123456' });

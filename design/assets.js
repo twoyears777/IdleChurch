@@ -160,8 +160,20 @@ const FEHLEND = (globalThis.__idlechurchFehlendeBilder ||= new Set());
 export function bild(pfad, platzhalter, klasse = '') {
   if (FEHLEND.has(pfad)) return platzhalter;
   return `<img class="asset ${klasse}" src="${attr(pfad)}" alt="" draggable="false" decoding="async"`
-    + ` data-ersatz="${attr(platzhalter)}"`
-    + ` onerror="globalThis.__idlechurchFehlendeBilder?.add(this.getAttribute('src'));this.outerHTML=this.dataset.ersatz">`;
+    + ` data-ersatz="${attr(platzhalter)}">`;
+}
+
+// ab 0.22.1 (Sicherheits-Check): statt onerror="…" im HTML (verbietet die Content-Security-Policy)
+// fängt ein einziger Zuhörer Ladefehler aller Bilder mit Platzhalter ab (Fehler-Ereignisse steigen nicht auf,
+// deshalb in der Einfang-Phase).
+if (typeof document !== 'undefined' && !globalThis.__idlechurchBildFehler) {
+  globalThis.__idlechurchBildFehler = true;
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.ersatz === undefined || !img.isConnected) return;
+    FEHLEND.add(img.getAttribute('src'));
+    img.outerHTML = img.dataset.ersatz;
+  }, true);
 }
 
 // Bilder in einem fertigen Stück HTML (z. B. aus vorbereiteten Symbolen), die schon als fehlend

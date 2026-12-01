@@ -118,7 +118,8 @@ async function antworten(anfrage, url) {
   try {
     const antwort = await fetch(anfrage);
     if (speicher) {
-      if (antwort.ok) await speicher.put(schluessel, antwort.clone());
+      // ab 0.22.1: nur normale Antworten der eigenen Seite speichern (keine Umleitungen/fremden Inhalte)
+      if (antwort.ok && antwort.type === 'basic' && !antwort.redirected) await speicher.put(schluessel, antwort.clone());
       else if (antwort.status === 404) await speicher.put(schluessel, new Response('', { headers: { [FEHLT]: '1' } }));
     }
     return antwort;
