@@ -5,7 +5,8 @@
 //
 // Figuren als Ausschneide-Teile: Jedes Teil einer Figur ist ein eigenes Bild mit DERSELBEN Leinwand (gleich groß,
 // Teil an seiner Stelle, Rest transparent). So liegen die Teile ohne Nachjustieren übereinander, und CSS dreht z. B.
-// nur den Arm um die Schulter. Fehlt ein Bild, steht die Zeichnung unten (gleiche Leinwand 60 × 80).
+// nur den Arm um die Schulter. Fehlt ein Bild, steht die Zeichnung unten (Leinwand 60 × 80).
+// Bilder ab 0.27.0-3 aus Canva (Export-Design DAHcOurUO84, Seiten 77–78): Bäcker 340 × 400, Tauben 160 × 120, Körbe 480 × 258.
 import { ASSETS, bild } from './assets.js';
 
 const RAND = '#3a2314';
@@ -23,11 +24,11 @@ export const BROT = {
   koerbeBreite: 0.3,  // Breite des Korb-Rings als Anteil der Marktplatz-Breite …
   koerbeMax: 120,     // … aber höchstens so viele px (sonst stößt er bei 440 px an den Brunnen)
   xVersatz: 0,        // Szene so viel (Anteil der Breite) rechts von der Wegmitte
-  rundeX: 0.5,        // halbe Breite der Hüpf-Runde als Anteil der Korb-Breite
-  rundeY: 0.17,       // halbe Tiefe der Hüpf-Runde als Anteil der Korb-Breite
-  baeckerHoehe: 0.8,  // Höhe des Bäckers als Anteil von --figur-hoehe (etwas kleiner als die Charaktere: Nebenfigur)
+  rundeX: 0.55,       // halbe Breite der Hüpf-Runde als Anteil der Korb-Breite
+  rundeY: 0.25,       // halbe Tiefe der Hüpf-Runde als Anteil der Korb-Breite
+  baeckerHoehe: 0.9,  // Höhe des Bäckers als Anteil von --figur-hoehe (etwas kleiner als die Charaktere: Nebenfigur)
   huepfSek: 0.42,     // ein Hüpfer
-  armSchulter: { x: 0.64, y: 0.42 }, // Drehpunkt des Arms auf der Leinwand (Anteile)
+  armSchulter: { x: 0.649, y: 0.422 }, // Drehpunkt des Arms auf der Leinwand (Anteile; Bilder 340 × 400)
   taubeBreite: 0.07,  // Breite der Taube als Anteil der Marktplatz-Breite
 };
 

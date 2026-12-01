@@ -244,6 +244,9 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   rest.push(ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden);
   // ab 0.21.0: Marktplatz, seine Deko und die Vögel (fliegen erst später los – vorher geladen, damit kein Bild fehlt)
   rest.push(...Object.values(ASSETS.markt), ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
+  // ab 0.27.0: Szenen-Bilder (Brot-Szene); Passanten erst, wenn ihre Bilder da sind
+  const S = ASSETS.szenen;
+  rest.push(S.koerbe, S.baeckerKoerper, S.baeckerArm, S.taubeSitzt, S.taubeFliegt);
   const erste = [...new Set(vorrang)];
   return { vorrang: erste, rest: [...new Set(rest)].filter((p) => !erste.includes(p)) };
 }

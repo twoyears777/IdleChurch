@@ -2308,8 +2308,8 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 .szene-brot img.asset, .szene-brot svg { display: block; width: 100%; height: auto; }
 .sb-koerbe { position: relative; z-index: 2; display: block; transform-origin: 50% 100%;
   animation: sb-koerbe-rein var(--dauer) ease-out both; }
-.sb-baecker { position: absolute; left: 50%; bottom: 33%; z-index: 3;
-  height: calc(var(--figur-hoehe) * var(--baecker-hoehe)); aspect-ratio: 3 / 4;
+.sb-baecker { position: absolute; left: 50%; bottom: 36%; z-index: 3; /* bottom = Mitte des Korb-Ovals im Bild */
+  height: calc(var(--figur-hoehe) * var(--baecker-hoehe)); aspect-ratio: 17 / 20;
   animation: sb-runde var(--dauer) linear both; }
 .sb-blick, .sb-huepf { position: absolute; inset: 0; transform-origin: 50% 100%; }
 .sb-blick { animation: sb-blick var(--dauer) linear both; }
@@ -2320,7 +2320,7 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 .sb-arm { transform-origin: var(--schulter-x) var(--schulter-y);
   animation: sb-arm-jubel var(--huepf) ease-in-out calc(var(--dauer) * .08) var(--huepfer) alternate,
   sb-arm-kratzen calc(var(--dauer) * .2) ease-in-out calc(var(--dauer) * .72) 1 forwards; }
-.sb-taube { position: absolute; left: 70%; bottom: 52%; z-index: 2; width: var(--taube-breite);
+.sb-taube { position: absolute; left: 66%; bottom: 72%; /* auf dem Korb hinten rechts */ z-index: 2; width: var(--taube-breite);
   animation: sb-taube-flug var(--dauer) ease-in-out both; }
 .sb-taube-fliegt { display: block; animation: sb-taube-fliegt var(--dauer) linear both; }
 .sb-taube-sitzt { position: absolute; inset: 0; transform-origin: 30% 90%; animation: sb-taube-sitzt var(--dauer) linear both; }
@@ -2347,7 +2347,7 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
   62.4% { transform: translate(calc(-50% + var(--rx) * -0.707), calc(var(--ry) * 0.707)); z-index: 3; }
   66% { transform: translate(calc(-50% + var(--rx) * -0.0), calc(var(--ry) * 1.0)); z-index: 3; }
   66.01% { z-index: 1; }
-  71%, 100% { transform: translate(-50%, calc(var(--ry) * -1.45)); z-index: 1; } /* zum Zählen hinter die Körbe: schaut über sie (Brunnen links bei 440 px) */
+  71%, 100% { transform: translate(-50%, calc(var(--ry) * -1.05)); z-index: 1; } /* zum Zählen hinter die Körbe: schaut über sie (Brunnen links bei 440 px) */
 }
 @keyframes sb-blick {
   0% { transform: scaleX(1); }
