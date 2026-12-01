@@ -6,8 +6,13 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.22.0
-- noch keine
+## Wünsche für 0.22.0 (gebaut auf Zweig v0.22.0, version.json 0.22.0-1, noch nicht live)
+- Marktplatz: Brunnen und grüner Stand nicht auf der Straße, keine Überlappung (gebaut).
+- Neuigkeiten: „Aktuelle Version: …“ (gebaut).
+- Ladezeit Kartenübersicht: Vorladen mit Vorrang, nicht verkleinert (gebaut).
+- Neue Karte groß in der Mitte, Tippen = weiter (gebaut).
+- Skalierbare Architektur + Event-Schalter + Mindmap im Drive (gebaut).
+- Ministry-Look ab Lv. 10 + Fortschrittsbalken „Neuer Look und Rahmen“ (gebaut) – **offen:** Ministries gehen nur bis Lv. 9, Rückfrage an Lukas (Lv. 10 ergänzen / Look ab 9 / so lassen).
 
 ## Aus 0.21.0 offen / auf dem Gerät prüfen
 - E-Mail-Login: Supabase-Dashboard „manna“ → E-Mail-Vorlagen „Magic Link“/„Confirm signup“ um `{{ .Token }}` ergänzen, eigenes SMTP einrichten (sonst kommen keine Codes an). Name + Passwort läuft ohne.

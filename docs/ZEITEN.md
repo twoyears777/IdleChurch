@@ -10,10 +10,12 @@ Vor jeder Prognose lesen. Nach jedem Update eine Zeile ergänzen und die Faustre
 
 - Login/Server-Pakete (Supabase, Migration + RPC-Tests) ca. 15 min, neue Charaktere + Spielwelt-Umbau ca. 15 min (0.21.0).
 - Canva 0.21.0: 7 Generierungen (14 Bilder) inkl. Export, Schneiden, Drive, Übersicht-Sheet ca. 15 min, parallel zum Code.
-- Daraus für die erste Prognose: Start + max(längstes Code-Paket, Anzahl Canva-Bilder × 1,7 min) + 15 min (Pakete nacheinander anstoßen, Prüfen, Abschluss).
+- Canva 0.22.0: 7 Generierungen (13 Gebäude + Balken) inkl. Referenzen, Export, Schneiden, Drive ca. 12 min, parallel zum Code; 5 Code-Pakete gleichzeitig ca. 4–8 min.
+- Daraus für die erste Prognose: Start + max(längstes Code-Paket, Anzahl Canva-Bilder × 1,7 min) + 10 min (Pakete nacheinander anstoßen, Prüfen, Abschluss). Ab 0.22.0: Canva ≈ 1 min pro Bild (Bogen mit 2 Motiven ≈ 2 min).
 
 ## Protokoll
 | Version | Inhalt | Start | Prognose (erste) | Code fertig | Canva | Fertig gebaut | Abweichung |
 |---|---|---|---|---|---|---|---|
 | 0.20.0-1 | 15 Aufträge + 5 Charaktere, 4 Code-Pakete (A 2 min, C 6 min, B 11 min, D 15 min), 11 Canva-Bilder | 08:16 | 12:30 | ca. 08:48 | 08:36–08:52 (11 Bilder) | 08:55 | Prognose 3,5 h zu hoch (echt ca. 40 min) |
 | 0.21.0-1 | 8 Aufträge + 2 Charaktere, 4 Code-Pakete (D 1,5 min, A 3 min, C 14 min, B 15 min), 14 Canva-Bilder aus 7 Generierungen | 09:41 | 10:25 | ca. 09:57 | 09:44–09:55 | 10:02 | Prognose 23 min zu hoch (echt 21 min) – Formel passt, Puffer kleiner ansetzen |
+| 0.22.0-1 | 6 Aufträge, 5 Code-Pakete parallel (C 4 min, A 5 min, D 6,5 min, E 7 min, B 7,5 min), 14 Canva-Bilder aus 7 Generierungen | 10:44 | 11:20 | ca. 10:52 | 10:46–10:54 | 10:54 | Prognose 26 min zu hoch (echt 10 min) – Canva schneller als 1,7 min/Bild |
