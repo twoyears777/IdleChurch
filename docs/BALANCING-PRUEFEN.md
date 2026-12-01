@@ -10,3 +10,6 @@ Offene Zeilen durchgehen, mit `npm run sim` / `npm run sim:prestige` prüfen, Er
 
 | Datum | Version/Zweig | Datei → Wert | alt → neu | Grund | Status | Prüfung |
 |---|---|---|---|---|---|---|
+| 01.12.2026 | 0.22.0 / v0.22.0 | `js/inhalte/ministries/*.js` → `karte.level` (alle 13) | bis Lv. 9 → bis Lv. 30: Lv. 10/20/30 Ertrag ×3, sonst abwechselnd Ertrag ×1,5 / Geschwindigkeit ×1,25 | Wunsch Lukas „Ministries bis Level 30“; Werte Vorschlag Claude (Sim: 40 Prestiges viel 23 → 26 Tage, wenig 74 → 85 Tage) | offen | |
+| 01.12.2026 | 0.22.0 / v0.22.0 | `js/inhalte/regeln.js` → `kartenFuerLevel` | 9 Einträge → 29 (Lv. 11–30: 60, 70, 80, 90, 100, 115, 130, 145, 160, 175, 200, 225, 250, 275, 300, 330, 360, 390, 420, 450) | gehört zu Lv. 30; Vorschlag Claude | offen | |
+| 01.12.2026 | 0.22.0 / v0.22.0 | `js/inhalte/regeln.js` → `ministryLook` | neu: `[{ ab: 10, datei: 'gebaeude-10' }]` | Ministry-Look (Wunsch Lukas), nur Optik | offen | |
