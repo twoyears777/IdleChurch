@@ -13,6 +13,7 @@
 - **Karten-Shop (ab 0.25.0):** im Shop 3 Karten ab Selten für Segen (Selten 30, Sehr Selten 150, Ultra Selten 300; Lukas). Je Feld Seltenheit per Chance 75/20/5 %, Stückzahl 3–5/1–3/1–2 (Vorschlag Claude); ein Kauf = 1 Karte, ausverkauft bleibt leer; neues Angebot um 0/4/8/12/16/20 Uhr. Event-Quests (ab 0.25.0) wie im Hauptspiel: Stufen, Sterne, Schlitten, Geschenke öffnen (Kalender). Nutzungsdaten (ab 0.25.0): Schalter „Nutzungsdaten teilen“, anonym, standardmäßig an.
 - **Seltenheiten (Planung):** Gewöhnlich, Selten, Sehr Selten, Ultra Selten (ab 0.20.0, Elia, Lava-Karte), Episch, Legendär, Rainbow.
 - **Bibel-Karren:** 1 h nach dem Einsammeln neben einem zufälligen Ministry, 5 Segen (ab 0.20.0).
+- **Pfarrer (ab 0.29.0):** läuft alle 5 min die ganze Straße hinunter; Antippen = 10 Segen, danach kommt er 10 min nicht. Daneben laufen Passanten (nur Deko, 8 Arten, bis 4 gleichzeitig).
 - **Tempo-Knopf ×3** (ab 0.20.0, vorher ×2): 1 min dreimal so schnell, Timer über der Uhr, 5 min Abklingzeit, Echtzeit, bleibt bei Prestige.
 - **Quests:** 3 gleichzeitig oben, je eigene Holztruhe (3 Karten, 2–4 Segen, Spenden), nie dieselbe Art doppelt, bei Prestige neu gezogen. Arten: Ministries ausbauen, Charakter-/Ministry-Karten verbessern, Segen/Spenden sammeln, Truhen öffnen, Karren leeren.
 - **Kartenübersicht:** nur Karten im Besitz (Zähler frei/gesamt), sortierbar (Level/Seltenheit/Nummer), klappbar, Filter „Verbesserbar“/„Aktuell live“.

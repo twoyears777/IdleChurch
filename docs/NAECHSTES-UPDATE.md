@@ -1,17 +1,21 @@
-# Idle Church – Nächstes Update: 0.29.0
+# Idle Church – Nächstes Update: 0.30.0
 
-Live: 0.28.0 (01.12.2026, 22:47, `main` 772a31d, version.json `0.28.0-2`; Leben zwischen den Ministries – Release-Plan `1ozRiUPPswYFGDHdA4MAbaphUCMiw4Sc1a4fr1Mv65vI`). Davor 0.27.0 (22:24, Designupdate Teil 1) und Hotfix 0.27.1 (22:30, Brot-Szene ohne AUTO). 0.29.0 von `main` aus bauen, Zweig `v0.29.0`, version.json dann `0.29.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.29.0“: `1SOzlk9XfQy9BP93pzppxwB68DnK6JMKWD7zB0uIy6Bg`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.29.0 (01.12.2026, 22:59, `main` 070335b, version.json `0.29.0-1`; Passanten und Pfarrer – Release-Plan `1SOzlk9XfQy9BP93pzppxwB68DnK6JMKWD7zB0uIy6Bg`). Davor 0.28.0 (22:47, Leben zwischen den Ministries). 0.30.0 von `main` aus bauen, Zweig `v0.30.0`, version.json dann `0.30.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.30.0“: (wird angelegt). Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.29.0
-- **Passanten + Pfarrer** (Lukas, 01.12.2026, gebaut 0.29.0-1): Passanten laufen vom obersten Kartenrand bis ganz unten, 5 neue Passanten (Gitarre, Kinderwagen, Ballons, Hausmeister, Rollator; Vorschläge Claude) + Pfarrer. Pfarrer alle 5 min, Antippen = 10 Segen, danach 10 min Pause. Canva Export-Design Seiten 85–87. Nur in Chromium geprüft.
-- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
-- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0/0.28.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
+## Wünsche für 0.30.0
+- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0/0.29.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
+- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.29.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
+
+## Aus 0.29.0 (live 01.12.2026 22:59) offen / auf dem Gerät prüfen
+- Passanten über die ganze Straße (bis 4 gleichzeitig), 5 neue Passanten + Pfarrer (Canva Export-Design Seiten 85–87). Pfarrer läuft in eigener Ebene vor den Gebäuden (sonst nicht antippbar). Nur in Chromium geprüft: auf dem iPhone Antippen, Größe der Tippfläche, Akku/Ruckeln bei 4–5 Figuren prüfen.
+- Balancing-Chat: Zeile 0.29.0 in `docs/BALANCING-PRUEFEN.md` (Pfarrer 10 Segen / 5 min / 10 min Pause) – Status offen.
+- Neuigkeiten 0.29.0 und die neuen Passanten-Motive sind Vorschläge von Claude – Lukas kann sie anpassen.
 
 ## Aus 0.27.0/0.27.1/0.28.0 (live 01.12.2026) offen / auf dem Gerät prüfen
 - Brot-Szene (nach ≥ 30 min weg, auf dem Wiesenstreifen unter dem Markt), Passanten (alle 25–45 s), Marktplatz quadratisch + neue Plätze, Straße unten als Serpentine, Weihnachts-Bereich neu, Deko zwischen den Ministries mit Animationen (Rauch, Taube, Gießen, Drachen) – alles nur im Browser (Chromium) geprüft, nicht in Safari/WebKit (hier nicht installiert).
