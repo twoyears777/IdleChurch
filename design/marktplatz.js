@@ -27,6 +27,10 @@ export const MARKTPLATZ = {
     { id: 'ester', x: 0.76, y: 0.80 },      // rechts neben dem Käfig (ab 0.22.0)
     { id: 'eva', x: 0.16, y: 0.93 },        // neben dem Apfelbaum (links vorne)
     { id: 'stephanus', x: 0.60, y: 0.92 },  // im Käfig vorne, rechts vom Brunnen (ab 0.22.0)
+    // ab 0.24.0 (Weihnachts-Event, Vorschlag Claude): Josef neben Maria, Gabriel (mit Uhr) hinten rechts, Hirte links
+    { id: 'josef', x: 0.50, y: 0.97 },
+    { id: 'gabriel', x: 0.93, y: 0.62 },
+    { id: 'hirte', x: 0.25, y: 0.66 },
     // Reserve für neue Charaktere
     { x: 0.72, y: 0.92 },
     { x: 0.33, y: 0.97 },
@@ -49,7 +53,9 @@ export const MARKTPLATZ = {
   // Deko (Bild nimmt die Breite in px; x/y = Mitte unten). Bilder: apfelbaum 384 × 450, fahne 307 × 540, kaefig 414 × 420.
   apfelbaum: { x: 0.05, y: 0.82, breite: 88 },
   fahne: { x: 0.40, y: 0.23, breite: 34, mastAnteil: 0.17 }, // hinten zwischen rotem und gelbem Stand (ab 0.22.0 links vom Weg); mastAnteil = Mast links im Bild
-  kaefig: { breite: 1.5, hoehe: 1.2 },   // Käfig vor Stephanus, in Figur-Breiten/-Höhen
+  kaefig: { breite: 1.5, hoehe: 1.2 },
+  // ab 0.24.0 (Wunsch Lukas, dauerhaft): Weihnachtsbaum hinten zwischen Weg und grünem Stand. Bild assets/deko/weihnachtsbaum.webp
+  weihnachtsbaum: { x: 0.70, y: 0.30, breite: 62 },   // Käfig vor Stephanus, in Figur-Breiten/-Höhen
   brunnen: { x: 0.335, y: 0.685 },      // Mitte der Wasserfläche im Bild: dort glitzert das Wasser
   fontaene: { x: 0.335, y: 0.528 },     // Spitze der Fontäne: dort springen Tropfen
   funkeln: 5,                            // Glitzer-Punkte am Brunnen
@@ -100,6 +106,16 @@ const BRUNNEN_ERSATZ = `<svg viewBox="140 120 120 80" aria-hidden="true">
   <rect x="193" y="128" width="14" height="34" rx="4" fill="#cfc8b8" ${STRICH}/>
 </svg>`;
 
+// Weihnachtsbaum ohne Bild (ab 0.24.0): Tanne mit Kugeln und Stern
+export const WEIHNACHTSBAUM_ERSATZ = `<svg viewBox="0 0 100 130" aria-hidden="true">
+  <rect x="43" y="108" width="14" height="18" fill="#9a6a3e" ${STRICH}/>
+  <path d="M50 14 L82 56 L66 56 L90 86 L70 86 L96 112 L4 112 L30 86 L10 86 L34 56 L18 56 Z" fill="#3f7d4e" ${STRICH}/>
+  <circle cx="40" cy="70" r="4.5" fill="#d9542f" ${STRICH} stroke-width="1.5"/><circle cx="62" cy="78" r="4.5" fill="#f2c14e" ${STRICH} stroke-width="1.5"/>
+  <circle cx="30" cy="100" r="4.5" fill="#9fc6e0" ${STRICH} stroke-width="1.5"/><circle cx="70" cy="102" r="4.5" fill="#d9542f" ${STRICH} stroke-width="1.5"/>
+  <circle cx="52" cy="48" r="4" fill="#9fc6e0" ${STRICH} stroke-width="1.5"/>
+  <path d="M50 2 L54 11 L63 12 L56 18 L58 27 L50 22 L42 27 L44 18 L37 12 L46 11 Z" fill="#f2c14e" ${STRICH} stroke-width="2"/>
+</svg>`;
+
 export const MARKT_BILD = {
   standRot: bild(ASSETS.markt.standRot, STAND_ERSATZ('#c96f73')),
   standGruen: bild(ASSETS.markt.standGruen, STAND_ERSATZ('#8fb87a')),
@@ -108,6 +124,7 @@ export const MARKT_BILD = {
   fahne: bild(ASSETS.marktDeko.fahne, FAHNE_ERSATZ, 'fahne-bild'),
   apfelbaum: bild(ASSETS.marktDeko.apfelbaum, APFELBAUM_ERSATZ),
   kaefig: bild(ASSETS.marktDeko.kaefig, KAEFIG_ERSATZ),
+  weihnachtsbaum: bild(ASSETS.marktDeko.weihnachtsbaum, WEIHNACHTSBAUM_ERSATZ), // ab 0.24.0
 };
 
 // Wimpelkette als SVG über die ganze Marktplatz-Fläche (Koordinaten in px). Jeder Wimpel hängt an der Leine

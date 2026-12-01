@@ -169,7 +169,7 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
   const jetzt = Date.now();
   const r = nachholen(z, A(z), jetzt - 24 * 3600e3, jetzt);
   assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
-  assert.equal(r.verdient, Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag);
+  assert.equal(r.verdient, Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag * REGELN.offlineAnteil); // ab 0.24.0: 50 %
 });
 
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {

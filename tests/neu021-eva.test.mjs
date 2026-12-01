@@ -132,7 +132,7 @@ test('Marktplatz: genug feste Plätze für alle Charaktere ohne Ministry (+ Rese
 
 test('Marktplatz: Uhren (David, Daniel, Timotheus, Abraham, Eva) überlappen sich nicht', () => {
   // Uhr ≈ 66 × 20 px (z. B. „10:39 h“), mittig über dem Kopf (Füße − ca. 90 px), Figur 64 px hoch; geprüft für 320–440 px Weltbreite
-  const mitUhr = ['david', 'daniel', 'timotheus', 'abraham', 'eva'];
+  const mitUhr = ['david', 'daniel', 'timotheus', 'abraham', 'eva', 'gabriel']; // Gabriel ab 0.24.0
   for (const breite of [320, 390, 440]) {
     const hoehe = breite * MARKTPLATZ.seitenverhaeltnis;
     const uhren = mitUhr.map((id) => {

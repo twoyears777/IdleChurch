@@ -253,7 +253,11 @@ export function weltBauen(container, welt, ministries, aktionen) {
   const fontaene = el('span', 'fontaene', '<i class="tropfen" style="--nr:0"></i><i class="tropfen" style="--nr:1"></i><i class="tropfen" style="--nr:2"></i>');
   hinstellen(fontaene, MP.fontaene);
   fontaene.style.zIndex = brunnenEbene;
-  bereich.append(baum, fahne, glitzer, fontaene);
+  // ab 0.24.0 (Wunsch Lukas): Weihnachtsbaum, dauerhaft (Event-Charaktere stehen auf dem Marktplatz)
+  const tanne = el('span', 'markt-deko weihnachtsbaum', MARKT_BILD.weihnachtsbaum);
+  tanne.style.width = MP.weihnachtsbaum.breite + 'px';
+  hinstellen(tanne, MP.weihnachtsbaum);
+  bereich.append(baum, fahne, tanne, glitzer, fontaene);
   // Plätze verteilen: erst die festen (id), dann neue Charaktere auf die freien Plätze, in Listen-Reihenfolge (stabil)
   const imBereich = BESONDERE.filter((c) => !c.stehtBei);
   const frei = MP.plaetze.filter((p) => !p.id || !imBereich.some((c) => c.id === p.id));

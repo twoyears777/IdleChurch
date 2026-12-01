@@ -192,6 +192,9 @@ export const TEXTE = {
     kartenWoherUltraSelten: (name) => `Karten von ${name} gibt es nur mit viel Glück aus der Silbertruhe oder beim Prestige`, // ab 0.20.0 (Vorschlag Claude)
     einTempo: (name, x) => `Geschwindigkeit ${name} ×${x}`, // ab 0.20.0, Adam/Jona/Gideon/Elia
     alleTempo: (x) => `Geschwindigkeit aller Ministries ×${x}`, // ab 0.20.0, Ester
+    // ab 0.24.0 (Weihnachts-Event) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+    verstaerkt: (name, x) => `${name} +${x}`,
+    offline: (x) => `Offline-Belohnung ×${x}`,
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
     ohne: (name, x) => `Spenden aller Ministries ×${x} ohne ${name}`, // ab 0.21.0, Stephanus
     einMinistry: (name, x) => `Spenden ${name} ×${x}`, // ab 0.15.0, Lazarus
@@ -235,6 +238,15 @@ export const TEXTE = {
     // Bonus auf die Geschwindigkeit (ab 0.20.0, Adam, Jona, Gideon, Elia; Ester auf alle Ministries)
     tempoWirkungFuer: (name) => `Geschwindigkeit ${name}`,
     alleTempoWirkung: 'Geschwindigkeit aller Ministries',
+    // ab 0.24.0 (Josef, Hirte) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+    verstaerktWirkung: (name) => `Bonus von ${name}`,
+    verstaerktBringer: (name) => `Verstärkt ${name}`,
+    verstaerktFehlt: (name) => `Wirkt, sobald du ${name} hast.`,
+    plus: (x) => `+${x}`,
+    offlineWirkung: 'Offline-Belohnung',
+    offlineAnteil: 'Offline gibt es',
+    offlineBringer: 'Offline-Belohnung',
+    prozent: (x) => `${x} %`,
     // Eva (ab 0.21.0): Tempo zum Antippen (Vorschlag Claude)
     evaBringer: 'Tempo zum Antippen',
     evaDauer: 'Dauer',
@@ -488,6 +500,8 @@ export const TEXTE = {
       bronze: { name: 'Bronzetruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, öfter seltene und mit Glück eine sehr seltene Karte` },
       // Silbertruhe (ab 0.15.0, ab 0.20.0 neu mit Ultra Selten)
       silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, viele seltene, öfter sehr seltene und mit viel Glück eine ultra seltene Karte` },
+      // ab 0.24.0 (Weihnachts-Event, nur während des Events) – PLATZHALTER Vorschlag Claude, Lukas formuliert
+      weihnachten: { name: 'Weihnachts-Truhe', inhalt: (karten) => `${karten} Karten wie in der Silbertruhe, dazu viele Karten von Josef, Hirte und Engel Gabriel` },
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
     // Kollekten-Korb (ab 0.8.0-2)

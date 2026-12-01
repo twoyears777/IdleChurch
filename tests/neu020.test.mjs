@@ -101,7 +101,7 @@ test('Neue Charaktere: Seltenheit, Platz, Kartennummern 016–020', () => {
     assert.equal(ALLE_CHARAKTERE.indexOf(c) + 1, 16 + i, id);
     assert.ok(TEXTE.charakter && c.name, id);
   });
-  assert.equal(ALLE_CHARAKTERE.length, 22); // ab 0.21.0 mit Eva und Stephanus (021–022)
+  assert.equal(ALLE_CHARAKTERE.length, 25); // ab 0.21.0 mit Eva und Stephanus (021–022), ab 0.24.0 Josef/Hirte/Gabriel (023–025)
   // nur sichtbar, wenn ihr Ministry im Durchlauf ist (Ester steht immer im Charakter-Bereich)
   assert.equal(charakterAufFeld(charakterFuer('elia'), ['pfadfinder']), true);
   assert.equal(charakterAufFeld(charakterFuer('elia'), ['bibel']), false);

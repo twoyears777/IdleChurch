@@ -80,6 +80,8 @@ export const REGELN = {
 
   // Offline-Einnahmen (nur automatisierte Ministries) höchstens so viele Stunden.
   offlineMaxStunden: 8,
+  // ab 0.24.0 (Wunsch Lukas): Offline gibt es nur noch diesen Anteil des Ertrags; der Hirte (Event-Charakter) erhöht ihn.
+  offlineAnteil: 0.5,
   // Meldung "Willkommen zurück" erst, wenn man mindestens so viele Sekunden weg war.
   // Kürzer weg: keine Meldung, die Spenden kommen trotzdem dazu.
   offlineMeldungAbSekunden: 60,

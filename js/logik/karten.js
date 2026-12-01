@@ -6,6 +6,7 @@ import { REGELN } from '../inhalte/regeln.js';
 import { naechsterFortschritt } from './formeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
+import { imTopf } from './events.js';
 
 // art: 'ministry' (Eintrag in dauerhaft.karten) oder 'charakter' (Eintrag in dauerhaft.mitarbeiter)
 function eintrag(zustand, art, id) {
@@ -63,7 +64,8 @@ export function mitKartenAufsteigen(zustand, art, id) {
 export function sammelbareKarten(zustand) {
   const liste = [];
   for (const m of MINISTRIES) if (zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
-  for (const ma of GEWOEHNLICHE_CHARAKTERE) if (zustand.dauerhaft.mitarbeiter[ma.id]) liste.push({ art: 'charakter', id: ma.id });
+  // ab 0.24.0: Event-Charaktere (Hirte) nur, solange ihr Event läuft (imTopf)
+  for (const ma of GEWOEHNLICHE_CHARAKTERE) if (zustand.dauerhaft.mitarbeiter[ma.id] && imTopf(ma)) liste.push({ art: 'charakter', id: ma.id });
   return liste;
 }
 
@@ -73,7 +75,7 @@ function gesperrt(x) { return (x.seltenheit || 'gewoehnlich') === 'gewoehnlich';
 export function nochZiehbareKarten(zustand) {
   const liste = [];
   for (const m of MINISTRIES) if (m.start === false && gesperrt(m) && zustand.dauerhaft.karten[m.id]?.frei !== true) liste.push({ art: 'ministry', id: m.id });
-  for (const ma of GEWOEHNLICHE_CHARAKTERE) if (gesperrt(ma) && !zustand.dauerhaft.mitarbeiter[ma.id]) liste.push({ art: 'charakter', id: ma.id });
+  for (const ma of GEWOEHNLICHE_CHARAKTERE) if (gesperrt(ma) && !zustand.dauerhaft.mitarbeiter[ma.id] && imTopf(ma)) liste.push({ art: 'charakter', id: ma.id });
   return liste;
 }
 
@@ -91,7 +93,7 @@ export function zufallsKarten(zustand, n, zufall = Math.random) {
 // Ab 0.16.0: alle Karten einer Seltenheit – besondere Charaktere und seltene Ministries (Pfadfinder …)
 function karteDerStufe(stufe) {
   return [
-    ...BESONDERE.filter((b) => b.seltenheit === stufe).map((b) => ({ art: 'charakter', id: b.id })),
+    ...BESONDERE.filter((b) => b.seltenheit === stufe && imTopf(b)).map((b) => ({ art: 'charakter', id: b.id })), // ab 0.24.0 Event-Charaktere nur im Event
     ...MINISTRIES.filter((m) => m.seltenheit === stufe).map((m) => ({ art: 'ministry', id: m.id })),
   ];
 }
@@ -135,7 +137,7 @@ export function gewoehnlicheKarten() {
   const gewoehnlich = (x) => (x.seltenheit || 'gewoehnlich') === 'gewoehnlich';
   return [
     ...MINISTRIES.filter(gewoehnlich).map((m) => ({ art: 'ministry', id: m.id })),
-    ...GEWOEHNLICHE_CHARAKTERE.map((ma) => ({ art: 'charakter', id: ma.id })),
+    ...GEWOEHNLICHE_CHARAKTERE.filter((ma) => imTopf(ma)).map((ma) => ({ art: 'charakter', id: ma.id })),
   ];
 }
 

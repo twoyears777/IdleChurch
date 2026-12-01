@@ -124,6 +124,7 @@ export const ASSETS = eventUmleiten({
     fahne: 'assets/deko/fahne.webp',         // Fahne an Mast (Mast links), weht per CSS
     apfelbaum: 'assets/deko/apfelbaum.webp', // Apfelbaum am Rand, Eva steht daneben
     kaefig: 'assets/deko/kaefig.webp',       // Käfig mit Gitterstäben (dazwischen transparent), steht vor Stephanus
+    weihnachtsbaum: 'assets/deko/weihnachtsbaum.webp', // ab 0.24.0 (Wunsch Lukas, dauerhaft): Weihnachtsbaum, Cartoon
   },
   // Erfolge: ein Symbol pro Erfolg (id aus js/inhalte/erfolge.js) und eine Medaille pro Rang
   // (holz, bronze, silber, gold, holo – siehe MEDAILLEN in design/aussehen.js)
@@ -135,7 +136,7 @@ export const ASSETS = eventUmleiten({
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
   // Vorläufige Truhenbilder (id → Bild einer anderen Truhe), solange die eigene Datei fehlt. Seit 0.20.0 leer (bronze.webp da).
-  truhenVorlaeufig: {},
+  truhenVorlaeufig: { weihnachten: 'silber' }, // ab 0.24.0: Weihnachts-Truhe nimmt das Silber-Bild, bis das eigene da ist
   // Quest-Symbole (ab 0.19.0, Canva, Menü-Icon-Stil): assets/ui/quest-<art>.webp, art aus js/inhalte/quests.js.
   // Segen und Spenden nutzen ihre normalen Symbole (design/aussehen.js → QUEST_SYMBOLE).
   quest: (art) => `assets/ui/quest-${art}.webp`,

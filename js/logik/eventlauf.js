@@ -1,0 +1,226 @@
+// LOGIK: Event-Lauf (ab 0.24.0, Wunsch Lukas): ein eigener Lauf parallel zum normalen Spiel, Nachbau der Spielmechanik.
+// Eigener Spielstand (localStorage idlechurch_event_<id>), Währung des Events (Weihnachten: Sterne) liegt in lauf.spenden,
+// damit Bauen, Stufen, MAX, AUTO, Boni und Nachholen aus js/logik/spiel.js unverändert laufen. Kein Prestige, keine Karten,
+// keine Charaktere (dauerhaft.mitarbeiter bleibt leer, alle Event-Karten auf Lv. 1).
+// Dazu: Schlitten (Nachbau Bibel-Karren), 3 Quests mit Geschenk-Truhe, Adventskalender, gesammelte Sterne für die Rangliste.
+// Belohnungen fürs normale Spiel (Segen, Event-Charakter-Karten aus dem Kalender) warten in event.fuersSpiel,
+// bis das normale Spiel sie abholt (eventGeschenkeUebernehmen). Kein HTML, keine Texte, keine Farben.
+import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
+import { neuerLauf, neuDauerhaft } from './speicher.js';
+import { ertragGesamtProSekunde } from './spiel.js';
+import { schoeneZahl } from './quests.js';
+import { kartenGeben } from './karten.js';
+import { aktiveMinistries } from './plaetze.js';
+import { zeitMs, eventLaeuft } from './events.js';
+
+export const SPEICHER_PRAEFIX = 'idlechurch_event_';
+const VERSION = 1;
+
+// Ministries des Events: Karte (Werte Lv. 1) vom Vorbild-Ministry (bildVon), eigene id. Namen stehen in texte.js.
+export function eventMinistries(event, namen = {}) {
+  return event.ministries.map((e) => {
+    const vorbild = MINISTRIES.find((m) => m.id === e.bildVon) || MINISTRIES[0];
+    return { ...vorbild, id: e.id, name: namen[e.id] || e.id, bildVon: e.bildVon, start: true, seltenheit: 'gewoehnlich',
+      startDauerFaktor: undefined, startSpendenFaktor: undefined };
+  });
+}
+
+export function neuerEventStand(event, ministries, jetzt = Date.now()) {
+  const lauf = neuerLauf(ministries, ministries.map((m) => m.id));
+  lauf.kosten = ministries.map(() => 1);
+  lauf.autoSchwierigkeit = ministries.map(() => 'leicht'); // AUTO zum festen Platzpreis (Vorschlag Claude)
+  const dauerhaft = neuDauerhaft(ministries);
+  for (const m of ministries) dauerhaft.karten[m.id].frei = true;
+  return {
+    lauf, dauerhaft, zuletzt: jetzt,
+    event: { id: event.id, version: VERSION, gesammelt: 0, schlittenZuletzt: 0, schlittenOrt: 0.5, kalender: [], questNr: 0,
+      fuersSpiel: { segen: 0, karten: [] }, gemeldet: 0 },
+  };
+}
+
+const zahl = (w) => (typeof w === 'number' && Number.isFinite(w) && w >= 0 ? w : 0);
+
+// Kaputte oder fehlende Werte reparieren (alter/fremder Stand → neuer Stand)
+export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) {
+  if (!stand || typeof stand !== 'object' || stand.event?.id !== event.id || !stand.lauf || !stand.dauerhaft) return neuerEventStand(event, ministries, jetzt);
+  const neu = neuerEventStand(event, ministries, jetzt);
+  const l = stand.lauf;
+  l.spenden = zahl(l.spenden);
+  l.plaetze = neu.lauf.plaetze;
+  l.kosten = neu.lauf.kosten;
+  l.autoSchwierigkeit = neu.lauf.autoSchwierigkeit;
+  l.ministries = l.ministries && typeof l.ministries === 'object' ? l.ministries : {};
+  for (const id of l.plaetze) {
+    const m = l.ministries[id];
+    if (!m || typeof m !== 'object') { l.ministries[id] = neu.lauf.ministries[id]; continue; }
+    m.stufe = Math.floor(zahl(m.stufe)); m.fortschritt = zahl(m.fortschritt); m.automatisch = m.automatisch === true;
+  }
+  stand.dauerhaft = { ...neu.dauerhaft, segen: 0, tempoStart: zahl(stand.dauerhaft.tempoStart), zaehler: { boni: 0 } };
+  const e = stand.event;
+  e.gesammelt = zahl(e.gesammelt);
+  e.schlittenZuletzt = zahl(e.schlittenZuletzt);
+  e.schlittenOrt = Math.min(1, zahl(e.schlittenOrt));
+  e.kalender = Array.isArray(e.kalender) ? [...new Set(e.kalender.filter((n) => Number.isInteger(n) && n >= 1 && n <= event.kalender.tuerchen.length))] : [];
+  e.questNr = Math.floor(zahl(e.questNr));
+  e.gemeldet = zahl(e.gemeldet);
+  const f = e.fuersSpiel || {};
+  e.fuersSpiel = { segen: zahl(f.segen), karten: Array.isArray(f.karten) ? f.karten.filter((id) => event.charaktere.includes(id)) : [] };
+  stand.zuletzt = zahl(stand.zuletzt) || jetzt;
+  return stand;
+}
+
+// ---------- Speichern (eigener Schlüssel, unabhängig vom normalen Spielstand) ----------
+export function eventLaden(event, ministries, speicher = globalThis.localStorage, jetzt = Date.now()) {
+  let stand = null;
+  try { stand = JSON.parse(speicher?.getItem(SPEICHER_PRAEFIX + event.id) || 'null'); } catch { stand = null; }
+  return eventStandPruefen(stand, event, ministries, jetzt);
+}
+export function eventSpeichern(event, stand, speicher = globalThis.localStorage, jetzt = Date.now()) {
+  stand.zuletzt = jetzt;
+  try { speicher?.setItem(SPEICHER_PRAEFIX + event.id, JSON.stringify(stand)); } catch { /* voll/gesperrt */ }
+}
+// Nach dem Event: Stand löschen (übrige Sterne verfallen, Lukas). Offene Geschenke fürs Spiel vorher übernehmen.
+export function eventLoeschen(id, speicher = globalThis.localStorage) {
+  try { speicher?.removeItem(SPEICHER_PRAEFIX + id); } catch { /* egal */ }
+}
+
+// ---------- Gesammelte Sterne (Rangliste) ----------
+// Jeder Zuwachs der Währung zählt (Ertrag, Einsammeln, Nachholen, Schlitten, Truhen, Kalender), Ausgaben nicht.
+export function sterneGutschreiben(stand, betrag) {
+  if (!(betrag > 0)) return 0;
+  const neu = stand.lauf.spenden + betrag;
+  stand.lauf.spenden = Number.isFinite(neu) ? neu : Number.MAX_VALUE;
+  return sterneGezaehlt(stand, betrag);
+}
+// Nur zählen (die Gutschrift hat spiel.js schon gemacht)
+export function sterneGezaehlt(stand, betrag) {
+  if (!(betrag > 0)) return 0;
+  const neu = stand.event.gesammelt + betrag;
+  stand.event.gesammelt = Number.isFinite(neu) ? neu : Number.MAX_VALUE;
+  return betrag;
+}
+
+// ministries = Event-Ministries (ohne Platz-Werte); gerechnet wird mit den Ministries auf ihren Plätzen
+function ertragProSek(stand, ministries) {
+  const w = ertragGesamtProSekunde(stand, aktiveMinistries(stand, ministries));
+  return Number.isFinite(w) ? w : 0;
+}
+// Betrag „x Minuten des Event-Ertrags, mindestens min“
+export function minutenBetrag(stand, ministries, minuten, min = 0) {
+  return Math.max(min, ertragProSek(stand, ministries) * minuten * 60);
+}
+
+// ---------- Geschenke-Schlitten (Nachbau Bibel-Karren) ----------
+export function schlittenRest(stand, event, jetzt) {
+  const zuletzt = stand.event.schlittenZuletzt || 0;
+  if (!zuletzt) return 0;
+  const abstand = event.schlitten.abstandSek;
+  return Math.min(Math.max(abstand - (jetzt - zuletzt) / 1000, 0), abstand);
+}
+export function schlittenDa(stand, event, jetzt) { return schlittenRest(stand, event, jetzt) === 0; }
+export function schlittenEinsammeln(stand, event, ministries, jetzt, zufall = Math.random) {
+  if (!schlittenDa(stand, event, jetzt)) return 0;
+  const sterne = minutenBetrag(stand, ministries, event.schlitten.sterneMinuten, event.schlitten.sterneMin);
+  stand.event.schlittenZuletzt = jetzt;
+  stand.event.schlittenOrt = zufall();
+  return sterneGutschreiben(stand, sterne);
+}
+
+// ---------- Quests (wie im Spiel: 3 gleichzeitig, im Wechsel, nie dieselbe Art doppelt) ----------
+// Zählen/Prüfen/Balken kommen unverändert aus js/logik/quests.js (questZaehlen, questPruefen, questFertig, questAnteil).
+function questVorlage(stand, event, belegt) {
+  const liste = event.quests;
+  let nr = stand.event.questNr % liste.length;
+  for (let i = 0; i < liste.length && belegt.includes(liste[nr].art); i++) nr = (nr + 1) % liste.length;
+  stand.event.questNr = (nr + 1) % liste.length;
+  return liste[nr];
+}
+export function eventQuestZiehen(stand, event, ministries, belegt = []) {
+  const v = questVorlage(stand, event, belegt);
+  const ziel = v.minuten ? schoeneZahl(Math.max(1, ertragProSek(stand, ministries)) * v.minuten * 60) : v.ziel;
+  return { art: v.art, ziel, stand: 0, basisSegen: 0, basisSpenden: stand.lauf.spenden };
+}
+export function eventQuestsSichern(stand, event, ministries) {
+  const arten = event.quests.map((q) => q.art);
+  const belegt = [];
+  let liste = (Array.isArray(stand.lauf.quests) ? stand.lauf.quests : [])
+    .filter((q) => q && arten.includes(q.art) && q.ziel > 0 && q.stand >= 0 && !belegt.includes(q.art) && belegt.push(q.art))
+    .slice(0, QUESTS_GLEICHZEITIG);
+  const neu = liste.length < QUESTS_GLEICHZEITIG;
+  while (liste.length < QUESTS_GLEICHZEITIG) liste.push(eventQuestZiehen(stand, event, ministries, liste.map((q) => q.art)));
+  stand.lauf.quests = liste;
+  return neu;
+}
+// Geschenk-Truhe öffnen: Sterne, danach die nächste Quest. Rückgabe { sterne } oder null
+export function eventQuestTruheOeffnen(stand, event, ministries, i) {
+  const q = stand.lauf.quests?.[i];
+  if (!q || q.stand < q.ziel) return null;
+  const sterne = sterneGutschreiben(stand, minutenBetrag(stand, ministries, event.questTruhe.sterneMinuten, event.questTruhe.sterneMin));
+  const liste = stand.lauf.quests;
+  liste[i] = eventQuestZiehen(stand, event, ministries, [...liste.filter((_, j) => j !== i).map((x) => x.art), q.art]);
+  return { sterne };
+}
+
+// ---------- Adventskalender ----------
+// Tag im Monat (Europe/Berlin) – 0, wenn nicht im Kalender-Monat. Gerätezeit (Annahme Claude).
+export function kalenderTag(event, jetzt = Date.now()) {
+  const teile = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' }).formatToParts(new Date(jetzt));
+  const tag = Number(teile.find((t) => t.type === 'day')?.value);
+  const monat = Number(teile.find((t) => t.type === 'month')?.value);
+  return monat === event.kalender.monat ? tag : 0;
+}
+// Zustand eines Türchens (n = 1–24): 'offen' (schon geöffnet), 'heute' (gratis), 'verpasst' (gegen Sterne), 'zu'
+export function tuerZustand(stand, event, n, jetzt = Date.now()) {
+  if (stand.event.kalender.includes(n)) return 'offen';
+  const tag = Math.min(kalenderTag(event, jetzt), event.kalender.tuerchen.length);
+  if (n === tag) return 'heute';
+  return n < tag ? 'verpasst' : 'zu';
+}
+export function nachholenPreis(stand, event, ministries) {
+  return minutenBetrag(stand, ministries, event.kalender.nachholenMinuten, event.kalender.nachholenMin);
+}
+// Inhalt eines Türchens als Beträge: { sterne, segen, karte }
+export function tuerInhalt(stand, event, ministries, n) {
+  const t = event.kalender.tuerchen[n - 1] || {};
+  return { sterne: t.sterne ? minutenBetrag(stand, ministries, t.sterne) : 0, segen: t.segen || 0, karte: t.karte || null };
+}
+// Öffnen: heute gratis, verpasst gegen Sterne. Sterne sofort, Segen/Karte warten aufs normale Spiel. Rückgabe Inhalt oder null
+export function tuerOeffnen(stand, event, ministries, n, jetzt = Date.now()) {
+  const z = tuerZustand(stand, event, n, jetzt);
+  if (z !== 'heute' && z !== 'verpasst') return null;
+  if (z === 'verpasst') {
+    const preis = nachholenPreis(stand, event, ministries);
+    if (stand.lauf.spenden < preis) return null;
+    stand.lauf.spenden -= preis;
+  }
+  const inhalt = tuerInhalt(stand, event, ministries, n);
+  stand.event.kalender.push(n);
+  if (inhalt.sterne) sterneGutschreiben(stand, inhalt.sterne);
+  if (inhalt.segen) stand.event.fuersSpiel.segen += inhalt.segen;
+  if (inhalt.karte) stand.event.fuersSpiel.karten.push(inhalt.karte);
+  return inhalt;
+}
+export function kalenderBereit(stand, event, jetzt = Date.now()) {
+  const tag = kalenderTag(event, jetzt);
+  return tag >= 1 && tag <= event.kalender.tuerchen.length && !stand.event.kalender.includes(tag);
+}
+
+// ---------- Übergabe ans normale Spiel ----------
+// Segen und Karten aus dem Kalender (event.fuersSpiel) ins normale Spiel übernehmen. Rückgabe { segen, karten } oder null.
+// Danach muss erst der Event-Stand (geleert), dann der normale Stand gespeichert werden.
+export function eventGeschenkeUebernehmen(haupt, stand) {
+  const f = stand?.event?.fuersSpiel;
+  if (!f || (!(f.segen > 0) && !f.karten?.length)) return null;
+  haupt.dauerhaft.segen += f.segen;
+  const karten = kartenGeben(haupt, f.karten.map((id) => ({ art: 'charakter', id })));
+  const r = { segen: f.segen, karten };
+  stand.event.fuersSpiel = { segen: 0, karten: [] };
+  return r;
+}
+
+// Ist der Event-Lauf (noch) spielbar?
+export function eventSpielbar(event, jetzt = Date.now()) {
+  return eventLaeuft(event, jetzt);
+}
+export function eventEndeMs(event) { return zeitMs(event.ende); }

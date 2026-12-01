@@ -31,10 +31,32 @@ export function alleFaktor(zustand) {
   let f = 1;
   for (const c of BESONDERE) {
     const e = zustand.dauerhaft.mitarbeiter[c.id];
-    if (e && c.alleMinistries) f *= alleMinistriesFaktor(c.alleMinistries, e.level);
+    if (e && c.alleMinistries) f *= alleMinistriesFaktor(alleWirkung(zustand, c), e.level);
     if (e && c.alleOhne && alleOhneAktiv(zustand, c)) f *= alleMinistriesFaktor(c.alleOhne, e.level); // ab 0.21.0, Stephanus
   }
   return f;
+}
+
+// Ab 0.24.0 (Josef, Wunsch Lukas): Charaktere mit mariaBonus erhöhen den Start-Wert eines anderen Charakters (Maria),
+// solange man beide hat. Rückgabe: die Wirkung (start/proLevel) des Charakters c mit allen Zuschlägen.
+export function alleWirkung(zustand, c) {
+  if (!c?.alleMinistries) return null;
+  let plus = 0;
+  for (const b of BESONDERE) {
+    const e = zustand.dauerhaft.mitarbeiter[b.id];
+    if (e && b.mariaBonus?.charakter === c.id) plus += b.mariaBonus.start + b.mariaBonus.proLevel * ((e.level || 1) - 1);
+  }
+  return plus ? { ...c.alleMinistries, start: c.alleMinistries.start + plus } : c.alleMinistries;
+}
+
+// Offline-Anteil (ab 0.24.0, Wunsch Lukas): Standard REGELN.offlineAnteil (50 %), × Hirte (offlineBonus).
+export function offlineAnteil(zustand) {
+  let f = REGELN.offlineAnteil ?? 1;
+  for (const c of BESONDERE) {
+    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    if (e && c.offlineBonus) f *= alleMinistriesFaktor(c.offlineBonus, e.level);
+  }
+  return Math.min(1, f);
 }
 
 // Ab 0.21.0 (Wunsch Lukas, Stephanus): wirkt, solange das Ministry alleOhne.ohne im aktuellen Durchlauf auf keinem Platz steht.
@@ -134,7 +156,8 @@ export function bereit(zustand, ministry) {
 //  - nicht automatisiert: am Ende wartet es, bis man einsammelt
 //  - automatisiert: sammelt selbst ein, der nächste Durchlauf startet sofort
 // tempo = Faktor des Tempo-Knopfs (ab 0.17.0): die Zeit läuft für alle Ministries so viel schneller. Offline immer 1.
-export function zeitVergeht(zustand, ministries, sek, tempo = 1) {
+// anteil (ab 0.24.0): Anteil des Ertrags, der gutgeschrieben wird (nur beim Nachholen < 1, Offline-Belohnung).
+export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   let verdient = 0;
   const ausgezahlt = [];
   for (const m of ministries) {
@@ -150,7 +173,7 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1) {
     if (l.fortschritt < d) continue;
     const runden = Math.floor(l.fortschritt / d);
     l.fortschritt -= runden * d;
-    const betrag = runden * ertrag(zustand, m);
+    const betrag = runden * ertrag(zustand, m) * anteil;
     verdient += betrag;
     ausgezahlt.push({ id: m.id, betrag });
   }
@@ -159,12 +182,13 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1) {
 }
 
 // Verpasste Zeit nachholen (App war weg), gedeckelt.
-export function nachholen(zustand, ministries, zuletzt, jetzt) {
+export function nachholen(zustand, ministries, zuletzt, jetzt, opt = {}) {
   if (!zuletzt) return { verdient: 0, sek: 0 };
   const max = REGELN.offlineMaxStunden * 3600;
   const sek = Math.min(Math.max(0, (jetzt - zuletzt) / 1000), max);
   if (sek < 1) return { verdient: 0, sek };
-  const { verdient } = zeitVergeht(zustand, ministries, sek);
+  // ab 0.24.0: nur der Offline-Anteil (Standard 50 %, Hirte mehr)
+  const { verdient } = zeitVergeht(zustand, ministries, sek, 1, opt.anteil ?? offlineAnteil(zustand));
   return { verdient, sek };
 }
 

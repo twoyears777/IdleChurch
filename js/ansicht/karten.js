@@ -8,7 +8,7 @@ import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mita
 import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenRahmenErsatz, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
 import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
-import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
+import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen } from '../logik/truhen.js';
 import { kartenStand, kartenSumme, ministryFortschritt } from '../logik/karten.js';
 import { alleErfolgStaende, erfolgStand, erfolgStufen, erfolgFuer } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
@@ -19,7 +19,7 @@ import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLeve
 import { aktiveMinistries, anzahlPlaetze, ministryFuer } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../logik/eva.js';
-import { alleOhneAktiv } from '../logik/spiel.js';
+import { alleOhneAktiv, alleWirkung, offlineAnteil } from '../logik/spiel.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { minutenSeit, NAME_MAX } from '../logik/konto.js';
@@ -649,10 +649,12 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.alleTempo) teile.push(L.alleTempo(faktor(bringt.alleTempo))); // ab 0.20.0, Ester
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
+  if (bringt.verstaerkt) teile.push(L.verstaerkt(bringt.verstaerkt.name, faktor(bringt.verstaerkt.plus))); // ab 0.24.0, Josef
+  if (bringt.offline) teile.push(L.offline(faktor(bringt.offline))); // ab 0.24.0, Hirte
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
-  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -784,6 +786,20 @@ function besondersHtml(ma, zustand) {
     effekte = tabelle([[T.alleTempoWirkung, esc(T.faktor(faktor(jetzt)))]]);
     typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { alleTempo: alleMinistriesFaktor(ma.alleGeschwindigkeit, level + 1), woher } : null;
+  } else if (ma.mariaBonus) {
+    // Verstärkt einen anderen Charakter (ab 0.24.0, Josef → Maria)
+    const ziel = ALLE_CHARAKTERE.find((c) => c.id === ma.mariaBonus.charakter);
+    const plus = (lv) => Math.round((ma.mariaBonus.start + ma.mariaBonus.proLevel * (lv - 1)) * 100) / 100;
+    effekte = tabelle([[T.verstaerktWirkung(ziel?.name || ''), esc(T.plus(faktor(plus(level))))]]);
+    typ = `<b class="alle-schild">${esc(T.verstaerktBringer(ziel?.name || ''))}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { verstaerkt: { name: ziel?.name || '', plus: plus(level + 1) }, woher } : null;
+    if (ziel && !zustand.dauerhaft.mitarbeiter[ziel.id]) extra = `<p class="zeit-segen-stand">${esc(T.verstaerktFehlt(ziel.name))}</p>`;
+  } else if (ma.offlineBonus) {
+    // Offline-Belohnung (ab 0.24.0, Hirte)
+    const jetzt = alleMinistriesFaktor(ma.offlineBonus, level);
+    effekte = tabelle([[T.offlineWirkung, esc(T.faktor(faktor(jetzt)))], [T.offlineAnteil, esc(T.prozent(Math.round(offlineAnteil(zustand) * 100)))]]);
+    typ = `<b class="alle-schild">${esc(T.offlineBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { offline: alleMinistriesFaktor(ma.offlineBonus, level + 1), woher } : null;
   } else if (ma.evaBoost) {
     // Tempo zum Antippen (ab 0.21.0, Eva): Dauer, Faktor, Abklingzeit; darunter der aktuelle Stand
     const w = evaWerte(level, ma);
@@ -810,10 +826,10 @@ function besondersHtml(ma, zustand) {
     bringt = level < REGELN.mitarbeiterMaxLevel ? { ohne: { name: ohne?.name || '', faktor: alleMinistriesFaktor(ma.alleOhne, level + 1) }, woher } : null;
     if (ohne) extra = `<p class="zeit-segen-stand ${aktiv ? 'bereit' : ''}">${esc(T.ohneBedingung(ohne.name))}</p>`;
   } else {
-    const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
+    const jetzt = alleMinistriesFaktor(alleWirkung(zustand, ma), level);
     effekte = tabelle([[T.alleWirkung, esc(T.faktor(faktor(jetzt)))]]);
     typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
-    bringt = level < REGELN.mitarbeiterMaxLevel ? { alle: alleMinistriesFaktor(ma.alleMinistries, level + 1), woher } : null;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { alle: alleMinistriesFaktor(alleWirkung(zustand, ma), level + 1), woher } : null;
   }
   const stand = kartenStand(zustand, 'charakter', ma.id);
   const mitRahmen = !!kartenRahmen('charakter', stufe);
@@ -931,7 +947,7 @@ function shopHtml(zustand) {
       <span class="shop-konto" aria-label="${esc(T.kontoSegen)}">${SYMBOLE.segen}<b>${zahl(zustand.dauerhaft.segen)}</b></span>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${korbHtml(zustand)}
-    ${TRUHEN.map((t) => truheHtml(zustand, t)).join('')}`;
+    ${shopTruhen().map((t) => truheHtml(zustand, t)).join('')}`; // ab 0.24.0 mit Event-Truhe
 }
 
 // ---------- Feedback (ab 0.23.0, Wunsch Lukas) ----------

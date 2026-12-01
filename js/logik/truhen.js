@@ -4,9 +4,17 @@ import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { zufallsKarten, kartenGeben, sammelbareKarten, truhenKarten } from './karten.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
+import { eventTruhe } from './events.js';
+import { kartenStand } from './karten.js';
+
+// Truhen im Shop: die festen und, solange ein Event läuft, dessen Truhe (ab 0.24.0, Weihnachts-Truhe)
+export function shopTruhen(jetzt = Date.now()) {
+  const e = eventTruhe(jetzt);
+  return e ? [...TRUHEN, e] : TRUHEN;
+}
 
 export function truheFuer(id) {
-  return TRUHEN.find((t) => t.id === id) || null;
+  return shopTruhen().find((t) => t.id === id) || null;
 }
 
 export function kannTruheKaufen(zustand, truhe) {
@@ -52,11 +60,29 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
 export function truheKaufen(zustand, truhe, zufall = Math.random) {
   if (!kannTruheKaufen(zustand, truhe)) return null;
   zustand.dauerhaft.segen -= truhe.preisSegen;
-  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0));
+  const gezogen = truhe.eventChance ? eventTruhenKarten(zustand, truhe, zufall)
+    : truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0);
+  const karten = kartenGeben(zustand, gezogen);
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
     zustand.lauf.spenden += spenden;
   }
   return { karten, spenden };
+}
+
+// Event-Truhe (ab 0.24.0, Weihnachts-Truhe): je Karte eventChance auf einen Event-Charakter (nach eventGewichte,
+// ohne Karten auf dem höchsten Level), sonst wie eine normale Truhe mit denselben Selten-Chancen.
+export function eventTruhenKarten(zustand, truhe, zufall = Math.random) {
+  const karten = [];
+  for (let i = 0; i < truhe.karten; i++) {
+    const offen = Object.entries(truhe.eventGewichte || {}).filter(([id]) => !kartenStand(zustand, 'charakter', id)?.hoechstes);
+    if (offen.length && zufall() < truhe.eventChance) {
+      const summe = offen.reduce((s, [, g]) => s + g, 0);
+      let w = zufall() * summe;
+      const treffer = offen.find(([, g]) => (w -= g) < 0) || offen[offen.length - 1];
+      karten.push({ art: 'charakter', id: treffer[0] });
+    } else karten.push(...truhenKarten(zustand, 1, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0));
+  }
+  return karten;
 }
