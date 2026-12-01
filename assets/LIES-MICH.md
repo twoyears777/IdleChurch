@@ -125,3 +125,11 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 | Marktplatz ab 0.21.1 ohne Boden: einzelne Teile (aus dem 0.21.0-Bild ausgeschnitten) | `welt/markt-stand-rot.webp` (343 × 337), `markt-stand-gruen.webp` (397 × 282), `markt-stand-gelb.webp` (327 × 359), `markt-brunnen.webp` (378 × 300) ✅ | Platz/Größe in `design/marktplatz.js` → `teile` |
 | Deko Marktplatz | `deko/apfelbaum.webp` (384 × 450), `deko/fahne.webp` (307 × 540), `deko/kaefig.webp` (414 × 420) ✅ | |
 | Vögel (Flügel oben / unten) | `welt/vogel-1.webp`, `welt/vogel-2.webp` ✅ | 192 × 128 |
+
+## Weihnachts-Event (ab 0.24.0)
+Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK2guCg`, `MAHcfFdMc-A`, `MAHcfKm2DGk` (Export-Design Seiten 61–67), freigestellt mit `werkzeuge/ausschneiden.py`.
+- Event-Bilder (nur im Event-Lauf, Event-Schalter `design/assets.js`): `events/weihnachten/welt/wiese.webp`, `weg.webp` (768 × 768, per `werkzeuge/schnee.py` aus den normalen Kacheln), `welt/karren.webp` (Schlitten 400 × 311), `ui/spenden.webp` (Stern 512 × 512)
+- Symbole: `ui/stern.webp`, `ui/event.webp`, `ui/kalender.webp`, `ui/event-info.webp` (256 × 256), `truhen/geschenk.webp` (400 × 320)
+- Deko: `deko/weihnachtsbaum.webp` (240 × 330, auch dauerhaft auf dem Marktplatz), `deko/krippe.webp` (450 × 400), `deko/laterne.webp` (90 × 330), `deko/schneemann.webp` (180 × 220); Plätze in `design/eventwelt.js`
+- Charaktere: `mitarbeiter/{josef,hirte,gabriel}.webp` (480 × 600), `mitarbeiter/welt/{josef,hirte,gabriel}.webp` (960 × 1200)
+- Truhe: `truhen/weihnachten.webp` (400 × 320)
