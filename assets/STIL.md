@@ -25,6 +25,8 @@ Festgelegt von Lukas am 29.11.2026. **Jede neue Grafik wird direkt in dem Stil g
 - Kachel: „Nahtlos kachelbare Bodentextur, exakt von oben (Draufsicht), sauberer flacher 2D-Cartoon-Vektorstil wie in Mobile-Idle-Games. Ruhige, flache Fläche in … ohne Verlauf. Darauf locker verteilt etwa acht … mit dezenter, dünner Kontur. Clean und aufgeräumt mit viel freier Fläche, aber nicht leer. Keine Objekte, kein Horizont, nur die Fläche bis an alle Bildkanten.“
 - Objekt: „Einzelnes … im sauberen flachen 2D-Cartoon-Vektorstil wie in Mobile-Idle-Games, flache Farben ohne Verlauf, dünne dunkle Kontur, leicht von vorne, freigestellt auf transparentem Hintergrund, keine Szene, kein Boden.“
 
+**Szenen-Figuren** (ab 0.27.0, `assets/szenen/`): Nebenfiguren (Bäcker, Passanten) im Stil der Spielwelt-Figuren. Bei Canva immer eine bestehende Spielwelt-Figur als Stilvorlage mitgeben (`upload-asset-from-url` mit raw.githubusercontent-URL aus `main`), sonst wird die Kontur zu dünn (0.27.0-3). Bewegliche Teile (Arm) getrennt generieren und auf dieselbe Leinwand setzen.
+
 ## 2. Karten- und Objektbilder: Aquarell mit feiner Tusche (ab 0.5.0)
 
 **Gilt für:** Karten-Hintergründe, Charakter-Figuren, Kartenrahmen, Truhen, Erfolgs-Symbole und Medaillen, also alles, was auf Karten, im Shop und in Fenstern erscheint.
