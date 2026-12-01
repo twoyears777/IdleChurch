@@ -206,6 +206,10 @@ button.waehrung:active { transform: translateY(2px); }
 .sort-knopf.aktiv { background: var(--sort-aktiv); }
 .sort-knopf:active { transform: translateY(2px); }
 .sort-pfeil { font-style: normal; font-size: 10px; }
+/* ab 0.31.0: gezeichnete Zeichen (✕, Pfeile, Haken aus design/aussehen.js) – überall gleich, unabhängig von der Schrift des Handys */
+.zeichen { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.zeichen-strich { fill: none; stroke-width: 4; stroke-linecap: round; }
+.blatt .klapp-pfeil .zeichen { stroke: var(--menue-kontur); stroke-width: 5; paint-order: stroke fill; }
 .zaehler { font-weight: var(--gewicht); font-size: 13px; background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--rund-klein); padding: 0 8px; }
 .raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .sammel-karte {

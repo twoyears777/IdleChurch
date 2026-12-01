@@ -237,6 +237,11 @@ export const QUEST_SYMBOLE = {
 export const QUEST_TRUHE_BILD = 'holz'; // Bild der Quest-Truhe (assets/truhen/holz.webp)
 
 // Symbole für Oberfläche und Karte
+// ab 0.31.0 (Android-Kompatibilität, Go Lukas): Zeichen, die es in Nunito/Lilita One nicht gibt (✕ ▲ ▼ ▸ ▾ ✓), sind gezeichnet –
+// sonst malt sie jedes Handy mit seiner eigenen Schrift und sie sehen überall anders aus. Farbe = Schriftfarbe, Größe = Schriftgröße
+// (.zeichen in design/elemente.css).
+const zeichen = (pfad, strich = false) => `<svg class="zeichen${strich ? ' zeichen-strich' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${pfad}"/></svg>`;
+
 export const SYMBOLE = {
   karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙
@@ -270,14 +275,14 @@ export const SYMBOLE = {
   karte: bild(ASSETS.symbole.karte, '🃏'), // ab 0.14.0 Bild; eine Karte: Blase über Daniel und fliegende Karte zum Karten-Knopf (ab 0.10.0-4)
   auto: '⚙️',
   zurueck: '‹',
-  schliessen: '✕', // Knopf oben rechts in Fenstern
+  schliessen: zeichen('M6 6 L18 18 M18 6 L6 18', true), // Knopf oben rechts in Fenstern
   weiter: '›',     // Pfeil am Ministry-Schild der Charakter-Karte
   unendlich: '∞',  // Zahl zu groß zum Anzeigen
-  sortierenAuf: '▲', // Sortier-Knopf in der Kartenübersicht (ab 0.10.0-8)
-  sortierenAb: '▼',
-  aufgeklappt: '▾', // Kategorie in der Kartenübersicht offen / zu (ab 0.10.0-8)
-  zugeklappt: '▸',
-  fertig: '✓', // Erfolg: alle Stufen geschafft
+  sortierenAuf: zeichen('M12 5 L20 18 H4 Z'), // Sortier-Knopf in der Kartenübersicht (ab 0.10.0-8)
+  sortierenAb: zeichen('M4 6 H20 L12 19 Z'),
+  aufgeklappt: zeichen('M6 8 H18 L12 18 Z'), // Kategorie in der Kartenübersicht offen / zu (ab 0.10.0-8)
+  zugeklappt: zeichen('M8 6 L18 12 L8 18 Z'),
+  fertig: zeichen('M4 13 L10 19 L20 6', true), // Erfolg: alle Stufen geschafft
   erfolgErreicht: '🎉', // Hinweis oben, wenn eine Erfolgs-Stufe geschafft ist
 };
 

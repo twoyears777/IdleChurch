@@ -19,7 +19,7 @@ const MIT_BILDERN = process.argv.includes('--bilder');
 const EIGENE_SCHRIFTEN = /Nunito|Lilita/;
 // Bekannte Symbole, die es in Nunito/Lilita One nicht gibt und die das Handy mit seiner eigenen Schrift malt
 // (sehen je nach Gerät leicht anders aus). Sie zählen nur als Hinweis; alles andere ist ein Fehler.
-const BEKANNTE_SYMBOLE = /[✕▲▼▸▾]/g;
+const BEKANNTE_SYMBOLE = /[∞]/g; // ✕ ▲ ▼ ▸ ▾ ✓ sind seit 0.31.0 gezeichnet (design/aussehen.js)
 const NUR_TEXT = /^[\u0020-\u024F–—„“”‚‘’…€]*$/;
 
 // Name, Breite, sichtbare Höhe, Bildschirmhöhe (für die Homebildschirm-App), Android?
