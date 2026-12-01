@@ -8,6 +8,7 @@ import { questFertig, questAnteil } from '../logik/quests.js';
 import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop, korbBereit } from '../logik/truhen.js';
+import { aktiverPass, passAbholbar, passTempoFaktor, passTempoRest } from '../logik/pass.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc } from './format.js';
@@ -80,7 +81,16 @@ export function rahmenBauen(kopf, leiste, aktionen) {
       fuellung: q.querySelector('.quest-balken i'), stand: q.querySelector('.quest-stand') });
   }
   document.body.appendChild(questLeiste);
+  // Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas): Symbol rechts unter den Quests, rote Zahl = Belohnungen zum Abholen
+  const pass = document.createElement('button');
+  pass.className = 'pass-knopf';
+  pass.hidden = true;
+  pass.innerHTML = `<span class="pass-bild">${SYMBOLE.pass}</span><span class="pass-zahl" hidden></span><span class="pass-tempo" hidden></span>`;
+  pass.setAttribute('aria-label', TEXTE.pass.knopf);
+  pass.addEventListener('click', aktionen.passOeffnen);
+  document.body.appendChild(pass);
   return {
+    pass, passZahl: pass.querySelector('.pass-zahl'), passTempo: pass.querySelector('.pass-tempo'),
     quests,
     tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
     spenden: kopf.querySelector('[data-wert="spenden"]'),
@@ -128,6 +138,23 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
   tempoZeigen(r, zustand);
   questZeigen(r, zustand);
+  passZeigen(r, zustand);
+}
+
+// Pass-Symbol (ab 0.23.0): nur solange der Pass läuft; rote Zahl = abholbare Stufen; darunter die Restzeit eines Pass-Tempos
+function passZeigen(r, zustand) {
+  const jetzt = Date.now();
+  const da = !!aktiverPass(zustand, jetzt);
+  if (r.pass.hidden === da) r.pass.hidden = !da;
+  if (!da) return;
+  const n = passAbholbar(zustand, jetzt);
+  if (r.passZahl.hidden === n > 0) r.passZahl.hidden = !(n > 0);
+  setzen(r.passZahl, n > 0 ? String(n) : '');
+  const label = n > 0 ? `${TEXTE.pass.knopf} · ${TEXTE.pass.abholbar(n)}` : TEXTE.pass.knopf;
+  if (r.pass.getAttribute('aria-label') !== label) r.pass.setAttribute('aria-label', label);
+  const rest = passTempoRest(zustand, jetzt);
+  if (r.passTempo.hidden === rest > 0) r.passTempo.hidden = !(rest > 0);
+  setzen(r.passTempo, rest > 0 ? TEXTE.pass.tempoKurz(passTempoFaktor(zustand, jetzt), rest) : '');
 }
 
 // Quests (ab 0.19.0, ab 0.19.3 drei): Symbol, Titel, Balken „x/y“; geschafft = Truhe wackelt, Balken sagt „Öffnen!“

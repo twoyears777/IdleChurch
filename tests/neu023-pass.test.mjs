@@ -1,0 +1,114 @@
+// Pass „Die gute Rase“ (ab 0.23.0)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MINISTRIES } from '../js/inhalte/ministries/index.js';
+import { PAESSE, AKTUELLER_PASS } from '../js/inhalte/pass.js';
+import { charakterFuer } from '../js/inhalte/mitarbeiter/index.js';
+import { TRUHEN } from '../js/inhalte/truhen.js';
+import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
+import { passSichern, aktiverPass, passXp, passFortschritt, passAbholbar, passAbholen, passTempoFaktor, xpFuerStufe, passRest } from '../js/logik/pass.js';
+import { prestige } from '../js/logik/spiel.js';
+
+const TAG = 24 * 3600 * 1000;
+const T0 = 1_800_000_000_000;
+function neu() {
+  const lauf = neuerLauf(MINISTRIES);
+  const dauerhaft = neuDauerhaft(MINISTRIES);
+  ergaenzen(lauf, dauerhaft, MINISTRIES);
+  return { lauf, dauerhaft };
+}
+const pass = PAESSE.find((p) => p.id === AKTUELLER_PASS);
+
+test('Pass: 25 Stufen, 14 Tage, gültige Belohnungen, XP steigen', () => {
+  assert.equal(pass.stufen.length, 25);
+  assert.equal(pass.dauerTage, 14);
+  for (const b of pass.stufen) {
+    if (b.art === 'karte') assert.ok(charakterFuer(b.charakter), b.charakter);
+    if (b.art === 'truhe') assert.ok(TRUHEN.some((t) => t.id === b.truhe), b.truhe);
+    assert.ok(['segen', 'spenden', 'tempo', 'truhe', 'karte'].includes(b.art));
+  }
+  assert.equal(pass.stufen[0].art, 'karte'); // besondere Karte ganz am Anfang (Wunsch Lukas)
+  for (let n = 2; n <= 25; n++) assert.ok(xpFuerStufe(pass, n) >= xpFuerStufe(pass, n - 1));
+});
+
+test('Pass startet beim ersten Start, endet nach 14 Tagen und verschwindet', () => {
+  const z = neu();
+  assert.equal(aktiverPass(z, T0), null);
+  assert.equal(passSichern(z, T0), true);
+  assert.ok(aktiverPass(z, T0));
+  assert.ok(Math.abs(passRest(z, T0) - 14 * 86400) < 1);
+  assert.equal(passSichern(z, T0 + TAG), false);
+  assert.equal(aktiverPass(z, T0 + 14 * TAG), null);
+  passSichern(z, T0 + 14 * TAG);
+  assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].fertig, true);
+  assert.equal(passXp(z, 'prestige', 1, T0 + 15 * TAG), 0); // abgelaufen: keine XP mehr
+});
+
+test('Pass-XP, Stufen und Abholen', () => {
+  const z = neu();
+  passSichern(z, T0);
+  passXp(z, 'prestige', 1, T0); // 60
+  passXp(z, 'karteVerbessert', 1, T0); // 15 → 75 = Stufe 1
+  const f = passFortschritt(pass, z.dauerhaft.paesse[AKTUELLER_PASS]);
+  assert.equal(f.stufe, 1);
+  assert.equal(passAbholbar(z, T0), 1);
+  const r = passAbholen(z, 0, T0);
+  assert.equal(r.art, 'karte');
+  assert.ok(z.dauerhaft.mitarbeiter.eva, 'Eva freigeschaltet');
+  assert.equal(passAbholbar(z, T0), 0);
+  assert.equal(passAbholen(z, 0, T0), null); // nicht doppelt
+  assert.equal(passAbholen(z, 5, T0), null); // nicht erreicht
+});
+
+test('Boni zählen pro Durchlauf höchstens bonusMaxProLauf XP', () => {
+  const z = neu();
+  passSichern(z, T0);
+  passXp(z, 'bonus', 500, T0);
+  assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].xp, pass.xp.bonusMaxProLauf);
+  passXp(z, 'bonus', 5, T0);
+  assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].xp, pass.xp.bonusMaxProLauf);
+  z.lauf.passBoniXp = 0; // neuer Durchlauf
+  passXp(z, 'bonus', 3, T0);
+  assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].xp, pass.xp.bonusMaxProLauf + 3);
+});
+
+test('Tempo-Belohnung startet sofort, Segen/Truhe werden gutgeschrieben', () => {
+  const z = neu();
+  passSichern(z, T0);
+  z.dauerhaft.paesse[AKTUELLER_PASS].xp = 1e9; // alles erreicht
+  const segenVorher = z.dauerhaft.segen;
+  passAbholen(z, 1, T0); // Segen 5
+  assert.equal(z.dauerhaft.segen, segenVorher + 5);
+  assert.equal(passTempoFaktor(z, T0), 1);
+  passAbholen(z, 2, T0); // Tempo ×2, 5 Min.
+  assert.equal(passTempoFaktor(z, T0 + 1000), 2);
+  assert.equal(passTempoFaktor(z, T0 + 5 * 60000 + 1), 1);
+  const t = passAbholen(z, 3, T0, () => 0.99); // Holztruhe
+  assert.equal(t.truhe, 'holz');
+  assert.ok(t.karten.length > 0);
+});
+
+test('Pass bleibt bei Prestige, alter Spielstand ohne Pass lädt', () => {
+  const z = neu();
+  passSichern(z, T0);
+  z.dauerhaft.paesse[AKTUELLER_PASS].xp = 100;
+  z.lauf.passBoniXp = 20;
+  // alter Stand ohne Felder
+  const alt = neu();
+  delete alt.dauerhaft.paesse; delete alt.dauerhaft.passTempo; delete alt.lauf.passBoniXp;
+  ergaenzen(alt.lauf, alt.dauerhaft, MINISTRIES);
+  assert.deepEqual(alt.dauerhaft.paesse, {});
+  assert.equal(alt.lauf.passBoniXp, 0);
+  // kaputte Werte
+  z.dauerhaft.paesse[AKTUELLER_PASS].abgeholt = [0, 0, 99, 'x'];
+  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  assert.deepEqual(z.dauerhaft.paesse[AKTUELLER_PASS].abgeholt, [0]);
+  assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].xp, 100);
+  // Prestige: Pass bleibt, Boni-Deckel startet neu
+  z.lauf.ministries[z.lauf.plaetze[z.lauf.plaetze.length - 1]].stufe = 1e6;
+  for (const id of z.lauf.plaetze) z.lauf.ministries[id].stufe = Math.max(1, z.lauf.ministries[id].stufe);
+  if (prestige(z, MINISTRIES)) {
+    assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].xp, 100);
+    assert.equal(z.lauf.passBoniXp, 0);
+  }
+});

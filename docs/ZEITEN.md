@@ -13,6 +13,8 @@ Vor jeder Prognose lesen. Nach jedem Update eine Zeile ergänzen und die Faustre
 - Canva 0.22.0: 7 Generierungen (13 Gebäude + Balken) inkl. Referenzen, Export, Schneiden, Drive ca. 12 min, parallel zum Code; 5 Code-Pakete gleichzeitig ca. 4–8 min.
 - Daraus für die erste Prognose: Start + max(längstes Code-Paket, Anzahl Canva-Bilder × 1,7 min) + 10 min (Pakete nacheinander anstoßen, Prüfen, Abschluss). Ab 0.22.0: Canva ≈ 1 min pro Bild (Bogen mit 2 Motiven ≈ 2 min).
 
+- Ab 0.23.0: Neues System mit eigenem Fenster (z. B. Pass) ca. 15–20 min; Subagent mit Supabase-MCP wartet ggf. auf Lukas' Freigabe → früh starten.
+
 ## Protokoll
 | Version | Inhalt | Start | Prognose (erste) | Code fertig | Canva | Fertig gebaut | Abweichung |
 |---|---|---|---|---|---|---|---|
@@ -20,3 +22,4 @@ Vor jeder Prognose lesen. Nach jedem Update eine Zeile ergänzen und die Faustre
 | 0.21.0-1 | 8 Aufträge + 2 Charaktere, 4 Code-Pakete (D 1,5 min, A 3 min, C 14 min, B 15 min), 14 Canva-Bilder aus 7 Generierungen | 09:41 | 10:25 | ca. 09:57 | 09:44–09:55 | 10:02 | Prognose 23 min zu hoch (echt 21 min) – Formel passt, Puffer kleiner ansetzen |
 | 0.22.0-1 | 6 Aufträge, 5 Code-Pakete parallel (C 4 min, A 5 min, D 6,5 min, E 7 min, B 7,5 min), 14 Canva-Bilder aus 7 Generierungen | 10:44 | 11:20 | ca. 10:52 | 10:46–10:54 | 10:54 | Prognose 26 min zu hoch (echt 10 min) – Canva schneller als 1,7 min/Bild |
 | 0.22.1-1 | Sicherheits-Check: Server-Audit + Migration (Claude), App-Audit (Sonnet-Subagent, ~1 min), 5 Code-Fixes, CSP-Test im Browser | 11:33 | 12:10 | 11:38 | – | 11:46 (inkl. Hotfix 0.22.0-3 dazwischen) | Prognose 24 min zu hoch (echt 13 min); Container-Neustart kostete einen Subagent-Lauf |
+| 0.23.0-1 | 3 Aufträge: Karten-Fenster (Sonnet, ~1 min), Prestige-Zeiten inkl. Supabase (Sonnet, ~11 min, davon Warten auf Freigabe), Pass „Die gute Rase“ (neues System, Claude selbst ~15 min), 2 Canva-Motive auf 1 Bogen | 11:55 | 12:25 | ca. 12:12 | 12:01–12:09 | 12:12 | Prognose passte gut; großes neues System selbst gebaut dauert ≈ 15–20 min, Supabase-Freigabe kann Subagents blockieren |

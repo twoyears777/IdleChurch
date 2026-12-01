@@ -13,7 +13,10 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - CSP auf iPhone/Android noch nicht auf dem Gerät geprüft (nur Chromium).
 - Beim Sheet-Schreiben: Bereich direkt vorher neu lesen (0.22.1 wurde eine frisch eingetragene Zeile überschrieben).
 
-## Wünsche für 0.23.0
+## Wünsche für 0.23.0 (gebaut als 0.23.0-1 auf `v0.23.0`, 01.12.2026)
+- **Karten-Fenster immer gleich groß** (Wunsch Lukas) – gebaut.
+- **Pass „Die gute Rase“** (Wunsch Lukas) – gebaut, siehe `docs/SPIELKONZEPT.md` → Pass. Auf dem Gerät prüfen: Symbol-Position (verdeckt rechts oben teils ein Ministry-Schild), Abholen aller Belohnungsarten, Ablauf nach 14 Tagen. Werte offen im Balancing-Chat.
+- Prestige-Zeiten: gebaut; erste Messung bei Spielständen von vor 0.23.0 wird nicht gesendet (unvollständig), ab dem nächsten Prestige danach schon.
 - **Prestige-Zeiten tracken** (Wunsch Lukas, 01.12.2026, fürs Balancing): pro Prestige Echtzeit + aktive Spielzeit seit letztem Prestige (+ Prestige-Nr., Version, Datum) messen (`js/logik/`), an Supabase „manna“ schicken (neue Tabelle `idlechurch_prestige_zeiten`, nur per RPC wie Rangliste). Alle Spieler, ohne Spitzname „anonym“. Kein Hinweis im Spiel (Entscheidung Lukas). Auswertung: Balancing-Chat holt Daten ins Sheet „Idle Church – Prestige-Zeiten“ (Name · Prestige-Nr. · Echtzeit · aktive Zeit · Version · Datum). Rückwirkend gibt es keine Daten.
 
 ## Aus 0.22.0 offen / auf dem Gerät prüfen

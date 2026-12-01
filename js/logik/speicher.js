@@ -7,6 +7,8 @@ import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { ziehen, anzahlPlaetze, verfuegbareMinistries } from './plaetze.js';
 import { boniBis } from './formeln.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
+import { neueZeiten, zeitenPruefen } from './zeiten.js';
+import { passErgaenzen } from './pass.js';
 
 const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
@@ -52,7 +54,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, tempoStart: 0, questNr: 0, evaStart: 0 };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, tempoStart: 0, questNr: 0, evaStart: 0, zeiten: neueZeiten(true) };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -74,6 +76,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.karrenZuletzt = zahl(dauerhaft.karrenZuletzt); // Bibel-Karren (ab 0.15.0)
   dauerhaft.tempoStart = zahl(dauerhaft.tempoStart); // Tempo-Knopf (ab 0.17.0)
   dauerhaft.evaStart = zahl(dauerhaft.evaStart); // Evas Tempo zum Antippen (ab 0.21.0); alte Spielstände ohne Wert = 0
+  dauerhaft.zeiten = zeitenPruefen(dauerhaft.zeiten); // Prestige-Zeiten (ab 0.23.0); alte Spielstände = unvollständig
   dauerhaft.questNr = Math.floor(zahl(dauerhaft.questNr)); // nächste Quest im Wechsel (ab 0.19.0)
   { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }
   // Segen nach Zeit (ab 0.9.0-6, König David): Start des laufenden Countdowns pro Charakter
@@ -132,6 +135,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   // Durchlauf von vor 0.19.0), gilt 1 – der laufende Durchlauf wird nicht nachträglich teurer.
   const altKosten = Array.isArray(lauf.kosten) ? lauf.kosten : [];
   lauf.kosten = lauf.plaetze.map((_, i) => { const k = Number(altKosten[i]); return Number.isFinite(k) && k >= 1 ? k : 1; });
+  passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   lauf.version = VERSION;
   dauerhaft.version = VERSION;
 }

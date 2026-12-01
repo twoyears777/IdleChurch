@@ -1,0 +1,187 @@
+// LOGIK: Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas). Kein HTML, keine Texte, keine Farben.
+// Werte und Belohnungen in js/inhalte/pass.js.
+//
+// Spielstand (dauerhaft, bleibt bei Prestige):
+//  dauerhaft.paesse[id] = { start, xp, abgeholt: [Stufen-Index …], fertig }  – pro Pass, damit neue Pässe bei 0 starten
+//  dauerhaft.passTempo  = { bis, faktor }  – Geschwindigkeits-Bonus aus dem Pass (läuft in echter Zeit, wie der Tempo-Knopf)
+// Lauf (wird bei Prestige zurückgesetzt): lauf.passBoniXp = XP aus Boni in diesem Durchlauf (Obergrenze bonusMaxProLauf).
+// Annahme Claude: Der Countdown startet für jeden Spieler beim ersten Start mit 0.23.0 (kein fester Termin).
+import { PAESSE, AKTUELLER_PASS } from '../inhalte/pass.js';
+import { TRUHEN } from '../inhalte/truhen.js';
+import { kartenGeben, truhenKarten } from './karten.js';
+import { ertragGesamtProSekunde } from './spiel.js';
+import { aktiveMinistries } from './plaetze.js';
+
+const TAG_MS = 24 * 60 * 60 * 1000;
+
+export function passFuer(id) {
+  return PAESSE.find((p) => p.id === id) || null;
+}
+
+// XP für Stufe n (1-basiert), auf 5 gerundet
+export function xpFuerStufe(pass, n) {
+  return Math.max(5, Math.round((pass.xpStufe1 * pass.xpWachstum ** (n - 1)) / 5) * 5);
+}
+
+// Legt den aktuellen Pass im Spielstand an (beim Start). Ist er abgelaufen: gutschreiben (falls so eingestellt)
+// und ggf. den nächsten Pass starten. Rückgabe: true, wenn sich etwas geändert hat (dann speichern).
+export function passSichern(zustand, jetzt, zufall = Math.random) {
+  const d = zustand.dauerhaft;
+  if (!d.paesse || typeof d.paesse !== 'object') d.paesse = {};
+  let id = AKTUELLER_PASS;
+  let geaendert = false;
+  for (let schutz = 0; id && schutz < 20; schutz++) {
+    const pass = passFuer(id);
+    if (!pass) return geaendert;
+    let s = d.paesse[id];
+    if (!s) { s = d.paesse[id] = { start: jetzt, xp: 0, abgeholt: [], fertig: false }; geaendert = true; }
+    if (jetzt < s.start + pass.dauerTage * TAG_MS) return geaendert;
+    if (!s.fertig) {
+      s.fertig = true;
+      geaendert = true;
+      if (pass.nachAblauf === 'gutschreiben') {
+        for (let i = 0; i < pass.stufen.length; i++) if (stufeErreicht(pass, s, i) && !s.abgeholt.includes(i)) belohnungGeben(zustand, pass, s, i, jetzt, zufall);
+      }
+    }
+    if (!pass.folgt) return geaendert;
+    if (!d.paesse[pass.folgt]) d.paesse[pass.folgt] = { start: s.start + pass.dauerTage * TAG_MS, xp: 0, abgeholt: [], fertig: false };
+    id = pass.folgt;
+  }
+  return geaendert;
+}
+
+// Laufender Pass: { pass, stand } oder null (keiner oder abgelaufen → Symbol verschwindet)
+export function aktiverPass(zustand, jetzt) {
+  const paesse = zustand.dauerhaft.paesse || {};
+  let id = AKTUELLER_PASS;
+  for (let schutz = 0; id && schutz < 20; schutz++) {
+    const pass = passFuer(id);
+    const s = paesse[id];
+    if (!pass || !s) return null;
+    if (jetzt >= s.start && jetzt < s.start + pass.dauerTage * TAG_MS) return { pass, stand: s };
+    if (jetzt < s.start) return null;
+    id = pass.folgt;
+  }
+  return null;
+}
+
+// Sekunden bis zum Ende des laufenden Passes (0 = keiner)
+export function passRest(zustand, jetzt) {
+  const a = aktiverPass(zustand, jetzt);
+  return a ? Math.max(0, (a.stand.start + a.pass.dauerTage * TAG_MS - jetzt) / 1000) : 0;
+}
+
+// XP-Stand: erreichte Stufen, XP in der aktuellen Stufe und benötigte XP
+export function passFortschritt(pass, s) {
+  let rest = s.xp;
+  let stufe = 0;
+  while (stufe < pass.stufen.length && rest >= xpFuerStufe(pass, stufe + 1)) { rest -= xpFuerStufe(pass, stufe + 1); stufe++; }
+  const fertig = stufe >= pass.stufen.length;
+  const noetig = fertig ? 0 : xpFuerStufe(pass, stufe + 1);
+  return { stufe, xp: fertig ? 0 : rest, noetig, anteil: fertig ? 1 : rest / noetig, fertig };
+}
+
+function stufeErreicht(pass, s, i) {
+  return passFortschritt(pass, s).stufe > i;
+}
+
+// Pass-XP gutschreiben. quelle = Schlüssel aus pass.xp (truhe, korb, questTruhe, karteVerbessert, prestige, bonus).
+// Boni: pro Durchlauf höchstens bonusMaxProLauf XP. Rückgabe: gutgeschriebene XP.
+export function passXp(zustand, quelle, menge = 1, jetzt = Date.now()) {
+  const a = aktiverPass(zustand, jetzt);
+  if (!a || !(menge > 0)) return 0;
+  let xp = (a.pass.xp[quelle] || 0) * menge;
+  if (quelle === 'bonus') {
+    const schon = zustand.lauf.passBoniXp || 0;
+    xp = Math.max(0, Math.min(xp, a.pass.xp.bonusMaxProLauf - schon));
+    zustand.lauf.passBoniXp = schon + xp;
+  }
+  a.stand.xp += xp;
+  return xp;
+}
+
+// Wie viele erreichte Stufen warten aufs Abholen (rote Zahl am Symbol)
+export function passAbholbar(zustand, jetzt) {
+  const a = aktiverPass(zustand, jetzt);
+  if (!a) return 0;
+  const { stufe } = passFortschritt(a.pass, a.stand);
+  let n = 0;
+  for (let i = 0; i < stufe; i++) if (!a.stand.abgeholt.includes(i)) n++;
+  return n;
+}
+
+// Status einer Stufe für die Anzeige: 'abgeholt' | 'bereit' | 'gesperrt'
+export function stufeStatus(pass, s, i) {
+  if (s.abgeholt.includes(i)) return 'abgeholt';
+  return stufeErreicht(pass, s, i) ? 'bereit' : 'gesperrt';
+}
+
+// Belohnung einer Stufe abholen. Rückgabe: { art, karten, segen, spenden, truhe, tempo } oder null
+export function passAbholen(zustand, i, jetzt, zufall = Math.random) {
+  const a = aktiverPass(zustand, jetzt);
+  if (!a || stufeStatus(a.pass, a.stand, i) !== 'bereit') return null;
+  return belohnungGeben(zustand, a.pass, a.stand, i, jetzt, zufall);
+}
+
+function belohnungGeben(zustand, pass, s, i, jetzt, zufall) {
+  const b = pass.stufen[i];
+  s.abgeholt.push(i);
+  const r = { art: b.art, karten: [], segen: 0, spenden: 0, truhe: null, tempo: null };
+  if (b.art === 'segen') {
+    zustand.dauerhaft.segen += b.menge;
+    r.segen = b.menge;
+  } else if (b.art === 'spenden') {
+    r.spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * b.minuten * 60;
+    zustand.lauf.spenden += r.spenden;
+  } else if (b.art === 'tempo') {
+    // startet sofort (Wunsch Lukas). Läuft noch einer, gilt der stärkere Faktor und die Zeit wird angehängt (Annahme Claude).
+    const t = zustand.dauerhaft.passTempo;
+    const laeuft = t && t.bis > jetzt;
+    zustand.dauerhaft.passTempo = { bis: (laeuft ? t.bis : jetzt) + b.minuten * 60000, faktor: laeuft ? Math.max(t.faktor, b.faktor) : b.faktor };
+    r.tempo = { faktor: b.faktor, minuten: b.minuten };
+  } else if (b.art === 'truhe') {
+    const truhe = TRUHEN.find((t) => t.id === b.truhe);
+    if (truhe) {
+      r.truhe = truhe.id;
+      r.karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0));
+      if (zufall() < truhe.spendenChance) {
+        r.spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
+        zustand.lauf.spenden += r.spenden;
+      }
+    }
+  } else if (b.art === 'karte') {
+    r.karten = kartenGeben(zustand, Array.from({ length: b.anzahl }, () => ({ art: 'charakter', id: b.charakter })));
+  }
+  return r;
+}
+
+// Geschwindigkeits-Bonus aus dem Pass gerade jetzt (1 = keiner)
+export function passTempoFaktor(zustand, jetzt) {
+  const t = zustand.dauerhaft.passTempo;
+  return t && t.bis > jetzt ? t.faktor : 1;
+}
+
+// Restsekunden des Pass-Tempos (0 = keins)
+export function passTempoRest(zustand, jetzt) {
+  const t = zustand.dauerhaft.passTempo;
+  return t && t.bis > jetzt ? (t.bis - jetzt) / 1000 : 0;
+}
+
+// Spielstand prüfen (aus speicher.js → ergaenzen): kaputte Werte reparieren, alte Stände ohne Pass bekommen {}.
+export function passErgaenzen(lauf, dauerhaft) {
+  const zahl = (w) => (typeof w === 'number' && Number.isFinite(w) && w >= 0 ? w : 0);
+  const alt = dauerhaft.paesse && typeof dauerhaft.paesse === 'object' && !Array.isArray(dauerhaft.paesse) ? dauerhaft.paesse : {};
+  dauerhaft.paesse = {};
+  for (const [id, s] of Object.entries(alt)) {
+    const pass = passFuer(id);
+    if (!pass || !s || typeof s !== 'object') continue;
+    const abgeholt = Array.isArray(s.abgeholt) ? s.abgeholt : [];
+    dauerhaft.paesse[id] = {
+      start: zahl(s.start), xp: zahl(s.xp), fertig: s.fertig === true,
+      abgeholt: [...new Set(abgeholt.filter((i) => Number.isInteger(i) && i >= 0 && i < pass.stufen.length))],
+    };
+  }
+  const t = dauerhaft.passTempo;
+  dauerhaft.passTempo = t && typeof t === 'object' && zahl(t.bis) > 0 && zahl(t.faktor) >= 1 ? { bis: zahl(t.bis), faktor: zahl(t.faktor) } : null;
+  lauf.passBoniXp = zahl(lauf.passBoniXp);
+}

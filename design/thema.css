@@ -190,6 +190,11 @@
   --quest-balken-hg: #4a3020;
   --quest-balken: #5fd1a0;      /* mint wie die Hauptknöpfe */
   --quest-fertig: #ffd24a;      /* Balken gold, wenn geschafft */
+  /* Pass „Die gute Rase“ (ab 0.23.0) */
+  --pass-groesse: 54px;         /* Symbol rechts unter den Quests */
+  --pass-selten: #5b8fd9;       /* Rand der Belohnung je Seltenheit */
+  --pass-sehr-selten: #a65bd9;
+  --pass-ultra-selten: #ff7a2e;
   /* ab 0.20.0: fertige Quest = ganzes Feld gelb/gold (Wunsch Lukas), dazu leichtes Wackeln und Pulsieren */
   --quest-panel-fertig: #f0b429;
   --quest-balken-fertig: #fff3b0;

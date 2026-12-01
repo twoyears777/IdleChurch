@@ -38,3 +38,10 @@ export async function lesenKonten(token, anzahl) {
   const liste = await rufen('idlechurch_rangliste_konten', { p_token: token || null, p_anzahl: anzahl });
   return Array.isArray(liste) ? liste : [];
 }
+
+// ab 0.23.0: Prestige-Zeiten fürs Balancing (Tabelle idlechurch_prestige_zeiten, nur per RPC). Fehler werden still geschluckt.
+export function prestigeZeitMelden(kennung, name, nummer, echtzeitH, aktivH, version) {
+  return rufen('idlechurch_prestige_zeit_melden', {
+    p_kennung: kennung, p_name: name, p_prestige: nummer, p_echtzeit_h: echtzeitH, p_aktiv_h: aktivH, p_version: version,
+  }, { keepalive: true }).catch(() => null);
+}

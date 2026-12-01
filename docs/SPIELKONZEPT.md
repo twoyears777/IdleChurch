@@ -18,3 +18,11 @@
 - **Update:** Homebildschirm-App lädt Updates selbst (version.json), Meldung „Update installiert!“ einmal pro Version.
 - **Balancing-Ziel:** Viel-Spieler ca. 1 Prestige pro Tag, Wenig-Spieler seltener; Fortschritt durch bessere Karten spürbar, aber nicht zu schnell.
 - **Schriften:** Lilita One (Zahlen, Titel, Knöpfe) + Nunito (Text).
+
+## Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas)
+- Titel mit „a“ (gewollter Tippfehler, Lukas). Symbol rechts unter den Quests, rote Zahl = abholbare Stufen. 25 Stufen, Countdown 14 Tage, ausgelegt auf ca. 12 Tage viel Spielen.
+- Pass-XP aus: Truhen öffnen (Shop, Kollekten-Korb, Quest-Truhe), Karten verbessern, Prestige, Boni (pro Durchlauf gedeckelt). Antippen des Balkens zeigt die Quellen in einer Sprechblase.
+- Belohnungen: Segen, Tempo (startet sofort), Spenden (Minuten des eigenen Ertrags), Truhen (gewöhnliche Karten), feste besondere Karten – für alle Spieler gleich.
+- Start pro Spieler beim ersten Start mit 0.23.0 (Annahme Claude). Nach Ablauf endet der Pass und verschwindet, nicht Abgeholtes verfällt (Entscheidung Lukas: „nach 14 Tagen schauen wir dann“). Vorbereitet: Gutschreiben bei Ablauf (`nachAblauf: 'gutschreiben'`) und Folge-Pass (`folgt`).
+- **Karten je Pass (Lukas: „merke dir welche wir hatten“):**
+  - Pass 1 `rase1` (0.23.0): Eva (Ultra Selten) Stufe 1 ×1 und Stufe 17 ×5, David (Selten) Stufe 7 ×5, Ester (Sehr Selten) Stufe 12 ×5, Abraham (Sehr Selten) Stufe 20 ×5, Elia (Ultra Selten) Stufe 25 ×6.

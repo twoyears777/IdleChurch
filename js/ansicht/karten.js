@@ -23,9 +23,11 @@ import { alleOhneAktiv } from '../logik/spiel.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { minutenSeit, NAME_MAX } from '../logik/konto.js';
+import { aktiverPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest } from '../logik/pass.js';
 import { ansichtLaden, ansichtSpeichern, sortierungWaehlen, kategorieUmschalten, kartenSortieren, SORTIERUNGEN, FILTER, filterUmschalten, charakterAufFeld } from '../logik/sammlung.js';
 
 let sammlungAnsicht = null; // Sortierung und Auf/Zu der Kartenübersicht (ab 0.10.0-8), beim ersten Öffnen geladen
+let passBlaseOffen = false; // ab 0.23.0: Sprechblase „So bekommst du Pass-XP“ am Fortschrittsbalken
 let neuigkeitenOffen = false; // ab 0.21.0: Neuigkeiten in den Einstellungen auf/zu (beim Öffnen des Fensters zu)
 let letzterZustand = null;  // damit Sortieren/Zuklappen sofort neu zeichnen kann
 let offen = null; // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige'|'erfolge'|'shop'|'belohnung', daten, verlauf, blatt, hg, html }
@@ -99,6 +101,9 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     const kb = e.target.closest('[data-korb]');
     if (kb && !kb.disabled) return aktionen.korbAbholen();
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
+    const ps = e.target.closest('[data-pass-stufe]'); // Pass (ab 0.23.0): erreichte Stufe abholen
+    if (ps && !ps.disabled) return aktionen.passAbholen(Number(ps.dataset.passStufe), ps);
+    if (e.target.closest('[data-pass-balken]')) { passBlaseOffen = !passBlaseOffen; return letzterZustand && kartenAktualisieren(letzterZustand); }
     if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
     const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
@@ -922,6 +927,61 @@ function shopHtml(zustand) {
     ${TRUHEN.map((t) => truheHtml(zustand, t)).join('')}`;
 }
 
+// ---------- Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas) ----------
+export function passOeffnen(ebene, zustand, aktionen) {
+  passBlaseOffen = false;
+  fenster(ebene, 'pass', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function passBelohnung(b) {
+  const T = TEXTE.pass;
+  if (b.art === 'segen') return { bild: SYMBOLE.segen, text: T.segen(b.menge) };
+  if (b.art === 'spenden') return { bild: SYMBOLE.spenden, text: T.spenden(b.minuten) };
+  if (b.art === 'tempo') return { bild: SYMBOLE.tempoKnopf, text: T.tempo(b.faktor, b.minuten) };
+  if (b.art === 'truhe') return { bild: truheBild(b.truhe), text: T.truhe(TEXTE.shop.truhen[b.truhe]?.name || b.truhe) };
+  const c = charakterFuer(b.charakter);
+  const a = mitarbeiterAussehen(b.charakter);
+  return { bild: a.portraet || `<span class="tcg-emoji">${a.bild}</span>`, text: T.karte(c?.name || b.charakter, b.anzahl), seltenheit: c?.seltenheit || 'gewoehnlich' };
+}
+
+function passHtml(zustand) {
+  const T = TEXTE.pass;
+  const jetzt = Date.now();
+  const a = aktiverPass(zustand, jetzt);
+  const kopf = `<div class="pass-kopf"><span class="pass-banner">${SYMBOLE.passBanner}<h2 class="pass-titel">${esc(T.titel)}</h2></span>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
+  if (!a) return kopf;
+  const f = passFortschritt(a.pass, a.stand);
+  const rest = passRest(zustand, jetzt);
+  const tage = Math.floor(rest / 86400);
+  const std = Math.floor((rest % 86400) / 3600);
+  const tempoRest = passTempoRest(zustand, jetzt);
+  const blase = passBlaseOffen
+    ? `<span class="pass-blase"><b>${esc(T.quellenTitel)}</b>${T.quellen(a.pass.xp).map((z) => `<span>${esc(z)}</span>`).join('')}</span>` : '';
+  const stufen = a.pass.stufen.map((b, i) => {
+    const st = stufeStatus(a.pass, a.stand, i);
+    const bel = passBelohnung(b);
+    const knopf = st === 'bereit' ? esc(T.abholen) : st === 'abgeholt' ? esc(T.abgeholt) : '';
+    return `<button class="pass-stufe" data-status="${st}" ${bel.seltenheit ? `data-seltenheit="${esc(bel.seltenheit)}"` : ''} data-pass-stufe="${i}" ${st === 'bereit' ? '' : 'disabled'}
+        aria-label="${esc(`${T.stufe(i + 1)}: ${bel.text}`)}">
+        <span class="pass-nr">${i + 1}</span>
+        <span class="pass-belohnung-bild">${bel.bild}</span>
+        <span class="pass-belohnung-text">${esc(bel.text)}</span>
+        <span class="pass-status">${knopf}</span></button>`;
+  }).join('');
+  return `${kopf}
+    <div class="pass-endet">${SYMBOLE.uhr}<span>${esc(T.endetIn(tage, std))}</span></div>
+    <button class="pass-fortschritt" data-pass-balken aria-expanded="${passBlaseOffen}">
+      <span class="pass-stufe-jetzt">${esc(T.stufe(f.stufe))}</span>
+      <span class="pass-balken"><i style="width:${(f.anteil * 100).toFixed(1)}%"></i>
+        <span class="pass-balken-text">${esc(f.fertig ? T.alles : T.stand(zahl(Math.floor(f.xp)), zahl(f.noetig)))}</span></span>
+      ${blase}
+    </button>
+    ${tempoRest > 0 ? `<div class="pass-tempo-zeile">${SYMBOLE.tempoKnopf}<span>${esc(T.tempoLaeuft(passTempoFaktor(zustand, jetzt), tempoRest))}</span></div>` : ''}
+    <div class="pass-liste">${stufen}</div>`;
+}
+
 function belohnungHtml(daten, zustand) {
   const T = TEXTE.belohnung;
   const karten = daten.karten.map((k, i) => {
@@ -1069,6 +1129,7 @@ export function kartenAktualisieren(zustand) {
           : offen.art === 'erfolg' ? erfolgDetailHtml(offen.daten, zustand)
           : offen.art === 'shop' ? shopHtml(zustand)
           : offen.art === 'belohnung' ? belohnungHtml(offen.daten, zustand)
+          : offen.art === 'pass' ? passHtml(zustand)
           : offen.art === 'rangliste' ? ranglisteHtml(offen.daten)
           : offen.art === 'einstellungen' ? einstellungenHtml(offen.daten)
           : sammlungHtml(zustand);

@@ -45,6 +45,42 @@ export const TEXTE = {
     aktiv: (sek) => `Tempo ×${TEMPO_X} läuft noch ${uhrText(sek)}`,
     abklingen: (sek) => `Tempo ×${TEMPO_X} wieder bereit in ${uhrText(sek)}`,
   },
+  // Pass „Die gute Rase“ (ab 0.23.0). Titel von Lukas (mit a, gewollt!); übrige Texte Vorschlag Claude (Lukas: „mach“).
+  pass: {
+    titel: 'Die gute Rase',
+    knopf: 'Die gute Rase öffnen', // für Vorlese-Hilfen am Symbol
+    abholbar: (n) => `${n} Belohnung${n === 1 ? '' : 'en'} abholen`, // für Vorlese-Hilfen an der roten Zahl
+    endetIn: (tage, std) => (tage > 0 ? `Endet in ${tage} T ${std} Std` : `Endet in ${std} Std`),
+    xpName: 'Pass-XP',
+    stufe: (n) => `Stufe ${n}`,
+    stand: (xp, noetig) => `${xp}/${noetig} Pass-XP`,
+    alles: 'Alle Stufen geschafft!',
+    abholen: 'Abholen!',
+    abgeholt: 'Abgeholt',
+    // Sprechblase beim Antippen des Fortschrittsbalkens: wofür es Pass-XP gibt
+    quellenTitel: 'So bekommst du Pass-XP:',
+    quellen: (xp) => [
+      `Truhe öffnen: +${xp.truhe}`,
+      `Kollekten-Korb: +${xp.korb}`,
+      `Quest-Truhe: +${xp.questTruhe}`,
+      `Karte verbessern: +${xp.karteVerbessert}`,
+      `Prestige: +${xp.prestige}`,
+      `Bonus erreichen: +${xp.bonus} (max. ${xp.bonusMaxProLauf} pro Prestige)`,
+    ],
+    // Belohnungen auf den Stufen
+    segen: (n) => `${n} Segen`,
+    spenden: (min) => `${min} Min. Spenden`,
+    tempo: (faktor, min) => `Tempo ×${faktor} · ${min} Min.`,
+    truhe: (name) => name,
+    karte: (name, n) => (n === 1 ? name : `${n}× ${name}`),
+    // Fenster nach dem Abholen
+    belohnung: (n) => `Stufe ${n} abgeholt!`,
+    tempoGestartet: (faktor, min) => `Tempo ×${faktor} läuft ${min} Minuten!`,
+    tempoLaeuft: (faktor, sek) => `Pass-Tempo ×${faktor} läuft noch ${uhrText(sek)}`,
+    tempoKurz: (faktor, sek) => `×${faktor} ${uhrText(sek)}`, // unter dem Pass-Symbol
+    flug: (faktor) => `Tempo ×${faktor}!`,
+    schliessen: 'Schließen',
+  },
   waehrung: {
     spenden: 'Spenden',
     segen: 'Segen',
@@ -322,6 +358,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.23.0', punkte: ['Neu: Die gute Rase mit 25 Stufen', 'Karten-Fenster bleibt immer gleich groß', 'Design'] }, // Vorschlag Claude
       { version: '0.22.0', punkte: ['Ministries bis Level 30', 'Neuer Look für Ministries ab Level 10', 'Neue Karten groß in der Mitte', 'Karten laden schneller', 'Design'] }, // Vorschlag Claude
       { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },
       { version: '0.20.0', punkte: ['Neue Charaktere: Adam, Jona, Gideon, Ester und Elia', 'Ultra seltene Karten', 'Bronzetruhe', 'Performance und Design'] },

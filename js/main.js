@@ -10,7 +10,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
@@ -18,6 +18,7 @@ import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
+import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
@@ -30,7 +31,8 @@ import { vorladePfade } from '../design/assets.js';
 import { TRUHEN, KOLLEKTEN_KORB } from './inhalte/truhen.js';
 import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
 import { profilLaden } from './logik/profil.js';
-import { lesenKonten } from './system/rangliste.js';
+import { zeitenStarten, zeitAktiv, zeitenAbschliessen, meldeName } from './logik/zeiten.js';
+import { lesenKonten, prestigeZeitMelden } from './system/rangliste.js';
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
@@ -63,6 +65,18 @@ const wolke = wolkeEinrichten({
   spitzname: profilLaden().spitzname,
 });
 
+// ab 0.23.0: Echtzeit und aktive Zeit seit dem letzten Prestige an Supabase (Balancing). Fehler werden still geschluckt.
+function prestigeZeitSenden() {
+  try {
+    const z = zeitenAbschliessen(zustand.dauerhaft, Date.now());
+    const version = aktuelleVersion();
+    if (!z || !version) return;
+    const p = profilLaden();
+    prestigeZeitMelden(p.kennung, meldeName(p.spitzname, p.kennung), z.nummer, z.echtzeitH, z.aktivH, version);
+  } catch { /* egal */ }
+}
+zeitenStarten(zustand.dauerhaft, Date.now());
+
 const aktionen = {
   einsammeln(m) {
     const betrag = einsammeln(zustand, m);
@@ -72,6 +86,7 @@ const aktionen = {
     const r = stufenKaufen(zustand, m, anzahl);
     if (!r.gekauft) return;
     questZaehlen(zustand, 'stufen', r.gekauft); // Quest „Baue Ministries aus“ (ab 0.19.0)
+    if (r.boni > 0) passXp(zustand, 'bonus', r.boni); // Pass-XP (ab 0.23.0), pro Durchlauf gedeckelt
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
     if (r.segen > 0) segenZumKonto(rahmen, zustand, ansichten.get(m.id)?.box, r.segen); // fliegt zum Segen-Konto (ab 0.9.0)
     if (r.karten > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.karte(r.karten), 'karte'), ANIMATION.karteFlugNachBonusMs);
@@ -103,7 +118,9 @@ const aktionen = {
   prestigeAusfuehren() {
     const r = prestige(zustand, MINISTRIES);
     if (!r) return;
+    prestigeZeitSenden(); // ab 0.23.0: Zeiten fürs Balancing, unsichtbar
     questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
+    passXp(zustand, 'prestige'); // Pass-XP (ab 0.23.0)
     schliessen();
     ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
     anzeigen(); sichern();
@@ -129,6 +146,7 @@ const aktionen = {
     const r = truheKaufen(zustand, truhe);
     if (!r) return;
     questZaehlen(zustand, 'truhen');
+    passXp(zustand, 'truhe'); // Pass-XP (ab 0.23.0)
     const name = TEXTE.shop.truhen[id]?.name || id;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: id, karten: r.karten, spenden: r.spenden });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0, Wunsch Lukas: nach dem Aufdecken
@@ -138,6 +156,7 @@ const aktionen = {
     const r = korbAbholen(zustand, Date.now());
     if (!r) return;
     questZaehlen(zustand, 'truhen'); // der stündliche Korb zählt mit (Lukas)
+    passXp(zustand, 'korb'); // Pass-XP (ab 0.23.0)
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(TEXTE.shop.korb.name), truhe: 'korb', karten: r.karten, spenden: 0, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     anzeigen(); sichern();
@@ -183,16 +202,33 @@ const aktionen = {
   questTruheOeffnen(i) { // ab 0.19.3: i = welche der 3 Quests
     const r = questTruheOeffnen(zustand, i);
     if (!r) return;
+    passXp(zustand, 'questTruhe'); // Pass-XP (ab 0.23.0)
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     anzeigen(); sichern();
   },
+  // Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas): Symbol rechts unter den Quests öffnet das Fenster
+  passOeffnen() { passSichern(zustand, Date.now()); passOeffnen(ebene, zustand, aktionen); },
+  // erreichte Stufe abholen: Truhen und Karten im Belohnungs-Fenster, Segen fliegt zum Konto, Spenden/Tempo über den Ministries
+  passAbholen(i, von) {
+    const r = passAbholen(zustand, i, Date.now());
+    if (!r) return;
+    if (r.karten.length || r.truhe) {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.pass.belohnung(i + 1), truhe: r.truhe, karten: r.karten, spenden: r.spenden, segen: r.segen });
+      neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
+    } else if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
+    const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
+    if (r.art === 'spenden' && r.spenden > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(r.spenden));
+    if (r.tempo) for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.pass.flug(r.tempo.faktor));
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
   // ab 0.20.0: Level-Up-Animation auf der Karte (Wunsch Lukas)
-  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.karten[m.id]?.level); anzeigen(); sichern(); } },
-  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.mitarbeiter[ma.id]?.level); anzeigen(); sichern(); } },
+  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.karten[m.id]?.level); anzeigen(); sichern(); } },
+  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.mitarbeiter[ma.id]?.level); anzeigen(); sichern(); } },
 };
 
 zeitSegenPruefen(zustand, Date.now()); // ab 0.9.0-6
+passSichern(zustand, Date.now()); // Pass „Die gute Rase“ (ab 0.23.0): Countdown startet beim ersten Start mit 0.23.0
 questSichern(zustand); // ab 0.19.0 Quests (ab 0.19.3 immer drei)
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
@@ -295,14 +331,16 @@ function schritt(jetzt) {
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
   // ab 0.17.0 mit Tempo-Knopf; ab 0.21.0 × Evas Tempo (Annahme Claude: beide multiplizieren sich)
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs));
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
+  zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
   anzeigen();
 
   seitKarte += dt;
   if (seitKarte > 0.25) {
     seitKarte = 0;
     if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
+    if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
     kartenAktualisieren(zustand); erfolgePruefen();
   }
   seitSpeichern += dt;
