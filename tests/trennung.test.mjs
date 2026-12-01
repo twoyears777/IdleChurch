@@ -58,7 +58,7 @@ test('Farben im elemente.css nur über Variablen aus thema.css', () => {
 
 test('Ansicht enthält keine festen deutschen Texte', () => {
   const verdaechtig = /'(BAUEN|MAX|Stufe|Einsammeln|Willkommen|Verbessern|Mitarbeiter|Spenden|Segen)[^']*'/;
-  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js']) {
+  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js', 'js/event.js', 'js/start.js']) {
     const s = ohneKommentare(lies(d));
     assert.ok(!verdaechtig.test(s), `${d} enthält einen festen Text`);
   }
@@ -100,7 +100,7 @@ test('Design rechnet nicht: keine Spiellogik im Design-Ordner', () => {
 test('Ansicht und Start: keine festen Symbole (gehören nach design/aussehen.js → SYMBOLE)', () => {
   // erlaubt: Buchstaben mit Umlauten und Satzzeichen wie „“ – … ·
   const symbol = /[^\x00-\x7FäöüÄÖÜß„“–…·×]/u;
-  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js']) {
+  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js', 'js/event.js', 'js/start.js']) {
     ohneKommentare(lies(d)).split('\n').forEach((zeile, i) => {
       assert.ok(!symbol.test(zeile), `${d}:${i + 1} enthält ein festes Symbol: ${zeile.trim()}`);
     });
@@ -108,7 +108,7 @@ test('Ansicht und Start: keine festen Symbole (gehören nach design/aussehen.js 
 });
 
 test('Ansicht und Start: keine festen Zeiten (gehören nach design/aussehen.js → ANIMATION)', () => {
-  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js']) {
+  for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js', 'js/event.js', 'js/start.js']) {
     const s = ohneKommentare(lies(d));
     assert.ok(!/setTimeout\([^;]*,\s*\d{2,}\s*\)/.test(s), `${d} enthält eine feste Wartezeit`);
   }

@@ -78,6 +78,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.evaStart = zahl(dauerhaft.evaStart); // Evas Tempo zum Antippen (ab 0.21.0); alte Spielstände ohne Wert = 0
   dauerhaft.zeiten = zeitenPruefen(dauerhaft.zeiten); // Prestige-Zeiten (ab 0.23.0); alte Spielstände = unvollständig
   dauerhaft.questNr = Math.floor(zahl(dauerhaft.questNr)); // nächste Quest im Wechsel (ab 0.19.0)
+  // ab 0.24.0: abgeholte Event-Rangliste-Belohnungen { <event-id>: true }; alte Spielstände ohne = {}
+  if (!dauerhaft.eventBelohnungen || typeof dauerhaft.eventBelohnungen !== 'object' || Array.isArray(dauerhaft.eventBelohnungen)) dauerhaft.eventBelohnungen = {};
   { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }
   // Segen nach Zeit (ab 0.9.0-6, König David): Start des laufenden Countdowns pro Charakter
   const altZeit = dauerhaft.zeitSegen && typeof dauerhaft.zeitSegen === 'object' ? dauerhaft.zeitSegen : {};

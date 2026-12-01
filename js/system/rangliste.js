@@ -45,3 +45,19 @@ export function prestigeZeitMelden(kennung, name, nummer, echtzeitH, aktivH, ver
     p_kennung: kennung, p_name: name, p_prestige: nummer, p_echtzeit_h: echtzeitH, p_aktiv_h: aktivH, p_version: version,
   }, { keepalive: true }).catch(() => null);
 }
+
+// ab 0.24.0 (Event-Rangliste, Wunsch Lukas): gesammelte Sterne melden, Rangliste lesen, Belohnung prüfen/abholen.
+// Nur eingeloggt (token). Zeitgrenzen prüft der Server (Tabelle idlechurch_events). Fehler beim Melden werden still geschluckt.
+export function eventSterneMelden(token, eventId, sterne) {
+  return rufen('idlechurch_event_sterne_melden', { p_token: token, p_event: eventId, p_sterne: sterne }, { keepalive: true }).catch(() => null);
+}
+export async function eventRanglisteLesen(token, eventId, anzahl) {
+  const liste = await rufen('idlechurch_event_rangliste_lesen', { p_token: token || null, p_event: eventId, p_anzahl: anzahl });
+  return Array.isArray(liste) ? liste : [];
+}
+export function eventBelohnungPruefen(token, eventId) {
+  return rufen('idlechurch_event_belohnung', { p_token: token, p_event: eventId });
+}
+export function eventBelohnungAbholen(token, eventId) {
+  return rufen('idlechurch_event_belohnung_abholen', { p_token: token, p_event: eventId });
+}

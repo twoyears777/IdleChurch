@@ -14,10 +14,12 @@
 //  3. EVENT = 'weihnachten' setzen, `npm run dateien`, version.json hochzählen. Zum Beenden wieder EVENT = null.
 // Standard: EVENT = null → das Spiel nimmt genau die normalen Bilder (keine Änderung).
 // Gilt für alle Bilder aus dieser Datei, auch Wiese und Sprechblase aus dem CSS (--wiese-bild, --sprechblase-bild).
-export const EVENT = null;
+// Ab 0.24.0 (Event-Lauf): js/start.js setzt globalThis.__idlechurchEventBilder (z. B. 'weihnachten'), bevor der Event-Lauf
+// geladen wird – dann gelten die Event-Bilder nur im Event-Lauf, das normale Spiel bleibt unberührt.
+export const EVENT = globalThis.__idlechurchEventBilder || null;
 export const EVENT_BILDER = {
-  // Beispiel (noch ohne Dateien, deshalb ohne Wirkung):
-  weihnachten: { ordner: 'assets/events/weihnachten/', dateien: [] },
+  // Weihnachts-Event (ab 0.24.0): Schnee-Wiese und Schneeweg per Skript aus wiese/weg (werkzeuge/schnee.py)
+  weihnachten: { ordner: 'assets/events/weihnachten/', dateien: ['welt/wiese.webp', 'welt/weg.webp'] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
@@ -143,6 +145,15 @@ export const ASSETS = eventUmleiten({
   // Deko am Wegrand
   // Deko in der Spielwelt (ab 0.9.0-10): Bilder in assets/deko/, eingetragen in design/deko.js
   deko: (datei) => 'assets/deko/' + datei,
+  // Events (ab 0.24.0): Menü-Symbole (Stern, Event-Knopf, Kalender, Eventseite) und Deko der Event-Welt (design/eventwelt.js)
+  event: {
+    stern: 'assets/ui/stern.webp',
+    knopf: 'assets/ui/event.webp',
+    kalender: 'assets/ui/kalender.webp',
+    info: 'assets/ui/event-info.webp',
+    geschenk: 'assets/truhen/geschenk.webp',
+    deko: (name) => `assets/deko/${name}.webp`,
+  },
 });
 
 // Bilder aus dem CSS (thema.css: --wiese-bild, --sprechblase-bild) bei aktivem Event ebenfalls umstellen

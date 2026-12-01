@@ -82,6 +82,8 @@ export const REGELN = {
   offlineMaxStunden: 8,
   // ab 0.24.0 (Wunsch Lukas): Offline gibt es nur noch diesen Anteil des Ertrags; der Hirte (Event-Charakter) erhöht ihn.
   offlineAnteil: 0.5,
+  // ab 0.24.0 (Event-Rangliste): gesammelte Sterne höchstens so oft an den Server melden (dazu beim Verlassen sofort)
+  eventMeldenAlleSek: 60,
   // Meldung "Willkommen zurück" erst, wenn man mindestens so viele Sekunden weg war.
   // Kürzer weg: keine Meldung, die Spenden kommen trotzdem dazu.
   offlineMeldungAbSekunden: 60,

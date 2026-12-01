@@ -546,4 +546,66 @@ export const TEXTE = {
     text: (dauer) => `Während du weg warst (${dauer}):`,
     knopf: 'Super!',
   },
+
+  // ── EVENTS (ab 0.24.0) ── ALLES PLATZHALTER (Vorschlag Claude) – Lukas formuliert, seine Fassung wird übernommen.
+  // Neues Event: Block kopieren, Schlüssel = id aus js/inhalte/events/*.js.
+  events: {
+    'weihnachten-2026': {
+      titel: 'Stern über Bethlehem',
+      abzeichen: 'Weihnachten 2026', // kleines Abzeichen auf den Karten von Josef, Hirte, Gabriel (dauerhaft)
+      knopf: 'Weihnachts-Event', // Event-Knopf im normalen Spiel (Vorlese-Hilfe/Sprechblase)
+      sterne: 'Sterne', // Name der Event-Währung
+      ministries: {
+        krippenspiel: 'Krippenspiel', christvesper: 'Christvesper', adventsbasar: 'Adventsbasar', sternsinger: 'Sternsinger',
+        plaetzchenbacken: 'Plätzchenbacken', adventsfenster: 'Lebendiger Adventskalender', krippenausstellung: 'Krippenausstellung',
+      },
+      leiste: { zurueck: 'Zurück', kalender: 'Kalender', info: 'Event', rangliste: 'Rangliste' },
+      quests: {
+        titel: { stufen: 'Baue Ministries aus', spenden: 'Sammle Sterne', schlitten: 'Leere den Schlitten', bauen: 'Baue ein Ministry', auto: 'Kaufe ein AUTO' },
+        belohnung: 'Geschenk geöffnet!',
+      },
+      schlitten: 'Geschenke-Schlitten einsammeln',
+      geschenk: { titel: 'Geschenk!', text: (sterne) => `+${sterne} Sterne`, ok: 'Danke!' },
+      kalender: {
+        titel: 'Adventskalender',
+        hinweis: 'Jeden Tag ein Türchen. Verpasste Türchen kannst du mit Sternen nachholen.',
+        heute: 'Heute',
+        nachholen: (preis) => `${preis}`,
+        zuWenig: 'Nicht genug Sterne',
+        sterne: (n) => `+${n} Sterne`,
+        segen: (n) => `+${n} Segen`,
+        karte: (name) => `Karte: ${name}`,
+        fuersSpiel: 'Segen und Karten bekommst du im normalen Spiel.',
+        geoeffnet: (n) => `Türchen ${n}`,
+      },
+      info: {
+        titel: 'Stern über Bethlehem',
+        absaetze: [
+          'Bis Weihnachten läuft ein eigenes Spiel neben deiner Gemeinde: Baue die Weihnachts-Ministries aus und sammle Sterne.',
+          'Wer bis zum 24.12. um 18:00 Uhr die meisten Sterne gesammelt hat, bekommt eine große Belohnung in der Rangliste.',
+          'Während des Events stecken Josef, der Hirte und Engel Gabriel in allen Truhen – und im Shop gibt es die Weihnachts-Truhe.',
+        ],
+        belohnungenTitel: 'Belohnungen der Rangliste',
+        platz: (von, bis) => (bis === null ? 'Alle Teilnehmer' : von === bis ? `Platz ${von}` : `Platz ${von}–${bis}`),
+        segen: (n) => `${n} Segen`,
+        ultra: (n) => (n === 1 ? '1 ultra seltene Karte' : `${n} ultra seltene Karten`),
+        je: (n) => `je ${n} Karten Josef, Hirte, Gabriel`,
+        nurLogin: 'Für die Rangliste musst du eingeloggt sein.',
+        ende: 'Das Event endet am 25.12. um 18:00 Uhr. Übrige Sterne verfallen.',
+      },
+      rangliste: {
+        titel: 'Event-Rangliste',
+        sterne: 'Sterne',
+        vorbei: 'Die Rangliste ist ausgewertet.',
+      },
+      belohnung: {
+        titel: 'Deine Event-Belohnung',
+        text: (platz) => `Du bist auf Platz ${platz} gelandet!`,
+        abholen: 'Abholen',
+        abgeholt: 'Event-Belohnung abgeholt!',
+        fehler: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
+      },
+      geschenkeAusEvent: 'Geschenke aus dem Adventskalender',
+    },
+  },
 };

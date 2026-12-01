@@ -10,7 +10,7 @@ import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { neuerLauf, neuDauerhaft } from './speicher.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { schoeneZahl } from './quests.js';
-import { kartenGeben } from './karten.js';
+import { kartenGeben, selteneKarte } from './karten.js';
 import { aktiveMinistries } from './plaetze.js';
 import { zeitMs, eventLaeuft } from './events.js';
 
@@ -224,3 +224,30 @@ export function eventSpielbar(event, jetzt = Date.now()) {
   return eventLaeuft(event, jetzt);
 }
 export function eventEndeMs(event) { return zeitMs(event.ende); }
+
+// ---------- Rangliste-Belohnung im normalen Spiel ----------
+// Schon abgeholt? (dauerhaft.eventBelohnungen[id] = true, zusätzlich prüft der Server je Konto)
+export function belohnungAbgeholt(haupt, event) {
+  return haupt.dauerhaft.eventBelohnungen?.[event.id] === true;
+}
+// Staffel gutschreiben: Segen, ultra seltene Karten (zufällig), je Karten für jeden Event-Charakter. Rückgabe { segen, karten }
+export function belohnungGeben(haupt, event, staffel, zufall = Math.random) {
+  if (!staffel || belohnungAbgeholt(haupt, event)) return null;
+  haupt.dauerhaft.eventBelohnungen = { ...(haupt.dauerhaft.eventBelohnungen || {}), [event.id]: true };
+  haupt.dauerhaft.segen += staffel.segen || 0;
+  const liste = [];
+  for (let i = 0; i < (staffel.ultra || 0); i++) {
+    const k = selteneKarte(haupt, zufall, 'ultraSelten');
+    if (k) liste.push(k);
+  }
+  for (const id of event.charaktere) for (let i = 0; i < (staffel.je || 0); i++) liste.push({ art: 'charakter', id });
+  return { segen: staffel.segen || 0, karten: kartenGeben(haupt, liste) };
+}
+
+// Roher Event-Stand aus dem Speicher (nur für die Übergabe ans normale Spiel; null, wenn keiner da ist)
+export function eventStandRoh(id, speicher = globalThis.localStorage) {
+  try { return JSON.parse(speicher?.getItem(SPEICHER_PRAEFIX + id) || 'null'); } catch { return null; }
+}
+export function eventStandRohSpeichern(id, stand, speicher = globalThis.localStorage) {
+  try { speicher?.setItem(SPEICHER_PRAEFIX + id, JSON.stringify(stand)); } catch { /* egal */ }
+}

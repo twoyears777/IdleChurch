@@ -12,6 +12,7 @@ import { aktiverPass, passAbholbar, passTempoFaktor, passTempoRest } from '../lo
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc } from './format.js';
+import { EVENT_SYMBOLE } from '../../design/eventwelt.js';
 
 export function rahmenBauen(kopf, leiste, aktionen) {
   kopf.innerHTML = `
@@ -89,6 +90,13 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   pass.setAttribute('aria-label', TEXTE.pass.knopf);
   pass.addEventListener('click', aktionen.passOeffnen);
   document.body.appendChild(pass);
+  // Event-Knopf (ab 0.24.0, Wunsch Lukas: rechts unter dem Pass): wechselt in den Event-Lauf, nur während eines Events sichtbar
+  const eventKnopf = document.createElement('button');
+  eventKnopf.className = 'event-knopf';
+  eventKnopf.hidden = true;
+  eventKnopf.innerHTML = `<span class="event-bild">${EVENT_SYMBOLE.knopf}</span>`;
+  eventKnopf.addEventListener('click', aktionen.eventOeffnen);
+  document.body.appendChild(eventKnopf);
   // Feedback-Button (ab 0.23.0, Wunsch Lukas): links unter den Quests, genau gegenüber vom Pass; nur eingeloggt sichtbar
   const feedback = document.createElement('button');
   feedback.className = 'feedback-knopf';
@@ -98,6 +106,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   feedback.addEventListener('click', aktionen.feedbackOeffnen);
   document.body.appendChild(feedback);
   return {
+    eventKnopf, eventSichtbar: aktionen.eventSichtbar,
     feedback, feedbackSichtbar: aktionen.feedbackSichtbar,
     pass, passZahl: pass.querySelector('.pass-zahl'), passTempo: pass.querySelector('.pass-tempo'),
     quests,
@@ -148,6 +157,12 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   tempoZeigen(r, zustand);
   questZeigen(r, zustand);
   passZeigen(r, zustand);
+  const ev = r.eventSichtbar?.(); // Event-Knopf (ab 0.24.0): { name } während eines Events, sonst null
+  if (r.eventKnopf.hidden === !!ev) {
+    r.eventKnopf.hidden = !ev;
+    if (ev) r.eventKnopf.setAttribute('aria-label', ev.name);
+  }
+  if (ev) r.eventKnopf.classList.toggle('mit-pass', !r.pass.hidden);
   const fb = !!r.feedbackSichtbar?.(); // Feedback nur eingeloggt (ab 0.23.0)
   if (r.feedback.hidden === fb) r.feedback.hidden = !fb;
 }

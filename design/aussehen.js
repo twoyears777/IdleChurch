@@ -278,6 +278,7 @@ export const SYMBOLE = {
 
 // Bewegung in der Spielwelt
 export const ANIMATION = {
+  eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
   flugAbstandMs: 450,
   // Wie lange etwas zu sehen ist (in ms). Passt zu den Animationen in design/elemente.css.

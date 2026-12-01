@@ -35,6 +35,12 @@ import { zeitenStarten, zeitAktiv, zeitenAbschliessen, meldeName } from './logik
 import { lesenKonten, prestigeZeitMelden } from './system/rangliste.js';
 import { feedbackSenden } from './system/konto.js';
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
+// ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
+import { EVENTS } from './inhalte/events/index.js';
+import { aktuellesEvent, belohnungZeit, staffelFuer } from './logik/events.js';
+import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben } from './logik/eventlauf.js';
+import { eventBelohnungPruefen, eventBelohnungAbholen } from './system/rangliste.js';
+import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 const zustand = laden(MINISTRIES);
@@ -131,6 +137,34 @@ const aktionen = {
     if (r.karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.prestige, truhe: null, karten: r.karten, spenden: 0 });
     // ab 0.22.0: große neue Karte, wenn die Prestige-Animation ausgeblendet hat (läuft noch bis prestigeMs)
     neueKartenZeigen(zustand, r.karten, ANIMATION.prestigeMs - ANIMATION.prestigeWechselMs + ANIMATION.neueKarteNachBelohnungMs);
+  },
+  // Event-Knopf (ab 0.24.0, Wunsch Lukas): wechselt in den Event-Lauf (eigener Spielstand, js/event.js)
+  eventSichtbar() { const e = aktuellesEvent(); return e ? { name: TEXTE.events[e.id]?.knopf || e.id } : null; },
+  eventOeffnen() {
+    const e = aktuellesEvent();
+    if (!e) return;
+    sichern(); wolke.hintergrund();
+    try { localStorage.setItem('idlechurch_modus', e.id); } catch { return; }
+    uebernimmt = true; // nichts mehr speichern, Seite lädt neu
+    location.reload();
+  },
+  // Rangliste-Belohnung (ab 0.24.0): beim Server abholen (je Konto einmal), dann gutschreiben
+  belohnungAbholen() {
+    const d = eventBelohnungDaten;
+    if (!d || d.status === 'laedt') return;
+    d.status = 'laedt';
+    eventBelohnungAbholen(wolke.token(), d.event.id)
+      .then((r) => {
+        if (!r?.ok && r?.fehler !== 'abgeholt') { d.status = 'fehler'; return; }
+        const g = belohnungGeben(zustand, d.event, d.staffel);
+        eventSchliessen(); eventBelohnungDaten = null;
+        if (g) {
+          belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.events[d.event.id].belohnung.abgeholt, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
+          neueKartenZeigen(zustand, g.karten, ANIMATION.neueKarteNachBelohnungMs);
+        }
+        anzeigen(); sichern();
+      })
+      .catch(() => { d.status = 'fehler'; });
   },
   ranglisteOeffnen() {
     const daten = { status: 'laedt', liste: [], hatName: wolke.angemeldet() }; // hatName = eingeloggt (ab 0.21.0)
@@ -245,6 +279,37 @@ const aktionen = {
   mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.mitarbeiter[ma.id]?.level); anzeigen(); sichern(); } },
 };
 
+// ---------- Events (ab 0.24.0) ----------
+// Geschenke aus dem Adventskalender (Segen, Event-Charakter-Karten) aus dem Event-Stand übernehmen.
+// Nach dem Ende eines Events wird sein Stand danach gelöscht (übrige Sterne verfallen, Lukas).
+function eventGeschenkePruefen() {
+  for (const e of EVENTS) {
+    const roh = eventStandRoh(e.id);
+    if (!roh) continue;
+    const g = eventGeschenkeUebernehmen(zustand, roh);
+    if (aktuellesEvent()?.id === e.id) { if (g) eventStandRohSpeichern(e.id, roh); } else eventLoeschen(e.id);
+    if (g) {
+      sichern();
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.events[e.id].geschenkeAusEvent, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
+      neueKartenZeigen(zustand, g.karten, ANIMATION.neueKarteNachBelohnungMs);
+    }
+  }
+}
+// Rangliste-Belohnung: nach der Auswertung bis zum Event-Ende, nur eingeloggt; der Server liefert den Platz
+let eventBelohnungDaten = null;
+function eventBelohnungPruefen_() {
+  const e = EVENTS.find((x) => belohnungZeit(x));
+  if (!e || !wolke.angemeldet() || belohnungAbgeholt(zustand, e) || eventBelohnungDaten) return;
+  eventBelohnungPruefen(wolke.token(), e.id).then((r) => {
+    const staffel = staffelFuer(e, r?.platz);
+    if (!staffel || eventBelohnungDaten) return;
+    if (r.abgeholt) { zustand.dauerhaft.eventBelohnungen[e.id] = true; sichern(); return; } // auf einem anderen Gerät abgeholt
+    eventBelohnungDaten = { event: e, platz: r.platz, staffel, status: 'bereit' };
+    eventBelohnungOeffnen(ebene, aktionen, eventBelohnungDaten);
+    eventFensterAktualisieren(zustand, e, []);
+  }).catch(() => null);
+}
+
 zeitSegenPruefen(zustand, Date.now()); // ab 0.9.0-6
 passSichern(zustand, Date.now()); // Pass „Die gute Rase“ (ab 0.23.0): Countdown startet beim ersten Start mit 0.23.0
 questSichern(zustand); // ab 0.19.0 Quests (ab 0.19.3 immer drei)
@@ -279,6 +344,8 @@ const gerettet = meldungHolen();
 if (gerettet) melden(gerettet.verdient, gerettet.sek);
 zurueck();
 wolke.start(lokalZeitStart); // ab 0.21.0: neuerer Stand im Konto (anderes Gerät)? → übernehmen
+eventGeschenkePruefen(); // ab 0.24.0
+setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
 if (wolkeMeldungHolen()) hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update');
 
 // ---------- Anzeige ----------
@@ -360,6 +427,7 @@ function schritt(jetzt) {
     if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
     if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
     kartenAktualisieren(zustand); erfolgePruefen();
+    if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0
   }
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
@@ -375,6 +443,7 @@ document.addEventListener('visibilitychange', () => {
     wolke.vordergrund(zustand.zuletzt); // vor zurueck(), das neu speichert
     zurueck();
     letzte = performance.now();
+    setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0
   }
 });
 window.addEventListener('pagehide', sichern);

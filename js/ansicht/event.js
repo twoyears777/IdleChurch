@@ -1,0 +1,277 @@
+// ANSICHT: Event-Lauf (ab 0.24.0, Weihnachts-Event) – Kopfzeile, Leiste, Quests, Tempo-Knopf, Fenster (Kalender, Eventseite,
+// Rangliste, Geschenk), Deko-Bereich und Schneefall. Setzt nur zusammen: Texte aus texte.js → events.<id>, Bilder/Plätze aus
+// design/eventwelt.js, Regeln aus js/logik/eventlauf.js. Aussehen in design/elemente.css (Abschnitt „Event-Lauf“).
+import { TEXTE } from '../inhalte/texte.js';
+import { SYMBOLE, QUEST_SYMBOLE } from '../../design/aussehen.js';
+import { EVENT_WELT, EVENT_SYMBOLE, eventDekoBild } from '../../design/eventwelt.js';
+import { questFertig, questAnteil } from '../logik/quests.js';
+import { tempoStatus } from '../logik/tempo.js';
+import { tuerZustand, tuerInhalt, nachholenPreis, kalenderBereit } from '../logik/eventlauf.js';
+import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
+import { zahl, setzen, esc } from './format.js';
+import { htmlAbgleichen } from './abgleich.js';
+
+const T = (event) => TEXTE.events[event.id];
+
+// ---------- Kopfzeile, Leiste, Quests, Tempo ----------
+export function eventRahmenBauen(kopf, leiste, aktionen, event) {
+  const E = T(event);
+  kopf.innerHTML = `
+    <button class="waehrung spenden sterne" aria-label="${esc(E.sterne)}">
+      <span class="w-symbol">${SYMBOLE.spenden}</span>
+      <div class="w-text"><span class="w-wert" data-wert="sterne">0</span><span class="w-name"><span class="w-pro-sek"></span></span></div>
+    </button>
+    <button class="waehrung rangliste" data-kopf="rangliste" aria-label="${esc(E.rangliste.titel)}">
+      <span class="w-symbol">${SYMBOLE.rangliste}</span>
+    </button>`;
+  kopf.querySelector('[data-kopf="rangliste"]').addEventListener('click', aktionen.ranglisteOeffnen);
+  const knoepfe = [
+    ['zurueck', SYMBOLE.ministries, aktionen.zurueck], // Kirche = zurück zur eigenen Gemeinde
+    ['kalender', EVENT_SYMBOLE.kalender, aktionen.kalenderOeffnen],
+    ['info', EVENT_SYMBOLE.info, aktionen.infoOeffnen],
+    ['rangliste', SYMBOLE.rangliste, aktionen.ranglisteOeffnen],
+  ];
+  leiste.innerHTML = knoepfe.map(([k, sym]) => `<button class="leiste-knopf haupt" data-leiste="${k}"><span>${sym}</span><small>${esc(E.leiste[k])}</small></button>`).join('');
+  leiste.addEventListener('click', (e) => {
+    const k = e.target.closest('[data-leiste]');
+    const eintrag = k && knoepfe.find((x) => x[0] === k.dataset.leiste);
+    if (eintrag) eintrag[2]();
+  });
+  const tempo = document.createElement('button');
+  tempo.className = 'tempo-knopf';
+  tempo.dataset.phase = 'bereit';
+  tempo.innerHTML = `<span class="tempo-bild">${SYMBOLE.tempoKnopf}</span>
+    <svg class="tempo-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="tempo-ring-vg" cx="20" cy="20" r="18" pathLength="100"/></svg>
+    <span class="tempo-faktor">${esc(TEXTE.tempo.faktorLabel)}</span><span class="tempo-zeit"></span>`;
+  tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
+  tempo.addEventListener('click', aktionen.tempoStarten);
+  document.body.appendChild(tempo);
+  const questLeiste = document.createElement('div');
+  questLeiste.className = 'quests';
+  const quests = [0, 1, 2].map((i) => {
+    const q = document.createElement('button');
+    q.className = 'quest';
+    q.innerHTML = `<span class="quest-titel"></span>
+      <span class="quest-unten"><span class="quest-symbol"></span><span class="quest-balken"><i></i><span class="quest-stand"></span></span></span>
+      <span class="quest-truhe">${EVENT_SYMBOLE.geschenk}</span>`;
+    q.addEventListener('click', () => aktionen.questTruheOeffnen(i));
+    questLeiste.appendChild(q);
+    return { knopf: q, art: null, symbol: q.querySelector('.quest-symbol'), titel: q.querySelector('.quest-titel'),
+      fuellung: q.querySelector('.quest-balken i'), stand: q.querySelector('.quest-stand') };
+  });
+  document.body.appendChild(questLeiste);
+  return {
+    event, quests, tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
+    sterne: kopf.querySelector('[data-wert="sterne"]'), proSek: kopf.querySelector('.w-pro-sek'),
+    kalenderKnopf: leiste.querySelector('[data-leiste="kalender"]'),
+  };
+}
+
+const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, bauen: () => QUEST_SYMBOLE.stufen, auto: () => QUEST_SYMBOLE.stufen };
+
+export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
+  const E = T(r.event);
+  setzen(r.sterne, zahl(stand.lauf.spenden));
+  setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
+  r.kalenderKnopf.classList.toggle('hinweis', kalenderBereit(stand, r.event, jetzt));
+  r.quests.forEach((el, i) => {
+    const q = stand.lauf.quests?.[i];
+    if (!q) return;
+    if (el.art !== q.art) {
+      el.art = q.art;
+      el.symbol.innerHTML = (QUEST_SYMBOL_EVENT[q.art]?.() ?? QUEST_SYMBOLE[q.art]) || '';
+      setzen(el.titel, E.quests.titel[q.art] || '');
+    }
+    const fertig = questFertig(stand, i);
+    el.knopf.classList.toggle('fertig', fertig);
+    el.knopf.disabled = !fertig;
+    const breite = (questAnteil(stand, i) * 100).toFixed(1) + '%';
+    if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
+    const text = TEXTE.quests.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));
+    setzen(el.stand, fertig ? TEXTE.quests.fertig : text);
+    const label = fertig ? TEXTE.quests.oeffnen : `${E.quests.titel[q.art]} ${text}`;
+    if (el.knopf.getAttribute('aria-label') !== label) el.knopf.setAttribute('aria-label', label);
+  });
+  const s = tempoStatus(stand, jetzt);
+  if (r.tempo.dataset.phase !== s.phase) { r.tempo.dataset.phase = s.phase; r.tempo.disabled = s.phase !== 'bereit'; }
+  setzen(r.tempoZeit, s.phase === 'bereit' ? '' : TEXTE.tempo.rest(s.rest));
+  if (s.phase !== 'bereit') r.tempo.style.setProperty('--tempo-anteil', (s.phase === 'aktiv' ? 1 - s.anteil : s.anteil).toFixed(3));
+}
+
+// ---------- Deko-Bereich unten und Schneefall ----------
+export function eventBereichBauen(event) {
+  const W = EVENT_WELT[event.bilder];
+  return (bereich) => {
+    for (const t of W?.teile || []) {
+      const e = document.createElement('span');
+      e.className = 'markt-deko event-deko ' + t.bild;
+      e.innerHTML = eventDekoBild(t.bild);
+      e.style.width = t.breite + 'px';
+      e.style.left = (t.x * 100) + '%';
+      e.style.top = (t.y * 100) + '%';
+      e.style.zIndex = String(Math.round(t.y * 100));
+      bereich.appendChild(e);
+    }
+  };
+}
+
+export function schneeBauen(event) {
+  const n = EVENT_WELT[event.bilder]?.schneeflocken || 0;
+  if (!n) return;
+  const schnee = document.createElement('div');
+  schnee.className = 'schneefall';
+  schnee.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('i');
+    f.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+    const F = EVENT_WELT[event.bilder].flocke;
+    const zwischen = ([a, b]) => a + Math.random() * (b - a);
+    f.style.setProperty('--dauer', zwischen(F.dauerSek).toFixed(1) + 's');
+    f.style.setProperty('--verzoegerung', (-zwischen(F.dauerSek)).toFixed(1) + 's');
+    f.style.setProperty('--groesse', zwischen(F.groesse).toFixed(1));
+    f.style.setProperty('--wehen', zwischen(F.wehen).toFixed(0));
+    schnee.appendChild(f);
+  }
+  document.body.appendChild(schnee);
+}
+
+// ---------- Fenster ----------
+let offen = null; // { art, daten, blatt, hg, html }
+export function eventFensterArt() { return offen?.art || null; }
+export function eventSchliessen() {
+  if (!offen) return;
+  offen.hg.remove(); offen.blatt.remove(); offen = null;
+}
+function fenster(ebene, art, daten, aktionen) {
+  eventSchliessen();
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund';
+  hg.addEventListener('click', eventSchliessen);
+  const blatt = document.createElement('div');
+  blatt.className = 'blatt event-blatt';
+  blatt.dataset.art = 'event-' + art;
+  blatt.addEventListener('click', (e) => {
+    if (e.target.closest('.schliessen') || e.target.closest('[data-ok]')) return eventSchliessen();
+    const tuer = e.target.closest('[data-tuer]');
+    if (tuer && !tuer.disabled) return aktionen.tuerOeffnen(Number(tuer.dataset.tuer));
+    if (e.target.closest('[data-abholen]')) return aktionen.belohnungAbholen?.();
+    if (e.target.closest('[data-zu-einstellungen]')) return aktionen.zurueck();
+  });
+  ebene.append(hg, blatt);
+  offen = { art, daten, hg, blatt, html: '' };
+}
+function kopfHtml(symbol, titel) {
+  return `<div class="karte-kopf"><h2 class="karte-titel">${symbol} ${esc(titel)}</h2>
+    <button class="schliessen" aria-label="${esc(TEXTE.rangliste.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
+}
+
+export function kalenderOeffnen(ebene, aktionen) { fenster(ebene, 'kalender', null, aktionen); }
+export function infoOeffnen(ebene, aktionen) { fenster(ebene, 'info', null, aktionen); }
+export function eventRanglisteOeffnen(ebene, aktionen, daten) { fenster(ebene, 'rangliste', daten, aktionen); }
+// Geschenk/Belohnung: daten = { titel, zeilen: [text] }
+export function geschenkOeffnen(ebene, aktionen, daten) { fenster(ebene, 'geschenk', daten, aktionen); }
+// Rangliste-Belohnung im normalen Spiel: daten = { event, platz, staffel, status }
+export function eventBelohnungOeffnen(ebene, aktionen, daten) { fenster(ebene, 'belohnung', daten, aktionen); }
+
+function kalenderHtml(stand, event, ministries, jetzt) {
+  const E = T(event).kalender;
+  const preis = nachholenPreis(stand, event, ministries);
+  const tueren = event.kalender.tuerchen.map((_, i) => {
+    const n = i + 1;
+    const z = tuerZustand(stand, event, n, jetzt);
+    let innen = `<b class="tuer-nr">${n}</b>`;
+    if (z === 'offen') {
+      const t = tuerInhalt(stand, event, ministries, n);
+      innen += `<span class="tuer-inhalt">${t.karte ? SYMBOLE.karte : t.segen ? SYMBOLE.segen : SYMBOLE.spenden}</span>`;
+    } else if (z === 'heute') innen += `<span class="tuer-heute">${esc(E.heute)}</span>`;
+    else if (z === 'verpasst') innen += `<span class="tuer-preis">${SYMBOLE.spenden}${esc(E.nachholen(zahl(preis)))}</span>`;
+    const kann = z === 'heute' || (z === 'verpasst' && stand.lauf.spenden >= preis);
+    return `<button class="tuer ${z}${n === event.kalender.tuerchen.length ? ' letzte' : ''}" data-tuer="${n}" ${kann ? '' : 'disabled'}
+      aria-label="${esc(E.geoeffnet(n))}">${innen}</button>`;
+  }).join('');
+  return `${kopfHtml(EVENT_SYMBOLE.kalender, E.titel)}
+    <p class="event-hinweis">${esc(E.hinweis)}</p>
+    <div class="kalender-gitter">${tueren}</div>
+    <p class="event-hinweis klein">${esc(E.fuersSpiel)}</p>`;
+}
+
+function staffelnHtml(event) {
+  const I = T(event).info;
+  let von = 1;
+  return `<div class="event-staffeln">${event.belohnungen.map((b) => {
+    const teile = [I.segen(zahl(b.segen)), b.ultra ? I.ultra(b.ultra) : '', b.je ? I.je(b.je) : ''].filter(Boolean);
+    const z = `<div class="zeile event-staffel"><span class="rang-platz">${esc(I.platz(von, b.bis))}</span>
+      <div class="z-text">${teile.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>`;
+    von = (b.bis ?? von) + 1;
+    return z;
+  }).join('')}</div>`;
+}
+
+function infoHtml(event) {
+  const I = T(event).info;
+  return `${kopfHtml(EVENT_SYMBOLE.info, I.titel)}
+    ${I.absaetze.map((a) => `<p class="event-text">${esc(a)}</p>`).join('')}
+    <h3 class="event-zwischen">${esc(I.belohnungenTitel)}</h3>
+    ${staffelnHtml(event)}
+    <p class="event-hinweis klein">${esc(I.nurLogin)} ${esc(I.ende)}</p>`;
+}
+
+function ranglisteHtml(event, daten) {
+  const R = TEXTE.rangliste, E = T(event).rangliste;
+  let inhalt;
+  if (daten.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(R.laedt)}</p>`;
+  else if (daten.status === 'fehler') inhalt = `<p class="rangliste-hinweis">${esc(R.fehler)}</p>`;
+  else if (!daten.liste.length) inhalt = `<p class="rangliste-hinweis">${esc(R.leer)}</p>`;
+  else {
+    inhalt = `<div class="rangliste-kopf"><span>${esc(R.name)}</span><span>${esc(E.sterne)}</span></div>
+      <ol class="rangliste-liste">${daten.liste.map((e) => `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}">
+        <span class="rang-platz">${esc(R.platz(e.platz))}</span>
+        <div class="z-text"><b>${esc(e.ich ? R.du(e.spitzname) : e.spitzname)}</b></div>
+        <span class="sz-wert">${SYMBOLE.spenden} ${zahl(e.sterne)}</span></li>`).join('')}</ol>`;
+  }
+  const ohne = daten.hatName ? '' : `<div class="zeile rang-ohne-name"><div class="z-text"><b>${esc(R.ohneName)}</b></div></div>`;
+  const vorbei = daten.vorbei ? `<p class="event-hinweis">${esc(E.vorbei)}</p>` : '';
+  return `${kopfHtml(SYMBOLE.rangliste, E.titel)}${vorbei}${ohne}${inhalt}`;
+}
+
+function geschenkHtml(daten) {
+  return `<div class="event-geschenk">
+    <span class="geschenk-gross">${daten.symbol || EVENT_SYMBOLE.geschenk}</span>
+    <h2 class="karte-titel">${esc(daten.titel)}</h2>
+    ${daten.zeilen.map((z) => `<p class="event-text">${esc(z)}</p>`).join('')}
+    <button class="segen-knopf breit-knopf" data-ok>${esc(daten.ok)}</button></div>`;
+}
+
+function belohnungHtml(daten) {
+  const B = T(daten.event).belohnung, I = T(daten.event).info, s = daten.staffel;
+  const teile = [I.segen(zahl(s.segen)), s.ultra ? I.ultra(s.ultra) : '', s.je ? I.je(s.je) : ''].filter(Boolean);
+  return `<div class="event-geschenk">
+    <span class="geschenk-gross">${SYMBOLE.rangliste}</span>
+    <h2 class="karte-titel">${esc(B.titel)}</h2>
+    <p class="event-text">${esc(B.text(daten.platz))}</p>
+    ${teile.map((t) => `<p class="event-text"><b>${esc(t)}</b></p>`).join('')}
+    ${daten.status === 'fehler' ? `<p class="event-hinweis">${esc(B.fehler)}</p>` : ''}
+    <button class="segen-knopf breit-knopf" data-abholen ${daten.status === 'laedt' ? 'disabled' : ''}>${esc(B.abholen)}</button></div>`;
+}
+
+// Offenes Fenster neu zeichnen (aus der Spielschleife, ca. 4× pro Sekunde)
+export function eventFensterAktualisieren(stand, event, ministries, jetzt = Date.now()) {
+  if (!offen) return;
+  const html = offen.art === 'kalender' ? kalenderHtml(stand, event, ministries, jetzt)
+    : offen.art === 'info' ? infoHtml(event)
+      : offen.art === 'rangliste' ? ranglisteHtml(event, offen.daten)
+        : offen.art === 'belohnung' ? belohnungHtml(offen.daten)
+          : geschenkHtml(offen.daten);
+  if (html !== offen.html) { offen.html = html; htmlAbgleichen(offen.blatt, html); }
+}
+
+// Zeilen für das Geschenk-Fenster eines Kalender-Türchens
+export function tuerZeilen(event, inhalt) {
+  const K = T(event).kalender;
+  return [
+    inhalt.sterne ? K.sterne(zahl(inhalt.sterne)) : '',
+    inhalt.segen ? K.segen(zahl(inhalt.segen)) : '',
+    inhalt.karte ? K.karte(charakterFuer(inhalt.karte)?.name || '') : '',
+    inhalt.segen || inhalt.karte ? K.fuersSpiel : '',
+  ].filter(Boolean);
+}

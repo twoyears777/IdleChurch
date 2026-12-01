@@ -9,6 +9,13 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, ka
 import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen } from '../logik/truhen.js';
+import { eventVonCharakter } from '../logik/events.js';
+
+// Abzeichen der Event-Charaktere (ab 0.24.0): Text aus texte.js → events.<id>.abzeichen, sonst leer
+function eventAbzeichen(ma) {
+  const e = eventVonCharakter(ma);
+  return e?.abzeichen ? TEXTE.events[e.id]?.abzeichen || '' : '';
+}
 import { kartenStand, kartenSumme, ministryFortschritt } from '../logik/karten.js';
 import { alleErfolgStaende, erfolgStand, erfolgStufen, erfolgFuer } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
@@ -512,10 +519,11 @@ function charakterMini(zustand, ma, extra = {}) {
 }
 
 // Gerüst einer Sammelkarte: Kopf, Bildfenster, Typ-Zeile, Effekte, Fußzeile
-function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null }) {
+// abzeichen (ab 0.24.0): kleines Abzeichen oben auf der Karte, z. B. „Weihnachten 2026“ bei Event-Charakteren
+function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null, abzeichen = '' }) {
   const stufe = seltenheit || 'gewoehnlich';
   const r = rahmenAttr(rahmenArt, stufe);
-  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}><div class="tcg-innen">
+  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}>${abzeichen ? `<span class="tcg-abzeichen">${esc(abzeichen)}</span>` : ''}<div class="tcg-innen">
     <div class="tcg-kopf"><div class="tcg-kopf-text"><span class="tcg-art">${esc(art)}</span>
       <h2 class="tcg-name">${esc(name)}</h2></div>
       <span class="tcg-level"><small>${esc(TEXTE.tcg.levelKurz)}</small>${level}</span></div>
@@ -839,7 +847,7 @@ function besondersHtml(ma, zustand) {
     typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${typ}`,
     effekte,
     nr: ALLE_CHARAKTERE.findIndex((x) => x.id === ma.id) + 1, gesamt: ALLE_CHARAKTERE.length, seltenheit: ma.seltenheit,
-    rahmenArt: 'charakter',
+    rahmenArt: 'charakter', abzeichen: eventAbzeichen(ma),
   });
   return `${blattKopf(T.schliessen)}
     ${karte}

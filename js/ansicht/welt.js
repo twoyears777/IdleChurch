@@ -58,7 +58,9 @@ function grasAmWeg(container) {
   gruppe.innerHTML = html;
 }
 
-export function weltBauen(container, welt, ministries, aktionen) {
+// optionen (ab 0.24.0, Event-Lauf): { marktplatz: false, bereichBauen(bereich, breite, hoehe), ohneBlumen, ohneTiere,
+//  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel } – ohne optionen alles wie bisher.
+export function weltBauen(container, welt, ministries, aktionen, optionen = {}) {
   const breite = container.clientWidth || 390;
   // Unten bleibt Platz für den Charakter-Bereich mit den seltenen Charakteren (ab 0.9.0-6)
   // Ab 0.21.0 (Wunsch Lukas): dort steht der Marktplatz, so breit wie die Welt (Höhe aus dem Bild-Seitenverhältnis)
@@ -110,6 +112,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
   const dekoFaktor = Math.min(1, hoehe / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
   for (const k of DEKO) {
+    if (optionen.ohneBlumen && k.bild.startsWith('blumen')) continue; // ab 0.24.0: Winter-Welt ohne Blumen
     const oben = Math.round(k.oben * dekoFaktor);
     if (oben > hoehe) continue;
     const d = el('span', 'deko', bild(ASSETS.deko(k.bild), ''));
@@ -129,7 +132,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     d.style.setProperty('--verzoegerung', w.verzoegerung + 's');
     leben.appendChild(d);
   }
-  for (const f of LEBEN.falter) {
+  for (const f of optionen.ohneTiere ? [] : LEBEN.falter) {
     if (f.oben > hoehe - M.falterUntenFrei) continue;
     const d = el('div', 'falter ' + (f.seite === 'links' ? 'links' : 'rechts'), LEBEN_BILD.falter(f.art));
     d.style.top = f.oben + 'px';
@@ -138,12 +141,13 @@ export function weltBauen(container, welt, ministries, aktionen) {
     leben.appendChild(d);
   }
   container.appendChild(leben);
-  voegelPlanen(welt, leben, breite); // ab 0.21.0: ab und zu ein kleiner Vogelschwarm
+  if (!optionen.ohneTiere) voegelPlanen(welt, leben, breite); // ab 0.21.0: ab und zu ein kleiner Vogelschwarm
+  else clearTimeout(vogelZeitgeber);
 
   const ansichten = new Map();
   for (const p of punkte) {
     const { m } = p;
-    const aussehen = aussehenFuer(m.id);
+    const aussehen = aussehenFuer(m.bildVon || m.id); // ab 0.24.0: Event-Ministries nutzen ein vorhandenes Gebäude
     const ma = mitarbeiterFuer(m.id);
 
     const box = el('div', 'ministry ' + (p.links ? 'links' : 'rechts'));
@@ -166,6 +170,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     reihe.append(ring, ertragPille);
 
     const gebaeude = el('button', 'gebaeude');
+    if (m.bildVon) gebaeude.dataset.event = 'ja'; // ab 0.24.0: Event-Gebäude (Schneehaube im CSS)
     gebaeude.setAttribute('aria-label', m.name);
     gebaeude.addEventListener('click', () => aktionen.ministryOeffnen(m));
     // Gebäude und Charakter-Figur daneben (ab 0.6.0-5). Die Figur steht zum Weg hin:
@@ -224,6 +229,16 @@ export function weltBauen(container, welt, ministries, aktionen) {
   // sich nicht überlappen. Dazu Wimpelkette, wehende Fahne, Apfelbaum (Eva), Käfig (Stephanus) und Glitzern am Brunnen.
   // Nur Charaktere, die man hat, stehen da (weltAktualisieren).
   const MP = MARKTPLATZ;
+  if (optionen.marktplatz === false) {
+    // ab 0.24.0 (Event-Lauf): eigener Bereich (z. B. Krippe, Weihnachtsbaum, Laternen) statt Marktplatz, ohne Charaktere
+    const eb = el('div', 'charakter-bereich event-bereich');
+    eb.style.bottom = (M.untenFrei + MP.abstandUnten) + 'px';
+    eb.style.width = breite + 'px';
+    eb.style.height = marktHoehe + 'px';
+    optionen.bereichBauen?.(eb, breite, marktHoehe);
+    container.appendChild(eb);
+    ansichten.bereich = [];
+  } else {
   const bereich = el('div', 'charakter-bereich marktplatz', wimpelSvg(breite, marktHoehe));
   bereich.style.bottom = (M.untenFrei + MP.abstandUnten) + 'px';
   bereich.style.width = breite + 'px';
@@ -303,10 +318,11 @@ export function weltBauen(container, welt, ministries, aktionen) {
     return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, aktivVorher: null };
   });
   container.appendChild(bereich);
+  }
 
   // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.
   const karren = el('button', 'karren', SYMBOLE.karren);
-  karren.setAttribute('aria-label', T.karrenEinsammeln);
+  karren.setAttribute('aria-label', optionen.karrenLabel || T.karrenEinsammeln);
   karren.style.width = M.karrenBreite + 'px';
   karren.hidden = true;
   karren.addEventListener('click', () => aktionen.karrenEinsammeln(karren));
@@ -314,6 +330,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
   ansichten.karren = karren;
   ansichten.karrenPunkte = karrenPunkte;
   ansichten.karrenStelle = null;
+  ansichten.optionen = optionen;
 
   welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
   return ansichten;
@@ -408,12 +425,13 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
   }
   // Bibel-Karren (ab 0.15.0)
   if (ansichten.karren) {
-    const da = karrenDa(zustand, jetztMs) && ansichten.karrenPunkte.length > 0;
+    const o = ansichten.optionen || {};
+    const da = (o.karrenDa ? o.karrenDa(zustand, jetztMs) : karrenDa(zustand, jetztMs)) && ansichten.karrenPunkte.length > 0;
     ansichten.karren.hidden = !da;
     if (da) {
       const gebaute = Math.max(1, ministries.filter((m) => zustand.lauf.ministries[m.id]?.stufe > 0).length);
       const n = Math.min(gebaute, ansichten.karrenPunkte.length);
-      const i = Math.min(n - 1, Math.floor((zustand.dauerhaft.karrenOrt || 0) * n));
+      const i = Math.min(n - 1, Math.floor(((o.karrenOrt ? o.karrenOrt(zustand) : zustand.dauerhaft.karrenOrt) || 0) * n));
       if (ansichten.karrenStelle !== i) {
         ansichten.karrenStelle = i;
         const pkt = ansichten.karrenPunkte[i];

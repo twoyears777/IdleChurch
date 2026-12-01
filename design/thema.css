@@ -164,6 +164,15 @@
   --sprechblase-bild: url("../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
   --wiese-kachel: 256px;
   --wiese-farbe: #5d9b56; /* Grundfarbe der Wiesen-Kachel (ab 0.9.0-12), sichtbar, solange die Kachel lädt */
+  /* Event-Lauf Weihnachten (ab 0.24.0) */
+  --schnee: #fbfdff;
+  --schnee-schatten: #c9d8ea;
+  --winter-wiese: #e4eefa;
+  --event-rot: #c8423b;
+  --event-gold: #f2c14e;
+  --event-gruen: #3f7d4e;
+  --event-tuer: #b8473f;
+  --event-tuer-offen: #f5ead6;
 
   /* Größen */
   --kopf-hoehe: 66px;

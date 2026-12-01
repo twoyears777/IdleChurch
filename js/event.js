@@ -1,0 +1,193 @@
+// ARCHITEKTUR: Start und Spielschleife des Event-Laufs (ab 0.24.0, Wunsch Lukas: Weihnachts-Event als Vorlage).
+// Wird von js/start.js statt js/main.js geladen, solange der Spieler im Event-Lauf ist (localStorage idlechurch_modus).
+// Nachbau von main.js: dieselbe Spiel-Logik (spiel.js) und Spielwelt (welt.js), aber eigener Spielstand, eigene Ministries,
+// Sterne statt Spenden, Schlitten statt Karren, Kalender, Eventseite, Event-Rangliste. Das normale Spiel wird hier nicht geladen.
+import { TEXTE } from './inhalte/texte.js';
+import { REGELN } from './inhalte/regeln.js';
+import { aktuellesEvent, ranglisteOffen } from './logik/events.js';
+import {
+  eventMinistries, eventLaden, eventSpeichern, eventLoeschen, sterneGezaehlt, schlittenDa, schlittenEinsammeln,
+  eventQuestsSichern, eventQuestTruheOeffnen, tuerOeffnen, SPEICHER_PRAEFIX,
+} from './logik/eventlauf.js';
+import { zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, meldungZeigen, spendenProSekunde } from './logik/spiel.js';
+import { aktiveMinistries } from './logik/plaetze.js';
+import { questZaehlen, questPruefen } from './logik/quests.js';
+import { tempoStarten, tempoFaktor } from './logik/tempo.js';
+import { kontoLaden } from './logik/konto.js';
+import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
+import {
+  eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
+  eventRanglisteOeffnen, geschenkOeffnen, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
+} from './ansicht/event.js';
+import { offlineMelden } from './ansicht/meldung.js';
+import { zahl } from './ansicht/format.js';
+import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
+import { updatesEinrichten } from './system/update.js';
+import { bildschirmEinrichten } from './system/bildschirm.js';
+
+export const MODUS = 'idlechurch_modus';
+const event = aktuellesEvent();
+const E = TEXTE.events[event.id];
+const ministries = eventMinistries(event, E.ministries);
+const stand = eventLaden(event, ministries);
+const aktive = () => aktiveMinistries(stand, ministries);
+const welt = document.getElementById('welt');
+const inhalt = document.getElementById('welt-inhalt');
+const ebene = document.getElementById('ebene');
+document.documentElement.dataset.event = event.bilder; // Winter-Aussehen (elemente.css: [data-event="weihnachten"])
+
+function sichern() { eventSpeichern(event, stand); }
+function token() { return kontoLaden()?.token || null; }
+
+// Gesammelte Sterne an die Event-Rangliste (nur eingeloggt, nur bis zur Auswertung, höchstens alle 60 s)
+let gemeldetUm = 0;
+function melden(sofort = false) {
+  const t = token();
+  if (!t || !ranglisteOffen(event) || stand.event.gesammelt <= stand.event.gemeldet) return;
+  if (!sofort && Date.now() - gemeldetUm < REGELN.eventMeldenAlleSek * 1000) return;
+  gemeldetUm = Date.now();
+  stand.event.gemeldet = stand.event.gesammelt;
+  eventSterneMelden(t, event.id, Math.floor(stand.event.gesammelt));
+}
+
+function zurueckZumSpiel() {
+  sichern(); melden(true);
+  try { localStorage.removeItem(MODUS); } catch { /* egal */ }
+  location.reload();
+}
+
+const aktionen = {
+  einsammeln(m) {
+    const betrag = einsammeln(stand, m);
+    if (betrag > 0) { sterneGezaehlt(stand, betrag); fliegen(ansichten, m.id, '+' + zahl(betrag)); anzeigen(); }
+  },
+  kaufen(m, anzahl) {
+    const r = stufenKaufen(stand, m, anzahl);
+    if (!r.gekauft) return;
+    questZaehlen(stand, 'stufen', r.gekauft);
+    if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus); // Bonus ×2 wie im Spiel, ohne Segen und Karten
+    anzeigen(); sichern();
+  },
+  bauen(m) { if (bauen(stand, m)) { questZaehlen(stand, 'bauen'); anzeigen(); sichern(); } },
+  automatisieren(m) { if (automatisieren(stand, m)) { questZaehlen(stand, 'auto'); anzeigen(); sichern(); } },
+  tempoStarten() {
+    if (!tempoStarten(stand, Date.now())) return;
+    for (const m of aktive()) if (stand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
+    anzeigen(); sichern();
+  },
+  ministryOeffnen() { /* im Event-Lauf keine Karten (Lukas) */ },
+  charakterOeffnen() {},
+  karrenEinsammeln(von) { // Geschenke-Schlitten
+    const sterne = schlittenEinsammeln(stand, event, ministries, Date.now());
+    if (!(sterne > 0)) return;
+    questZaehlen(stand, 'schlitten');
+    karrenAbfahren(von);
+    const erstes = aktive().find((m) => stand.lauf.ministries[m.id]?.stufe > 0);
+    if (erstes) fliegen(ansichten, erstes.id, '+' + zahl(sterne));
+    anzeigen(); sichern();
+  },
+  questTruheOeffnen(i) {
+    const r = eventQuestTruheOeffnen(stand, event, ministries, i);
+    if (!r) return;
+    geschenkOeffnen(ebene, aktionen, { titel: E.quests.belohnung, zeilen: [E.geschenk.text(zahl(r.sterne))], ok: E.geschenk.ok });
+    anzeigen(); sichern();
+  },
+  kalenderOeffnen() { kalenderOeffnen(ebene, aktionen); fensterZeichnen(); },
+  tuerOeffnen(n) {
+    const r = tuerOeffnen(stand, event, ministries, n);
+    if (!r) return;
+    geschenkOeffnen(ebene, aktionen, { titel: E.kalender.geoeffnet(n), zeilen: tuerZeilen(event, r), ok: E.geschenk.ok });
+    anzeigen(); sichern(); fensterZeichnen();
+  },
+  infoOeffnen() { infoOeffnen(ebene, aktionen); fensterZeichnen(); },
+  ranglisteOeffnen() {
+    melden(true);
+    const daten = { status: 'laedt', liste: [], hatName: !!token(), vorbei: !ranglisteOffen(event) };
+    eventRanglisteOeffnen(ebene, aktionen, daten);
+    fensterZeichnen();
+    eventRanglisteLesen(token(), event.id, REGELN.ranglisteAnzahl)
+      .then((liste) => { daten.status = 'fertig'; daten.liste = liste; })
+      .catch(() => { daten.status = 'fehler'; })
+      .finally(fensterZeichnen);
+  },
+  zurueck: zurueckZumSpiel,
+};
+function fensterZeichnen() { eventFensterAktualisieren(stand, event, ministries); }
+
+eventQuestsSichern(stand, event, ministries);
+const rahmen = eventRahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen, event);
+const weltOptionen = {
+  marktplatz: false, bereichBauen: eventBereichBauen(event), ohneBlumen: true, ohneTiere: true, karrenLabel: E.schlitten,
+  karrenDa: (s, jetzt) => schlittenDa(s, event, jetzt), karrenOrt: (s) => s.event.schlittenOrt,
+};
+let ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
+schneeBauen(event);
+
+// ---------- Weggelegt: verpasste Zeit nachholen (wie im Spiel, Offline-Anteil gilt auch hier) ----------
+let tickZuletzt = 0;
+function zurueckKommen() {
+  const jetztMs = Date.now();
+  if (!aktuellesEvent(jetztMs)) return zurueckZumSpiel(); // Event vorbei: zurück ins normale Spiel
+  const ab = Math.max(stand.zuletzt || 0, tickZuletzt) || null;
+  tickZuletzt = jetztMs;
+  const { verdient, sek } = nachholen(stand, aktive(), ab, jetztMs);
+  sterneGezaehlt(stand, verdient);
+  sichern();
+  if (meldungZeigen(verdient, sek)) offlineMelden(ebene, verdient, sek, () => {});
+}
+zurueckKommen();
+
+function anzeigen() {
+  const proSek = spendenProSekunde(stand, aktive()).summe;
+  questPruefen(stand);
+  eventRahmenAktualisieren(rahmen, stand, proSek);
+  weltAktualisieren(ansichten, stand, aktive());
+}
+
+// ---------- Spielschleife ----------
+let letzte = performance.now();
+let seitFenster = 0;
+let seitSpeichern = 0;
+let fehlerGemeldet = false;
+function schleife(jetzt) {
+  requestAnimationFrame(schleife);
+  try { schritt(jetzt); } catch (fehler) { letzte = jetzt; if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); } }
+}
+function schritt(jetzt) {
+  const jetztMs = Date.now();
+  if (tickZuletzt && jetztMs - tickZuletzt > REGELN.lueckeNachholenAbSek * 1000) { letzte = jetzt; zurueckKommen(); return; }
+  tickZuletzt = jetztMs;
+  const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1));
+  letzte = jetzt;
+  const { verdient, ausgezahlt } = zeitVergeht(stand, aktive(), dt, tempoFaktor(stand, jetztMs));
+  sterneGezaehlt(stand, verdient);
+  for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
+  anzeigen();
+  seitFenster += dt;
+  if (seitFenster > 0.25) { seitFenster = 0; if (eventFensterArt()) fensterZeichnen(); }
+  seitSpeichern += dt;
+  if (seitSpeichern > REGELN.speichernAlleSek) {
+    seitSpeichern = 0; sichern(); melden();
+    if (!aktuellesEvent(jetztMs)) zurueckZumSpiel();
+  }
+}
+requestAnimationFrame(schleife);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { sichern(); melden(true); } else { zurueckKommen(); letzte = performance.now(); }
+});
+window.addEventListener('pagehide', sichern);
+
+bildschirmEinrichten();
+updatesEinrichten(sichern, () => {});
+
+let breiteVorher = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === breiteVorher) return;
+  breiteVorher = window.innerWidth;
+  ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
+  anzeigen();
+});
+
+// Aufräumen für Tests/Konsole nicht nötig; Schlüssel für js/start.js
+export { SPEICHER_PRAEFIX, eventLoeschen };
