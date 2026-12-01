@@ -124,6 +124,7 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 | Eva, Stephanus (Spielwelt, Cartoon) | `mitarbeiter/welt/eva.webp`, `mitarbeiter/welt/stephanus.webp` ✅ | 960 × 1200 |
 | Marktplatz ab 0.21.1 ohne Boden: einzelne Teile (aus dem 0.21.0-Bild ausgeschnitten) | `welt/markt-stand-rot.webp` (343 × 337), `markt-stand-gruen.webp` (397 × 282), `markt-stand-gelb.webp` (327 × 359), `markt-brunnen.webp` (378 × 300) ✅ | Platz/Größe in `design/marktplatz.js` → `teile` |
 | Deko Marktplatz | `deko/apfelbaum.webp` (384 × 450), `deko/fahne.webp` (307 × 540), `deko/kaefig.webp` (414 × 420) ✅ | |
+| Deko Event-Welt Winterwonderland (ab 0.25.0) | `deko/tanne.webp` (120 × 160), `rentier.webp` (130 × 209), `marktbude.webp` (210 × 215), `schneezaun.webp` (160 × 98), `eislaufbahn.webp` (330 × 188) ✅ – Canva Export-Design Seiten 71–73, Plätze in `design/eventwelt.js` (px, ohne Überschneidung) | freigestellt, unten bündig |
 | Vögel (Flügel oben / unten) | `welt/vogel-1.webp`, `welt/vogel-2.webp` ✅ | 192 × 128 |
 
 ## Weihnachts-Event (ab 0.24.0)

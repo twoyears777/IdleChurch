@@ -1,21 +1,22 @@
-# Idle Church – Nächstes Update: 0.25.0
+# Idle Church – Nächstes Update: 0.26.0
 
-Live: 0.24.0 (01.12.2026, 14:07, `main` 9b4f569, version.json `0.24.0-2`; Weihnachts-Event „Stern über Bethlehem“ – Release-Plan `1jqw8Eyo0c_SewktM9NsjQM8bCt5xWVoroWtf0Kl9r60`). 0.25.0 von `main` aus bauen, Zweig `v0.25.0` beim Bauen, version.json dann `0.25.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.25.0“: `1K4o636gFxUV2JMegI7iC87RCy5-8VOv9Kem9GXpsbaU`.
+Live: 0.25.0 (01.12.2026, 15:46, `main` 8d72d09, version.json `0.25.0-2`; Karten-Shop, Nutzungsdaten, Event-Feinschliff – Release-Plan `1K4o636gFxUV2JMegI7iC87RCy5-8VOv9Kem9GXpsbaU`). 0.26.0 von `main` aus bauen, Zweig `v0.26.0`, version.json dann `0.26.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.26.0“: `1KQ99ook1Mqss-TY_10769CSr6Q65UNn2RUOaMzulLYk`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.25.0
-- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.24.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Achtung: seit 0.24.0 offline nur 50 % (Sim: erstes Prestige Viel 1,5 Tage, Wenig 3,0 Tage).
-- **Prestige-Zeiten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, mit `npm run sim:prestige` vergleichen.
-- **Nutzungsdaten** (Plan B, Go Lukas im Chat, 01.12.2026; Sheet Update-Auftrag Zeile 10): Schalter „Nutzungsdaten teilen“ in den Einstellungen, standardmäßig an, ohne Abfrage/Hinweis. Keine Geräte-ID, nur gesammelt auswerten. Meilensteine (erster Kauf je Gebäude, Prestige – auf `idlechurch_prestige_zeiten` aufbauen, Sitzungsdauer) + Quellen/Senken als Summen (ca. alle 15 min / beim Schließen, offline puffern). Skill „Werte live checken“ (Vergleich mit `npm run sim`). Remote-Config erst später (Vorschlag Claude). 3–5 Spieler.
+## Wünsche für 0.26.0
+- **Prestige-Tempo** (Wunsch Lukas, 01.12.2026, Balancing-Chat; aus 0.25.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten vorlegen, Go abwarten. Seit 0.24.0 offline nur 50 %.
+- **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F, Go Lukas): sobald echte Daten in Supabase sind, Skill „Werte live checken“ + `npm run sim:prestige`.
 
-## Gebaut in 0.25.0-1 (Zweig v0.25.0, 01.12.2026, noch nicht live)
+## Aus 0.25.0 (live 01.12.2026 15:46) offen / auf dem Gerät prüfen
 - Lichterkette an allen Event-Ministries (auch ungebaut), Geschenke im Event mit Truhen-Animation, Winterwonderland-Deko (Tanne, Rentier, Marktbude, Schneezaun, Eislaufbahn; Canva Export-Design Seiten 71–73), Event-Quests wie im Hauptspiel, Karten-Shop (3 Felder, alle 4 h), Nutzungsdaten (Schalter „Nutzungsdaten teilen“, Supabase-Migration `werkzeuge/supabase-0.25.0-nutzungsdaten.sql` schon angewendet, Skill „Werte live checken“).
 - 0.25.0-2: Event-Rangliste lesbar (dunkle Schrift in den Zeilen, Bugfix Lukas).
 - Offen (Vorschlag Claude, Lukas entscheidet): Pass-XP für Karten-Shop-Kauf? Belohnungsfenster nach Kauf? Shop-Karten antippbar? Lichterkette an ausgegrauten Gebäuden zu hell? Silbertruhe pro Segen günstiger als Karten-Shop (Balancing-Chat).
+- Balancing-Chat: Zeilen 0.25.0 in `docs/BALANCING-PRUEFEN.md` (Event-Quests, Karten-Shop) – Status offen.
+- Auf dem Gerät prüfen: Karten-Shop (Kauf, Countdown, Neuladen 0/4/8/… Uhr), Schalter „Nutzungsdaten teilen“, erste Daten in Supabase (`idlechurch_nutzung_*`), Event-Deko und Lichterketten auf dem iPhone, Event-Rangliste lesbar.
 
 ## 0.24.1 (Event-Nachbesserung, Wunsch Lukas 01.12.2026)
 - Event-Ministries alle baubar, aber Baupreise über 24 Tage (`bauenKosten`, Sim `werkzeuge/event-simulation.mjs`), Schneehaube statt Linie, Kalender ohne Texte, Knopf „Zurück zum Spiel“ oben links, Eventseite neu (Banner, Countdown, Pokale, Top-Karten), Event für alle zurückgesetzt (Stand-Version 2, Türchen wieder zu, Rangliste geleert).
