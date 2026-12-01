@@ -2,6 +2,9 @@
 // Nur Werte, keine Logik. Zum Anpassen einfach die Zahlen ändern.
 
 export const REGELN = {
+  // Hotfix 0.22.0-3 (Lukas, 01.12.2026): Anmeldung per E-Mail vorerst aus. true = wieder an (dann auch die
+  // Server-Funktion idlechurch_email_anmelden wieder für authenticated freigeben).
+  emailLogin: false,
   // Rangliste und Spitzname (ab 0.12.0, Wunsch Lukas): Länge des Spitznamens und wie viele Plätze die Liste zeigt
   spitznameMin: 2,
   spitznameMax: 16,
