@@ -32,7 +32,9 @@ export const REGELN = {
   // Karten-Level (ab 0.8.0): Ein Level steigt nicht mehr mit Segen, sondern mit gesammelten Karten derselben Art.
   // Gilt für Ministry- und Charakter-Karten. Eintrag 1 = Karten für Level 2, Eintrag 2 = für Level 3 …
   // Überzählige Karten zählen fürs nächste Level. (Entscheidung Lukas, 28.11.2026)
-  kartenFuerLevel: [5, 8, 12, 16, 20, 25, 30, 40, 50],
+  kartenFuerLevel: [5, 8, 12, 16, 20, 25, 30, 40, 50,
+    // ab 0.22.0 (Wunsch Lukas: Ministries bis Lv. 30; Werte Vorschlag Claude): Lv. 11–30. Charaktere bleiben bei mitarbeiterMaxLevel.
+    60, 70, 80, 90, 100, 115, 130, 145, 160, 175, 200, 225, 250, 275, 300, 330, 360, 390, 420, 450],
 
   // Karten pro Prestige, zufällig auf die freigeschalteten Karten verteilt (Entscheidung Lukas, 28.11.2026).
   prestigeKarten: 15,

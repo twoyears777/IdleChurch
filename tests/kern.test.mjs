@@ -249,7 +249,7 @@ test('Ministry-Karte: Nächstes Level braucht Karten, kein Segen, bringt den Bon
 });
 
 test('Karten-Staffelung: 5, 8, 12, 16, 20, 25, 30, 40, 50 (Lukas)', () => {
-  assert.deepEqual(REGELN.kartenFuerLevel, [5, 8, 12, 16, 20, 25, 30, 40, 50]);
+  assert.deepEqual(REGELN.kartenFuerLevel.slice(0, 9), [5, 8, 12, 16, 20, 25, 30, 40, 50]); // ab 0.22.0 weiter bis Lv. 30
   assert.equal(kartenFuerLevel(1), 5);
   assert.equal(kartenFuerLevel(9), 50);
   const z = neu();
@@ -393,7 +393,9 @@ test('Geschwindigkeit: jedes Upgrade ×2, der Durchlauf dauert entsprechend kür
   for (const m of MINISTRIES) {
     const schnell = m.karte.level.filter((l) => 'geschwindigkeit' in l);
     assert.ok(schnell.length > 0, `${m.id} hat kein Geschwindigkeits-Level`);
-    for (const l of schnell) assert.equal(l.geschwindigkeit, 2, `${m.id}: Upgrade nicht ×2`);
+    // bis Lv. 9 jedes Upgrade ×2, ab 0.22.0 (Lv. 10–30) ×1,25
+    for (const l of m.karte.level.slice(0, 8).filter((x) => 'geschwindigkeit' in x)) assert.equal(l.geschwindigkeit, 2, `${m.id}: Upgrade nicht ×2`);
+    for (const l of schnell) assert.ok(l.geschwindigkeit > 1, `${m.id}: Upgrade macht nicht schneller`);
     assert.ok(m.karte.level.every((l) => !('tempo' in l)), `${m.id}: alter Eintrag tempo`);
   }
   // Bibelstunde Karten-Level 3 (×2) und Mitarbeiter Level 3 (×2): viermal so schnell

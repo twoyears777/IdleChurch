@@ -6,7 +6,7 @@ description: Idle Church Balancing – neue Werte aus dem Sheet „Idle Church �
 # Werte checken (Balancing)
 
 Regeln aus CLAUDE.md gelten (v. a. Nutzung sparen, Quelle nennen, Live erst bei „live“). Hintergrund: `docs/BALANCING.md`.
-Sheet „Idle Church – Balancing“: `1Uk99NjOiDT0clde-XRoxW9jVJO-J7RmB_xLJtHL080I` (Ordner „Idle Church – Release-Pläne“).
+Sheet „Idle Church – Balancing“: `13aoH0O5pQE1WkWxegXWWUfYwdSRMbS49Qwb5-nOePXY` (Ordner „Idle Church – Release-Pläne“).
 Tabs: Anleitung, Regeln, Plätze, Ministries, Charaktere, Truhen & Quests, Erfolge, Protokoll.
 Spalten je Werte-Tab (Zeile 1 = Kopf): A Was · B Wert im Spiel · C Dein neuer Wert (Lukas) · D Prüfung / Wirkung (Claude) · E Status · F Datei · G Pfad.
 Status (nur diese): leer, `Geprüft`, `Rückfrage`, `Übernommen`, `Abgelehnt`.

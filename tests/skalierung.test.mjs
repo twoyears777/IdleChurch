@@ -1,3 +1,4 @@
+import { REGELN } from '../js/inhalte/regeln.js';
 // Ab 0.22.0 (Skalierbarkeit): prüft das feste Muster für Ministries, Charaktere und den Event-Schalter.
 // Schlägt fehl, wenn eine neue Datei vergessen wurde einzutragen oder ein Event auf fehlende Dateien zeigt.
 import { test } from 'node:test';
@@ -25,9 +26,11 @@ test('Jede Charakter-Datei ist in index.js eingetragen, id = Dateiname, keine do
   assert.equal(new Set(liste).size, liste.length);
 });
 
-test('Ministry-Karten haben 8 Level-Einträge (Level 2–9) und gültige Verweise', () => {
+test('Ministry-Karten: alle gleich viele Level-Einträge, Karten pro Level reichen, gültige Verweise', () => {
   const mIds = new Set(MINISTRIES.map((m) => m.id));
-  for (const m of MINISTRIES) assert.equal(m.karte?.level?.length, 8, m.id);
+  // ab 0.22.0: Ministries bis Lv. 30 (29 Einträge = Level 2–30)
+  for (const m of MINISTRIES) assert.equal(m.karte?.level?.length, 29, m.id);
+  assert.ok(REGELN.kartenFuerLevel.length >= 29, 'kartenFuerLevel reicht nicht bis Lv. 30');
   for (const c of ALLE_CHARAKTERE) {
     for (const ziel of [c.ministry, c.stehtBei, c.geschwindigkeitBonus?.ministry]) {
       if (ziel) assert.ok(mIds.has(ziel), `${c.id} verweist auf unbekanntes Ministry ${ziel}`);
