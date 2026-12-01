@@ -5,7 +5,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenRahmenErsatz, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
 import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit } from '../logik/truhen.js';
@@ -13,8 +13,8 @@ import { kartenStand, kartenSumme } from '../logik/karten.js';
 import { alleErfolgStaende, erfolgStand, erfolgStufen, erfolgFuer } from '../logik/erfolge.js';
 import { gebaeudeSvg } from '../../design/gebaeude.js';
 import { bild } from '../../design/assets.js';
-import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, geschwindigkeit, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
-import { ertrag, ertragSek, gesamtFaktor, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
+import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
+import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
   kannPrestige, prestigeFortschritt, prestigeSegen, karteVerbesserbar, mitarbeiterVerbesserbar } from '../logik/spiel.js';
 import { aktiveMinistries, anzahlPlaetze } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
@@ -375,7 +375,9 @@ function rahmenAttr(rahmenArt, stufe) {
   // Absolute Adresse, sonst würde die Variable den Pfad relativ zur CSS-Datei auflösen.
   if (!rahmen) return { klasse: '', stil: '' };
   const adresse = new URL(rahmen, document.baseURI).href;
-  return { klasse: ' mit-rahmen', stil: `;--rahmen-bild:url('${esc(adresse)}')` };
+  // ab 0.20.0: geliehener Rahmen (Ultra Selten, bis der Canva-Rahmen da ist) bekommt .rahmen-ersatz zum Umfärben
+  const ersatz = kartenRahmenErsatz(rahmenArt, stufe) ? ' rahmen-ersatz' : '';
+  return { klasse: ' mit-rahmen' + ersatz, stil: `;--rahmen-bild:url('${esc(adresse)}')` };
 }
 
 // Kleiner Kartenbalken unter einer Karte in der Übersicht (ab 0.8.0)
@@ -538,6 +540,8 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.geschwindigkeit && bringt.geschwindigkeit !== 1) teile.push(L.geschwindigkeit(faktor(bringt.geschwindigkeit)));
   if (bringt.alle) teile.push(L.alle(faktor(bringt.alle)));
   if (bringt.ein) teile.push(L.einMinistry(bringt.ein.name, faktor(bringt.ein.faktor))); // ab 0.15.0, Lazarus
+  if (bringt.einTempo) teile.push(L.einTempo(bringt.einTempo.name, faktor(bringt.einTempo.faktor))); // ab 0.20.0, Adam/Jona/Gideon/Elia
+  if (bringt.alleTempo) teile.push(L.alleTempo(faktor(bringt.alleTempo))); // ab 0.20.0, Ester
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
@@ -554,7 +558,6 @@ function ministryHtml(m, zustand) {
   const l = zustand.lauf.ministries[m.id] || { stufe: 0, automatisch: false };
   const k = zustand.dauerhaft.karten[m.id];
   const stufe = Math.max(l.stufe, 1);
-  const maLevel = mitarbeiterLevel(zustand, m.id);
 
   const kLevel = k.level || 1;
   const naechstesKL = m.karte.level[kLevel - 1] || null;
@@ -572,7 +575,7 @@ function ministryHtml(m, zustand) {
   const effekte = tabelle([
     [T.tabelleSpendenProDurchlauf, imLauf
       ? `<span class="te-faktor">${esc(T.gesamtbonus(faktorKurz(gesamtFaktor(zustand, m, stufe))))}</span> ${zahl(ertrag(zustand, m, stufe))}` : leer],
-    [T.tabelleGeschwindigkeit, imLauf ? esc(T.faktor(faktor(geschwindigkeit(m, k, maLevel)))) : leer],
+    [T.tabelleGeschwindigkeit, imLauf ? esc(T.faktor(faktor(geschwindigkeitGesamt(zustand, m)))) : leer], // ab 0.20.0 mit Geschwindigkeits-Charakteren
     [T.tabelleProSekunde, imLauf ? zahl(ertragSek(zustand, m, stufe)) : leer],
     [T.tabelleKartenBonus, esc(boniTeile.length ? boniTeile.join(' · ') : T.keinBonus)],
   ]);
@@ -611,7 +614,8 @@ function besondersHtml(ma, zustand) {
   const T = TEXTE.charakter;
   const stufe = ma.seltenheit || 'gewoehnlich';
   const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
-  const woher = stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name)
+  const woher = stufe === 'ultraSelten' ? TEXTE.level.kartenWoherUltraSelten(ma.name) // ab 0.20.0
+    : stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name)
     : stufe === 'gewoehnlich' ? TEXTE.level.kartenWoherGewoehnlich : TEXTE.level.kartenWoherSelten(ma.name);
   let effekte, typ, bringt, extra = '';
   if (ma.zeitSpenden) {
@@ -658,6 +662,20 @@ function besondersHtml(ma, zustand) {
     typ = `${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { ein: { name: ministry?.name || '', faktor: alleMinistriesFaktor(ma.ministryBonus, level + 1) }, woher } : null;
     if (ministry) extra = `<p class="zeit-segen-stand">${esc(T.nurInRotation(ministry.name))}</p>`;
+  } else if (ma.geschwindigkeitBonus) {
+    // Geschwindigkeit eines Ministrys (ab 0.20.0, Adam, Jona, Gideon, Elia) – wie Lazarus, nur Tempo statt Spenden
+    const ministry = MINISTRIES.find((m) => m.id === ma.geschwindigkeitBonus.ministry);
+    const jetzt = alleMinistriesFaktor(ma.geschwindigkeitBonus, level);
+    effekte = tabelle([[ministry ? T.tempoWirkungFuer(ministry.name) : T.tabelleGeschwindigkeit, esc(T.faktor(faktor(jetzt)))]]);
+    typ = `${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { einTempo: { name: ministry?.name || '', faktor: alleMinistriesFaktor(ma.geschwindigkeitBonus, level + 1) }, woher } : null;
+    if (ministry) extra = `<p class="zeit-segen-stand">${esc(T.nurInRotation(ministry.name))}</p>`;
+  } else if (ma.alleGeschwindigkeit) {
+    // Geschwindigkeit aller Ministries (ab 0.20.0, Ester) – wie Maria, nur Tempo statt Spenden
+    const jetzt = alleMinistriesFaktor(ma.alleGeschwindigkeit, level);
+    effekte = tabelle([[T.alleTempoWirkung, esc(T.faktor(faktor(jetzt)))]]);
+    typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { alleTempo: alleMinistriesFaktor(ma.alleGeschwindigkeit, level + 1), woher } : null;
   } else {
     const jetzt = alleMinistriesFaktor(ma.alleMinistries, level);
     effekte = tabelle([[T.alleWirkung, esc(T.faktor(faktor(jetzt)))]]);
@@ -723,7 +741,7 @@ function shopChip(symbol, text) {
 }
 
 // „Chance auf:“ mit den seltenen Charakteren; „NEU!“, wenn man sie noch nicht hat
-// stufen (ab 0.15.0): welche Seltenheiten die Truhe bringen kann; sehr seltene zuerst (Silbertruhe: Abraham).
+// stufen (ab 0.15.0): welche Seltenheiten die Truhe bringen kann; die seltensten zuerst (ab 0.20.0 Silbertruhe: Elia, Ester, Abraham).
 function chanceAuf(zustand, stufen = ['selten']) {
   const T = TEXTE.shop;
   const selten = [...stufen].reverse().flatMap((st) => ALLE_CHARAKTERE.filter((c) => c.seltenheit === st));
@@ -769,7 +787,7 @@ function truheHtml(zustand, t) {
         <span class="shop-info">
           <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span>
           ${spenden ? `<span class="shop-zeile">${spenden}</span>` : ''}
-          ${a.vorschau && t.selteneChance ? chanceAuf(zustand, t.sehrSelteneChance ? ['selten', 'sehrSelten'] : ['selten']) : ''}
+          ${a.vorschau && t.selteneChance ? chanceAuf(zustand, ['selten', ...(t.sehrSelteneChance ? ['sehrSelten'] : []), ...(t.ultraSelteneChance ? ['ultraSelten'] : [])]) : ''}
         </span></span></button>`;
 }
 
@@ -827,7 +845,10 @@ export function levelHochZeigen(level) {
   f.className = 'level-hoch';
   f.setAttribute('aria-hidden', 'true');
   f.style.left = (r.left + r.width / 2) + 'px';
-  f.style.top = (r.top + r.height / 2) + 'px';
+  // liegt die Karte teilweise außerhalb des Bildschirms (Fenster gescrollt), Mitte des sichtbaren Teils nehmen
+  const oben = Math.max(r.top, 0);
+  const unten = Math.min(r.bottom, window.innerHeight);
+  f.style.top = ((unten > oben ? (oben + unten) / 2 : r.top + r.height / 2)) + 'px';
   f.style.setProperty('--breite', r.width + 'px');
   f.style.setProperty('--dauer', ANIMATION.levelHochMs + 'ms');
   let funken = '';

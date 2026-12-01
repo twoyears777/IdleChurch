@@ -84,9 +84,10 @@ test('Seltene Ziehungen trennen Selten und Sehr Selten; Abraham nicht aus Eisent
   assert.ok(!karten.some((k) => k.id === 'abraham'));
 });
 
-test('Silbertruhe: teurer als Eisentruhe, Selten-Chance höher, Chance auf Sehr Selten', () => {
+// ab 0.20.0 heißt die Truhe mit diesem Inhalt Bronzetruhe (Entscheidung Lukas), die neue Silbertruhe testet neu020.test.mjs
+test('Bronzetruhe (bisherige Silbertruhe): teurer als Eisentruhe, Selten-Chance höher, Chance auf Sehr Selten', () => {
   const eisen = TRUHEN.find((t) => t.id === 'eisen');
-  const silber = TRUHEN.find((t) => t.id === 'silber');
+  const silber = TRUHEN.find((t) => t.id === 'bronze');
   assert.ok(silber);
   assert.equal(silber.preisSegen, 80);
   assert.equal(silber.karten, 12);

@@ -14,6 +14,12 @@ import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../l
 import { karrenDa } from '../logik/karren.js';
 import { zahl, setzen, betragSetzen, esc } from './format.js';
 
+// Klasse für den Schein besonderer Figuren nach Seltenheit (Aussehen in design/elemente.css):
+// sehr selten violett (ab 0.15.0), ultra selten glühend (ab 0.20.0, Elia)
+function seltenKlasse(c) {
+  return c.seltenheit === 'ultraSelten' ? ' ultra-selten' : c.seltenheit === 'sehrSelten' ? ' sehr-selten' : '';
+}
+
 const RING = 2 * Math.PI * M.ringRadius;
 const TORTE = 2 * Math.PI * M.ringTorteRadius;
 const T = TEXTE.welt;
@@ -151,7 +157,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
     // Besondere Charaktere, die bei einem Ministry stehen (ab 0.15.0, Lazarus beim Lobpreisgottesdienst):
     // auf der anderen Seite des Gebäudes, nur wenn man die Karte hat (und das Ministry in der Rotation ist).
     const gaeste = BESONDERE.filter((c) => c.stehtBei === m.id).map((c) => {
-      const g = el('button', 'figur figur-besonders figur-gast' + (c.seltenheit === 'sehrSelten' ? ' sehr-selten' : ''), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(c.id).figur}`);
+      const g = el('button', 'figur figur-besonders figur-gast' + seltenKlasse(c), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(c.id).figur}`);
       g.setAttribute('aria-label', c.name);
       g.hidden = true;
       g.addEventListener('click', () => aktionen.charakterOeffnen(c));
@@ -204,7 +210,7 @@ export function weltBauen(container, welt, ministries, aktionen) {
   ansichten.bereichSichtbar = null;
   ansichten.bereich = imBereich.map((ma) => {
     const platz = el('div', 'cb-platz');
-    const figur = el('button', 'figur figur-besonders' + (ma.seltenheit === 'sehrSelten' ? ' sehr-selten' : ''), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
+    const figur = el('button', 'figur figur-besonders' + seltenKlasse(ma), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
     figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
     platz.append(figur);
@@ -305,9 +311,12 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
   for (const m of ministries) {
     const a = ansichten.get(m.id);
     if (!a) continue;
+    let gastNr = 0; // ab 0.20.0: mehrere Gäste an einem Ministry (Jona + Elia) nebeneinander, ohne Überlappung
     for (const g of a.gaeste || []) {
       const e = zustand.dauerhaft.mitarbeiter[g.ma.id];
       g.figur.hidden = !e;
+      if (e && g.gastNr !== gastNr) { g.gastNr = gastNr; g.figur.style.setProperty('--gast-nr', gastNr); }
+      if (e) gastNr += 1;
       if (e && g.levelVorher !== e.level) {
         g.levelVorher = e.level;
         setzen(g.figurLevel, T.figurLevel(e.level));

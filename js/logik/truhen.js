@@ -47,11 +47,11 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
 }
 
 // Kaufen und öffnen. Rückgabe: { karten: [{ art, id, anzahl, neu }], spenden } oder null
-// Truhen mit selteneChance (ab 0.8.0-3, Eisentruhe) können seltene Karten enthalten.
+// Truhen mit selteneChance (ab 0.8.0-3, Eisentruhe) können seltene Karten enthalten, ab 0.20.0 die Silbertruhe auch ultra seltene.
 export function truheKaufen(zustand, truhe, zufall = Math.random) {
   if (!kannTruheKaufen(zustand, truhe)) return null;
   zustand.dauerhaft.segen -= truhe.preisSegen;
-  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0));
+  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0));
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;

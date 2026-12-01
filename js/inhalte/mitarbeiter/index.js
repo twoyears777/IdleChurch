@@ -15,6 +15,11 @@ import abraham from './abraham.js';
 import lazarus from './lazarus.js';
 import timotheus from './timotheus.js';
 import zachaeus from './zachaeus.js';
+import adam from './adam.js';
+import jona from './jona.js';
+import gideon from './gideon.js';
+import ester from './ester.js';
+import elia from './elia.js';
 
 // Zugehörige Charaktere der alten Ministries (intern weiter „Mitarbeiter“, damit alte Spielstände passen).
 // Ab 0.18.0 heißt es im Spiel nicht mehr „Mitarbeiter“ (Wunsch Lukas).
@@ -26,7 +31,9 @@ export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim]
 // Abraham (ab 0.15.0, Sehr Selten) steht ebenfalls im Charakter-Bereich und bringt seltene Karten nach Zeit.
 // Lazarus (ab 0.15.0) steht beim Lobpreisgottesdienst (stehtBei) und verstärkt nur dieses Ministry.
 // Ab 0.18.0: Timotheus (gewöhnlich, Spenden nach Zeit, Charakter-Bereich) und Zachäus (gewöhnlich, bei der Krabbelgruppe).
-export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus];
+// Ab 0.20.0 (Wunsch Lukas): Charaktere mit Geschwindigkeits-Bonus – Adam (Männerchor), Jona (Pfadfinder), Gideon (Blasorchester),
+// Ester (Sehr Selten, alle Ministries, Charakter-Bereich) und Elia (Ultra Selten, Pfadfinder). Kartennummern 016–020.
+export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus, adam, jona, gideon, ester, elia];
 
 // Ab 0.18.0: gewöhnliche Charaktere ohne eigenes Ministry kommen wie die anderen gewöhnlichen Karten aus
 // normalen Ziehungen (Truhen, Korb, Prestige, Daniel), nicht nur aus den Selten-Chancen.

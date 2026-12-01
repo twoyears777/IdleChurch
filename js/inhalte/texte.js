@@ -122,8 +122,11 @@ export const TEXTE = {
     kartenWoher: 'Karten gibt es durch Prestige, aus Truhen im Shop und manchmal bei einem Bonus',
     // Seltene Karten (ab 0.8.0-3, z. B. Maria)
     alle: (x) => `Spenden aller Ministries ×${x}`,
-    kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Eisen- und Silbertruhe, dem Kollekten-Korb oder von Abraham`,
-    kartenWoherSehrSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus der Silbertruhe`, // ab 0.15.0
+    kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Eisen-, Bronze- und Silbertruhe, dem Kollekten-Korb oder von Abraham`, // ab 0.20.0 mit Bronzetruhe
+    kartenWoherSehrSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Bronze- und Silbertruhe`, // ab 0.15.0, ab 0.20.0 mit Bronzetruhe
+    kartenWoherUltraSelten: (name) => `Karten von ${name} gibt es nur mit viel Glück aus der Silbertruhe oder beim Prestige`, // ab 0.20.0 (Vorschlag Claude)
+    einTempo: (name, x) => `Geschwindigkeit ${name} ×${x}`, // ab 0.20.0, Adam/Jona/Gideon/Elia
+    alleTempo: (x) => `Geschwindigkeit aller Ministries ×${x}`, // ab 0.20.0, Ester
     einMinistry: (name, x) => `Spenden ${name} ×${x}`, // ab 0.15.0, Lazarus
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
     zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
@@ -162,6 +165,9 @@ export const TEXTE = {
     einWirkung: 'Spenden',
     einWirkungFuer: (name) => `Spenden ${name}`, // ab 0.18.0, Tabellen-Zeile bei Lazarus/Zachäus
     nurInRotation: (name) => `Wirkt, solange ${name} in der Rotation ist`,
+    // Bonus auf die Geschwindigkeit (ab 0.20.0, Adam, Jona, Gideon, Elia; Ester auf alle Ministries)
+    tempoWirkungFuer: (name) => `Geschwindigkeit ${name}`,
+    alleTempoWirkung: 'Geschwindigkeit aller Ministries',
     // Spenden nach Zeit (ab 0.18.0, Timotheus)
     spendenBringer: 'bringt Spenden',
     zeitSpendenWirkung: 'Spenden',
@@ -188,6 +194,7 @@ export const TEXTE = {
     gewoehnlich: 'Gewöhnlich',
     selten: 'Selten',
     sehrSelten: 'Sehr Selten', // ab 0.15.0
+    ultraSelten: 'Ultra Selten', // ab 0.20.0 (Wunsch Lukas)
   },
 
   navigation: {
@@ -305,8 +312,10 @@ export const TEXTE = {
       holz: { name: 'Holztruhe' },
       // Eisentruhe (ab 0.8.0-3); inhalt ersetzt hier den allgemeinen Text darunter
       eisen: { name: 'Eisentruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden und mit Glück eine seltene Karte` },
-      // Silbertruhe (ab 0.15.0)
-      silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, öfter seltene und mit Glück eine sehr seltene Karte` },
+      // Bronzetruhe (ab 0.20.0, Name Lukas): Inhalt der bisherigen Silbertruhe
+      bronze: { name: 'Bronzetruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, öfter seltene und mit Glück eine sehr seltene Karte` },
+      // Silbertruhe (ab 0.15.0, ab 0.20.0 neu mit Ultra Selten)
+      silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, viele seltene, öfter sehr seltene und mit viel Glück eine ultra seltene Karte` },
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
     // Kollekten-Korb (ab 0.8.0-2)

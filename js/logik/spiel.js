@@ -4,7 +4,7 @@ import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
 import { ziehen, anzahlPlaetze, aktiveMinistries, verfuegbareMinistries } from './plaetze.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
@@ -47,9 +47,28 @@ export function ministryBonusFaktor(zustand, ministryId) {
   return f;
 }
 
+// Geschwindigkeit besonderer Charaktere auf EIN Ministry (geschwindigkeitBonus: Adam, Jona, Gideon, Elia) und auf
+// ALLE Ministries (alleGeschwindigkeit: Ester) – ab 0.20.0, Wunsch Lukas. Die Durchlauf-Dauer wird durch diesen Faktor geteilt.
+// Wie ministryBonusFaktor: wirkt nur, wenn das Ministry im Lauf ist; mehrere Charaktere multiplizieren sich (Jona × Elia).
+export function geschwindigkeitBonusFaktor(zustand, ministryId) {
+  let f = 1;
+  for (const c of BESONDERE) {
+    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    if (!e) continue;
+    if (c.geschwindigkeitBonus && c.geschwindigkeitBonus.ministry === ministryId) f *= alleMinistriesFaktor(c.geschwindigkeitBonus, e.level);
+    if (c.alleGeschwindigkeit) f *= alleMinistriesFaktor(c.alleGeschwindigkeit, e.level);
+  }
+  return f;
+}
+
+// Gesamte Geschwindigkeit eines Ministrys mit allen Boni (Karte, Charakter, besondere Charaktere; ab 0.20.0)
+export function geschwindigkeitGesamt(zustand, ministry) {
+  return geschwindigkeit(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), geschwindigkeitBonusFaktor(zustand, ministry.id));
+}
+
 // Ertrag pro Sekunde eines Ministrys auf einer Stufe, mit allen Boni
 export function ertragSek(zustand, ministry, stufe) {
-  return ertragProSekunde(ministry, stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
+  return ertragProSekunde(ministry, stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), geschwindigkeitBonusFaktor(zustand, ministry.id))
     * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr);
 }
 
@@ -63,7 +82,7 @@ export function gesamtFaktor(zustand, ministry, stufe) {
 }
 
 export function dauer(zustand, ministry) {
-  return durchlaufDauer(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id));
+  return durchlaufDauer(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), geschwindigkeitBonusFaktor(zustand, ministry.id));
 }
 
 export function ertrag(zustand, ministry, stufe) {
@@ -254,13 +273,13 @@ export function etwasVerbesserbar(zustand, ministries, mitarbeiter) {
 
 // ---------- Schwierigkeit pro Prestige (ab 0.19.0) ----------
 // Kartenstärke eines Ministrys: Faktor auf die Spenden pro Sekunde aus Ministry-Karte (Ertrag × Geschwindigkeit),
-// Charakter (Ertrag × Geschwindigkeit) und besonderen Charakteren (Maria, Lazarus, Zachäus).
+// Charakter (Ertrag × Geschwindigkeit) und besonderen Charakteren (Maria, Lazarus, Zachäus; ab 0.20.0 Geschwindigkeit von Adam, Jona, Gideon, Ester, Elia).
 // Ohne Stufen-Boni und ohne Platz-Bonus (die gehören zum Durchlauf, nicht zur Sammlung).
 export function kartenStaerke(zustand, ministry) {
   const kb = kartenBoni(ministry, zustand.dauerhaft.karten[ministry.id]?.level || 1);
   const mb = mitarbeiterBoni(mitarbeiterLevel(zustand, ministry.id));
   return kb.ertrag * kb.geschwindigkeit * mb.ertrag * mb.geschwindigkeit
-    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id);
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * geschwindigkeitBonusFaktor(zustand, ministry.id); // ab 0.20.0 mit Geschwindigkeits-Charakteren
 }
 
 // Kostenfaktoren für die Plätze des aktuellen Laufs (Platz 1 zuerst). ministries = ganze Sammlung.
@@ -300,7 +319,7 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
   // ab 0.17.0 mit kleiner Chance auf seltene und sehr seltene Karten (wie in den Truhen)
-  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten, REGELN.prestigeSelteneChance, zufall, REGELN.prestigeSehrSelteneChance));
+  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten, REGELN.prestigeSelteneChance, zufall, REGELN.prestigeSehrSelteneChance, REGELN.prestigeUltraSelteneChance));
   // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten)
   const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
   zustand.lauf = neuerLauf(topf, ziehen(topf, anzahlPlaetze(topf), zufall));

@@ -88,13 +88,15 @@ export function kartenBoni(ministry, kartenLevel) {
 }
 
 // Gesamte Geschwindigkeit eines Ministrys (Karte × Mitarbeiter), 1 = Grundwert
-export function geschwindigkeit(ministry, karte, maLevel = 0) {
-  return kartenBoni(ministry, karte.level).geschwindigkeit * mitarbeiterBoni(maLevel).geschwindigkeit;
+// bonus (ab 0.20.0, Wunsch Lukas): Geschwindigkeit besonderer Charaktere (Adam, Jona, Gideon, Ester, Elia),
+// kommt aus geschwindigkeitBonusFaktor in spiel.js; ohne Angabe 1.
+export function geschwindigkeit(ministry, karte, maLevel = 0, bonus = 1) {
+  return kartenBoni(ministry, karte.level).geschwindigkeit * mitarbeiterBoni(maLevel).geschwindigkeit * bonus;
 }
 
-// karte = { level }, maLevel = Level des Mitarbeiters (0 = keiner)
-export function durchlaufDauer(ministry, karte, maLevel = 0) {
-  return ministry.durchlaufSek / geschwindigkeit(ministry, karte, maLevel);
+// karte = { level }, maLevel = Level des Mitarbeiters (0 = keiner); Dauer ÷ Geschwindigkeit (mit bonus, ab 0.20.0)
+export function durchlaufDauer(ministry, karte, maLevel = 0, bonus = 1) {
+  return ministry.durchlaufSek / geschwindigkeit(ministry, karte, maLevel, bonus);
 }
 
 // Gesamtbonus eines Ministrys (ab 0.8.0-5): alles, was die Spenden pro Durchlauf vervielfacht –
@@ -110,8 +112,8 @@ export function ertragProDurchlauf(ministry, stufe, karte, maLevel = 0) {
   return ministry.basisErtrag * stufe * ertragFaktor(ministry, stufe, karte, maLevel);
 }
 
-export function ertragProSekunde(ministry, stufe, karte, maLevel = 0) {
-  return ertragProDurchlauf(ministry, stufe, karte, maLevel) / durchlaufDauer(ministry, karte, maLevel);
+export function ertragProSekunde(ministry, stufe, karte, maLevel = 0, bonus = 1) {
+  return ertragProDurchlauf(ministry, stufe, karte, maLevel) / durchlaufDauer(ministry, karte, maLevel, bonus);
 }
 
 // ---------- Schwierigkeit pro Prestige (ab 0.19.0) ----------

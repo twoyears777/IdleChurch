@@ -40,6 +40,9 @@ export const REGELN = {
   // Chance je Prestige-Karte. Bei 15 Karten ≈ 26 % auf mindestens eine seltene, ≈ 7 % auf eine sehr seltene.
   prestigeSelteneChance: 0.02,
   prestigeSehrSelteneChance: 0.005,
+  // ab 0.20.0 (Wunsch Lukas: Ultra Selten auch beim Prestige), Wert Vorschlag Claude: 0,1 % je Prestige-Karte,
+  // bei 15 Karten ≈ 1,5 % pro Prestige. Sonst gibt es ultra seltene Karten nur aus der Silbertruhe.
+  prestigeUltraSelteneChance: 0.001,
 
   // Chance pro Bonus auf 1 Karte des Ministrys, das den Bonus erreicht (Vorschlag Claude: 25 %).
   bonusKarteChance: 0.25,
@@ -86,10 +89,11 @@ export const REGELN = {
   // in ihrer Datei (seltenheit: '…'). Namen in texte.js, Aussehen in design/aussehen.js.
   // Weitere Stufen legt Lukas später fest. „selten“ ab 0.8.0-3 (Wunsch Lukas, erste Karte: Maria).
   // „sehrSelten“ ab 0.15.0 (Wunsch Lukas, erste Karte: Abraham).
-  seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten'],
+  // „ultraSelten“ ab 0.20.0 (Wunsch Lukas, erste Karte: Elia; lava-artige Karte).
+  seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten'],
   // Seltene Ministry-Karten (ab 0.16.0, Lukas: +10 %): Ertrag und Geschwindigkeit der Karte ×Faktor,
   // und jedes Karten-Level noch einmal ×Faktor (bessere Skalierung).
-  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1 },
+  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1, ultraSelten: 1.1 }, // ultraSelten ab 0.20.0 (Annahme Claude, noch keine Ministry-Karte)
 
   // Bibel-Karren (ab 0.15.0, Wunsch Lukas 29.11.2026): erscheint so viele Sekunden nach dem letzten Einsammeln
   // auf dem Weg (Countdown unsichtbar) und bringt beim Antippen so viel Segen.

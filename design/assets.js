@@ -40,11 +40,20 @@ export const ASSETS = {
   // Figur des Charakters in der Spielwelt (ab 0.11.0-4), flacher Cartoon-Stil wie Wiese, Weg und Gebäude.
   // Fehlt die Datei, steht dort die gemalte Figur von der Karte.
   mitarbeiterWelt: (id) => `assets/mitarbeiter/welt/${id}.webp`,
+  // Vorläufige Bilder (ab 0.20.0): Solange die eigenen Canva-Bilder der neuen Charaktere fehlen
+  // (assets/mitarbeiter/<id>.webp und assets/mitarbeiter/welt/<id>.webp), steht dort das Bild dieses Charakters.
+  // Liegt die eigene Datei da, wird sie automatisch genommen; die Zeile kann dann weg (Vorschlag Claude).
+  mitarbeiterVorlaeufig: { adam: 'johann', jona: 'jonas', gideon: 'david', ester: 'maria', elia: 'daniel' },
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
   karte: (art, stufe) => `assets/karten/${art}-${stufe}.webp`,
   // Hintergrund im Bildfenster einer seltenen Karte ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria),
   // stufe = Seltenheit, z. B. assets/karten/hintergrund-selten.webp
+  // Ab 0.20.0: assets/karten/hintergrund-ultraSelten.webp (Lava, kommt aus Canva); solange sie fehlt,
+  // zeigt das Bildfenster die Lava aus CSS (design/elemente.css → .selten-ultraSelten).
   kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
+  // Vorläufige Kartenrahmen (ab 0.20.0): Solange assets/karten/charakter-ultraSelten.webp fehlt, nimmt die Karte den
+  // Rahmen „Sehr Selten“ und färbt ihn per CSS glutrot (.rahmen-ersatz). Mit der Canva-Datei: Zeile löschen.
+  kartenRahmenVorlaeufig: { 'charakter-ultraSelten': 'sehrSelten' },
   // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)
   // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
   welt: {
@@ -63,6 +72,8 @@ export const ASSETS = {
   // Truhen im Shop (ab 0.8.0), eine Datei pro Truhe (id aus js/inhalte/truhen.js), z. B. assets/truhen/holz.webp,
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
+  // Vorläufig (ab 0.20.0): Solange assets/truhen/bronze.webp fehlt, zeigt die Bronzetruhe das Bild der Silbertruhe.
+  truhenVorlaeufig: { bronze: 'silber' },
   // Quest-Symbole (ab 0.19.0, Canva, Menü-Icon-Stil): assets/ui/quest-<art>.webp, art aus js/inhalte/quests.js.
   // Segen und Spenden nutzen ihre normalen Symbole (design/aussehen.js → QUEST_SYMBOLE).
   quest: (art) => `assets/ui/quest-${art}.webp`,

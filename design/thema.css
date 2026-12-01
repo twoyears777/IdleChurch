@@ -116,6 +116,13 @@
   --tcg-selten-sehrSelten: #8a4fd6;   /* ab 0.15.0: Seltenheit „Sehr Selten“ (violett) */
   --sehrSelten-holo: linear-gradient(115deg, transparent 22%, rgba(255,240,180,.6) 36%, rgba(220,170,255,.55) 44%, rgba(160,230,255,.5) 52%, rgba(255,200,240,.45) 60%, transparent 72%);
   --sehrSelten-schein: rgba(200, 150, 255, .85);
+  /* ab 0.20.0: Seltenheit „Ultra Selten“ (Elia), lava-artig: Glut-Orange, Rot, dunkle Kruste (Vorschlag Claude) */
+  --tcg-selten-ultraSelten: #e2552a;
+  --ultraSelten-lava: radial-gradient(ellipse 60% 45% at 30% 75%, rgba(255,214,90,.9), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 75% 35%, rgba(255,140,40,.85), transparent 70%),
+    linear-gradient(160deg, #3a1208 0%, #8f200e 30%, #e2552a 55%, #9e2410 78%, #2e0d06 100%);
+  --ultraSelten-glut: linear-gradient(0deg, rgba(255,190,70,.55), rgba(255,90,30,.15) 45%, transparent 75%);
+  --ultraSelten-schein: rgba(255, 110, 40, .85);
   --menue-zahl: #ffd86b;            /* Zahl im Kontostand */
 
   /* Schrift */
@@ -171,11 +178,25 @@
   --quest-balken-hg: #4a3020;
   --quest-balken: #5fd1a0;      /* mint wie die Hauptknöpfe */
   --quest-fertig: #ffd24a;      /* Balken gold, wenn geschafft */
+  /* ab 0.20.0: fertige Quest = ganzes Feld gelb/gold (Wunsch Lukas), dazu leichtes Wackeln und Pulsieren */
+  --quest-panel-fertig: #f0b429;
+  --quest-balken-fertig: #fff3b0;
+  --quest-glanz: rgba(255, 226, 120, .95);
+  --quest-glanz-aus: rgba(255, 226, 120, 0);
   --tempo-groesse: 62px;
   --tempo-abstand: 10px;
   --tempo-ring: #ffd24a;
   --tempo-ring-hg: rgba(58, 35, 20, .45);
   --tempo-leuchten: rgba(255, 210, 74, .85);
   --tempo-zeit-text: #ffffff;
+  /* ab 0.20.0: Zifferblatt hinter dem Tempo-Symbol (CSS-Uhr, bis tempo-uhr.webp aus Canva da ist) */
+  --uhr-zifferblatt: #fff4d6;
+  --uhr-rand: #e8a23a;
+  --uhr-strich: #3a2314;
+  --tempo-zeit-aktiv: #ffd86b;
+  /* ab 0.20.0: Abzeichen „GRATIS!“ über dem Shop-Symbol (CSS-Plakette, bis gratis.webp aus Canva da ist) */
+  --gratis-hg: #e0533d;
+  --gratis-stern: #ffd24a;
+  --gratis-text: #ffffff;
   --luecke-max: 40px;
 }

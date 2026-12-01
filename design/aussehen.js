@@ -52,15 +52,27 @@ const MITARBEITER_FARBEN = {
   // hinter der Figur steht (es gibt keinen eigenen „gewöhnlich“-Hintergrund).
   timotheus: { bild: '📜', farbe: '#8fa86a', hintergrund: 'bibel' }, // Spenden nach Zeit, Charakter-Bereich
   zachaeus: { bild: '🌳', farbe: '#c49a5a', hintergrund: 'krabbelgruppe' }, // steht bei der Krabbelgruppe
+  // ab 0.20.0: Charaktere mit Geschwindigkeits-Bonus (Emoji + Farbe Vorschlag Claude). Gäste eines Ministrys zeigen
+  // auf der Karte dessen Hintergrund; Ester den Hintergrund „Sehr Selten“, Elia die Lava („Ultra Selten“).
+  adam: { bild: '🍎', farbe: '#7fa36a', hintergrund: 'maennerchor' }, // steht beim Männerchor
+  jona: { bild: '🐋', farbe: '#5f8fb8', hintergrund: 'pfadfinder' }, // steht bei den Pfadfindern
+  gideon: { bild: '🎺', farbe: '#b8894a', hintergrund: 'blasorchester' }, // steht beim Blasorchester
+  ester: { bild: '👸', farbe: '#9a6fc8' }, // sehr selten, Charakter-Bereich
+  elia: { bild: '🔥', farbe: '#d9542f' }, // ultra selten, steht bei den Pfadfindern
 };
+// Figur mit vorläufigem Bild (ab 0.20.0, ASSETS.mitarbeiterVorlaeufig): erst das eigene Bild, dann das geliehene, dann der Platzhalter
+function figurBild(pfad, id, ersatz, klasse) {
+  const vorl = ASSETS.mitarbeiterVorlaeufig[id];
+  return bild(pfad(id), vorl ? bild(pfad(vorl), ersatz, klasse) : ersatz, klasse);
+}
 export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
-  ...a, bild: bild(ASSETS.mitarbeiter(id), a.bild),
+  ...a, bild: figurBild(ASSETS.mitarbeiter, id, a.bild),
   // Bild im Fenster der Karte mit Rahmen: ohne Porträt bleibt das Fenster leer
-  portraet: bild(ASSETS.mitarbeiter(id), ''),
+  portraet: figurBild(ASSETS.mitarbeiter, id, ''),
   // ganze Figur in der Spielwelt neben dem Gebäude (ab 0.6.0-5); ab 0.11.0-4 eigene Cartoon-Version,
   // ohne sie die gemalte Figur der Karte, ohne Bild das Emoji
-  figur: bild(ASSETS.mitarbeiterWelt(id),
-    bild(ASSETS.mitarbeiter(id), `<span class="figur-emoji">${a.bild}</span>`, 'figur-bild'), 'figur-bild figur-welt'),
+  figur: figurBild(ASSETS.mitarbeiterWelt, id,
+    figurBild(ASSETS.mitarbeiter, id, `<span class="figur-emoji">${a.bild}</span>`, 'figur-bild'), 'figur-bild figur-welt'),
 }]));
 export const STANDARD_MITARBEITER = { bild: '🙂', portraet: '', figur: '<span class="figur-emoji">🙂</span>', farbe: '#8a8fa8' };
 
@@ -75,16 +87,22 @@ export const SELTENHEIT_AUSSEHEN = {
   gewoehnlich: { symbol: '●' },
   selten: { symbol: '◆' }, // ab 0.8.0-3: tiefblaue Karte mit Holo-Schimmer (elemente.css → .selten-selten)
   sehrSelten: { symbol: '◆◆' }, // ab 0.15.0: violett-goldene Karte mit stärkerem Holo (elemente.css → .selten-sehrSelten)
+  ultraSelten: { symbol: '◆◆◆' }, // ab 0.20.0: lava-artige Karte, dezent animiert (elemente.css → .selten-ultraSelten)
 };
 // Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
-  charakter: ['gewoehnlich', 'selten', 'sehrSelten'],
+  charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten'], // ultraSelten ab 0.20.0, vorerst mit Ersatz-Rahmen (ASSETS.kartenRahmenVorlaeufig)
   ministry: ['gewoehnlich', 'selten'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens)
 };
 export function kartenRahmen(art, stufe) {
-  return (KARTEN_RAHMEN[art] || []).includes(stufe) ? ASSETS.karte(art, stufe) : null;
+  if (!(KARTEN_RAHMEN[art] || []).includes(stufe)) return null;
+  return ASSETS.karte(art, ASSETS.kartenRahmenVorlaeufig[`${art}-${stufe}`] || stufe);
+}
+// Steht vorerst ein geliehener Rahmen da? (ab 0.20.0, dann färbt elemente.css ihn über .rahmen-ersatz um)
+export function kartenRahmenErsatz(art, stufe) {
+  return !!kartenRahmen(art, stufe) && !!ASSETS.kartenRahmenVorlaeufig[`${art}-${stufe}`];
 }
 
 // Bild im Fenster einer Karte mit Rahmen (ab 0.6.0): zwei Ebenen übereinander.
@@ -103,7 +121,7 @@ export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
   ministryId = ministryId || MITARBEITER_FARBEN[id]?.hintergrund || null; // ab 0.18.0
   const a = MITARBEITER_FARBEN[id] || STANDARD_MITARBEITER;
   return ebenen(ministryId ? ASSETS.ministry(ministryId).hintergrund : ASSETS.kartenHintergrund(stufe),
-    bild(ASSETS.mitarbeiter(id), `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
+    figurBild(ASSETS.mitarbeiter, id, `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
 }
 
 export function seltenheitAussehen(stufe) {
@@ -158,7 +176,7 @@ const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8
 const KORB = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#3a2a1e" stroke-width="7" stroke-linecap="round"/><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#c9955f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="27" rx="30" ry="6" fill="#f2c14e" ${STRICH}/><circle cx="30" cy="25" r="4.5" fill="#f7d774" ${STRICH}/><circle cx="44" cy="24" r="4.5" fill="#f7d774" ${STRICH}/><path d="M8 28 H72 L64 58 C63 60 61 61 59 61 H21 C19 61 17 60 16 58 Z" fill="#c9955f" ${STRICH}/><path d="M12 38 H68 M15 48 H65 M28 29 L30 60 M40 29 V61 M52 29 L50 60" stroke="#8a5a32" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 28 H72" ${STRICH} fill="none"/></svg>`;
 // Eisentruhe (ab 0.8.0-3): dunkles Holz mit Eisenbeschlägen und blauem Schimmer im Schloss
 const TRUHE_EISEN = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#7d6a5c" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#5f4d40" ${STRICH}/><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28" fill="none" stroke="#9aa3ad" stroke-width="5"/><path d="M19 8 V60 M61 8 V60" stroke="#9aa3ad" stroke-width="7" fill="none"/><path d="M8 28 H72" stroke="#9aa3ad" stroke-width="5" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="32" y="21" width="16" height="18" rx="3" fill="#c8ced6" ${STRICH}/><path d="M40 26 L44 30 L40 34 L36 30 Z" fill="#6f8fe0" stroke="#3a2a1e" stroke-width="1.5"/><path d="M12 44 q6 -2 10 0 M52 50 q6 -2 12 0" fill="none" stroke="#4a3a2e" stroke-width="2" stroke-linecap="round"/></svg>`;
-const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN, silber: TRUHE_EISEN };
+const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN, bronze: TRUHE_EISEN, silber: TRUHE_EISEN };
 
 // Shop-Panels (ab 0.11.0-5): Farbe pro Truhe zeigt, wie wertvoll sie ist (Vorschlag Claude, Skizze von Lukas abgenommen).
 //  panel = Grundfarbe, info = dunklere Fläche rechts, bild = heller Grund der Bildkarte
@@ -167,6 +185,7 @@ export const SHOP_AUSSEHEN = {
   korb: { panel: '#8fc46a', info: '#5f8f43', bild: '#e5f0d2', vorschau: false },
   holz: { panel: '#e6a44e', info: '#8a5a2b', bild: '#f3e2c2', vorschau: false },
   eisen: { panel: '#8fb3d9', info: '#3f5f86', bild: '#d7e5f5', vorschau: true },
+  bronze: { panel: '#d9a073', info: '#8a5230', bild: '#f6e3d2', vorschau: true }, // ab 0.20.0, bronzefarben (Vorschlag Claude)
   silber: { panel: '#b79ae0', info: '#5d3f8f', bild: '#ece2f8', vorschau: true }, // ab 0.15.0, violett (Vorschlag Claude)
 };
 // „Chance auf:“ im Shop (ab 0.15.1): höchstens so viele Mini-Porträts in einer Reihe (390 px); sind es mehr,
@@ -179,7 +198,9 @@ export function shopAussehen(id) { return SHOP_AUSSEHEN[id] || STANDARD_SHOP_AUS
 export const KARTEN_STAPEL = '<span class="karten-stapel" aria-hidden="true"><i></i><i></i></span>';
 
 export function truheBild(id) {
-  return bild(ASSETS.truhen(id), TRUHE_ERSATZ[id] || TRUHE_HOLZ, 'truhe-asset');
+  const ersatz = TRUHE_ERSATZ[id] || TRUHE_HOLZ;
+  const vorl = ASSETS.truhenVorlaeufig[id]; // ab 0.20.0: Bronzetruhe vorerst mit dem Bild der Silbertruhe
+  return bild(ASSETS.truhen(id), vorl ? bild(ASSETS.truhen(vorl), ersatz, 'truhe-asset') : ersatz, 'truhe-asset');
 }
 
 // Quest-Symbole (ab 0.19.0) je Quest-Art; Segen/Spenden wie oben in der Kopfzeile (Lukas: vorhandene nutzen)
@@ -267,7 +288,7 @@ export const KARTE_MASSE = {
     hoehe: 160,          // Höhe des Bereichs (px)
     abstandZumWeg: 14,   // Abstand zum Wegrand (px)
     platzBreite: 66,     // höchstens so breit ist ein Platz (px); bei mehr Figuren werden die Plätze schmaler
-    reihenfolge: ['david', 'maria', 'daniel', 'timotheus', 'abraham'], // ab 0.18.0 mit Timotheus // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
+    reihenfolge: ['david', 'maria', 'daniel', 'timotheus', 'abraham', 'ester'], // ab 0.20.0 mit Ester // ab 0.18.0 mit Timotheus // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
   },
   // Verlauf des Wegs (ab 0.7.0 hier statt in js/ansicht/welt.js, Werte unverändert)
   wegZielLinks: 0.7,      // Weg läuft bei einem linken Gebäude auf 70 % der Breite (rechts: 30 %)

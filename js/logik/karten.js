@@ -94,7 +94,7 @@ export function istBesonders(art, id) {
 }
 
 // Eine seltene Karte ziehen: noch nicht gefundene oder nicht auf dem höchsten Level. null = keine mehr sinnvoll.
-// stufe (ab 0.15.0): Seltenheit der Karte ('selten' oder 'sehrSelten').
+// stufe (ab 0.15.0): Seltenheit der Karte ('selten', 'sehrSelten', ab 0.20.0 'ultraSelten').
 export function selteneKarte(zustand, zufall = Math.random, stufe = 'selten') {
   const topf = karteDerStufe(stufe).filter((k) => !kartenStand(zustand, k.art, k.id)?.hoechstes);
   if (!topf.length) return null;
@@ -103,14 +103,16 @@ export function selteneKarte(zustand, zufall = Math.random, stufe = 'selten') {
 
 // n Karten für eine Truhe: jede Karte ist mit selteneChance eine seltene, sonst eine normale Zufallskarte.
 // sehrSelteneChance (ab 0.15.0, Silbertruhe): zuerst wird auf „Sehr Selten“ gewürfelt, dann auf „Selten“.
-export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random, sehrSelteneChance = 0) {
+// ultraSelteneChance (ab 0.20.0, neue Silbertruhe und Prestige): mit demselben Wurf vor „Sehr Selten“.
+export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random, sehrSelteneChance = 0, ultraSelteneChance = 0) {
   const gezogen = [];
   for (let i = 0; i < n; i++) {
     let selten = null;
-    if (sehrSelteneChance > 0) {
+    if (sehrSelteneChance > 0 || ultraSelteneChance > 0) {
       const w = zufall();
-      if (w < sehrSelteneChance) selten = selteneKarte(zustand, zufall, 'sehrSelten');
-      else if (w < sehrSelteneChance + selteneChance) selten = selteneKarte(zustand, zufall);
+      if (w < ultraSelteneChance) selten = selteneKarte(zustand, zufall, 'ultraSelten');
+      else if (w < ultraSelteneChance + sehrSelteneChance) selten = selteneKarte(zustand, zufall, 'sehrSelten');
+      else if (w < ultraSelteneChance + sehrSelteneChance + selteneChance) selten = selteneKarte(zustand, zufall);
     } else if (selteneChance > 0 && zufall() < selteneChance) selten = selteneKarte(zustand, zufall);
     if (selten) gezogen.push(selten);
     else gezogen.push(...zufallsKarten(zustand, 1, zufall));
