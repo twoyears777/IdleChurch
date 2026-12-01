@@ -1,6 +1,6 @@
 # Idle Church – Nächstes Update: 0.24.0
 
-Live: 0.23.0 (01.12.2026, 12:38); 0.23.1 (Balancing: Pass-XP, Simulation) – siehe unten. 0.24.0 von `main` aus bauen, Zweig `v0.24.0` beim Bauen, version.json dann `0.24.0-1`.
+Live: 0.23.1 (01.12.2026, 13:00, `main` 4316507, version.json `0.23.1-1`; Balancing: Pass-XP, Simulation – Release-Plan `1OqUBmSPW3jDENFA1k5-lFFyUk9uyQJtnvDxyHacSrjA`). 0.24.0 von `main` aus bauen, Zweig `v0.24.0` beim Bauen, version.json dann `0.24.0-1`.
 Release-Plan-Doc „Idle Church – Release-Plan 0.24.0“: `1jqw8Eyo0c_SewktM9NsjQM8bCt5xWVoroWtf0Kl9r60`.
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
@@ -14,7 +14,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - Release-Plan-Doc 0.23.0: `1qylSh7oXfnQZVJcD-Q9XXYhMvNu5aPeNfNSq1y8T-Os`. Supabase: Tabellen `idlechurch_prestige_zeiten`, `idlechurch_feedback` (beide schon vor dem Release angewendet).
 - Pass: Symbol-Position (verdeckt rechts oben teils ein Ministry-Schild), Tempo- und Karten-Belohnungen, Ablauf nach 14 Tagen auf dem Gerät prüfen. Karten im Pass 1: siehe `docs/SPIELKONZEPT.md` → Pass.
 - Feedback einmal echt senden und mit „Feedback checken“ lesen; Prestige-Zeiten nach dem ersten echten Prestige in Supabase prüfen.
-- Balancing-Chat: Pass-Werte, AUTO-Kosten (Sim: Viel-Spieler P2/P3 ≈ 1 h bis AUTO), Prestige-Chance – alles „offen“ in `docs/BALANCING-PRUEFEN.md`.
+- Balancing: alle Werte in `docs/BALANCING-PRUEFEN.md` geprüft (0.23.1). Offen: `npm run balancing -- export` kennt `js/inhalte/pass.js` noch nicht (Pass-Werte fehlen im Balancing-Sheet) – Vorschlag Claude, beim nächsten Update ergänzen.
 
 ## Aus 0.22.1 (Sicherheit, live 01.12.2026 11:47) offen
 - Release-Plan-Doc 0.22.1: `1UpLLxWHaX6ypxEqkeI-0dr2QIM73tWFPUoSIDrvBLtY`. Server-Teil 1 + 2 angewendet.
