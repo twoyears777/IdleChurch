@@ -581,11 +581,12 @@ export const TEXTE = {
         fuersSpiel: 'Segen und Karten bekommst du im normalen Spiel.',
         geoeffnet: (n) => `Türchen ${n}`,
       },
-      info: {
+      info: { // Eventseite: von Lukas freigegeben (01.12.2026)
         titel: 'Stern über Bethlehem',
+        // Absatz 1 und 2 Formulierung Lukas (01.12.2026), Absatz 3 Vorschlag Claude, von Lukas bestätigt
         absaetze: [
-          'Bis Weihnachten läuft ein eigenes Spiel neben deiner Gemeinde: Baue die Weihnachts-Ministries aus und sammle Sterne.',
-          'Wer bis zum 24.12. um 18:00 Uhr die meisten Sterne gesammelt hat, bekommt eine große Belohnung in der Rangliste.',
+          'EVENT! Unser Adventskalender wird ein eigenes Event! Sicher dir großartige Belohnungen!',
+          'Ende: 24.12. 18:00 | Belohnung nach Platzierung',
           'Während des Events stecken Josef, der Hirte und Engel Gabriel in allen Truhen – und im Shop gibt es die Weihnachts-Truhe.',
         ],
         belohnungenTitel: 'Belohnungen der Rangliste',
