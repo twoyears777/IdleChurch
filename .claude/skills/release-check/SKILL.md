@@ -30,8 +30,9 @@ Hotfix-Haken → Klar zum Bauen → Rückfrage offen → Neu → Gebaut → Vers
 Eine Zeile: Live-Version / nächste Version, Anzahl klar / Rückfragen, ob sich das Update lohnt (Vorschlag Claude).
 
 ## 6. Haken oben im Update-Auftrag
-- **E1 „Alles bauen“** angehakt und F1 = „möglich“ (alle Zeilen beider Tabs außer `Verschoben` auf `Klar zum Bauen`): Plan kurz nennen und direkt bauen (Ablauf CLAUDE.md, Zweig `vX.Y.Z`, `npm test`, `version.json`). Gebaute Zeilen → `Gebaut`. Haken danach auf FALSE.
-- **E2 „Release“** angehakt und F2 = „möglich“ (alle Zeilen außer `Verschoben` auf `Gebaut`): Release wie bei „live“ (docs/ARBEITSWEISE.md, Schritt 6 ff.). Haken danach auf FALSE.
+F1/F2 zeigen per Formel „Noch zu tun: …“ (was Lukas tun muss) oder „✓ Bereit …“.
+- **E1 „Alles bauen“** angehakt und F1 beginnt mit „✓“ (keine Zeile in beiden Tabs auf `Neu`/leer/`Rückfrage offen`; `Gebaut` und `Verschoben` zählen nicht): Plan kurz nennen und direkt bauen (Ablauf CLAUDE.md, Zweig `vX.Y.Z`, `npm test`, `version.json`). Gebaute Zeilen → `Gebaut`. Haken danach auf FALSE.
+- **E2 „Release“** angehakt und F2 beginnt mit „✓“ (alle Zeilen außer `Verschoben` auf `Gebaut`): Release wie bei „live“ (docs/ARBEITSWEISE.md, Schritt 6 ff.). Haken danach auf FALSE.
 - Haken gesetzt, Bedingung nicht erfüllt: nichts bauen/releasen, Lukas sagen, was fehlt.
 - Hotfix-Zeilen weiter wie in `docs/START-ABLAUF.md`.
 
