@@ -10,6 +10,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 ## Wünsche für 0.32.0
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.31.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
 - **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.31.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
+- **Erster epischer Charakter** (Lukas, 02.12.2026; braucht Plan + Go): neue Seltenheit „Episch“ (`episch`) mit einem Charakter, extrem selten – z. B. 0,01 % je Karte aus der höchsten Truhe (Silber). Ziel: langfristige Bindung. Offen: welcher Charakter/Bonus (Vorschläge Claude: Noah, Mose, Salomo, Paulus, Ruth), Level-System bei so seltener Karte, Aussehen der Stufe. Zahlen → `docs/BALANCING-PRUEFEN.md`.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
 
 ## Aus 0.31.0 (live 02.12.2026 00:03) offen / auf dem Gerät prüfen
