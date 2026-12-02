@@ -10,6 +10,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 ## Wünsche für 0.35.0
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
 - **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.
+- **Weniger Segen** (Wunsch Lukas „man bekommt zu schnell Segen“, Go 02.12.2026; gebaut auf `v0.35.0`, `0.35.0-1`): Pfarrer 10 → 5 Segen (Wert Vorschlag Claude). Aus der Simulation: viel 394 → 310 Segen/Tag, wenig 92 → 74. Zeile in `docs/BALANCING-PRUEFEN.md` offen. Neuigkeiten-Text für 0.35.0 fehlt noch.
 - **Prestige-Tempo nachprüfen** (Balancing-Chat): gebaut in 0.33.0; ab ca. 09.12.2026 mit „Werte live checken“ + `npm run sim:prestige` gegen die echten Prestige-Zeiten prüfen (Tracker zählt seit 0.33.0 richtig).
 
 ## Aus 0.34.0 (live 02.12.2026 12:46) offen / auf dem Gerät prüfen

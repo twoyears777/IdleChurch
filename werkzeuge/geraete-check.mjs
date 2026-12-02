@@ -43,7 +43,23 @@ const MENUES = [
   ['Pass', '.pass-knopf'],
   ['Event', '.event-knopf'],
   ['Truhenkauf', ['[data-leiste="shop"]', '[data-truhe]']], // ab 0.32.0: Bestätigungsfenster (mehrere Knöpfe nacheinander)
+  ['Neuer Durchlauf', null, 'auswahl'], // ab 0.35.0: Seite nach dem Prestige (eigener Spielstand, muss am Ende stehen)
 ];
+
+// ab 0.35.0: Spielstand direkt nach einem Prestige (Prestige 20, 3 Prüfungen, Josua Lv. 5) für „Neuer Durchlauf“
+async function auswahlSpielstand() {
+  const { MINISTRIES } = await import(new URL('../js/inhalte/ministries/index.js', import.meta.url));
+  const { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } = await import(new URL('../js/logik/speicher.js', import.meta.url));
+  const S = await import(new URL('../js/logik/spiel.js', import.meta.url));
+  let x = 7; const zufall = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+  const z = { lauf: neuerLauf(MINISTRIES, MINISTRIES.filter((m) => m.start !== false).map((m) => m.id)), dauerhaft: neuDauerhaft(MINISTRIES) };
+  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES); startMitarbeiter(z.lauf, z.dauerhaft);
+  for (const id of ['senioren', 'krabbelgruppe', 'jungschar']) z.dauerhaft.karten[id].frei = true;
+  z.dauerhaft.prestige = 30; z.dauerhaft.mitarbeiter.josua = { level: 5, anzahl: 0 };
+  S.prestige(z, MINISTRIES, zufall);
+  return { idlechurch_lauf: JSON.stringify(z.lauf), idlechurch_dauerhaft: JSON.stringify(z.dauerhaft),
+    idlechurch_zuletzt: String(Date.now()), idlechurch_version_gesehen: '9.9.9' };
+}
 const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff': 'font/woff' };
 
@@ -121,6 +137,7 @@ async function pruefen() {
   const browser = await chromium.launch();
   const meldungen = [];
   let geprueft = 0;
+  const spielstaende = { auswahl: await auswahlSpielstand() };
 
   for (const [geraet, breite, hoehe, bildschirm, android] of GERAETE) {
     for (const alsApp of android ? [false, true] : [false]) {
@@ -139,7 +156,8 @@ async function pruefen() {
       seite.on('pageerror', (e) => fehler.push(e.message.slice(0, 100)));
       const name = geraet + (alsApp ? ', als App' : '');
 
-      for (const [menue, knopf] of alsApp ? MENUES.slice(0, 1) : MENUES) {
+      for (const [menue, knopf, stand] of alsApp ? MENUES.slice(0, 1) : MENUES) {
+        if (stand) await seite.evaluate((s) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, spielstaende[stand]);
         await seite.goto(adresse);
         await seite.waitForSelector('#leiste .leiste-knopf');
         await seite.evaluate(() => document.fonts.ready);
@@ -152,6 +170,10 @@ async function pruefen() {
           await seite.waitForTimeout(600);
         }
         if (!gefunden) continue;
+        if (stand) { // Update-Hinweis wegtippen, danach öffnet das Spiel die Seite selbst
+          await seite.evaluate(() => document.querySelector('.meldung button')?.click());
+          await seite.waitForTimeout(800);
+        }
         geprueft++;
         const m = await seite.evaluate(messenImBrowser);
         const schrift = await ersatzschriften(seite, cdp);
