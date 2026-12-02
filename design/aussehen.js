@@ -305,7 +305,8 @@ export const SYMBOLE = {
 export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 312, rand: 8 };
 
 export const ANIMATION = {
-  tradeMeldungMs: 2600, // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
+  tradeMeldungMs: 2600, tradeFensterMs: 300, // ab 0.32.0: nach der Einblend-Animation des Trade-Fensters Lage prüfen
+  // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
   eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
   flugAbstandMs: 450,

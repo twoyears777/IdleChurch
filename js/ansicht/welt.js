@@ -568,7 +568,7 @@ export function moseBlase(ansichten) {
   const r = b.platz.getBoundingClientRect();
   const mitte = r.left + r.width / 2;
   const links = Math.max(B.randLinks, Math.min(mitte - B.breite / 2, breite - B.randRechts - B.breite));
-  e.style.translate = `${Math.round(links - (mitte - B.breite / 2))}px 0px`;
+  e.style.translate = Math.round(links - (mitte - B.breite / 2)) + 'px';
   setTimeout(() => { e.remove(); b.platz.classList.remove('vorn'); }, MOSE_DORF.blase.sichtbarMs);
 }
 

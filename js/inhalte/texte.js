@@ -23,6 +23,11 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.32.0': [ // Vorschlag Claude
+        'Neue Seltenheit Episch: Mose und Paulus als Full-Art-Karten',
+        'Neue Charaktere: Salomo, Ruth und Josua',
+        'Trades: Der Opa auf der Bank und das Kind mit dem Drachen tauschen mit dir',
+      ],
       '0.31.0': [ // Vorschlag Claude
         'Passanten stauen sich vor dem Bibel-Karren',
         'Bessere Darstellung auf Android-Handys',
@@ -541,6 +546,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.32.0', punkte: ['Neue Seltenheit Episch: Mose und Paulus', 'Neue Charaktere: Salomo, Ruth und Josua', 'Trades', 'Truhen zeigen vor dem Kauf, was drin steckt', 'Fähigkeiten haben Titel'] }, // Vorschlag Claude
       { version: '0.31.0', punkte: ['Stau vor dem Bibel-Karren', 'Bessere Darstellung auf Android-Handys', 'Design'] }, // Vorschlag Claude
       { version: '0.30.0', punkte: ['Dorfrand oben mit Teich, Pavillon, Picknickplatz', 'Zäune und Hecken', 'Design'] }, // Vorschlag Claude
       { version: '0.29.0', punkte: ['Passanten laufen die ganze Straße entlang', 'Neue Passanten', 'Pfarrer antippen: 10 Segen'] }, // Vorschlag Claude
@@ -663,9 +669,6 @@ export const TEXTE = {
       bronze: { name: 'Bronzetruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, öfter seltene und mit Glück eine sehr seltene Karte` },
       // Silbertruhe (ab 0.15.0, ab 0.20.0 neu mit Ultra Selten)
       silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, viele seltene, öfter sehr seltene und mit viel Glück eine ultra seltene Karte` },
-      // ab 0.32.0 (Wunsch Lukas „ganz minimal ein Counter“): kleiner Zähler bis zur garantierten epischen Karte (Text Vorschlag Claude)
-      epischIn: (n) => (n === 1 ? 'Episch: nächste Truhe' : `Episch in ${n}`),
-      epischHilfe: (n) => (n === 1 ? 'Die nächste Silbertruhe enthält sicher eine epische Karte' : `In ${n} Silbertruhen ist sicher eine epische Karte`),
       // ab 0.24.0 (Weihnachts-Event, nur während des Events) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
       weihnachten: { name: 'Weihnachts-Truhe', inhalt: (karten) => `${karten} Karten wie in der Silbertruhe, dazu viele Karten von Josef, Hirte und Engel Gabriel` },
     },
@@ -690,6 +693,9 @@ export const TEXTE = {
     neu: 'NEU!',
     abholen: 'Abholen!',
     kontoSegen: 'Dein Segen',
+    // ab 0.32.0 (Wunsch Lukas „ganz minimal ein Counter“): kleiner Zähler an der Silbertruhe bis zur garantierten epischen Karte (Text Vorschlag Claude)
+    epischIn: (n) => (n === 1 ? 'Episch: nächste Truhe' : `Episch in ${n}`),
+    epischHilfe: (n) => (n === 1 ? 'Die nächste Silbertruhe enthält sicher eine epische Karte' : `In ${n} Silbertruhen ist sicher eine epische Karte`),
     // Bestätigungsfenster vor dem Kauf einer Truhe (ab 0.32.0, Wunsch Lukas) – Texte Vorschlag Claude
     bestaetigung: {
       titel: 'Truhe kaufen?',

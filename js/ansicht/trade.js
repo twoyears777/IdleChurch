@@ -78,11 +78,21 @@ function fensterAuf(t, o) {
   t.fenster = f;
   t.schluessel = null; // Inhalt beim nächsten Abgleich bauen
   t.ort = o;
+  t.ebene.classList.add('fenster-offen'); // kleine Blase solange ausblenden
+  // Ganz oben in der Welt läge das Fenster unter der Quest-Leiste: nach der Einblend-Animation so weit nach unten schieben, dass es frei ist.
+  setTimeout(() => {
+    if (t.fenster !== f) return;
+    const leiste = document.querySelector('.quests');
+    const frei = (leiste ? leiste.getBoundingClientRect().bottom : 0) + M.rand;
+    const oben = f.getBoundingClientRect().top;
+    if (oben < frei) f.style.marginTop = Math.round(frei - oben) + 'px';
+  }, ANIMATION.tradeFensterMs);
 }
 
 function fensterZu(t) {
   if (t.fenster) t.fenster.remove();
   t.fenster = null;
+  t.ebene.classList.remove('fenster-offen');
   t.schluessel = null;
 }
 

@@ -1118,7 +1118,7 @@ function korbHtml(zustand) {
 function epischZaehlerHtml(zustand, t) {
   const n = epischGarantieIn(zustand, t);
   if (n === null) return '';
-  const T = TEXTE.shop.truhen.silber;
+  const T = TEXTE.shop;
   const anteil = (t.epischGarantieJede - n) / t.epischGarantieJede;
   return `<span class="shop-episch" title="${esc(T.epischHilfe(n))}"><span class="shop-episch-balken" aria-hidden="true"><i style="width:${Math.round(anteil * 100)}%"></i></span>${esc(T.epischIn(n))}</span>`;
 }

@@ -1483,8 +1483,8 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .figur-besonders.episch .figur-schein { background: radial-gradient(closest-side, var(--episch-schein), transparent); }
 /* Silbertruhe im Shop: kleiner Zähler bis zur garantierten epischen Karte (Wunsch Lukas „ganz minimal“) */
 .shop-episch {
-  display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; vertical-align: middle;
-  font-size: 11px; line-height: 1; color: var(--menue-text); opacity: .9; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 4px; margin: 1px 0 3px;
+  font-size: 11px; font-weight: var(--gewicht); line-height: 1; color: var(--menue-text); opacity: .9; white-space: nowrap;
 }
 .shop-episch-balken { display: inline-block; width: 26px; height: 5px; border-radius: 3px; background: var(--episch-unterlage); overflow: hidden; }
 .shop-episch-balken i { display: block; height: 100%; background: var(--tcg-selten-episch); }
@@ -2541,7 +2541,7 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 }
 @keyframes tf-herein { from { transform: scale(.85); opacity: 0; } }
 /* Bild aus Canva (Tafel), liegt unter dem Inhalt; fehlt es, bleibt die Holz-Tafel aus CSS */
-.tf-hintergrund { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0; pointer-events: none; border-radius: 18px; }
+.tf-tafel > img.tf-hintergrund { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0; pointer-events: none; border-radius: 18px; }
 .tf-tafel > :not(.tf-hintergrund) { position: relative; z-index: 1; }
 .tf-titel { text-align: center; font-size: 28px; }
 .tf-kopf {
@@ -2685,6 +2685,8 @@ button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
 .trade-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .trade-knoepfe .shop-knopf { font-size: 17px; padding: 6px 4px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trade-knoepfe .trade-nein { background: var(--menue-zu); }
+.fenster-offen > .trade-blase:not(.meldung) { visibility: hidden; }
+.trade-fenster { transition: margin-top .15s ease-out; }
 @media (prefers-reduced-motion: reduce) { .trade-blase, .trade-fenster { animation: none; } }
 
 /* ===== ab 0.32.0: Salomo, Ruth, Josua (Paket srj) ===== */
@@ -2735,3 +2737,9 @@ button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
 .mose-blase::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleY(-1);
   background: var(--sprechblase-bild) center / 100% 100% no-repeat; }
 @media (prefers-reduced-motion: reduce) { .deko-feuer i, .manna, .mose-blase { animation: none; } }
+/* Mit Bild (assets/ui/truhe-bestaetigung.webp, Holzrahmen mit Pergament): CSS-Tafel aus, Inhalt innerhalb des Rahmens */
+.tf-tafel:has(> img.tf-hintergrund) {
+  background: none; border: 0; box-shadow: none; padding: 12% 12% 15%;
+  filter: drop-shadow(0 8px 0 var(--menue-kontur));
+}
+.tf-tafel:has(> img.tf-hintergrund) .tf-hintergrund { border-radius: 0; }
