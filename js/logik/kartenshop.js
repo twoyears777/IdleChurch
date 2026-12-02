@@ -63,6 +63,7 @@ export function kartenshopWuerfeln(zustand, jetzt, zufall = Math.random, shop = 
     let feld = null;
     for (let n = 0; n < stufen.length && !feld; n++) {
       const stufe = stufen[(start + n) % stufen.length];
+      if (n > 0 && shop.stufen[stufe].nurGewuerfelt) continue; // ab 0.32.0: Episch nie als Ersatz
       const kandidaten = topf(zustand, stufe, jetzt, gewaehlt);
       if (!kandidaten.length) continue;
       const k = wahl(kandidaten, zufall);

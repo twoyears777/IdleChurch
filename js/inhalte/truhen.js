@@ -28,5 +28,8 @@ export const TRUHEN = [
   // Silbertruhe (ab 0.20.0 neu, Entscheidung Lukas): 100 Segen, 15 Karten, je Karte 20 % Selten, 7 % Sehr Selten, 2 % Ultra Selten.
   //  ultraSelteneChance = Chance je Karte auf eine ultra seltene Karte (Elia) – nur hier und beim Prestige.
   //  Spenden: Chance wie bisher, 40 statt 30 Minuten (Vorschlag Claude). Die id bleibt „silber“ (Truhen-ids stehen nicht im Spielstand).
-  { id: 'silber', preisSegen: 100, karten: 15, spendenChance: 0.5, spendenMinuten: 40, selteneChance: 0.2, sehrSelteneChance: 0.07, ultraSelteneChance: 0.02 },
+  //  epischeChance (ab 0.32.0, Wunsch Lukas) = Chance je Karte auf eine epische Karte (zufällig unter allen epischen) – NUR hier.
+  //  epischGarantieJede (ab 0.32.0, Wunsch Lukas) = in jeder 10. gekauften Silbertruhe ist sicher 1 epische Karte (statt einer der Karten).
+  { id: 'silber', preisSegen: 100, karten: 15, spendenChance: 0.5, spendenMinuten: 40, selteneChance: 0.2, sehrSelteneChance: 0.07, ultraSelteneChance: 0.02,
+    epischeChance: 0.0005, epischGarantieJede: 10 },
 ];

@@ -144,6 +144,15 @@ export function kostenFaktor(staerke) {
   return Math.pow(staerke, REGELN.kostenStaerkeHochzahl);
 }
 
+// ---------- Baukosten-Rabatt (ab 0.32.0, Paulus „Mission“) ----------
+// Anteil, um den das Bauen neuer Plätze billiger wird: Start + proStufe × (Level − 1), höchstens max (0 = kein Rabatt).
+// mission = { baukostenRabatt, rabattProStufe, rabattMax } aus js/inhalte/mitarbeiter/paulus.js.
+export function baukostenRabatt(mission, level) {
+  if (!mission || !(level >= 1)) return 0;
+  const r = mission.baukostenRabatt + mission.rabattProStufe * (Math.floor(level) - 1);
+  return Math.round(Math.max(0, Math.min(mission.rabattMax ?? 1, r)) * 1000) / 1000;
+}
+
 // ---------- Preise ----------
 // Preis für die nächsten `anzahl` Stufen, wenn man gerade `stufe` hat.
 export function preis(ministry, stufe, anzahl = 1) {

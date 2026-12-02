@@ -36,6 +36,11 @@ import stephanus from './stephanus.js';
 import josef from './josef.js';
 import hirte from './hirte.js';
 import gabriel from './gabriel.js';
+import mose from './mose.js';
+import salomo from './salomo.js';
+import ruth from './ruth.js';
+import paulus from './paulus.js';
+import josua from './josua.js';
 
 // Zugehörige Charaktere der alten Ministries (intern weiter „Mitarbeiter“, damit alte Spielstände passen).
 // Ab 0.18.0 heißt es im Spiel nicht mehr „Mitarbeiter“ (Wunsch Lukas).
@@ -52,7 +57,10 @@ export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim]
 // Ab 0.21.0 (Wunsch Lukas): Eva (Ultra Selten, Tempo zum Antippen) und Stephanus (Sehr Selten, Spenden ohne Lobpreis),
 // beide auf dem Marktplatz. Kartennummern 021–022.
 // Ab 0.24.0 (Wunsch Lukas, Weihnachts-Event): Josef, Hirte, Gabriel (event = nur während des Events in Truhen). Kartennummern 023–025.
-export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus, adam, jona, gideon, ester, elia, eva, stephanus, josef, hirte, gabriel];
+// Ab 0.32.0 (Wunsch Lukas): Mose (Episch, Dorfrand beim Dornbusch, Manna; js/logik/mose.js) und Paulus (Episch, Marktplatz, Missionsreise; js/logik/paulus.js).
+// Ab 0.32.0 (Wunsch Lukas): Salomo (Ultra Selten, Weisheit), Ruth (Sehr Selten, Ähren sammeln), Josua (Ultra Selten,
+// Ministries beim Prestige wählen) – alle drei im Dorfrand oben (design/dorfrand.js → figuren).
+export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus, adam, jona, gideon, ester, elia, eva, stephanus, josef, hirte, gabriel, mose, salomo, ruth, paulus, josua];
 
 // Ab 0.18.0: gewöhnliche Charaktere ohne eigenes Ministry kommen wie die anderen gewöhnlichen Karten aus
 // normalen Ziehungen (Truhen, Korb, Prestige, Daniel), nicht nur aus den Selten-Chancen.

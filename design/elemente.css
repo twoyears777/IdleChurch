@@ -1147,7 +1147,12 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .eva-hinweis { width: 26px; height: 26px; font-size: 18px; line-height: 26px; text-align: center; animation: zs-schweben 1.6s ease-in-out infinite;
   filter: drop-shadow(0 0 5px var(--eva-leuchten)); }
 .eva-hinweis img.asset { display: block; width: 100%; height: 100%; }
-.eva-platz[data-phase="bereit"] .eva-hinweis { display: block; }
+.eva-platz[data-phase="bereit"] .eva-hinweis { display: block; pointer-events: auto; cursor: pointer; }
+/* Tippflächen (ab 0.32.0, Wunsch Lukas: „Hitbox bei Eva zu klein“): Figur mindestens --tipp-min breit/hoch (thema.css), das hüpfende
+   Symbol ist selbst antippbar (Klick in js/ansicht/welt.js) und hat eine Tippfläche von --tipp-min × --tipp-min. Sie reicht nach
+   rechts/oben/unten, nicht nach links, damit Ester (links daneben) nicht überdeckt wird. */
+.eva-platz .figur::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: max(100%, var(--tipp-min)); transform: translateX(-50%); }
+.eva-platz .eva-hinweis::before { content: ''; position: absolute; top: 50%; left: 0; width: var(--tipp-min); height: var(--tipp-min); transform: translateY(-50%); }
 .eva-platz[data-phase="bereit"] .figur img.figur-bild { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 6px var(--eva-leuchten)); }
 .eva-uhr { align-items: center; gap: 3px; white-space: nowrap; padding: 2px 6px 2px 3px; border-radius: 999px; background: var(--uhr-hg);
   color: var(--eva-ring); font-family: var(--schrift-titel); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -1426,6 +1431,65 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 @media (prefers-reduced-motion: reduce) {
   .selten-ultraSelten.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-ultraSelten .sk-bild,
   .selten-ultraSelten .tcg-bild::after, .selten-ultraSelten .sk-bild::after, .figur-besonders.ultra-selten img.figur-bild { animation: none; }
+}
+
+/* ===== 0.32.0: Seltenheit „Episch“ (Mose, Paulus), Wunsch Lukas: FULL-ART, deutlich krasser als Ultra Selten =====
+   Das Bild assets/mitarbeiter/<id>-fullart.webp (756 × 1285, wie der Rahmen) liegt über die ganze Karte (.tcg-fullart,
+   design/aussehen.js → kartenFullart), darüber der Rahmen assets/karten/charakter-episch.webp (Mitte transparent) und
+   der Text auf halbdurchsichtigen Unterlagen. Ein Schimmer läuft langsam über die Karte, die Karte leuchtet türkis.
+   Fehlt das Full-Art-Bild: Verlauf --episch-grund und die Figur im normalen Bildfenster. Fehlt der Rahmen: gezeichneter Rand. */
+.selten-episch .tcg-selten i { color: var(--tcg-selten-episch); }
+.tcg-fullart {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  border-radius: 4.5% / 2.6%; background: var(--episch-grund);
+  box-shadow: inset 0 0 0 2.2cqw var(--episch-rand), inset 0 0 0 3cqw var(--episch-gold);
+}
+.tcg-fullart img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tcg-fullart::after {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: screen;
+  background: var(--episch-schimmer); background-size: 300% 100%; animation: episch-schimmer 5s ease-in-out infinite;
+}
+@keyframes episch-schimmer { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
+.selten-episch.mit-rahmen::before { z-index: 1; }
+.selten-episch.mit-rahmen .tcg-innen { z-index: 2; color: var(--episch-unterlage-text); }
+.tcg-karte.selten-episch { filter: drop-shadow(0 0 12px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); animation: episch-leuchten 3.2s ease-in-out infinite; }
+@keyframes episch-leuchten {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
+  50% { filter: drop-shadow(0 0 18px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
+}
+.sammel-karte.selten-episch { box-shadow: 0 0 12px var(--episch-schein); }
+/* Bildfenster: mit Full-Art leer (die Figur ist im großen Bild), ohne Full-Art zeigt es die Figur */
+.selten-episch.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-episch .sk-bild { background: none; }
+.selten-episch:has(> .tcg-fullart img.asset) .tcg-bild, .selten-episch:has(> .tcg-fullart img.asset) .sk-bild { visibility: hidden; }
+.selten-episch .karten-bild img.asset.kb-hintergrund { display: none; }
+/* Lesbare Unterlagen für Name/Level, Typ, Fähigkeit/Tabelle und Nummer */
+.selten-episch.mit-rahmen .tcg-kopf, .selten-episch.mit-rahmen .tcg-typ, .selten-episch.mit-rahmen .tcg-effekte, .selten-episch.mit-rahmen .tcg-fuss {
+  background: var(--episch-unterlage); border-radius: 2.6cqw; box-shadow: inset 0 0 0 .5cqw var(--episch-gold);
+}
+.selten-episch.mit-rahmen .tcg-name, .selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-typ, .selten-episch.mit-rahmen .tcg-fuss,
+.selten-episch.mit-rahmen .tcg-faehigkeit, .selten-episch.mit-rahmen .tt-name, .selten-episch.mit-rahmen .tt-wert, .selten-episch.mit-rahmen .alle-schild {
+  color: var(--episch-unterlage-text);
+}
+.selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-faehigkeit { color: var(--episch-gold); }
+.selten-episch.mit-rahmen .tt-zeile { border-bottom-color: rgba(255, 215, 106, .35); }
+.tcg-mini.mit-rahmen.selten-episch .sk-name, .tcg-mini.mit-rahmen.selten-episch .sk-info {
+  z-index: 2; color: var(--episch-unterlage-text); background: var(--episch-unterlage); border-radius: 3cqw;
+}
+.tcg-mini.mit-rahmen.selten-episch .sk-bild { z-index: 2; }
+.ks-feld[data-stufe="episch"] .ks-selten { background: var(--tcg-selten-episch); }
+.ev-mini.selten-episch { background: var(--tcg-selten-episch); }
+.pass-stufe[data-seltenheit="episch"] .pass-belohnung-bild { border-color: var(--tcg-selten-episch); box-shadow: 0 0 10px var(--episch-schein); }
+/* Mose/Paulus in der Spielwelt: türkiser Schein hinter der Figur */
+.figur-besonders.episch .figur-schein { background: radial-gradient(closest-side, var(--episch-schein), transparent); }
+/* Silbertruhe im Shop: kleiner Zähler bis zur garantierten epischen Karte (Wunsch Lukas „ganz minimal“) */
+.shop-episch {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; vertical-align: middle;
+  font-size: 11px; line-height: 1; color: var(--menue-text); opacity: .9; white-space: nowrap;
+}
+.shop-episch-balken { display: inline-block; width: 26px; height: 5px; border-radius: 3px; background: var(--episch-unterlage); overflow: hidden; }
+.shop-episch-balken i { display: block; height: 100%; background: var(--tcg-selten-episch); }
+@media (prefers-reduced-motion: reduce) {
+  .tcg-fullart::after, .tcg-karte.selten-episch { animation: none; }
 }
 
 /* Lazarus beim Lobpreisgottesdienst: steht auf der anderen Seite des Gebäudes als der Mitarbeiter.
@@ -2448,3 +2512,112 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
   .deko-rauch i, .deko-giessen i { animation: none; opacity: 0; }
   .deko-taube-bild, .deko-drachen, .drachen-bild { animation: none; }
 }
+
+/* ===== ab 0.32.0: Fähigkeits-Titel über der Fähigkeit auf Charakter-Karten (Wunsch Lukas) ===== */
+.tcg-faehigkeit {
+  font-family: var(--schrift-titel); font-size: 13px; line-height: 1.1; text-align: center;
+  padding: 3px 2px 1px; overflow-wrap: anywhere;
+}
+.tcg-faehigkeit.lang { font-size: 11px; }
+.mit-rahmen .tcg-faehigkeit { font-size: 4.2cqw; padding: 0 0 .6cqw; }
+.mit-rahmen .tcg-faehigkeit.lang { font-size: 3cqw; line-height: 1.05; }
+
+/* ===== ab 0.32.0: Bestätigungsfenster vor dem Truhenkauf (Wunsch Lukas), im Shop-Stil ===== */
+.truhe-frage {
+  position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: var(--abdunkeln); animation: einblenden .15s ease-out;
+}
+.tf-tafel {
+  position: relative; width: min(100%, 360px); max-height: calc(100% - 24px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 12px; padding: 18px 14px 16px;
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border: 4px solid var(--menue-kontur); border-radius: 22px;
+  box-shadow: 0 8px 0 var(--menue-kontur), inset 0 0 0 3px var(--menue-holz-hell);
+  animation: tf-herein .2s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+@keyframes tf-herein { from { transform: scale(.85); opacity: 0; } }
+/* Bild aus Canva (Tafel), liegt unter dem Inhalt; fehlt es, bleibt die Holz-Tafel aus CSS */
+.tf-hintergrund { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 0; pointer-events: none; border-radius: 18px; }
+.tf-tafel > :not(.tf-hintergrund) { position: relative; z-index: 1; }
+.tf-titel { text-align: center; font-size: 28px; }
+.tf-kopf {
+  display: flex; gap: 12px; align-items: center; padding: 10px; background: var(--panel);
+  border: 3px solid var(--menue-kontur); border-radius: 18px; box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.tf-kopf .shop-bild { width: 96px; height: 100px; }
+.tf-kopf .shop-bild > img.asset, .tf-kopf .shop-bild > .truhe-svg { width: 80px; height: 70px; }
+.tf-rechts { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tf-inhalt {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  background: var(--tf-tafel); border: 3px solid var(--menue-kontur); border-radius: 16px;
+  box-shadow: inset 0 0 0 3px var(--tf-tafel-rand);
+}
+.tf-drin { justify-content: center; font-size: 18px; }
+.tf-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tf-zeile {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 4px 3px 3px;
+  background: var(--tf-zeile); border-radius: 999px;
+}
+.tf-stufe, .tf-anteil, .tf-zu-wenig {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;
+}
+.tf-stufe {
+  min-width: 0; padding: 1px 10px; font-size: 15px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--menue-text); background: var(--tcg-selten-gewoehnlich); border: 2px solid var(--menue-kontur); border-radius: 999px;
+}
+.tf-zeile[data-stufe="selten"] .tf-stufe { background: var(--tcg-selten-selten); }
+.tf-zeile[data-stufe="sehrSelten"] .tf-stufe { background: var(--tcg-selten-sehrSelten); }
+.tf-zeile[data-stufe="ultraSelten"] .tf-stufe { background: var(--tcg-selten-ultraSelten); }
+.tf-zeile[data-stufe="episch"] .tf-stufe { background: var(--tf-episch); }
+.tf-anteil { flex: none; font-size: 18px; color: var(--menue-kontur); font-variant-numeric: tabular-nums; }
+.tf-hinweis { text-align: center; font-size: 12px; line-height: 1.2; color: var(--menue-kontur); opacity: .8; }
+.tf-knoepfe { display: flex; gap: 10px; }
+.tf-knoepfe .shop-knopf { flex: 1; min-width: 0; }
+.tf-abbrechen { background: var(--menue-zu); }
+.tf-zu-wenig { text-align: center; font-size: 15px; color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+/* Truhe im Shop bei zu wenig Segen: sieht aus wie vorher (Preis grau), öffnet aber das Fenster */
+button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
+.ohne-paint-order .tf-zu-wenig { text-shadow: var(--umriss-duenn); }
+
+/* ---------- 0.32.0 Paulus auf dem Marktplatz (js/ansicht/welt.js → paulusBauen, Zeiten design/szenen.js → PAULUS_BLASE) ----------
+   da = Figur, Antippen öffnet die Frage (Ja/Nein); unterwegs = Figur weg, Schild mit Restzeit; zurück = Figur + hüpfender Segen-Hinweis.
+   Tippflächen mindestens --tipp-min. Blase/Frage: Platz und Marktplatz kommen nach vorne (.vorn / .paulus-spricht). */
+.charakter-bereich.paulus-spricht { z-index: 6; }
+.cb-platz.paulus-platz.vorn { z-index: 120 !important; }
+.paulus-platz .figur::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: max(100%, var(--tipp-min)); transform: translateX(-50%); }
+.paulus-platz[data-phase="unterwegs"] .figur { visibility: hidden; pointer-events: none; }
+.paulus-hinweis, .paulus-schild { position: absolute; left: 50%; transform: translateX(-50%); display: none; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.paulus-hinweis::before, .paulus-schild::before { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tipp-min); height: var(--tipp-min); transform: translate(-50%, -50%); }
+.paulus-hinweis { bottom: calc(var(--figur-hoehe) + 20px); width: 26px; height: 26px; font-size: 18px; line-height: 26px; text-align: center;
+  animation: zs-schweben 1.6s ease-in-out infinite; filter: drop-shadow(0 0 5px var(--segen)); }
+.paulus-hinweis img.asset { display: block; width: 100%; height: 100%; }
+.paulus-platz[data-phase="zurueck"] .paulus-hinweis { display: block; }
+.paulus-platz[data-phase="zurueck"] .figur img.figur-bild { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 6px var(--segen)); }
+/* Schild an seinem Platz während der Reise: im Stil der Eva-Uhr (Pille mit Restzeit), unten am Platz statt über dem Kopf */
+.paulus-schild { bottom: 6px; align-items: center; gap: 3px; white-space: nowrap; padding: 3px 7px 3px 4px; border-radius: 999px;
+  background: var(--uhr-hg); color: var(--weiss); font-family: var(--schrift-titel); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; }
+.paulus-schild .paulus-schild-symbol { font-size: 11px; }
+.paulus-schild .paulus-schild-symbol img.asset { width: 13px; height: 13px; display: block; }
+.paulus-platz[data-phase="unterwegs"] .paulus-schild { display: flex; }
+/* Frage vor der Missionsreise */
+.paulus-frage { position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 14px); transform: translateX(-50%); z-index: 6;
+  width: 210px; padding: 8px 10px 9px; border-radius: 14px; border: var(--linie-duenn) solid var(--rand); background: var(--weiss);
+  box-shadow: 0 3px 0 var(--rand); text-align: center; color: var(--rand); }
+.paulus-frage[hidden] { display: none; }
+.paulus-frage-text { margin: 0 0 7px; font-family: var(--schrift-titel); font-size: 13px; line-height: 1.2; }
+.paulus-frage-knoepfe { display: flex; justify-content: center; gap: 12px; }
+.paulus-frage button { position: relative; min-width: 72px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: var(--linie-duenn) solid var(--menue-kontur);
+  box-shadow: 0 2px 0 var(--menue-kontur); font-family: var(--schrift-titel); font-size: 15px; color: var(--menue-text); cursor: pointer;
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.paulus-frage button::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--tipp-min); transform: translateY(-50%); }
+.paulus-frage .paulus-ja { background: var(--menue-knopf); }
+.paulus-frage .paulus-nein { background: var(--menue-aus); }
+.paulus-frage button:active { transform: scale(.95); }
+/* Sprechblase (vorhandenes Bild, wie .passant-blase), mehrzeilig */
+.paulus-blase { position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 10px); z-index: 5; transform: translateX(-50%);
+  padding: 9px 14px 17px; text-align: center; white-space: normal; pointer-events: none;
+  font-family: var(--schrift-titel); font-size: 12px; line-height: 1.2; color: var(--menue-kontur, var(--rand));
+  animation: passant-blase var(--blase-ms, 9s) ease-out both; }
+.paulus-blase::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleY(-1);
+  background: var(--sprechblase-bild) center / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .paulus-hinweis, .paulus-blase { animation: none; } }

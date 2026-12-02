@@ -38,6 +38,11 @@ export const REGELN = {
   kartenFuerLevel: [5, 8, 12, 16, 20, 25, 30, 40, 50,
     // ab 0.22.0 (Wunsch Lukas: Ministries bis Lv. 30; Werte Vorschlag Claude): Lv. 11–30. Charaktere bleiben bei mitarbeiterMaxLevel.
     60, 70, 80, 90, 100, 115, 130, 145, 160, 175, 200, 225, 250, 275, 300, 330, 360, 390, 420, 450],
+  // ab 0.32.0: eigene Kartenzahlen je Seltenheit (gleiche Mechanik, nur andere Zahlen). Fehlt eine Seltenheit, gilt kartenFuerLevel.
+  // Episch (Wunsch Lukas: Karten sind sehr selten, deshalb kleine Zahlen; Werte Vorschlag Claude): 1 Karte je Level → Lv. n = n Karten insgesamt.
+  kartenFuerLevelJeSeltenheit: {
+    episch: [1, 1, 1, 1, 1, 1, 1, 1, 1],
+  },
 
   // Karten pro Prestige, zufällig auf die freigeschalteten Karten verteilt (Entscheidung Lukas, 28.11.2026).
   prestigeKarten: 15,
@@ -107,10 +112,11 @@ export const REGELN = {
   // Weitere Stufen legt Lukas später fest. „selten“ ab 0.8.0-3 (Wunsch Lukas, erste Karte: Maria).
   // „sehrSelten“ ab 0.15.0 (Wunsch Lukas, erste Karte: Abraham).
   // „ultraSelten“ ab 0.20.0 (Wunsch Lukas, erste Karte: Elia; lava-artige Karte).
-  seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten'],
+  // „episch“ ab 0.32.0 (Wunsch Lukas, erste Karten: Mose, Paulus; Full-Art-Karte).
+  seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch'],
   // Seltene Ministry-Karten (ab 0.16.0, Lukas: +10 %): Ertrag und Geschwindigkeit der Karte ×Faktor,
   // und jedes Karten-Level noch einmal ×Faktor (bessere Skalierung).
-  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1, ultraSelten: 1.1 }, // ultraSelten ab 0.20.0 (Annahme Claude, noch keine Ministry-Karte)
+  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1, ultraSelten: 1.1, episch: 1.1 }, // ultraSelten ab 0.20.0, episch ab 0.32.0 (Annahme Claude, noch keine Ministry-Karte)
 
   // Bibel-Karren (ab 0.15.0, Wunsch Lukas 29.11.2026): erscheint so viele Sekunden nach dem letzten Einsammeln
   // auf dem Weg (Countdown unsichtbar) und bringt beim Antippen so viel Segen.

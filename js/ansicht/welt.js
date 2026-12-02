@@ -7,9 +7,10 @@ import { aussehenFuer, mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M, ANIMATION
 import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design/gebaeude.js';
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { passantenPlanen, stauSetzen } from './szenen.js';
-import { SZENEN_BILD } from '../../design/szenen.js';
+import { SZENEN_BILD, PAULUS_BLASE } from '../../design/szenen.js';
 import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../design/marktplatz.js';
 import { evaStatus, evaWerte } from '../logik/eva.js';
+import { paulusStatus, paulusWerte } from '../logik/paulus.js'; // ab 0.32.0
 import { alleOhneAktiv } from '../logik/spiel.js';
 import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
 import { DORFRAND, DORF_DEKO } from '../../design/dorfrand.js'; // ab 0.30.0
@@ -340,9 +341,11 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const figur = el('button', 'figur figur-besonders' + seltenKlasse(ma), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
     // Eva (ab 0.21.0): Antippen startet ihr Tempo (ist es nicht bereit, öffnet sich ihre Karte)
-    figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : aktionen.charakterOeffnen(ma)));
+    // Paulus (ab 0.32.0): eigener Klick in paulusBauen (Bestätigung, Abholen)
+    if (!ma.paulusMission) figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : aktionen.charakterOeffnen(ma)));
     platz.append(figur);
-    let uhr = null, blase = null, eva = null;
+    let uhr = null, blase = null, eva = null, paulus = null;
+    if (ma.paulusMission) paulus = paulusBauen(ma, platz, figur, bereich, aktionen); // ab 0.32.0
     if (zeitListe(ma)) {
       uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
       const karten = !!ma.zeitKarten; // Daniel (ab 0.10.0-4): Karte statt Segen
@@ -359,6 +362,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
       platz.classList.add('eva-platz');
       const hinweis = el('span', 'eva-hinweis', SYMBOLE.tempoKnopf);
       const evaUhr = el('span', 'eva-uhr', `<svg class="eva-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="eva-ring-hg" cx="10" cy="10" r="7.5"/><circle class="eva-ring-vg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span class="eva-zeit"></span>`);
+      hinweis.addEventListener('click', () => aktionen.evaAntippen(ma)); // ab 0.32.0: das Symbol über dem Kopf ist antippbar
       platz.append(hinweis, evaUhr);
       eva = { zeit: evaUhr.querySelector('.eva-zeit'), phase: null };
     }
@@ -372,7 +376,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     }
     platz.hidden = true;
     bereich.appendChild(platz);
-    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, aktivVorher: null };
+    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, paulus, aktivVorher: null };
   });
   container.appendChild(bereich);
   ansichten.marktplatz = bereich; // ab 0.27.0: Brot-Szene (js/ansicht/szenen.js)
@@ -394,6 +398,104 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
 
   welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
   return ansichten;
+}
+
+// Paulus auf dem Marktplatz (ab 0.32.0, Wunsch Lukas): da → Antippen öffnet eine kleine Frage (Ja/Nein, kein versehentliches
+// Losschicken); unterwegs → Figur weg, an seinem Platz ein Schild mit Restzeit (Antippen öffnet seine Karte);
+// zurück → Figur mit hüpfendem Hinweis, Antippen holt die Belohnung. Dazu ab und zu seine Sprechblase (design/szenen.js → PAULUS_BLASE).
+// Aussehen in elemente.css („Paulus“). Blase und Frage werden seitlich verschoben, damit sie ganz im Bildschirm bleiben.
+function paulusBauen(ma, platz, figur, bereich, aktionen) {
+  platz.classList.add('paulus-platz');
+  const hinweis = el('button', 'paulus-hinweis', SYMBOLE.segen);
+  const schild = el('button', 'paulus-schild', `<span class="paulus-schild-symbol">${SYMBOLE.uhr}</span><span class="paulus-zeit"></span>`);
+  const frage = el('div', 'paulus-frage', `<p class="paulus-frage-text"></p><span class="paulus-frage-knoepfe">`
+    + `<button class="paulus-ja">${esc(T.paulusJa)}</button><button class="paulus-nein">${esc(T.paulusNein)}</button></span>`);
+  frage.hidden = true;
+  platz.append(hinweis, schild, frage);
+  const p = { ma, platz, bereich, frage, schild, hinweis, zeit: schild.querySelector('.paulus-zeit'), phase: null, reiseSek: 0, blase: null };
+  const zu = () => { frage.hidden = true; paulusVorn(p); };
+  const antippen = () => {
+    if (p.phase === 'da') {
+      if (!frage.hidden) { zu(); return; }
+      blaseWeg(p);
+      setzen(frage.querySelector('.paulus-frage-text'), T.paulusFrage(p.reiseSek / 3600));
+      frage.hidden = false;
+      paulusVorn(p);
+      imBildschirm(frage);
+    } else if (p.phase === 'zurueck') aktionen.paulusAbholen(ma, figur);
+    else aktionen.charakterOeffnen(ma);
+  };
+  figur.addEventListener('click', antippen);
+  hinweis.addEventListener('click', antippen);
+  schild.addEventListener('click', () => aktionen.charakterOeffnen(ma));
+  frage.querySelector('.paulus-ja').addEventListener('click', (e) => { e.stopPropagation(); zu(); aktionen.paulusLosschicken(); });
+  frage.querySelector('.paulus-nein').addEventListener('click', (e) => { e.stopPropagation(); zu(); });
+  paulusBlasePlanen(p);
+  return p;
+}
+
+// Marktplatz nach vorne (über die Ministries), solange Blase oder Frage offen ist
+function paulusVorn(p) {
+  const offen = !p.frage.hidden || !!p.blase;
+  p.platz.classList.toggle('vorn', offen);
+  p.bereich.classList.toggle('paulus-spricht', offen);
+}
+
+// Element seitlich so verschieben, dass es ganz im Bildschirm bleibt (Abstand PAULUS_BLASE.rand)
+function imBildschirm(e) {
+  e.style.translate = '0px 0px';
+  const r = e.getBoundingClientRect();
+  const breite = document.documentElement.clientWidth || globalThis.innerWidth || 0;
+  const rand = PAULUS_BLASE.rand;
+  const dx = r.left < rand ? rand - r.left : r.right > breite - rand ? breite - rand - r.right : 0;
+  e.style.translate = `${Math.round(dx)}px 0px`;
+}
+
+function blaseWeg(p) {
+  if (!p.blase) return;
+  p.blase.remove();
+  p.blase = null;
+  paulusVorn(p);
+}
+
+// Sprechblase ab und zu (nur wenn Paulus da und zu sehen ist, die Frage zu ist und die App im Vordergrund läuft).
+// Ein Zeitgeber für die ganze App; beim Neubau der Welt wird er neu gestellt.
+let paulusZeitgeber = null;
+function paulusBlasePlanen(p) {
+  clearTimeout(paulusZeitgeber);
+  const B = PAULUS_BLASE;
+  paulusZeitgeber = setTimeout(() => {
+    if (!p.platz.isConnected) return;
+    if (!document.hidden && p.phase === 'da' && !p.platz.hidden && p.frage.hidden && !p.blase) {
+      const b = el('span', 'paulus-blase');
+      setzen(b, T.paulusBlase);
+      b.style.width = B.breite + 'px';
+      b.style.setProperty('--blase-ms', B.sichtbarMs + 'ms');
+      p.platz.appendChild(b);
+      p.blase = b;
+      paulusVorn(p);
+      imBildschirm(b);
+      setTimeout(() => { if (p.blase === b) blaseWeg(p); }, B.sichtbarMs);
+    }
+    paulusBlasePlanen(p);
+  }, (B.abstandMinSek + Math.random() * (B.abstandMaxSek - B.abstandMinSek)) * 1000);
+}
+
+function paulusZeigen(b, zustand, jetzt) {
+  const p = b.paulus;
+  const st = paulusStatus(zustand, jetzt);
+  p.reiseSek = paulusWerte(zustand.dauerhaft.mitarbeiter[b.ma.id]?.level || 1, b.ma).reiseSek;
+  if (p.phase !== st.phase) {
+    p.phase = st.phase;
+    b.platz.dataset.phase = st.phase;
+    if (st.phase !== 'da') { p.frage.hidden = true; blaseWeg(p); paulusVorn(p); }
+    if (st.phase === 'da') b.figur.setAttribute('aria-label', T.paulusDa(b.ma.name));
+    if (st.phase === 'zurueck') { b.figur.setAttribute('aria-label', T.paulusZurueck(b.ma.name)); p.hinweis.setAttribute('aria-label', T.paulusZurueck(b.ma.name)); }
+  }
+  if (st.phase === 'unterwegs') {
+    setzen(p.zeit, T.paulusUhr(st.rest));
+    p.schild.setAttribute('aria-label', T.paulusUnterwegs(b.ma.name, st.rest));
+  }
 }
 
 // Eva auf dem Marktplatz (ab 0.21.0): Phase als data-phase (Aussehen in elemente.css), Restzeit und Ring-Anteil
@@ -459,6 +561,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
     }
     if (b.eva) evaZeigen(b, zustand, jetztMs);
+    if (b.paulus) paulusZeigen(b, zustand, jetztMs); // ab 0.32.0
     if (b.ma.alleOhne) {
       // Stephanus (ab 0.21.0): leicht ausgegraut, solange seine Bedingung nicht erfüllt ist
       const aktiv = alleOhneAktiv(zustand, b.ma);

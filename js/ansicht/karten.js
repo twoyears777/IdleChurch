@@ -5,12 +5,14 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenRahmenErsatz, kartenBildMinistry, kartenBildCharakter, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenRahmenErsatz, kartenBildMinistry, kartenBildCharakter, kartenFullart, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
 import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
-import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen } from '../logik/truhen.js';
+import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieIn } from '../logik/truhen.js';
 import { eventVonCharakter, imTopf } from '../logik/events.js';
 import { kartenshopAngebot, kartenshopRestSek } from '../logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
+import { truheFuer, truhenVerteilung } from '../logik/truhen.js'; // Bestätigungsfenster vor dem Truhenkauf (ab 0.32.0)
+import { sammelbareKarten } from '../logik/karten.js'; // ab 0.32.0
 
 // Abzeichen der Event-Charaktere (ab 0.24.0): Text aus texte.js → events.<id>.abzeichen, sonst leer
 function eventAbzeichen(ma) {
@@ -27,6 +29,8 @@ import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLeve
 import { aktiveMinistries, anzahlPlaetze, ministryFuer } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../logik/eva.js';
+import { mannaWerte, mannaStatus } from '../logik/mose.js'; // ab 0.32.0, Mose
+import { paulusWerte, paulusStatus } from '../logik/paulus.js'; // ab 0.32.0
 import { alleOhneAktiv, alleWirkung, offlineAnteil } from '../logik/spiel.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
@@ -76,6 +80,7 @@ function zurueckKnopf() {
 export function offeneArt() { return offen?.art || null; }
 
 export function schliessen() {
+  truheFrageSchliessen(); // ab 0.32.0
   if (!offen) return;
   offen.hg.remove();
   offen.blatt.remove();
@@ -108,7 +113,7 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
-    if (tr && !tr.disabled) return aktionen.truheKaufen(tr.dataset.truhe);
+    if (tr && !tr.disabled) return truheFrageOeffnen(tr.dataset.truhe, aktionen); // ab 0.32.0: erst bestätigen (Wunsch Lukas)
     const ks = e.target.closest('[data-kartenshop]'); // Karten-Shop (ab 0.25.0): eine Karte kaufen
     if (ks && !ks.disabled) return aktionen.kartenshopKaufen(Number(ks.dataset.kartenshop));
     const kb = e.target.closest('[data-korb]');
@@ -501,7 +506,7 @@ function miniKarte(k) {
   const aufdecken = k.nr !== undefined ? ` aufdecken" style="--i:${k.nr}` : '';
   // ab 0.16.0: neu freigeschaltete Karte groß mit Lichtstrahlen und Banner „Neue Karte!“
   const neu = k.neu && k.nr !== undefined && !k.abzeichenNeu; // ab 0.22.0: in der Belohnung nur Abzeichen, die große Karte kommt als Overlay
-  return `<div class="sk-zelle${neu ? ' neu-karte' : ''}${aufdecken}">${neu ? `<span class="neu-strahlen" aria-hidden="true"></span><span class="neu-banner">${esc(TEXTE.belohnung.neueKarte)}</span>` : ''}<button class="sammel-karte tcg-mini ${k.art} selten-${esc(stufe)} lr-${levelRahmen(k.level)}${r.klasse}" style="--farbe:${k.farbe}${r.stil}" ${k.daten}>
+  return `<div class="sk-zelle${neu ? ' neu-karte' : ''}${aufdecken}">${neu ? `<span class="neu-strahlen" aria-hidden="true"></span><span class="neu-banner">${esc(TEXTE.belohnung.neueKarte)}</span>` : ''}<button class="sammel-karte tcg-mini ${k.art} selten-${esc(stufe)} lr-${levelRahmen(k.level)}${r.klasse}" data-seltenheit="${esc(stufe)}" style="--farbe:${k.farbe}${r.stil}" ${k.daten}>${k.fullart || ''}
     ${k.stand?.voll ? abzeichen() : ''}${k.plus ? `<span class="sk-plus">${esc(TEXTE.belohnung.plus(k.plus))}</span>` : ''}${k.neu && !neu ? `<span class="sk-neu">${esc(TEXTE.belohnung.neu)}</span>` : ''}
     <span class="sk-name">${esc(k.name)}</span><span class="sk-bild">${k.bildHtml}</span>
     <span class="sk-fuss"><span class="sk-info">${esc(TEXTE.sammlung.level(k.level))}</span>
@@ -528,22 +533,24 @@ function charakterMini(zustand, ma, extra = {}) {
     daten: `data-karte-charakter="${esc(ma.id)}"`, art: 'charakter', farbe: a.farbe,
     bildHtml: kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry, stufe) : a.bild,
     name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit, rahmenArt: 'charakter',
+    fullart: stufe === 'episch' ? kartenFullart(ma.id) : '', // ab 0.32.0
     stand: kartenStand(zustand, 'charakter', ma.id), ...extra,
   });
 }
 
 // Gerüst einer Sammelkarte: Kopf, Bildfenster, Typ-Zeile, Effekte, Fußzeile
 // abzeichen (ab 0.24.0): kleines Abzeichen oben auf der Karte, z. B. „Weihnachten 2026“ bei Event-Charakteren
-function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null, abzeichen = '' }) {
+// fullart (ab 0.32.0, epische Karten): Bild-Ebene über die ganze Karte hinter Rahmen und Text (design/aussehen.js → kartenFullart)
+function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null, abzeichen = '', faehigkeit = '', fullart = '' }) {
   const stufe = seltenheit || 'gewoehnlich';
   const r = rahmenAttr(rahmenArt, stufe);
-  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}>${abzeichen ? `<span class="tcg-abzeichen">${esc(abzeichen)}</span>` : ''}<div class="tcg-innen">
+  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" data-seltenheit="${esc(stufe)}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}>${fullart}${abzeichen ? `<span class="tcg-abzeichen">${esc(abzeichen)}</span>` : ''}<div class="tcg-innen">
     <div class="tcg-kopf"><div class="tcg-kopf-text"><span class="tcg-art">${esc(art)}</span>
       <h2 class="tcg-name">${esc(name)}</h2></div>
       <span class="tcg-level"><small>${esc(TEXTE.tcg.levelKurz)}</small>${level}</span></div>
     <div class="tcg-bild">${bildHtml}</div>
     <div class="tcg-typ">${typ}</div>
-    <div class="tcg-effekte">${effekte}</div>
+    <div class="tcg-effekte">${faehigkeit ? `<div class="tcg-faehigkeit${faehigkeit.length > 26 ? ' lang' : ''}">${esc(faehigkeit)}</div>` : ''}${effekte}</div>
     <div class="tcg-fuss"><span>${esc(TEXTE.tcg.nummer(nr, gesamt))}</span>
       <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i>${esc(TEXTE.seltenheit[stufe] || '')}</span></div>
   </div></div>`;
@@ -669,14 +676,16 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.ein) teile.push(L.einMinistry(bringt.ein.name, faktor(bringt.ein.faktor))); // ab 0.15.0, Lazarus
   if (bringt.einTempo) teile.push(L.einTempo(bringt.einTempo.name, faktor(bringt.einTempo.faktor))); // ab 0.20.0, Adam/Jona/Gideon/Elia
   if (bringt.alleTempo) teile.push(L.alleTempo(faktor(bringt.alleTempo))); // ab 0.20.0, Ester
+  if (bringt.manna) teile.push(L.manna(bringt.manna.segen, bringt.manna.spendenMinuten, bringt.manna.karten)); // ab 0.32.0, Mose
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
+  if (bringt.paulus) teile.push(L.paulus(Math.round(bringt.paulus.rabatt * 100), bringt.paulus.reiseSek / 60)); // ab 0.32.0, Paulus
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
   if (bringt.verstaerkt) teile.push(L.verstaerkt(bringt.verstaerkt.name, faktor(bringt.verstaerkt.plus))); // ab 0.24.0, Josef
   if (bringt.offline) teile.push(L.offline(faktor(bringt.offline))); // ab 0.24.0, Hirte
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
-  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen || bringt.manna ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline || bringt.paulus ? SYMBOLE.ertrag : SYMBOLE.tempo;
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -747,6 +756,7 @@ function besondersHtml(ma, zustand) {
   const stufe = ma.seltenheit || 'gewoehnlich';
   const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
   const woher = ma.event ? TEXTE.level.kartenWoherEvent(ma.name, imTopf(ma)) // ab 0.24.0, Event-Charaktere
+    : stufe === 'episch' ? TEXTE.level.kartenWoherEpisch(ma.name) // ab 0.32.0
     : stufe === 'ultraSelten' ? TEXTE.level.kartenWoherUltraSelten(ma.name) // ab 0.20.0
     : stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name)
     : stufe === 'gewoehnlich' ? TEXTE.level.kartenWoherGewoehnlich : TEXTE.level.kartenWoherSelten(ma.name);
@@ -839,6 +849,39 @@ function besondersHtml(ma, zustand) {
       const text = st.phase === 'bereit' ? T.evaIstBereit : st.phase === 'aktiv' ? T.evaLaeuft(st.rest) : T.evaWiederBereit(st.rest);
       extra += `<p class="zeit-segen-stand ${st.phase === 'bereit' ? 'bereit' : ''}">${SYMBOLE.tempo || ''} ${esc(text)}</p>`;
     }
+  } else if (ma.paulusMission) {
+    // Mission (ab 0.32.0, Paulus): Baukosten-Rabatt und Missionsreise je Level, darunter der aktuelle Stand
+    const w = paulusWerte(level, ma);
+    const m = ma.paulusMission;
+    effekte = tabelle([
+      [T.paulusRabatt, esc(T.paulusRabattWert(Math.round(w.rabatt * 100)))],
+      [T.paulusReise, esc(T.paulusReiseWert(w.reiseSek / 60))],
+      [T.paulusBelohnung, esc(T.paulusBelohnungWert(m.segenMin, m.segenMax, faktor(m.epischChance * 100)))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.paulusBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { paulus: paulusWerte(level + 1, ma), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.paulusErklaerung(ma.name))}</p>`;
+    const st = paulusStatus(zustand, Date.now());
+    if (st.phase !== 'fehlt') {
+      const text = st.phase === 'da' ? T.paulusIstDa : st.phase === 'unterwegs' ? T.paulusIstUnterwegs(st.rest) : T.paulusIstZurueck(ma.name);
+      extra += `<p class="zeit-segen-stand ${st.phase === 'unterwegs' ? '' : 'bereit'}">${esc(text)}</p>`;
+    }
+  } else if (ma.manna) {
+    // Manna am Morgen (ab 0.32.0, Mose): Mengen je Paket, darunter Erklärung und heutiger Stand
+    const w = mannaWerte(level, ma);
+    effekte = tabelle([
+      [T.mannaSegen, esc(T.mannaSpanne(w.segen[0], w.segen[1]))],
+      [T.mannaSpenden, esc(T.mannaSpendenWert(w.spendenMinuten[0], w.spendenMinuten[1]))],
+      [T.mannaKarten, esc(T.mannaSpanne(w.karten[0], w.karten[1]))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.mannaBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { manna: mannaWerte(level + 1, ma), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.mannaErklaerung(ma.manna.abStunde, ma.manna.bisStunde))}</p>`;
+    const st = mannaStatus(zustand, Date.now());
+    if (st.phase !== 'fehlt') {
+      const text = st.phase === 'bereit' ? T.mannaIstBereit : st.phase === 'abgeholt' ? T.mannaAbgeholt : st.phase === 'frueh' ? T.mannaFrueh(ma.manna.abStunde) : T.mannaVorbei;
+      extra += `<p class="zeit-segen-stand ${st.phase === 'bereit' ? 'bereit' : ''}">${SYMBOLE.segen} ${esc(text)}</p>`;
+    }
   } else if (ma.alleOhne) {
     // Spenden aller Ministries ohne ein bestimmtes Ministry im Durchlauf (ab 0.21.0, Stephanus)
     const ohne = MINISTRIES.find((m) => m.id === ma.alleOhne.ohne);
@@ -862,7 +905,8 @@ function besondersHtml(ma, zustand) {
     typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${typ}`,
     effekte,
     nr: ALLE_CHARAKTERE.findIndex((x) => x.id === ma.id) + 1, gesamt: ALLE_CHARAKTERE.length, seltenheit: ma.seltenheit,
-    rahmenArt: 'charakter', abzeichen: eventAbzeichen(ma),
+    rahmenArt: 'charakter', abzeichen: eventAbzeichen(ma), faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
+    fullart: stufe === 'episch' ? kartenFullart(ma.id) : '', // ab 0.32.0
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
@@ -893,7 +937,7 @@ function charakterHtml(ma, zustand) {
     // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Mitarbeiter ·“, damit der Ministry-Name Platz hat
     typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`,
     effekte, nr: ALLE_CHARAKTERE.findIndex((x) => x.id === ma.id) + 1, gesamt: ALLE_CHARAKTERE.length, seltenheit: ma.seltenheit,
-    rahmenArt: 'charakter',
+    rahmenArt: 'charakter', faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
@@ -947,20 +991,116 @@ function korbHtml(zustand) {
         </span></span></div>`;
 }
 
+// Ab 0.32.0 (Wunsch Lukas „ganz minimal ein Counter“): kleiner Zähler bis zur garantierten epischen Karte (nur Silbertruhe)
+function epischZaehlerHtml(zustand, t) {
+  const n = epischGarantieIn(zustand, t);
+  if (n === null) return '';
+  const T = TEXTE.shop.truhen.silber;
+  const anteil = (t.epischGarantieJede - n) / t.epischGarantieJede;
+  return `<span class="shop-episch" title="${esc(T.epischHilfe(n))}"><span class="shop-episch-balken" aria-hidden="true"><i style="width:${Math.round(anteil * 100)}%"></i></span>${esc(T.epischIn(n))}</span>`;
+}
+
 function truheHtml(zustand, t) {
   const T = TEXTE.shop;
   const a = shopAussehen(t.id);
   const kann = kannTruheKaufen(zustand, t);
+  // ab 0.32.0: Tippen öffnet erst das Bestätigungsfenster – auch bei zu wenig Segen (dort ist „Kaufen“ ausgegraut).
+  // Gesperrt nur, wenn es gar keine Karten zu ziehen gibt.
+  const leer = !sammelbareKarten(zustand).length;
   const spenden = t.spendenChance ? shopChip(SYMBOLE.spenden, T.spendenChance(Math.round(t.spendenChance * 100))) : '';
-  return `<button class="shop-panel shop-truhe" style="${panelStil(t.id)}" data-truhe="${esc(t.id)}" ${kann ? '' : 'disabled'}
+  return `<button class="shop-panel shop-truhe${!kann && !leer ? ' zu-teuer' : ''}" style="${panelStil(t.id)}" data-truhe="${esc(t.id)}" ${leer ? 'disabled' : ''}
       aria-label="${esc(`${T.kaufen}: ${T.truhen[t.id]?.name || t.id}`)}">
       <span class="shop-bild">${truheBild(t.id)}<span class="shop-preis">${SYMBOLE.segen}<b>${zahl(t.preisSegen)}</b></span></span>
-      <span class="shop-rechts"><span class="shop-name">${esc(T.truhen[t.id]?.name || t.id)}</span>
+      <span class="shop-rechts"><span class="shop-name">${esc(T.truhen[t.id]?.name || t.id)}</span>${epischZaehlerHtml(zustand, t)}
         <span class="shop-info">
           <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span>
           ${spenden ? `<span class="shop-zeile">${spenden}</span>` : ''}
-          ${a.vorschau && t.selteneChance ? chanceAuf(zustand, ['selten', ...(t.sehrSelteneChance ? ['sehrSelten'] : []), ...(t.ultraSelteneChance ? ['ultraSelten'] : [])]) : ''}
+          ${a.vorschau && t.selteneChance ? chanceAuf(zustand, ['selten', ...(t.sehrSelteneChance ? ['sehrSelten'] : []), ...(t.ultraSelteneChance ? ['ultraSelten'] : []), ...(t.epischeChance ? ['episch'] : [])]) : ''}
         </span></span></button>`;
+}
+
+// ---------- Bestätigungsfenster vor dem Truhenkauf (ab 0.32.0, Wunsch Lukas) ----------
+// Liegt über dem Shop (eigene Ebene, damit das Neuzeichnen des Shops es nicht stört). Zeigt Truhe, Kartenzahl, Preis und
+// die erwartete Verteilung der Karten nach Seltenheit (logik/truhen.js → truhenVerteilung). Erst „Kaufen“ kauft.
+let truheFrage = null; // { id, el, html, aktionen }
+
+// Anteil als Text: ab 1 % mit höchstens einer Nachkommastelle, darunter 2 gültige Stellen („0,05“) – nie „0“ oder „100“ für
+// etwas, das nur möglich bzw. nicht sicher ist.
+function anteilText(a) {
+  if (a >= 1) return '100';
+  const p = a * 100;
+  const text = p >= 1
+    ? Math.min(99.9, Math.round(p * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 })
+    : p.toLocaleString('de-DE', { maximumSignificantDigits: 2 });
+  return text;
+}
+
+function truheFrageHtml(zustand, t) {
+  const T = TEXTE.shop;
+  const B = T.bestaetigung;
+  const kann = kannTruheKaufen(zustand, t);
+  const name = T.truhen[t.id]?.name || t.id;
+  const zeilen = truhenVerteilung(zustand, t).map((e) => `<li class="tf-zeile" data-stufe="${esc(e.stufe)}">
+        <span class="tf-stufe">${esc(TEXTE.seltenheit[e.stufe] || e.stufe)}</span>
+        <b class="tf-anteil">${esc(B.anteil(anteilText(e.anteil)))}</b></li>`).join('');
+  return `<div class="tf-tafel" style="${panelStil(t.id)}">
+      ${SYMBOLE.truheBestaetigung}
+      <h2 class="shop-titel tf-titel">${esc(B.titel)}</h2>
+      <div class="tf-kopf">
+        <span class="shop-bild">${truheBild(t.id)}<span class="shop-preis">${SYMBOLE.segen}<b>${zahl(t.preisSegen)}</b></span></span>
+        <span class="tf-rechts"><span class="shop-name">${esc(name)}</span>
+          <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span></span>
+      </div>
+      <div class="tf-inhalt">
+        <span class="shop-chip tf-drin">${esc(B.drin)}</span>
+        <ul class="tf-liste">${zeilen}</ul>
+        <small class="tf-hinweis">${esc(B.hinweis)}</small>
+      </div>
+      <div class="tf-knoepfe">
+        <button class="shop-knopf tf-abbrechen" data-tf-abbrechen>${esc(B.abbrechen)}</button>
+        <button class="shop-knopf tf-kaufen" data-tf-kaufen ${kann ? '' : 'disabled'} aria-label="${esc(`${B.kaufen}: ${name}`)}">${esc(B.kaufen)}</button>
+      </div>
+      ${kann ? '' : `<span class="tf-zu-wenig">${esc(B.zuWenig)}</span>`}
+    </div>`;
+}
+
+function truheFrageOeffnen(id, aktionen) {
+  const t = truheFuer(id);
+  if (!t || !letzterZustand) return;
+  truheFrageSchliessen();
+  const el = document.createElement('div');
+  el.className = 'truhe-frage';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', TEXTE.shop.bestaetigung.titel);
+  el.addEventListener('click', (e) => {
+    const kaufen = e.target.closest('[data-tf-kaufen]');
+    if (kaufen) {
+      if (kaufen.disabled) return;
+      truheFrageSchliessen();
+      return aktionen.truheKaufen(id); // bisherige Kauf-Aktion (Belohnung, Animation) unverändert
+    }
+    if (e.target.closest('[data-tf-abbrechen]') || !e.target.closest('.tf-tafel')) truheFrageSchliessen();
+  });
+  document.body.appendChild(el);
+  truheFrage = { id, el, html: '', aktionen };
+  truheFrageAktualisieren(letzterZustand);
+}
+
+function truheFrageSchliessen() {
+  if (!truheFrage) return;
+  truheFrage.el.remove();
+  truheFrage = null;
+}
+
+function truheFrageAktualisieren(zustand) {
+  if (!truheFrage) return;
+  const t = truheFuer(truheFrage.id);
+  if (!t) return truheFrageSchliessen(); // z. B. Event vorbei
+  const html = truheFrageHtml(zustand, t);
+  if (html === truheFrage.html) return;
+  htmlAbgleichen(truheFrage.el, html); // fehlende Bilder (z. B. Hintergrund) nicht erneut anfragen
+  truheFrage.html = html;
 }
 
 // Karten-Shop (ab 0.25.0, Wunsch Lukas): 3 Karten ab Selten einzeln für Segen, neues Angebot alle 4 Stunden.
@@ -1257,6 +1397,7 @@ function neueKarteNaechste(zustand) {
 
 export function kartenAktualisieren(zustand) {
   letzterZustand = zustand;
+  truheFrageAktualisieren(zustand); // ab 0.32.0
   if (!offen) return;
   const html = offen.art === 'ministry' ? ministryHtml(offen.daten, zustand)
     : offen.art === 'charakter' ? charakterHtml(offen.daten, zustand)

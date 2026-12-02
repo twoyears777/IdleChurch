@@ -22,6 +22,8 @@ export const NUTZUNG_QUELLEN = {
   karrenEinsammeln: 'karren', questTruheOeffnen: 'quests', passAbholen: 'pass', erfolgEinsammeln: 'erfolge',
   karteAufsteigen: 'kartenlevel', mitarbeiterAufsteigen: 'kartenlevel', belohnungAbholen: 'event',
   kartenshopKaufen: 'kartenshop', kartenShopKaufen: 'kartenshop', // Karten-Shop (0.25.0, parallel gebaut)
+  tradeAnnehmen: 'trades', tradeAblehnen: 'trades', // Trades (ab 0.32.0)
+  paulusAbholen: 'paulus', paulusLosschicken: 'paulus', // Paulus-Missionsreise (ab 0.32.0)
 };
 const NAME = /^[a-z0-9_]{1,24}$/;
 

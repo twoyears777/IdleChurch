@@ -30,10 +30,12 @@ export const DEKO = [
   // ab 0.28.0 (Wunsch Lukas: „mehr Assets zwischen den Ministrys … Häuser, Personen, teilweise animiert“; Plätze Vorschlag
   // Claude): je eine Szene in den freien Randflächen gegenüber den Gebäuden (Canva, Export-Design Seiten 82–84).
   // anim = kleine Bewegung, die design/elemente.css („0.28.0 Deko-Leben“) zeichnet: x/y = Stelle im Bild (Anteile).
+  // ab 0.32.0 (Trades): trade = diese Figur bietet ab und zu einen Tausch an (von = Anbieter aus js/inhalte/trades.js,
+  // x = Stelle der Sprechblase über dem Bild als Anteil der Breite); js/ansicht/trade.js zeichnet Blase und Fenster.
   { bild: 'haus.webp', seite: 'rechts', rand: 4, oben: 292, breite: 78, anim: { art: 'rauch', x: 0.69, y: 0.05 } },
-  { bild: 'bank.webp', seite: 'links', rand: 6, oben: 440, breite: 70, anim: { art: 'taube', x: 1.02, y: 1 } },
+  { bild: 'bank.webp', seite: 'links', rand: 6, oben: 440, breite: 70, anim: { art: 'taube', x: 1.02, y: 1 }, trade: { von: 'opa', x: 0.45 } },
   { bild: 'hochbeet.webp', seite: 'rechts', rand: 2, oben: 655, breite: 78, anim: { art: 'giessen', x: 0.42, y: 0.49 } },
-  { bild: 'kind.webp', seite: 'links', rand: 22, oben: 926, breite: 32, anim: { art: 'drachen', x: 0.86, y: 0.05 } },
+  { bild: 'kind.webp', seite: 'links', rand: 22, oben: 926, breite: 32, anim: { art: 'drachen', x: 0.86, y: 0.05 }, trade: { von: 'kind', x: 0.5 } },
   { bild: 'fahrraeder.webp', seite: 'rechts', rand: 4, oben: 1150, breite: 72 },
   { bild: 'schaukasten.webp', seite: 'links', rand: 18, oben: 1330, breite: 42 },
 ];

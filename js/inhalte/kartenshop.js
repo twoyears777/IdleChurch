@@ -8,8 +8,12 @@
 export const KARTENSHOP = {
   felder: 3,
   abstandStunden: 4,
+  //  nurGewuerfelt = diese Seltenheit kommt nur, wenn sie direkt gewürfelt wurde (nicht als Ersatz für eine leere Seltenheit)
   stufen: {
-    selten: { chance: 0.75, preisSegen: 30, min: 3, max: 5 },
+    // Episch (ab 0.32.0, Wunsch Lukas „immer mal möglich“, Preis 5000 Segen fest): Chance 1 % je Feld, 1 Stück – Vorschlag Claude.
+    // Steht vorn, damit die übrigen Grenzen gleich bleiben; die 1 % kommen von Selten (vorher 0,75).
+    episch: { chance: 0.01, preisSegen: 5000, min: 1, max: 1, nurGewuerfelt: true },
+    selten: { chance: 0.74, preisSegen: 30, min: 3, max: 5 },
     sehrSelten: { chance: 0.2, preisSegen: 150, min: 1, max: 3 },
     ultraSelten: { chance: 0.05, preisSegen: 300, min: 1, max: 2 },
   },

@@ -26,7 +26,7 @@ test('Werte: Preise fest (Lukas), Chancen ergeben 100 %, 3 Felder, alle 4 h', ()
   assert.equal(s.selten.preisSegen, 30);
   assert.equal(s.sehrSelten.preisSegen, 150);
   assert.equal(s.ultraSelten.preisSegen, 300);
-  assert.ok(Math.abs(s.selten.chance + s.sehrSelten.chance + s.ultraSelten.chance - 1) < 1e-9);
+  assert.ok(Math.abs(s.selten.chance + s.sehrSelten.chance + s.ultraSelten.chance + s.episch.chance - 1) < 1e-9); // episch ab 0.32.0
   assert.equal(KARTENSHOP.felder, 3);
   assert.equal(KARTENSHOP.abstandStunden, 4);
 });
@@ -48,7 +48,7 @@ test('Würfeln: 3 verschiedene Karten ab Selten, Seltenheit nach Chance, Anzahl 
     const ids = a.felder.map((f) => `${f.art}:${f.id}`);
     assert.equal(new Set(ids).size, 3, 'drei verschiedene');
     for (const f of a.felder) {
-      assert.ok(['selten', 'sehrSelten', 'ultraSelten'].includes(f.stufe));
+      assert.ok(['selten', 'sehrSelten', 'ultraSelten', 'episch'].includes(f.stufe)); // episch ab 0.32.0
       const c = f.art === 'charakter' ? charakterFuer(f.id) : MINISTRIES.find((m) => m.id === f.id);
       assert.equal(c.seltenheit, f.stufe);
       assert.ok(!c.event, 'Event-Charaktere nur während des Events');

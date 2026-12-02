@@ -10,6 +10,8 @@ import { ERFOLGE } from '../inhalte/erfolge.js';
 import { neueZeiten, zeitenPruefen } from './zeiten.js';
 import { passErgaenzen } from './pass.js';
 import { kartenshopErgaenzen } from './kartenshop.js';
+import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
+import { TRUHEN } from '../inhalte/truhen.js';
 import { EVENTS } from '../inhalte/events/index.js';
 
 const SCHLUESSEL = {
@@ -82,6 +84,12 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.evaStart = zahl(dauerhaft.evaStart); // Evas Tempo zum Antippen (ab 0.21.0); alte Spielstände ohne Wert = 0
   dauerhaft.zeiten = zeitenPruefen(dauerhaft.zeiten); // Prestige-Zeiten (ab 0.23.0); alte Spielstände = unvollständig
   dauerhaft.questNr = Math.floor(zahl(dauerhaft.questNr)); // nächste Quest im Wechsel (ab 0.19.0)
+  // ab 0.32.0: gekaufte Silbertruhen seit der letzten Episch-Garantie (0–9); alte Spielstände = 0
+  dauerhaft.epischZaehler = Math.min(Math.floor(zahl(dauerhaft.epischZaehler)), Math.max(0, (TRUHEN.find((t) => t.epischGarantieJede)?.epischGarantieJede || 1) - 1));
+  // ab 0.32.0 (Mose): Tag (JJJJ-MM-TT, Gerätezeit), an dem zuletzt Manna eingesammelt wurde; alte Spielstände = ''
+  dauerhaft.mannaTag = typeof dauerhaft.mannaTag === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dauerhaft.mannaTag) ? dauerhaft.mannaTag : '';
+  // ab 0.32.0 (Paulus): laufende/abholbereite Missionsreise { start } oder null; alte Spielstände = null (Paulus ist da)
+  dauerhaft.paulusReise = istObjekt(dauerhaft.paulusReise) && zahl(dauerhaft.paulusReise.start) > 0 ? { start: zahl(dauerhaft.paulusReise.start) } : null;
   // ab 0.24.0: abgeholte Event-Rangliste-Belohnungen { <event-id>: true }; alte Spielstände ohne = {}
   if (!dauerhaft.eventBelohnungen || typeof dauerhaft.eventBelohnungen !== 'object' || Array.isArray(dauerhaft.eventBelohnungen)) dauerhaft.eventBelohnungen = {};
   { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }
@@ -146,6 +154,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.hasOwn(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
+  tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot
   lauf.version = VERSION;
   dauerhaft.version = VERSION;
 }

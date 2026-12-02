@@ -5,6 +5,7 @@
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
+import { paulusBauFaktor } from './paulus.js';
 
 // Ab 0.16.0: Ministries, die bei einem Prestige gezogen werden können – alle ohne `start: false`
 // und die, deren Karte man schon hat (dauerhaft.karten[id].frei).
@@ -42,16 +43,18 @@ export function autoSchwierigkeitZiehen(anzahl, zufall = Math.random) {
 
 // Ministry auf einem Platz (nr ab 1): Werte des Platzes kommen dazu.
 // kosten (ab 0.19.0): Kostenfaktor des Platzes in diesem Durchlauf (lauf.kosten), gilt für Bauen, Stufen und AUTO.
-export function aufPlatz(ministry, nr, kosten = 1) {
+// bau (ab 0.32.0, Paulus „Mission“): eigener Faktor nur auf den Baupreis (freischaltKosten), 1 = kein Rabatt.
+export function aufPlatz(ministry, nr, kosten = 1, bau = 1) {
   const p = PLAETZE[nr - 1];
   const k = kosten > 0 && Number.isFinite(kosten) ? kosten : 1;
+  const b = bau > 0 && bau <= 1 ? bau : 1;
   // ab 0.20.0 (Wunsch Lukas): Start-Dauer ×DAUER_FAKTOR; einzelne Ministries haben eigene Faktoren
   // (startDauerFaktor ersetzt DAUER_FAKTOR, startSpendenFaktor hebt die Spenden pro Durchlauf an)
   const dauer = p.durchlaufSek * (ministry.startDauerFaktor ?? DAUER_FAKTOR);
   const ertrag = p.basisErtrag * (ministry.startSpendenFaktor ?? 1);
   return { ...ministry, ...p, durchlaufSek: dauer, basisErtrag: ertrag, nr, kosten: k,
     // ab 0.24.1: freischaltFaktor (Event-Ministries) macht nur das Bauen teurer; im normalen Spiel immer 1
-    freischaltKosten: p.freischaltKosten * k * (ministry.freischaltFaktor ?? 1), basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
+    freischaltKosten: p.freischaltKosten * k * (ministry.freischaltFaktor ?? 1) * b, basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
 }
 
 // Die Ministries des aktuellen Laufs, von Platz 1 nach oben. Wird zwischengespeichert,
@@ -60,11 +63,12 @@ let merker = { schluessel: null, liste: [] };
 export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   const ids = zustand.lauf.plaetze || [];
   const kosten = Array.isArray(zustand.lauf.kosten) ? zustand.lauf.kosten : [];
-  const schluessel = ids.join('|') + '#' + kosten.join('|');
+  const bau = paulusBauFaktor(zustand); // ab 0.32.0: Paulus-Rabatt aufs Bauen (gleicher Wert für Anzeige und Kauf)
+  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau;
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? aufPlatz(m, i + 1, kosten[i]) : null;
+    return m ? aufPlatz(m, i + 1, kosten[i], bau) : null;
   }).filter(Boolean);
   merker = { schluessel, quelle: ministries, liste };
   return liste;

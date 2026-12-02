@@ -42,6 +42,7 @@ const MENUES = [
   ['Rangliste', '[data-kopf="rangliste"]'],
   ['Pass', '.pass-knopf'],
   ['Event', '.event-knopf'],
+  ['Truhenkauf', ['[data-leiste="shop"]', '[data-truhe]']], // ab 0.32.0: Bestätigungsfenster (mehrere Knöpfe nacheinander)
 ];
 const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff': 'font/woff' };
@@ -143,12 +144,14 @@ async function pruefen() {
         await seite.waitForSelector('#leiste .leiste-knopf');
         await seite.evaluate(() => document.fonts.ready);
         await seite.waitForTimeout(700);
-        if (knopf) {
-          const k = seite.locator(knopf).first();
-          if (!(await k.count()) || !(await k.isVisible()) || !(await k.isEnabled())) continue;
-          await seite.evaluate((s) => document.querySelector(s).click(), knopf);
+        let gefunden = true;
+        for (const kn of knopf ? [].concat(knopf) : []) { // ab 0.32.0: auch mehrere Knöpfe nacheinander
+          const k = seite.locator(kn).first();
+          if (!(await k.count()) || !(await k.isVisible()) || !(await k.isEnabled())) { gefunden = false; break; }
+          await seite.evaluate((s) => document.querySelector(s).click(), kn);
           await seite.waitForTimeout(600);
         }
+        if (!gefunden) continue;
         geprueft++;
         const m = await seite.evaluate(messenImBrowser);
         const schrift = await ersatzschriften(seite, cdp);

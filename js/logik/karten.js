@@ -23,8 +23,16 @@ export function hoechstesLevel(art, id) {
 }
 
 // Karten, die man von `level` auf das nächste Level braucht (null = keine Angabe mehr)
-export function kartenFuerLevel(level) {
-  return REGELN.kartenFuerLevel[level - 1] ?? null;
+// seltenheit (ab 0.32.0): eigene Zahlen aus REGELN.kartenFuerLevelJeSeltenheit (z. B. episch), sonst kartenFuerLevel
+export function kartenFuerLevel(level, seltenheit = 'gewoehnlich') {
+  const liste = REGELN.kartenFuerLevelJeSeltenheit?.[seltenheit] || REGELN.kartenFuerLevel;
+  return liste[level - 1] ?? null;
+}
+
+// Seltenheit einer Karte (für die Kartenzahlen je Level)
+function seltenheitVon(art, id) {
+  const x = art === 'ministry' ? MINISTRIES.find((m) => m.id === id) : [...MITARBEITER, ...BESONDERE].find((c) => c.id === id);
+  return x?.seltenheit || 'gewoehnlich';
 }
 
 // Alles, was die Ansicht für den Kartenbalken braucht
@@ -33,7 +41,7 @@ export function kartenStand(zustand, art, id) {
   if (!e) return null;
   const level = e.level || 1;
   const anzahl = e.anzahl || 0;
-  const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level);
+  const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level, seltenheitVon(art, id));
   const hoechstes = noetig === null;
   return {
     level, anzahl, noetig, hoechstes,
@@ -112,16 +120,27 @@ export function selteneKarte(zustand, zufall = Math.random, stufe = 'selten') {
   return topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))];
 }
 
+// Ab 0.32.0: eine zufällige epische Karte (alle epischen Charaktere gleich wahrscheinlich, ohne Karten auf dem höchsten
+// Level, Event-Charaktere nur im Event – wie selteneKarte). Rückgabe: Charakter-id oder null (keine sinnvoll).
+// Auch für andere Fähigkeiten gedacht (z. B. Paulus).
+export function epischeKarte(zustand, zufall = Math.random) {
+  const topf = karteDerStufe('episch').filter((k) => k.art === 'charakter' && !kartenStand(zustand, k.art, k.id)?.hoechstes);
+  if (!topf.length) return null;
+  return topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))].id;
+}
+
 // n Karten für eine Truhe: jede Karte ist mit selteneChance eine seltene, sonst eine normale Zufallskarte.
 // sehrSelteneChance (ab 0.15.0, Silbertruhe): zuerst wird auf „Sehr Selten“ gewürfelt, dann auf „Selten“.
 // ultraSelteneChance (ab 0.20.0, neue Silbertruhe und Prestige): mit demselben Wurf vor „Sehr Selten“.
-export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random, sehrSelteneChance = 0, ultraSelteneChance = 0) {
+// epischeChance (ab 0.32.0, nur Silbertruhe im Shop): mit demselben Wurf ganz vorn, zufällig unter allen epischen Charakteren.
+export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random, sehrSelteneChance = 0, ultraSelteneChance = 0, epischeChance = 0) {
   const gezogen = [];
   for (let i = 0; i < n; i++) {
     let selten = null;
-    if (sehrSelteneChance > 0 || ultraSelteneChance > 0) {
-      const w = zufall();
-      if (w < ultraSelteneChance) selten = selteneKarte(zustand, zufall, 'ultraSelten');
+    if (sehrSelteneChance > 0 || ultraSelteneChance > 0 || epischeChance > 0) {
+      const w = zufall() - epischeChance;
+      if (w < 0) { const id = epischeKarte(zustand, zufall); selten = id ? { art: 'charakter', id } : null; }
+      else if (w < ultraSelteneChance) selten = selteneKarte(zustand, zufall, 'ultraSelten');
       else if (w < ultraSelteneChance + sehrSelteneChance) selten = selteneKarte(zustand, zufall, 'sehrSelten');
       else if (w < ultraSelteneChance + sehrSelteneChance + selteneChance) selten = selteneKarte(zustand, zufall);
     } else if (selteneChance > 0 && zufall() < selteneChance) selten = selteneKarte(zustand, zufall);

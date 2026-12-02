@@ -67,6 +67,10 @@ const MITARBEITER_FARBEN = {
   // ab 0.21.0 (Emoji + Farbe Vorschlag Claude): beide auf dem Marktplatz (design/marktplatz.js)
   eva: { bild: '🍏', farbe: '#7fae5a' }, // ultra selten, Tempo zum Antippen, neben dem Apfelbaum
   stephanus: { bild: '🪨', farbe: '#8a7f72' }, // sehr selten, Spenden ohne Lobpreis, im Käfig
+  // ab 0.32.0 (Emoji + Farbe Vorschlag Claude): im Dorfrand oben (design/dorfrand.js → figuren)
+  salomo: { bild: '📖', farbe: '#c9a13b' }, // ultra selten, Weisheit, im Pavillon
+  ruth: { bild: '🌾', farbe: '#d9b45a' }, // sehr selten, Ähren sammeln, am Getreidefeld
+  josua: { bild: '🗺️', farbe: '#8a6f4e' }, // ultra selten, Ministries beim Prestige wählen, am Rosenbogen
 };
 // Figur mit vorläufigem Bild (ab 0.20.0, ASSETS.mitarbeiterVorlaeufig): erst das eigene Bild, dann das geliehene, dann der Platzhalter
 function figurBild(pfad, id, ersatz, klasse) {
@@ -108,12 +112,13 @@ export const SELTENHEIT_AUSSEHEN = {
   selten: { symbol: '◆' }, // ab 0.8.0-3: tiefblaue Karte mit Holo-Schimmer (elemente.css → .selten-selten)
   sehrSelten: { symbol: '◆◆' }, // ab 0.15.0: violett-goldene Karte mit stärkerem Holo (elemente.css → .selten-sehrSelten)
   ultraSelten: { symbol: '◆◆◆' }, // ab 0.20.0: lava-artige Karte, dezent animiert (elemente.css → .selten-ultraSelten)
+  episch: { symbol: '✦' }, // ab 0.32.0: Full-Art-Karte mit Schimmer (elemente.css → .selten-episch)
 };
 // Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
-  charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten'], // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0
+  charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch'], // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0; episch ab 0.32.0 (Full-Art)
   ministry: ['gewoehnlich', 'selten'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens)
 };
 export function kartenRahmen(art, stufe) {
@@ -142,6 +147,13 @@ export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
   const a = MITARBEITER_FARBEN[id] || STANDARD_MITARBEITER;
   return ebenen(ministryId ? ASSETS.ministry(ministryId).hintergrund : ASSETS.kartenHintergrund(stufe),
     figurBild(ASSETS.mitarbeiter, id, `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
+}
+
+// Full-Art (ab 0.32.0, epische Karten): Bild über die ganze Karte (assets/mitarbeiter/<id>-fullart.webp), liegt hinter
+// Rahmen und Text. Fehlt es, bleibt die Ebene leer: dann zeigt die Karte den Verlauf aus thema.css (--episch-grund)
+// und die Figur im normalen Bildfenster (elemente.css → .selten-episch).
+export function kartenFullart(id) {
+  return `<span class="tcg-fullart" aria-hidden="true">${bild(ASSETS.mitarbeiterFullart(id), '')}</span>`;
 }
 
 export function seltenheitAussehen(stufe) {
@@ -256,6 +268,7 @@ export const SYMBOLE = {
   feedback: bild(ASSETS.symbole.feedback, '💬', 'symbol-feedback'), // ab 0.23.0: Feedback-Button
   pass: bild(ASSETS.symbole.pass, '🎟️', 'symbol-pass'), // ab 0.23.0: Pass „Die gute Rase“
   passBanner: bild(ASSETS.passBanner, '', 'pass-banner-bild'), // ab 0.23.0: Banner hinter dem Pass-Titel
+  truheBestaetigung: bild(ASSETS.truheBestaetigung, '', 'tf-hintergrund'), // ab 0.32.0: Tafel hinter dem Truhen-Bestätigungsfenster
   passFeld: bild(ASSETS.passFeld, '', 'pass-feld-bild'), // ab 0.26.0: Rahmen eines Belohnungsfelds im Pass
   passRaute: bild(ASSETS.passRaute, '', 'pass-raute-bild'), // ab 0.26.0: Raute mit der Stufen-Nummer auf der Pass-Schiene
   passSchloss: bild(ASSETS.passSchloss, '🔒', 'pass-schloss-bild'), // ab 0.26.0: Stufe noch nicht erreicht

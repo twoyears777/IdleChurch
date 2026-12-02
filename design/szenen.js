@@ -83,6 +83,16 @@ const TAUBE_FLIEGT_ERSATZ = `<svg viewBox="0 0 40 30" aria-hidden="true">
   <ellipse cx="38" cy="21" rx="3" ry="1.8" fill="#d9a35a" ${STRICH} stroke-width="1.2"/>
 </svg>`;
 
+// ---------- Paulus-Sprechblase (ab 0.32.0, Wunsch Lukas: „ab und zu … nicht zu oft, aber dann lange genug sichtbar“) ----------
+// Erscheint über Paulus nur, wenn er auf dem Marktplatz steht (nicht auf Reise). Ablauf in js/ansicht/welt.js, Aussehen elemente.css.
+export const PAULUS_BLASE = {
+  abstandMinSek: 240, // Pause bis zur nächsten Blase, zufällig zwischen min und max (Vorschlag Claude: 4–8 min)
+  abstandMaxSek: 480,
+  sichtbarMs: 9000,   // so lange ist sie zu sehen (Vorschlag Claude: 9 s, der Text ist lang)
+  breite: 210,        // px Breite der Blase (mehrzeilig)
+  rand: 8,            // px Mindestabstand zum Bildschirmrand (die Blase wird bei Bedarf seitlich verschoben)
+};
+
 // ---------- Passanten auf dem Weg ----------
 // Gemeindeleute laufen die ganze Straße hinunter, vom oberen Kartenrand bis ganz unten durch den Marktplatz
 // (ab 0.29.0, Wunsch Lukas; vorher nur ein Stück im sichtbaren Bereich). Jede Art hat einen kleinen Gag im Bild.

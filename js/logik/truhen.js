@@ -1,11 +1,16 @@
 // LOGIK: Truhen im Shop (ab 0.8.0) – mit Segen kaufen, Karten und ggf. Spenden bekommen.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/truhen.js.
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
-import { zufallsKarten, kartenGeben, sammelbareKarten, truhenKarten } from './karten.js';
+import { zufallsKarten, kartenGeben, sammelbareKarten, truhenKarten, epischeKarte } from './karten.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
 import { eventTruhe } from './events.js';
 import { kartenStand } from './karten.js';
+// ab 0.32.0: für truhenVerteilung (Bestätigungsfenster im Shop)
+import { karteDerStufe, nochZiehbareKarten } from './karten.js';
+import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
+import { REGELN } from '../inhalte/regeln.js';
 
 // Truhen im Shop: die festen und, solange ein Event läuft, dessen Truhe (ab 0.24.0, Weihnachts-Truhe)
 export function shopTruhen(jetzt = Date.now()) {
@@ -60,8 +65,12 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
 export function truheKaufen(zustand, truhe, zufall = Math.random) {
   if (!kannTruheKaufen(zustand, truhe)) return null;
   zustand.dauerhaft.segen -= truhe.preisSegen;
+  // ab 0.32.0 (Wunsch Lukas): Silbertruhe mit Garantie – in jeder epischGarantieJede-ten gekauften ist sicher 1 epische Karte
+  const garantie = epischGarantie(zustand, truhe, zufall);
+  const n = truhe.karten - (garantie ? 1 : 0);
   const gezogen = truhe.eventChance ? eventTruhenKarten(zustand, truhe, zufall)
-    : truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0);
+    : truhenKarten(zustand, n, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0, truhe.epischeChance || 0);
+  if (garantie) gezogen.splice(Math.min(gezogen.length, Math.floor(zufall() * (gezogen.length + 1))), 0, { art: 'charakter', id: garantie });
   const karten = kartenGeben(zustand, gezogen);
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
@@ -69,6 +78,27 @@ export function truheKaufen(zustand, truhe, zufall = Math.random) {
     zustand.lauf.spenden += spenden;
   }
   return { karten, spenden };
+}
+
+// ---------- Episch-Garantie der Silbertruhe (ab 0.32.0, Wunsch Lukas) ----------
+// dauerhaft.epischZaehler = gekaufte Truhen mit epischGarantieJede seit der letzten Garantie (0 … jede−1).
+// Truhen, bis die nächste Garantie kommt (1 = die nächste gekaufte). null = Truhe hat keine Garantie.
+export function epischGarantieIn(zustand, truhe) {
+  if (!truhe?.epischGarantieJede) return null;
+  const z = Math.max(0, Math.floor(zustand.dauerhaft.epischZaehler || 0));
+  return Math.max(1, truhe.epischGarantieJede - z);
+}
+
+// Beim Kauf: Zähler weiterzählen. Ist es die Garantie-Truhe, zurück auf 0 und eine epische Karte ziehen.
+// Rückgabe: Charakter-id der garantierten Karte oder null (keine Garantie oder alle epischen auf dem höchsten Level).
+function epischGarantie(zustand, truhe, zufall) {
+  if (!truhe.epischGarantieJede) return null;
+  if (epischGarantieIn(zustand, truhe) > 1) {
+    zustand.dauerhaft.epischZaehler = Math.max(0, Math.floor(zustand.dauerhaft.epischZaehler || 0)) + 1;
+    return null;
+  }
+  zustand.dauerhaft.epischZaehler = 0;
+  return epischeKarte(zustand, zufall);
 }
 
 // Event-Truhe (ab 0.24.0, Weihnachts-Truhe): je Karte eventChance auf einen Event-Charakter (nach eventGewichte,
@@ -85,4 +115,87 @@ export function eventTruhenKarten(zustand, truhe, zufall = Math.random) {
     } else karten.push(...truhenKarten(zustand, 1, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0));
   }
   return karten;
+}
+
+// ---------- Erwartete Verteilung einer Truhe nach Seltenheit (ab 0.32.0, Wunsch Lukas: Bestätigungsfenster im Shop) ----------
+// Genau aus der Zieh-Logik abgeleitet (truhenKarten/selteneKarte/zufallsKarten in karten.js, eventTruhenKarten, Episch-Garantie):
+//  - Je Karte EIN Wurf, die Stufen gestaffelt in dieser Reihenfolge (seltenste zuerst). Neue Stufe = neuer Eintrag an der
+//    passenden Stelle (Feld der Truhe → Seltenheit), sonst nichts ändern.
+//  - Gibt es in einer Stufe nichts mehr (alle auf dem höchsten Level), wird stattdessen eine normale Zufallskarte gezogen.
+//  - Normale Zufallskarte: gleich wahrscheinlich aus dem Topf von zufallsKarten (der auch freigeschaltete seltene Ministries enthält).
+//  - Die Karten einer Truhe werden alle vor dem Gutschreiben gezogen, also unabhängig → Anteil = Erwartungswert je Karte.
+export const TRUHEN_STUFEN = [
+  { feld: 'epischeChance', stufe: 'episch' },
+  { feld: 'ultraSelteneChance', stufe: 'ultraSelten' },
+  { feld: 'sehrSelteneChance', stufe: 'sehrSelten' },
+  { feld: 'selteneChance', stufe: 'selten' },
+];
+
+function stufeVonKarte(k) {
+  const x = k.art === 'ministry' ? MINISTRIES.find((m) => m.id === k.id) : ALLE_CHARAKTERE.find((c) => c.id === k.id);
+  return x?.seltenheit || 'gewoehnlich';
+}
+
+// Kann selteneKarte (bzw. epischeKarte) in dieser Stufe noch etwas ziehen?
+function stufeZiehbar(zustand, stufe) {
+  return karteDerStufe(stufe).some((k) => (stufe !== 'episch' || k.art === 'charakter') && !kartenStand(zustand, k.art, k.id)?.hoechstes);
+}
+
+// Topf einer normalen Zufallskarte (wie zufallsKarten) → { stufe: Wahrscheinlichkeit }; leer = es käme keine Karte
+function normaleKarteVerteilung(zustand) {
+  const alle = [...sammelbareKarten(zustand), ...nochZiehbareKarten(zustand)];
+  const offen = alle.filter((k) => !kartenStand(zustand, k.art, k.id)?.hoechstes);
+  const topf = offen.length ? offen : alle;
+  const v = {};
+  for (const k of topf) v[stufeVonKarte(k)] = (v[stufeVonKarte(k)] || 0) + 1 / topf.length;
+  return v;
+}
+
+function dazu(ziel, quelle, faktor) {
+  if (faktor <= 0) return;
+  for (const [st, p] of Object.entries(quelle)) ziel[st] = (ziel[st] || 0) + p * faktor;
+}
+
+// Eine Karte aus truhenKarten → { stufe: Wahrscheinlichkeit } (Summe < 1 nur, wenn gar keine Karte ziehbar ist)
+function truhenKarteVerteilung(zustand, truhe) {
+  const v = {};
+  let rest = 1; // Wahrscheinlichkeit, dass noch keine Stufe getroffen ist
+  let normal = 0;
+  for (const { feld, stufe } of TRUHEN_STUFEN) {
+    const p = Math.min(Math.max(truhe[feld] || 0, 0), rest);
+    if (p <= 0) continue;
+    rest -= p;
+    if (stufeZiehbar(zustand, stufe)) v[stufe] = (v[stufe] || 0) + p;
+    else normal += p;
+  }
+  dazu(v, normaleKarteVerteilung(zustand), normal + rest);
+  return v;
+}
+
+// Eine Karte aus eventTruhenKarten: mit eventChance ein Event-Charakter (nach Gewicht, ohne die auf dem höchsten Level)
+function eventKarteVerteilung(zustand, truhe) {
+  const offen = Object.entries(truhe.eventGewichte || {}).filter(([id]) => !kartenStand(zustand, 'charakter', id)?.hoechstes);
+  if (!offen.length) return truhenKarteVerteilung(zustand, truhe);
+  const p = Math.min(Math.max(truhe.eventChance || 0, 0), 1);
+  const summe = offen.reduce((s, [, g]) => s + g, 0);
+  const v = {};
+  for (const [id, g] of offen) dazu(v, { [stufeVonKarte({ art: 'charakter', id })]: 1 }, p * g / summe);
+  dazu(v, truhenKarteVerteilung(zustand, truhe), 1 - p);
+  return v;
+}
+
+// Erwartete Verteilung der Karten einer Kauf-Truhe: [{ stufe, anteil }] in der Reihenfolge von REGELN.seltenheiten,
+// nur Stufen mit Anteil > 0, Summe der Anteile = 1. Berücksichtigt die Episch-Garantie der nächsten Truhe.
+export function truhenVerteilung(zustand, truhe) {
+  if (!truhe) return [];
+  const proKarte = truhe.eventChance ? eventKarteVerteilung(zustand, truhe) : truhenKarteVerteilung(zustand, truhe);
+  const n = truhe.karten || 0;
+  const garantie = typeof epischGarantieIn === 'function' && epischGarantieIn(zustand, truhe) === 1 && stufeZiehbar(zustand, 'episch');
+  const summe = {};
+  dazu(summe, proKarte, garantie ? n - 1 : n);
+  if (garantie) summe.episch = (summe.episch || 0) + 1;
+  const gesamt = Object.values(summe).reduce((s, x) => s + x, 0);
+  if (gesamt <= 0) return [];
+  const reihenfolge = [...REGELN.seltenheiten, ...Object.keys(summe).filter((st) => !REGELN.seltenheiten.includes(st))];
+  return reihenfolge.filter((st) => summe[st] > 0).map((stufe) => ({ stufe, anteil: summe[stufe] / gesamt }));
 }

@@ -18,6 +18,7 @@ import { karrenEinsammeln } from './logik/karren.js';
 import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarrer.js'; // ab 0.29.0
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
+import { paulusLosschicken, paulusAbholen } from './logik/paulus.js'; // ab 0.32.0
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
@@ -104,7 +105,8 @@ const aktionen = {
     if (r.karten > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.karte(r.karten), 'karte'), ANIMATION.karteFlugNachBonusMs);
     anzeigen(); sichern();
   },
-  bauen(m) { if (bauen(zustand, m)) { anzeigen(); sichern(); } },
+  // ab 0.32.0: frisches Ministry (Baupreis mit Paulus-Rabatt wie in der Anzeige), nicht das beim Weltbau gemerkte
+  bauen(m) { if (bauen(zustand, ministryFuer(zustand, m.id))) { anzeigen(); sichern(); } },
   // Tempo-Knopf (ab 0.17.0): alle Ministries 1 Minute lang REGELN.tempoFaktor-mal so schnell, danach Abklingzeit
   tempoStarten() {
     if (!tempoStarten(zustand, Date.now())) return;
@@ -118,6 +120,21 @@ const aktionen = {
     const text = TEXTE.flug.eva(faktor(evaFaktor(zustand, jetzt)));
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
     anzeigen(); sichern();
+  },
+  // Paulus (ab 0.32.0, Wunsch Lukas): nach der Bestätigung in der Spielwelt auf Missionsreise schicken
+  paulusLosschicken() {
+    if (paulusLosschicken(zustand, Date.now())) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
+  },
+  // Paulus ist zurück: Belohnung abholen – Segen fliegt zum Konto bzw. epische Karte zur Leiste (neu: groß in der Mitte)
+  paulusAbholen(ma, von) {
+    const r = paulusAbholen(zustand, Date.now());
+    if (!r) return;
+    if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
+    if (r.karten.length) {
+      karteZurLeiste(rahmen, von, kartenSumme(r.karten));
+      neueKartenZeigen(zustand, r.karten, ANIMATION.karteZurLeisteMs);
+    }
+    kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },

@@ -178,6 +178,20 @@ export const TEXTE = {
     evaBereit: (name, x) => `${name} antippen: alle Ministries ×${x} schneller`,
     evaAktiv: (name, sek) => `${name}: Tempo läuft noch ${uhrText(sek)}`,
     evaAbklingen: (name, sek) => `${name} wieder bereit in ${uhrText(sek)}`,
+    // Paulus auf dem Marktplatz (ab 0.32.0): Bestätigung vor der Missionsreise (Vorschlag Claude), Schild mit Restzeit, Vorlese-Hilfen
+    paulusFrage: (stunden) => `Auf Missionsreise schicken? (${dauerText(stunden * 60)}, kein Baukosten-Bonus solange)`,
+    paulusJa: 'Ja',
+    paulusNein: 'Nein',
+    paulusUhr: uhrText,
+    paulusDa: (name) => `${name}: auf Missionsreise schicken`,
+    paulusUnterwegs: (name, sek) => `${name} ist auf Missionsreise, zurück in ${uhrText(sek)}`,
+    paulusZurueck: (name) => `${name} ist zurück: Belohnung abholen`,
+    // Mose am Dorfrand (ab 0.32.0): Manna antippen (Vorlese-Hilfen, Vorschlag Claude) und Sprechblase (Wunsch Lukas, wörtlich)
+    mannaEinsammeln: (name) => `Manna bei ${name} einsammeln`,
+    mose: (name) => `${name}: Karte ansehen`,
+    moseBlase: 'Der Mensch lebt nicht vom Brot allein, sondern von allem, was aus dem Mund des Herrn hervorgeht.',
+    // Sprechblase über Paulus (Wunsch Lukas, wörtlich)
+    paulusBlase: 'Denn den Salat zum Abendessen, den ich mir vorgenommen habe, den esse ich nicht; sondern die Familienpizza, die ich eigentlich nicht wollte, die bestelle ich.',
   },
 
   flug: {
@@ -233,18 +247,46 @@ export const TEXTE = {
     kartenWoherEvent: (name, laeuft) => (laeuft ? `Karten von ${name} gibt es nur während des Weihnachts-Events: aus allen Truhen, der Weihnachts-Truhe und dem Adventskalender` : `Karten von ${name} gab es nur während des Weihnachts-Events`),
     kartenWoherSehrSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Bronze- und Silbertruhe`, // ab 0.15.0, ab 0.20.0 mit Bronzetruhe
     kartenWoherUltraSelten: (name) => `Karten von ${name} gibt es nur mit viel Glück aus der Silbertruhe oder beim Prestige`, // ab 0.20.0 (Vorschlag Claude)
+    kartenWoherEpisch: (name) => `Karten von ${name} gibt es nur mit sehr viel Glück aus der Silbertruhe (sicher in jeder 10.) und manchmal im Karten-Shop`, // ab 0.32.0 (Vorschlag Claude)
+    manna: (segen, minuten, karten) => `Manna: ${segen[0]}–${segen[1]} Segen, Spenden für ${dauerText(minuten[0])}–${dauerText(minuten[1])} oder ${karten[0]}–${karten[1]} Karten`, // ab 0.32.0, Mose
     einTempo: (name, x) => `Geschwindigkeit ${name} ×${x}`, // ab 0.20.0, Adam/Jona/Gideon/Elia
     alleTempo: (x) => `Geschwindigkeit aller Ministries ×${x}`, // ab 0.20.0, Ester
     // ab 0.24.0 (Weihnachts-Event) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
     verstaerkt: (name, x) => `${name} +${x}`,
     offline: (x) => `Offline-Belohnung ×${x}`,
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
+    paulus: (prozent, minuten) => `Baukosten −${prozent} % · Missionsreise ${dauerText(minuten)}`, // ab 0.32.0, Paulus
     ohne: (name, x) => `Spenden aller Ministries ×${x} ohne ${name}`, // ab 0.21.0, Stephanus
     einMinistry: (name, x) => `Spenden ${name} ×${x}`, // ab 0.15.0, Lazarus
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
     zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
     zeitSpenden: (hochrechnung, minuten) => `Spenden für ${dauerText(hochrechnung)} alle ${dauerText(minuten)}`, // ab 0.18.0, Timotheus
     kartenWoherGewoehnlich: 'Karten gibt es durch Prestige, aus Truhen im Shop, aus dem Kollekten-Korb und von Daniel', // ab 0.18.0
+  },
+
+  // Fähigkeits-Titel der Charaktere (ab 0.32.0), steht auf der Karte über der Fähigkeit. Schlüssel = Charakter-id.
+  // Gleiche Fähigkeit = gleicher Titel (Lukas will sie bei neuen Charakteren gezielt wiederverwenden).
+  // Titel der alten 25 Charaktere: Vorschlag Claude; mose/salomo/ruth/paulus/josua: Wunsch Lukas (wörtlich).
+  faehigkeiten: {
+    hanna: 'Treuer Diener', johann: 'Treuer Diener', jonas: 'Treuer Diener', gerda: 'Treuer Diener', // Spenden + Tempo ihres Ministrys
+    mia: 'Treuer Diener', lena: 'Treuer Diener', martha: 'Treuer Diener', tim: 'Treuer Diener',
+    maria: 'Gnade für alle', // alleMinistries: Spenden aller Ministries
+    ester: 'Für eine Zeit wie diese', // alleGeschwindigkeit: Tempo aller Ministries
+    david: 'Segensquelle', gabriel: 'Segensquelle', // zeitSegen: Segen nach Zeit
+    daniel: 'Sterne zählen', abraham: 'Sterne zählen', // zeitKarten: Karten nach Zeit
+    timotheus: 'Kollektenbote', // zeitSpenden: Spenden nach Zeit
+    lazarus: 'Stammgast', zachaeus: 'Stammgast', // ministryBonus: Spenden eines Ministrys
+    adam: 'Im Gleichschritt', jona: 'Im Gleichschritt', gideon: 'Im Gleichschritt', elia: 'Im Gleichschritt', // geschwindigkeitBonus: Tempo eines Ministrys
+    eva: 'Süße Versuchung', // evaBoost: Tempo zum Antippen
+    stephanus: 'Stille Zeugen', // alleOhne: Spenden aller Ministries ohne Lobpreis
+    josef: 'Stütze der Familie', // mariaBonus: verstärkt Maria
+    hirte: 'Nachtwache', // offlineBonus: Offline-Belohnung
+    // Neue Charaktere (Wunsch Lukas, wörtlich)
+    mose: 'Versorgung in der Wüste',
+    salomo: 'Weisheit',
+    ruth: 'Ähren sammeln',
+    paulus: 'Mission',
+    josua: 'Die Verteilung des verheißenen Landes an die Stämme',
   },
 
   charakter: {
@@ -300,6 +342,30 @@ export const TEXTE = {
     evaIstBereit: 'Bereit: Eva auf dem Marktplatz antippen',
     evaLaeuft: (sek) => `Tempo läuft noch ${uhrText(sek)}`,
     evaWiederBereit: (sek) => `Wieder bereit in ${uhrText(sek)}`,
+    // Mose (ab 0.32.0): Manna am Morgen (Vorschlag Claude)
+    mannaBringer: 'Manna am Morgen',
+    mannaSegen: 'Segen',
+    mannaSpenden: 'Spenden',
+    mannaKarten: 'Karten',
+    mannaSpanne: (min, max) => `${min}–${max}`,
+    mannaSpendenWert: (min, max) => `${dauerText(min)}–${dauerText(max)}`,
+    mannaErklaerung: (ab, bis) => `Jeden Morgen von ${ab} bis ${bis} Uhr liegt Manna bei Mose: Segen, Spenden und/oder Karten, jeden Tag anders. Danach verfällt es.`,
+    mannaIstBereit: 'Manna liegt bereit: bei Mose antippen',
+    mannaAbgeholt: 'Heute schon eingesammelt – morgen ab 4 Uhr wieder',
+    mannaFrueh: (ab) => `Ab ${ab} Uhr liegt Manna bei Mose`,
+    mannaVorbei: 'Das Manna für heute ist verfallen – morgen ab 4 Uhr wieder',
+    // Paulus (ab 0.32.0): Mission – Baukosten-Rabatt und Missionsreise (Vorschlag Claude)
+    paulusBringer: 'Mission',
+    paulusRabatt: 'Baukosten neuer Ministries',
+    paulusRabattWert: (prozent) => `−${prozent} %`,
+    paulusReise: 'Missionsreise',
+    paulusReiseWert: (minuten) => dauerText(minuten),
+    paulusBelohnung: 'Nach der Reise',
+    paulusBelohnungWert: (min, max, chance) => `${min}–${max} Segen oder mit ${chance} % eine epische Karte`,
+    paulusErklaerung: (name) => `${name} auf dem Marktplatz antippen, um ihn auf Missionsreise zu schicken. Solange er unterwegs ist, gibt es keinen Baukosten-Bonus.`,
+    paulusIstDa: 'Da: Baukosten-Bonus wirkt',
+    paulusIstUnterwegs: (sek) => `Auf Missionsreise, zurück in ${uhrText(sek)}`,
+    paulusIstZurueck: (name) => `Zurück: ${name} auf dem Marktplatz antippen`,
     // Stephanus (ab 0.21.0): Spenden aller Ministries, solange ein Ministry nicht im Durchlauf ist
     ohneWirkung: 'Spenden aller Ministries',
     ohneAktiv: 'Wirkt gerade',
@@ -333,6 +399,7 @@ export const TEXTE = {
     selten: 'Selten',
     sehrSelten: 'Sehr Selten', // ab 0.15.0
     ultraSelten: 'Ultra Selten', // ab 0.20.0 (Wunsch Lukas)
+    episch: 'Episch', // ab 0.32.0 (Wunsch Lukas)
   },
 
   navigation: {
@@ -550,6 +617,9 @@ export const TEXTE = {
       bronze: { name: 'Bronzetruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, öfter seltene und mit Glück eine sehr seltene Karte` },
       // Silbertruhe (ab 0.15.0, ab 0.20.0 neu mit Ultra Selten)
       silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, viele seltene, öfter sehr seltene und mit viel Glück eine ultra seltene Karte` },
+      // ab 0.32.0 (Wunsch Lukas „ganz minimal ein Counter“): kleiner Zähler bis zur garantierten epischen Karte (Text Vorschlag Claude)
+      epischIn: (n) => (n === 1 ? 'Episch: nächste Truhe' : `Episch in ${n}`),
+      epischHilfe: (n) => (n === 1 ? 'Die nächste Silbertruhe enthält sicher eine epische Karte' : `In ${n} Silbertruhen ist sicher eine epische Karte`),
       // ab 0.24.0 (Weihnachts-Event, nur während des Events) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
       weihnachten: { name: 'Weihnachts-Truhe', inhalt: (karten) => `${karten} Karten wie in der Silbertruhe, dazu viele Karten von Josef, Hirte und Engel Gabriel` },
     },
@@ -574,6 +644,16 @@ export const TEXTE = {
     neu: 'NEU!',
     abholen: 'Abholen!',
     kontoSegen: 'Dein Segen',
+    // Bestätigungsfenster vor dem Kauf einer Truhe (ab 0.32.0, Wunsch Lukas) – Texte Vorschlag Claude
+    bestaetigung: {
+      titel: 'Truhe kaufen?',
+      drin: 'Das steckt drin',
+      hinweis: 'Erwarteter Anteil der Karten in dieser Truhe',
+      kaufen: 'Kaufen',
+      abbrechen: 'Abbrechen',
+      zuWenig: 'Zu wenig Segen',
+      anteil: (zahl) => `${zahl} %`, // zahl ist schon formatiert, z. B. „80“, „12,3“ oder „0,05“
+    },
     // Karten-Shop (ab 0.25.0, Wunsch Lukas) – Texte Vorschlag Claude
     kartenshop: {
       titel: 'Karten',
@@ -588,6 +668,7 @@ export const TEXTE = {
   belohnung: {
     truhe: (name) => `${name} geöffnet!`,
     prestige: 'Prestige-Belohnung',
+    manna: 'Manna eingesammelt!', // ab 0.32.0, Mose (Vorschlag Claude)
     karten: (n) => (n === 1 ? '1 neue Karte' : `${n} neue Karten`),
     plus: (n) => `+${n}`,
     spenden: 'Spenden',
@@ -603,6 +684,24 @@ export const TEXTE = {
     titel: 'Willkommen zurück!',
     text: (dauer) => `Während du weg warst (${dauer}):`,
     knopf: 'Super!',
+  },
+  // Trades (ab 0.32.0): Sprechblase wörtlich Lukas, Rest Vorschlag Claude (lockerer Ton der Figuren)
+  trades: {
+    blase: 'joo sollen wir traden, bro?', // Wunsch Lukas (wörtlich)
+    wer: { opa: 'Opa auf der Bank', kind: 'Kind mit Drachen' }, // nur für Vorlese-Hilfen
+    blaseLabel: (wer) => `${wer} will tauschen`,
+    titel: { opa: 'Kleiner Tausch, bro?', kind: 'Deal, bro?' },
+    duGibst: 'Du gibst',
+    duBekommst: 'Du bekommst',
+    duHast: (n) => `du hast: ${n}`,
+    mal: (n) => `×${n}`,
+    rest: (sek) => `noch ${uhrText(sek)}`,
+    annehmen: 'Annehmen',
+    ablehnen: 'Ablehnen',
+    zuWenig: 'Reicht noch nicht',
+    schliessen: 'Schließen',
+    danke: 'Deal! 🤝',
+    schade: 'Okay, bro.',
   },
 
   // ── EVENTS (ab 0.24.0) ── Vorschlag Claude, von Lukas freigegeben (01.12.2026); Eventseite Absatz 1–2 Formulierung Lukas.

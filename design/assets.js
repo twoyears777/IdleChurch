@@ -71,6 +71,9 @@ export const ASSETS = eventUmleiten({
   fortschrittBalken: 'assets/ui/fortschritt-balken.webp',
   // ab 0.23.0 (Canva): Banner hinter dem Titel „Die gute Rase“ im Pass-Fenster (Titel als Schrift darüber); fehlt die Datei, zeichnet CSS das Band
   passBanner: 'assets/ui/pass-banner.webp',
+  // ab 0.32.0 (kommt aus Canva): Hintergrund des Bestätigungsfensters vor dem Truhenkauf (Pergament-/Holztafel im Shop-Stil,
+  // Hochformat ca. 4:5, Inhalt per HTML darüber); fehlt die Datei, zeichnet CSS die Tafel wie die Shop-Fenster
+  truheBestaetigung: 'assets/ui/truhe-bestaetigung.webp',
   // ab 0.26.0 (Canva, Menü-Stil, Wunsch Lukas: Pass grafisch aufwendiger): Belohnungsfeld, Stufen-Raute, Schloss, Haken-Siegel.
   // Fehlt eine Datei, zeichnet CSS Feld/Raute bzw. es erscheint das Emoji.
   passFeld: 'assets/ui/pass-feld.webp',
@@ -79,6 +82,11 @@ export const ASSETS = eventUmleiten({
   passHaken: 'assets/ui/pass-haken.webp',
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
   sprechblase: 'assets/ui/sprechblase.webp',
+  // ab 0.32.0 (Trades): große Cartoon-Sprechblase als Hintergrund des Trade-Fensters (Querformat ca. 4:3, z. B. 720 × 540,
+  // Zipfel unten Mitte, Inhalt kommt per HTML darüber). Solange das Bild aus Canva fehlt: null → das Fenster nutzt die
+  // Menü-Optik (helles Feld mit dunkler Kontur), es wird nichts angefragt (kein 404).
+  // Sobald assets/ui/trade-blase.webp da ist: hier 'assets/ui/trade-blase.webp' eintragen und npm run dateien.
+  tradeBlase: null,
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,
@@ -93,6 +101,8 @@ export const ASSETS = eventUmleiten({
   // Figur des Charakters in der Spielwelt (ab 0.11.0-4), flacher Cartoon-Stil wie Wiese, Weg und Gebäude.
   // Fehlt die Datei, steht dort die gemalte Figur von der Karte.
   mitarbeiterWelt: (id) => `assets/mitarbeiter/welt/${id}.webp`,
+  // Full-Art epischer Karten (ab 0.32.0): Bild über die ganze Karte, 756 × 1285 wie der Kartenrahmen (design/elemente.css → .selten-episch)
+  mitarbeiterFullart: (id) => `assets/mitarbeiter/${id}-fullart.webp`,
   // Vorläufige Bilder (ab 0.20.0): Solange die eigenen Canva-Bilder der neuen Charaktere fehlen
   // (assets/mitarbeiter/<id>.webp und assets/mitarbeiter/welt/<id>.webp), steht dort das Bild dieses Charakters.
   // Liegt die eigene Datei da, wird sie automatisch genommen. Seit 0.20.0 haben alle eigene Bilder → leer.

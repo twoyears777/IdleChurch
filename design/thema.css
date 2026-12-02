@@ -131,7 +131,24 @@
     linear-gradient(160deg, #3a1208 0%, #8f200e 30%, #e2552a 55%, #9e2410 78%, #2e0d06 100%);
   --ultraSelten-glut: linear-gradient(0deg, rgba(255,190,70,.55), rgba(255,90,30,.15) 45%, transparent 75%);
   --ultraSelten-schein: rgba(255, 110, 40, .85);
+  /* ab 0.32.0: Seltenheit „Episch“ (Mose, Paulus) – Full-Art: Bild über die ganze Karte, Schimmer, türkis-goldener Schein
+     (Vorschlag Claude). --episch-grund = Ersatz, solange assets/mitarbeiter/<id>-fullart.webp fehlt. */
+  --tcg-selten-episch: #19b3a6;
+  --episch-gold: #ffd76a;
+  --episch-rand: #1d2b4a;
+  --episch-grund: radial-gradient(ellipse 70% 45% at 50% 30%, rgba(255,226,140,.55), transparent 70%),
+    linear-gradient(170deg, #12325a 0%, #1b6f7a 45%, #19b3a6 70%, #0d2340 100%);
+  --episch-schimmer: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.0) 38%, rgba(255,245,200,.55) 46%, rgba(170,255,240,.45) 52%, rgba(255,255,255,0) 60%, transparent 70%);
+  --episch-unterlage: rgba(14, 24, 44, .72);
+  --episch-unterlage-text: #fff7e0;
+  --episch-schein: rgba(70, 230, 210, .85);
   --menue-zahl: #ffd86b;            /* Zahl im Kontostand */
+  /* ab 0.32.0: Bestätigungsfenster vor dem Truhenkauf – Tafel (Ersatz, solange assets/ui/truhe-bestaetigung.webp fehlt)
+     und Farbe der Seltenheit „Episch“ in der Liste (nimmt --tcg-selten-episch, sobald es das gibt) */
+  --tf-tafel: #f3e2c2;
+  --tf-tafel-rand: #c99560;
+  --tf-zeile: rgba(58, 35, 20, .12);
+  --tf-episch: var(--tcg-selten-episch, #e0a81e);
   /* ab 0.22.0: Fortschrittsbalken „Neuer Look und Rahmen“ auf der Ministry-Karte */
   --fortschritt-grund: #2b1c10;
   --fortschritt-fuellung: #2f9e44;
@@ -182,6 +199,7 @@
   --kopf-hoehe: 66px;
   --leiste-hoehe: 60px;
   --gebaeude-breite: 128px;     /* ab 0.20.0 von 150 kleiner, damit 3–4 Ministries auf den Bildschirm passen (Wunsch Lukas) */
+  --tipp-min: 64px;             /* ab 0.32.0 (Wunsch Lukas): Mindest-Tippfläche für kleine bewegliche Ziele (Eva, Pfarrer) */
   --figur-hoehe: 64px;          /* ab 0.20.0 von 72 (passend zum kleineren Gebäude) */          /* Charakter-Figur neben dem Gebäude, etwa halb so hoch wie das Gebäude */
   --figur-sockel: 6px;          /* Füße über der Unterkante des Gebäudebilds */
   --figur-ueberlappung: 22px;   /* so weit steht die Figur vor dem Gebäuderand */
