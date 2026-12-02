@@ -1,25 +1,23 @@
-# Idle Church – Nächstes Update: 0.33.0
+# Idle Church – Nächstes Update: 0.34.0
 
-Live: 0.32.0 (02.12.2026, 09:57, `main` 048a8f8, version.json `0.32.0-2`; Episch mit Mose und Paulus, Salomo, Ruth, Josua, Trades, Truhen-Bestätigung, Fähigkeiten-Titel, Hitboxen – Release-Plan `1ZcP2PNjRiG_mbBpRzr9Mcpv0WLvcuOfjsfGKPCq09Z0`), davor 0.31.0 (02.12.2026, 00:03). 0.33.0 von `main` aus bauen, Zweig `v0.33.0`, version.json dann `0.33.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.33.0“: `1NhMwH1EnGcVSUdqGatqQ71qmGPj1UN9NFR10JMKSmmE`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.33.0 (02.12.2026, 11:43, `main` 612a028, version.json `0.33.0-4`; Vogel-Update, Erfolge mit Karten-Belohnungen, Hinweis-Pfeil, Event-Landschaft, Zierleiste, App-Icon, Shop-Reroll, Balancing/Prestige-Tempo – Release-Plan `1NhMwH1EnGcVSUdqGatqQ71qmGPj1UN9NFR10JMKSmmE`), davor 0.32.0 (02.12.2026, 09:57). 0.34.0 von `main` aus bauen, Zweig `v0.34.0`, version.json dann `0.34.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.34.0“: (ID wird nach dem Anlegen eingetragen). Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.33.0
+## Wünsche für 0.34.0
+- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
+- **Prestige-Tempo nachprüfen** (Balancing-Chat): gebaut in 0.33.0; ab ca. 09.12.2026 mit „Werte live checken“ + `npm run sim:prestige` gegen die echten Prestige-Zeiten prüfen (Tracker zählt seit 0.33.0 richtig).
+
+## Aus 0.33.0 (live 02.12.2026 11:43) offen / auf dem Gerät prüfen
 - **Balancing zentral** (Auftrag Lukas, 02.12.2026, Balancing-Chat; gebaut auf `v0.33.0`, `0.33.0-1`): Werkzeug liest alle Dateien in `js/inhalte/` (neu: Pass, Karten-Shop, Trades, Event; Test gegen vergessene Dateien), Balancing-Sheet auf 0.32.0 + Tabs „Pass & Shop“/„Event“, `npm run sim:prestige` mit Segen-Haushalt, alle 20 offenen Zeilen in `docs/BALANCING-PRUEFEN.md` geprüft. Werte (Go Lukas): Pfarrer-Pause 10 → 30 min, Paulus 40–60 → 15–25 Segen, Salomo 1 % + 0,25 → 0,5 % + 0,1 je Level.
 - **Prestige-Tempo** (Wunsch Lukas, Go 02.12.2026; gebaut `0.33.0-2`): `kostenStaerkeHochzahl` 0,9 → 1 (viel ab Prestige 6 ca. 24 h) und neuer Rabatt im allerersten Durchlauf `ersterLaufKostenFaktor` 0,05 (erstes Prestige viel ca. 8,6 h statt 17 h, aus der Simulation). Nach einer Woche mit „Werte live checken“ nachprüfen.
-- Sheet Update-Auftrag Zeile 7: Prestige-Zeiten kommen nur teilweise in `idlechurch_prestige_zeiten` an (3 von 16) – prüfen.
-- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
-- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.32.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
-- **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
-
-## 0.33.0 gebaut (Zweig `v0.33.0`, version.json `0.33.0-4`, nicht live)
 - Aus dem Sheet (Haken „Alles bauen“, 02.12.2026): Erfolge erweitert (mehr Stufen, 20 Karten-Belohnungen, neu: Prestige, Quests, Events in den Top 10, Entdeckte Vogelarten), Hinweis-Pfeil (`js/logik/hinweise.js`), Vogel-Update (12 Arten, `js/inhalte/voegel.js`, `js/logik/voegel.js`, `design/voegel.js`), Event-Landschaft (Deko je Ministry in `design/eventwelt.js`, Start auf dem ersten Ministry), Zierleiste über der unteren Leiste (`--leiste-kante`), App-Icon (Kirche), Shop-Reroll (25 Segen, ×2, Reset 0 Uhr), Balancing (schon vorher gebaut).
 - Prestige-Zeiten: Server speichert alles; der Nutzungsdaten-Tracker zählte Prestiges doppelt (Aktion „prestige“ + „prestigeAusfuehren“) → behoben. Der erste Prestige nach dem Update auf 0.23.0 wird weiter absichtlich nicht gemeldet (Messung unvollständig).
 - Nebenbei behoben: Event-Wiese lud nicht (relativer Pfad in `--wiese-bild`, 404), Medaillen lagen beim Scrollen über der Kopfleiste.
-- Canva: neues Export-Design `DAHckpSpCPI` Seiten 2–9 (8 Generierungen, 26 Bilder), alle im Drive + Übersicht-Sheet (Zeilen 270–295, Status dort nach dem Release auf „im Spiel ab 0.33.0“ setzen). Ein versehentlich angelegtes leeres Canva-Doc `DAHckqDnY9U` kann Lukas löschen.
+- Canva: neues Export-Design `DAHckpSpCPI` Seiten 2–9 (8 Generierungen, 26 Bilder), alle im Drive + Übersicht-Sheet (Zeilen 270–295). Ein versehentlich angelegtes leeres Canva-Doc `DAHckqDnY9U` kann Lukas löschen.
 - Zahlen: 7 neue Zeilen 0.33.0 in `docs/BALANCING-PRUEFEN.md` (offen): Reroll, Vögel, Erfolge (5).
 - Auf dem Gerät prüfen (nur Chromium 390/440 px): Pfeil kann Teile der Welt verdecken (z. B. Dach, BAUEN-Knopf); Vogel-Sprechblase am rechten Rand unter den festen Knöpfen; Schneemänner/Iglu sind hell auf hellem Schnee; Tempo-Knopf liegt bei 360 px im Event über der Krippe; App-Icon auf dem Homebildschirm (ggf. App neu hinzufügen).
 - Offen / Vorschlag Claude: alle 12 Funfacts, Erfolgs-Stufen und Neuigkeiten sind Vorschläge; Elster-Funfact (Spiegeltest) ist umstritten; Event-Quests zählen nicht für „Abgeschlossene Quests“; Eva, Pfarrer, Trades und Ministry-Münzen lösen keinen Pfeil aus; Reroll-Ausgaben laufen im Tracker unter eigener Quelle; alte Bilder `assets/welt/vogel-1/2.webp` sind unbenutzt; Vögel fliegen auch bei „Bewegung reduzieren“ (ohne Flügelschlag).

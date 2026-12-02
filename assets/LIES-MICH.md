@@ -144,3 +144,10 @@ Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK
 - Full-Art epischer Karten: `mitarbeiter/mose-fullart.webp`, `mitarbeiter/paulus-fullart.webp` (756 × 1285, randlos; Motiv/Gesicht bei y 131–733, darunter liegen Typ-Banner und Tabelle auf eigener Unterlage). Rahmen `karten/charakter-episch.webp` (756 × 1285, Gold mit violetten Steinen, Mitte transparent).
 - Deko: `deko/dornbusch.webp` (300 × 257, ohne Flammen), `deko/dornbusch-flamme.webp` (180 × 263, flackert per CSS), `deko/manna.webp` (200 × 172), `deko/getreidefeld.webp` (420 × 207).
 - UI: `ui/truhe-bestaetigung.webp` (800 × 1231, Holztafel mit Pergament), `ui/trade-blase.webp` (960 × 454, Körper der Sprechblase ohne Zipfel, Innenfläche einfarbig – wird in 9 Teilen aufgezogen), `ui/trade-zipfel.webp` (90 × 54, in denselben Farben gezeichnet, nicht aus Canva).
+
+## Ab 0.33.0
+- `welt/voegel/<id>.webp` (12 Vogelarten, 240 × 200, fliegend, Seitenansicht nach rechts, flacher Cartoon).
+- `deko/schneemann-2.webp` (300 × 360), `schneemann-3.webp` (240 × 270), `schlitten.webp` (360 × 240), `iglu.webp` (420 × 300), `schneetanne.webp` (300 × 420), `schneehuegel.webp` (360 × 180): Winter-Deko fürs Event, unten bündig.
+- `ui/pfeil.webp`, `ui/reroll.webp` (256 × 256, Menü-Stil), `ui/leiste-kante.webp` (1560 × 95, Zierleiste, läuft zweimal über die Breite).
+- `erfolge/symbol-eventTop10.webp`, `symbol-prestige.webp`, `symbol-quests.webp`, `symbol-voegel.webp` (192 × 192, Aquarell).
+- `icons/icon-180.png`, `icon-192.png`, `icon-512.png`: App-Icon (Kirche im Stil der Spielwelt, ohne Transparenz).
