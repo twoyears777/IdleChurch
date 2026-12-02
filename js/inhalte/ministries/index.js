@@ -1,15 +1,16 @@
 // INHALT: Liste aller Ministries (die ganze Sammlung).
 // Im Lauf sind davon so viele dabei, wie es Plätze gibt (js/inhalte/plaetze.js).
-// Bei jedem Prestige werden sie zufällig gezogen und zufällig auf die Plätze verteilt.
+// Ab 0.35.0 wählt der Spieler nach jedem Prestige selbst, welche auf welchen Platz kommen (vorher zufällig).
 //
-// ── NEUES MINISTRY IN 4 SCHRITTEN (ab 0.22.0) ──────────────────────────────────────────────
+// ── NEUES MINISTRY IN 5 SCHRITTEN (ab 0.22.0, Schritt 4 ab 0.35.0) ──────────────────────────────────────────────
 //  1. Eine bestehende Datei kopieren (z. B. maennerchor.js = selten, krabbelgruppe.js = gewöhnlich) und umbenennen:
 //     Dateiname = id (nur Kleinbuchstaben, keine Umlaute), id NIE mehr ändern (Spielstand hängt daran).
 //     Darin: name, seltenheit, start: false (kommt erst mit der Karte), karte.level (8 Einträge für Level 2–9),
 //     optional startDauerFaktor / startSpendenFaktor.
 //  2. Hier unten importieren und HINTEN an MINISTRIES anhängen (die Reihenfolge ergibt die Kartennummer).
 //  3. Bilder: assets/ministries/<id>/gebaeude.webp und hintergrund.webp (Maße in assets/LIES-MICH.md).
-//  4. `npm run dateien`, `npm test`, version.json hochzählen.
+//  4. Gabe in js/inhalte/pruefungen.js → GABEN eintragen (ab 0.35.0, Pflicht; neue art braucht Logik + Text).
+//  5. `npm run dateien`, `npm test`, version.json hochzählen.
 // Optional: Dachfarben in design/aussehen.js → MINISTRY_FARBEN (sonst Standard-Farben, das Bild kommt trotzdem),
 // ein Charakter dazu (js/inhalte/mitarbeiter/index.js). Nichts in texte.js nötig: der Name steht in der Datei.
 // tests/skalierung.test.mjs prüft, dass jede Datei hier eingetragen ist und id = Dateiname.

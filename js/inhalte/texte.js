@@ -26,6 +26,13 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.35.0': [ // Vorschlag Claude
+        'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
+        'Jedes Ministry hat jetzt eine eigene Gabe, z. B. mehr Spenden oder günstigeres Bauen',
+        'Ab dem 3. Neuanfang gibt es Prüfungen wie „Spenden halbiert“ – wähle die passenden Ministries dagegen',
+        'Josua würfelt jetzt Prüfungen neu',
+        'Der Pfarrer gibt 5 statt 10 Segen',
+      ],
       '0.34.0': [ // Vorschlag Claude
         'Rangliste: Tipp einen Spieler an und sieh dir sein Profil mit den besten Karten an',
         'Deine Spenden stehen oben jetzt viel größer, die Spenden pro Sekunde direkt daneben',
