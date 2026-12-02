@@ -1,20 +1,21 @@
 // LOGIK: Josua „Die Verteilung des verheißenen Landes an die Stämme“ (ab 0.32.0, Wunsch Lukas).
-// Beim Prestige darf man Ministries wählen, die im neuen Durchlauf sicher dabei sind; ab einem Karten-Level auch ihren Platz.
-// Stufen in js/inhalte/mitarbeiter/josua.js (josuaStufen). Das Ziehen selbst steht in plaetze.js → plaetzeZiehen.
-// Kein HTML, keine Texte, keine Farben.
+// Bis 0.34.0: beim Prestige Ministries wählen, die sicher dabei sind. Ab 0.35.0 wählt jeder seine Ministries selbst
+// (Seite „Neuer Durchlauf“, js/logik/pruefungen.js), deshalb neue Fähigkeit (Vorschlag Claude): auf der Auswahlseite
+// Prüfungen neu würfeln und ab einem Karten-Level eine Prüfung streichen.
+// Stufen in js/inhalte/mitarbeiter/josua.js (josuaStufen). Kein HTML, keine Texte, keine Farben.
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 
 // Der Charakter mit der Fähigkeit (Josua)
 export const JOSUA = BESONDERE.find((c) => c.josuaStufen) || null;
 
-// Was auf einem Level gilt: { ministries: Anzahl wählbarer Ministries, platzWaehlbar } (alle Stufen bis zum Level zusammen).
+// Was auf einem Level gilt: { neuWuerfeln: so oft pro Durchlauf, streichen: so viele Prüfungen } (alle Stufen bis zum Level).
 export function josuaWerte(level, c = JOSUA) {
-  const w = { ministries: 0, platzWaehlbar: false };
+  const w = { neuWuerfeln: 0, streichen: 0 };
   const lv = Math.floor(level || 0);
   for (const s of c?.josuaStufen || []) {
     if (lv < s.abLevel) continue;
-    if (s.ministries) w.ministries = Math.max(w.ministries, s.ministries);
-    if (s.platzWaehlbar) w.platzWaehlbar = true;
+    if (s.neuWuerfeln) w.neuWuerfeln = Math.max(w.neuWuerfeln, s.neuWuerfeln);
+    if (s.streichen) w.streichen = Math.max(w.streichen, s.streichen);
   }
   return w;
 }
@@ -35,24 +36,9 @@ export function josuaLevel(zustand) {
   return JOSUA ? zustand.dauerhaft.mitarbeiter[JOSUA.id]?.level || 0 : 0;
 }
 
-// Wunsch für das Prestige auf das zuschneiden, was Josua gerade erlaubt.
-// wunsch = [{ id, platz? }] (platz ab 1); topf = Ministries, die gezogen werden können; anzahl = Plätze im neuen Lauf.
-// Nicht verfügbare oder doppelte Ministries, zu viele Wünsche, ungültige oder doppelte Plätze werden still ignoriert.
-// Ohne Josua: leere Liste (alles zufällig).
-export function josuaWunsch(zustand, wunsch, topf, anzahl) {
-  const { ministries, platzWaehlbar } = josuaWerte(josuaLevel(zustand));
-  if (!ministries || !Array.isArray(wunsch)) return [];
-  const erlaubt = new Set((topf || []).map((m) => m.id));
-  const ids = new Set(), plaetze = new Set(), liste = [];
-  for (const w of wunsch) {
-    if (liste.length >= Math.min(ministries, anzahl)) break;
-    const id = w && typeof w.id === 'string' ? w.id : null;
-    if (!id || !erlaubt.has(id) || ids.has(id)) continue;
-    ids.add(id);
-    const p = Number(w.platz);
-    const platz = platzWaehlbar && Number.isInteger(p) && p >= 1 && p <= anzahl && !plaetze.has(p) ? p : null;
-    if (platz) plaetze.add(platz);
-    liste.push(platz ? { id, platz } : { id });
-  }
-  return liste;
+// Wie oft man auf der offenen Auswahlseite noch würfeln bzw. streichen darf
+export function josuaRest(zustand) {
+  const w = josuaWerte(josuaLevel(zustand));
+  const a = zustand.lauf.auswahl || {};
+  return { neuWuerfeln: Math.max(0, w.neuWuerfeln - (a.gewuerfelt || 0)), streichen: Math.max(0, w.streichen - (a.gestrichen || 0)) };
 }

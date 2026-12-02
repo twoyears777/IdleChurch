@@ -12,6 +12,7 @@ import { kartenGeben, truhenKarten } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
 import { erfolgZaehlen } from './erfolge.js';
+import { questAnzahl as questAnzahlWirkung, questKartenPlus } from './pruefungen.js'; // ab 0.35.0
 
 const ARTEN = new Set(QUESTS.map((q) => q.art));
 
@@ -54,20 +55,27 @@ export function questZiehen(zustand, zufall = Math.random, belegt = []) {
   };
 }
 
-// Sorgt dafür, dass genau QUESTS_GLEICHZEITIG gültige Quests da sind (neuer Spielstand, nach Prestige, kaputte Werte,
+// Ab 0.35.0: so viele Quests gleichzeitig – normal QUESTS_GLEICHZEITIG, die Prüfung „Nur 1 Quest“ senkt, die Gabe der
+// Kinderkirche gibt +1 (nie mehr als normal). Im Event-Lauf (ohne Prüfungen) immer QUESTS_GLEICHZEITIG.
+export function questAnzahl(zustand) {
+  return questAnzahlWirkung(zustand, QUESTS_GLEICHZEITIG);
+}
+
+// Sorgt dafür, dass genau questAnzahl gültige Quests da sind (neuer Spielstand, nach Prestige, kaputte Werte,
 // alter Spielstand mit lauf.quest aus 0.19.0–0.19.2). true = mindestens eine neu gezogen
 export function questSichern(zustand, zufall = Math.random) {
   const lauf = zustand.lauf;
   let liste = Array.isArray(lauf.quests) ? lauf.quests : [];
   if (lauf.quest) { liste = [lauf.quest, ...liste]; delete lauf.quest; }
   const arten = [];
-  liste = liste.filter((q) => gueltig(q) && !arten.includes(q.art) && arten.push(q.art)).slice(0, QUESTS_GLEICHZEITIG);
-  let neu = liste.length < QUESTS_GLEICHZEITIG;
+  const anzahl = questAnzahl(zustand);
+  liste = liste.filter((q) => gueltig(q) && !arten.includes(q.art) && arten.push(q.art)).slice(0, anzahl);
+  let neu = liste.length < anzahl;
   for (const q of liste) {
     if (!Number.isFinite(q.basisSegen)) q.basisSegen = zustand.dauerhaft.segen;
     if (!Number.isFinite(q.basisSpenden)) q.basisSpenden = lauf.spenden;
   }
-  while (liste.length < QUESTS_GLEICHZEITIG) liste.push(questZiehen(zustand, zufall, liste.map((q) => q.art)));
+  while (liste.length < anzahl) liste.push(questZiehen(zustand, zufall, liste.map((q) => q.art)));
   lauf.quests = liste;
   return neu;
 }
@@ -111,7 +119,8 @@ export function questAnteil(zustand, i) {
 export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUEST_TRUHE) {
   if (!questFertig(zustand, i)) return null;
   erfolgZaehlen(zustand, 'quests'); // ab 0.33.0: Erfolg „Abgeschlossene Quests“ (dauerhaft, startet bei 0)
-  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance, zufall, truhe.sehrSelteneChance));
+  // ab 0.35.0: Gabe der Kinderkirche = mehr Karten je Quest-Truhe
+  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten + questKartenPlus(zustand), truhe.selteneChance, zufall, truhe.sehrSelteneChance));
   const spanne = truhe.segenMax - truhe.segenMin + 1;
   const segen = truhe.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));
   zustand.dauerhaft.segen += segen;

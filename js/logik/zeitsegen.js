@@ -9,6 +9,7 @@
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { kartenGeben, zufallsKartenAusAllen, selteneKartenAusAllen } from './karten.js';
 import { spendenProSekunde, spendenGutschreiben } from './spiel.js';
+import { abklingWirkung } from './pruefungen.js'; // ab 0.35.0
 
 // Liste der Werte pro Level: zeitSegen (Segen) oder zeitKarten (Karten)
 // Ab 0.18.0 auch zeitSpenden (Timotheus): Spenden für `hochrechnung` Minuten nach dem aktuellen Ertrag.
@@ -52,7 +53,8 @@ export function zeitSegenPruefen(zustand, jetzt) {
 export function zeitSegenRest(zustand, ma, jetzt) {
   const lv = level(zustand, ma);
   if (!lv) return null;
-  const { sek } = zeitSegenWert(ma, lv);
+  // ab 0.35.0: Prüfung „Abklingzeiten verdoppelt“, Gabe des Jugendkreises
+  const sek = zeitSegenWert(ma, lv).sek * abklingWirkung(zustand);
   const start = zustand.dauerhaft.zeitSegen?.[ma.id] || jetzt;
   const rest = sek - (jetzt - start) / 1000;
   return Math.min(Math.max(rest, 0), sek);

@@ -1,4 +1,4 @@
-// Tests für 0.32.0 (Paket srj): Salomo (Weisheit), Ruth (Ähren sammeln), Josua (Ministries beim Prestige wählen). Ausführen: npm test
+// Tests für 0.32.0 (Paket srj): Salomo (Weisheit), Ruth (Ähren sammeln), Josua (bis 0.34.0 Ministries beim Prestige wählen, ab 0.35.0 Prüfungen würfeln). Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
@@ -8,8 +8,8 @@ import { charakterFuer, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../js/inhalte
 import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logik/speicher.js';
 import { alleFaktor, verschiedeneKarten, sammlungFaktor, sammlungProzent, nachholen, zeitVergeht, prestige, ertrag } from '../js/logik/spiel.js';
 import { ruthWerte, ruthStatus, ruthSammeln, ruthAbholen } from '../js/logik/ruth.js';
-import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf, josuaWunsch } from '../js/logik/josua.js';
-import { plaetzeZiehen, ziehen, verfuegbareMinistries, anzahlPlaetze, aktiveMinistries } from '../js/logik/plaetze.js';
+import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf } from '../js/logik/josua.js';
+import { verfuegbareMinistries, anzahlPlaetze, aktiveMinistries } from '../js/logik/plaetze.js';
 import { selteneKarte } from '../js/logik/karten.js';
 import { DORFRAND } from '../design/dorfrand.js';
 import { TEXTE } from '../js/inhalte/texte.js';
@@ -137,12 +137,12 @@ test('Ruth: Vorrat gehört zum Durchlauf (Prestige setzt ihn zurück), Abklingze
   assert.equal(z.dauerhaft.ruthBereitAb, 12345);
 });
 
-test('Josua: Stufen je Level und Hinweis auf den nächsten Kartenbonus', () => {
-  assert.deepEqual(josuaWerte(0), { ministries: 0, platzWaehlbar: false });
-  assert.deepEqual(josuaWerte(1), { ministries: 1, platzWaehlbar: false });
-  assert.deepEqual(josuaWerte(3), { ministries: 1, platzWaehlbar: true });
-  assert.deepEqual(josuaWerte(5), { ministries: 2, platzWaehlbar: true });
-  assert.deepEqual(josuaWerte(REGELN.mitarbeiterMaxLevel), { ministries: 3, platzWaehlbar: true });
+test('Josua: Stufen je Level und Hinweis auf den nächsten Kartenbonus (ab 0.35.0: neu würfeln/streichen)', () => {
+  assert.deepEqual(josuaWerte(0), { neuWuerfeln: 0, streichen: 0 });
+  assert.deepEqual(josuaWerte(1), { neuWuerfeln: 1, streichen: 0 });
+  assert.deepEqual(josuaWerte(3), { neuWuerfeln: 2, streichen: 0 });
+  assert.deepEqual(josuaWerte(5), { neuWuerfeln: 2, streichen: 1 });
+  assert.deepEqual(josuaWerte(REGELN.mitarbeiterMaxLevel), { neuWuerfeln: 3, streichen: 1 });
   assert.equal(josuaStufeAuf(2), null); // Lv. 2 bringt nichts → Hinweis
   assert.equal(josuaNaechsteStufe(1).abLevel, 3);
   assert.equal(josuaNaechsteStufe(3).abLevel, 5);
@@ -152,67 +152,7 @@ test('Josua: Stufen je Level und Hinweis auf den nächsten Kartenbonus', () => {
   for (const s of charakterFuer('josua').josuaStufen) assert.ok(s.abLevel <= REGELN.mitarbeiterMaxLevel);
 });
 
-test('plaetzeZiehen: Garantie, Platz, keine Doppelten, ungültige Wünsche ignoriert, ohne Wunsch wie ziehen', () => {
-  const topf = MINISTRIES.slice();
-  const n = Math.min(PLAETZE.length, topf.length);
-  // ohne Wunsch: genau wie ziehen (gleiche Zufallsfolge)
-  assert.deepEqual(plaetzeZiehen(topf, n, folge(7)), ziehen(topf, n, folge(7)));
-  assert.deepEqual(plaetzeZiehen(topf, n, folge(7), [{ id: 'gibtsnicht' }]), ziehen(topf, n, folge(7)));
-  const ziel = topf[topf.length - 1].id;
-  for (let s = 1; s < 40; s++) {
-    const p = plaetzeZiehen(topf, n, folge(s), [{ id: ziel }]);
-    assert.equal(p.length, n);
-    assert.ok(p.includes(ziel));
-    assert.equal(new Set(p).size, n);
-    const q = plaetzeZiehen(topf, n, folge(s), [{ id: ziel, platz: 4 }, { id: topf[0].id, platz: 1 }, { id: ziel }]);
-    assert.equal(q[3], ziel);
-    assert.equal(q[0], topf[0].id);
-    assert.equal(new Set(q).size, n);
-  }
-  // ohne Platz landet der Wunsch nicht immer auf demselben Platz
-  const orte = new Set(Array.from({ length: 30 }, (_, s) => plaetzeZiehen(topf, n, folge(s + 1), [{ id: ziel }]).indexOf(ziel)));
-  assert.ok(orte.size > 2);
-});
-
-test('Josua: Wunsch wird auf das Level zugeschnitten; Prestige garantiert das gewählte Ministry; Überspringen = zufällig', () => {
-  const z = neu();
-  const topf = verfuegbareMinistries(MINISTRIES, z.dauerhaft);
-  const n = anzahlPlaetze(topf);
-  const fremd = MINISTRIES.find((m) => !topf.includes(m));
-  // ohne Josua: nichts
-  assert.deepEqual(josuaWunsch(z, [{ id: topf[0].id }], topf, n), []);
-  z.dauerhaft.mitarbeiter.josua = { level: 1, anzahl: 0 };
-  // Lv. 1: nur 1 Ministry, kein Platz; nicht verfügbare werden ignoriert
-  const w1 = josuaWunsch(z, [...(fremd ? [{ id: fremd.id }] : []), { id: topf[1].id, platz: 3 }, { id: topf[2].id }], topf, n);
-  assert.deepEqual(w1, [{ id: topf[1].id }]);
-  // Lv. 3: Platz wählbar; Lv. 5: zwei; doppelte Plätze/ungültige Plätze ignoriert
-  z.dauerhaft.mitarbeiter.josua.level = 5;
-  const w5 = josuaWunsch(z, [{ id: topf[1].id, platz: 2 }, { id: topf[1].id }, { id: topf[2].id, platz: 2 }, { id: topf[3].id }], topf, n);
-  assert.deepEqual(w5, [{ id: topf[1].id, platz: 2 }, { id: topf[2].id }]);
-  assert.deepEqual(josuaWunsch(z, [{ id: topf[1].id, platz: 99 }], topf, n), [{ id: topf[1].id }]);
-  assert.deepEqual(josuaWunsch(z, 'kaputt', topf, n), []);
-  // Prestige mit Wunsch: das gewählte Ministry ist sicher dabei und steht auf dem gewählten Platz
-  const wahl = topf[topf.length - 1].id;
-  for (let s = 1; s < 15; s++) {
-    const x = neu();
-    x.dauerhaft.mitarbeiter.josua = { level: 3, anzahl: 0 };
-    const letzter = x.lauf.plaetze[x.lauf.plaetze.length - 1];
-    x.lauf.ministries[letzter].stufe = REGELN.prestigeAbStufe;
-    assert.ok(prestige(x, MINISTRIES, folge(s), [{ id: wahl, platz: 5 }]));
-    assert.equal(x.lauf.plaetze[4], wahl);
-    assert.equal(new Set(x.lauf.plaetze).size, x.lauf.plaetze.length);
-    assert.equal(x.lauf.kosten.length, x.lauf.plaetze.length);
-    assert.equal(x.lauf.autoSchwierigkeit.length, x.lauf.plaetze.length);
-  }
-  // Überspringen (null) = genau wie ohne Josua
-  const a = neu(), b = neu();
-  b.dauerhaft.mitarbeiter.josua = { level: 10, anzahl: 0 };
-  a.dauerhaft.mitarbeiter.josua = { level: 10, anzahl: 0 };
-  for (const x of [a, b]) x.lauf.ministries[x.lauf.plaetze[x.lauf.plaetze.length - 1]].stufe = REGELN.prestigeAbStufe;
-  prestige(a, MINISTRIES, folge(3), null);
-  prestige(b, MINISTRIES, folge(3));
-  assert.deepEqual(a.lauf.plaetze, b.lauf.plaetze);
-});
+// Josua-Auswahl beim Prestige (0.32.0–0.34.0) ist ab 0.35.0 durch die freie Auswahl ersetzt: Tests in tests/neu035-auswahl.test.mjs
 
 test('Alte Spielstände ohne Ruth-Felder bleiben lesbar', () => {
   const z = neu();

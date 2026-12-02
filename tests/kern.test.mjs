@@ -1,4 +1,5 @@
 // Automatische Tests für Spielregeln und Logik. Ausführen: npm test
+import { offlineWirkung, spendenWirkung } from '../js/logik/pruefungen.js'; // ab 0.35.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { zahl } from '../js/ansicht/format.js';
@@ -169,7 +170,8 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
   const jetzt = Date.now();
   const r = nachholen(z, A(z), jetzt - 24 * 3600e3, jetzt);
   assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
-  assert.equal(r.verdient, Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag * REGELN.offlineAnteil); // ab 0.24.0: 50 %
+  // ab 0.24.0: 50 %; ab 0.35.0 × Gabe der Bibelstunde (steht auf Platz 1 und ist gebaut)
+  assert.equal(r.verdient, Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag * Math.min(1, REGELN.offlineAnteil * offlineWirkung(z)));
 });
 
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
@@ -472,7 +474,7 @@ test('Spenden-Übersicht: nur automatisierte Ministries, größter Ertrag zuerst
   const pf = (nr) => 1 + REGELN.platzBonusProPlatz * (nr - 1);
   const b = ertragProSekunde(bibel, 1, z.dauerhaft.karten.bibel, mitarbeiterLevel(z, 'bibel')) * pf(bibel.nr);
   const o = ertragProSekunde(orgel, 1, z.dauerhaft.karten.orgel, mitarbeiterLevel(z, 'orgel')) * pf(orgel.nr);
-  assert.ok(Math.abs(r.summe - (b + o)) < 1e-9);
+  assert.ok(Math.abs(r.summe - (b + o) * spendenWirkung(z)) < 1e-9); // ab 0.35.0: × Gabe des Orgelgottesdiensts (gebaut)
   assert.ok(Math.abs(r.liste.reduce((s, e) => s + e.anteil, 0) - 1) < 1e-9, 'Anteile ergeben 100 %');
 });
 

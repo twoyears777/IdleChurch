@@ -5,6 +5,12 @@
 // dauerhaft.pfarrerUnterwegs = Startzeit (ms) des laufenden Gangs (0 = keiner oder schon angetippt).
 // Die Zeit läuft in echter Zeit und bleibt bei Prestige erhalten (dauerhafter Spielstand). Kein HTML, keine Texte.
 import { REGELN } from '../inhalte/regeln.js';
+import { pfarrerWirkung } from './pruefungen.js'; // ab 0.35.0
+
+// Segen je Antippen (ab 0.35.0: Prüfung „Pfarrer gibt weniger“, Gabe der Pfadfinder), mindestens 1, ganze Zahl
+export function pfarrerSegen(zustand) {
+  return Math.max(1, Math.round(REGELN.pfarrerSegen * pfarrerWirkung(zustand)));
+}
 
 // Darf er losgehen? Steht die Uhr des Geräts zurück, wartet man höchstens die längere Pause.
 export function pfarrerFaellig(zustand, jetzt) {
@@ -22,8 +28,9 @@ export function pfarrerLosgehen(zustand, jetzt) {
 export function pfarrerAntippen(zustand, jetzt) {
   const start = zustand.dauerhaft.pfarrerUnterwegs || 0;
   if (!start || jetzt < start || jetzt - start > REGELN.pfarrerGangMaxSek * 1000) return 0;
-  zustand.dauerhaft.segen += REGELN.pfarrerSegen;
+  const segen = pfarrerSegen(zustand);
+  zustand.dauerhaft.segen += segen;
   zustand.dauerhaft.pfarrerUnterwegs = 0;
   zustand.dauerhaft.pfarrerNaechster = jetzt + REGELN.pfarrerPauseSek * 1000;
-  return REGELN.pfarrerSegen;
+  return segen;
 }

@@ -3,8 +3,11 @@
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
-import { plaetzeZiehen, anzahlPlaetze, autoSchwierigkeitZiehen, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
-import { josuaWunsch } from './josua.js'; // ab 0.32.0
+import { anzahlPlaetze, autoSchwierigkeitZiehen, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
+import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/streichen
+// ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
+import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
+  pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
 
@@ -81,6 +84,7 @@ export function offlineAnteil(zustand) {
     const e = zustand.dauerhaft.mitarbeiter[c.id];
     if (e && c.offlineBonus) f *= alleMinistriesFaktor(c.offlineBonus, e.level);
   }
+  f *= offlineWirkung(zustand); // ab 0.35.0: Prüfung „Offline halbiert“, Gabe der Bibelstunde
   return Math.min(1, f);
 }
 
@@ -114,15 +118,21 @@ export function geschwindigkeitBonusFaktor(zustand, ministryId) {
   return f;
 }
 
-// Gesamte Geschwindigkeit eines Ministrys mit allen Boni (Karte, Charakter, besondere Charaktere; ab 0.20.0)
+// Ab 0.35.0: Geschwindigkeits-Faktor im Durchlauf = Charaktere (geschwindigkeitBonusFaktor) × Prüfungen/Gaben.
+// Prüfungen und Gaben stehen bewusst NICHT in kartenStaerke (sonst würden sie über die Kosten wieder ausgeglichen).
+export function laufGeschwindigkeit(zustand, ministryId) {
+  return geschwindigkeitBonusFaktor(zustand, ministryId) * geschwindigkeitWirkung(zustand);
+}
+
+// Gesamte Geschwindigkeit eines Ministrys mit allen Boni (Karte, Charakter, besondere Charaktere; ab 0.20.0; ab 0.35.0 mit Prüfungen/Gaben)
 export function geschwindigkeitGesamt(zustand, ministry) {
-  return geschwindigkeit(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), geschwindigkeitBonusFaktor(zustand, ministry.id));
+  return geschwindigkeit(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), laufGeschwindigkeit(zustand, ministry.id));
 }
 
 // Ertrag pro Sekunde eines Ministrys auf einer Stufe, mit allen Boni
 export function ertragSek(zustand, ministry, stufe) {
-  return ertragProSekunde(ministry, stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), geschwindigkeitBonusFaktor(zustand, ministry.id))
-    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr);
+  return ertragProSekunde(ministry, stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), laufGeschwindigkeit(zustand, ministry.id))
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr) * spendenWirkung(zustand);
 }
 
 // Gesamtbonus eines Ministrys (ab 0.8.0-5): Faktor, wie viel die Karte insgesamt bringt
@@ -131,17 +141,17 @@ export function ertragSek(zustand, ministry, stufe) {
 export function gesamtFaktor(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
   return ertragFaktor(ministry, stufe ?? (l ? l.stufe : 0), zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
-    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id);
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * spendenWirkung(zustand); // ab 0.35.0 mit Prüfungen/Gaben (passt zum echten Ertrag)
 }
 
 export function dauer(zustand, ministry) {
-  return durchlaufDauer(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), geschwindigkeitBonusFaktor(zustand, ministry.id));
+  return durchlaufDauer(ministry, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id), laufGeschwindigkeit(zustand, ministry.id));
 }
 
 export function ertrag(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
   return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
-    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr);
+    * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr) * spendenWirkung(zustand);
 }
 
 // Spenden pro Sekunde je automatisiertem Ministry, größter Ertrag zuerst.
@@ -261,8 +271,9 @@ export function mitarbeiterBekommen(zustand, ministryId) {
 export function autoPreis(zustand, ministry) {
   const art = zustand.lauf.autoSchwierigkeit?.[(ministry.nr || 1) - 1];
   const sek = Object.hasOwn(REGELN.autoSekunden, art) ? REGELN.autoSekunden[art] : 0;
-  if (!(sek > 0)) return ministry.automatisierenKosten;
-  return Math.max(ministry.automatisierenKosten, sek * ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)));
+  const f = autoWirkung(zustand); // ab 0.35.0: Prüfung „AUTO teurer“, Gabe des Jugendgottesdiensts
+  if (!(sek > 0)) return ministry.automatisierenKosten * f;
+  return Math.max(ministry.automatisierenKosten, sek * ertragGesamtProSekunde(zustand, aktiveMinistries(zustand))) * f;
 }
 
 export function kannAutomatisieren(zustand, ministry) {
@@ -295,11 +306,12 @@ export function stufenKaufen(zustand, ministry, anzahl = 1, zufall = Math.random
   zustand.lauf.spenden -= kosten;
   l.stufe += n;
   const boni = boniBis(l.stufe) - boniVorher;
-  const segen = boni * REGELN.segenProBonus;
+  const segen = boni * (REGELN.segenProBonus + bonusSegenPlus(zustand)); // ab 0.35.0: + Gabe des Männerchors
   zustand.dauerhaft.segen += segen;
   zustand.dauerhaft.zaehler.boni += boni; // für den Erfolg „Boni eingesammelt“
   let karten = 0;
-  for (let i = 0; i < boni; i++) if (zufall() < REGELN.bonusKarteChance) karten++;
+  const chance = bonusKartenChance(zustand, REGELN.bonusKarteChance); // ab 0.35.0: Prüfung/Gabe (Krabbelgruppe)
+  for (let i = 0; i < boni; i++) if (zufall() < chance) karten++;
   if (karten > 0) kartenGeben(zustand, Array.from({ length: karten }, () => ({ art: 'ministry', id: ministry.id })));
   return { gekauft: n, boni, segen, karten };
 }
@@ -381,26 +393,98 @@ export function prestigeSegen(zustand) {
   return REGELN.prestigeSegenGrund + (zustand.dauerhaft.prestige + 1) * REGELN.prestigeSegenProPrestige;
 }
 
-// Neuer Lauf: Spenden, Stufen und AUTO auf 0, Ministries neu gezogen und gemischt.
-// Bleiben: Segen, Karten-Level, gesammelte Karten, Mitarbeiter, Prestige-Zähler. ministries = ganze Sammlung.
-// Ab 0.8.0 gibt es dazu Karten (REGELN.prestigeKarten), zufällig verteilt.
-// wunsch (ab 0.32.0, Josua): [{ id, platz? }] – Ministries, die sicher dabei sind (nur so viele, wie Josua erlaubt).
-export function prestige(zustand, ministries, zufall = Math.random, wunsch = null) {
+// Neuer Lauf: Spenden, Stufen und AUTO auf 0. Bleiben: Segen, Karten-Level, gesammelte Karten, Mitarbeiter, Prestige-Zähler.
+// ministries = ganze Sammlung. Ab 0.8.0 gibt es dazu Karten (REGELN.prestigeKarten), zufällig verteilt.
+// Ab 0.35.0 (Wunsch Lukas): Der neue Lauf zieht seine Prüfungen und startet mit dem Vorschlag „Empfohlen“; die Seite
+// „Neuer Durchlauf“ ist offen (lauf.auswahl.offen), bis man die eigene Auswahl bestätigt (auswahlBestaetigen).
+// Der alte Parameter wunsch (Josua bis 0.34.0) wird nicht mehr gebraucht.
+export function prestige(zustand, ministries, zufall = Math.random) {
   if (!kannPrestige(zustand)) return null;
   const segen = prestigeSegen(zustand);
   const chanceFaktor = prestigeChanceFaktor(zustand.dauerhaft.prestige); // ab 0.23.0, vor dem Hochzählen
+  const extraKarten = prestigeKartenPlus(zustand); // ab 0.35.0: Gabe der Jungschar im zu Ende gehenden Durchlauf
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
   // ab 0.17.0 mit kleiner Chance auf seltene und sehr seltene Karten (wie in den Truhen)
-  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten, REGELN.prestigeSelteneChance * chanceFaktor, zufall, REGELN.prestigeSehrSelteneChance * chanceFaktor, REGELN.prestigeUltraSelteneChance * chanceFaktor));
-  // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten)
+  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten + extraKarten, REGELN.prestigeSelteneChance * chanceFaktor, zufall, REGELN.prestigeSehrSelteneChance * chanceFaktor, REGELN.prestigeUltraSelteneChance * chanceFaktor));
+  // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten; nach den Prestige-Karten, damit neue schon zählen)
   const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
+  const topfIds = topf.map((m) => m.id);
   const anzahl = anzahlPlaetze(topf);
-  zustand.lauf = neuerLauf(topf, plaetzeZiehen(topf, anzahl, zufall, josuaWunsch(zustand, wunsch, topf, anzahl)));
+  const pruefungen = pruefungenZiehen(topfIds, pruefungenAnzahl(zustand.dauerhaft.prestige), zufall);
+  const ids = empfohleneAuswahl(topfIds, anzahl, pruefungen, (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)));
+  zustand.lauf = neuerLauf(topf, ids);
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
   // ab 0.19.0: Kosten pro Platz nach der Kartenstärke (nach den Prestige-Karten, damit sie schon zählen)
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
   // ab 0.23.0: AUTO-Schwierigkeit pro Platz zufällig, aber ausgewogen (Platz 1 leicht)
   zustand.lauf.autoSchwierigkeit = autoSchwierigkeitZiehen(zustand.lauf.plaetze.length, zufall);
-  return { segen, nummer: zustand.dauerhaft.prestige, karten };
+  zustand.lauf.pruefungen = pruefungen;
+  zustand.lauf.auswahl = { offen: true, gewuerfelt: 0, gestrichen: 0 };
+  return { segen, nummer: zustand.dauerhaft.prestige, karten, pruefungen };
+}
+
+// ---------- Neuer Durchlauf: Ministries wählen (ab 0.35.0, Wunsch Lukas) ----------
+// Ministries, die man auf der Seite „Neuer Durchlauf“ wählen kann (Start-Ministries + freigeschaltete Karten)
+export function waehlbareMinistries(zustand, ministries) {
+  return verfuegbareMinistries(ministries, zustand.dauerhaft);
+}
+
+export function auswahlOffen(zustand) {
+  return zustand.lauf?.auswahl?.offen === true;
+}
+
+// Vorschlag „Empfohlen“ für die gerade offene Seite (gleiche Regel wie beim Prestige)
+export function auswahlEmpfehlung(zustand, ministries) {
+  const topf = waehlbareMinistries(zustand, ministries);
+  return empfohleneAuswahl(topf.map((m) => m.id), anzahlPlaetze(topf), pruefungenPruefen(zustand.lauf.pruefungen),
+    (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)));
+}
+
+// Auswahl bestätigen: ids = Platz 1, 2, … (genau so viele wie Plätze, alle wählbar, keine doppelten).
+// Setzt Plätze, Kosten pro Platz und schließt die Seite. Was schon im Lauf ist (Spenden, Quests, Prüfungen, AUTO-Schwierigkeit
+// je Platz), bleibt; steht auf einem Platz dasselbe Ministry wie vorher, bleibt auch sein Fortschritt. true = übernommen.
+export function auswahlBestaetigen(zustand, ministries, ids) {
+  const lauf = zustand.lauf;
+  if (!auswahlOffen(zustand)) return false;
+  const topf = waehlbareMinistries(zustand, ministries);
+  const gueltig = auswahlPruefen(ids, topf.map((m) => m.id), anzahlPlaetze(topf));
+  if (!gueltig) return false;
+  const alt = lauf.ministries || {};
+  const altPlaetze = lauf.plaetze || [];
+  lauf.plaetze = gueltig;
+  lauf.ministries = {};
+  gueltig.forEach((id, i) => {
+    lauf.ministries[id] = altPlaetze[i] === id && alt[id] ? alt[id] : { stufe: i === 0 ? 1 : 0, fortschritt: 0, automatisch: false };
+  });
+  ergaenzen(lauf, zustand.dauerhaft, ministries);
+  lauf.kosten = kostenFaktoren(zustand, ministries);
+  lauf.auswahl = { ...lauf.auswahl, offen: false };
+  return true;
+}
+
+// Josua (ab 0.35.0): eine Prüfung auf der offenen Seite neu würfeln (eine andere, die noch nicht dabei ist).
+// Rückgabe: id der neuen Prüfung oder null (nicht erlaubt, nichts mehr frei).
+export function pruefungNeuWuerfeln(zustand, ministries, i, zufall = Math.random) {
+  if (!auswahlOffen(zustand) || josuaRest(zustand).neuWuerfeln <= 0) return null;
+  const liste = pruefungenPruefen(zustand.lauf.pruefungen);
+  if (!Number.isInteger(i) || !liste[i]) return null;
+  const topfIds = waehlbareMinistries(zustand, ministries).map((m) => m.id);
+  const neu = pruefungenZiehen(topfIds, 1, zufall, liste)[0];
+  if (!neu) return null;
+  liste[i] = neu;
+  zustand.lauf.pruefungen = liste;
+  zustand.lauf.auswahl.gewuerfelt = (zustand.lauf.auswahl.gewuerfelt || 0) + 1;
+  return neu;
+}
+
+// Josua ab Karten-Level 5: eine Prüfung streichen. true = gestrichen.
+export function pruefungStreichen(zustand, i) {
+  if (!auswahlOffen(zustand) || josuaRest(zustand).streichen <= 0) return false;
+  const liste = pruefungenPruefen(zustand.lauf.pruefungen);
+  if (!Number.isInteger(i) || !liste[i]) return false;
+  liste.splice(i, 1);
+  zustand.lauf.pruefungen = liste;
+  zustand.lauf.auswahl.gestrichen = (zustand.lauf.auswahl.gestrichen || 0) + 1;
+  return true;
 }

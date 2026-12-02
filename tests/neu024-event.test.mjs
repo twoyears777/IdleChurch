@@ -89,6 +89,7 @@ test('Josef verstärkt Maria (+0,1, +0,05 je Level), nur mit Maria', () => {
 test('Offline nur 50 %, Hirte ×1,1 (+0,1 je Level, höchstens 100 %)', () => {
   const z = neu();
   assert.equal(REGELN.offlineAnteil, 0.5);
+  z.lauf.plaetze = z.lauf.plaetze.filter((id) => id !== 'bibel'); // ab 0.35.0: ohne Gabe der Bibelstunde (Offline ×1,5)
   assert.equal(offlineAnteil(z), 0.5);
   z.dauerhaft.mitarbeiter.hirte = { level: 1, anzahl: 0 };
   assert.equal(offlineAnteil(z), 0.55);
@@ -98,7 +99,7 @@ test('Offline nur 50 %, Hirte ×1,1 (+0,1 je Level, höchstens 100 %)', () => {
   const b = neu(); b.lauf.ministries.bibel.automatisch = true;
   zeitVergeht(a, aktiveMinistries(a), 3600);
   const r = nachholen(b, aktiveMinistries(b), 1, 1 + 3600e3);
-  assert.ok(Math.abs(r.verdient - a.lauf.spenden * 0.5) < 1e-6);
+  assert.ok(Math.abs(r.verdient - a.lauf.spenden * offlineAnteil(b)) < 1e-6); // ab 0.35.0: Anteil mit Gabe der Bibelstunde
 });
 
 test('Gabriel bringt Segen nach Zeit wie David (stärker)', () => {

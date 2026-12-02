@@ -6,6 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 import { paulusBauFaktor } from './paulus.js';
+import { kostenWirkung } from './pruefungen.js'; // ab 0.35.0: Prüfung „Teurer bauen“, Gabe des Kirchenchors
 
 // Ab 0.16.0: Ministries, die bei einem Prestige gezogen werden können – alle ohne `start: false`
 // und die, deren Karte man schon hat (dauerhaft.karten[id].frei).
@@ -26,35 +27,6 @@ export function ziehen(ministries, anzahl, zufall = Math.random, ohne = []) {
     [topf[i], topf[j]] = [topf[j], topf[i]];
   }
   return topf.slice(0, Math.max(0, anzahl));
-}
-
-// Ab 0.32.0 (Josua, Wunsch Lukas): wie ziehen, aber die gewünschten Ministries sind sicher dabei.
-// wunsch = [{ id, platz? }] (schon geprüft mit josua.js → josuaWunsch; hier nur noch Schutz gegen Ungültiges):
-// mit platz steht das Ministry genau dort, ohne platz auf einem zufälligen freien Platz; der Rest zufällig, keine Doppelten.
-// Ohne Wunsch genau wie ziehen (gleiche Zufallsfolge).
-export function plaetzeZiehen(ministries, anzahl, zufall = Math.random, wunsch = []) {
-  const ids = ministries.map((m) => m.id);
-  const gueltig = [];
-  for (const w of Array.isArray(wunsch) ? wunsch : []) {
-    if (gueltig.length >= anzahl) break;
-    if (w && ids.includes(w.id) && !gueltig.some((g) => g.id === w.id)) gueltig.push(w);
-  }
-  if (!gueltig.length) return ziehen(ministries, anzahl, zufall);
-  const ergebnis = new Array(Math.max(0, anzahl)).fill(null);
-  const ohnePlatz = [];
-  for (const w of gueltig) {
-    const p = Number(w.platz);
-    if (Number.isInteger(p) && p >= 1 && p <= anzahl && !ergebnis[p - 1]) ergebnis[p - 1] = w.id;
-    else ohnePlatz.push(w.id);
-  }
-  const rest = ziehen(ministries, anzahl - gueltig.length, zufall, gueltig.map((w) => w.id));
-  const fuellen = [...ohnePlatz, ...rest];
-  for (let i = fuellen.length - 1; i > 0; i--) { // gemischt, damit Wünsche ohne Platz zufällig liegen
-    const j = Math.floor(zufall() * (i + 1));
-    [fuellen[i], fuellen[j]] = [fuellen[j], fuellen[i]];
-  }
-  for (let i = 0; i < ergebnis.length; i++) if (!ergebnis[i]) ergebnis[i] = fuellen.shift() ?? null;
-  return ergebnis.filter(Boolean);
 }
 
 // AUTO-Schwierigkeit pro Platz (ab 0.23.0, Wunsch Lukas): Platz 1 immer leicht, die übrigen Plätze
@@ -102,11 +74,13 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   // ab 0.33.0 (Wunsch Lukas): im allerersten Durchlauf (noch kein Prestige) ist alles günstiger, damit das erste Prestige
   // nach wenigen Stunden kommt. Nur im normalen Spiel (nicht im Event-Lauf mit eigener Ministry-Liste).
   const erst = ministries === MINISTRIES ? ersterLaufFaktor(zustand) : 1;
-  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst;
+  // ab 0.35.0: Prüfungen/Gaben auf Bauen und Stufen (wirkt ab dem Bau des Kirchenchors, daher bei jedem Aufruf neu)
+  const pg = ministries === MINISTRIES ? kostenWirkung(zustand) : 1;
+  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst + '#' + pg;
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? aufPlatz(m, i + 1, (kosten[i] > 0 ? kosten[i] : 1) * erst, bau) : null;
+    return m ? aufPlatz(m, i + 1, (kosten[i] > 0 ? kosten[i] : 1) * erst * pg, bau) : null;
   }).filter(Boolean);
   merker = { schluessel, quelle: ministries, liste };
   return liste;

@@ -8,13 +8,25 @@
 // dauerhaft.karrenOrt = Zufallszahl 0–1 für die Stelle am Weg (die Ansicht wählt daraus einen Wegabschnitt).
 // Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
+import { karrenWirkung, karrenSegenPlus } from './pruefungen.js'; // ab 0.35.0
+
+// Abstand in Sekunden (ab 0.35.0: Prüfung „Karren seltener“, Gabe des Seniorennachmittags)
+export function karrenAbstand(zustand) {
+  return REGELN.karrenAbstandSek * karrenWirkung(zustand);
+}
+
+// Segen je Karren (ab 0.35.0: + Gabe des Seniorennachmittags)
+export function karrenSegen(zustand) {
+  return REGELN.karrenSegen + karrenSegenPlus(zustand);
+}
 
 // Sekunden bis der Karren da ist (0 = steht da). Steht die Uhr des Geräts zurück, wartet man höchstens einmal den Abstand.
 export function karrenRest(zustand, jetzt) {
   const zuletzt = zustand.dauerhaft.karrenZuletzt || 0;
   if (!zuletzt) return 0;
-  const rest = REGELN.karrenAbstandSek - (jetzt - zuletzt) / 1000;
-  return Math.min(Math.max(rest, 0), REGELN.karrenAbstandSek);
+  const abstand = karrenAbstand(zustand);
+  const rest = abstand - (jetzt - zuletzt) / 1000;
+  return Math.min(Math.max(rest, 0), abstand);
 }
 
 export function karrenDa(zustand, jetzt) {
@@ -24,8 +36,9 @@ export function karrenDa(zustand, jetzt) {
 // Einsammeln. Rückgabe: Anzahl Segen (0, wenn noch keiner da ist). Würfelt die nächste Stelle aus.
 export function karrenEinsammeln(zustand, jetzt, zufall = Math.random) {
   if (!karrenDa(zustand, jetzt)) return 0;
-  zustand.dauerhaft.segen += REGELN.karrenSegen;
+  const segen = karrenSegen(zustand);
+  zustand.dauerhaft.segen += segen;
   zustand.dauerhaft.karrenZuletzt = jetzt;
   zustand.dauerhaft.karrenOrt = zufall();
-  return REGELN.karrenSegen;
+  return segen;
 }

@@ -1,4 +1,5 @@
 // Tests für 0.19.0 (Lukas, 29.11.2026): Quest mit Quest-Truhe über der Leiste.
+import { questKartenPlus } from '../js/logik/pruefungen.js'; // ab 0.35.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGELN } from '../js/inhalte/regeln.js';
@@ -70,7 +71,7 @@ test('Quest-Truhe: nur wenn geschafft; gibt Karten, Segen, Spenden; an ihre Stel
   questZaehlen(z, 'stufen', 50);
   const segen = z.dauerhaft.segen, spenden = z.lauf.spenden;
   const r = questTruheOeffnen(z, 0, () => 0.5);
-  assert.equal(kartenSumme(r.karten), QUEST_TRUHE.karten);
+  assert.equal(kartenSumme(r.karten), QUEST_TRUHE.karten + questKartenPlus(z)); // ab 0.35.0: + Gabe der Kinderkirche, falls sie auf Platz 1 liegt
   assert.ok(r.segen >= QUEST_TRUHE.segenMin && r.segen <= QUEST_TRUHE.segenMax);
   assert.equal(z.dauerhaft.segen, segen + r.segen);
   assert.ok(r.spenden > 0 && z.lauf.spenden > spenden);

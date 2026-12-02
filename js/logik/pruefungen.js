@@ -1,0 +1,168 @@
+// LOGIK: Prüfungen (Mali) und Gaben (einzigartige Boni der Ministries) – ab 0.35.0, Wunsch Lukas 02.12.2026.
+// Nach jedem Prestige wählt man die Ministries selbst (Seite „Neuer Durchlauf“). Der Durchlauf hat Prüfungen
+// (lauf.pruefungen = [id]), jedes gebaute Ministry wirkt mit seiner Gabe. Werte in js/inhalte/pruefungen.js.
+// Hier nur Rechnen: die Faktoren, die spiel.js, quests.js, karren.js, pfarrer.js, tempo.js und zeitsegen.js anwenden.
+// Im Event-Lauf gibt es weder Prüfungen noch Gaben (andere Ministry-ids, kein lauf.pruefungen).
+// Kein HTML, keine Texte, keine Farben. Importiert nur Inhalte (keine Kreis-Importe mit spiel.js).
+import { PRUEFUNGEN, PRUEFUNGEN_ANZAHL, GABEN } from '../inhalte/pruefungen.js';
+
+export function pruefungFuer(id) {
+  return PRUEFUNGEN.find((p) => p.id === id) || null;
+}
+
+export function gabeFuer(ministryId) {
+  return Object.hasOwn(GABEN, ministryId) ? GABEN[ministryId] : null;
+}
+
+// Stärke einer Gabe auf einem Karten-Level: start + proLevel × (Level − 1), begrenzt auf grenze
+// (steigend: höchstens grenze, fallend: mindestens grenze). Auf 3 Stellen gerundet.
+export function gabeStaerke(gabe, level) {
+  if (!gabe) return 0;
+  const lv = Math.max(1, Math.floor(Number(level) || 1));
+  let s = gabe.start + (gabe.proLevel || 0) * (lv - 1);
+  if (Number.isFinite(gabe.grenze)) s = gabe.proLevel < 0 ? Math.max(s, gabe.grenze) : Math.min(s, gabe.grenze);
+  return Math.round(s * 1000) / 1000;
+}
+
+// Wie viele Prüfungen der Durchlauf nach dem Prestige Nr. n hat
+export function pruefungenAnzahl(prestigeNr) {
+  let anzahl = 0;
+  for (const s of PRUEFUNGEN_ANZAHL) if ((prestigeNr || 0) >= s.abPrestige) anzahl = s.anzahl;
+  return anzahl;
+}
+
+// Prüfungen, die gezogen werden dürfen: Gegen-Ministry ist wählbar (topfIds), nicht schon dabei (ohne)
+export function moeglichePruefungen(topfIds, ohne = []) {
+  const topf = new Set(topfIds || []);
+  return PRUEFUNGEN.filter((p) => topf.has(p.gegen) && !ohne.includes(p.id));
+}
+
+// anzahl verschiedene Prüfungen zufällig ziehen (gemischt). Gibt es weniger mögliche, eben weniger.
+export function pruefungenZiehen(topfIds, anzahl, zufall = Math.random, ohne = []) {
+  const liste = moeglichePruefungen(topfIds, ohne).map((p) => p.id);
+  for (let i = liste.length - 1; i > 0; i--) {
+    const j = Math.floor(zufall() * (i + 1));
+    [liste[i], liste[j]] = [liste[j], liste[i]];
+  }
+  return liste.slice(0, Math.max(0, anzahl));
+}
+
+// Gültige Prüfungs-Liste aus dem Spielstand (unbekannte/doppelte ids fallen weg; alte Spielstände = [])
+export function pruefungenPruefen(liste) {
+  if (!Array.isArray(liste)) return [];
+  const ids = [];
+  for (const id of liste) if (typeof id === 'string' && pruefungFuer(id) && !ids.includes(id)) ids.push(id);
+  return ids;
+}
+
+export function aktivePruefungen(zustand) {
+  return pruefungenPruefen(zustand?.lauf?.pruefungen).map(pruefungFuer);
+}
+
+// Gaben, die gerade wirken: Ministry steht auf einem Platz und ist gebaut. [{ id, gabe, staerke }]
+export function aktiveGaben(zustand) {
+  const lauf = zustand?.lauf;
+  const liste = [];
+  for (const id of lauf?.plaetze || []) {
+    const gabe = gabeFuer(id);
+    if (!gabe || !((lauf.ministries?.[id]?.stufe || 0) > 0)) continue;
+    liste.push({ id, gabe, staerke: gabeStaerke(gabe, zustand.dauerhaft?.karten?.[id]?.level) });
+  }
+  return liste;
+}
+
+// Ist die Gabe dieses Ministrys gerade aktiv?
+export function gabeAktiv(zustand, ministryId) {
+  return aktiveGaben(zustand).some((g) => g.id === ministryId);
+}
+
+// Produkt aller Prüfungen einer Art (Faktor) und aller Gaben einer Art (Stärke)
+function produkt(zustand, pruefungArt, gabeArt) {
+  let f = 1;
+  if (pruefungArt) for (const p of aktivePruefungen(zustand)) if (p.art === pruefungArt && p.faktor > 0) f *= p.faktor;
+  if (gabeArt) for (const g of aktiveGaben(zustand)) if (g.gabe.art === gabeArt && g.staerke > 0) f *= g.staerke;
+  return f;
+}
+
+function summe(zustand, gabeArt) {
+  let s = 0;
+  for (const g of aktiveGaben(zustand)) if (g.gabe.art === gabeArt) s += g.staerke;
+  return s;
+}
+
+// ---------- Faktoren für die anderen Logik-Dateien (1 = nichts ändert sich) ----------
+export const spendenWirkung = (z) => produkt(z, 'spenden', 'spenden');
+// Geschwindigkeit: Gaben schneller, Prüfung „dauer“ teilt (Dauer ×1,5 = Geschwindigkeit ÷1,5)
+export function geschwindigkeitWirkung(z) {
+  let f = produkt(z, null, 'geschwindigkeit');
+  for (const p of aktivePruefungen(z)) if (p.art === 'dauer' && p.faktor > 0) f /= p.faktor;
+  return f;
+}
+export const offlineWirkung = (z) => produkt(z, 'offline', 'offline');
+export const abklingWirkung = (z) => produkt(z, 'abklingen', 'abklingen');
+export const kostenWirkung = (z) => produkt(z, 'kosten', 'kosten');
+export const autoWirkung = (z) => produkt(z, 'auto', 'auto');
+export const karrenWirkung = (z) => produkt(z, 'karren', 'karren');
+export const pfarrerWirkung = (z) => produkt(z, 'pfarrer', 'pfarrer');
+export const tempoDauerWirkung = (z) => produkt(z, null, 'tempo');
+
+// Zusätzlicher Segen je Bibel-Karren (Gabe Seniorennachmittag)
+export function karrenSegenPlus(z) {
+  let s = 0;
+  for (const g of aktiveGaben(z)) if (g.gabe.art === 'karren') s += g.gabe.karrenSegen || 0;
+  return s;
+}
+
+// Chance auf eine Karte je Bonus: Grundchance × Prüfungen + Gaben (Prozentpunkte), zwischen 0 und 1
+export function bonusKartenChance(z, grund) {
+  return Math.min(1, Math.max(0, grund * produkt(z, 'bonusKarten', null) + summe(z, 'bonusKarten')));
+}
+
+export const prestigeKartenPlus = (z) => Math.floor(summe(z, 'prestigeKarten'));
+export const bonusSegenPlus = (z) => Math.floor(summe(z, 'bonusSegen'));
+export const questKartenPlus = (z) => Math.floor(summe(z, 'quests'));
+
+// Quests gleichzeitig: Prüfung „quests“ senkt auf ihre Anzahl, die Gabe (Kinderkirche) gibt +1, nie mehr als normal
+export function questAnzahl(z, normal) {
+  let n = normal;
+  for (const p of aktivePruefungen(z)) if (p.art === 'quests' && p.anzahl >= 1) n = Math.min(n, p.anzahl);
+  if (aktiveGaben(z).some((g) => g.gabe.art === 'quests')) n += 1;
+  return Math.max(1, Math.min(normal, n));
+}
+
+// ---------- Auswahl nach dem Prestige ----------
+// Gültige Auswahl: genau anzahl verschiedene ids aus dem Topf (wählbare Ministries), sonst null.
+export function auswahlPruefen(ids, topfIds, anzahl) {
+  if (!Array.isArray(ids) || ids.length !== anzahl) return null;
+  const topf = new Set(topfIds || []);
+  const gesehen = new Set();
+  for (const id of ids) {
+    if (typeof id !== 'string' || !topf.has(id) || gesehen.has(id)) return null;
+    gesehen.add(id);
+  }
+  return [...ids];
+}
+
+// Vorschlag „Empfohlen“: zuerst die Gegen-Ministries der Prüfungen (auf die ersten Plätze, damit ihre Gabe früh wirkt),
+// dann die stärksten übrigen Karten. Die übrigen stehen schwächste zuerst, die stärkste ganz oben (größter Platz-Bonus).
+// staerke(id) = Kartenstärke (spiel.js → kartenStaerke), topfIds in Sammlungs-Reihenfolge.
+export function empfohleneAuswahl(topfIds, anzahl, pruefungIds, staerke = () => 1) {
+  const topf = [...(topfIds || [])];
+  const gegen = [];
+  for (const id of pruefungIds || []) {
+    const p = pruefungFuer(id);
+    if (p && topf.includes(p.gegen) && !gegen.includes(p.gegen) && gegen.length < anzahl) gegen.push(p.gegen);
+  }
+  const rest = topf.filter((id) => !gegen.includes(id))
+    .map((id, i) => ({ id, s: Number(staerke(id)) || 0, i }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, Math.max(0, anzahl - gegen.length))
+    .sort((a, b) => a.s - b.s || a.i - b.i)
+    .map((e) => e.id);
+  return [...gegen, ...rest];
+}
+
+// Welche Prüfungen gleicht ein Ministry aus? (für Hinweise auf der Auswahlseite)
+export function gleichtAus(ministryId, pruefungIds) {
+  return (pruefungIds || []).filter((id) => pruefungFuer(id)?.gegen === ministryId);
+}

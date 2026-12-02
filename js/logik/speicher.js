@@ -13,6 +13,7 @@ import { kartenshopErgaenzen } from './kartenshop.js';
 import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
 import { voegelPruefen, voegelVereinigen } from './voegel.js'; // Vogel-Update (ab 0.33.0)
 import { TRUHEN } from '../inhalte/truhen.js';
+import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
 import { EVENTS } from '../inhalte/events/index.js';
 
 const SCHLUESSEL = {
@@ -163,6 +164,10 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
   tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot
   dauerhaft.voegel = voegelPruefen(dauerhaft.voegel); // entdeckte Vogelarten (ab 0.33.0); alte Spielstände ohne = noch keine
+  // ab 0.35.0: Prüfungen des Durchlaufs und Zustand der Seite „Neuer Durchlauf“; alte Spielstände = keine Prüfungen, Seite zu
+  lauf.pruefungen = pruefungenPruefen(lauf.pruefungen);
+  { const a = istObjekt(lauf.auswahl) ? lauf.auswahl : {};
+    lauf.auswahl = { offen: a.offen === true, gewuerfelt: Math.floor(zahl(a.gewuerfelt)), gestrichen: Math.floor(zahl(a.gestrichen)) }; }
   lauf.version = VERSION;
   dauerhaft.version = VERSION;
 }
