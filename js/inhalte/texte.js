@@ -384,7 +384,7 @@ export const TEXTE = {
     salomoWirkung: 'Spenden aller Ministries',
     salomoErklaerung: 'Jede neue Karte in der Sammlung erhöht den Bonus, auch offline',
     // Ruth (ab 0.32.0, Vorschlag Claude): sammelt mit, was man von Hand einsammelt
-    ruthBringer: 'Ähren sammeln',
+    ruthBringer: 'sammelt Spenden',
     ruthFaktor: 'Von Hand eingesammelt',
     ruthFaktorWert: (x) => `×${x} dazu`,
     ruthAbklingzeit: 'Abklingzeit',

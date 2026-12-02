@@ -562,7 +562,13 @@ export function moseBlase(ansichten) {
   e.style.setProperty('--blase-ms', MOSE_DORF.blase.sichtbarMs + 'ms');
   b.platz.appendChild(e);
   b.platz.classList.add('vorn');
-  imBildschirm(e);
+  // ganz im Bildschirm und links von den festen Knöpfen am rechten Rand (Pass, Event): seitlich verschieben
+  const B = MOSE_DORF.blase;
+  const breite = document.documentElement.clientWidth || globalThis.innerWidth || 0;
+  const r = b.platz.getBoundingClientRect();
+  const mitte = r.left + r.width / 2;
+  const links = Math.max(B.randLinks, Math.min(mitte - B.breite / 2, breite - B.randRechts - B.breite));
+  e.style.translate = `${Math.round(links - (mitte - B.breite / 2))}px 0px`;
   setTimeout(() => { e.remove(); b.platz.classList.remove('vorn'); }, MOSE_DORF.blase.sichtbarMs);
 }
 

@@ -29,8 +29,10 @@ export const DORFRAND = {
   figuren: [
     { id: 'salomo', seite: 'rechts', rand: 108, fuss: 184 }, // vor dem Pavillon (Weisheit)
     { id: 'josua', seite: 'links', rand: 92, fuss: 178 },    // auf dem Steg am Teich (Jordan)
-    { id: 'ruth', seite: 'links', rand: 148, fuss: 290 },    // vor dem Getreidefeld
-    { id: 'mose', seite: 'rechts', rand: 150, fuss: 318 },   // ab 0.32.0: rechts vom Weg vor Heuballen/Zaun, neben dem Dornbusch
+    { id: 'ruth', seite: 'links', rand: 140, fuss: 290 },    // vor dem Getreidefeld (rechts daneben Mose am Dornbusch)
+    // ab 0.32.0: Mose mit Dornbusch (MOSE_DORF) direkt unter dem Streifen rechts vom Weg (im Streifen ist kein Platz mehr frei;
+    // unter dem Zaun, über dem Baum rechts, gegenüber dem obersten Ministry)
+    { id: 'mose', seite: 'rechts', rand: 80, fuss: 450 },
   ],
 };
 
@@ -39,11 +41,11 @@ export const DORFRAND = {
 //  busch: Bild assets/deko/dornbusch.webp (Busch ohne Flammen), dx = Mitte, unten = Unterkante, breite in px;
 //         anim = Flammen wie die Deko-Bewegung (design/deko.js → anim; Art 'feuer', Stelle als Anteil des Bilds)
 //  manna: Bild assets/deko/manna.webp, liegt 4–12 Uhr da (Tippfläche ≥ --tipp-min)
-//  blase: Sprechblase beim Einsammeln (Vers, lang: mehrzeilig) – Breite, Sichtzeit
+//  blase: Sprechblase nach dem Einsammeln (Vers, lang: mehrzeilig) – Breite, Sichtzeit, Mindestabstand zum Rand (px)
 export const MOSE_DORF = {
-  busch: { dx: -46, unten: -6, breite: 50, anim: { art: 'feuer', x: 0.5, y: 0.42 } },
-  manna: { dx: 34, unten: 4, breite: 34 },
-  blase: { breite: 200, sichtbarMs: 6500 },
+  busch: { dx: -54, unten: -8, breite: 52, anim: { art: 'feuer', x: 0.5, y: 0.42 } },
+  manna: { dx: 36, unten: 6, breite: 36 },
+  blase: { breite: 190, sichtbarMs: 6500, randLinks: 8, randRechts: 64 }, // randRechts: rechts liegen feste Knöpfe (Pass, Event)
 };
 
 // Zäune, Hecken, Mauern zwischen den Ministries (gleiches Format wie design/deko.js, „oben“ gilt für die Welt ohne

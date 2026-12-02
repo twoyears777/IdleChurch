@@ -153,7 +153,7 @@ const aktionen = {
   mannaEinsammeln() {
     const r = mannaEinsammeln(zustand, Date.now());
     if (!r) return;
-    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.manna, truhe: null, karten: r.karten, spenden: r.spenden, segen: r.segen });
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.manna, truhe: null, manna: true, karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
     moseBlaseWartet = true;
     kartenAktualisieren(zustand); anzeigen(); sichern();

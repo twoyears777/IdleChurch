@@ -1381,7 +1381,8 @@ function belohnungHtml(daten, zustand) {
     <div class="karte-kopf"><h2 class="karte-titel">${esc(daten.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${daten.truhe ? `<div class="truhe-offen">${truheBild(daten.truhe)}</div>` : ''}
-    <div class="karte-unter belohnung-zahl">${esc(T.karten(kartenSumme(daten.karten)))}</div>
+    ${daten.manna ? `<div class="truhe-offen manna-offen">${bild(ASSETS.deko('manna.webp'), '')}</div>` : ''}
+    ${daten.karten.length || !(daten.segen > 0 || daten.spenden > 0) ? `<div class="karte-unter belohnung-zahl">${esc(T.karten(kartenSumme(daten.karten)))}</div>` : ''}
     <div class="raster belohnung-raster">${karten}</div>
     ${segen}
     ${spenden}
