@@ -38,6 +38,7 @@ import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf, josuaLevel, JOSUA } from
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { minutenSeit, NAME_MAX } from '../logik/konto.js';
+import { profilZustand } from '../logik/spielerprofil.js';
 import { aktiverPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest } from '../logik/pass.js';
 import { ansichtLaden, ansichtSpeichern, sortierungWaehlen, kategorieUmschalten, kartenSortieren, SORTIERUNGEN, FILTER, filterUmschalten, charakterAufFeld } from '../logik/sammlung.js';
 
@@ -131,6 +132,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (ps && !ps.disabled) return aktionen.passAbholen(Number(ps.dataset.passStufe), ps);
     if (e.target.closest('[data-pass-balken]')) { passBlaseOffen = !passBlaseOffen; return letzterZustand && kartenAktualisieren(letzterZustand); }
     if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
+    const pf = e.target.closest('[data-profil]'); // Profil-Karte (ab 0.34.0): Spieler in der Rangliste antippen
+    if (pf) return weiterOeffnen(aktionen.profilOeffnen, pf.dataset.profil, pf.classList.contains('ich'));
     const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
     if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
@@ -324,10 +327,10 @@ function ranglisteHtml(daten) {
       <ol class="rangliste-liste">${daten.liste.map((e, i) => {
         const luecke = i > 0 && e.ich && e.platz > vorher + 1 ? ' luecke' : ''; // eigener Platz weiter unten
         vorher = e.platz;
-        return `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}${luecke}">
+        return `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}${luecke}" data-profil="${esc(e.spitzname)}">
           <span class="rang-platz">${esc(T.platz(e.platz))}</span>
           <div class="z-text"><b>${esc(e.ich ? T.du(e.spitzname) : e.spitzname)}</b></div>
-          <span class="sz-wert">${SYMBOLE.prestige} ${zahl(e.prestige)}</span></li>`;
+          <span class="sz-wert">${SYMBOLE.prestige} ${zahl(e.prestige)}</span><span class="rang-weiter" aria-hidden="true">${SYMBOLE.weiter}</span></li>`;
       }).join('')}</ol>`;
   }
   const ohneName = daten.hatName ? '' : `<div class="zeile rang-ohne-name"><div class="z-text"><b>${esc(T.ohneName)}</b></div></div>
@@ -337,6 +340,38 @@ function ranglisteHtml(daten) {
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.rangliste} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${ohneName}
+    ${inhalt}`;
+}
+
+// Profil-Karte (ab 0.34.0, Wunsch Lukas): Spieler in der Rangliste antippen (auch sich selbst). Kompakt:
+// Platz, drei Statistiken, die besten Karten klein und nicht antippbar. Aufbereitung in js/logik/spielerprofil.js.
+// daten = { name, ich, status: 'laedt' | 'fehler' | 'fertig', profil } – main.js ändert daten und ruft kartenAktualisieren.
+export function profilOeffnen(ebene, zustand, aktionen, daten) {
+  fenster(ebene, 'profil', daten, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function profilHtml(daten) {
+  const T = TEXTE.profil;
+  const p = daten.profil;
+  let inhalt;
+  if (daten.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(T.laedt)}</p>`;
+  else if (daten.status === 'fehler' || !p) inhalt = `<p class="rangliste-hinweis">${esc(T.fehler)}</p>`;
+  else {
+    const fremd = profilZustand(p); // nur die gezeigten Karten des anderen Spielers, nie der eigene Stand
+    const wert = (symbol, n, name) => `<div class="profil-wert"><span class="pw-symbol">${symbol}</span><b>${zahl(n)}</b><small>${esc(name)}</small></div>`;
+    const karten = p.beste.length
+      ? `<div class="profil-karten" data-anzahl="${p.beste.length}">${p.beste.map((k) => `<div class="profil-karte">${kleineKarteHtml(fremd, k.art, k.id)}<b class="pk-level">${esc(TEXTE.sammlung.level(k.level))}</b></div>`).join('')}</div>`
+      : `<p class="rangliste-hinweis">${esc(T.keineKarten)}</p>`;
+    inhalt = `<p class="profil-platz">${esc(daten.ich ? T.platzDu(p.platz) : T.platz(p.platz))}</p>
+      <div class="profil-werte">${wert(SYMBOLE.prestige, p.prestige, T.prestige)}${wert(SYMBOLE.ministries, p.stufen, T.stufen)}${wert(SYMBOLE.charaktere, p.charaktere, T.charaktere)}</div>
+      <h3 class="profil-titel">${esc(T.besteKarten)}</h3>
+      ${karten}`;
+  }
+  return `
+    ${zurueckKnopf()}
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.rangliste} ${esc(p?.name || daten.name)}</h2>
+      <button class="schliessen" aria-label="${esc(TEXTE.rangliste.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${inhalt}`;
 }
 
@@ -1558,6 +1593,7 @@ export function kartenAktualisieren(zustand) {
           : offen.art === 'pass' ? passHtml(zustand)
           : offen.art === 'feedback' ? feedbackHtml(offen.daten)
           : offen.art === 'rangliste' ? ranglisteHtml(offen.daten)
+          : offen.art === 'profil' ? profilHtml(offen.daten)
           : offen.art === 'einstellungen' ? einstellungenHtml(offen.daten)
           : sammlungHtml(zustand);
   if (html !== offen.html) {

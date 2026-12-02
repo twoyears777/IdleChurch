@@ -10,7 +10,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
@@ -42,7 +42,8 @@ import { TRUHEN, KOLLEKTEN_KORB } from './inhalte/truhen.js';
 import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
 import { profilLaden } from './logik/profil.js';
 import { zeitenStarten, zeitAktiv, zeitenAbschliessen, meldeName } from './logik/zeiten.js';
-import { lesenKonten, prestigeZeitMelden } from './system/rangliste.js';
+import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
+import { profilAufbereiten } from './logik/spielerprofil.js';
 import { feedbackSenden } from './system/konto.js';
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
@@ -218,6 +219,14 @@ const aktionen = {
     ranglisteOeffnen(ebene, zustand, aktionen, daten);
     lesenKonten(wolke.token(), REGELN.ranglisteAnzahl)
       .then((liste) => { daten.status = 'fertig'; daten.liste = liste; })
+      .catch(() => { daten.status = 'fehler'; })
+      .finally(() => kartenAktualisieren(zustand));
+  },
+  profilOeffnen(name, ich) { // Profil-Karte (ab 0.34.0): Spieler in der Rangliste antippen
+    const daten = { name, ich: ich === true, status: 'laedt', profil: null };
+    profilOeffnen(ebene, zustand, aktionen, daten);
+    profilLesen(name)
+      .then((roh) => { daten.profil = profilAufbereiten(roh); daten.status = daten.profil ? 'fertig' : 'fehler'; })
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
   },

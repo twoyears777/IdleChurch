@@ -23,6 +23,10 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.34.0': [ // Vorschlag Claude
+        'Rangliste: Tipp einen Spieler an und sieh dir sein Profil mit den besten Karten an',
+        'Deine Spenden stehen oben jetzt viel größer, die Spenden pro Sekunde direkt daneben',
+      ],
       '0.33.0': [ // Vorschlag Claude
         'Vogel-Update: 12 Vogelarten zum Antippen und Entdecken',
         'Erfolge: viel mehr Stufen, neue Erfolge und Karten als Belohnung',
@@ -527,6 +531,19 @@ export const TEXTE = {
     name: 'Name',
     prestige: 'Prestige',
     schliessen: 'Schließen',
+  },
+
+  // Profil-Karte in der Rangliste (ab 0.34.0, Wunsch Lukas: kompakt, beste Karten, 2–3 Statistiken). Texte: Vorschlag Claude.
+  profil: {
+    laedt: 'Profil wird geladen …',
+    fehler: 'Das Profil ist gerade nicht erreichbar. Versuch es später nochmal.',
+    platz: (n) => `Platz ${n} in der Rangliste`,
+    platzDu: (n) => `Platz ${n} in der Rangliste – das bist du`,
+    prestige: 'Prestige',
+    stufen: 'Ministry-Stufen',
+    charaktere: 'Charaktere',
+    besteKarten: 'Beste Karten',
+    keineKarten: 'Noch keine Karten gesammelt.',
   },
 
   // Einstellungen (ab 0.12.0, Wunsch Lukas): nur hier wird der Spitzname eingestellt

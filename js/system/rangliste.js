@@ -39,6 +39,12 @@ export async function lesenKonten(token, anzahl) {
   return Array.isArray(liste) ? liste : [];
 }
 
+// ab 0.34.0 (Profil-Karte, Wunsch Lukas): Spielwerte eines Spielers aus der Rangliste, ohne Login lesbar.
+// → { name, prestige, platz, stufen, ministries: { id: level }, charaktere: { id: level } } oder null (Name unbekannt)
+export function profilLesen(name) {
+  return rufen('idlechurch_profil', { p_name: name });
+}
+
 // ab 0.23.0: Prestige-Zeiten fürs Balancing (Tabelle idlechurch_prestige_zeiten, nur per RPC). Fehler werden still geschluckt.
 export function prestigeZeitMelden(kennung, name, nummer, echtzeitH, aktivH, version) {
   return rufen('idlechurch_prestige_zeit_melden', {
