@@ -82,11 +82,12 @@ export const ASSETS = eventUmleiten({
   passHaken: 'assets/ui/pass-haken.webp',
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
   sprechblase: 'assets/ui/sprechblase.webp',
-  // ab 0.32.0 (Trades): große Cartoon-Sprechblase als Hintergrund des Trade-Fensters (Querformat ca. 4:3, z. B. 720 × 540,
-  // Zipfel unten Mitte, Inhalt kommt per HTML darüber). Solange das Bild aus Canva fehlt: null → das Fenster nutzt die
-  // Menü-Optik (helles Feld mit dunkler Kontur), es wird nichts angefragt (kein 404).
-  // Sobald assets/ui/trade-blase.webp da ist: hier 'assets/ui/trade-blase.webp' eintragen und npm run dateien.
+  // ab 0.32.0 (Trades): Cartoon-Sprechblase als Hintergrund des Trade-Fensters. trade-blase.webp = Körper der Blase
+  // (960 × 454, Canva) – wird in 9 Teilen aufgezogen (Ecken und Kontur bleiben bei jeder Fenstergröße unverzerrt, Schnitte in
+  // design/elemente.css → .trade-fenster.mit-bild::before). trade-zipfel.webp = Zipfel (90 × 54, gleiche Farben und Konturstärke),
+  // sitzt unter bzw. über dem Fenster und zeigt auf die Figur. null → Menü-Optik (helles Feld mit dunkler Kontur), kein 404.
   tradeBlase: 'assets/ui/trade-blase.webp',
+  tradeZipfel: 'assets/ui/trade-zipfel.webp',
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,

@@ -2644,15 +2644,35 @@ button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
 @keyframes trade-blase-auf { from { opacity: 0; transform: translateY(-90%) scale(.6); } to { opacity: 1; transform: translateY(-100%) scale(1); } }
 @keyframes trade-blase-wippen { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
 .trade-fenster {
-  position: absolute; z-index: 2; transform: translateY(-100%); margin-top: -4px; pointer-events: auto;
+  position: absolute; z-index: 2; transform: translateY(-100%); margin-top: -4px; pointer-events: auto; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 6px; padding: 12px 10px 12px; color: var(--menue-kontur, var(--rand));
   background: var(--papier); background-image: var(--papier-muster);
   border: 3px solid var(--menue-kontur); border-radius: 22px; box-shadow: 0 5px 0 var(--menue-kontur);
-  transform-origin: 50% 100%; animation: trade-fenster-auf .25s ease-out both;
-  scroll-margin: calc(var(--quest-hoehe) + 2 * var(--quest-abstand) + 12px) 0 12px; /* beim Hineinscrollen nicht unter die Quests */
+  transform-origin: var(--trade-zipfel-x, 50%) 100%; visibility: hidden;
+  scroll-margin: calc(var(--quest-hoehe) + 2 * var(--quest-abstand) + 22px) 0 30px; /* beim Hineinscrollen nicht unter die Quests */
 }
-.trade-fenster.mit-bild { background: var(--trade-blase-bild) center / 100% 100% no-repeat; border: 0; box-shadow: none; padding: 16px 18px 40px; }
+.trade-fenster.bereit { visibility: visible; animation: trade-fenster-auf .25s ease-out both; }
+.trade-fenster.unten { transform: none; margin-top: 4px; transform-origin: var(--trade-zipfel-x, 50%) 0; }
+.trade-fenster.unten.bereit { animation-name: trade-fenster-auf-unten; }
 @keyframes trade-fenster-auf { from { opacity: 0; transform: translateY(-92%) scale(.85); } to { opacity: 1; transform: translateY(-100%) scale(1); } }
+@keyframes trade-fenster-auf-unten { from { opacity: 0; transform: translateY(-8%) scale(.85); } to { opacity: 1; transform: none; } }
+/* Mit Bild: Körper der Sprechblase in 9 Teilen (Ecken 226 × 215 px des Bilds → 21 × 20 px, Kontur 32 px → 3 px; die Mitte wird
+   gefüllt), darunter bzw. darüber der Zipfel in derselben Konturstärke. So passt die Blase zu jedem Inhalt, ohne sich zu verziehen. */
+.trade-fenster.mit-bild {
+  background: none; border: 0; border-radius: 0; box-shadow: none; margin-top: 0; padding: 14px 14px 14px;
+  translate: 0 calc(-1 * var(--trade-zipfel-h));
+}
+.trade-fenster.mit-bild.unten { translate: 0 var(--trade-zipfel-h); }
+.trade-fenster.mit-bild::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; box-sizing: border-box;
+  border-style: solid; border-color: transparent; border-width: 20px 21px;
+  border-image: var(--trade-blase-bild) 215 226 214 226 fill / 20px 21px stretch;
+}
+.trade-fenster.mit-bild::after {
+  content: ''; position: absolute; z-index: -1; left: var(--trade-zipfel-x, 50%); top: calc(100% - 3px); width: 30px; height: 18px;
+  translate: -50% 0; background: var(--trade-zipfel-bild) center / 100% 100% no-repeat;
+}
+.trade-fenster.mit-bild.unten::after { top: auto; bottom: calc(100% - 3px); transform: scaleY(-1); }
 .trade-titel, .trade-kopf, .trade-mal, .trade-betrag, .trade-rest {
   font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;
 }
@@ -2670,11 +2690,11 @@ button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
   border: 2px solid var(--menue-kontur); border-radius: 14px; background: var(--weiss);
 }
 .trade-kopf { font-size: 14px; }
-.trade-karte { position: relative; width: 74px; }
+.trade-karte { position: relative; width: 74px; margin-top: 6px; } /* Platz für die ×n-Marke unter der Überschrift */
 .trade-karte .sk-zelle { gap: 0; }
 .trade-karte .sammel-karte { transform: none; cursor: default; pointer-events: none; }
 .trade-mal {
-  position: absolute; top: -8px; right: -14px; z-index: 5; padding: 0 7px; font-size: 16px; color: var(--menue-kontur);
+  position: absolute; top: -6px; right: -14px; z-index: 5; padding: 0 7px; font-size: 16px; color: var(--menue-kontur);
   background: var(--menue-preis); border: 2px solid var(--menue-kontur); border-radius: 999px; transform: rotate(8deg);
 }
 .trade-hast { font-size: 11px; font-weight: 800; color: var(--leise); }
@@ -2686,8 +2706,8 @@ button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
 .trade-knoepfe .shop-knopf { font-size: 17px; padding: 6px 4px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trade-knoepfe .trade-nein { background: var(--menue-zu); }
 .fenster-offen > .trade-blase:not(.meldung) { visibility: hidden; }
-.trade-fenster { transition: margin-top .15s ease-out; }
-@media (prefers-reduced-motion: reduce) { .trade-blase, .trade-fenster { animation: none; } }
+.trade-fenster.mit-bild .trade-zu { top: -9px; right: -9px; }
+@media (prefers-reduced-motion: reduce) { .trade-blase, .trade-fenster, .trade-fenster.bereit { animation: none; } }
 
 /* ===== ab 0.32.0: Salomo, Ruth, Josua (Paket srj) ===== */
 /* Figuren im Dorfrand oben (design/dorfrand.js → figuren): left/top = Mitte der Füße, wie auf dem Marktplatz */

@@ -13,10 +13,10 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - **Erster epischer Charakter** (Lukas, 02.12.2026; braucht Plan + Go): neue Seltenheit „Episch“ (`episch`) mit einem Charakter, extrem selten – z. B. 0,01 % je Karte aus der höchsten Truhe (Silber). Ziel: langfristige Bindung. Offen: welcher Charakter/Bonus (Vorschläge Claude: Noah, Mose, Salomo, Paulus, Ruth), Level-System bei so seltener Karte, Aussehen der Stufe. Zahlen → `docs/BALANCING-PRUEFEN.md`.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
 
-## 0.32.0 gebaut (02.12.2026, Zweig `v0.32.0`, version.json `0.32.0-1`, noch nicht live)
+## 0.32.0 gebaut (02.12.2026, Zweig `v0.32.0`, version.json `0.32.0-2`, noch nicht live)
 - Aus dem Sheet (Haken „Alles bauen“): Fähigkeiten-Titel, Hitbox Pfarrer + Eva, Truhen-Bestätigung mit Verteilung, Trades, Seltenheit Episch, Mose, Paulus, Salomo, Ruth, Josua. Zahlen: 9 Zeilen in `docs/BALANCING-PRUEFEN.md` (offen).
 - Canva: Export-Design Seiten 92–102 (11 Generierungen): Spielwelt- und Karten-Figuren der 5 Charaktere, Full-Art Mose/Paulus, Episch-Rahmen, Dornbusch + Flamme, Manna, Getreidefeld, Trade-Sprechblase, Truhen-Tafel.
-- Auf dem Gerät prüfen (nur Chromium 390/440 px geprüft): Tippflächen Pfarrer/Eva, Trade-Fenster (Bild ist breiter als 4:3 und wird gestreckt), Full-Art-Karten (Lesbarkeit, Schimmer), Manna 4–12 Uhr, Paulus-Reise über 3 h, Josua-Auswahl beim Prestige, Ruth-Vorrat.
+- Auf dem Gerät prüfen (nur Chromium 390/440 px geprüft): Tippflächen Pfarrer/Eva, Trade-Fenster (ab 0.32.0-2: Blase in 9 Teilen unverzerrt + eigener Zipfel, hängt unter der Figur, wenn oben kein Platz ist), Full-Art-Karten (Lesbarkeit, Schimmer), Manna 4–12 Uhr, Paulus-Reise über 3 h, Josua-Auswahl beim Prestige, Ruth-Vorrat.
 - Offen / Vorschlag Claude: Paulus „läuft von Ministry zu Ministry“ nicht gebaut; Pfarrer ist ganz oben unter Kopfzeile/Quests nicht antippbar; Garantie-Zähler zählt nur gekaufte Silbertruhen; per Trade gibt es nur Karten, die man schon hat; Titel der 25 alten Fähigkeiten und alle Neuigkeiten sind Vorschläge; Karten-Doc (Tab Fähigkeiten, neue Karten) und Drive-Assets + Übersicht-Sheet nachziehen.
 - Nicht gebaut (bleibt Wunsch): Designupdate Teil 2, Prestige-Tempo.
 

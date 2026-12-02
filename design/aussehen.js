@@ -302,10 +302,11 @@ export const SYMBOLE = {
 // Bewegung in der Spielwelt
 // Trades (ab 0.32.0): Maße der Sprechblase und des Fensters in der Spielwelt (js/ansicht/trade.js), in px
 // fensterMax: Opa und Kind stehen links; so bleibt rechts die Spalte mit Pass-/Event-/Tempo-Knopf frei (390 px)
-export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 312, rand: 8 };
+// knopfUeber = so weit steht der Schließen-Knopf oben über das Fenster; zipfel = sichtbare Höhe des Zipfels unter/über dem Fenster, zipfelRand = Mindestabstand des Zipfels zur Fensterecke (px)
+export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
 
 export const ANIMATION = {
-  tradeMeldungMs: 2600, tradeFensterMs: 300, // ab 0.32.0: nach der Einblend-Animation des Trade-Fensters Lage prüfen
+  tradeMeldungMs: 2600,
   // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
   eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt

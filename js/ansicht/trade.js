@@ -21,7 +21,7 @@ function el(tag, klasse, html) {
 
 const klemmen = (x, min, max) => Math.max(min, Math.min(max, x));
 
-// orte = [{ von, x, oben }] (x = Mitte über der Figur, oben = Oberkante des Bilds, beides in px der Welt).
+// orte = [{ von, x, oben, bild }] (x = Mitte über der Figur, oben = Oberkante des Bilds, beides in px der Welt; bild = Element der Figur).
 // Rückgabe: Zustand der Trade-Ansicht oder null (z. B. im Event-Lauf ohne Trade-Aktionen).
 export function tradeBauen(container, breite, orte, aktionen) {
   if (!aktionen?.tradeAnnehmen || !orte.length) return null;
@@ -67,26 +67,38 @@ function seiteHtml(zustand, kopf, seite) {
 
 function fensterAuf(t, o) {
   fensterZu(t);
-  const f = el('div', 'trade-fenster' + (ASSETS.tradeBlase ? ' mit-bild' : ''));
-  if (ASSETS.tradeBlase) f.style.setProperty('--trade-blase-bild', `url("${new URL(ASSETS.tradeBlase, document.baseURI).href}")`);
+  const mitBild = !!(ASSETS.tradeBlase && ASSETS.tradeZipfel);
+  const f = el('div', 'trade-fenster' + (mitBild ? ' mit-bild' : ''));
+  if (mitBild) {
+    f.style.setProperty('--trade-blase-bild', `url("${new URL(ASSETS.tradeBlase, document.baseURI).href}")`);
+    f.style.setProperty('--trade-zipfel-bild', `url("${new URL(ASSETS.tradeZipfel, document.baseURI).href}")`);
+    f.style.setProperty('--trade-zipfel-h', M.zipfel + 'px');
+  }
   const w = Math.min(M.fensterMax, t.breite - 2 * M.rand);
   const links = klemmen(o.x - w / 2, M.rand, t.breite - M.rand - w);
   f.style.width = w + 'px';
   f.style.left = links + 'px';
   f.style.top = o.oben + 'px';
-  t.ebene.appendChild(f);
+  // der Zipfel zeigt auf die Figur, auch wenn das Fenster am Bildschirmrand seitlich verschoben ist
+  f.style.setProperty('--trade-zipfel-x', klemmen(o.x - links, M.zipfelRand, w - M.zipfelRand) + 'px');
+  t.ebene.appendChild(f); // unsichtbar, bis der Inhalt steht und die Lage entschieden ist (fensterFuellen → .bereit)
   t.fenster = f;
   t.schluessel = null; // Inhalt beim nächsten Abgleich bauen
   t.ort = o;
   t.ebene.classList.add('fenster-offen'); // kleine Blase solange ausblenden
-  // Ganz oben in der Welt läge das Fenster unter der Quest-Leiste: nach der Einblend-Animation so weit nach unten schieben, dass es frei ist.
-  setTimeout(() => {
-    if (t.fenster !== f) return;
-    const leiste = document.querySelector('.quests');
-    const frei = (leiste ? leiste.getBoundingClientRect().bottom : 0) + M.rand;
-    const oben = f.getBoundingClientRect().top;
-    if (oben < frei) f.style.marginTop = Math.round(frei - oben) + 'px';
-  }, ANIMATION.tradeFensterMs);
+}
+
+// Über der Figur ist nicht immer Platz (ganz oben in der Welt läge das Fenster unter der Quest-Leiste):
+// dann hängt es unter der Figur, der Zipfel zeigt nach oben.
+function lageWaehlen(t, f) {
+  const o = t.ort;
+  const leiste = document.querySelector('.quests');
+  const frei = (leiste ? leiste.getBoundingClientRect().bottom : 0) + M.rand + M.knopfUeber; // Schließen-Knopf steht oben über
+  const obenAmSchirm = t.ebene.getBoundingClientRect().top + o.oben - M.zipfel - f.offsetHeight;
+  const unten = obenAmSchirm < frei;
+  f.classList.toggle('unten', unten);
+  f.style.top = (unten ? o.oben + (o.bild?.offsetHeight || 0) : o.oben) + 'px';
+  f.classList.add('bereit');
 }
 
 function fensterZu(t) {
@@ -119,6 +131,7 @@ function fensterFuellen(t, zustand, s) {
   t.teile.ja.addEventListener('click', () => {
     if (t.aktionen.tradeAnnehmen(t.fenster)) melden(t, T.danke);
   });
+  if (!f.classList.contains('bereit')) lageWaehlen(t, f);
   // ganz in den sichtbaren Teil der Welt holen (scrollt nur, wenn nötig)
   requestAnimationFrame(() => f.isConnected && f.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
 }
