@@ -12,7 +12,7 @@ Claude Code braucht Zugriff auf Google Drive/Docs/Sheets, Canva und Supabase (cl
 - **Balancing-Sheet** „Idle Church – Balancing“ (`13aoH0O5pQE1WkWxegXWWUfYwdSRMbS49Qwb5-nOePXY`), Ablauf: Skill `werte-checken`, `docs/BALANCING.md`.
 - **Design-Leitlinien** „Idle Church – Design-Leitlinien“ (`1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`, Ordner Assets): Ton, Humor, Kitsch-Verbote, Szenen-Regeln; Lukas bearbeitet es direkt.
 - **Karten-Doc** „Idle Church – Karten“ (`1I_OAZRY7wuqRqUpk0ACJi5TIQY31cVzEEYYSfkVMIT4`), selber Ordner.
-- **Studio-Release-Log** „twoyears Studio“ (`1Nbq1cxtLI1tYiNHKZjJG455G9TZY9ozyf4l0KbQhseU`), alle Projekte, nach Kalenderwoche.
+- **Studio-Release-Log** „twoyears Studio“ (`1Nbq1cxtLI1tYiNHKZjJG455G9TZY9ozyf4l0KbQhseU`), alle Projekte, nach Tagen (ab 02.12.2026, vorher nach Kalenderwoche).
 - **Assets:** Drive „Idle Church – Assets“ (`1Lanx-PC8wYqzmXoyHfcGQ9_wqJJPwWfc`; Unterordner Spielwelt `1ThPU1DYAZGK9N-W_AERuNPZW6-JCrhXA`, Symbole `11cA9uHYXqMkTHFgaxF56rL2AFJf4hd9K`, Karten-Hintergründe `1GUj_pa053zKVRhkBO3BSxFX0vBz2PwfM`), Übersicht-Sheet `1jhZdWYing_hIr4wtD0_YYiffsagKNPTR9QBUS3aCNSo`.
 - **Rangliste:** Supabase-Projekt „manna“ (`atdfiktajxmhjqrhwgbb`), Tabelle `idlechurch_rangliste` (RLS, nur RPC `idlechurch_eintragen`, `idlechurch_rangliste_lesen`).
 - **Canva:** Export-Design „Idle Church – Ministry-Gebäude (Export)“ (`DAHcOurUO84`).
@@ -41,9 +41,11 @@ Ab 0.16.0 (Lukas): gesammelt wird bis zum Schluss, gebaut alles auf einmal direk
 - Achtung: `replaceAllText` übernimmt die Formatierung des ersten Zeichens – bei GEPRÜFT/OFFEN danach Fett im Rest entfernen.
 
 ## Studio-Log „twoyears Studio“
-- Unter der Kalenderwoche (fehlt sie: Überschrift „Kalenderwoche NN · TT.–TT.MM.JJJJ“ oben anlegen; KW 49 beginnt 30.11.2026) eine Überschrift 3: „Idle Church X.Y.Z  ·  Titel  ·  N Änderungen  ·  Größe“. Nur „Idle Church X.Y.Z“ verlinkt auf den Release-Plan (Inter 600 12 pt); „  ·  Titel“ Inter 600 12 pt #21242b; Rest Inter 400 10,5 pt grau #6b7380. N = Abschnitte ohne „Veröffentlicht“/„Später“; 1–2 kleines, 3–5 mittleres, ab 6 großes Update.
+- Gliederung nach Tagen, neueste oben (Wunsch Lukas, ab 02.12.2026; keine Kalenderwochen-Überschriften mehr). Tag-Überschrift = Überschrift 1, fett: „Wochentag  ·  TT.MM.JJJJ“ (z. B. „Mittwoch  ·  02.12.2026“), darunter graue Zählzeile „N Releases  ·  Idle Church n  ·  Manna n  ·  Church-Sim n“ (nur Projekte mit Releases an dem Tag).
+- Ein Tag beginnt um 5:00 Uhr: Releases zwischen 0:00 und 4:59 gehören zum Vortag (die Uhrzeitzeile unter dem Eintrag zeigt trotzdem das echte Datum). Tage ohne Release bekommen keine Überschrift; fehlt der Tag, Überschrift + Zählzeile oben anlegen. Zuklappen der älteren Tage macht Lukas selbst (kann die Docs-Schnittstelle nicht).
+- Unter dem Tag eine Überschrift 3: „Idle Church X.Y.Z  ·  Titel  ·  N Änderungen  ·  Größe“. Nur „Idle Church X.Y.Z“ verlinkt auf den Release-Plan (Inter 600 12 pt); „  ·  Titel“ Inter 600 12 pt #21242b; Rest Inter 400 10,5 pt grau #6b7380. N = Abschnitte ohne „Veröffentlicht“/„Später“; 1–2 kleines, 3–5 mittleres, ab 6 großes Update.
 - Darunter graue Zeile „Wt TT.MM.JJJJ · HH:MM Uhr“ (Inter 400, 9,5 pt), neueste oben. Titel: 1–2 Wörter, professionell, frei gewählt.
-- Geplante Versionen stehen mit „· GEPLANT“; beim Release nur das entfernen und Zeit setzen. Zählzeile der Woche, Projekt-Tabelle oben und „Stand:“ aktualisieren.
+- Geplante Versionen stehen mit „· GEPLANT“; beim Release nur das entfernen und Zeit setzen. Zählzeile des Tages, Projekt-Tabelle oben und „Stand:“ aktualisieren.
 - Achtung: Text am Anfang einer Überschrift wird zu Normaltext → danach Überschrift 3 setzen; Länge beim Einfügen in UTF-16 zählen. Nie über die Grenze Link/Titel/grauer Teil hinweg ersetzen.
 
 ## Karten-Doc
