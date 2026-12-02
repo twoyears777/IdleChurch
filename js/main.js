@@ -9,15 +9,17 @@ import {
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
-import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
+import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
 import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarrer.js'; // ab 0.29.0
+import { tradePruefen, tradeVerschieben, tradeAnnehmen, tradeAblehnen } from './logik/trades.js'; // ab 0.32.0
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
+import { ruthSammeln, ruthAbholen } from './logik/ruth.js'; // ab 0.32.0
 import { paulusLosschicken, paulusAbholen } from './logik/paulus.js'; // ab 0.32.0
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
@@ -93,7 +95,16 @@ zeitenStarten(zustand.dauerhaft, Date.now());
 const aktionen = {
   einsammeln(m) {
     const betrag = einsammeln(zustand, m);
+    if (betrag > 0) ruthSammeln(zustand, betrag, Date.now()); // ab 0.32.0: Ruth sammelt mit (nur von Hand eingesammelt)
     if (betrag > 0) { fliegen(ansichten, m.id, '+' + zahl(betrag)); anzeigen(); }
+  },
+  // Ruth (ab 0.32.0, Wunsch Lukas): Antippen zahlt ihren Vorrat aus (Betrag fliegt über ihr hoch), dann Abklingzeit.
+  // Nichts auszuzahlen oder Abklingzeit läuft: ihre Karte öffnet sich.
+  ruthAntippen(ma, von) {
+    const betrag = ruthAbholen(zustand, Date.now());
+    if (!(betrag > 0)) { aktionen.charakterOeffnen(ma); return; }
+    flugBei(von, '+' + zahl(betrag));
+    kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   kaufen(m, anzahl) {
     const r = stufenKaufen(zustand, m, anzahl);
@@ -140,12 +151,13 @@ const aktionen = {
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
   prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
   // ab 0.21.0: erst die Prestige-Animation, beim Höhepunkt läuft der eigentliche Neustart (prestigeAusfuehren)
-  prestige() {
+  // wunsch (ab 0.32.0, Josua): [{ id, platz? }] aus dem Prestige-Fenster, null = alles zufällig
+  prestige(wunsch = null) {
     if (!kannPrestige(zustand)) return;
-    prestigeAnimieren(() => aktionen.prestigeAusfuehren());
+    prestigeAnimieren(() => aktionen.prestigeAusfuehren(wunsch));
   },
-  prestigeAusfuehren() {
-    const r = prestige(zustand, MINISTRIES);
+  prestigeAusfuehren(wunsch = null) {
+    const r = prestige(zustand, MINISTRIES, Math.random, wunsch);
     if (!r) return;
     prestigeZeitSenden(); // ab 0.23.0: Zeiten fürs Balancing, unsichtbar
     questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
@@ -263,6 +275,25 @@ const aktionen = {
     if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
     return segen;
   },
+  // Trades (ab 0.32.0, Wunsch Lukas): Opa auf der Bank / Kind mit Drachen. Annehmen bucht beide Seiten;
+  // Karten fliegen zur Leiste (neue Karte groß), Segen zum Konto, Spenden über dem ersten Ministry. Rückgabe: angenommen?
+  tradeAnnehmen(von) {
+    const ort = von?.getBoundingClientRect?.(); // vor dem Schließen des Fensters merken, von dort fliegt es los
+    const r = tradeAnnehmen(zustand, Date.now());
+    if (!r) return false;
+    const start = { getBoundingClientRect: () => ort || { left: 0, top: 0, width: 0, height: 0 } };
+    if (r.karten.length) { karteZurLeiste(rahmen, start, kartenSumme(r.karten)); neueKartenZeigen(zustand, r.karten, ANIMATION.karteZurLeisteMs); }
+    if (r.segen > 0) segenZumKonto(rahmen, zustand, start, r.segen);
+    const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
+    if (r.spenden > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(r.spenden));
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+    return true;
+  },
+  tradeAblehnen() {
+    if (!tradeAblehnen(zustand, Date.now())) return false;
+    sichern();
+    return true;
+  },
   // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
   // Wird dabei eine Karte neu freigeschaltet, erscheint sie groß in der Mitte (ab 0.22.0; vorher Hinweis oben).
   zeitKartenEinsammeln(ma, von) {
@@ -375,6 +406,7 @@ function zurueck() {
   const jetztMs = Date.now();
   const ab = Math.max(zustand.zuletzt || 0, tickZuletzt) || null;
   tickZuletzt = jetztMs;
+  if (ab) tradeVerschieben(zustand, jetztMs - ab); // Trades (ab 0.32.0): Zeit läuft nur bei laufender App
   const { verdient, sek } = nutzung.messen('offline', () => nachholen(zustand, aktive(), ab, jetztMs)); // Nutzungsdaten (ab 0.25.0)
   sichern();
   // Kurz weg (unter REGELN.offlineMeldungAbSekunden): keine Meldung, Spenden sind schon gutgeschrieben.
@@ -472,6 +504,7 @@ function schritt(jetzt) {
     if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
     if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
     if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now())) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
+    if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); // Trades (ab 0.32.0): planen, anbieten, verfallen
     kartenAktualisieren(zustand); erfolgePruefen();
     if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0
   }

@@ -31,7 +31,9 @@ import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../logik/eva.js';
 import { mannaWerte, mannaStatus } from '../logik/mose.js'; // ab 0.32.0, Mose
 import { paulusWerte, paulusStatus } from '../logik/paulus.js'; // ab 0.32.0
-import { alleOhneAktiv, alleWirkung, offlineAnteil } from '../logik/spiel.js';
+import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../logik/spiel.js';
+import { ruthWerte, ruthStatus } from '../logik/ruth.js'; // ab 0.32.0
+import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf, josuaLevel, JOSUA } from '../logik/josua.js'; // ab 0.32.0
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { minutenSeit, NAME_MAX } from '../logik/konto.js';
@@ -538,6 +540,14 @@ function charakterMini(zustand, ma, extra = {}) {
   });
 }
 
+// Trades (ab 0.32.0): kleine Karte wie im Karten-Shop, ohne Balken und nicht antippbar (js/ansicht/trade.js)
+export function kleineKarteHtml(zustand, art, id) {
+  const extra = { daten: 'tabindex="-1"', stand: null };
+  if (art === 'ministry') { const m = MINISTRIES.find((x) => x.id === id); return m ? ministryMini(zustand, m, extra) : ''; }
+  const ma = charakterFuer(id);
+  return ma ? charakterMini(zustand, ma, extra) : '';
+}
+
 // Gerüst einer Sammelkarte: Kopf, Bildfenster, Typ-Zeile, Effekte, Fußzeile
 // abzeichen (ab 0.24.0): kleines Abzeichen oben auf der Karte, z. B. „Weihnachten 2026“ bei Event-Charakteren
 // fullart (ab 0.32.0, epische Karten): Bild-Ebene über die ganze Karte hinter Rahmen und Text (design/aussehen.js → kartenFullart)
@@ -680,12 +690,15 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
   if (bringt.paulus) teile.push(L.paulus(Math.round(bringt.paulus.rabatt * 100), bringt.paulus.reiseSek / 60)); // ab 0.32.0, Paulus
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
+  if (bringt.salomo) teile.push(L.salomo(faktor(bringt.salomo))); // ab 0.32.0, Salomo
+  if (bringt.ruth) teile.push(L.ruth(faktor(bringt.ruth.faktor), bringt.ruth.abklingSek / 60)); // ab 0.32.0, Ruth
+  if (bringt.text) teile.push(bringt.text); // ab 0.32.0, Josua (fertiger Text)
   if (bringt.verstaerkt) teile.push(L.verstaerkt(bringt.verstaerkt.name, faktor(bringt.verstaerkt.plus))); // ab 0.24.0, Josef
   if (bringt.offline) teile.push(L.offline(faktor(bringt.offline))); // ab 0.24.0, Hirte
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
-  const symbol = bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen || bringt.manna ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline || bringt.paulus ? SYMBOLE.ertrag : SYMBOLE.tempo;
+  const symbol = bringt.symbol || (bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen || bringt.manna ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline || bringt.paulus || bringt.salomo || bringt.ruth ? SYMBOLE.ertrag : SYMBOLE.tempo); // ab 0.32.0: bringt.symbol (Josua)
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -882,6 +895,47 @@ function besondersHtml(ma, zustand) {
       const text = st.phase === 'bereit' ? T.mannaIstBereit : st.phase === 'abgeholt' ? T.mannaAbgeholt : st.phase === 'frueh' ? T.mannaFrueh(ma.manna.abStunde) : T.mannaVorbei;
       extra += `<p class="zeit-segen-stand ${st.phase === 'bereit' ? 'bereit' : ''}">${SYMBOLE.segen} ${esc(text)}</p>`;
     }
+  } else if (ma.sammlungBonus) {
+    // Spenden aller Ministries nach der Anzahl verschiedener Karten (ab 0.32.0, Salomo)
+    const anzahl = verschiedeneKarten(zustand.dauerhaft);
+    effekte = tabelle([
+      [T.salomoProKarte, esc(T.salomoProKarteWert(faktor(sammlungProzent(ma, level))))],
+      [T.salomoKarten, zahl(anzahl)],
+      [T.salomoWirkung, esc(T.faktor(faktor(sammlungFaktorFuer(ma, level, anzahl))))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.salomoBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { salomo: sammlungProzent(ma, level + 1), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.salomoErklaerung)}</p>`;
+  } else if (ma.ruthSammeln) {
+    // Ähren sammeln (ab 0.32.0, Ruth): Faktor und Abklingzeit; darunter Vorrat und Stand
+    const w = ruthWerte(level, ma);
+    effekte = tabelle([
+      [T.ruthFaktor, esc(T.ruthFaktorWert(faktor(w.faktor)))],
+      [T.ruthAbklingzeit, esc(T.ruthAbklingWert(w.abklingSek / 60))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.ruthBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { ruth: ruthWerte(level + 1, ma), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.ruthErklaerung(ma.name))}</p>`;
+    const st = ruthStatus(zustand, Date.now());
+    if (st.phase !== 'fehlt') {
+      extra += `<p class="zeit-segen-stand">${SYMBOLE.spenden} ${esc(T.ruthVorrat(zahl(st.vorrat)))}</p>`;
+      extra += `<p class="zeit-segen-stand ${st.phase === 'sammelt' ? 'bereit' : ''}">${esc(st.phase === 'sammelt' ? T.ruthIstBereit(ma.name) : T.ruthWiederBereit(st.rest))}</p>`;
+    }
+  } else if (ma.josuaStufen) {
+    // Ministries beim Prestige wählen (ab 0.32.0, Josua): Tabelle je Stufe; bringt ein Level nichts, Hinweis auf den nächsten Bonus
+    const w = josuaWerte(level, ma);
+    effekte = tabelle([
+      [T.josuaMinistries, esc(T.josuaMinistriesWert(w.ministries))],
+      [T.josuaPlatz, esc(w.platzWaehlbar ? T.ja : T.nein)],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.josuaBringer)}</b>`;
+    const neu = josuaStufeAuf(level + 1, ma);
+    const naechste = josuaNaechsteStufe(level, ma);
+    const stufeText = (s) => T.josuaStufe(s.ministries || 0, !!s.platzWaehlbar);
+    const hinweis = !neu && naechste ? T.josuaNaechster(naechste.abLevel, stufeText(naechste)) : '';
+    bringt = level < REGELN.mitarbeiterMaxLevel
+      ? { text: neu ? stufeText(neu) : [T.josuaKeinBonus, hinweis].filter(Boolean).join(' · '), symbol: SYMBOLE.level, woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.josuaErklaerung)}</p>`;
   } else if (ma.alleOhne) {
     // Spenden aller Ministries ohne ein bestimmtes Ministry im Durchlauf (ab 0.21.0, Stephanus)
     const ohne = MINISTRIES.find((m) => m.id === ma.alleOhne.ohne);

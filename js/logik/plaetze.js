@@ -28,6 +28,35 @@ export function ziehen(ministries, anzahl, zufall = Math.random, ohne = []) {
   return topf.slice(0, Math.max(0, anzahl));
 }
 
+// Ab 0.32.0 (Josua, Wunsch Lukas): wie ziehen, aber die gewünschten Ministries sind sicher dabei.
+// wunsch = [{ id, platz? }] (schon geprüft mit josua.js → josuaWunsch; hier nur noch Schutz gegen Ungültiges):
+// mit platz steht das Ministry genau dort, ohne platz auf einem zufälligen freien Platz; der Rest zufällig, keine Doppelten.
+// Ohne Wunsch genau wie ziehen (gleiche Zufallsfolge).
+export function plaetzeZiehen(ministries, anzahl, zufall = Math.random, wunsch = []) {
+  const ids = ministries.map((m) => m.id);
+  const gueltig = [];
+  for (const w of Array.isArray(wunsch) ? wunsch : []) {
+    if (gueltig.length >= anzahl) break;
+    if (w && ids.includes(w.id) && !gueltig.some((g) => g.id === w.id)) gueltig.push(w);
+  }
+  if (!gueltig.length) return ziehen(ministries, anzahl, zufall);
+  const ergebnis = new Array(Math.max(0, anzahl)).fill(null);
+  const ohnePlatz = [];
+  for (const w of gueltig) {
+    const p = Number(w.platz);
+    if (Number.isInteger(p) && p >= 1 && p <= anzahl && !ergebnis[p - 1]) ergebnis[p - 1] = w.id;
+    else ohnePlatz.push(w.id);
+  }
+  const rest = ziehen(ministries, anzahl - gueltig.length, zufall, gueltig.map((w) => w.id));
+  const fuellen = [...ohnePlatz, ...rest];
+  for (let i = fuellen.length - 1; i > 0; i--) { // gemischt, damit Wünsche ohne Platz zufällig liegen
+    const j = Math.floor(zufall() * (i + 1));
+    [fuellen[i], fuellen[j]] = [fuellen[j], fuellen[i]];
+  }
+  for (let i = 0; i < ergebnis.length; i++) if (!ergebnis[i]) ergebnis[i] = fuellen.shift() ?? null;
+  return ergebnis.filter(Boolean);
+}
+
 // AUTO-Schwierigkeit pro Platz (ab 0.23.0, Wunsch Lukas): Platz 1 immer leicht, die übrigen Plätze
 // möglichst gleich oft leicht/mittel/knifflig, gemischt. Liste von Namen aus REGELN.autoSekunden, Platz 1 zuerst.
 export function autoSchwierigkeitZiehen(anzahl, zufall = Math.random) {

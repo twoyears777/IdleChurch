@@ -20,6 +20,7 @@ import { dauer, ertrag, bereit, kannAutomatisieren, autoPreis, mitarbeiterLevel 
 import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../logik/zeitsegen.js';
 import { karrenDa } from '../logik/karren.js';
 import { zahl, setzen, betragSetzen, esc, faktor } from './format.js';
+import { tradeBauen, tradeAktualisieren, tradeAnbieter } from './trade.js'; // Trades (ab 0.32.0)
 
 // Klasse für den Schein besonderer Figuren nach Seltenheit (Aussehen in design/elemente.css):
 // sehr selten violett (ab 0.15.0), ultra selten glühend (ab 0.20.0, Elia)
@@ -158,6 +159,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
   // ab 0.30.0: „oben“ zählt unterhalb des Dorfrands; dazu Zäune/Hecken (DORF_DEKO) und die Kulisse im Dorfrand
   const dekoFaktor = Math.min(1, (hoehe - dorf) / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
+  const tradeOrte = []; // ab 0.32.0: Opa auf der Bank / Kind mit Drachen, wenn sie stehen (design/deko.js → trade)
   const dekoSetzen = (k, oben) => {
     if (optionen.ohneBlumen && k.bild.startsWith('blumen')) return; // ab 0.24.0: Winter-Welt ohne Blumen
     // ab 0.24.0 (Event-Lauf): keine Deko, die in den Event-Bereich unten ragt (sonst steht z. B. der Weihnachtsbaum vor einem Baum)
@@ -173,6 +175,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     d.style.width = k.breite + 'px';
     d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
     if (k.anim) dekoLeben(d, k.anim); // ab 0.28.0: kleine Bewegung (Rauch, Taube, Gießen, Drachen)
+    if (k.trade) tradeOrte.push({ von: k.trade.von, x: links + k.breite * k.trade.x, oben });
     container.appendChild(d);
   };
   for (const k of [...DEKO, ...(dorf ? DORF_DEKO : [])]) dekoSetzen(k, dorf + Math.round(k.oben * dekoFaktor));
@@ -395,6 +398,9 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   ansichten.karrenStelle = null;
   ansichten.optionen = optionen;
   container.appendChild(passantenVorn); // ab 0.29.0: Pfarrer-Ebene über allem
+  // ab 0.32.0: Trade-Blase und -Fenster ganz vorne (nur in der Hauptwelt, im Event-Lauf gibt es keine Trade-Aktionen)
+  ansichten.trade = tradeBauen(container, breite, tradeOrte, aktionen);
+  ansichten.tradeAnbieter = tradeAnbieter(ansichten.trade);
 
   welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
   return ansichten;
@@ -443,12 +449,12 @@ function paulusVorn(p) {
 
 // Element seitlich so verschieben, dass es ganz im Bildschirm bleibt (Abstand PAULUS_BLASE.rand)
 function imBildschirm(e) {
-  e.style.translate = '0px 0px';
+  e.style.translate = 'none';
   const r = e.getBoundingClientRect();
   const breite = document.documentElement.clientWidth || globalThis.innerWidth || 0;
   const rand = PAULUS_BLASE.rand;
   const dx = r.left < rand ? rand - r.left : r.right > breite - rand ? breite - rand - r.right : 0;
-  e.style.translate = `${Math.round(dx)}px 0px`;
+  e.style.translate = `${Math.round(dx)}px 0`;
 }
 
 function blaseWeg(p) {
@@ -586,6 +592,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       }
     } else setzen(b.uhrZeit, T.zeitSegenUhr(rest));
   }
+  tradeAktualisieren(ansichten.trade, zustand); // Trades (ab 0.32.0)
   // Bibel-Karren (ab 0.15.0)
   if (ansichten.karren) {
     const o = ansichten.optionen || {};

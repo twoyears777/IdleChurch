@@ -112,7 +112,7 @@ export const SELTENHEIT_AUSSEHEN = {
   selten: { symbol: '◆' }, // ab 0.8.0-3: tiefblaue Karte mit Holo-Schimmer (elemente.css → .selten-selten)
   sehrSelten: { symbol: '◆◆' }, // ab 0.15.0: violett-goldene Karte mit stärkerem Holo (elemente.css → .selten-sehrSelten)
   ultraSelten: { symbol: '◆◆◆' }, // ab 0.20.0: lava-artige Karte, dezent animiert (elemente.css → .selten-ultraSelten)
-  episch: { symbol: '✦' }, // ab 0.32.0: Full-Art-Karte mit Schimmer (elemente.css → .selten-episch)
+  episch: { symbol: '◆◆◆◆' }, // ab 0.32.0: Full-Art-Karte mit Schimmer (elemente.css → .selten-episch)
 };
 // Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
@@ -300,7 +300,11 @@ export const SYMBOLE = {
 };
 
 // Bewegung in der Spielwelt
+// Trades (ab 0.32.0): Maße der Sprechblase und des Fensters in der Spielwelt (js/ansicht/trade.js), in px
+export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 340, rand: 8 };
+
 export const ANIMATION = {
+  tradeMeldungMs: 2600, // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
   eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
   flugAbstandMs: 450,

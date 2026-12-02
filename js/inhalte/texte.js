@@ -190,6 +190,12 @@ export const TEXTE = {
     mannaEinsammeln: (name) => `Manna bei ${name} einsammeln`,
     mose: (name) => `${name}: Karte ansehen`,
     moseBlase: 'Der Mensch lebt nicht vom Brot allein, sondern von allem, was aus dem Mund des Herrn hervorgeht.',
+    // Ruth im Dorfrand (ab 0.32.0, Vorschlag Claude): Vorrat über ihr, Abklingzeit als Uhr, Vorlese-Hilfen
+    ruthVorrat: (betrag) => `+${betrag}`,
+    ruthUhr: uhrText,
+    ruthAbholen: (name, betrag) => `${betrag} Spenden von ${name} abholen`,
+    ruthSammelt: (name) => `${name} sammelt mit, was du von Hand einsammelst`,
+    ruthAbklingen: (name, sek) => `${name} sammelt wieder in ${uhrText(sek)}`,
     // Sprechblase über Paulus (Wunsch Lukas, wörtlich)
     paulusBlase: 'Denn den Salat zum Abendessen, den ich mir vorgenommen habe, den esse ich nicht; sondern die Familienpizza, die ich eigentlich nicht wollte, die bestelle ich.',
   },
@@ -257,6 +263,8 @@ export const TEXTE = {
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
     paulus: (prozent, minuten) => `Baukosten −${prozent} % · Missionsreise ${dauerText(minuten)}`, // ab 0.32.0, Paulus
     ohne: (name, x) => `Spenden aller Ministries ×${x} ohne ${name}`, // ab 0.21.0, Stephanus
+    salomo: (prozent) => `Spenden aller Ministries +${prozent} % je verschiedener Karte`, // ab 0.32.0, Salomo
+    ruth: (x, minuten) => `Ähren sammeln ×${x}, Abklingzeit ${dauerText(minuten)}`, // ab 0.32.0, Ruth
     einMinistry: (name, x) => `Spenden ${name} ×${x}`, // ab 0.15.0, Lazarus
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
     zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
@@ -366,6 +374,32 @@ export const TEXTE = {
     paulusIstDa: 'Da: Baukosten-Bonus wirkt',
     paulusIstUnterwegs: (sek) => `Auf Missionsreise, zurück in ${uhrText(sek)}`,
     paulusIstZurueck: (name) => `Zurück: ${name} auf dem Marktplatz antippen`,
+    // Salomo (ab 0.32.0, Vorschlag Claude): Spenden aller Ministries nach der Anzahl verschiedener Karten
+    salomoBringer: 'Spenden nach Sammlung',
+    salomoProKarte: 'Je verschiedener Karte',
+    salomoProKarteWert: (prozent) => `+${prozent} %`,
+    salomoKarten: 'Verschiedene Karten',
+    salomoWirkung: 'Spenden aller Ministries',
+    salomoErklaerung: 'Jede neue Karte in der Sammlung erhöht den Bonus, auch offline',
+    // Ruth (ab 0.32.0, Vorschlag Claude): sammelt mit, was man von Hand einsammelt
+    ruthBringer: 'Ähren sammeln',
+    ruthFaktor: 'Von Hand eingesammelt',
+    ruthFaktorWert: (x) => `×${x} dazu`,
+    ruthAbklingzeit: 'Abklingzeit',
+    ruthAbklingWert: (minuten) => dauerText(minuten),
+    ruthErklaerung: (name) => `${name} legt von allem, was du von Hand einsammelst (nicht AUTO, nicht offline), noch einmal etwas zur Seite. ${name} im Dorf antippen, um es abzuholen.`,
+    ruthVorrat: (betrag) => `Vorrat: ${betrag} Spenden`,
+    ruthIstBereit: (name) => `Sammelt: ${name} im Dorf antippen, um abzuholen`,
+    ruthWiederBereit: (sek) => `Sammelt wieder in ${uhrText(sek)}`,
+    // Josua (ab 0.32.0, Vorschlag Claude): Ministries beim Prestige wählen
+    josuaBringer: 'Ministries wählen',
+    josuaMinistries: 'Beim Prestige wählbar',
+    josuaMinistriesWert: (n) => (n === 1 ? '1 Ministry' : `${n} Ministries`),
+    josuaPlatz: 'Platz wählbar',
+    josuaErklaerung: 'Beim Prestige wählst du, welche Ministries im neuen Durchlauf sicher dabei sind. Der Rest wird zufällig gezogen.',
+    josuaNaechster: (level, was) => `Nächster Kartenbonus auf Level ${level}: ${was}`, // Muster Lukas
+    josuaStufe: (ministries, platz) => [ministries ? (ministries === 1 ? '1 Ministry wählbar' : `${ministries} Ministries wählbar`) : '', platz ? 'Platz wählbar' : ''].filter(Boolean).join(' · '),
+    josuaKeinBonus: 'Dieses Level bringt keinen neuen Kartenbonus',
     // Stephanus (ab 0.21.0): Spenden aller Ministries, solange ein Ministry nicht im Durchlauf ist
     ohneWirkung: 'Spenden aller Ministries',
     ohneAktiv: 'Wirkt gerade',
@@ -450,6 +484,16 @@ export const TEXTE = {
     knopf: 'Prestige!',
     // ab 0.11.0, Wortlaut Lukas (29.11.2026); platz = höchster Platz, stufe = nötige Stufe
     bedingung: (platz, stufe) => `Benötigt das ${platz}. Ministry auf Stufe ${stufe}`,
+    // Josua (ab 0.32.0, Vorschlag Claude): Auswahl vor dem Neustart
+    josuaTitel: 'Verheißenes Land',
+    josuaText: (name, n, platz) => `${name} verteilt das Land: wähle ${n === 1 ? '1 Ministry' : `bis zu ${n} Ministries`}, ${n === 1 ? 'das' : 'die'} sicher dabei ${n === 1 ? 'ist' : 'sind'}${platz ? ', und ihren Platz' : ''}. Der Rest wird zufällig gezogen.`,
+    josuaGewaehlt: (n, max) => `${n}/${max} gewählt`,
+    josuaPlatz: 'Platz',
+    josuaPlatzZufall: 'zufällig',
+    josuaPlatzNr: (nr) => `${nr}`,
+    josuaWaehlen: (name) => `${name} wählen`,
+    josuaLos: 'Prestige!',
+    josuaUeberspringen: 'Überspringen',
     schliessen: 'Schließen',
   },
 

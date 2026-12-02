@@ -3,7 +3,8 @@
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer, BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { neuerLauf, ergaenzen } from './speicher.js';
-import { ziehen, anzahlPlaetze, autoSchwierigkeitZiehen, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
+import { plaetzeZiehen, anzahlPlaetze, autoSchwierigkeitZiehen, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
+import { josuaWunsch } from './josua.js'; // ab 0.32.0
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
 
@@ -33,8 +34,32 @@ export function alleFaktor(zustand) {
     const e = zustand.dauerhaft.mitarbeiter[c.id];
     if (e && c.alleMinistries) f *= alleMinistriesFaktor(alleWirkung(zustand, c), e.level);
     if (e && c.alleOhne && alleOhneAktiv(zustand, c)) f *= alleMinistriesFaktor(c.alleOhne, e.level); // ab 0.21.0, Stephanus
+    if (e && c.sammlungBonus) f *= sammlungFaktor(zustand, c); // ab 0.32.0, Salomo
   }
   return f;
+}
+
+// Ab 0.32.0 (Salomo „Weisheit“, Wunsch Lukas): Anzahl verschiedener Karten in der Sammlung – freigeschaltete
+// Ministry-Karten + Charakter-Karten (wie der Erfolg „Gesammelte Karten“, js/logik/erfolge.js).
+export function verschiedeneKarten(dauerhaft) {
+  return Object.values(dauerhaft?.karten || {}).filter((k) => k && k.frei === true).length + Object.keys(dauerhaft?.mitarbeiter || {}).length;
+}
+
+// Faktor eines Charakters mit sammlungBonus (Salomo) auf die Spenden aller Ministries:
+// 1 + Anzahl verschiedener Karten × (start + proLevel × (Level − 1)) / 100. Ohne die Karte = 1.
+export function sammlungFaktor(zustand, c) {
+  const e = zustand.dauerhaft.mitarbeiter[c?.id];
+  if (!e || !c.sammlungBonus) return 1;
+  return sammlungFaktorFuer(c, e.level, verschiedeneKarten(zustand.dauerhaft));
+}
+
+// Prozent je verschiedener Karte auf einem Level (Salomo) und der Faktor bei anzahl Karten (auch für die Vorschau auf der Karte)
+export function sammlungProzent(c, level) {
+  if (!c?.sammlungBonus) return 0;
+  return Math.round((c.sammlungBonus.start + c.sammlungBonus.proLevel * (Math.max(1, Math.floor(level || 1)) - 1)) * 100) / 100;
+}
+export function sammlungFaktorFuer(c, level, anzahl) {
+  return Math.round((1 + Math.max(0, anzahl || 0) * sammlungProzent(c, level) / 100) * 100) / 100;
 }
 
 // Ab 0.24.0 (Josef, Wunsch Lukas): Charaktere mit mariaBonus erhöhen den Start-Wert eines anderen Charakters (Maria),
@@ -359,7 +384,8 @@ export function prestigeSegen(zustand) {
 // Neuer Lauf: Spenden, Stufen und AUTO auf 0, Ministries neu gezogen und gemischt.
 // Bleiben: Segen, Karten-Level, gesammelte Karten, Mitarbeiter, Prestige-Zähler. ministries = ganze Sammlung.
 // Ab 0.8.0 gibt es dazu Karten (REGELN.prestigeKarten), zufällig verteilt.
-export function prestige(zustand, ministries, zufall = Math.random) {
+// wunsch (ab 0.32.0, Josua): [{ id, platz? }] – Ministries, die sicher dabei sind (nur so viele, wie Josua erlaubt).
+export function prestige(zustand, ministries, zufall = Math.random, wunsch = null) {
   if (!kannPrestige(zustand)) return null;
   const segen = prestigeSegen(zustand);
   const chanceFaktor = prestigeChanceFaktor(zustand.dauerhaft.prestige); // ab 0.23.0, vor dem Hochzählen
@@ -369,7 +395,8 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten, REGELN.prestigeSelteneChance * chanceFaktor, zufall, REGELN.prestigeSehrSelteneChance * chanceFaktor, REGELN.prestigeUltraSelteneChance * chanceFaktor));
   // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten)
   const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
-  zustand.lauf = neuerLauf(topf, ziehen(topf, anzahlPlaetze(topf), zufall));
+  const anzahl = anzahlPlaetze(topf);
+  zustand.lauf = neuerLauf(topf, plaetzeZiehen(topf, anzahl, zufall, josuaWunsch(zustand, wunsch, topf, anzahl)));
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
   // ab 0.19.0: Kosten pro Platz nach der Kartenstärke (nach den Prestige-Karten, damit sie schon zählen)
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
