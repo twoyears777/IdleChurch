@@ -246,13 +246,22 @@ export function sammle(q) {
 
 // ───────────────────────── Dateien und Reiter ─────────────────────────
 const INHALT = 'js/inhalte';
+export const OHNE_WERTE = ['texte.js', 'index.js']; // keine Spielwerte: Spieler-Texte, reine Listen
 export function dateiListe(wurzel = PROJEKT) {
   const liste = [];
   const feste = [['regeln.js', 'Regeln'], ['plaetze.js', 'Plätze'], ['truhen.js', 'Truhen & Quests'], ['quests.js', 'Truhen & Quests'], ['erfolge.js', 'Erfolge']];
   for (const [d, tab] of feste) liste.push({ datei: `${INHALT}/${d}`, tab });
-  for (const [ordner, tab] of [['ministries', 'Ministries'], ['mitarbeiter', 'Charaktere']]) {
+  // ab 0.33.0 (Auftrag Lukas: alles Balancing an einem Ort): jede weitere Datei direkt in js/inhalte/ kommt automatisch
+  // in den Reiter „Pass & Shop“ (pass.js, kartenshop.js, trades.js und alles, was später dazukommt), Events in „Event“.
+  // Nur texte.js (Spieler-Texte) und index.js (Listen) bleiben draußen. Ein Test prüft, dass keine Datei fehlt.
+  const fest = new Set(feste.map(([d]) => d));
+  for (const f of readdirSync(join(wurzel, INHALT)).sort()) {
+    if (f.endsWith('.js') && !fest.has(f) && !OHNE_WERTE.includes(f)) liste.push({ datei: `${INHALT}/${f}`, tab: 'Pass & Shop' });
+  }
+  for (const [ordner, tab] of [['ministries', 'Ministries'], ['mitarbeiter', 'Charaktere'], ['events', 'Event']]) {
     const dir = join(wurzel, INHALT, ordner);
-    for (const f of readdirSync(dir).sort()) if (f.endsWith('.js') && f !== 'index.js') liste.push({ datei: `${INHALT}/${ordner}/${f}`, tab });
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).sort()) if (f.endsWith('.js') && !OHNE_WERTE.includes(f)) liste.push({ datei: `${INHALT}/${ordner}/${f}`, tab });
   }
   return liste;
 }
@@ -297,6 +306,21 @@ const SCHLUESSEL = {
   tempoFaktor: 'Tempo-Knopf: so viel mal schneller', tempoDauerSek: 'Tempo-Knopf: Dauer in Sekunden', tempoAbklingSek: 'Tempo-Knopf: Abklingzeit in Sekunden',
   QUESTS_GLEICHZEITIG: 'so viele Quests gleichzeitig', DAUER_FAKTOR: 'alle Start-Dauern × (Faktor auf die Plätze)',
   ab: 'ab diesem Level', abstand: 'Abstand',
+};
+// ab 0.33.0: Erklärungen für die Reiter „Pass & Shop“ und „Event“
+const NEU_SCHLUESSEL = {
+  felder: 'so viele Felder im Karten-Shop', abstandStunden: 'neues Angebot alle so viele Stunden', chance: 'Chance je Feld (0,2 = 20 %)',
+  min: 'mindestens', max: 'höchstens', dauerTage: 'Laufzeit in Tagen', xpStufe1: 'Pass-XP für Stufe 1', xpWachstum: 'jede Stufe braucht so viel mal mehr XP',
+  truhe: 'Pass-XP je Truhe', korb: 'Pass-XP je Kollekten-Korb', questTruhe: 'Pass-XP je Quest-Truhe', karteVerbessert: 'Pass-XP je Karten-Level',
+  prestige: 'Pass-XP je Prestige', bonus: 'Pass-XP je Bonus', bonusMaxProLauf: 'Bonus-XP höchstens pro Durchlauf', menge: 'Segen', anzahl: 'Karten',
+  abstandMinSek: 'Abstand zwischen Angeboten mindestens (Sekunden)', abstandMaxSek: 'Abstand zwischen Angeboten höchstens (Sekunden)',
+  stehSek: 'so lange steht ein Angebot (Sekunden)', maxKarten: 'höchstens so viele Karten je Seite', abgabeAnteil: 'Karte abgeben bringt diesen Anteil ihres Werts',
+  kaufAnteil: 'Karte bekommen kostet diesen Anteil ihres Werts', tauschAnteil: 'Karte gegen Karte: Anteil des Einsatzwerts',
+  tauschWenigerChance: 'Chance, eine Karte weniger zu bekommen', spendenSekProSegen: '1 Segen = so viele Sekunden Ertrag',
+  gewoehnlich: 'Wert in Segen', selten: 'Wert in Segen', bauenKosten: 'Baupreis in Sternen', sterneMinuten: 'Sterne: so viele Minuten Event-Ertrag',
+  sterneMin: 'Sterne mindestens', abstandSek: 'Abstand in Sekunden', nachholenMinuten: 'Türchen nachholen kostet so viele Minuten Event-Ertrag',
+  nachholenMin: 'Nachholen kostet mindestens so viele Sterne', sterne: 'Sterne: Minuten Event-Ertrag', eventChance: 'Chance je Karte auf einen Event-Charakter',
+  bis: 'bis zu diesem Platz', ultra: 'Ultra-Selten-Karten', je: 'Karten je Event-Charakter', karten: 'Anzahl Karten',
 };
 const ID_NAMEN = { boni: 'Boni', charakter: 'Charakter-Level-ups', ministry: 'Ministry-Level-ups', karten: 'verschiedene Karten', rang: 'Sammler-Rang' };
 const ROOT_PREFIX = { KOLLEKTEN_KORB: 'Kollekten-Korb', QUEST_TRUHE: 'Quest-Truhe', QUESTS_GLEICHZEITIG: 'Quests', DAUER_FAKTOR: 'Plätze' };
@@ -379,6 +403,14 @@ function beschreibe(b, ctx) {
     else if (feldKey === 'stufen') {
       const id = elternGeschw.id; prefix = `Erfolg ${ID_NAMEN[id] || id}`; text = `Stufe ${idx + 1}: nötige Anzahl`;
     } else { prefix = 'Erfolge'; text = keySplit(key || ''); }
+  } else if (ctx.tab === 'Pass & Shop' || ctx.tab === 'Event') { // ab 0.33.0: Pfad lesbar machen, Erklärung aus dem Kommentar
+    const datei = ctx.datei.split('/').pop().replace('.js', '');
+    prefix = { pass: 'Pass', kartenshop: 'Karten-Shop', trades: 'Trades' }[datei] || (ctx.tab === 'Event' ? `Event ${datei}` : datei);
+    const weg = seg.filter((x) => !x.root).map((x) => (x.idx !== undefined ? `${x.idx + 1}.` : keySplit(x.key))).join(' ');
+    const art = geschw.art ? ` (${geschw.art})` : '';
+    text = `${weg}${art}`;
+    const erkl = idx === undefined ? (NEU_SCHLUESSEL[key] || SCHLUESSEL[key]) : NEU_SCHLUESSEL[feldKey];
+    if (erkl) text += ` = ${erkl}`;
   } else { // Regeln
     const k = key || wurzel;
     if (feldKey === 'bonusStufen') { prefix = 'Regeln'; text = `Bonus ${idx + 1} ab dieser Ministry-Stufe`; }

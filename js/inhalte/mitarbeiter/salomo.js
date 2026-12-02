@@ -10,7 +10,7 @@ export default {
   seltenheit: 'ultraSelten',
   ministry: null,
   // Spenden aller Ministries × (1 + Anzahl verschiedener Karten × Prozent / 100),
-  // Prozent je Karte = start + proLevel × (Level − 1): Lv. 1 1 % je Karte, je Level +0,25 Prozentpunkte
-  // (Vorschlag Claude; bei 40 Karten Lv. 1 ×1,4, Lv. 10 ×2,3).
-  sammlungBonus: { start: 1, proLevel: 0.25 },
+  // Prozent je Karte = start + proLevel × (Level − 1): Lv. 1 0,5 % je Karte, je Level +0,1 Prozentpunkte
+  // (ab 0.33.0 Balancing-Chat, Go Lukas; bei 40 Karten Lv. 1 ×1,2, Lv. 10 ×1,56; vorher 1 % + 0,25 = ×1,4 bis ×2,3).
+  sammlungBonus: { start: 0.5, proLevel: 0.1 },
 };

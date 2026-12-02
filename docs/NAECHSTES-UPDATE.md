@@ -8,6 +8,9 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.33.0
+- **Balancing zentral** (Auftrag Lukas, 02.12.2026, Balancing-Chat; gebaut auf `v0.33.0`, `0.33.0-1`): Werkzeug liest alle Dateien in `js/inhalte/` (neu: Pass, Karten-Shop, Trades, Event; Test gegen vergessene Dateien), Balancing-Sheet auf 0.32.0 + Tabs „Pass & Shop“/„Event“, `npm run sim:prestige` mit Segen-Haushalt, alle 20 offenen Zeilen in `docs/BALANCING-PRUEFEN.md` geprüft. Werte (Go Lukas): Pfarrer-Pause 10 → 30 min, Paulus 40–60 → 15–25 Segen, Salomo 1 % + 0,25 → 0,5 % + 0,1 je Level.
+- **Prestige-Tempo** (Wunsch Lukas „geht gefühlt zu schnell“): Plan vom Balancing-Chat liegt bei Lukas (Hochzahl 0,9 → 1,0: viel ca. 24–30 h je Prestige ab dem 6.; erstes Prestige in wenigen Stunden braucht eine neue Regel) – wartet auf Go.
+- Sheet Update-Auftrag Zeile 7: Prestige-Zeiten kommen nur teilweise in `idlechurch_prestige_zeiten` an (3 von 16) – prüfen.
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
 - **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.32.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.

@@ -125,8 +125,9 @@ export const REGELN = {
 
   // Pfarrer auf der Straße (ab 0.29.0, Wunsch Lukas 01.12.2026): läuft alle pfarrerAbstandSek die Straße hinunter,
   // Antippen bringt pfarrerSegen Segen, danach kommt er pfarrerPauseSek lang nicht.
+  // Pause ab 0.33.0 (Balancing-Chat, Go Lukas): 1800 statt 600 – mit 10 min waren es bis ca. 55 Segen pro Stunde (Karren: 5).
   pfarrerAbstandSek: 300,
-  pfarrerPauseSek: 600,
+  pfarrerPauseSek: 1800,
   pfarrerSegen: 10,
   pfarrerGangMaxSek: 900, // so lange nach dem Losgehen zählt ein Antippen höchstens (länger dauert kein Gang; Annahme Claude)
 
