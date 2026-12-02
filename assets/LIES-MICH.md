@@ -138,3 +138,9 @@ Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK
 - Deko: `deko/weihnachtsbaum.webp` (240 × 330, auch dauerhaft auf dem Marktplatz), `deko/krippe.webp` (450 × 400), `deko/laterne.webp` (90 × 330), `deko/schneemann.webp` (180 × 220); Plätze in `design/eventwelt.js`
 - Charaktere: `mitarbeiter/{josef,hirte,gabriel}.webp` (480 × 600), `mitarbeiter/welt/{josef,hirte,gabriel}.webp` (960 × 1200)
 - Truhe: `truhen/weihnachten.webp` (400 × 320)
+
+## Neu in 0.32.0 (Canva, Export-Design Seiten 92–102)
+- Charaktere Mose, Paulus, Salomo, Ruth, Josua: `mitarbeiter/<id>.webp` (480 × 600, Aquarell) und `mitarbeiter/welt/<id>.webp` (960 × 1200, Cartoon).
+- Full-Art epischer Karten: `mitarbeiter/mose-fullart.webp`, `mitarbeiter/paulus-fullart.webp` (756 × 1285, randlos; Motiv/Gesicht bei y 131–733, darunter liegen Typ-Banner und Tabelle auf eigener Unterlage). Rahmen `karten/charakter-episch.webp` (756 × 1285, Gold mit violetten Steinen, Mitte transparent).
+- Deko: `deko/dornbusch.webp` (300 × 257, ohne Flammen), `deko/dornbusch-flamme.webp` (180 × 263, flackert per CSS), `deko/manna.webp` (200 × 172), `deko/getreidefeld.webp` (420 × 207).
+- UI: `ui/truhe-bestaetigung.webp` (800 × 1231, Holztafel mit Pergament), `ui/trade-blase.webp` (960 × 454, Körper der Sprechblase ohne Zipfel, Innenfläche einfarbig – wird in 9 Teilen aufgezogen), `ui/trade-zipfel.webp` (90 × 54, in denselben Farben gezeichnet, nicht aus Canva).

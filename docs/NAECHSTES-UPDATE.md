@@ -1,24 +1,23 @@
-# Idle Church – Nächstes Update: 0.32.0
+# Idle Church – Nächstes Update: 0.33.0
 
-Live: 0.31.0 (02.12.2026, 00:03, `main` a01ed65, version.json `0.31.0-4`; Stau vor dem Bibel-Karren + Android-Kompatibilität – Release-Plan `1--9zbdJc5t_7vc9PFv4LYVrctr-wDCYnmnU_ulXSj8M`), davor 0.30.1 (01.12.2026, 23:17, Hotfix: Feldwege entfernt) und 0.30.0 (23:14, Dörfliche Landschaft). 0.32.0 von `main` aus bauen, Zweig `v0.32.0`, version.json dann `0.32.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.32.0“: `1ZcP2PNjRiG_mbBpRzr9Mcpv0WLvcuOfjsfGKPCq09Z0`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.32.0 (02.12.2026, 09:57, `main` 048a8f8, version.json `0.32.0-2`; Episch mit Mose und Paulus, Salomo, Ruth, Josua, Trades, Truhen-Bestätigung, Fähigkeiten-Titel, Hitboxen – Release-Plan `1ZcP2PNjRiG_mbBpRzr9Mcpv0WLvcuOfjsfGKPCq09Z0`), davor 0.31.0 (02.12.2026, 00:03). 0.33.0 von `main` aus bauen, Zweig `v0.33.0`, version.json dann `0.33.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.33.0“: `1NhMwH1EnGcVSUdqGatqQ71qmGPj1UN9NFR10JMKSmmE`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
-Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
+Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.32.0
-- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.31.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
-- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.31.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
-- **Erster epischer Charakter** (Lukas, 02.12.2026; braucht Plan + Go): neue Seltenheit „Episch“ (`episch`) mit einem Charakter, extrem selten – z. B. 0,01 % je Karte aus der höchsten Truhe (Silber). Ziel: langfristige Bindung. Offen: welcher Charakter/Bonus (Vorschläge Claude: Noah, Mose, Salomo, Paulus, Ruth), Level-System bei so seltener Karte, Aussehen der Stufe. Zahlen → `docs/BALANCING-PRUEFEN.md`.
+## Wünsche für 0.33.0
+- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
+- **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.32.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
 
-## 0.32.0 gebaut (02.12.2026, Zweig `v0.32.0`, version.json `0.32.0-2`, noch nicht live)
+## Aus 0.32.0 (live 02.12.2026 09:57) offen / auf dem Gerät prüfen
 - Aus dem Sheet (Haken „Alles bauen“): Fähigkeiten-Titel, Hitbox Pfarrer + Eva, Truhen-Bestätigung mit Verteilung, Trades, Seltenheit Episch, Mose, Paulus, Salomo, Ruth, Josua. Zahlen: 9 Zeilen in `docs/BALANCING-PRUEFEN.md` (offen).
 - Canva: Export-Design Seiten 92–102 (11 Generierungen): Spielwelt- und Karten-Figuren der 5 Charaktere, Full-Art Mose/Paulus, Episch-Rahmen, Dornbusch + Flamme, Manna, Getreidefeld, Trade-Sprechblase, Truhen-Tafel.
 - Auf dem Gerät prüfen (nur Chromium 390/440 px geprüft): Tippflächen Pfarrer/Eva, Trade-Fenster (ab 0.32.0-2: Blase in 9 Teilen unverzerrt + eigener Zipfel, hängt unter der Figur, wenn oben kein Platz ist), Full-Art-Karten (Lesbarkeit, Schimmer), Manna 4–12 Uhr, Paulus-Reise über 3 h, Josua-Auswahl beim Prestige, Ruth-Vorrat.
-- Offen / Vorschlag Claude: Paulus „läuft von Ministry zu Ministry“ nicht gebaut; Pfarrer ist ganz oben unter Kopfzeile/Quests nicht antippbar; Garantie-Zähler zählt nur gekaufte Silbertruhen; per Trade gibt es nur Karten, die man schon hat; Titel der 25 alten Fähigkeiten und alle Neuigkeiten sind Vorschläge; Karten-Doc (Tab Fähigkeiten, neue Karten) und Drive-Assets + Übersicht-Sheet nachziehen.
-- Nicht gebaut (bleibt Wunsch): Designupdate Teil 2, Prestige-Tempo.
+- Offen / Vorschlag Claude: Paulus „läuft von Ministry zu Ministry“ nicht gebaut; Pfarrer ist ganz oben unter Kopfzeile/Quests nicht antippbar; Garantie-Zähler zählt nur gekaufte Silbertruhen; per Trade gibt es nur Karten, die man schon hat; Titel der 25 alten Fähigkeiten und alle Neuigkeiten sind Vorschläge; Drive-Assets + Übersicht-Sheet für die 25 neuen Grafiken nachziehen (liegen im Repo und im Canva-Export-Design Seiten 92–102); Balancing-Sheet „Wert im Spiel“ aktualisieren (Skill `werte-checken`, Teil C).
+- Anweisung Lukas (02.12.2026, Sheet-Tab „Anweisungen“ Nr. 3): Alles soll nicht „brauchbar“ aussehen, sondern sauber gearbeitet sein.
 
 ## Aus 0.31.0 (live 02.12.2026 00:03) offen / auf dem Gerät prüfen
 - **Lukas testet:** A16 als Homebildschirm-App mit Gestensteuerung (untere Leiste bündig?) – der Fehler ist nur simuliert (24–30 px unter dem Rand), nicht auf echtem Gerät bestätigt. Gezeichnete Zeichen ▼, ▾ und Haken ✓ bei fertigen Erfolgen ansehen (im Check nur ✕, ▲, ▸ gesehen).
