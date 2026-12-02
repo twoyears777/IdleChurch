@@ -1,18 +1,18 @@
-# Idle Church – Nächstes Update: 0.34.0
+# Idle Church – Nächstes Update: 0.35.0
 
-Live: 0.33.0 (02.12.2026, 11:43, `main` 612a028, version.json `0.33.0-4`; Vogel-Update, Erfolge mit Karten-Belohnungen, Hinweis-Pfeil, Event-Landschaft, Zierleiste, App-Icon, Shop-Reroll, Balancing/Prestige-Tempo – Release-Plan `1NhMwH1EnGcVSUdqGatqQ71qmGPj1UN9NFR10JMKSmmE`), davor 0.32.0 (02.12.2026, 09:57). 0.34.0 von `main` aus bauen, Zweig `v0.34.0`, version.json dann `0.34.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.34.0“: `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.34.0 (02.12.2026, 12:46, `main` efcf3bb, version.json `0.34.0-1`; Zierleiste oben, ×3-Feld, Spenden groß, Profil-Karte in der Rangliste – Release-Plan `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`), davor 0.33.0 (02.12.2026, 11:43, `main` 612a028, version.json `0.33.0-4`; Vogel-Update, Erfolge mit Karten-Belohnungen, Hinweis-Pfeil, Event-Landschaft, Zierleiste, App-Icon, Shop-Reroll, Balancing/Prestige-Tempo – Release-Plan `1NhMwH1EnGcVSUdqGatqQ71qmGPj1UN9NFR10JMKSmmE`), davor 0.32.0 (02.12.2026, 09:57). 0.34.0 von `main` aus bauen, Zweig `v0.34.0`, version.json dann `0.34.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.35.0“: `RELEASEPLAN_0350_ID`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.34.0
+## Wünsche für 0.35.0
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
+- **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.
 - **Prestige-Tempo nachprüfen** (Balancing-Chat): gebaut in 0.33.0; ab ca. 09.12.2026 mit „Werte live checken“ + `npm run sim:prestige` gegen die echten Prestige-Zeiten prüfen (Tracker zählt seit 0.33.0 richtig).
-- **Beim Release: Arbeitszeit im Studio-Log** (Lukas über die Manna-Sitzung, 02.12.2026): Tages-Zählzeile („ca. X h Arbeit“) und Wochentabelle „Arbeitszeit“ erstmals mitpflegen, Regel in `docs/ARBEITSWEISE.md` (Abschnitt Studio-Log).
 
-## Gebaut für 0.34.0 (Zweig `v0.34.0`, `0.34.0-1`, noch nicht live)
+## Aus 0.34.0 (live 02.12.2026 12:46) offen / auf dem Gerät prüfen
 - Aus dem Sheet (Haken „Alles bauen“, 02.12.2026): Zierleiste auch unter der Kopfleiste (gespiegelt, nur Hauptspiel), ×3-Feld am Tempo-Knopf nicht mehr von der Leisten-Kante verdeckt (auch im Event), Spenden oben groß mit „+x/s“ daneben (`spendenEinpassen` in `rahmen.js`, Variablen in `design/thema.css`), Quest-Fenster ca. 8 % niedriger.
 - Profil-Karte in der Rangliste (Zeile antippen, auch man selbst; kein Schalter – Wunsch Lukas): Platz, Prestige, Ministry-Stufen, Charaktere, beste 3 Karten klein. Server-RPC `idlechurch_profil` (angewendet).
 - Push bei neuem Feedback: Auslöser auf dem Server gebaut (Meldung ohne Text, Thema im Vault). **Offen:** ntfy.sh lehnt Meldungen vom Supabase-Server ohne Konto ab (429, geteilte Server-Adresse) → Lukas legt ein kostenloses ntfy-Konto an und trägt ein Zugangs-Token im Supabase Vault als `idlechurch_ntfy_token` ein; danach Test-Meldung. **Verschoben** auf Wunsch Lukas (02.12.2026, Sheet-Status „Verschoben“); der Auslöser bleibt auf dem Server und stört nicht (Fehler beim Senden werden geschluckt).
