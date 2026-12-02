@@ -298,6 +298,7 @@ const SCHLUESSEL = {
   prestigeSehrSelteneChance: 'Prestige: Chance je Karte auf Sehr Selten', prestigeUltraSelteneChance: 'Prestige: Chance je Karte auf Ultra Selten',
   bonusKarteChance: 'Chance auf 1 Karte pro erreichtem Bonus', prestigeAbStufe: 'Prestige möglich ab dieser Stufe auf dem letzten Platz',
   prestigeSegenGrund: 'Segen für das 1. Prestige', prestigeSegenProPrestige: 'Segen mehr pro weiterem Prestige',
+  ersterLaufKostenFaktor: 'Allererster Durchlauf (vor dem 1. Prestige): alle Kosten × (0,05 = 5 %; 1 = kein Rabatt)',
   kostenStaerkeHochzahl: 'Schwierigkeit pro Prestige (Kostenfaktor = Kartenstärke hoch diesen Wert; 1 = Karten bringen keinen Zeitgewinn)',
   offlineMaxStunden: 'Offline-Einnahmen höchstens so viele Stunden', offlineMeldungAbSekunden: 'Willkommen-zurück-Meldung ab so vielen Sekunden Abwesenheit',
   ringLeuchtenUnterSek: 'Durchlauf kürzer als so viele Sekunden: Ring leuchtet nur noch', speichernAlleSek: 'automatisch speichern alle so viele Sekunden',
