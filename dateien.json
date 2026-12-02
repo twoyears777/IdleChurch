@@ -386,6 +386,7 @@
   "js/logik/sammlung.js",
   "js/logik/speicher.js",
   "js/logik/spiel.js",
+  "js/logik/spielerprofil.js",
   "js/logik/tempo.js",
   "js/logik/trades.js",
   "js/logik/truhen.js",

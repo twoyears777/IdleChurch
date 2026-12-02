@@ -1306,6 +1306,31 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .rang-zeile.ich { background: var(--menue-preis); }
 .rang-zeile.luecke { margin-top: 22px; }
 .rang-ohne-name .z-text b { font-size: 15px; }
+
+/* Profil-Karte (ab 0.34.0, Wunsch Lukas): Spieler in der Rangliste antippen → kompaktes Fenster mit
+   Platz, drei Statistiken und den besten Karten (klein, nicht antippbar). */
+.rang-zeile[data-profil] { cursor: pointer; }
+.rang-zeile[data-profil]:active { transform: translateY(2px); }
+.rang-weiter { flex: none; margin-left: -2px; font-family: var(--schrift-titel); font-size: 22px; line-height: 1; color: var(--leise); }
+.profil-platz { margin: 2px 0 14px; text-align: center; font-weight: 800; font-size: 15px; color: var(--menue-text); }
+.profil-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.profil-wert {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 10px 4px 9px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+}
+.profil-wert .pw-symbol { display: flex; align-items: center; justify-content: center; height: 32px; font-size: 26px; line-height: 1; }
+.profil-wert .pw-symbol img.asset { width: 32px; height: 32px; display: block; object-fit: contain; }
+.profil-wert b { font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 22px; line-height: 1.1; }
+.profil-wert small { font-size: 12px; font-weight: 800; line-height: 1.15; text-align: center; color: var(--leise); }
+.profil-titel { margin: 0 0 10px; text-align: center; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 18px; color: var(--menue-text); }
+.profil-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 76%; margin: 0 auto 6px; }
+.profil-karten[data-anzahl="1"] { grid-template-columns: minmax(0, 1fr); width: 24%; }
+.profil-karten[data-anzahl="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 50%; }
+.profil-karten .sk-zelle .sammel-karte, .profil-karten .sk-zelle .sammel-karte:active { transform: none; cursor: default; }
+.profil-karte { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
+.profil-karte .pk-level { text-align: center; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 15px; line-height: 1; color: var(--menue-text); }
+.blatt[data-art="profil"] .rangliste-hinweis { color: var(--menue-text); }
+.blatt[data-art="profil"] .karte-titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .breit-knopf { display: block; width: 100%; margin: 0 0 16px; }
 
 /* Einstellungen */
@@ -2977,3 +3002,44 @@ html:not([data-event]) #leiste::before {
   content: ""; position: absolute; left: 0; right: 0; top: calc(3px - var(--leiste-kante-hoehe)); height: var(--leiste-kante-hoehe);
   pointer-events: none; z-index: 2; background: var(--leiste-kante) repeat-x 0 0 / 50% 100%; /* Bild läuft zweimal durch: so bleibt die Leiste schmal und unverzerrt */
 }
+
+/* ---------- 0.34.0 Kopfzeile oben (Wünsche Lukas) ----------
+   Gleiche Zierleiste wie unten statt gestrichelter Linie, gespiegelt als Unterkante des Kopfs. Der Kopf ist dafür genau
+   so hoch wie der Platz, den Spielwelt und Quests ihm lassen (--kopf-hoehe): Zierleiste endet bündig, Quests darunter
+   im Abstand --quest-abstand. Nur im Hauptspiel; im Event liegt dort die Schneehaube (#kopf::after). */
+html:not([data-event]) #kopf {
+  height: calc(var(--oben) + var(--kopf-hoehe)); border-bottom: 0; gap: var(--quest-abstand);
+  padding: calc(var(--oben) + var(--kopf-rand)) var(--quest-abstand) calc(var(--leiste-kante-hoehe) + var(--kopf-rand)); /* Felder fluchten mit den Quests */
+}
+html:not([data-event]) #kopf::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--leiste-kante-hoehe); pointer-events: none;
+  background: var(--leiste-kante) repeat-x 0 0 / 50% 100%; transform: scaleY(-1);
+}
+/* Spenden groß über die ganze Feldhöhe, „+x/s“ gelb rechts daneben (gleiche Grundlinie). Die Größe setzt
+   js/ansicht/rahmen.js (spendenEinpassen) passend zur Feldbreite in --spenden-schrift; reicht sie nicht, kommt
+   die Klasse „untereinander“: „+x/s“ steht dann wie früher unter dem Betrag. So wird nie etwas abgeschnitten. */
+html:not([data-event]) .waehrung.spenden { gap: 4px; padding: 0 7px 0 4px; }
+html:not([data-event]) .waehrung.rangliste { padding: 3px 4px; } /* fast quadratisch: mehr Platz für die Spenden */
+html:not([data-event]) .waehrung.spenden .w-symbol { font-size: var(--spenden-symbol); }
+html:not([data-event]) .waehrung.spenden .w-text { flex: 1; flex-direction: row; align-items: baseline; gap: 4px; overflow: visible; }
+html:not([data-event]) .waehrung.spenden .w-wert { font-size: var(--spenden-schrift, var(--spenden-untereinander)); line-height: 1; }
+html:not([data-event]) .waehrung.spenden .w-name { font-size: 12px; line-height: 1; }
+html:not([data-event]) .waehrung.spenden.untereinander .w-text { flex-direction: column; align-items: flex-start; gap: 1px; }
+html:not([data-event]) .waehrung.spenden.untereinander .w-name { font-size: 11px; }
+
+/* Tempo-Knopf: steht über dem Rand, der oben aus der Leiste ragt (Zierleiste bzw. im Event die Schneehaube).
+   Sonst verdeckt er das „×3“, denn die Leiste liegt eine Ebene höher als der Knopf. */
+html:not([data-event]) { --leiste-ueberstand: calc(var(--leiste-kante-hoehe) - 3px); }
+html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::before { top: -13px } der Schneehaube */
+.tempo-knopf {
+  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--leiste-ueberstand, 0px) + var(--tempo-abstand));
+}
+
+/* Quests minimal kleiner (Höhe in --quest-hoehe), alles darin im gleichen Verhältnis */
+.quest { padding: 4px 5px 5px; border-radius: 11px; }
+.quest-titel { font-size: 10.5px; }
+.quest-symbol { width: 26px; height: 26px; font-size: 16px; }
+.quest-symbol img.asset { width: 21px; height: 21px; }
+.quest-balken { height: 17px; margin-right: 18px; }
+.quest-stand { font-size: 10.5px; line-height: 13px; }
+.quest-truhe { width: 30px; height: 30px; }

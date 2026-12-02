@@ -184,6 +184,11 @@
   --wiese-bild: url("../assets/welt/wiese.webp");
   --leiste-kante: url("../assets/ui/leiste-kante.webp"); /* ab 0.33.0: Zierleiste (Canva) am Übergang Spielwelt → untere Leiste */
   --leiste-kante-hoehe: 13px;
+  --kopf-rand: 6px;             /* ab 0.34.0: Abstand der Kopf-Felder oben und zur Zierleiste darunter */
+  --spenden-gross: 34px;        /* ab 0.34.0 (Wunsch Lukas): Spenden-Betrag oben, füllt die Feldhöhe … */
+  --spenden-klein: 18px;        /* … wird bei schmalem Feld kleiner; unter dieser Größe steht „+x/s“ darunter statt daneben */
+  --spenden-untereinander: 20px;
+  --spenden-symbol: 24px;
   --sprechblase-bild: url("../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
   --wiese-kachel: 256px;
   --wiese-farbe: #5d9b56; /* Grundfarbe der Wiesen-Kachel (ab 0.9.0-12), sichtbar, solange die Kachel lädt */
@@ -217,7 +222,7 @@
      gemessen; ausgeglichen werden nur Lücken bis --luecke-max (ab 0.9.0). */
   --luecke-unten: 0px;
   /* Tempo-Knopf (ab 0.17.0) */
-  --quest-hoehe: 74px;          /* ab 0.19.0 Quest; ab 0.19.3 drei nebeneinander oben unter der Kopfzeile */
+  --quest-hoehe: 68px;          /* ab 0.19.0 Quest; ab 0.19.3 drei nebeneinander oben unter der Kopfzeile; ab 0.34.0 von 74 minimal kleiner (Wunsch Lukas) */
   --quest-abstand: 6px;
   --quest-panel: #7a5434;       /* dunkles Holz wie die Fenster-Planken */
   --quest-kreis: #f3e2c2;       /* heller Kreis hinter dem Symbol */

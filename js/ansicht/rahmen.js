@@ -105,7 +105,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   feedback.setAttribute('aria-label', TEXTE.feedback.knopf);
   feedback.addEventListener('click', aktionen.feedbackOeffnen);
   document.body.appendChild(feedback);
-  return {
+  const r = {
     eventKnopf, eventSichtbar: aktionen.eventSichtbar,
     feedback, feedbackSichtbar: aktionen.feedbackSichtbar,
     pass, passZahl: pass.querySelector('.pass-zahl'), passTempo: pass.querySelector('.pass-tempo'),
@@ -124,7 +124,36 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     erfolgeKnopf: leiste.querySelector('[data-leiste="erfolge"]'),
     shopKnopf: leiste.querySelector('[data-leiste="shop"]'),
     gratis,
+    spendenKasten: kopf.querySelector('.waehrung.spenden'),
+    spendenForm: '', // Form von Betrag und „+x/s“ (Ziffern egal), bei der die Spenden-Schrift zuletzt eingepasst wurde
   };
+  // ab 0.34.0: Feld wird breiter/schmaler (Prestige/Segen wachsen, Drehen, Schrift geladen) → Spenden neu einpassen
+  if (window.ResizeObserver) new ResizeObserver(() => spendenEinpassen(r)).observe(r.spendenKasten);
+  document.fonts?.ready.then(() => spendenEinpassen(r));
+  return r;
+}
+
+// Spenden-Betrag oben (ab 0.34.0, Wunsch Lukas): so groß, wie das Feld es zulässt (höchstens --spenden-gross),
+// „+x/s“ rechts daneben. Reicht der Platz dafür nicht (kleines Handy, große Prestige-/Segen-Zahlen), steht
+// „+x/s“ wie früher darunter (Klasse „untereinander“). So wird nichts abgeschnitten. Nur Ansicht, keine Spielwerte.
+function spendenEinpassen(r) {
+  const k = r.spendenKasten;
+  const text = k.querySelector('.w-text');
+  if (!k.isConnected || !text.clientWidth) return;
+  const stil = getComputedStyle(k);
+  const masse = (name, ersatz) => parseFloat(stil.getPropertyValue(name)) || ersatz;
+  const probe = (groesse, untereinander) => { // Breite des Betrags bei dieser Größe und Platz, der ihm bleibt
+    k.classList.toggle('untereinander', untereinander);
+    k.style.setProperty('--spenden-schrift', `${groesse}px`);
+    const wert = r.spenden.getBoundingClientRect().width;
+    const rest = untereinander ? 0 : text.scrollWidth - wert; // Abstand + „+x/s“
+    return wert > 0 ? Math.floor(groesse * ((text.clientWidth - rest) / wert) * 2) / 2 : groesse;
+  };
+  const gross = masse('--spenden-gross', 34);
+  const groesse = Math.min(gross, probe(gross, false));
+  if (groesse >= masse('--spenden-klein', 22)) { probe(groesse, false); return; }
+  const unten = masse('--spenden-untereinander', 20);
+  probe(Math.max(12, Math.min(unten, probe(unten, true))), true); // 12 px nur als Notbremse für extreme Werte
 }
 
 function nameZeigen(knopf) {
@@ -154,6 +183,8 @@ export function rahmenAktualisieren(r, zustand, proSek) {
     r.shopKnopf.setAttribute('aria-label', gratisDa ? `${TEXTE.leiste.shop}: ${TEXTE.leiste.gratis}` : TEXTE.leiste.shop);
   }
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
+  const form = (r.spenden.textContent + '|' + r.proSek.textContent).replace(/\d/g, '0'); // ab 0.34.0: nur bei neuer Länge/Einheit messen
+  if (form !== r.spendenForm) { r.spendenForm = form; spendenEinpassen(r); }
   tempoZeigen(r, zustand);
   questZeigen(r, zustand);
   passZeigen(r, zustand);
