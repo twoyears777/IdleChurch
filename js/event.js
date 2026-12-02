@@ -22,7 +22,7 @@ import {
   eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
 import { offlineMelden } from './ansicht/meldung.js';
-import { lichterBilder } from '../design/eventwelt.js';
+import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
 import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
 import { updatesEinrichten } from './system/update.js';
@@ -141,6 +141,8 @@ eventQuestsSichern(stand, event, ministries);
 const rahmen = eventRahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen, event);
 const weltOptionen = {
   marktplatz: false, bereichBauen: eventBereichBauen(event), ohneBlumen: true, ohneTiere: true, karrenLabel: E.schlitten,
+  // ab 0.33.0 (Wunsch Lukas): Winter-Deko über die ganze Karte, Start mittig auf dem ersten Ministry
+  deko: EVENT_WELT[event.bilder]?.deko || [], zentrieren: EVENT_WELT[event.bilder]?.startMitte ?? 125,
   lichter: lichterBilder(event.bilder),
   karrenDa: (s, jetzt) => schlittenDa(s, event, jetzt), karrenOrt: (s) => s.event.schlittenOrt,
 };

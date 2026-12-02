@@ -10,9 +10,9 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
+import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
-import { kartenshopSichern, kartenshopKaufen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
+import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
 import { karrenEinsammeln } from './logik/karren.js';
 import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarrer.js'; // ab 0.29.0
@@ -22,19 +22,22 @@ import { evaStarten, evaFaktor } from './logik/eva.js';
 import { ruthSammeln, ruthAbholen } from './logik/ruth.js'; // ab 0.32.0
 import { paulusLosschicken, paulusAbholen } from './logik/paulus.js'; // ab 0.32.0
 import { mannaEinsammeln } from './logik/mose.js'; // ab 0.32.0
+import { vogelEntdecken, entdeckteVoegel, VOGEL_ANZAHL } from './logik/voegel.js'; // Vogel-Update (ab 0.33.0)
+import { VOEGEL } from './inhalte/voegel.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen, updateMelden } from './ansicht/meldung.js';
 import { brotNachRueckkehr } from './ansicht/szenen.js';
-import { alleErfolgStaende, erfolgEinsammeln } from './logik/erfolge.js';
+import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl, faktor } from './ansicht/format.js';
 import { updatesEinrichten, aktuelleVersion } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { bilderVorladen } from './system/vorladen.js';
 import { vorladePfade } from '../design/assets.js';
+import { eventDekoPfade } from '../design/eventwelt.js'; // ab 0.33.0: Winter-Deko der Event-Karte vorladen
 import { TRUHEN, KOLLEKTEN_KORB } from './inhalte/truhen.js';
 import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
 import { profilLaden } from './logik/profil.js';
@@ -200,7 +203,7 @@ const aktionen = {
     eventBelohnungAbholen(wolke.token(), d.event.id)
       .then((r) => {
         if (!r?.ok && r?.fehler !== 'abgeholt') { d.status = 'fehler'; return; }
-        const g = belohnungGeben(zustand, d.event, d.staffel);
+        const g = belohnungGeben(zustand, d.event, d.staffel, Math.random, d.platz); // Platz zählt für den Erfolg „Events in den Top 10“ (ab 0.33.0)
         eventSchliessen(); eventBelohnungDaten = null;
         if (g) {
           belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.events[d.event.id].belohnung.abgeholt, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
@@ -231,6 +234,11 @@ const aktionen = {
     if (r) neueKartenZeigen(zustand, r.karten); // „Neue Karte!“, falls die Karte neu ist
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
+  // Karten-Shop (ab 0.33.0, Wunsch Lukas): alle 3 Felder gegen Segen neu würfeln
+  kartenshopRerollen() {
+    if (kartenshopRerollen(zustand, Date.now())) kartenshopWechselZeigen();
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
   truheKaufen(id) {
     const truhe = truheFuer(id);
     const r = truheKaufen(zustand, truhe);
@@ -255,7 +263,14 @@ const aktionen = {
   erfolgeOeffnen() { erfolgeOeffnen(ebene, zustand, aktionen); },
   erfolgOeffnen(id) { erfolgOeffnen(ebene, zustand, aktionen, id); },
   erfolgEinsammeln(id) {
-    if (erfolgEinsammeln(zustand, id) > 0) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
+    const r = erfolgAbholen(zustand, id);
+    if (!r) return;
+    // ab 0.33.0: Stufen mit Karte zeigen das Belohnungs-Fenster (Karte + Segen) und „Neue Karte!“
+    if (r.karten.length) {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.erfolge.karteBelohnungTitel(r.nr), truhe: null, karten: r.karten, spenden: 0, segen: r.segen });
+      neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
+    }
+    kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   spendenOeffnen() { spendenOeffnen(ebene, zustand, aktionen); },
   charakterOeffnen(ma) { if (ma) charakterKarteOeffnen(ebene, ma, zustand, aktionen); },
@@ -285,6 +300,13 @@ const aktionen = {
     const segen = pfarrerAntippen(zustand, Date.now());
     if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
     return segen;
+  },
+  // Vogel-Update (ab 0.33.0, Wunsch Lukas): Vogel angetippt – erstes Mal = Art entdeckt (Erfolg „Entdeckte Vogelarten“).
+  // Rückgabe für die Sprechblase: { neu, anzahl, gesamt }
+  vogelEntdecken(id) {
+    const neu = vogelEntdecken(zustand.dauerhaft, id);
+    if (neu) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
+    return { neu, anzahl: entdeckteVoegel(zustand.dauerhaft), gesamt: VOGEL_ANZAHL };
   },
   // Trades (ab 0.32.0, Wunsch Lukas): Opa auf der Bank / Kind mit Drachen. Annehmen bucht beide Seiten;
   // Karten fliegen zur Leiste (neue Karte groß), Segen zum Konto, Spenden über dem ersten Ministry. Rückgabe: angenommen?
@@ -468,6 +490,8 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
     ministries: MINISTRIES.map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
     truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
     looks: REGELN.ministryLook.map((l) => l.datei), // ab 0.22.0: Gebäude im neuen Look (ohne Vorrang)
+    voegel: VOEGEL.arten.map((a) => a.id), // ab 0.33.0: Vogelarten
+    eventDeko: aktuellesEvent() ? eventDekoPfade(aktuellesEvent().bilder) : [], // ab 0.33.0: Winter-Deko der Event-Karte
   });
   bilderVorladen(rest, vorrang);
 }));

@@ -19,10 +19,10 @@ export default {
     reiseStunden: 3,
     reiseKuerzerProStufe: 0.1,
     reiseMinStunden: 2,
-    // „große Menge Segen“ (Wunsch Lukas) je Reise, zufällig zwischen min und max (Vorschlag Claude: 40–60;
+    // „große Menge Segen“ (Wunsch Lukas) je Reise, zufällig zwischen min und max (ab 0.33.0 Balancing-Chat, Go Lukas: 15–25, vorher 40–60 = bis ca. 200 Segen am Tag;
     // Silbertruhe kostet 100 Segen, Pfarrer gibt 10). Steigt nicht mit dem Level.
-    segenMin: 40,
-    segenMax: 60,
+    segenMin: 15,
+    segenMax: 25,
     // Chance auf eine epische Karte statt Segen je Reise (Lukas: „mach 0,5% pro missionsreise draus“)
     epischChance: 0.005,
   },

@@ -39,3 +39,9 @@ export const DEKO = [
   { bild: 'fahrraeder.webp', seite: 'rechts', rand: 4, oben: 1150, breite: 72 },
   { bild: 'schaukasten.webp', seite: 'links', rand: 18, oben: 1330, breite: 42 },
 ];
+
+// ab 0.33.0 (Event-Landschaft, Wunsch Lukas „auch animiert“): Bewegungs-Arten, die das ganze Bild bewegen statt einer
+// Stelle darin (Aussehen in design/elemente.css, Block „0.33.0 Event-Landschaft“): wackeln = Schneemann wiegt sich,
+// schwingen = Tanne wiegt sich im Wind, rutschen = Schlitten rutscht ab und zu ein Stück. Punkt-Arten wie rauch/flackern
+// brauchen x/y (Stelle im Bild). verz = Versatz in Sekunden (anim.verz), damit nicht alles gleichzeitig läuft.
+export const DEKO_GANZ = ['wackeln', 'schwingen', 'rutschen'];

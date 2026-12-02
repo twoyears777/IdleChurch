@@ -5,9 +5,13 @@
 // Annahmen Claude: Viel-Spieler 16 Sitzungen à 10 min (7–22 Uhr), Wenig-Spieler 3 × 5 min; abgeholt wird bei jeder Sitzung.
 // Ab 0.23.1: Quests (3 gleichzeitig, Quest-Truhe sofort geöffnet), Pass-XP (echte Logik, Belohnungen werden NICHT abgeholt
 // = vorsichtig) und Takt: Ø aktive Sekunden pro Kauf + längste aktive Lücke ohne Kauf je Durchlauf.
+// Ab 0.33.0 (Balancing-Chat, Auftrag Lukas): Segen-Haushalt je Quelle/Tag. Neu gespielt werden Pfarrer (wird in jeder Sitzung
+// angetippt, sobald er kommt), Erfolge, Mose (Manna), Paulus (Reise sofort wieder starten) und Ruth (Vorrat abholen), soweit
+// der Spieler die Karten hat. Nicht gespielt: Karten-Shop, Trades, Event. 4. Angabe = Truhe, die gekauft wird (eisen/silber …).
 // Aufruf: npm run sim:prestige            (40 Prestiges, 3 Durchgänge mit unterschiedlichem Kartenglück)
 //         npm run sim:prestige -- 80 5    (80 Prestiges, 5 Durchgänge)
 //         npm run sim:prestige -- 60 3 0.85   (andere Hochzahl ausprobieren)
+//         npm run sim:prestige -- 40 3 0 silber   (0 = Hochzahl aus regeln.js; Silbertruhen statt Eisentruhen kaufen)
 import { MINISTRIES as ALLE } from '../js/inhalte/ministries/index.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { TRUHEN } from '../js/inhalte/truhen.js';
@@ -23,13 +27,20 @@ import { karrenEinsammeln } from '../js/logik/karren.js';
 import { questSichern, questZaehlen, questPruefen, questFertig, questTruheOeffnen } from '../js/logik/quests.js';
 import { passSichern, passXp, passFortschritt, passFuer } from '../js/logik/pass.js';
 import { AKTUELLER_PASS } from '../js/inhalte/pass.js';
+import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from '../js/logik/pfarrer.js';
+import { ALLE_ERFOLGE, erfolgEinsammeln } from '../js/logik/erfolge.js';
+import { mannaEinsammeln } from '../js/logik/mose.js';
+import { paulusLosschicken, paulusAbholen } from '../js/logik/paulus.js';
+import { ruthSammeln, ruthAbholen } from '../js/logik/ruth.js';
 
-const [ANZAHL = 40, DURCHGAENGE = 3, HOCHZAHL] = process.argv.slice(2).map(Number);
+const [ANZAHL = 40, DURCHGAENGE = 3, HOCHZAHL] = process.argv.slice(2, 5).map(Number);
+const TRUHE_ID = process.argv[5] || 'eisen';
 if (HOCHZAHL) REGELN.kostenStaerkeHochzahl = HOCHZAHL;
+if (process.env.ERSTER_LAUF) REGELN.ersterLaufKostenFaktor = Number(process.env.ERSTER_LAUF); // zum Ausprobieren: ERSTER_LAUF=0.1 npm run sim:prestige
 
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const CHARAKTERE = [...MITARBEITER, ...BESONDERE];
-const EISEN = TRUHEN.find((t) => t.id === 'eisen');
+const EISEN = TRUHEN.find((t) => t.id === TRUHE_ID) || TRUHEN.find((t) => t.id === 'eisen'); // die Truhe, die gekauft wird
 
 function spielen(plan, seed) {
   const zufall = rng(seed);
@@ -45,24 +56,31 @@ function spielen(plan, seed) {
   let kaeufe = 0, aktiv = 0, luecke = 0, maxLuecke = 0;
   const zaehle = (l) => { karten += kartenSumme(l || []); };
   const quellen = {};
+  // Segen-Haushalt (ab 0.33.0): jede Änderung am Segen wird der Quelle bzw. Senke zugerechnet.
+  const segenEin = {}, segenAus = {};
+  const seg = (q, f) => {
+    const v = z.dauerhaft.segen; const r = f(); const diff = z.dauerhaft.segen - v;
+    if (diff > 0) segenEin[q] = (segenEin[q] || 0) + diff; else if (diff < 0) segenAus[q] = (segenAus[q] || 0) - diff;
+    return r;
+  };
   const xp = (q, n = 1) => { quellen[q] = (quellen[q] || 0) + passXp(z, q, n, BASIS + t * 1000); };
   passSichern(z, BASIS);
   questSichern(z, zufall);
   function quests() {
     questPruefen(z);
-    for (let i = 0; i < 3; i++) if (questFertig(z, i)) { const r = questTruheOeffnen(z, i, zufall); if (r) zaehle(r.karten); xp('questTruhe'); questPruefen(z); }
+    for (let i = 0; i < 3; i++) if (questFertig(z, i)) { const r = seg('quests', () => questTruheOeffnen(z, i, zufall)); if (r) zaehle(r.karten); xp('questTruhe'); questPruefen(z); }
   }
   function nebenbei() {
     const jetzt = BASIS + t * 1000;
     zeitSegenPruefen(z, jetzt);
-    const korb = korbAbholen(z, jetzt, zufall); if (korb) { zaehle(korb.karten); xp('korb'); questZaehlen(z, 'truhen'); }
-    if (karrenEinsammeln(z, jetzt, zufall) > 0) questZaehlen(z, 'karren');
+    const korb = seg('korb', () => korbAbholen(z, jetzt, zufall)); if (korb) { zaehle(korb.karten); xp('korb'); questZaehlen(z, 'truhen'); }
+    if (seg('karren', () => karrenEinsammeln(z, jetzt, zufall)) > 0) questZaehlen(z, 'karren');
     for (const c of ZEIT_SEGEN_CHARAKTERE) {
-      if (c.zeitSegen) zeitSegenAbholen(z, c, jetzt);
+      if (c.zeitSegen) seg(c.id, () => zeitSegenAbholen(z, c, jetzt));
       else if (c.zeitKarten) zaehle(zeitKartenAbholen(z, c, jetzt, zufall));
       else if (c.zeitSpenden) zeitSpendenAbholen(z, c, jetzt, M);
     }
-    while (kannTruheKaufen(z, EISEN)) { zaehle(truheKaufen(z, EISEN, zufall).karten); xp('truhe'); questZaehlen(z, 'truhen'); }
+    while (kannTruheKaufen(z, EISEN)) { zaehle(seg('truhen', () => truheKaufen(z, EISEN, zufall)).karten); xp('truhe'); questZaehlen(z, 'truhen'); }
     let weiter = true;
     while (weiter) {
       weiter = false;
@@ -70,6 +88,16 @@ function spielen(plan, seed) {
       for (const c of CHARAKTERE) if (S.mitarbeiterAufsteigen(z, c.id)) { weiter = true; xp('karteVerbessert'); questZaehlen(z, 'charakterLevel'); }
     }
     quests();
+    for (const e of ALLE_ERFOLGE) seg('erfolge', () => erfolgEinsammeln(z, e.id));
+    const manna = seg('mose', () => mannaEinsammeln(z, jetzt, zufall)); if (manna?.karten) zaehle(manna.karten);
+    const reise = seg('paulus', () => paulusAbholen(z, jetzt, zufall)); if (reise) zaehle(reise.karten);
+    paulusLosschicken(z, jetzt);
+    ruthAbholen(z, jetzt);
+  }
+  // Pfarrer: kommt er während einer Sitzung, wird er angetippt (Annahme Claude: aktive Spieler verpassen ihn nicht).
+  function pfarrer() {
+    const jetzt = BASIS + t * 1000;
+    if (pfarrerFaellig(z, jetzt)) { pfarrerLosgehen(z, jetzt); seg('pfarrer', () => pfarrerAntippen(z, jetzt + 20000)); }
   }
   function kaufen() {
     for (let r = 0; r < 60; r++) {
@@ -80,7 +108,7 @@ function spielen(plan, seed) {
         const ps = (st) => S.ertrag(z, m, st) / S.dauer(z, m);
         if (l.stufe === 0) { const c = m.freischaltKosten, w = c / ps(1); if (!best || w < best.w) best = { w, c, f: () => S.bauen(z, m) }; continue; }
         const c = preis(m, l.stufe, 1), w = c / (ps(l.stufe + 1) - ps(l.stufe));
-        if (!best || w < best.w) best = { w, c, f: () => { const k = S.stufenKaufen(z, m, 1, zufall); karten += k.karten; questZaehlen(z, 'stufen', k.gekauft); if (k.boni > 0) xp('bonus', k.boni); } };
+        if (!best || w < best.w) best = { w, c, f: () => { const k = seg('stufen', () => S.stufenKaufen(z, m, 1, zufall)); karten += k.karten; questZaehlen(z, 'stufen', k.gekauft); if (k.boni > 0) xp('bonus', k.boni); } };
       }
       if (best && best.c <= z.lauf.spenden) { best.f(); kaeufe++; luecke = 0; } else break;
       if (S.kannPrestige(z)) return true;
@@ -96,10 +124,10 @@ function spielen(plan, seed) {
       nebenbei();
       for (let s = 0; s < dauer && laeufe.length < ANZAHL; s += 0.5) {
         S.zeitVergeht(z, M, 0.5); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
-        for (const m of M) S.einsammeln(z, m);
-        if (s % 30 === 0) quests();
+        for (const m of M) { const b = S.einsammeln(z, m); if (b > 0 && !z.lauf.ministries[m.id].automatisch) ruthSammeln(z, b, BASIS + t * 1000); }
+        if (s % 30 === 0) { quests(); pfarrer(); }
         if (kaufen()) {
-          zaehle(S.prestige(z, ALLE, zufall).karten); xp('prestige');
+          zaehle(seg('prestige', () => S.prestige(z, ALLE, zufall)).karten); xp('prestige');
           laeufe.push({ sek: t - start, karten, takt: aktiv / Math.max(1, kaeufe), maxLuecke });
           start = t; karten = 0; kaeufe = 0; aktiv = 0; luecke = 0; maxLuecke = 0; M = aktiveMinistries(z);
           questSichern(z, zufall);
@@ -110,7 +138,7 @@ function spielen(plan, seed) {
     }
   }
   while (passTage.length <= pass.dauerTage) passTage.push(passFortschritt(pass, z.dauerhaft.paesse[pass.id]).stufe);
-  return { laeufe, passTage, quellen };
+  return { laeufe, passTage, quellen, segenEin, segenAus, tage: t / 86400, karten: z.dauerhaft };
 }
 
 const zeit = (s) => s < 3600 ? `${Math.round(s / 60)} min` : s < 86400 ? `${(s / 3600).toFixed(1)} h` : `${(s / 86400).toFixed(1)} Tage`;
@@ -135,6 +163,12 @@ for (const [name, plan] of [['viel', viel], ['wenig', wenig]]) {
   console.log(`  ${ANZAHL} Prestiges in Ø ${(tage.reduce((a, b) => a + b) / tage.length).toFixed(0)} Tagen`);
   const passTag = (tg) => (ergebnisse.reduce((a, e) => a + e.passTage[tg], 0) / ergebnisse.length).toFixed(1);
   const q = {}; for (const e of ergebnisse) for (const [k, v] of Object.entries(e.quellen)) q[k] = (q[k] || 0) + v / ergebnisse.length / pass.dauerTage;
+  const proTag = (feld) => { const o = {}; for (const e of ergebnisse) for (const [k, v] of Object.entries(e[feld])) o[k] = (o[k] || 0) + v / e.tage / ergebnisse.length; return o; };
+  const zeile = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v >= 10 ? Math.round(v) : v.toFixed(1)}`).join(' | ');
+  const ein = proTag('segenEin'), aus = proTag('segenAus');
+  const summe = (o) => Math.round(Object.values(o).reduce((a, b) => a + b, 0));
+  console.log(`  Segen pro Tag: ${summe(ein)} verdient (${zeile(ein)})`);
+  console.log(`  Segen pro Tag: ${summe(aus)} ausgegeben (${zeile(aus)}) – gekauft wird: ${EISEN.id}`);
   console.log(`  Pass-XP pro Tag: ${Object.entries(q).map(([k, v]) => `${k} ${Math.round(v)}`).join(' | ')}`);
   console.log(`  Pass-Stufe nach Tag: ${[1, 3, 5, 7, 10, 12, 14].map((tg) => `${tg}: ${passTag(tg)}`).join(' | ')}`);
 }

@@ -20,22 +20,22 @@ const neu = () => {
 const prestigeBereit = (z) => { z.lauf.ministries[z.lauf.plaetze[z.lauf.plaetze.length - 1]].stufe = REGELN.prestigeAbStufe; };
 const nah = (a, b) => Math.abs(a - b) / b < 1e-9;
 
-test('Regel: Hochzahl 0,9; Kostenfaktor = Stärke^0,9, nie unter 1', () => {
-  assert.equal(REGELN.kostenStaerkeHochzahl, 0.9);
+test('Regel: Hochzahl (ab 0.33.0: 1); Kostenfaktor = Stärke^Hochzahl, nie unter 1', () => {
+  assert.equal(REGELN.kostenStaerkeHochzahl, 1);
   assert.equal(kostenFaktor(1), 1);
   assert.equal(kostenFaktor(0.5), 1);
   assert.equal(kostenFaktor(NaN), 1);
-  assert.ok(nah(kostenFaktor(1000), 1000 ** 0.9));
+  assert.ok(nah(kostenFaktor(1000), 1000 ** REGELN.kostenStaerkeHochzahl));
 });
 
-test('Neuer Spielstand: alle Plätze Kostenfaktor 1, Preise wie in plaetze.js', () => {
+test('Neuer Spielstand: alle Plätze Kostenfaktor 1, Preise wie in plaetze.js (ab 0.33.0 × Rabatt des ersten Durchlaufs)', () => {
   const z = neu();
   assert.deepEqual(z.lauf.kosten, [1, 1, 1, 1, 1, 1, 1]);
   const M = aktiveMinistries(z);
   M.forEach((m, i) => {
-    assert.equal(m.basisKosten, PLAETZE[i].basisKosten);
-    assert.equal(m.freischaltKosten, PLAETZE[i].freischaltKosten);
-    assert.equal(m.automatisierenKosten, PLAETZE[i].automatisierenKosten);
+    assert.equal(m.basisKosten, PLAETZE[i].basisKosten * REGELN.ersterLaufKostenFaktor);
+    assert.equal(m.freischaltKosten, PLAETZE[i].freischaltKosten * REGELN.ersterLaufKostenFaktor);
+    assert.equal(m.automatisierenKosten, PLAETZE[i].automatisierenKosten * REGELN.ersterLaufKostenFaktor);
   });
 });
 
@@ -91,6 +91,7 @@ test('Alter Durchlauf ohne Kostenfaktor (vor 0.19.0) und kaputte Werte → 1', (
 
 test('Bauen und Stufen kosten den skalierten Preis', () => {
   const z = neu();
+  z.dauerhaft.prestige = 1; // ab 0.33.0: ohne den Rabatt des allerersten Durchlaufs
   z.lauf.kosten = [10, 10, 1, 1, 1, 1, 1];
   const M = aktiveMinistries(z);
   z.lauf.spenden = PLAETZE[1].freischaltKosten * 10 - 1;

@@ -54,9 +54,9 @@ test('Salomo: Faktor nach verschiedenen Karten, in alleFaktor/Ertrag und offline
   z.dauerhaft.mitarbeiter.salomo = { level: 1, anzahl: 0 };
   const n = verschiedeneKarten(z.dauerhaft);
   assert.equal(n, Object.values(z.dauerhaft.karten).filter((k) => k.frei).length + Object.keys(z.dauerhaft.mitarbeiter).length);
-  assert.equal(sammlungProzent(sa, 1), 1);
-  assert.equal(sammlungProzent(sa, 5), 2);
-  assert.equal(sammlungFaktor(z, sa), Math.round((1 + n / 100) * 100) / 100);
+  assert.equal(sammlungProzent(sa, 1), 0.5); // ab 0.33.0 (Balancing, Go Lukas): 0,5 % + 0,1 je Level statt 1 % + 0,25
+  assert.ok(Math.abs(sammlungProzent(sa, 5) - 0.9) < 1e-9);
+  assert.equal(sammlungFaktor(z, sa), Math.round((1 + n * 0.5 / 100) * 100) / 100);
   assert.ok(Math.abs(alleFaktor(z) - ohne * sammlungFaktor(z, sa)) < 1e-9);
   assert.ok(ertrag(z, aktiveMinistries(z)[0]) > ertragOhne);
   // neue Karte → mehr Bonus
@@ -70,8 +70,8 @@ test('Salomo: Faktor nach verschiedenen Karten, in alleFaktor/Ertrag und offline
   const va = nachholen(a, aktiveMinistries(a), 1, 1 + 3600 * 1000).verdient;
   const vb = nachholen(b, aktiveMinistries(b), 1, 1 + 3600 * 1000).verdient;
   assert.ok(vb > va);
-  // Lv. 10 bei 40 Karten: ×2,3 (Vorschlag Claude, maßvoll)
-  assert.equal(Math.round((1 + 40 * sammlungProzent(sa, REGELN.mitarbeiterMaxLevel) / 100) * 100) / 100, 2.3);
+  // Lv. 10 bei 40 Karten: ×1,56 (ab 0.33.0, Balancing, Go Lukas; vorher ×2,3)
+  assert.equal(Math.round((1 + 40 * sammlungProzent(sa, REGELN.mitarbeiterMaxLevel) / 100) * 100) / 100, 1.56);
 });
 
 test('Ruth: Werte je Level, nie unter der Mindest-Abklingzeit', () => {

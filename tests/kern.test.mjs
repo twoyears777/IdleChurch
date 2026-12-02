@@ -81,7 +81,7 @@ test('Ministry auf einem Platz bekommt die Werte des Platzes', () => {
   assert.equal(unten.freischaltKosten, 0);
   assert.equal(unten.basisErtrag, PLAETZE[0].basisErtrag);
   assert.equal(zwei.id, 'bibel');
-  assert.equal(zwei.freischaltKosten, PLAETZE[1].freischaltKosten);
+  assert.equal(zwei.freischaltKosten, PLAETZE[1].freischaltKosten * REGELN.ersterLaufKostenFaktor); // ab 0.33.0: erster Durchlauf günstiger
   assert.equal(z.lauf.ministries.lobpreis.stufe, 1, 'Platz 1 ist gebaut');
   assert.equal(ministryFuer(z, 'jugendgottesdienst').nr, undefined, 'nicht im Lauf');
 });

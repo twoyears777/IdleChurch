@@ -80,7 +80,13 @@ export const REGELN = {
   // ganzen Durchlauf fest. 1 = Karten bringen gar keinen Zeitgewinn, kleiner = mehr Zeitgewinn.
   // Wert 0,9 aus der Simulation (npm run sim:prestige, Vorschlag Claude): Viel-Spieler ca. 23 h → 12–13 h,
   // pendelt sich dort ein, weil die Karten irgendwann voll sind.
-  kostenStaerkeHochzahl: 0.9,
+  // ab 0.33.0 (Balancing-Chat, Go Lukas): 1 statt 0,9 – live und in der Simulation lagen spätere Prestiges bei 4–14 h statt der
+  // gewünschten ca. 24 h. Sim mit 1: Prestige 6–30 ca. 23–24 h, 31–60 ca. 29–31 h (Viel-Spieler).
+  kostenStaerkeHochzahl: 1,
+  // ab 0.33.0 (Wunsch Lukas: erstes Prestige nach wenigen Stunden): im allerersten Durchlauf (noch kein Prestige)
+  // kosten Bauen, Stufen und AUTO nur diesen Anteil. 1 = kein Rabatt. Wert aus der Simulation (npm run sim:prestige).
+  // 0,05: Viel-Spieler 17 h → ca. 8,6 h (rund 90 min aktiv), Wenig-Spieler 2,4 Tage → 20 h; echte Spieler sind bisher schneller als die Sim.
+  ersterLaufKostenFaktor: 0.05,
   prestigeSegenProPrestige: 1,
 
   // Offline-Einnahmen (nur automatisierte Ministries) höchstens so viele Stunden.
@@ -125,8 +131,9 @@ export const REGELN = {
 
   // Pfarrer auf der Straße (ab 0.29.0, Wunsch Lukas 01.12.2026): läuft alle pfarrerAbstandSek die Straße hinunter,
   // Antippen bringt pfarrerSegen Segen, danach kommt er pfarrerPauseSek lang nicht.
+  // Pause ab 0.33.0 (Balancing-Chat, Go Lukas): 1800 statt 600 – mit 10 min waren es bis ca. 55 Segen pro Stunde (Karren: 5).
   pfarrerAbstandSek: 300,
-  pfarrerPauseSek: 600,
+  pfarrerPauseSek: 1800,
   pfarrerSegen: 10,
   pfarrerGangMaxSek: 900, // so lange nach dem Losgehen zählt ein Antippen höchstens (länger dauert kein Gang; Annahme Claude)
 

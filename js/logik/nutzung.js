@@ -83,6 +83,7 @@ export function nutzungStand(zustand) {
     spenden: zustand.lauf.spenden || 0,
     segen: d.segen || 0,
     karten,
+    prestige: d.prestige || 0, // ab 0.33.0: nur ein wirklich ausgeführter Prestige zählt als Meilenstein
     gebaut: plaetze.filter((id) => (zustand.lauf.ministries[id]?.stufe || 0) > 0),
   };
 }
@@ -129,6 +130,9 @@ export function nutzungAbgleichen(n, zustand, quelle = null, jetztMs = Date.now(
   }
   const z = zustand.dauerhaft.zeiten || {};
   if (quelle === 'prestige') {
+    // ab 0.33.0 (Fehler aus den Live-Daten): Die Aktion „prestige“ (Animation starten) und „prestigeAusfuehren“ laufen beide
+    // unter der Quelle „prestige“ – gezählt wird nur, wenn die Prestige-Zahl wirklich gestiegen ist (vorher doppelt).
+    if (!(jetzt.prestige > vorher.prestige)) return;
     // Zeiten gehen schon an idlechurch_prestige_zeiten (0.23.0) – hier nur, was fehlt: Segen, Karten, gebaute Plätze
     meilenstein(n, { art: 'prestige', ziel: '', platz: vorher.gebaut.length, aktiv: 0, echt: 0,
       segen: Math.max(0, jetzt.segen - vorher.segen), karten: Math.max(0, jetzt.karten - vorher.karten) });

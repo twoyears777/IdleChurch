@@ -62,6 +62,8 @@ export const ASSETS = eventUmleiten({
     karte: 'assets/ui/karte.webp', // eine Karte: Daniels Blase, fliegende Karte, Meldung „+X Karten“
     level: 'assets/ui/level.webp', // Pfeil nach oben: Level in den Kartendetails, Abzeichen „verbesserbar“
     zuruecksetzen: 'assets/ui/zuruecksetzen.webp', // zwei Pfeile im Kreis: Prestige-Fenster
+    reroll: 'assets/ui/reroll.webp', // ab 0.33.0 (Menü-Stil, 256 × 256, transparent): zwei Kreispfeile am Reroll-Knopf im Karten-Shop
+    hinweisPfeil: 'assets/ui/pfeil.webp', // ab 0.33.0 (Canva, Menü-Stil, 256 × 256, transparent, zeigt nach oben): Hinweis-Pfeil zu Abholbarem in der Spielwelt
     tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf unten rechts in der Spielwelt; ab 0.21.0 Vorspul-Pfeile mit Faktor (Wunsch Lukas, statt Uhr)
     feedback: 'assets/ui/feedback.webp', // ab 0.23.0 (Canva, Menü-Stil): Feedback-Button links unter den Quests
     pass: 'assets/ui/pass.webp', // ab 0.23.0 (Canva, Menü-Stil): Symbol des Passes „Die gute Rase“ rechts unter den Quests
@@ -126,10 +128,11 @@ export const ASSETS = eventUmleiten({
     wolke: 'assets/welt/wolke.png',
     schmetterling: 'assets/welt/schmetterling.png',
     karren: 'assets/welt/karren.webp', // Bibel-Karren auf dem Weg (ab 0.15.0), Cartoon-Stil, freigestellt
-    // ab 0.21.0: Vögel, die ab und zu über die Welt fliegen (Flügel oben / unten, 192 × 128); sonst SVG-Silhouette
-    vogel1: 'assets/welt/vogel-1.webp',
-    vogel2: 'assets/welt/vogel-2.webp',
   },
+  // ab 0.33.0 (Vogel-Update, Wunsch Lukas): ein Bild pro Vogelart (Schlüssel = id aus js/inhalte/voegel.js), 240 × 200,
+  // transparent, flacher Cartoon-Stil mit dunkler Kontur, Seitenansicht im Flug, schaut nach rechts.
+  // Fehlt eine Datei, zeichnet design/voegel.js eine Silhouette.
+  vogel: (id) => `assets/welt/voegel/${id}.webp`,
   // ab 0.27.0 (Designupdate Teil 1): Szenen in der Spielwelt (design/szenen.js). Teile einer Figur haben dieselbe
   // Leinwand (Teil an seiner Stelle, Rest transparent); fehlt eine Datei, zeichnet design/szenen.js einen Ersatz
   szenen: {
@@ -160,6 +163,10 @@ export const ASSETS = eventUmleiten({
   erfolge: {
     symbol: (id) => `assets/erfolge/symbol-${id}.webp`,
     medaille: (art) => `assets/erfolge/medaille-${art}.webp`,
+    // Erfolge mit eigener Symbol-Datei (ab 0.33.0 + eventTop10, prestige, quests, voegel); „karten“ nutzt das Karten-Symbol.
+    // Werden beim Start im Leerlauf vorgeladen (vorladePfade), zusammen mit den Medaillen.
+    mitSymbol: ['boni', 'charakter', 'ministry', 'rang', 'eventTop10', 'prestige', 'quests', 'voegel'],
+    medaillen: ['holz', 'bronze', 'silber', 'gold', 'holo'],
   },
   // Truhen im Shop (ab 0.8.0), eine Datei pro Truhe (id aus js/inhalte/truhen.js), z. B. assets/truhen/holz.webp,
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
@@ -192,8 +199,10 @@ export const ASSETS = eventUmleiten({
 // Bilder aus dem CSS (thema.css: --wiese-bild, --sprechblase-bild) bei aktivem Event ebenfalls umstellen
 if (EVENT_BILDER[EVENT]?.dateien.length && globalThis.document) {
   const stil = document.documentElement.style;
-  stil.setProperty('--wiese-bild', `url("${ASSETS.welt.wiese}")`);
-  stil.setProperty('--sprechblase-bild', `url("${ASSETS.sprechblase}")`);
+  // ab 0.33.0: volle Adresse – ein relativer Pfad wird sonst vom Ordner der CSS-Datei (design/) aus gesucht (404 im Event)
+  const voll = (pfad) => new URL(pfad, document.baseURI).href;
+  stil.setProperty('--wiese-bild', `url("${voll(ASSETS.welt.wiese)}")`);
+  stil.setProperty('--sprechblase-bild', `url("${voll(ASSETS.sprechblase)}")`);
 }
 
 function attr(s) {
@@ -239,7 +248,7 @@ export function fehlendeBilderErsetzen(wurzel) {
 
 // Bilder, die beim Spielstart im Leerlauf vorgeladen werden (ab 0.20.0, Wunsch Lukas: Kartenübersicht soll sofort da sein).
 // Die Listen (Ministry-, Charakter-, Truhen-Ids, Seltenheiten) liefert main.js aus den Inhalten.
-export function vorladePfade({ ministries = [], charaktere = [], truhen = [], seltenheiten = [], looks = [] }) {
+export function vorladePfade({ ministries = [], charaktere = [], truhen = [], seltenheiten = [], looks = [], voegel = [], eventDeko = [] }) {
   // ab 0.22.0 (Wunsch Lukas: Ladezeit der Kartenübersicht): erst alles, was die Übersicht (Ministries/Charaktere) zeigt,
   // mit Vorrang – Rahmen, dann Hintergrund + Gebäude je Ministry (vorher fehlten die Gebäude), dann die Figuren
   const vorrang = [];
@@ -252,12 +261,16 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   // ab 0.22.0: Gebäude im neuen Look (REGELN.ministryLook) – nur ab Lv. 10 sichtbar, daher ohne Vorrang
   for (const id of ministries) for (const datei of looks) rest.push(ASSETS.ministry(id).gebaeudeLook(datei));
   for (const id of truhen) rest.push(ASSETS.truhen(id));
-  rest.push(ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden);
-  // ab 0.21.0: Marktplatz, seine Deko und die Vögel (fliegen erst später los – vorher geladen, damit kein Bild fehlt)
-  rest.push(...Object.values(ASSETS.markt), ASSETS.welt.vogel1, ASSETS.welt.vogel2, ...Object.values(ASSETS.marktDeko));
+  rest.push(ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden, ASSETS.symbole.reroll, ASSETS.symbole.hinweisPfeil); // Pfeil ab 0.33.0
+  // ab 0.33.0: Erfolge-Fenster (Symbole + Medaillen), damit beim ersten Öffnen nichts nachlädt
+  rest.push(...ASSETS.erfolge.mitSymbol.map(ASSETS.erfolge.symbol), ...ASSETS.erfolge.medaillen.map(ASSETS.erfolge.medaille));
+  // ab 0.21.0: Marktplatz und seine Deko; ab 0.33.0 die Vogelarten (fliegen erst später los – vorher geladen, damit kein Bild fehlt)
+  rest.push(...Object.values(ASSETS.markt), ...voegel.map(ASSETS.vogel), ...Object.values(ASSETS.marktDeko));
   // ab 0.27.0: Szenen-Bilder (Brot-Szene, Passanten)
   const S = ASSETS.szenen;
   rest.push(S.koerbe, S.baeckerKoerper, S.baeckerArm, S.taubeSitzt, S.taubeFliegt, ...['auflauf', 'kaffee', 'stuehle', 'gitarre', 'kinderwagen', 'ballons', 'hausmeister', 'rollator', 'pfarrer'].map(S.passant));
+  // ab 0.33.0: Winter-Deko der Event-Karte (design/eventwelt.js → eventDekoPfade), solange ein Event läuft – der Wechsel ins Event ist dann sofort fertig
+  rest.push(...eventDeko);
   const erste = [...new Set(vorrang)];
   return { vorrang: erste, rest: [...new Set(rest)].filter((p) => !erste.includes(p)) };
 }

@@ -101,13 +101,13 @@ test('Paulus: Reiseablauf in echter Zeit (auch offline), Belohnung wartet', () =
   const segenVorher = roh.dauerhaft.segen;
   const r = paulusAbholen(roh, t0 + 100 * H, () => 0.5);
   assert.equal(r.karten.length, 0);
-  assert.ok(r.segen >= 40 && r.segen <= 60);
+  assert.ok(r.segen >= 15 && r.segen <= 25); // ab 0.33.0 (Balancing, Go Lukas): 15–25 statt 40–60
   assert.equal(roh.dauerhaft.segen, segenVorher + r.segen);
   assert.equal(roh.dauerhaft.paulusReise, null);
   assert.equal(paulusStatus(roh, t0 + 100 * H).phase, 'da');
   assert.equal(paulusBauFaktor(roh), 0.9); // Rabatt wieder an
   // Segen-Grenzen mit festem Zufall
-  for (const [w, s] of [[0.999, 60], [0.0051, 40]]) {
+  for (const [w, s] of [[0.999, 25], [0.0051, 15]]) {
     const y = mitPaulus(1); paulusLosschicken(y, 0);
     assert.equal(paulusAbholen(y, 3 * H, () => w).segen, s);
   }
@@ -138,7 +138,7 @@ test('Paulus: 0,5 % epische Karte über epischeKarte + kartenGeben', () => {
   paulusLosschicken(v, 0);
   const rv = paulusAbholen(v, 3 * H, () => 0);
   assert.equal(rv.karten.length, 0);
-  assert.equal(rv.segen, 40);
+  assert.equal(rv.segen, 15);
 });
 
 test('Paulus: alte und kaputte Spielstände', () => {

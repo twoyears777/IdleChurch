@@ -182,6 +182,8 @@
   /* Spielwelt-Grundtextur (ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12): nahtlose Wiesen-Kachel aus Canva, wird wiederholt statt gestreckt.
      Fehlt die Datei, bleibt die Fläche einfarbig --gras. Kachelgröße = wie groß eine Kachel auf dem Bildschirm ist. */
   --wiese-bild: url("../assets/welt/wiese.webp");
+  --leiste-kante: url("../assets/ui/leiste-kante.webp"); /* ab 0.33.0: Zierleiste (Canva) am Übergang Spielwelt → untere Leiste */
+  --leiste-kante-hoehe: 13px;
   --sprechblase-bild: url("../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
   --wiese-kachel: 256px;
   --wiese-farbe: #5d9b56; /* Grundfarbe der Wiesen-Kachel (ab 0.9.0-12), sichtbar, solange die Kachel lädt */
@@ -245,6 +247,10 @@
   --tempo-leuchten: rgba(255, 210, 74, .85);
   --tempo-zeit-text: #ffffff;
   --tempo-zeit-aktiv: #ffd86b;
+  /* ab 0.33.0: Hinweis-Pfeil zu Abholbarem – goldenes Leuchten des Ziels in der Mitte, Schatten unter dem Pfeil */
+  --hinweis-leuchten: rgba(255, 214, 90, .95);
+  --hinweis-schein: rgba(255, 226, 120, .75);
+  --hinweis-schatten: rgba(58, 35, 20, .45);
   /* ab 0.21.0: Marktplatz (Eva, Stephanus, Brunnen, Vögel) */
   --eva-ring: #8fe07a;                    /* Ring + Restzeit, solange Evas Tempo läuft */
   --eva-leuchten: rgba(143, 224, 122, .9);

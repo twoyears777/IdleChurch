@@ -8,6 +8,10 @@
 export const KARTENSHOP = {
   felder: 3,
   abstandStunden: 4,
+  // Reroll (ab 0.33.0, Wunsch Lukas: „Mit Einsatz von Segen soll man die drei Karten im Shop rerollen können“):
+  // würfelt alle 3 Felder neu. Preis = startSegen × faktor^(Rerolls heute): 25 / 50 / 100 / 200 …, um 0 Uhr (Gerätezeit) wieder 25.
+  // Vorschlag Claude, Go Lukas 02.12.2026. Ändert nicht den Zeitpunkt des nächsten regulären Angebots.
+  reroll: { startSegen: 25, faktor: 2 },
   //  nurGewuerfelt = diese Seltenheit kommt nur, wenn sie direkt gewürfelt wurde (nicht als Ersatz für eine leere Seltenheit)
   stufen: {
     // Episch (ab 0.32.0, Wunsch Lukas „immer mal möglich“, Preis 5000 Segen fest): Chance 1 % je Feld, 1 Stück – Vorschlag Claude.

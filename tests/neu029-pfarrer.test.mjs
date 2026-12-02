@@ -18,7 +18,7 @@ const S = 1000;
 
 test('Pfarrer: Regeln 5 min Abstand, 10 min Pause nach Antippen, 10 Segen', () => {
   assert.equal(REGELN.pfarrerAbstandSek, 300);
-  assert.equal(REGELN.pfarrerPauseSek, 600);
+  assert.equal(REGELN.pfarrerPauseSek, 1800); // ab 0.33.0 (Balancing, Go Lukas): 30 min statt 10 min
   assert.equal(REGELN.pfarrerSegen, 10);
 });
 
@@ -30,7 +30,7 @@ test('Pfarrer: sofort fällig, dann alle 5 min', () => {
   assert.equal(pfarrerFaellig(z, t0 + 300 * S), true);
 });
 
-test('Pfarrer: Antippen gibt einmal 10 Segen, danach 10 min Pause', () => {
+test('Pfarrer: Antippen gibt einmal 10 Segen, danach 30 min Pause', () => {
   const z = neu();
   const vorher = z.dauerhaft.segen;
   assert.equal(pfarrerAntippen(z, t0), 0, 'ohne Gang kein Segen');
@@ -38,8 +38,8 @@ test('Pfarrer: Antippen gibt einmal 10 Segen, danach 10 min Pause', () => {
   assert.equal(pfarrerAntippen(z, t0 + 30 * S), 10);
   assert.equal(z.dauerhaft.segen, vorher + 10);
   assert.equal(pfarrerAntippen(z, t0 + 31 * S), 0, 'nur einmal pro Gang');
-  assert.equal(pfarrerFaellig(z, t0 + 30 * S + 599 * S), false);
-  assert.equal(pfarrerFaellig(z, t0 + 30 * S + 600 * S), true);
+  assert.equal(pfarrerFaellig(z, t0 + 30 * S + 1799 * S), false);
+  assert.equal(pfarrerFaellig(z, t0 + 30 * S + 1800 * S), true);
 });
 
 test('Pfarrer: alter Gang zählt nicht mehr, Uhr zurück wartet höchstens die Pause', () => {

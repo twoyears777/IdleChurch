@@ -86,6 +86,12 @@ export function aufPlatz(ministry, nr, kosten = 1, bau = 1) {
     freischaltKosten: p.freischaltKosten * k * (ministry.freischaltFaktor ?? 1) * b, basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
 }
 
+// Kostenfaktor des allerersten Durchlaufs (ab 0.33.0): REGELN.ersterLaufKostenFaktor, solange noch kein Prestige gemacht wurde.
+export function ersterLaufFaktor(zustand) {
+  const f = REGELN.ersterLaufKostenFaktor;
+  return (zustand?.dauerhaft?.prestige || 0) === 0 && f > 0 && f <= 1 ? f : 1;
+}
+
 // Die Ministries des aktuellen Laufs, von Platz 1 nach oben. Wird zwischengespeichert,
 // damit überall dieselben Objekte benutzt werden.
 let merker = { schluessel: null, liste: [] };
@@ -93,11 +99,14 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   const ids = zustand.lauf.plaetze || [];
   const kosten = Array.isArray(zustand.lauf.kosten) ? zustand.lauf.kosten : [];
   const bau = paulusBauFaktor(zustand); // ab 0.32.0: Paulus-Rabatt aufs Bauen (gleicher Wert für Anzeige und Kauf)
-  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau;
+  // ab 0.33.0 (Wunsch Lukas): im allerersten Durchlauf (noch kein Prestige) ist alles günstiger, damit das erste Prestige
+  // nach wenigen Stunden kommt. Nur im normalen Spiel (nicht im Event-Lauf mit eigener Ministry-Liste).
+  const erst = ministries === MINISTRIES ? ersterLaufFaktor(zustand) : 1;
+  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst;
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? aufPlatz(m, i + 1, kosten[i], bau) : null;
+    return m ? aufPlatz(m, i + 1, (kosten[i] > 0 ? kosten[i] : 1) * erst, bau) : null;
   }).filter(Boolean);
   merker = { schluessel, quelle: ministries, liste };
   return liste;

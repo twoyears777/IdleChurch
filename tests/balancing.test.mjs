@@ -1,10 +1,10 @@
 // Prüft das Balancing-Werkzeug (werkzeuge/balancing.mjs, ab 0.22.0): Export, Probe, Ändern einer Zahl, Rundlauf.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { exportiere, aendere, sammle, alsTsv, dateiListe } from '../werkzeuge/balancing.mjs';
+import { exportiere, aendere, sammle, alsTsv, dateiListe, OHNE_WERTE } from '../werkzeuge/balancing.mjs';
 
 const WURZEL = new URL('..', import.meta.url).pathname;
 
@@ -138,4 +138,20 @@ export default { z: 7 };`;
   const b = sammle(q).blaetter.map((x) => [x.pfad, x.typ, x.wert]);
   assert.deepEqual(b, [['A.a', 'zahl', 1], ['A.b', 'zahl', -3.5], ['A.e', 'ausdruck', '60*60'], ['A.g[0]', 'zahl', 1], ['A.g[1]', 'zahl', 3],
     ['A.h.i', 'bool', true], ['A.h.k-l', 'zahl', 1000], ['z', 'zahl', 7]]);
+});
+
+// ab 0.33.0 (Auftrag Lukas: alles Balancing an einem Ort): Keine Inhalts-Datei darf am Werkzeug vorbeigehen.
+test('Jede Datei in js/inhalte/ (außer Texten und Listen) steht im Balancing-Werkzeug', () => {
+  const alle = [];
+  const lauf = (rel) => {
+    for (const e of readdirSync(join(WURZEL, rel), { withFileTypes: true })) {
+      if (e.isDirectory()) lauf(`${rel}/${e.name}`);
+      else if (e.name.endsWith('.js') && !OHNE_WERTE.includes(e.name)) alle.push(`${rel}/${e.name}`);
+    }
+  };
+  lauf('js/inhalte');
+  const bekannt = new Set(dateiListe().map((d) => d.datei));
+  assert.deepEqual(alle.filter((d) => !bekannt.has(d)), [], 'Datei fehlt im Balancing-Werkzeug (werkzeuge/balancing.mjs → dateiListe)');
+  const mitWerten = new Set(exportiere().map((z) => z.datei));
+  for (const d of ['js/inhalte/pass.js', 'js/inhalte/kartenshop.js', 'js/inhalte/trades.js', 'js/inhalte/events/weihnachten-2026.js']) assert.ok(mitWerten.has(d), d);
 });

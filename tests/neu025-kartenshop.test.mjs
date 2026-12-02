@@ -155,3 +155,112 @@ test('Alter Spielstand ohne Karten-Shop lädt; kaputter Eintrag wird repariert',
   kartenshopErgaenzen(kopie);
   assert.deepEqual(kopie.kartenshop, z.dauerhaft.kartenshop);
 });
+
+// ---------- 0.33.0: Reroll (Segen, Preis ×2 je Reroll, Reset um Mitternacht) ----------
+import { kartenshopRerollen, kartenshopRerollPreis, kartenshopRerollAnzahl, kartenshopTag } from '../js/logik/kartenshop.js';
+
+const mitAngebot = (jetzt, segen) => {
+  const z = neu();
+  z.dauerhaft.segen = segen;
+  kartenshopSichern(z, jetzt);
+  return z;
+};
+
+test('Reroll: Werte 25 Segen, Faktor 2', () => {
+  assert.deepEqual(KARTENSHOP.reroll, { startSegen: 25, faktor: 2 });
+});
+
+test('Reroll: Preisfolge 25 / 50 / 100 / 200, zieht Segen ab', () => {
+  const z = mitAngebot(um(10), 1000);
+  const preise = [];
+  for (let n = 0; n < 4; n++) {
+    preise.push(kartenshopRerollPreis(z, um(10)));
+    assert.equal(kartenshopRerollen(z, um(10))?.preis, preise[n]);
+  }
+  assert.deepEqual(preise, [25, 50, 100, 200]);
+  assert.equal(z.dauerhaft.segen, 1000 - 375);
+  assert.equal(kartenshopRerollAnzahl(z, um(10)), 4);
+});
+
+test('Reroll: würfelt alle 3 Felder neu (auch gekaufte/leere), Zeitblock und nächster Termin bleiben', () => {
+  const z = mitAngebot(um(10), 1000);
+  const block = z.dauerhaft.kartenshop.block;
+  z.dauerhaft.kartenshop.felder[0].rest = 0; // schon ausverkauft
+  z.dauerhaft.kartenshop.felder[1] = null;
+  assert.ok(kartenshopRerollen(z, um(10, 30)));
+  const a = z.dauerhaft.kartenshop;
+  assert.equal(a.block, block);
+  assert.equal(a.felder.length, 3);
+  assert.ok(a.felder.every((f) => f && f.rest > 0));
+  assert.equal(kartenshopNaechster(um(10, 30)), um(12));
+  assert.equal(kartenshopSichern(z, um(11, 59)), false); // kein neues Angebot vor 12 Uhr
+});
+
+test('Reroll: zu wenig Segen → nichts passiert; genau der Preis reicht', () => {
+  const z = mitAngebot(um(10), 24);
+  const vorher = JSON.stringify(z.dauerhaft.kartenshop);
+  assert.equal(kartenshopRerollen(z, um(10)), null);
+  assert.equal(z.dauerhaft.segen, 24);
+  assert.equal(JSON.stringify(z.dauerhaft.kartenshop), vorher);
+  assert.equal(kartenshopRerollAnzahl(z, um(10)), 0);
+  z.dauerhaft.segen = 25;
+  assert.ok(kartenshopRerollen(z, um(10)));
+  assert.equal(z.dauerhaft.segen, 0);
+  assert.equal(kartenshopRerollen(z, um(10)), null); // nächster kostet 50
+});
+
+test('Reroll: das reguläre Angebot alle 4 h setzt den Preis nicht zurück, Mitternacht schon', () => {
+  const z = mitAngebot(um(10), 1000);
+  kartenshopRerollen(z, um(10));
+  kartenshopRerollen(z, um(11));
+  assert.equal(kartenshopRerollPreis(z, um(11)), 100);
+  assert.ok(kartenshopSichern(z, um(12))); // neuer Zeitblock
+  assert.equal(kartenshopRerollPreis(z, um(12)), 100);
+  assert.equal(kartenshopRerollPreis(z, um(23, 59)), 100);
+  assert.equal(kartenshopRerollPreis(z, um(0, 0, 11)), 25); // 0 Uhr am nächsten Tag
+  assert.equal(kartenshopRerollAnzahl(z, um(0, 0, 11)), 0);
+  assert.equal(kartenshopTag(um(23, 59)), '2027-02-10');
+  assert.equal(kartenshopTag(um(0, 0, 11)), '2027-02-11');
+  kartenshopSichern(z, um(0, 0, 11));
+  assert.ok(kartenshopRerollen(z, um(0, 5, 11)));
+  assert.equal(z.dauerhaft.segen, 1000 - 25 - 50 - 25);
+  assert.equal(kartenshopRerollPreis(z, um(0, 5, 11)), 50);
+});
+
+test('Reroll: Wechsel des Zeitblocks beim Tippen zeigt erst das neue Angebot (kein Abzug)', () => {
+  const z = mitAngebot(um(10), 1000);
+  assert.equal(kartenshopRerollen(z, um(12, 1)), null);
+  assert.equal(z.dauerhaft.segen, 1000);
+  assert.equal(z.dauerhaft.kartenshop.block, um(12));
+});
+
+test('Reroll: Uhr zurückgestellt spart keinen Preis', () => {
+  const z = mitAngebot(um(10, 0, 11), 1000);
+  kartenshopRerollen(z, um(10, 0, 11));
+  assert.equal(kartenshopRerollPreis(z, um(10, 0, 10)), 50); // gestern: Zähler bleibt
+  assert.equal(kartenshopRerollen(z, um(10, 0, 10))?.preis, 50);
+  assert.deepEqual(z.dauerhaft.kartenshopReroll, { tag: '2027-02-11', anzahl: 2 });
+});
+
+test('Reroll: Prestige setzt den Tageszähler nicht zurück', () => {
+  const z = mitAngebot(um(10), 1000);
+  kartenshopRerollen(z, um(10));
+  const r = { ...z.dauerhaft.kartenshopReroll };
+  z.lauf = neuerLauf(MINISTRIES, FEST); // neuer Durchlauf wie nach dem Prestige
+  assert.deepEqual(z.dauerhaft.kartenshopReroll, r);
+  assert.equal(kartenshopRerollPreis(z, um(10)), 50);
+});
+
+test('Reroll: Spielstand lesbar (alt ohne Eintrag, kaputt, gültig)', () => {
+  const alt = neuDauerhaft(MINISTRIES);
+  kartenshopErgaenzen(alt);
+  assert.equal(alt.kartenshopReroll, null);
+  for (const kaputt of ['x', 5, { tag: 'gestern', anzahl: 3 }, { tag: '2027-02-10', anzahl: -2 }, { tag: '2027-02-10', anzahl: 'a' }, []]) {
+    const d = neuDauerhaft(MINISTRIES); d.kartenshopReroll = kaputt; kartenshopErgaenzen(d);
+    assert.equal(d.kartenshopReroll, null, JSON.stringify(kaputt));
+  }
+  const d = neuDauerhaft(MINISTRIES); d.kartenshopReroll = { tag: '2027-02-10', anzahl: 3.7 }; kartenshopErgaenzen(d);
+  assert.deepEqual(d.kartenshopReroll, { tag: '2027-02-10', anzahl: 3 });
+  const z = { lauf: neuerLauf(MINISTRIES, FEST), dauerhaft: d };
+  assert.equal(kartenshopRerollPreis(z, um(10)), 200);
+});

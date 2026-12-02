@@ -10,7 +10,8 @@ import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieIn } from '../logik/truhen.js';
 import { eventVonCharakter, imTopf } from '../logik/events.js';
-import { kartenshopAngebot, kartenshopRestSek } from '../logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
+import { kartenshopAngebot, kartenshopRestSek, kartenshopRerollPreis } from '../logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
+import { KARTENSHOP } from '../inhalte/kartenshop.js'; // nur der Startpreis für den Hinweis unter dem Reroll-Knopf (ab 0.33.0)
 import { truheFuer, truhenVerteilung } from '../logik/truhen.js'; // Bestätigungsfenster vor dem Truhenkauf (ab 0.32.0)
 import { sammelbareKarten } from '../logik/karten.js'; // ab 0.32.0
 
@@ -117,6 +118,8 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
     if (tr && !tr.disabled) return truheFrageOeffnen(tr.dataset.truhe, aktionen); // ab 0.32.0: erst bestätigen (Wunsch Lukas)
+    const rr = e.target.closest('[data-kartenshop-reroll]'); // Karten-Shop (ab 0.33.0): alle 3 Felder für Segen neu würfeln
+    if (rr && !rr.disabled) return aktionen.kartenshopRerollen();
     const ks = e.target.closest('[data-kartenshop]'); // Karten-Shop (ab 0.25.0): eine Karte kaufen
     if (ks && !ks.disabled) return aktionen.kartenshopKaufen(Number(ks.dataset.kartenshop));
     const kb = e.target.closest('[data-korb]');
@@ -216,14 +219,22 @@ function medaille(stand, gross = false) {
       <span class="md-stufe" aria-label="${esc(TEXTE.erfolge.stufe(stand.erreicht, stand.stufenGesamt))}">${esc(TEXTE.erfolge.stufeBand(stand.erreicht, stand.stufenGesamt))}</span></div>`;
 }
 
+// ab 0.33.0: kleines Karten-Schild an der Ecke des Belohnungs-Knopfs, Rand in der Farbe der Seltenheit
+function karteSchild(seltenheit) {
+  if (!seltenheit) return '';
+  return `<span class="ek-karte" data-seltenheit="${esc(seltenheit)}" role="img"
+    aria-label="${esc(TEXTE.erfolge.karteBelohnung(TEXTE.seltenheit[seltenheit] || ''))}">${SYMBOLE.karte}</span>`;
+}
+
 function erfolgKnopf(stand) {
   const T = TEXTE.erfolge;
+  const karte = karteSchild(stand.naechsteKarte);
   if (stand.offen > 0) {
     return `<button class="erfolg-knopf bereit" data-erfolg-einsammeln="${esc(stand.erfolg.id)}">
-      <small>${esc(T.einsammeln)}</small><b>${SYMBOLE.segen} ${zahl(stand.naechsteBelohnung)}</b></button>`;
+      <small>${esc(T.einsammeln)}</small><b>${SYMBOLE.segen} ${zahl(stand.naechsteBelohnung)}</b>${karte}</button>`;
   }
   if (stand.fertig) return `<div class="erfolg-knopf fertig"><b>${SYMBOLE.fertig}</b></div>`;
-  return `<div class="erfolg-knopf" aria-label="${esc(T.belohnung)}"><small>${esc(T.belohnung)}</small><b>${SYMBOLE.segen} ${zahl(stand.naechsteBelohnung)}</b></div>`;
+  return `<div class="erfolg-knopf" aria-label="${esc(T.belohnung)}"><small>${esc(T.belohnung)}</small><b>${SYMBOLE.segen} ${zahl(stand.naechsteBelohnung)}</b>${karte}</div>`;
 }
 
 function erfolgZeile(stand, rang = false) {
@@ -256,9 +267,12 @@ function stufeZeile(st, gesamt, erfolgId) {
     : st.status === 'eingesammelt'
       ? `<div class="erfolg-knopf fertig" aria-label="${esc(T.eingesammelt)}"><small>${SYMBOLE.fertig}</small><b>${SYMBOLE.segen} ${zahl(st.segen)}</b></div>`
       : `<div class="erfolg-knopf" aria-label="${esc(T.belohnung)}"><small>${esc(T.belohnung)}</small><b>${SYMBOLE.segen} ${zahl(st.segen)}</b></div>`;
-  return `<div class="stufe s-${st.status}">
+  // ab 0.33.0: Stufen mit Karte bekommen ein Schild mit Seltenheit (Symbol + Name) und einen farbigen Rand
+  const kartenZeile = st.karte
+    ? `<span class="stufe-karte" data-seltenheit="${esc(st.karte)}"><i>${seltenheitAussehen(st.karte).symbol}</i>${esc(T.karteBelohnung(TEXTE.seltenheit[st.karte] || ''))}</span>` : '';
+  return `<div class="stufe s-${st.status}" ${st.karte ? `data-karte="${esc(st.karte)}"` : ''}>
       <span class="stufe-nr medaille klein m-${art}"><span class="md-symbol">${zahl(st.nr)}</span></span>
-      <div class="erfolg-text"><div class="erfolg-name"><b>${esc(T.stufeNr(st.nr))}</b><span class="stufe-ziel">${zahl(st.ziel)}</span></div>${mitte}</div>
+      <div class="erfolg-text"><div class="erfolg-name"><b>${esc(T.stufeNr(st.nr))}</b><span class="stufe-ziel">${zahl(st.ziel)}</span></div>${kartenZeile}${mitte}</div>
       ${rechts}</div>`;
 }
 
@@ -1251,14 +1265,24 @@ function kartenshopFeld(zustand, f, i) {
     </div>`;
 }
 
+// Reroll (ab 0.33.0): kurze Wechsel-Animation der drei Felder. Die Ansicht merkt sich nur, wann sie läuft; die zwei Namen (a/b)
+// wechseln je Reroll, damit auch ein zweiter Reroll direkt danach die Animation neu startet.
+const WECHSEL_MS = 800;
+let kartenshopWechsel = { bis: 0, nr: 0 };
+export function kartenshopWechselZeigen() { kartenshopWechsel = { bis: Date.now() + WECHSEL_MS, nr: kartenshopWechsel.nr + 1 }; }
+
 function kartenshopHtml(zustand) {
   const T = TEXTE.shop.kartenshop;
   const jetzt = Date.now();
   const felder = kartenshopAngebot(zustand, jetzt);
+  const preis = kartenshopRerollPreis(zustand, jetzt);
+  const wechsel = jetzt < kartenshopWechsel.bis ? (kartenshopWechsel.nr % 2 ? 'a' : 'b') : '';
   return `<div class="shop-panel kartenshop" style="${panelStil('karten')}">
       <span class="shop-name">${esc(T.titel)}</span>
-      <div class="ks-felder">${felder.map((f, i) => kartenshopFeld(zustand, f, i)).join('')}</div>
+      <div class="ks-felder" data-wechsel="${wechsel}">${felder.map((f, i) => kartenshopFeld(zustand, f, i)).join('')}</div>
       <span class="ks-timer">${esc(T.neuIn(zeitText(Math.ceil(kartenshopRestSek(jetzt)))))}</span>
+      <button class="ks-reroll" data-kartenshop-reroll ${zustand.dauerhaft.segen >= preis ? '' : 'disabled'} aria-label="${esc(T.rerollKnopf(zahl(preis)))}">${SYMBOLE.reroll}<span class="ks-reroll-text">${esc(T.reroll)}</span>${SYMBOLE.segen}<b>${zahl(preis)}</b></button>
+      <span class="ks-hinweis">${esc(T.rerollHinweis(zahl(KARTENSHOP.reroll.startSegen)))}</span>
     </div>`;
 }
 
