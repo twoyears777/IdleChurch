@@ -60,7 +60,11 @@ test('Meilensteine: erster Bau je Platz mit Zeit seit Laufbeginn, Prestige ohne 
   nutzungMessen(n, z, 'bauen', () => { z.lauf.ministries[id].stufe = 2; });
   assert.equal(n.meilensteine.length, 1); // nur der erste Kauf
   z.lauf.spenden = 1e9; nutzungAbgleichen(n, z);
-  nutzungMessen(n, z, 'prestige', () => { z.lauf = neuerLauf(MINISTRIES); z.dauerhaft.segen += 50; });
+  // ab 0.33.0: Aktion „prestige“ ohne ausgeführten Prestige (nur Animation gestartet) zählt nicht
+  nutzungMessen(n, z, 'prestige', () => {});
+  assert.equal(n.meilensteine.length, 1);
+  nutzungMessen(n, z, 'prestige', () => { z.lauf = neuerLauf(MINISTRIES); z.dauerhaft.segen += 50; z.dauerhaft.prestige = (z.dauerhaft.prestige || 0) + 1; });
+  assert.equal(n.meilensteine.length, 2); // genau ein Meilenstein pro Prestige
   const p = n.meilensteine[1];
   assert.equal(p.art, 'prestige'); assert.equal(p.segen, 50); assert.equal(p.platz, 2); assert.equal(p.aktiv, 0);
   assert.equal(n.summen['spenden|prestige|-1'], undefined); // Neustart ist keine Senke

@@ -8,19 +8,23 @@ import { gebaeudeSvg, gebaeudeOben, wegSvg, grasBueschelSvg } from '../../design
 import { LEBEN, LEBEN_BILD } from '../../design/leben.js';
 import { passantenPlanen, stauSetzen } from './szenen.js';
 import { SZENEN_BILD, PAULUS_BLASE } from '../../design/szenen.js';
-import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../design/marktplatz.js';
+import { MARKTPLATZ, MARKT_BILD, wimpelSvg } from '../../design/marktplatz.js';
+import { VOGEL_FLUG, vogelHtml } from '../../design/voegel.js'; // Vogel-Update (ab 0.33.0)
+import { vogelWaehlen, truppGroesse, vogelPauseMs } from '../logik/voegel.js';
 import { evaStatus, evaWerte } from '../logik/eva.js';
 import { paulusStatus, paulusWerte } from '../logik/paulus.js'; // ab 0.32.0
 import { ruthStatus } from '../logik/ruth.js'; // ab 0.32.0
 import { mannaBereit } from '../logik/mose.js'; // ab 0.32.0
 import { alleOhneAktiv } from '../logik/spiel.js';
-import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
+import { DEKO, DEKO_WELTHOEHE, DEKO_GANZ } from '../../design/deko.js';
 import { DORFRAND, DORF_DEKO, MOSE_DORF } from '../../design/dorfrand.js'; // ab 0.30.0, MOSE_DORF ab 0.32.0
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen, ministryLookStufe } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, autoPreis, mitarbeiterLevel } from '../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../logik/zeitsegen.js';
 import { karrenDa } from '../logik/karren.js';
+import { abholbareCharaktere, hinweisLage } from '../logik/hinweise.js'; // ab 0.33.0: Hinweis-Pfeil
+import { HINWEIS_PFEIL } from '../../design/aussehen.js';
 import { zahl, setzen, betragSetzen, esc, faktor } from './format.js';
 import { tradeBauen, tradeAktualisieren, tradeAnbieter } from './trade.js'; // Trades (ab 0.32.0)
 
@@ -75,6 +79,9 @@ function wegSchwung(breite, platz) {
 
 // ab 0.28.0: kleine Bewegung an einem Deko-Bild (Aussehen in elemente.css „0.28.0 Deko-Leben“), Stelle als Anteil des Bilds
 function dekoLeben(d, a) {
+  // ab 0.33.0 (Event-Landschaft): Arten, die das ganze Bild bewegen (design/deko.js → DEKO_GANZ), als Klasse am Deko-Bild
+  if (a.verz !== undefined) d.style.setProperty('--deko-verz', a.verz + 's');
+  if (DEKO_GANZ.includes(a.art)) { d.classList.add('deko-ganz', 'deko-' + a.art); return; }
   const stelle = el('span', 'deko-leben deko-' + a.art);
   stelle.style.left = (a.x * 100) + '%';
   stelle.style.top = (a.y * 100) + '%';
@@ -84,6 +91,7 @@ function dekoLeben(d, a) {
   // ab 0.32.0 (Mose): Flammen über dem Dornbusch – drei flackernde Teilbilder assets/deko/dornbusch-flamme.webp
   if (a.art === 'feuer') stelle.innerHTML = [0, 1, 2].map((n) => `<i style="--nr:${n}">${bild(ASSETS.deko('dornbusch-flamme.webp'), '')}</i>`).join('');
   if (a.art === 'drachen') stelle.innerHTML = `<span class="drachen-schnur"></span><span class="drachen-bild">${bild(ASSETS.deko('drachen.webp'), '')}</span>`;
+  if (a.art === 'flackern') stelle.innerHTML = '<i></i>'; // ab 0.33.0: Laternen-Schein
   d.appendChild(stelle);
 }
 
@@ -98,7 +106,8 @@ function aufWeg(wegX, x1, x2, y1, y2) {
 }
 
 // optionen (ab 0.24.0, Event-Lauf): { marktplatz: false, bereichBauen(bereich, breite, hoehe), ohneBlumen, ohneTiere,
-//  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel } – ohne optionen alles wie bisher.
+//  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel, deko (ab 0.33.0: eigene Deko-Liste mit block/dy),
+//  zentrieren (ab 0.33.0: Start mittig auf dem ersten Ministry, Zahl = Mitte in px unter seiner Oberkante) } – ohne optionen alles wie bisher.
 export function weltBauen(container, welt, ministries, aktionen, optionen = {}) {
   const breite = container.clientWidth || 390;
   // Unten bleibt Platz für den Charakter-Bereich mit den seltenen Charakteren (ab 0.9.0-6)
@@ -168,13 +177,14 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     if (optionen.ohneBlumen && k.bild.startsWith('blumen')) return; // ab 0.24.0: Winter-Welt ohne Blumen
     // ab 0.24.0 (Event-Lauf): keine Deko, die in den Event-Bereich unten ragt (sonst steht z. B. der Weihnachtsbaum vor einem Baum)
     // ab 0.27.0 auch beim Marktplatz: dort steht nur seine eigene Deko (design/marktplatz.js), damit nichts kollidiert
-    if (oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) return;
+    // ab 0.33.0: Event-Deko (k.block) ist für den Bereich unten mitgeplant und darf dort stehen
+    if (k.block === undefined && oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) return;
     if (oben > hoehe) return;
     // ab 0.26.0: keine Deko auf dem Weg – geprüft wird der untere Teil des Bilds (Stamm/Fuß), Bildränder sind meist leer
     const links = k.seite === 'rechts' ? breite - k.rand - k.breite : k.rand;
     const innen = k.breite * M.dekoRandLeer;
     if (aufWeg(wegX, links + innen, links + k.breite - innen, oben + k.breite * M.dekoFussAb, oben + k.breite * M.dekoFussBis)) return;
-    const d = el('span', 'deko', bild(ASSETS.deko(k.bild), ''));
+    const d = el('span', k.block === undefined ? 'deko' : 'deko deko-winter', bild(ASSETS.deko(k.bild), ''));
     d.style.top = oben + 'px';
     d.style.width = k.breite + 'px';
     d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
@@ -182,7 +192,10 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     if (k.trade) tradeOrte.push({ von: k.trade.von, x: links + k.breite * k.trade.x, oben, bild: d });
     container.appendChild(d);
   };
-  for (const k of [...DEKO, ...(dorf ? DORF_DEKO : [])]) dekoSetzen(k, dorf + Math.round(k.oben * dekoFaktor));
+  // ab 0.33.0 (Event-Lauf, Wunsch Lukas): eigene Winter-Deko über die ganze Karte (optionen.deko, design/eventwelt.js),
+  // Höhe relativ zum Ministry-Block statt der Sommer-Deko aus design/deko.js
+  if (optionen.deko) for (const k of optionen.deko) { const p = punkte[k.block]; if (p) dekoSetzen(k, Math.round(p.y + k.dy)); }
+  else for (const k of [...DEKO, ...(dorf ? DORF_DEKO : [])]) dekoSetzen(k, dorf + Math.round(k.oben * dekoFaktor));
   if (dorf) for (const k of DORFRAND.teile) dekoSetzen(k, k.oben);
 
   // Leben: ziehende Wölkchen und flatternde Schmetterlinge (nur Deko)
@@ -204,8 +217,13 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     leben.appendChild(d);
   }
   container.appendChild(leben);
-  if (!optionen.ohneTiere) voegelPlanen(welt, leben, breite); // ab 0.21.0: ab und zu ein kleiner Vogelschwarm
-  else clearTimeout(vogelZeitgeber);
+  // ab 0.33.0 (Vogel-Update): echte Vogelarten zum Antippen in einer eigenen Ebene über den Gebäuden (nicht im Event-Lauf)
+  vogelBlaseZu();
+  if (!optionen.ohneTiere) {
+    const voegel = el('div', 'vogel-ebene');
+    container.appendChild(voegel);
+    voegelPlanen(welt, voegel, breite, aktionen, true);
+  } else clearTimeout(vogelZeitgeber);
 
   const ansichten = new Map();
   for (const p of punkte) {
@@ -412,8 +430,21 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   ansichten.trade = tradeBauen(container, breite, tradeOrte, aktionen);
   ansichten.tradeAnbieter = tradeAnbieter(ansichten.trade);
 
-  welt.scrollTop = hoehe; // unten anfangen (Ministry 1)
+  // unten anfangen (Ministry 1); ab 0.33.0 (Event-Lauf, Wunsch Lukas): auf das erste Ministry zentriert (optionen.zentrieren)
+  if (optionen.zentrieren && punkte.length) aufMitteScrollen(welt, punkte[0].y + optionen.zentrieren);
+  else welt.scrollTop = hoehe;
+  ansichten.hinweis = hinweisBauen(welt); // ab 0.33.0: Pfeil zu Abholbarem
   return ansichten;
+}
+
+// ab 0.33.0 (Event-Lauf): Stelle mitte (px in der Welt) mittig in den freien Teil scrollen – zwischen der Unterkante der
+// Quests (liegen fest über der Welt) und dem unteren Rand. Nur beim Aufbau der Welt (Öffnen, Breitenwechsel), nicht beim
+// Aktualisieren. Mitte als feste Zahl (design/eventwelt.js → startMitte), weil die Bilder beim Aufbau noch laden.
+function aufMitteScrollen(welt, mitte) {
+  const oben = welt.getBoundingClientRect().top;
+  const quests = document.querySelector('.quests')?.getBoundingClientRect();
+  const verdeckt = quests && quests.bottom > oben ? quests.bottom - oben : 0;
+  welt.scrollTop = Math.max(0, Math.round(mitte - (verdeckt + welt.clientHeight) / 2));
 }
 
 // Paulus auf dem Marktplatz (ab 0.32.0, Wunsch Lukas): da → Antippen öffnet eine kleine Frage (Ja/Nein, kein versehentliches
@@ -622,35 +653,134 @@ function evaZeigen(b, zustand, jetzt) {
   }
 }
 
-// Vögel (ab 0.21.0, geklärt mit Lukas): ab und zu fliegt ein kleiner Schwarm (1–3) über den sichtbaren Teil der Welt.
-// Nur ein Zeitgeber für die ganze App; beim Neubau der Welt wird er neu gestellt. Ohne Bewegung (prefers-reduced-motion) keine Vögel.
+// ---------- Vögel (ab 0.33.0, Vogel-Update, Wunsch Lukas) ----------
+// Einzelne echte Vogelarten (Stare als kleiner Trupp) fliegen in unregelmäßigen Abständen über den sichtbaren Teil der Welt.
+// Antippen → der Vogel hält in der Luft an, über (oder unter) ihm eine Sprechblase mit Name und Funfact; das erste Antippen
+// einer Art = entdeckt („NEU!“, aktionen.vogelEntdecken → dauerhaft.voegel). Welche Art und wann: js/logik/voegel.js,
+// Häufigkeit: js/inhalte/voegel.js, Größe/Tempo/Flugbild: design/voegel.js, Aussehen: elemente.css „0.33.0 Vögel“.
+// Nur ein Zeitgeber und höchstens eine Blase für die ganze App; beim Neubau der Welt wird beides neu gestellt.
+// Ohne Bewegung (prefers-reduced-motion) fliegen die Vögel trotzdem (sonst ließe sich nichts entdecken), nur ohne Flügelschlag.
 let vogelZeitgeber = null;
-function voegelPlanen(welt, leben, breite) {
+let vogelLetzte = null; // id der zuletzt geflogenen Art (dieselbe kommt nicht zweimal hintereinander)
+let vogelBlase = null; // offene Sprechblase: { vogel, zu }
+
+function voegelPlanen(welt, ebene, breite, aktionen, erster = false) {
   clearTimeout(vogelZeitgeber);
-  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  const V = VOEGEL;
-  const zufall = (a, b) => a + Math.random() * (b - a);
   vogelZeitgeber = setTimeout(() => {
-    if (!leben.isConnected) return;
-    if (!document.hidden) {
-      const n = Math.min(V.anzahlMax, Math.floor(zufall(V.anzahlMin, V.anzahlMax + 1)));
-      const schwarm = el('div', 'vogel-schwarm' + (Math.random() < 0.5 ? ' nach-links' : ''));
-      schwarm.style.top = Math.round(welt.scrollTop + welt.clientHeight * zufall(V.hoeheBereich[0], V.hoeheBereich[1])) + 'px';
-      schwarm.style.setProperty('--flug', zufall(V.flugSekMin, V.flugSekMax).toFixed(1) + 's');
-      schwarm.style.setProperty('--strecke', (breite + V.breite * 2 + V.versatz * n) + 'px');
-      for (let i = 0; i < n; i++) {
-        const v = el('div', 'vogel', VOGEL_BILD);
-        v.style.width = V.breite + 'px';
-        v.style.left = (-i * V.versatz) + 'px';
-        v.style.top = ((i % 2 ? 1 : -1) * Math.ceil(i / 2) * V.versatz * 0.6) + 'px';
-        v.style.setProperty('--nr', i);
-        schwarm.appendChild(v);
-      }
-      schwarm.addEventListener('animationend', (e) => { if (e.target === schwarm) schwarm.remove(); });
-      leben.appendChild(schwarm);
-    }
-    voegelPlanen(welt, leben, breite);
-  }, zufall(V.abstandMinSek, V.abstandMaxSek) * 1000);
+    if (!ebene.isConnected) return;
+    if (!document.hidden) vogelLosschicken(welt, ebene, breite, aktionen);
+    voegelPlanen(welt, ebene, breite, aktionen);
+  }, vogelPauseMs(erster));
+}
+
+function vogelLosschicken(welt, ebene, breite, aktionen) {
+  const art = vogelWaehlen(Math.random, vogelLetzte);
+  const F = VOGEL_FLUG;
+  const A = art && F.arten[art.id];
+  if (!A || !TEXTE.voegel.arten[art.id]) return;
+  vogelLetzte = art.id;
+  const zufall = (a, b) => a + Math.random() * (b - a);
+  const hoehe = Math.round(A.breite * F.seitenverhaeltnis);
+  const w = Math.max(A.breite, F.tippMin), h = Math.max(hoehe, F.tippMin); // Knopf = Tippfläche
+  const nachLinks = Math.random() < 0.5;
+  const strecke = breite + 2 * w;
+  const dauer = zufall(A.flugSek[0], A.flugSek[1]) * 1000 * Math.max(1, breite / F.bezugsBreite);
+  const oben = welt.scrollTop + welt.clientHeight * zufall(F.hoeheBereich[0], F.hoeheBereich[1]) - h / 2;
+  const steigen = zufall(-F.steigen, F.steigen);
+  const [von, bis] = nachLinks ? [breite, -w] : [-w, breite];
+  const n = truppGroesse(art);
+  for (let i = 0; i < n; i++) {
+    const v = el('button', 'vogel' + (nachLinks ? ' nach-links' : ''), vogelHtml(art.id));
+    v.type = 'button';
+    v.dataset.art = art.id;
+    v.dataset.flug = A.flug;
+    v.setAttribute('aria-label', TEXTE.voegel.label);
+    v.style.width = w + 'px';
+    v.style.height = h + 'px';
+    v.style.setProperty('--vogel-breite', A.breite + 'px');
+    v.style.setProperty('--vogel-hoehe', hoehe + 'px');
+    v.style.setProperty('--schlag', A.schlag + 's');
+    v.style.setProperty('--nr', i);
+    // Trupp: abwechselnd etwas höher/tiefer, die Hinteren starten so viel später, dass sie versatzX px dahinter fliegen
+    const versatzY = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * F.trupp.versatzY;
+    v.style.top = Math.round(oben + versatzY) + 'px';
+    const verzoegerung = i * (F.trupp.versatzX / strecke * dauer + zufall(0, F.trupp.versatzMs));
+    v.flug = v.animate(
+      [{ transform: `translate(${von}px, 0)` }, { transform: `translate(${bis}px, ${Math.round(steigen)}px)` }],
+      { duration: dauer, delay: verzoegerung, easing: 'linear', fill: 'backwards' },
+    );
+    v.flug.onfinish = () => v.remove();
+    // pointerdown statt click: ein fliegendes Ziel ist beim Loslassen schon weitergeflogen (wie beim Pfarrer);
+    // click nur für die Tastatur (detail 0)
+    v.addEventListener('pointerdown', (e) => { e.preventDefault(); vogelAntippen(v, art.id, welt, ebene, breite, aktionen); });
+    v.addEventListener('click', (e) => { if (e.detail === 0) vogelAntippen(v, art.id, welt, ebene, breite, aktionen); });
+    ebene.appendChild(v);
+  }
+}
+
+function vogelAntippen(v, id, welt, ebene, breite, aktionen) {
+  const offen = vogelBlase?.vogel === v;
+  vogelBlaseZu();
+  if (offen || !v.isConnected) return; // zweites Antippen desselben Vogels schließt die Blase
+  v.flug?.pause();
+  v.classList.add('haelt');
+  const r = aktionen?.vogelEntdecken?.(id) || { neu: false };
+  const TV = TEXTE.voegel;
+  const B = VOGEL_FLUG.blase;
+  const mitBild = !!(ASSETS.tradeBlase && ASSETS.tradeZipfel); // Sprechblase in 9 Teilen wie das Trade-Fenster
+  const b = el('div', 'vogel-blase' + (mitBild ? ' mit-bild' : '') + (r.neu ? ' neu' : ''), `
+    <span class="vogel-blase-kopf"><b class="vogel-blase-name">${esc(TV.arten[id].name)}</b>${r.neu ? `<span class="vogel-neu">${esc(TV.neu)}</span>` : ''}</span>
+    <span class="vogel-blase-fakt">${esc(TV.arten[id].fakt)}</span>
+    ${r.neu ? `<span class="vogel-blase-zaehler">${esc(TV.entdeckt(r.anzahl, r.gesamt))}</span>` : ''}`);
+  b.setAttribute('role', 'status');
+  if (mitBild) {
+    b.style.setProperty('--vogel-blase-bild', `url("${new URL(ASSETS.tradeBlase, document.baseURI).href}")`);
+    b.style.setProperty('--vogel-zipfel-bild', `url("${new URL(ASSETS.tradeZipfel, document.baseURI).href}")`);
+  }
+  const klemmen = (x, min, max) => Math.max(min, Math.min(max, x));
+  const breiteBlase = Math.min(B.breiteMax, breite - 2 * B.rand);
+  b.style.width = breiteBlase + 'px';
+  b.style.visibility = 'hidden'; // erst messen, dann zeigen
+  ebene.appendChild(b);
+  // Lage: der Zipfel zeigt auf den Vogel; die Blase bleibt ganz im sichtbaren Teil der Welt (unter den Quests, über der Leiste)
+  const er = ebene.getBoundingClientRect();
+  const vr = (v.querySelector('.vogel-schlag') || v).getBoundingClientRect();
+  const x = vr.left + vr.width / 2 - er.left;
+  const links = klemmen(x - breiteBlase / 2, B.rand, breite - B.rand - breiteBlase);
+  b.style.left = links + 'px';
+  b.style.setProperty('--zipfel-x', klemmen(x - links, B.zipfelRand, breiteBlase - B.zipfelRand) + 'px');
+  const hoehe = b.offsetHeight;
+  const wr = welt.getBoundingClientRect();
+  const quests = document.querySelector('.quests');
+  const frei = Math.max(wr.top, quests && !quests.hidden ? quests.getBoundingClientRect().bottom : 0) + B.rand;
+  const grenze = wr.bottom - B.rand;
+  const platzOben = vr.top - B.zipfel - frei, platzUnten = grenze - (vr.bottom + B.zipfel);
+  const unten = platzOben < hoehe && platzUnten > platzOben;
+  const obenAmSchirm = klemmen(unten ? vr.bottom + B.zipfel : vr.top - B.zipfel - hoehe, frei, grenze - hoehe);
+  b.style.top = Math.round(obenAmSchirm - er.top) + 'px';
+  b.classList.toggle('unten', unten);
+  b.style.visibility = '';
+
+  const daneben = (e) => { if (!v.contains(e.target)) zu(); }; // Tipp daneben (auch auf die Blase) schließt
+  const zeitgeber = setTimeout(() => zu(), B.zeigenMs + (r.neu ? B.neuExtraMs : 0));
+  function zu() {
+    clearTimeout(zeitgeber);
+    document.removeEventListener('pointerdown', daneben, true);
+    if (vogelBlase?.vogel === v) vogelBlase = null;
+    v.classList.remove('haelt');
+    if (v.isConnected) v.flug?.play();
+    b.classList.add('zu');
+    const weg = () => b.remove();
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) weg();
+    else { b.addEventListener('animationend', weg, { once: true }); b.addEventListener('animationcancel', weg, { once: true }); }
+  }
+  document.addEventListener('pointerdown', daneben, true);
+  vogelBlase = { vogel: v, zu };
+}
+
+function vogelBlaseZu() {
+  vogelBlase?.zu();
+  vogelBlase = null;
 }
 
 export function weltAktualisieren(ansichten, zustand, ministries) {
@@ -715,6 +845,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     // ab 0.31.0 (Wunsch Lukas): Passanten stauen sich vor dem Karren (nicht im Event, dort laufen keine Passanten)
     if (ansichten.passantenEbenen) stauSetzen(da ? ansichten.karrenPunkte[ansichten.karrenStelle].y : null, ansichten.passantenEbenen);
   }
+  hinweisAktualisieren(ansichten, zustand, jetztMs); // ab 0.33.0: Pfeil zu Abholbarem / Leuchten in der Mitte
   for (const m of ministries) {
     const a = ansichten.get(m.id);
     if (!a) continue;
@@ -814,6 +945,163 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     a.auto.disabled = !kannAutomatisieren(zustand, m);
     betragSetzen(a.auto.unten, SYMBOLE.spenden, zahl(autoPreis(zustand, m)));
   }
+}
+
+// ---------- Hinweis-Pfeil (ab 0.33.0, Wunsch Lukas) ----------
+// Hat ein Charakter etwas zum Abholen (js/logik/hinweise.js) oder steht der Bibel-Karren (im Event der Schlitten) da und liegt
+// das Ziel nicht in der Mitte der Spielwelt, zeigt oben bzw. unten ein wippender Pfeil dorthin; Antippen scrollt weich hin.
+// Liegt es in der Mitte, blendet der Pfeil aus und das Ziel leuchtet und pulsiert (.hinweis-ziel). Je Richtung ein Pfeil zum
+// nächsten Ziel. Werte design/aussehen.js → HINWEIS_PFEIL, Aussehen elemente.css „0.33.0 Hinweis-Pfeil“.
+// Ohne Layout-Thrashing: gemessen wird nur, wenn sich die Ziele (oder die Größe) ändern; beim Scrollen wird nur scrollTop
+// im Scroll-Ereignis gelesen (Layout ist dort frisch) und höchstens einmal pro Bild (requestAnimationFrame) geschrieben.
+let pfeile = null;       // die beiden Pfeil-Knöpfe (fest am Bildschirm, einmal pro Seite)
+let hinweisAktiv = null; // Zustand der aktuellen Welt (weltBauen legt ihn neu an)
+
+function bewegungAus() {
+  return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+function pfeileBauen() {
+  if (pfeile) return pfeile;
+  const H = HINWEIS_PFEIL;
+  const machen = (richtung) => {
+    const b = el('button', 'hinweis-pfeil hinweis-' + richtung, `<span class="hinweis-pfeil-wippe">${SYMBOLE.hinweisPfeil}</span>`);
+    b.type = 'button';
+    b.setAttribute('aria-label', richtung === 'oben' ? T.hinweisPfeilOben : T.hinweisPfeilUnten);
+    b.setAttribute('aria-hidden', 'true');
+    b.tabIndex = -1;
+    b.style.setProperty('--hp-groesse', H.groesse + 'px');
+    b.style.setProperty('--hp-abstand', H.abstand + 'px');
+    b.style.setProperty('--hp-wippen-ms', H.wippenMs + 'ms');
+    b.style.setProperty('--hp-einblenden-ms', H.einblendenMs + 'ms');
+    b.ziel = null;
+    b.addEventListener('click', () => {
+      const h = hinweisAktiv;
+      if (!h || b.ziel == null) return;
+      h.welt.scrollTo({ top: b.ziel, behavior: bewegungAus() ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(b);
+    return b;
+  };
+  pfeile = { oben: machen('oben'), unten: machen('unten') };
+  return pfeile;
+}
+
+function hinweisBauen(welt) {
+  pfeileBauen();
+  const H = HINWEIS_PFEIL;
+  // Puls-Werte für die Ziele in der Welt (CSS-Variablen erben nach unten)
+  welt.style.setProperty('--hp-puls-ms', H.pulsMs + 'ms');
+  welt.style.setProperty('--hp-puls', String(H.puls));
+  welt.style.setProperty('--hp-puls-karren', String(H.pulsKarren));
+  const h = { welt, signatur: null, ziele: [], mitte: [], leuchten: new Set(), scroll: 0, hoehe: 0, oben: 0, max: 0, links: 0, breite: 0, messen: true, geplant: 0 };
+  if (!welt.hinweisZuhoerer) {
+    welt.hinweisZuhoerer = true;
+    welt.addEventListener('scroll', () => {
+      const a = hinweisAktiv;
+      if (!a || a.welt !== welt) return;
+      a.scroll = welt.scrollTop;
+      hinweisPlanen(a);
+    }, { passive: true });
+    globalThis.addEventListener?.('resize', () => {
+      if (!hinweisAktiv) return;
+      hinweisAktiv.messen = true;
+      hinweisPlanen(hinweisAktiv);
+    });
+  }
+  hinweisAktiv = h;
+  pfeilSetzen(pfeile.oben, null, h, 0, 0);
+  pfeilSetzen(pfeile.unten, null, h, 0, 0);
+  return h;
+}
+
+// Aus der Spielschleife (jedes Bild): nur die Ziele bestimmen; gemessen/geschrieben wird erst, wenn sie sich ändern
+function hinweisAktualisieren(ansichten, zustand, jetzt) {
+  const h = ansichten.hinweis;
+  if (!h || h !== hinweisAktiv) return;
+  const ziele = [];
+  if (ansichten.bereich?.length) {
+    const ids = abholbareCharaktere(zustand, jetzt);
+    if (ids.length) for (const b of ansichten.bereich) if (ids.includes(b.ma.id) && !b.platz.hidden) ziele.push({ id: b.ma.id, el: b.figur });
+  }
+  if (ansichten.karren && !ansichten.karren.hidden) ziele.push({ id: 'karren', el: ansichten.karren });
+  const signatur = ziele.map((z) => z.id).join('|') + '#' + (ansichten.karrenStelle ?? '');
+  if (signatur === h.signatur) return;
+  h.signatur = signatur;
+  h.ziele = ziele;
+  // nicht mehr abholbar (z. B. gerade abgeholt): Leuchten sofort aus
+  for (const e of [...h.leuchten]) {
+    if (ziele.some((z) => z.el === e)) continue;
+    e.classList.remove('hinweis-ziel');
+    h.leuchten.delete(e);
+  }
+  h.mitte = h.mitte.filter((id) => ziele.some((z) => z.id === id));
+  h.messen = true;
+  h.nachmessen = 0;
+  hinweisPlanen(h);
+}
+
+function hinweisPlanen(h) {
+  if (h.geplant) return;
+  h.geplant = requestAnimationFrame(() => {
+    h.geplant = 0;
+    if (h === hinweisAktiv) hinweisAnwenden(h);
+  });
+}
+
+function hinweisAnwenden(h) {
+  const H = HINWEIS_PFEIL;
+  if (h.messen) {
+    h.messen = false;
+    const w = h.welt;
+    const r = w.getBoundingClientRect();
+    h.scroll = w.scrollTop;
+    h.hoehe = w.clientHeight;
+    h.max = Math.max(0, w.scrollHeight - h.hoehe);
+    h.links = r.left;
+    h.breite = r.width;
+    // oben verdecken die Quests einen Streifen der Welt: die „Mitte“ zählt erst darunter
+    const q = document.querySelector('.quests')?.getBoundingClientRect();
+    h.oben = q && q.height ? Math.min(h.hoehe / 2, Math.max(0, q.bottom - r.top)) : 0;
+    let fehlt = false;
+    for (const z of h.ziele) {
+      const e = z.el.getBoundingClientRect();
+      z.y = e.height ? e.top + e.height / 2 - r.top + h.scroll : NaN;
+      z.x = e.left + e.width / 2 - r.left;
+      if (!e.height) fehlt = true;
+    }
+    // Bild noch nicht geladen (z. B. Karren ohne Höhe): gleich noch einmal messen, höchstens H.nachmessenMax-mal
+    if (fehlt && (h.nachmessen = (h.nachmessen || 0) + 1) <= H.nachmessenMax) {
+      h.messen = true;
+      setTimeout(() => hinweisPlanen(h), H.nachmessenMs);
+    } else if (!fehlt) h.nachmessen = 0;
+  }
+  const lage = hinweisLage(h.ziele, { scroll: h.scroll, hoehe: h.hoehe, oben: h.oben, max: h.max, mitteAnteil: H.mitteAnteil, hysterese: H.hysterese, vorher: h.mitte });
+  h.mitte = lage.mitte;
+  for (const z of h.ziele) {
+    const an = lage.mitte.includes(z.id);
+    if (an === h.leuchten.has(z.el)) continue;
+    z.el.classList.toggle('hinweis-ziel', an);
+    if (an) h.leuchten.add(z.el); else h.leuchten.delete(z.el);
+  }
+  pfeilSetzen(pfeile.oben, lage.oben, h, H.randOben, H.randOben);
+  pfeilSetzen(pfeile.unten, lage.unten, h, H.randUntenLinks, H.randUntenRechts);
+}
+
+// Pfeil ein-/ausblenden; waagerecht über dem Ziel, aber nie auf den Knöpfen am Rand (randLinks/randRechts = Abstand der Mitte)
+function pfeilSetzen(b, ziel, h, randLinks, randRechts) {
+  const an = !!ziel;
+  if (an) {
+    const z = h.ziele.find((x) => x.id === ziel.id);
+    const x = Math.round(h.links + Math.min(Math.max(Number.isFinite(z?.x) ? z.x : h.breite / 2, randLinks), Math.max(randLinks, h.breite - randRechts)));
+    if (b.xVorher !== x) { b.xVorher = x; b.style.left = x + 'px'; }
+    b.ziel = ziel.scroll;
+  } else b.ziel = null;
+  if (b.anVorher === an) return;
+  b.anVorher = an;
+  b.classList.toggle('sichtbar', an);
+  b.setAttribute('aria-hidden', an ? 'false' : 'true');
+  b.tabIndex = an ? 0 : -1;
 }
 
 // Bibel-Karren eingesammelt (ab 0.20.0, Wunsch Lukas): eine Kopie hüpft kurz, fährt weich nach rechts weg und blendet aus,

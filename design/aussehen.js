@@ -167,6 +167,11 @@ export const ERFOLG_AUSSEHEN = {
   ministry: { symbol: bild(ASSETS.erfolge.symbol('ministry'), '⛪') },
   rang: { symbol: bild(ASSETS.erfolge.symbol('rang'), '🏅') },
   karten: { symbol: bild(ASSETS.symbole.karte, '🃏') }, // ab 0.18.0: vorhandenes Karten-Symbol, kein neues Asset
+  // ab 0.33.0: neue Erfolge (Bilder von Lukas, assets/erfolge/symbol-<id>.webp; fehlt eines, steht das Emoji da)
+  prestige: { symbol: bild(ASSETS.erfolge.symbol('prestige'), '🕊️') },
+  quests: { symbol: bild(ASSETS.erfolge.symbol('quests'), '📜') },
+  eventTop10: { symbol: bild(ASSETS.erfolge.symbol('eventTop10'), '🏆') },
+  voegel: { symbol: bild(ASSETS.erfolge.symbol('voegel'), '🐦') },
 };
 export function erfolgAussehen(id) {
   return ERFOLG_AUSSEHEN[id] || { symbol: '🏆' };
@@ -262,6 +267,9 @@ export const SYMBOLE = {
   rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.14.0 Bild (Medaille), sonst 🏅
   konto: bild(ASSETS.symbole.konto, '👤', 'symbol-konto'), // ab 0.21.0 Konto-Bereich der Einstellungen
   zuruecksetzen: bild(ASSETS.symbole.zuruecksetzen, '🔄'), // ab 0.14.0 Bild
+  reroll: bild(ASSETS.symbole.reroll, '🎲', 'symbol-reroll'), // ab 0.33.0: Reroll-Knopf im Karten-Shop
+  // ab 0.33.0: Hinweis-Pfeil zu Abholbarem (Canva, zeigt nach oben; „unten“ dreht CSS). Fehlt die Datei: gezeichneter Pfeil
+  hinweisPfeil: bild(ASSETS.symbole.hinweisPfeil, zeichen('M12 3 L21 13 H15.5 V21 H8.5 V13 H3 Z'), 'hinweis-pfeil-bild'),
   tempoKnopf: bild(ASSETS.symbole.tempoKnopf, '⏩', 'symbol-tempo'), // ab 0.17.0: Tempo-Knopf (nicht verwechseln mit „tempo“ = Geschwindigkeit, ohne Symbol)
   // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)
   gratis: bild(ASSETS.symbole.gratis, '', 'symbol-gratis'),
@@ -381,4 +389,25 @@ export const KARTE_MASSE = {
   karrenBreite: 64,       // Breite des Karren-Bilds (px) (ab 0.20.0 von 74, passend zu den kleineren Gebäuden)
   karrenVersatz: 44,      // so weit unter dem Wegpunkt neben dem Gebäude (px), etwa auf Höhe des Sockels
   ringTorteRadius: 11,    // Torte in der Mitte: Radius 11 + halbe Strichbreite 11 = füllt bis an den Ring (ab 0.10.0)
+};
+
+// ab 0.33.0 (Wunsch Lukas): Hinweis-Pfeil zu Abholbarem (Charakter mit Belohnung, Bibel-Karren), js/ansicht/welt.js → hinweis…,
+// Rechnung js/logik/hinweise.js, Aussehen elemente.css Block „0.33.0 Hinweis-Pfeil“. Werte Vorschlag Claude.
+export const HINWEIS_PFEIL = {
+  mitteAnteil: 0.5,   // „Mitte“ = mittlere Hälfte der freien Höhe der Spielwelt (unter den Quests bis zur Leiste)
+  hysterese: 28,      // px: ist ein Ziel in der Mitte, bleibt es das, bis es so viel weiter draußen ist (kein Flackern)
+  groesse: 58,        // Pfeil-Bild (px); Tippfläche mindestens --tipp-min
+  abstand: 6,         // px unter den Quests bzw. über der Leiste
+  // Mindestabstand der Pfeil-Mitte zum Bildschirmrand (px): oben stehen Feedback-/Pass-Knopf (je 54 px + 6 px Rand),
+  // unten rechts der Tempo-Knopf (62 px + 10 px Rand) – der Pfeil steht über dem Ziel, rückt aber nie darauf
+  randOben: 66 + 29,
+  randUntenLinks: 12 + 29,
+  randUntenRechts: 76 + 29,
+  wippenMs: 1100,     // ein Wippen des Pfeils
+  pulsMs: 1300,       // ein Größer-Kleiner des Ziels in der Mitte
+  puls: 1.08,         // so viel größer wird das Ziel (Charakter); der Karren etwas weniger (pulsKarren)
+  pulsKarren: 1.05,
+  einblendenMs: 220,  // Pfeil weich ein-/ausblenden
+  nachmessenMs: 300,  // Ziel hat noch keine Größe (Bild lädt): so bald noch einmal messen …
+  nachmessenMax: 20,  // … höchstens so oft hintereinander
 };

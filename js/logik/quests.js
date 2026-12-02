@@ -11,6 +11,7 @@ import { QUESTS, QUEST_TRUHE, QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { kartenGeben, truhenKarten } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
+import { erfolgZaehlen } from './erfolge.js';
 
 const ARTEN = new Set(QUESTS.map((q) => q.art));
 
@@ -109,6 +110,7 @@ export function questAnteil(zustand, i) {
 // Rückgabe: { karten, segen, spenden } oder null
 export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUEST_TRUHE) {
   if (!questFertig(zustand, i)) return null;
+  erfolgZaehlen(zustand, 'quests'); // ab 0.33.0: Erfolg „Abgeschlossene Quests“ (dauerhaft, startet bei 0)
   const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance, zufall, truhe.sehrSelteneChance));
   const spanne = truhe.segenMax - truhe.segenMin + 1;
   const segen = truhe.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));

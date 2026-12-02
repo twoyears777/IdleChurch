@@ -1,6 +1,8 @@
 // LOGIK: Karten-Shop (ab 0.25.0, Wunsch Lukas) – Karten ab Selten einzeln für Segen kaufen.
 // Angebot je Zeitblock (alle KARTENSHOP.abstandStunden Stunden, feste Uhrzeiten nach Gerätezeit) im Spielstand:
 // dauerhaft.kartenshop = { block: <Start des Zeitblocks in ms>, felder: [{ art, id, stufe, rest } | null, …] }
+// Reroll (ab 0.33.0): dauerhaft.kartenshopReroll = { tag: 'JJJJ-MM-TT' (Gerätezeit), anzahl: Rerolls an diesem Tag } – eigener Eintrag,
+// damit weder das neue Angebot alle 4 h noch ein Prestige den Zähler zurücksetzt; nur der Tageswechsel (0 Uhr).
 // Neues Laden der App würfelt nichts neu. Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/kartenshop.js.
 import { KARTENSHOP } from '../inhalte/kartenshop.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
@@ -111,8 +113,45 @@ export function kartenshopKaufen(zustand, i, jetzt, shop = KARTENSHOP) {
   return { karten, preis: f.preis };
 }
 
+// Tag nach Gerätezeit als 'JJJJ-MM-TT' (Reset des Reroll-Preises um 0 Uhr)
+export function kartenshopTag(jetzt) {
+  const d = new Date(jetzt);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Wie oft heute schon neu gewürfelt wurde. Ein früherer Tag zählt nicht mehr; steht der gemerkte Tag in der Zukunft
+// (Uhr zurückgestellt), bleibt der Zähler – wer die Uhr zurückdreht, spart keinen Preis.
+export function kartenshopRerollAnzahl(zustand, jetzt) {
+  const r = zustand.dauerhaft.kartenshopReroll;
+  return r && r.tag >= kartenshopTag(jetzt) ? r.anzahl : 0;
+}
+
+// Preis des nächsten Rerolls in Segen: start × faktor^(Rerolls heute)
+export function kartenshopRerollPreis(zustand, jetzt, shop = KARTENSHOP) {
+  return shop.reroll.startSegen * shop.reroll.faktor ** kartenshopRerollAnzahl(zustand, jetzt);
+}
+
+// Alle Felder gegen Segen neu würfeln (auch schon gekaufte oder leere). Der Zeitblock bleibt, das nächste reguläre Angebot kommt zur selben Zeit.
+// Rückgabe: { preis } oder null (zu wenig Segen, oder der Zeitblock hatte gewechselt: dann erst das neue Angebot zeigen).
+export function kartenshopRerollen(zustand, jetzt, zufall = Math.random, shop = KARTENSHOP) {
+  if (kartenshopSichern(zustand, jetzt, zufall, shop)) return null;
+  const preis = kartenshopRerollPreis(zustand, jetzt, shop);
+  if (!(zustand.dauerhaft.segen >= preis)) return null;
+  const tag = kartenshopTag(jetzt);
+  const alt = zustand.dauerhaft.kartenshopReroll;
+  zustand.dauerhaft.segen -= preis;
+  zustand.dauerhaft.kartenshopReroll = { tag: alt && alt.tag > tag ? alt.tag : tag, anzahl: kartenshopRerollAnzahl(zustand, jetzt) + 1 };
+  zustand.dauerhaft.kartenshop = { ...kartenshopWuerfeln(zustand, jetzt, zufall, shop), block: zustand.dauerhaft.kartenshop.block };
+  return { preis };
+}
+
 // Spielstand prüfen (für speicher.js → ergaenzen). Alte Spielstände ohne Karten-Shop: null (Angebot kommt beim Öffnen).
 export function kartenshopErgaenzen(dauerhaft) {
+  // Reroll-Zähler (ab 0.33.0): alte Spielstände ohne = heute noch nicht neu gewürfelt
+  const r = dauerhaft.kartenshopReroll;
+  const anzahl = Math.floor(Number(r?.anzahl));
+  dauerhaft.kartenshopReroll = r && typeof r.tag === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.tag) && anzahl > 0
+    ? { tag: r.tag, anzahl: Math.min(anzahl, 1000) } : null;
   const a = dauerhaft.kartenshop;
   if (!a || typeof a !== 'object' || Array.isArray(a) || !Number.isFinite(a.block) || !Array.isArray(a.felder)) {
     dauerhaft.kartenshop = null;

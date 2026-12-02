@@ -11,6 +11,8 @@ import { neuerLauf, neuDauerhaft, EVENT_PRAEFIX } from './speicher.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { schoeneZahl } from './quests.js';
 import { kartenGeben, selteneKarte } from './karten.js';
+import { erfolgZaehlen } from './erfolge.js';
+import { ERFOLGE } from '../inhalte/erfolge.js';
 import { aktiveMinistries } from './plaetze.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
 import { zeitMs, eventLaeuft } from './events.js';
@@ -251,9 +253,12 @@ export function belohnungAbgeholt(haupt, event) {
   return haupt.dauerhaft.eventBelohnungen?.[event.id] === true;
 }
 // Staffel gutschreiben: Segen, ultra seltene Karten (zufällig), je Karten für jeden Event-Charakter. Rückgabe { segen, karten }
-export function belohnungGeben(haupt, event, staffel, zufall = Math.random) {
+// platz (ab 0.33.0): Ranglisten-Platz; bis ERFOLGE.eventTopPlatz zählt das Event für den Erfolg „Events in den Top 10“
+// (einmal je Event, weil die Belohnung nur einmal abgeholt werden kann)
+export function belohnungGeben(haupt, event, staffel, zufall = Math.random, platz = null) {
   if (!staffel || belohnungAbgeholt(haupt, event)) return null;
   haupt.dauerhaft.eventBelohnungen = { ...(haupt.dauerhaft.eventBelohnungen || {}), [event.id]: true };
+  if (platz >= 1 && platz <= ERFOLGE.eventTopPlatz) erfolgZaehlen(haupt, 'eventTop10');
   haupt.dauerhaft.segen += staffel.segen || 0;
   const liste = [];
   for (let i = 0; i < (staffel.ultra || 0); i++) {

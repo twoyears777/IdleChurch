@@ -323,7 +323,9 @@ const NEU_SCHLUESSEL = {
   nachholenMin: 'Nachholen kostet mindestens so viele Sterne', sterne: 'Sterne: Minuten Event-Ertrag', eventChance: 'Chance je Karte auf einen Event-Charakter',
   bis: 'bis zu diesem Platz', ultra: 'Ultra-Selten-Karten', je: 'Karten je Event-Charakter', karten: 'Anzahl Karten',
 };
-const ID_NAMEN = { boni: 'Boni', charakter: 'Charakter-Level-ups', ministry: 'Ministry-Level-ups', karten: 'verschiedene Karten', rang: 'Sammler-Rang' };
+const ERSATZ_TEXT = { karteErsatzSegen: 'Segen statt Karte, wenn keine mehr sinnvoll' }; // ab 0.33.0
+const ID_NAMEN = { boni: 'Boni', charakter: 'Charakter-Level-ups', ministry: 'Ministry-Level-ups', karten: 'verschiedene Karten', rang: 'Sammler-Rang',
+  prestige: 'Prestige', quests: 'Quests', eventTop10: 'Events in den Top 10', voegel: 'Vogelarten' }; // ab 0.33.0 die letzten vier
 const ROOT_PREFIX = { KOLLEKTEN_KORB: 'Kollekten-Korb', QUEST_TRUHE: 'Quest-Truhe', QUESTS_GLEICHZEITIG: 'Quests', DAUER_FAKTOR: 'Plätze' };
 
 function keySplit(k) {
@@ -403,7 +405,12 @@ function beschreibe(b, ctx) {
     if (feldKey === 'belohnungen') { prefix = 'Erfolge'; text = `Segen für Stufe ${idx + 1}`; }
     else if (feldKey === 'stufen') {
       const id = elternGeschw.id; prefix = `Erfolg ${ID_NAMEN[id] || id}`; text = `Stufe ${idx + 1}: nötige Anzahl`;
-    } else { prefix = 'Erfolge'; text = keySplit(key || ''); }
+    } else if (feldKey === 'karten' && key === 'stufe') { // ab 0.33.0: Stufe, die zusätzlich eine Karte gibt
+      const id = (b.vorfahren.map((v) => v.geschwister || {}).reverse().find((g) => g.id) || {}).id;
+      prefix = `Erfolg ${ID_NAMEN[id] || id}`; text = `Karte (${geschw.seltenheit}) bei Stufe Nr.`;
+    } else if (wurzel === 'ERFOLGE' && key && Object.hasOwn(ERSATZ_TEXT, String(seg.at(-2)?.key))) {
+      prefix = 'Erfolge'; text = `${ERSATZ_TEXT[seg.at(-2).key]} (${key})`;
+    } else { prefix = 'Erfolge'; text = key === 'eventTopPlatz' ? '„Events in den Top 10“ zählt bis zu diesem Ranglisten-Platz' : keySplit(key || ''); }
   } else if (ctx.tab === 'Pass & Shop' || ctx.tab === 'Event') { // ab 0.33.0: Pfad lesbar machen, Erklärung aus dem Kommentar
     const datei = ctx.datei.split('/').pop().replace('.js', '');
     prefix = { pass: 'Pass', kartenshop: 'Karten-Shop', trades: 'Trades' }[datei] || (ctx.tab === 'Event' ? `Event ${datei}` : datei);

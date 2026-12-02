@@ -1,4 +1,4 @@
-// DESIGN: Marktplatz unten in der Spielwelt (ab 0.21.0, Wunsch Lukas) und Vögel, die ab und zu über die Welt fliegen.
+// DESIGN: Marktplatz unten in der Spielwelt (ab 0.21.0, Wunsch Lukas). Die Vögel stehen ab 0.33.0 in design/voegel.js.
 // Wunsch Lukas: „Die Charaktere im Charakterfeld unten sollen nun sinnvoll verteilt über einen mit Canva generierten
 // Marktplatz passend zum Design stehen. Auch sowas wie ne animierte Fahne oder andere Assets, die das ganze lebendiger
 // wirken lassen, sollen drin sein.“
@@ -140,17 +140,3 @@ export function wimpelSvg(breite, hoehe, w = MARKTPLATZ.wimpel) {
   return `<svg class="wimpelkette" viewBox="0 0 ${r(breite)} ${r(hoehe)}" width="${r(breite)}" height="${r(hoehe)}" aria-hidden="true">
     <path d="M${r(x1)} ${r(y1)} Q${r(cx)} ${r(cy)} ${r(x2)} ${r(y2)}" fill="none" stroke="${RAND}" stroke-width="1.5"/>${wimpel}</svg>`;
 }
-
-// ---------- Vögel (ab 0.21.0, geklärt mit Lukas) ----------
-// Ab und zu fliegt ein kleiner Schwarm über den sichtbaren Teil der Welt. Flügelschlag = Wechsel zweier Bilder.
-export const VOEGEL = {
-  abstandMinSek: 25, abstandMaxSek: 60, // zufällige Pause zwischen zwei Schwärmen
-  anzahlMin: 1, anzahlMax: 3,           // Vögel pro Schwarm
-  flugSekMin: 9, flugSekMax: 14,        // so lange braucht ein Schwarm über den Bildschirm
-  breite: 34,                           // px pro Vogel
-  hoeheBereich: [0.12, 0.55],           // Flughöhe als Anteil des sichtbaren Bereichs (von oben)
-  versatz: 26,                          // px Abstand der Vögel im Schwarm
-};
-const VOGEL_OBEN = `<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 18 Q14 2 24 16 Q34 2 44 18" fill="none" ${STRICH} stroke-width="3"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="${RAND}"/></svg>`;
-const VOGEL_UNTEN = `<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 10 Q14 26 24 16 Q34 26 44 10" fill="none" ${STRICH} stroke-width="3"/><ellipse cx="24" cy="16" rx="5" ry="3" fill="${RAND}"/></svg>`;
-export const VOGEL_BILD = `<span class="vogel-a">${bild(ASSETS.welt.vogel1, VOGEL_OBEN)}</span><span class="vogel-b">${bild(ASSETS.welt.vogel2, VOGEL_UNTEN)}</span>`;

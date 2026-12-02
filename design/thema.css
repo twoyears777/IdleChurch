@@ -245,6 +245,10 @@
   --tempo-leuchten: rgba(255, 210, 74, .85);
   --tempo-zeit-text: #ffffff;
   --tempo-zeit-aktiv: #ffd86b;
+  /* ab 0.33.0: Hinweis-Pfeil zu Abholbarem – goldenes Leuchten des Ziels in der Mitte, Schatten unter dem Pfeil */
+  --hinweis-leuchten: rgba(255, 214, 90, .95);
+  --hinweis-schein: rgba(255, 226, 120, .75);
+  --hinweis-schatten: rgba(58, 35, 20, .45);
   /* ab 0.21.0: Marktplatz (Eva, Stephanus, Brunnen, Vögel) */
   --eva-ring: #8fe07a;                    /* Ring + Restzeit, solange Evas Tempo läuft */
   --eva-leuchten: rgba(143, 224, 122, .9);

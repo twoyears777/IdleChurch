@@ -178,6 +178,9 @@ export const TEXTE = {
     zeitSpendenEinsammeln: (name, betrag) => `${betrag} Spenden von ${name} einsammeln`, // ab 0.18.0, Timotheus
     karrenEinsammeln: 'Bibel-Karren einsammeln', // ab 0.15.0, für Vorlese-Hilfen
     karrenStau: 'Ey was macht denn dieser Karren hier!', // ab 0.31.0 (Lukas, wörtlich): Sprechblase des ersten Passanten im Stau vor dem Karren
+    // ab 0.33.0: Hinweis-Pfeil zu Abholbarem (nur für Vorlese-Hilfen, Vorschlag Claude)
+    hinweisPfeilOben: 'Nach oben: dort gibt es etwas abzuholen',
+    hinweisPfeilUnten: 'Nach unten: dort gibt es etwas abzuholen',
     // Eva auf dem Marktplatz (ab 0.21.0): Restzeit über ihr, Texte für Vorlese-Hilfen
     evaUhr: uhrText,
     evaBereit: (name, x) => `${name} antippen: alle Ministries ×${x} schneller`,
@@ -639,6 +642,11 @@ export const TEXTE = {
     charakter: { name: 'Verbesserte Charakter-Karten', zaehlt: 'Jedes Level-up einer Charakter-Karte zählt 1.' },
     ministry: { name: 'Verbesserte Ministry-Karten', zaehlt: 'Jedes Level-up einer Ministry-Karte zählt 1.' },
     karten: { name: 'Gesammelte Karten', zaehlt: 'Jede verschiedene Karte, die du hast, zählt 1.' }, // ab 0.18.0
+    // ab 0.33.0 (Wunsch Lukas; Namen der Erfolge wörtlich, Erklärungen Vorschlag Claude)
+    prestige: { name: 'Durchgeführte Prestige', zaehlt: 'Jedes Prestige zählt 1.' },
+    quests: { name: 'Abgeschlossene Quests', zaehlt: 'Jede geöffnete Quest-Truhe zählt 1.' },
+    eventTop10: { name: 'Events in den Top 10 abgeschlossen', zaehlt: 'Jedes Event, das du auf Platz 1–10 der Rangliste abschließt, zählt 1.' },
+    voegel: { name: 'Entdeckte Vogelarten', zaehlt: 'Jede Vogelart, die du entdeckst, zählt 1.' },
     rangZaehlt: 'Jede erreichte Stufe der anderen Erfolge zählt 1.',
     stufe: (n, gesamt) => `Stufe ${n}/${gesamt}`,
     stufeBand: (n, gesamt) => `${n}/${gesamt}`, // Band unter der Medaille
@@ -655,6 +663,10 @@ export const TEXTE = {
     geschafft: 'Geschafft! Jetzt einsammeln',
     gesperrt: 'Noch gesperrt',
     details: (name) => `${name}: Stufen ansehen`,
+    // ab 0.33.0: Stufen mit Karte (Seltenheit aus seltenheit, z. B. „Ultra Selten“)
+    karte: 'Karte', // kleines Schild am Belohnungs-Knopf
+    karteBelohnung: (seltenheit) => `+ 1 Karte · ${seltenheit}`,
+    karteBelohnungTitel: (nr) => `Erfolg · Stufe ${nr}`, // Titel des Belohnungs-Fensters (kurz, passt in die Kopfleiste)
   },
 
   // Shop (ab 0.8.0). Weitere Truhen: Namen hier unter truhen eintragen (id wie in js/inhalte/truhen.js).
@@ -713,6 +725,10 @@ export const TEXTE = {
       neuIn: (zeit) => `Neu in ${zeit}`,
       ausverkauft: 'Ausverkauft',
       kaufen: (name) => `Kaufen: ${name}`,
+      // Reroll (ab 0.33.0, Wunsch Lukas) – Texte Vorschlag Claude
+      reroll: 'Neu würfeln',
+      rerollKnopf: (preis) => `Karten neu würfeln für ${preis} Segen`,
+      rerollHinweis: (start) => `Preis steigt je Reroll, um Mitternacht wieder ${start}`,
     },
   },
 
@@ -754,6 +770,27 @@ export const TEXTE = {
     schliessen: 'Schließen',
     danke: 'Deal! 🤝',
     schade: 'Okay, bro.',
+  },
+  // Vogel-Update (ab 0.33.0, Wunsch Lukas): Sprechblase beim Antippen eines Vogels in der Spielwelt.
+  // Arten fest (Lukas), Funfacts Vorschlag Claude (Lukas passt an), je höchstens ca. 90 Zeichen.
+  voegel: {
+    label: 'Vogel antippen', // nur für Vorlese-Hilfen (verrät die Art nicht)
+    neu: 'NEU!',
+    entdeckt: (n, gesamt) => `${n} von ${gesamt} Vogelarten entdeckt`, // steht nur beim ersten Antippen einer Art
+    arten: {
+      amsel: { name: 'Amsel', fakt: 'Singt oft schon vor Sonnenaufgang – in der Stadt manchmal sogar nachts unter Laternen.' },
+      rotkehlchen: { name: 'Rotkehlchen', fakt: 'Sieht niedlich aus, verteidigt sein Revier aber sogar gegen das eigene Spiegelbild.' },
+      kohlmeise: { name: 'Kohlmeise', fakt: 'Ihr „Zi-zi-bäh“ ist schon im Januar zu hören – für viele der erste Frühlingsbote.' },
+      blaumeise: { name: 'Blaumeise', fakt: 'Sieht UV-Licht: Für andere Blaumeisen leuchtet ihr blauer Scheitel noch viel stärker.' },
+      spatz: { name: 'Spatz', fakt: 'Nimmt gern ein Staubbad – Wellness gegen lästige Federmilben.' },
+      buchfink: { name: 'Buchfink', fakt: 'Hat Dialekte: Ein Buchfink aus Bayern singt anders als einer von der Küste.' },
+      star: { name: 'Star', fakt: 'Ein Stimmenimitator: Er ahmt andere Vögel, Handyklingeln und sogar Alarmanlagen nach.' },
+      elster: { name: 'Elster', fakt: 'Erkennt sich im Spiegel – das schaffen sonst fast nur Menschenaffen, Delfine und Elefanten.' },
+      eichelhaeher: { name: 'Eichelhäher', fakt: 'Versteckt im Herbst Tausende Eicheln. Die vergessenen? Werden zu neuen Eichen.' },
+      buntspecht: { name: 'Buntspecht', fakt: 'Trommelt über zehnmal pro Sekunde – und bekommt davon trotzdem kein Kopfweh.' },
+      rauchschwalbe: { name: 'Rauchschwalbe', fakt: 'Fängt Insekten im Flug und trinkt im Tiefflug übers Wasser. Landen? Überbewertet.' },
+      weissstorch: { name: 'Weißstorch', fakt: 'Bringt keine Babys – fliegt aber jeden Herbst bis zu 10.000 km nach Afrika.' },
+    },
   },
 
   // ── EVENTS (ab 0.24.0) ── Vorschlag Claude, von Lukas freigegeben (01.12.2026); Eventseite Absatz 1–2 Formulierung Lukas.
