@@ -11,7 +11,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
 - **Prestige-Tempo** (Balancing-Chat; aus 0.27.0–0.32.0 verschoben): Viel-Spieler ca. 24 h pro Prestige, erstes Prestige nach wenigen Stunden → Plan mit Werten, Go abwarten.
 - **Prestige-Zeiten / Nutzungsdaten auswerten** (Plan F): Skill „Werte live checken“ + `npm run sim:prestige`.
-- **Beim Release: Arbeitszeit-Tabelle im Studio-Log** (Lukas über die Manna-Sitzung, 02.12.2026): Tabelle „Arbeitszeit (geschätzt)“ erstmals mitpflegen, Regel in `docs/ARBEITSWEISE.md` (Abschnitt Studio-Log).
+- **Beim Release: Arbeitszeit im Studio-Log** (Lukas über die Manna-Sitzung, 02.12.2026): Tages-Zählzeile („ca. X h Arbeit“) und Wochentabelle „Arbeitszeit“ erstmals mitpflegen, Regel in `docs/ARBEITSWEISE.md` (Abschnitt Studio-Log).
 
 ## Aus 0.32.0 (live 02.12.2026 09:57) offen / auf dem Gerät prüfen
 - Aus dem Sheet (Haken „Alles bauen“): Fähigkeiten-Titel, Hitbox Pfarrer + Eva, Truhen-Bestätigung mit Verteilung, Trades, Seltenheit Episch, Mose, Paulus, Salomo, Ruth, Josua. Zahlen: 9 Zeilen in `docs/BALANCING-PRUEFEN.md` (offen).
