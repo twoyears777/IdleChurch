@@ -199,8 +199,10 @@ export const ASSETS = eventUmleiten({
 // Bilder aus dem CSS (thema.css: --wiese-bild, --sprechblase-bild) bei aktivem Event ebenfalls umstellen
 if (EVENT_BILDER[EVENT]?.dateien.length && globalThis.document) {
   const stil = document.documentElement.style;
-  stil.setProperty('--wiese-bild', `url("${ASSETS.welt.wiese}")`);
-  stil.setProperty('--sprechblase-bild', `url("${ASSETS.sprechblase}")`);
+  // ab 0.33.0: volle Adresse – ein relativer Pfad wird sonst vom Ordner der CSS-Datei (design/) aus gesucht (404 im Event)
+  const voll = (pfad) => new URL(pfad, document.baseURI).href;
+  stil.setProperty('--wiese-bild', `url("${voll(ASSETS.welt.wiese)}")`);
+  stil.setProperty('--sprechblase-bild', `url("${voll(ASSETS.sprechblase)}")`);
 }
 
 function attr(s) {

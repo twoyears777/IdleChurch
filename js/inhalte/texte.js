@@ -23,6 +23,11 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.33.0': [ // Vorschlag Claude
+        'Vogel-Update: 12 Vogelarten zum Antippen und Entdecken',
+        'Erfolge: viel mehr Stufen, neue Erfolge und Karten als Belohnung',
+        'Karten-Shop neu würfeln und ein Pfeil zu allem, was du abholen kannst',
+      ],
       '0.32.0': [ // Vorschlag Claude
         'Neue Seltenheit Episch: Mose und Paulus als Full-Art-Karten',
         'Neue Charaktere: Salomo, Ruth und Josua',

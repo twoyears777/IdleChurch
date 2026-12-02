@@ -2969,3 +2969,11 @@ html[data-event] .deko.deko-winter img.asset { filter: none; }
 }
 /* Fix 0.33.0: Symbol/Band der Medaille lagen beim Scrollen über der festen Kopfleiste (z-index ohne eigene Ebene) */
 .medaille { isolation: isolate; }
+
+/* ---------- 0.33.0 Zierleiste über der unteren Leiste (Wunsch Lukas: designte Linie statt gestrichelt) ----------
+   Nur im Hauptspiel; im Event liegt dort die Schneehaube (#leiste::before). */
+html:not([data-event]) #leiste { border-top: 0; }
+html:not([data-event]) #leiste::before {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(3px - var(--leiste-kante-hoehe)); height: var(--leiste-kante-hoehe);
+  pointer-events: none; z-index: 2; background: var(--leiste-kante) repeat-x 0 0 / 50% 100%; /* Bild läuft zweimal durch: so bleibt die Leiste schmal und unverzerrt */
+}

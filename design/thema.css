@@ -182,6 +182,8 @@
   /* Spielwelt-Grundtextur (ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12): nahtlose Wiesen-Kachel aus Canva, wird wiederholt statt gestreckt.
      Fehlt die Datei, bleibt die Fläche einfarbig --gras. Kachelgröße = wie groß eine Kachel auf dem Bildschirm ist. */
   --wiese-bild: url("../assets/welt/wiese.webp");
+  --leiste-kante: url("../assets/ui/leiste-kante.webp"); /* ab 0.33.0: Zierleiste (Canva) am Übergang Spielwelt → untere Leiste */
+  --leiste-kante-hoehe: 13px;
   --sprechblase-bild: url("../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
   --wiese-kachel: 256px;
   --wiese-farbe: #5d9b56; /* Grundfarbe der Wiesen-Kachel (ab 0.9.0-12), sichtbar, solange die Kachel lädt */
