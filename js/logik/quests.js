@@ -69,7 +69,12 @@ export function questSichern(zustand, zufall = Math.random) {
   if (lauf.quest) { liste = [lauf.quest, ...liste]; delete lauf.quest; }
   const arten = [];
   const anzahl = questAnzahl(zustand);
-  liste = liste.filter((q) => gueltig(q) && !arten.includes(q.art) && arten.push(q.art)).slice(0, anzahl);
+  liste = liste.filter((q) => gueltig(q) && !arten.includes(q.art) && arten.push(q.art));
+  // zu viele (z. B. Prüfung „Nur 1 Quest“ kommt dazu): fertige Quests behalten, offene zuerst streichen
+  if (liste.length > anzahl) {
+    const fertig = liste.filter((q) => q.stand >= q.ziel);
+    liste = [...fertig, ...liste.filter((q) => !fertig.includes(q))].slice(0, anzahl);
+  }
   let neu = liste.length < anzahl;
   for (const q of liste) {
     if (!Number.isFinite(q.basisSegen)) q.basisSegen = zustand.dauerhaft.segen;

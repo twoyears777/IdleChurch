@@ -400,3 +400,15 @@ test('Auswahlseite: zwei antippen tauscht Plätze oder holt eins aus der Reserve
   P.auswahlTauschen(plan, topf, 'a', 'b');
   assert.deepEqual(plan, ['a', 'b', 'c'], 'Original bleibt');
 });
+
+test('Review 0.35.0: Prüfung „Nur 1 Quest“ kommt dazu → fertige Quest bleibt, offene fallen weg', () => {
+  const z = neu(ohne('kinderkirche'));
+  questSichern(z, folge(5));
+  assert.ok(z.lauf.quests.length >= 2);
+  const fertigeArt = z.lauf.quests[1].art;
+  z.lauf.quests[1].stand = z.lauf.quests[1].ziel;
+  z.lauf.pruefungen = ['eineQuest'];
+  questSichern(z, folge(5));
+  assert.equal(z.lauf.quests.length, 1);
+  assert.equal(z.lauf.quests[0].art, fertigeArt);
+});

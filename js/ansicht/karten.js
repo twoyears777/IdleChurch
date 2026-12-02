@@ -36,7 +36,7 @@ import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlung
 import { ruthWerte, ruthStatus } from '../logik/ruth.js'; // ab 0.32.0
 import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf, josuaLevel, josuaRest, JOSUA } from '../logik/josua.js'; // ab 0.32.0; josuaRest ab 0.35.0
 // ab 0.35.0: Seite „Neuer Durchlauf“, Prüfungen und Gaben
-import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gabeAktiv, aktiveGaben, gleichtAus, auswahlTauschen } from '../logik/pruefungen.js';
+import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gabeAktiv, aktiveGaben, gleichtAus, auswahlTauschen, prestigeKartenPlus } from '../logik/pruefungen.js';
 import { auswahlEmpfehlung } from '../logik/spiel.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
@@ -486,9 +486,11 @@ export function prestigeOeffnen(ebene, zustand, aktionen) {
 // die Seite geht nur über „Los geht's!“ zu. Zwei Ministries antippen = tauschen (js/logik/pruefungen.js → auswahlTauschen).
 let auswahlPlan = null; // ids Platz 1, 2, … (noch nicht übernommen)
 let auswahlMarkiert = null; // zuerst angetipptes Ministry
+let auswahlFuer = null; // Prestige-Nr., zu der der Plan gehört (öffnet ein anderes Fenster dazwischen, bleibt der Plan)
 
 export function auswahlOeffnen(ebene, zustand, aktionen) {
-  auswahlPlan = [...(zustand.lauf.plaetze || [])];
+  if (auswahlFuer !== zustand.dauerhaft.prestige) auswahlPlan = [...(zustand.lauf.plaetze || [])];
+  auswahlFuer = zustand.dauerhaft.prestige;
   auswahlMarkiert = null;
   fenster(ebene, 'auswahl', null, '', aktionen);
   kartenAktualisieren(zustand);
@@ -624,7 +626,7 @@ function prestigeHtml(zustand) {
       <span class="sz-wert">${SYMBOLE.segen} +${zahl(prestigeSegen(zustand))}</span></div>
     <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
       <div class="z-text"><b>${esc(T.bekommst)}</b></div>
-      <span class="sz-wert">${esc(T.karten(REGELN.prestigeKarten))}</span></div>
+      <span class="sz-wert">${esc(T.karten(REGELN.prestigeKarten + prestigeKartenPlus(zustand)))}</span></div>
     <div class="zeile"><span class="z-symbol">${SYMBOLE.zuruecksetzen}</span>
       <div class="z-text"><b>${esc(T.zurueckgesetzt)}</b><span>${esc(T.zurueckgesetztWas)}</span></div></div>
     <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
