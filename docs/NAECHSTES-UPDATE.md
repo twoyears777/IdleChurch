@@ -1,7 +1,7 @@
 # Idle Church – Nächstes Update: 0.35.0
 
 Live: 0.34.0 (02.12.2026, 12:46, `main` efcf3bb, version.json `0.34.0-1`; Zierleiste oben, ×3-Feld, Spenden groß, Profil-Karte in der Rangliste – Release-Plan `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`), davor 0.33.0 (02.12.2026, 11:43, `main` 612a028, version.json `0.33.0-4`; Vogel-Update, Erfolge mit Karten-Belohnungen, Hinweis-Pfeil, Event-Landschaft, Zierleiste, App-Icon, Shop-Reroll, Balancing/Prestige-Tempo – Release-Plan `1NhMwH1EnGcVSUdqGatqQ71qmGPj1UN9NFR10JMKSmmE`), davor 0.32.0 (02.12.2026, 09:57). 0.34.0 von `main` aus bauen, Zweig `v0.34.0`, version.json dann `0.34.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.35.0“: `RELEASEPLAN_0350_ID`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.35.0“: `1pFI7x1_fjeixPGlvP0Wy50mflMcpeHRIqLExsfGPnZQ`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
