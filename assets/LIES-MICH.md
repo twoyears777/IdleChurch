@@ -143,7 +143,7 @@ Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK
 - Charaktere Mose, Paulus, Salomo, Ruth, Josua: `mitarbeiter/<id>.webp` (480 × 600, Aquarell) und `mitarbeiter/welt/<id>.webp` (960 × 1200, Cartoon).
 - Full-Art epischer Karten: `mitarbeiter/mose-fullart.webp`, `mitarbeiter/paulus-fullart.webp` (756 × 1285, randlos; Motiv/Gesicht bei y 131–733, darunter liegen Typ-Banner und Tabelle auf eigener Unterlage). Rahmen `karten/charakter-episch.webp` (756 × 1285, Gold mit violetten Steinen, Mitte transparent).
 - Deko: `deko/dornbusch.webp` (300 × 257, ohne Flammen), `deko/dornbusch-flamme.webp` (180 × 263, flackert per CSS), `deko/manna.webp` (200 × 172), `deko/getreidefeld.webp` (420 × 207).
-- UI: `ui/truhe-bestaetigung.webp` (1200 × 1846, Holztafel mit Pergament; Hotfix 0.33.0-5: aus dem Canva-Ausschnitt lokal geschärft), `ui/trade-blase.webp` (960 × 454, Körper der Sprechblase ohne Zipfel, Innenfläche einfarbig – wird in 9 Teilen aufgezogen), `ui/trade-zipfel.webp` (90 × 54, in denselben Farben gezeichnet, nicht aus Canva).
+- UI: `ui/truhe-bestaetigung.webp` (1200 × 1846, Holztafel mit Pergament; Hotfix 0.33.0-6: in Canva neu gezeichnet, Bild `MAHck6tPaAg`, Export-Design Seite 10), `ui/trade-blase.webp` (960 × 454, Körper der Sprechblase ohne Zipfel, Innenfläche einfarbig – wird in 9 Teilen aufgezogen), `ui/trade-zipfel.webp` (90 × 54, in denselben Farben gezeichnet, nicht aus Canva).
 
 ## Ab 0.33.0
 - `welt/voegel/<id>.webp` (12 Vogelarten, 240 × 200, fliegend, Seitenansicht nach rechts, flacher Cartoon).
