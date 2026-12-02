@@ -42,7 +42,7 @@ function allesGueltig(z, wo) {
   }
   for (const m of MINISTRIES) {
     const k = z.dauerhaft.karten[m.id];
-    assert.ok(k.level >= 1 && k.level <= m.karte.level.length + 1, `${wo}: Karten-Level ${m.id} = ${k.level}`);
+    assert.ok(k.level >= 1 && k.level <= REGELN.ministryMaxLevel, `${wo}: Karten-Level ${m.id} = ${k.level}`);
   }
   for (const [id, e] of Object.entries(z.dauerhaft.mitarbeiter)) {
     assert.ok(e.level >= 1 && e.level <= REGELN.mitarbeiterMaxLevel, `${wo}: Mitarbeiter-Level ${id} = ${e.level}`);

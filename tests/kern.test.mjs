@@ -243,8 +243,8 @@ test('Ministry-Karte: Nächstes Level braucht Karten, kein Segen, bringt den Bon
   assert.equal(k.level, 2);
   assert.equal(k.anzahl, 3, 'überzählige Karten bleiben fürs nächste Level');
   assert.equal(z.dauerhaft.segen, 1e9, 'kostet keinen Segen');
-  assert.equal(ertragProDurchlauf(bibel, 1, k), vorher * bibel.karte.level[0].ertrag);
-  k.level = bibel.karte.level.length + 1;
+  assert.equal(ertragProDurchlauf(bibel, 1, k), vorher, 'ab 0.35.1: Karten-Level geben keine Spenden mehr (nur die Gabe)');
+  k.level = REGELN.ministryMaxLevel;
   k.anzahl = 999;
   assert.equal(kartenStand(z, 'ministry', 'bibel').hoechstes, true);
   assert.equal(karteAufsteigen(z, bibel), false, 'höchstes Level');
@@ -286,7 +286,7 @@ test('Karten-Übersicht: verbesserbar, sobald genug Karten da sind', () => {
   z.dauerhaft.karten.bibel.frei = false;
   assert.equal(karteVerbesserbar(z, bibel), false, 'nicht freigeschaltete Karte zählt nicht');
   z.dauerhaft.karten.bibel.frei = true;
-  z.dauerhaft.karten.bibel.level = bibel.karte.level.length + 1;
+  z.dauerhaft.karten.bibel.level = REGELN.ministryMaxLevel;
   assert.equal(karteVerbesserbar(z, bibel), false, 'höchstes Level zählt nicht');
   assert.equal(mitarbeiterVerbesserbar(z, 'johann'), false, 'nicht vorhandener Mitarbeiter');
   z.dauerhaft.mitarbeiter.hanna.anzahl = 5;
@@ -304,7 +304,7 @@ test('Zufallskarten: nur freigeschaltete Karten, höchstes Level nur, wenn alles
   const gezogen = zufallsKarten(z, 40);
   assert.equal(gezogen.length, 40);
   assert.ok(gezogen.every((k) => erlaubt.has(k.id)));
-  z.dauerhaft.karten.bibel.level = bibel.karte.level.length + 1;
+  z.dauerhaft.karten.bibel.level = REGELN.ministryMaxLevel;
   assert.ok(zufallsKarten(z, 40).every((k) => k.id !== 'bibel'), 'Karte auf höchstem Level kommt nicht mehr');
   const zusammen = kartenGeben(z, [{ art: 'charakter', id: 'hanna' }, { art: 'ministry', id: 'bibel' }, { art: 'charakter', id: 'hanna' }]);
   assert.deepEqual(zusammen, [{ art: 'charakter', id: 'hanna', anzahl: 2 }, { art: 'ministry', id: 'bibel', anzahl: 1 }]);
@@ -390,19 +390,13 @@ test('Mitarbeiter-Level: abwechselnd Ertrag und Geschwindigkeit', () => {
   assert.equal(mitarbeiterBoni(3).geschwindigkeit, REGELN.mitarbeiterGeschwindigkeitFaktor);
 });
 
-test('Geschwindigkeit: jedes Upgrade ×2, der Durchlauf dauert entsprechend kürzer (ab 0.7.0)', () => {
+test('Geschwindigkeit: Karten-Level machen nicht schneller (ab 0.35.1), Charakter-Level schon', () => {
   assert.equal(REGELN.mitarbeiterGeschwindigkeitFaktor, 1.8);
-  for (const m of MINISTRIES) {
-    const schnell = m.karte.level.filter((l) => 'geschwindigkeit' in l);
-    assert.ok(schnell.length > 0, `${m.id} hat kein Geschwindigkeits-Level`);
-    // bis Lv. 9 jedes Upgrade ×2, ab 0.22.0 (Lv. 10–30) ×1,25
-    for (const l of m.karte.level.slice(0, 8).filter((x) => 'geschwindigkeit' in x)) assert.equal(l.geschwindigkeit, 2, `${m.id}: Upgrade nicht ×2`);
-    for (const l of schnell) assert.ok(l.geschwindigkeit > 1, `${m.id}: Upgrade macht nicht schneller`);
-    assert.ok(m.karte.level.every((l) => !('tempo' in l)), `${m.id}: alter Eintrag tempo`);
-  }
-  // Bibelstunde Karten-Level 3 (×2) und Mitarbeiter Level 3 (×2): viermal so schnell
-  assert.equal(geschwindigkeit(bibel, { level: 3 }, 3), 2 * REGELN.mitarbeiterGeschwindigkeitFaktor); // ab 0.20.0: Charakter ×1,8
-  assert.equal(durchlaufDauer(bibel, { level: 3 }, 3), bibel.durchlaufSek / (2 * REGELN.mitarbeiterGeschwindigkeitFaktor));
+  for (const m of MINISTRIES) assert.ok(!m.karte, `${m.id}: alter Eintrag karte.level`);
+  // ab 0.35.1: Bibelstunde Karten-Level 3 bringt nichts mehr, Charakter Level 3 ×1,8
+  assert.equal(geschwindigkeit(bibel, { level: 3 }, 3), REGELN.mitarbeiterGeschwindigkeitFaktor);
+  assert.equal(geschwindigkeit(bibel, { level: 30 }, 0), 1);
+  assert.equal(durchlaufDauer(bibel, { level: 3 }, 3), bibel.durchlaufSek / REGELN.mitarbeiterGeschwindigkeitFaktor);
   assert.equal(durchlaufDauer(bibel, { level: 1 }, 0), bibel.durchlaufSek);
 });
 

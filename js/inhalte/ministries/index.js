@@ -5,7 +5,7 @@
 // ── NEUES MINISTRY IN 5 SCHRITTEN (ab 0.22.0, Schritt 4 ab 0.35.0) ──────────────────────────────────────────────
 //  1. Eine bestehende Datei kopieren (z. B. maennerchor.js = selten, krabbelgruppe.js = gewöhnlich) und umbenennen:
 //     Dateiname = id (nur Kleinbuchstaben, keine Umlaute), id NIE mehr ändern (Spielstand hängt daran).
-//     Darin: name, seltenheit, start: false (kommt erst mit der Karte), karte.level (8 Einträge für Level 2–9),
+//     Darin: name, seltenheit, start: false (kommt erst mit der Karte); ab 0.35.1 keine karte.level-Boni mehr (Level → Gabe),
 //     optional startDauerFaktor / startSpendenFaktor.
 //  2. Hier unten importieren und HINTEN an MINISTRIES anhängen (die Reihenfolge ergibt die Kartennummer).
 //  3. Bilder: assets/ministries/<id>/gebaeude.webp und hintergrund.webp (Maße in assets/LIES-MICH.md).

@@ -38,6 +38,9 @@ export const REGELN = {
   kartenFuerLevel: [5, 8, 12, 16, 20, 25, 30, 40, 50,
     // ab 0.22.0 (Wunsch Lukas: Ministries bis Lv. 30; Werte Vorschlag Claude): Lv. 11–30. Charaktere bleiben bei mitarbeiterMaxLevel.
     60, 70, 80, 90, 100, 115, 130, 145, 160, 175, 200, 225, 250, 275, 300, 330, 360, 390, 420, 450],
+  // ab 0.35.1: höchstes Ministry-Karten-Level (vorher Länge von karte.level je Ministry). Höher setzen = kartenFuerLevel
+  // um die Kartenzahlen der neuen Level verlängern (Test prüft das); die Gaben wachsen ohne Obergrenze bei 30 weiter.
+  ministryMaxLevel: 30,
   // ab 0.32.0: eigene Kartenzahlen je Seltenheit (gleiche Mechanik, nur andere Zahlen). Fehlt eine Seltenheit, gilt kartenFuerLevel.
   // Episch (Wunsch Lukas: Karten sind sehr selten, deshalb kleine Zahlen; Werte Vorschlag Claude): 1 Karte je Level → Lv. n = n Karten insgesamt.
   kartenFuerLevelJeSeltenheit: {

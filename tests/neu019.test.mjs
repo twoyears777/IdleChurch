@@ -43,9 +43,9 @@ test('Kartenstärke: Ministry-Karte und Charakter (Ertrag × Geschwindigkeit) mu
   const z = neu();
   const m = MINISTRIES.find((x) => x.id === 'bibel');
   const ma = mitarbeiterFuer('bibel');
-  z.dauerhaft.karten.bibel.level = 3;   // Ertrag ×2, Geschwindigkeit ×2 → ×4
+  z.dauerhaft.karten.bibel.level = 3;   // ab 0.35.1: Karten-Level zählt nicht mehr (nur die Gabe, nicht in der Kartenstärke)
   z.dauerhaft.mitarbeiter[ma.id] = { level: 2, anzahl: 0 }; // ×1,3 × 2 = ×2,6
-  assert.ok(nah(kartenStaerke(z, m), 4 * 2.6));
+  assert.ok(nah(kartenStaerke(z, m), 2.6));
 });
 
 test('Prestige: jeder Platz bekommt den Kostenfaktor seines Ministrys, Preise steigen entsprechend', () => {

@@ -26,11 +26,12 @@ test('Jede Charakter-Datei ist in index.js eingetragen, id = Dateiname, keine do
   assert.equal(new Set(liste).size, liste.length);
 });
 
-test('Ministry-Karten: alle gleich viele Level-Einträge, Karten pro Level reichen, gültige Verweise', () => {
+test('Ministry-Karten: höchstes Level zentral, Karten pro Level reichen, gültige Verweise', () => {
   const mIds = new Set(MINISTRIES.map((m) => m.id));
-  // ab 0.22.0: Ministries bis Lv. 30 (29 Einträge = Level 2–30)
-  for (const m of MINISTRIES) assert.equal(m.karte?.level?.length, 29, m.id);
-  assert.ok(REGELN.kartenFuerLevel.length >= 29, 'kartenFuerLevel reicht nicht bis Lv. 30');
+  // ab 0.35.1: höchstes Level zentral (REGELN.ministryMaxLevel), keine Level-Boni mehr in den Dateien
+  for (const m of MINISTRIES) assert.equal(m.karte, undefined, `${m.id}: alter Eintrag karte.level`);
+  assert.ok(REGELN.ministryMaxLevel >= 30);
+  assert.ok(REGELN.kartenFuerLevel.length >= REGELN.ministryMaxLevel - 1, 'kartenFuerLevel reicht nicht bis zum höchsten Level');
   for (const c of ALLE_CHARAKTERE) {
     for (const ziel of [c.ministry, c.stehtBei, c.geschwindigkeitBonus?.ministry]) {
       if (ziel) assert.ok(mIds.has(ziel), `${c.id} verweist auf unbekanntes Ministry ${ziel}`);

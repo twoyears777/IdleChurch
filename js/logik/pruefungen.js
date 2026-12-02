@@ -14,12 +14,12 @@ export function gabeFuer(ministryId) {
   return Object.hasOwn(GABEN, ministryId) ? GABEN[ministryId] : null;
 }
 
-// Stärke einer Gabe auf einem Karten-Level: start + proLevel × (Level − 1), begrenzt auf grenze
-// (steigend: höchstens grenze, fallend: mindestens grenze). Auf 3 Stellen gerundet.
+// Stärke einer Gabe auf einem Karten-Level: start + proLevel × (Level − 1) + sprung × ⌊Level / 10⌋ (ab 0.35.1: Sprung bei
+// Lv. 10, 20, 30 …, offen nach oben für höhere Level). grenze (optional): steigend höchstens, fallend mindestens. 3 Stellen.
 export function gabeStaerke(gabe, level) {
   if (!gabe) return 0;
   const lv = Math.max(1, Math.floor(Number(level) || 1));
-  let s = gabe.start + (gabe.proLevel || 0) * (lv - 1);
+  let s = gabe.start + (gabe.proLevel || 0) * (lv - 1) + (gabe.sprung || 0) * Math.floor(lv / 10);
   if (Number.isFinite(gabe.grenze)) s = gabe.proLevel < 0 ? Math.max(s, gabe.grenze) : Math.min(s, gabe.grenze);
   return Math.round(s * 1000) / 1000;
 }
@@ -118,9 +118,15 @@ export function bonusKartenChance(z, grund) {
   return Math.min(1, Math.max(0, grund * produkt(z, 'bonusKarten', null) + summe(z, 'bonusKarten')));
 }
 
-export const prestigeKartenPlus = (z) => Math.floor(summe(z, 'prestigeKarten'));
-export const bonusSegenPlus = (z) => Math.floor(summe(z, 'bonusSegen'));
-export const questKartenPlus = (z) => Math.floor(summe(z, 'quests'));
+// Zähl-Gaben (Karten, Segen): ab 0.35.1 zählt auch der Nachkomma-Teil – 1,45 = 1 sicher + 45 % Chance auf 1 mehr,
+// damit jedes Karten-Level etwas bringt. Ohne zufall (Anzeige): nur der sichere Teil.
+export function zufallsGanz(wert, zufall) {
+  const sicher = Math.floor(Math.max(0, wert || 0));
+  return zufall && wert - sicher > 0 ? sicher + (zufall() < wert - sicher ? 1 : 0) : sicher; // ohne Rest: kein Würfeln
+}
+export const prestigeKartenPlus = (z, zufall) => zufallsGanz(summe(z, 'prestigeKarten'), zufall);
+export const bonusSegenPlus = (z, zufall) => zufallsGanz(summe(z, 'bonusSegen'), zufall);
+export const questKartenPlus = (z, zufall) => zufallsGanz(summe(z, 'quests'), zufall);
 
 // Quests gleichzeitig: Prüfung „quests“ senkt auf ihre Anzahl, die Gabe (Kinderkirche) gibt +1, nie mehr als normal
 export function questAnzahl(z, normal) {

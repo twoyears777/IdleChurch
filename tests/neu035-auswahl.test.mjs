@@ -58,13 +58,23 @@ test('Inhalte: jedes Ministry hat eine Gabe, jede Prüfung ein Gegen-Ministry mi
   for (let i = 1; i < PRUEFUNGEN_ANZAHL.length; i++) assert.ok(PRUEFUNGEN_ANZAHL[i].abPrestige > PRUEFUNGEN_ANZAHL[i - 1].abPrestige);
 });
 
-test('Gaben-Stärke: steigt mit dem Level bis zur Grenze, fallende Gaben nicht unter die Grenze', () => {
-  assert.equal(P.gabeStaerke(GABEN.orgel, 1), GABEN.orgel.start);
-  assert.equal(P.gabeStaerke(GABEN.orgel, 11), Math.round((GABEN.orgel.start + 10 * GABEN.orgel.proLevel) * 1000) / 1000);
-  assert.equal(P.gabeStaerke(GABEN.orgel, 999), GABEN.orgel.grenze);
-  assert.equal(P.gabeStaerke(GABEN.kirchenchor, 1), GABEN.kirchenchor.start);
+test('Gaben-Stärke (ab 0.35.1): Schritt je Level, Sprung bei Lv. 10/20/30, offen nach oben; fallende nicht unter die Grenze', () => {
+  const g = GABEN.orgel, r = (x) => Math.round(x * 1000) / 1000;
+  assert.equal(P.gabeStaerke(g, 1), g.start);
+  assert.equal(P.gabeStaerke(g, 9), r(g.start + 8 * g.proLevel));
+  assert.equal(P.gabeStaerke(g, 10), r(g.start + 9 * g.proLevel + g.sprung), 'Sprung bei Lv. 10');
+  assert.equal(P.gabeStaerke(g, 30), r(g.start + 29 * g.proLevel + 3 * g.sprung));
+  assert.ok(P.gabeStaerke(g, 40) > P.gabeStaerke(g, 30), 'wächst über Lv. 30 hinaus (spätere höhere Level)');
+  for (const [id, gabe] of Object.entries(GABEN)) {
+    for (let lv = 2; lv <= 60; lv++) {
+      const a = P.gabeStaerke(gabe, lv - 1), b = P.gabeStaerke(gabe, lv);
+      assert.ok(gabe.proLevel < 0 ? b <= a : b >= a, `${id}: Lv. ${lv} wird nicht besser`);
+    }
+    assert.ok(P.gabeStaerke(gabe, 2) !== P.gabeStaerke(gabe, 1), `${id}: Level-Up bringt nichts`);
+  }
   assert.equal(P.gabeStaerke(GABEN.kirchenchor, 999), GABEN.kirchenchor.grenze);
-  assert.equal(P.gabeStaerke(GABEN.orgel, 'kaputt'), GABEN.orgel.start);
+  assert.equal(P.gabeStaerke(GABEN.krabbelgruppe, 999), GABEN.krabbelgruppe.grenze);
+  assert.equal(P.gabeStaerke(g, 'kaputt'), g.start);
   assert.equal(P.gabeStaerke(null, 3), 0);
 });
 
@@ -203,7 +213,7 @@ test('Prüfung „Offline halbiert“ und Gabe der Bibelstunde (höchstens 100 %
   assert.equal(S.offlineAnteil(z), REGELN.offlineAnteil * 0.5 * GABEN.bibel.start);
   z.lauf.pruefungen = [];
   z.dauerhaft.karten.bibel.level = 30;
-  assert.equal(S.offlineAnteil(z), Math.min(1, REGELN.offlineAnteil * GABEN.bibel.grenze));
+  assert.equal(S.offlineAnteil(z), Math.min(1, REGELN.offlineAnteil * P.gabeStaerke(GABEN.bibel, 30)));
 });
 
 test('Prüfung „Nur 1 Quest“ und Gabe der Kinderkirche (+1 Quest, mehr Karten je Quest-Truhe)', () => {
@@ -411,4 +421,37 @@ test('Review 0.35.0: Prüfung „Nur 1 Quest“ kommt dazu → fertige Quest ble
   questSichern(z, folge(5));
   assert.equal(z.lauf.quests.length, 1);
   assert.equal(z.lauf.quests[0].art, fertigeArt);
+});
+
+test('0.35.1: Kosten des laufenden Durchlaufs werden einmal neu gerechnet (Karten-Level ohne Boni)', () => {
+  const z = neu();
+  z.dauerhaft.prestige = 5;
+  z.lauf.kosten = z.lauf.plaetze.map(() => 9999); // alter, zu hoher Stand
+  delete z.dauerhaft.kostenStand;
+  assert.equal(S.kostenNachrechnen(z, MINISTRIES), true);
+  assert.deepEqual(z.lauf.kosten, S.kostenFaktoren(z, MINISTRIES));
+  assert.ok(z.lauf.kosten.every((k) => k < 9999));
+  z.lauf.kosten = z.lauf.plaetze.map(() => 7);
+  assert.equal(S.kostenNachrechnen(z, MINISTRIES), false, 'nur einmal');
+  assert.ok(z.lauf.kosten.every((k) => k === 7));
+  const frisch = neu(); // neuer Spielstand: nichts zu tun
+  assert.equal(S.kostenNachrechnen(frisch, MINISTRIES), false);
+  const alt = neu(); alt.dauerhaft.kostenStand = 'kaputt'; ergaenzen(alt.lauf, alt.dauerhaft, MINISTRIES);
+  assert.equal(alt.dauerhaft.kostenStand, 0);
+});
+
+test('0.35.1: Zähl-Gaben mit Rest-Chance (1,45 = 1 sicher + 45 % auf 1 mehr), Anzeige nur der sichere Teil', () => {
+  assert.equal(P.zufallsGanz(1.45), 1);
+  assert.equal(P.zufallsGanz(1.45, () => 0.44), 2);
+  assert.equal(P.zufallsGanz(1.45, () => 0.46), 1);
+  let gewuerfelt = 0;
+  assert.equal(P.zufallsGanz(3, () => { gewuerfelt++; return 0; }), 3);
+  assert.equal(gewuerfelt, 0, 'ganze Zahl: kein Würfeln');
+  assert.equal(P.zufallsGanz(-2, () => 0), 0);
+  const z = neu(); z.lauf.spenden = 1e9;
+  z.lauf.plaetze[PLAETZE.length - 1] = 'maennerchor';
+  z.lauf.ministries.maennerchor = { stufe: 1, fortschritt: 0, automatisch: false };
+  z.dauerhaft.karten.maennerchor.level = 5; // 1 + 4 × 0,05 = 1,2
+  const r = S.stufenKaufen(z, aktiveMinistries(z)[0], 9, () => 0.1);
+  assert.equal(r.segen, REGELN.segenProBonus + 2);
 });

@@ -26,6 +26,13 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.35.1': [ // Vorschlag Claude; enthält 0.35.0 mit (war nachts nur kurz live, die meisten springen von 0.34.0 hierher)
+        'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
+        'Jedes Ministry hat eine eigene Gabe – ein Level-Up verbessert jetzt die Gabe statt Spenden und Tempo (Extra-Sprung bei Level 10, 20, 30)',
+        'Ab dem 3. Neuanfang gibt es Prüfungen wie „Spenden halbiert“ – wähle die passenden Ministries dagegen',
+        'Josua würfelt jetzt Prüfungen neu',
+        'Der Pfarrer gibt 5 statt 10 Segen',
+      ],
       '0.35.0': [ // Vorschlag Claude
         'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
         'Jedes Ministry hat jetzt eine eigene Gabe, z. B. mehr Spenden oder günstigeres Bauen',
@@ -241,7 +248,7 @@ export const TEXTE = {
     tabelleSpendenProDurchlauf: 'Spenden pro Durchlauf',
     tabelleGeschwindigkeit: 'Aktuelle Geschwindigkeit',
     tabelleProSekunde: 'Aktuelle Spenden pro Sekunde',
-    tabelleKartenBonus: 'Bonus durch Kartenlevel',
+    tabelleKartenBonus: 'Gabe durch Kartenlevel', // ab 0.35.1 (vorher „Bonus durch Kartenlevel“)
     leer: '–', // Wert, wenn das Ministry gerade nicht im Durchlauf ist
     // Fortschrittsbalken unten auf der Ministry-Karte (ab 0.22.0): Text Lukas; 'rahmen' und 'fertig' Vorschlag Claude
     fortschrittLook: 'Neuer Look und Rahmen',
@@ -555,18 +562,36 @@ export const TEXTE = {
       spenden: `Spenden aller Ministries ×${komma(s)}`,
       geschwindigkeit: `Alle Ministries ×${komma(s)} schneller`,
       offline: `Offline-Ertrag ×${komma(s)}`,
-      quests: `+1 Quest (höchstens 3), Quest-Truhen +${Math.floor(s)} ${Math.floor(s) === 1 ? 'Karte' : 'Karten'}`,
+      quests: `+1 Quest (höchstens 3), Quest-Truhen +${komma(s)} ${s === 1 ? 'Karte' : 'Karten'}`,
       abklingen: `Abklingzeiten ×${komma(s)} (Tempo-Knopf, Charaktere nach Zeit)`,
       kosten: `Bauen und Stufen kosten ×${komma(s)}`,
       auto: `AUTO kostet ×${komma(s)}`,
       karren: `Bibel-Karren alle ${dauerText(Math.round(REGELN.karrenAbstandSek / 60 * s))}, +${g.karrenSegen || 0} Segen`,
-      bonusKarten: `Chance auf eine Karte je Bonus +${Math.round(s * 100)} %`,
+      bonusKarten: `Chance auf eine Karte je Bonus +${komma(s * 100)} %`,
       pfarrer: `Pfarrer bringt ×${komma(s)} Segen`,
       tempo: `Tempo-Knopf hält ×${komma(s)} so lange`,
-      prestigeKarten: `Beim Prestige +${Math.floor(s)} Karten`,
-      bonusSegen: `Jeder Bonus +${Math.floor(s)} Segen`,
+      prestigeKarten: `Beim Prestige +${komma(s)} Karten`,
+      bonusSegen: `Jeder Bonus +${komma(s)} Segen`,
     })[g?.art] || '',
     gabeHinweis: 'Wirkt, solange das Ministry im Durchlauf gebaut ist.',
+    gabeKomma: 'Kommazahlen bei Karten und Segen: der Rest ist die Chance auf eins mehr.', // ab 0.35.1
+    // ab 0.35.1: kurze Form für die Tabelle der Ministry-Karte und „Nächstes Level bringt“
+    gabeKurz: (g, s) => ({
+      spenden: `Spenden ×${komma(s)}`,
+      geschwindigkeit: `Tempo ×${komma(s)}`,
+      offline: `Offline ×${komma(s)}`,
+      quests: `Quest-Truhen +${komma(s)}`,
+      abklingen: `Abklingzeiten ×${komma(s)}`,
+      kosten: `Kosten ×${komma(s)}`,
+      auto: `AUTO ×${komma(s)}`,
+      karren: `Karren ×${komma(s)}`,
+      bonusKarten: `Karten-Chance +${komma(s * 100)} %`,
+      pfarrer: `Pfarrer ×${komma(s)}`,
+      tempo: `Tempo-Knopf ×${komma(s)}`,
+      prestigeKarten: `Prestige +${komma(s)} Karten`,
+      bonusSegen: `Bonus +${komma(s)} Segen`,
+    })[g?.art] || '',
+    gabeNaechstes: (vorher, nachher) => `Gabe: ${vorher} → ${nachher}`,
     gabeAktiv: 'Wirkt gerade',
     gabeWartet: 'Wirkt ab dem Bau',
     gleichtAus: (name) => `Mildert „${name}“`,
@@ -644,6 +669,10 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.35.1', punkte: ['Ministry-Level verbessern nur noch die Gabe'] }, // Vorschlag Claude
+      { version: '0.35.0', punkte: ['Ministries selbst wählen', 'Gaben und Prüfungen', 'Josua würfelt Prüfungen', 'Pfarrer gibt 5 statt 10 Segen'] }, // Vorschlag Claude
+      { version: '0.34.0', punkte: ['Profil-Karte in der Rangliste', 'Spenden oben größer'] }, // Vorschlag Claude (nachgetragen)
+      { version: '0.33.0', punkte: ['Vogel-Update', 'Mehr Erfolge mit Karten-Belohnungen', 'Hinweis-Pfeil'] }, // Vorschlag Claude (nachgetragen)
       { version: '0.32.0', punkte: ['Neue Seltenheit Episch: Mose und Paulus', 'Neue Charaktere: Salomo, Ruth und Josua', 'Trades', 'Truhen zeigen vor dem Kauf, was drin steckt', 'Fähigkeiten haben Titel'] }, // Vorschlag Claude
       { version: '0.31.0', punkte: ['Stau vor dem Bibel-Karren', 'Bessere Darstellung auf Android-Handys', 'Design'] }, // Vorschlag Claude
       { version: '0.30.0', punkte: ['Dorfrand oben mit Teich, Pavillon, Picknickplatz', 'Zäune und Hecken', 'Design'] }, // Vorschlag Claude

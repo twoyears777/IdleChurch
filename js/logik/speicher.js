@@ -60,7 +60,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, zeiten: neueZeiten(true), voegel: [] };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, zeiten: neueZeiten(true), voegel: [], kostenStand: 2 };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -95,6 +95,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.mannaTag = typeof dauerhaft.mannaTag === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dauerhaft.mannaTag) ? dauerhaft.mannaTag : '';
   // ab 0.32.0 (Paulus): laufende/abholbereite Missionsreise { start } oder null; alte Spielstände = null (Paulus ist da)
   dauerhaft.paulusReise = istObjekt(dauerhaft.paulusReise) && zahl(dauerhaft.paulusReise.start) > 0 ? { start: zahl(dauerhaft.paulusReise.start) } : null;
+  // ab 0.35.1: Platzkosten nach der Änderung der Karten-Level neu gerechnet? (spiel.js → kostenNachrechnen; alte Stände = 0)
+  dauerhaft.kostenStand = Math.max(0, Math.floor(zahl(dauerhaft.kostenStand)));
   // ab 0.24.0: abgeholte Event-Rangliste-Belohnungen { <event-id>: true }; alte Spielstände ohne = {}
   if (!dauerhaft.eventBelohnungen || typeof dauerhaft.eventBelohnungen !== 'object' || Array.isArray(dauerhaft.eventBelohnungen)) dauerhaft.eventBelohnungen = {};
   { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }
@@ -120,7 +122,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
     // altes Format (ausstattung/tempo) wird in ein Level umgerechnet
     const level = k.level !== undefined ? zahl(k.level) : 1 + zahl(k.ausstattung) + zahl(k.tempo);
     dauerhaft.karten[m.id] = {
-      level: Math.min(Math.max(level, 1), m.karte.level.length + 1),
+      level: Math.min(Math.max(level, 1), REGELN.ministryMaxLevel),
       frei: k.frei === true || gebaut, // Ministry-Karte freigeschaltet (bleibt bei Prestige)
       anzahl: Math.floor(zahl(k.anzahl)), // gesammelte Karten fürs nächste Level (ab 0.8.0)
     };

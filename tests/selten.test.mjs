@@ -90,7 +90,7 @@ test('Alle seltenen Karten auf höchstem Level: keine seltene Karte mehr, stattd
   // ab 0.9.0-6 gibt es zwei seltene Karten (Maria, König David)
   for (const b of BESONDERE) z.dauerhaft.mitarbeiter[b.id] = { level: REGELN.mitarbeiterMaxLevel, anzahl: 0 };
   // ab 0.16.0 auch seltene Ministries
-  for (const m of MINISTRIES.filter((x) => x.seltenheit !== 'gewoehnlich')) z.dauerhaft.karten[m.id] = { level: m.karte.level.length + 1, frei: true, anzahl: 0 };
+  for (const m of MINISTRIES.filter((x) => x.seltenheit !== 'gewoehnlich')) z.dauerhaft.karten[m.id] = { level: REGELN.ministryMaxLevel, frei: true, anzahl: 0 };
   assert.equal(selteneKarte(z, () => 0), null);
   const karten = truhenKarten(z, 5, 1, () => 0);
   assert.equal(karten.length, 5);

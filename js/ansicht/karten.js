@@ -894,13 +894,17 @@ function ministryHtml(m, zustand) {
   const stufe = Math.max(l.stufe, 1);
 
   const kLevel = k.level || 1;
-  const naechstesKL = m.karte.level[kLevel - 1] || null;
+  // ab 0.35.1 (Wunsch Lukas): ein Karten-Level verbessert nur noch die Gabe
+  const gabe = gabeFuer(m.id);
+  const P = TEXTE.pruefungen;
+  const naechstesKL = gabe ? { text: P.gabeNaechstes(P.gabeKurz(gabe, gabeStaerke(gabe, kLevel)), P.gabeKurz(gabe, gabeStaerke(gabe, kLevel + 1))),
+    symbol: PRUEFUNG_SYMBOLE[gabe.art] || SYMBOLE.level } : null;
   const stand = kartenStand(zustand, 'ministry', m.id);
   const levelHtml = levelZeile(kLevel + 1, naechstesKL, stand);
 
   const a = aussehenFuer(m.id);
   const kb = kartenBoni(m, kLevel);
-  const boniTeile = [];
+  const boniTeile = gabe ? [P.gabeKurz(gabe, gabeStaerke(gabe, kLevel))] : [];
   if (kb.ertrag !== 1) boniTeile.push(T.bonusSpenden(faktor(kb.ertrag)));
   if (kb.geschwindigkeit !== 1) boniTeile.push(T.bonusTempo(faktor(kb.geschwindigkeit)));
   // Ab 0.7.0 ohne Stufe auf der Karte (Wunsch Lukas): die Stufe steht nur in der Spielwelt.
@@ -931,9 +935,9 @@ function ministryHtml(m, zustand) {
   });
 
   // ab 0.35.0: Gabe des Ministrys (wirkt, solange es im Durchlauf gebaut ist)
-  const gabe = gabeFuer(m.id);
   const gabeHtml = gabe ? `<div class="zeile pruefung-zeile gabe-box"><span class="z-symbol">${PRUEFUNG_SYMBOLE[gabe.art] || ''}</span>
       <div class="z-text"><b>${esc(TEXTE.pruefungen.gabeTitel)}</b><span>${esc(gabeText(zustand, m.id))}</span>
+      ${['quests', 'prestigeKarten', 'bonusSegen'].includes(gabe.art) ? `<span>${esc(TEXTE.pruefungen.gabeKomma)}</span>` : ''}
       <span class="pruefung-gegen${gabeAktiv(zustand, m.id) ? ' dabei' : ''}">${esc(gabeAktiv(zustand, m.id) ? TEXTE.pruefungen.gabeAktiv : imLauf ? TEXTE.pruefungen.gabeWartet : TEXTE.pruefungen.gabeHinweis)}</span></div></div>` : '';
   return `${blattKopf(T.schliessen)}
     ${karte}

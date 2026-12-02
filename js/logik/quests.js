@@ -125,7 +125,7 @@ export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUES
   if (!questFertig(zustand, i)) return null;
   erfolgZaehlen(zustand, 'quests'); // ab 0.33.0: Erfolg „Abgeschlossene Quests“ (dauerhaft, startet bei 0)
   // ab 0.35.0: Gabe der Kinderkirche = mehr Karten je Quest-Truhe
-  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten + questKartenPlus(zustand), truhe.selteneChance, zufall, truhe.sehrSelteneChance));
+  const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten + questKartenPlus(zustand, zufall), truhe.selteneChance, zufall, truhe.sehrSelteneChance));
   const spanne = truhe.segenMax - truhe.segenMin + 1;
   const segen = truhe.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));
   zustand.dauerhaft.segen += segen;

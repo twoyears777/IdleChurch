@@ -306,7 +306,8 @@ export function stufenKaufen(zustand, ministry, anzahl = 1, zufall = Math.random
   zustand.lauf.spenden -= kosten;
   l.stufe += n;
   const boni = boniBis(l.stufe) - boniVorher;
-  const segen = boni * (REGELN.segenProBonus + bonusSegenPlus(zustand)); // ab 0.35.0: + Gabe des Männerchors
+  let segen = boni * REGELN.segenProBonus;
+  for (let i = 0; i < boni; i++) segen += bonusSegenPlus(zustand, zufall); // ab 0.35.0: + Gabe des Männerchors (ab 0.35.1 mit Rest-Chance)
   zustand.dauerhaft.segen += segen;
   zustand.dauerhaft.zaehler.boni += boni; // für den Erfolg „Boni eingesammelt“
   let karten = 0;
@@ -358,6 +359,18 @@ export function kartenStaerke(zustand, ministry) {
     * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * geschwindigkeitBonusFaktor(zustand, ministry.id); // ab 0.20.0 mit Geschwindigkeits-Charakteren
 }
 
+// Ab 0.35.1: Karten-Level geben keine Spenden-/Tempo-Boni mehr → die Kartenstärke ist kleiner. Ein Durchlauf, der vorher
+// begonnen hat, hätte noch die alten (hohen) Platzkosten bei kleinerem Ertrag. Deshalb einmal neu rechnen (dauerhaft.kostenStand).
+// Gibt true zurück, wenn neu gerechnet wurde.
+export function kostenNachrechnen(zustand, ministries) {
+  const d = zustand.dauerhaft;
+  if ((d.kostenStand || 0) >= 2) return false;
+  d.kostenStand = 2;
+  if (!((d.prestige || 0) > 0) || !Array.isArray(zustand.lauf?.plaetze)) return false; // erster Durchlauf: Kosten sind 1
+  zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
+  return true;
+}
+
 // Kostenfaktoren für die Plätze des aktuellen Laufs (Platz 1 zuerst). ministries = ganze Sammlung.
 export function kostenFaktoren(zustand, ministries) {
   return (zustand.lauf.plaetze || []).map((id) => {
@@ -402,7 +415,7 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   if (!kannPrestige(zustand)) return null;
   const segen = prestigeSegen(zustand);
   const chanceFaktor = prestigeChanceFaktor(zustand.dauerhaft.prestige); // ab 0.23.0, vor dem Hochzählen
-  const extraKarten = prestigeKartenPlus(zustand); // ab 0.35.0: Gabe der Jungschar im zu Ende gehenden Durchlauf
+  const extraKarten = prestigeKartenPlus(zustand, zufall); // ab 0.35.0: Gabe der Jungschar im zu Ende gehenden Durchlauf
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
   // ab 0.17.0 mit kleiner Chance auf seltene und sehr seltene Karten (wie in den Truhen)

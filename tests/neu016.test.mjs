@@ -49,7 +49,7 @@ test('Gewöhnliche gesperrte Karten kommen aus normalen Ziehungen, seltene Minis
   for (const id of ['pfadfinder', 'jungschar', 'maennerchor']) assert.ok(selten.has(id), id);
 });
 
-test('Seltene Ministries: +10 % auf Grundwert und auf jedes Level (Lukas)', () => {
+test('Seltene Ministries: +10 % auf den Grundwert (Lukas); ab 0.35.1 keine Level-Boni mehr', () => {
   assert.equal(REGELN.ministrySeltenFaktor.selten, 1.1);
   const pf = MINISTRIES.find((m) => m.id === 'pfadfinder');
   const kb = MINISTRIES.find((m) => m.id === 'krabbelgruppe');
@@ -57,8 +57,8 @@ test('Seltene Ministries: +10 % auf Grundwert und auf jedes Level (Lukas)', () =
   assert.equal(kb.seltenheit, 'gewoehnlich');
   assert.ok(Math.abs(kartenBoni(pf, 1).ertrag - 1.1) < 1e-9);
   assert.equal(kartenBoni(kb, 1).ertrag, 1);
-  assert.ok(Math.abs(kartenBoni(pf, 2).ertrag - 1.1 * 2 * 1.1) < 1e-9, 'Level 2: ×2 ×1,1');
-  assert.ok(kartenBoni(pf, 9).ertrag / kartenBoni(kb, 9).ertrag > 1.1, 'skaliert besser');
+  assert.ok(Math.abs(kartenBoni(pf, 9).ertrag - 1.1) < 1e-9, 'Level ändert nichts (nur die Gabe)');
+  assert.equal(kartenBoni(kb, 30).geschwindigkeit, 1);
 });
 
 test('Neue Ministries haben keinen Mitarbeiter, Prestige zieht nur verfügbare Ministries', () => {

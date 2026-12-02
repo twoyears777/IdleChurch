@@ -16,8 +16,7 @@ function eintrag(zustand, art, id) {
 
 export function hoechstesLevel(art, id) {
   if (art === 'ministry') {
-    const m = MINISTRIES.find((x) => x.id === id);
-    return m ? m.karte.level.length + 1 : 1;
+    return MINISTRIES.some((x) => x.id === id) ? REGELN.ministryMaxLevel : 1; // ab 0.35.1 zentral
   }
   return REGELN.mitarbeiterMaxLevel;
 }

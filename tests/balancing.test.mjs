@@ -23,7 +23,8 @@ test('Export liefert Werte für alle Dateien und alle Reiter', () => {
   const dateien = new Set(zeilen.map((z) => z.datei));
   for (const { datei, tab } of dateiListe(WURZEL)) {
     // Charaktere ohne Zahlen (z. B. nur id/Name) haben keine Zeilen, alle anderen Dateien schon
-    if (tab !== 'Charaktere') assert.ok(dateien.has(datei), datei);
+    // ab 0.35.1: Ministries ohne Seltenheits-/Startwerte haben keine Zahlen mehr (Level-Boni entfallen)
+    if (tab !== 'Charaktere' && tab !== 'Ministries') assert.ok(dateien.has(datei), datei);
   }
   for (const z of zeilen) {
     assert.ok(z.pfad && z.datei && z.was, JSON.stringify(z));
@@ -36,7 +37,7 @@ test('Export liefert Werte für alle Dateien und alle Reiter', () => {
   assert.match(f('js/inhalte/regeln.js', 'REGELN.kartenFuerLevel[0]').was, /Lv\. 2/);
   assert.equal(f('js/inhalte/plaetze.js', 'PLAETZE[2].kostenFaktor').wert, 1.147);
   assert.match(f('js/inhalte/plaetze.js', 'PLAETZE[2].kostenFaktor').was, /^Platz 3/);
-  assert.match(f('js/inhalte/ministries/bibel.js', 'karte.level[0].ertrag').was, /^Bibelstunde Lv\. 2/);
+  assert.equal(f('js/inhalte/pruefungen.js', 'GABEN.orgel.start').wert, 1.25); // ab 0.35.1 statt karte.level
   assert.equal(f('js/inhalte/mitarbeiter/daniel.js', 'zeitKarten[4].minuten').wert, 50);
   assert.equal(f('js/inhalte/ministries/maennerchor.js', 'start').wert, false);
   assert.ok(alsTsv(zeilen).split('\n')[0].startsWith('tab\tdatei\tpfad'));
@@ -62,7 +63,7 @@ test('apply --probe klappt für einen Wert pro Reiter und schreibt nichts', asyn
     const liste = [
       ['js/inhalte/regeln.js', 'REGELN.tempoFaktor', 4],
       ['js/inhalte/plaetze.js', 'PLAETZE[0].basisKosten', '5,5'],
-      ['js/inhalte/ministries/bibel.js', 'karte.level[0].ertrag', 3],
+      ['js/inhalte/ministries/senioren.js', 'startSpendenFaktor', 2.5], // ab 0.35.1 statt karte.level
       ['js/inhalte/mitarbeiter/david.js', 'zeitSegen[0].segen', 2],
       ['js/inhalte/truhen.js', 'TRUHEN[0].preisSegen', 12],
       ['js/inhalte/erfolge.js', 'ERFOLGE.belohnungen[0]', 2],
