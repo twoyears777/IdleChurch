@@ -563,6 +563,7 @@ export const TEXTE = {
     gabeAktiv: 'Wirkt gerade',
     gabeWartet: 'Wirkt ab dem Bau',
     gleichtAus: (name) => `Gleicht „${name}“ aus`,
+    gegen: (name) => `Ausgleich: ${name}`,
     plaetzeTitel: 'Deine Ministries',
     erklaerung: 'Tippe zwei Ministries an, um sie zu tauschen. Platz 1 steht unten und wird zuerst gebaut – seine Gabe wirkt also sofort.',
     platz: (nr) => `Platz ${nr}`,

@@ -388,3 +388,15 @@ test('Neues Spiel: zufällige Reihenfolge, keine Seite, keine Prüfungen', () =>
   assert.equal(S.auswahlOffen(z), false);
   assert.deepEqual(z.lauf.pruefungen, []);
 });
+
+test('Auswahlseite: zwei antippen tauscht Plätze oder holt eins aus der Reserve', () => {
+  const topf = ['a', 'b', 'c', 'd'];
+  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'a', 'c'), ['c', 'b', 'a']);
+  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'b', 'd'), ['a', 'd', 'c']);
+  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'd', 'a'), ['d', 'b', 'c']);
+  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'a', 'a'), ['a', 'b', 'c']);
+  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'a', 'x'), ['a', 'b', 'c']);
+  const plan = ['a', 'b', 'c'];
+  P.auswahlTauschen(plan, topf, 'a', 'b');
+  assert.deepEqual(plan, ['a', 'b', 'c'], 'Original bleibt');
+});

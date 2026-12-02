@@ -219,6 +219,8 @@ function questZeigen(r, zustand) {
   const T = TEXTE.quests;
   r.quests.forEach((el, i) => {
     const q = zustand.lauf.quests?.[i];
+    // ab 0.35.0: mit der Prüfung „Nur 1 Quest“ gibt es weniger Quests – die übrigen Felder verschwinden
+    if (el.knopf.hidden !== !q) el.knopf.hidden = !q;
     if (!q) return;
     if (el.art !== q.art) {
       el.art = q.art;

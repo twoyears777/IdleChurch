@@ -2727,18 +2727,42 @@ button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
 .ruth-platz .ruth-vorrat { min-height: 32px; }
 .ruth-platz .ruth-vorrat::before { content: ''; position: absolute; inset: -10px -6px; } /* größere Tippfläche */
 .ruth-platz[data-phase="abklingen"] .ruth-uhr { display: flex; bottom: calc(var(--figur-hoehe) + 30px); background: var(--eva-grau); color: var(--weiss); }
-/* Josua: Auswahl der Ministries vor dem Prestige (karten.js → josuaHtml) */
-.josua-raster { margin: 10px 0 4px; max-height: 46vh; overflow-y: auto; padding: 6px 4px 8px; }
-.josua-zelle { position: relative; border-radius: 12px; }
-.josua-zelle.gewaehlt .sammel-karte { outline: 3px solid var(--segen); outline-offset: 2px; box-shadow: 0 0 12px 3px var(--segen); }
-.josua-plaetze { margin: 10px 2px 0; font-size: 13px; }
-.josua-plaetze b { display: block; margin-bottom: 4px; }
-.josua-platz-reihe { display: flex; flex-wrap: wrap; gap: 4px; }
-.josua-platz { min-width: 34px; min-height: 40px; padding: 4px 8px; border-radius: 10px; border: var(--linie-duenn) solid var(--rand);
-  background: var(--weiss); color: var(--rand); font-weight: var(--gewicht); font-size: 14px; }
-.josua-platz.an { background: var(--segen); }
-.josua-ueberspringen { display: block; margin: 10px auto 0; min-height: 44px; padding: 8px 18px; border: 0; background: none;
-  color: var(--leise); font-weight: var(--gewicht); font-size: 15px; text-decoration: underline; }
+/* ---------- 0.35.0 Seite „Neuer Durchlauf“, Prüfungen und Gaben (karten.js → auswahlHtml, laufPruefungenHtml, ministryHtml) ----------
+   Bis 0.34.0 stand hier die Josua-Auswahl vor dem Prestige (ersetzt). */
+.blatt .pruefung-zeile { background: var(--pruefung); padding: 8px 10px; }
+.blatt .gabe-zeile, .blatt .gabe-box { background: var(--weiss); }
+.pruefung-zeile .z-symbol img.asset, .pruefung-zeile .z-symbol .quest-bild { width: 34px; height: 34px; object-fit: contain; }
+.pruefung-zeile .z-text span { display: block; line-height: 1.25; }
+.pruefung-gegen { margin-top: 3px; color: var(--pruefung-text) !important; }
+.pruefung-gegen.dabei { color: var(--gabe-text) !important; }
+.pruefung-gegen .zeichen, .auswahl-gleicht .zeichen { width: 1em; height: 1em; vertical-align: -2px; }
+.pruefung-knoepfe { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.pruefung-knopf { min-height: 40px; padding: 4px 8px; border-radius: 10px; border: var(--linie-duenn) solid var(--rand); background: var(--segen);
+  color: var(--rand); font: inherit; font-weight: var(--gewicht); font-size: 13px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pruefung-knopf:disabled { background: var(--aus); color: var(--aus-text); }
+.pruefung-knopf img.asset, .pruefung-knopf .zeichen { width: 18px; height: 18px; }
+.auswahl-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.blatt .auswahl-kopf .abschnitt { color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-size: 20px; }
+.auswahl-empfohlen { min-height: 44px; padding: 6px 14px; border-radius: 12px; border: 3px solid var(--menue-kontur);
+  box-shadow: 0 3px 0 var(--menue-kontur); background: var(--gabe); color: var(--rand); font: inherit; font-weight: var(--gewicht); font-size: 15px; }
+.blatt .auswahl-hinweis { margin: 2px 2px 10px; font-size: 14px; font-weight: 800; line-height: 1.3;
+  color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.auswahl-liste { display: flex; flex-direction: column; }
+.blatt .auswahl-zeile { padding: 6px 10px 6px 6px; gap: 8px; font: inherit; color: inherit; cursor: pointer; }
+.blatt .auswahl-zeile.gleicht { background: var(--gabe); }
+.blatt .auswahl-zeile.reserve { opacity: .85; }
+.blatt .auswahl-zeile.markiert { outline: 4px solid var(--auswahl-markiert); outline-offset: 1px; transform: translateY(-2px); }
+.auswahl-platz { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--farbe, var(--akzent)); color: var(--weiss); border: 2px solid var(--menue-kontur);
+  font-family: var(--schrift-titel); font-size: 16px; -webkit-text-stroke: 2px var(--menue-kontur); paint-order: stroke fill; }
+.auswahl-bild { flex: none; width: 52px; height: 52px; display: flex; align-items: flex-end; justify-content: center; }
+.auswahl-bild .gebaeude-svg, .auswahl-bild img.asset { width: 52px; height: 52px; max-width: none; object-fit: contain; }
+.auswahl-zeile .z-text b small { font-size: 12px; color: var(--leise); font-weight: 800; }
+.auswahl-zeile .z-text span { display: block; line-height: 1.25; }
+.auswahl-gleicht { margin-top: 2px; color: var(--gabe-text) !important; }
+.auswahl-los { position: sticky; bottom: 0; z-index: 2; }
+.blatt .gabe-box { margin-top: 12px; }
 
 /* ---------- 0.32.0 Mose im Dorfrand (js/ansicht/welt.js → moseBauen, Stellen design/dorfrand.js → MOSE_DORF) ----------
    Neben ihm der brennende Dornbusch (Busch-Bild, darüber flackernde Flammen-Teilbilder, Art „feuer“ wie das Deko-Leben),

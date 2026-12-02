@@ -5,12 +5,12 @@ import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
-  meldungZeigen, spendenProSekunde, prestige, kannPrestige,
+  meldungZeigen, spendenProSekunde, prestige, kannPrestige, auswahlOffen, auswahlBestaetigen, pruefungNeuWuerfeln, pruefungStreichen, // ab 0.35.0
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase } from './ansicht/welt.js';
-import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen } from './ansicht/karten.js';
+import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
@@ -122,7 +122,8 @@ const aktionen = {
     anzeigen(); sichern();
   },
   // ab 0.32.0: frisches Ministry (Baupreis mit Paulus-Rabatt wie in der Anzeige), nicht das beim Weltbau gemerkte
-  bauen(m) { if (bauen(zustand, ministryFuer(zustand, m.id))) { anzeigen(); sichern(); } },
+  // ab 0.35.0: questSichern, weil die Gabe der Kinderkirche mit dem Bau eine Quest dazugibt
+  bauen(m) { if (bauen(zustand, ministryFuer(zustand, m.id))) { questSichern(zustand); anzeigen(); sichern(); } },
   // Tempo-Knopf (ab 0.17.0): alle Ministries 1 Minute lang REGELN.tempoFaktor-mal so schnell, danach Abklingzeit
   tempoStarten() {
     if (!tempoStarten(zustand, Date.now())) return;
@@ -166,13 +167,13 @@ const aktionen = {
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
   prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
   // ab 0.21.0: erst die Prestige-Animation, beim Höhepunkt läuft der eigentliche Neustart (prestigeAusfuehren)
-  // wunsch (ab 0.32.0, Josua): [{ id, platz? }] aus dem Prestige-Fenster, null = alles zufällig
-  prestige(wunsch = null) {
+  // ab 0.35.0: danach öffnet sich die Seite „Neuer Durchlauf“ (Schleife unten, sobald kein Fenster mehr offen ist)
+  prestige() {
     if (!kannPrestige(zustand)) return;
-    prestigeAnimieren(() => aktionen.prestigeAusfuehren(wunsch));
+    prestigeAnimieren(() => aktionen.prestigeAusfuehren());
   },
-  prestigeAusfuehren(wunsch = null) {
-    const r = prestige(zustand, MINISTRIES, Math.random, wunsch);
+  prestigeAusfuehren() {
+    const r = prestige(zustand, MINISTRIES, Math.random);
     if (!r) return;
     prestigeZeitSenden(); // ab 0.23.0: Zeiten fürs Balancing, unsichtbar
     questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
@@ -186,6 +187,17 @@ const aktionen = {
     // ab 0.22.0: große neue Karte, wenn die Prestige-Animation ausgeblendet hat (läuft noch bis prestigeMs)
     neueKartenZeigen(zustand, r.karten, ANIMATION.prestigeMs - ANIMATION.prestigeWechselMs + ANIMATION.neueKarteNachBelohnungMs);
   },
+  // Seite „Neuer Durchlauf“ (ab 0.35.0, Wunsch Lukas): eigene Auswahl übernehmen, Welt neu bauen
+  auswahlBestaetigen(ids) {
+    if (!auswahlBestaetigen(zustand, MINISTRIES, ids)) { kartenAktualisieren(zustand); return; }
+    questSichern(zustand); // Gabe der Kinderkirche / Prüfung „Nur 1 Quest“ gleich berücksichtigen
+    schliessen();
+    ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
+    anzeigen(); sichern();
+  },
+  // Josua (ab 0.35.0): Prüfung neu würfeln / streichen
+  pruefungWuerfeln(i) { if (pruefungNeuWuerfeln(zustand, MINISTRIES, i)) { kartenAktualisieren(zustand); sichern(); } },
+  pruefungStreichen(i) { if (pruefungStreichen(zustand, i)) { kartenAktualisieren(zustand); sichern(); } },
   // Event-Knopf (ab 0.24.0, Wunsch Lukas): wechselt in den Event-Lauf (eigener Spielstand, js/event.js)
   eventSichtbar() { const e = aktuellesEvent(); return e ? { name: TEXTE.events[e.id]?.knopf || e.id } : null; },
   eventOeffnen() {
@@ -550,6 +562,7 @@ function schritt(jetzt) {
     if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
     if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now())) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
     if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); // Trades (ab 0.32.0): planen, anbieten, verfallen
+    if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
     if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } // ab 0.32.0: Mose spricht nach dem Manna
     kartenAktualisieren(zustand); erfolgePruefen();
     if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0

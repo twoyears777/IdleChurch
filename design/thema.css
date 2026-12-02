@@ -39,6 +39,11 @@
   --ring-torte: #bcd6ad;                       /* Torte in der Mitte, füllt sich mit dem Durchlauf */
   --ring-torte-bereit: #f7dc8e;
   --sort-aktiv: var(--akzent); /* aktiver Sortier-Knopf in der Kartenübersicht (ab 0.10.0-8, Vorschlag Claude) */
+  --pruefung: #f3d2c8;      /* ab 0.35.0: Hintergrund einer Prüfung (Malus) auf der Seite „Neuer Durchlauf“ */
+  --pruefung-text: #a8402f; /* ab 0.35.0: Schrift „Ausgleich: …“, solange das Gegen-Ministry fehlt */
+  --gabe: #dcebcf;          /* ab 0.35.0: Ministry gleicht eine Prüfung aus / Gabe wirkt */
+  --gabe-text: #3f6b2e;
+  --auswahl-markiert: var(--akzent); /* ab 0.35.0: zuerst angetipptes Ministry */
   --hinweis: #d9534f; /* Punkt an der Leiste: es gibt etwas zu verbessern */
 
   /* Karten sammeln (ab 0.8.0): Kartenbalken, leuchtet wenn voll */

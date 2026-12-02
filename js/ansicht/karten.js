@@ -5,7 +5,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
-import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenRahmenErsatz, kartenBildMinistry, kartenBildCharakter, kartenFullart, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../design/aussehen.js';
+import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenRahmenErsatz, kartenBildMinistry, kartenBildCharakter, kartenFullart, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX , PRUEFUNG_SYMBOLE } from '../../design/aussehen.js';
 import { ANIMATION } from '../../design/aussehen.js';
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieIn } from '../logik/truhen.js';
@@ -34,7 +34,10 @@ import { mannaWerte, mannaStatus } from '../logik/mose.js'; // ab 0.32.0, Mose
 import { paulusWerte, paulusStatus } from '../logik/paulus.js'; // ab 0.32.0
 import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../logik/spiel.js';
 import { ruthWerte, ruthStatus } from '../logik/ruth.js'; // ab 0.32.0
-import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf, josuaLevel, JOSUA } from '../logik/josua.js'; // ab 0.32.0
+import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf, josuaLevel, josuaRest, JOSUA } from '../logik/josua.js'; // ab 0.32.0; josuaRest ab 0.35.0
+// ab 0.35.0: Seite „Neuer Durchlauf“, Prüfungen und Gaben
+import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gabeAktiv, aktiveGaben, gleichtAus, auswahlTauschen } from '../logik/pruefungen.js';
+import { auswahlEmpfehlung } from '../logik/spiel.js';
 import { zahl, faktor, faktorKurz, esc, dauer as zeitText } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { minutenSeit, NAME_MAX } from '../logik/konto.js';
@@ -97,7 +100,7 @@ function fenster(ebene, art, daten, farbe, aktionen) {
   schliessen();
   const hg = document.createElement('div');
   hg.className = 'hintergrund';
-  hg.addEventListener('click', schliessen);
+  if (art !== 'auswahl') hg.addEventListener('click', schliessen); // ab 0.35.0: „Neuer Durchlauf“ schließt nur über „Los geht's!“
   const blatt = document.createElement('div');
   blatt.className = 'blatt';
   blatt.dataset.art = art; // ab 0.11.0-5: Fenster können eigenes Aussehen haben (z. B. Shop)
@@ -114,7 +117,7 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (er && !er.disabled) return aktionen.erfolgEinsammeln(er.dataset.erfolgEinsammeln);
     const ed = e.target.closest('[data-erfolg-details]');
     if (ed) return weiterOeffnen(aktionen.erfolgOeffnen, ed.dataset.erfolgDetails);
-    if (art === 'prestige' && josuaKlick(e, aktionen)) return; // ab 0.32.0: Josua-Auswahl vor dem Prestige
+    if (art === 'auswahl' && auswahlKlick(e, aktionen)) return; // ab 0.35.0: Seite „Neuer Durchlauf“
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
@@ -474,79 +477,137 @@ function neuigkeitenHtml(aktuell) {
 }
 
 export function prestigeOeffnen(ebene, zustand, aktionen) {
-  josuaWahl = null; // ab 0.32.0: Josua-Auswahl beginnt jedes Mal leer
   fenster(ebene, 'prestige', null, '', aktionen);
   kartenAktualisieren(zustand);
 }
 
-// ---------- Josua (ab 0.32.0, Wunsch Lukas): Ministries vor dem Prestige wählen ----------
-// Hat man Josua, führt „Prestige!“ erst zu diesem Schritt im selben Fenster: Ministries antippen (so viele, wie Josua erlaubt),
-// ab der Platz-Stufe je Ministry einen Platz wählen; „Prestige!“ startet mit der Wahl, „Überspringen“ ohne (alles zufällig).
-let josuaWahl = null; // null = Schritt nicht offen, sonst [{ id, platz }]
-function josuaKlick(e, aktionen) {
+// ---------- Neuer Durchlauf (ab 0.35.0, Wunsch Lukas): Ministries nach dem Prestige selbst wählen ----------
+// Öffnet main.js, solange lauf.auswahl.offen ist (nach der Prestige-Belohnung, auch nach dem Neuladen). Kein Schließen-Knopf:
+// die Seite geht nur über „Los geht's!“ zu. Zwei Ministries antippen = tauschen (js/logik/pruefungen.js → auswahlTauschen).
+let auswahlPlan = null; // ids Platz 1, 2, … (noch nicht übernommen)
+let auswahlMarkiert = null; // zuerst angetipptes Ministry
+
+export function auswahlOeffnen(ebene, zustand, aktionen) {
+  auswahlPlan = [...(zustand.lauf.plaetze || [])];
+  auswahlMarkiert = null;
+  fenster(ebene, 'auswahl', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+// Plan, der zur aktuellen Auswahl passt (sonst die Plätze aus dem Spielstand)
+function auswahlPlanFuer(zustand) {
+  const topf = verfuegbareMinistries(MINISTRIES, zustand.dauerhaft).map((m) => m.id);
+  const n = anzahlPlaetze(verfuegbareMinistries(MINISTRIES, zustand.dauerhaft));
+  const ok = Array.isArray(auswahlPlan) && auswahlPlan.length === n && new Set(auswahlPlan).size === n && auswahlPlan.every((id) => topf.includes(id));
+  if (!ok) auswahlPlan = [...(zustand.lauf.plaetze || [])];
+  return { plan: auswahlPlan, topf };
+}
+
+function auswahlKlick(e, aktionen) {
   const z = letzterZustand;
   if (!z) return false;
-  const pr = e.target.closest('[data-prestige]');
-  if (pr && !pr.disabled && josuaWahl === null && josuaLevel(z) > 0 && kannPrestige(z)) {
-    josuaWahl = [];
+  const { plan, topf } = auswahlPlanFuer(z);
+  const zeile = e.target.closest('[data-auswahl-id]');
+  if (zeile) {
+    const id = zeile.dataset.auswahlId;
+    if (!auswahlMarkiert) auswahlMarkiert = id;
+    else if (auswahlMarkiert === id) auswahlMarkiert = null;
+    else { auswahlPlan = auswahlTauschen(plan, topf, auswahlMarkiert, id); auswahlMarkiert = null; }
     kartenAktualisieren(z);
     return true;
   }
-  if (josuaWahl === null) return false;
-  const max = josuaWerte(josuaLevel(z)).ministries;
-  const wa = e.target.closest('[data-josua-wahl]');
-  if (wa) {
-    const id = wa.dataset.josuaWahl;
-    const i = josuaWahl.findIndex((w) => w.id === id);
-    if (i >= 0) josuaWahl.splice(i, 1);
-    else if (josuaWahl.length < max) josuaWahl.push({ id, platz: null });
-    else if (max === 1) josuaWahl = [{ id, platz: null }]; // bei nur einem: direkt umwählen
+  if (e.target.closest('[data-auswahl-empfohlen]')) {
+    auswahlPlan = auswahlEmpfehlung(z, MINISTRIES);
+    auswahlMarkiert = null;
     kartenAktualisieren(z);
     return true;
   }
-  const pl = e.target.closest('[data-josua-platz]');
-  if (pl && !pl.disabled) {
-    const w = josuaWahl.find((x) => x.id === pl.dataset.josuaFuer);
-    const nr = Number(pl.dataset.josuaPlatz) || null;
-    if (w) { for (const x of josuaWahl) if (nr && x.platz === nr) x.platz = null; w.platz = nr; }
-    kartenAktualisieren(z);
-    return true;
-  }
-  if (e.target.closest('[data-josua-los]')) { const w = josuaWahl; josuaWahl = null; aktionen.prestige(w.length ? w : null); return true; }
-  if (e.target.closest('[data-josua-ueberspringen]')) { josuaWahl = null; aktionen.prestige(null); return true; }
+  const wu = e.target.closest('[data-pruefung-wuerfeln]');
+  if (wu && !wu.disabled) { aktionen.pruefungWuerfeln(Number(wu.dataset.pruefungWuerfeln)); return true; }
+  const st = e.target.closest('[data-pruefung-streichen]');
+  if (st && !st.disabled) { aktionen.pruefungStreichen(Number(st.dataset.pruefungStreichen)); return true; }
+  if (e.target.closest('[data-auswahl-los]')) { aktionen.auswahlBestaetigen([...plan]); return true; }
   return false;
 }
 
-function josuaHtml(zustand) {
-  const T = TEXTE.prestige;
-  const { ministries: max, platzWaehlbar } = josuaWerte(josuaLevel(zustand));
-  const topf = verfuegbareMinistries(MINISTRIES, zustand.dauerhaft);
-  const anzahl = anzahlPlaetze(topf);
-  const karten = topf.map((m) => {
-    const gewaehlt = josuaWahl.some((w) => w.id === m.id);
-    return `<div class="josua-zelle${gewaehlt ? ' gewaehlt' : ''}">${ministryMini(zustand, m, {
-      daten: `data-josua-wahl="${esc(m.id)}" aria-pressed="${gewaehlt}" aria-label="${esc(T.josuaWaehlen(m.name))}"`, stand: null })}</div>`;
-  }).join('');
-  const plaetze = platzWaehlbar ? josuaWahl.map((w) => {
-    const m = MINISTRIES.find((x) => x.id === w.id);
-    const knopf = (nr, text) => `<button class="josua-platz${w.platz === nr ? ' an' : ''}" data-josua-platz="${nr || ''}" data-josua-fuer="${esc(w.id)}">${esc(text)}</button>`;
-    const nummern = Array.from({ length: anzahl }, (_, i) => knopf(i + 1, T.josuaPlatzNr(i + 1))).join('');
-    return `<div class="josua-plaetze"><b>${esc(m?.name || w.id)} · ${esc(T.josuaPlatz)}</b><span class="josua-platz-reihe">${knopf(null, T.josuaPlatzZufall)}${nummern}</span></div>`;
-  }).join('') : '';
+// Eine Prüfung als Zeile; knoepfe = Josua-Knöpfe (neu würfeln/streichen) oder ''
+function pruefungZeile(id, plan, knoepfe = '') {
+  const T = TEXTE.pruefungen;
+  const p = pruefungFuer(id);
+  if (!p) return '';
+  const gegen = MINISTRIES.find((m) => m.id === p.gegen);
+  const dabei = plan ? plan.includes(p.gegen) : false;
+  const gegenText = gegen ? `<span class="pruefung-gegen${dabei ? ' dabei' : ''}">${dabei ? SYMBOLE.fertig + ' ' : ''}${esc(T.gegen(gegen.name))}</span>` : '';
+  return `<div class="zeile pruefung-zeile"><span class="z-symbol">${PRUEFUNG_SYMBOLE[p.art] || ''}</span>
+    <div class="z-text"><b>${esc(T.namen[id] || id)}</b><span>${esc(T.wirkung(p))}</span>${plan ? gegenText : ''}</div>${knoepfe}</div>`;
+}
+
+// Gabe eines Ministrys als kurzer Text (Stärke auf dem aktuellen Karten-Level)
+function gabeText(zustand, id) {
+  const g = gabeFuer(id);
+  return g ? TEXTE.pruefungen.gabe(g, gabeStaerke(g, zustand.dauerhaft.karten[id]?.level)) : '';
+}
+
+function auswahlHtml(zustand) {
+  const T = TEXTE.pruefungen;
+  const { plan, topf } = auswahlPlanFuer(zustand);
+  const ids = pruefungenPruefen(zustand.lauf.pruefungen);
+  const josua = JOSUA && josuaLevel(zustand) > 0;
+  const rest = josua ? josuaRest(zustand) : { neuWuerfeln: 0, streichen: 0 };
+  const knoepfe = (i) => (josua ? `<span class="pruefung-knoepfe">
+      <button class="pruefung-knopf" data-pruefung-wuerfeln="${i}" ${rest.neuWuerfeln > 0 ? '' : 'disabled'}>${SYMBOLE.reroll} ${esc(T.wuerfeln)}</button>
+      ${josuaWerte(josuaLevel(zustand)).streichen ? `<button class="pruefung-knopf" data-pruefung-streichen="${i}" ${rest.streichen > 0 ? '' : 'disabled'}>${SYMBOLE.schliessen} ${esc(T.streichen)}</button>` : ''}</span>` : '');
+  const pruefungen = ids.length ? ids.map((id, i) => pruefungZeile(id, plan, knoepfe(i))).join('')
+    : `<p class="auswahl-hinweis">${esc(T.keine)}</p>`;
+  const josuaZeile = josua && ids.length ? `<p class="auswahl-hinweis">${esc(T.josuaRest(JOSUA.name, rest.neuWuerfeln, josuaWerte(josuaLevel(zustand)).streichen ? rest.streichen : 0))}</p>` : '';
+  const zeile = (id, nr) => {
+    const m = MINISTRIES.find((x) => x.id === id);
+    if (!m) return '';
+    const a = aussehenFuer(id);
+    const level = zustand.dauerhaft.karten[id]?.level || 1;
+    const aus = gleichtAus(id, ids).map((pid) => T.namen[pid] || pid);
+    const markiert = auswahlMarkiert === id;
+    return `<button class="zeile auswahl-zeile${markiert ? ' markiert' : ''}${aus.length ? ' gleicht' : ''}${nr ? '' : ' reserve'}" style="--farbe:${a.dach}"
+        data-auswahl-id="${esc(id)}" aria-pressed="${markiert}">
+      <span class="auswahl-platz">${nr ? esc(String(nr)) : '–'}</span>
+      <span class="auswahl-bild">${gebaeudeSvg(a, true, ministryLookStufe(level)?.datei ?? null)}</span>
+      <div class="z-text"><b>${esc(m.name)} <small>${esc(TEXTE.sammlung.level(level))}</small></b><span>${esc(gabeText(zustand, id))}</span>
+        ${aus.length ? `<span class="auswahl-gleicht">${SYMBOLE.fertig} ${esc(T.gleichtAus(aus.join(', ')))}</span>` : ''}</div></button>`;
+  };
+  // Platz 1 steht in der Spielwelt unten – deshalb hier auch unten (höchster Platz oben)
+  const plaetze = plan.map((id, i) => ({ id, nr: i + 1 })).reverse().map((e) => zeile(e.id, e.nr)).join('');
+  const reserve = topf.filter((id) => !plan.includes(id));
+  const markiertName = auswahlMarkiert ? MINISTRIES.find((m) => m.id === auswahlMarkiert)?.name : '';
   return `
-    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.josuaTitel)}</h2>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
-    <div class="karte-unter">${esc(T.josuaGewaehlt(josuaWahl.length, max))}</div>
-    <p class="prestige-text">${esc(T.josuaText(JOSUA?.name || '', max, platzWaehlbar))}</p>
-    <div class="raster josua-raster">${karten}</div>
-    ${plaetze}
-    <button class="segen-knopf prestige-knopf" data-josua-los>${esc(T.josuaLos)}</button>
-    <button class="josua-ueberspringen" data-josua-ueberspringen>${esc(T.josuaUeberspringen)}</button>`;
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.titel)}</h2></div>
+    <div class="karte-unter">${esc(TEXTE.prestige.bisher(zustand.dauerhaft.prestige))}</div>
+    <h3 class="abschnitt">${esc(T.pruefungenTitel)}</h3>
+    ${pruefungen}${josuaZeile}
+    <div class="auswahl-kopf"><h3 class="abschnitt">${esc(T.plaetzeTitel)}</h3>
+      <button class="auswahl-empfohlen" data-auswahl-empfohlen>${esc(T.empfohlen)}</button></div>
+    <p class="auswahl-hinweis" aria-live="polite">${esc(markiertName ? T.gewaehlt(markiertName) : T.erklaerung)}</p>
+    <div class="auswahl-liste">${plaetze}</div>
+    ${reserve.length ? `<h3 class="abschnitt">${esc(T.reserveTitel)}</h3><div class="auswahl-liste">${reserve.map((id) => zeile(id, 0)).join('')}</div>` : ''}
+    <button class="segen-knopf prestige-knopf auswahl-los" data-auswahl-los>${esc(T.los)}</button>`;
+}
+
+// Im laufenden Durchlauf (Prestige-Fenster): Prüfungen und Gaben, die gerade wirken
+function laufPruefungenHtml(zustand) {
+  const T = TEXTE.pruefungen;
+  const ids = pruefungenPruefen(zustand.lauf.pruefungen);
+  const gaben = aktiveGaben(zustand);
+  const gabenHtml = gaben.length ? gaben.map((g) => {
+    const m = MINISTRIES.find((x) => x.id === g.id);
+    return `<div class="zeile pruefung-zeile gabe-zeile"><span class="z-symbol">${PRUEFUNG_SYMBOLE[g.gabe.art] || ''}</span>
+      <div class="z-text"><b>${esc(m?.name || g.id)}</b><span>${esc(T.gabe(g.gabe, g.staerke))}</span></div></div>`;
+  }).join('') : `<p class="auswahl-hinweis">${esc(T.keineGaben)}</p>`;
+  return `<h3 class="abschnitt">${esc(T.pruefungenTitel)}</h3>
+    ${ids.length ? ids.map((id) => pruefungZeile(id, null)).join('') : `<p class="auswahl-hinweis">${esc(T.keine)}</p>`}
+    <h3 class="abschnitt">${esc(T.gabenTitel)}</h3>${gabenHtml}`;
 }
 
 function prestigeHtml(zustand) {
   const T = TEXTE.prestige;
-  if (josuaWahl !== null && josuaLevel(zustand) > 0 && kannPrestige(zustand)) return josuaHtml(zustand); // ab 0.32.0
   const geht = kannPrestige(zustand);
   const f = prestigeFortschritt(zustand);
   const knopf = geht
@@ -568,7 +629,8 @@ function prestigeHtml(zustand) {
       <div class="z-text"><b>${esc(T.zurueckgesetzt)}</b><span>${esc(T.zurueckgesetztWas)}</span></div></div>
     <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
       <div class="z-text"><b>${esc(T.bleibt)}</b><span>${esc(T.bleibtWas)}</span></div></div>
-    ${knopf}`;
+    ${knopf}
+    ${laufPruefungenHtml(zustand)}`;
 }
 
 function spendenHtml(zustand) {
@@ -866,8 +928,14 @@ function ministryHtml(m, zustand) {
     rahmenArt: 'ministry',
   });
 
+  // ab 0.35.0: Gabe des Ministrys (wirkt, solange es im Durchlauf gebaut ist)
+  const gabe = gabeFuer(m.id);
+  const gabeHtml = gabe ? `<div class="zeile pruefung-zeile gabe-box"><span class="z-symbol">${PRUEFUNG_SYMBOLE[gabe.art] || ''}</span>
+      <div class="z-text"><b>${esc(TEXTE.pruefungen.gabeTitel)}</b><span>${esc(gabeText(zustand, m.id))}</span>
+      <span class="pruefung-gegen${gabeAktiv(zustand, m.id) ? ' dabei' : ''}">${esc(gabeAktiv(zustand, m.id) ? TEXTE.pruefungen.gabeAktiv : imLauf ? TEXTE.pruefungen.gabeWartet : TEXTE.pruefungen.gabeHinweis)}</span></div></div>` : '';
   return `${blattKopf(T.schliessen)}
     ${karte}
+    ${gabeHtml}
     ${kartenLeiste(stand)}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }
@@ -1043,13 +1111,13 @@ function besondersHtml(ma, zustand) {
     // Ministries beim Prestige wählen (ab 0.32.0, Josua): Tabelle je Stufe; bringt ein Level nichts, Hinweis auf den nächsten Bonus
     const w = josuaWerte(level, ma);
     effekte = tabelle([
-      [T.josuaMinistries, esc(T.josuaMinistriesWert(w.ministries))],
-      [T.josuaPlatz, esc(w.platzWaehlbar ? T.ja : T.nein)],
+      [T.josuaWuerfeln, esc(T.josuaWuerfelnWert(w.neuWuerfeln))],
+      [T.josuaStreichen, esc(w.streichen ? T.josuaStreichenWert(w.streichen) : T.nein)],
     ]);
     typ = `<b class="alle-schild">${esc(T.josuaBringer)}</b>`;
     const neu = josuaStufeAuf(level + 1, ma);
     const naechste = josuaNaechsteStufe(level, ma);
-    const stufeText = (s) => T.josuaStufe(s.ministries || 0, !!s.platzWaehlbar);
+    const stufeText = (s) => T.josuaStufe(s.neuWuerfeln || 0, s.streichen || 0);
     const hinweis = !neu && naechste ? T.josuaNaechster(naechste.abLevel, stufeText(naechste)) : '';
     bringt = level < REGELN.mitarbeiterMaxLevel
       ? { text: neu ? stufeText(neu) : [T.josuaKeinBonus, hinweis].filter(Boolean).join(' · '), symbol: SYMBOLE.level, woher } : null;
@@ -1595,6 +1663,7 @@ export function kartenAktualisieren(zustand) {
           : offen.art === 'rangliste' ? ranglisteHtml(offen.daten)
           : offen.art === 'profil' ? profilHtml(offen.daten)
           : offen.art === 'einstellungen' ? einstellungenHtml(offen.daten)
+          : offen.art === 'auswahl' ? auswahlHtml(zustand)
           : sammlungHtml(zustand);
   if (html !== offen.html) {
     offen.html = html;

@@ -251,6 +251,23 @@ export const QUEST_SYMBOLE = {
   truhen: bild(ASSETS.quest('truhen'), '🎁', 'quest-bild'),
   karren: bild(ASSETS.quest('karren'), '🛒', 'quest-bild'),
 };
+// Prüfungen und Gaben (ab 0.35.0): Symbol je Art (js/inhalte/pruefungen.js), nur vorhandene Bilder (keine neuen Grafiken)
+export const PRUEFUNG_SYMBOLE = {
+  spenden: bild(ASSETS.symbole.spenden, '🪙', 'quest-bild'),
+  dauer: bild(ASSETS.symbole.tempoKnopf, '⏩', 'quest-bild'),
+  geschwindigkeit: bild(ASSETS.symbole.tempoKnopf, '⏩', 'quest-bild'),
+  offline: bild(ASSETS.symbole.uhr, '⏳', 'quest-bild'),
+  quests: bild(ASSETS.quest('truhen'), '🎁', 'quest-bild'),
+  abklingen: bild(ASSETS.symbole.uhr, '⏳', 'quest-bild'),
+  kosten: bild(ASSETS.quest('stufen'), '🔨', 'quest-bild'),
+  auto: bild(ASSETS.symbole.zuruecksetzen, '🔁', 'quest-bild'),
+  karren: bild(ASSETS.quest('karren'), '🛒', 'quest-bild'),
+  bonusKarten: bild(ASSETS.symbole.karte, '🃏', 'quest-bild'),
+  pfarrer: bild(ASSETS.symbole.segen, '✨', 'quest-bild'),
+  tempo: bild(ASSETS.symbole.tempoKnopf, '⏩', 'quest-bild'),
+  prestigeKarten: bild(ASSETS.symbole.karte, '🃏', 'quest-bild'),
+  bonusSegen: bild(ASSETS.symbole.segen, '✨', 'quest-bild'),
+};
 export const QUEST_TRUHE_BILD = 'holz'; // Bild der Quest-Truhe (assets/truhen/holz.webp)
 
 // Symbole für Oberfläche und Karte

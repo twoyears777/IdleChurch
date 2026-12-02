@@ -166,3 +166,17 @@ export function empfohleneAuswahl(topfIds, anzahl, pruefungIds, staerke = () => 
 export function gleichtAus(ministryId, pruefungIds) {
   return (pruefungIds || []).filter((id) => pruefungFuer(id)?.gegen === ministryId);
 }
+
+// Auf der Auswahlseite zwei Ministries antippen: beide im Plan → Plätze tauschen; eins im Plan, eins „Nicht dabei“ →
+// das aus der Reserve kommt auf dessen Platz. plan = ids Platz 1, 2, …; topfIds = alle wählbaren. Gibt einen neuen Plan zurück
+// (unverändert, wenn a/b ungültig oder gleich sind).
+export function auswahlTauschen(plan, topfIds, a, b) {
+  const neu = [...(plan || [])];
+  const topf = new Set(topfIds || []);
+  if (!a || !b || a === b || !topf.has(a) || !topf.has(b)) return neu;
+  const ia = neu.indexOf(a), ib = neu.indexOf(b);
+  if (ia >= 0 && ib >= 0) [neu[ia], neu[ib]] = [neu[ib], neu[ia]];
+  else if (ia >= 0) neu[ia] = b;
+  else if (ib >= 0) neu[ib] = a;
+  return neu;
+}
