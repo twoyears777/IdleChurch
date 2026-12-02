@@ -3,7 +3,8 @@
 // (z. B. „Spenden halbiert“), jedes Ministry eine eigene Gabe. Man gleicht eine Prüfung mit dem passenden Ministry aus
 // oder nimmt sie in Kauf und stärkt etwas anderes.
 // Nur Werte, keine Logik (js/logik/pruefungen.js). Namen/Texte in js/inhalte/texte.js → pruefungen / gaben.
-// Alle Zahlen Vorschlag Claude (Balancing-Chat prüft, docs/BALANCING-PRUEFEN.md).
+// Alle Zahlen Vorschlag Claude (Balancing-Chat prüft, docs/BALANCING-PRUEFEN.md). Faktor-Gaben nach Simulation halbiert:
+// mit voller Stärke 40 Prestiges ~25 % schneller als 0.34, mit halber etwa gleich schnell, ohne Gaben ~50 % langsamer.
 
 // Wie viele Prüfungen ein Durchlauf hat, nach der Nummer des Prestiges, das ihn gestartet hat.
 // abPrestige aufsteigend; das letzte passende gilt. Prestige 1–2: keine (man lernt die Auswahl erst kennen).
@@ -55,17 +56,17 @@ export const PRUEFUNGEN = [
 //  prestigeKarten  beim Prestige +⌊Stärke⌋ Karten
 //  bonusSegen    jeder Bonus (Stufe 10, 25 …) +⌊Stärke⌋ Segen
 export const GABEN = {
-  orgel: { art: 'spenden', start: 1.5, proLevel: 0.03, grenze: 2.5 },
-  lobpreis: { art: 'geschwindigkeit', start: 1.25, proLevel: 0.02, grenze: 2 },
-  bibel: { art: 'offline', start: 1.5, proLevel: 0.05, grenze: 2.5 },
+  orgel: { art: 'spenden', start: 1.25, proLevel: 0.015, grenze: 1.75 },
+  lobpreis: { art: 'geschwindigkeit', start: 1.12, proLevel: 0.01, grenze: 1.5 },
+  bibel: { art: 'offline', start: 1.25, proLevel: 0.025, grenze: 1.75 },
   kinderkirche: { art: 'quests', start: 1, proLevel: 0.1, grenze: 3 },
-  jugendkreis: { art: 'abklingen', start: 0.75, proLevel: -0.01, grenze: 0.5 },
-  kirchenchor: { art: 'kosten', start: 0.75, proLevel: -0.01, grenze: 0.5 },
-  jugendgottesdienst: { art: 'auto', start: 0.5, proLevel: -0.01, grenze: 0.25 },
-  senioren: { art: 'karren', start: 0.67, proLevel: -0.01, grenze: 0.5, karrenSegen: 2 },
+  jugendkreis: { art: 'abklingen', start: 0.88, proLevel: -0.005, grenze: 0.75 },
+  kirchenchor: { art: 'kosten', start: 0.88, proLevel: -0.005, grenze: 0.75 },
+  jugendgottesdienst: { art: 'auto', start: 0.75, proLevel: -0.005, grenze: 0.6 },
+  senioren: { art: 'karren', start: 0.83, proLevel: -0.005, grenze: 0.75, karrenSegen: 2 },
   krabbelgruppe: { art: 'bonusKarten', start: 0.1, proLevel: 0.005, grenze: 0.25 },
-  pfadfinder: { art: 'pfarrer', start: 1.5, proLevel: 0.05, grenze: 2.5 },
-  blasorchester: { art: 'tempo', start: 1.5, proLevel: 0.05, grenze: 3 },
+  pfadfinder: { art: 'pfarrer', start: 1.25, proLevel: 0.025, grenze: 1.75 },
+  blasorchester: { art: 'tempo', start: 1.25, proLevel: 0.025, grenze: 2 },
   jungschar: { art: 'prestigeKarten', start: 5, proLevel: 0.2, grenze: 10 },
   maennerchor: { art: 'bonusSegen', start: 1, proLevel: 0.1, grenze: 3 },
 };

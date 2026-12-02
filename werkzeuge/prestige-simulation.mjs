@@ -128,6 +128,7 @@ function spielen(plan, seed) {
         if (s % 30 === 0) { quests(); pfarrer(); }
         if (kaufen()) {
           zaehle(seg('prestige', () => S.prestige(z, ALLE, zufall)).karten); xp('prestige');
+          if (S.auswahlOffen(z)) S.auswahlBestaetigen(z, ALLE, S.auswahlEmpfehlung(z, ALLE)); // 0.35.0: Spieler nimmt „Empfohlen“
           laeufe.push({ sek: t - start, karten, takt: aktiv / Math.max(1, kaeufe), maxLuecke });
           start = t; karten = 0; kaeufe = 0; aktiv = 0; luecke = 0; maxLuecke = 0; M = aktiveMinistries(z);
           questSichern(z, zufall);

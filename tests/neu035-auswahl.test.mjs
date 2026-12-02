@@ -59,12 +59,12 @@ test('Inhalte: jedes Ministry hat eine Gabe, jede Prüfung ein Gegen-Ministry mi
 });
 
 test('Gaben-Stärke: steigt mit dem Level bis zur Grenze, fallende Gaben nicht unter die Grenze', () => {
-  assert.equal(P.gabeStaerke(GABEN.orgel, 1), 1.5);
-  assert.equal(P.gabeStaerke(GABEN.orgel, 11), 1.8);
+  assert.equal(P.gabeStaerke(GABEN.orgel, 1), GABEN.orgel.start);
+  assert.equal(P.gabeStaerke(GABEN.orgel, 11), Math.round((GABEN.orgel.start + 10 * GABEN.orgel.proLevel) * 1000) / 1000);
   assert.equal(P.gabeStaerke(GABEN.orgel, 999), GABEN.orgel.grenze);
-  assert.equal(P.gabeStaerke(GABEN.kirchenchor, 1), 0.75);
+  assert.equal(P.gabeStaerke(GABEN.kirchenchor, 1), GABEN.kirchenchor.start);
   assert.equal(P.gabeStaerke(GABEN.kirchenchor, 999), GABEN.kirchenchor.grenze);
-  assert.equal(P.gabeStaerke(GABEN.orgel, 'kaputt'), 1.5);
+  assert.equal(P.gabeStaerke(GABEN.orgel, 'kaputt'), GABEN.orgel.start);
   assert.equal(P.gabeStaerke(null, 3), 0);
 });
 
@@ -181,7 +181,7 @@ test('Prüfung „Spenden halbiert“ und Gabe des Orgelgottesdiensts (nur gebau
   assert.equal(P.gabeAktiv(z, 'orgel'), false);
   z.lauf.ministries.orgel.stufe = 1;
   assert.equal(P.gabeAktiv(z, 'orgel'), true);
-  assert.ok(Math.abs(S.ertrag(z, m) - basis * 0.5 * 1.5) < 1e-9);
+  assert.ok(Math.abs(S.ertrag(z, m) - basis * 0.5 * GABEN.orgel.start) < 1e-9);
 });
 
 test('Prüfung „Langsam“: Durchläufe dauern ×1,5; Gabe des Lobpreisgottesdiensts macht schneller', () => {
@@ -191,7 +191,7 @@ test('Prüfung „Langsam“: Durchläufe dauern ×1,5; Gabe des Lobpreisgottesd
   z.lauf.pruefungen = ['langsam'];
   assert.ok(Math.abs(S.dauer(z, m) - d * 1.5) < 1e-9);
   z.lauf.ministries.lobpreis.stufe = 1;
-  assert.ok(Math.abs(S.dauer(z, m) - d * 1.5 / 1.25) < 1e-9);
+  assert.ok(Math.abs(S.dauer(z, m) - d * 1.5 / GABEN.lobpreis.start) < 1e-9);
 });
 
 test('Prüfung „Offline halbiert“ und Gabe der Bibelstunde (höchstens 100 %)', () => {
@@ -200,10 +200,10 @@ test('Prüfung „Offline halbiert“ und Gabe der Bibelstunde (höchstens 100 %
   z.lauf.pruefungen = ['offlineWenig'];
   assert.equal(S.offlineAnteil(z), REGELN.offlineAnteil * 0.5);
   z.lauf.ministries.bibel.stufe = 1;
-  assert.equal(S.offlineAnteil(z), REGELN.offlineAnteil * 0.5 * 1.5);
+  assert.equal(S.offlineAnteil(z), REGELN.offlineAnteil * 0.5 * GABEN.bibel.start);
   z.lauf.pruefungen = [];
   z.dauerhaft.karten.bibel.level = 30;
-  assert.equal(S.offlineAnteil(z), 1);
+  assert.equal(S.offlineAnteil(z), Math.min(1, REGELN.offlineAnteil * GABEN.bibel.grenze));
 });
 
 test('Prüfung „Nur 1 Quest“ und Gabe der Kinderkirche (+1 Quest, mehr Karten je Quest-Truhe)', () => {
@@ -245,7 +245,7 @@ test('Prüfung „Abklingzeiten verdoppelt“ (Tempo-Knopf, Charaktere nach Zeit
   const sek = david.zeitSegen[0].minuten * 60;
   assert.equal(zeitSegenRest(z, david, jetzt), sek * 2);
   z.lauf.ministries.jugendkreis.stufe = 1;
-  assert.equal(zeitSegenRest(z, david, jetzt), sek * 2 * 0.75);
+  assert.equal(zeitSegenRest(z, david, jetzt), sek * 2 * GABEN.jugendkreis.start);
 });
 
 test('Prüfung „Teurer bauen“ (Bauen/Stufen) und Gabe des Kirchenchors', () => {
@@ -256,7 +256,7 @@ test('Prüfung „Teurer bauen“ (Bauen/Stufen) und Gabe des Kirchenchors', () 
   nachher.forEach(([f, b], i) => { assert.ok(Math.abs(f - vorher[i][0] * 2) < 1e-6); assert.ok(Math.abs(b - vorher[i][1] * 2) < 1e-6); });
   z.lauf.ministries.kirchenchor.stufe = 1;
   const mit = aktiveMinistries(z).map((m) => m.basisKosten);
-  mit.forEach((b, i) => assert.ok(Math.abs(b - vorher[i][1] * 2 * 0.75) < 1e-6));
+  mit.forEach((b, i) => assert.ok(Math.abs(b - vorher[i][1] * 2 * GABEN.kirchenchor.start) < 1e-6));
 });
 
 test('Prüfung „AUTO teurer“ und Gabe des Jugendgottesdiensts', () => {
@@ -266,7 +266,7 @@ test('Prüfung „AUTO teurer“ und Gabe des Jugendgottesdiensts', () => {
   z.lauf.pruefungen = ['autoTeuer'];
   assert.ok(Math.abs(S.autoPreis(z, m) - p * 4) < 1e-6);
   z.lauf.ministries.jugendgottesdienst.stufe = 1;
-  assert.ok(Math.abs(S.autoPreis(z, m) - p * 4 * 0.5) < 1e-6);
+  assert.ok(Math.abs(S.autoPreis(z, m) - p * 4 * GABEN.jugendgottesdienst.start) < 1e-6);
 });
 
 test('Prüfung „Karren seltener“ und Gabe des Seniorennachmittags (+2 Segen)', () => {
@@ -277,7 +277,7 @@ test('Prüfung „Karren seltener“ und Gabe des Seniorennachmittags (+2 Segen)
   z.lauf.pruefungen = ['karrenSelten'];
   assert.equal(karrenRest(z, jetzt), REGELN.karrenAbstandSek * 2);
   z.lauf.ministries.senioren.stufe = 1;
-  assert.ok(Math.abs(karrenRest(z, jetzt) - REGELN.karrenAbstandSek * 2 * 0.67) < 1e-6);
+  assert.ok(Math.abs(karrenRest(z, jetzt) - REGELN.karrenAbstandSek * 2 * GABEN.senioren.start) < 1e-6);
   const spaeter = jetzt + REGELN.karrenAbstandSek * 2 * 1000;
   assert.equal(karrenEinsammeln(z, spaeter), REGELN.karrenSegen + GABEN.senioren.karrenSegen);
 });
@@ -307,7 +307,7 @@ test('Prüfung „Pfarrer gibt weniger“ und Gabe der Pfadfinder', () => {
   z.lauf.plaetze[PLAETZE.length - 1] = 'pfadfinder';
   z.lauf.ministries.pfadfinder = { stufe: 1, fortschritt: 0, automatisch: false };
   pfarrerLosgehen(z, jetzt + 1e7);
-  assert.equal(pfarrerAntippen(z, jetzt + 1e7 + 1000), Math.round(REGELN.pfarrerSegen * 0.5 * 1.5));
+  assert.equal(pfarrerAntippen(z, jetzt + 1e7 + 1000), Math.round(REGELN.pfarrerSegen * 0.5 * GABEN.pfadfinder.start));
 });
 
 test('Gaben ohne Prüfung: Blasorchester (Tempo länger), Jungschar (Prestige-Karten), Männerchor (Segen je Bonus)', () => {
@@ -316,7 +316,7 @@ test('Gaben ohne Prüfung: Blasorchester (Tempo länger), Jungschar (Prestige-Ka
   z.lauf.plaetze[PLAETZE.length - 1] = 'blasorchester';
   z.lauf.ministries.blasorchester = { stufe: 1, fortschritt: 0, automatisch: false };
   tempoStarten(z, jetzt);
-  assert.ok(Math.abs(tempoStatus(z, jetzt).rest - REGELN.tempoDauerSek * 1.5) < 1e-6);
+  assert.ok(Math.abs(tempoStatus(z, jetzt).rest - REGELN.tempoDauerSek * GABEN.blasorchester.start) < 1e-6);
   // Männerchor: Segen je Bonus
   const y = neu(); y.lauf.spenden = 1e9;
   y.lauf.plaetze[PLAETZE.length - 1] = 'maennerchor';
