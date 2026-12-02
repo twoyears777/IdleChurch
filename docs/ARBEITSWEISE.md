@@ -25,7 +25,7 @@ Claude Code braucht Zugriff auf Google Drive/Docs/Sheets, Canva und Supabase (cl
 5. Release-Plan-Doc pflegen (Aufbau unten).
 6. Bei „live“/„veröffentlichen“/„release“: Release-Plan-Doc und Karten-Doc frisch lesen; Neues seit dem Plan → nachfragen. Prüfen, ob alles aus dem Plan gebaut ist; fehlt etwas, fragen (bauen / ohne live / warten). `git fetch origin main`, Fast-Forward prüfen (ggf. `main` in den Zweig mergen, nie rebase/force), `git push origin vX.Y.Z:main`. Live-Uhrzeit = GitHub-Pages-Deployment (`gh api repos/twoyears777/IdleChurch/deployments`, UTC → deutsche Zeit).
 7. Release-Plan: Status „LIVE seit TT.MM.JJJJ, HH:MM“, Abschnitt „X.Y.Z Veröffentlicht“ ausfüllen.
-8. Studio-Log eintragen (Format unten).
+8. Studio-Log eintragen (Format unten), dabei die Tabelle „Arbeitszeit (geschätzt)“ mitpflegen.
 9. Karten-Doc aktualisieren (Stand-Zeile, Art-Stand, neue Karten, Änderungsprotokoll).
    Balancing-Sheet „Wert im Spiel“ aus `main` aktualisieren (Skill `werte-checken`, Teil C; ab 0.22.0).
 10. Sheet: Gebautes in Tab „Erledigt“ verschieben (siehe START-ABLAUF).
@@ -46,6 +46,7 @@ Ab 0.16.0 (Lukas): gesammelt wird bis zum Schluss, gebaut alles auf einmal direk
 - Unter dem Tag eine Überschrift 3: „Idle Church X.Y.Z  ·  Titel  ·  N Änderungen  ·  Größe“. Nur „Idle Church X.Y.Z“ verlinkt auf den Release-Plan (Inter 600 12 pt); „  ·  Titel“ Inter 600 12 pt #21242b; Rest Inter 400 10,5 pt grau #6b7380. N = Abschnitte ohne „Veröffentlicht“/„Später“; 1–2 kleines, 3–5 mittleres, ab 6 großes Update.
 - Darunter graue Zeile „Wt TT.MM.JJJJ · HH:MM Uhr“ (Inter 400, 9,5 pt), neueste oben. Titel: 1–2 Wörter, professionell, frei gewählt.
 - Geplante Versionen stehen mit „· GEPLANT“; beim Release nur das entfernen und Zeit setzen. Zählzeile des Tages, Projekt-Tabelle oben und „Stand:“ aktualisieren.
+- **Arbeitszeit (geschätzt)** (Tabelle unter der Projekttabelle, Spalten Tag | Gesamt | Manna | Church-Sim | Idle Church | Sandwich; Wunsch Lukas über die Manna-Sitzung, 02.12.2026) bei jedem Release mitpflegen: Zeile des Tages (Tag von 5 bis 5 Uhr; fehlt sie, oben anlegen). Spalte „Idle Church“ = Lukas' Zeit aus den Prompts der Sitzung: Aktivitäten mit unter 30 Minuten Abstand = ein Block, je Block 15 Minuten Vorlauf und 5 Minuten Nachlauf. Danach „Gesamt“ (parallele Arbeit an mehreren Projekten nur einmal, sonst Summe) und die Zeile „Summe“ neu rechnen. Genaue Regel: Erklärzeile ganz unten im Doc.
 - Achtung: Text am Anfang einer Überschrift wird zu Normaltext → danach Überschrift 3 setzen; Länge beim Einfügen in UTF-16 zählen. Nie über die Grenze Link/Titel/grauer Teil hinweg ersetzen.
 
 ## Karten-Doc
