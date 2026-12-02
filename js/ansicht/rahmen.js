@@ -149,7 +149,7 @@ function spendenEinpassen(r) {
     const rest = untereinander ? 0 : text.scrollWidth - wert; // Abstand + „+x/s“
     return wert > 0 ? Math.floor(groesse * ((text.clientWidth - rest) / wert) * 2) / 2 : groesse;
   };
-  const gross = masse('--spenden-gross', 34);
+  const gross = masse('--spenden-gross', 31);
   const groesse = Math.min(gross, probe(gross, false));
   if (groesse >= masse('--spenden-klein', 22)) { probe(groesse, false); return; }
   const unten = masse('--spenden-untereinander', 20);

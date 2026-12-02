@@ -185,7 +185,7 @@
   --leiste-kante: url("../assets/ui/leiste-kante.webp"); /* ab 0.33.0: Zierleiste (Canva) am Übergang Spielwelt → untere Leiste */
   --leiste-kante-hoehe: 13px;
   --kopf-rand: 6px;             /* ab 0.34.0: Abstand der Kopf-Felder oben und zur Zierleiste darunter */
-  --spenden-gross: 34px;        /* ab 0.34.0 (Wunsch Lukas): Spenden-Betrag oben, füllt die Feldhöhe … */
+  --spenden-gross: 31px;        /* ab 0.34.0 (Wunsch Lukas): Spenden-Betrag oben, füllt die Feldhöhe …; 0.34.0-2: 34 → 31 px (Lukas: ein ganz bisschen kleiner) */
   --spenden-klein: 18px;        /* … wird bei schmalem Feld kleiner; unter dieser Größe steht „+x/s“ darunter statt daneben */
   --spenden-untereinander: 20px;
   --spenden-symbol: 24px;
