@@ -1,17 +1,23 @@
-# Idle Church – Nächstes Update: 0.35.0
+# Idle Church – Nächstes Update: 0.36.0
 
-Live: 0.34.0 (02.12.2026, 12:46, `main` efcf3bb, version.json `0.34.0-1`; Zierleiste oben, ×3-Feld, Spenden groß, Profil-Karte in der Rangliste – Release-Plan `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`), davor 0.33.0 (02.12.2026, 11:43, `main` 612a028, version.json `0.33.0-4`; Vogel-Update, Erfolge mit Karten-Belohnungen, Hinweis-Pfeil, Event-Landschaft, Zierleiste, App-Icon, Shop-Reroll, Balancing/Prestige-Tempo – Release-Plan `1NhMwH1EnGcVSUdqGatqQ71qmGPj1UN9NFR10JMKSmmE`), davor 0.32.0 (02.12.2026, 09:57). 0.34.0 von `main` aus bauen, Zweig `v0.34.0`, version.json dann `0.34.0-1`.
-Release-Plan-Doc „Idle Church – Release-Plan 0.35.0“: `1pFI7x1_fjeixPGlvP0Wy50mflMcpeHRIqLExsfGPnZQ`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.35.0 (03.12.2026, 00:03, `main` c65a754, version.json `0.35.0-1`; Ministries selbst wählen, Prüfungen und Gaben, Josua würfelt Prüfungen, Pfarrer 5 statt 10 Segen – Release-Plan `1pFI7x1_fjeixPGlvP0Wy50mflMcpeHRIqLExsfGPnZQ`), davor 0.34.0 (02.12.2026, 12:46, `main` efcf3bb, `0.34.0-2`; Release-Plan `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`). 0.36.0 von `main` aus bauen, Zweig `v0.36.0`, version.json dann `0.36.0-1`.
+Release-Plan-Doc „Idle Church – Release-Plan 0.36.0“: ID folgt. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.35.0
-- **Designupdate Teil 2** (Lukas, 01.12.2026; aus 0.28.0–0.32.0 verschoben, braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente (z. B. Fisch im Brunnen), Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage (`upload-asset-from-url` aus `main`: Gebäude + Spielwelt-Figur).
+## Wünsche für 0.36.0
+- Anweisung Lukas (03.12.2026): Alles, was im Planungs-Sheet liegt, kommt ein Update später (nicht in 0.35.0) → hier in 0.36.0.
 - **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.
-- **Weniger Segen** (Wunsch Lukas „man bekommt zu schnell Segen“, Go 02.12.2026; gebaut auf `v0.35.0`, `0.35.0-1`): Pfarrer 10 → 5 Segen (Wert Vorschlag Claude). Aus der Simulation: viel 394 → 310 Segen/Tag, wenig 92 → 74. Zeile in `docs/BALANCING-PRUEFEN.md` offen. Neuigkeiten-Text für 0.35.0 fehlt noch.
-- **Prestige-Tempo nachprüfen** (Balancing-Chat): gebaut in 0.33.0; ab ca. 09.12.2026 mit „Werte live checken“ + `npm run sim:prestige` gegen die echten Prestige-Zeiten prüfen (Tracker zählt seit 0.33.0 richtig).
+- **Designupdate Teil 2** (Lukas, 01.12.2026; braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente, Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage.
+- **Prestige-Tempo nachprüfen** (Balancing-Chat): ab ca. 09.12.2026 mit „Werte live checken“ + `npm run sim:prestige`, jetzt mit Prüfungen/Gaben aus 0.35.0.
+
+## Aus 0.35.0 (live 03.12.2026 00:03) offen / auf dem Gerät prüfen
+- **Ministries selbst wählen, Prüfungen und Gaben** (Idee Lukas, selbstständig gebaut und veröffentlicht auf Auftrag Lukas): Seite „Neuer Durchlauf“ nach jedem Prestige, 10 Prüfungen (ab Prestige 3/10/25: 1/2/3), 13 Gaben, Josua würfelt/streicht Prüfungen. Werte `js/inhalte/pruefungen.js`.
+- Aus der Simulation (`npm run sim:prestige`, 40 Prestiges Ø Tage viel/wenig): vorher (mit Pfarrer 5) 41/115; neu volle Gaben ≈ 25 % schneller → Faktor-Gaben halbiert → 41/109 (viel gleich, wenig etwas schneller); ohne Gaben 62/142. 5 neue Zeilen in `docs/BALANCING-PRUEFEN.md` (offen).
+- **Weniger Segen**: Pfarrer 10 → 5 Segen (Go Lukas), Zeile in `docs/BALANCING-PRUEFEN.md` offen. Hinweis Review: Pfarrer-Segen wird gerundet (Prüfung ×0,5 → 3, Gabe ×1,25 → 6).
+- Offen / Vorschlag Claude: alle Werte, Prüfungs-/Gaben-Texte und Neuigkeiten sind Vorschläge; kein eigenes Symbol oben für laufende Prüfungen (sichtbar im Prestige-Fenster und auf der Auswahlseite); vor „Los geht's!“ läuft der Durchlauf im Hintergrund schon (Platz 1 gebaut, vernachlässigbar); die Simulation nimmt immer „Empfohlen“. Nur Chromium geprüft (360/384/390/440 px), echtes iPhone steht aus.
 
 ## Aus 0.34.0 (live 02.12.2026 12:46) offen / auf dem Gerät prüfen
 - Aus dem Sheet (Haken „Alles bauen“, 02.12.2026): Zierleiste auch unter der Kopfleiste (gespiegelt, nur Hauptspiel), ×3-Feld am Tempo-Knopf nicht mehr von der Leisten-Kante verdeckt (auch im Event), Spenden oben groß mit „+x/s“ daneben (`spendenEinpassen` in `rahmen.js`, Variablen in `design/thema.css`), Quest-Fenster ca. 8 % niedriger.
