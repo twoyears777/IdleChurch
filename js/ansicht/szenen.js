@@ -102,11 +102,15 @@ export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen 
         if (p) {
           aktionen.pfarrerLos();
           p.classList.add('passant-pfarrer');
-          p.addEventListener('click', (e) => {
+          // ab 0.32.0 (Wunsch Lukas: „ich muss meist mehrmals tippen“): schon beim Aufsetzen des Fingers (pointerdown) reagieren,
+          // denn der Pfarrer läuft, und ein „click“ geht bei bewegtem Ziel gern verloren; click bleibt als Rückfall (z. B. Tastatur)
+          const antippen = (e) => {
             e.stopPropagation();
             if (p.classList.contains('gesegnet')) return;
             if (aktionen.pfarrerAntippen(p.querySelector('.passant-figur') || p) > 0) p.classList.add('gesegnet');
-          });
+          };
+          p.addEventListener('pointerdown', antippen);
+          p.addEventListener('click', antippen);
         }
       }
       pfarrerPruefen();

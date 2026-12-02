@@ -10,6 +10,7 @@ import { alleFaktor, alleOhneAktiv, zeitVergeht, nachholen } from '../js/logik/s
 import { aktiveMinistries } from '../js/logik/plaetze.js';
 import { selteneKarte } from '../js/logik/karten.js';
 import { MARKTPLATZ } from '../design/marktplatz.js';
+import { DORFRAND } from '../design/dorfrand.js'; // ab 0.32.0
 
 const S = 1000;
 const neu = (plaetze = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id)) => {
@@ -122,7 +123,8 @@ test('Stephanus: Spenden aller Ministries ×2 (+0,5/Lv.), nur ohne Lobpreis im D
 });
 
 test('Marktplatz: genug feste Plätze für alle Charaktere ohne Ministry (+ Reserve), keine doppelten', () => {
-  const imBereich = BESONDERE.filter((c) => !c.stehtBei);
+  // ab 0.32.0: Charaktere im Dorfrand (design/dorfrand.js → figuren) stehen nicht auf dem Marktplatz
+  const imBereich = BESONDERE.filter((c) => !c.stehtBei && !DORFRAND.figuren?.some((f) => f.id === c.id));
   assert.ok(MARKTPLATZ.plaetze.length > imBereich.length, 'Reserve-Plätze');
   const ids = MARKTPLATZ.plaetze.filter((p) => p.id).map((p) => p.id);
   assert.equal(new Set(ids).size, ids.length);

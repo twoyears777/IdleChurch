@@ -2455,8 +2455,12 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 /* ab 0.29.0: Strecke = ganze Karte, darum kürzeres Ein-/Ausblenden (Anteil der Laufzeit) */
 @keyframes passant-laufen { 0% { offset-distance: 0%; opacity: 0; } 1.5% { opacity: 1; } 98.5% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 /* Pfarrer (ab 0.29.0): antippbar (+Segen), größere Tippfläche; danach ein kleiner Freudensprung, nicht mehr antippbar */
-.passant-pfarrer { pointer-events: auto; cursor: pointer; }
-.passant-pfarrer::before { content: ''; position: absolute; inset: -30% -40% -10%; }
+/* ab 0.32.0 (Wunsch Lukas: Hitbox zu klein): Tippfläche mindestens --tipp-min × --tipp-min (thema.css), Mitte über der Figur;
+   die Ebene liegt über Karren und Marktplatz-Figuren (sonst fing der Karren die Ränder ab), touch-action gegen Zoom/Scroll-Geste */
+.passanten-vorn { z-index: 10; }
+.passant-pfarrer { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+.passant-pfarrer::before { content: ''; position: absolute; left: 50%; bottom: -10%; transform: translateX(-50%);
+  width: max(180%, var(--tipp-min)); height: max(140%, var(--tipp-min)); }
 .passant-pfarrer.gesegnet { pointer-events: none; }
 .passant-pfarrer.gesegnet .passant-figur { animation: passant-wippen var(--wippen) ease-in-out infinite alternate, pfarrer-freude 0.7s ease-out 1; }
 @keyframes pfarrer-freude { 0%, 100% { translate: 0 0; } 40% { translate: 0 -35%; } 70% { translate: 0 -10%; } }
@@ -2615,9 +2619,119 @@ button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
 .paulus-frage button:active { transform: scale(.95); }
 /* Sprechblase (vorhandenes Bild, wie .passant-blase), mehrzeilig */
 .paulus-blase { position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 10px); z-index: 5; transform: translateX(-50%);
-  padding: 9px 14px 17px; text-align: center; white-space: normal; pointer-events: none;
+  padding: 10px 16px 26px; text-align: center; white-space: normal; pointer-events: none;
   font-family: var(--schrift-titel); font-size: 12px; line-height: 1.2; color: var(--menue-kontur, var(--rand));
   animation: passant-blase var(--blase-ms, 9s) ease-out both; }
 .paulus-blase::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleY(-1);
   background: var(--sprechblase-bild) center / 100% 100% no-repeat; }
 @media (prefers-reduced-motion: reduce) { .paulus-hinweis, .paulus-blase { animation: none; } }
+
+/* ---------- 0.32.0 Trades (js/ansicht/trade.js, Logik js/logik/trades.js) ----------
+   Kleine Sprechblase über dem Opa auf der Bank / dem Kind mit dem Drachen (vorhandenes Bild --sprechblase-bild, gespiegelt:
+   Zipfel nach unten), Antippen öffnet darüber ein kleines Fenster. Hintergrund des Fensters: --trade-blase-bild
+   (assets/ui/trade-blase.webp, design/assets.js → tradeBlase); solange es fehlt, Menü-Optik (helles Feld, dunkle Kontur). */
+.trade-ebene { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 6; pointer-events: none; }
+.trade-blase {
+  position: absolute; z-index: 1; transform: translateY(-100%); margin-top: -2px; min-height: 64px;
+  display: flex; align-items: center; justify-content: center; padding: 8px 12px 20px; border: 0; background: none;
+  font-family: var(--schrift-titel); font-size: 13px; line-height: 1.15; text-align: center; color: var(--menue-kontur, var(--rand));
+  pointer-events: auto; transform-origin: 50% 100%; animation: trade-blase-auf .35s ease-out both, trade-blase-wippen 2.4s ease-in-out .35s infinite;
+}
+.trade-blase::before { content: ''; position: absolute; inset: 0 0 6px; z-index: -1; transform: scaleY(-1);
+  background: var(--sprechblase-bild) center / 100% 100% no-repeat; filter: drop-shadow(0 -2px 0 var(--menue-kontur)); }
+.trade-blase:active { scale: .96; }
+.trade-blase.meldung { pointer-events: none; animation: trade-blase-auf .35s ease-out both; }
+@keyframes trade-blase-auf { from { opacity: 0; transform: translateY(-90%) scale(.6); } to { opacity: 1; transform: translateY(-100%) scale(1); } }
+@keyframes trade-blase-wippen { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.trade-fenster {
+  position: absolute; z-index: 2; transform: translateY(-100%); margin-top: -4px; pointer-events: auto;
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 10px 12px; color: var(--menue-kontur, var(--rand));
+  background: var(--papier); background-image: var(--papier-muster);
+  border: 3px solid var(--menue-kontur); border-radius: 22px; box-shadow: 0 5px 0 var(--menue-kontur);
+  transform-origin: 50% 100%; animation: trade-fenster-auf .25s ease-out both;
+  scroll-margin: calc(var(--quest-hoehe) + 2 * var(--quest-abstand) + 12px) 0 12px; /* beim Hineinscrollen nicht unter die Quests */
+}
+.trade-fenster.mit-bild { background: var(--trade-blase-bild) center / 100% 100% no-repeat; border: 0; box-shadow: none; padding: 16px 18px 40px; }
+@keyframes trade-fenster-auf { from { opacity: 0; transform: translateY(-92%) scale(.85); } to { opacity: 1; transform: translateY(-100%) scale(1); } }
+.trade-titel, .trade-kopf, .trade-mal, .trade-betrag, .trade-rest {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;
+}
+.trade-titel { align-self: center; padding: 0 30px; font-size: 19px; text-align: center; }
+.trade-zu {
+  position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; padding: 6px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.trade-zu svg { width: 100%; height: 100%; }
+.trade-zu:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.trade-seiten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.trade-seite {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px 8px;
+  border: 2px solid var(--menue-kontur); border-radius: 14px; background: var(--weiss);
+}
+.trade-kopf { font-size: 14px; }
+.trade-karte { position: relative; width: 74px; }
+.trade-karte .sk-zelle { gap: 0; }
+.trade-karte .sammel-karte { transform: none; cursor: default; pointer-events: none; }
+.trade-mal {
+  position: absolute; top: -8px; right: -14px; z-index: 5; padding: 0 7px; font-size: 16px; color: var(--menue-kontur);
+  background: var(--menue-preis); border: 2px solid var(--menue-kontur); border-radius: 999px; transform: rotate(8deg);
+}
+.trade-hast { font-size: 11px; font-weight: 800; color: var(--leise); }
+.trade-betrag { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 72px; font-size: 22px; white-space: nowrap; }
+.trade-betrag .betrag-symbol { display: inline-flex; width: 30px; height: 30px; font-size: 26px; line-height: 1; }
+.trade-betrag img.asset { width: 100%; height: 100%; object-fit: contain; }
+.trade-rest { align-self: center; font-size: 12px; color: var(--leise); }
+.trade-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.trade-knoepfe .shop-knopf { font-size: 17px; padding: 6px 4px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trade-knoepfe .trade-nein { background: var(--menue-zu); }
+@media (prefers-reduced-motion: reduce) { .trade-blase, .trade-fenster { animation: none; } }
+
+/* ===== ab 0.32.0: Salomo, Ruth, Josua (Paket srj) ===== */
+/* Figuren im Dorfrand oben (design/dorfrand.js → figuren): left/top = Mitte der Füße, wie auf dem Marktplatz */
+.cb-platz.dorf-platz { bottom: auto; height: var(--figur-hoehe); width: calc(var(--figur-hoehe) * .8); transform: translate(-50%, -100%); z-index: 3; }
+/* Ruth: Vorrat als Spenden-Schild über dem Kopf (wie Timotheus), Abklingzeit als Uhr mit Ring (wie Eva, grau) */
+.ruth-platz .ruth-vorrat { min-height: 32px; }
+.ruth-platz .ruth-vorrat::before { content: ''; position: absolute; inset: -10px -6px; } /* größere Tippfläche */
+.ruth-platz[data-phase="abklingen"] .ruth-uhr { display: flex; background: var(--eva-grau); color: var(--weiss); }
+/* Josua: Auswahl der Ministries vor dem Prestige (karten.js → josuaHtml) */
+.josua-raster { margin: 10px 0 4px; max-height: 46vh; overflow-y: auto; padding: 6px 4px 8px; }
+.josua-zelle { position: relative; border-radius: 12px; }
+.josua-zelle.gewaehlt .sammel-karte { outline: 3px solid var(--segen); outline-offset: 2px; box-shadow: 0 0 12px 3px var(--segen); }
+.josua-plaetze { margin: 10px 2px 0; font-size: 13px; }
+.josua-plaetze b { display: block; margin-bottom: 4px; }
+.josua-platz-reihe { display: flex; flex-wrap: wrap; gap: 6px; }
+.josua-platz { min-width: 40px; min-height: 40px; padding: 4px 8px; border-radius: 10px; border: var(--linie-duenn) solid var(--rand);
+  background: var(--weiss); color: var(--rand); font-weight: var(--gewicht); font-size: 14px; }
+.josua-platz.an { background: var(--segen); }
+.josua-ueberspringen { display: block; margin: 10px auto 0; min-height: 44px; padding: 8px 18px; border: 0; background: none;
+  color: var(--leise); font-weight: var(--gewicht); font-size: 15px; text-decoration: underline; }
+
+/* ---------- 0.32.0 Mose im Dorfrand (js/ansicht/welt.js → moseBauen, Stellen design/dorfrand.js → MOSE_DORF) ----------
+   Neben ihm der brennende Dornbusch (Busch-Bild, darüber flackernde Flammen-Teilbilder, Art „feuer“ wie das Deko-Leben),
+   von 4 bis 12 Uhr Manna zum Antippen (hüpft wie Davids Blase, Tippfläche ≥ --tipp-min), nach dem Einsammeln die Sprechblase. */
+.mose-platz .dornbusch { z-index: -1; }
+.mose-platz.vorn { z-index: 120 !important; }
+.deko-feuer i { position: absolute; bottom: 0; width: 16px; margin-left: -8px; display: block; transform-origin: 50% 100%;
+  animation: deko-flackern 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--nr) * -0.33s); }
+.deko-feuer i:nth-child(1) { left: -11px; width: 13px; margin-left: -6px; }
+.deko-feuer i:nth-child(2) { left: 0; width: 19px; margin-left: -9px; bottom: 3px; }
+.deko-feuer i:nth-child(3) { left: 11px; width: 13px; margin-left: -6px; }
+.deko-feuer i img.asset { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 4px var(--feuer-schein)); }
+@keyframes deko-flackern {
+  0% { transform: scale(.92, .86) skewX(-4deg); opacity: .9; }
+  50% { transform: scale(1.04, 1.06) skewX(3deg); opacity: 1; }
+  100% { transform: scale(.97, 1.12) skewX(-2deg); opacity: .95; }
+}
+.manna { position: absolute; bottom: 0; width: var(--manna-breite, 34px); padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translateX(-50%); animation: zs-schweben 1.6s ease-in-out infinite; filter: drop-shadow(0 0 5px var(--segen)); z-index: 2; }
+.manna[hidden] { display: none; }
+.manna::before { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tipp-min); height: var(--tipp-min); transform: translate(-50%, -50%); }
+.manna img.asset { display: block; width: 100%; height: auto; }
+.mose-blase { position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 14px); z-index: 5; transform: translateX(-50%);
+  padding: 9px 14px 17px; text-align: center; white-space: normal; pointer-events: none;
+  font-family: var(--schrift-titel); font-size: 12px; line-height: 1.2; color: var(--menue-kontur, var(--rand));
+  animation: passant-blase var(--blase-ms, 6.5s) ease-out both; }
+.mose-blase::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleY(-1);
+  background: var(--sprechblase-bild) center / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .deko-feuer i, .manna, .mose-blase { animation: none; } }

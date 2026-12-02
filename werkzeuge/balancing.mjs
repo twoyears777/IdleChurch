@@ -269,6 +269,10 @@ const SCHLUESSEL = {
   // Truhen
   preisSegen: 'Preis in Segen', spendenChance: 'Chance auf zusätzliche Spenden (0,3 = 30 %)', spendenMinuten: 'Spenden: so viele Minuten des aktuellen Ertrags',
   selteneChance: 'Chance je Karte auf Selten', sehrSelteneChance: 'Chance je Karte auf Sehr Selten', ultraSelteneChance: 'Chance je Karte auf Ultra Selten',
+  epischeChance: 'Chance je Karte auf Episch', epischGarantieJede: 'in jeder so vielten gekauften Truhe sicher 1 epische Karte', // ab 0.32.0
+  nurGewuerfelt: 'nur, wenn direkt gewürfelt (nicht als Ersatz)', // ab 0.32.0, Karten-Shop
+  abStunde: 'ab dieser Uhrzeit (Stunde)', bisStunde: 'bis zu dieser Uhrzeit (Stunde, ausschließlich)', kombiChance: 'Chance auf ein zweites Paket',
+  steigerungProLevel: 'Mengen + so viel pro Level (0,12 = +12 %)', // ab 0.32.0, Mose
   abstandMinuten: 'Minuten bis zum nächsten Korb', segenMin: 'Segen mindestens', segenMax: 'Segen höchstens',
   // Quests
   ziel: 'Ziel (feste Zahl)', zielMin: 'Ziel mindestens (zufällig)', zielMax: 'Ziel höchstens (zufällig)',
@@ -379,6 +383,7 @@ function beschreibe(b, ctx) {
     const k = key || wurzel;
     if (feldKey === 'bonusStufen') { prefix = 'Regeln'; text = `Bonus ${idx + 1} ab dieser Ministry-Stufe`; }
     else if (feldKey === 'kartenFuerLevel') { prefix = 'Regeln'; text = `Karten für Lv. ${idx + 2}`; }
+    else if (seg.some((s) => s.key === 'kartenFuerLevelJeSeltenheit') && idx !== undefined) { prefix = 'Regeln'; text = `Karten für Lv. ${idx + 2} (${feldKey})`; } // ab 0.32.0
     else if (feldKey === 'levelRahmen') { prefix = 'Regeln'; text = `Level-Rahmen ${geschw.stufe || ''}: ab diesem Karten-Level`; }
     else if (feldKey === 'ministryLook') { prefix = 'Regeln'; text = 'Ministry-Gebäude ausgebaut (Look) ab diesem Karten-Level'; }
     else if (seg.some((s) => s.key === 'ministrySeltenFaktor')) { prefix = 'Regeln'; text = `Ministry-Karte „${k}“: Ertrag und Geschwindigkeit ×`; }

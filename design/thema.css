@@ -22,6 +22,7 @@
   --papier: #f7eedb;
   --weiss: #fffaf0;
   --deko-rauch: #e9e6e0;    /* ab 0.28.0: Rauch aus dem Schornstein */
+  --feuer-schein: rgba(255, 170, 40, .8); /* ab 0.32.0: Leuchten der Flammen am Dornbusch (Mose) */
   --deko-wasser: #8fc9ec;   /* ab 0.28.0: Tropfen aus der Gießkanne */
   --deko-schnur: #fffaf0;   /* ab 0.28.0: Drachenschnur */
   --leise: #7a6553;

@@ -301,7 +301,8 @@ export const SYMBOLE = {
 
 // Bewegung in der Spielwelt
 // Trades (ab 0.32.0): Maße der Sprechblase und des Fensters in der Spielwelt (js/ansicht/trade.js), in px
-export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 340, rand: 8 };
+// fensterMax: Opa und Kind stehen links; so bleibt rechts die Spalte mit Pass-/Event-/Tempo-Knopf frei (390 px)
+export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 312, rand: 8 };
 
 export const ANIMATION = {
   tradeMeldungMs: 2600, // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen

@@ -9,7 +9,7 @@ import {
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
-import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei } from './ansicht/welt.js';
+import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase } from './ansicht/welt.js';
 import { ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
@@ -21,6 +21,7 @@ import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
 import { ruthSammeln, ruthAbholen } from './logik/ruth.js'; // ab 0.32.0
 import { paulusLosschicken, paulusAbholen } from './logik/paulus.js'; // ab 0.32.0
+import { mannaEinsammeln } from './logik/mose.js'; // ab 0.32.0
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
@@ -145,6 +146,16 @@ const aktionen = {
       karteZurLeiste(rahmen, von, kartenSumme(r.karten));
       neueKartenZeigen(zustand, r.karten, ANIMATION.karteZurLeisteMs);
     }
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
+  // Mose (ab 0.32.0, Wunsch Lukas): Manna antippen (4–12 Uhr, einmal am Tag) → Belohnung im Truhen-Stil;
+  // ist das Fenster zu, spricht Mose seinen Vers (Sprechblase, moseBlaseWartet in schritt())
+  mannaEinsammeln() {
+    const r = mannaEinsammeln(zustand, Date.now());
+    if (!r) return;
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.manna, truhe: null, karten: r.karten, spenden: r.spenden, segen: r.segen });
+    neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
+    moseBlaseWartet = true;
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
@@ -469,6 +480,7 @@ let seitSpeichern = 0;
 // Die nächste Runde wird zuerst angemeldet: Geht in einem Bild etwas schief, läuft das Spiel
 // trotzdem weiter (vorher blieb es stehen). Der Fehler steht einmal in der Konsole.
 let fehlerGemeldet = false;
+let moseBlaseWartet = false; // ab 0.32.0: Sprechblase von Mose, sobald das Belohnungsfenster zu ist
 function schleife(jetzt) {
   requestAnimationFrame(schleife);
 
@@ -505,6 +517,7 @@ function schritt(jetzt) {
     if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
     if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now())) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
     if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); // Trades (ab 0.32.0): planen, anbieten, verfallen
+    if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } // ab 0.32.0: Mose spricht nach dem Manna
     kartenAktualisieren(zustand); erfolgePruefen();
     if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0
   }

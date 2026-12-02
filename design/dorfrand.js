@@ -18,7 +18,32 @@ export const DORFRAND = {
     { bild: 'rosenbogen.webp', seite: 'rechts', rand: 6, oben: 232, breite: 44 }, // Dorfeingang neben dem Zaun
     { bild: 'hecke.webp', seite: 'links', rand: -14, oben: 288, breite: 92 },
     { bild: 'zaun.webp', seite: 'rechts', rand: -10, oben: 292, breite: 96 },
+    // ab 0.32.0 (Wunsch Lukas: Ruth „bei einem kleinen Getreidefeld“): links zwischen Picknick und Weg, Ruth steht davor.
+    // Bild assets/deko/getreidefeld.webp (Canva, freigestellt, ca. 3:2 quer); fehlt es, bleibt die Stelle leer.
+    { bild: 'getreidefeld.webp', seite: 'links', rand: 92, oben: 224, breite: 84 },
   ],
+  // ab 0.32.0: Charaktere im Dorfrand statt auf dem Marktplatz (js/ansicht/welt.js → dorfHinstellen).
+  // id = Charakter, seite/rand = Mitte der Füße in px vom linken bzw. rechten Rand, fuss = Füße in px ab Oberkante des
+  // Streifens (Figur ist 64 px hoch, darüber Level und Uhr/Schild ≈ 30 px; oben bis ca. 90 liegen die Quest-Panels,
+  // rechts oben feste Knöpfe). Nur Charaktere, die man hat, stehen da. Vorschlag Claude, geprüft bei 390/440 px.
+  figuren: [
+    { id: 'salomo', seite: 'rechts', rand: 108, fuss: 184 }, // vor dem Pavillon (Weisheit)
+    { id: 'josua', seite: 'links', rand: 92, fuss: 178 },    // auf dem Steg am Teich (Jordan)
+    { id: 'ruth', seite: 'links', rand: 148, fuss: 290 },    // vor dem Getreidefeld
+    { id: 'mose', seite: 'rechts', rand: 150, fuss: 318 },   // ab 0.32.0: rechts vom Weg vor Heuballen/Zaun, neben dem Dornbusch
+  ],
+};
+
+// ab 0.32.0 (Wunsch Lukas): brennender Dornbusch und Manna bei Mose (js/ansicht/welt.js → moseBauen). Alle Stellen in px
+// relativ zur Mitte der Füße von Mose (x nach rechts, y nach unten), Vorschlag Claude, geprüft bei 390/440 px.
+//  busch: Bild assets/deko/dornbusch.webp (Busch ohne Flammen), dx = Mitte, unten = Unterkante, breite in px;
+//         anim = Flammen wie die Deko-Bewegung (design/deko.js → anim; Art 'feuer', Stelle als Anteil des Bilds)
+//  manna: Bild assets/deko/manna.webp, liegt 4–12 Uhr da (Tippfläche ≥ --tipp-min)
+//  blase: Sprechblase beim Einsammeln (Vers, lang: mehrzeilig) – Breite, Sichtzeit
+export const MOSE_DORF = {
+  busch: { dx: -46, unten: -6, breite: 50, anim: { art: 'feuer', x: 0.5, y: 0.42 } },
+  manna: { dx: 34, unten: 4, breite: 34 },
+  blase: { breite: 200, sichtbarMs: 6500 },
 };
 
 // Zäune, Hecken, Mauern zwischen den Ministries (gleiches Format wie design/deko.js, „oben“ gilt für die Welt ohne

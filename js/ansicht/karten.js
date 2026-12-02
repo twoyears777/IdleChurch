@@ -26,7 +26,7 @@ import { bild, ASSETS } from '../../design/assets.js';
 import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, levelRahmen, ministryLookStufe, alleMinistriesFaktor, platzFaktor } from '../logik/formeln.js';
 import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLevel, spendenProSekunde, ministryKarteFrei,
   kannPrestige, prestigeFortschritt, prestigeSegen, karteVerbesserbar, mitarbeiterVerbesserbar } from '../logik/spiel.js';
-import { aktiveMinistries, anzahlPlaetze, ministryFuer } from '../logik/plaetze.js';
+import { aktiveMinistries, anzahlPlaetze, ministryFuer, verfuegbareMinistries } from '../logik/plaetze.js';
 import { zeitSegenRest } from '../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../logik/eva.js';
 import { mannaWerte, mannaStatus } from '../logik/mose.js'; // ab 0.32.0, Mose
@@ -112,6 +112,7 @@ function fenster(ebene, art, daten, farbe, aktionen) {
     if (er && !er.disabled) return aktionen.erfolgEinsammeln(er.dataset.erfolgEinsammeln);
     const ed = e.target.closest('[data-erfolg-details]');
     if (ed) return weiterOeffnen(aktionen.erfolgOeffnen, ed.dataset.erfolgDetails);
+    if (art === 'prestige' && josuaKlick(e, aktionen)) return; // ab 0.32.0: Josua-Auswahl vor dem Prestige
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
@@ -424,12 +425,79 @@ function neuigkeitenHtml(aktuell) {
 }
 
 export function prestigeOeffnen(ebene, zustand, aktionen) {
+  josuaWahl = null; // ab 0.32.0: Josua-Auswahl beginnt jedes Mal leer
   fenster(ebene, 'prestige', null, '', aktionen);
   kartenAktualisieren(zustand);
 }
 
+// ---------- Josua (ab 0.32.0, Wunsch Lukas): Ministries vor dem Prestige wählen ----------
+// Hat man Josua, führt „Prestige!“ erst zu diesem Schritt im selben Fenster: Ministries antippen (so viele, wie Josua erlaubt),
+// ab der Platz-Stufe je Ministry einen Platz wählen; „Prestige!“ startet mit der Wahl, „Überspringen“ ohne (alles zufällig).
+let josuaWahl = null; // null = Schritt nicht offen, sonst [{ id, platz }]
+function josuaKlick(e, aktionen) {
+  const z = letzterZustand;
+  if (!z) return false;
+  const pr = e.target.closest('[data-prestige]');
+  if (pr && !pr.disabled && josuaWahl === null && josuaLevel(z) > 0 && kannPrestige(z)) {
+    josuaWahl = [];
+    kartenAktualisieren(z);
+    return true;
+  }
+  if (josuaWahl === null) return false;
+  const max = josuaWerte(josuaLevel(z)).ministries;
+  const wa = e.target.closest('[data-josua-wahl]');
+  if (wa) {
+    const id = wa.dataset.josuaWahl;
+    const i = josuaWahl.findIndex((w) => w.id === id);
+    if (i >= 0) josuaWahl.splice(i, 1);
+    else if (josuaWahl.length < max) josuaWahl.push({ id, platz: null });
+    else if (max === 1) josuaWahl = [{ id, platz: null }]; // bei nur einem: direkt umwählen
+    kartenAktualisieren(z);
+    return true;
+  }
+  const pl = e.target.closest('[data-josua-platz]');
+  if (pl && !pl.disabled) {
+    const w = josuaWahl.find((x) => x.id === pl.dataset.josuaFuer);
+    const nr = Number(pl.dataset.josuaPlatz) || null;
+    if (w) { for (const x of josuaWahl) if (nr && x.platz === nr) x.platz = null; w.platz = nr; }
+    kartenAktualisieren(z);
+    return true;
+  }
+  if (e.target.closest('[data-josua-los]')) { const w = josuaWahl; josuaWahl = null; aktionen.prestige(w.length ? w : null); return true; }
+  if (e.target.closest('[data-josua-ueberspringen]')) { josuaWahl = null; aktionen.prestige(null); return true; }
+  return false;
+}
+
+function josuaHtml(zustand) {
+  const T = TEXTE.prestige;
+  const { ministries: max, platzWaehlbar } = josuaWerte(josuaLevel(zustand));
+  const topf = verfuegbareMinistries(MINISTRIES, zustand.dauerhaft);
+  const anzahl = anzahlPlaetze(topf);
+  const karten = topf.map((m) => {
+    const gewaehlt = josuaWahl.some((w) => w.id === m.id);
+    return `<div class="josua-zelle${gewaehlt ? ' gewaehlt' : ''}">${ministryMini(zustand, m, {
+      daten: `data-josua-wahl="${esc(m.id)}" aria-pressed="${gewaehlt}" aria-label="${esc(T.josuaWaehlen(m.name))}"`, stand: null })}</div>`;
+  }).join('');
+  const plaetze = platzWaehlbar ? josuaWahl.map((w) => {
+    const m = MINISTRIES.find((x) => x.id === w.id);
+    const knopf = (nr, text) => `<button class="josua-platz${w.platz === nr ? ' an' : ''}" data-josua-platz="${nr || ''}" data-josua-fuer="${esc(w.id)}">${esc(text)}</button>`;
+    const nummern = Array.from({ length: anzahl }, (_, i) => knopf(i + 1, T.josuaPlatzNr(i + 1))).join('');
+    return `<div class="josua-plaetze"><b>${esc(m?.name || w.id)} · ${esc(T.josuaPlatz)}</b><span class="josua-platz-reihe">${knopf(null, T.josuaPlatzZufall)}${nummern}</span></div>`;
+  }).join('') : '';
+  return `
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.josuaTitel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    <div class="karte-unter">${esc(T.josuaGewaehlt(josuaWahl.length, max))}</div>
+    <p class="prestige-text">${esc(T.josuaText(JOSUA?.name || '', max, platzWaehlbar))}</p>
+    <div class="raster josua-raster">${karten}</div>
+    ${plaetze}
+    <button class="segen-knopf prestige-knopf" data-josua-los>${esc(T.josuaLos)}</button>
+    <button class="josua-ueberspringen" data-josua-ueberspringen>${esc(T.josuaUeberspringen)}</button>`;
+}
+
 function prestigeHtml(zustand) {
   const T = TEXTE.prestige;
+  if (josuaWahl !== null && josuaLevel(zustand) > 0 && kannPrestige(zustand)) return josuaHtml(zustand); // ab 0.32.0
   const geht = kannPrestige(zustand);
   const f = prestigeFortschritt(zustand);
   const knopf = geht
@@ -869,7 +937,8 @@ function besondersHtml(ma, zustand) {
     effekte = tabelle([
       [T.paulusRabatt, esc(T.paulusRabattWert(Math.round(w.rabatt * 100)))],
       [T.paulusReise, esc(T.paulusReiseWert(w.reiseSek / 60))],
-      [T.paulusBelohnung, esc(T.paulusBelohnungWert(m.segenMin, m.segenMax, faktor(m.epischChance * 100)))],
+      [T.paulusBelohnung, esc(T.paulusBelohnungWert(m.segenMin, m.segenMax))],
+      [T.paulusEpisch, esc(T.paulusEpischWert(faktor(m.epischChance * 100)))],
     ]);
     typ = `<b class="alle-schild">${esc(T.paulusBringer)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { paulus: paulusWerte(level + 1, ma), woher } : null;

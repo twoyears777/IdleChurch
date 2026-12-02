@@ -11,9 +11,11 @@ import { SZENEN_BILD, PAULUS_BLASE } from '../../design/szenen.js';
 import { MARKTPLATZ, MARKT_BILD, wimpelSvg, VOEGEL, VOGEL_BILD } from '../../design/marktplatz.js';
 import { evaStatus, evaWerte } from '../logik/eva.js';
 import { paulusStatus, paulusWerte } from '../logik/paulus.js'; // ab 0.32.0
+import { ruthStatus } from '../logik/ruth.js'; // ab 0.32.0
+import { mannaBereit } from '../logik/mose.js'; // ab 0.32.0
 import { alleOhneAktiv } from '../logik/spiel.js';
 import { DEKO, DEKO_WELTHOEHE } from '../../design/deko.js';
-import { DORFRAND, DORF_DEKO } from '../../design/dorfrand.js'; // ab 0.30.0
+import { DORFRAND, DORF_DEKO, MOSE_DORF } from '../../design/dorfrand.js'; // ab 0.30.0, MOSE_DORF ab 0.32.0
 import { ASSETS, bild } from '../../design/assets.js';
 import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen, ministryLookStufe } from '../logik/formeln.js';
 import { dauer, ertrag, bereit, kannAutomatisieren, autoPreis, mitarbeiterLevel } from '../logik/spiel.js';
@@ -25,7 +27,7 @@ import { tradeBauen, tradeAktualisieren, tradeAnbieter } from './trade.js'; // T
 // Klasse für den Schein besonderer Figuren nach Seltenheit (Aussehen in design/elemente.css):
 // sehr selten violett (ab 0.15.0), ultra selten glühend (ab 0.20.0, Elia)
 function seltenKlasse(c) {
-  return c.seltenheit === 'ultraSelten' ? ' ultra-selten' : c.seltenheit === 'sehrSelten' ? ' sehr-selten' : '';
+  return c.seltenheit === 'episch' ? ' episch' : c.seltenheit === 'ultraSelten' ? ' ultra-selten' : c.seltenheit === 'sehrSelten' ? ' sehr-selten' : ''; // episch ab 0.32.0
 }
 
 const RING = 2 * Math.PI * M.ringRadius;
@@ -79,6 +81,8 @@ function dekoLeben(d, a) {
   if (a.art === 'rauch') stelle.innerHTML = '<i style="--nr:0"></i><i style="--nr:1"></i><i style="--nr:2"></i>';
   if (a.art === 'giessen') stelle.innerHTML = '<i style="--nr:0"></i><i style="--nr:1"></i><i style="--nr:2"></i>';
   if (a.art === 'taube') stelle.innerHTML = `<span class="deko-taube-bild">${SZENEN_BILD.taubeSitzt}</span>`;
+  // ab 0.32.0 (Mose): Flammen über dem Dornbusch – drei flackernde Teilbilder assets/deko/dornbusch-flamme.webp
+  if (a.art === 'feuer') stelle.innerHTML = [0, 1, 2].map((n) => `<i style="--nr:${n}">${bild(ASSETS.deko('dornbusch-flamme.webp'), '')}</i>`).join('');
   if (a.art === 'drachen') stelle.innerHTML = `<span class="drachen-schnur"></span><span class="drachen-bild">${bild(ASSETS.deko('drachen.webp'), '')}</span>`;
   d.appendChild(stelle);
 }
@@ -340,14 +344,20 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   const platzFuer = (ma) => MP.plaetze.find((p) => p.id === ma.id) || frei.shift() || MP.plaetze[MP.plaetze.length - 1];
   ansichten.bereich = imBereich.map((ma) => {
     const platz = el('div', 'cb-platz');
-    hinstellen(platz, platzFuer(ma));
+    // ab 0.32.0: Charaktere mit Eintrag in DORFRAND.figuren stehen im Dorfrand oben statt auf dem Marktplatz
+    const dorfPlatz = dorf ? DORFRAND.figuren?.find((f) => f.id === ma.id) : null;
+    if (dorfPlatz) dorfHinstellen(platz, dorfPlatz, breite);
+    else hinstellen(platz, platzFuer(ma));
     const figur = el('button', 'figur figur-besonders' + seltenKlasse(ma), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
     // Eva (ab 0.21.0): Antippen startet ihr Tempo (ist es nicht bereit, öffnet sich ihre Karte)
     // Paulus (ab 0.32.0): eigener Klick in paulusBauen (Bestätigung, Abholen)
-    if (!ma.paulusMission) figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : aktionen.charakterOeffnen(ma)));
+    // Ruth (ab 0.32.0): Antippen zahlt ihren Vorrat aus (sonst öffnet sich ihre Karte)
+    if (!ma.paulusMission) figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : ma.ruthSammeln ? aktionen.ruthAntippen(ma, figur) : aktionen.charakterOeffnen(ma)));
     platz.append(figur);
-    let uhr = null, blase = null, eva = null, paulus = null;
+    let uhr = null, blase = null, eva = null, paulus = null, ruth = null;
+    if (ma.ruthSammeln) ruth = ruthBauen(ma, platz, figur, aktionen); // ab 0.32.0
+    const mose = ma.manna ? moseBauen(ma, platz, aktionen) : null; // ab 0.32.0: Dornbusch, Manna, Sprechblase
     if (ma.paulusMission) paulus = paulusBauen(ma, platz, figur, bereich, aktionen); // ab 0.32.0
     if (zeitListe(ma)) {
       uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
@@ -378,8 +388,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
       platz.append(kaefig);
     }
     platz.hidden = true;
-    bereich.appendChild(platz);
-    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, paulus, aktivVorher: null };
+    (dorfPlatz ? container : bereich).appendChild(platz);
+    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, paulus, ruth, mose, aktivVorher: null };
   });
   container.appendChild(bereich);
   ansichten.marktplatz = bereich; // ab 0.27.0: Brot-Szene (js/ansicht/szenen.js)
@@ -504,6 +514,91 @@ function paulusZeigen(b, zustand, jetzt) {
   }
 }
 
+// Figur im Dorfrand oben (ab 0.32.0): fp = { seite, rand, fuss } aus design/dorfrand.js → figuren (Mitte der Füße in px)
+function dorfHinstellen(platz, fp, breite) {
+  platz.classList.add('dorf-platz');
+  platz.style.left = Math.round(fp.seite === 'rechts' ? breite - fp.rand : fp.rand) + 'px';
+  platz.style.top = fp.fuss + 'px';
+}
+
+// Mose im Dorfrand (ab 0.32.0, Wunsch Lukas): neben ihm der brennende Dornbusch (Busch-Bild + flackernde Flammen wie die
+// Deko-Bewegung), von 4 bis 12 Uhr Manna zum Antippen (hüpft wie Davids Blase). Nach dem Einsammeln seine Sprechblase
+// (moseBlase, aus main.js). Stellen in design/dorfrand.js → MOSE_DORF, Aussehen in elemente.css („Mose“).
+function moseBauen(ma, platz, aktionen) {
+  const P = MOSE_DORF;
+  platz.classList.add('mose-platz');
+  const busch = el('span', 'deko dornbusch', bild(ASSETS.deko('dornbusch.webp'), ''));
+  busch.style.width = P.busch.breite + 'px';
+  busch.style.left = `calc(50% + ${P.busch.dx - P.busch.breite / 2}px)`;
+  busch.style.bottom = (-P.busch.unten) + 'px';
+  dekoLeben(busch, P.busch.anim);
+  const manna = el('button', 'manna', bild(ASSETS.deko('manna.webp'), ''));
+  manna.style.setProperty('--manna-breite', P.manna.breite + 'px');
+  manna.style.left = `calc(50% + ${P.manna.dx}px)`;
+  manna.style.bottom = (-P.manna.unten) + 'px';
+  manna.setAttribute('aria-label', T.mannaEinsammeln(ma.name));
+  manna.hidden = true;
+  manna.addEventListener('click', () => aktionen.mannaEinsammeln(manna));
+  platz.prepend(busch);
+  platz.append(manna);
+  return { manna, platz, bereit: null };
+}
+
+function moseZeigen(b, zustand, jetzt) {
+  const bereit = mannaBereit(zustand, jetzt);
+  if (b.mose.bereit === bereit) return;
+  b.mose.bereit = bereit;
+  b.mose.manna.hidden = !bereit;
+}
+
+// Sprechblase über Mose nach dem Einsammeln (Vers wörtlich, mehrzeilig, MOSE_DORF.blase.sichtbarMs lang)
+export function moseBlase(ansichten) {
+  const b = (ansichten.bereich || []).find((x) => x.mose);
+  if (!b || b.platz.hidden) return;
+  b.platz.querySelector('.mose-blase')?.remove();
+  const e = el('span', 'mose-blase');
+  setzen(e, T.moseBlase);
+  e.style.width = MOSE_DORF.blase.breite + 'px';
+  e.style.setProperty('--blase-ms', MOSE_DORF.blase.sichtbarMs + 'ms');
+  b.platz.appendChild(e);
+  b.platz.classList.add('vorn');
+  imBildschirm(e);
+  setTimeout(() => { e.remove(); b.platz.classList.remove('vorn'); }, MOSE_DORF.blase.sichtbarMs);
+}
+
+// Ruth im Dorfrand (ab 0.32.0, Wunsch Lukas): über ihr ein Schild mit dem Vorrat (antippbar wie die Figur),
+// während der Abklingzeit eine Uhr mit Ring wie bei Eva. Phase als data-phase (Aussehen in elemente.css, „Ruth“).
+function ruthBauen(ma, platz, figur, aktionen) {
+  platz.classList.add('ruth-platz');
+  const schild = el('button', 'zs-blase zs-spenden ruth-vorrat', `<span class="zs-symbol">${SYMBOLE.spenden}</span><span class="zs-zahl"></span>`);
+  schild.hidden = true;
+  schild.addEventListener('click', () => aktionen.ruthAntippen(ma, figur));
+  const uhr = el('span', 'eva-uhr ruth-uhr', `<svg class="eva-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="eva-ring-hg" cx="10" cy="10" r="7.5"/><circle class="eva-ring-vg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span class="eva-zeit"></span>`);
+  platz.append(schild, uhr);
+  return { schild, zahl: schild.querySelector('.zs-zahl'), zeit: uhr.querySelector('.eva-zeit'), phase: null, vorrat: null };
+}
+
+function ruthZeigen(b, zustand, jetzt) {
+  const r = b.ruth;
+  const st = ruthStatus(zustand, jetzt);
+  if (r.phase !== st.phase) { r.phase = st.phase; b.platz.dataset.phase = st.phase; }
+  const voll = st.phase === 'sammelt' && st.vorrat > 0;
+  r.schild.hidden = !voll;
+  if (voll && r.vorrat !== st.vorrat) {
+    r.vorrat = st.vorrat;
+    const betrag = zahl(st.vorrat);
+    setzen(r.zahl, T.ruthVorrat(betrag));
+    r.schild.setAttribute('aria-label', T.ruthAbholen(b.ma.name, betrag));
+    b.figur.setAttribute('aria-label', T.ruthAbholen(b.ma.name, betrag));
+  } else if (st.phase === 'sammelt' && !voll) b.figur.setAttribute('aria-label', T.ruthSammelt(b.ma.name));
+  if (st.phase === 'abklingen') {
+    r.vorrat = null;
+    setzen(r.zeit, T.ruthUhr(st.rest));
+    b.platz.style.setProperty('--eva-anteil', String(Math.round(st.anteil * 1000) / 1000));
+    b.figur.setAttribute('aria-label', T.ruthAbklingen(b.ma.name, st.rest));
+  }
+}
+
 // Eva auf dem Marktplatz (ab 0.21.0): Phase als data-phase (Aussehen in elemente.css), Restzeit und Ring-Anteil
 function evaZeigen(b, zustand, jetzt) {
   const st = evaStatus(zustand, jetzt);
@@ -568,6 +663,8 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     }
     if (b.eva) evaZeigen(b, zustand, jetztMs);
     if (b.paulus) paulusZeigen(b, zustand, jetztMs); // ab 0.32.0
+    if (b.ruth) ruthZeigen(b, zustand, jetztMs); // ab 0.32.0
+    if (b.mose) moseZeigen(b, zustand, jetztMs); // ab 0.32.0
     if (b.ma.alleOhne) {
       // Stephanus (ab 0.21.0): leicht ausgegraut, solange seine Bedingung nicht erfüllt ist
       const aktiv = alleOhneAktiv(zustand, b.ma);
@@ -726,6 +823,16 @@ export function karrenAbfahren(karren) {
   k.style.top = (r.bottom - r.height * 0.22) + 'px'; // dieselbe Stelle wie translate(-50%, -78%) am Wegpunkt
   document.body.appendChild(k);
   setTimeout(() => k.remove(), ANIMATION.karrenWegMs);
+}
+
+// Fliegende Zahl über einer Figur (ab 0.32.0, Ruth): von = angetippte Figur, die Zahl steigt über ihrem Platz auf
+export function flugBei(von, text, klasse = '') {
+  const ort = von?.parentElement;
+  if (!ort) return;
+  const f = el('div', 'flug ' + klasse);
+  f.textContent = text;
+  ort.appendChild(f);
+  setTimeout(() => f.remove(), ANIMATION.flugMs);
 }
 
 export function fliegen(ansichten, id, text, klasse = '') {

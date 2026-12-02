@@ -22,6 +22,7 @@ export const NUTZUNG_QUELLEN = {
   karrenEinsammeln: 'karren', questTruheOeffnen: 'quests', passAbholen: 'pass', erfolgEinsammeln: 'erfolge',
   karteAufsteigen: 'kartenlevel', mitarbeiterAufsteigen: 'kartenlevel', belohnungAbholen: 'event',
   kartenshopKaufen: 'kartenshop', kartenShopKaufen: 'kartenshop', // Karten-Shop (0.25.0, parallel gebaut)
+  mannaEinsammeln: 'mose', // Mose: Manna (ab 0.32.0)
   ruthAntippen: 'ruth', // ab 0.32.0: Ruth zahlt ihren Vorrat aus
   tradeAnnehmen: 'trades', tradeAblehnen: 'trades', // Trades (ab 0.32.0)
   paulusAbholen: 'paulus', paulusLosschicken: 'paulus', // Paulus-Missionsreise (ab 0.32.0)

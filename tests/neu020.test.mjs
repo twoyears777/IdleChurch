@@ -27,7 +27,7 @@ const seltenheit = (k) => (k.art === 'ministry' ? MINISTRIES.find((m) => m.id ==
 const naehe = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
 
 test('Ultra Selten: neue Stufe über Sehr Selten, mit Text, Elia als erste Karte, sortiert ganz oben', () => {
-  assert.deepEqual(REGELN.seltenheiten, ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten']);
+  assert.deepEqual(REGELN.seltenheiten.slice(0, 4), ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten']); // ab 0.32.0 folgt „episch“
   assert.equal(TEXTE.seltenheit.ultraSelten, 'Ultra Selten');
   assert.equal(charakterFuer('elia').seltenheit, 'ultraSelten');
   const sortiert = kartenSortieren([
@@ -101,7 +101,7 @@ test('Neue Charaktere: Seltenheit, Platz, Kartennummern 016–020', () => {
     assert.equal(ALLE_CHARAKTERE.indexOf(c) + 1, 16 + i, id);
     assert.ok(TEXTE.charakter && c.name, id);
   });
-  assert.equal(ALLE_CHARAKTERE.length, 25); // ab 0.21.0 mit Eva und Stephanus (021–022), ab 0.24.0 Josef/Hirte/Gabriel (023–025)
+  assert.ok(ALLE_CHARAKTERE.length >= 25); // ab 0.32.0 kommen weitere dazu; ab 0.21.0 mit Eva und Stephanus (021–022), ab 0.24.0 Josef/Hirte/Gabriel (023–025)
   // nur sichtbar, wenn ihr Ministry im Durchlauf ist (Ester steht immer im Charakter-Bereich)
   assert.equal(charakterAufFeld(charakterFuer('elia'), ['pfadfinder']), true);
   assert.equal(charakterAufFeld(charakterFuer('elia'), ['bibel']), false);

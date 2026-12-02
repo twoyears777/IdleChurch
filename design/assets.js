@@ -86,7 +86,7 @@ export const ASSETS = eventUmleiten({
   // Zipfel unten Mitte, Inhalt kommt per HTML darüber). Solange das Bild aus Canva fehlt: null → das Fenster nutzt die
   // Menü-Optik (helles Feld mit dunkler Kontur), es wird nichts angefragt (kein 404).
   // Sobald assets/ui/trade-blase.webp da ist: hier 'assets/ui/trade-blase.webp' eintragen und npm run dateien.
-  tradeBlase: null,
+  tradeBlase: 'assets/ui/trade-blase.webp',
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,
