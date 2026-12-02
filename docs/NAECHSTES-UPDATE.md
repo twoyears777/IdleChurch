@@ -1,6 +1,6 @@
 # Idle Church – Nächstes Update: 0.36.0
 
-Live: 0.35.0 (03.12.2026, 00:03, `main` c65a754, version.json `0.35.0-1`; Ministries selbst wählen, Prüfungen und Gaben, Josua würfelt Prüfungen, Pfarrer 5 statt 10 Segen – Release-Plan `1pFI7x1_fjeixPGlvP0Wy50mflMcpeHRIqLExsfGPnZQ`), davor 0.34.0 (02.12.2026, 12:46, `main` efcf3bb, `0.34.0-2`; Release-Plan `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`). 0.36.0 von `main` aus bauen, Zweig `v0.36.0`, version.json dann `0.36.0-1`.
+Live: 0.35.1 (03.12.2026, 00:22, `main` 621da88, version.json `0.35.1-1`; Ministry-Level verbessern nur noch die Gabe), davor 0.35.0 (03.12.2026, 00:03, `main` c65a754, `0.35.0-1`; Ministries selbst wählen, Prüfungen und Gaben, Josua würfelt Prüfungen, Pfarrer 5 statt 10 Segen – Release-Plan `1pFI7x1_fjeixPGlvP0Wy50mflMcpeHRIqLExsfGPnZQ`), davor 0.34.0 (02.12.2026, 12:46, `main` efcf3bb, `0.34.0-2`; Release-Plan `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`). 0.36.0 von `main` aus bauen, Zweig `v0.36.0`, version.json dann `0.36.0-1`.
 Release-Plan-Doc „Idle Church – Release-Plan 0.36.0“: `1BpLSfayRf_7d_sqpPhVoMtsgQEzCfQrGmcZNE1jifB4`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
@@ -13,7 +13,7 @@ Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, W
 - **Designupdate Teil 2** (Lukas, 01.12.2026; braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente, Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage.
 - **Prestige-Tempo nachprüfen** (Balancing-Chat): ab ca. 09.12.2026 mit „Werte live checken“ + `npm run sim:prestige`, jetzt mit Prüfungen/Gaben aus 0.35.0.
 
-## Aus 0.35.1 (Hotfix-Version, Wunsch Lukas 03.12.2026) offen / auf dem Gerät prüfen
+## Aus 0.35.1 (live 03.12.2026 00:22, Wunsch Lukas) offen / auf dem Gerät prüfen
 - **Ministry-Level nur noch Gabe**: Karten-Level geben keine Spenden-/Tempo-Boni mehr, sie verbessern nur die Gabe (Sprung bei Lv. 10/20/30, offen nach oben für spätere höhere Level, `REGELN.ministryMaxLevel`). Zähl-Gaben mit Rest-Chance. Laufende Spielstände rechnen ihre Platzkosten einmal neu. Sim: 40 Prestiges viel 42 → 42 Tage, wenig 110 → 103. 3 Zeilen in `docs/BALANCING-PRUEFEN.md` (offen).
 - Offen / Vorschlag Claude: Update-Meldung 0.35.1 enthält die Punkte von 0.35.0 mit (die meisten springen von 0.34.0); Pfarrer-Gabe bleibt in ganzen Segen (gerundet); Versionsverlauf 0.33.0/0.34.0 nachgetragen.
 
