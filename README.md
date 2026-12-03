@@ -34,6 +34,7 @@ Dann `http://localhost:8000/` öffnen (am besten im Handy-Format, 390 px breit).
 - `npm run balancing` – liest alle Spielwerte aus `js/inhalte/` (`export`) und ändert sie gezielt (`apply`), fürs Balancing-Sheet.
 - `npm run dateien` – schreibt `dateien.json` (Dateiliste für den Offline-Speicher) neu; nach neuen oder umbenannten Dateien nötig, ein Test prüft es.
 - `npm run geraete` – Geräte-Check in mehreren Handy-Größen (Schrift, Überlauf, untere Leiste).
+- `npm run smoke` – Smoke-Test im Browser: ca. 30 s Spielzeit, keine Konsolenfehler, Kauf-Knopf klickbar (braucht Playwright; nicht in `npm test`).
 - Ohne npm-Skript: `node werkzeuge/event-simulation.mjs` (Balancing des Event-Laufs).
 
 ## Werkzeug-Voraussetzungen
