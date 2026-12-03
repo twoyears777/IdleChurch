@@ -12,7 +12,7 @@ import { karteDerStufe } from '../js/logik/karten.js';
 import { questSichern, questTruheOeffnen } from '../js/logik/quests.js';
 import { belohnungGeben } from '../js/logik/eventlauf.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES, MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id)), dauerhaft: neuDauerhaft(MINISTRIES) };

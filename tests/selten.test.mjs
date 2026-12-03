@@ -14,7 +14,7 @@ import { sammelbareKarten, zufallsKarten, truhenKarten, kartenStand, selteneKart
 import { truheFuer, truheKaufen, korbAbholen } from '../js/logik/truhen.js';
 import * as TRUHEN_MODUL from '../js/inhalte/truhen.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 const prestigeBereit = (z) => { z.lauf.ministries[z.lauf.plaetze[z.lauf.plaetze.length - 1]].stufe = REGELN.prestigeAbStufe; }; // ab 0.11.0
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);

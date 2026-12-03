@@ -11,7 +11,7 @@ import { gewoehnlicheKarten, kartenGeben, nochZiehbareKarten, selteneKarte } fro
 import { ZEIT_KARTEN_CHARAKTERE, zeitSegenPruefen, zeitSegenRest, zeitSpendenAbholen, zeitSpendenBetrag } from '../js/logik/zeitsegen.js';
 import { alleFaktor, alleOhneAktiv, bauen, ertrag, ministryBonusFaktor, nachholen, prestige, sammlungFaktor, sammlungProzent, spendenProSekunde, stufenKaufen, verschiedeneKarten, zeitVergeht } from '../js/logik/spiel.js';
 import { mitarbeiterBoni } from '../js/logik/formeln.js';
-import { aktiveMinistries, anzahlPlaetze, aufPlatz, verfuegbareMinistries } from '../js/logik/plaetze.js';
+import { aktiveMinistries, aufPlatz } from '../js/logik/plaetze.js';
 import { erfolgWert } from '../js/logik/erfolge.js';
 import { evaFaktor, evaStarten, evaStatus, evaWerte } from '../js/logik/eva.js';
 import { MARKTPLATZ } from '../design/marktplatz.js';
@@ -24,7 +24,7 @@ import { PAULUS, paulusAbholen, paulusBauFaktor, paulusLosschicken, paulusStatus
 import { ruthAbholen, ruthSammeln, ruthStatus, ruthWerte } from '../js/logik/ruth.js';
 import { josuaNaechsteStufe, josuaStufeAuf, josuaWerte } from '../js/logik/josua.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu018.test.mjs =====
 {

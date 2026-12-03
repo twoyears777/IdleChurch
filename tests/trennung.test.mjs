@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const WURZEL = new URL('..', import.meta.url).pathname;
 
@@ -101,7 +101,8 @@ test('Design rechnet nicht: keine Spiellogik im Design-Ordner', () => {
 
 test('Ansicht und Start: keine festen Symbole (gehören nach design/aussehen.js → SYMBOLE)', () => {
   // erlaubt: Buchstaben mit Umlauten und Satzzeichen wie „“ – … ·
-  const symbol = /[^\x00-\x7FäöüÄÖÜß„“–…·×]/u;
+  // eslint-disable-next-line no-control-regex
+  const symbol = /[^\u0000-\x7FäöüÄÖÜß„“–…·×]/u;
   for (const d of [...dateien('js/ansicht', '.js'), 'js/main.js', 'js/event.js', 'js/start.js']) {
     ohneKommentare(lies(d)).split('\n').forEach((zeile, i) => {
       assert.ok(!symbol.test(zeile), `${d}:${i + 1} enthält ein festes Symbol: ${zeile.trim()}`);

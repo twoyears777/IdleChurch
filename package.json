@@ -7,6 +7,12 @@
     "dateien": "node werkzeuge/dateiliste.mjs",
     "geraete": "node werkzeuge/geraete-check.mjs",
     "sim:prestige": "node werkzeuge/prestige-simulation.mjs",
-    "balancing": "node werkzeuge/balancing.mjs"
+    "balancing": "node werkzeuge/balancing.mjs",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0"
   }
 }

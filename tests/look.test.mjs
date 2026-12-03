@@ -8,7 +8,7 @@ import { ministryFortschritt, hoechstesLevel } from '../js/logik/karten.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { ASSETS } from '../design/assets.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES, MINISTRIES.slice(0, 3).map((m) => m.id)), dauerhaft: neuDauerhaft(MINISTRIES) };

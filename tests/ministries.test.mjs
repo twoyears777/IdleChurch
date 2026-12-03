@@ -12,7 +12,7 @@ import { bauen, dauer, nachholen, prestige, zeitVergeht } from '../js/logik/spie
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { tempoFaktor, tempoStarten, tempoStatus } from '../js/logik/tempo.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu016.test.mjs =====
 {

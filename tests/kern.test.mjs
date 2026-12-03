@@ -536,7 +536,7 @@ test('Prestige-Zähler und Plätze werden gespeichert', () => {
 import { ERFOLGE } from '../js/inhalte/erfolge.js';
 import { erreichteStufen, belohnung, erfolgStand, erfolgEinsammeln, etwasEinsammelbar, ALLE_ERFOLGE, erfolgStufen } from '../js/logik/erfolge.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const erfolg = (id) => ALLE_ERFOLGE.find((e) => e.id === id);
 

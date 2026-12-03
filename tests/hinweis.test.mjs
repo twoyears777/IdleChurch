@@ -14,7 +14,7 @@ import { MOSE, mannaEinsammeln } from '../js/logik/mose.js';
 import { HINWEIS_PFEIL } from '../design/aussehen.js';
 import { ASSETS } from '../design/assets.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const neu = () => {
   const z = { lauf: neuerLauf(MINISTRIES, MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id)), dauerhaft: neuDauerhaft(MINISTRIES) };

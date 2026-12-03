@@ -1,0 +1,31 @@
+// ESLint (flat config). Kein Build-Schritt: nur `npm run lint`.
+// Spielcode (js/, design/, sw.js): Funde sind erst einmal Warnungen, damit die CI grün bleibt.
+// Tests und Werkzeuge: Funde sind Fehler.
+import js from '@eslint/js';
+import globals from 'globals';
+
+const spielcode = ['js/**/*.js', 'design/**/*.js', 'sw.js'];
+const unusedVars = (stufe) => [stufe, { args: 'after-used', caughtErrors: 'none' }];
+
+export default [
+  { ignores: ['node_modules/**', 'assets/**', 'icons/**'] },
+  js.configs.recommended,
+  {
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    rules: { 'no-unused-vars': unusedVars('error') },
+  },
+  { files: ['js/**/*.js', 'design/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
+  { files: ['sw.js'], languageOptions: { globals: { ...globals.serviceworker } } },
+  {
+    files: ['tests/**/*.mjs', 'werkzeuge/**/*.mjs', 'eslint.config.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  // Spielcode: vorerst nur warnen
+  {
+    files: spielcode,
+    rules: {
+      ...Object.fromEntries(Object.keys(js.configs.recommended.rules).map((r) => [r, 'warn'])),
+      'no-unused-vars': unusedVars('warn'),
+    },
+  },
+];

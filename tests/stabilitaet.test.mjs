@@ -12,7 +12,7 @@ import {
 } from '../js/logik/spiel.js';
 import { erfolgEinsammeln, ALLE_ERFOLGE, erfolgStand } from '../js/logik/erfolge.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const speicherAttrappe = () => {
   const m = new Map();

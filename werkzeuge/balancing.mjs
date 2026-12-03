@@ -17,7 +17,7 @@
 //       Warnungen (kein Abbruch): Vorzeichenwechsel, 0, Änderung um mehr als Faktor 10.
 //   Zusatzoption für beide: --wurzel <ordner> (statt dieses Projekts, z. B. eine Kopie zum Testen).
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PROJEKT = fileURLToPath(new URL('..', import.meta.url));
@@ -102,7 +102,6 @@ export function parse(q) {
   const { tokens, kommentare, zeileVon, zeilenStart } = tokenisiere(q);
   let p = 0;
   const tok = () => tokens[p];
-  const klammerZu = { '(': ')', '[': ']', '{': '}' };
 
   // Überspringt einen Ausdruck bis zum Ende (Komma/Klammer zu auf gleicher Ebene) und liefert das Token-Intervall.
   function ausdruckUeberspringen() {
@@ -220,7 +219,6 @@ export function sammle(q) {
       for (const e of knoten.eintraege) if (e.knoten.art === 'str') geschwister[e.schluessel] = e.knoten.wert;
       for (const e of knoten.eintraege) gehe(e.knoten, [...segmente, { key: e.schluessel }], [...vorfahren, { zeile: e.zeile, geschwister }]);
     } else if (knoten.art === 'arr') {
-      const geschwister = {};
       knoten.elemente.forEach((e, i) => gehe(e.knoten, [...segmente, { idx: i }], [...vorfahren, { zeile: e.zeile, geschwister: {} }]));
     } else if (knoten.art === 'zahl' || knoten.art === 'bool' || knoten.art === 'ausdruck') {
       blaetter.push({ knoten, segmente, vorfahren });

@@ -5,7 +5,7 @@ import { profilAufbereiten, profilZustand, PROFIL_BESTE_KARTEN } from '../js/log
 import { hoechstesLevel } from '../js/logik/karten.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const antwort = (extra = {}) => ({ name: 'Petra', prestige: 4, platz: 2, stufen: 171, ministries: { bibel: 3, orgel: 2 }, charaktere: { hanna: 5, david: 5, mia: 1 }, ...extra });
 

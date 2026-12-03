@@ -8,7 +8,7 @@ import {
 import { neuDauerhaft, neuerLauf } from '../js/logik/speicher.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 function spiel() {
   const lauf = neuerLauf(MINISTRIES);

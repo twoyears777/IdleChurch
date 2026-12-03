@@ -10,7 +10,7 @@ import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { ASSETS, EVENT, EVENT_BILDER, eventPfad } from '../design/assets.js';
 import { aussehenFuer, mitarbeiterAussehen } from '../design/aussehen.js';
 import { saeen } from './hilfen.mjs';
-const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const WURZEL = new URL('..', import.meta.url).pathname;
 const ids = (ordner) => readdirSync(join(WURZEL, ordner))
