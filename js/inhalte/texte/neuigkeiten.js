@@ -9,6 +9,9 @@ export const TEXTE_NEUIGKEITEN = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.36.1': [ // Vorschlag Claude
+        'Profil in der Rangliste: Die besten Karten sind jetzt nach Seltenheit sortiert',
+      ],
       '0.36.0': [ // Vorschlag Claude (gesammelter Hinweis für das ganze Aufräum-Update, Wunsch Lukas)
         'Großes Aufräumen: viele kleine Fehler behoben, das Spiel läuft stabiler und spart Akku',
         'Mehr Schutz für Konto und Rangliste',

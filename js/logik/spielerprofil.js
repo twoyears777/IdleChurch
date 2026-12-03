@@ -21,13 +21,13 @@ function karten(art, liste, level) {
 }
 
 // roh = Antwort des Servers oder null → { name, prestige, platz, stufen, charaktere, ministries, beste: [{ art, id, level }] } | null
-// beste: höchstes Level zuerst; bei Gleichstand die seltenere Karte, dann Charakter vor Ministry, dann Kartennummer.
+// beste (ab 0.36.1, Wunsch Lukas): höchste Seltenheit zuerst; bei Gleichstand das höhere Level, dann Charakter vor Ministry, dann Kartennummer.
 export function profilAufbereiten(roh) {
   if (!roh || typeof roh !== 'object' || typeof roh.name !== 'string' || !roh.name.trim()) return null;
   const ministries = karten('ministry', MINISTRIES, objekt(roh.ministries));
   const charaktere = karten('charakter', ALLE_CHARAKTERE, objekt(roh.charaktere));
   const beste = [...charaktere, ...ministries]
-    .sort((a, b) => b.level - a.level || b.selten - a.selten || (a.art === b.art ? a.nr - b.nr : a.art === 'charakter' ? -1 : 1))
+    .sort((a, b) => b.selten - a.selten || b.level - a.level || (a.art === b.art ? a.nr - b.nr : a.art === 'charakter' ? -1 : 1))
     .slice(0, PROFIL_BESTE_KARTEN)
     .map(({ art, id, level }) => ({ art, id, level }));
   return {

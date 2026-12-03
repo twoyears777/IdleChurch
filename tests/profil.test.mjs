@@ -13,10 +13,11 @@ test('Ungültige Antworten ergeben kein Profil', () => {
   for (const roh of [null, undefined, 'x', 7, {}, { name: '' }, { name: 5 }]) assert.equal(profilAufbereiten(roh), null);
 });
 
-test('Beste Karten: Level zuerst, bei Gleichstand die seltenere Karte', () => {
-  const p = profilAufbereiten(antwort());
+test('Beste Karten: Seltenheit zuerst, bei Gleichstand das höhere Level (ab 0.36.1)', () => {
+  const p = profilAufbereiten(antwort({ charaktere: { hanna: 5, david: 1, mia: 1 } }));
   assert.equal(p.beste.length, PROFIL_BESTE_KARTEN);
-  assert.deepEqual(p.beste.map((k) => k.id), ['david', 'hanna', 'bibel']); // David (selten) vor Hanna (gewöhnlich), beide Level 5
+  assert.deepEqual(p.beste.map((k) => k.id), ['david', 'hanna', 'bibel']); // David (selten, Level 1) vor Hanna (gewöhnlich, Level 5), dann Bibel (Level 3)
+  assert.deepEqual(p.beste[0], { art: 'charakter', id: 'david', level: 1 });
   assert.deepEqual(p.beste[2], { art: 'ministry', id: 'bibel', level: 3 });
 });
 

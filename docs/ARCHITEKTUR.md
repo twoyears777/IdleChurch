@@ -42,7 +42,7 @@ Kern (`js/logik/spiel.js`, `formeln.js`, `plaetze.js`):
 - Erfolge: `js/logik/erfolge.js` (Stufen aus `js/inhalte/erfolge.js`, Karten-Belohnungen mit `erfolgAbholen`, Zähler `zaehler.boni/quests/eventTop10`). Hinweis-Pfeil: `js/logik/hinweise.js` (abholbare Ziele, Lage zur Mitte). Vögel: `js/logik/voegel.js` (Auswahl, Entdecken, `dauerhaft.voegel`).
 - Tempo-Knopf: `js/logik/tempo.js` (`REGELN.tempoFaktor`, `tempoDauerSek`, `tempoAbklingSek`, `dauerhaft.tempoStart`).
 - Sammlung: `js/logik/sammlung.js` (Sortieren, Auf-/Zuklappen, Filter „Verbesserbar“/„Aktuell live“ mit `FILTER`, `charakterAufFeld`).
-- Zeiten/Statistik: `js/logik/zeiten.js` (Prestige-Zeiten `dauerhaft.zeiten`), `nutzung.js` (Zähler, siehe System), `spielerprofil.js` (`profilAufbereiten`, beste 3 Karten: Level, dann Seltenheit; `profilZustand`), `profil.js` (Spitzname 2–16 Zeichen, Kennung), `konto.js` (Login-Logik).
+- Zeiten/Statistik: `js/logik/zeiten.js` (Prestige-Zeiten `dauerhaft.zeiten`), `nutzung.js` (Zähler, siehe System), `spielerprofil.js` (`profilAufbereiten`, beste 3 Karten: ab 0.36.1 Seltenheit, dann Level; `profilZustand`), `profil.js` (Spitzname 2–16 Zeichen, Kennung), `konto.js` (Login-Logik).
 
 ## [Inhalte]
 - `ministries/*.js` – eine Datei pro Ministry (Name, Karte, optional `start: false`); `ministries/index.js` mit Anleitung als Kommentar. Neues Ministry: Datei kopieren (id = Dateiname) → hinten in `index.js` eintragen → Bilder `assets/ministries/<id>/gebaeude.webp` + `hintergrund.webp` → Gabe in `GABEN` → `npm run dateien`, `npm test`, `version.json`.
