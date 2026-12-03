@@ -8,6 +8,8 @@ import { TRUHEN } from '../js/inhalte/truhen.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { passSichern, aktiverPass, passXp, passFortschritt, passAbholbar, passAbholen, passTempoFaktor, xpFuerStufe, passRest } from '../js/logik/pass.js';
 import { prestige } from '../js/logik/spiel.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const TAG = 24 * 3600 * 1000;
 const T0 = 1_800_000_000_000;

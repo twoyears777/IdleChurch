@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu026-update-meldung.test.mjs =====
 {

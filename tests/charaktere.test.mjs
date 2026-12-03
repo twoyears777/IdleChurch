@@ -23,6 +23,8 @@ import { quelleFuer } from '../js/logik/nutzung.js';
 import { PAULUS, paulusAbholen, paulusBauFaktor, paulusLosschicken, paulusStatus, paulusWerte } from '../js/logik/paulus.js';
 import { ruthAbholen, ruthSammeln, ruthStatus, ruthWerte } from '../js/logik/ruth.js';
 import { josuaNaechsteStufe, josuaStufeAuf, josuaWerte } from '../js/logik/josua.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu018.test.mjs =====
 {

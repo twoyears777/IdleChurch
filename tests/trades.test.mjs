@@ -14,6 +14,8 @@ import {
   tradePruefen, tradeVerschieben, tradeAngebot, tradeStand, tradeAnnehmen, tradeAblehnen, tradeErzeugen,
   uebrigeKarten, seitenWert, kartenwert, einkommenProSek, tradeErgaenzen, abgebbareKarten,
 } from '../js/logik/trades.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const t0 = 1_000_000_000_000;

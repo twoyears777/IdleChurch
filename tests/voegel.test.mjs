@@ -9,6 +9,8 @@ import {
   vogelWaehlen, truppGroesse, vogelPauseMs, voegelPruefen, voegelVereinigen, vogelEntdecken, entdeckteVoegel,
   istEntdeckt, vogelArt, VOGEL_ANZAHL,
 } from '../js/logik/voegel.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfink', 'star', 'elster', 'eichelhaeher', 'buntspecht', 'rauchschwalbe', 'weissstorch'];
 
@@ -32,7 +34,7 @@ test('Häufigkeit: häufige Arten oft, Weißstorch selten, nie dieselbe Art zwei
   const zaehler = {};
   let letzte = null;
   for (let i = 0; i < n; i++) {
-    const a = vogelWaehlen(Math.random, letzte);
+    const a = vogelWaehlen(zufall, letzte);
     assert.notEqual(a.id, letzte);
     letzte = a.id;
     zaehler[a.id] = (zaehler[a.id] || 0) + 1;

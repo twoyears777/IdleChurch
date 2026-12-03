@@ -19,6 +19,8 @@ import { pfarrerLosgehen, pfarrerAntippen } from '../js/logik/pfarrer.js';
 import { tempoStatus, tempoStarten } from '../js/logik/tempo.js';
 import { zeitSegenRest, zeitSegenPruefen } from '../js/logik/zeitsegen.js';
 import { josuaRest } from '../js/logik/josua.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const START_IDS = START_MINISTRIES.map((m) => m.id);
 const neu = (plaetze = START_IDS.slice(0, PLAETZE.length)) => {

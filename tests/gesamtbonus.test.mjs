@@ -7,6 +7,8 @@ import { ertrag, gesamtFaktor } from '../js/logik/spiel.js';
 import { ertragFaktor, boniBis } from '../js/logik/formeln.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { aktiveMinistries } from '../js/logik/plaetze.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const neuerZustand = () => ({ lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) });
 // Ministry so, wie es im Spiel auf seinem Platz steht (mit Grundertrag des Platzes)

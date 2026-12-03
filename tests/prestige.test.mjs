@@ -10,6 +10,8 @@ import { kostenFaktor, preis } from '../js/logik/formeln.js';
 import { aktiveMinistries, autoSchwierigkeitZiehen, ersterLaufFaktor } from '../js/logik/plaetze.js';
 import { mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { meldeName, neueZeiten, zeitAktiv, zeitenAbschliessen, zeitenPruefen, zeitenStarten } from '../js/logik/zeiten.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu019.test.mjs =====
 {

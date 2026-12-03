@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, mkdirSync, re
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { exportiere, aendere, sammle, alsTsv, dateiListe, OHNE_WERTE } from '../werkzeuge/balancing.mjs';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const WURZEL = new URL('..', import.meta.url).pathname;
 

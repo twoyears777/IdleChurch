@@ -20,6 +20,8 @@ import { EVENTS } from '../js/inhalte/events/index.js';
 import { KARTENSHOP } from '../js/inhalte/kartenshop.js';
 import { kartenshopWuerfeln } from '../js/logik/kartenshop.js';
 import { KARTEN_RAHMEN, SELTENHEIT_AUSSEHEN } from '../design/aussehen.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu015.test.mjs =====
 {
@@ -93,7 +95,7 @@ import { KARTEN_RAHMEN, SELTENHEIT_AUSSEHEN } from '../design/aussehen.js';
     assert.equal(selteneKarte(z, () => 0, 'sehrSelten').id, 'abraham');
     assert.ok(!sammelbareKarten(z).some((k) => k.id === 'abraham' || k.id === 'lazarus'));
     const eisen = TRUHEN.find((t) => t.id === 'eisen');
-    const karten = truhenKarten(z, 200, eisen.selteneChance, Math.random, eisen.sehrSelteneChance || 0);
+    const karten = truhenKarten(z, 200, eisen.selteneChance, zufall, eisen.sehrSelteneChance || 0);
     assert.ok(!karten.some((k) => k.id === 'abraham'));
   });
 
@@ -190,12 +192,12 @@ import { KARTEN_RAHMEN, SELTENHEIT_AUSSEHEN } from '../design/aussehen.js';
     for (const t of [truheFuer('eisen'), truheFuer('bronze'), KOLLEKTEN_KORB, QUEST_TRUHE]) assert.ok(!t.ultraSelteneChance, t.id || 'quest');
     const z = neu();
     const b = truheFuer('bronze');
-    const karten = truhenKarten(z, 3000, b.selteneChance, Math.random, b.sehrSelteneChance, b.ultraSelteneChance || 0);
+    const karten = truhenKarten(z, 3000, b.selteneChance, zufall, b.sehrSelteneChance, b.ultraSelteneChance || 0);
     assert.ok(!karten.some((k) => seltenheit(k) === 'ultraSelten'));
     assert.ok(karten.some((k) => k.id === 'ester'), 'Ester kommt aus der Bronzetruhe');
     // Abraham bringt nur seltene Karten, nie Ester oder Elia
     assert.equal(charakterFuer('abraham').kartenSeltenheit, 'selten');
-    const abraham = selteneKartenAusAllen(z, 500, Math.random, 'selten').map((k) => k.id);
+    const abraham = selteneKartenAusAllen(z, 500, zufall, 'selten').map((k) => k.id);
     assert.ok(!abraham.includes('ester') && !abraham.includes('elia'));
     for (const id of ['adam', 'jona', 'gideon']) assert.ok(abraham.includes(id), id);
     assert.equal(selteneKarte(z, () => 0, 'ultraSelten').id, 'elia');
@@ -500,7 +502,7 @@ import { KARTEN_RAHMEN, SELTENHEIT_AUSSEHEN } from '../design/aussehen.js';
     // Alle Ultra-Seltenen auf dem höchsten Level: Ersatz ist nie Episch
     for (const c of BESONDERE.filter((x) => x.seltenheit === 'ultraSelten')) z.dauerhaft.mitarbeiter[c.id] = { level: REGELN.mitarbeiterMaxLevel, anzahl: 0 };
     for (let n = 0; n < 50; n++) {
-      const b = kartenshopWuerfeln(z, um(10), folge(0.97, Math.random(), Math.random(), 0.97, Math.random(), Math.random(), 0.97, Math.random(), Math.random()));
+      const b = kartenshopWuerfeln(z, um(10), folge(0.97, zufall(), zufall(), 0.97, zufall(), zufall(), 0.97, zufall(), zufall()));
       assert.ok(b.felder.every((f) => !f || f.stufe !== 'episch'));
     }
   });

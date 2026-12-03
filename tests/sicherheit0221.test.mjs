@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { laden, speichern, neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { verfuegbareMinistries } from '../js/logik/plaetze.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 function attrappe() {
   const d = new Map();

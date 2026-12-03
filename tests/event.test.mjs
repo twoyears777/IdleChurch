@@ -17,6 +17,8 @@ import { questPruefen, questZaehlen } from '../js/logik/quests.js';
 import { readFileSync } from 'node:fs';
 import { EVENT_WELT, eventDekoPfade } from '../design/eventwelt.js';
 import { DEKO_GANZ } from '../design/deko.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu024-event.test.mjs =====
 {

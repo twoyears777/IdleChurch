@@ -9,6 +9,8 @@ import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logi
 import { alleFaktor } from '../js/logik/spiel.js';
 import { sammelbareKarten, kartenGeben } from '../js/logik/karten.js';
 import { ZEIT_SEGEN_CHARAKTERE, zeitSegenWert, zeitSegenPruefen, zeitSegenRest, zeitSegenBereit, zeitSegenAbholen } from '../js/logik/zeitsegen.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const neu = () => {
