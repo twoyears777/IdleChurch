@@ -27,6 +27,7 @@ import { abholbareCharaktere, hinweisLage } from '../logik/hinweise.js'; // ab 0
 import { HINWEIS_PFEIL } from '../../design/aussehen.js';
 import { zahl, setzen, betragSetzen, esc, faktor } from './format.js';
 import { tradeBauen, tradeAktualisieren, tradeAnbieter } from './trade.js'; // Trades (ab 0.32.0)
+import { el } from './dom.js';
 
 // Klasse für den Schein besonderer Figuren nach Seltenheit (Aussehen in design/elemente.css):
 // sehr selten violett (ab 0.15.0), ultra selten glühend (ab 0.20.0, Elia)
@@ -37,13 +38,6 @@ function seltenKlasse(c) {
 const RING = 2 * Math.PI * M.ringRadius;
 const TORTE = 2 * Math.PI * M.ringTorteRadius;
 const T = TEXTE.welt;
-
-function el(tag, klasse, html) {
-  const e = document.createElement(tag);
-  if (klasse) e.className = klasse;
-  if (html !== undefined) e.innerHTML = html;
-  return e;
-}
 
 function knopf(klasse, oben) {
   const b = el('button', 'kauf-knopf ' + klasse, `<span class="k-oben">${esc(oben)}</span><span class="k-unten"></span>`);

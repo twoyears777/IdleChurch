@@ -15,6 +15,7 @@ import { erfolgZaehlen } from './erfolge.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { aktiveMinistries } from './plaetze.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
+import { nichtNegativ } from './werte.js';
 
 export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
 // Stand-Version: wird sie erhöht, startet jeder ältere Event-Stand neu (Lauf, Sterne, Quests, Schlitten).
@@ -51,7 +52,7 @@ export function neuerEventStand(event, ministries, jetzt = Date.now()) {
   };
 }
 
-const zahl = (w) => (typeof w === 'number' && Number.isFinite(w) && w >= 0 ? w : 0);
+const zahl = nichtNegativ;
 
 // Kaputte oder fehlende Werte reparieren (alter/fremder Stand → neuer Stand)
 export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) {

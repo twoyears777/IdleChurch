@@ -15,6 +15,7 @@ import { voegelPruefen, voegelVereinigen } from './voegel.js'; // Vogel-Update (
 import { TRUHEN } from '../inhalte/truhen.js';
 import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
 import { EVENTS } from '../inhalte/events/index.js';
+import { nichtNegativ } from './werte.js';
 
 const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
@@ -66,9 +67,9 @@ export function neuDauerhaft(ministries) {
 }
 
 // Gültige Zahl ≥ 0. Unendlich wird zur größten Zahl (ab 0.7.0; vorher wurde daraus 0 und alles war weg).
+// wie nichtNegativ, aber +∞ bleibt so groß wie möglich (alte Stände mit Überlauf)
 function zahl(wert) {
-  if (wert === Infinity) return Number.MAX_VALUE;
-  return typeof wert === 'number' && Number.isFinite(wert) && wert >= 0 ? wert : 0;
+  return wert === Infinity ? Number.MAX_VALUE : nichtNegativ(wert);
 }
 
 // Ergänzt fehlende Ministries (z. B. neue Dateien) und repariert kaputte Werte.

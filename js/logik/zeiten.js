@@ -5,6 +5,7 @@
 
 export function neueZeiten(voll = true) { return { start: 0, aktiv: 0, voll }; }
 
+// eigene Variante: Text-Zahlen werden umgewandelt, 0 und negativ → 0 (anders als nichtNegativ in werte.js)
 const zahl = (x) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? n : 0; };
 
 // Alte Spielstände ohne Feld bleiben lesbar (speicher.js → ergaenzen)

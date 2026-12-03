@@ -2,16 +2,10 @@
 // Aussehen, Zeiten und Größen stehen in design/szenen.js, die Bewegung in design/elemente.css („Szenen“).
 import { BROT, PASSANTEN, SZENEN_BILD } from '../../design/szenen.js';
 import { TEXTE } from '../inhalte/texte.js';
+import { el } from './dom.js';
 
 const bewegungAus = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const zufall = (a, b) => a + Math.random() * (b - a);
-
-function el(tag, klasse, html) {
-  const e = document.createElement(tag);
-  if (klasse) e.className = klasse;
-  if (html) e.innerHTML = html;
-  return e;
-}
 
 // ---------- Brot-Szene „12 Körbe“ ----------
 // Startet nach dem Schließen der Offline-Meldung, wenn man lange genug weg war. Ist der Marktplatz gerade nicht zu

@@ -9,15 +9,9 @@ import { ASSETS } from '../../design/assets.js';
 import { tradeStand, uebrigeKarten } from '../logik/trades.js';
 import { kleineKarteHtml } from './karten.js';
 import { zahl, setzen, betragSetzen, esc } from './format.js';
+import { el } from './dom.js';
 
 const T = TEXTE.trades;
-
-function el(tag, klasse, html) {
-  const e = document.createElement(tag);
-  if (klasse) e.className = klasse;
-  if (html !== undefined) e.innerHTML = html;
-  return e;
-}
 
 const klemmen = (x, min, max) => Math.max(min, Math.min(max, x));
 
