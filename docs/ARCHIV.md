@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.36.0 (live 03.12.2026 19:07) offen / auf dem Gerät prüfen
+- **Aufräum-Analyse** (Lukas, 03.12.2026, alles angekreuzt; Claude Doc „Idle Church – Aufräum- & Qualitätsanalyse“): Auf Wunsch Lukas alles (B + C + D + S3/S4/S5/S9) in **einem** Update 0.36.0 mit **einem** gesammelten Neuigkeiten-Eintrag. Server-SQL `werkzeuge/sql/supabase-0.36.0-sicherheit.sql` (trocken getestet) erst beim Release einspielen, danach Schema-Export (T8). Danach: Tag-Skript `werkzeuge/tags-setzen.sh` (Lukas lokal), Zweige v0.18.1/v0.35.0 löschen (Lukas), S8 eigenes Supabase-Projekt nach Kosten-Rückfrage. Keine neuen Funktionen.
+- Gebaut: alle Pakete der Aufräum-Analyse in einem Update (B5–B14, C1–C7, D1–D8, T1–T8 außer Schema-Export nach Release, L1–L3, S3/S4/S5/S9). Review (Opus) mit 5 Fixes; bewusst offen: Zeit in der Zukunft friert bis dahin ein, Android-Zurück nach Neuladen, Icon nicht weiter verkleinert. Auf dem iPhone prüfen: Zurück-Wischgeste schließt Fenster, Hinweis „Spiel ist woanders offen“, Gras/Leiste/Schnee nach der CSS-Aufteilung sichtbar.
+
 ## Aus 0.35.1 (live 03.12.2026 00:22, Wunsch Lukas) offen / auf dem Gerät prüfen
 - **Ministry-Level nur noch Gabe**: Karten-Level geben keine Spenden-/Tempo-Boni mehr, sie verbessern nur die Gabe (Sprung bei Lv. 10/20/30, offen nach oben für spätere höhere Level, `REGELN.ministryMaxLevel`). Zähl-Gaben mit Rest-Chance. Laufende Spielstände rechnen ihre Platzkosten einmal neu. Sim: 40 Prestiges viel 42 → 42 Tage, wenig 110 → 103. 3 Zeilen in `docs/BALANCING-PRUEFEN.md` (offen).
 - Offen / Vorschlag Claude: Update-Meldung 0.35.1 enthält die Punkte von 0.35.0 mit (die meisten springen von 0.34.0); Pfarrer-Gabe bleibt in ganzen Segen (gerundet); Versionsverlauf 0.33.0/0.34.0 nachgetragen.

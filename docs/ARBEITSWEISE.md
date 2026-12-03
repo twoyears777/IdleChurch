@@ -23,13 +23,14 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 ### Server und Canva
 | Was | Name | ID | Hinweis |
 |---|---|---|---|
-| Supabase-Projekt | „manna“ | `atdfiktajxmhjqrhwgbb` | Tabelle `idlechurch_rangliste` (RLS, nur RPC `idlechurch_eintragen`, `idlechurch_rangliste_lesen`) |
+| Supabase-Projekt | „manna“ (geteilt mit einer anderen App) | `atdfiktajxmhjqrhwgbb` | Tabellen `idlechurch_*` (RLS, nur über RPCs); SQL-Stände in `werkzeuge/sql/`, Admin-Befehle `werkzeuge/sql/admin.sql`; alte Tabelle `idlechurch_rangliste` (bis 0.20.0) ohne Funktionen, Entscheidung Lukas |
 | Canva-Design | „Idle Church – Export 2 (ab 0.33.0)“ | `DAHckpSpCPI` | aktuelles Export-Design (Ablauf unter „Canva-Assets“) |
 | Canva-Design | „Idle Church – Ministry-Gebäude (Export)“ (bis 0.32.0) | `DAHcOurUO84` | 102 Seiten, nicht mehr bearbeitbar |
 
 ### Release-Pläne (Google Docs im Ordner „Release-Pläne“)
 | Version | Doc-ID |
 |---|---|
+| 0.37.0 | `1D-nIJSZ-ErEB_e5IwS4ddnlVFCn0AGmGkUg5bY1__Xs` |
 | 0.36.0 | `1BpLSfayRf_7d_sqpPhVoMtsgQEzCfQrGmcZNE1jifB4` |
 | 0.35.2 | `1to8e1VaXEMExXZjvt0JAutKCPW0OfLB9KCJGogU3l68` |
 | 0.35.0 | `1pFI7x1_fjeixPGlvP0Wy50mflMcpeHRIqLExsfGPnZQ` |
