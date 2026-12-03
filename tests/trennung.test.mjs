@@ -111,15 +111,15 @@ test('Keine Texte im CSS', () => {
   }
 });
 
-test('Farben in design/css/ nur über Variablen aus thema.css', () => {
+test('Farben in design/elemente-*.css nur über Variablen aus thema.css', () => {
   const s = ohneKommentare(elementeCss());
-  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(s), 'design/css/*.css enthält feste Farbcodes');
+  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(s), 'design/elemente-*.css enthält feste Farbcodes');
 });
 
-test('design/css/: alle Dateien in index.html verlinkt, in Namensreihenfolge (Kaskade)', () => {
+test('design/elemente-*.css: alle Dateien in index.html verlinkt, in Namensreihenfolge (Kaskade)', () => {
   const html = lies('index.html');
-  const verlinkt = [...html.matchAll(/href="(design\/css\/[^"]+\.css)"/g)].map((m) => m[1]);
-  const vorhanden = dateien('design/css', '.css').map((d) => d.replaceAll('\\', '/')).sort();
+  const verlinkt = [...html.matchAll(/href="(design\/elemente-[^"]+\.css)"/g)].map((m) => m[1]);
+  const vorhanden = dateien('design', '.css').map((d) => d.replaceAll('\\', '/')).filter((d) => /^design\/elemente-/.test(d)).sort();
   assert.deepEqual(verlinkt, vorhanden);
 });
 

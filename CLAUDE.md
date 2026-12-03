@@ -37,7 +37,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 12. **Economy & Balancing hat einen eigenen Chat.** Zahlen (Kosten, Erträge, Multiplikatoren, Formeln, Drop-Raten, Timer, Belohnungen – v. a. `js/inhalte/*` außer `texte.js`, `js/logik/formeln.js`) dürfen andere Chats im Rahmen eines Updates ändern, müssen **jede** solche Änderung aber in `docs/BALANCING-PRUEFEN.md` eintragen (Status „offen“). Der Balancing-Chat prüft und hakt ab.
 
 ## Nutzung sparen (wichtig)
-- Diese Datei bleibt kurz. Docs nur bei Bedarf und nur den nötigen Abschnitt lesen (Grep statt ganze Datei; v. a. `design/css/*.css` (ehemals `elemente.css`, nach Abschnitt suchen), `js/ansicht/karten.js`, `js/inhalte/texte.js` sind groß).
+- Diese Datei bleibt kurz. Docs nur bei Bedarf und nur den nötigen Abschnitt lesen (Grep statt ganze Datei; v. a. `design/elemente-*.css` (ehemals `elemente.css`, nach Abschnitt suchen), `js/ansicht/karten.js`, `js/inhalte/texte.js` sind groß).
 - Google Docs/Sheets: pro Sitzung höchstens einmal komplett lesen, Änderungen gesammelt in einem Schritt schreiben, kein erneutes Einlesen zur Kontrolle.
 - Tests knapp ausführen: `npm test 2>&1 | tail -15` (nur bei Fehlern mehr anzeigen).
 - Browser-Screenshots (Playwright, 390 px + 440 px) nur bei sichtbaren Änderungen; Logik reicht mit Tests.

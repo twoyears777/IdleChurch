@@ -23,11 +23,11 @@ export function saeen(saat = 20260101) {
   return zufall;
 }
 
-// Gesamtes Stylesheet der Elemente (ab 0.36.0 in design/css/ geteilt): die Dateien in der Reihenfolge der <link>-Einträge
+// Gesamtes Stylesheet der Elemente (ab 0.36.0 geteilt in design/elemente-NN-*.css): die Dateien in der Reihenfolge der <link>-Einträge
 // in index.html, aneinandergehängt – wie vorher die eine design/elemente.css.
 export function elementeCss() {
   const wurzel = new URL('..', import.meta.url);
   const html = readFileSync(new URL('index.html', wurzel), 'utf8');
-  const pfade = [...html.matchAll(/href="(design\/css\/[^"]+\.css)"/g)].map((m) => m[1]);
+  const pfade = [...html.matchAll(/href="(design\/elemente-[^"]+\.css)"/g)].map((m) => m[1]);
   return pfade.map((p) => readFileSync(new URL(p, wurzel), 'utf8')).join('');
 }

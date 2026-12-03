@@ -1,6 +1,6 @@
 // ANSICHT: Spielwelt, Sichtbarkeit (ab 0.36.0, L1 CSS-Animationen sparsamer, Vorschlag Claude).
 // Teile der Welt, die gerade nicht im sichtbaren Bereich der Welt liegen, bekommen die Klasse .aus-sicht;
-// design/css/15-animationen.css hält darin alle CSS-Endlos-Animationen an (animation-play-state: paused).
+// design/elemente-15-animationen.css hält darin alle CSS-Endlos-Animationen an (animation-play-state: paused).
 // Web-Animations (die Vögel) und die Passanten-Ebenen sind davon nicht betroffen (nicht beobachtet).
 import { ANIMATION } from '../../../design/aussehen.js';
 

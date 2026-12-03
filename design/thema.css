@@ -186,16 +186,17 @@
 
   /* Spielwelt-Grundtextur (ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12): nahtlose Wiesen-Kachel aus Canva, wird wiederholt statt gestreckt.
      Fehlt die Datei, bleibt die Fläche einfarbig --gras. Kachelgröße = wie groß eine Kachel auf dem Bildschirm ist. */
-  /* Achtung (ab 0.36.0): url() in Variablen gilt relativ zu der Datei, die sie benutzt (design/css/*.css) – daher ../../assets/ */
-  --wiese-bild: url("../../assets/welt/wiese.webp");
-  --leiste-kante: url("../../assets/ui/leiste-kante.webp"); /* ab 0.33.0: Zierleiste (Canva) am Übergang Spielwelt → untere Leiste */
+  /* Achtung (ab 0.36.0): Browser lösen url() in Variablen unterschiedlich auf (relativ zu thema.css oder zur nutzenden Datei) –
+     darum liegen alle Stylesheets direkt in design/ (gleiche Tiefe), dann stimmt ../assets/ überall. */
+  --wiese-bild: url("../assets/welt/wiese.webp");
+  --leiste-kante: url("../assets/ui/leiste-kante.webp"); /* ab 0.33.0: Zierleiste (Canva) am Übergang Spielwelt → untere Leiste */
   --leiste-kante-hoehe: 13px;
   --kopf-rand: 6px;             /* ab 0.34.0: Abstand der Kopf-Felder oben und zur Zierleiste darunter */
   --spenden-gross: 31px;        /* ab 0.34.0 (Wunsch Lukas): Spenden-Betrag oben, füllt die Feldhöhe …; 0.34.0-2: 34 → 31 px (Lukas: ein ganz bisschen kleiner) */
   --spenden-klein: 18px;        /* … wird bei schmalem Feld kleiner; unter dieser Größe steht „+x/s“ darunter statt daneben */
   --spenden-untereinander: 20px;
   --spenden-symbol: 24px;
-  --sprechblase-bild: url("../../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
+  --sprechblase-bild: url("../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
   --wiese-kachel: 256px;
   --wiese-farbe: #5d9b56; /* Grundfarbe der Wiesen-Kachel (ab 0.9.0-12), sichtbar, solange die Kachel lädt */
   /* Event-Lauf Weihnachten (ab 0.24.0) */
@@ -207,7 +208,7 @@
   --event-gruen: #3f7d4e;
   --event-tuer: #b8473f;
   --event-tuer-offen: #f5ead6;
-  --event-schneehaube: url("../../assets/ui/schneehaube.webp");
+  --event-schneehaube: url("../assets/ui/schneehaube.webp");
 
   /* Größen */
   --kopf-hoehe: 66px;
