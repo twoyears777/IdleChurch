@@ -1,0 +1,124 @@
+// INHALT: Texte – Update-Meldung und Neuigkeiten (bei jedem Update oben eine Version ergänzen).
+// Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
+
+export const TEXTE_NEUIGKEITEN = {
+  // Meldung nach einem automatischen Update (ab 0.19.3, Wunsch Lukas)
+  update: {
+    titel: 'Update installiert!',
+    text: (version) => `Neu: Version ${version.replace(/-\d+$/, '')}`, // „0.19.3-1“ → „0.19.3“
+    knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
+    // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
+    neuigkeiten: {
+      '0.35.2': [ // Vorschlag Claude (Hotfix aus der Aufräum-Analyse)
+        'Updates kommen jetzt zuverlässiger an',
+        'Dein Adventskalender bleibt erhalten, auch wenn die Uhr am Handy falsch steht',
+        'Die Belohnung der Event-Rangliste kannst du bis 31.12. abholen',
+      ],
+      '0.35.1': [ // Vorschlag Claude; enthält 0.35.0 mit (war nachts nur kurz live, die meisten springen von 0.34.0 hierher)
+        'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
+        'Jedes Ministry hat eine eigene Gabe – ein Level-Up verbessert jetzt die Gabe statt Spenden und Tempo (Extra-Sprung bei Level 10, 20, 30)',
+        'Ab dem 3. Neuanfang gibt es Prüfungen wie „Spenden halbiert“ – wähle die passenden Ministries dagegen',
+        'Josua würfelt jetzt Prüfungen neu',
+        'Der Pfarrer gibt 5 statt 10 Segen',
+      ],
+      '0.35.0': [ // Vorschlag Claude
+        'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
+        'Jedes Ministry hat jetzt eine eigene Gabe, z. B. mehr Spenden oder günstigeres Bauen',
+        'Ab dem 3. Neuanfang gibt es Prüfungen wie „Spenden halbiert“ – wähle die passenden Ministries dagegen',
+        'Josua würfelt jetzt Prüfungen neu',
+        'Der Pfarrer gibt 5 statt 10 Segen',
+      ],
+      '0.34.0': [ // Vorschlag Claude
+        'Rangliste: Tipp einen Spieler an und sieh dir sein Profil mit den besten Karten an',
+        'Deine Spenden stehen oben jetzt viel größer, die Spenden pro Sekunde direkt daneben',
+      ],
+      '0.33.0': [ // Vorschlag Claude
+        'Vogel-Update: 12 Vogelarten zum Antippen und Entdecken',
+        'Erfolge: viel mehr Stufen, neue Erfolge und Karten als Belohnung',
+        'Karten-Shop neu würfeln und ein Pfeil zu allem, was du abholen kannst',
+      ],
+      '0.32.0': [ // Vorschlag Claude
+        'Neue Seltenheit Episch: Mose und Paulus als Full-Art-Karten',
+        'Neue Charaktere: Salomo, Ruth und Josua',
+        'Trades: Der Opa auf der Bank und das Kind mit dem Drachen tauschen mit dir',
+      ],
+      '0.31.0': [ // Vorschlag Claude
+        'Passanten stauen sich vor dem Bibel-Karren',
+        'Bessere Darstellung auf Android-Handys',
+      ],
+      '0.30.1': [ // Hotfix: wie 0.30.0 (ohne Feldwege), damit auch Spieler, die 0.30.0 übersprungen haben, die Punkte sehen
+        'Ganz oben wartet jetzt ein kleines Dorf mit Teich, Pavillon und Picknickplatz',
+        'Zäune und Hecken in der Landschaft',
+      ],
+      '0.30.0': [ // Vorschlag Claude
+        'Ganz oben wartet jetzt ein kleines Dorf mit Teich, Pavillon und Picknickplatz',
+        'Zäune und Hecken in der Landschaft',
+      ],
+      '0.29.0': [ // Vorschlag Claude
+        'Passanten laufen jetzt die ganze Straße entlang',
+        'Fünf neue Passanten aus der Gemeinde',
+        'Der Pfarrer kommt alle 5 Minuten vorbei – antippen bringt 10 Segen',
+      ],
+      '0.28.0': [ // Vorschlag Claude
+        'Zwischen den Ministries ist jetzt mehr los',
+        'Neue Nachbarn: Gärtnerin, Opa auf der Bank, Kind mit Drachen',
+        'Die Bäcker-Szene kommt jetzt auch ohne AUTO',
+      ],
+      '0.27.0': [ // Vorschlag Claude (B2 im Update-Auftrag war leer)
+        'Auf dem Marktplatz ist jetzt mehr los',
+        'Wer länger weg war, wird vom Bäcker begrüßt',
+        'Die Straße schlängelt sich bis ganz nach unten',
+      ],
+      '0.26.0': [
+        'Die Straße schlängelt sich jetzt schön durch die Welt',
+        'Der Pass hat ein neues Aussehen',
+        'Ultra-seltene Karten haben einen eigenen Rahmen',
+      ],
+    },
+    // Stichpunkte für eine Version (ohne Hotfix-Zähler); leer, wenn es keine gibt.
+    punkteFuer(version) {
+      return (this.neuigkeiten[String(version || '').replace(/-\d+$/, '')]) || [];
+    },
+  },
+
+  // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,
+  // aber jeden Charakter, sonst „Performance“ oder „Design“; kein Datum, keine Uhrzeit). Neueste Version zuerst.
+  // Bei jedem Update oben eine Version ergänzen (Quelle der Einträge: Vorschlag Claude aus ARCHITEKTUR.md und Git-Verlauf).
+  neuigkeiten: {
+    titel: 'Neuigkeiten',
+    aufklappen: 'Aufklappen',
+    zuklappen: 'Zuklappen',
+    version: (v) => `Version ${v}`,
+    aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
+    versionen: [
+      { version: '0.35.2', punkte: ['Updates zuverlässiger', 'Adventskalender sicher bei falscher Uhr', 'Event-Belohnung bis 31.12.'] }, // Vorschlag Claude
+      { version: '0.35.1', punkte: ['Ministry-Level verbessern nur noch die Gabe'] }, // Vorschlag Claude
+      { version: '0.35.0', punkte: ['Ministries selbst wählen', 'Gaben und Prüfungen', 'Josua würfelt Prüfungen', 'Pfarrer gibt 5 statt 10 Segen'] }, // Vorschlag Claude
+      { version: '0.34.0', punkte: ['Profil-Karte in der Rangliste', 'Spenden oben größer'] }, // Vorschlag Claude (nachgetragen)
+      { version: '0.33.0', punkte: ['Vogel-Update', 'Mehr Erfolge mit Karten-Belohnungen', 'Hinweis-Pfeil'] }, // Vorschlag Claude (nachgetragen)
+      { version: '0.32.0', punkte: ['Neue Seltenheit Episch: Mose und Paulus', 'Neue Charaktere: Salomo, Ruth und Josua', 'Trades', 'Truhen zeigen vor dem Kauf, was drin steckt', 'Fähigkeiten haben Titel'] }, // Vorschlag Claude
+      { version: '0.31.0', punkte: ['Stau vor dem Bibel-Karren', 'Bessere Darstellung auf Android-Handys', 'Design'] }, // Vorschlag Claude
+      { version: '0.30.0', punkte: ['Dorfrand oben mit Teich, Pavillon, Picknickplatz', 'Zäune und Hecken', 'Design'] }, // Vorschlag Claude
+      { version: '0.29.0', punkte: ['Passanten laufen die ganze Straße entlang', 'Neue Passanten', 'Pfarrer antippen: 10 Segen'] }, // Vorschlag Claude
+      { version: '0.28.0', punkte: ['Mehr Leben zwischen den Ministries', 'Neue Nachbarn mit kleinen Animationen', 'Design'] }, // Vorschlag Claude
+      { version: '0.27.0', punkte: ['Mehr Leben auf dem Marktplatz', 'Brot-Szene nach der Rückkehr', 'Passanten auf der Straße', 'Design'] }, // Vorschlag Claude
+      { version: '0.24.0', punkte: ['Weihnachts-Event „Stern über Bethlehem“', 'Neue Charaktere: Josef, Hirte und Engel Gabriel', 'Weihnachts-Truhe', 'Offline-Belohnung jetzt 50 %'] }, // Vorschlag Claude, von Lukas freigegeben (01.12.2026)
+      { version: '0.23.0', punkte: ['Neu: Die gute Rase mit 25 Stufen', 'Feedback-Button', 'Karten in Belohnungen antippen', 'AUTO kostet je nach Einkommen', 'Design'] }, // Vorschlag Claude
+      { version: '0.22.0', punkte: ['Ministries bis Level 30', 'Neuer Look für Ministries ab Level 10', 'Neue Karten groß in der Mitte', 'Karten laden schneller', 'Design'] }, // Vorschlag Claude
+      { version: '0.21.0', punkte: ['Login: Spielstand sichern', 'Marktplatz', 'Neue Charaktere: Eva und Stephanus', 'Prestige-Animation', 'Design'] },
+      { version: '0.20.0', punkte: ['Neue Charaktere: Adam, Jona, Gideon, Ester und Elia', 'Ultra seltene Karten', 'Bronzetruhe', 'Performance und Design'] },
+      { version: '0.19.0', punkte: ['Quests mit Quest-Truhen', 'Schwierigkeit steigt mit jedem Prestige', 'Filter in den Karten'] },
+      { version: '0.18.0', punkte: ['Neue Charaktere: Timotheus und Zachäus', 'Erfolg „Gesammelte Karten“', 'Design'] },
+      { version: '0.17.0', punkte: ['Tempo-Knopf', 'Design'] },
+      { version: '0.16.0', punkte: ['Neue Ministries', 'Neue-Karte-Animation', 'Design'] },
+      { version: '0.15.0', punkte: ['Neue Charaktere: Abraham und Lazarus', 'Bibel-Karren', 'Silbertruhe'] },
+      { version: '0.14.0', punkte: ['Design'] },
+      { version: '0.13.0', punkte: ['Design'] },
+      { version: '0.12.0', punkte: ['Rangliste', 'Einstellungen mit Spitzname'] },
+      { version: '0.11.0', punkte: ['Neuer Shop', 'Design'] },
+      { version: '0.10.0', punkte: ['Neuer Charakter: Daniel', 'Karten sortieren', 'Design'] },
+      { version: '0.9.0', punkte: ['Neuer Charakter: König David', 'Seltene Karten'] },
+      { version: '0.8.0', punkte: ['Truhen und Kollekten-Korb', 'Karten-Level', 'Neuer Charakter: Maria'] },
+    ],
+  },
+};

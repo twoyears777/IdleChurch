@@ -8,7 +8,7 @@ Live: https://twoyears777.github.io/IdleChurch/ (GitHub Pages aus `main`). Aktue
 | Ordner | Inhalt |
 |---|---|
 | `js/logik/` | Rechnen und Regeln (kein HTML, keine Texte, keine Farben) |
-| `js/inhalte/` | reine Daten: Ministries, Plätze, Mitarbeiter, Regeln, Truhen, Erfolge, Events … und alle sichtbaren Texte (`texte.js`) |
+| `js/inhalte/` | reine Daten: Ministries, Plätze, Mitarbeiter, Regeln, Truhen, Erfolge, Events … und alle sichtbaren Texte (`texte.js`, Teile in `texte/`) |
 | `js/ansicht/` | baut aus Logik, Inhalten und Design die Oberfläche |
 | `design/` | Aussehen: Farben, Schriften, Symbole, Bild-Pfade (`assets.js`), Deko, Szenen |
 | `js/system/` | Verbindung nach außen: Service-Worker-Update, Konto, Rangliste, Nutzungsdaten, Vorladen |

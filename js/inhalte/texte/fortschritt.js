@@ -1,0 +1,123 @@
+// INHALT: Texte – Spenden-Übersicht, Prestige, Prüfungen und Gaben.
+// Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
+import { REGELN } from '../regeln.js';
+import { komma, dauerText } from './hilfen.js';
+
+
+export const TEXTE_FORTSCHRITT = {
+  spendenUebersicht: {
+    titel: 'Spenden pro Sekunde',
+    gesamt: 'Zusammen',
+    stufe: (n) => `Stufe ${n}`,
+    platzBonus: (x) => `Platz-Bonus ×${x}`, // ab 0.9.0-5
+    anteil: (prozent) => `${prozent} %`,
+    leer: 'Noch kein Ministry automatisiert',
+    schliessen: 'Schließen',
+  },
+
+  // Fenster beim Antippen des Prestige-Zählers (Platzhalter-Texte, Lukas kann sie ändern)
+  prestige: {
+    titel: 'Prestige',
+    bisher: (n) => `Bisher ${n}× Prestige`,
+    // ab 0.35.0 (Vorschlag Claude): danach wählt man die Ministries selbst
+    text: (anzahl) => `Neu anfangen: Danach wählst du deine ${anzahl} Ministries und ihre Plätze selbst.`,
+    bekommst: 'Du bekommst',
+    karten: (n) => `+${n} Karten`,
+    zurueckgesetzt: 'Wird zurückgesetzt',
+    zurueckgesetztWas: 'Spenden, Stufen und AUTO',
+    bleibt: 'Bleibt',
+    bleibtWas: 'Segen, Karten, Karten-Level und Charaktere',
+    knopf: 'Prestige!',
+    // ab 0.11.0, Wortlaut Lukas (29.11.2026); platz = höchster Platz, stufe = nötige Stufe
+    bedingung: (platz, stufe) => `Benötigt das ${platz}. Ministry auf Stufe ${stufe}`,
+    schliessen: 'Schließen',
+  },
+
+  // Ab 0.35.0 (Wunsch Lukas): Ministries nach dem Prestige selbst wählen, Prüfungen (Mali) und Gaben (Boni).
+  // Alle Texte Vorschlag Claude – Lukas kann sie ändern.
+  pruefungen: {
+    titel: 'Neuer Durchlauf',
+    pruefungenTitel: 'Prüfungen dieses Durchlaufs',
+    keine: 'Noch keine Prüfungen. Ab dem 3. Prestige wird es spannender.',
+    namen: {
+      spendenHalb: 'Spenden halbiert',
+      langsam: 'Alles dauert länger',
+      offlineWenig: 'Offline halbiert',
+      eineQuest: 'Nur 1 Quest',
+      abklingDoppelt: 'Abklingzeiten verdoppelt',
+      teuer: 'Bauen wird teurer',
+      autoTeuer: 'AUTO wird teurer',
+      karrenSelten: 'Karren kommt seltener',
+      wenigerKarten: 'Weniger Bonus-Karten',
+      pfarrerWenig: 'Pfarrer gibt weniger',
+    },
+    // p = Prüfung aus js/inhalte/pruefungen.js
+    wirkung: (p) => ({
+      spenden: `Spenden aller Ministries ×${komma(p.faktor)}`,
+      dauer: `Alle Durchläufe dauern ×${komma(p.faktor)}`,
+      offline: `Offline-Ertrag ×${komma(p.faktor)}`,
+      quests: `Nur ${p.anzahl} Quest gleichzeitig`,
+      abklingen: `Tempo-Knopf und Charaktere nach Zeit: Abklingzeit ×${komma(p.faktor)}`,
+      kosten: `Bauen und Stufen kosten ×${komma(p.faktor)}`,
+      auto: `AUTO kostet ×${komma(p.faktor)}`,
+      karren: `Bibel-Karren kommt nur alle ${dauerText(REGELN.karrenAbstandSek / 60 * p.faktor)}`,
+      bonusKarten: `Chance auf eine Karte je Bonus ×${komma(p.faktor)}`,
+      pfarrer: `Pfarrer bringt nur ${Math.max(1, Math.round(REGELN.pfarrerSegen * p.faktor))} Segen`,
+    })[p.art] || '',
+    // Gabe eines Ministrys: g = Eintrag aus GABEN, s = Stärke auf dem aktuellen Karten-Level
+    gabeTitel: 'Gabe',
+    gabe: (g, s) => ({
+      spenden: `Spenden aller Ministries ×${komma(s)}`,
+      geschwindigkeit: `Alle Ministries ×${komma(s)} schneller`,
+      offline: `Offline-Ertrag ×${komma(s)}`,
+      quests: `+1 Quest (höchstens 3), Quest-Truhen +${komma(s)} ${s === 1 ? 'Karte' : 'Karten'}`,
+      abklingen: `Abklingzeiten ×${komma(s)} (Tempo-Knopf, Charaktere nach Zeit)`,
+      kosten: `Bauen und Stufen kosten ×${komma(s)}`,
+      auto: `AUTO kostet ×${komma(s)}`,
+      karren: `Bibel-Karren alle ${dauerText(Math.round(REGELN.karrenAbstandSek / 60 * s))}, +${g.karrenSegen || 0} Segen`,
+      bonusKarten: `Chance auf eine Karte je Bonus +${komma(s * 100)} %`,
+      pfarrer: `Pfarrer bringt ×${komma(s)} Segen`,
+      tempo: `Tempo-Knopf hält ×${komma(s)} so lange`,
+      prestigeKarten: `Beim Prestige +${komma(s)} Karten`,
+      bonusSegen: `Jeder Bonus +${komma(s)} Segen`,
+    })[g?.art] || '',
+    gabeHinweis: 'Wirkt, solange das Ministry im Durchlauf gebaut ist.',
+    gabeKomma: 'Kommazahlen bei Karten und Segen: der Rest ist die Chance auf eins mehr.', // ab 0.35.1
+    // ab 0.35.1: kurze Form für die Tabelle der Ministry-Karte und „Nächstes Level bringt“
+    gabeKurz: (g, s) => ({
+      spenden: `Spenden ×${komma(s)}`,
+      geschwindigkeit: `Tempo ×${komma(s)}`,
+      offline: `Offline ×${komma(s)}`,
+      quests: `Quest-Truhen +${komma(s)}`,
+      abklingen: `Abklingzeiten ×${komma(s)}`,
+      kosten: `Kosten ×${komma(s)}`,
+      auto: `AUTO ×${komma(s)}`,
+      karren: `Karren ×${komma(s)}`,
+      bonusKarten: `Karten-Chance +${komma(s * 100)} %`,
+      pfarrer: `Pfarrer ×${komma(s)}`,
+      tempo: `Tempo-Knopf ×${komma(s)}`,
+      prestigeKarten: `Prestige +${komma(s)} Karten`,
+      bonusSegen: `Bonus +${komma(s)} Segen`,
+    })[g?.art] || '',
+    gabeNaechstes: (vorher, nachher) => `Gabe: ${vorher} → ${nachher}`,
+    gabeAktiv: 'Wirkt gerade',
+    gabeWartet: 'Wirkt ab dem Bau',
+    gleichtAus: (name) => `Mildert „${name}“`,
+    gegen: (name) => `Hilft dagegen: ${name}`,
+    plaetzeTitel: 'Deine Ministries',
+    erklaerung: 'Tippe zwei Ministries an, um sie zu tauschen. Platz 1 steht unten und wird zuerst gebaut – seine Gabe wirkt also sofort.',
+    platz: (nr) => `Platz ${nr}`,
+    reserveTitel: 'Nicht dabei',
+    empfohlen: 'Empfohlen',
+    los: 'Los geht\'s!',
+    gewaehlt: (name) => `${name} ausgewählt – jetzt ein zweites antippen`,
+    // Josua (ab 0.35.0, Vorschlag Claude)
+    wuerfeln: 'Neu würfeln',
+    streichen: 'Streichen',
+    josuaRest: (name, w, s) => `${name}: noch ${w}× neu würfeln${s ? `, ${s}× streichen` : ''}`,
+    // im laufenden Durchlauf (Prestige-Fenster)
+    gabenTitel: 'Gaben, die gerade wirken',
+    keineGaben: 'Noch keine – baue Ministries, dann wirken ihre Gaben.',
+    knopf: 'Prüfungen und Gaben',
+  },
+};

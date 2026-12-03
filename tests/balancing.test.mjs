@@ -148,7 +148,7 @@ test('Jede Datei in js/inhalte/ (außer Texten und Listen) steht im Balancing-We
   const alle = [];
   const lauf = (rel) => {
     for (const e of readdirSync(join(WURZEL, rel), { withFileTypes: true })) {
-      if (e.isDirectory()) lauf(`${rel}/${e.name}`);
+      if (e.isDirectory()) { if (e.name !== 'texte') lauf(`${rel}/${e.name}`); } // js/inhalte/texte/ = Teile von texte.js
       else if (e.name.endsWith('.js') && !OHNE_WERTE.includes(e.name)) alle.push(`${rel}/${e.name}`);
     }
   };

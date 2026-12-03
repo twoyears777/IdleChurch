@@ -1,0 +1,87 @@
+// INHALT: Texte – Rangliste, Profil, Einstellungen, Konto.
+// Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
+
+export const TEXTE_KONTO = {
+  // Rangliste (ab 0.12.0, Wunsch Lukas): nur Name und Prestige. Platzhalter-Texte, Lukas kann sie ändern.
+  rangliste: {
+    titel: 'Rangliste',
+    knopf: 'Rangliste', // kleiner Text unter dem Symbol oben in der Kopfzeile
+    laedt: 'Rangliste wird geladen …',
+    fehler: 'Die Rangliste ist gerade nicht erreichbar. Versuch es später nochmal.',
+    leer: 'Noch niemand in der Rangliste.',
+    // ab 0.21.0: Eintrag nur mit Login (Wortlaut Lukas)
+    ohneName: 'Logg dich kostenlos ein um dein Spielstand zu sichern und im Highscore aufzutauchen!',
+    zuEinstellungen: 'Einloggen',
+    platz: (n) => `${n}.`,
+    du: (name) => `${name} (du)`,
+    name: 'Name',
+    prestige: 'Prestige',
+    schliessen: 'Schließen',
+  },
+
+  // Profil-Karte in der Rangliste (ab 0.34.0, Wunsch Lukas: kompakt, beste Karten, 2–3 Statistiken). Texte: Vorschlag Claude.
+  profil: {
+    laedt: 'Profil wird geladen …',
+    fehler: 'Das Profil ist gerade nicht erreichbar. Versuch es später nochmal.',
+    platz: (n) => `Platz ${n} in der Rangliste`,
+    platzDu: (n) => `Platz ${n} in der Rangliste – das bist du`,
+    prestige: 'Prestige',
+    stufen: 'Ministry-Stufen',
+    charaktere: 'Charaktere',
+    besteKarten: 'Beste Karten',
+    keineKarten: 'Noch keine Karten gesammelt.',
+  },
+
+  // Einstellungen (ab 0.12.0, Wunsch Lukas)
+  einstellungen: {
+    titel: 'Einstellungen',
+    schliessen: 'Schließen',
+    nutzungsdaten: 'Nutzungsdaten teilen', // ab 0.25.0, Formulierung Lukas (Schalter, Standard an)
+  },
+
+  // Konto in den Einstellungen (ab 0.21.0, Wunsch Lukas). Einladung = Wortlaut Lukas, Rest Platzhalter (Vorschlag Claude).
+  konto: {
+    titel: 'Konto',
+    einladung: 'Logg dich kostenlos ein um dein Spielstand zu sichern und im Highscore aufzutauchen!',
+    mitPasswort: 'Mit Benutzername & Passwort',
+    einloggen: 'Einloggen',
+    registrieren: 'Neues Konto',
+    benutzername: 'Benutzername',
+    benutzernamePlatzhalter: 'Dein Benutzername',
+    passwort: 'Passwort',
+    passwortPlatzhalter: 'Mindestens 8 Zeichen',
+    zurueck: 'Zurück',
+    laedt: 'Einen Moment …',
+    angemeldetAls: (name) => `Eingeloggt als ${name}`,
+    gespeichertJetzt: 'Spielstand gerade gesichert',
+    gespeichertVor: (min) => `Spielstand gesichert vor ${min} min`,
+    nochNicht: 'Spielstand wird gleich gesichert',
+    speichert: 'Spielstand wird gesichert …',
+    offline: 'Offline – wird gesichert, sobald du wieder online bist',
+    fehlerStatus: 'Sichern hat nicht geklappt. Versuch es später nochmal.',
+    abmelden: 'Abmelden',
+    frageTitel: 'Welchen Spielstand möchtest du behalten?',
+    frageText: 'In deinem Konto ist schon ein Spielstand gespeichert. Der andere wird ersetzt.',
+    dieses: 'Dieses Gerät',
+    imKonto: 'Im Konto gespeichert',
+    uebersicht: (prestige, karten, segen) => `Prestige ${prestige} · ${karten} Karten · ${segen} Segen`,
+    behalten: 'Diesen behalten',
+    geladenTitel: 'Spielstand geladen',
+    geladenText: 'Dein neuerer Spielstand aus dem Konto ist jetzt auf diesem Gerät.',
+    // Meldungen (Codes aus js/system/wolke.js bzw. der Datenbank)
+    meldungen: {
+      name_kurz: 'Benutzername: mindestens 3 Zeichen',
+      name_lang: 'Benutzername: höchstens 16 Zeichen',
+      name_zeichen: 'Benutzername: nur Buchstaben, Ziffern, _ . -',
+      name_ungueltig: 'Benutzername: 3–16 Zeichen, nur Buchstaben, Ziffern, _ . -',
+      name_vergeben: 'Dieser Benutzername ist schon vergeben.',
+      passwort_kurz: 'Passwort: mindestens 8 Zeichen',
+      falsch: 'Benutzername oder Passwort stimmt nicht.',
+      gesperrt: 'Zu viele Versuche. Versuch es später nochmal.',
+      zu_oft: 'Zu viele Versuche. Versuch es später nochmal.',
+      offline: 'Keine Verbindung. Versuch es später nochmal.',
+      sitzung: 'Du wurdest abgemeldet. Bitte logg dich neu ein.',
+      fehler: 'Das hat nicht geklappt. Versuch es später nochmal.',
+    },
+  },
+};
