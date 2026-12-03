@@ -76,8 +76,8 @@ test('Inhalte sind reine Daten (keine Farben)', () => {
 // Zahlen-Konstanten in der Ansicht (z. B. WECHSEL_MS = 800) sind Spiel-/Design-Werte und gehören nach
 // js/inhalte/ oder design/aussehen.js. Neue Fundstellen lassen den Test rot werden; bekannte Ausnahmen stehen hier.
 const ANSICHT_ZAHLEN_AUSNAHMEN = [
-  'js/ansicht/karten.js:WECHSEL_MS',
-  'js/ansicht/karten.js:FUNKEN',
+  'js/ansicht/karten/shop.js:WECHSEL_MS',
+  'js/ansicht/karten/belohnung.js:FUNKEN',
 ];
 
 test('Ansicht: keine Zahlen-Konstanten in GROSSBUCHSTABEN (außer bekannten Ausnahmen)', () => {

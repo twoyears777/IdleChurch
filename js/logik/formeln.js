@@ -86,6 +86,12 @@ export function alleMinistriesFaktor(wirkung, level) {
   return Math.round((wirkung.start + wirkung.proLevel * (level - 1)) * 100) / 100;
 }
 
+// Zuschlag, den ein Verstärker-Charakter (mariaBonus, z. B. Josef) auf seinem Level bringt:
+// start + proLevel × (Level − 1), auf zwei Stellen gerundet (für die Anzeige auf der Karte).
+export function mariaBonusPlus(bonus, level) {
+  return Math.round((bonus.start + bonus.proLevel * (level - 1)) * 100) / 100;
+}
+
 // ---------- Platz-Bonus (ab 0.9.0-5) ----------
 // Faktor auf den Ertrag nach dem Platz im Lauf (nr ab 1). Ohne Platz = 1.
 export function platzFaktor(nr) {

@@ -41,6 +41,17 @@ export function dauer(sek) {
   return `${s}s`;
 }
 
+// Anteil als Prozent-Text ohne Zeichen (0.25 → "25"); stellen = Nachkommastellen mit Punkt (für CSS-Breiten, z. B. "33.3")
+export function prozent(anteil, stellen = 0) {
+  return stellen > 0 ? (anteil * 100).toFixed(stellen) : String(Math.round(anteil * 100));
+}
+
+// Restzeit in Millisekunden → ganze Tage und Stunden (für „endet in …“); nie negativ
+export function restZeit(ms) {
+  const sek = Math.max(0, ms) / 1000;
+  return { tage: Math.floor(sek / 86400), stunden: Math.floor((sek % 86400) / 3600) };
+}
+
 // Kleiner Helfer: Text nur setzen, wenn er sich geändert hat
 export function setzen(element, text) {
   if (element._text !== text) { element._text = text; element.textContent = text; }

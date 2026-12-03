@@ -11,7 +11,7 @@ import { etwasImShop, korbBereit } from '../logik/truhen.js';
 import { aktiverPass, passAbholbar, passTempoFaktor, passTempoRest } from '../logik/pass.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
-import { zahl, setzen, esc } from './format.js';
+import { zahl, setzen, esc, prozent } from './format.js';
 import { EVENT_SYMBOLE } from '../../design/eventwelt.js';
 
 export function rahmenBauen(kopf, leiste, aktionen) {
@@ -230,7 +230,7 @@ function questZeigen(r, zustand) {
     const fertig = questFertig(zustand, i);
     el.knopf.classList.toggle('fertig', fertig);
     el.knopf.disabled = !fertig;
-    const breite = (questAnteil(zustand, i) * 100).toFixed(1) + '%';
+    const breite = prozent(questAnteil(zustand, i), 1) + '%';
     if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
     const stand = T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));
     setzen(el.stand, fertig ? T.fertig : stand);

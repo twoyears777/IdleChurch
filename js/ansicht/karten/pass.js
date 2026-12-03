@@ -1,0 +1,67 @@
+// ANSICHT: Pass „Die gute Rase“.
+// Keine eigenen Texte, Farben oder Spielwerte.
+import { TEXTE } from '../../inhalte/texte.js';
+import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
+import { mitarbeiterAussehen, SYMBOLE, truheBild } from '../../../design/aussehen.js';
+import { zahl, esc, prozent, restZeit } from '../format.js';
+import { aktiverPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest } from '../../logik/pass.js';
+import { fenster, kartenAktualisieren } from './fenster.js';
+import { Z } from './zustand.js';
+
+// ---------- Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas) ----------
+export function passOeffnen(ebene, zustand, aktionen) {
+  Z.passBlaseOffen = false;
+  fenster(ebene, 'pass', null, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+function passBelohnung(b) {
+  const T = TEXTE.pass;
+  if (b.art === 'segen') return { bild: SYMBOLE.segen, text: T.segen(b.menge) };
+  if (b.art === 'spenden') return { bild: SYMBOLE.spenden, text: T.spenden(b.minuten) };
+  if (b.art === 'tempo') return { bild: SYMBOLE.tempoKnopf, text: T.tempo(b.faktor, b.minuten) };
+  if (b.art === 'truhe') return { bild: truheBild(b.truhe), text: T.truhe(TEXTE.shop.truhen[b.truhe]?.name || b.truhe) };
+  const c = charakterFuer(b.charakter);
+  const a = mitarbeiterAussehen(b.charakter);
+  return { bild: a.portraet || `<span class="tcg-emoji">${a.bild}</span>`, text: T.karte(c?.name || b.charakter, b.anzahl), seltenheit: c?.seltenheit || 'gewoehnlich' };
+}
+
+export function passHtml(zustand) {
+  const T = TEXTE.pass;
+  const jetzt = Date.now();
+  const a = aktiverPass(zustand, jetzt);
+  const kopf = `<div class="pass-kopf"><span class="pass-banner">${SYMBOLE.passBanner}<h2 class="pass-titel">${esc(T.titel)}</h2></span>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
+  if (!a) return kopf;
+  const f = passFortschritt(a.pass, a.stand);
+  const { tage, stunden: std } = restZeit(passRest(zustand, jetzt) * 1000);
+  const tempoRest = passTempoRest(zustand, jetzt);
+  const blase = Z.passBlaseOffen
+    ? `<span class="pass-blase"><b>${esc(T.quellenTitel)}</b>${T.quellen(a.pass.xp).map((z) => `<span>${esc(z)}</span>`).join('')}</span>` : '';
+  const stufen = a.pass.stufen.map((b, i) => {
+    const st = stufeStatus(a.pass, a.stand, i);
+    const bel = passBelohnung(b);
+    const knopf = st === 'bereit' ? esc(T.abholen) : st === 'abgeholt' ? esc(T.abgeholt) : '';
+    // ab 0.26.0 (Wunsch Lukas): Belohnungsbahn – Felder im Zickzack links/rechts, Raute mit Nummer auf der Schiene in der Mitte
+    const marke = st === 'gesperrt' ? `<span class="pass-marke">${SYMBOLE.passSchloss}</span>`
+      : st === 'abgeholt' ? `<span class="pass-marke">${SYMBOLE.passHaken}</span>` : '';
+    return `<div class="pass-zeile" data-seite="${i % 2 ? 'rechts' : 'links'}" data-status="${st}">
+      <span class="pass-raute">${SYMBOLE.passRaute}<span class="pass-nr">${i + 1}</span></span>
+      <button class="pass-stufe" data-status="${st}" ${bel.seltenheit ? `data-seltenheit="${esc(bel.seltenheit)}"` : ''} data-pass-stufe="${i}" ${st === 'bereit' ? '' : 'disabled'}
+        aria-label="${esc(`${T.stufe(i + 1)}: ${bel.text}`)}">
+        ${SYMBOLE.passFeld}
+        <span class="pass-belohnung-bild">${bel.bild}</span>
+        <span class="pass-belohnung-text">${esc(bel.text)}</span>
+        ${knopf && st === 'bereit' ? `<span class="pass-status">${knopf}</span>` : ''}${marke}</button></div>`;
+  }).join('');
+  return `${kopf}
+    <div class="pass-endet">${SYMBOLE.uhr}<span>${esc(T.endetIn(tage, std))}</span></div>
+    <button class="pass-fortschritt" data-pass-balken aria-expanded="${Z.passBlaseOffen}">
+      <span class="pass-stufe-jetzt">${esc(T.stufe(f.stufe))}</span>
+      <span class="pass-balken"><i style="width:${prozent(f.anteil, 1)}%"></i>
+        <span class="pass-balken-text">${esc(f.fertig ? T.alles : T.stand(zahl(Math.floor(f.xp)), zahl(f.noetig)))}</span></span>
+      ${blase}
+    </button>
+    ${tempoRest > 0 ? `<div class="pass-tempo-zeile">${SYMBOLE.tempoKnopf}<span>${esc(T.tempoLaeuft(passTempoFaktor(zustand, jetzt), tempoRest))}</span></div>` : ''}
+    <div class="pass-liste">${stufen}</div>`;
+}
