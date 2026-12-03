@@ -23,7 +23,26 @@ function einLaden(pfad) {
   });
 }
 
+// ab 0.36.0 (Aufräum-Analyse B14): nur Bilder vorladen, die es laut dateien.json gibt. Vorher gaben Platzhalter-Pfade
+// (Bilder, die noch fehlen und im Spiel durch Ersatz dargestellt werden) bei jedem Start 404. Ohne Netz: alle wie bisher.
+async function bekannteDateien() {
+  try {
+    const antwort = await fetch('dateien.json', { cache: 'no-store' });
+    if (!antwort.ok) return null;
+    const daten = await antwort.json();
+    return Array.isArray(daten?.dateien) ? new Set(daten.dateien) : null;
+  } catch {
+    return null;
+  }
+}
+export function vorhandene(pfade, bekannt) {
+  return bekannt ? pfade.filter((p) => bekannt.has(String(p).replace(/^\.\//, ''))) : [...pfade];
+}
+
 export function bilderVorladen(pfade, vorrang = []) {
+  return bekannteDateien().then((bekannt) => starten(vorhandene(pfade, bekannt), vorhandene(vorrang, bekannt)));
+}
+function starten(pfade, vorrang) {
   const rest = [...pfade];
   function runde() {
     const paket = rest.splice(0, PAKET);

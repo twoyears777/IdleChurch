@@ -611,6 +611,10 @@ let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {
   if (window.innerWidth === breiteVorher) return;
   breiteVorher = window.innerWidth;
+  // ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)
+  const weg = Math.max(1, welt.scrollHeight - welt.clientHeight);
+  const anteil = welt.scrollTop / weg;
   ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
   anzeigen();
+  welt.scrollTop = anteil * Math.max(0, welt.scrollHeight - welt.clientHeight);
 });

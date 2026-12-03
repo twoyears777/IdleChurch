@@ -195,6 +195,16 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(haupt.lauf.quests[0].stand, 0);
   });
 
+  test('0.36.0 B13: am 25.12. ist das letzte Türchen gratis UND das Symbol zeigt den Punkt', () => {
+    const s = neuerEventStand(E, EM, IM_EVENT);
+    const am25 = zeitMs('2026-12-25T10:00:00+01:00');
+    const letztes = E.kalender.tuerchen.length;
+    assert.equal(tuerZustand(s, E, letztes, am25), 'heute');
+    assert.equal(kalenderBereit(s, E, am25), true, 'vorher fehlte hier der Punkt');
+    assert.ok(tuerOeffnen(s, E, EM, letztes, am25));
+    assert.equal(kalenderBereit(s, E, am25), false);
+  });
+
   test('Adventskalender: heute gratis, verpasste gegen Sterne, Zukunft zu; Segen/Karte warten aufs Spiel', () => {
     const s = neuerEventStand(E, EM, IM_EVENT);
     assert.equal(kalenderTag(E, IM_EVENT), 10);

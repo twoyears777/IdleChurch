@@ -88,3 +88,11 @@ test('0.36.0 B8: ist nur der Lauf kaputt, kommen Lauf UND Dauerhaft aus der Sich
   assert.equal(r.dauerhaft.segen, 10, 'Dauerhaft passend zum Lauf aus der Sicherung (vorher 50 + alter Lauf)');
   assert.equal(r.zuletzt, t0 + 30000, 'Zeitstempel nicht rückwärts');
 });
+
+// ---------- B14: Vorladen nur vorhandene Bilder ----------
+import { vorhandene } from '../js/system/vorladen.js';
+test('0.36.0 B14: Vorladen überspringt Bilder, die es laut dateien.json nicht gibt', () => {
+  const bekannt = new Set(['assets/a.webp', 'assets/b.webp']);
+  assert.deepEqual(vorhandene(['assets/a.webp', './assets/b.webp', 'assets/fehlt.webp'], bekannt), ['assets/a.webp', './assets/b.webp']);
+  assert.deepEqual(vorhandene(['assets/fehlt.webp'], null), ['assets/fehlt.webp'], 'ohne Liste (offline) alles wie bisher');
+});

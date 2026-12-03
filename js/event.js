@@ -21,7 +21,7 @@ import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
   eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
-import { offlineMelden, fehlerMelden, tabMelden } from './ansicht/meldung.js';
+import { offlineMelden, fehlerMelden, tabMelden, updateMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
@@ -214,14 +214,16 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 bildschirmEinrichten();
-updatesEinrichten(sichern, () => {}, () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht mitten in einem Fenster
+updatesEinrichten(sichern, (version) => updateMelden(ebene, version), () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0: Update-Meldung auch im Event-Lauf (B14), nicht mitten in einem Fenster neu laden (B6)
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {
   if (window.innerWidth === breiteVorher) return;
   breiteVorher = window.innerWidth;
+  const anteil = welt.scrollTop / Math.max(1, welt.scrollHeight - welt.clientHeight); // ab 0.36.0 (B14): Scroll-Stelle behalten
   ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
   anzeigen();
+  welt.scrollTop = anteil * Math.max(0, welt.scrollHeight - welt.clientHeight);
 });
 
 // Aufräumen für Tests/Konsole nicht nötig; Schlüssel für js/start.js

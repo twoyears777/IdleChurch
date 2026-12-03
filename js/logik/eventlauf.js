@@ -185,7 +185,8 @@ export function eventQuestTruheOeffnen(stand, event, ministries, i) {
 }
 
 // ---------- Adventskalender ----------
-// Tag im Monat (Europe/Berlin) – 0, wenn nicht im Kalender-Monat. Gerätezeit (Annahme Claude).
+// Tag im Monat nach deutscher Zeit (Europe/Berlin, nicht die Zeitzone des Geräts) – 0, wenn nicht im Kalender-Monat.
+// Ab 0.36.0 (Aufräum-Analyse B13) Kommentar/Doku vereinheitlicht: vorher stand hier „Gerätezeit“.
 export function kalenderTag(event, jetzt = Date.now()) {
   const teile = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' }).formatToParts(new Date(jetzt));
   const tag = Number(teile.find((t) => t.type === 'day')?.value);
@@ -223,9 +224,10 @@ export function tuerOeffnen(stand, event, ministries, n, jetzt = Date.now()) {
   if (inhalt.karte) stand.event.fuersSpiel.karten.push(inhalt.karte);
   return inhalt;
 }
+// ab 0.36.0 (B13): gleiche Regel wie tuerZustand – nach dem letzten Türchen (25.12.) ist das letzte noch gratis, also auch Punkt am Symbol
 export function kalenderBereit(stand, event, jetzt = Date.now()) {
-  const tag = kalenderTag(event, jetzt);
-  return tag >= 1 && tag <= event.kalender.tuerchen.length && !stand.event.kalender.includes(tag);
+  const tag = Math.min(kalenderTag(event, jetzt), event.kalender.tuerchen.length);
+  return tag >= 1 && tuerZustand(stand, event, tag, jetzt) === 'heute';
 }
 
 // ---------- Übergabe ans normale Spiel ----------
