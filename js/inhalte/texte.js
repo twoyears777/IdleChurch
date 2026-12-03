@@ -26,6 +26,11 @@ export const TEXTE = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.35.2': [ // Vorschlag Claude (Hotfix aus der Aufräum-Analyse)
+        'Updates kommen jetzt zuverlässiger an',
+        'Dein Adventskalender bleibt erhalten, auch wenn die Uhr am Handy falsch steht',
+        'Die Belohnung der Event-Rangliste kannst du bis 31.12. abholen',
+      ],
       '0.35.1': [ // Vorschlag Claude; enthält 0.35.0 mit (war nachts nur kurz live, die meisten springen von 0.34.0 hierher)
         'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
         'Jedes Ministry hat eine eigene Gabe – ein Level-Up verbessert jetzt die Gabe statt Spenden und Tempo (Extra-Sprung bei Level 10, 20, 30)',
@@ -669,6 +674,7 @@ export const TEXTE = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.35.2', punkte: ['Updates zuverlässiger', 'Adventskalender sicher bei falscher Uhr', 'Event-Belohnung bis 31.12.'] }, // Vorschlag Claude
       { version: '0.35.1', punkte: ['Ministry-Level verbessern nur noch die Gabe'] }, // Vorschlag Claude
       { version: '0.35.0', punkte: ['Ministries selbst wählen', 'Gaben und Prüfungen', 'Josua würfelt Prüfungen', 'Pfarrer gibt 5 statt 10 Segen'] }, // Vorschlag Claude
       { version: '0.34.0', punkte: ['Profil-Karte in der Rangliste', 'Spenden oben größer'] }, // Vorschlag Claude (nachgetragen)
