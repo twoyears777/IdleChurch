@@ -399,6 +399,7 @@
   "js/system/konto.js",
   "js/system/nutzung.js",
   "js/system/rangliste.js",
+  "js/system/schleife.js",
   "js/system/tabs.js",
   "js/system/update.js",
   "js/system/vorladen.js",

@@ -1,6 +1,7 @@
 // ARCHITEKTUR: Start und Spielschleife. Verbindet Logik, Inhalte und Ansicht.
 import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
+import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen } from './logik/speicher.js';
 import {
@@ -532,24 +533,8 @@ let letzte = performance.now();
 let seitKarte = 0;
 let seitSpeichern = 0;
 
-// Die nächste Runde wird zuerst angemeldet: Geht in einem Bild etwas schief, läuft das Spiel
-// trotzdem weiter (vorher blieb es stehen). Der Fehler steht einmal in der Konsole.
-let fehlerGemeldet = false;
-let fehlerInFolge = 0;
 let moseBlaseWartet = false; // ab 0.32.0: Sprechblase von Mose, sobald das Belohnungsfenster zu ist
-function schleife(jetzt) {
-  requestAnimationFrame(schleife);
-
-  try {
-    schritt(jetzt);
-    fehlerInFolge = 0;
-  } catch (fehler) {
-    letzte = jetzt;
-    if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
-    // ab 0.36.0 (B11): hängt das Spiel dauerhaft, Hinweis mit „Neu laden“ (vorher nur eine Zeile in der Konsole)
-    if (++fehlerInFolge === REGELN.fehlerHinweisAbBildern) fehlerMelden(ebene, () => { sichern(); location.reload(); });
-  }
-}
+const anzeigeFaellig = drossel(ANIMATION.anzeigeAbstandMs); // ab 0.36.0 (L3)
 function schritt(jetzt) {
   // Ab 0.17.0: Lücke nach echter Uhrzeit prüfen. iOS meldet das Zurückkommen in die Homebildschirm-App nicht
   // immer (kein visibilitychange) – dann holt die Spielschleife die verpasste Zeit selbst nach, bevor gespeichert wird.
@@ -567,7 +552,7 @@ function schritt(jetzt) {
   const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
-  anzeigen();
+  if (anzeigeFaellig(jetzt)) anzeigen();
 
   seitKarte += dt;
   if (seitKarte > 0.25) {
@@ -584,7 +569,12 @@ function schritt(jetzt) {
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
 }
-requestAnimationFrame(schleife);
+// ab 0.36.0 (B11): hängt das Spiel dauerhaft, Hinweis mit „Neu laden“ (vorher nur eine Zeile in der Konsole)
+bildSchleife(schritt, {
+  hinweisAb: REGELN.fehlerHinweisAbBildern,
+  beiHaenger: () => fehlerMelden(ebene, () => { sichern(); location.reload(); }),
+  beiFehler: (jetzt) => { letzte = jetzt; },
+});
 
 // ---------- App weg / wieder da ----------
 document.addEventListener('visibilitychange', () => {
@@ -606,14 +596,8 @@ updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
   (version) => updateMelden(ebene, version), // ab 0.19.3; ab 0.26.0 als Fenster mit OK
   () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist (Fehler-Hinweis zählt nicht)
 
-let breiteVorher = window.innerWidth;
-window.addEventListener('resize', () => {
-  if (window.innerWidth === breiteVorher) return;
-  breiteVorher = window.innerWidth;
-  // ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)
-  const weg = Math.max(1, welt.scrollHeight - welt.clientHeight);
-  const anteil = welt.scrollTop / weg;
+// ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)
+breiteBeobachten(() => scrollAnteilBehalten(welt, () => {
   ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
   anzeigen();
-  welt.scrollTop = anteil * Math.max(0, welt.scrollHeight - welt.clientHeight);
-});
+}));

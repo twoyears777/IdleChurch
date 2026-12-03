@@ -4,6 +4,8 @@
 // Sterne statt Spenden, Schlitten statt Karren, Kalender, Eventseite, Event-Rangliste. Das normale Spiel wird hier nicht geladen.
 import { TEXTE } from './inhalte/texte.js';
 import { REGELN } from './inhalte/regeln.js';
+import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
+import { ANIMATION } from '../design/aussehen.js';
 import { aktuellesEvent, ranglisteOffen } from './logik/events.js';
 import {
   eventMinistries, eventLaden, eventSpeichern, eventLoeschen, sterneGezaehlt, schlittenDa, schlittenEinsammeln,
@@ -178,16 +180,7 @@ function anzeigen() {
 let letzte = performance.now();
 let seitFenster = 0;
 let seitSpeichern = 0;
-let fehlerGemeldet = false;
-let fehlerInFolge = 0;
-function schleife(jetzt) {
-  requestAnimationFrame(schleife);
-  try { schritt(jetzt); fehlerInFolge = 0; } catch (fehler) {
-    letzte = jetzt;
-    if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
-    if (++fehlerInFolge === REGELN.fehlerHinweisAbBildern) fehlerMelden(ebene, () => { sichern(); location.reload(); }); // ab 0.36.0 (B11)
-  }
-}
+const anzeigeFaellig = drossel(ANIMATION.anzeigeAbstandMs); // ab 0.36.0 (L3)
 function schritt(jetzt) {
   const jetztMs = Date.now();
   if (tickZuletzt && jetztMs - tickZuletzt > REGELN.lueckeNachholenAbSek * 1000) { letzte = jetzt; zurueckKommen(); return; }
@@ -197,7 +190,7 @@ function schritt(jetzt) {
   const { verdient, ausgezahlt } = zeitVergeht(stand, aktive(), dt, tempoFaktor(stand, jetztMs));
   sterneGezaehlt(stand, verdient);
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
-  anzeigen();
+  if (anzeigeFaellig(jetzt)) anzeigen();
   seitFenster += dt;
   if (seitFenster > 0.25) { seitFenster = 0; if (eventFensterArt()) fensterZeichnen(); }
   seitSpeichern += dt;
@@ -206,7 +199,11 @@ function schritt(jetzt) {
     if (!aktuellesEvent(jetztMs)) zurueckZumSpiel();
   }
 }
-requestAnimationFrame(schleife);
+bildSchleife(schritt, { // ab 0.36.0 (B11)
+  hinweisAb: REGELN.fehlerHinweisAbBildern,
+  beiHaenger: () => fehlerMelden(ebene, () => { sichern(); location.reload(); }),
+  beiFehler: (jetzt) => { letzte = jetzt; },
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { sichern(); melden(true); wolke.hintergrund(); } else { wolke.vordergrund(lokalZeit()); zurueckKommen(); letzte = performance.now(); }
@@ -216,15 +213,10 @@ window.addEventListener('pagehide', sichern);
 bildschirmEinrichten();
 updatesEinrichten(sichern, (version) => updateMelden(ebene, version), () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0: Update-Meldung auch im Event-Lauf (B14), nicht mitten in einem Fenster neu laden (B6)
 
-let breiteVorher = window.innerWidth;
-window.addEventListener('resize', () => {
-  if (window.innerWidth === breiteVorher) return;
-  breiteVorher = window.innerWidth;
-  const anteil = welt.scrollTop / Math.max(1, welt.scrollHeight - welt.clientHeight); // ab 0.36.0 (B14): Scroll-Stelle behalten
+breiteBeobachten(() => scrollAnteilBehalten(welt, () => { // ab 0.36.0 (B14): Scroll-Stelle behalten
   ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
   anzeigen();
-  welt.scrollTop = anteil * Math.max(0, welt.scrollHeight - welt.clientHeight);
-});
+}));
 
 // Aufräumen für Tests/Konsole nicht nötig; Schlüssel für js/start.js
 export { SPEICHER_PRAEFIX, eventLoeschen };
