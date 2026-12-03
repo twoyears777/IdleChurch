@@ -45,8 +45,9 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     zeigen({ schritt: 'start', status: 'ok', meldung, laedt: false, frage: null });
   }
 
+  let pausiert = false;
   async function hochladen({ erzwingen = false, keepalive = false } = {}) {
-    if (!konto || konto.frage || pruefen || laeuft) return;
+    if (!konto || konto.frage || pruefen || laeuft || pausiert) return;
     const zeit = Date.now();
     const s = stand();
     const klein = keepalive && JSON.stringify(s).length < KEEPALIVE_MAX;
@@ -109,7 +110,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
 
   // Start / Zurückkommen: Stand im Konto prüfen
   async function abgleichen(lokalZeit) {
-    if (!konto) return;
+    if (!konto || pausiert) return;
     if (konto.frage) return nachLogin();
     if (pruefen) return;
     pruefen = true;
@@ -202,6 +203,9 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     angemeldet: () => !!konto,
     aktion: (name, werte = {}) => aktionen[name]?.(werte),
     geaendert: () => { geaendert = true; },
+    // ab 0.36.0 (Review zu B12): Spiel läuft in einem anderen Fenster → hier nichts mehr hochladen oder abgleichen,
+    // sonst könnte der alte Stand dieses Fensters den neueren im Konto überschreiben
+    pausieren() { pausiert = true; },
     start(lokalZeit) { lokalBasis = Number(lokalZeit) || 0; return abgleichen(lokalBasis); },
     hintergrund() { if (geaendert) hochladen({ keepalive: true }); },
     vordergrund(lokalZeit) { lokalBasis = Number(lokalZeit) || 0; return abgleichen(lokalBasis); },

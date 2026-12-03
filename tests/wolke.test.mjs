@@ -386,3 +386,19 @@ test('Wolke: E-Mail-Weg ist ab 0.36.0 entfernt – alte E-Mail-Aktionen tun nich
     assert.equal(w.ansicht.schritt, 'start');
   });
 });
+
+test('Wolke: pausiert (Spiel in anderem Fenster, B12) → kein Hochladen, kein Abgleich', async () => {
+  await mitUmgebung({
+    idlechurch_spielstand_laden: { spielstand: STAND_WOLKE, stand_zeit: 100, benutzername: 'Lukas' },
+    idlechurch_spielstand_speichern: { ok: true, stand_zeit: 777 },
+  }, async (umg) => {
+    const { w, protokoll } = einrichten();
+    w.pausieren();
+    w.geaendert();
+    await w.start(250);
+    await w.vordergrund(250);
+    w.hintergrund();
+    assert.equal(umg.aufrufe.length, 0);
+    assert.equal(protokoll.uebernommen.length, 0);
+  });
+});

@@ -17,7 +17,8 @@ as $function$
 declare h json; v text;
 begin
   begin h := nullif(current_setting('request.headers', true), '')::json; exception when others then h := null; end;
-  v := coalesce(h->>'cf-connecting-ip', h->>'x-real-ip', btrim(split_part(coalesce(h->>'x-forwarded-for', ''), ',', 1)));
+  -- Review 0.36.0: vom Client gesetzte X-Forwarded-For-Einträge stehen vorne → den letzten (vom Proxy angehängten) nehmen
+  v := coalesce(h->>'cf-connecting-ip', h->>'x-real-ip', btrim(reverse(split_part(reverse(coalesce(h->>'x-forwarded-for', '')), ',', 1))));
   if v is null or v = '' then return 'unbekannt'; end if;
   return encode(extensions.digest('idlechurch:' || v, 'sha256'), 'hex');
 end $function$;
@@ -43,6 +44,9 @@ alter table public.idlechurch_ip_log enable row level security;
 revoke all on public.idlechurch_anmelde_versuche, public.idlechurch_ip_log from anon, authenticated;
 
 alter table public.idlechurch_konten add column if not exists aus_rangliste boolean not null default false;
+-- Review 0.36.0: Anker für die Prestige-Grenze (Stand und Zeit zu Beginn des laufenden Stunden-Fensters)
+alter table public.idlechurch_konten add column if not exists prestige_anker integer;
+alter table public.idlechurch_konten add column if not exists prestige_anker_zeit timestamptz;
 -- Event-Start für die Sterne-Grenze (S3)
 alter table public.idlechurch_events add column if not exists start timestamptz;
 update public.idlechurch_events set start = '2026-12-01T00:00:00+01:00' where id = 'weihnachten-2026' and start is null;
@@ -57,7 +61,7 @@ begin
   delete from public.idlechurch_anmelde_versuche where aktualisiert < now() - interval '1 day' and (gesperrt_bis is null or gesperrt_bis < now());
   select * into k from public.idlechurch_konten where lower(benutzername) = lower(btrim(coalesce(p_benutzername, '')));
   -- je IP über alle Konten (Durchprobieren vieler Namen)
-  if v_ip <> 'unbekannt' and (select count(*) from public.idlechurch_ip_log where art = 'fehlversuch' and ip = v_ip and zeit > now() - interval '1 hour') >= 30 then
+  if v_ip <> 'unbekannt' and (select count(*) from public.idlechurch_ip_log where art = 'fehlversuch' and ip = v_ip and zeit > now() - interval '1 hour') >= 100 then -- Review 0.36.0: 100 statt 30 (geteiltes WLAN/Mobilfunk)
     return json_build_object('fehler', 'gesperrt');
   end if;
   if k.id is null or k.passwort_hash is null then
@@ -82,7 +86,7 @@ begin
         on conflict (konto_id, ip) do update set fehlversuche = a.fehlversuche + 1, aktualisiert = now();
     end if;
     update public.idlechurch_konten set fehlversuche = fehlversuche + 1 where id = k.id;
-    if k.fehlversuche + 1 >= 200 then -- weich: sehr viele Fehlversuche von vielen Geräten in kurzer Zeit
+    if k.fehlversuche + 1 >= 50 then -- Konto-Grenze unabhängig von der IP (Review 0.36.0: 50 statt 200, falls IPs gefälscht werden)
       update public.idlechurch_konten set fehlversuche = 0, gesperrt_bis = now() + interval '15 minutes' where id = k.id;
     end if;
     return json_build_object('fehler', 'falsch');
@@ -102,7 +106,7 @@ declare v_name text := btrim(coalesce(p_benutzername, '')); v_id uuid; v_ip text
 begin
   if v_name !~ '^[A-Za-z0-9ÄÖÜäöüß_.-]{3,16}$' then return json_build_object('fehler', 'name_ungueltig'); end if;
   if char_length(coalesce(p_passwort, '')) < 8 or char_length(p_passwort) > 100 then return json_build_object('fehler', 'passwort_kurz'); end if;
-  if v_ip <> 'unbekannt' and (select count(*) from public.idlechurch_ip_log where art = 'registrierung' and ip = v_ip and zeit > now() - interval '1 hour') >= 5 then
+  if v_ip <> 'unbekannt' and (select count(*) from public.idlechurch_ip_log where art = 'registrierung' and ip = v_ip and zeit > now() - interval '1 hour') >= 20 then -- Review 0.36.0: 20 statt 5 (Gemeindeabend)
     return json_build_object('fehler', 'zu_oft');
   end if;
   if (select count(*) from public.idlechurch_konten where erstellt > now() - interval '10 minutes') >= 200 then
@@ -147,7 +151,7 @@ create or replace function public.idlechurch_spielstand_speichern(p_token text, 
 as $function$
 declare v_konto uuid := public.idlechurch_konto_von(p_token); v_alt bigint; v_p jsonb; v_prestige integer := 0;
   v_jetzt bigint := (extract(epoch from now()) * 1000)::bigint; v_zeit bigint;
-  v_alt_prestige integer; v_alt_akt timestamptz; v_grenze numeric;
+  v_alt_prestige integer; v_alt_akt timestamptz; v_grenze numeric; v_anker integer; v_anker_zeit timestamptz;
 begin
   if v_konto is null then return json_build_object('fehler', 'sitzung'); end if;
   if p_spielstand is null or jsonb_typeof(p_spielstand) <> 'object'
@@ -157,19 +161,26 @@ begin
   end if;
   if octet_length(p_spielstand::text) > 50000 then return json_build_object('fehler', 'zu_gross'); end if; -- ab 0.36.0 (S5)
   v_zeit := case when p_zeit > v_jetzt + 86400000 then v_jetzt else p_zeit end;
-  select stand_zeit, prestige, aktualisiert into v_alt, v_alt_prestige, v_alt_akt from public.idlechurch_konten where id = v_konto for update;
+  select stand_zeit, prestige, aktualisiert, prestige_anker, prestige_anker_zeit into v_alt, v_alt_prestige, v_alt_akt, v_anker, v_anker_zeit
+    from public.idlechurch_konten where id = v_konto for update;
   if v_alt > coalesce(p_basis, 0) and not coalesce(p_erzwingen, false) then
     return json_build_object('fehler', 'konflikt', 'stand_zeit', v_alt);
   end if;
   v_p := p_spielstand -> 'dauerhaft' -> 'prestige';
   if jsonb_typeof(v_p) = 'number' then v_prestige := least(greatest(floor((v_p #>> '{}')::numeric), 0), 1000000)::integer; end if;
-  -- ab 0.36.0 (S3): Ranglisten-Prestige höchstens 2 je Stunde seit dem letzten Speichern (+2) und höchstens 2 je Stunde
-  -- seit dem Spielstart (28.11.2026). Niedriger darf es immer werden (z. B. Spielstand zurückgesetzt).
+  -- ab 0.36.0 (S3): Ranglisten-Prestige je Stunden-Fenster höchstens +2 gegenüber dem Stand zu Fensterbeginn (Anker),
+  -- nach längerer Pause zusätzlich 2 je Stunde seit dem letzten Speichern; insgesamt höchstens 2 je Stunde seit dem
+  -- Spielstart (28.11.2026). Wird nur gedeckelt (Speichern klappt immer), niedriger darf es immer werden.
+  -- Review 0.36.0: vorher galt das +2 je Aufruf → per Skript in Sekunden umgehbar.
+  if v_anker_zeit is null or v_anker_zeit < now() - interval '1 hour' then
+    v_anker := coalesce(v_alt_prestige, 0); v_anker_zeit := now();
+  end if;
   v_grenze := least(
-    coalesce(v_alt_prestige, 0) + 2 + 2 * greatest(extract(epoch from now() - coalesce(v_alt_akt, now())) / 3600, 0),
+    v_anker + 2 + 2 * greatest(extract(epoch from v_anker_zeit - coalesce(v_alt_akt, v_anker_zeit)) / 3600, 0),
     2 * greatest(extract(epoch from now() - timestamptz '2026-11-28 00:00:00+01') / 3600, 0));
-  v_prestige := least(v_prestige, greatest(floor(v_grenze), 0))::integer;
-  update public.idlechurch_konten set spielstand = p_spielstand, stand_zeit = v_zeit, prestige = v_prestige, aktualisiert = now()
+  v_prestige := least(v_prestige, greatest(floor(v_grenze), coalesce(v_alt_prestige, 0), 0))::integer; -- nie unter den schon erlaubten Stand deckeln
+  update public.idlechurch_konten set spielstand = p_spielstand, stand_zeit = v_zeit, prestige = v_prestige, aktualisiert = now(),
+    prestige_anker = v_anker, prestige_anker_zeit = v_anker_zeit
     where id = v_konto;
   return json_build_object('ok', true, 'stand_zeit', v_zeit);
 end $function$;

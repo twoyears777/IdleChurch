@@ -45,7 +45,7 @@ document.documentElement.dataset.event = event.bilder; // Winter-Aussehen (eleme
 let uebernimmt = false; // Stand aus dem Konto wird übernommen: nichts mehr speichern, Seite lädt neu
 function sichern() { if (uebernimmt) return; eventSpeichern(event, stand); wolke?.geaendert(); }
 let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
-tabWache(() => { uebernimmt = true; tabPausiert = true; tabMelden(ebene, () => location.reload()); }); // ab 0.36.0 (B12)
+tabWache(() => { uebernimmt = true; tabPausiert = true; wolke.pausieren(); tabMelden(ebene, () => location.reload()); }); // ab 0.36.0 (B12)
 
 // Konto (Wunsch Lukas: Event-Spielstand MUSS ins Konto): derselbe Ablauf wie im Spiel (js/system/wolke.js).
 // Hochgeladen wird der Stand des normalen Spiels (unverändert aus dem Gerätespeicher) plus alle Event-Stände.

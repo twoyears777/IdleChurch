@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
@@ -53,7 +54,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const fetch = async (url) => {
       const pfad = new URL(url).pathname.replace('/IdleChurch/', '').replace(/^$/, './') || './';
       zaehler[pfad] = (zaehler[pfad] || 0) + 1;
-      const inhalt = server[pfad];
+      let inhalt = server[pfad];
+      if (typeof inhalt === 'function') inhalt = inhalt(url); // ab 0.36.0: Antwort je Abruf (z. B. veraltetes CDN)
       if (inhalt === undefined) return new Response('', { status: 404 });
       if (typeof inhalt === 'number') return new Response('', { status: inhalt });
       return new Response(inhalt, { status: 200 });
@@ -66,7 +68,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       clients: { claim: async () => {} },
     };
     const wartezeiten = []; // setTimeout im SW: Wartezeit merken, im Test sofort ausführen
-    const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error,
+    const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error, crypto: globalThis.crypto,
       setTimeout: (fn, ms) => { wartezeiten.push(ms); return setTimeout(fn, 0); } });
     vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), kontext);
     const aktualisieren = () => new Promise((fertig) => {
@@ -148,11 +150,12 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
   // ---------- 0.36.0: Prüfsummen (unveränderte Dateien aus dem alten Speicher übernehmen) ----------
   const mitPruef = (liste, pruef) => JSON.stringify({ dateien: liste, pruef });
+  const H = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16); // wie werkzeuge/dateiliste.mjs
 
   test('0.36.0 Prüfsummen: gleiche Prüfsumme → kein Netzabruf, geänderte → Netzabruf, Inhalt stimmt', async () => {
     const server = {
       'version.json': '{"version":"1"}', './': '<html>', 'js/a.js': 'a1', 'js/b.js': 'b1', 'assets/x.webp': 'x1',
-      'dateien.json': mitPruef(['js/a.js', 'js/b.js', 'assets/x.webp'], { 'js/a.js': 'aa', 'js/b.js': 'bb', 'assets/x.webp': 'xx' }),
+      'dateien.json': mitPruef(['js/a.js', 'js/b.js', 'assets/x.webp'], { 'js/a.js': H('a1'), 'js/b.js': H('b1'), 'assets/x.webp': H('x1') }),
     };
     const caches = cacheSpeicher();
     const sw = swStarten(server, caches);
@@ -160,7 +163,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(sw.zaehler['js/a.js'], 1);
     Object.assign(server, {
       'version.json': '{"version":"2"}', 'js/b.js': 'b2',
-      'dateien.json': mitPruef(['js/a.js', 'js/b.js', 'assets/x.webp'], { 'js/a.js': 'aa', 'js/b.js': 'b2b2', 'assets/x.webp': 'xx' }),
+      'dateien.json': mitPruef(['js/a.js', 'js/b.js', 'assets/x.webp'], { 'js/a.js': H('a1'), 'js/b.js': H('b2'), 'assets/x.webp': H('x1') }),
     });
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     assert.equal(sw.zaehler['js/a.js'], 1, 'unverändert → nicht neu geladen');
@@ -176,7 +179,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   test('0.36.0 Prüfsummen: alter Speicher/alte Prüfsummen fehlen → alles normal laden', async () => {
     const server = {
       'version.json': '{"version":"2"}', './': '<html>', 'js/a.js': 'a',
-      'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': 'aa' }),
+      'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': H('a') }),
     };
     // Version 1 gilt, aber ohne gemerkte Prüfsummen (z. B. von einem Service Worker vor 0.36.0)
     const caches = cacheSpeicher();
@@ -190,7 +193,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const caches2 = cacheSpeicher();
     const meta = await caches2.open('idlechurch-meta');
     await meta.put('aktuell', new Response('1'));
-    await meta.put('pruef', new Response(JSON.stringify({ version: '1', pruef: { 'js/a.js': 'aa' } })));
+    await meta.put('pruef', new Response(JSON.stringify({ version: '1', pruef: { 'js/a.js': H('a') } })));
     const sw2 = swStarten(server, caches2);
     assert.deepEqual(await sw2.aktualisieren(), { neu: true });
     assert.equal(sw2.zaehler['js/a.js'], 1);
@@ -199,23 +202,48 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   test('0.36.0 Prüfsummen: Prüfsummen einer anderen Version werden ignoriert, „fehlt“-Marker nicht übernommen', async () => {
     const server = {
       'version.json': '{"version":"3"}', './': '<html>', 'js/a.js': 'a', 'assets/x.webp': 'x',
-      'dateien.json': mitPruef(['js/a.js', 'assets/x.webp'], { 'js/a.js': 'aa', 'assets/x.webp': 'xx' }),
+      'dateien.json': mitPruef(['js/a.js', 'assets/x.webp'], { 'js/a.js': H('a'), 'assets/x.webp': H('x') }),
     };
     const caches = cacheSpeicher();
     const meta = await caches.open('idlechurch-meta');
     await meta.put('aktuell', new Response('2'));
-    await meta.put('pruef', new Response(JSON.stringify({ version: '1', pruef: { 'js/a.js': 'aa' } }))); // passt nicht zu „2“
+    await meta.put('pruef', new Response(JSON.stringify({ version: '1', pruef: { 'js/a.js': H('a') } }))); // passt nicht zu „2“
     await (await caches.open('idlechurch-2')).put(BASIS + 'js/a.js', new Response('alt'));
     const sw = swStarten(server, caches);
     await sw.aktualisieren();
     assert.equal(sw.zaehler['js/a.js'], 1, 'Prüfsummen einer anderen Version → laden');
     // Version 4: x.webp hat gleiche Prüfsumme, ist im alten Speicher aber als „fehlt“ gemerkt
     await (await caches.open('idlechurch-3')).put(BASIS + 'assets/x.webp', new Response('', { headers: { 'x-idlechurch-fehlt': '1' } }));
-    await (await caches.open('idlechurch-meta')).put('pruef', new Response(JSON.stringify({ version: '3', pruef: { 'assets/x.webp': 'xx' } })));
+    await (await caches.open('idlechurch-meta')).put('pruef', new Response(JSON.stringify({ version: '3', pruef: { 'assets/x.webp': H('x') } })));
     server['version.json'] = '{"version":"4"}';
     await sw.aktualisieren();
     assert.equal(sw.zaehler['assets/x.webp'], 2, '„fehlt“-Eintrag wird nicht übernommen, Bild neu angefragt');
     assert.equal(await (await (await caches.open('idlechurch-4')).match(BASIS + 'assets/x.webp')).text(), 'x');
+  });
+
+  test('0.36.0 Prüfsummen (Review): veraltete Datei vom CDN wird nicht als „gut“ gemerkt, einmal am Zwischenspeicher vorbei', async () => {
+    const abrufe = [];
+    let cdnAlt = true; // erste Antwort ohne ?v= ist veraltet
+    const server = {
+      'version.json': '{"version":"2"}', './': '<html>',
+      'js/a.js': (url) => { abrufe.push(url); return url.includes('?v=') && !cdnAlt ? 'neu' : 'alt'; },
+      'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': H('neu') }),
+    };
+    const caches = cacheSpeicher();
+    cdnAlt = false;
+    const sw = swStarten(server, caches);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(abrufe.length, 2, 'falsche Prüfsumme → einmal mit ?v= nachladen');
+    assert.equal(await (await (await caches.open('idlechurch-2')).match(BASIS + 'js/a.js')).text(), 'neu');
+    let gemerkt = JSON.parse(await (await (await caches.open('idlechurch-meta')).match('pruef')).text());
+    assert.equal(gemerkt.pruef['js/a.js'], H('neu'), 'nach erfolgreichem Nachladen gemerkt');
+    // CDN liefert auch mit ?v= noch alt → genommen, aber nicht gemerkt
+    cdnAlt = true;
+    server['version.json'] = '{"version":"3"}';
+    server['dateien.json'] = mitPruef(['js/a.js'], { 'js/a.js': H('neuer') });
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    gemerkt = JSON.parse(await (await (await caches.open('idlechurch-meta')).match('pruef')).text());
+    assert.equal(gemerkt.pruef['js/a.js'], undefined, 'passt nicht → nicht gemerkt, beim nächsten Update wieder laden');
   });
 
   test('0.36.0 Prüfsummen: dateien.json ohne „pruef“ (altes Format) funktioniert wie vorher', async () => {

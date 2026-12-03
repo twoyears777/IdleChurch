@@ -87,29 +87,43 @@ async function versionLaden(version) {
     const url = pfad(datei);
     // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch geladen wurden, nicht noch mal laden.
     // Code immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
-    if (fehlenErlaubt(datei) && await speicher.match(url)) {
-      if (neuePruef && neuePruef[datei]) gut[datei] = neuePruef[datei];
-      return;
-    }
+    if (fehlenErlaubt(datei) && await speicher.match(url)) return; // ungeprüft → beim nächsten Update neu laden
     const alte = await ausAltemSpeicher(alt, neuePruef, datei);
     if (alte) {
       await speicher.put(url, alte);
       gut[datei] = neuePruef[datei];
       return;
     }
-    const antwort = await fetch(url, { cache: 'reload' });
+    let antwort = await fetch(url, { cache: 'reload' });
     if (antwort.status === 404 && fehlenErlaubt(datei)) {
       await speicher.put(url, new Response('', { headers: { [FEHLT]: '1' } }));
       return;
     }
     if (!antwort.ok) throw new Error(`${datei}: ${antwort.status}`);
+    // ab 0.36.0 (Review): nur als „gut“ merken, wenn der Inhalt wirklich zur Prüfsumme passt. Liefert das CDN kurz nach
+    // dem Veröffentlichen noch die alte Datei, einmal am Zwischenspeicher vorbei neu laden; passt es dann immer noch
+    // nicht, wird die Datei genommen, aber nicht gemerkt (→ beim nächsten Update wieder geladen statt weiterkopiert).
+    const soll = neuePruef && neuePruef[datei];
+    if (soll && await pruefsumme(antwort) !== soll) {
+      const nochmal = await fetch(url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(version), { cache: 'reload' }).catch(() => null);
+      if (nochmal && nochmal.ok) antwort = nochmal;
+    }
+    const passt = soll && await pruefsumme(antwort) === soll;
     await speicher.put(url, antwort);
-    if (neuePruef && neuePruef[datei]) gut[datei] = neuePruef[datei];
+    if (passt) gut[datei] = soll;
   }));
   await versionMerken(version);
   await (await caches.open(META)).put('pruef', new Response(JSON.stringify({ version, pruef: gut })));
   // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher)
   for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== name) await caches.delete(n);
+}
+
+// Erste 16 Hex-Zeichen von SHA-256 (wie werkzeuge/dateiliste.mjs); ohne crypto.subtle → null (dann nie „gut“)
+async function pruefsumme(antwort) {
+  try {
+    const roh = await crypto.subtle.digest('SHA-256', await antwort.clone().arrayBuffer());
+    return [...new Uint8Array(roh)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+  } catch { return null; }
 }
 
 // ab 0.35.2: Bilder dürfen fehlen (Platzhalter), Code nicht

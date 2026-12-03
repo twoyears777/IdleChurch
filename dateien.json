@@ -792,7 +792,7 @@
   "js/ansicht/welt/hinweis.js": "dca0d02fd8361e56",
   "js/ansicht/welt/sicht.js": "7e008f1053ab621b",
   "js/ansicht/welt/voegel.js": "c0a02c05ef39f77e",
-  "js/event.js": "fa15343cf391ae64",
+  "js/event.js": "9a06ff9c83811d25",
   "js/inhalte/erfolge.js": "95a87d0a6eaf910f",
   "js/inhalte/events/index.js": "650abe445b9b630f",
   "js/inhalte/events/weihnachten-2026.js": "80557c1413e9456c",
@@ -892,7 +892,7 @@
   "js/logik/werte.js": "1edcc615d017ebca",
   "js/logik/zeiten.js": "d0b9ecfa3ea467fc",
   "js/logik/zeitsegen.js": "bb5f3f3401fc304d",
-  "js/main.js": "543f223b434aef4b",
+  "js/main.js": "d3c253daec820e33",
   "js/start.js": "f0c2258b85308b3a",
   "js/system/bildschirm.js": "e9a14f31e9338efd",
   "js/system/konto.js": "c6751e6db1700a5e",
@@ -902,7 +902,7 @@
   "js/system/tabs.js": "cb626f9aef689c37",
   "js/system/update.js": "5d436da831e6a3b6",
   "js/system/vorladen.js": "ccdf57d790c13b57",
-  "js/system/wolke.js": "00423ed135430f57",
+  "js/system/wolke.js": "968700f8c9af00a9",
   "manifest.json": "0dc3f6f3aab965f8"
  }
 }
