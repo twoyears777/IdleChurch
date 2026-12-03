@@ -87,6 +87,10 @@ function zurueckKnopf() {
 export function offeneArt() { return offen?.art || null; }
 
 export function schliessen() {
+  entfernen();
+  verlaufZurueck();
+}
+function entfernen() {
   truheFrageSchliessen(); // ab 0.32.0
   if (!offen) return;
   offen.hg.remove();
@@ -94,10 +98,37 @@ export function schliessen() {
   offen = null;
 }
 
+// Ab 0.36.0 (Aufräum-Analyse B7, Android): Ein offenes Fenster steht als Eintrag im Browser-Verlauf. Die Zurück-Geste
+// schließt dann das Fenster statt die App. Wechsel zwischen Fenstern legen keinen neuen Eintrag an.
+let verlaufAktiv = false;
+let popIgnorieren = false;
+function verlaufMerken() {
+  if (verlaufAktiv) return;
+  try { history.pushState({ idlechurchFenster: true }, ''); verlaufAktiv = true; } catch { /* z. B. in Tests */ }
+}
+function verlaufZurueck() {
+  if (!verlaufAktiv) return;
+  setTimeout(() => { // erst danach: wird gleich ein neues Fenster geöffnet, bleibt der Eintrag
+    if (offen || !verlaufAktiv) return;
+    verlaufAktiv = false;
+    popIgnorieren = true;
+    try { history.back(); } catch { popIgnorieren = false; }
+  }, 0);
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    if (popIgnorieren) { popIgnorieren = false; return; }
+    if (!verlaufAktiv) return;
+    verlaufAktiv = false;
+    entfernen();
+  });
+}
+
 function fenster(ebene, art, daten, farbe, aktionen) {
   const verlauf = verlaufFuerNaechstes;
   verlaufFuerNaechstes = [];
-  schliessen();
+  entfernen();
+  verlaufMerken();
   const hg = document.createElement('div');
   hg.className = 'hintergrund';
   if (art !== 'auswahl') hg.addEventListener('click', schliessen); // ab 0.35.0: „Neuer Durchlauf“ schließt nur über „Los geht's!“

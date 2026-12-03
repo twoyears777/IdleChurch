@@ -218,9 +218,11 @@ export function laden(ministries, speicher = globalThis.localStorage) {
   if (kaputt(l) || kaputt(d) || (!dauerhaft && lauf) || (!lauf && dauerhaft)) {
     const s = lesen(speicher, SCHLUESSEL.sicherung);
     if (istObjekt(s) && istObjekt(s.dauerhaft)) {
-      if (!lauf || kaputt(l)) lauf = istObjekt(s.lauf) ? s.lauf : null;
-      if (!dauerhaft || kaputt(d)) dauerhaft = s.dauerhaft;
-      zuletzt = zuletzt || Number(s.zuletzt) || null;
+      // ab 0.36.0 (Aufräum-Analyse B8): Lauf und Dauerhaft nur paarweise aus der Sicherung. Vorher kam ein bis zu 60 s
+      // alter Lauf zum aktuellen Daueranteil (z. B. Prestige doppelt möglich).
+      lauf = istObjekt(s.lauf) ? s.lauf : null;
+      dauerhaft = s.dauerhaft;
+      zuletzt = Math.max(zuletzt || 0, Number(s.zuletzt) || 0) || null; // nie rückwärts (B5): keine Zeit doppelt
       wiederhergestellt = true;
     }
   }

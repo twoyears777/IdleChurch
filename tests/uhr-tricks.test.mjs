@@ -69,3 +69,22 @@ test('0.36.0 B9: Pass-Tempo gilt nicht, wenn die Uhr vor dem Start steht', () =>
   assert.equal(alt.passTempo.start, 0);
   assert.equal(passTempoFaktor({ dauerhaft: alt }, t0), 3);
 });
+
+// ---------- B8: Sicherung nur paarweise ----------
+import { laden } from '../js/logik/speicher.js';
+test('0.36.0 B8: ist nur der Lauf kaputt, kommen Lauf UND Dauerhaft aus der Sicherung', () => {
+  const s = speicherAttrappe();
+  const alt = neu();
+  alt.dauerhaft.segen = 10; alt.lauf.spenden = 111;
+  s.setItem('idlechurch_sicherung', JSON.stringify({ lauf: alt.lauf, dauerhaft: alt.dauerhaft, zuletzt: t0 }));
+  const jetzt = neu();
+  jetzt.dauerhaft.segen = 50; // z. B. nach einem Prestige: Segen gutgeschrieben
+  s.setItem('idlechurch_dauerhaft', JSON.stringify(jetzt.dauerhaft));
+  s.setItem('idlechurch_lauf', '{kaputt');
+  s.setItem('idlechurch_zuletzt', String(t0 + 30000));
+  const r = laden(MINISTRIES, s);
+  assert.equal(r.wiederhergestellt, true);
+  assert.equal(r.lauf.spenden, 111);
+  assert.equal(r.dauerhaft.segen, 10, 'Dauerhaft passend zum Lauf aus der Sicherung (vorher 50 + alter Lauf)');
+  assert.equal(r.zuletzt, t0 + 30000, 'Zeitstempel nicht rückwärts');
+});
