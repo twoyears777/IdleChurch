@@ -19,6 +19,12 @@ const uhrText = (sek) => {
 };
 
 export const TEXTE = {
+  // ab 0.36.0 (Aufräum-Analyse B12): das Spiel wurde in einem anderen Tab/Fenster geöffnet. Vorschlag Claude.
+  tab: {
+    titel: 'Spiel ist woanders offen',
+    text: 'Du spielst gerade in einem anderen Fenster. Hier ist das Spiel pausiert, damit nichts verloren geht.',
+    knopf: 'Hier weiterspielen',
+  },
   // ab 0.36.0 (Aufräum-Analyse B11): Hinweis, wenn das Spiel wegen eines Fehlers hängt. Vorschlag Claude.
   fehler: {
     titel: 'Hoppla!',

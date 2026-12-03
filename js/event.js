@@ -21,7 +21,8 @@ import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
   eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
-import { offlineMelden, fehlerMelden } from './ansicht/meldung.js';
+import { offlineMelden, fehlerMelden, tabMelden } from './ansicht/meldung.js';
+import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
 import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
@@ -41,6 +42,8 @@ document.documentElement.dataset.event = event.bilder; // Winter-Aussehen (eleme
 
 let uebernimmt = false; // Stand aus dem Konto wird übernommen: nichts mehr speichern, Seite lädt neu
 function sichern() { if (uebernimmt) return; eventSpeichern(event, stand); wolke?.geaendert(); }
+let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
+tabWache(() => { uebernimmt = true; tabPausiert = true; tabMelden(ebene, () => location.reload()); }); // ab 0.36.0 (B12)
 
 // Konto (Wunsch Lukas: Event-Spielstand MUSS ins Konto): derselbe Ablauf wie im Spiel (js/system/wolke.js).
 // Hochgeladen wird der Stand des normalen Spiels (unverändert aus dem Gerätespeicher) plus alle Event-Stände.
@@ -211,7 +214,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 bildschirmEinrichten();
-updatesEinrichten(sichern, () => {}, () => !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht mitten in einem Fenster
+updatesEinrichten(sichern, () => {}, () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht mitten in einem Fenster
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {

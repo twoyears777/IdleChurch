@@ -29,7 +29,8 @@ import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
-import { offlineMelden, hinweisZeigen, updateMelden, fehlerMelden } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden, fehlerMelden, tabMelden } from './ansicht/meldung.js';
+import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
@@ -66,6 +67,9 @@ const ebene = document.getElementById('ebene');
 
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
+// ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → hier nichts mehr speichern, Hinweis zeigen
+let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
+tabWache(() => { uebernimmt = true; tabPausiert = true; tabMelden(ebene, () => location.reload()); });
 function sichern() {
   if (uebernimmt) return;
   speichern(zustand, Date.now());
@@ -601,7 +605,7 @@ window.addEventListener('pagehide', sichern);
 bildschirmEinrichten();
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
   (version) => updateMelden(ebene, version), // ab 0.19.3; ab 0.26.0 als Fenster mit OK
-  () => !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist (Fehler-Hinweis zählt nicht)
+  () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist (Fehler-Hinweis zählt nicht)
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {

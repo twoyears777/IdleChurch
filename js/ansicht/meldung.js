@@ -56,9 +56,8 @@ export function hinweisZeigen(ebene, symbolHtml, titel, text, beiTippen, klasse 
 
 // ab 0.36.0 (Aufräum-Analyse B11): Hinweis bei einem Fehler, der das Spiel aufhält (Start oder Spielschleife).
 // Ein Knopf „Neu laden“; erscheint nur einmal.
-export function fehlerMelden(ebene, beiNeuLaden) {
+export function fehlerMelden(ebene, beiNeuLaden, T = TEXTE.fehler) {
   if (!ebene || ebene.querySelector('.fehler-meldung')) return;
-  const T = TEXTE.fehler;
   const hg = document.createElement('div');
   hg.className = 'hintergrund fehler-meldung';
   const box = document.createElement('div');
@@ -69,4 +68,9 @@ export function fehlerMelden(ebene, beiNeuLaden) {
     <button>${esc(T.knopf)}</button>`;
   box.querySelector('button').addEventListener('click', () => beiNeuLaden());
   ebene.append(hg, box);
+}
+
+// ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → dieser Tab ist pausiert. Knopf lädt neu (dann gewinnt dieser Tab).
+export function tabMelden(ebene, beiWeiter) {
+  fehlerMelden(ebene, beiWeiter, TEXTE.tab);
 }
