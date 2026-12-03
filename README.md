@@ -50,4 +50,4 @@ Bei jedem Update `version.json` hochzählen, sonst lädt die Homebildschirm-App 
 - `BALANCING.md`, `BALANCING-PRUEFEN.md` – Balancing-Werkzeuge und Prüfliste
 - `NAECHSTES-UPDATE.md` – nächste Version und Offen-Liste, `ARCHIV.md` – erledigte Versionen
 - `ARBEITSWEISE.md`, `START-ABLAUF.md` – Ablauf pro Update, Docs-/Sheet-IDs
-- `ZEITEN.md`, `MONETARISIERUNG.md` – Zeiten im Spiel, Monetarisierung
+- `ZEITEN.md`, `MONETARISIERUNG.md` – Bauzeiten für Prognosen, Monetarisierungs-Planung
