@@ -11,6 +11,13 @@
 //  - Fehlt eine Datei (z. B. ein Platzhalter-Bild), merkt sich der Speicher das für diese Version.
 //    Sie wird dann nicht bei jedem Start erneut angefragt.
 // Die Seite (js/system/update.js) fragt beim Start und beim Zurückholen der App nach einem Update.
+// Ab 0.35.2 (Aufräum-Analyse, Bugs B1/B2, S7):
+//  - Bei jedem Öffnen der App (navigate) sucht der Service Worker selbst im Hintergrund nach einem Update. So kommt ein
+//    Fix auch an, wenn der Code der Seite beim Start abstürzt (vorher blieb die App dann für immer auf dieser Version).
+//  - Ein fehlendes Bild (404 unter assets/ oder icons/) bricht das Laden einer Version nicht mehr ab, sondern wird als
+//    „fehlt“ gemerkt. Fehlt Code (js/, design/, index.html), bleibt die alte Version – aber schon geladene Dateien werden
+//    beim nächsten Versuch nicht noch einmal heruntergeladen (vorher alle 5 Minuten ~10 MB).
+//  - Gelöscht werden nur noch eigene Speicher (idlechurch-…), nicht die anderer Seiten unter derselben Adresse.
 
 const PRAEFIX = 'idlechurch-';
 const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
@@ -45,13 +52,28 @@ async function versionLaden(version) {
   const dateien = ['./', ...liste.dateien];
   await Promise.all(dateien.map(async (datei) => {
     const url = pfad(datei);
+    if (await speicher.match(url)) return; // ab 0.35.2: schon bei einem früheren (abgebrochenen) Versuch geladen
     const antwort = await fetch(url, { cache: 'reload' });
+    if (antwort.status === 404 && fehlenErlaubt(datei)) {
+      await speicher.put(url, new Response('', { headers: { [FEHLT]: '1' } }));
+      return;
+    }
     if (!antwort.ok) throw new Error(`${datei}: ${antwort.status}`);
     await speicher.put(url, antwort);
   }));
   await versionMerken(version);
-  // alte Versionen aufräumen
-  for (const n of await caches.keys()) if (n !== name && n !== META) await caches.delete(n);
+  // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher)
+  for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== name) await caches.delete(n);
+}
+
+// ab 0.35.2: Bilder dürfen fehlen (Platzhalter), Code nicht
+function fehlenErlaubt(datei) {
+  return /^(assets|icons)\//.test(datei);
+}
+
+// ab 0.35.2: nur eigene Speicher anfassen (META bleibt immer)
+function eigenerSpeicher(n) {
+  return n.startsWith(PRAEFIX) && n !== META;
 }
 
 // Neue Version im Netz? Dann vollständig laden. Gibt true zurück, wenn umgeschaltet wurde.
@@ -79,7 +101,7 @@ self.addEventListener('activate', (e) => {
     // Speicher aus 0.6.0 und früher („idlechurch-v1“, erst Netz) wird nicht mehr gebraucht
     const aktuell = await aktuelleVersion();
     for (const n of await caches.keys()) {
-      if (n === META) continue;
+      if (!eigenerSpeicher(n)) continue; // ab 0.35.2: fremde Speicher derselben Adresse nicht löschen
       if (!aktuell || n !== PRAEFIX + aktuell) await caches.delete(n);
     }
     await self.clients.claim();
@@ -102,6 +124,8 @@ self.addEventListener('fetch', (e) => {
   // version.json und dateien.json immer frisch aus dem Netz
   if (/\/(version|dateien)\.json$/.test(url.pathname)) return;
   e.respondWith(antworten(anfrage, url));
+  // ab 0.35.2: beim Öffnen der App selbst nach einem Update suchen (auch wenn die Seite danach abstürzt)
+  if (anfrage.mode === 'navigate') e.waitUntil(aktualisieren().catch(() => {}));
 });
 
 async function antworten(anfrage, url) {

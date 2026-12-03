@@ -965,7 +965,7 @@ export const TEXTE = {
         endetIn: (tage, std) => (tage > 0 ? `Rangliste endet in ${tage} T ${std} Std` : `Rangliste endet in ${std} Std`),
         mal: (n) => `×${n}`,
         oder: (n) => `${n}×`, // Zahl über der Gruppe der möglichen ultra seltenen Karten
-        ende: 'Das Event endet am 25.12. um 18:00 Uhr. Übrige Sterne verfallen.',
+        ende: 'Das Event endet am 25.12. um 18:00 Uhr. Übrige Sterne verfallen. Die Belohnung kannst du bis 31.12. abholen.', // Zusatz ab 0.35.2: Vorschlag Claude
       },
       rangliste: {
         titel: 'Event-Rangliste',

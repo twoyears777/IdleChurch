@@ -56,7 +56,9 @@ test('Prestige: jeder Platz bekommt den Kostenfaktor seines Ministrys, Preise st
   const M = aktiveMinistries(z);
   M.forEach((m, i) => {
     const k = kostenFaktor(kartenStaerke(z, MINISTRIES.find((x) => x.id === m.id)));
-    assert.ok(k > 1);
+    // ab 0.35.2: >= 1 statt > 1 – seit 0.35.1 geben Karten-Level keine Boni mehr, der Faktor ist nur mit passendem
+    // (zufällig gezogenem) Charakter größer als 1. Vorher flackerte der Test (~1 von 15 Läufen rot).
+    assert.ok(k >= 1);
     assert.ok(nah(z.lauf.kosten[i], k));
     assert.ok(nah(m.basisKosten, PLAETZE[i].basisKosten * k));
     assert.ok(nah(m.automatisierenKosten, PLAETZE[i].automatisierenKosten * k));

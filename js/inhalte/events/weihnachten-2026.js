@@ -9,6 +9,7 @@ export default {
   start: '2026-12-01T00:00:00+01:00',
   ende: '2026-12-25T18:00:00+01:00',
   ranglisteEnde: '2026-12-24T18:00:00+01:00', // Auswertung (Lukas: 18:00, danach zählt nichts mehr)
+  belohnungBis: '2027-01-01T00:00:00+01:00',  // ab 0.35.2 (Lukas): Rangliste-Belohnung bis einschließlich 31.12. abholbar
   // Ministries des Event-Laufs (Platz 1 unten). bildVon = vorhandenes Gebäude, das mit Schnee-Overlay wiederverwendet wird
   // (spart Canva-Guthaben). Kosten/Ertrag/Dauer kommen wie im Spiel aus js/inhalte/plaetze.js (Platz 1–7).
   ministries: [
@@ -55,7 +56,7 @@ export default {
   // Event-Charakter (verteilt nach eventGewichte).
   truhe: { id: 'weihnachten', preisSegen: 50, karten: 15, spendenChance: 0.5, spendenMinuten: 40, selteneChance: 0.2, sehrSelteneChance: 0.07, ultraSelteneChance: 0.02,
     eventChance: 0.4, eventGewichte: { hirte: 0.6, josef: 0.3, gabriel: 0.1 } },
-  // Rangliste-Belohnungen (ab ranglisteEnde bis ende im normalen Spiel abholbar, nur eingeloggt).
+  // Rangliste-Belohnungen (ab ranglisteEnde bis belohnungBis im normalen Spiel abholbar, nur eingeloggt).
   // bis = schlechtester Platz der Staffel; null = alle Teilnehmer. ultra = ultra seltene Karten (zufällig), je = Karten je Event-Charakter.
   belohnungen: [
     { bis: 1, segen: 1500, ultra: 2, je: 15 },

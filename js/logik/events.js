@@ -34,15 +34,24 @@ export function eventTruhe(jetzt = Date.now()) {
   return aktuellesEvent(jetzt)?.truhe || null;
 }
 
-// Rangliste: Sterne zählen bis ranglisteEnde; danach abholbar bis ende
+// Rangliste: Sterne zählen bis ranglisteEnde; danach abholbar bis belohnungBis (ab 0.35.2, Lukas: bis 31.12.; ohne Angabe bis ende)
 export function ranglisteOffen(event, jetzt = Date.now()) {
   return eventLaeuft(event, jetzt) && jetzt < zeitMs(event.ranglisteEnde);
 }
 export function belohnungZeit(event, jetzt = Date.now()) {
-  return !!event && jetzt >= zeitMs(event.ranglisteEnde) && jetzt < zeitMs(event.ende);
+  return !!event && jetzt >= zeitMs(event.ranglisteEnde) && jetzt < zeitMs(event.belohnungBis || event.ende);
 }
 
 // Staffel für einen Platz (1 = Bester). Ohne Platz (null) keine Belohnung.
+// ab 0.35.2: Darf der Event-Stand (Sterne, Event-Ministries, Türchen) gelöscht werden? Erst wenn das Event-Ende
+// mindestens `behaltenTage` vorbei ist – nie vor dem Start und nicht direkt nach dem Ende. Vorher wurde gelöscht, sobald
+// das Event nicht lief: Eine falsch gestellte Uhr (z. B. auf den 26.12. vorgestellt) löschte den Stand endgültig.
+export function eventStandLoeschbar(event, jetzt = Date.now(), behaltenTage = 7) {
+  if (!event) return false;
+  const ende = zeitMs(event.ende);
+  return ende > 0 && jetzt >= ende + Math.max(0, behaltenTage) * 86400000;
+}
+
 export function staffelFuer(event, platz) {
   if (!event || !(platz >= 1)) return null;
   return event.belohnungen.find((b) => b.bis === null || platz <= b.bis) || null;

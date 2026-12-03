@@ -4,6 +4,13 @@
 //     eine neue Version komplett herunter; danach wird gespeichert und neu geladen.
 // Ohne Service Worker (Vorschau, erster Start) wird wie bisher version.json verglichen.
 // Keine Texte, kein Design. In der Vorschau läuft das Spiel einfach normal.
+// Ab 0.35.2 (Aufräum-Analyse, Bugs B1/B4):
+//  - Beim Laden der Seite wird gemerkt, mit welcher Version sie läuft (aus dem Speicher des Service Workers). Hat der
+//    Service Worker später auf eine andere Version umgeschaltet (z. B. weil das Laden länger als 60 s dauerte), wird
+//    neu geladen. Vorher lief dann alter Code mit neuen Dateien weiter, und die Update-Meldung kam zu früh.
+//  - Die Update-Meldung gilt der Version, die wirklich läuft, nicht der im Netz.
+//  - notfallUpdate(): js/start.js ruft es, wenn main.js/event.js beim Start abstürzt. Dann wird trotzdem nach einem
+//    Update gesucht (vorher wurde die Suche erst am Ende von main.js eingerichtet → App blieb für immer kaputt).
 
 const VERSIONS_DATEI = 'version.json';
 // Ab 0.19.3 (Lukas: alle sollen eine Update-Benachrichtigung bekommen):
@@ -15,8 +22,10 @@ const GESEHEN = 'idlechurch_version_gesehen';
 const PRUEF_ABSTAND_MS = 5 * 60 * 1000;
 // Vor main.js ausgewertet (Module laufen vor dem Code, der sie importiert): gab es schon einen Spielstand?
 const hatteSpielstand = (() => { try { return !!localStorage.getItem('idlechurch_dauerhaft'); } catch { return false; } })();
+const META = 'idlechurch-meta'; // wie in sw.js: dort steht, welche Version gerade gilt
 let meldeNeu = null;
 let geladeneVersion = null;
+let eingerichtet = false;
 let pruefungLaeuft = false;
 let neueVersionBereit = false; // geladen, aber die App war gerade weg: beim nächsten Zurückholen neu laden
 
@@ -24,8 +33,24 @@ let neueVersionBereit = false; // geladen, aber die App war gerade weg: beim nä
 // ohne Hotfix-Zähler („0.22.0-1“ → „0.22.0“). null, solange sie noch nicht gelesen wurde (offline).
 let bekannteVersion = null;
 export function aktuelleVersion() {
-  return bekannteVersion ? bekannteVersion.replace(/-\d+$/, '') : null;
+  const v = laufendeVersion || bekannteVersion;
+  return v ? v.replace(/-\d+$/, '') : null;
 }
+
+// ab 0.35.2: Version, die laut Service Worker gerade gilt (null ohne Service Worker oder ohne Speicher)
+async function swVersion() {
+  try {
+    if (!globalThis.caches || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return null;
+    const eintrag = await (await caches.open(META)).match('aktuell');
+    return eintrag ? await eintrag.text() : null;
+  } catch {
+    return null;
+  }
+}
+// Version, mit der diese Seite geladen wurde. Wird beim Laden des Moduls gelesen (js/start.js lädt es als Erstes),
+// bevor der Service Worker im Hintergrund umschalten kann.
+let laufendeVersion = null;
+const startVersion = swVersion().then((v) => { laufendeVersion = v; return v; });
 
 async function versionHolen() {
   try {
@@ -40,16 +65,29 @@ async function versionHolen() {
   }
 }
 
-// Fragt den aktiven Service Worker. Antwort: true (neue Version ist geladen), false, oder null (kein SW).
+// Fragt den aktiven Service Worker. Antwort: true (neue Version ist geladen), false (nicht neu, Fehler oder
+// Zeit abgelaufen), oder null (kein Service Worker – dann wird version.json verglichen).
+// Ab 0.35.2: Zeitablauf/Fehler zählen als false, nicht mehr als „kein Service Worker“ (sonst wurde geladeneVersion auf die
+// neue Version gesetzt und die Seite lud nie neu).
 function swFragen() {
   const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
   if (!sw) return Promise.resolve(null);
   return new Promise((fertig) => {
     const kanal = new MessageChannel();
-    const zeit = setTimeout(() => fertig(null), 60000);
-    kanal.port1.onmessage = (e) => { clearTimeout(zeit); fertig(e.data && e.data.fehler ? null : !!(e.data && e.data.neu)); };
+    // ab 0.35.2: Kanal danach schließen (sonst blieb pro Prüfung ein offener Port übrig)
+    const ende = (wert) => { clearTimeout(zeit); kanal.port1.onmessage = null; kanal.port1.close(); fertig(wert); };
+    const zeit = setTimeout(() => ende(false), 60000);
+    kanal.port1.onmessage = (e) => ende(!!(e.data && e.data.neu && !e.data.fehler));
     sw.postMessage({ art: 'aktualisieren' }, [kanal.port2]);
   });
+}
+
+// ab 0.35.2: Hat der Service Worker seit dem Laden dieser Seite auf eine andere Version umgeschaltet?
+async function versionGewechselt() {
+  const start = await startVersion;
+  if (!start) return false;
+  const jetzt = await swVersion();
+  return !!jetzt && jetzt !== start;
 }
 
 async function pruefen(vorNeuladen) {
@@ -57,7 +95,7 @@ async function pruefen(vorNeuladen) {
   pruefungLaeuft = true;
   try {
     const sw = await swFragen();
-    let neu = sw === true;
+    let neu = sw === true || (sw === false && await versionGewechselt());
     if (sw === null) {
       // ohne Service Worker: version.json vergleichen
       const v = await versionHolen();
@@ -78,7 +116,8 @@ async function pruefen(vorNeuladen) {
 
 // Läuft die aktuelle Version zum ersten Mal auf diesem Gerät? Dann einmal melden und merken.
 async function gesehenPruefen() {
-  const v = await versionHolen();
+  // ab 0.35.2: die Version, die wirklich läuft (mit Service Worker aus seinem Speicher), sonst version.json
+  const v = (await startVersion) || await versionHolen();
   if (!v) return; // offline: beim nächsten Mal
   let alt = null;
   try { alt = localStorage.getItem(GESEHEN); } catch { return; }
@@ -88,6 +127,8 @@ async function gesehenPruefen() {
 }
 
 export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null) {
+  if (eingerichtet) return; // ab 0.35.2: nur einmal (Notfall und normaler Start können sich treffen)
+  eingerichtet = true;
   meldeNeu = beiNeuerVersion;
   versionHolen(); // ab 0.22.0: Version für die Anzeige in den Neuigkeiten merken
   try {
@@ -108,4 +149,10 @@ export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null) {
   });
   pruefen(vorNeuladen);
   setInterval(() => { if (!document.hidden) pruefen(vorNeuladen); }, PRUEF_ABSTAND_MS); // ab 0.19.3
+}
+
+// ab 0.35.2: Der Start (main.js/event.js) ist abgestürzt. Trotzdem nach Updates suchen und bei einer neuen Version neu
+// laden – ohne zu speichern (der Spielstand ist evtl. nur halb geladen) und ohne Update-Meldung.
+export function notfallUpdate() {
+  return updatesEinrichten(() => {}, null);
 }

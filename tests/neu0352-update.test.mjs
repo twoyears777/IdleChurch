@@ -1,0 +1,237 @@
+// Tests 0.35.2 (Aufräum-Analyse, Bugs B1/B2/B4, S7): Service Worker und Update-Mechanik mit nachgebautem Browser.
+// sw.js läuft in einer eigenen vm-Umgebung, js/system/update.js wird mit nachgebauten Browser-Objekten importiert.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const BASIS = 'https://beispiel.test/IdleChurch/';
+
+// ---------- nachgebauter Cache-Speicher (CacheStorage) ----------
+function cacheSpeicher() {
+  const speicher = new Map(); // name → Map(url → Response)
+  const schluessel = (k) => new URL(typeof k === 'string' ? k : k.url, BASIS).href;
+  const cache = (m) => ({
+    async match(k) { const r = m.get(schluessel(k)); return r ? r.clone() : undefined; },
+    async put(k, r) { m.set(schluessel(k), r.clone()); },
+  });
+  return {
+    speicher,
+    async open(n) { if (!speicher.has(n)) speicher.set(n, new Map()); return cache(speicher.get(n)); },
+    async keys() { return [...speicher.keys()]; },
+    async delete(n) { return speicher.delete(n); },
+  };
+}
+
+// ---------- sw.js in einer vm ----------
+// server: { 'pfad': status oder Text } – fehlende Pfade = 404; zaehler zählt die Netzabrufe je Pfad
+function swStarten(server, caches = cacheSpeicher()) {
+  const zaehler = {};
+  const handler = {};
+  const fetch = async (url) => {
+    const pfad = new URL(url).pathname.replace('/IdleChurch/', '').replace(/^$/, './') || './';
+    zaehler[pfad] = (zaehler[pfad] || 0) + 1;
+    const inhalt = server[pfad];
+    if (inhalt === undefined) return new Response('', { status: 404 });
+    if (typeof inhalt === 'number') return new Response('', { status: inhalt });
+    return new Response(inhalt, { status: 200 });
+  };
+  const self = {
+    registration: { scope: BASIS },
+    location: { origin: 'https://beispiel.test' },
+    addEventListener: (art, fn) => { handler[art] = fn; },
+    skipWaiting() {},
+    clients: { claim: async () => {} },
+  };
+  const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error });
+  vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), kontext);
+  const aktualisieren = () => new Promise((fertig) => {
+    handler.message({ data: { art: 'aktualisieren' }, ports: [{ postMessage: (m) => fertig(JSON.parse(JSON.stringify(m))) }], waitUntil() {} });
+  });
+  const navigieren = async () => {
+    let warten = null;
+    let antwort = null;
+    handler.fetch({
+      request: { method: 'GET', url: BASIS, mode: 'navigate' },
+      respondWith: (p) => { antwort = p; },
+      waitUntil: (p) => { warten = p; },
+    });
+    await antwort;
+    return warten;
+  };
+  const version = async () => { const e = await (await caches.open('idlechurch-meta')).match('aktuell'); return e ? e.text() : null; };
+  return { caches, zaehler, aktualisieren, navigieren, version };
+}
+
+const dateien = (liste) => JSON.stringify({ dateien: liste });
+
+test('0.35.2 B2: fehlendes Bild bricht das Update nicht ab, wird als „fehlt“ gemerkt', async () => {
+  const sw = swStarten({
+    'version.json': '{"version":"2"}', 'dateien.json': dateien(['js/a.js', 'assets/fehlt.webp']), './': '<html>', 'js/a.js': 'x',
+  });
+  assert.deepEqual(await sw.aktualisieren(), { neu: true });
+  assert.equal(await sw.version(), '2');
+  const c = await sw.caches.open('idlechurch-2');
+  const bild = await c.match(BASIS + 'assets/fehlt.webp');
+  assert.equal(bild.headers.get('x-idlechurch-fehlt'), '1');
+});
+
+test('0.35.2 B2: fehlender Code → alte Version bleibt; beim nächsten Versuch nur noch die fehlende Datei laden', async () => {
+  const server = {
+    'version.json': '{"version":"2"}', 'dateien.json': dateien(['js/a.js', 'js/b.js', 'assets/x.webp']), './': '<html>', 'js/a.js': 'a', 'assets/x.webp': 'x',
+  };
+  const caches = cacheSpeicher();
+  await (await caches.open('idlechurch-meta')).put('aktuell', new Response('1'));
+  await caches.open('idlechurch-1');
+  const sw = swStarten(server, caches);
+  assert.deepEqual(await sw.aktualisieren(), { neu: false, fehler: true });
+  assert.equal(await sw.version(), '1', 'alte Version gilt weiter');
+  assert.ok(caches.speicher.has('idlechurch-1'), 'alter Speicher bleibt');
+  server['js/b.js'] = 'b'; // Datei ist jetzt da
+  assert.deepEqual(await sw.aktualisieren(), { neu: true });
+  assert.equal(await sw.version(), '2');
+  assert.equal(sw.zaehler['js/a.js'], 1, 'schon geladene Datei nicht noch einmal geladen');
+  assert.equal(sw.zaehler['assets/x.webp'], 1);
+  assert.equal(sw.zaehler['js/b.js'], 2);
+  assert.ok(!caches.speicher.has('idlechurch-1'), 'alter Speicher danach gelöscht');
+});
+
+test('0.35.2 B2: fehlende index.html (Code) zählt nicht als Platzhalter', async () => {
+  const sw = swStarten({ 'version.json': '{"version":"2"}', 'dateien.json': dateien([]) });
+  assert.equal((await sw.aktualisieren()).neu, false);
+  assert.equal(await sw.version(), null);
+});
+
+test('0.35.2 S7: fremde Speicher derselben Adresse bleiben beim Umschalten erhalten', async () => {
+  const caches = cacheSpeicher();
+  await caches.open('anderes-spiel-v3');
+  await caches.open('idlechurch-v1'); // uralter eigener Speicher (bis 0.6.0)
+  const sw = swStarten({ 'version.json': '{"version":"2"}', 'dateien.json': dateien([]), './': '<html>' }, caches);
+  assert.deepEqual(await sw.aktualisieren(), { neu: true });
+  assert.ok(caches.speicher.has('anderes-spiel-v3'));
+  assert.ok(caches.speicher.has('idlechurch-meta'));
+  assert.ok(!caches.speicher.has('idlechurch-v1'));
+});
+
+test('0.35.2 B1: beim Öffnen der App (navigate) sucht der Service Worker selbst nach einem Update', async () => {
+  const sw = swStarten({ 'version.json': '{"version":"5"}', 'dateien.json': dateien([]), './': '<html>' });
+  const warten = await sw.navigieren();
+  assert.ok(warten, 'waitUntil mit der Update-Suche');
+  await warten;
+  assert.equal(await sw.version(), '5');
+});
+
+// ---------- js/system/update.js mit nachgebautem Browser ----------
+let nr = 0;
+async function updateLaden({ swAntwort = { neu: false }, metaStart = 'A', netzVersion = 'A', gesehen = null, controller = true } = {}) {
+  const caches = cacheSpeicher();
+  if (metaStart) await (await caches.open('idlechurch-meta')).put('aktuell', new Response(metaStart));
+  const welt = { reload: 0, registriert: 0, sichtbar: [], gemeldet: [], swFragen: 0 };
+  const lokal = new Map([['idlechurch_dauerhaft', '{}']]);
+  if (gesehen) lokal.set('idlechurch_version_gesehen', gesehen);
+  const controllerObj = controller ? {
+    postMessage: (_m, [port]) => { welt.swFragen++; port.postMessage(typeof swAntwort === 'function' ? swAntwort() : swAntwort); },
+  } : null;
+  const ersatz = {
+    caches,
+    navigator: { serviceWorker: { controller: controllerObj, register: async () => { welt.registriert++; } } },
+    document: { hidden: false, addEventListener: (art, fn) => { if (art === 'visibilitychange') welt.sichtbar.push(fn); } },
+    localStorage: { getItem: (k) => lokal.get(k) ?? null, setItem: (k, v) => lokal.set(k, String(v)) },
+    location: { reload: () => { welt.reload++; } },
+    fetch: async () => new Response(JSON.stringify({ version: netzVersion }), { status: 200 }),
+    window: { isSecureContext: true },
+    setInterval: () => 0,
+  };
+  const alt = {};
+  for (const [k, v] of Object.entries(ersatz)) {
+    alt[k] = Object.getOwnPropertyDescriptor(globalThis, k);
+    Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  }
+  const zurueck = () => { for (const [k, d] of Object.entries(alt)) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } };
+  const modul = await import(`../js/system/update.js?test=${++nr}`);
+  return { modul, welt, caches, lokal, zurueck };
+}
+const ruhe = () => new Promise((r) => setTimeout(r, 20));
+
+test('0.35.2 B4: hat der Service Worker im Hintergrund umgeschaltet, lädt die Seite neu (auch wenn er „nicht neu“ sagt)', async () => {
+  const u = await updateLaden({ swAntwort: { neu: false }, metaStart: 'A' });
+  try {
+    let gespeichert = 0;
+    await u.modul.updatesEinrichten(() => { gespeichert++; });
+    await ruhe();
+    assert.equal(u.welt.reload, 0, 'am Anfang kein Neuladen');
+    await (await u.caches.open('idlechurch-meta')).put('aktuell', new Response('B')); // SW hat umgeschaltet
+    u.welt.sichtbar.forEach((f) => f());
+    await ruhe();
+    assert.equal(u.welt.reload, 1);
+    assert.equal(gespeichert, 1, 'vor dem Neuladen gespeichert');
+  } finally { u.zurueck(); }
+});
+
+test('0.35.2 B4: Fehler/Zeitablauf des Service Workers setzt die Version nicht auf die neue', async () => {
+  const u = await updateLaden({ swAntwort: { neu: false, fehler: true }, metaStart: 'A', netzVersion: 'B' });
+  try {
+    await u.modul.updatesEinrichten(() => {});
+    await ruhe();
+    assert.equal(u.welt.reload, 0);
+    await (await u.caches.open('idlechurch-meta')).put('aktuell', new Response('B'));
+    u.welt.sichtbar.forEach((f) => f());
+    await ruhe();
+    assert.equal(u.welt.reload, 1, 'spätere Umschaltung wird trotzdem erkannt');
+  } finally { u.zurueck(); }
+});
+
+test('0.35.2 B2: Update-Meldung gilt der laufenden Version, nicht der im Netz', async () => {
+  const u = await updateLaden({ swAntwort: { neu: false }, metaStart: 'A-2', netzVersion: 'B-1', gesehen: 'A-1' });
+  try {
+    await u.modul.updatesEinrichten(() => {}, (v) => u.welt.gemeldet.push(v));
+    await ruhe();
+    assert.deepEqual(u.welt.gemeldet, ['A-2']);
+    assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-2');
+    assert.equal(u.modul.aktuelleVersion(), 'A');
+  } finally { u.zurueck(); }
+});
+
+test('0.35.2 B1: notfallUpdate lädt bei neuer Version neu, ohne zu speichern; nur einmal eingerichtet', async () => {
+  const u = await updateLaden({ swAntwort: { neu: true } });
+  try {
+    await u.modul.notfallUpdate();
+    await ruhe();
+    assert.equal(u.welt.reload, 1);
+    await u.modul.updatesEinrichten(() => { throw new Error('darf nicht laufen'); });
+    assert.equal(u.welt.registriert, 1, 'Service Worker nur einmal angemeldet');
+  } finally { u.zurueck(); }
+});
+
+test('0.35.2 B1: notfallUpdate ohne neue Version lädt nicht neu (keine Neulade-Schleife)', async () => {
+  const u = await updateLaden({ swAntwort: { neu: false } });
+  try {
+    await u.modul.notfallUpdate();
+    await ruhe();
+    u.welt.sichtbar.forEach((f) => f());
+    await ruhe();
+    assert.equal(u.welt.reload, 0);
+  } finally { u.zurueck(); }
+});
+
+test('0.35.2: ohne Service Worker wird wie bisher version.json verglichen', async () => {
+  let netz = 'A';
+  const u = await updateLaden({ controller: false, metaStart: null });
+  try {
+    globalThis.fetch = async () => new Response(JSON.stringify({ version: netz }), { status: 200 });
+    await u.modul.updatesEinrichten(() => {});
+    await ruhe();
+    assert.equal(u.welt.reload, 0);
+    netz = 'B';
+    u.welt.sichtbar.forEach((f) => f());
+    await ruhe();
+    assert.equal(u.welt.reload, 1);
+  } finally { u.zurueck(); }
+});
+
+test('0.35.2 B1: start.js fängt einen Absturz von main.js/event.js ab', () => {
+  const start = readFileSync(new URL('../js/start.js', import.meta.url), 'utf8');
+  assert.match(start, /import \{ notfallUpdate \} from '\.\/system\/update\.js'/);
+  assert.match(start, /spiel\.catch\(/);
+  assert.match(start, /notfallUpdate\(\)/);
+});

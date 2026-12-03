@@ -50,7 +50,7 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
-import { aktuellesEvent, belohnungZeit, staffelFuer } from './logik/events.js';
+import { aktuellesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar } from './logik/events.js';
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen } from './system/rangliste.js';
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
@@ -415,7 +415,9 @@ function eventGeschenkePruefen() {
     const roh = eventStandRoh(e.id);
     if (!roh) continue;
     const g = eventGeschenkeUebernehmen(zustand, roh);
-    if (aktuellesEvent()?.id === e.id) { if (g) eventStandRohSpeichern(e.id, roh); } else eventLoeschen(e.id);
+    // ab 0.35.2: erst lange nach dem Ende löschen (vorher löschte eine falsch gestellte Uhr den Stand)
+    if (eventStandLoeschbar(e, Date.now(), REGELN.eventStandBehaltenTage)) eventLoeschen(e.id);
+    else if (g) eventStandRohSpeichern(e.id, roh);
     if (g) {
       sichern();
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.events[e.id].geschenkeAusEvent, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });

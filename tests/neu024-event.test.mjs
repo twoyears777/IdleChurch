@@ -55,7 +55,10 @@ test('Event läuft nur im Zeitraum; danach weder Event noch Truhe', () => {
   assert.equal(ranglisteOffen(E, zeitMs('2026-12-24T17:59:00+01:00')), true);
   assert.equal(ranglisteOffen(E, zeitMs('2026-12-24T18:00:00+01:00')), false);
   assert.equal(belohnungZeit(E, zeitMs('2026-12-24T18:00:00+01:00')), true);
-  assert.equal(belohnungZeit(E, zeitMs('2026-12-25T18:00:00+01:00')), false);
+  // ab 0.35.2 (Lukas): Belohnung bis einschließlich 31.12. abholbar (vorher nur bis Event-Ende 25.12. 18:00)
+  assert.equal(belohnungZeit(E, zeitMs('2026-12-25T18:00:00+01:00')), true);
+  assert.equal(belohnungZeit(E, zeitMs('2026-12-31T23:59:00+01:00')), true);
+  assert.equal(belohnungZeit(E, zeitMs('2027-01-01T00:00:00+01:00')), false);
 });
 
 test('Event-Charaktere nur während des Events im Truhen-Topf', () => {
