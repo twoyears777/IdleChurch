@@ -1,0 +1,194 @@
+// INHALT: Texte – Karten, Charaktere, Sammelkarten, Seltenheit, Sammlung.
+// Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
+import { dauerText, uhrText } from './hilfen.js';
+
+
+export const TEXTE_KARTEN = {
+  karte: {
+    // Tabelle auf der Ministry-Karte (ab 0.18.0, Wunsch Lukas): immer diese 4 Zeilen in dieser Reihenfolge
+    tabelleSpendenProDurchlauf: 'Spenden pro Durchlauf',
+    tabelleGeschwindigkeit: 'Aktuelle Geschwindigkeit',
+    tabelleProSekunde: 'Aktuelle Spenden pro Sekunde',
+    tabelleKartenBonus: 'Gabe durch Kartenlevel', // ab 0.35.1 (vorher „Bonus durch Kartenlevel“)
+    leer: '–', // Wert, wenn das Ministry gerade nicht im Durchlauf ist
+    // Fortschrittsbalken unten auf der Ministry-Karte (ab 0.22.0): Text Lukas; 'rahmen' und 'fertig' Vorschlag Claude
+    fortschrittLook: 'Neuer Look und Rahmen',
+    fortschrittRahmen: 'Neuer Rahmen',
+    fortschrittFertig: 'Neuer Look und Rahmen freigeschaltet',
+    fortschrittZiel: (level) => `Lv. ${level}`,
+    bonusSpenden: (x) => `Spenden ×${x}`,
+    bonusTempo: (x) => `Tempo ×${x}`,
+    keinBonus: '–',
+    gesamtbonus: (x) => `×${x}`, // Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5)
+    geschwindigkeit: 'Geschwindigkeit', // ab 0.7.0 statt „Dauer eines Durchlaufs“ (Lukas, 28.11.2026)
+    proSekunde: 'Spenden pro Sekunde',
+    faktor: (x) => `×${x}`,
+    schliessen: 'Schließen',
+    nichtImLauf: 'In diesem Lauf nicht dabei',
+  },
+
+  charakter: {
+    zustaendig: 'Gehört zu', // steht über dem Ministry-Schildchen (ab 0.18.0 statt „Zuständig für“, ohne „Mitarbeiter“)
+    zumMinistry: (ministry) => `${ministry} öffnen`, // für Vorlese-Hilfen
+    level: (n) => `Level ${n}`,
+    boni: 'Boni',
+    ertrag: 'Spenden pro Durchlauf',
+    geschwindigkeit: 'Geschwindigkeit',
+    faktor: (x) => `×${x}`,
+    // Besondere Charaktere ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria)
+    alleMinistries: 'alle Ministries',
+    alleWirkung: 'Spenden aller Ministries',
+    // Segen nach Zeit (ab 0.9.0-6, König David)
+    segenBringer: 'bringt Segen',
+    zeitSegenWirkung: 'Segen',
+    zeitSegenWert: (segen, minuten) => `${segen} alle ${dauerText(minuten)}`,
+    zeitSegenNaechster: (sek) => `Nächster Segen in ${uhrText(sek)}`,
+    zeitSegenIstBereit: 'Segen ist bereit: über seinem Kopf antippen',
+    // Karten nach Zeit (ab 0.10.0-4, Daniel)
+    kartenBringer: 'bringt Karten',
+    zeitKartenWirkung: 'Gewöhnliche Karten',
+    zeitKartenWert: (karten, minuten) => `${karten} alle ${dauerText(minuten)}`,
+    zeitKartenNaechster: (sek) => `Nächste Karte in ${uhrText(sek)}`,
+    zeitKartenIstBereit: 'Karte ist bereit: über seinem Kopf antippen',
+    zeitKartenAusAllen: 'Zufällig aus allen gewöhnlichen Karten, auch aus neuen',
+    // Seltene Karten nach Zeit (ab 0.15.0, Abraham)
+    zeitKartenWirkungSelten: 'Seltene Karten',
+    zeitKartenAusAllenSelten: 'Zufällig aus allen seltenen Karten, auch aus neuen',
+    // Bonus auf ein Ministry (ab 0.15.0, Lazarus)
+    einWirkung: 'Spenden',
+    einWirkungFuer: (name) => `Spenden ${name}`, // ab 0.18.0, Tabellen-Zeile bei Lazarus/Zachäus
+    nurInRotation: (name) => `Wirkt, solange ${name} in der Rotation ist`,
+    // Bonus auf die Geschwindigkeit (ab 0.20.0, Adam, Jona, Gideon, Elia; Ester auf alle Ministries)
+    tempoWirkungFuer: (name) => `Geschwindigkeit ${name}`,
+    alleTempoWirkung: 'Geschwindigkeit aller Ministries',
+    // ab 0.24.0 (Josef, Hirte) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
+    verstaerktWirkung: (name) => `Bonus von ${name}`,
+    verstaerktBringer: (name) => `Verstärkt ${name}`,
+    verstaerktFehlt: (name) => `Wirkt, sobald du ${name} hast.`,
+    plus: (x) => `+${x}`,
+    offlineWirkung: 'Offline-Belohnung',
+    offlineAnteil: 'Offline gibt es',
+    offlineBringer: 'Offline-Belohnung',
+    prozent: (x) => `${x} %`,
+    // Eva (ab 0.21.0): Tempo zum Antippen (Vorschlag Claude)
+    evaBringer: 'Tempo zum Antippen',
+    evaDauer: 'Dauer',
+    evaDauerWert: (minuten) => dauerText(minuten),
+    evaFaktor: 'Geschwindigkeit aller Ministries',
+    evaAbklingzeit: 'Abklingzeit',
+    evaErklaerung: (name) => `${name} auf dem Marktplatz antippen, um das Tempo zu starten`,
+    evaIstBereit: 'Bereit: Eva auf dem Marktplatz antippen',
+    evaLaeuft: (sek) => `Tempo läuft noch ${uhrText(sek)}`,
+    evaWiederBereit: (sek) => `Wieder bereit in ${uhrText(sek)}`,
+    // Mose (ab 0.32.0): Manna am Morgen (Vorschlag Claude)
+    mannaBringer: 'Manna am Morgen',
+    mannaSegen: 'Segen',
+    mannaSpenden: 'Spenden',
+    mannaKarten: 'Karten',
+    mannaSpanne: (min, max) => `${min}–${max}`,
+    mannaSpendenWert: (min, max) => `${dauerText(min)}–${dauerText(max)}`,
+    mannaErklaerung: (ab, bis) => `Jeden Morgen von ${ab} bis ${bis} Uhr liegt Manna bei Mose: Segen, Spenden und/oder Karten, jeden Tag anders. Danach verfällt es.`,
+    mannaIstBereit: 'Manna liegt bereit: bei Mose antippen',
+    mannaAbgeholt: 'Heute schon eingesammelt – morgen ab 4 Uhr wieder',
+    mannaFrueh: (ab) => `Ab ${ab} Uhr liegt Manna bei Mose`,
+    mannaVorbei: 'Das Manna für heute ist verfallen – morgen ab 4 Uhr wieder',
+    // Paulus (ab 0.32.0): Mission – Baukosten-Rabatt und Missionsreise (Vorschlag Claude)
+    paulusBringer: 'Missionsreise zum Antippen',
+    paulusRabatt: 'Baukosten neuer Ministries',
+    paulusRabattWert: (prozent) => `−${prozent} %`,
+    paulusReise: 'Missionsreise',
+    paulusReiseWert: (minuten) => dauerText(minuten),
+    paulusBelohnung: 'Segen nach der Reise',
+    paulusBelohnungWert: (min, max) => `${min}–${max}`,
+    paulusEpisch: 'Stattdessen epische Karte',
+    paulusEpischWert: (chance) => `${chance} %`,
+    paulusErklaerung: (name) => `${name} auf dem Marktplatz antippen, um ihn auf Missionsreise zu schicken. Solange er unterwegs ist, gibt es keinen Baukosten-Bonus.`,
+    paulusIstDa: 'Da: Baukosten-Bonus wirkt',
+    paulusIstUnterwegs: (sek) => `Auf Missionsreise, zurück in ${uhrText(sek)}`,
+    paulusIstZurueck: (name) => `Zurück: ${name} auf dem Marktplatz antippen`,
+    // Salomo (ab 0.32.0, Vorschlag Claude): Spenden aller Ministries nach der Anzahl verschiedener Karten
+    salomoBringer: 'Spenden nach Sammlung',
+    salomoProKarte: 'Je verschiedener Karte',
+    salomoProKarteWert: (prozent) => `+${prozent} %`,
+    salomoKarten: 'Verschiedene Karten',
+    salomoWirkung: 'Spenden aller Ministries',
+    salomoErklaerung: 'Jede neue Karte in der Sammlung erhöht den Bonus, auch offline',
+    // Ruth (ab 0.32.0, Vorschlag Claude): sammelt mit, was man von Hand einsammelt
+    ruthBringer: 'sammelt Spenden',
+    ruthFaktor: 'Von Hand eingesammelt',
+    ruthFaktorWert: (x) => `×${x} dazu`,
+    ruthAbklingzeit: 'Abklingzeit',
+    ruthAbklingWert: (minuten) => dauerText(minuten),
+    ruthErklaerung: (name) => `${name} legt von allem, was du von Hand einsammelst (nicht AUTO, nicht offline), noch einmal etwas zur Seite. ${name} im Dorf antippen, um es abzuholen.`,
+    ruthVorrat: (betrag) => `Vorrat: ${betrag} Spenden`,
+    ruthIstBereit: (name) => `Sammelt: ${name} im Dorf antippen, um abzuholen`,
+    ruthWiederBereit: (sek) => `Sammelt wieder in ${uhrText(sek)}`,
+    // Josua (ab 0.32.0; ab 0.35.0 neue Fähigkeit, Vorschlag Claude): Prüfungen neu würfeln oder streichen
+    josuaBringer: 'Prüfungen würfeln',
+    josuaWuerfeln: 'Neu würfeln',
+    josuaWuerfelnWert: (n) => `${n}× pro Durchlauf`,
+    josuaStreichen: 'Prüfung streichen',
+    josuaStreichenWert: (n) => `${n}× pro Durchlauf`,
+    josuaErklaerung: 'Nach dem Prestige darfst du auf der Seite „Neuer Durchlauf“ Prüfungen neu würfeln und später auch ganz streichen.',
+    josuaNaechster: (level, was) => `Nächster Kartenbonus auf Level ${level}: ${was}`, // Muster Lukas
+    josuaStufe: (wuerfeln, streichen) => [wuerfeln ? `${wuerfeln}× neu würfeln` : '', streichen ? `${streichen}× streichen` : ''].filter(Boolean).join(' · '),
+    josuaKeinBonus: 'Dieses Level bringt keinen neuen Kartenbonus',
+    // Stephanus (ab 0.21.0): Spenden aller Ministries, solange ein Ministry nicht im Durchlauf ist
+    ohneWirkung: 'Spenden aller Ministries',
+    ohneAktiv: 'Wirkt gerade',
+    ja: 'ja',
+    nein: 'nein',
+    ohneBedingung: (name) => `Wirkt nur, solange ${name} in diesem Durchlauf auf keinem Platz steht`,
+    // Spenden nach Zeit (ab 0.18.0, Timotheus)
+    spendenBringer: 'bringt Spenden',
+    zeitSpendenWirkung: 'Spenden',
+    zeitSpendenWert: (hochrechnung, minuten) => `${dauerText(hochrechnung)} alle ${dauerText(minuten)}`,
+    zeitSpendenErklaerung: 'So viel, wie alle automatisierten Ministries in dieser Zeit bringen',
+    zeitSpendenNaechster: (sek) => `Nächste Spenden in ${uhrText(sek)}`,
+    zeitSpendenIstBereit: 'Spenden sind bereit: über seinem Kopf antippen',
+    // Tabellen-Zeilen der Charakter-Karten (ab 0.18.0, gleiche Optik wie bei den Ministries)
+    tabelleErtrag: 'Spenden pro Durchlauf',
+    tabelleGeschwindigkeit: 'Geschwindigkeit',
+    schliessen: 'Schließen',
+  },
+
+  // Sammelkarten (Ministry- und Charakter-Karten)
+  tcg: {
+    ministry: 'Ministry',
+    mitarbeiter: 'Charakter', // ab 0.18.0 statt „Mitarbeiter“ (Wunsch Lukas)
+    levelKurz: 'Lv.',
+    nummer: (nr, gesamt) => `${String(nr).padStart(3, '0')}/${String(gesamt).padStart(3, '0')}`,
+  },
+
+  seltenheit: {
+    gewoehnlich: 'Gewöhnlich',
+    selten: 'Selten',
+    sehrSelten: 'Sehr Selten', // ab 0.15.0
+    ultraSelten: 'Ultra Selten', // ab 0.20.0 (Wunsch Lukas)
+    episch: 'Episch', // ab 0.32.0 (Wunsch Lukas)
+  },
+
+  navigation: {
+    zurueckZu: (ziel) => ziel, // Beschriftung des Zurück-Knopfs, z. B. „Karten“ (Pfeil kommt aus dem Design)
+  },
+
+  sammlung: {
+    titel: 'Karten',
+    ministryKarten: 'Ministry-Karten',
+    charakterKarten: 'Charakter-Karten',
+    // Sortieren und Auf-/Zuklappen (ab 0.10.0-8)
+    sortieren: 'Sortieren',
+    sortierung: { level: 'Level', seltenheit: 'Seltenheit', nummer: 'Nummer' },
+    richtung: { auf: 'aufsteigend', ab: 'absteigend' }, // für Vorlese-Hilfen am Sortier-Knopf
+    filtern: 'Filter', // ab 0.19.2 (Wunsch Lukas)
+    filter: { verbesserbar: 'Verbesserbar', live: 'Aktuell live' },
+    aufklappen: 'Aufklappen',
+    zuklappen: 'Zuklappen',
+    anzahl: (frei, gesamt) => `${frei}/${gesamt}`,
+    level: (n) => `Lv. ${n}`,
+    verbesserbar: 'Genug Karten für das nächste Level', // für Vorlese-Hilfen am Abzeichen
+    karten: (hast, brauchst) => `${hast}/${brauchst}`, // kleiner Kartenbalken unter der Karte
+    kartenMax: (hast) => `${hast}`, // höchstes Level: nur noch die Anzahl
+    schliessen: 'Schließen',
+  },
+};

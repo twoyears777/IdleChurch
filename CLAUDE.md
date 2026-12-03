@@ -28,7 +28,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 3. **Live** erst bei „veröffentlichen“, „live“ oder „release“. Bis dahin eigener Zweig `vX.Y.Z` von `main`. Nie `--force`, kein Rebase gepushter Zweige. Ausnahme: Hotfix-Zeilen im Sheet (siehe START-ABLAUF).
 4. Bei Vorschlägen/Annahmen immer die Quelle nennen („Vorschlag Claude“, „aus der Simulation“, „feste Regel“).
 5. Logik, Inhalte, Design, Ansicht **strikt getrennt** (`js/logik/`, `js/inhalte/`, `design/`, `js/ansicht/`).
-6. Sichtbare Texte für Spieler stehen nur in `js/inhalte/texte.js`; Lukas' Formulierungen aus dem Sheet wörtlich übernehmen.
+6. Sichtbare Texte für Spieler stehen nur in `js/inhalte/texte.js` (Teile in `js/inhalte/texte/`); Lukas' Formulierungen aus dem Sheet wörtlich übernehmen.
 7. Keine Test-Knöpfe ins Spiel einbauen.
 8. Wünsche fürs nächste Update sofort in `docs/NAECHSTES-UPDATE.md` **und** ins Release-Plan-Doc der nächsten Version (Google Doc) eintragen.
 9. Datenschutz: Dateien mit personenbezogenen Daten (z. B. Listen mit Personen) nie automatisch öffnen. Stößt du darauf: sofort aufhören, nichts zitieren/speichern, Lukas Datei und Art der Daten nennen und fragen.
