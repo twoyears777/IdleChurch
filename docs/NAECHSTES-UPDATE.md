@@ -1,6 +1,7 @@
 # Idle Church – Nächstes Update: 0.36.0
 
 Live: 0.35.1 (03.12.2026, 00:22, `main` 621da88, version.json `0.35.1-1`; Ministry-Level verbessern nur noch die Gabe), davor 0.35.0 (03.12.2026, 00:03, `main` c65a754, `0.35.0-1`; Ministries selbst wählen, Prüfungen und Gaben, Josua würfelt Prüfungen, Pfarrer 5 statt 10 Segen – Release-Plan `1pFI7x1_fjeixPGlvP0Wy50mflMcpeHRIqLExsfGPnZQ`), davor 0.34.0 (02.12.2026, 12:46, `main` efcf3bb, `0.34.0-2`; Release-Plan `1p4CltP_VEzYDO-aRHgNsnEjViLtX-qfq9av5_bT06q4`). 0.36.0 von `main` aus bauen, Zweig `v0.36.0`, version.json dann `0.36.0-1`.
+Hotfix 0.35.2 (Aufräum-Analyse Paket A, Update-Falle, Event-Belohnung bis 31.12., Server-Sicherheit) liegt fertig auf Zweig `v0.35.2` (`0.35.2-1`), wartet auf „veröffentlichen“; SQL `werkzeuge/supabase-0.35.2-sicherheit.sql` erst beim Release anwenden. Release-Plan `1to8e1VaXEMExXZjvt0JAutKCPW0OfLB9KCJGogU3l68`. 0.36.0 danach von `main` (mit 0.35.2) bauen: Aufräum-Pakete B + C.
 Release-Plan-Doc „Idle Church – Release-Plan 0.36.0“: `1BpLSfayRf_7d_sqpPhVoMtsgQEzCfQrGmcZNE1jifB4`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
