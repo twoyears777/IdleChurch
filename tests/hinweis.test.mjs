@@ -1,7 +1,6 @@
 // Tests für 0.33.0: Hinweis-Pfeil – welche Charaktere haben etwas zum Abholen, und wo liegt ein Ziel zur Mitte. Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { TEXTE } from '../js/inhalte/texte.js';
@@ -13,7 +12,7 @@ import { RUTH, ruthSammeln, ruthAbholen } from '../js/logik/ruth.js';
 import { MOSE, mannaEinsammeln } from '../js/logik/mose.js';
 import { HINWEIS_PFEIL } from '../design/aussehen.js';
 import { ASSETS } from '../design/assets.js';
-import { saeen } from './hilfen.mjs';
+import { saeen, elementeCss } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const neu = () => {
@@ -135,6 +134,6 @@ test('Werte, Texte und Bild sind eingetragen (Pfeil-Bild aus Canva, kein Platzha
   assert.ok(HINWEIS_PFEIL.groesse > 0 && HINWEIS_PFEIL.pulsMs > 0 && HINWEIS_PFEIL.wippenMs > 0);
   assert.equal(ASSETS.symbole.hinweisPfeil, 'assets/ui/pfeil.webp');
   assert.ok(TEXTE.welt.hinweisPfeilOben && TEXTE.welt.hinweisPfeilUnten);
-  const css = readFileSync(new URL('../design/elemente.css', import.meta.url), 'utf8');
+  const css = elementeCss();
   assert.ok(css.includes('0.33.0 Hinweis-Pfeil') && /prefers-reduced-motion[^}]*hinweis-pfeil/.test(css));
 });

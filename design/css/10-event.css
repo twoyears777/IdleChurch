@@ -1,0 +1,205 @@
+/* ---------- Event (ab 0.24.0, Weihnachts-Event „Stern über Bethlehem“) ---------- */
+/* Event-Knopf im normalen Spiel: rechts unter dem Pass (ohne Pass an dessen Stelle) */
+.event-knopf {
+  position: fixed; z-index: 9; right: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.event-knopf.mit-pass { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 3 + 8px + var(--pass-groesse)); }
+.event-knopf[hidden] { display: none; }
+.event-knopf .event-bild, .event-knopf .event-bild img.asset { display: block; width: 100%; height: 100%; object-fit: contain; }
+.event-knopf .event-bild { font-size: calc(var(--pass-groesse) * .62); line-height: var(--pass-groesse); text-align: center;
+  filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: transform .1s; }
+.event-knopf:active .event-bild { transform: scale(.92); }
+
+/* Abzeichen „Weihnachten 2026“ auf Event-Karten (dauerhaft) */
+.tcg-karte { position: relative; }
+.tcg-abzeichen {
+  position: absolute; z-index: 5; top: -8px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+  background: var(--event-rot); color: var(--schnee); border: 2px solid var(--menue-kontur); border-radius: 999px;
+  padding: 2px 10px; font: 700 11px/1.3 var(--schrift-titel); white-space: nowrap; box-shadow: 0 2px 0 var(--menue-kontur);
+}
+
+/* Weihnachtsbaum auf dem Marktplatz (dauerhaft) */
+.markt-deko.weihnachtsbaum { z-index: 1; }
+
+/* Event-Lauf: Winter-Spielwelt */
+html[data-event="weihnachten"] { --wiese-farbe: var(--winter-wiese); }
+html[data-event="weihnachten"] #kopf { border-bottom: 6px solid var(--schnee); box-shadow: 0 3px 0 var(--schnee-schatten); }
+html[data-event="weihnachten"] #leiste { border-top: 7px solid var(--schnee); box-shadow: 0 -3px 0 var(--schnee-schatten); }
+html[data-event="weihnachten"] .gebaeude-platz { position: relative; }
+/* Schnee auf allen Dächern und Kanten (statt neuer Gebäude-Bilder): weiße Kante nach oben + leichte Winterfarbe */
+html[data-event="weihnachten"] .gebaeude[data-event] img.asset.gebaeude-svg,
+html[data-event="weihnachten"] .gebaeude[data-event] > svg {
+  filter: drop-shadow(0 -4px 0 var(--schnee)) drop-shadow(0 -1px 0 var(--schnee-schatten)) saturate(.85);
+}
+/* Lichterkette (ab 0.24.0): zwei Bilder über dem Gebäude, leuchten abwechselnd; ohne Bewegung beide ruhig an */
+.gebaeude .lichter { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.gebaeude .lichter img.asset { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.gebaeude .lichter .lichter-a { animation: lichter-a 1.8s ease-in-out infinite; }
+.gebaeude .lichter .lichter-b { animation: lichter-a 1.8s ease-in-out -.9s infinite; }
+@keyframes lichter-a { 0%, 100% { opacity: 1; filter: brightness(1.25); } 50% { opacity: .45; filter: brightness(.8); } }
+@media (prefers-reduced-motion: reduce) { .gebaeude .lichter img.asset { animation: none; } }
+html[data-event="weihnachten"] .deko img.asset { filter: saturate(.55) brightness(1.08); }
+.event-bereich { position: absolute; left: 0; }
+.event-deko { pointer-events: none; }
+.event-deko img.asset, .event-deko svg { display: block; width: 100%; height: auto; }
+.event-deko.laterne img.asset, .event-deko.laterne svg { filter: drop-shadow(0 0 6px var(--event-gold)); }
+
+/* Schneefall (aus bei prefers-reduced-motion) */
+.schneefall { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.schneefall i {
+  position: absolute; top: -12px; left: var(--x); width: calc(var(--groesse) * 1px); height: calc(var(--groesse) * 1px);
+  border-radius: 50%; background: var(--schnee); opacity: .85; box-shadow: 0 0 2px var(--schnee-schatten);
+  animation: schneien var(--dauer) linear var(--verzoegerung) infinite;
+}
+@keyframes schneien {
+  from { transform: translate(0, -12px); }
+  50% { transform: translate(calc(var(--wehen) * 1px), 50vh); }
+  to { transform: translate(0, 105vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .schneefall { display: none; }
+}
+
+/* Quest-Truhe als Geschenk */
+html[data-event="weihnachten"] .quest-truhe img.asset { width: 100%; height: auto; }
+
+/* Event-Fenster (Menü-Stil) */
+.event-blatt .event-text { margin: 8px 4px; line-height: 1.4; }
+.event-blatt .event-hinweis { margin: 6px 4px 10px; opacity: .85; text-align: center; }
+.event-blatt .event-hinweis.klein { font-size: 12px; }
+.event-blatt .event-zwischen { margin: 14px 4px 6px; font-family: var(--schrift-titel); }
+.event-staffel .z-text { display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
+.event-staffel .rang-platz { min-width: 96px; }
+.event-geschenk { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 6px; gap: 4px; }
+.event-geschenk .geschenk-gross { width: 96px; height: 96px; font-size: 64px; line-height: 96px; }
+.event-geschenk .geschenk-gross img.asset { width: 100%; height: 100%; object-fit: contain; }
+/* ab 0.25.0 (Wunsch Lukas): Geschenk öffnet sich wie die Truhe (Animation truhe-auf von .truhe-offen); Quest-Geschenke und Türchen */
+.event-geschenk .geschenk-gross.truhe-offen { margin: 0 auto; }
+.event-geschenk .breit-knopf { margin-top: 10px; }
+
+/* Adventskalender: 24 Türchen, 4 pro Reihe */
+.kalender-gitter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px; }
+.tuer {
+  aspect-ratio: 1; border-radius: 10px; border: 3px solid var(--menue-kontur); background: var(--event-tuer); color: var(--schnee);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px;
+  box-shadow: 0 3px 0 var(--menue-kontur); font-family: var(--schrift-titel);
+}
+.tuer .tuer-nr { font-size: 22px; line-height: 1; }
+.tuer .tuer-heute, .tuer .tuer-preis { font-size: 11px; display: flex; align-items: center; gap: 2px; }
+.tuer .tuer-preis img.asset, .tuer .tuer-inhalt img.asset { width: 16px; height: 16px; }
+.tuer .tuer-inhalt { width: 26px; height: 26px; font-size: 20px; }
+.tuer .tuer-inhalt img.asset { width: 26px; height: 26px; }
+.tuer.heute { background: var(--event-gruen); animation: tuer-wackeln 1.4s ease-in-out infinite; }
+.tuer.offen { background: var(--event-tuer-offen); color: var(--menue-kontur); }
+.tuer.zu, .tuer:disabled:not(.offen) { opacity: .6; }
+.tuer.letzte { border-color: var(--event-gold); }
+@keyframes tuer-wackeln { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .tuer.heute { animation: none; } }
+
+
+/* ---------- 0.24.1: Event-Lauf nachgebessert (Wunsch Lukas) ---------- */
+/* Zurück-Knopf oben links (Menü-Stil-Pille) */
+.event-zurueck {
+  display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px 0 8px; flex: none;
+  border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-knopf); color: var(--menue-text);
+  box-shadow: 0 4px 0 var(--menue-kontur); font: var(--gewicht-titel) 15px/1 var(--schrift-titel); letter-spacing: var(--abstand-titel);
+}
+.event-zurueck .ez-text { -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; white-space: nowrap; }
+.event-zurueck .ez-pfeil { font-size: 22px; line-height: 1; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.event-zurueck:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event] #kopf { gap: 8px; }
+html[data-event] #kopf .waehrung.sterne { flex: 1; }
+
+/* Schneehaube statt gerader Linie: Bild liegt auf der Kante (Kopf unten, Leiste oben) */
+html[data-event="weihnachten"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: none; position: relative; }
+html[data-event="weihnachten"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: none; }
+html[data-event="weihnachten"] #kopf::after, html[data-event="weihnachten"] #leiste::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 22px; pointer-events: none; z-index: 2;
+  background: var(--event-schneehaube) no-repeat 0 0 / 100% 100%;
+}
+html[data-event="weihnachten"] #kopf::after { bottom: -14px; }
+html[data-event="weihnachten"] #leiste::before { top: -13px; }
+
+/* Event-Fenster im Menü-Stil (Planken, Holzkopf) */
+.blatt.event-blatt {
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px; color: var(--menue-text);
+}
+.ev-kopf {
+  display: flex; align-items: center; gap: 10px; margin: 0 -12px 8px; padding: 10px 16px 12px;
+  position: sticky; top: 0; z-index: 3;
+  background: var(--menue-holz); border-bottom: 4px solid var(--menue-kontur);
+  box-shadow: inset 0 -6px 0 var(--menue-holz-dunkel), inset 0 3px 0 var(--menue-holz-hell);
+}
+.ev-symbol { width: 40px; height: 40px; font-size: 30px; line-height: 40px; flex: none; }
+.ev-symbol img.asset { width: 100%; height: 100%; object-fit: contain; }
+.ev-banner { position: relative; flex: 1; min-width: 0; height: 74px; display: grid; place-items: center; }
+.ev-banner img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ev-titel {
+  position: relative; flex: 1; margin: 0; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 24px;
+  letter-spacing: var(--abstand-titel); color: var(--menue-text); line-height: 1.05;
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten);
+}
+.ev-banner .ev-titel { flex: none; font-size: 22px; color: var(--menue-zahl); transform: rotate(-2deg); text-align: center; padding: 0 18%; }
+.event-blatt .schliessen {
+  margin-left: 0; width: 38px; height: 38px; flex: none; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); border-radius: 50%; box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.ev-countdown {
+  display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px auto 10px; width: fit-content;
+  padding: 5px 14px; border-radius: 999px; background: var(--menue-kontur); color: var(--menue-zahl);
+  font: var(--gewicht-titel) 15px/1 var(--schrift-titel); letter-spacing: var(--abstand-titel);
+}
+.ev-countdown img.asset { width: 20px; height: 20px; }
+.ev-text {
+  background: var(--menue-holz-dunkel); border: 3px solid var(--menue-kontur); border-radius: 14px; padding: 10px 12px;
+  box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.ev-text p { margin: 0 0 6px; font: 800 15px/1.35 var(--schrift); color: var(--menue-text); }
+.ev-text p:first-child { font: var(--gewicht-titel) 19px/1.15 var(--schrift-titel); color: var(--menue-zahl);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; letter-spacing: var(--abstand-titel); }
+.ev-text p:last-child { margin-bottom: 0; }
+.ev-zwischen {
+  margin: 16px 0 8px; text-align: center; font: var(--gewicht-titel) 20px/1 var(--schrift-titel); color: var(--menue-text);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; letter-spacing: var(--abstand-titel); filter: var(--titel-schatten);
+}
+.ev-staffeln { display: flex; flex-direction: column; gap: 10px; }
+.ev-staffel {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px;
+  background: var(--menue-holz); border: 3px solid var(--menue-kontur); box-shadow: 0 5px 0 var(--menue-kontur);
+}
+.ev-staffel[data-platz="0"] { background: var(--menue-preis); }
+.ev-staffel[data-platz="1"] { background: var(--menue-holz-hell); }
+.ev-pokal { width: 54px; height: 54px; flex: none; font-size: 40px; line-height: 54px; text-align: center; }
+.ev-pokal img.asset { width: 100%; height: 100%; object-fit: contain; }
+.ev-staffel-inhalt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.ev-platz { font: var(--gewicht-titel) 19px/1 var(--schrift-titel); color: var(--menue-text); letter-spacing: var(--abstand-titel);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.ev-segen { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 4px; border-radius: 999px;
+  background: var(--menue-kontur); color: var(--menue-zahl); font: var(--gewicht-titel) 15px/1 var(--schrift-titel); }
+.ev-segen img.asset { width: 20px; height: 20px; }
+.ev-karten { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; }
+.ev-mini {
+  position: relative; width: 46px; height: 60px; border-radius: 7px; border: 2px solid var(--menue-kontur);
+  background: var(--menue-holz-hell); overflow: hidden; box-shadow: 0 2px 0 var(--menue-kontur);
+}
+.ev-mini.selten-selten { background: var(--tcg-selten-selten); }
+.ev-mini.selten-sehrSelten { background: var(--tcg-selten-sehrSelten); }
+.ev-mini.selten-ultraSelten { background: var(--tcg-selten-ultraSelten); }
+.ev-mini-bild img.asset { position: absolute; left: 0; right: 0; bottom: 10px; width: 100%; height: 50px; object-fit: contain; object-position: bottom; }
+.ev-mini-zahl { position: absolute; top: 1px; right: 2px; font: var(--gewicht-titel) 11px/1 var(--schrift-titel); color: var(--menue-text);
+  -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill; }
+.ev-mini-name { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--menue-kontur); color: var(--menue-text);
+  font: 800 8px/12px var(--schrift); text-align: center; white-space: nowrap; overflow: hidden; }
+.ev-fuss { margin: 14px 4px 18px; text-align: center; font: 800 12px/1.35 var(--schrift); color: var(--menue-text); opacity: .85; }
+.event-blatt .kalender-gitter { margin-top: 4px; }
+.event-blatt .rangliste-kopf, .event-blatt .rangliste-hinweis { color: var(--menue-text); }
+/* ab 0.25.0-2 (Bugfix Lukas): Event-Fenster hat weiße Schrift, die Ranglisten-Zeilen sind weiß → dunkle Schrift wie im Hauptspiel */
+.event-blatt .zeile { color: var(--rand); }
+.ev-gruppe { position: relative; display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--menue-kontur); }
+.ev-gruppe-zahl { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border-radius: 999px;
+  background: var(--menue-preis); color: var(--menue-kontur); font: var(--gewicht-titel) 11px/1.2 var(--schrift-titel); border: 2px solid var(--menue-kontur); }
+

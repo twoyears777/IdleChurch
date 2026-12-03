@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
+import { elementeCss } from './hilfen.mjs';
 
 const WURZEL = new URL('..', import.meta.url).pathname;
 
@@ -110,9 +111,16 @@ test('Keine Texte im CSS', () => {
   }
 });
 
-test('Farben im elemente.css nur über Variablen aus thema.css', () => {
-  const s = ohneKommentare(lies('design/elemente.css'));
-  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(s), 'elemente.css enthält feste Farbcodes');
+test('Farben in design/css/ nur über Variablen aus thema.css', () => {
+  const s = ohneKommentare(elementeCss());
+  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(s), 'design/css/*.css enthält feste Farbcodes');
+});
+
+test('design/css/: alle Dateien in index.html verlinkt, in Namensreihenfolge (Kaskade)', () => {
+  const html = lies('index.html');
+  const verlinkt = [...html.matchAll(/href="(design\/css\/[^"]+\.css)"/g)].map((m) => m[1]);
+  const vorhanden = dateien('design/css', '.css').map((d) => d.replaceAll('\\', '/')).sort();
+  assert.deepEqual(verlinkt, vorhanden);
 });
 
 test('Ansicht enthält keine festen deutschen Texte', () => {

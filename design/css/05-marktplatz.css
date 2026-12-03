@@ -1,0 +1,121 @@
+/* ---------- Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, König David) ----------
+   Platz links vom Weg für die seltenen Charaktere (Maria, David, Daniel); ab 0.10.0-6 ohne sichtbare Markierung.
+   Über der Figur eine kleine Uhr; ist die Zeit um, eine hüpfende Segen-Blase zum Antippen. */
+.charakter-bereich { position: absolute; z-index: 2; pointer-events: none; }
+.charakter-bereich .cb-platz { pointer-events: auto; }
+.cb-platz { position: absolute; bottom: 14px; height: calc(100% - 14px); }
+.cb-platz[hidden] { display: none; }
+.cb-platz .figur { left: 50%; transform: translateX(-50%); bottom: 0; }
+.cb-platz .figur:active { transform: translateX(-50%) scale(.95); }
+.zs-uhr {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--figur-hoehe) + 22px);
+  white-space: nowrap; font-weight: var(--gewicht); font-size: 11px; line-height: 1;
+  padding: 3px 6px 3px 5px; border-radius: 999px; color: var(--weiss); background: var(--uhr-hg);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.zs-uhr .zs-uhr-symbol { margin-right: 3px; font-size: 10px; }
+.zs-uhr[hidden], .zs-blase[hidden] { display: none; }
+.zs-blase {
+  position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 21px); z-index: 4;
+  display: flex; align-items: center; gap: 1px; padding: 4px 9px 4px 6px; border-radius: 999px;
+  border: var(--linie-duenn) solid var(--rand); background: var(--weiss); color: var(--rand);
+  font-weight: var(--gewicht); font-size: 14px; line-height: 1;
+  box-shadow: 0 2px 0 var(--rand), 0 0 12px 3px var(--segen);
+  animation: zs-schweben 1.6s ease-in-out infinite;
+}
+.zs-blase .zs-symbol { font-size: 18px; filter: drop-shadow(0 0 4px var(--segen)); }
+.zs-blase.zs-karten .zs-symbol { filter: drop-shadow(0 0 4px var(--karten-flug)); } /* Daniel (ab 0.10.0-4) */
+.zs-blase:active { transform: translateX(-50%) scale(.92); }
+@keyframes zs-schweben {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -6px); }
+}
+@media (prefers-reduced-motion: reduce) { .zs-blase { animation: none; transform: translateX(-50%); } }
+/* Charakter-Karte: Stand des Countdowns unter der Karte */
+.zeit-segen-stand { margin: 6px 2px; font-size: 13px; font-weight: 700; color: var(--leise); text-align: center; }
+.zeit-segen-stand.bereit { color: var(--rand); }
+
+/* ---------- Marktplatz (ab 0.21.0, Wunsch Lukas) ----------
+   Ersetzt die Fläche des Charakter-Bereichs: so breit wie die Welt; ab 0.21.1 ohne Boden, Stände/Brunnen als einzelne Teile.
+   Plätze/Deko in design/marktplatz.js (Anteile der Fläche, left/top = Füße bzw. Mitte unten). */
+.marktplatz { left: 0; }
+
+
+.marktplatz .wimpelkette { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.wimpel { transform-box: fill-box; transform-origin: 50% 0; animation: wimpel-schaukeln 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--nr, 0) * -.37s); }
+@keyframes wimpel-schaukeln { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.marktplatz .cb-platz { bottom: auto; height: var(--figur-hoehe); width: calc(var(--figur-hoehe) * .8); transform: translate(-50%, -100%); }
+.markt-deko { position: absolute; transform: translate(-50%, -100%); pointer-events: none; }
+.markt-deko img.asset, .markt-deko svg { display: block; width: 100%; height: auto; }
+/* Fahne: Mast steht still, das Tuch (zweite Kopie des Bilds, Mast weggeschnitten) weht vom Mast aus */
+.fahne .fahne-mast, .fahne .fahne-tuch { display: block; }
+.fahne .fahne-mast { clip-path: inset(0 calc(100% - var(--mast, 20%)) 0 0); }
+.fahne .fahne-tuch { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--mast, 20%)); transform-origin: var(--mast, 20%) 20%;
+  animation: fahne-wehen 1.8s ease-in-out infinite; }
+@keyframes fahne-wehen {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  25% { transform: skewY(-3deg) scaleX(.96); }
+  50% { transform: skewY(1.5deg) scaleX(.93); }
+  75% { transform: skewY(3deg) scaleX(.97); }
+}
+/* Brunnen: Glitzern auf dem Wasser und springende Tropfen an der Fontäne */
+.brunnen-glitzer, .fontaene { position: absolute; width: 0; height: 0; z-index: 1; pointer-events: none; }
+.funkel { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--wasser-glitzer);
+  box-shadow: 0 0 4px 1px var(--wasser-glitzer); opacity: 0;
+  left: calc((var(--nr) - 2) * 13px); top: -6px;
+  animation: funkeln 2.4s ease-in-out infinite; animation-delay: calc(var(--nr) * .47s); }
+.funkel:nth-child(even) { top: 3px; }
+.funkel:nth-child(3n) { top: -1px; }
+@keyframes funkeln { 0%, 100% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1); } 60% { opacity: 0; transform: scale(.4); } }
+.tropfen { position: absolute; left: -2px; top: 0; width: 4px; height: 6px; border-radius: 50%; background: var(--wasser-tropfen); opacity: 0;
+  animation: tropfen 1.5s ease-out infinite; animation-delay: calc(var(--nr) * .5s); }
+@keyframes tropfen {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc((var(--nr) - 1) * 14px), 18px); }
+}
+/* Stephanus im Käfig: Käfig vor der Figur; ausgegraut, solange seine Bedingung nicht erfüllt ist */
+.kaefig { position: absolute; left: 50%; bottom: -4px; z-index: 4; transform: translateX(-50%); pointer-events: none;
+  width: calc(var(--figur-hoehe) * .8 * var(--kaefig-breite, 1.5)); height: calc(var(--figur-hoehe) * var(--kaefig-hoehe, 1.2)); }
+.kaefig img.asset, .kaefig svg { display: block; width: 100%; height: 100%; object-fit: fill; filter: drop-shadow(0 2px 0 var(--rand)); }
+.kaefig-platz .figur-level { bottom: calc(var(--figur-hoehe) * var(--kaefig-hoehe, 1.2) - var(--figur-hoehe) + 100% + 2px); z-index: 5; }
+.cb-platz.inaktiv .figur img.figur-bild, .cb-platz.inaktiv .figur .figur-emoji { filter: grayscale(.85) brightness(.9) drop-shadow(0 2px 0 var(--rand)); }
+.cb-platz.inaktiv .figur-schein { opacity: .2; animation: none; }
+/* Eva: bereit = hüpfendes Tempo-Symbol über dem Kopf + Leuchten; aktiv = Ring + Restzeit; Abklingen = grau */
+.eva-hinweis, .eva-uhr { position: absolute; left: 50%; bottom: calc(var(--figur-hoehe) + 20px); transform: translateX(-50%); pointer-events: none; display: none; }
+.eva-hinweis { width: 26px; height: 26px; font-size: 18px; line-height: 26px; text-align: center; animation: zs-schweben 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px var(--eva-leuchten)); }
+.eva-hinweis img.asset { display: block; width: 100%; height: 100%; }
+.eva-platz[data-phase="bereit"] .eva-hinweis { display: block; pointer-events: auto; cursor: pointer; }
+/* Tippflächen (ab 0.32.0, Wunsch Lukas: „Hitbox bei Eva zu klein“): Figur mindestens --tipp-min breit/hoch (thema.css), das hüpfende
+   Symbol ist selbst antippbar (Klick in js/ansicht/welt.js) und hat eine Tippfläche von --tipp-min × --tipp-min. Sie reicht nach
+   rechts/oben/unten, nicht nach links, damit Ester (links daneben) nicht überdeckt wird. */
+.eva-platz .figur::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: max(100%, var(--tipp-min)); transform: translateX(-50%); }
+.eva-platz .eva-hinweis::before { content: ''; position: absolute; top: 50%; left: 0; width: var(--tipp-min); height: var(--tipp-min); transform: translateY(-50%); }
+.eva-platz[data-phase="bereit"] .figur img.figur-bild { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 6px var(--eva-leuchten)); }
+.eva-uhr { align-items: center; gap: 3px; white-space: nowrap; padding: 2px 6px 2px 3px; border-radius: 999px; background: var(--uhr-hg);
+  color: var(--eva-ring); font-family: var(--schrift-titel); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; }
+.eva-platz[data-phase="aktiv"] .eva-uhr, .eva-platz[data-phase="abklingen"] .eva-uhr { display: flex; }
+.eva-ring { width: 16px; height: 16px; transform: rotate(-90deg); }
+.eva-ring-hg { fill: none; stroke: var(--eva-ring-hg); stroke-width: 3; }
+.eva-ring-vg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--eva-anteil, 1) * 100) 100; }
+.eva-platz[data-phase="aktiv"] .eva-uhr { box-shadow: 0 0 8px var(--eva-leuchten); }
+.eva-platz[data-phase="abklingen"] .eva-uhr { background: var(--eva-grau); color: var(--weiss); }
+@media (prefers-reduced-motion: reduce) {
+  .wimpel, .fahne .fahne-tuch, .funkel, .tropfen, .eva-hinweis { animation: none; }
+}
+
+/* Titel-Schrift (ab 0.10.0-7): Lilita One für Zahlen, Überschriften und Knöpfe, alles andere Nunito.
+   Welche Elemente dazugehören, steht nur hier – zum Ändern einfach Selektoren ergänzen oder streichen. */
+.w-wert, .flug, .s-stufe,
+.kauf-knopf, .segen-knopf, .prestige-knopf, .meldung button, .ms-name,
+.karte-titel, .sammlung-kopf h3, .sammlung-kopf .kopf-titel, .sort-knopf, .abschnitt, .zeile .z-text b,
+.spenden-summe b, .sz-wert, .meldung h2, .meldung .gross,
+.tcg-name, .tcg-level, .te-wert,
+.erfolg-name b, .erfolg-knopf b, .toast-text b,
+.segen-flieger, .zs-blase, .zaehler {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel);
+  letter-spacing: var(--abstand-titel); font-synthesis: none;
+}
+

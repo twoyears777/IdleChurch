@@ -1,0 +1,214 @@
+/* ===== Alle Fenster im Menü-Stil (ab 0.11.0-6, Wunsch Lukas 29.11.2026: „die anderen Menüs im selben Stil“) =====
+   Holzleiste oben, Holzplanken als Hintergrund, Panels mit dicker Kontur und hartem Schatten,
+   Schrift auf den Planken weiß mit Kontur. Die Sammelkarten selbst bleiben unverändert.
+   Farben: --menue-* in thema.css. Regeln: claude/stil.md, Abschnitt 4. */
+.blatt {
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border: 3px solid var(--menue-kontur); border-bottom: 0;
+  padding-top: 0; padding-left: 12px; padding-right: 12px;
+}
+.blatt > .karte-kopf, .blatt > .blatt-kopf {
+  position: sticky; top: 0; z-index: 2; margin: 0 -12px 12px; padding: 12px 14px 14px; min-height: 0;
+  background: var(--menue-holz); border-bottom: 4px solid var(--menue-kontur);
+  box-shadow: inset 0 -6px 0 var(--menue-holz-dunkel), inset 0 3px 0 var(--menue-holz-hell);
+}
+.blatt > .blatt-kopf { justify-content: space-between; }
+.blatt .karte-titel {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  font-size: 28px; line-height: 1.05; color: var(--menue-text);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 0 4px;
+}
+.blatt .karte-titel img.asset { width: 32px; height: 32px; flex: none; }
+/* ab 0.20.0: schmale Android-Bildschirme (360 px) – lange Titel wie „Kollekten-Korb geöffnet!“ wurden abgeschnitten; iPhone (ab 390 px) unverändert */
+@media (max-width: 389px) { .blatt .karte-titel { font-size: 6.6vw; } }
+.blatt .karte-kopf .zurueck + .karte-titel { font-size: 22px; }
+.blatt .schliessen {
+  margin-left: auto; width: 38px; height: 38px; flex: none; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.blatt .schliessen:active, .blatt .zurueck:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.blatt .zurueck {
+  flex: none; height: 36px; background: var(--weiss); color: var(--menue-kontur);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 17px;
+}
+
+/* Schrift direkt auf den Planken: weiß mit dunkler Kontur */
+.blatt > .abschnitt, .blatt > .karte-unter, .blatt > .prestige-text, .blatt > .karten-woher,
+.blatt .sort-titel, .blatt .sammlung-kopf .kopf-titel, .blatt .klapp-pfeil, .blatt .sk-karten b, .blatt .tcg-mini .sk-fuss {
+  color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.blatt > .abschnitt, .blatt .sammlung-kopf .kopf-titel, .blatt > .karte-unter, .blatt .sort-titel {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel);
+}
+.blatt > .abschnitt, .blatt .sammlung-kopf .kopf-titel { font-size: 20px; }
+.blatt > .karte-unter { font-size: 17px; }
+.blatt > .prestige-text { font-size: 16px; font-weight: 800; -webkit-text-stroke-width: 4px; }
+.blatt > .karten-woher { font-size: 13px; font-weight: 800; }
+.blatt .sort-titel { font-size: 16px; opacity: 1; }
+.blatt .klapp-pfeil { opacity: 1; }
+.blatt .klapp-kopf.zu { opacity: 1; }
+.blatt .sk-karten b { font-size: 12px; -webkit-text-stroke-width: 2.5px; }
+.blatt .tcg-mini .sk-fuss { -webkit-text-stroke-width: 0; }
+
+/* Panels: dicke Kontur, harter Schatten */
+.blatt .zeile, .blatt .erfolg, .blatt .stufe, .blatt .spenden-summe, .blatt .erfolg-detail-kopf {
+  border: 3px solid var(--menue-kontur); border-radius: 16px; box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.blatt .zeile { margin-bottom: 12px; }
+.blatt .erfolge-liste, .blatt .stufen-liste { gap: 12px; }
+.blatt .erfolge-tafel {
+  background: var(--menue-holz); border: 3px solid var(--menue-kontur); border-radius: 20px;
+  box-shadow: 0 6px 0 var(--menue-kontur), inset 0 3px 0 var(--menue-holz-hell); margin-bottom: 18px;
+}
+.blatt .erfolge-tafel .erfolg { box-shadow: 0 3px 0 var(--menue-kontur); }
+.blatt .erfolg-balken, .blatt .balken, .blatt .kl-balken, .blatt .skk-balken { border-color: var(--menue-kontur); }
+.blatt .zaehler {
+  background: var(--menue-kontur); color: var(--menue-zahl); border: 3px solid var(--menue-kontur); border-radius: 999px; padding: 1px 10px;
+}
+
+/* Knöpfe: Hauptaktion mint mit Kontur, aus = grau */
+.blatt .segen-knopf, .blatt .erfolg-knopf.bereit {
+  background: var(--menue-knopf); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 4px 0 var(--menue-kontur);
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.blatt .segen-knopf { padding: 7px 14px 5px; font-size: 17px; }
+.blatt .segen-knopf:disabled { background: var(--menue-aus); color: var(--menue-text); }
+.blatt .segen-knopf:active:not(:disabled), .blatt .erfolg-knopf.bereit:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.blatt .prestige-knopf { padding: 12px; font-size: 24px; -webkit-text-stroke-width: 4px; }
+.blatt .erfolg-knopf.bereit { border-radius: 14px; }
+.blatt .erfolg-knopf.bereit img.asset { -webkit-text-stroke: 0; }
+.blatt .erfolg-knopf { border-width: 3px; border-color: var(--menue-kontur); }
+
+/* Sortier-Knöpfe: Pillen mit Kontur, aktiv gelb wie der Preis-Sticker */
+.blatt .sort-knopf {
+  background: var(--weiss); color: var(--menue-kontur); border: 3px solid var(--menue-kontur); border-radius: 999px;
+  box-shadow: 0 3px 0 var(--menue-kontur); font-size: 14px; padding: 3px 12px;
+}
+.blatt .sort-knopf.aktiv { background: var(--menue-preis); }
+.blatt .erfolg-knopf.bereit small { font-size: 11px; -webkit-text-stroke-width: 2.5px; }
+.blatt .erfolg-knopf.bereit b { font-size: 17px; }
+
+/* ---------- Ab 0.12.0: Rangliste-Knopf oben, Rangliste und Einstellungen (Wunsch Lukas) ---------- */
+/* Kopfzeile: Spenden | Prestige | Segen | Rangliste. Die Spenden-Kachel gibt dafür Platz ab. */
+#kopf { gap: 6px; padding-left: 8px; padding-right: 8px; }
+.waehrung.spenden { padding-right: 6px; }
+.waehrung.spenden .w-symbol { font-size: 24px; }
+.waehrung.spenden .w-wert { font-size: 21px; }
+.waehrung.segen { padding-right: 8px; }
+.waehrung.rangliste {
+  flex: 0 0 auto; flex-direction: column; justify-content: center; gap: 0; padding: 3px 6px; text-align: center;
+}
+.waehrung.rangliste .w-symbol { font-size: 24px; }
+.waehrung.rangliste img.asset { width: 28px; height: 28px; display: block; }
+.waehrung.rangliste .w-name { font-size: 10px; }
+
+/* Rangliste */
+.rangliste-hinweis { font-weight: 800; font-size: 15px; text-align: center; margin: 18px 0; }
+.rangliste-kopf {
+  display: flex; justify-content: space-between; padding: 0 16px 6px 58px;
+  font-size: 13px; font-weight: 800; color: var(--menue-text); opacity: .85;
+}
+.rangliste-liste { list-style: none; margin: 0; padding: 0; }
+.blatt .rang-zeile { padding: 8px 12px; margin-bottom: 8px; }
+.rang-platz {
+  flex: none; min-width: 34px; text-align: center;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 20px;
+}
+.rang-zeile .z-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rang-zeile .sz-wert { min-width: 0; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+.rang-zeile .sz-wert img.asset { width: 22px; height: 22px; }
+.rang-zeile.oben1 .rang-platz, .rang-zeile.oben2 .rang-platz, .rang-zeile.oben3 .rang-platz { font-size: 24px; }
+.rang-zeile.ich { background: var(--menue-preis); }
+.rang-zeile.luecke { margin-top: 22px; }
+.rang-ohne-name .z-text b { font-size: 15px; }
+
+/* Profil-Karte (ab 0.34.0, Wunsch Lukas): Spieler in der Rangliste antippen → kompaktes Fenster mit
+   Platz, drei Statistiken und den besten Karten (klein, nicht antippbar). */
+.rang-zeile[data-profil] { cursor: pointer; }
+.rang-zeile[data-profil]:active { transform: translateY(2px); }
+.rang-weiter { flex: none; margin-left: -2px; font-family: var(--schrift-titel); font-size: 22px; line-height: 1; color: var(--leise); }
+.profil-platz { margin: 2px 0 14px; text-align: center; font-weight: 800; font-size: 15px; color: var(--menue-text); }
+.profil-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.profil-wert {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 10px 4px 9px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+}
+.profil-wert .pw-symbol { display: flex; align-items: center; justify-content: center; height: 32px; font-size: 26px; line-height: 1; }
+.profil-wert .pw-symbol img.asset { width: 32px; height: 32px; display: block; object-fit: contain; }
+.profil-wert b { font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 22px; line-height: 1.1; }
+.profil-wert small { font-size: 12px; font-weight: 800; line-height: 1.15; text-align: center; color: var(--leise); }
+.profil-titel { margin: 0 0 10px; text-align: center; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 18px; color: var(--menue-text); }
+.profil-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 76%; margin: 0 auto 6px; }
+.profil-karten[data-anzahl="1"] { grid-template-columns: minmax(0, 1fr); width: 24%; }
+.profil-karten[data-anzahl="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 50%; }
+.profil-karten .sk-zelle .sammel-karte, .profil-karten .sk-zelle .sammel-karte:active { transform: none; cursor: default; }
+.profil-karte { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
+.profil-karte .pk-level { text-align: center; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 15px; line-height: 1; color: var(--menue-text); }
+.blatt[data-art="profil"] .rangliste-hinweis { color: var(--menue-text); }
+.blatt[data-art="profil"] .karte-titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.breit-knopf { display: block; width: 100%; margin: 0 0 16px; }
+
+/* Einstellungen */
+.blatt form.einstellung { flex-direction: column; align-items: stretch; gap: 8px; }
+.spitzname-zeile { display: flex; gap: 8px; align-items: center; }
+.spitzname-feld {
+  flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 800; color: var(--menue-kontur);
+  padding: 8px 12px; border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--weiss);
+}
+.spitzname-feld:focus { outline: 3px solid var(--menue-preis); outline-offset: 1px; }
+.einstellung-meldung { font-size: 13px; font-weight: 800; min-height: 1.2em; color: var(--leise); }
+.einstellung-meldung.fehler { color: var(--menue-zu); }
+/* Konto in den Einstellungen (ab 0.21.0) */
+.blatt .konto-bereich { flex-direction: column; align-items: stretch; gap: 8px; }
+.konto-titel { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: var(--gewicht); }
+.konto-titel img.asset { width: 32px; height: 32px; }
+.konto-text { display: block; font-size: 14px; font-weight: 700; color: var(--leise); }
+.konto-einladung { font-size: 15px; color: var(--menue-kontur); }
+.konto-form { display: flex; flex-direction: column; gap: 8px; }
+.konto-form label { display: flex; flex-direction: column; gap: 4px; }
+.konto-label { font-size: 14px; font-weight: var(--gewicht); }
+.konto-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.konto-knoepfe .segen-knopf { flex: 1 1 auto; }
+.konto-knoepfe .konto-zurueck { flex: 0 0 auto; background: var(--weiss); }
+.konto-zeile { display: flex; align-items: center; gap: 10px; }
+.konto-zeile .z-text { flex: 1; min-width: 0; }
+.konto-zeile .z-text b { display: block; font-size: 16px; font-weight: var(--gewicht); }
+.konto-zeile .z-text span { font-size: 13px; font-weight: 700; color: var(--leise); }
+.blatt .konto-stand { margin-bottom: 0; }
+/* Schalter „Nutzungsdaten teilen“ in den Einstellungen (ab 0.25.0) */
+.nutzung-zeile .z-text b { font-size: 16px; font-weight: var(--gewicht); }
+.schalter {
+  position: relative; flex: 0 0 auto; width: 52px; height: 30px; padding: 0; border-radius: 15px;
+  border: 3px solid var(--menue-kontur); background: var(--aus); cursor: pointer; transition: background .2s;
+}
+.schalter i {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--weiss); border: 2px solid var(--menue-kontur); transition: transform .2s;
+}
+.schalter.an { background: var(--gruen); }
+.schalter.an i { transform: translateX(22px); }
+/* Neuigkeiten in den Einstellungen (ab 0.21.0): aufklappbare Liste, pro Version ein Panel mit kurzen Punkten */
+.blatt > .sammlung-kopf[data-neuigkeiten] { margin-top: 8px; }
+.neuigkeiten-liste { margin-top: 6px; }
+.neuigkeiten-liste[hidden] { display: none; }
+.neu-version .z-text .nv-punkt { display: block; font-size: 14px; line-height: 1.3; margin-top: 2px; }
+.neu-version .z-text .nv-punkt::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 7px; vertical-align: middle; }
+/* Kopfzeile ab 0.12.0: Prestige und Segen kompakt, damit Spenden auch bei großen Zahlen lesbar bleiben */
+.waehrung.prestige, .waehrung.segen { gap: 4px; padding: 4px 7px 4px 4px; }
+.waehrung.prestige .w-symbol, .waehrung.segen .w-symbol { font-size: 20px; }
+.waehrung.prestige img.asset, .waehrung.segen img.asset { width: 22px; height: 22px; }
+.waehrung.prestige .w-wert, .waehrung.segen .w-wert { font-size: 18px; }
+.waehrung.prestige .w-name, .waehrung.segen .w-name { font-size: 10px; }
+.waehrung.spenden { gap: 5px; padding-left: 4px; }
+.waehrung.spenden .w-text { overflow: hidden; }
+.waehrung.spenden .w-wert { font-size: 19px; }
+
+/* 0.14.0 „Asset-Update“: Größen der neuen Symbole (Canva, Menü-Stil) */
+.zs-uhr .zs-uhr-symbol img.asset { width: 14px; height: 14px; }
+.sk-abzeichen img.asset { width: 18px; height: 18px; display: block; }
+.sf-symbol img.asset { width: 32px; height: 32px; }
+

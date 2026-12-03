@@ -1,0 +1,371 @@
+/* ---------- Fenster ---------- */
+#ebene { position: fixed; inset: 0; bottom: calc(-1 * var(--luecke-unten)); z-index: 20; pointer-events: none; }
+.hintergrund { position: absolute; inset: 0; background: var(--abdunkeln); pointer-events: auto; animation: einblenden .15s ease-out; }
+@keyframes einblenden { from { opacity: 0; } }
+.blatt {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; overflow-y: auto;
+  background: var(--papier); border-top: var(--linie) solid var(--rand); border-radius: var(--rund-gross) var(--rund-gross) 0 0;
+  padding: 18px 16px calc(var(--unten) + 18px); pointer-events: auto; animation: hochfahren .2s ease-out;
+}
+@keyframes hochfahren { from { transform: translateY(100%); } }
+/* ab 0.23.0 (Wunsch Lukas): Kartenübersicht immer in voller Höhe, auch wenn der Filter wenige/keine Karten übrig lässt */
+.blatt[data-art="sammlung"] { height: 86%; }
+
+.karte-kopf { display: flex; align-items: center; gap: 12px; }
+.zurueck {
+  display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 10px; margin-bottom: 10px;
+  border-radius: 18px; border: var(--linie-duenn) solid var(--rand); background: var(--weiss);
+  font-size: 16px; font-weight: var(--gewicht); color: inherit;
+}
+.karte-kopf > .zurueck { margin-bottom: 0; }
+.karte-titel { font-size: 22px; font-weight: var(--gewicht); margin: 0; }
+.karte-unter { font-weight: 800; color: var(--leise); font-size: 14px; }
+.schliessen {
+  margin-left: auto; width: 40px; height: 40px; border-radius: 50%; flex: none;
+  border: var(--linie-duenn) solid var(--rand); background: var(--weiss); font-size: 20px; font-weight: var(--gewicht);
+}
+
+.balken { height: 10px; border-radius: 6px; background: var(--balken-hg); border: 2px solid var(--rand); overflow: hidden; margin-top: 6px; }
+.balken > div { height: 100%; background: var(--gruen); }
+
+.abschnitt { margin: 8px 0; font-size: 16px; font-weight: var(--gewicht); }
+.zeile {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+  padding: 10px; margin-bottom: 8px; font-size: inherit;
+}
+.zeile .z-symbol { font-size: 28px; }
+.zeile .z-text { flex: 1; min-width: 0; }
+.zeile .z-text b { display: block; font-size: 16px; font-weight: var(--gewicht); }
+.zeile .z-text span { font-size: 13px; font-weight: 700; color: var(--leise); }
+.segen-knopf {
+  border: var(--linie-duenn) solid var(--rand); border-radius: 12px; background: var(--segen);
+  box-shadow: 0 3px 0 var(--rand); font-weight: var(--gewicht); font-size: 15px; padding: 8px 10px; white-space: nowrap;
+}
+.segen-knopf:disabled { background: var(--aus); color: var(--aus-text); }
+.segen-knopf.fertig { background: var(--gruen); }
+
+/* Prestige-Fenster */
+.prestige-text { font-weight: 700; font-size: 15px; margin: 10px 0 12px; }
+.prestige-knopf { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 20px; background: var(--akzent); }
+.pfeil { font-size: 22px; font-weight: var(--gewicht); color: var(--leise); }
+
+/* Charakter-Karte */
+/* Ministry-Schildchen auf der Charakter-Karte (antippbar) */
+.ministry-schild {
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 0;
+  padding: 4px 12px 4px 6px; background: var(--farbe); border: var(--linie-duenn) solid var(--rand);
+  border-radius: var(--krumm); box-shadow: var(--schatten-gedrueckt); font-size: 16px; font-weight: var(--gewicht); color: inherit;
+}
+.ministry-schild:active { transform: translateY(2px); box-shadow: none; }
+.ms-symbol { width: 30px; height: 30px; border-radius: 50%; background: var(--weiss); border: 2px solid var(--rand); display: grid; place-items: center; font-size: 17px; }
+.ms-name { background: var(--weiss); border: 2px solid var(--rand); border-radius: 8px; padding: 0 8px; }
+.ministry-schild .pfeil { color: var(--rand); }
+
+.meldung {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(86%, 340px); background: var(--papier); border: var(--linie) solid var(--rand);
+  border-radius: 22px; padding: 22px 18px; text-align: center; pointer-events: auto; box-shadow: var(--schatten);
+}
+.meldung h2 { margin: 0 0 6px; font-size: 22px; font-weight: var(--gewicht); }
+.meldung p { margin: 0 0 4px; font-weight: 800; color: var(--leise); }
+.meldung .update-liste { margin: 8px 0 14px; padding-left: 20px; text-align: left; font-weight: 800; font-size: 14px; }
+.meldung .update-liste li { margin-bottom: 4px; }
+.meldung .gross { font-size: 30px; font-weight: var(--gewicht); margin: 8px 0 14px; }
+.meldung button {
+  border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent);
+  box-shadow: var(--schatten); font-weight: var(--gewicht); font-size: 18px; padding: 8px 28px;
+}
+
+/* ---------- Handgezeichnet (Stil-Vorschau 0.2.0) ----------
+   Nur Aussehen: krumme Ecken, Papier-Struktur, leicht schiefe Schilder. */
+html, body { letter-spacing: .2px; }
+#kopf, #leiste { background-image: var(--papier-muster); background-color: var(--kopf); }
+#kopf { border-bottom-style: dashed; }
+#leiste { border-top-style: dashed; }
+#welt {
+  background:
+    var(--papier-muster),
+    radial-gradient(circle at 20% 30%, var(--gras-hell) 0 22px, transparent 23px),
+    radial-gradient(circle at 80% 70%, var(--gras-dunkel) 0 30px, transparent 31px),
+    var(--gras);
+  background-size: 160px 160px, 140px 160px, 190px 210px, auto;
+}
+.blatt, .meldung { background-image: var(--papier-muster); }
+.waehrung, .kauf-knopf, .zeile, .segen-knopf, .stufe-zeile, .sammel-karte, .meldung, .meldung button, .zaehler { border-radius: var(--krumm); }
+.leiste-knopf { border-radius: var(--krumm-gross); }
+.blatt { border-radius: var(--krumm-gross); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.schild { transform: rotate(-2.5deg); border-radius: var(--krumm); background: var(--holz-hell); text-shadow: none; color: var(--weiss); }
+.ministry:nth-child(even) .schild { transform: rotate(2deg); }
+.kauf-knopf:nth-child(2) { transform: rotate(1.5deg); }
+.kauf-knopf:nth-child(1) { transform: rotate(-1deg); }
+.kauf-knopf:active:not(:disabled) { transform: translateY(3px) rotate(0); }
+.ertrag-pille { background: var(--weiss); color: var(--rand); opacity: 1; border: 2px solid var(--rand); border-radius: var(--krumm); transform: rotate(-1.5deg); }
+.ring { box-shadow: var(--schatten); }
+.sammel-karte { transform: rotate(-1deg); }
+.sk-zelle:nth-child(even) .sammel-karte { transform: rotate(1.2deg); }
+.deko { font-size: 0; width: 46px; }
+.deko svg { width: 46px; height: auto; display: block; }
+.flug { text-shadow: 0 2px 0 var(--rand); }
+/* Leiste nur mit Symbolen: Text unsichtbar, aber für Bildschirmleser da */
+.leiste-knopf { font-size: 24px; }
+.leiste-knopf small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Bilder (Assets) ----------
+   Größe der Bilder an ihrem Platz. Maße der Dateien: assets/LIES-MICH.md */
+img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: middle; -webkit-user-drag: none; }
+.leiste-knopf img.asset { width: 36px; height: 36px; display: block; }
+.z-symbol img.asset { width: 30px; height: 30px; }
+.sk-bild img.asset { width: 44px; height: 44px; }
+.ms-symbol img.asset { width: 22px; height: 22px; }
+.deko img.asset { width: 100%; height: auto; display: block; }
+.gebaeude img.asset.gebaeude-svg { width: 100%; height: auto; display: block; }
+
+
+/* ---------- Sammelkarten (TCG-Look, ab 0.4.0) ----------
+   Aufbau wie eine Sammelkarte: Kopf (Art, Name, Level), Bildfenster, Typ-Zeile,
+   Effekte, Fußzeile mit Nummer und Seltenheit. --farbe kommt pro Ministry/Charakter. */
+.blatt-kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-height: 40px; }
+.blatt-kopf > .zurueck { margin-bottom: 0; }
+
+.tcg-karte {
+  position: relative; width: min(100%, 340px); margin: 0 auto 14px;
+  padding: 10px; border: var(--linie) solid var(--rand); border-radius: var(--krumm-gross);
+  background: var(--tcg-rahmen); background-image: var(--papier-muster);
+  box-shadow: 3px 6px 0 var(--rand); transform: rotate(-.6deg);
+}
+.tcg-innen {
+  border: var(--linie-duenn) solid var(--rand); border-radius: var(--krumm);
+  background: linear-gradient(170deg, var(--tcg-glanz), transparent 40%), var(--farbe);
+  padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 8px;
+}
+.tcg-charakter .tcg-innen { background: linear-gradient(170deg, var(--tcg-glanz), transparent 40%), var(--tcg-charakter); }
+
+.tcg-kopf { display: flex; align-items: flex-end; gap: 8px; }
+.tcg-kopf-text { flex: 1; min-width: 0; }
+.tcg-art {
+  display: inline-block; font-size: 11px; font-weight: var(--gewicht); padding: 0 7px; margin-bottom: 2px;
+  background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--krumm);
+}
+.tcg-name { margin: 0; font-size: 22px; font-weight: var(--gewicht); line-height: 1.1; overflow-wrap: anywhere; }
+.tcg-level { font-weight: var(--gewicht); font-size: 26px; line-height: 1; white-space: nowrap; }
+.tcg-level small { font-size: 13px; margin-right: 2px; }
+
+.tcg-bild {
+  height: 124px; display: grid; place-items: center; overflow: hidden;
+  border: var(--linie) solid var(--rand); border-radius: 6px;
+  background:
+    radial-gradient(circle at 30% 25%, var(--tcg-glanz) 0 40px, transparent 41px),
+    linear-gradient(var(--weiss), var(--farbe));
+  box-shadow: inset 0 0 0 3px var(--tcg-rahmen-dunkel);
+}
+.tcg-bild .gebaeude-svg { width: 128px; height: auto; }
+.tcg-bild img.asset { width: 104px; height: 104px; }
+.tcg-bild .tcg-emoji { font-size: 80px; line-height: 1; }
+.tcg-bild .tcg-emoji img.asset { width: 100px; height: 100px; }
+
+.tcg-typ {
+  align-self: center; margin-top: -16px; position: relative;
+  background: var(--tcg-rahmen); border: 2px solid var(--rand); border-radius: var(--krumm);
+  padding: 1px 10px; font-size: 12px; font-weight: var(--gewicht); text-align: center; max-width: 100%;
+}
+.tcg-typ + .tcg-effekte { margin-top: -2px; }
+/* Ministry-Schildchen in der Typ-Zeile der Charakter-Karte */
+.tcg-typ .ministry-schild {
+  display: inline-flex; vertical-align: middle; margin: 2px 0 2px 2px; gap: 4px;
+  padding: 1px 6px 1px 2px; font-size: 12px; border-width: 2px;
+}
+.tcg-typ .ms-symbol { width: 20px; height: 20px; font-size: 12px; border-width: 1.5px; }
+.tcg-typ .ms-name { padding: 0 5px; border-width: 1.5px; border-radius: 6px; }
+.tcg-typ .ministry-schild .pfeil { font-size: 15px; }
+.tcg-typ .ms-symbol img.asset { width: 15px; height: 15px; }
+
+.tcg-effekte {
+  display: flex; flex-direction: column; padding: 2px 8px;
+  background: var(--tcg-feld); border: 2px solid var(--rand); border-radius: var(--krumm);
+}
+.tcg-effekt {
+  display: flex; align-items: center; gap: 8px; padding: 6px 2px; width: 100%;
+  border: 0; border-bottom: 2px dashed var(--rand); background: none; text-align: left; font: inherit; color: inherit;
+}
+.tcg-effekt:last-child { border-bottom: 0; }
+.te-symbol { font-size: 20px; width: 26px; text-align: center; flex: none; }
+.te-symbol img.asset { width: 26px; height: 26px; }
+.te-text { flex: 1; min-width: 0; }
+.te-text b { display: block; font-size: 14px; font-weight: var(--gewicht); }
+.te-text span { display: block; font-size: 12px; font-weight: 700; color: var(--leise); }
+.te-text .balken { height: 8px; margin-top: 3px; }
+.te-wert { font-size: 17px; font-weight: var(--gewicht); white-space: nowrap; }
+/* Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5) */
+.te-faktor { font-size: .8em; color: var(--akzent-dunkel); margin-right: .15em; }
+
+.tcg-fuss {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; font-weight: var(--gewicht); padding: 0 2px;
+}
+.tcg-selten { display: inline-flex; align-items: center; gap: 4px; }
+.tcg-selten i { font-style: normal; font-size: 12px; }
+.selten-gewoehnlich .tcg-selten i { color: var(--tcg-selten-gewoehnlich); }
+
+/* Kleine Sammelkarten in der Karten-Übersicht */
+.sammel-karte.tcg-mini {
+  aspect-ratio: 63 / 88; justify-content: flex-start; gap: 3px; padding: 4px;
+  background: var(--tcg-rahmen); background-image: var(--papier-muster); position: relative;
+}
+.tcg-mini .sk-name { width: 100%; }
+.tcg-mini .sk-bild {
+  flex: 1; width: 100%; display: grid; place-items: center; font-size: 34px;
+  border: 2px solid var(--rand); border-radius: 4px; background: linear-gradient(var(--weiss), var(--farbe));
+}
+.tcg-mini.charakter .sk-bild { background: linear-gradient(var(--tcg-charakter), var(--farbe)); }
+.tcg-mini .sk-fuss { width: 100%; display: flex; justify-content: space-between; font-size: 10px; font-weight: var(--gewicht); padding: 0 2px; }
+.tcg-mini .sk-info { color: var(--rand); text-shadow: none; }
+
+/* ===== Karten mit Bild-Rahmen (aus Canva, ab 0.5.0) =====
+   Der Rahmen ist ein Bild (design/aussehen.js → KARTEN_RAHMEN, Datei assets/karten/<art>-<stufe>.png,
+   756 × 1285). Das Bild setzt die Ansicht als background-image. Die Felder unten liegen in Prozent genau auf den Flächen des Rahmens:
+   Kopf (Name | Level), Bildfenster, Typ-Banner, Effekt-Feld, Nummernfeld.
+   Schriftgrößen in cqw (Prozent der Kartenbreite), damit alles mit der Karte mitwächst. */
+.tcg-karte.mit-rahmen {
+  container-type: inline-size; aspect-ratio: 756 / 1285; padding: 0; border: 0; border-radius: 4.5% / 2.6%;
+  background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  box-shadow: none; filter: drop-shadow(3px 6px 0 var(--rand));
+}
+.mit-rahmen .tcg-innen { position: absolute; inset: 0; display: block; padding: 0; border: 0; background: none; }
+.mit-rahmen .tcg-kopf, .mit-rahmen .tcg-bild, .mit-rahmen .tcg-typ, .mit-rahmen .tcg-effekte, .mit-rahmen .tcg-fuss {
+  position: absolute; left: 5.8%; width: 88.4%; margin: 0;
+}
+.mit-rahmen .tcg-kopf { top: 3.4%; height: 6.8%; align-items: center; gap: 0; }
+.mit-rahmen .tcg-kopf-text { flex: 0 0 73.8%; padding: 0 4cqw; }
+.mit-rahmen .tcg-art { display: none; }
+.mit-rahmen .tcg-name {
+  font-size: 6.2cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal;
+}
+.mit-rahmen .tcg-level { flex: 1; text-align: center; font-size: 7cqw; }
+.mit-rahmen .tcg-level small { font-size: 3.6cqw; }
+.mit-rahmen .tcg-bild {
+  top: 11.4%; height: 44.5%; border: 0; border-radius: 3.5cqw; background: none; box-shadow: none;
+}
+.mit-rahmen .tcg-bild img.asset { width: 100%; height: 100%; object-fit: cover; }
+.mit-rahmen .tcg-typ {
+  top: 57.3%; left: 12%; width: 76%; height: 4.9%; padding: 0 2cqw; border: 0; background: none;
+  display: flex; align-items: center; justify-content: center; gap: 1cqw;
+  font-size: 3.4cqw; white-space: nowrap; overflow: hidden;
+}
+.mit-rahmen .tcg-typ .ministry-schild { min-width: 0; flex: 0 1 auto; margin: 0; font-size: 3.2cqw; }
+.mit-rahmen .tcg-typ .ms-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mit-rahmen .tcg-effekte {
+  top: 63.6%; height: 26.2%; padding: 1cqw 5cqw; border: 0; background: none; justify-content: center;
+}
+.mit-rahmen .tcg-fuss { top: 91.3%; width: 22.1%; height: 5.4%; justify-content: center; font-size: 3.4cqw; padding: 0; }
+.mit-rahmen .tcg-selten { display: none; }
+
+/* Kleine Karten in der Übersicht mit Bild-Rahmen */
+.sammel-karte.tcg-mini.mit-rahmen {
+  container-type: inline-size; aspect-ratio: 756 / 1285; padding: 0; border: 0; box-shadow: none;
+  background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  filter: drop-shadow(2px 3px 0 var(--rand));
+  display: block;
+}
+.sammel-karte.tcg-mini.mit-rahmen { min-width: 0; }
+.tcg-mini.mit-rahmen .sk-name {
+  position: absolute; left: 5.8%; top: 3.4%; width: 78%; height: 6.8%; padding: 0 3cqw;
+  background: none; border: 0; font-size: 8.5cqw; line-height: 11.5cqw; display: block; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tcg-mini.mit-rahmen .sk-bild {
+  position: absolute; left: 5.8%; top: 11.4%; width: 88.4%; height: 44.5%; border: 0; background: none; overflow: hidden;
+}
+.tcg-mini.mit-rahmen .sk-bild img.asset { width: 100%; height: 100%; object-fit: cover; }
+.tcg-mini.mit-rahmen .sk-fuss { position: static; }
+.tcg-mini.mit-rahmen .sk-info {
+  position: absolute; left: 5.8%; top: 91.3%; width: 22.1%; height: 5.4%;
+  display: flex; align-items: center; justify-content: center; font-size: 7.5cqw;
+}
+.tcg-mini.mit-rahmen .tcg-selten { display: none; }
+
+/* ===== Bild im Kartenfenster: zwei Ebenen (ab 0.6.0) =====
+   Hinten der Hintergrund des Ministrys, vorne das Gebäude bzw. die Figur (design/aussehen.js → kartenBild…). */
+.karten-bild { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+.karten-bild .kb-vorne { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
+.kb-ministry .kb-vorne { padding: 0 12% 3%; }
+.kb-charakter .kb-emoji { font-size: 30cqw; line-height: 1.2; }
+.mit-rahmen .karten-bild img.asset.kb-hintergrund {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.mit-rahmen .kb-ministry .kb-vorne img.asset, .mit-rahmen .kb-ministry .kb-vorne .gebaeude-svg {
+  width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
+}
+.mit-rahmen .karten-bild img.asset.kb-figur { width: 100%; height: 96%; object-fit: contain; object-position: center bottom; }
+
+/* Ministry-Karte mit Rahmen: mehr Effekte als die Charakter-Karte, daher dichter und einzeilig */
+.mit-rahmen.tcg-ministry .tcg-effekte { padding: .6cqw 4.5cqw; overflow: hidden; }
+.mit-rahmen.tcg-ministry .tcg-effekt { padding: .45cqw 0; gap: 2cqw; border-bottom-width: .4cqw; line-height: 1.15; }
+.mit-rahmen.tcg-ministry .te-text b { font-size: 3.3cqw; }
+.mit-rahmen.tcg-ministry .te-text span { font-size: 2.7cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mit-rahmen.tcg-ministry .te-wert { font-size: 3.8cqw; }
+.mit-rahmen.tcg-ministry .te-symbol { font-size: 4.6cqw; width: 6cqw; }
+.mit-rahmen.tcg-ministry .te-symbol img.asset { width: 6cqw; height: 6cqw; }
+.mit-rahmen.tcg-ministry .te-text .balken { height: 1.6cqw; margin-top: .4cqw; }
+/* ===== Level-Rahmen (ab 0.6.0) =====
+   Ring in Vollfarbe über dem Kartenrahmen, Farbe je nach Karten-Level (Stufen in js/inhalte/regeln.js → levelRahmen,
+   Farben in thema.css → --lr-…). Der Ring liegt genau auf dem Rahmenband: beim gezeichneten Rahmen auf dem Rand
+   um das Innenfeld, beim Canva-Rahmen auf dem äußeren braunen Band. Ab Level 50: leuchtender, laufender Regenbogen. */
+:where(.tcg-karte, .sammel-karte.tcg-mini) { --lr-fuell: none; --lr-dicke: 10px; --lr-rund: var(--krumm-gross); --lr-abstand: 0px; }
+.sammel-karte.tcg-mini { --lr-dicke: 4px; --lr-rund: var(--rund); }
+/* Ab 0.13.0: Bei Karten mit Bild-Rahmen liegt der Level-Rahmen HINTER der Karte und schaut nur ringsum hervor
+   (Wunsch Lukas). Die Farbfläche nutzt das Rahmenbild selbst als Maske, hat also genau die Form der Karte, nur
+   um --lr-ueber größer. Das Rahmenbild liegt dafür auf ::before (statt als Hintergrund der Karte), die Farbfläche
+   auf ::after mit z-index -1. Das Bild kommt als --rahmen-bild (absolute Adresse) aus js/ansicht/karten.js. */
+.tcg-karte.mit-rahmen, .sammel-karte.tcg-mini.mit-rahmen { isolation: isolate; background-image: none; }
+.tcg-karte.mit-rahmen { --lr-ueber: var(--lr-ueber-gross); }
+.sammel-karte.tcg-mini.mit-rahmen { --lr-ueber: var(--lr-ueber-klein); }
+.tcg-karte.mit-rahmen::before, .sammel-karte.tcg-mini.mit-rahmen::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: var(--rahmen-bild) center / 100% 100% no-repeat;
+}
+.tcg-karte.mit-rahmen::after, .sammel-karte.tcg-mini.mit-rahmen::after {
+  inset: calc(var(--lr-ueber) * -1); z-index: -1; border: 0; border-radius: 0;
+  background: var(--lr-fuell);
+  -webkit-mask: var(--rahmen-bild) center / 100% 100% no-repeat; -webkit-mask-composite: source-over;
+  mask: var(--rahmen-bild) center / 100% 100% no-repeat; mask-composite: add;
+  filter: drop-shadow(var(--lr-kontur) 0 0 var(--rand)) drop-shadow(calc(var(--lr-kontur) * -1) 0 0 var(--rand))
+          drop-shadow(0 var(--lr-kontur) 0 var(--rand)) drop-shadow(0 calc(var(--lr-kontur) * -1) 0 var(--rand));
+}
+.tcg-karte.mit-rahmen.lr-regenbogen::after, .sammel-karte.tcg-mini.mit-rahmen.lr-regenbogen::after { background: var(--lr-fuell) 0 0 / 300% 300%; }
+.tcg-karte.mit-rahmen { margin-top: var(--lr-ueber); }
+.tcg-karte::after, .sammel-karte.tcg-mini::after {
+  content: ''; position: absolute; inset: var(--lr-abstand); pointer-events: none;
+  border: var(--lr-dicke) solid transparent; border-radius: var(--lr-rund);
+  background: var(--lr-fuell) border-box;
+  -webkit-mask: linear-gradient(black, black) padding-box, linear-gradient(black, black);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black, black) padding-box exclude, linear-gradient(black, black);
+}
+.sk-abzeichen { z-index: 2; }
+.lr-bronze { --lr-fuell: linear-gradient(var(--lr-bronze), var(--lr-bronze)); }
+.lr-silber { --lr-fuell: linear-gradient(var(--lr-silber), var(--lr-silber)); }
+.lr-gold { --lr-fuell: linear-gradient(var(--lr-gold), var(--lr-gold)); }
+.lr-smaragd { --lr-fuell: linear-gradient(var(--lr-smaragd), var(--lr-smaragd)); }
+.lr-amethyst { --lr-fuell: linear-gradient(var(--lr-amethyst), var(--lr-amethyst)); }
+.lr-regenbogen { --lr-fuell: var(--lr-regenbogen); }
+.lr-regenbogen::after { background-size: 300% 300%; animation: lr-regenbogen-lauf 4s linear infinite; }
+.tcg-karte.mit-rahmen.lr-regenbogen { animation: lr-leuchten 2.4s ease-in-out infinite; }
+.sammel-karte.tcg-mini.mit-rahmen.lr-regenbogen { animation: lr-leuchten-klein 2.4s ease-in-out infinite; }
+.tcg-karte.lr-regenbogen:not(.mit-rahmen), .sammel-karte.tcg-mini.lr-regenbogen:not(.mit-rahmen) { animation: lr-nur-leuchten 2.4s ease-in-out infinite; }
+@keyframes lr-regenbogen-lauf { from { background-position: 0% 50%; } to { background-position: 150% 50%; } }
+@keyframes lr-leuchten {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--lr-leuchten)) drop-shadow(3px 6px 0 var(--rand)); }
+  50% { filter: drop-shadow(0 0 12px var(--lr-leuchten)) drop-shadow(3px 6px 0 var(--rand)); }
+}
+@keyframes lr-leuchten-klein {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--lr-leuchten)) drop-shadow(2px 3px 0 var(--rand)); }
+  50% { filter: drop-shadow(0 0 7px var(--lr-leuchten)) drop-shadow(2px 3px 0 var(--rand)); }
+}
+@keyframes lr-nur-leuchten {
+  0%, 100% { filter: drop-shadow(0 0 3px var(--lr-leuchten)); }
+  50% { filter: drop-shadow(0 0 10px var(--lr-leuchten)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lr-regenbogen::after, .tcg-karte.lr-regenbogen, .sammel-karte.tcg-mini.lr-regenbogen { animation: none; }
+}

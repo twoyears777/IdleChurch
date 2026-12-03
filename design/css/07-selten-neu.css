@@ -1,0 +1,223 @@
+/* ===== 0.15.0 ===== */
+/* Ministry-Namen in der Spielwelt (Schild) in der Titel-Schrift wie die Menü-Titel (Wunsch Lukas 29.11.2026):
+   weiß, dicke dunkle Kontur, ein harter Schatten (gleiche Regel wie .shop-name, siehe --titel-schatten) */
+.schild {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;
+  font-size: 15px; line-height: 1.1; padding: 3px 11px 4px; color: var(--menue-text); text-shadow: none;
+}
+.schild-text { display: inline-block; -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten-klein); }
+
+/* Seltenheit „Sehr Selten“ (Abraham): violette Karte (Rahmen assets/karten/charakter-sehrSelten.webp),
+   kräftigerer Holo-Schimmer in Regenbogen-Tönen und violetter Schein. Level-Rahmen bleibt unberührt. */
+.selten-sehrSelten .tcg-selten i { color: var(--tcg-selten-sehrSelten); }
+.selten-sehrSelten .tcg-bild, .selten-sehrSelten .sk-bild { position: relative; }
+.selten-sehrSelten .tcg-bild::after, .selten-sehrSelten .sk-bild::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: var(--sehrSelten-holo); background-size: 250% 100%; animation: selten-holo 2.6s ease-in-out infinite;
+}
+.tcg-karte.selten-sehrSelten { filter: drop-shadow(0 0 10px var(--sehrSelten-schein)); }
+.sammel-karte.selten-sehrSelten { box-shadow: 0 0 10px var(--sehrSelten-schein); }
+.figur-besonders.sehr-selten .figur-schein { background: radial-gradient(closest-side, var(--sehrSelten-schein), transparent); }
+@media (prefers-reduced-motion: reduce) { .selten-sehrSelten .tcg-bild::after, .selten-sehrSelten .sk-bild::after { animation: none; } }
+
+/* ===== 0.20.0: Seltenheit „Ultra Selten“ (Elia), Wunsch Lukas: lava-artig, leicht animiert =====
+   Bewusst dezent („muss noch viel steigerbar sein“): Lava im Bildfenster fließt langsam, darüber pulsiert sanft Glut,
+   die Karte glüht leicht orange. Das Bildfenster zeigt assets/karten/hintergrund-ultraSelten.webp (Canva, kommt später);
+   solange die Datei fehlt, ist das Fenster leer und die Lava aus --ultraSelten-lava (thema.css) liegt dahinter. */
+.selten-ultraSelten .tcg-selten i { color: var(--tcg-selten-ultraSelten); }
+.selten-ultraSelten .tcg-bild, .selten-ultraSelten .sk-bild { position: relative; }
+.selten-ultraSelten.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-ultraSelten .sk-bild {
+  background: var(--ultraSelten-lava); background-size: 180% 180%; animation: ultra-lava 14s ease-in-out infinite alternate;
+}
+.selten-ultraSelten .tcg-bild::after, .selten-ultraSelten .sk-bild::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: var(--ultraSelten-glut); animation: ultra-glut 4s ease-in-out infinite;
+}
+@keyframes ultra-lava { 0% { background-position: 0% 30%; } 100% { background-position: 100% 70%; } }
+@keyframes ultra-glut { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+.tcg-karte.selten-ultraSelten { filter: drop-shadow(0 0 10px var(--ultraSelten-schein)); }
+.sammel-karte.selten-ultraSelten { box-shadow: 0 0 10px var(--ultraSelten-schein); }
+/* Elia in der Spielwelt: glühender Schein hinter der Figur und ein leichter Glut-Rand */
+.figur-besonders.ultra-selten .figur-schein { background: radial-gradient(closest-side, var(--ultraSelten-schein), transparent); }
+.figur-besonders.ultra-selten img.figur-bild { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 3px var(--ultraSelten-schein)); animation: ultra-figur 3s ease-in-out infinite; }
+@keyframes ultra-figur {
+  0%, 100% { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 2px var(--ultraSelten-schein)); }
+  50% { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 6px var(--ultraSelten-schein)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selten-ultraSelten.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-ultraSelten .sk-bild,
+  .selten-ultraSelten .tcg-bild::after, .selten-ultraSelten .sk-bild::after, .figur-besonders.ultra-selten img.figur-bild { animation: none; }
+}
+
+/* ===== 0.32.0: Seltenheit „Episch“ (Mose, Paulus), Wunsch Lukas: FULL-ART, deutlich krasser als Ultra Selten =====
+   Das Bild assets/mitarbeiter/<id>-fullart.webp (756 × 1285, wie der Rahmen) liegt über die ganze Karte (.tcg-fullart,
+   design/aussehen.js → kartenFullart), darüber der Rahmen assets/karten/charakter-episch.webp (Mitte transparent) und
+   der Text auf halbdurchsichtigen Unterlagen. Ein Schimmer läuft langsam über die Karte, die Karte leuchtet türkis.
+   Fehlt das Full-Art-Bild: Verlauf --episch-grund und die Figur im normalen Bildfenster. Fehlt der Rahmen: gezeichneter Rand. */
+.selten-episch .tcg-selten i { color: var(--tcg-selten-episch); }
+.tcg-fullart {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  border-radius: 4.5% / 2.6%; background: var(--episch-grund);
+  box-shadow: inset 0 0 0 2.2cqw var(--episch-rand), inset 0 0 0 3cqw var(--episch-gold);
+}
+.tcg-fullart img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tcg-fullart::after {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: screen;
+  background: var(--episch-schimmer); background-size: 300% 100%; animation: episch-schimmer 5s ease-in-out infinite;
+}
+@keyframes episch-schimmer { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
+.selten-episch.mit-rahmen::before { z-index: 1; }
+.selten-episch.mit-rahmen .tcg-innen { z-index: 2; color: var(--episch-unterlage-text); }
+.tcg-karte.selten-episch { filter: drop-shadow(0 0 12px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); animation: episch-leuchten 3.2s ease-in-out infinite; }
+@keyframes episch-leuchten {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
+  50% { filter: drop-shadow(0 0 18px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
+}
+.sammel-karte.selten-episch { box-shadow: 0 0 12px var(--episch-schein); }
+/* Bildfenster: mit Full-Art leer (die Figur ist im großen Bild), ohne Full-Art zeigt es die Figur */
+.selten-episch.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-episch .sk-bild { background: none; }
+.selten-episch:has(> .tcg-fullart img.asset) .tcg-bild, .selten-episch:has(> .tcg-fullart img.asset) .sk-bild { visibility: hidden; }
+.selten-episch .karten-bild img.asset.kb-hintergrund { display: none; }
+/* Lesbare Unterlagen für Name/Level, Typ, Fähigkeit/Tabelle und Nummer */
+.selten-episch.mit-rahmen .tcg-kopf, .selten-episch.mit-rahmen .tcg-typ, .selten-episch.mit-rahmen .tcg-effekte, .selten-episch.mit-rahmen .tcg-fuss {
+  background: var(--episch-unterlage); border-radius: 2.6cqw; box-shadow: inset 0 0 0 .5cqw var(--episch-gold);
+}
+.selten-episch.mit-rahmen .tcg-name, .selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-typ, .selten-episch.mit-rahmen .tcg-fuss,
+.selten-episch.mit-rahmen .tcg-faehigkeit, .selten-episch.mit-rahmen .tt-name, .selten-episch.mit-rahmen .tt-wert, .selten-episch.mit-rahmen .alle-schild {
+  color: var(--episch-unterlage-text);
+}
+.selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-faehigkeit { color: var(--episch-gold); }
+.selten-episch.mit-rahmen .tt-zeile { border-bottom-color: rgba(255, 215, 106, .35); }
+.tcg-mini.mit-rahmen.selten-episch .sk-name, .tcg-mini.mit-rahmen.selten-episch .sk-info {
+  z-index: 2; color: var(--episch-unterlage-text); background: var(--episch-unterlage); border-radius: 3cqw;
+}
+.tcg-mini.mit-rahmen.selten-episch .sk-bild { z-index: 2; }
+.ks-feld[data-stufe="episch"] .ks-selten { background: var(--tcg-selten-episch); }
+.ev-mini.selten-episch { background: var(--tcg-selten-episch); }
+.pass-stufe[data-seltenheit="episch"] .pass-belohnung-bild { border-color: var(--tcg-selten-episch); box-shadow: 0 0 10px var(--episch-schein); }
+/* Mose/Paulus in der Spielwelt: türkiser Schein hinter der Figur */
+.figur-besonders.episch .figur-schein { background: radial-gradient(closest-side, var(--episch-schein), transparent); }
+/* Silbertruhe im Shop: kleiner Zähler bis zur garantierten epischen Karte (Wunsch Lukas „ganz minimal“) */
+.shop-episch {
+  display: flex; align-items: center; justify-content: center; gap: 4px; margin: 1px 0 3px;
+  font-size: 11px; font-weight: var(--gewicht); line-height: 1; color: var(--menue-text); opacity: .9; white-space: nowrap;
+}
+.shop-episch-balken { display: inline-block; width: 26px; height: 5px; border-radius: 3px; background: var(--episch-unterlage); overflow: hidden; }
+.shop-episch-balken i { display: block; height: 100%; background: var(--tcg-selten-episch); }
+@media (prefers-reduced-motion: reduce) {
+  .tcg-fullart::after, .tcg-karte.selten-episch { animation: none; }
+}
+
+/* Lazarus beim Lobpreisgottesdienst: steht auf der anderen Seite des Gebäudes als der Mitarbeiter.
+   Ab 0.20.0 mehrere Gäste an einem Ministry (Jona + Elia bei den Pfadfindern): jeder weitere (--gast-nr aus welt.js)
+   rückt um eine Figurbreite zum Gebäude hin, damit sich die Figuren nicht überlappen. */
+.figur-rechts .figur-gast { left: auto; right: calc(100% - var(--figur-ueberlappung) - var(--gast-nr, 0) * var(--figur-hoehe) * .8); }
+.figur-links .figur-gast { right: auto; left: calc(100% - var(--figur-ueberlappung) - var(--gast-nr, 0) * var(--figur-hoehe) * .8); }
+
+/* Bibel-Karren auf dem Weg: Mitte unten auf dem Wegpunkt, wackelt leicht, Antippen sammelt ein */
+.karren {
+  position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translate(-50%, -78%); filter: drop-shadow(0 3px 0 rgba(58, 35, 20, .35)) drop-shadow(0 0 10px var(--segen));
+  animation: karren-wackeln 2.4s ease-in-out infinite;
+}
+.karren[hidden] { display: none; }
+.karren img.asset { width: 100%; height: auto; display: block; }
+.karren:active { transform: translate(-50%, -78%) scale(.93); }
+@keyframes karren-wackeln {
+  0%, 100% { transform: translate(-50%, -78%) rotate(0); }
+  50% { transform: translate(-50%, -80%) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) { .karren { animation: none; } }
+
+/* „Chance auf:“: immer nur eine Reihe (ab 0.15.1, Hotfix); passen nicht alle, steht dahinter „…“ */
+.shop-minis { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding-top: 6px; overflow: hidden; }
+.shop-mehr {
+  flex: none; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 22px; line-height: 1;
+  color: var(--menue-text); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill;
+}
+
+
+/* ===== ab 0.16.0 ===== */
+/* Stufen-Balken mit mehr Kontrast (Lukas): kräftiges Grün mit hellem Glanz oben, dunklerer Grund */
+.stufe-zeile .balken { background: var(--stufe-hg); }
+.stufe-zeile .balken > div {
+  background: linear-gradient(to bottom, var(--stufe-fuellung-glanz) 0 30%, var(--stufe-fuellung) 30%);
+}
+.stufe-zeile .max-schatten { background: var(--stufe-max-schatten); }
+
+/* Fertiger Durchlauf: große, leuchtende Münze im Ring statt „Einsammeln“ (Lukas) */
+.ring .ring-muenze {
+  position: absolute; left: 50%; top: 50%; width: 150%; height: 150%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; font-size: 34px; line-height: 1; pointer-events: none; z-index: 1;
+  filter: drop-shadow(0 0 6px var(--muenze-schein)) drop-shadow(0 0 2px var(--muenze-schein));
+  animation: muenze-leuchten 1.1s ease-in-out infinite;
+}
+.ring .ring-muenze[hidden] { display: none; }
+.ring .ring-muenze img.asset { width: 100%; height: 100%; object-fit: contain; display: block; }
+@keyframes muenze-leuchten {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--muenze-schein)) drop-shadow(0 0 1px var(--muenze-schein)); }
+  50% { filter: drop-shadow(0 0 12px var(--muenze-schein)) drop-shadow(0 0 3px var(--muenze-schein)); }
+}
+
+/* Sprechblase mit dem Namen unter einem Symbol oben (Lukas: z. B. „Segen“), Bild aus Canva */
+.waehrung[data-name] { position: relative; font: inherit; color: inherit; cursor: pointer; }
+.namens-blase {
+  position: absolute; left: 50%; top: calc(100% + 4px); z-index: 30; transform: translateX(-50%);
+  min-width: 78px; padding: 13px 14px 7px; white-space: nowrap; text-align: center;
+  font-family: var(--schrift-titel); font-size: 15px; color: var(--menue-kontur, var(--rand));
+  background: var(--sprechblase-bild) center / 100% 100% no-repeat;
+  pointer-events: none; animation: namens-blase 1.5s ease-out both;
+}
+@keyframes namens-blase {
+  0% { opacity: 0; transform: translate(-50%, -6px) scale(.7); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+  20%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -4px) scale(.95); }
+}
+
+/* „Neue Karte!“ (Lukas): neu freigeschaltete Karten werden beim Aufdecken groß, mit Lichtstrahlen und Banner */
+.sk-zelle.neu-karte { position: relative; z-index: 1; }
+.neu-karte .sammel-karte { animation: neu-gross 1.3s ease-out both; animation-delay: calc(.35s + var(--i, 0) * .15s); }
+@keyframes neu-gross {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1.06); }
+}
+.neu-strahlen {
+  position: absolute; left: 50%; top: 42%; width: 240%; aspect-ratio: 1; z-index: -1; pointer-events: none;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: repeating-conic-gradient(var(--neu-strahl) 0deg 10deg, transparent 10deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, var(--maske) 35%, transparent 100%); mask: radial-gradient(closest-side, var(--maske) 35%, transparent 100%);
+  opacity: 0; animation: neu-strahlen-rein .5s ease-out forwards, neu-drehen 9s linear infinite;
+  animation-delay: calc(.45s + var(--i, 0) * .15s), 0s;
+}
+@keyframes neu-strahlen-rein { to { opacity: 1; } }
+@keyframes neu-drehen { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.neu-banner {
+  position: absolute; left: 50%; top: -24px; z-index: 5; transform: translateX(-50%) rotate(-6deg);
+  padding: 2px 9px; white-space: nowrap; font-family: var(--schrift-titel); font-size: 13px; color: var(--menue-kontur, var(--rand));
+  background: var(--neu-banner); border: 2px solid var(--menue-kontur, var(--rand)); border-radius: 9px;
+  box-shadow: 0 2px 0 var(--menue-kontur, var(--rand));
+  opacity: 0; animation: neu-banner .5s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(.7s + var(--i, 0) * .15s);
+}
+@keyframes neu-banner {
+  from { opacity: 0; transform: translateX(-50%) rotate(-6deg) scale(.3); }
+  to { opacity: 1; transform: translateX(-50%) rotate(-6deg) scale(1); }
+}
+/* Hinweis oben bei Daniel/Abraham: dieselben Strahlen hinter dem Karten-Symbol */
+.toast-neu .toast-symbol { position: relative; }
+.toast-neu .toast-symbol::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; z-index: -1; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(var(--neu-strahl) 0deg 10deg, transparent 10deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, var(--maske) 30%, transparent 100%); mask: radial-gradient(closest-side, var(--maske) 30%, transparent 100%);
+  animation: neu-drehen 9s linear infinite;
+}
+.toast-neu .toast-text b { font-family: var(--schrift-titel); }
+@media (prefers-reduced-motion: reduce) {
+  .ring .ring-muenze, .neu-karte .sammel-karte, .neu-strahlen, .toast-neu .toast-symbol::before { animation: none; }
+  .neu-strahlen, .neu-banner { opacity: 1; animation: none; }
+  .namens-blase { animation: none; }
+}
+
