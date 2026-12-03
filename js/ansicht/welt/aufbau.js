@@ -14,6 +14,7 @@ import { tradeBauen, tradeAnbieter } from '../trade.js';
 import { el } from '../dom.js';
 import { seltenKlasse, RING, TORTE, T, knopf, grasAmWeg, wegSchwung, dekoLeben, aufWeg } from './hilfen.js';
 import { bereichBauen } from './bereich.js';
+import { sichtbarkeitBeobachten } from './sicht.js';
 import { voegelPlanen, vogelBlaseZu, vogelZeitgeberStoppen } from './voegel.js';
 import { hinweisBauen } from './hinweis.js';
 
@@ -241,6 +242,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   if (optionen.zentrieren && punkte.length) aufMitteScrollen(welt, punkte[0].y + optionen.zentrieren);
   else welt.scrollTop = hoehe;
   ansichten.hinweis = hinweisBauen(welt); // ab 0.33.0: Pfeil zu Abholbarem
+  sichtbarkeitBeobachten(welt, container); // ab 0.36.0 (L1): Animationen außerhalb des sichtbaren Teils anhalten
   return ansichten;
 }
 

@@ -332,6 +332,7 @@ export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 312, rand: 8, zipfel:
 
 export const ANIMATION = {
   anzeigeAbstandMs: 33, // ab 0.36.0 (L3, Vorschlag Claude): Anzeige höchstens ~30× pro Sekunde neu zeichnen (Ringe bleiben flüssig)
+  ausSichtRandPx: 200, // ab 0.36.0 (L1, Vorschlag Claude): so weit über/unter der sichtbaren Welt laufen CSS-Animationen noch (js/ansicht/welt/sicht.js)
   tradeMeldungMs: 2600,
   // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
   eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
