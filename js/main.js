@@ -29,7 +29,7 @@ import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { charakterFuer } from './inhalte/mitarbeiter/index.js';
-import { offlineMelden, hinweisZeigen, updateMelden } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden, fehlerMelden } from './ansicht/meldung.js';
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
@@ -532,15 +532,19 @@ let seitSpeichern = 0;
 // Die nächste Runde wird zuerst angemeldet: Geht in einem Bild etwas schief, läuft das Spiel
 // trotzdem weiter (vorher blieb es stehen). Der Fehler steht einmal in der Konsole.
 let fehlerGemeldet = false;
+let fehlerInFolge = 0;
 let moseBlaseWartet = false; // ab 0.32.0: Sprechblase von Mose, sobald das Belohnungsfenster zu ist
 function schleife(jetzt) {
   requestAnimationFrame(schleife);
 
   try {
     schritt(jetzt);
+    fehlerInFolge = 0;
   } catch (fehler) {
     letzte = jetzt;
     if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
+    // ab 0.36.0 (B11): hängt das Spiel dauerhaft, Hinweis mit „Neu laden“ (vorher nur eine Zeile in der Konsole)
+    if (++fehlerInFolge === REGELN.fehlerHinweisAbBildern) fehlerMelden(ebene, () => { sichern(); location.reload(); });
   }
 }
 function schritt(jetzt) {
@@ -597,7 +601,7 @@ window.addEventListener('pagehide', sichern);
 bildschirmEinrichten();
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
   (version) => updateMelden(ebene, version), // ab 0.19.3; ab 0.26.0 als Fenster mit OK
-  () => ebene.childElementCount === 0); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist
+  () => !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist (Fehler-Hinweis zählt nicht)
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {

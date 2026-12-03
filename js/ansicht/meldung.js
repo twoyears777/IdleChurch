@@ -53,3 +53,20 @@ export function hinweisZeigen(ebene, symbolHtml, titel, text, beiTippen, klasse 
   setTimeout(() => t.classList.add('weg'), ANIMATION.hinweisAusblendenMs);
   setTimeout(() => t.remove(), ANIMATION.hinweisWegMs);
 }
+
+// ab 0.36.0 (Aufräum-Analyse B11): Hinweis bei einem Fehler, der das Spiel aufhält (Start oder Spielschleife).
+// Ein Knopf „Neu laden“; erscheint nur einmal.
+export function fehlerMelden(ebene, beiNeuLaden) {
+  if (!ebene || ebene.querySelector('.fehler-meldung')) return;
+  const T = TEXTE.fehler;
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund fehler-meldung';
+  const box = document.createElement('div');
+  box.className = 'meldung fehler-meldung';
+  box.innerHTML = `
+    <h2>${esc(T.titel)}</h2>
+    <p>${esc(T.text)}</p>
+    <button>${esc(T.knopf)}</button>`;
+  box.querySelector('button').addEventListener('click', () => beiNeuLaden());
+  ebene.append(hg, box);
+}

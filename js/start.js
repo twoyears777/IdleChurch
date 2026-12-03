@@ -29,4 +29,8 @@ async function starten() {
 starten().catch((fehler) => {
   console.error(fehler);
   notfallUpdate();
+  // ab 0.36.0 (B11): Hinweis statt weißem Bildschirm (falls die Meldung selbst laden kann)
+  import('./ansicht/meldung.js')
+    .then(({ fehlerMelden }) => fehlerMelden(document.getElementById('ebene'), () => location.reload()))
+    .catch(() => {});
 });

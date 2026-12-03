@@ -19,6 +19,12 @@ const uhrText = (sek) => {
 };
 
 export const TEXTE = {
+  // ab 0.36.0 (Aufräum-Analyse B11): Hinweis, wenn das Spiel wegen eines Fehlers hängt. Vorschlag Claude.
+  fehler: {
+    titel: 'Hoppla!',
+    text: 'Da ist etwas schiefgelaufen. Lade das Spiel neu – dein Spielstand ist gespeichert.',
+    knopf: 'Neu laden',
+  },
   // Meldung nach einem automatischen Update (ab 0.19.3, Wunsch Lukas)
   update: {
     titel: 'Update installiert!',

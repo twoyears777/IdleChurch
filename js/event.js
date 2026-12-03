@@ -21,7 +21,7 @@ import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
   eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
-import { offlineMelden } from './ansicht/meldung.js';
+import { offlineMelden, fehlerMelden } from './ansicht/meldung.js';
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
 import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
@@ -176,9 +176,14 @@ let letzte = performance.now();
 let seitFenster = 0;
 let seitSpeichern = 0;
 let fehlerGemeldet = false;
+let fehlerInFolge = 0;
 function schleife(jetzt) {
   requestAnimationFrame(schleife);
-  try { schritt(jetzt); } catch (fehler) { letzte = jetzt; if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); } }
+  try { schritt(jetzt); fehlerInFolge = 0; } catch (fehler) {
+    letzte = jetzt;
+    if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
+    if (++fehlerInFolge === REGELN.fehlerHinweisAbBildern) fehlerMelden(ebene, () => { sichern(); location.reload(); }); // ab 0.36.0 (B11)
+  }
 }
 function schritt(jetzt) {
   const jetztMs = Date.now();
@@ -206,7 +211,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 bildschirmEinrichten();
-updatesEinrichten(sichern, () => {}, () => ebene.childElementCount === 0); // ab 0.36.0 (B6): nicht mitten in einem Fenster
+updatesEinrichten(sichern, () => {}, () => !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht mitten in einem Fenster
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {
