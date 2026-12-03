@@ -30,14 +30,15 @@ export function evaLevel(zustand) {
 }
 
 // Zustand: 'fehlt' (keine Eva) | 'bereit' | 'aktiv' | 'abklingen', dazu Restsekunden und Anteil (0–1) der laufenden Phase.
-// Steht die Uhr des Geräts zurück (jetzt < Start), gilt Eva als bereit.
+// Ab 0.36.0 (B9): Steht die Uhr des Geräts zurück (jetzt < Start), klingt Eva ab (vorher sofort wieder bereit).
 export function evaStatus(zustand, jetzt) {
   const level = evaLevel(zustand);
   if (!level) return { phase: 'fehlt', rest: 0, anteil: 0 };
   const start = zustand.dauerhaft.evaStart || 0;
   const vergangen = (jetzt - start) / 1000;
-  if (!start || vergangen < 0) return { phase: 'bereit', rest: 0, anteil: 1 };
+  if (!start) return { phase: 'bereit', rest: 0, anteil: 1 };
   const { dauerSek, abklingSek } = evaWerte(level);
+  if (vergangen < 0) return { phase: 'abklingen', rest: dauerSek + abklingSek, anteil: 0 };
   if (vergangen < dauerSek) return { phase: 'aktiv', rest: dauerSek - vergangen, anteil: vergangen / dauerSek };
   if (vergangen < dauerSek + abklingSek) return { phase: 'abklingen', rest: dauerSek + abklingSek - vergangen, anteil: (vergangen - dauerSek) / abklingSek };
   return { phase: 'bereit', rest: 0, anteil: 1 };

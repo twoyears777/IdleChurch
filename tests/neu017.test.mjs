@@ -43,10 +43,11 @@ test('Tempo-Knopf: bereit → aktiv → abklingen → bereit', () => {
   assert.ok(tempoStarten(z, t0 + 360 * S));
 });
 
-test('Tempo-Knopf: Uhr zurückgestellt → bereit, kaputter Wert wird repariert', () => {
+test('Tempo-Knopf: Uhr zurückgestellt → abklingen (ab 0.36.0, B9), kaputter Wert wird repariert', () => {
   const z = neu();
   tempoStarten(z, t0);
-  assert.equal(tempoStatus(z, t0 - 5 * S).phase, 'bereit');
+  assert.equal(tempoStatus(z, t0 - 5 * S).phase, 'abklingen');
+  assert.equal(tempoStarten(z, t0 - 5 * S), false, 'Uhr zurück macht den Knopf nicht bereit');
   z.dauerhaft.tempoStart = 'kaputt';
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
   assert.equal(z.dauerhaft.tempoStart, 0);

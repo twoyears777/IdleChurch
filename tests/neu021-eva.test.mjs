@@ -66,8 +66,8 @@ test('Eva: ohne Karte nichts; bereit → aktiv → Abklingen → bereit; alter S
   assert.equal(evaStarten(z, t0 + 2000 * S), false, 'nicht während der Abklingzeit');
   assert.equal(evaStatus(z, t0 + 2100 * S).phase, 'bereit');
   assert.ok(evaStarten(z, t0 + 2100 * S));
-  // Uhr zurückgestellt → bereit
-  assert.equal(evaStatus(z, t0).phase, 'bereit');
+  // Uhr zurückgestellt → abklingen (ab 0.36.0, B9; vorher bereit)
+  assert.equal(evaStatus(z, t0).phase, 'abklingen');
   // alter / kaputter Spielstand
   delete z.dauerhaft.evaStart;
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);

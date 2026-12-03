@@ -10,14 +10,16 @@ import { REGELN } from '../inhalte/regeln.js';
 import { abklingWirkung, tempoDauerWirkung } from './pruefungen.js'; // ab 0.35.0
 
 // Zustand des Knopfs: 'bereit' | 'aktiv' | 'abklingen', dazu Restsekunden und Anteil (0–1) der laufenden Phase.
-// Steht die Uhr des Geräts zurück (jetzt < Start), gilt der Knopf als bereit.
+// Ab 0.36.0 (Aufräum-Analyse B9): Steht die Uhr des Geräts zurück (jetzt < Start), klingt der Knopf ab, bis die Zeit den
+// Start wieder überholt hat (wie Karren/Korb). Vorher war er dann sofort wieder bereit.
 export function tempoStatus(zustand, jetzt) {
   const start = zustand.dauerhaft.tempoStart || 0;
   const vergangen = (jetzt - start) / 1000;
-  if (!start || vergangen < 0) return { phase: 'bereit', rest: 0, anteil: 1 };
+  if (!start) return { phase: 'bereit', rest: 0, anteil: 1 };
   // ab 0.35.0: Gabe des Blasorchesters (hält länger), Prüfung „Abklingzeiten verdoppelt“ / Gabe des Jugendkreises
   const dauer = REGELN.tempoDauerSek * tempoDauerWirkung(zustand);
   const abkling = REGELN.tempoAbklingSek * abklingWirkung(zustand);
+  if (vergangen < 0) return { phase: 'abklingen', rest: dauer + abkling, anteil: 0 };
   if (vergangen < dauer) return { phase: 'aktiv', rest: dauer - vergangen, anteil: vergangen / dauer };
   if (vergangen < dauer + abkling) return { phase: 'abklingen', rest: dauer + abkling - vergangen, anteil: (vergangen - dauer) / abkling };
   return { phase: 'bereit', rest: 0, anteil: 1 };

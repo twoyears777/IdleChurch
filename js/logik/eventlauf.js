@@ -97,7 +97,7 @@ export function eventLaden(event, ministries, speicher = globalThis.localStorage
   return eventStandPruefen(stand, event, ministries, jetzt);
 }
 export function eventSpeichern(event, stand, speicher = globalThis.localStorage, jetzt = Date.now()) {
-  stand.zuletzt = jetzt;
+  stand.zuletzt = Math.max(jetzt, Number(stand.zuletzt) || 0); // ab 0.36.0 (B5): Zeitstempel geht nie rückwärts
   try { speicher?.setItem(SPEICHER_PRAEFIX + event.id, JSON.stringify(stand)); } catch { /* voll/gesperrt */ }
 }
 // Nach dem Event: Stand löschen (übrige Sterne verfallen, Lukas). Offene Geschenke fürs Spiel vorher übernehmen.

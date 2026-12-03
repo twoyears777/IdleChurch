@@ -136,8 +136,9 @@ function belohnungGeben(zustand, pass, s, i, jetzt, zufall) {
   } else if (b.art === 'tempo') {
     // startet sofort (Wunsch Lukas). Läuft noch einer, gilt der stärkere Faktor und die Zeit wird angehängt (Annahme Claude).
     const t = zustand.dauerhaft.passTempo;
-    const laeuft = t && t.bis > jetzt;
-    zustand.dauerhaft.passTempo = { bis: (laeuft ? t.bis : jetzt) + b.minuten * 60000, faktor: laeuft ? Math.max(t.faktor, b.faktor) : b.faktor };
+    const laeuft = passTempoLaeuft(t, jetzt);
+    // ab 0.36.0 (B9): start merken – steht die Uhr vor dem Start, gilt das Tempo nicht (vorher: Uhr zurück = fast 2 Tage Tempo)
+    zustand.dauerhaft.passTempo = { start: laeuft ? (t.start || jetzt) : jetzt, bis: (laeuft ? t.bis : jetzt) + b.minuten * 60000, faktor: laeuft ? Math.max(t.faktor, b.faktor) : b.faktor };
     r.tempo = { faktor: b.faktor, minuten: b.minuten };
   } else if (b.art === 'truhe') {
     const truhe = TRUHEN.find((t) => t.id === b.truhe);
@@ -156,15 +157,19 @@ function belohnungGeben(zustand, pass, s, i, jetzt, zufall) {
 }
 
 // Geschwindigkeits-Bonus aus dem Pass gerade jetzt (1 = keiner)
+// ab 0.36.0 (B9): nur zwischen start und bis (alte Stände ohne start: höchstens die Dauer bis „bis“ wie vorher)
+function passTempoLaeuft(t, jetzt) {
+  return !!t && t.bis > jetzt && jetzt >= (t.start || 0);
+}
 export function passTempoFaktor(zustand, jetzt) {
   const t = zustand.dauerhaft.passTempo;
-  return t && t.bis > jetzt ? t.faktor : 1;
+  return passTempoLaeuft(t, jetzt) ? t.faktor : 1;
 }
 
 // Restsekunden des Pass-Tempos (0 = keins)
 export function passTempoRest(zustand, jetzt) {
   const t = zustand.dauerhaft.passTempo;
-  return t && t.bis > jetzt ? (t.bis - jetzt) / 1000 : 0;
+  return passTempoLaeuft(t, jetzt) ? (t.bis - jetzt) / 1000 : 0;
 }
 
 // Spielstand prüfen (aus speicher.js → ergaenzen): kaputte Werte reparieren, alte Stände ohne Pass bekommen {}.
@@ -182,6 +187,6 @@ export function passErgaenzen(lauf, dauerhaft) {
     };
   }
   const t = dauerhaft.passTempo;
-  dauerhaft.passTempo = t && typeof t === 'object' && zahl(t.bis) > 0 && zahl(t.faktor) >= 1 ? { bis: zahl(t.bis), faktor: zahl(t.faktor) } : null;
+  dauerhaft.passTempo = t && typeof t === 'object' && zahl(t.bis) > 0 && zahl(t.faktor) >= 1 ? { start: Math.min(zahl(t.start), zahl(t.bis)), bis: zahl(t.bis), faktor: zahl(t.faktor) } : null;
   lauf.passBoniXp = zahl(lauf.passBoniXp);
 }

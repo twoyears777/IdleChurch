@@ -253,7 +253,10 @@ export function laden(ministries, speicher = globalThis.localStorage) {
 
 // Sicherungskopie höchstens alle REGELN.sicherungAlleSek (und beim ersten Speichern nach dem Start)
 const letzteSicherung = new WeakMap(); // pro Speicher (in den Tests gibt es mehrere)
-export function speichern(zustand, jetzt, speicher = globalThis.localStorage) {
+// Ab 0.36.0 (Aufräum-Analyse B5): Der Zeitstempel geht nie rückwärts. Vorher brachte „Uhr vor → Ertrag holen → Uhr zurück“
+// beliebig oft den vollen Offline-Ertrag; jetzt läuft nach dem Zurückstellen erst wieder etwas, wenn die Zeit den Stempel überholt.
+export function speichern(zustand, jetztEcht, speicher = globalThis.localStorage) {
+  const jetzt = Math.max(jetztEcht, Number(zustand.zuletzt) || 0);
   const ok = schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf)
     & schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft)
     & schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
