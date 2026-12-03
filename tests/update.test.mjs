@@ -146,6 +146,84 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(await sw.version(), '5');
   });
 
+  // ---------- 0.36.0: Prüfsummen (unveränderte Dateien aus dem alten Speicher übernehmen) ----------
+  const mitPruef = (liste, pruef) => JSON.stringify({ dateien: liste, pruef });
+
+  test('0.36.0 Prüfsummen: gleiche Prüfsumme → kein Netzabruf, geänderte → Netzabruf, Inhalt stimmt', async () => {
+    const server = {
+      'version.json': '{"version":"1"}', './': '<html>', 'js/a.js': 'a1', 'js/b.js': 'b1', 'assets/x.webp': 'x1',
+      'dateien.json': mitPruef(['js/a.js', 'js/b.js', 'assets/x.webp'], { 'js/a.js': 'aa', 'js/b.js': 'bb', 'assets/x.webp': 'xx' }),
+    };
+    const caches = cacheSpeicher();
+    const sw = swStarten(server, caches);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(sw.zaehler['js/a.js'], 1);
+    Object.assign(server, {
+      'version.json': '{"version":"2"}', 'js/b.js': 'b2',
+      'dateien.json': mitPruef(['js/a.js', 'js/b.js', 'assets/x.webp'], { 'js/a.js': 'aa', 'js/b.js': 'b2b2', 'assets/x.webp': 'xx' }),
+    });
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(sw.zaehler['js/a.js'], 1, 'unverändert → nicht neu geladen');
+    assert.equal(sw.zaehler['assets/x.webp'], 1, 'unverändertes Bild → nicht neu geladen');
+    assert.equal(sw.zaehler['js/b.js'], 2, 'geändert → neu geladen');
+    assert.equal(sw.zaehler['./'], 2, './ hat keine Prüfsumme → immer geladen');
+    const c = await caches.open('idlechurch-2');
+    assert.equal(await (await c.match(BASIS + 'js/a.js')).text(), 'a1');
+    assert.equal(await (await c.match(BASIS + 'js/b.js')).text(), 'b2');
+    assert.ok(!caches.speicher.has('idlechurch-1'), 'alter Speicher danach gelöscht');
+  });
+
+  test('0.36.0 Prüfsummen: alter Speicher/alte Prüfsummen fehlen → alles normal laden', async () => {
+    const server = {
+      'version.json': '{"version":"2"}', './': '<html>', 'js/a.js': 'a',
+      'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': 'aa' }),
+    };
+    // Version 1 gilt, aber ohne gemerkte Prüfsummen (z. B. von einem Service Worker vor 0.36.0)
+    const caches = cacheSpeicher();
+    await (await caches.open('idlechurch-meta')).put('aktuell', new Response('1'));
+    await (await caches.open('idlechurch-1')).put(BASIS + 'js/a.js', new Response('alt'));
+    const sw = swStarten(server, caches);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(sw.zaehler['js/a.js'], 1);
+    assert.equal(await (await (await caches.open('idlechurch-2')).match(BASIS + 'js/a.js')).text(), 'a');
+    // Prüfsummen von Version 1 vorhanden, aber der Speicher selbst ist leer → ebenfalls laden
+    const caches2 = cacheSpeicher();
+    const meta = await caches2.open('idlechurch-meta');
+    await meta.put('aktuell', new Response('1'));
+    await meta.put('pruef', new Response(JSON.stringify({ version: '1', pruef: { 'js/a.js': 'aa' } })));
+    const sw2 = swStarten(server, caches2);
+    assert.deepEqual(await sw2.aktualisieren(), { neu: true });
+    assert.equal(sw2.zaehler['js/a.js'], 1);
+  });
+
+  test('0.36.0 Prüfsummen: Prüfsummen einer anderen Version werden ignoriert, „fehlt“-Marker nicht übernommen', async () => {
+    const server = {
+      'version.json': '{"version":"3"}', './': '<html>', 'js/a.js': 'a', 'assets/x.webp': 'x',
+      'dateien.json': mitPruef(['js/a.js', 'assets/x.webp'], { 'js/a.js': 'aa', 'assets/x.webp': 'xx' }),
+    };
+    const caches = cacheSpeicher();
+    const meta = await caches.open('idlechurch-meta');
+    await meta.put('aktuell', new Response('2'));
+    await meta.put('pruef', new Response(JSON.stringify({ version: '1', pruef: { 'js/a.js': 'aa' } }))); // passt nicht zu „2“
+    await (await caches.open('idlechurch-2')).put(BASIS + 'js/a.js', new Response('alt'));
+    const sw = swStarten(server, caches);
+    await sw.aktualisieren();
+    assert.equal(sw.zaehler['js/a.js'], 1, 'Prüfsummen einer anderen Version → laden');
+    // Version 4: x.webp hat gleiche Prüfsumme, ist im alten Speicher aber als „fehlt“ gemerkt
+    await (await caches.open('idlechurch-3')).put(BASIS + 'assets/x.webp', new Response('', { headers: { 'x-idlechurch-fehlt': '1' } }));
+    await (await caches.open('idlechurch-meta')).put('pruef', new Response(JSON.stringify({ version: '3', pruef: { 'assets/x.webp': 'xx' } })));
+    server['version.json'] = '{"version":"4"}';
+    await sw.aktualisieren();
+    assert.equal(sw.zaehler['assets/x.webp'], 2, '„fehlt“-Eintrag wird nicht übernommen, Bild neu angefragt');
+    assert.equal(await (await (await caches.open('idlechurch-4')).match(BASIS + 'assets/x.webp')).text(), 'x');
+  });
+
+  test('0.36.0 Prüfsummen: dateien.json ohne „pruef“ (altes Format) funktioniert wie vorher', async () => {
+    const sw = swStarten({ 'version.json': '{"version":"2"}', 'dateien.json': dateien(['js/a.js']), './': '<html>', 'js/a.js': 'a' });
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(sw.zaehler['js/a.js'], 1);
+  });
+
   // ---------- js/system/update.js mit nachgebautem Browser ----------
   let nr = 0;
   async function updateLaden({ swAntwort = { neu: false }, metaStart = 'A', netzVersion = 'A', gesehen = null, controller = true } = {}) {

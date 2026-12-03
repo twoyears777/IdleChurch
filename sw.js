@@ -10,6 +10,8 @@
 //    aus alten und neuen Dateien. Danach wird der alte Speicher gelöscht.
 //  - Fehlt eine Datei (z. B. ein Platzhalter-Bild), merkt sich der Speicher das für diese Version.
 //    Sie wird dann nicht bei jedem Start erneut angefragt.
+// Ab 0.36.0: Unveränderte Dateien (gleiche Prüfsumme in dateien.json → „pruef“) werden beim Update aus dem alten Speicher
+//   kopiert statt neu geladen.
 // Die Seite (js/system/update.js) fragt beim Start und beim Zurückholen der App nach einem Update.
 // Ab 0.35.2 (Aufräum-Analyse, Bugs B1/B2, S7):
 //  - Bei jedem Öffnen der App (navigate) sucht der Service Worker selbst im Hintergrund nach einem Update. So kommt ein
@@ -45,17 +47,56 @@ async function versionMerken(version) {
   await meta.put('aktuell', new Response(version));
 }
 
+// ab 0.36.0: Prüfsummen. dateien.json enthält zusätzlich „pruef“ { pfad: Kurz-Hash }. Der Service Worker merkt sich die
+// Prüfsummen der geladenen Version im Meta-Speicher. Bei einem Update werden Dateien mit gleicher Prüfsumme aus dem
+// alten Speicher kopiert statt neu geladen (spart Datenvolumen). Fehlt irgendetwas, wird normal geladen.
+async function altePruefsummen() {
+  try {
+    const alt = await aktuelleVersion();
+    if (!alt) return null;
+    const eintrag = await (await caches.open(META)).match('pruef');
+    if (!eintrag) return null;
+    const daten = JSON.parse(await eintrag.text());
+    if (!daten || daten.version !== alt || !daten.pruef || typeof daten.pruef !== 'object') return null;
+    return { speicher: await caches.open(PRAEFIX + alt), pruef: daten.pruef };
+  } catch {
+    return null;
+  }
+}
+
+// Gleiche Prüfsumme und echte Datei im alten Speicher? Dann diese Antwort, sonst null.
+async function ausAltemSpeicher(alt, neuePruef, datei) {
+  if (!alt || !neuePruef || typeof neuePruef[datei] !== 'string' || alt.pruef[datei] !== neuePruef[datei]) return null;
+  try {
+    const alte = await alt.speicher.match(pfad(datei));
+    if (alte && alte.ok && !alte.headers.get(FEHLT)) return alte;
+  } catch { /* weiter mit normalem Laden */ }
+  return null;
+}
+
 // Lädt alle Dateien einer Version in ihren Speicher. Erst wenn alles da ist, gilt die Version.
 async function versionLaden(version) {
   const name = PRAEFIX + version;
   const speicher = await caches.open(name);
   const liste = await (await fetch(pfad('dateien.json') + '?v=' + encodeURIComponent(version), { cache: 'no-store' })).json();
   const dateien = ['./', ...liste.dateien];
+  const neuePruef = liste.pruef && typeof liste.pruef === 'object' ? liste.pruef : null;
+  const alt = neuePruef ? await altePruefsummen() : null;
+  const gut = {}; // Prüfsummen der Dateien, die wirklich da sind (nicht „fehlt“)
   await Promise.all(dateien.map(async (datei) => {
     const url = pfad(datei);
     // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch geladen wurden, nicht noch mal laden.
     // Code immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
-    if (fehlenErlaubt(datei) && await speicher.match(url)) return;
+    if (fehlenErlaubt(datei) && await speicher.match(url)) {
+      if (neuePruef && neuePruef[datei]) gut[datei] = neuePruef[datei];
+      return;
+    }
+    const alte = await ausAltemSpeicher(alt, neuePruef, datei);
+    if (alte) {
+      await speicher.put(url, alte);
+      gut[datei] = neuePruef[datei];
+      return;
+    }
     const antwort = await fetch(url, { cache: 'reload' });
     if (antwort.status === 404 && fehlenErlaubt(datei)) {
       await speicher.put(url, new Response('', { headers: { [FEHLT]: '1' } }));
@@ -63,8 +104,10 @@ async function versionLaden(version) {
     }
     if (!antwort.ok) throw new Error(`${datei}: ${antwort.status}`);
     await speicher.put(url, antwort);
+    if (neuePruef && neuePruef[datei]) gut[datei] = neuePruef[datei];
   }));
   await versionMerken(version);
+  await (await caches.open(META)).put('pruef', new Response(JSON.stringify({ version, pruef: gut })));
   // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher)
   for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== name) await caches.delete(n);
 }
