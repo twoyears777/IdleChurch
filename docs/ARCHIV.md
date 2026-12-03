@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.36.1 (live 03.12.2026 22:33, Wunsch Lukas)
+- **Profil in der Rangliste**: „Beste Karten“ wählt und sortiert jetzt Seltenheit → Level → Charakter vor Ministry → Kartennummer (vorher Level → Seltenheit; Reihenfolge Vorschlag Claude, Go Lukas). `js/logik/spielerprofil.js`. Neuigkeiten-Zeile: Vorschlag Claude.
+
 ## Aus 0.36.0 (live 03.12.2026 19:07) offen / auf dem Gerät prüfen
 - **Aufräum-Analyse** (Lukas, 03.12.2026, alles angekreuzt; Claude Doc „Idle Church – Aufräum- & Qualitätsanalyse“): Auf Wunsch Lukas alles (B + C + D + S3/S4/S5/S9) in **einem** Update 0.36.0 mit **einem** gesammelten Neuigkeiten-Eintrag. Server-SQL `werkzeuge/sql/supabase-0.36.0-sicherheit.sql` (trocken getestet) erst beim Release einspielen, danach Schema-Export (T8). Danach: Tag-Skript `werkzeuge/tags-setzen.sh` (Lukas lokal), Zweige v0.18.1/v0.35.0 löschen (Lukas), S8 eigenes Supabase-Projekt nach Kosten-Rückfrage. Keine neuen Funktionen.
 - Gebaut: alle Pakete der Aufräum-Analyse in einem Update (B5–B14, C1–C7, D1–D8, T1–T8 außer Schema-Export nach Release, L1–L3, S3/S4/S5/S9). Review (Opus) mit 5 Fixes; bewusst offen: Zeit in der Zukunft friert bis dahin ein, Android-Zurück nach Neuladen, Icon nicht weiter verkleinert. Auf dem iPhone prüfen: Zurück-Wischgeste schließt Fenster, Hinweis „Spiel ist woanders offen“, Gras/Leiste/Schnee nach der CSS-Aufteilung sichtbar.
