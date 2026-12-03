@@ -13,9 +13,13 @@ import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGe
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
+// Ab 0.36.0 (Aufräum-Analyse B10): NaN wird abgewiesen. Vorher machte ein einziger fehlender Inhaltswert (NaN)
+// daraus dauerhaft die größte mögliche Zahl (1,8e308 Spenden). Alle Gutschriften laufen hier durch.
 function gutschreiben(zustand, betrag) {
+  if (typeof betrag !== 'number' || Number.isNaN(betrag)) return;
   const neu = zustand.lauf.spenden + betrag;
-  zustand.lauf.spenden = Number.isFinite(neu) ? neu : Number.MAX_VALUE;
+  if (Number.isNaN(neu)) return;
+  zustand.lauf.spenden = Number.isFinite(neu) ? neu : (neu > 0 ? Number.MAX_VALUE : 0);
 }
 
 export function mitarbeiterLevel(zustand, ministryId) {

@@ -2,7 +2,7 @@
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/truhen.js.
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { zufallsKarten, kartenGeben, sammelbareKarten, truhenKarten, epischeKarte } from './karten.js';
-import { ertragGesamtProSekunde } from './spiel.js';
+import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
 import { eventTruhe } from './events.js';
 import { kartenStand } from './karten.js';
@@ -75,7 +75,7 @@ export function truheKaufen(zustand, truhe, zufall = Math.random) {
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
-    zustand.lauf.spenden += spenden;
+    spendenGutschreiben(zustand, spenden);
   }
   return { karten, spenden };
 }
