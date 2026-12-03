@@ -25,7 +25,7 @@ import { zeitSegenRest, zeitSegenWert, zeitListe, zeitSpendenBetrag } from '../l
 import { karrenDa } from '../logik/karren.js';
 import { abholbareCharaktere, hinweisLage } from '../logik/hinweise.js'; // ab 0.33.0: Hinweis-Pfeil
 import { HINWEIS_PFEIL } from '../../design/aussehen.js';
-import { zahl, setzen, betragSetzen, esc, faktor } from './format.js';
+import { zahl, setzen, betragSetzen, esc, faktor, prozent } from './format.js';
 import { tradeBauen, tradeAktualisieren, tradeAnbieter } from './trade.js'; // Trades (ab 0.32.0)
 import { el } from './dom.js';
 
@@ -920,7 +920,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const naechster = naechsterBonus(l.stufe);
     const vorher = vorherigerBonus(l.stufe);
     setzen(a.stufeText, T.stufe(l.stufe));
-    a.stufeBalken.style.width = Math.round(((l.stufe - vorher) / (naechster - vorher)) * 100) + '%';
+    a.stufeBalken.style.width = prozent((l.stufe - vorher) / (naechster - vorher)) + '%';
 
     // Kaufen
     const p1 = preis(m, l.stufe, 1);

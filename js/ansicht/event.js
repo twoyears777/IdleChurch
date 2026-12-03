@@ -10,7 +10,7 @@ import { tuerZustand, tuerInhalt, nachholenPreis, kalenderBereit } from '../logi
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { zeitMs } from '../logik/events.js';
 import { ASSETS, bild } from '../../design/assets.js';
-import { zahl, setzen, esc } from './format.js';
+import { zahl, setzen, esc, prozent, restZeit } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 
 const T = (event) => TEXTE.events[event.id];
@@ -85,7 +85,7 @@ export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
     const fertig = questFertig(stand, i);
     el.knopf.classList.toggle('fertig', fertig);
     el.knopf.disabled = !fertig;
-    const breite = (questAnteil(stand, i) * 100).toFixed(1) + '%';
+    const breite = prozent(questAnteil(stand, i), 1) + '%';
     if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
     const text = TEXTE.quests.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));
     setzen(el.stand, fertig ? TEXTE.quests.fertig : text);
@@ -264,9 +264,9 @@ function staffelnHtml(event) {
 
 function infoHtml(event, jetzt = Date.now()) {
   const I = T(event).info;
-  const rest = Math.max(0, (zeitMs(event.ranglisteEnde) - jetzt) / 1000);
+  const rest = restZeit(zeitMs(event.ranglisteEnde) - jetzt);
   return `${kopfHtml(null, I.titel, true)}
-    <div class="ev-countdown">${SYMBOLE.uhr}<span>${esc(I.endetIn(Math.floor(rest / 86400), Math.floor((rest % 86400) / 3600)))}</span></div>
+    <div class="ev-countdown">${SYMBOLE.uhr}<span>${esc(I.endetIn(rest.tage, rest.stunden))}</span></div>
     <div class="ev-text">${I.absaetze.map((a) => `<p>${esc(a)}</p>`).join('')}</div>
     <h3 class="ev-zwischen">${esc(I.belohnungenTitel)}</h3>
     ${staffelnHtml(event)}

@@ -3,7 +3,7 @@
 import { TEXTE } from '../../inhalte/texte.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { mitarbeiterAussehen, SYMBOLE, truheBild } from '../../../design/aussehen.js';
-import { zahl, esc } from '../format.js';
+import { zahl, esc, prozent, restZeit } from '../format.js';
 import { aktiverPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest } from '../../logik/pass.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
@@ -34,9 +34,7 @@ export function passHtml(zustand) {
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
   if (!a) return kopf;
   const f = passFortschritt(a.pass, a.stand);
-  const rest = passRest(zustand, jetzt);
-  const tage = Math.floor(rest / 86400);
-  const std = Math.floor((rest % 86400) / 3600);
+  const { tage, stunden: std } = restZeit(passRest(zustand, jetzt) * 1000);
   const tempoRest = passTempoRest(zustand, jetzt);
   const blase = Z.passBlaseOffen
     ? `<span class="pass-blase"><b>${esc(T.quellenTitel)}</b>${T.quellen(a.pass.xp).map((z) => `<span>${esc(z)}</span>`).join('')}</span>` : '';
@@ -60,7 +58,7 @@ export function passHtml(zustand) {
     <div class="pass-endet">${SYMBOLE.uhr}<span>${esc(T.endetIn(tage, std))}</span></div>
     <button class="pass-fortschritt" data-pass-balken aria-expanded="${Z.passBlaseOffen}">
       <span class="pass-stufe-jetzt">${esc(T.stufe(f.stufe))}</span>
-      <span class="pass-balken"><i style="width:${(f.anteil * 100).toFixed(1)}%"></i>
+      <span class="pass-balken"><i style="width:${prozent(f.anteil, 1)}%"></i>
         <span class="pass-balken-text">${esc(f.fertig ? T.alles : T.stand(zahl(Math.floor(f.xp)), zahl(f.noetig)))}</span></span>
       ${blase}
     </button>

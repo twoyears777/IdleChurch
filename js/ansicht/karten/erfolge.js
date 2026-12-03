@@ -4,7 +4,7 @@ import { TEXTE } from '../../inhalte/texte.js';
 import { seltenheitAussehen, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild } from '../../../design/aussehen.js';
 import { alleErfolgStaende, erfolgStand, erfolgStufen, erfolgFuer } from '../../logik/erfolge.js';
 import { bild } from '../../../design/assets.js';
-import { zahl, esc } from '../format.js';
+import { zahl, esc, prozent } from '../format.js';
 import { zurueckKnopf } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 
@@ -56,7 +56,7 @@ function erfolgZeile(stand, rang = false) {
       ${medaille(stand, rang)}
       <div class="erfolg-text">
         <div class="erfolg-name"><b>${esc(name)}</b></div>
-        <div class="erfolg-balken"><div style="width:${Math.round(stand.anteil * 100)}%"></div><span>${esc(fortschritt)}</span></div>
+        <div class="erfolg-balken"><div style="width:${prozent(stand.anteil)}%"></div><span>${esc(fortschritt)}</span></div>
       </div>
       ${erfolgKnopf(stand)}</div>`;
 }
@@ -70,7 +70,7 @@ function stufeZeile(st, gesamt, erfolgId) {
   const T = TEXTE.erfolge;
   const art = medailleFuer(st.status === 'gesperrt' || st.status === 'aktuell' ? 0 : st.nr, gesamt);
   const mitte = st.status === 'aktuell'
-    ? `<div class="erfolg-balken"><div style="width:${Math.round(st.anteil * 100)}%"></div><span>${esc(T.fortschritt(zahl(st.wert), zahl(st.ziel)))}</span></div>`
+    ? `<div class="erfolg-balken"><div style="width:${prozent(st.anteil)}%"></div><span>${esc(T.fortschritt(zahl(st.wert), zahl(st.ziel)))}</span></div>`
     : `<small>${esc(st.status === 'gesperrt' ? T.gesperrt : st.status === 'eingesammelt' ? T.eingesammelt : T.geschafft)}</small>`;
   const rechts = st.naechsteBereit
     ? `<button class="erfolg-knopf bereit" data-erfolg-einsammeln="${esc(erfolgId)}"><small>${esc(T.einsammeln)}</small><b>${SYMBOLE.segen} ${zahl(st.segen)}</b></button>`
@@ -97,7 +97,7 @@ export function erfolgDetailHtml(id, zustand) {
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="erfolg-detail-kopf">${medaille(stand, true)}
       <div class="erfolg-text"><div class="karte-unter">${esc(id === 'rang' ? T.rangZaehlt : T[id].zaehlt)}</div>
-        <div class="erfolg-balken"><div style="width:${Math.round(stand.anteil * 100)}%"></div><span>${esc(fortschritt)}</span></div></div></div>
+        <div class="erfolg-balken"><div style="width:${prozent(stand.anteil)}%"></div><span>${esc(fortschritt)}</span></div></div></div>
     <h3 class="abschnitt">${esc(T.stufenKopf(stand.erreicht, stand.stufenGesamt))}</h3>
     <div class="stufen-liste">${stufen.map((st) => stufeZeile(st, stand.stufenGesamt, id)).join('')}</div>`;
 }

@@ -9,7 +9,7 @@ import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieI
 import { kartenshopAngebot, kartenshopRestSek, kartenshopRerollPreis } from '../../logik/kartenshop.js';
 import { KARTENSHOP } from '../../inhalte/kartenshop.js';
 import { sammelbareKarten } from '../../logik/karten.js';
-import { zahl, esc, dauer as zeitText } from '../format.js';
+import { zahl, esc, prozent, dauer as zeitText } from '../format.js';
 import { htmlAbgleichen } from '../abgleich.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { charakterMini, ministryMini } from './minikarten.js';
@@ -72,7 +72,7 @@ function epischZaehlerHtml(zustand, t) {
   if (n === null) return '';
   const T = TEXTE.shop;
   const anteil = (t.epischGarantieJede - n) / t.epischGarantieJede;
-  return `<span class="shop-episch" title="${esc(T.epischHilfe(n))}"><span class="shop-episch-balken" aria-hidden="true"><i style="width:${Math.round(anteil * 100)}%"></i></span>${esc(T.epischIn(n))}</span>`;
+  return `<span class="shop-episch" title="${esc(T.epischHilfe(n))}"><span class="shop-episch-balken" aria-hidden="true"><i style="width:${prozent(anteil)}%"></i></span>${esc(T.epischIn(n))}</span>`;
 }
 
 function truheHtml(zustand, t) {
@@ -82,7 +82,7 @@ function truheHtml(zustand, t) {
   // ab 0.32.0: Tippen öffnet erst das Bestätigungsfenster – auch bei zu wenig Segen (dort ist „Kaufen“ ausgegraut).
   // Gesperrt nur, wenn es gar keine Karten zu ziehen gibt.
   const leer = !sammelbareKarten(zustand).length;
-  const spenden = t.spendenChance ? shopChip(SYMBOLE.spenden, T.spendenChance(Math.round(t.spendenChance * 100))) : '';
+  const spenden = t.spendenChance ? shopChip(SYMBOLE.spenden, T.spendenChance(prozent(t.spendenChance))) : '';
   return `<button class="shop-panel shop-truhe${!kann && !leer ? ' zu-teuer' : ''}" style="${panelStil(t.id)}" data-truhe="${esc(t.id)}" ${leer ? 'disabled' : ''}
       aria-label="${esc(`${T.kaufen}: ${T.truhen[t.id]?.name || t.id}`)}">
       <span class="shop-bild">${truheBild(t.id)}<span class="shop-preis">${SYMBOLE.segen}<b>${zahl(t.preisSegen)}</b></span></span>

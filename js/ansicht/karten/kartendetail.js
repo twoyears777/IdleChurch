@@ -9,7 +9,7 @@ import { imTopf } from '../../logik/events.js';
 import { kartenStand, ministryFortschritt } from '../../logik/karten.js';
 import { gebaeudeSvg } from '../../../design/gebaeude.js';
 import { bild, ASSETS } from '../../../design/assets.js';
-import { mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, ministryLookStufe, alleMinistriesFaktor } from '../../logik/formeln.js';
+import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, ministryLookStufe, alleMinistriesFaktor } from '../../logik/formeln.js';
 import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLevel, alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
 import { zeitSegenRest } from '../../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../../logik/eva.js';
@@ -18,7 +18,7 @@ import { paulusWerte, paulusStatus } from '../../logik/paulus.js';
 import { ruthWerte, ruthStatus } from '../../logik/ruth.js';
 import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf } from '../../logik/josua.js';
 import { gabeFuer, gabeStaerke, gabeAktiv } from '../../logik/pruefungen.js';
-import { zahl, faktor, faktorKurz, esc } from '../format.js';
+import { zahl, faktor, faktorKurz, esc, prozent } from '../format.js';
 import { blattKopf, eventAbzeichen, tabelle } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { gabeText } from './prestige.js';
@@ -39,7 +39,7 @@ export function charakterKarteOeffnen(ebene, mitarbeiter, zustand, aktionen) {
 function kartenLeiste(stand) {
   if (!stand || stand.hoechstes) return '';
   return `<div class="karten-leiste ${stand.voll ? 'voll' : ''}"><span class="kl-symbol">${SYMBOLE.karten}</span>
-    <div class="kl-balken"><i style="width:${Math.round(stand.anteil * 100)}%"></i>
+    <div class="kl-balken"><i style="width:${prozent(stand.anteil)}%"></i>
       <b>${esc(TEXTE.level.kartenFortschritt(stand.anzahl, stand.noetig))}</b></div></div>`;
 }
 
@@ -50,7 +50,7 @@ function fortschrittBalken(f) {
   const T = TEXTE.karte;
   const text = f.art === 'look' ? T.fortschrittLook : f.art === 'rahmen' ? T.fortschrittRahmen : T.fortschrittFertig;
   return `<div class="tcg-fortschritt ${f.art === 'fertig' ? 'fertig' : ''}"><div class="tf-balken">${bild(ASSETS.fortschrittBalken, '', 'tf-rahmen')}`
-    + `<span class="tf-innen"><i style="width:${Math.round(f.anteil * 100)}%"></i><b>${esc(text)}</b>`
+    + `<span class="tf-innen"><i style="width:${prozent(f.anteil)}%"></i><b>${esc(text)}</b>`
     + `${f.ziel ? `<em>${esc(T.fortschrittZiel(f.ziel))}</em>` : ''}</span></div></div>`;
 }
 
@@ -70,7 +70,7 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.alleTempo) teile.push(L.alleTempo(faktor(bringt.alleTempo))); // ab 0.20.0, Ester
   if (bringt.manna) teile.push(L.manna(bringt.manna.segen, bringt.manna.spendenMinuten, bringt.manna.karten)); // ab 0.32.0, Mose
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
-  if (bringt.paulus) teile.push(L.paulus(Math.round(bringt.paulus.rabatt * 100), bringt.paulus.reiseSek / 60)); // ab 0.32.0, Paulus
+  if (bringt.paulus) teile.push(L.paulus(prozent(bringt.paulus.rabatt), bringt.paulus.reiseSek / 60)); // ab 0.32.0, Paulus
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
   if (bringt.salomo) teile.push(L.salomo(faktor(bringt.salomo))); // ab 0.32.0, Salomo
   if (bringt.ruth) teile.push(L.ruth(faktor(bringt.ruth.faktor), bringt.ruth.abklingSek / 60)); // ab 0.32.0, Ruth
@@ -227,7 +227,7 @@ function besondersHtml(ma, zustand) {
   } else if (ma.mariaBonus) {
     // Verstärkt einen anderen Charakter (ab 0.24.0, Josef → Maria)
     const ziel = ALLE_CHARAKTERE.find((c) => c.id === ma.mariaBonus.charakter);
-    const plus = (lv) => Math.round((ma.mariaBonus.start + ma.mariaBonus.proLevel * (lv - 1)) * 100) / 100;
+    const plus = (lv) => mariaBonusPlus(ma.mariaBonus, lv);
     effekte = tabelle([[T.verstaerktWirkung(ziel?.name || ''), esc(T.plus(faktor(plus(level))))]]);
     typ = `<b class="alle-schild">${esc(T.verstaerktBringer(ziel?.name || ''))}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { verstaerkt: { name: ziel?.name || '', plus: plus(level + 1) }, woher } : null;
@@ -235,7 +235,7 @@ function besondersHtml(ma, zustand) {
   } else if (ma.offlineBonus) {
     // Offline-Belohnung (ab 0.24.0, Hirte)
     const jetzt = alleMinistriesFaktor(ma.offlineBonus, level);
-    effekte = tabelle([[T.offlineWirkung, esc(T.faktor(faktor(jetzt)))], [T.offlineAnteil, esc(T.prozent(Math.round(offlineAnteil(zustand) * 100)))]]);
+    effekte = tabelle([[T.offlineWirkung, esc(T.faktor(faktor(jetzt)))], [T.offlineAnteil, esc(T.prozent(prozent(offlineAnteil(zustand))))]]);
     typ = `<b class="alle-schild">${esc(T.offlineBringer)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { offline: alleMinistriesFaktor(ma.offlineBonus, level + 1), woher } : null;
   } else if (ma.evaBoost) {
@@ -259,7 +259,7 @@ function besondersHtml(ma, zustand) {
     const w = paulusWerte(level, ma);
     const m = ma.paulusMission;
     effekte = tabelle([
-      [T.paulusRabatt, esc(T.paulusRabattWert(Math.round(w.rabatt * 100)))],
+      [T.paulusRabatt, esc(T.paulusRabattWert(prozent(w.rabatt)))],
       [T.paulusReise, esc(T.paulusReiseWert(w.reiseSek / 60))],
       [T.paulusBelohnung, esc(T.paulusBelohnungWert(m.segenMin, m.segenMax))],
       [T.paulusEpisch, esc(T.paulusEpischWert(faktor(m.epischChance * 100)))],

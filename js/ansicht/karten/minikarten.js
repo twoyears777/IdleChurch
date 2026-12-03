@@ -7,7 +7,7 @@ import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, ka
 import { kartenStand } from '../../logik/karten.js';
 import { gebaeudeSvg } from '../../../design/gebaeude.js';
 import { levelRahmen, ministryLookStufe } from '../../logik/formeln.js';
-import { esc } from '../format.js';
+import { esc, prozent } from '../format.js';
 import { abzeichen, rahmenAttr } from './hilfen.js';
 
 // Kleiner Kartenbalken unter einer Karte in der Übersicht (ab 0.8.0)
@@ -16,7 +16,7 @@ function miniBalken(stand) {
   const T = TEXTE.sammlung;
   const text = stand.hoechstes ? T.kartenMax(stand.anzahl) : T.karten(stand.anzahl, stand.noetig);
   return `<span class="sk-karten ${stand.voll ? 'voll' : ''} ${stand.hoechstes ? 'max' : ''}">
-    <span class="skk-balken"><i style="width:${Math.round(stand.anteil * 100)}%"></i></span><b>${esc(text)}</b></span>`;
+    <span class="skk-balken"><i style="width:${prozent(stand.anteil)}%"></i></span><b>${esc(text)}</b></span>`;
 }
 
 // k = { daten, art, farbe, bildHtml, name, level, seltenheit, rahmenArt, stand, plus, nr }
