@@ -71,6 +71,8 @@ Im localStorage:
 - `npm test` (Node 20+)
 - `npm run sim` – Balancing-Simulation (Zeit bis zu jedem Platz und bis zum ersten Prestige)
 - `npm run dateien` – schreibt `dateien.json` neu (nach neuen oder umbenannten Dateien; ein Test prüft das)
+- `npm run geraete` – Geräte-Check (Schrift, Überlauf, Leiste in mehreren Handy-Größen; braucht Playwright)
+- `npm run smoke` – Smoke-Test im Browser: ca. 30 s Spielzeit, keine Konsolenfehler, Kauf-Knopf klickbar (braucht Playwright; nicht in `npm test`)
 
 ## Homebildschirm-App und Updates
 - `sw.js` (Service Worker, ab 0.7.0): hält alle Dateien einer Version in einem eigenen Zwischenspeicher, die App startet daraus sofort (auch offline). Nur `version.json` wird immer im Netz gefragt.
