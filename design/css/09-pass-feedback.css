@@ -1,0 +1,193 @@
+/* ---------- Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas) ---------- */
+/* Symbol rechts unter den Quests, rote Zahl = Belohnungen zum Abholen (genretypisch) */
+.pass-knopf {
+  position: fixed; z-index: 9; right: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pass-knopf[hidden] { display: none; }
+.pass-knopf .pass-bild, .pass-knopf .pass-bild img.asset { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pass-knopf .pass-bild { font-size: calc(var(--pass-groesse) * .62); line-height: var(--pass-groesse); text-align: center;
+  filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: transform .1s; }
+.pass-knopf:active .pass-bild { transform: scale(.92); }
+.pass-zahl {
+  position: absolute; top: -4px; right: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
+  display: grid; place-items: center; font-family: var(--schrift-titel); font-size: 15px; line-height: 1; color: var(--weiss);
+  background: var(--hinweis); border: 2px solid var(--menue-kontur); box-shadow: 0 2px 0 var(--menue-kontur);
+  animation: pass-zahl-puls 1.6s ease-in-out infinite;
+}
+.pass-zahl[hidden], .pass-tempo[hidden] { display: none; }
+@keyframes pass-zahl-puls { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.18); } 90% { transform: scale(.96); } }
+.pass-tempo {
+  position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 0 6px; white-space: nowrap;
+  font-family: var(--schrift-titel); font-size: 12px; color: var(--menue-zahl);
+  background: var(--menue-kontur); border-radius: 999px;
+}
+
+/* Fenster: Holz-Menü wie der Shop */
+.blatt[data-art="pass"] {
+  height: 86%;
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px;
+}
+.pass-kopf {
+  display: flex; align-items: center; gap: 10px; margin: 0 -12px 6px; padding: 10px 16px 12px;
+  position: sticky; top: 0; z-index: 3;
+  background: var(--menue-holz); border-bottom: 4px solid var(--menue-kontur);
+  box-shadow: inset 0 -6px 0 var(--menue-holz-dunkel), inset 0 3px 0 var(--menue-holz-hell);
+}
+.pass-banner { position: relative; flex: 1; min-width: 0; height: 64px; display: grid; place-items: center; }
+.pass-banner img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pass-titel {
+  position: relative; margin: 0; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 30px;
+  letter-spacing: var(--abstand-titel); color: var(--menue-zahl); line-height: 1; transform: rotate(-2deg);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten);
+}
+.blatt[data-art="pass"] .schliessen {
+  margin-left: 0; width: 38px; height: 38px; flex: none; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.pass-endet, .pass-tempo-zeile {
+  display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px auto 0; width: fit-content;
+  padding: 3px 14px 3px 6px; border-radius: 999px; background: var(--menue-kontur); color: var(--menue-zahl);
+  font-family: var(--schrift-titel); font-size: 16px;
+}
+.pass-endet img.asset, .pass-tempo-zeile img.asset { width: 24px; height: 24px; }
+.pass-fortschritt {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%; margin: 12px 0 4px; padding: 8px 10px;
+  font: inherit; color: var(--menue-text); background: var(--quest-panel);
+  border: 3px solid var(--menue-kontur); border-radius: 16px; box-shadow: 0 4px 0 var(--menue-kontur);
+  -webkit-tap-highlight-color: transparent;
+}
+.pass-stufe-jetzt { flex: none; font-family: var(--schrift-titel); font-size: 17px;
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.pass-balken {
+  position: relative; flex: 1; height: 24px; overflow: hidden; border-radius: 999px;
+  background: var(--menue-kontur); border: 2px solid var(--menue-kontur);
+}
+.pass-balken i { position: absolute; inset: 0 auto 0 0; background: var(--menue-knopf); border-radius: 999px; transition: width .4s; }
+.pass-balken-text { position: relative; display: block; text-align: center; line-height: 20px; font-family: var(--schrift-titel);
+  font-size: 13px; color: var(--weiss); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+/* Sprechblase (Look wie die Namens-Blase oben, als CSS gezeichnet, damit der längere Text hineinpasst); bleibt bis zum nächsten Antippen */
+.pass-blase {
+  position: absolute; left: 50%; top: calc(100% + 12px); z-index: 4; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 16px 12px; white-space: nowrap; text-align: left;
+  font-family: var(--schrift-titel); font-size: 14px; color: var(--menue-kontur);
+  background: var(--weiss); border: 3px solid var(--menue-kontur); border-radius: 18px; box-shadow: 0 4px 0 var(--menue-kontur);
+  animation: pass-blase .2s ease-out both;
+}
+.pass-blase::before {
+  content: ''; position: absolute; left: 50%; top: -11px; width: 16px; height: 16px; margin-left: -8px;
+  background: var(--weiss); border-left: 3px solid var(--menue-kontur); border-top: 3px solid var(--menue-kontur);
+  transform: rotate(45deg); border-top-left-radius: 4px;
+}
+.pass-blase b { font-size: 15px; }
+@keyframes pass-blase { from { opacity: 0; transform: translate(-50%, -6px) scale(.85); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+/* ab 0.26.0 (Wunsch Lukas: „viel mehr grafisch aufwendig“): Belohnungsbahn statt Liste. Goldene Schiene in der Mitte,
+   darauf je Stufe eine Raute mit Nummer; die Felder (Canva-Rahmen) stehen im Zickzack links/rechts und überlappen
+   sich in der Höhe, damit die Bahn kompakt bleibt. Status: Schloss (gesperrt), leuchtend + „Abholen“ (bereit), Haken (abgeholt). */
+.pass-liste {
+  --feld-b: min(38vw, 150px); --feld-h: calc(var(--feld-b) * 1.37); --zeile-h: calc(var(--feld-h) * .62);
+  position: relative; margin: 14px 0 24px; padding-bottom: calc(var(--feld-h) - var(--zeile-h));
+}
+.pass-liste::before {
+  content: ''; position: absolute; left: 50%; top: calc(var(--feld-h) / 2); bottom: calc(var(--feld-h) / 2); width: 12px;
+  transform: translateX(-50%); border: 3px solid var(--menue-kontur); border-radius: 999px;
+  background: linear-gradient(90deg, var(--pass-schiene-dunkel), var(--pass-schiene) 40%, var(--pass-schiene-hell) 55%, var(--pass-schiene-dunkel));
+}
+.pass-zeile { position: relative; height: var(--zeile-h); }
+.pass-raute {
+  position: absolute; z-index: 2; left: 50%; top: calc(var(--feld-h) / 2); width: 50px; height: 54px;
+  transform: translate(-50%, -50%); display: grid; place-items: center;
+}
+.pass-raute img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pass-raute:not(:has(img.asset)) { background: var(--pass-schiene); border: 3px solid var(--menue-kontur); border-radius: 8px;
+  width: 38px; height: 38px; rotate: 45deg; }
+.pass-raute:not(:has(img.asset)) .pass-nr { rotate: -45deg; }
+.pass-nr {
+  position: relative; font-family: var(--schrift-titel); font-size: 19px; color: var(--weiss);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill;
+}
+.pass-zeile[data-status="gesperrt"] .pass-raute { filter: saturate(.4) brightness(.85); }
+.pass-stufe {
+  position: absolute; top: 0; width: var(--feld-b); height: var(--feld-h); padding: 16% 12% 14%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; color: var(--weiss); text-align: center; background: none; border: 0;
+  filter: drop-shadow(0 4px 0 var(--menue-kontur)); -webkit-tap-highlight-color: transparent;
+}
+.pass-zeile[data-seite="links"] .pass-stufe { right: calc(50% + 32px); }
+.pass-zeile[data-seite="rechts"] .pass-stufe { left: calc(50% + 32px); }
+.pass-stufe > img.pass-feld-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: -1; }
+.pass-stufe:not(:has(> img.pass-feld-bild)) { background: radial-gradient(circle at 50% 45%, var(--weiss), var(--pass-feld-innen) 75%);
+  border: 6px solid var(--pass-schiene); outline: 3px solid var(--menue-kontur); border-radius: 14px; }
+.pass-stufe:disabled { opacity: 1; cursor: default; }
+.pass-stufe[data-status="gesperrt"] .pass-belohnung-bild, .pass-stufe[data-status="gesperrt"] .pass-belohnung-text { filter: saturate(.3) brightness(.85); }
+.pass-stufe[data-status="bereit"] { animation: pass-bereit 1.4s ease-in-out infinite;
+  filter: drop-shadow(0 4px 0 var(--menue-kontur)) drop-shadow(0 0 10px var(--pass-leuchten)); }
+.pass-stufe[data-status="bereit"]:active { transform: translateY(2px); }
+.pass-stufe[data-status="abgeholt"] .pass-belohnung-bild, .pass-stufe[data-status="abgeholt"] .pass-belohnung-text { opacity: .55; }
+@keyframes pass-bereit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.pass-belohnung-bild {
+  flex: none; width: 76%; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; font-size: 40px;
+  border-radius: 12px;
+}
+.pass-stufe[data-seltenheit] .pass-belohnung-bild { border: 3px solid var(--menue-kontur); background: radial-gradient(circle at 50% 42%, var(--weiss) 0 38%, var(--menue-holz-hell) 80%); }
+.pass-stufe[data-seltenheit="selten"] .pass-belohnung-bild { border-color: var(--pass-selten); }
+.pass-stufe[data-seltenheit="sehrSelten"] .pass-belohnung-bild { border-color: var(--pass-sehr-selten); }
+.pass-stufe[data-seltenheit="ultraSelten"] .pass-belohnung-bild { border-color: var(--pass-ultra-selten); box-shadow: 0 0 10px var(--pass-ultra-selten); }
+.pass-belohnung-bild img.asset { width: 100%; height: 100%; object-fit: contain; }
+.pass-belohnung-text { font-family: var(--schrift-titel); font-size: 14px; line-height: 1.05; overflow-wrap: break-word; hyphens: auto;
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.pass-status {
+  position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); white-space: nowrap;
+  padding: 3px 12px 4px; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-knopf);
+  box-shadow: 0 3px 0 var(--menue-kontur);
+  font-family: var(--schrift-titel); font-size: 14px; color: var(--weiss); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.pass-marke { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 26px; }
+.pass-stufe[data-status="abgeholt"] .pass-marke { top: 50%; right: 50%; transform: translate(50%, -60%); width: 56px; height: 56px; font-size: 38px; }
+.pass-marke img.asset { width: 100%; height: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .pass-zahl, .pass-stufe[data-status="bereit"], .pass-blase { animation: none; }
+}
+
+/* ---------- Feedback-Button (ab 0.23.0, Wunsch Lukas) ---------- */
+/* links unter den Quests, genau gegenüber vom Pass-Symbol */
+.feedback-knopf {
+  position: fixed; z-index: 9; left: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.feedback-knopf[hidden] { display: none; }
+.feedback-knopf .feedback-bild, .feedback-knopf .feedback-bild img.asset { display: block; width: 100%; height: 100%; object-fit: contain; }
+.feedback-knopf .feedback-bild { font-size: calc(var(--pass-groesse) * .6); line-height: var(--pass-groesse); text-align: center;
+  filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: transform .1s; }
+.feedback-knopf:active .feedback-bild { transform: scale(.92); }
+/* Fenster im Shop-Stil */
+.blatt[data-art="feedback"] {
+  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px;
+}
+.blatt[data-art="feedback"] .schliessen {
+  margin-left: auto; width: 38px; height: 38px; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.feedback-form { display: flex; flex-direction: column; gap: 14px; margin: 16px 0 24px; }
+.feedback-art { display: flex; gap: 10px; }
+.feedback-art label { flex: 1; }
+.feedback-art input { position: absolute; opacity: 0; pointer-events: none; }
+.feedback-art span {
+  display: block; padding: 10px; text-align: center; font-family: var(--schrift-titel); font-size: 18px; color: var(--menue-kontur);
+  background: var(--weiss); border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.feedback-art input:checked + span { background: var(--menue-preis); }
+.feedback-art input:focus-visible + span { outline: 3px solid var(--menue-knopf); }
+.feedback-form textarea {
+  width: 100%; box-sizing: border-box; padding: 12px; resize: none; font: inherit; font-size: 16px; color: var(--menue-kontur);
+  background: var(--weiss); border: 3px solid var(--menue-kontur); border-radius: 16px;
+}
+.feedback-meldung { margin: 0; text-align: center; font-family: var(--schrift-titel); color: var(--menue-zahl); }
+
+

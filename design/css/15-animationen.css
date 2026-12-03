@@ -1,0 +1,6 @@
+/* ---------- ab 0.36.0 (L1, Vorschlag Claude): Animationen außerhalb des sichtbaren Teils der Welt anhalten ----------
+   js/ansicht/welt/sicht.js setzt .aus-sicht an Ministry-Blöcken, Deko, Marktplatz/Event-Bereich und Figuren im Dorfrand, die
+   (mit etwas Rand, ANIMATION.ausSichtRandPx) nicht im sichtbaren Bereich der Welt liegen. !important, weil die Regeln der
+   Animationen (Kurzschreibweise „animation:“) sonst mit höherer Spezifität wieder „running“ setzen würden.
+   Pseudo-Elemente (::before/::after) gehören dazu. Web-Animations (Vögel) sind nicht betroffen. */
+.aus-sicht, .aus-sicht *, .aus-sicht::before, .aus-sicht::after, .aus-sicht *::before, .aus-sicht *::after { animation-play-state: paused !important; }

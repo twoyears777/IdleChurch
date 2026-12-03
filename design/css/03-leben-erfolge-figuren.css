@@ -1,0 +1,175 @@
+/* ---------- Leben: Wölkchen und Schmetterlinge (design/leben.js) ---------- */
+.leben { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.wolke { position: absolute; left: 0; width: calc(110px * var(--groesse, 1)); opacity: .92;
+  animation: wolke-ziehen var(--tempo, 80s) linear infinite; animation-delay: var(--verzoegerung, 0s); }
+.wolke svg, .wolke img.asset { width: 100%; height: auto; display: block; }
+@keyframes wolke-ziehen { from { transform: translateX(-130px); } to { transform: translateX(calc(100vw + 20px)); } }
+
+.falter { position: absolute; z-index: 3; /* ab 0.26.0: vor dem Marktplatz/Event-Bereich (.charakter-bereich = 2) */ width: 42px; animation: falter-flug var(--tempo, 15s) ease-in-out infinite; animation-delay: var(--verzoegerung, 0s); }
+.falter.links { left: 6px; }
+.falter.rechts { right: 6px; animation-name: falter-flug-rechts; }
+.falter svg, .falter img.asset { width: 100%; height: auto; display: block; animation: falter-wippen .9s ease-in-out infinite; }
+.falter .fluegel-l, .falter .fluegel-r { transform-box: fill-box; animation: fluegel .28s ease-in-out infinite alternate; }
+.falter .fluegel-l { transform-origin: right center; }
+.falter .fluegel-r { transform-origin: left center; }
+@keyframes fluegel { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+@keyframes falter-wippen { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
+@keyframes falter-flug {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(38px, -46px); }
+  50% { transform: translate(12px, -90px); }
+  75% { transform: translate(52px, -40px); }
+}
+@keyframes falter-flug-rechts {
+  0%, 100% { transform: translate(0, 0) scaleX(-1); }
+  25% { transform: translate(-38px, -46px) scaleX(-1); }
+  50% { transform: translate(-12px, -90px) scaleX(-1); }
+  75% { transform: translate(-52px, -40px) scaleX(-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wolke, .falter, .falter svg, .falter img.asset, .falter .fluegel-l, .falter .fluegel-r { animation: none; }
+}
+
+/* ---------- Erfolge ---------- */
+.erfolge-tafel {
+  margin: 12px 0 14px; padding: 10px; border: var(--linie) solid var(--rand); border-radius: var(--krumm-gross);
+  background: linear-gradient(180deg, var(--tafel-hell), var(--tafel)); box-shadow: var(--schatten);
+}
+.erfolge-tafel .erfolg { background: var(--weiss); margin: 0; }
+.erfolge-liste { display: flex; flex-direction: column; gap: 10px; }
+.erfolg {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--krumm); box-shadow: var(--schatten);
+}
+.erfolg.offen { background: var(--erfolg-offen); }
+.erfolg-text { flex: 1; min-width: 0; }
+.erfolg-name { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.erfolg-name b { font-size: 15px; font-weight: var(--gewicht); line-height: 1.15; }
+.erfolg-balken {
+  position: relative; height: 18px; margin-top: 5px; border: 2px solid var(--rand); border-radius: 9px;
+  background: var(--balken-hg); overflow: hidden;
+}
+.erfolg-balken > div { height: 100%; background: var(--gruen); transition: width .3s ease-out; }
+.erfolg.offen .erfolg-balken > div { background: var(--akzent); }
+.erfolg-balken span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 11px; font-weight: var(--gewicht); line-height: 1;
+}
+
+/* Medaille: gemalter Kreis in der Rang-Farbe; liegt ein Bild in assets/erfolge/, deckt es (img.md-bild) den Kreis ab */
+.medaille {
+  --m-farbe: var(--medaille-leer); --groesse: 54px;
+  position: relative; flex: none; width: var(--groesse); height: var(--groesse); border-radius: 50%;
+  background: var(--m-farbe); border: var(--linie) solid var(--rand); box-shadow: var(--schatten-gedrueckt);
+  display: grid; place-items: center;
+}
+.medaille.gross { --groesse: 66px; }
+.medaille img.md-bild { position: absolute; inset: -10%; width: 120%; height: 120%; max-width: none; }
+.medaille.m-holz { --m-farbe: var(--medaille-holz); }
+.medaille.m-bronze { --m-farbe: var(--medaille-bronze); }
+.medaille.m-silber { --m-farbe: var(--medaille-silber); }
+.medaille.m-gold { --m-farbe: var(--medaille-gold); }
+.medaille.m-holo::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--medaille-holo);
+  animation: holo-drehen 6s linear infinite;
+}
+@keyframes holo-drehen { to { transform: rotate(360deg); } }
+.medaille img.md-bild { z-index: 1; }
+.md-symbol, .md-stufe { z-index: 2; }
+.medaille.m-leer .md-symbol, .medaille.m-leer img.md-bild { filter: grayscale(1); opacity: .55; }
+.md-symbol { position: relative; font-size: calc(var(--groesse) * .46); line-height: 1; }
+.md-symbol img.asset { width: calc(var(--groesse) * .62); height: calc(var(--groesse) * .62); display: block; }
+.md-stufe {
+  position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); min-width: 22px; padding: 0 4px; white-space: nowrap;
+  background: var(--medaille-band); color: var(--weiss); border: 2px solid var(--rand); border-radius: 8px;
+  font-size: 11px; font-weight: var(--gewicht); line-height: 15px; text-align: center;
+}
+
+/* Knopf rechts: Belohnung bzw. Einsammeln */
+.erfolg-knopf {
+  flex: none; width: 74px; min-height: 46px; padding: 4px; border: var(--linie-duenn) solid var(--rand); border-radius: var(--krumm);
+  background: var(--aus); color: var(--aus-text); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font: inherit; line-height: 1.1;
+}
+.erfolg-knopf small { font-size: 10px; font-weight: var(--gewicht); }
+.erfolg-knopf b { font-size: 15px; font-weight: var(--gewicht); }
+.erfolg-knopf.bereit {
+  background: var(--akzent); color: var(--rand); box-shadow: var(--schatten); animation: erfolg-wippen 1.2s ease-in-out infinite;
+}
+.erfolg-knopf.bereit:active { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); animation: none; }
+.erfolg-knopf.fertig { background: var(--gruen); color: var(--rand); }
+.erfolg-knopf.fertig b { font-size: 22px; }
+@keyframes erfolg-wippen { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) scale(1.04); } }
+
+/* Erfolg antippen → Detail-Fenster mit allen Stufen (ab 0.9.0-4) */
+.erfolge-tafel .erfolg, .erfolge-liste .erfolg { cursor: pointer; }
+.erfolge-liste .erfolg:active, .erfolge-tafel .erfolg:active { transform: translateY(2px); box-shadow: var(--schatten-gedrueckt); }
+.erfolg-detail-kopf {
+  display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; padding: 10px;
+  border: var(--linie) solid var(--rand); border-radius: var(--krumm-gross);
+  background: var(--weiss); box-shadow: var(--schatten);
+}
+.erfolg-detail-kopf .karte-unter { font-size: 13px; line-height: 1.25; }
+.stufen-liste { display: flex; flex-direction: column; gap: 8px; }
+.stufe {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--krumm);
+}
+.stufe .erfolg-text small { display: block; margin-top: 3px; font-size: 12px; font-weight: 800; color: var(--leise); }
+.stufe-ziel { font-size: 13px; font-weight: var(--gewicht); color: var(--leise); }
+.stufe.s-bereit { background: var(--erfolg-offen); box-shadow: var(--schatten); }
+.stufe.s-aktuell { box-shadow: var(--schatten); }
+.stufe.s-gesperrt { opacity: .55; }
+.stufe.s-gesperrt .erfolg-knopf, .stufe.s-aktuell .erfolg-knopf { background: var(--aus); }
+.stufe .erfolg-knopf { min-height: 40px; }
+.stufe .erfolg-knopf.fertig b { font-size: 14px; }
+.medaille.klein { --groesse: 34px; flex: none; }
+.medaille.klein .md-symbol { font-size: 14px; font-weight: var(--gewicht); color: var(--rand); }
+
+/* Hinweis oben: „Erfolg erreicht!“ */
+.toast {
+  position: absolute; left: 50%; top: calc(var(--oben) + var(--kopf-hoehe) + 8px); transform: translateX(-50%);
+  width: min(340px, calc(100% - 24px)); pointer-events: auto; display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: var(--papier); background-image: var(--papier-muster); color: var(--rand);
+  border: var(--linie) solid var(--rand); border-radius: var(--krumm); box-shadow: var(--schatten); font: inherit; text-align: left;
+  animation: toast-rein .35s cubic-bezier(.2, 1.4, .4, 1);
+}
+.toast.weg { opacity: 0; transform: translate(-50%, -14px); transition: opacity .4s, transform .4s; }
+.toast-symbol { font-size: 30px; line-height: 1; }
+.toast-symbol img.asset { width: 36px; height: 36px; display: block; }
+.toast-text b { display: block; font-size: 15px; font-weight: var(--gewicht); }
+.toast-text small { font-size: 12px; font-weight: 800; color: var(--leise); }
+@keyframes toast-rein { from { opacity: 0; transform: translate(-50%, -24px) scale(.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .medaille.m-holo::after, .erfolg-knopf.bereit, .toast { animation: none; }
+}
+
+
+/* ---------- Charakter-Figur in der Spielwelt (ab 0.6.0-5) ----------
+   Steht neben dem Gebäude zum Weg hin, Füße auf Höhe des Gebäudesockels, etwa halb so hoch wie das Gebäude.
+   Darüber ein Schild „Lvl x“ in der Farbe des Level-Rahmens (.lr-<stufe>, Farben in thema.css). */
+.figur {
+  position: absolute; z-index: 3; bottom: var(--figur-sockel); height: var(--figur-hoehe); width: calc(var(--figur-hoehe) * .8);
+  padding: 0; border: 0; background: none; display: flex; align-items: flex-end; justify-content: center;
+}
+.figur[hidden] { display: none; }
+.figur-rechts .figur { left: calc(100% - var(--figur-ueberlappung)); }
+.figur-links .figur { right: calc(100% - var(--figur-ueberlappung)); }
+.figur:active { transform: scale(.95); }
+.figur img.figur-bild { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block;
+  filter: drop-shadow(0 2px 0 var(--rand)); }
+.figur-emoji { font-size: calc(var(--figur-hoehe) * .6); line-height: 1; }
+.figur-level {
+  position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht); font-size: 10px; line-height: 1; padding: 3px 6px; border-radius: var(--rund-klein);
+  color: var(--weiss); text-shadow: 0 1px 0 var(--rand); background: var(--lr-bronze);
+  border: var(--linie-duenn) solid var(--rand); box-shadow: 0 2px 0 var(--rand);
+}
+.figur-level.lr-bronze { background: var(--lr-bronze); }
+.figur-level.lr-silber { background: var(--lr-silber); }
+.figur-level.lr-gold { background: var(--lr-gold); }
+.figur-level.lr-smaragd { background: var(--lr-smaragd); }
+.figur-level.lr-amethyst { background: var(--lr-amethyst); }
+.figur-level.lr-regenbogen { background: var(--lr-regenbogen); background-size: 300% 300%; animation: lr-regenbogen-lauf 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .figur-level.lr-regenbogen { animation: none; } }
+

@@ -13,10 +13,9 @@ import { aktuellesEvent, belohnungZeit, eventLaeuft, eventStandLoeschbar, eventT
 import { eventTruhenKarten, shopTruhen } from '../js/logik/truhen.js';
 import { belohnungAbgeholt as abgeholtR, belohnungAntwort, belohnungNurMarkieren, belohnungVersuchMerken, eventGeschenkeUebernehmen, eventLaden, eventMinistries, eventQuestTruheOeffnen, eventQuestsSichern, eventSpeichern, eventStandPruefen, kalenderBereit, kalenderTag, nachholenPreis, neuerEventStand, schlittenDa, schlittenEinsammeln, sterneGutschreiben, tuerOeffnen, tuerZustand } from '../js/logik/eventlauf.js';
 import { questPruefen, questZaehlen } from '../js/logik/quests.js';
-import { readFileSync } from 'node:fs';
 import { EVENT_WELT, eventDekoPfade } from '../design/eventwelt.js';
 import { DEKO_GANZ } from '../design/deko.js';
-import { saeen } from './hilfen.mjs';
+import { saeen, elementeCss } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu024-event.test.mjs =====
@@ -310,7 +309,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   });
 
   test('Event-Landschaft: Bewegungen mit Versatz und ohne Bewegung bei prefers-reduced-motion', () => {
-    const css = readFileSync(new URL('../design/elemente.css', import.meta.url), 'utf8');
+    const css = elementeCss();
     const block = css.slice(css.indexOf('0.33.0 Event-Landschaft'));
     for (const art of [...DEKO_GANZ, 'flackern']) assert.match(block, new RegExp(`@keyframes deko-${art}`), art);
     assert.match(block, /prefers-reduced-motion: reduce[\s\S]*\.deko-ganz > img\.asset \{ animation: none; \}/);

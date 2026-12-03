@@ -64,7 +64,7 @@ Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `
 ## Kartenrahmen (ab 0.5.0)
 Die Rahmen kommen aus Canva (Ordner „Idle Church – Karten“). Name, Level, Typ, Effekt und Nummer schreibt das Spiel selbst darauf.
 Welche Kartenart und Seltenheit einen Bild-Rahmen hat, steht in `design/aussehen.js` → `KARTEN_RAHMEN`;
-die Lage der Felder in `design/elemente.css` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.webp` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
+die Lage der Felder in `design/css/` unter `.mit-rahmen`. Neue Seltenheit: Datei `karten/charakter-<stufe>.webp` mit gleichem Aufbau ablegen und die Stufe in `KARTEN_RAHMEN` eintragen.
 Hinweis Spielwelt (ab 0.9.0-10): Statt eines großen, gestreckten Hintergrundbilds liegt eine Wiesen-Kachel (`welt/wiese.webp`) überall gleich scharf. Darauf kommen nach und nach einzelne Deko-Bilder (siehe unten „Grundtextur und Deko“).
 
 ## Weg (ab 0.6.0)

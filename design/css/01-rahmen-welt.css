@@ -1,0 +1,249 @@
+/* DESIGN: Aussehen aller Bausteine. Nutzt nur Variablen aus thema.css.
+   Keine Texte hier – die stehen in js/inhalte/texte.js. */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--kopf); font-family: var(--schrift); color: var(--rand);
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  /* ab 0.20.0 (Android): Browser sollen Schrift nicht eigenmächtig vergrößern (Font-Boosting/Textskalierung) */
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+button { font-family: inherit; cursor: pointer; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- Kopfzeile ---------- */
+#kopf {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  padding: calc(var(--oben) + 8px) 10px 10px; display: flex; gap: 8px;
+  background: var(--kopf); border-bottom: var(--linie) solid var(--rand);
+}
+.waehrung {
+  flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
+  background: var(--kopf-feld); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+  padding: 4px 10px 4px 6px;
+}
+.waehrung.segen { flex: 0 0 auto; }
+.waehrung.prestige { flex: 0 0 auto; gap: 4px; padding: 4px 8px 4px 4px; }
+.waehrung.prestige .w-symbol { font-size: 22px; }
+.waehrung.prestige .w-name { font-size: 11px; }
+.waehrung.prestige.bereit { background: var(--akzent); animation: huepfen .8s ease-in-out infinite; }
+.waehrung.prestige.bereit .w-wert, .waehrung.prestige.bereit .w-name { color: var(--rand); }
+button.waehrung { font: inherit; color: inherit; text-align: left; }
+button.waehrung:active { transform: translateY(2px); }
+.w-symbol { font-size: 28px; line-height: 1; }
+.w-text { display: flex; flex-direction: column; min-width: 0; }
+.w-wert { color: var(--kopf-text); font-weight: var(--gewicht); font-size: 24px; line-height: 1.05; white-space: nowrap; }
+.w-name { color: var(--kopf-text-leise); font-weight: 800; font-size: 12px; white-space: nowrap; }
+.w-pro-sek { color: var(--akzent); }
+
+/* ---------- Welt ---------- */
+#welt {
+  position: fixed; left: 0; right: 0;
+  top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten));
+  overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  background: var(--wiese-farbe);
+}
+#welt-inhalt {
+  position: relative; width: 100%;
+  background: var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+.weg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.deko { position: absolute; pointer-events: none; }
+.deko img { display: block; width: 100%; height: auto; }
+
+/* ---------- Ministry ---------- */
+.ministry {
+  position: absolute; width: 180px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* Obere Reihe sitzt direkt über dem Gebäude und liegt vor dessen durchsichtigem Bildrand */
+.oben-reihe { position: relative; z-index: 2; display: flex; align-items: center; gap: 5px; height: var(--ring-groesse); margin-bottom: 2px; }
+/* ab 0.20.0 (Ministries enger, Wunsch Lukas): Ring + Ertrag rücken zum Bildschirmrand, damit der Weg zwischen ihnen
+   und den Kauf-Knöpfen des Blocks darüber durchpasst. --zum-rand setzt js/ansicht/welt.js. */
+.ministry.links .oben-reihe { left: calc(var(--zum-rand, 0px) * -1); }
+.ministry.rechts .oben-reihe { left: var(--zum-rand, 0px); }
+
+.ring {
+  position: relative; width: var(--ring-groesse); height: var(--ring-groesse); border-radius: 50%;
+  border: var(--linie) solid var(--rand); background: var(--ring-innen); padding: 0;
+  display: grid; place-items: center; box-shadow: var(--schatten);
+}
+.ring svg { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
+.ring .ring-hg { fill: none; stroke: var(--balken-hg); stroke-width: 6; }
+.ring .ring-vg { fill: none; stroke: var(--gruen); stroke-width: 6; stroke-linecap: round; }
+/* Torte in der Mitte: läuft wie der Ring im Uhrzeigersinn voll (ab 0.10.0) */
+.ring .ring-torte { fill: none; stroke: var(--ring-torte); }
+.ring.bereit .ring-torte, .ring.leuchtet .ring-torte { stroke: var(--ring-torte-bereit); }
+.ring.bereit { animation: huepfen .8s ease-in-out infinite; }
+/* Sehr schnell (Durchlauf unter REGELN.ringLeuchtenUnterSek): voller, leuchtender Ring ohne Bewegung */
+.ring.leuchtet { box-shadow: var(--schatten), 0 0 10px 3px var(--ring-leuchten-schein); }
+.ring.leuchtet .ring-vg { stroke: var(--ring-leuchten); filter: drop-shadow(0 0 3px var(--ring-leuchten-schein)); }
+.ring.bereit .ring-vg { stroke: var(--akzent); }
+.ring .blase {
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+  background: var(--akzent); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
+  font-size: 11px; font-weight: var(--gewicht); padding: 0 6px; white-space: nowrap;
+}
+.ring .auto-marke {
+  position: absolute; bottom: -8px; right: -10px; font-size: 10px; font-weight: var(--gewicht);
+  background: var(--gruen); border: 2px solid var(--rand); border-radius: 8px; padding: 0 4px;
+}
+@keyframes huepfen { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+.ertrag-pille {
+  background: var(--rand); color: var(--weiss); opacity: .85;
+  font-weight: var(--gewicht); font-size: 13px; padding: 3px 9px; border-radius: var(--rund-klein); white-space: nowrap;
+}
+
+
+/* --leer-oben: durchsichtiger Rand oben im Gebäudebild (Anteil der Breite, misst design/gebaeude.js beim Laden).
+   Gebäude und Knöpfe bleiben an ihrem Platz, die obere Reihe rutscht um diesen Rand nach unten ans Dach. */
+/* ab 0.20.0 höchstens 25 % der Breite: sonst rutscht der Ertrag bei flachen Gebäuden auf das Level-Schild der Gäste am Rand */
+.ministry { --leer-px: calc(min(var(--leer-oben, 0), .25) * var(--gebaeude-breite)); }
+.oben-reihe { margin-top: var(--leer-px); }
+.gebaeude-platz { position: relative; margin-top: calc(var(--leer-px) * -1); }
+.gebaeude { width: var(--gebaeude-breite); padding: 0; border: 0; background: none; display: block; }
+.gebaeude-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.gebaeude:active { transform: scale(.97); }
+
+.schild {
+  margin-top: -12px; /* ab 0.20.0 enger am Gebäude (vorher -6) */ position: relative; z-index: 1;
+  background: linear-gradient(var(--holz-hell), var(--holz)); color: var(--weiss);
+  border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund-klein);
+  font-weight: var(--gewicht); font-size: 13px; padding: 3px 11px; white-space: nowrap;
+  text-shadow: 0 2px 0 var(--rand); box-shadow: 0 3px 0 var(--rand);
+}
+
+.stufe-zeile {
+  /* ab 0.9.0-9: ein dicker Balken, die Stufe steht mittig darin */
+  margin-top: 4px; display: grid; place-items: center; width: var(--stufe-balken-breite);
+  font-weight: var(--gewicht); font-size: 12px; white-space: nowrap;
+}
+.stufe-zeile > * { grid-area: 1 / 1; }
+.stufe-zeile .balken { width: 100%; margin: 0; height: var(--stufe-balken-hoehe); }
+.stufe-zeile .balken { position: relative; }
+.stufe-zeile .balken > div { position: relative; }
+/* MAX-Vorschau (ab 0.13.0): grauer Schatten hinter der Füllung, so weit man mit MAX käme (js/ansicht/welt.js) */
+.stufe-zeile .max-schatten { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--max-schatten); }
+.stufe-zeile .s-stufe {
+  position: relative; line-height: 1; color: var(--rand);
+  text-shadow: 0 0 2px var(--weiss), 0 0 2px var(--weiss), 0 0 3px var(--weiss);
+}
+/* Noch nicht gebaut: nur der Text, wie bisher als kleines Schild */
+.ministry.gesperrt .stufe-zeile {
+  width: auto; background: var(--weiss); border: var(--linie-duenn) solid var(--rand);
+  padding: 2px 7px; font-size: 11px;
+}
+.ministry.gesperrt .stufe-zeile .s-stufe { text-shadow: none; }
+
+.kauf { margin-top: 5px; display: flex; gap: 4px; justify-content: center; } /* ab 0.20.0 etwas schmaler (vorher Abstand 5, Innenrand 8) */
+.kauf-knopf {
+  border: var(--linie) solid var(--rand); border-radius: var(--rund);
+  background: var(--akzent); box-shadow: var(--schatten);
+  font-weight: var(--gewicht); padding: 3px 6px; line-height: 1.1;
+  display: flex; flex-direction: column; align-items: center; min-width: 52px;
+}
+.kauf-knopf .k-oben { font-size: 15px; }
+.kauf-knopf .k-unten { font-size: 11px; white-space: nowrap; }
+.kauf-knopf:active:not(:disabled) { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); }
+.kauf-knopf:disabled { background: var(--aus); color: var(--aus-text); }
+.kauf-knopf.bauen { min-width: 108px; }
+.kauf-knopf.auto { background: var(--gruen); animation: huepfen 1s ease-in-out infinite; }
+/* Ab 0.10.0-4 immer sichtbar: grau und ruhig, solange das Geld nicht reicht */
+.kauf-knopf.auto:disabled { background: var(--aus); animation: none; }
+
+.ministry.gesperrt .gebaeude-svg { filter: saturate(.25); }
+
+.flug {
+  position: absolute; z-index: 5; pointer-events: none; left: 50%; top: 4px;
+  font-weight: var(--gewicht); font-size: 18px; color: var(--flug-text); white-space: nowrap;
+  text-shadow: 0 2px 0 var(--rand), 0 0 6px var(--rand);
+  animation: fliegen 1.2s ease-out forwards;
+}
+.flug.segen { color: var(--segen); font-size: 20px; }
+@keyframes fliegen { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -60px); } }
+
+/* ---------- untere Leiste ---------- */
+#leiste {
+  position: fixed; left: 0; right: 0; bottom: calc(-1 * var(--luecke-unten)); z-index: 10;
+  padding: 6px 10px calc(var(--unten) + 6px); display: flex; justify-content: space-around; gap: 8px;
+  background: var(--kopf); border-top: var(--linie) solid var(--rand);
+}
+.leiste-knopf {
+  flex: 1; max-width: 88px; height: 46px; border-radius: var(--rund-gross);
+  border: var(--linie) solid var(--rand); background: var(--gruen);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 22px; line-height: 1; padding: 0;
+}
+.leiste-knopf small { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: var(--gewicht); margin-top: 2px; }
+.leiste-knopf:disabled { opacity: .45; }
+.leiste-knopf.haupt { background: var(--akzent); }
+.leiste-knopf { position: relative; }
+/* Punkt: mindestens eine Karte kann verbessert werden */
+.leiste-knopf.hinweis::after {
+  content: ''; position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--hinweis); border: 2px solid var(--rand);
+}
+
+/* Karten-Sammlung */
+.sammlung-kopf { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; }
+.sammlung-kopf h3, .sammlung-kopf .kopf-titel { margin: 0; font-size: 16px; font-weight: var(--gewicht); }
+/* Kartenübersicht: Kategorie auf-/zuklappen und Sortier-Knöpfe (ab 0.10.0-8) */
+.klapp-kopf { width: 100%; background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.klapp-kopf .kopf-titel { display: flex; align-items: center; gap: 6px; }
+.klapp-pfeil { font-style: normal; display: inline-block; width: 1em; text-align: center; color: var(--leise); }
+.klapp-kopf.zu { opacity: 0.85; }
+.raster[hidden] { display: none; }
+.sortier-leiste { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; flex-wrap: wrap; }
+.sort-titel { font-size: 13px; opacity: 0.75; margin-right: 2px; }
+.sort-knopf {
+  font: inherit; font-size: 13px; color: inherit; cursor: pointer;
+  background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--krumm);
+  padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px;
+}
+.sort-knopf.aktiv { background: var(--sort-aktiv); }
+.sort-knopf:active { transform: translateY(2px); }
+.sort-pfeil { font-style: normal; font-size: 10px; }
+/* ab 0.31.0: gezeichnete Zeichen (✕, Pfeile, Haken aus design/aussehen.js) – überall gleich, unabhängig von der Schrift des Handys */
+.zeichen { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.zeichen-strich { fill: none; stroke-width: 4; stroke-linecap: round; }
+.blatt .klapp-pfeil .zeichen { stroke: var(--menue-kontur); stroke-width: 5; paint-order: stroke fill; }
+.zaehler { font-weight: var(--gewicht); font-size: 13px; background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--rund-klein); padding: 0 8px; }
+.raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sammel-karte {
+  aspect-ratio: 3 / 4; border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund);
+  background: var(--farbe); box-shadow: var(--schatten); padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0;
+}
+.sammel-karte:active { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); }
+.sammel-karte .sk-bild { font-size: 36px; line-height: 1; }
+.sammel-karte .sk-name {
+  background: var(--weiss); border: 2px solid var(--rand); border-radius: 8px; padding: 1px 4px;
+  font-size: 11px; font-weight: var(--gewicht); text-align: center; line-height: 1.15; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sammel-karte { position: relative; }
+/* Abzeichen: Karte kann mit dem aktuellen Segen verbessert werden */
+.sk-abzeichen {
+  position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--akzent); border: 2px solid var(--rand); box-shadow: var(--schatten-gedrueckt);
+  display: grid; place-items: center; font-size: 13px; line-height: 1;
+}
+.sammel-karte .sk-info { font-size: 10px; font-weight: var(--gewicht); color: var(--weiss); text-shadow: 0 1px 0 var(--rand); }
+
+/* Spenden-Übersicht */
+.spenden-summe {
+  display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px;
+  background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: 12px; padding: 8px 12px;
+}
+.spenden-summe span { font-size: 14px; font-weight: 800; color: var(--leise); }
+.spenden-summe b { font-size: 20px; font-weight: var(--gewicht); }
+.spenden-zeile { width: 100%; text-align: left; font: inherit; color: inherit; }
+.spenden-zeile .z-text { flex: 1; min-width: 0; }
+.spenden-zeile .balken { margin-top: 4px; height: 8px; }
+.spenden-zeile .sz-platz { display: block; } /* Platz-Bonus (ab 0.9.0-5) */
+.spenden-zeile .balken > div { background: var(--farbe); }
+.sz-wert { font-weight: var(--gewicht); font-size: 15px; white-space: nowrap; min-width: 96px; text-align: right; }
+
