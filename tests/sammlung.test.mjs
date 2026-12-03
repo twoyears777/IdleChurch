@@ -2,6 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { kartenSortieren, sortierungWaehlen, kategorieUmschalten, ansichtLaden, ansichtSpeichern, ansichtPruefen, neueAnsicht } from '../js/logik/sammlung.js';
+import { saeen } from './hilfen.mjs';
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const karten = [
   { id: 'a', nr: 1, level: 2, seltenheit: 'gewoehnlich' },

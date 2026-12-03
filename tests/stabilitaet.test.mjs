@@ -11,6 +11,8 @@ import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen, prestige,
 } from '../js/logik/spiel.js';
 import { erfolgEinsammeln, ALLE_ERFOLGE, erfolgStand } from '../js/logik/erfolge.js';
+import { saeen } from './hilfen.mjs';
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const speicherAttrappe = () => {
   const m = new Map();

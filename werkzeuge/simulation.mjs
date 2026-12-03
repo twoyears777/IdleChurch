@@ -6,7 +6,7 @@ import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { aktiveMinistries, autoSchwierigkeitZiehen } from '../js/logik/plaetze.js';
 import { kannPrestige } from '../js/logik/spiel.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
-import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen, autoPreis } from '../js/logik/spiel.js';
+import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen } from '../js/logik/spiel.js';
 import { preis } from '../js/logik/formeln.js';
 
 const P = JSON.parse(process.argv[2] || 'null');

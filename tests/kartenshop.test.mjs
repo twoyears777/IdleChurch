@@ -43,7 +43,7 @@ test('Zeitblöcke zu festen Uhrzeiten (0, 4, 8, 12, 16, 20 Uhr)', () => {
 test('Würfeln: 3 verschiedene Karten ab Selten, Seltenheit nach Chance, Anzahl in der Spanne', () => {
   const z = neu();
   for (let n = 0; n < 200; n++) {
-    const a = kartenshopWuerfeln(z, um(10), Math.random);
+    const a = kartenshopWuerfeln(z, um(10), zufall);
     assert.equal(a.felder.length, 3);
     const ids = a.felder.map((f) => `${f.art}:${f.id}`);
     assert.equal(new Set(ids).size, 3, 'drei verschiedene');
@@ -67,7 +67,7 @@ test('Event-Charaktere (Josef, Gabriel) nur während des Events (imTopf wie bei 
   const imEvent = new Date('2026-12-20T10:00:00+01:00').getTime();
   let gesehen = false;
   for (let n = 0; n < 400 && !gesehen; n++) {
-    gesehen = kartenshopWuerfeln(z, imEvent, Math.random).felder.some((f) => f.art === 'charakter' && charakterFuer(f.id).event);
+    gesehen = kartenshopWuerfeln(z, imEvent, zufall).felder.some((f) => f.art === 'charakter' && charakterFuer(f.id).event);
   }
   assert.ok(gesehen, 'im Event-Zeitraum kommen Event-Charaktere vor');
   // Angebot aus dem Event, nach dem Event angezeigt: Event-Feld ist leer
@@ -134,7 +134,7 @@ test('Karten auf dem höchsten Level kommen nicht ins Angebot', () => {
   z.dauerhaft.mitarbeiter.maria = { level: REGELN.mitarbeiterMaxLevel, anzahl: 0 };
   assert.ok(kartenStand(z, 'charakter', 'maria').hoechstes);
   for (let n = 0; n < 200; n++) {
-    assert.ok(!kartenshopWuerfeln(z, um(10), Math.random).felder.some((f) => f?.id === 'maria'));
+    assert.ok(!kartenshopWuerfeln(z, um(10), zufall).felder.some((f) => f?.id === 'maria'));
   }
 });
 
@@ -158,6 +158,8 @@ test('Alter Spielstand ohne Karten-Shop lädt; kaputter Eintrag wird repariert',
 
 // ---------- 0.33.0: Reroll (Segen, Preis ×2 je Reroll, Reset um Mitternacht) ----------
 import { kartenshopRerollen, kartenshopRerollPreis, kartenshopRerollAnzahl, kartenshopTag } from '../js/logik/kartenshop.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const mitAngebot = (jetzt, segen) => {
   const z = neu();

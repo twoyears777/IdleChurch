@@ -1,10 +1,12 @@
 // Prüft das Balancing-Werkzeug (werkzeuge/balancing.mjs, ab 0.22.0): Export, Probe, Ändern einer Zahl, Rundlauf.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { exportiere, aendere, sammle, alsTsv, dateiListe, OHNE_WERTE } from '../werkzeuge/balancing.mjs';
+import { saeen } from './hilfen.mjs';
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const WURZEL = new URL('..', import.meta.url).pathname;
 
@@ -50,7 +52,7 @@ test('Exportierte Werte stimmen mit den echten Modulen überein', async () => {
   for (const z of zeilen) {
     if (!module.has(z.datei)) module.set(z.datei, await import(new URL('../' + z.datei, import.meta.url)));
     const m = module.get(z.datei);
-    const [erst, ...rest] = z.pfad.split(/(?=[.[])/);
+    const [erst] = z.pfad.split(/(?=[.[])/);
     const echt = m[erst.replace(/^\./, '')] !== undefined ? holen(m, z.pfad) : holen(m.default, z.pfad);
     assert.equal(echt, z.wert, `${z.datei} ${z.pfad}`);
   }

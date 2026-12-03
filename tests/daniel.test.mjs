@@ -10,6 +10,8 @@ import { sammelbareKarten, kartenGeben, gewoehnlicheKarten, zufallsKartenAusAlle
 import {
   ZEIT_SEGEN_CHARAKTERE, ZEIT_KARTEN_CHARAKTERE, zeitSegenWert, zeitSegenPruefen, zeitSegenRest, zeitSegenAbholen, zeitKartenAbholen,
 } from '../js/logik/zeitsegen.js';
+import { saeen } from './hilfen.mjs';
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
 const neu = () => {

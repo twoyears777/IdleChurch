@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { neuesProfil, profilPruefen, profilLaden, profilSpeichern, spitznamePruefen, meldenNoetig } from '../js/logik/profil.js';
 import { REGELN } from '../js/inhalte/regeln.js';
+import { saeen } from './hilfen.mjs';
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 function speicherAttrappe() {
   const daten = {};

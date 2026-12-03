@@ -37,7 +37,7 @@ test('Ziele: Truhen 2–4, Spenden nach dem Ertrag, mindestens 1', () => {
 test('Ziehen überspringt Arten, die schon laufen', () => {
   const z = neu();
   z.dauerhaft.questNr = 0;
-  assert.equal(questZiehen(z, Math.random, [QUESTS[0].art, QUESTS[1].art]).art, QUESTS[2].art);
+  assert.equal(questZiehen(z, zufall, [QUESTS[0].art, QUESTS[1].art]).art, QUESTS[2].art);
 });
 
 test('Ereignisse zählen nur für die passende Quest und höchstens bis zum Ziel', () => {
@@ -128,6 +128,8 @@ test('Kaputte Quest im Spielstand wird ersetzt', () => {
 // ---------- 0.19.2: Filter in der Kartenübersicht ----------
 import { ansichtPruefen, filterUmschalten, charakterAufFeld, neueAnsicht } from '../js/logik/sammlung.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
+import { saeen } from './hilfen.mjs';
+const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 test('0.19.2: Filter Verbesserbar/Aktuell live schalten, werden gemerkt und geprüft', () => {
   let a = neueAnsicht();

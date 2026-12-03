@@ -19,6 +19,8 @@ import { pfarrerLosgehen, pfarrerAntippen } from '../js/logik/pfarrer.js';
 import { tempoStatus, tempoStarten } from '../js/logik/tempo.js';
 import { zeitSegenRest, zeitSegenPruefen } from '../js/logik/zeitsegen.js';
 import { josuaRest } from '../js/logik/josua.js';
+import { saeen } from './hilfen.mjs';
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const START_IDS = START_MINISTRIES.map((m) => m.id);
 const neu = (plaetze = START_IDS.slice(0, PLAETZE.length)) => {
@@ -31,8 +33,6 @@ const neu = (plaetze = START_IDS.slice(0, PLAETZE.length)) => {
 const folge = (start = 1) => { let x = start; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; };
 const bauenAlle = (z) => { for (const id of z.lauf.plaetze) z.lauf.ministries[id].stufe = Math.max(1, z.lauf.ministries[id].stufe); };
 const prestigeBereit = (z) => { z.lauf.ministries[z.lauf.plaetze.at(-1)].stufe = REGELN.prestigeAbStufe; };
-// Lauf mit genau dieser Prüfung, nichts gebaut außer Platz 1 (dessen Gabe stört, wenn sie dieselbe Art hat – Platz 1 bewusst wählen)
-const mitPruefung = (id, plaetze) => { const z = neu(plaetze); z.lauf.pruefungen = [id]; return z; };
 const ohne = (id) => [START_IDS.find((x) => x !== id && GABEN[x]?.art !== GABEN[id]?.art), ...START_IDS.filter((x) => x !== id)].filter((x, i, a) => a.indexOf(x) === i).slice(0, PLAETZE.length);
 
 test('Inhalte: jedes Ministry hat eine Gabe, jede Prüfung ein Gegen-Ministry mit passender Gabe', () => {

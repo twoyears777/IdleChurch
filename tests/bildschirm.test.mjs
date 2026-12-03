@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lueckeBerechnen, ohnePaintOrder } from '../js/system/bildschirm.js';
+import { saeen } from './hilfen.mjs';
+saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 test('Lücke unten: iPhone-App gleicht kleine Lücken aus, große nicht', () => {
   const iphone = { iosApp: true, hochformat: true, grenze: 40 };
