@@ -371,16 +371,6 @@ export const KARTE_MASSE = {
   wegKachel: 220,         // Größe einer Weg-Kachel (Textur) in px (ab 0.9.0-12 Cartoon-Kachel, vorher 160)
   grasAbstand: 0,         // Abstand der Grasbüschel am Wegrand; 0 = keine (ab 0.9.0-12, Cartoon-Stil; vorher 95)
   wegKrakelig: false,     // krakeliger Sketch-Rand am Weg (bis 0.9.0-11 an)
-  // Seltene Charaktere am Weganfang (ab 0.8.0-3, Maria; Platz Entscheidung Lukas): Platz unter dem untersten Ministry
-  weganfangFrei: 195,     // 0.9.0-6: von 150 auf 195, damit der Charakter-Bereich mit Uhr und Segen-Blase Platz hat
-  // Charakter-Bereich unter dem ersten Ministry, links vom Weg (ab 0.9.0-6, König David; Wunsch Lukas)
-  charakterBereich: {
-    unten: 0,            // Abstand über untenFrei (px)
-    hoehe: 160,          // Höhe des Bereichs (px)
-    abstandZumWeg: 14,   // Abstand zum Wegrand (px)
-    platzBreite: 66,     // höchstens so breit ist ein Platz (px); bei mehr Figuren werden die Plätze schmaler
-    reihenfolge: ['david', 'maria', 'daniel', 'timotheus', 'abraham', 'ester'], // ab 0.20.0 mit Ester // ab 0.18.0 mit Timotheus // ab 0.10.0-6: Maria in der Mitte, damit die Uhren nicht übereinanderliegen
-  },
   // Ab 0.20.0 (Wunsch Lukas: 3–4 Ministries gleichzeitig sichtbar): Ministries stehen enger, der Weg schlängelt sich
   // in engeren Kurven abwechselnd neben den Gebäuden vorbei und zwischen den Blöcken hindurch (js/ansicht/welt.js).
   platzProMinistryEng: 250, // schmale Bildschirme (unter engUnter px): mehr Abstand, sonst stoßen die Blöcke aneinander

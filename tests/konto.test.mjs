@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  benutzernamePruefen, passwortPruefen, emailPruefen, codePruefen, benutzernameVorschlag,
+  benutzernamePruefen, passwortPruefen, benutzernameVorschlag,
   standZusammenfassung, nennenswert, beimLogin, abgleich, syncFaellig, minutenSeit,
   kontoPruefen, kontoLaden, kontoSpeichern, SYNC_ALLE_MS,
 } from '../js/logik/konto.js';
@@ -29,13 +29,9 @@ test('Benutzername: 3–16 Zeichen, nur Buchstaben/Ziffern/_ . -', () => {
   assert.equal(benutzernamePruefen('😀😀😀').fehler, 'zeichen');
 });
 
-test('Passwort, E-Mail und Code', () => {
+test('Passwort', () => {
   assert.equal(passwortPruefen('1234567').ok, false);
   assert.equal(passwortPruefen('12345678').ok, true);
-  assert.deepEqual(emailPruefen(' Max@Beispiel.DE '), { ok: true, email: 'max@beispiel.de' });
-  assert.equal(emailPruefen('max@').ok, false);
-  assert.deepEqual(codePruefen('123 456'), { ok: true, code: '123456' });
-  assert.equal(codePruefen('12345').ok, false);
 });
 
 test('Vorschlag aus dem Spitznamen', () => {

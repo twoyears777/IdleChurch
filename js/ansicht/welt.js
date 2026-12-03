@@ -139,7 +139,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   const sinus = (y) => mitte + schwung * Math.cos(Math.PI * (y - y0) / platz);
   // ab 0.27.0 (Wunsch Lukas): auch unten im Marktplatz/Event-Bereich keine Gerade mehr – die Serpentine läuft
   // gleichmäßig bis zum unteren Rand weiter
-  const auslaufY = hoehe - unten;
   const wegX = (y) => sinus(y);
   const wegPunkte = [];
   const schritt = platz / M.wegPunkteProBlock;

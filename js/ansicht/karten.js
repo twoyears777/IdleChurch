@@ -4,10 +4,10 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { ALLE_CHARAKTERE, mitarbeiterFuer, charakterFuer } from '../inhalte/mitarbeiter/index.js';
+import { ALLE_CHARAKTERE, charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { aussehenFuer, mitarbeiterAussehen, seltenheitAussehen, kartenRahmen, kartenRahmenErsatz, kartenBildMinistry, kartenBildCharakter, kartenFullart, SYMBOLE, erfolgAussehen, medailleFuer, medailleBild, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX , PRUEFUNG_SYMBOLE } from '../../design/aussehen.js';
 import { ANIMATION } from '../../design/aussehen.js';
-import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
+import { KOLLEKTEN_KORB } from '../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieIn } from '../logik/truhen.js';
 import { eventVonCharakter, imTopf } from '../logik/events.js';
 import { kartenshopAngebot, kartenshopRestSek, kartenshopRerollPreis } from '../logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
@@ -443,8 +443,8 @@ function kontoWerte(el) {
   return form ? Object.fromEntries(new FormData(form)) : {};
 }
 
-// Konto (ab 0.21.0, Wunsch Lukas): einloggen per E-Mail-Code oder Benutzername + Passwort, danach Sync-Status.
-// k = { angemeldet, benutzername, gesichert, status, frage, schritt, meldung, laedt, email, name }
+// Konto (ab 0.21.0, Wunsch Lukas): einloggen per Benutzername + Passwort (E-Mail-Code ab 0.36.0 entfernt), danach Sync-Status.
+// k = { angemeldet, benutzername, gesichert, status, frage, schritt, meldung, laedt, name }
 function kontoHtml(k) {
   if (!k) return '';
   const T = TEXTE.konto;
@@ -453,8 +453,8 @@ function kontoHtml(k) {
   const zurueck = knopf('zurueck', T.zurueck, ' konto-zurueck');
   const feld = (name, typ, wert, platzhalter, mehr = '') => `<input class="spitzname-feld" name="${name}" type="${typ}" value="${esc(wert)}"
     placeholder="${esc(platzhalter)}" autocapitalize="off" autocorrect="off" spellcheck="false" ${mehr}>`;
-  const text = k.laedt ? T.laedt : k.meldung === 'code_gesendet' ? T.codeText(k.email) : (T.meldungen[k.meldung] || '');
-  const fehler = !k.laedt && k.meldung && k.meldung !== 'code_gesendet';
+  const text = k.laedt ? T.laedt : (T.meldungen[k.meldung] || '');
+  const fehler = !k.laedt && k.meldung;
   const meldung = `<span class="einstellung-meldung${fehler ? ' fehler' : ''}" aria-live="polite">${esc(text)}</span>`;
   const kopf = `<b class="konto-titel">${SYMBOLE.konto} ${esc(T.titel)}</b>`;
   let inhalt;
@@ -469,19 +469,6 @@ function kontoHtml(k) {
       : k.status === 'fehler' ? T.fehlerStatus : min < 0 ? T.nochNicht : min < 1 ? T.gespeichertJetzt : T.gespeichertVor(min);
     inhalt = `<div class="konto-zeile"><div class="z-text"><b>${esc(T.angemeldetAls(k.benutzername))}</b><span>${esc(status)}</span></div>
       ${knopf('abmelden', T.abmelden)}</div>`;
-  } else if (k.schritt === 'email') {
-    inhalt = `<form class="konto-form" data-konto="code-senden"><span class="konto-text">${esc(T.emailText)}</span>
-      <label><span class="konto-label">${esc(T.email)}</span>${feld('email', 'email', k.email, T.emailPlatzhalter, 'autocomplete="email" inputmode="email" enterkeyhint="send"')}</label>
-      <div class="konto-knoepfe">${zurueck}${knopf('code-senden', T.codeSenden)}</div></form>`;
-  } else if (k.schritt === 'code') {
-    inhalt = `<form class="konto-form" data-konto="code-pruefen">
-      <label><span class="konto-label">${esc(T.code)}</span>${feld('code', 'text', '', T.codePlatzhalter, 'autocomplete="one-time-code" inputmode="numeric" maxlength="10" enterkeyhint="go"')}</label>
-      <div class="konto-knoepfe">${zurueck}${knopf('code-pruefen', T.einloggen)}</div></form>`;
-  } else if (k.schritt === 'emailName') {
-    inhalt = `<form class="konto-form" data-konto="email-name">
-      <label><span class="konto-label">${esc(T.benutzername)}</span><span class="konto-text">${esc(T.benutzernameText)}</span>
-        ${feld('name', 'text', k.name, T.benutzernamePlatzhalter, `autocomplete="username" maxlength="${NAME_MAX}" enterkeyhint="done"`)}</label>
-      <div class="konto-knoepfe">${zurueck}${knopf('email-name', T.kontoErstellen)}</div></form>`;
   } else if (k.schritt === 'passwort') {
     inhalt = `<form class="konto-form" data-konto="anmelden">
       <label><span class="konto-label">${esc(T.benutzername)}</span>${feld('name', 'text', k.name, T.benutzernamePlatzhalter, `autocomplete="username" maxlength="${NAME_MAX}"`)}</label>
@@ -489,7 +476,7 @@ function kontoHtml(k) {
       <div class="konto-knoepfe">${zurueck}${knopf('registrieren', T.registrieren)}${knopf('anmelden', T.einloggen)}</div></form>`;
   } else {
     inhalt = `<span class="konto-text konto-einladung">${esc(T.einladung)}</span>
-      <div class="konto-knoepfe">${REGELN.emailLogin ? knopf('weg-email', T.mitEmail) : ''}${knopf('weg-passwort', T.mitPasswort)}</div>`;
+      <div class="konto-knoepfe">${knopf('weg-passwort', T.mitPasswort)}</div>`;
   }
   return `<div class="zeile einstellung konto-bereich">${kopf}${inhalt}${meldung}</div>`;
 }
@@ -783,12 +770,6 @@ function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt
 function tabelle(zeilen) {
   return `<div class="tcg-tabelle" role="table">${zeilen.map(([name, wert]) =>
     `<div class="tt-zeile" role="row"><span class="tt-name" role="cell">${esc(name)}</span><span class="tt-wert" role="cell">${wert}</span></div>`).join('')}</div>`;
-}
-
-function effekt(symbol, titel, unter, wert, extra = '') {
-  return `<div class="tcg-effekt"><span class="te-symbol">${symbol}</span>
-    <div class="te-text"><b>${esc(titel)}</b>${unter ? `<span>${esc(unter)}</span>` : ''}${extra}</div>
-    ${wert ? `<span class="te-wert">${wert}</span>` : ''}</div>`;
 }
 
 function blattKopf(schliessenText) {

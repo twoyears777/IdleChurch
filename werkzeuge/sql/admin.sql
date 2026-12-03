@@ -1,0 +1,11 @@
+-- Idle Church – Admin-Befehle für den Supabase-SQL-Editor (ab 0.36.0, Aufräum-Analyse S3). Nicht automatisch ausführen.
+-- Konto aus allen Ranglisten nehmen (Spielstand bleibt; Name in Anführungszeichen ersetzen):
+--   update public.idlechurch_konten set aus_rangliste = true where lower(benutzername) = lower('NAME');
+-- Wieder aufnehmen:
+--   update public.idlechurch_konten set aus_rangliste = false where lower(benutzername) = lower('NAME');
+-- Event-Sterne eines Kontos löschen (z. B. gefälscht):
+--   delete from public.idlechurch_event_rangliste where event_id = 'weihnachten-2026'
+--     and konto_id = (select id from public.idlechurch_konten where lower(benutzername) = lower('NAME'));
+-- Login-Sperre eines Kontos aufheben (alle Geräte):
+--   delete from public.idlechurch_anmelde_versuche where konto_id = (select id from public.idlechurch_konten where lower(benutzername) = lower('NAME'));
+--   update public.idlechurch_konten set fehlversuche = 0, sperren = 0, gesperrt_bis = null where lower(benutzername) = lower('NAME');

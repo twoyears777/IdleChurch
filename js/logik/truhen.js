@@ -1,7 +1,7 @@
 // LOGIK: Truhen im Shop (ab 0.8.0) – mit Segen kaufen, Karten und ggf. Spenden bekommen.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/truhen.js.
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
-import { zufallsKarten, kartenGeben, sammelbareKarten, truhenKarten, epischeKarte } from './karten.js';
+import { kartenGeben, sammelbareKarten, truhenKarten, epischeKarte } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
 import { eventTruhe } from './events.js';

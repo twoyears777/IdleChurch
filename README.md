@@ -40,7 +40,7 @@ Dann `http://localhost:8000/` öffnen (am besten im Handy-Format, 390 px breit).
 - `npm test`, `sim`, `sim:prestige`, `balancing`, `dateien`: nur Node 20+, keine Pakete.
 - `npm run geraete`: [Playwright](https://playwright.dev/) mit Chromium (`npm i --no-save playwright && npx playwright install chromium`); fehlt es, bricht das Skript mit einem Hinweis ab.
 - Python-Skripte für Bilder (`werkzeuge/ausschneiden.py`, `lichterketten.py`, `schnee.py`): Python 3 mit Pillow (`PIL`) und numpy; `ausschneiden.py` zusätzlich scipy. Installation: `pip install pillow numpy scipy`.
-- `werkzeuge/supabase-*.sql`: Migrationen für das Supabase-Projekt (einmal pro Version von Hand eingespielt, siehe `docs/ARBEITSWEISE.md`).
+- `werkzeuge/sql/supabase-*.sql`: Migrationen für das Supabase-Projekt (einmal pro Version von Hand eingespielt, siehe `docs/ARBEITSWEISE.md`).
 
 ## Veröffentlichen
 Bei jedem Update `version.json` hochzählen, sonst lädt die Homebildschirm-App die neue Version nicht (Service Worker `sw.js`, Ablauf in `docs/ARCHITEKTUR.md`). Release-Ablauf: `docs/ARBEITSWEISE.md`.

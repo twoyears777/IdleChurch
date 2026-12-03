@@ -7,9 +7,8 @@
 import * as server from './konto.js';
 import {
   kontoLaden, kontoSpeichern, beimLogin, abgleich, syncFaellig, standZusammenfassung,
-  benutzernamePruefen, passwortPruefen, emailPruefen, codePruefen, benutzernameVorschlag,
+  benutzernamePruefen, passwortPruefen, benutzernameVorschlag,
 } from '../logik/konto.js';
-import { REGELN } from '../inhalte/regeln.js';
 
 const MELDUNG = 'idlechurch_wolke_geladen'; // sessionStorage: Hinweis nach dem Übernehmen (übers Neuladen)
 const KEEPALIVE_MAX = 60000; // fetch mit keepalive darf höchstens 64 kB schicken
@@ -26,12 +25,11 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   let laeuft = null;     // laufendes Hochladen
   let pruefen = false;   // während des Abgleichs wird nicht hochgeladen
   let lokalBasis = 0;    // letztes Speichern vor Start/Zurückkommen
-  let zugang = null;     // Access-Token von Supabase Auth (E-Mail), nur bis der Benutzername feststeht
   let wolkeStand = null; // { stand, zeit } solange die Frage offen ist
 
   const ansicht = {
     angemeldet: false, benutzername: '', gesichert: 0, status: 'ok', frage: null,
-    schritt: 'start', meldung: null, laedt: false, email: '', name: benutzernameVorschlag(spitzname),
+    schritt: 'start', meldung: null, laedt: false, name: benutzernameVorschlag(spitzname),
   };
   function zeigen(teil = {}) {
     Object.assign(ansicht, teil, {
@@ -43,7 +41,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   function merken() { kontoSpeichern(konto); }
 
   function lokalAbmelden(meldung = null) {
-    konto = null; merken(); zugang = null; wolkeStand = null; geaendert = false;
+    konto = null; merken(); wolkeStand = null; geaendert = false;
     zeigen({ schritt: 'start', status: 'ok', meldung, laedt: false, frage: null });
   }
 
@@ -138,11 +136,10 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     }
   }
 
-  // Antwort von anmelden/registrieren/emailAnmelden
+  // Antwort von anmelden/registrieren
   async function eingeloggt(r) {
     if (r?.fehler) return zeigen({ laedt: false, meldung: r.fehler });
     if (!r?.token) return zeigen({ laedt: false, meldung: 'fehler' });
-    if (zugang) { server.emailAbmelden(zugang); zugang = null; }
     konto = { token: r.token, benutzername: r.benutzername, wolkeZeit: 0, gesichert: 0, frage: true };
     merken();
     zeigen({ laedt: false, meldung: null, schritt: 'start', status: 'speichert' });
@@ -156,40 +153,8 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   }
 
   const aktionen = {
-    'weg-email': () => (REGELN.emailLogin ? zeigen({ schritt: 'email', meldung: null }) : undefined), // Hotfix 0.22.0-3
     'weg-passwort': () => zeigen({ schritt: 'passwort', meldung: null }),
-    zurueck: () => { zugang = null; zeigen({ schritt: 'start', meldung: null, laedt: false }); },
-    'code-senden': (w) => {
-      if (!REGELN.emailLogin) return;
-      const e = emailPruefen(w.email);
-      ansicht.email = e.email;
-      if (!e.ok) return zeigen({ meldung: 'email' });
-      return mitNetz(async () => {
-        const r = await server.emailCodeSenden(e.email);
-        zeigen(r.ok ? { laedt: false, schritt: 'code', meldung: 'code_gesendet' } : { laedt: false, meldung: r.fehler });
-      });
-    },
-    'code-pruefen': (w) => {
-      if (!REGELN.emailLogin) return;
-      const c = codePruefen(w.code);
-      if (!c.ok) return zeigen({ meldung: 'code' });
-      return mitNetz(async () => {
-        const r = await server.emailCodePruefen(ansicht.email, c.code);
-        if (r.fehler) return zeigen({ laedt: false, meldung: r.fehler });
-        zugang = r.zugang;
-        const a = await server.emailAnmelden(zugang);
-        if (a?.fehler === 'name_noetig') return zeigen({ laedt: false, schritt: 'emailName', meldung: null });
-        await eingeloggt(a);
-      });
-    },
-    'email-name': (w) => {
-      if (!REGELN.emailLogin) return;
-      const n = benutzernamePruefen(w.name);
-      ansicht.name = n.name;
-      if (!n.ok) return zeigen({ meldung: 'name_' + n.fehler });
-      if (!zugang) return zeigen({ schritt: 'email', meldung: 'code' });
-      return mitNetz(async () => eingeloggt(await server.emailAnmelden(zugang, n.name)));
-    },
+    zurueck: () => { zeigen({ schritt: 'start', meldung: null, laedt: false }); },
     anmelden: (w) => {
       ansicht.name = String(w.name ?? '').trim();
       if (!ansicht.name || !w.passwort) return zeigen({ meldung: 'falsch' });

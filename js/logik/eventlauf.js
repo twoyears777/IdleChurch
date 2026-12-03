@@ -15,7 +15,6 @@ import { erfolgZaehlen } from './erfolge.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { aktiveMinistries } from './plaetze.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
-import { zeitMs, eventLaeuft } from './events.js';
 
 export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
 // Stand-Version: wird sie erhöht, startet jeder ältere Event-Stand neu (Lauf, Sterne, Quests, Schlitten).
@@ -242,12 +241,6 @@ export function eventGeschenkeUebernehmen(haupt, stand) {
   stand.event.fuersSpiel = { segen: 0, karten: [] };
   return r;
 }
-
-// Ist der Event-Lauf (noch) spielbar?
-export function eventSpielbar(event, jetzt = Date.now()) {
-  return eventLaeuft(event, jetzt);
-}
-export function eventEndeMs(event) { return zeitMs(event.ende); }
 
 // ---------- Rangliste-Belohnung im normalen Spiel ----------
 // Schon abgeholt? (dauerhaft.eventBelohnungen[id] = true, zusätzlich prüft der Server je Konto)

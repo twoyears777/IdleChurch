@@ -19,7 +19,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - Lukas entscheidet: eigenes Supabase-Projekt für Idle Church („manna“ wird mit einer anderen App geteilt), E-Mail-Login/E-Mail-Provider (aus seit 0.22.0-3), Plausibilitätsprüfung für Rangliste (Prestige) und Event-Sterne (aus 0.22.1/0.24.0).
 - Push bei neuem Feedback: ntfy-Token im Supabase Vault fehlt (siehe Wünsche oben).
 - Auf dem echten iPhone/Android prüfen (bisher nur Chromium): Gestensteuerung/untere Leiste (A16), CSP, Full-Art-Karten, Pfarrer-/Eva-Tippflächen, Event-Rangliste mit Konto, Prüfungen/Gaben (0.35.0).
-- Unbenutzte Reste: `assets/welt/vogel-1.webp`/`vogel-2.webp`, `KARTE_MASSE.charakterBereich`, `weganfangFrei`, alte Spitzname-Texte in `texte.js`, Toast „Neue Karte!“ (`TEXTE.flug.neueKarte`) – bei Gelegenheit prüfen und löschen.
+- ✅ 0.36.0: Unbenutzte Reste gelöscht (Vogelbilder alt, `charakterBereich`, `weganfangFrei`, alte Spitzname-Texte, `TEXTE.flug.neueKarte`, weitere 9 Texte, 5 tote Funktionen, E-Mail-Login), Lint ohne Warnungen.
 
 ## Offen / Später
 - Chance auf seltene Karten im Prestige-Fenster anzeigen.

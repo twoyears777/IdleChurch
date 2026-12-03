@@ -14,7 +14,7 @@ function alsHomebildschirmApp() {
   return window.navigator.standalone === true;
 }
 
-// Rechnet die Lücke unter der Leiste aus (ohne Browser prüfbar, tests/neu031-bildschirm.test.mjs).
+// Rechnet die Lücke unter der Leiste aus (ohne Browser prüfbar, tests/bildschirm.test.mjs).
 export function lueckeBerechnen({ iosApp, hochformat, bildschirmHoehe, fensterHoehe, grenze }) {
   if (!iosApp || !hochformat) return 0;
   const fehlt = Math.round(bildschirmHoehe - fensterHoehe);

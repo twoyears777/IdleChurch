@@ -1059,8 +1059,7 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 
 /* ---------- Charakter-Bereich unter dem ersten Ministry (ab 0.9.0-6, König David) ----------
    Platz links vom Weg für die seltenen Charaktere (Maria, David, Daniel); ab 0.10.0-6 ohne sichtbare Markierung.
-   Über der Figur eine kleine Uhr; ist die Zeit um, eine hüpfende Segen-Blase zum Antippen.
-   Maße in design/aussehen.js → KARTE_MASSE.charakterBereich. */
+   Über der Figur eine kleine Uhr; ist die Zeit um, eine hüpfende Segen-Blase zum Antippen. */
 .charakter-bereich { position: absolute; z-index: 2; pointer-events: none; }
 .charakter-bereich .cb-platz { pointer-events: auto; }
 .cb-platz { position: absolute; bottom: 14px; height: calc(100% - 14px); }

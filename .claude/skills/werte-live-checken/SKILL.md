@@ -5,7 +5,7 @@ description: Idle Church – anonyme Nutzungsdaten (ab 0.25.0) aus Supabase gesa
 
 # Werte live checken
 
-Regeln aus CLAUDE.md gelten (kurz, Deutsch, Quelle nennen: „aus den Live-Daten“, „aus der Simulation“, „Vorschlag Claude“). Daten: Supabase-Projekt „manna“ (`atdfiktajxmhjqrhwgbb`), nur Tages-Summen ohne Geräte-/Konto-ID (Migration `werkzeuge/supabase-0.25.0-nutzungsdaten.sql`, Client `js/logik/nutzung.js`):
+Regeln aus CLAUDE.md gelten (kurz, Deutsch, Quelle nennen: „aus den Live-Daten“, „aus der Simulation“, „Vorschlag Claude“). Daten: Supabase-Projekt „manna“ (`atdfiktajxmhjqrhwgbb`), nur Tages-Summen ohne Geräte-/Konto-ID (Migration `werkzeuge/sql/supabase-0.25.0-nutzungsdaten.sql`, Client `js/logik/nutzung.js`):
 - `idlechurch_nutzung_summen` (tag, version, stufe, waehrung spenden|segen|karten, quelle, richtung 1 = Quelle / -1 = Senke, betrag, anzahl)
 - `idlechurch_nutzung_meilensteine` (art 'bau' = erster Bau je Platz mit aktiv_sek/echt_sek seit Laufbeginn; 'prestige' = segen/karten, platz = gebaute Plätze; zeit_klasse = Untergrenze aktive Minuten)
 - `idlechurch_nutzung_sitzungen` (klasse_sek = Untergrenze Sitzungsdauer, anzahl, sek_summe)

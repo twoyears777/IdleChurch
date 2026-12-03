@@ -55,6 +55,7 @@ export function profilSpeichern(profil, speicher = globalThis.localStorage) {
 
 // Leerzeichen zusammenfassen, Steuerzeichen raus. Ergebnis: { ok, name, fehler: 'kurz' | 'lang' | null }
 export function spitznamePruefen(text) {
+  // eslint-disable-next-line no-control-regex -- Steuerzeichen sollen raus
   const name = String(text ?? '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
   const laenge = [...name].length;
   if (laenge < REGELN.spitznameMin) return { ok: false, name, fehler: 'kurz' };

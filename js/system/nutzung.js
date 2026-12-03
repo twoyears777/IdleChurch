@@ -1,7 +1,7 @@
 // ARCHITEKTUR: Nutzungsdaten senden (ab 0.25.0, Auftrag Lukas). Zählen: js/logik/nutzung.js.
 // Jede Aktion in main.js (aktionen) wird gemessen. Gesendet wird ca. alle 15 min und beim Wechsel in den Hintergrund
 // (visibilitychange/pagehide); ohne Netz bleibt das Paket im Puffer (localStorage idlechurch_nutzung) und geht später raus.
-// Server: Supabase „manna“, RPC idlechurch_nutzung_melden (Migration werkzeuge/supabase-0.25.0-nutzungsdaten.sql).
+// Server: Supabase „manna“, RPC idlechurch_nutzung_melden (Migration werkzeuge/sql/supabase-0.25.0-nutzungsdaten.sql).
 // Ohne Geräte-/Konto-ID; Auswertung per Skill „Werte live checken“.
 
 import {

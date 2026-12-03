@@ -129,7 +129,7 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 | Deko Marktplatz | `deko/apfelbaum.webp` (384 × 450), `deko/fahne.webp` (307 × 540), `deko/kaefig.webp` (414 × 420) ✅ | |
 | Dorfrand + Zäune (ab 0.30.0, `design/dorfrand.js`) | `deko/zaun.webp`, `hecke.webp`, `rosenbogen.webp`, `mauer.webp`, `teich.webp`, `heuballen.webp`, `pavillon.webp`, `picknick.webp` ✅ (je 300 px breit) – Canva Export-Design Seiten 88–91 | freigestellt, unten bündig |
 | Deko Event-Welt Winterwonderland (ab 0.25.0) | `deko/tanne.webp` (120 × 160), `rentier.webp` (130 × 209), `marktbude.webp` (210 × 215), `schneezaun.webp` (160 × 98), `eislaufbahn.webp` (330 × 188) ✅ – Canva Export-Design Seiten 71–73, Plätze in `design/eventwelt.js` (px, ohne Überschneidung) | freigestellt, unten bündig |
-| Vögel (Flügel oben / unten) | `welt/vogel-1.webp`, `welt/vogel-2.webp` ✅ (liegen noch im Ordner, seit 0.33.0 ungenutzt – ersetzt durch `welt/voegel/<id>.webp`) | 192 × 128 |
+| Vögel (Flügel oben / unten) | ab 0.33.0 `welt/voegel/<id>.webp` (alte `welt/vogel-1/2.webp` in 0.36.0 gelöscht) | 192 × 128 |
 
 ## Weihnachts-Event (ab 0.24.0)
 Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK2guCg`, `MAHcfFdMc-A`, `MAHcfKm2DGk` (Export-Design Seiten 61–67), freigestellt mit `werkzeuge/ausschneiden.py`.

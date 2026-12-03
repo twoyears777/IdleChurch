@@ -9,7 +9,7 @@ import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/st
 import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
-import { kartenStand, mitKartenAufsteigen, zufallsKarten, truhenKarten, kartenGeben } from './karten.js';
+import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -27,10 +27,6 @@ export function mitarbeiterLevel(zustand, ministryId) {
   if (!ma) return 0;
   const eintrag = zustand.dauerhaft.mitarbeiter[ma.id];
   return eintrag ? eintrag.level : 0;
-}
-
-export function hatMitarbeiter(zustand, ministryId) {
-  return mitarbeiterLevel(zustand, ministryId) > 0;
 }
 
 // Faktor der besonderen Charaktere (ab 0.8.0-3, z. B. Maria) auf den Ertrag ALLER Ministries.
@@ -259,14 +255,6 @@ export function bauen(zustand, ministry) {
   l.fortschritt = 0;
   zustand.dauerhaft.karten[ministry.id].frei = true;
   // ab 0.16.0 kein Mitarbeiter mehr mit dem Bauen (Lukas): den muss man als Karte ziehen
-  return true;
-}
-
-// Mitarbeiter direkt geben (bis 0.15.x beim Bauen; ab 0.16.0 nur noch für Tests/Sonderfälle).
-export function mitarbeiterBekommen(zustand, ministryId) {
-  const ma = mitarbeiterFuer(ministryId);
-  if (!ma || zustand.dauerhaft.mitarbeiter[ma.id]) return false;
-  zustand.dauerhaft.mitarbeiter[ma.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
   return true;
 }
 

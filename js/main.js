@@ -28,7 +28,6 @@ import { VOEGEL } from './inhalte/voegel.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
-import { charakterFuer } from './inhalte/mitarbeiter/index.js';
 import { offlineMelden, hinweisZeigen, updateMelden, fehlerMelden, tabMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
@@ -310,7 +309,7 @@ const aktionen = {
     if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },
   // Timotheus (ab 0.18.0): Spenden über dem Kopf antippen → Betrag fliegt über dem ersten Ministry hoch, neuer Countdown
-  zeitSpendenEinsammeln(ma, von) {
+  zeitSpendenEinsammeln(ma) {
     const betrag = zeitSpendenAbholen(zustand, ma, Date.now(), aktive());
     const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
     if (betrag > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(betrag));

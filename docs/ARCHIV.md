@@ -63,7 +63,7 @@ Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen
 - Vorschlag Claude: Bei 390/440 px schwingt die Straße nur ±44 px (Ringe/Knöpfe begrenzen) – mehr Schwung ginge nur hinter den Knöpfen.
 
 ## Aus 0.25.0 (live 01.12.2026 15:46) offen / auf dem Gerät prüfen
-- Lichterkette an allen Event-Ministries (auch ungebaut), Geschenke im Event mit Truhen-Animation, Winterwonderland-Deko (Tanne, Rentier, Marktbude, Schneezaun, Eislaufbahn; Canva Export-Design Seiten 71–73), Event-Quests wie im Hauptspiel, Karten-Shop (3 Felder, alle 4 h), Nutzungsdaten (Schalter „Nutzungsdaten teilen“, Supabase-Migration `werkzeuge/supabase-0.25.0-nutzungsdaten.sql` schon angewendet, Skill „Werte live checken“).
+- Lichterkette an allen Event-Ministries (auch ungebaut), Geschenke im Event mit Truhen-Animation, Winterwonderland-Deko (Tanne, Rentier, Marktbude, Schneezaun, Eislaufbahn; Canva Export-Design Seiten 71–73), Event-Quests wie im Hauptspiel, Karten-Shop (3 Felder, alle 4 h), Nutzungsdaten (Schalter „Nutzungsdaten teilen“, Supabase-Migration `werkzeuge/sql/supabase-0.25.0-nutzungsdaten.sql` schon angewendet, Skill „Werte live checken“).
 - 0.25.0-2: Event-Rangliste lesbar (dunkle Schrift in den Zeilen, Bugfix Lukas).
 - Offen (Vorschlag Claude, Lukas entscheidet): Pass-XP für Karten-Shop-Kauf? Belohnungsfenster nach Kauf? Shop-Karten antippbar? Lichterkette an ausgegrauten Gebäuden zu hell? Silbertruhe pro Segen günstiger als Karten-Shop (Balancing-Chat).
 - Balancing-Chat: Zeilen 0.25.0 in `docs/BALANCING-PRUEFEN.md` (Event-Quests, Karten-Shop) – Status offen.
@@ -75,7 +75,7 @@ Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen
 ## Aus 0.24.0 (Weihnachts-Event, live 01.12.2026 14:07) offen / auf dem Gerät prüfen
 - Event endet 25.12.2026 18:00 (Rangliste 24.12. 18:00), danach verschwinden Knopf und Lauf automatisch. Für das nächste Event: neue Datei in `js/inhalte/events/` (Vorlage `weihnachten-2026.js`), Texte-Block in `TEXTE.events`, Bilder in `assets/events/<bilder>/`, Server-Zeile in `idlechurch_events`.
 - Auf dem Gerät prüfen: echte Event-Rangliste mit Konto (Sterne melden, Platz), Belohnung am 24.12. ab 18:00, Schneefall/Lichterketten auf dem iPhone, Konto-Sync des Event-Stands zwischen zwei Geräten.
-- Supabase: Migration `werkzeuge/supabase-0.24.0-event.sql` angewendet. Schummeln bei den Sternen ist nicht abgesichert (nur „steigt nur“ + 20 s Abstand) – Plausibilitätsprüfung offen.
+- Supabase: Migration `werkzeuge/sql/supabase-0.24.0-event.sql` angewendet. Schummeln bei den Sternen ist nicht abgesichert (nur „steigt nur“ + 20 s Abstand) – Plausibilitätsprüfung offen.
 - Balancing-Chat: Zeilen 0.24.0 in `docs/BALANCING-PRUEFEN.md` (Offline 50 %, Hirte, Josef, Gabriel, Weihnachts-Truhe, Staffeln, Kalender) – Status offen.
 - Abzeichen „Weihnachten 2026“ nur auf der großen Karte, nicht in der Kartenübersicht.
 

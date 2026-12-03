@@ -3,9 +3,6 @@
 
 export const REGELN = {
   fehlerHinweisAbBildern: 30, // ab 0.36.0 (B11): so viele Bilder hintereinander mit Fehler → Hinweis „Neu laden“ (Vorschlag Claude)
-  // Hotfix 0.22.0-3 (Lukas, 01.12.2026): Anmeldung per E-Mail vorerst aus. true = wieder an (dann auch die
-  // Server-Funktion idlechurch_email_anmelden wieder für authenticated freigeben).
-  emailLogin: false,
   // ab 0.35.2 (Bugfix, Vorschlag Claude): Event-Stand erst so viele Tage nach dem Event-Ende löschen (Schutz vor falsch gestellter Uhr)
   eventStandBehaltenTage: 7,
   // Rangliste und Spitzname (ab 0.12.0, Wunsch Lukas): Länge des Spitznamens und wie viele Plätze die Liste zeigt

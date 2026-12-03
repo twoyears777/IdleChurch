@@ -5,7 +5,7 @@ description: Idle Church – Feedback der Spieler (Bug/Wunsch aus dem Feedback-B
 
 # Feedback checken
 
-Regeln aus CLAUDE.md gelten (kurz, Deutsch, Quelle nennen). Daten: Supabase-Projekt „manna“ (`atdfiktajxmhjqrhwgbb`), Tabelle `idlechurch_feedback` (id, konto_id, art 'bug'|'wunsch', text, version, erstellt, erledigt). Geschrieben wird nur über die RPC `idlechurch_feedback_senden` (Migration `werkzeuge/supabase-0.23.0-feedback.sql`).
+Regeln aus CLAUDE.md gelten (kurz, Deutsch, Quelle nennen). Daten: Supabase-Projekt „manna“ (`atdfiktajxmhjqrhwgbb`), Tabelle `idlechurch_feedback` (id, konto_id, art 'bug'|'wunsch', text, version, erstellt, erledigt). Geschrieben wird nur über die RPC `idlechurch_feedback_senden` (Migration `werkzeuge/sql/supabase-0.23.0-feedback.sql`).
 
 ## Datenschutz (Regel 9)
 - Keine Benutzernamen, E-Mails oder Konto-IDs abfragen, anzeigen oder speichern. Nur Art, Text, Version, Datum.

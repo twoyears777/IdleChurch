@@ -28,17 +28,6 @@ export function passwortPruefen(text) {
   return { ok: true, fehler: null };
 }
 
-export function emailPruefen(text) {
-  const email = String(text ?? '').trim().toLowerCase();
-  return { ok: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254, email };
-}
-
-// Code aus der E-Mail: nur Ziffern (6–10, je nach Supabase-Einstellung)
-export function codePruefen(text) {
-  const code = String(text ?? '').replace(/\D/g, '');
-  return { ok: code.length >= 6 && code.length <= 10, code };
-}
-
 // Vorschlag aus dem bisherigen Spitznamen (ab 0.12.0): Leerzeichen → _, andere Zeichen weg
 export function benutzernameVorschlag(spitzname) {
   const name = String(spitzname ?? '').trim().replace(/\s+/g, '_').replace(/[^A-Za-z0-9ÄÖÜäöüß_.-]/g, '');

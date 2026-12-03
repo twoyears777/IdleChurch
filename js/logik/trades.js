@@ -117,12 +117,6 @@ export function tradeAngebot(zustand, jetzt) {
   return a && jetzt < a.bis ? a : null;
 }
 
-// Restzeit des Angebots in Sekunden
-export function tradeRestSek(zustand, jetzt) {
-  const a = tradeAngebot(zustand, jetzt);
-  return a ? Math.max(0, (a.bis - jetzt) / 1000) : 0;
-}
-
 // Einmal pro Takt aus main.js. anbieter = wer gerade in der Welt steht (['opa', 'kind'], aus der Ansicht).
 // Rückgabe: 'neu' | 'verfallen' | 'geplant' (dann speichern) oder null (nichts geändert)
 export function tradePruefen(zustand, jetzt, anbieter = [], zufall = Math.random, t = TRADES) {

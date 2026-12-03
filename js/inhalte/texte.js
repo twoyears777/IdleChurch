@@ -153,7 +153,6 @@ export const TEXTE = {
     knopf: 'Die gute Rase öffnen', // für Vorlese-Hilfen am Symbol
     abholbar: (n) => `${n} Belohnung${n === 1 ? '' : 'en'} abholen`, // für Vorlese-Hilfen an der roten Zahl
     endetIn: (tage, std) => (tage > 0 ? `Endet in ${tage} T ${std} Std` : `Endet in ${std} Std`),
-    xpName: 'Pass-XP',
     stufe: (n) => `Stufe ${n}`,
     stand: (xp, noetig) => `${xp}/${noetig} Pass-XP`,
     alles: 'Alle Stufen geschafft!',
@@ -177,7 +176,6 @@ export const TEXTE = {
     karte: (name, n) => (n === 1 ? name : `${n}× ${name}`),
     // Fenster nach dem Abholen
     belohnung: (n) => `Stufe ${n} abgeholt!`,
-    tempoGestartet: (faktor, min) => `Tempo ×${faktor} läuft ${min} Minuten!`,
     tempoLaeuft: (faktor, sek) => `Pass-Tempo ×${faktor} läuft noch ${uhrText(sek)}`,
     tempoKurz: (faktor, sek) => `×${faktor} ${uhrText(sek)}`, // unter dem Pass-Symbol
     flug: (faktor) => `Tempo ×${faktor}!`,
@@ -257,7 +255,6 @@ export const TEXTE = {
     eva: (x) => `EVA ×${x}!`, // ab 0.21.0 (Vorschlag Claude), über jedem gebauten Ministry beim Antippen von Eva
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
-    neueKarte: 'Neue Karte!', // Hinweis oben, wenn Daniel/Abraham eine neue Karte bringt (ab 0.10.0-4, Text ab 0.16.0)
   },
 
   karte: {
@@ -275,7 +272,6 @@ export const TEXTE = {
     bonusSpenden: (x) => `Spenden ×${x}`,
     bonusTempo: (x) => `Tempo ×${x}`,
     keinBonus: '–',
-    spendenProDurchlauf: 'Spenden pro Durchlauf',
     gesamtbonus: (x) => `×${x}`, // Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5)
     geschwindigkeit: 'Geschwindigkeit', // ab 0.7.0 statt „Dauer eines Durchlaufs“ (Lukas, 28.11.2026)
     proSekunde: 'Spenden pro Sekunde',
@@ -479,8 +475,6 @@ export const TEXTE = {
     mitarbeiter: 'Charakter', // ab 0.18.0 statt „Mitarbeiter“ (Wunsch Lukas)
     levelKurz: 'Lv.',
     nummer: (nr, gesamt) => `${String(nr).padStart(3, '0')}/${String(gesamt).padStart(3, '0')}`,
-    kartenBonus: 'Karten-Bonus',
-    keinKartenBonus: 'Noch kein Bonus',
   },
   seltenheit: {
     gewoehnlich: 'Gewöhnlich',
@@ -625,7 +619,6 @@ export const TEXTE = {
     streichen: 'Streichen',
     josuaRest: (name, w, s) => `${name}: noch ${w}× neu würfeln${s ? `, ${s}× streichen` : ''}`,
     // im laufenden Durchlauf (Prestige-Fenster)
-    laufTitel: 'Dieser Durchlauf',
     gabenTitel: 'Gaben, die gerade wirken',
     keineGaben: 'Noch keine – baue Ministries, dann wirken ihre Gaben.',
     knopf: 'Prüfungen und Gaben',
@@ -661,17 +654,9 @@ export const TEXTE = {
     keineKarten: 'Noch keine Karten gesammelt.',
   },
 
-  // Einstellungen (ab 0.12.0, Wunsch Lukas): nur hier wird der Spitzname eingestellt
+  // Einstellungen (ab 0.12.0, Wunsch Lukas)
   einstellungen: {
     titel: 'Einstellungen',
-    spitzname: 'Spitzname',
-    spitznameText: 'So heißt du in der Rangliste.',
-    platzhalter: 'Dein Spitzname',
-    speichern: 'Speichern',
-    gespeichert: 'Gespeichert!',
-    offline: 'Gespeichert. Die Rangliste holt es nach, sobald du online bist.',
-    kurz: (n) => `Mindestens ${n} Zeichen`,
-    lang: (n) => `Höchstens ${n} Zeichen`,
     schliessen: 'Schließen',
     nutzungsdaten: 'Nutzungsdaten teilen', // ab 0.25.0, Formulierung Lukas (Schalter, Standard an)
   },
@@ -721,23 +706,13 @@ export const TEXTE = {
   konto: {
     titel: 'Konto',
     einladung: 'Logg dich kostenlos ein um dein Spielstand zu sichern und im Highscore aufzutauchen!',
-    mitEmail: 'Mit E-Mail',
     mitPasswort: 'Mit Benutzername & Passwort',
-    emailText: 'Wir schicken dir einen Code per E-Mail. Kein Passwort nötig.',
-    email: 'E-Mail',
-    emailPlatzhalter: 'name@beispiel.de',
-    codeSenden: 'Code senden',
-    code: 'Code aus der E-Mail',
-    codePlatzhalter: '123456',
-    codeText: (email) => `Code an ${email} geschickt. Schau auch im Spam-Ordner nach.`,
     einloggen: 'Einloggen',
     registrieren: 'Neues Konto',
     benutzername: 'Benutzername',
-    benutzernameText: 'So heißt du in der Rangliste.',
     benutzernamePlatzhalter: 'Dein Benutzername',
     passwort: 'Passwort',
     passwortPlatzhalter: 'Mindestens 8 Zeichen',
-    kontoErstellen: 'Konto erstellen',
     zurueck: 'Zurück',
     laedt: 'Einen Moment …',
     angemeldetAls: (name) => `Eingeloggt als ${name}`,
@@ -766,10 +741,7 @@ export const TEXTE = {
       passwort_kurz: 'Passwort: mindestens 8 Zeichen',
       falsch: 'Benutzername oder Passwort stimmt nicht.',
       gesperrt: 'Zu viele Versuche. Versuch es später nochmal.',
-      email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
       zu_oft: 'Zu viele Versuche. Versuch es später nochmal.',
-      code: 'Der Code stimmt nicht oder ist abgelaufen.',
-      code_gesendet: '',
       offline: 'Keine Verbindung. Versuch es später nochmal.',
       sitzung: 'Du wurdest abgemeldet. Bitte logg dich neu ein.',
       fehler: 'Das hat nicht geklappt. Versuch es später nochmal.',
@@ -814,7 +786,6 @@ export const TEXTE = {
   // Shop (ab 0.8.0). Weitere Truhen: Namen hier unter truhen eintragen (id wie in js/inhalte/truhen.js).
   shop: {
     titel: 'Shop',
-    truhenTitel: 'Truhen',
     truhen: {
       holz: { name: 'Holztruhe' },
       // Eisentruhe (ab 0.8.0-3); inhalt ersetzt hier den allgemeinen Text darunter
@@ -828,7 +799,6 @@ export const TEXTE = {
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
     // Kollekten-Korb (ab 0.8.0-2)
-    korbTitel: 'Jede Stunde gratis',
     korb: {
       name: 'Kollekten-Korb',
       inhalt: (karten, min, max) => `${karten} zufällige Karten, ${min}\u2060–\u2060${max}\u00a0Segen und mit viel Glück eine seltene Karte`,
@@ -858,7 +828,7 @@ export const TEXTE = {
       kaufen: 'Kaufen',
       abbrechen: 'Abbrechen',
       zuWenig: 'Zu wenig Segen',
-      anteil: (zahl) => `${zahl} %`, // zahl ist schon formatiert, z. B. „80“, „12,3“ oder „0,05“
+      anteil: (zahl) => `${zahl}\u00a0%`, // zahl ist schon formatiert, z. B. „80“, „12,3“ oder „0,05“
     },
     // Karten-Shop (ab 0.25.0, Wunsch Lukas) – Texte Vorschlag Claude
     kartenshop: {
