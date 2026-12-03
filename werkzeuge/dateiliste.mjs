@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const ORDNER = ['js', 'design', 'assets', 'icons'];
 const EINZELN = ['index.html', 'manifest.json'];
-const NICHT = /(^|\/)(\.gitkeep|LIES-MICH\.md|\.DS_Store)$/;
+const NICHT = /(^|\/)(\.gitkeep|\.DS_Store)$|\.md$/; // Doku-Dateien (LIES-MICH.md, STIL.md) braucht die App nicht
 
 function sammeln(ordner) {
   const liste = [];

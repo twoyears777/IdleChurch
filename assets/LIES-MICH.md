@@ -47,8 +47,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Sprechblase (ab 0.16.0) | `ui/sprechblase.webp` ✅ (Canva, Menü-Stil, Zipfel oben) | 480 × 260, WebP mit Transparenz; wird auf die Textgröße gestreckt |
 | Spielwelt: Grundtextur (Wiese, ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12) | `welt/wiese.webp` ✅ (aus Canva) | 768 × 768, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird wiederholt (nie gestreckt), eine Kachel = 256 × 256 px auf dem Bildschirm (`--wiese-kachel` in `design/thema.css`) |
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; ab 0.9.0-12 Cartoon-Kachel 768 × 768, wird auf 220 × 220 px pro Kachel gezeigt |
-| Spielwelt: Wolke (ab 0.9.0-10 ausgeschaltet, `design/leben.js`) | `welt/wolke.png` | 240 × 120 |
-| Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` | 120 × 96 |
+| Spielwelt: Wolke (ab 0.9.0-10 ausgeschaltet, `design/leben.js`) | `welt/wolke.png` (Datei gibt es nicht; Wolken sind aus) | 240 × 120 |
+| Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` (Datei gibt es nicht; das Spiel zeichnet den Ersatz) | 120 × 96 |
 | Truhe im Shop (`holz`, `korb`, `eisen`) | `truhen/<id>.webp` ✅ (aus Canva) | 400 × 320, WebP mit Transparenz, unten bündig |
 | Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.webp` ✅ (aus Canva) | 192 × 192, WebP mit Transparenz |
 | Erfolg: Medaille (`holz`, `bronze`, `silber`, `gold`, `holo`) | `erfolge/medaille-<art>.webp` ✅ (aus Canva) | 192 × 192, runde Medaille, Mitte frei fürs Symbol, WebP mit Transparenz |
@@ -56,7 +56,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Deko zwischen den Ministries (ab 0.28.0, `design/deko.js` mit `anim`) | `deko/haus.webp` ✅ (Rauch), `bank.webp` ✅ (Taube pickt), `hochbeet.webp` ✅ (Gießen), `kind.webp` ✅ + `drachen.webp` ✅ (Drachen schaukelt), `fahrraeder.webp` ✅, `schaukasten.webp` ✅ | 240 × 210, 220 × 214, 250 × 263, 120 × 280, 100 × 262, 230 × 153, 130 × 165; WebP mit Transparenz (Canva, Export-Design Seiten 82–84, Stilvorlage Gebäude + Spielwelt-Figur) |
 | Deko in der Spielwelt (ab 0.9.0-10) | `deko/<name>.webp` – beliebiger Name, eingetragen in `design/deko.js` | frei; WebP/PNG mit Transparenz, ca. 3× so groß wie angezeigt |
 | Deko: Bäume (ab 0.13.0-2) | `deko/baum-1.webp` (rund) ✅, `baum-2.webp` (groß) ✅, `baum-3.webp` (schmal) ✅ – aus einem Canva-Bogen (Bild `MAHcSlJOPUU`, Export-Design Seite 19) | 249 × 330, 336 × 395, 140 × 342, freigestellt, unten bündig |
-| Deko: Blumen (ab 0.13.0-3) | `deko/blumen-1.webp` (rot) ✅, `blumen-2` (gelb) ✅, `blumen-3` (blau-lila) ✅, `blumen-4` (rosa) ✅, `blumen-5` (orange) ✅ – aus einem Canva-Bogen (Bild `MAHcSoLfARw`, Export-Design Seite 20) | ca. 97 × 109, freigestellt, unten bündig |
+| Deko: Blumen (ab 0.13.0-3) | `deko/blumen-1.webp` (rot) ✅, `blumen-2` (gelb) ✅, `blumen-3` (blau-lila) ✅, `blumen-4` (rosa) ✅ – aus einem Canva-Bogen (Bild `MAHcSoLfARw`, Export-Design Seite 20) | ca. 97 × 109, freigestellt, unten bündig |
 
 Ministry-ids: `bibel`, `orgel`, `jugendkreis`, `senioren`, `lobpreis`, `kinderkirche`, `kirchenchor`, `jugendgottesdienst`
 Mitarbeiter-ids: `hanna`, `johann`, `jonas`, `gerda`, `mia`, `lena`, `martha`, `tim`; seltene Charaktere: `maria`, `david` (König David, ab 0.9.0-6), `daniel` (Daniel, ab 0.10.0-4)
@@ -112,7 +112,7 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 
 
 ## Neu in 0.20.0 (Canva, vorläufig)
-- `ui/tempo-uhr.webp` 512 × 512 (Zifferblatt hinter dem Tempo-Knopf; fehlt sie, zeichnet CSS) · `ui/gratis.webp` optional (ca. 240 × 96; fehlt sie, CSS-Banderole)
+- `ui/tempo-uhr.webp` ist entfernt (Zifferblatt hinter dem Tempo-Knopf) · `ui/gratis.webp` optional, Datei gibt es nicht (ca. 240 × 96; fehlt sie, CSS-Banderole)
 - `truhen/bronze.webp`, `truhen/silber.webp` (neu) 400 × 320
 - `mitarbeiter/{adam,jona,gideon,ester,elia}.webp` 480 × 600 · `mitarbeiter/welt/{…}.webp` 960 × 1200
 - `karten/hintergrund-ultraSelten.webp` 720 × 576 (Lava) · `karten/charakter-ultraSelten.webp` 756 × 1285 ✅ (ab 0.26.0, Canva, Glut-Flammen)
@@ -129,7 +129,7 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 | Deko Marktplatz | `deko/apfelbaum.webp` (384 × 450), `deko/fahne.webp` (307 × 540), `deko/kaefig.webp` (414 × 420) ✅ | |
 | Dorfrand + Zäune (ab 0.30.0, `design/dorfrand.js`) | `deko/zaun.webp`, `hecke.webp`, `rosenbogen.webp`, `mauer.webp`, `teich.webp`, `heuballen.webp`, `pavillon.webp`, `picknick.webp` ✅ (je 300 px breit) – Canva Export-Design Seiten 88–91 | freigestellt, unten bündig |
 | Deko Event-Welt Winterwonderland (ab 0.25.0) | `deko/tanne.webp` (120 × 160), `rentier.webp` (130 × 209), `marktbude.webp` (210 × 215), `schneezaun.webp` (160 × 98), `eislaufbahn.webp` (330 × 188) ✅ – Canva Export-Design Seiten 71–73, Plätze in `design/eventwelt.js` (px, ohne Überschneidung) | freigestellt, unten bündig |
-| Vögel (Flügel oben / unten) | `welt/vogel-1.webp`, `welt/vogel-2.webp` ✅ | 192 × 128 |
+| Vögel (Flügel oben / unten) | `welt/vogel-1.webp`, `welt/vogel-2.webp` ✅ (liegen noch im Ordner, seit 0.33.0 ungenutzt – ersetzt durch `welt/voegel/<id>.webp`) | 192 × 128 |
 
 ## Weihnachts-Event (ab 0.24.0)
 Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK2guCg`, `MAHcfFdMc-A`, `MAHcfKm2DGk` (Export-Design Seiten 61–67), freigestellt mit `werkzeuge/ausschneiden.py`.
@@ -138,6 +138,8 @@ Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK
 - Deko: `deko/weihnachtsbaum.webp` (240 × 330, auch dauerhaft auf dem Marktplatz), `deko/krippe.webp` (450 × 400), `deko/laterne.webp` (90 × 330), `deko/schneemann.webp` (180 × 220); Plätze in `design/eventwelt.js`
 - Charaktere: `mitarbeiter/{josef,hirte,gabriel}.webp` (480 × 600), `mitarbeiter/welt/{josef,hirte,gabriel}.webp` (960 × 1200)
 - Truhe: `truhen/weihnachten.webp` (400 × 320)
+- Lichterketten: `events/weihnachten/lichter/<ministry>-a.webp` und `-b.webp` (je Event-Ministry zwei Bilder, abwechselnd leuchtend; per `werkzeuge/lichterketten.py`, Größe wie `gebaeude.webp`)
+- Event-UI: `ui/event-banner.webp`, `ui/platz-gold|silber|bronze|medaille.webp` (Rangliste), `ui/schneehaube.webp` (Schnee auf den Gebäuden)
 
 ## Neu in 0.32.0 (Canva, Export-Design Seiten 92–102)
 - Charaktere Mose, Paulus, Salomo, Ruth, Josua: `mitarbeiter/<id>.webp` (480 × 600, Aquarell) und `mitarbeiter/welt/<id>.webp` (960 × 1200, Cartoon).
