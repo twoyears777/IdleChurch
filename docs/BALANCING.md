@@ -28,6 +28,15 @@ Alle Spielwerte stehen in `js/inhalte/` (feste Regel: Logik rechnet nur damit, e
 - Takt: aktiv nie länger als ca. 2–3 min ohne sinnvollen Kauf (Vorschlag Claude).
 - Nach Release: echte Prestige-Zeiten (Supabase `idlechurch_prestige_zeiten`) mit der Sim vergleichen, Spielertypen der Sim anpassen (Plan F, Go Lukas).
 
+## Referenz: Event-Balancing (Urteil Lukas, 03.12.2026)
+Lukas am 3. Event-Tag: „Das Event finde ich bisher sehr gut gebalanced.“ → Diese Werte nicht ohne Grund ändern und als Vorlage für künftige Events nehmen (gleiche Verhältnisse, Annahme Claude). Stand `js/inhalte/events/weihnachten-2026.js` wie in Commit 3d10f58 (0.25.0), 24 Tage Laufzeit:
+- Plätze 1–7 (Kosten/Ertrag/Dauer) wie `plaetze.js`, AUTO fester Preis, **ohne** Kartenstärke-Kostenfaktor.
+- Bauen fest: 0 / 8,3 Mio / 48 Mio / 270 Mio / 1,1 Mrd / 16 Mrd / 140 Mrd Sterne (Ministries kommen über die 24 Tage nach und nach; Event-Sim: viel Platz 7 an Tag 19).
+- Schlitten alle 30 min = 20 min Ertrag (mind. 100); Quest-Truhe 15 min Ertrag (mind. 50); Quests: 50 Stufen, 30 min Sterne, 2 Schlitten, 1 Türchen.
+- Kalender: Sterne 30–120 min Ertrag, Segen 3–10 (Tür 24: 50 + Gabriel), Nachholen 30 min Ertrag (mind. 200).
+- Weihnachts-Truhe 50 Segen, 15 Karten, 40 % Event-Charakter (Hirte 60 / Josef 30 / Gabriel 10).
+- Gilt nur für den bisherigen Verlauf (Tag 1–3); Rangliste und Belohnungen am Ende sind noch nicht erlebt.
+
 ## Live-Daten
 Skill „Werte live checken“ (Supabase `idlechurch_nutzung_*`): echte Quellen/Senken je Währung, Bau-Zeiten, Sitzungen. Stand 02.12.2026 (2 Tage, 3–5 Spieler): Prestige ab dem 2. Durchlauf deutlich schneller als das Ziel (Platz 7 nach ca. 4 h), Segen-Quelle/Senke 1,05.
 
