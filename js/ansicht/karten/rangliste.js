@@ -1,0 +1,77 @@
+// ANSICHT: Rangliste und Profil-Karte anderer Spieler.
+// Keine eigenen Texte, Farben oder Spielwerte.
+import { TEXTE } from '../../inhalte/texte.js';
+import { SYMBOLE } from '../../../design/aussehen.js';
+import { zahl, esc } from '../format.js';
+import { profilZustand } from '../../logik/spielerprofil.js';
+import { zurueckKnopf } from './hilfen.js';
+import { fenster, kartenAktualisieren } from './fenster.js';
+import { kleineKarteHtml } from './minikarten.js';
+
+// Rangliste (ab 0.12.0, Wunsch Lukas): nur Name und Prestige.
+// daten = { status: 'laedt' | 'fehler' | 'fertig', liste: [{ platz, spitzname, prestige, ich }], hatName }
+// Die Liste kommt später aus dem Netz; main.js ändert daten und ruft kartenAktualisieren.
+export function ranglisteOeffnen(ebene, zustand, aktionen, daten) {
+  fenster(ebene, 'rangliste', daten, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+export function ranglisteHtml(daten) {
+  const T = TEXTE.rangliste;
+  let inhalt;
+  if (daten.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(T.laedt)}</p>`;
+  else if (daten.status === 'fehler') inhalt = `<p class="rangliste-hinweis">${esc(T.fehler)}</p>`;
+  else if (!daten.liste.length) inhalt = `<p class="rangliste-hinweis">${esc(T.leer)}</p>`;
+  else {
+    let vorher = 0;
+    inhalt = `<div class="rangliste-kopf"><span>${esc(T.name)}</span><span>${esc(T.prestige)}</span></div>
+      <ol class="rangliste-liste">${daten.liste.map((e, i) => {
+        const luecke = i > 0 && e.ich && e.platz > vorher + 1 ? ' luecke' : ''; // eigener Platz weiter unten
+        vorher = e.platz;
+        return `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}${luecke}" data-profil="${esc(e.spitzname)}">
+          <span class="rang-platz">${esc(T.platz(e.platz))}</span>
+          <div class="z-text"><b>${esc(e.ich ? T.du(e.spitzname) : e.spitzname)}</b></div>
+          <span class="sz-wert">${SYMBOLE.prestige} ${zahl(e.prestige)}</span><span class="rang-weiter" aria-hidden="true">${SYMBOLE.weiter}</span></li>`;
+      }).join('')}</ol>`;
+  }
+  const ohneName = daten.hatName ? '' : `<div class="zeile rang-ohne-name"><div class="z-text"><b>${esc(T.ohneName)}</b></div></div>
+    <button class="segen-knopf breit-knopf" data-zu-einstellungen>${esc(T.zuEinstellungen)}</button>`;
+  return `
+    ${zurueckKnopf()}
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.rangliste} ${esc(T.titel)}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    ${ohneName}
+    ${inhalt}`;
+}
+
+// Profil-Karte (ab 0.34.0, Wunsch Lukas): Spieler in der Rangliste antippen (auch sich selbst). Kompakt:
+// Platz, drei Statistiken, die besten Karten klein und nicht antippbar. Aufbereitung in js/logik/spielerprofil.js.
+// daten = { name, ich, status: 'laedt' | 'fehler' | 'fertig', profil } – main.js ändert daten und ruft kartenAktualisieren.
+export function profilOeffnen(ebene, zustand, aktionen, daten) {
+  fenster(ebene, 'profil', daten, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
+export function profilHtml(daten) {
+  const T = TEXTE.profil;
+  const p = daten.profil;
+  let inhalt;
+  if (daten.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(T.laedt)}</p>`;
+  else if (daten.status === 'fehler' || !p) inhalt = `<p class="rangliste-hinweis">${esc(T.fehler)}</p>`;
+  else {
+    const fremd = profilZustand(p); // nur die gezeigten Karten des anderen Spielers, nie der eigene Stand
+    const wert = (symbol, n, name) => `<div class="profil-wert"><span class="pw-symbol">${symbol}</span><b>${zahl(n)}</b><small>${esc(name)}</small></div>`;
+    const karten = p.beste.length
+      ? `<div class="profil-karten" data-anzahl="${p.beste.length}">${p.beste.map((k) => `<div class="profil-karte">${kleineKarteHtml(fremd, k.art, k.id)}<b class="pk-level">${esc(TEXTE.sammlung.level(k.level))}</b></div>`).join('')}</div>`
+      : `<p class="rangliste-hinweis">${esc(T.keineKarten)}</p>`;
+    inhalt = `<p class="profil-platz">${esc(daten.ich ? T.platzDu(p.platz) : T.platz(p.platz))}</p>
+      <div class="profil-werte">${wert(SYMBOLE.prestige, p.prestige, T.prestige)}${wert(SYMBOLE.ministries, p.stufen, T.stufen)}${wert(SYMBOLE.charaktere, p.charaktere, T.charaktere)}</div>
+      <h3 class="profil-titel">${esc(T.besteKarten)}</h3>
+      ${karten}`;
+  }
+  return `
+    ${zurueckKnopf()}
+    <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.rangliste} ${esc(p?.name || daten.name)}</h2>
+      <button class="schliessen" aria-label="${esc(TEXTE.rangliste.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    ${inhalt}`;
+}

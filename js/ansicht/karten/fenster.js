@@ -1,0 +1,179 @@
+// ANSICHT: Fenster-Rahmen von unten (öffnen, schließen, Zurück-Verlauf, Klicks) und Neuzeichnen des offenen Fensters.
+// Keine eigenen Texte, Farben oder Spielwerte.
+import { MINISTRIES } from '../../inhalte/ministries/index.js';
+import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
+import { htmlAbgleichen } from '../abgleich.js';
+import { sortierungWaehlen, kategorieUmschalten, filterUmschalten } from '../../logik/sammlung.js';
+import { erfolgDetailHtml, erfolgeHtml } from './erfolge.js';
+import { profilHtml, ranglisteHtml } from './rangliste.js';
+import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
+import { auswahlHtml, auswahlKlick, prestigeHtml } from './prestige.js';
+import { spendenHtml } from './spenden.js';
+import { sammlungAnsichtAendern, sammlungHtml } from './sammlung.js';
+import { charakterHtml, ministryHtml } from './kartendetail.js';
+import { shopHtml, truheFrageAktualisieren, truheFrageOeffnen, truheFrageSchliessen } from './shop.js';
+import { passHtml } from './pass.js';
+import { belohnungHtml, karteGrossZeigen } from './belohnung.js';
+import { Z } from './zustand.js';
+
+function weiterOeffnen(aktion, ...werte) {
+  Z.verlaufFuerNaechstes = [...Z.offen.verlauf, { art: Z.offen.art, daten: Z.offen.daten }];
+  aktion(...werte);
+}
+
+function zurueckGehen(aktionen) {
+  const verlauf = [...Z.offen.verlauf];
+  const ziel = verlauf.pop();
+  if (!ziel) return;
+  Z.verlaufFuerNaechstes = verlauf;
+  if (ziel.art === 'sammlung') aktionen.sammlungOeffnen(ziel.daten); // ab 0.21.0: daten = 'ministry' | 'charakter' | null
+  else if (ziel.art === 'spenden') aktionen.spendenOeffnen();
+  else if (ziel.art === 'ministry') aktionen.ministryOeffnen(ziel.daten);
+  else if (ziel.art === 'charakter') aktionen.charakterOeffnen(ziel.daten);
+  else if (ziel.art === 'erfolge') aktionen.erfolgeOeffnen();
+  else if (ziel.art === 'rangliste') aktionen.ranglisteOeffnen();
+}
+
+// Art des offenen Fensters (ab 0.23.0, z. B. damit „Danke!“ nur das Feedback-Fenster schließt)
+export function offeneArt() { return Z.offen?.art || null; }
+
+export function schliessen() {
+  entfernen();
+  verlaufZurueck();
+}
+
+function entfernen() {
+  truheFrageSchliessen(); // ab 0.32.0
+  if (!Z.offen) return;
+  Z.offen.hg.remove();
+  Z.offen.blatt.remove();
+  Z.offen = null;
+}
+
+// Ab 0.36.0 (Aufräum-Analyse B7, Android): Ein offenes Fenster steht als Eintrag im Browser-Verlauf. Die Zurück-Geste
+// schließt dann das Fenster statt die App. Wechsel zwischen Fenstern legen keinen neuen Eintrag an.
+let verlaufAktiv = false;
+
+let popIgnorieren = false;
+
+function verlaufMerken() {
+  if (verlaufAktiv) return;
+  try { history.pushState({ idlechurchFenster: true }, ''); verlaufAktiv = true; } catch { /* z. B. in Tests */ }
+}
+
+function verlaufZurueck() {
+  if (!verlaufAktiv) return;
+  setTimeout(() => { // erst danach: wird gleich ein neues Fenster geöffnet, bleibt der Eintrag
+    if (Z.offen || !verlaufAktiv) return;
+    verlaufAktiv = false;
+    popIgnorieren = true;
+    try { history.back(); } catch { popIgnorieren = false; }
+  }, 0);
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    if (popIgnorieren) { popIgnorieren = false; return; }
+    if (!verlaufAktiv) return;
+    verlaufAktiv = false;
+    entfernen();
+  });
+}
+
+export function fenster(ebene, art, daten, farbe, aktionen) {
+  const verlauf = Z.verlaufFuerNaechstes;
+  Z.verlaufFuerNaechstes = [];
+  entfernen();
+  verlaufMerken();
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund';
+  if (art !== 'auswahl') hg.addEventListener('click', schliessen); // ab 0.35.0: „Neuer Durchlauf“ schließt nur über „Los geht's!“
+  const blatt = document.createElement('div');
+  blatt.className = 'blatt';
+  blatt.dataset.art = art; // ab 0.11.0-5: Fenster können eigenes Aussehen haben (z. B. Shop)
+  blatt.style.setProperty('--farbe', farbe);
+  blatt.addEventListener('click', (e) => {
+    if (e.target.closest('.schliessen')) return schliessen();
+    if (e.target.closest('[data-zurueck]')) return zurueckGehen(aktionen);
+    const hoch = e.target.closest('[data-aufsteigen]');
+    if (hoch && !hoch.disabled) {
+      if (art === 'ministry') aktionen.karteAufsteigen(daten);
+      else if (art === 'charakter') aktionen.mitarbeiterAufsteigen(daten);
+    }
+    const er = e.target.closest('[data-erfolg-einsammeln]');
+    if (er && !er.disabled) return aktionen.erfolgEinsammeln(er.dataset.erfolgEinsammeln);
+    const ed = e.target.closest('[data-erfolg-details]');
+    if (ed) return weiterOeffnen(aktionen.erfolgOeffnen, ed.dataset.erfolgDetails);
+    if (art === 'auswahl' && auswahlKlick(e, aktionen)) return; // ab 0.35.0: Seite „Neuer Durchlauf“
+    const pr = e.target.closest('[data-prestige]');
+    if (pr && !pr.disabled) return aktionen.prestige();
+    const tr = e.target.closest('[data-truhe]');
+    if (tr && !tr.disabled) return truheFrageOeffnen(tr.dataset.truhe, aktionen); // ab 0.32.0: erst bestätigen (Wunsch Lukas)
+    const rr = e.target.closest('[data-kartenshop-reroll]'); // Karten-Shop (ab 0.33.0): alle 3 Felder für Segen neu würfeln
+    if (rr && !rr.disabled) return aktionen.kartenshopRerollen();
+    const ks = e.target.closest('[data-kartenshop]'); // Karten-Shop (ab 0.25.0): eine Karte kaufen
+    if (ks && !ks.disabled) return aktionen.kartenshopKaufen(Number(ks.dataset.kartenshop));
+    const kb = e.target.closest('[data-korb]');
+    if (kb && !kb.disabled) return aktionen.korbAbholen();
+    if (e.target.closest('[data-belohnung-ok]')) return schliessen();
+    const fs = e.target.closest('[data-feedback-senden]'); // Feedback (ab 0.23.0)
+    if (fs && !fs.disabled) return aktionen.feedbackSenden(kontoWerte(fs));
+    const ps = e.target.closest('[data-pass-stufe]'); // Pass (ab 0.23.0): erreichte Stufe abholen
+    if (ps && !ps.disabled) return aktionen.passAbholen(Number(ps.dataset.passStufe), ps);
+    if (e.target.closest('[data-pass-balken]')) { Z.passBlaseOffen = !Z.passBlaseOffen; return Z.letzterZustand && kartenAktualisieren(Z.letzterZustand); }
+    if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
+    const pf = e.target.closest('[data-profil]'); // Profil-Karte (ab 0.34.0): Spieler in der Rangliste antippen
+    if (pf) return weiterOeffnen(aktionen.profilOeffnen, pf.dataset.profil, pf.classList.contains('ich'));
+    const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
+    if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
+    if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
+    if (e.target.closest('[data-neuigkeiten]')) { Z.neuigkeitenOffen = !Z.neuigkeitenOffen; return Z.letzterZustand && kartenAktualisieren(Z.letzterZustand); }
+    const so = e.target.closest('[data-sortieren]');
+    if (so) return sammlungAnsichtAendern(sortierungWaehlen(Z.sammlungAnsicht, so.dataset.sortieren));
+    const fi = e.target.closest('[data-filter]');
+    if (fi) return sammlungAnsichtAendern(filterUmschalten(Z.sammlungAnsicht, fi.dataset.filter));
+    const kl = e.target.closest('[data-klappen]');
+    if (kl) return sammlungAnsichtAendern(kategorieUmschalten(Z.sammlungAnsicht, kl.dataset.klappen));
+    const mk = e.target.closest('[data-karte-ministry]');
+    if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
+    const gk = e.target.closest('[data-gross-art]'); // Belohnungs-Fenster (ab 0.23.0): Karte antippen = groß in die Mitte
+    if (gk) return karteGrossZeigen(Z.letzterZustand, gk.dataset.grossArt, gk.dataset.grossId);
+    const ck = e.target.closest('[data-karte-charakter]');
+    if (ck) weiterOeffnen(aktionen.charakterOeffnen, charakterFuer(ck.dataset.karteCharakter));
+  });
+  // Konto (ab 0.21.0): Eingabetaste im Formular = Hauptaktion (data-konto). Ersetzt das Spitzname-Feld von 0.12.0.
+  blatt.addEventListener('submit', (e) => {
+    const form = e.target.closest('[data-konto]');
+    if (!form) return;
+    e.preventDefault();
+    document.activeElement?.blur?.(); // Tastatur zu
+    aktionen.kontoAktion(form.dataset.konto, kontoWerte(form));
+  });
+  ebene.append(hg, blatt);
+  Z.offen = { art, daten, verlauf, hg, blatt, html: '' };
+}
+
+export function kartenAktualisieren(zustand) {
+  Z.letzterZustand = zustand;
+  truheFrageAktualisieren(zustand); // ab 0.32.0
+  if (!Z.offen) return;
+  const html = Z.offen.art === 'ministry' ? ministryHtml(Z.offen.daten, zustand)
+    : Z.offen.art === 'charakter' ? charakterHtml(Z.offen.daten, zustand)
+      : Z.offen.art === 'spenden' ? spendenHtml(zustand)
+        : Z.offen.art === 'prestige' ? prestigeHtml(zustand)
+          : Z.offen.art === 'erfolge' ? erfolgeHtml(zustand)
+          : Z.offen.art === 'erfolg' ? erfolgDetailHtml(Z.offen.daten, zustand)
+          : Z.offen.art === 'shop' ? shopHtml(zustand)
+          : Z.offen.art === 'belohnung' ? belohnungHtml(Z.offen.daten, zustand)
+          : Z.offen.art === 'pass' ? passHtml(zustand)
+          : Z.offen.art === 'feedback' ? feedbackHtml(Z.offen.daten)
+          : Z.offen.art === 'rangliste' ? ranglisteHtml(Z.offen.daten)
+          : Z.offen.art === 'profil' ? profilHtml(Z.offen.daten)
+          : Z.offen.art === 'einstellungen' ? einstellungenHtml(Z.offen.daten)
+          : Z.offen.art === 'auswahl' ? auswahlHtml(zustand)
+          : sammlungHtml(zustand);
+  if (html !== Z.offen.html) {
+    Z.offen.html = html;
+    // nur Unterschiede übernehmen, damit Bilder nicht ständig neu geladen werden (ab 0.7.0)
+    htmlAbgleichen(Z.offen.blatt, html);
+  }
+}
