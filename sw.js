@@ -22,6 +22,7 @@
 const PRAEFIX = 'idlechurch-';
 const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
 const FEHLT = 'x-idlechurch-fehlt';   // Kennzeichen für gemerkte fehlende Dateien
+const NAVIGATE_WARTEN_MS = 10000;      // ab 0.35.2: Update-Suche beim Öffnen erst nach 10 s (Seite lädt zuerst fertig)
 
 const pfad = (datei) => new URL(datei, self.registration.scope).href;
 
@@ -52,7 +53,9 @@ async function versionLaden(version) {
   const dateien = ['./', ...liste.dateien];
   await Promise.all(dateien.map(async (datei) => {
     const url = pfad(datei);
-    if (await speicher.match(url)) return; // ab 0.35.2: schon bei einem früheren (abgebrochenen) Versuch geladen
+    // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch geladen wurden, nicht noch mal laden.
+    // Code immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
+    if (fehlenErlaubt(datei) && await speicher.match(url)) return;
     const antwort = await fetch(url, { cache: 'reload' });
     if (antwort.status === 404 && fehlenErlaubt(datei)) {
       await speicher.put(url, new Response('', { headers: { [FEHLT]: '1' } }));
@@ -124,8 +127,11 @@ self.addEventListener('fetch', (e) => {
   // version.json und dateien.json immer frisch aus dem Netz
   if (/\/(version|dateien)\.json$/.test(url.pathname)) return;
   e.respondWith(antworten(anfrage, url));
-  // ab 0.35.2: beim Öffnen der App selbst nach einem Update suchen (auch wenn die Seite danach abstürzt)
-  if (anfrage.mode === 'navigate') e.waitUntil(aktualisieren().catch(() => {}));
+  // ab 0.35.2: beim Öffnen der App selbst nach einem Update suchen (auch wenn die Seite danach abstürzt).
+  // Erst nach NAVIGATE_WARTEN_MS, damit die Seite ihre Dateien sicher noch aus der alten Version bekommt.
+  if (anfrage.mode === 'navigate') {
+    e.waitUntil(new Promise((r) => setTimeout(r, NAVIGATE_WARTEN_MS)).then(aktualisieren).catch(() => {}));
+  }
 });
 
 async function antworten(anfrage, url) {

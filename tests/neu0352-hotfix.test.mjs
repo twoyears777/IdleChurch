@@ -46,3 +46,20 @@ test('0.35.2: Event-Belohnung bis 31.12., nicht vor der Auswertung, ohne belohnu
 test('0.35.2: Event-Stand bleibt mindestens so lange wie die Belohnung abholbar ist', () => {
   assert.ok(zeitMs(E.ende) + T * 86400000 >= zeitMs(E.belohnungBis));
 });
+
+// ---------- Review 0.35.2: Ranglisten-Belohnung nicht doppelt gutschreiben ----------
+import { belohnungVersuchMerken, belohnungAntwort, belohnungNurMarkieren, belohnungAbgeholt as abgeholtR } from '../js/logik/eventlauf.js';
+
+test('0.35.2 Review: „schon abgeholt“ ohne Versuch auf diesem Gerät → nur markieren, keine Gutschrift', () => {
+  const haupt = { dauerhaft: {} };
+  const ev = { id: 'test-ev' };
+  assert.equal(belohnungAntwort(haupt, ev, { ok: true }), 'geben');
+  assert.equal(belohnungAntwort(haupt, ev, { ok: false, fehler: 'abgeholt' }), 'markieren');
+  assert.equal(belohnungAntwort(haupt, ev, { ok: false, fehler: 'netz' }), 'fehler');
+  assert.equal(belohnungAntwort(haupt, ev, null), 'fehler');
+  belohnungVersuchMerken(haupt, ev);
+  assert.equal(belohnungAntwort(haupt, ev, { ok: false, fehler: 'abgeholt' }), 'geben', 'Antwort ging verloren → nachholen');
+  assert.equal(belohnungAntwort(haupt, { id: 'anderes' }, { ok: false, fehler: 'abgeholt' }), 'markieren');
+  belohnungNurMarkieren(haupt, ev);
+  assert.equal(abgeholtR(haupt, ev), true);
+});

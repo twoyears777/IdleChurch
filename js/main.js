@@ -51,7 +51,7 @@ import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
 import { aktuellesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar } from './logik/events.js';
-import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben } from './logik/eventlauf.js';
+import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen } from './system/rangliste.js';
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
 
@@ -215,9 +215,12 @@ const aktionen = {
     const d = eventBelohnungDaten;
     if (!d || d.status === 'laedt') return;
     d.status = 'laedt';
+    belohnungVersuchMerken(zustand, d.event); sichern(); // ab 0.35.2: vor dem Abholen merken (siehe eventlauf.js)
     eventBelohnungAbholen(wolke.token(), d.event.id)
       .then((r) => {
-        if (!r?.ok && r?.fehler !== 'abgeholt') { d.status = 'fehler'; return; }
+        const art = belohnungAntwort(zustand, d.event, r);
+        if (art === 'fehler') { d.status = 'fehler'; return; }
+        if (art === 'markieren') { belohnungNurMarkieren(zustand, d.event); eventSchliessen(); eventBelohnungDaten = null; anzeigen(); sichern(); return; }
         const g = belohnungGeben(zustand, d.event, d.staffel, Math.random, d.platz); // Platz zählt für den Erfolg „Events in den Top 10“ (ab 0.33.0)
         eventSchliessen(); eventBelohnungDaten = null;
         if (g) {

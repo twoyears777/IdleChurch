@@ -43,7 +43,9 @@ function swStarten(server, caches = cacheSpeicher()) {
     skipWaiting() {},
     clients: { claim: async () => {} },
   };
-  const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error });
+  const wartezeiten = []; // setTimeout im SW: Wartezeit merken, im Test sofort ausführen
+  const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error,
+    setTimeout: (fn, ms) => { wartezeiten.push(ms); return setTimeout(fn, 0); } });
   vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), kontext);
   const aktualisieren = () => new Promise((fertig) => {
     handler.message({ data: { art: 'aktualisieren' }, ports: [{ postMessage: (m) => fertig(JSON.parse(JSON.stringify(m))) }], waitUntil() {} });
@@ -60,7 +62,7 @@ function swStarten(server, caches = cacheSpeicher()) {
     return warten;
   };
   const version = async () => { const e = await (await caches.open('idlechurch-meta')).match('aktuell'); return e ? e.text() : null; };
-  return { caches, zaehler, aktualisieren, navigieren, version };
+  return { caches, zaehler, aktualisieren, navigieren, version, wartezeiten };
 }
 
 const dateien = (liste) => JSON.stringify({ dateien: liste });
@@ -90,8 +92,8 @@ test('0.35.2 B2: fehlender Code → alte Version bleibt; beim nächsten Versuch 
   server['js/b.js'] = 'b'; // Datei ist jetzt da
   assert.deepEqual(await sw.aktualisieren(), { neu: true });
   assert.equal(await sw.version(), '2');
-  assert.equal(sw.zaehler['js/a.js'], 1, 'schon geladene Datei nicht noch einmal geladen');
-  assert.equal(sw.zaehler['assets/x.webp'], 1);
+  assert.equal(sw.zaehler['js/a.js'], 2, 'Code wird beim Wiederholen neu geladen (keine veraltete Datei)');
+  assert.equal(sw.zaehler['assets/x.webp'], 1, 'schon geladenes Bild nicht noch einmal geladen');
   assert.equal(sw.zaehler['js/b.js'], 2);
   assert.ok(!caches.speicher.has('idlechurch-1'), 'alter Speicher danach gelöscht');
 });
@@ -118,6 +120,7 @@ test('0.35.2 B1: beim Öffnen der App (navigate) sucht der Service Worker selbst
   const warten = await sw.navigieren();
   assert.ok(warten, 'waitUntil mit der Update-Suche');
   await warten;
+  assert.deepEqual(sw.wartezeiten, [10000], 'Update-Suche erst nach 10 s');
   assert.equal(await sw.version(), '5');
 });
 
@@ -232,6 +235,10 @@ test('0.35.2: ohne Service Worker wird wie bisher version.json verglichen', asyn
 test('0.35.2 B1: start.js fängt einen Absturz von main.js/event.js ab', () => {
   const start = readFileSync(new URL('../js/start.js', import.meta.url), 'utf8');
   assert.match(start, /import \{ notfallUpdate \} from '\.\/system\/update\.js'/);
-  assert.match(start, /spiel\.catch\(/);
-  assert.match(start, /notfallUpdate\(\)/);
+  // nur update.js fest importiert – alles andere (auch logik/events.js) wird abgefangen nachgeladen
+  assert.equal((start.match(/^import /gm) || []).length, 1, 'genau ein fester Import');
+  assert.match(start, /async function starten\(\)[\s\S]*await import\('\.\/logik\/events\.js'\)/);
+  assert.match(start, /await import\('\.\/main\.js'\)/);
+  assert.match(start, /await import\('\.\/event\.js'\)/);
+  assert.match(start, /starten\(\)\.catch\([\s\S]*notfallUpdate\(\)/);
 });

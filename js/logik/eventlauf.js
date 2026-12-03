@@ -252,6 +252,24 @@ export function eventEndeMs(event) { return zeitMs(event.ende); }
 export function belohnungAbgeholt(haupt, event) {
   return haupt.dauerhaft.eventBelohnungen?.[event.id] === true;
 }
+// ab 0.35.2 (Review): Vor dem Abholen merken, dass dieses Gerät es versucht. Meldet der Server danach „schon abgeholt“,
+// wird nur gutgeschrieben, wenn es einen solchen Versuch gab (Antwort ging verloren). Sonst wurde die Belohnung auf einem
+// anderen Gerät/Spielstand abgeholt und wird hier nur als abgeholt markiert (vorher: doppelt gutgeschrieben).
+export function belohnungVersuchMerken(haupt, event) {
+  haupt.dauerhaft.eventBelohnungVersuch = { ...(haupt.dauerhaft.eventBelohnungVersuch || {}), [event.id]: true };
+}
+export function belohnungVersucht(haupt, event) {
+  return haupt.dauerhaft.eventBelohnungVersuch?.[event.id] === true;
+}
+export function belohnungNurMarkieren(haupt, event) {
+  haupt.dauerhaft.eventBelohnungen = { ...(haupt.dauerhaft.eventBelohnungen || {}), [event.id]: true };
+}
+// Antwort des Servers auswerten: 'geben' (gutschreiben), 'markieren' (nur als abgeholt merken) oder 'fehler'
+export function belohnungAntwort(haupt, event, antwort) {
+  if (antwort?.ok) return 'geben';
+  if (antwort?.fehler === 'abgeholt') return belohnungVersucht(haupt, event) ? 'geben' : 'markieren';
+  return 'fehler';
+}
 // Staffel gutschreiben: Segen, ultra seltene Karten (zufällig), je Karten für jeden Event-Charakter. Rückgabe { segen, karten }
 // platz (ab 0.33.0): Ranglisten-Platz; bis ERFOLGE.eventTopPlatz zählt das Event für den Erfolg „Events in den Top 10“
 // (einmal je Event, weil die Belohnung nur einmal abgeholt werden kann)
