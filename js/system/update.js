@@ -28,6 +28,27 @@ let geladeneVersion = null;
 let eingerichtet = false;
 let pruefungLaeuft = false;
 let neueVersionBereit = false; // geladen, aber die App war gerade weg: beim nächsten Zurückholen neu laden
+// ab 0.36.0 (Aufräum-Analyse B6): Neuladen nur, wenn darfNeuladen() ja sagt (main.js: kein Fenster offen). Sonst wird
+// alle FREIGABE_PRUEFEN_MS nachgesehen. Vorher gingen Login-Code, Feedback-Text oder die Prestige-Animation verloren.
+let darfNeuladen = () => true;
+const FREIGABE_PRUEFEN_MS = 2000;
+let freigabeTimer = null;
+function neuladen(vorNeuladen) {
+  if (document.hidden) return false;
+  if (!darfNeuladen()) {
+    if (!freigabeTimer) {
+      freigabeTimer = setInterval(() => {
+        if (document.hidden || !darfNeuladen()) return;
+        clearInterval(freigabeTimer); freigabeTimer = null;
+        vorNeuladen(); location.reload();
+      }, FREIGABE_PRUEFEN_MS);
+    }
+    return false;
+  }
+  vorNeuladen();
+  location.reload();
+  return true;
+}
 
 // ab 0.22.0 (Wunsch Lukas: „Aktuelle Version“ oben bei den Neuigkeiten): die zuletzt gelesene Version aus version.json,
 // ohne Hotfix-Zähler („0.22.0-1“ → „0.22.0“). null, solange sie noch nicht gelesen wurde (offline).
@@ -104,8 +125,7 @@ async function pruefen(vorNeuladen) {
     }
     if (neu) neueVersionBereit = true;
     if (neueVersionBereit && !document.hidden) {
-      vorNeuladen();
-      location.reload();
+      neuladen(vorNeuladen);
       return;
     }
     if (!neueVersionBereit) await gesehenPruefen();
@@ -126,9 +146,10 @@ async function gesehenPruefen() {
   if ((alt || hatteSpielstand) && meldeNeu) meldeNeu(v);
 }
 
-export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null) {
+export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, freigabe = null) {
   if (eingerichtet) return; // ab 0.35.2: nur einmal (Notfall und normaler Start können sich treffen)
   eingerichtet = true;
+  if (typeof freigabe === 'function') darfNeuladen = () => { try { return freigabe() !== false; } catch { return true; } };
   meldeNeu = beiNeuerVersion;
   versionHolen(); // ab 0.22.0: Version für die Anzeige in den Neuigkeiten merken
   try {

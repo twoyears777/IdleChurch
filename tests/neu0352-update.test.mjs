@@ -129,7 +129,7 @@ let nr = 0;
 async function updateLaden({ swAntwort = { neu: false }, metaStart = 'A', netzVersion = 'A', gesehen = null, controller = true } = {}) {
   const caches = cacheSpeicher();
   if (metaStart) await (await caches.open('idlechurch-meta')).put('aktuell', new Response(metaStart));
-  const welt = { reload: 0, registriert: 0, sichtbar: [], gemeldet: [], swFragen: 0 };
+  const welt = { reload: 0, registriert: 0, sichtbar: [], gemeldet: [], swFragen: 0, intervalle: [] };
   const lokal = new Map([['idlechurch_dauerhaft', '{}']]);
   if (gesehen) lokal.set('idlechurch_version_gesehen', gesehen);
   const controllerObj = controller ? {
@@ -143,7 +143,8 @@ async function updateLaden({ swAntwort = { neu: false }, metaStart = 'A', netzVe
     location: { reload: () => { welt.reload++; } },
     fetch: async () => new Response(JSON.stringify({ version: netzVersion }), { status: 200 }),
     window: { isSecureContext: true },
-    setInterval: () => 0,
+    setInterval: (fn, ms) => { welt.intervalle.push({ fn, ms, aktiv: true }); return welt.intervalle.length; },
+    clearInterval: (id) => { if (welt.intervalle[id - 1]) welt.intervalle[id - 1].aktiv = false; },
   };
   const alt = {};
   for (const [k, v] of Object.entries(ersatz)) {
@@ -241,4 +242,24 @@ test('0.35.2 B1: start.js fängt einen Absturz von main.js/event.js ab', () => {
   assert.match(start, /await import\('\.\/main\.js'\)/);
   assert.match(start, /await import\('\.\/event\.js'\)/);
   assert.match(start, /starten\(\)\.catch\([\s\S]*notfallUpdate\(\)/);
+});
+
+test('0.36.0 B6: neue Version, aber ein Fenster ist offen → erst nach dem Schließen neu laden', async () => {
+  const u = await updateLaden({ swAntwort: { neu: true } });
+  try {
+    let fensterOffen = true;
+    let gespeichert = 0;
+    await u.modul.updatesEinrichten(() => { gespeichert++; }, null, () => !fensterOffen);
+    await ruhe();
+    assert.equal(u.welt.reload, 0, 'nicht mitten im Fenster neu laden');
+    const warten = u.welt.intervalle.find((i) => i.ms === 2000);
+    assert.ok(warten, 'prüft regelmäßig, ob das Fenster zu ist');
+    warten.fn();
+    assert.equal(u.welt.reload, 0);
+    fensterOffen = false;
+    warten.fn();
+    assert.equal(u.welt.reload, 1);
+    assert.equal(gespeichert, 1, 'vor dem Neuladen gespeichert');
+    assert.equal(warten.aktiv, false, 'Prüfung danach beendet');
+  } finally { u.zurueck(); }
 });

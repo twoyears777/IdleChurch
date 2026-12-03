@@ -596,7 +596,8 @@ window.addEventListener('pagehide', sichern);
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
-  (version) => updateMelden(ebene, version)); // ab 0.19.3; ab 0.26.0 als Fenster mit OK
+  (version) => updateMelden(ebene, version), // ab 0.19.3; ab 0.26.0 als Fenster mit OK
+  () => ebene.childElementCount === 0); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {

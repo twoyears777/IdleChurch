@@ -206,7 +206,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 bildschirmEinrichten();
-updatesEinrichten(sichern, () => {});
+updatesEinrichten(sichern, () => {}, () => ebene.childElementCount === 0); // ab 0.36.0 (B6): nicht mitten in einem Fenster
 
 let breiteVorher = window.innerWidth;
 window.addEventListener('resize', () => {
