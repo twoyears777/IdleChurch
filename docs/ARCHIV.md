@@ -2,7 +2,8 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
-## Aus 0.40.0-2 und 0.40.1 (Hotfixes, live 04.12.2026 12:26 und 13:43, Chat-Wünsche Lukas)
+## Aus 0.40.0-2, 0.40.1 und 0.40.2 (Hotfixes, live 04.12.2026 12:26, 13:43 und 13:50, Chat-Wünsche Lukas)
+- **0.40.2** (`main` 13aaccf, `0.40.2-1`): im aufgeklappten Bonus zeigen die Charaktere, was sie bringen (normale: Ministry + Spenden/Tempo; besondere: Zeilen wie auf der Karte über `charakterZeilen` in `kartendetail.js`).
 - **0.40.0-2** (`main` 7560363): keine eigene Update-Meldung für 0.40.0, wieder die von 0.38.0.
 - **0.40.1** (`main` b944f01, `0.40.1-2`; erste Fassung 13:33 `6791356`): Bonus | Malus gleich aufgebaut – oben Gesamtwirkung (`js/logik/bonusmalus.js`), unten gleicher Aufklapp-Knopf mit Quellen; MAX-Knopf bricht „MAX +n“ nicht um; nach Updates nur Hinweis „Spiel aktualisiert“, Fenster „Neuigkeiten“ nur nach Freigabe (`TEXTE.neuigkeitenMeldung`, CLAUDE.md Regel 13). Die Fassung von 13:33 zeigte Spielern, die die 0.40.0-Meldung bestätigt hatten, die 0.38.0-Meldung noch einmal (Lukas auch).
 - Offen: weißes Fenster, das beim Start kurz aufploppt (Lukas, Ursache unklar; Verdacht Konto-Abgleich oder Update-Neuladen mit Offline-Meldung) – Bildschirmaufnahme von Lukas abwarten.
