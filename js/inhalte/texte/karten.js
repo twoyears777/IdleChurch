@@ -190,5 +190,23 @@ export const TEXTE_KARTEN = {
     karten: (hast, brauchst) => `${hast}/${brauchst}`, // kleiner Kartenbalken unter der Karte
     kartenMax: (hast) => `${hast}`, // höchstes Level: nur noch die Anzahl
     schliessen: 'Schließen',
+    // Sammelalbum (ab 0.37.0, Vorschlag Claude)
+    reiter: { ministry: 'Ministries', charakter: 'Charaktere' },
+    gefunden: (frei, gesamt) => `${frei} von ${gesamt} gefunden`,
+    prozent: (p) => `${p}%`,
+    levelGesamt: 'Level gesamt',
+    bereit: 'Bereit zum Aufsteigen',
+    bereitKnopf: (n) => (n === 1 ? '1 Karte kann aufsteigen' : `${n} Karten können aufsteigen`),
+    bereitAlle: 'Alle Karten zeigen', // Knopf, solange der Filter „Verbesserbar“ an ist
+    sammlerZiel: 'Sammler-Ziel',
+    sammlerZielText: (wert, ziel) => `${wert}/${ziel} verschiedene Karten`,
+    sammlerAbholen: 'Belohnung abholen!',
+    sammlerFertig: 'Alle Sammler-Ziele erreicht',
+    komplett: 'Komplett!',
+    fehlt: 'Noch nicht gefunden',
+    fehltName: (name) => `${name}: noch nicht gefunden`, // Vorlese-Hilfe an der Schatten-Kachel
+    fehltFrage: '?',
+    max: 'MAX',
+    leer: 'Keine Karte passt zum Filter.',
   },
 };

@@ -1,7 +1,7 @@
 // Kartenübersicht sortieren und zuklappen (ab 0.10.0-8). Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kartenSortieren, sortierungWaehlen, kategorieUmschalten, ansichtLaden, ansichtSpeichern, ansichtPruefen, neueAnsicht } from '../js/logik/sammlung.js';
+import { albumStand, albumGruppen, albumListe, kartenSortieren, sortierungWaehlen, kategorieUmschalten, ansichtLaden, ansichtSpeichern, ansichtPruefen, neueAnsicht } from '../js/logik/sammlung.js';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
@@ -25,7 +25,9 @@ test('Sortieren nach Level, Seltenheit und Nummer, bei Gleichstand nach Nummer',
 
 test('Gleicher Knopf dreht die Richtung um, anderer Knopf startet mit seiner Richtung', () => {
   let a = neueAnsicht();
-  assert.deepEqual([a.sortierung, a.richtung], ['nummer', 'auf']);
+  assert.deepEqual([a.sortierung, a.richtung], ['seltenheit', 'auf']); // ab 0.37.0: Album nach Seltenheit
+  a = sortierungWaehlen(a, 'nummer');
+  assert.equal(a.richtung, 'auf');
   a = sortierungWaehlen(a, 'nummer');
   assert.equal(a.richtung, 'ab');
   a = sortierungWaehlen(a, 'level');
@@ -54,4 +56,30 @@ test('Einstellung wird gemerkt und kaputte Werte werden ersetzt', () => {
   assert.deepEqual(ansichtLaden(speicher), neueAnsicht());
   assert.deepEqual(ansichtPruefen({ sortierung: 'x', zu: { ministry: 'ja' } }), neueAnsicht());
   assert.deepEqual(ansichtLaden(null), neueAnsicht());
+});
+
+// ab 0.37.0: Sammelalbum
+const album = [
+  { nr: 1, level: 3, seltenheit: 'gewoehnlich', frei: true, bereit: true },
+  { nr: 2, level: 1, seltenheit: 'gewoehnlich', frei: false },
+  { nr: 3, level: 5, seltenheit: 'selten', frei: true, bereit: false },
+  { nr: 4, level: 1, seltenheit: 'gewoehnlich', frei: true, bereit: false },
+];
+
+test('Album: Gesamtstand zählt nur gefundene Karten', () => {
+  assert.deepEqual(albumStand(album), { frei: 3, gesamt: 4, anteil: 0.75, levelSumme: 9, bereit: 1 });
+  assert.equal(albumStand([]).anteil, 0);
+});
+
+test('Album: Gruppen je Seltenheit, gefundene zuerst, komplett erkannt', () => {
+  const g = albumGruppen(album);
+  assert.deepEqual(g.map((x) => x.seltenheit), ['gewoehnlich', 'selten']);
+  assert.deepEqual(g[0].eintraege.map((e) => e.nr), [1, 4, 2]);
+  assert.deepEqual([g[0].frei, g[0].gesamt, g[0].komplett, g[1].komplett], [2, 3, false, true]);
+  assert.deepEqual(albumGruppen(album, 'ab').map((x) => x.seltenheit), ['selten', 'gewoehnlich']);
+});
+
+test('Album: flache Liste, fehlende Karten immer hinten', () => {
+  assert.deepEqual(albumListe(album, 'level', 'ab').map((e) => e.nr), [3, 1, 4, 2]);
+  assert.deepEqual(albumListe(album, 'nummer', 'ab').map((e) => e.nr), [4, 3, 1, 2]);
 });

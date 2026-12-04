@@ -9,6 +9,11 @@ export const TEXTE_NEUIGKEITEN = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.37.0': [ // Vorschlag Claude
+        'Neues Sammelalbum: alle Karten auf einen Blick, nach Seltenheit sortiert',
+        'Fehlende Karten siehst du als Schatten – kannst du alle finden?',
+        'Goldener Knopf zeigt sofort, welche Karten aufsteigen können',
+      ],
       '0.36.1': [ // Vorschlag Claude
         'Profil in der Rangliste: Die besten Karten sind jetzt nach Seltenheit sortiert',
       ],
@@ -99,6 +104,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.37.0', punkte: ['Neues Sammelalbum mit Fortschritt, Seltenheits-Gruppen und fehlenden Karten'] }, // Vorschlag Claude
       { version: '0.36.0', punkte: ['Aufräum-Update: stabiler, sparsamer, sicherer'] }, // Vorschlag Claude
       { version: '0.35.2', punkte: ['Updates zuverlässiger', 'Adventskalender sicher bei falscher Uhr', 'Event-Belohnung bis 31.12.'] }, // Vorschlag Claude
       { version: '0.35.1', punkte: ['Ministry-Level verbessern nur noch die Gabe'] }, // Vorschlag Claude

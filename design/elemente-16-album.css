@@ -1,0 +1,201 @@
+/* DESIGN: Sammelalbum (ab 0.37.0, Vorschlag Claude) – Kartenübersicht mit Reitern, Fortschrittsring, Sammler-Ziel,
+   Gruppen je Seltenheit und kompakten Kacheln (4 pro Reihe). Aufbau in js/ansicht/karten/album.js + sammlung.js.
+   Farben aus design/thema.css (--album-*, --tcg-selten-*). Glanz nur als Belohnung: „kann aufsteigen“ und „Komplett!“. */
+
+/* ---------- Reiter Ministries | Charaktere ---------- */
+.album-reiter {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 0 10px; padding: 4px;
+  background: var(--album-feld); border: 2px solid var(--menue-kontur); border-radius: 999px;
+}
+.ar-knopf {
+  font: inherit; font-family: var(--schrift-titel); font-size: 16px; color: var(--menue-text); text-shadow: var(--umriss-duenn);
+  background: transparent; border: 0; border-radius: 999px; padding: 6px 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+  transition: background-color .2s ease, transform .1s ease;
+}
+.ar-knopf small { font-family: var(--schrift); font-size: 12px; font-weight: 900; opacity: .85; }
+.ar-knopf.aktiv { background: var(--akzent); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), 0 2px 0 var(--menue-kontur); }
+.ar-knopf:active { transform: translateY(1px); }
+.ar-symbol { display: inline-grid; width: 22px; height: 22px; place-items: center; flex: none; }
+.ar-symbol img.asset { width: 22px; height: 22px; object-fit: contain; }
+
+/* ---------- Kopf: Ring + Werte ---------- */
+.album-kopf {
+  display: flex; align-items: center; gap: 14px; padding: 10px 12px;
+  background: var(--album-feld); border: 2px solid var(--menue-kontur); border-radius: 16px;
+}
+.album-ring {
+  --groesse: 74px;
+  flex: none; width: var(--groesse); height: var(--groesse); border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--album-ring) calc(var(--anteil) * 1turn), var(--album-ring-leer) 0);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.ar-innen {
+  width: calc(var(--groesse) - 22px); height: calc(var(--groesse) - 22px); border-radius: 50%; display: grid; place-items: center;
+  background: var(--menue-planke-dunkel); border: 2px solid var(--menue-kontur);
+}
+.ar-innen b { font-family: var(--schrift-titel); font-weight: 400; font-size: 18px; color: var(--menue-zahl); text-shadow: var(--umriss-duenn); }
+.album-werte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; color: var(--menue-text); }
+.aw-zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 800; text-shadow: var(--umriss-duenn); }
+.aw-zeile span { opacity: .9; }
+.aw-zeile b { font-family: var(--schrift-titel); font-weight: 400; font-size: 16px; }
+.aw-gross { font-family: var(--schrift-titel); font-size: 18px; font-weight: 400; }
+.aw-bereit { color: var(--album-bereit); }
+
+/* ---------- Sammler-Ziel (Erfolg „Gesammelte Karten“) ---------- */
+.album-ziel {
+  width: 100%; margin-top: 8px; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--rand); background: var(--weiss); border: 2px solid var(--menue-kontur); border-radius: 14px;
+  padding: 7px 10px; box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.album-ziel:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.az-symbol { flex: none; width: 34px; height: 34px; display: grid; place-items: center; font-size: 24px; }
+.az-symbol img.asset { width: 34px; height: 34px; object-fit: contain; }
+.az-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.az-text small { font-size: 11px; font-weight: 800; color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
+.az-text b { font-size: 14px; font-weight: 900; line-height: 1.15; }
+.az-balken { display: block; height: 7px; border-radius: 99px; background: var(--balken-hg); border: 1.5px solid var(--rand); overflow: hidden; }
+.az-balken i { display: block; height: 100%; background: var(--karten-balken); transition: width .4s ease; }
+.az-segen {
+  flex: none; display: inline-flex; align-items: center; gap: 2px; font-weight: 900; font-size: 14px;
+  background: var(--menue-preis); border: 2px solid var(--menue-kontur); border-radius: 99px; padding: 1px 8px;
+}
+.az-segen img.asset { width: 18px; height: 18px; }
+.album-ziel.abholen { background: var(--album-bereit); animation: album-schein 1.6s ease-in-out infinite; }
+.album-ziel.abholen .az-text small { color: var(--rand); }
+.album-ziel.fertig { cursor: default; box-shadow: none; }
+
+/* ---------- Goldener Knopf „x Karten können aufsteigen“ ---------- */
+.album-bereit {
+  width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  font: inherit; font-family: var(--schrift-titel); font-size: 17px; color: var(--menue-text); text-shadow: var(--umriss-duenn);
+  background: linear-gradient(180deg, var(--album-bereit-hell), var(--album-bereit)); border: 2.5px solid var(--menue-kontur); border-radius: 14px;
+  padding: 8px 12px; box-shadow: 0 3px 0 var(--menue-kontur); animation: album-schein 1.6s ease-in-out infinite;
+}
+.album-bereit.an { background: var(--weiss); color: var(--rand); text-shadow: none; animation: none; }
+.album-bereit:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.ab-symbol { display: inline-grid; width: 24px; height: 24px; place-items: center; }
+.ab-symbol img.asset { width: 24px; height: 24px; object-fit: contain; }
+
+/* ---------- Werkzeugleiste: Sortieren + Live in einer Zeile ---------- */
+.album-leiste { margin: 10px 0 4px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.album-leiste::-webkit-scrollbar { display: none; }
+.album-leiste .sort-knopf { flex: none; font-size: 12px; padding: 3px 9px; white-space: nowrap; }
+.al-trenner { flex: none; width: 2px; height: 20px; background: var(--menue-kontur); opacity: .5; border-radius: 2px; margin: 0 2px; }
+
+/* ---------- Gruppen-Überschrift je Seltenheit ---------- */
+.album-gruppe {
+  --sf: var(--tcg-selten-gewoehnlich);
+  display: flex; align-items: center; gap: 8px; margin: 14px 0 7px; color: var(--menue-text); text-shadow: var(--umriss-duenn);
+}
+.album-gruppe.selten-selten { --sf: var(--tcg-selten-selten); }
+.album-gruppe.selten-sehrSelten { --sf: var(--tcg-selten-sehrSelten); }
+.album-gruppe.selten-ultraSelten { --sf: var(--tcg-selten-ultraSelten); }
+.album-gruppe.selten-episch { --sf: var(--tcg-selten-episch); }
+.album-gruppe.selten-gewoehnlich { --sf: var(--menue-holz-hell); }
+.ag-titel { flex: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--schrift-titel); font-size: 16px; }
+.ag-steine {
+  display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 6px;
+  background: var(--weiss); border: 2px solid var(--menue-kontur); border-radius: 99px;
+}
+.ag-stein { display: block; width: 8px; height: 8px; background: var(--sf); border: 1.5px solid var(--menue-kontur); }
+.ag-stein.punkt { border-radius: 50%; }
+.ag-stein.raute { transform: rotate(45deg); width: 7px; height: 7px; border-radius: 1px; }
+.ag-balken { flex: 1; height: 8px; min-width: 30px; border-radius: 99px; background: var(--album-feld); border: 2px solid var(--menue-kontur); overflow: hidden; }
+.ag-balken i { display: block; height: 100%; background: var(--sf); transition: width .4s ease; }
+.ag-zahl { flex: none; font-weight: 900; font-size: 13px; }
+.ag-komplett {
+  flex: none; font-weight: 900; font-size: 12px; color: var(--rand); text-shadow: none;
+  background: var(--album-komplett); border: 2px solid var(--menue-kontur); border-radius: 99px; padding: 1px 8px;
+}
+.album-gruppe.komplett .ag-balken i { background: var(--album-komplett); }
+
+/* ---------- Raster + Kachel ---------- */
+.album-raster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.album-kachel {
+  --sf: var(--menue-kontur);
+  position: relative; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 3px 3px 4px;
+  font: inherit; color: var(--rand); text-align: center; cursor: pointer;
+  background: var(--weiss); border: 2.5px solid var(--sf); border-radius: 12px;
+  box-shadow: 0 3px 0 var(--menue-kontur); transition: transform .1s ease, box-shadow .1s ease;
+}
+.album-kachel:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.album-kachel.selten-selten { --sf: var(--tcg-selten-selten); }
+.album-kachel.selten-sehrSelten { --sf: var(--tcg-selten-sehrSelten); }
+.album-kachel.selten-ultraSelten { --sf: var(--tcg-selten-ultraSelten); }
+.album-kachel.selten-episch { --sf: var(--tcg-selten-episch); }
+.ak-bild {
+  position: relative; display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; container-type: inline-size;
+  background: var(--farbe, var(--balken-hg)); border: 1.5px solid var(--sf);
+}
+.album-kachel .karten-bild img.asset.kb-hintergrund { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.album-kachel .kb-ministry .kb-vorne { padding: 0 8% 4%; }
+.album-kachel .kb-ministry .kb-vorne img.asset, .album-kachel .kb-ministry .kb-vorne .gebaeude-svg {
+  width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
+}
+.album-kachel .karten-bild img.asset.kb-figur { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.album-kachel.selten-episch .ak-bild { background: var(--episch-grund); }
+/* Ab „Selten“ ein leichter Schimmer über dem Bild (kein Dauer-Glitzer, nur die Seltenheit sichtbar machen) */
+.album-kachel:is(.selten-sehrSelten, .selten-ultraSelten, .selten-episch):not(.fehlt) .ak-bild::after {
+  content: ''; position: absolute; inset: 0; background: var(--selten-holo); opacity: .45; pointer-events: none; mix-blend-mode: soft-light;
+}
+.ak-level {
+  position: absolute; top: -6px; left: -6px; z-index: 2; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 99px;
+  display: grid; place-items: center; font-family: var(--schrift-titel); font-size: 14px; line-height: 1; color: var(--menue-text);
+  text-shadow: var(--umriss-duenn); background: var(--sf); border: 2px solid var(--menue-kontur);
+}
+.album-kachel.selten-gewoehnlich .ak-level { background: var(--menue-holz); }
+.album-kachel .sk-abzeichen { top: -7px; right: -7px; width: 24px; height: 24px; }
+.album-kachel .sk-abzeichen img.asset { width: 16px; height: 16px; }
+.ak-name {
+  font-size: 10.5px; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 1px;
+}
+.ak-fuss { display: flex; flex-direction: column; gap: 1px; }
+.ak-balken { display: block; height: 6px; border-radius: 99px; background: var(--balken-hg); border: 1.5px solid var(--rand); overflow: hidden; }
+.ak-balken i { display: block; height: 100%; background: var(--karten-balken); transition: width .4s ease; }
+.ak-zahl { font-size: 10px; font-weight: 900; line-height: 1.1; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Kann aufsteigen: goldener Rand, voller Balken, sanftes Leuchten (Belohnung) */
+.album-kachel.bereit { border-color: var(--album-bereit); animation: album-schein 1.6s ease-in-out infinite; }
+.album-kachel.bereit .ak-balken i { background: var(--karten-voll); }
+.album-kachel.bereit .ak-zahl { color: var(--rand); }
+.album-kachel.bereit .sk-abzeichen { animation: album-hupf 1.6s ease-in-out infinite; }
+/* Höchstes Level */
+.album-kachel.max .ak-balken i { background: var(--album-max); }
+.album-kachel.max .ak-zahl { color: var(--rand); letter-spacing: .06em; }
+
+/* Fehlende Karte: Schattenriss mit Fragezeichen */
+.album-kachel.fehlt { cursor: default; background: var(--album-feld); border-style: dashed; box-shadow: none; color: var(--menue-text); }
+.album-kachel.fehlt:active { transform: none; }
+.album-kachel.fehlt .ak-bild { background: var(--album-fehlt); border-style: dashed; }
+.album-kachel.fehlt .karten-bild img.asset.kb-hintergrund { filter: grayscale(1) brightness(.35); }
+.album-kachel.fehlt .kb-vorne { filter: brightness(0); opacity: .75; }
+.ak-frage {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 1;
+  font-family: var(--schrift-titel); font-size: 34cqw; color: var(--weiss); text-shadow: var(--umriss-dick); opacity: .9;
+}
+.album-kachel.fehlt .ak-name { opacity: .75; text-shadow: var(--umriss-duenn); }
+.album-kachel.fehlt .ak-zahl { color: var(--menue-text); opacity: .6; font-size: 9px; white-space: normal; }
+
+.album-leer { color: var(--menue-text); text-shadow: var(--umriss-duenn); text-align: center; font-weight: 800; margin: 24px 0; }
+
+@keyframes album-schein {
+  0%, 100% { box-shadow: 0 3px 0 var(--menue-kontur), 0 0 0 0 transparent; }
+  50% { box-shadow: 0 3px 0 var(--menue-kontur), 0 0 12px 2px var(--album-bereit-schein); }
+}
+@keyframes album-hupf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* Schmale Handys (z. B. Samsung A40, 360 px): Kacheln enger */
+@media (max-width: 370px) {
+  .album-raster { gap: 6px; }
+  .ak-name { font-size: 9.5px; }
+  .album-ring { --groesse: 64px; }
+  .ar-knopf { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album-bereit, .album-ziel.abholen, .album-kachel.bereit, .album-kachel.bereit .sk-abzeichen { animation: none; }
+}
+
+/* Fester Fensterkopf liegt über den Level-Plaketten der Kacheln (die ragen etwas über den Kachelrand) */
+.blatt[data-art="sammlung"] .karte-kopf { z-index: 4; }

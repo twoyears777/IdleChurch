@@ -53,6 +53,17 @@
   --karten-flug: #ffe39a;
   --truhe-glanz: rgba(255, 236, 160, .9);
 
+  /* Sammelalbum (ab 0.37.0, Vorschlag Claude): Kartenübersicht mit Kacheln, Ring und Gruppen je Seltenheit */
+  --album-feld: rgba(40, 24, 12, .38);        /* dunkle Mulde hinter Kopf, Gruppen und Kacheln */
+  --album-ring: #f2c14e;                      /* gefüllter Teil des Rings */
+  --album-ring-leer: rgba(255, 250, 240, .18);
+  --album-bereit: #ffd24a;                    /* Kachel kann aufsteigen: goldener Rand + Leuchten (Belohnung) */
+  --album-bereit-schein: rgba(255, 210, 74, .75);
+  --album-bereit-hell: #ffe07a;
+  --album-fehlt: rgba(20, 12, 6, .55);        /* Schattenriss fehlender Karten */
+  --album-komplett: #5fd1a0;                  /* Gruppe vollständig */
+  --album-max: #c9b3e6;                       /* Balken auf höchstem Level */
+
   /* Sammelkarten */
   --tcg-rahmen: #e9c46a;
   --tcg-rahmen-dunkel: #c9993f;

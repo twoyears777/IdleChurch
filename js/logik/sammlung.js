@@ -18,8 +18,10 @@ export const FILTER = ['verbesserbar', 'live'];
 // höchstes Level bzw. seltenste Karte zuerst, Nummer aufsteigend. Nochmal antippen dreht um.
 const START_RICHTUNG = { level: 'ab', seltenheit: 'ab', nummer: 'auf' };
 
+// ab 0.37.0 (Sammelalbum): Grundeinstellung „Seltenheit“ von gewöhnlich bis episch = Album nach Seltenheit gruppiert
+// (Vorschlag Claude). Gemerkte Einstellungen auf dem Gerät bleiben, wie sie sind.
 export function neueAnsicht() {
-  return { sortierung: 'nummer', richtung: START_RICHTUNG.nummer, zu: { ministry: false, charakter: false },
+  return { sortierung: 'seltenheit', richtung: 'auf', zu: { ministry: false, charakter: false },
     filter: { verbesserbar: false, live: false } };
 }
 
@@ -91,4 +93,38 @@ export function kartenSortieren(eintraege, sortierung = 'nummer', richtung = 'au
       : (e) => e.nr;
   const vz = richtung === 'ab' ? -1 : 1;
   return [...eintraege].sort((a, b) => (wert(a) - wert(b)) * vz || a.nr - b.nr);
+}
+
+// ---- Sammelalbum (ab 0.37.0, Vorschlag Claude) ----
+// eintraege: [{ nr, level, seltenheit, frei (hat man die Karte?), bereit (genug Karten fürs nächste Level?) }]
+
+// Gesamtstand eines Bereichs (Ministries oder Charaktere) für den Kopf des Albums
+export function albumStand(eintraege) {
+  const frei = eintraege.filter((e) => e.frei);
+  return {
+    frei: frei.length,
+    gesamt: eintraege.length,
+    anteil: eintraege.length ? frei.length / eintraege.length : 0,
+    levelSumme: frei.reduce((s, e) => s + (e.level || 1), 0),
+    bereit: frei.filter((e) => e.bereit).length,
+  };
+}
+
+// Gruppen je Seltenheit in der Reihenfolge von REGELN.seltenheiten (nur Seltenheiten, die es im Bereich gibt).
+// richtung 'ab' = seltenste Gruppe zuerst. In der Gruppe: gefundene Karten nach Nummer, dann fehlende nach Nummer.
+export function albumGruppen(eintraege, richtung = 'auf') {
+  const gruppen = REGELN.seltenheiten.map((stufe) => {
+    const liste = eintraege.filter((e) => (e.seltenheit || 'gewoehnlich') === stufe);
+    const sortiert = [...liste].sort((a, b) => (Number(!!b.frei) - Number(!!a.frei)) || a.nr - b.nr);
+    return { seltenheit: stufe, eintraege: sortiert, frei: liste.filter((e) => e.frei).length, gesamt: liste.length };
+  }).filter((g) => g.gesamt > 0)
+    .map((g) => ({ ...g, komplett: g.frei === g.gesamt }));
+  return richtung === 'ab' ? gruppen.reverse() : gruppen;
+}
+
+// Flache Liste (Sortierung Level oder Nummer): gefundene Karten sortiert, fehlende hinten nach Nummer
+export function albumListe(eintraege, sortierung, richtung) {
+  const frei = kartenSortieren(eintraege.filter((e) => e.frei), sortierung, richtung);
+  const fehlt = kartenSortieren(eintraege.filter((e) => !e.frei), 'nummer', 'auf');
+  return [...frei, ...fehlt];
 }

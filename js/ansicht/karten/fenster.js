@@ -9,7 +9,7 @@ import { profilHtml, ranglisteHtml } from './rangliste.js';
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
 import { auswahlHtml, auswahlKlick, prestigeHtml } from './prestige.js';
 import { spendenHtml } from './spenden.js';
-import { sammlungAnsichtAendern, sammlungHtml } from './sammlung.js';
+import { sammlungAnsichtAendern, sammlungHtml, sammlungReiterWaehlen } from './sammlung.js';
 import { charakterHtml, ministryHtml } from './kartendetail.js';
 import { shopHtml, truheFrageAktualisieren, truheFrageOeffnen, truheFrageSchliessen } from './shop.js';
 import { passHtml } from './pass.js';
@@ -131,6 +131,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(Z.sammlungAnsicht, so.dataset.sortieren));
     const fi = e.target.closest('[data-filter]');
     if (fi) return sammlungAnsichtAendern(filterUmschalten(Z.sammlungAnsicht, fi.dataset.filter));
+    const sr = e.target.closest('[data-sammlung-reiter]'); // Sammelalbum (ab 0.37.0): Reiter Ministries | Charaktere
+    if (sr) return sammlungReiterWaehlen(sr.dataset.sammlungReiter);
     const kl = e.target.closest('[data-klappen]');
     if (kl) return sammlungAnsichtAendern(kategorieUmschalten(Z.sammlungAnsicht, kl.dataset.klappen));
     const mk = e.target.closest('[data-karte-ministry]');

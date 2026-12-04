@@ -107,12 +107,13 @@ export function mitarbeiterAussehen(id) {
 // Seltenheit der Karten (Schlüssel = Stufe aus js/inhalte/regeln.js → seltenheiten).
 // symbol = Zeichen unten rechts auf der Karte (wie bei Pokémon: ● gewöhnlich).
 // Die Rahmen pro Stufe stehen in design/elemente.css unter .selten-<stufe>.
+// steine (ab 0.37.0): Anzahl gezeichneter Rauten im Sammelalbum (0 = ein Punkt), design/elemente-16-album.css
 export const SELTENHEIT_AUSSEHEN = {
-  gewoehnlich: { symbol: '●' },
-  selten: { symbol: '◆' }, // ab 0.8.0-3: tiefblaue Karte mit Holo-Schimmer (elemente.css → .selten-selten)
-  sehrSelten: { symbol: '◆◆' }, // ab 0.15.0: violett-goldene Karte mit stärkerem Holo (elemente.css → .selten-sehrSelten)
-  ultraSelten: { symbol: '◆◆◆' }, // ab 0.20.0: lava-artige Karte, dezent animiert (elemente.css → .selten-ultraSelten)
-  episch: { symbol: '◆◆◆◆' }, // ab 0.32.0: Full-Art-Karte mit Schimmer (elemente.css → .selten-episch)
+  gewoehnlich: { symbol: '●', steine: 0 },
+  selten: { symbol: '◆', steine: 1 }, // ab 0.8.0-3: tiefblaue Karte mit Holo-Schimmer (elemente.css → .selten-selten)
+  sehrSelten: { symbol: '◆◆', steine: 2 }, // ab 0.15.0: violett-goldene Karte mit stärkerem Holo (elemente.css → .selten-sehrSelten)
+  ultraSelten: { symbol: '◆◆◆', steine: 3 }, // ab 0.20.0: lava-artige Karte, dezent animiert (elemente.css → .selten-ultraSelten)
+  episch: { symbol: '◆◆◆◆', steine: 4 }, // ab 0.32.0: Full-Art-Karte mit Schimmer (elemente.css → .selten-episch)
 };
 // Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in

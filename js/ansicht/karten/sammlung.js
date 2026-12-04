@@ -1,20 +1,21 @@
-// ANSICHT: Karten-Sammlung: Sortieren, Filtern, Auf-/Zuklappen.
+// ANSICHT: Karten-Sammlung (ab 0.37.0 Sammelalbum): Reiter, Sortieren, Filtern. Bausteine in album.js.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../../inhalte/texte.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../../inhalte/mitarbeiter/index.js';
 import { SYMBOLE } from '../../../design/aussehen.js';
 import { ministryKarteFrei, karteVerbesserbar, mitarbeiterVerbesserbar } from '../../logik/spiel.js';
+import { imTopf } from '../../logik/events.js';
 import { esc } from '../format.js';
-import { ansichtLaden, ansichtSpeichern, kartenSortieren, SORTIERUNGEN, FILTER, charakterAufFeld } from '../../logik/sammlung.js';
-import { sammlungTitel } from './hilfen.js';
+import { ansichtLaden, ansichtSpeichern, SORTIERUNGEN, charakterAufFeld, albumStand, albumGruppen, albumListe } from '../../logik/sammlung.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
-import { charakterMini, ministryMini } from './minikarten.js';
+import { albumKachel, albumKopf, albumReiter, gruppeKopf } from './album.js';
 import { Z } from './zustand.js';
 
 // bereich (ab 0.21.0, Wunsch Lukas): 'ministry' = nur Ministry-Karten, 'charakter' = nur Charakter-Karten, sonst beide
+// ab 0.37.0: ohne Bereich öffnet der Reiter Ministries
 export function sammlungOeffnen(ebene, zustand, aktionen, bereich = null) {
-  fenster(ebene, 'sammlung', bereich === 'ministry' || bereich === 'charakter' ? bereich : null, '', aktionen);
+  fenster(ebene, 'sammlung', bereich === 'charakter' ? 'charakter' : 'ministry', '', aktionen);
   kartenAktualisieren(zustand);
 }
 
@@ -24,7 +25,8 @@ export function sammlungAnsichtAendern(neu) {
   if (Z.letzterZustand) kartenAktualisieren(Z.letzterZustand);
 }
 
-// Sortier-Knöpfe (ab 0.10.0-8): aktiver Knopf mit Pfeil; nochmal antippen dreht die Richtung um
+// Werkzeugleiste (ab 0.37.0 kompakt in einer Zeile): Sortier-Knöpfe (aktiver mit Pfeil; nochmal antippen dreht die
+// Richtung um) und Filter „Aktuell live“. Der Filter „Verbesserbar“ steckt im goldenen Knopf darüber (bereitKnopf).
 function sortierLeiste(ansicht) {
   const T = TEXTE.sammlung;
   const knoepfe = SORTIERUNGEN.map((s) => {
@@ -33,56 +35,84 @@ function sortierLeiste(ansicht) {
     const label = aktiv ? `${T.sortierung[s]}, ${T.richtung[ansicht.richtung]}` : T.sortierung[s];
     return `<button class="sort-knopf ${aktiv ? 'aktiv' : ''}" data-sortieren="${s}" aria-pressed="${aktiv}" aria-label="${esc(label)}">${esc(T.sortierung[s])}${pfeil}</button>`;
   }).join('');
-  // Filter (ab 0.19.2): einzeln an/aus, aktiv gelb wie die Sortierung
-  const filter = FILTER.map((f) => {
-    const an = ansicht.filter[f];
-    return `<button class="sort-knopf ${an ? 'aktiv' : ''}" data-filter="${f}" aria-pressed="${an}">${esc(T.filter[f])}</button>`;
-  }).join('');
-  return `<div class="sortier-leiste"><span class="sort-titel">${esc(T.sortieren)}</span>${knoepfe}</div>
-    <div class="sortier-leiste"><span class="sort-titel">${esc(T.filtern)}</span>${filter}</div>`;
+  const live = ansicht.filter.live;
+  return `<div class="sortier-leiste album-leiste">${knoepfe}<span class="al-trenner" aria-hidden="true"></span>
+    <button class="sort-knopf ${live ? 'aktiv' : ''}" data-filter="live" aria-pressed="${live}">${esc(T.filter.live)}</button></div>`;
 }
 
-// Eine Kategorie: Überschrift zum Auf-/Zuklappen, darunter die sortierten Karten
-function kategorieHtml(kategorie, titel, zaehler, kartenHtml, zu) {
+// Goldener Knopf „3 Karten können aufsteigen“ = Filter „Verbesserbar“ an/aus (ab 0.37.0)
+function bereitKnopf(ansicht, bereit) {
   const T = TEXTE.sammlung;
-  return `<button class="sammlung-kopf klapp-kopf ${zu ? 'zu' : ''}" data-klappen="${kategorie}" aria-expanded="${!zu}" aria-label="${esc(`${titel}, ${zu ? T.aufklappen : T.zuklappen}`)}">
-      <span class="kopf-titel"><i class="klapp-pfeil">${zu ? SYMBOLE.zugeklappt : SYMBOLE.aufgeklappt}</i>${esc(titel)}</span><span class="zaehler">${esc(zaehler)}</span></button>
-    <div class="raster" ${zu ? 'hidden' : ''}>${kartenHtml}</div>`;
+  const an = ansicht.filter.verbesserbar;
+  if (!an && !bereit) return '';
+  return `<button class="album-bereit ${an ? 'an' : ''}" data-filter="verbesserbar" aria-pressed="${an}">
+    <span class="ab-symbol">${SYMBOLE.verbesserbar}</span>${esc(an ? T.bereitAlle : T.bereitKnopf(bereit))}</button>`;
 }
 
+// Alle Karten eines Bereichs als Album-Einträge (gefundene und fehlende)
+function eintraegeFuer(zustand, bereich) {
+  if (bereich === 'ministry') {
+    return MINISTRIES.map((m, i) => {
+      const frei = ministryKarteFrei(zustand, m.id);
+      return { art: 'ministry', id: m.id, name: m.name, nr: i + 1, seltenheit: m.seltenheit || 'gewoehnlich', frei,
+        level: zustand.dauerhaft.karten[m.id]?.level || 1, bereit: frei && karteVerbesserbar(zustand, m) };
+    });
+  }
+  // Event-Charaktere (z. B. Hirte), die man nicht hat und deren Event nicht läuft, erscheinen nicht als Lücke
+  // (gerade nicht zu bekommen – Vorschlag Claude)
+  return ALLE_CHARAKTERE.map((ma, i) => {
+    const frei = !!zustand.dauerhaft.mitarbeiter[ma.id];
+    if (!frei && !imTopf(ma)) return null;
+    return { art: 'charakter', id: ma.id, name: ma.name, nr: i + 1, seltenheit: ma.seltenheit || 'gewoehnlich', frei, ma, ministry: ma.ministry,
+      level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, bereit: frei && mitarbeiterVerbesserbar(zustand, ma.id) };
+  }).filter(Boolean);
+}
+
+// Sammelalbum (ab 0.37.0): ein Bereich (Reiter Ministries | Charaktere), immer offen.
+// Ohne Filter erscheinen auch fehlende Karten (Schattenriss) – ändert die Regel aus 0.10.0 „fehlende Karten gar nicht zeigen“
+// (Vorschlag Claude: die Lücken machen Lust aufs Vervollständigen). Mit Filter nur gefundene Karten.
 export function sammlungHtml(zustand) {
   const T = TEXTE.sammlung;
   if (!Z.sammlungAnsicht) Z.sammlungAnsicht = ansichtLaden();
   const a = Z.sammlungAnsicht;
+  const bereich = Z.offen?.daten === 'charakter' ? 'charakter' : 'ministry';
   const aktiveIds = zustand.lauf.plaetze || []; // ab 0.19.2: Filter „Aktuell live“
-  // Karten, die man noch nicht hat, erscheinen gar nicht (ab 0.10.0); der Zähler zeigt weiter frei/gesamt
-  const ministries = kartenSortieren(MINISTRIES
-    .map((m, i) => ({ m, nr: i + 1, level: zustand.dauerhaft.karten[m.id]?.level || 1, seltenheit: m.seltenheit }))
-    .filter((e) => ministryKarteFrei(zustand, e.m.id))
-    .filter((e) => !a.filter.verbesserbar || karteVerbesserbar(zustand, e.m))
-    .filter((e) => !a.filter.live || aktiveIds.includes(e.m.id)), a.sortierung, a.richtung);
-  const leute = kartenSortieren(ALLE_CHARAKTERE
-    .map((ma, i) => ({ ma, nr: i + 1, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit }))
-    .filter((e) => zustand.dauerhaft.mitarbeiter[e.ma.id])
-    .filter((e) => !a.filter.verbesserbar || mitarbeiterVerbesserbar(zustand, e.ma.id))
-    .filter((e) => !a.filter.live || charakterAufFeld(e.ma, aktiveIds)), a.sortierung, a.richtung);
-  const mKarten = ministries.map((e) => ministryMini(zustand, e.m)).join('');
-  const cKarten = leute.map((e) => charakterMini(zustand, e.ma)).join('');
-  // ab 0.21.0: aus dem Knopf „Ministries“ bzw. „Charaktere“ nur der eine Bereich (immer offen, Anzahl unter dem Titel)
-  const bereich = Z.offen?.daten === 'ministry' || Z.offen?.daten === 'charakter' ? Z.offen.daten : null;
-  if (bereich) {
-    const ministry = bereich === 'ministry';
-    return `
-    <div class="karte-kopf"><h2 class="karte-titel">${ministry ? SYMBOLE.ministries : SYMBOLE.charaktere} ${esc(sammlungTitel(bereich))}</h2>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
-    <div class="karte-unter">${esc(ministry ? T.anzahl(ministries.length, MINISTRIES.length) : T.anzahl(leute.length, ALLE_CHARAKTERE.length))}</div>
-    ${sortierLeiste(a)}
-    <div class="raster">${ministry ? mKarten : cKarten}</div>`;
+  const alle = { ministry: eintraegeFuer(zustand, 'ministry'), charakter: eintraegeFuer(zustand, 'charakter') };
+  const zaehler = { ministry: T.anzahl(albumStand(alle.ministry).frei, alle.ministry.length),
+    charakter: T.anzahl(albumStand(alle.charakter).frei, alle.charakter.length) };
+  const eintraege = alle[bereich];
+  const stand = albumStand(eintraege);
+  const gefiltert = a.filter.verbesserbar || a.filter.live;
+  const sichtbar = !gefiltert ? eintraege : eintraege
+    .filter((e) => e.frei)
+    .filter((e) => !a.filter.verbesserbar || e.bereit)
+    .filter((e) => !a.filter.live || (bereich === 'ministry' ? aktiveIds.includes(e.id) : charakterAufFeld(e.ma, aktiveIds)));
+  let inhalt;
+  if (!sichtbar.length) inhalt = `<p class="album-leer">${esc(T.leer)}</p>`;
+  else if (a.sortierung === 'seltenheit') {
+    // Zähler der Gruppen immer aus allen Karten des Bereichs, Kacheln nur die sichtbaren
+    const zeigen = new Set(sichtbar);
+    inhalt = albumGruppen(eintraege, a.richtung)
+      .map((g) => ({ g, liste: g.eintraege.filter((e) => zeigen.has(e)) }))
+      .filter((x) => x.liste.length)
+      .map(({ g, liste }) => `${gruppeKopf(g)}<div class="album-raster">${liste.map((e) => albumKachel(zustand, e)).join('')}</div>`).join('');
+  } else {
+    inhalt = `<div class="album-raster">${albumListe(sichtbar, a.sortierung, a.richtung).map((e) => albumKachel(zustand, e)).join('')}</div>`;
   }
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    ${albumReiter(bereich, zaehler)}
+    ${albumKopf(zustand, stand)}
+    ${bereitKnopf(a, stand.bereit)}
     ${sortierLeiste(a)}
-    ${kategorieHtml('ministry', T.ministryKarten, T.anzahl(ministries.length, MINISTRIES.length), mKarten, a.zu.ministry)}
-    ${kategorieHtml('charakter', T.charakterKarten, T.anzahl(leute.length, ALLE_CHARAKTERE.length), cKarten, a.zu.charakter)}`;
+    <div class="album" data-bereich="${bereich}">${inhalt}</div>`;
+}
+
+// Reiter wechseln (ab 0.37.0): bleibt dasselbe Fenster, nur der Bereich ändert sich
+export function sammlungReiterWaehlen(bereich) {
+  if (!Z.offen || Z.offen.art !== 'sammlung' || (bereich !== 'ministry' && bereich !== 'charakter')) return;
+  Z.offen.daten = bereich;
+  Z.offen.blatt.scrollTop = 0;
+  if (Z.letzterZustand) kartenAktualisieren(Z.letzterZustand);
 }
