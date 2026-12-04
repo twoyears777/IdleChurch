@@ -33,6 +33,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Symbol: Karte (ab 0.14.0) | `ui/karte.webp` ✅ | 256 × 256 (einzelne Karte, Canva, Menü-Stil); sonst 🃏 |
 | Symbol: Level (ab 0.14.0) | `ui/level.webp` ✅ | 256 × 256 (Pfeil nach oben, Canva, Menü-Stil); sonst ⬆️ |
 | Symbol: Zurücksetzen (ab 0.14.0) | `ui/zuruecksetzen.webp` ✅ | 256 × 256 (zwei Pfeile im Kreis, Canva, Menü-Stil); sonst 🔄 |
+| Symbol: Bonus (ab 0.40.0) | `ui/bonus.webp` ✅ | 256 × 256, transparent (Taube mit goldenem Funkeln, Canva, Menü-Stil, Export-Design Seite 11); Prestige-Fenster „Aktueller Bonus“; sonst 🕊️ |
+| Symbol: Malus (ab 0.40.0) | `ui/malus.webp` ✅ | 256 × 256, transparent (Gewitterwolke mit Blitz, Canva, Menü-Stil, Export-Design Seite 11); Prestige-Fenster „Aktueller Malus“; sonst ⛈️ |
 | Ministry-Gebäude | `ministries/<id>/gebaeude.webp` ✅ (alle 13 aus Canva, ab 0.16.0 einheitlicher klarer Cartoon-Stil) | 540 × 520 (Breite × Höhe), Gebäude unten bündig, WebP mit Transparenz |
 | Charakter-Figur | `mitarbeiter/<id>.webp` ✅ (alle 8 aus Canva) | 480 × 600, WebP **mit Transparenz** (freigestellt), Füße unten bündig. Steht auf der Karte vor dem Hintergrund seines Ministrys; steht ab 0.6.0-5 außerdem als ganze Figur neben ihrem Gebäude in der Spielwelt (Höhe `--figur-hoehe` in `design/thema.css`) |
 | Charakter-Figur in der Spielwelt (ab 0.11.0-4) | `mitarbeiter/welt/<id>.webp` ✅ (alle 13 aus Canva, ab 0.17.0 im klaren Gebäude-Stil) | 960 × 1200 (ab 0.17.0, vorher 480 × 600), WebP mit Transparenz, Füße unten bündig. Nur für die Spielwelt (neben dem Gebäude und im Charakter-Bereich); die Karte zeigt weiter die gemalte Figur. Fehlt die Datei, steht die gemalte Figur in der Spielwelt |

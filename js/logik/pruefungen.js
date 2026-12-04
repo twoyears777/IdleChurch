@@ -104,7 +104,7 @@ export const kostenWirkung = (z) => produkt(z, 'kosten', 'kosten');
 export const autoWirkung = (z) => produkt(z, 'auto', 'auto');
 export const karrenWirkung = (z) => produkt(z, 'karren', 'karren');
 export const pfarrerWirkung = (z) => produkt(z, 'pfarrer', 'pfarrer');
-export const tempoDauerWirkung = (z) => produkt(z, null, 'tempo');
+export const tempoDauerWirkung = (z) => produkt(z, 'tempo', 'tempo'); // ab 0.40.0 auch Prüfung „tempoKurz“
 
 // Zusätzlicher Segen je Bibel-Karren (Gabe Seniorennachmittag)
 export function karrenSegenPlus(z) {

@@ -285,6 +285,8 @@ export const SYMBOLE = {
   rangliste: bild(ASSETS.symbole.rangliste, '🏅', 'symbol-rangliste'), // ab 0.14.0 Bild (Medaille), sonst 🏅
   konto: bild(ASSETS.symbole.konto, '👤', 'symbol-konto'), // ab 0.21.0 Konto-Bereich der Einstellungen
   zuruecksetzen: bild(ASSETS.symbole.zuruecksetzen, '🔄'), // ab 0.14.0 Bild
+  bonus: bild(ASSETS.symbole.bonus, '🕊️'), // ab 0.40.0 Prestige-Fenster: Aktueller Bonus
+  malus: bild(ASSETS.symbole.malus, '⛈️'), // ab 0.40.0 Prestige-Fenster: Aktueller Malus
   reroll: bild(ASSETS.symbole.reroll, '🎲', 'symbol-reroll'), // ab 0.33.0: Reroll-Knopf im Karten-Shop
   // ab 0.33.0: Hinweis-Pfeil zu Abholbarem (Canva, zeigt nach oben; „unten“ dreht CSS). Fehlt die Datei: gezeichneter Pfeil
   hinweisPfeil: bild(ASSETS.symbole.hinweisPfeil, zeichen('M12 3 L21 13 H15.5 V21 H8.5 V13 H3 Z'), 'hinweis-pfeil-bild'),

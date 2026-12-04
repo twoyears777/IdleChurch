@@ -27,6 +27,7 @@ export const PRUEFUNGEN_ANZAHL = [
 //  karren        Abstand des Bibel-Karrens ×faktor
 //  bonusKarten   Chance auf eine Karte je Bonus ×faktor
 //  pfarrer       Segen vom Pfarrer ×faktor
+//  tempo         Tempo-Knopf hält ×faktor so lange (ab 0.40.0)
 export const PRUEFUNGEN = [
   { id: 'spendenHalb', art: 'spenden', faktor: 0.5, gegen: 'orgel' },
   { id: 'langsam', art: 'dauer', faktor: 1.5, gegen: 'lobpreis' },
@@ -38,6 +39,8 @@ export const PRUEFUNGEN = [
   { id: 'karrenSelten', art: 'karren', faktor: 2, gegen: 'senioren' },
   { id: 'wenigerKarten', art: 'bonusKarten', faktor: 0.5, gegen: 'krabbelgruppe' },
   { id: 'pfarrerWenig', art: 'pfarrer', faktor: 0.5, gegen: 'pfadfinder' },
+  // ab 0.40.0 (Wunsch Lukas „ein Malus mehr“, Vorschlag Claude; Balancing-Chat prüft)
+  { id: 'tempoKurz', art: 'tempo', faktor: 0.5, gegen: 'blasorchester' },
 ];
 
 // Gaben der Ministries (wirken nur, solange das Ministry im Durchlauf GEBAUT ist – frühe Plätze wirken also früher).

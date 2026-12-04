@@ -31,10 +31,23 @@ export const TEXTE_FORTSCHRITT = {
     zurueckgesetztWas: 'Spenden, Stufen und AUTO',
     bleibt: 'Bleibt',
     bleibtWas: 'Segen, Karten, Karten-Level und Charaktere',
+    // ab 0.40.0 (Wunsch Lukas: direkter Vergleich Bonus/Malus; Texte Vorschlag Claude)
+    vergleichTitel: 'Bonus und Malus',
+    bonusTitel: 'Aktueller Bonus',
+    malusTitel: 'Aktueller Malus',
+    keinBonus: 'Noch keine Gabe aktiv – baue deine Ministries.',
+    gabenAnzahl: (n) => (n === 1 ? '1 Gabe aktiv' : `${n} Gaben aktiv`),
+    charaktereAnzahl: (n) => (n === 1 ? '1 Charakter' : `${n} Charaktere`),
+    bonusAuf: 'Alle Boni zeigen',
+    bonusZu: 'Zuklappen',
+    gabenTitel: 'Gaben deiner Ministries',
+    keinMalus: 'Keine Prüfung in diesem Durchlauf.',
+    prestigeBonus: 'Prestige-Bonus',
+    ausgeglichen: (name) => `Ausgeglichen durch ${name}`,
+    ausgleich: (name) => `Ausgleich: ${name}`,
     durchlaufTitel: 'Dein Durchlauf',
     ministriesTitel: 'Ministries und ihre Gaben',
     charaktereTitel: 'Charaktere',
-    pruefungenTitel: 'Prüfungen',
     stufe: (n) => `Stufe ${n}`,
     nichtGebaut: 'Gabe wirkt ab dem Bau',
     alleMinistries: 'alle Ministries',
@@ -61,6 +74,7 @@ export const TEXTE_FORTSCHRITT = {
       karrenSelten: 'Karren kommt seltener',
       wenigerKarten: 'Weniger Bonus-Karten',
       pfarrerWenig: 'Pfarrer gibt weniger',
+      tempoKurz: 'Tempo hält kürzer', // ab 0.40.0
     },
     // p = Prüfung aus js/inhalte/pruefungen.js
     wirkung: (p) => ({
@@ -74,6 +88,7 @@ export const TEXTE_FORTSCHRITT = {
       karren: `Bibel-Karren kommt nur alle ${dauerText(REGELN.karrenAbstandSek / 60 * p.faktor)}`,
       bonusKarten: `Chance auf eine Karte je Bonus ×${komma(p.faktor)}`,
       pfarrer: `Pfarrer bringt nur ${Math.max(1, Math.round(REGELN.pfarrerSegen * p.faktor))} Segen`,
+      tempo: `Tempo-Knopf hält nur ${Math.round(REGELN.tempoDauerSek * p.faktor)} Sekunden`,
     })[p.art] || '',
     // Gabe eines Ministrys: g = Eintrag aus GABEN, s = Stärke auf dem aktuellen Karten-Level
     gabeTitel: 'Gabe',

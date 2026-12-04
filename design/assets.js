@@ -67,6 +67,9 @@ export const ASSETS = eventUmleiten({
     tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf unten rechts in der Spielwelt; ab 0.21.0 Vorspul-Pfeile mit Faktor (Wunsch Lukas, statt Uhr)
     feedback: 'assets/ui/feedback.webp', // ab 0.23.0 (Canva, Menü-Stil): Feedback-Button links unter den Quests
     pass: 'assets/ui/pass.webp', // ab 0.23.0 (Canva, Menü-Stil): Symbol des Passes „Die gute Rase“ rechts unter den Quests
+    // ab 0.40.0 (Canva, Menü-Stil, 256 × 256, transparent): Vergleich „Aktueller Bonus / Aktueller Malus“ im Prestige-Fenster
+    bonus: 'assets/ui/bonus.webp', // Taube
+    malus: 'assets/ui/malus.webp', // Gewitterwolke
     gratis: 'assets/ui/gratis.webp', // ab 0.20.0 (kommt aus Canva): Abzeichen „GRATIS!“ über dem Shop-Symbol; fehlt die Datei, zeichnet CSS die Plakette
   },
   // ab 0.22.0: leerer Rahmen des Fortschrittsbalkens auf der Ministry-Karte (Füllung per CSS); fehlt die Datei, zeichnet CSS den Balken

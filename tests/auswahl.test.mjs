@@ -44,7 +44,7 @@ test('Inhalte: jedes Ministry hat eine Gabe, jede Prüfung ein Gegen-Ministry mi
     const g = GABEN[p.gegen];
     assert.ok(g, `Gegen-Ministry ${p.gegen}`);
     const passend = { spenden: 'spenden', dauer: 'geschwindigkeit', offline: 'offline', quests: 'quests', abklingen: 'abklingen',
-      kosten: 'kosten', auto: 'auto', karren: 'karren', bonusKarten: 'bonusKarten', pfarrer: 'pfarrer' }[p.art];
+      kosten: 'kosten', auto: 'auto', karren: 'karren', bonusKarten: 'bonusKarten', pfarrer: 'pfarrer', tempo: 'tempo' }[p.art];
     assert.equal(g.art, passend, `${p.id} wird von ${p.gegen} ausgeglichen`);
     // Texte da
     assert.ok(TEXTE.pruefungen.namen[p.id], `Name ${p.id}`);
@@ -454,4 +454,15 @@ test('0.35.1: Zähl-Gaben mit Rest-Chance (1,45 = 1 sicher + 45 % auf 1 mehr), A
   z.dauerhaft.karten.maennerchor.level = 5; // 1 + 4 × 0,05 = 1,2
   const r = S.stufenKaufen(z, aktiveMinistries(z)[0], 9, () => 0.1);
   assert.equal(r.segen, REGELN.segenProBonus + 2);
+});
+
+test('0.40.0: Prüfung „Tempo hält kürzer“ halbiert die Tempo-Dauer, Gabe des Blasorchesters gleicht aus', () => {
+  const z = neu();
+  assert.equal(P.tempoDauerWirkung(z), 1);
+  z.lauf.pruefungen = ['tempoKurz'];
+  assert.equal(P.tempoDauerWirkung(z), 0.5);
+  assert.match(TEXTE.pruefungen.wirkung(P.pruefungFuer('tempoKurz')), /30 Sekunden/);
+  z.lauf.plaetze = [...z.lauf.plaetze.slice(0, -1), 'blasorchester'];
+  z.lauf.ministries.blasorchester = { ...(z.lauf.ministries.blasorchester || {}), stufe: 1 };
+  assert.ok(Math.abs(P.tempoDauerWirkung(z) - 0.5 * GABEN.blasorchester.start) < 1e-9);
 });

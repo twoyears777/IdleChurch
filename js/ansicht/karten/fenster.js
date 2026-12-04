@@ -7,7 +7,7 @@ import { sortierungWaehlen, kategorieUmschalten, filterUmschalten, gruppeUmschal
 import { erfolgDetailHtml, erfolgeHtml } from './erfolge.js';
 import { profilHtml, ranglisteHtml } from './rangliste.js';
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
-import { auswahlHtml, auswahlKlick, prestigeHtml } from './prestige.js';
+import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick } from './prestige.js';
 import { spendenHtml } from './spenden.js';
 import { sammlungAnsichtAendern, sammlungHtml, sammlungReiterWaehlen } from './sammlung.js';
 import { charakterHtml, ministryHtml } from './kartendetail.js';
@@ -104,6 +104,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     const ed = e.target.closest('[data-erfolg-details]');
     if (ed) return weiterOeffnen(aktionen.erfolgOeffnen, ed.dataset.erfolgDetails);
     if (art === 'auswahl' && auswahlKlick(e, aktionen)) return; // ab 0.35.0: Seite „Neuer Durchlauf“
+    if (art === 'prestige' && prestigeKlick(e)) return; // ab 0.40.0: „Aktueller Bonus“ auf-/zuklappen
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
     const tr = e.target.closest('[data-truhe]');
