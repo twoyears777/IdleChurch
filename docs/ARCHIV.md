@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.40.0-2 und 0.40.1 (Hotfixes, live 04.12.2026 12:26 und 13:43, Chat-Wünsche Lukas)
+- **0.40.0-2** (`main` 7560363): keine eigene Update-Meldung für 0.40.0, wieder die von 0.38.0.
+- **0.40.1** (`main` b944f01, `0.40.1-2`; erste Fassung 13:33 `6791356`): Bonus | Malus gleich aufgebaut – oben Gesamtwirkung (`js/logik/bonusmalus.js`), unten gleicher Aufklapp-Knopf mit Quellen; MAX-Knopf bricht „MAX +n“ nicht um; nach Updates nur Hinweis „Spiel aktualisiert“, Fenster „Neuigkeiten“ nur nach Freigabe (`TEXTE.neuigkeitenMeldung`, CLAUDE.md Regel 13). Die Fassung von 13:33 zeigte Spielern, die die 0.40.0-Meldung bestätigt hatten, die 0.38.0-Meldung noch einmal (Lukas auch).
+- Offen: weißes Fenster, das beim Start kurz aufploppt (Lukas, Ursache unklar; Verdacht Konto-Abgleich oder Update-Neuladen mit Offline-Meldung) – Bildschirmaufnahme von Lukas abwarten.
+
 ## Aus 0.40.0 (live 04.12.2026 12:20, Sheet Update-Auftrag Nr. 3)
 - **Prestige-Menü weiter ausbauen** (Sheet Update-Auftrag Nr. 3, Lukas): genretypisch mit Grafiken (Canva), oben direkter Vergleich „Aktueller Bonus / Aktueller Malus“, gern ein Malus mehr (Balancing-Chat). 0.39.0 hat nur die Ordnung/Ebenen gebaut (Chat-Wunsch Lukas 04.12.2026); Zeile im Sheet bleibt offen. Braucht Plan + Go.
 - **Gebaut und live** (Go Lukas 04.12.2026, `0.40.0-1`): Prestige-Fenster – unter „Weg/Bleibt“ Vergleich „Aktueller Bonus“ (Zusammenfassung, Antippen = alle Boni: Prestige-Bonus, Gaben, Charaktere) | „Aktueller Malus“ (Prüfungen direkt, mit Ausgleich); Prüfungen unten in „Dein Durchlauf“ entfernt; Canva-Symbole Taube/Gewitterwolke (`assets/ui/bonus.webp`, `malus.webp`, Export-Design Seite 11); neue Prüfung „Tempo hält kürzer“ (×0,5, gegen Blasorchester, BALANCING-PRUEFEN offen). Symbole im Drive-Ordner „Symbole“ + Assets-Übersicht eingetragen.
