@@ -1,7 +1,7 @@
 // INHALT: Texte – Update-Meldung und Neuigkeiten (bei jedem Update oben eine Version ergänzen).
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
 
-// Stichpunkte 0.38.0 (Vorschlag Claude), ab 0.39.0 auch für 0.39.0 gezeigt
+// Stichpunkte 0.38.0 (Vorschlag Claude), auch für 0.39.0, 0.40.0 und 0.40.1 gezeigt (Wunsch Lukas)
 const NEU_0380 = [
   'Wähle nach dem Prestige 5 Charaktere für deinen Durchlauf',
   'Prestige-Bonus: Jede Stufe über 10 im letzten Ministry bringt mehr Segen und Karten',
@@ -17,11 +17,10 @@ export const TEXTE_NEUIGKEITEN = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
-      '0.40.0': [ // Vorschlag Claude
-        'Prestige-Fenster: Bonus und Malus deines Durchlaufs direkt im Vergleich',
-        'Neue Prüfung: Tempo hält kürzer – das Blasorchester gleicht sie aus',
-      ],
-      // 0.39.0 (Wunsch Lukas 04.12.2026): keine eigene Meldung, damit alle die von 0.38.0 sehen
+      // 0.39.0–0.40.1 (Wunsch Lukas 04.12.2026): keine eigene Meldung, damit alle die von 0.38.0 sehen
+      // (dort stehen die umgesetzten Spieler-Wünsche). Neue Meldung erst wieder, wenn Lukas sie freigibt.
+      '0.40.1': NEU_0380,
+      '0.40.0': NEU_0380,
       '0.39.0': NEU_0380,
       '0.38.0': NEU_0380,
       '0.37.0': [ // Vorschlag Claude
