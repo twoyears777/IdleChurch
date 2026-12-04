@@ -12,6 +12,9 @@ export const TEXTE_SPIEL = {
   },
 
   // ab 0.40.3 (Stabilitäts-Check): Speichern scheitert mehrmals hintereinander (Speicher voll/gesperrt). Vorschlag Claude.
+  // ab 0.40.4: Knopf für Meldungen vom Server, wenn Lukas keinen eigenen Knopftext einträgt. Vorschlag Claude.
+  persoenlicheMeldung: { knopf: 'OK' },
+
   speicherVoll: {
     titel: 'Speichern klappt nicht',
     text: 'Dein Handy lässt das Spiel gerade nicht speichern (Speicher voll oder privater Modus). Gib etwas Speicher frei, sonst geht dein Fortschritt beim Schließen verloren.',

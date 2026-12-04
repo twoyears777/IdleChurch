@@ -29,7 +29,7 @@ import { VOEGEL } from './inhalte/voegel.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
-import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
@@ -54,7 +54,7 @@ import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.
 import { EVENTS } from './inhalte/events/index.js';
 import { aktuellesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar } from './logik/events.js';
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
-import { eventBelohnungPruefen, eventBelohnungAbholen } from './system/rangliste.js';
+import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
@@ -439,6 +439,21 @@ function eventGeschenkePruefen() {
   }
 }
 // Rangliste-Belohnung: nach der Auswertung bis zum Event-Ende, nur eingeloggt; der Server liefert den Platz
+// ab 0.40.4 (Wunsch Lukas): Meldung vom Server an diesen Spieler (nur eingeloggt), höchstens eine gleichzeitig
+let persoenlicheMeldungOffen = false;
+function persoenlicheMeldungPruefen() {
+  if (persoenlicheMeldungOffen || !wolke.angemeldet()) return;
+  persoenlicheMeldungOffen = true;
+  const token = wolke.token();
+  persoenlicheMeldungHolen(token).then((m) => {
+    if (!m || m.fehler || m.keine || !m.id || !m.titel || !m.text) { persoenlicheMeldungOffen = false; return; }
+    persoenlicheMeldungZeigen(ebene, m, () => {
+      persoenlicheMeldungOffen = false;
+      persoenlicheMeldungGesehen(token, m.id);
+    });
+  }).catch(() => { persoenlicheMeldungOffen = false; });
+}
+
 let eventBelohnungDaten = null;
 function eventBelohnungPruefen_() {
   const e = EVENTS.find((x) => belohnungZeit(x));
@@ -494,6 +509,7 @@ zurueck();
 wolke.start(lokalZeitStart); // ab 0.21.0: neuerer Stand im Konto (anderes Gerät)? → übernehmen
 nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
+setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
 neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
 if (wolkeMeldungHolen()) hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update');
 
@@ -594,6 +610,7 @@ document.addEventListener('visibilitychange', () => {
     zurueck();
     letzte = performance.now();
     setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0
+    setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
   }
 });
 window.addEventListener('pagehide', sichern);

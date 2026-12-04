@@ -66,3 +66,12 @@ export function eventBelohnungPruefen(token, eventId) {
 export function eventBelohnungAbholen(token, eventId) {
   return rufen('idlechurch_event_belohnung_abholen', { p_token: token, p_event: eventId });
 }
+
+// ab 0.40.4 (Wunsch Lukas): Meldung an genau diesen Spieler (Tabelle idlechurch_meldungen, Lukas trägt sie ein).
+// → { id, titel, text, knopf } | { keine: true } | { fehler }
+export function persoenlicheMeldungHolen(token) {
+  return rufen('idlechurch_meldung_holen', { p_token: token });
+}
+export function persoenlicheMeldungGesehen(token, id) {
+  return rufen('idlechurch_meldung_gesehen', { p_token: token, p_id: id }, { keepalive: true }).catch(() => null);
+}

@@ -79,6 +79,23 @@ export function speicherVollMelden(ebene) {
   fehlerMelden(ebene, () => { for (const e of ebene.querySelectorAll('.fehler-meldung')) e.remove(); }, TEXTE.speicherVoll);
 }
 
+// ab 0.40.4 (Wunsch Lukas): Meldung vom Server an genau diesen Spieler. Titel/Text/Knopf schreibt Lukas in die
+// Tabelle idlechurch_meldungen (Server-Inhalt, kein Spieltext im Code); leerer Knopf → TEXTE.persoenlicheMeldung.knopf.
+export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
+  ebene.querySelectorAll('.persoenliche-meldung').forEach((e) => e.remove());
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund persoenliche-meldung';
+  const box = document.createElement('div');
+  box.className = 'meldung persoenliche-meldung';
+  box.innerHTML = `
+    <h2>${esc(m.titel)}</h2>
+    <p>${esc(m.text)}</p>
+    <button>${esc(m.knopf || TEXTE.persoenlicheMeldung.knopf)}</button>`;
+  const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };
+  box.querySelector('button').addEventListener('click', zu);
+  ebene.append(hg, box);
+}
+
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → dieser Tab ist pausiert. Knopf lädt neu (dann gewinnt dieser Tab).
 export function tabMelden(ebene, beiWeiter) {
   fehlerMelden(ebene, beiWeiter, TEXTE.tab);
