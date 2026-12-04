@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.39.0 (live 04.12.2026 11:47, Wunsch Lukas im Chat)
+- **Prestige-Fenster übersichtlicher** (Wunsch Lukas 04.12.2026, gebaut auf `v0.39.0`, `0.39.0-1`): Belohnung oben groß (Segen/Karten als Kacheln, Bonus als Abzeichen, ohne Prestige-Stufe Fortschrittsbalken), Knopf direkt darunter, „Weg/Bleibt“ klein, darunter offen „Dein Durchlauf“ (Ministries mit Gabe, gewählte Charaktere mit Fähigkeits-Titel + zuständigem Ministry, Prüfungen). Auswahl Lukas: Durchlauf offen, Charaktere als Liste; Chance auf seltene Karten nicht dazu. Neue Datei `design/elemente-17-prestige.css`, Texte Vorschlag Claude in `texte/fortschritt.js`.
+- Update-Meldung: keine eigene für 0.39.0 (Wunsch Lukas), `neuigkeiten['0.39.0']` zeigt die Punkte von 0.38.0, damit alle sie sehen. Einstellungen-Neuigkeiten ohne 0.39.0-Eintrag.
+
 ## Aus 0.38.0 (live 04.12.2026 11:12, Wunsch Lukas + Feedback der Spieler)
 - **Feedback der Spieler** (#2–#4, gesendet 02.12.2026 mit 0.34.0): Prestige-Bonus +0,2 % je Stufe des letzten Ministrys über Stufe 10 (max. +100 %, auf Segen und Karten; Wunsch Lukas), Hinweis „Du hast diese Karte für diesen Lauf nicht ausgewählt.“, MAX zeigt Anzahl und Preis.
 - **Charaktere wählen** (Lukas, 04.12.2026): ab dem 1. Prestige 5 Charaktere pro Durchlauf (alle zählen, auch Event-Charaktere), Vorschlag „Empfohlen“; laufende Durchläufe behalten alle (`lauf.charaktere = null`). Sim: Viel-Spieler 41 → 53 Tage für 40 Prestiges → Balancing-Chat prüft (`docs/BALANCING-PRUEFEN.md`).
