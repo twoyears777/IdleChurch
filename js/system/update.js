@@ -146,7 +146,7 @@ async function gesehenPruefen() {
   const merken = () => { try { localStorage.setItem(GESEHEN, v); } catch { /* egal */ } };
   // ab 0.38.0 (Lukas bekam die Meldung zu 0.37.0 nicht): erst nach „OK“ als gesehen merken. Vorher wurde schon beim
   // Anzeigen gemerkt – lud die App gleich danach neu (zweites Update, App beendet, weggewischt), kam die Meldung nie.
-  if ((alt || hatteSpielstand) && meldeNeu) { gemeldet = v; meldeNeu(v, merken); } else merken();
+  if ((alt || hatteSpielstand) && meldeNeu) { gemeldet = v; meldeNeu(v, merken, alt); } else merken();
 }
 
 export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, freigabe = null) {
