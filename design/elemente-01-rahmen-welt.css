@@ -145,7 +145,7 @@ button.waehrung:active { transform: translateY(2px); }
   font-weight: var(--gewicht); padding: 3px 6px; line-height: 1.1;
   display: flex; flex-direction: column; align-items: center; min-width: 52px;
 }
-.kauf-knopf .k-oben { font-size: 15px; }
+.kauf-knopf .k-oben { font-size: 15px; white-space: nowrap; } /* ab 0.40.1: „MAX +2“ nicht umbrechen (Knopf sonst höher, Lukas) */
 .kauf-knopf .k-unten { font-size: 11px; white-space: nowrap; }
 .kauf-knopf:active:not(:disabled) { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); }
 .kauf-knopf:disabled { background: var(--aus); color: var(--aus-text); }
