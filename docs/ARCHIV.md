@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.37.0 (live 04.12.2026 10:10, Wunsch Lukas, selbstständig bis zum Release)
+- **Sammelalbum** (Lukas, 04.12.2026: Kartenübersicht übersichtlicher, Lust aufs Vervollständigen; Aufbau Vorschlag Claude): Reiter Ministries | Charaktere, Kopf mit Fortschrittsring, Level gesamt, „bereit zum Aufsteigen“, Sammler-Ziel = Erfolg „Gesammelte Karten“ (abholbar). 4 Kacheln pro Reihe, Gruppen je Seltenheit mit Zähler/„Komplett!“, goldener Knopf = Filter „Verbesserbar“, Sortierung kompakt. Fehlende Karten als Schattenriss (ändert Regel 0.10.0 „fehlende Karten nicht zeigen“ – Lukas bestätigen); fehlende Event-Charaktere nur während ihres Events. Keine Canva-Assets nötig (CSS, vorhandene Kartenbilder). Keine Zahlen geändert.
+- Offen / Vorschlag Claude: Grundeinstellung Sortierung „Seltenheit“ (nur neue Geräte; gemerkte Einstellung bleibt); Texte und Neuigkeiten sind Vorschläge; auf dem echten iPhone prüfen. Push bei neuem Feedback (ntfy) weiter offen (Token im Vault fehlt).
+
 ## Aus 0.36.1 (live 03.12.2026 22:33, Wunsch Lukas)
 - **Profil in der Rangliste**: „Beste Karten“ wählt und sortiert jetzt Seltenheit → Level → Charakter vor Ministry → Kartennummer (vorher Level → Seltenheit; Reihenfolge Vorschlag Claude, Go Lukas). `js/logik/spielerprofil.js`. Neuigkeiten-Zeile: Vorschlag Claude.
 

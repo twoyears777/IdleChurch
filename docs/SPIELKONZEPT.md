@@ -18,7 +18,7 @@
 - **Dorfrand (ab 0.30.0):** oben auf der Karte, wo die Straße ins Dorf führt: Teich, Pavillon, Picknickplatz, Heuballen, Zäune, Hecken (nur Kulisse, später Platz für Charaktere).
 - **Tempo-Knopf ×3** (ab 0.20.0, vorher ×2): 1 min dreimal so schnell, Timer über der Uhr, 5 min Abklingzeit, Echtzeit, bleibt bei Prestige.
 - **Quests:** 3 gleichzeitig oben, je eigene Holztruhe (3 Karten, 2–4 Segen, Spenden), nie dieselbe Art doppelt, bei Prestige neu gezogen. Arten: Ministries ausbauen, Charakter-/Ministry-Karten verbessern, Segen/Spenden sammeln, Truhen öffnen, Karren leeren.
-- **Kartenübersicht:** nur Karten im Besitz (Zähler frei/gesamt), sortierbar (Level/Seltenheit/Nummer), klappbar, Filter „Verbesserbar“/„Aktuell live“.
+- **Kartenübersicht (ab 0.37.0 Sammelalbum):** Reiter Ministries | Charaktere, Kopf mit Fortschrittsring (gefunden/gesamt), Level gesamt, Anzahl „bereit zum Aufsteigen“ und Sammler-Ziel (Erfolg „Gesammelte Karten“, abholbar). Kompakte Kacheln (4 pro Reihe), standardmäßig nach Seltenheit gruppiert mit Zähler und „Komplett!“; fehlende Karten als Schattenriss mit „?“ (fehlende Event-Charaktere nur während ihres Events). Sortierbar (Level/Seltenheit/Nummer), goldener Knopf = Filter „Verbesserbar“, Filter „Aktuell live“.
 - **Rangliste:** Spitzname + Prestige, ohne Accounts; Spitzname nur in „Einstellungen“.
 - **Update:** Homebildschirm-App lädt Updates selbst (version.json), Meldung „Update installiert!“ einmal pro Version.
 - **Balancing-Ziel:** Viel-Spieler ca. 1 Prestige pro Tag, Wenig-Spieler seltener; Fortschritt durch bessere Karten spürbar, aber nicht zu schnell.
