@@ -40,6 +40,9 @@ export const TEXTE_FORTSCHRITT = {
     prestigeKurz: (prozent) => `Prestige +${String(prozent).replace('.', ',')} %`,
     woherBonus: 'Alle Boni zeigen',
     woherMalus: 'Woher kommt das?',
+    // ab 0.40.2 (Wunsch Lukas): Wirkung eines normalen Charakters im aufgeklappten Bonus (Faktoren 1 fallen weg)
+    charWirkung: (ministry, ertrag, tempo) => `${ministry}: ${[ertrag > 1.005 ? `Spenden ×${komma(Math.round(ertrag * 100) / 100)}` : '',
+      tempo > 1.005 ? `Tempo ×${komma(Math.round(tempo * 100) / 100)}` : ''].filter(Boolean).join(' · ') || '–'}`,
     zuklappen: 'Zuklappen',
     gabenTitel: 'Gaben deiner Ministries',
     keinMalus: 'Keine Prüfung in diesem Durchlauf.',

@@ -5,7 +5,7 @@ import { REGELN } from '../../inhalte/regeln.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
 import { aussehenFuer, SYMBOLE, PRUEFUNG_SYMBOLE, kartenBildCharakter, mitarbeiterAussehen } from '../../../design/aussehen.js';
 import { gebaeudeSvg } from '../../../design/gebaeude.js';
-import { ministryLookStufe } from '../../logik/formeln.js';
+import { ministryLookStufe, mitarbeiterBoni } from '../../logik/formeln.js';
 import { kannPrestige, prestigeFortschritt, prestigeSegen, prestigeKartenAnzahl, prestigeBonus, auswahlEmpfehlung } from '../../logik/spiel.js';
 import { anzahlPlaetze, verfuegbareMinistries } from '../../logik/plaetze.js';
 import { josuaWerte, josuaLevel, josuaRest, JOSUA } from '../../logik/josua.js';
@@ -14,6 +14,7 @@ import { zahl, esc } from '../format.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAuswahlPruefen, auswahlAnzahl } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { bonusGesamt, malusGesamt } from '../../logik/bonusmalus.js'; // ab 0.40.1
+import { charakterZeilen } from './kartendetail.js'; // ab 0.40.2
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
@@ -261,7 +262,15 @@ function bonusMalusHtml(zustand) {
         const c = charakterFuer(id);
         const ruht = c.ministry && !plan.includes(c.ministry);
         const bild = `<span class="pr-figur bm-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich')}</span>`;
-        return eintrag(bild, c.name, TEXTE.faehigkeiten?.[id] || '', '', ruht ? ' aus' : '');
+        // ab 0.40.2 (Wunsch Lukas): wie bei den Gaben steht da, was der Charakter bringt (Werte wie auf seiner Karte)
+        let wirkung;
+        if (c.ministry) {
+          const j = mitarbeiterBoni(zustand.dauerhaft.mitarbeiter[id]?.level || REGELN.mitarbeiterStartLevel);
+          wirkung = `<span class="bm-wert">${esc(T.charWirkung(name(c.ministry), j.ertrag, j.geschwindigkeit))}</span>`;
+        } else {
+          wirkung = charakterZeilen(c, zustand).map(([n, w]) => `<span class="bm-wert">${esc(n)}: <b>${w}</b></span>`).join('');
+        }
+        return eintrag(bild, c.name, TEXTE.faehigkeiten?.[id] || '', wirkung, ruht ? ' aus' : '');
       }).join(''));
   };
   // Malus insgesamt

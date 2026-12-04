@@ -90,6 +90,8 @@
 .bm-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .bm-text b { font-size: 12.5px; }
 .bm-text span { font-size: 11.5px; color: var(--leise); font-weight: 700; }
+.bm-wert { margin-top: 1px; font-size: 11.5px; font-weight: 700; color: var(--gabe-text); line-height: 1.2; } /* ab 0.40.2: Wirkung der Charaktere */
+.bm-wert b { font-weight: 800; }
 .bm-ausgleich { margin-top: 2px; font-size: 11px; font-weight: 800; color: var(--pruefung-text); }
 .bm-ausgleich.ja { color: var(--gabe-text); }
 .bm-ausgleich .zeichen, .bm-ausgleich img.asset { width: 11px; height: 11px; }
