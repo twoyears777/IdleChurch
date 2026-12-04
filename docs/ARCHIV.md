@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.40.0 (live 04.12.2026 12:20, Sheet Update-Auftrag Nr. 3)
+- **Prestige-Menü weiter ausbauen** (Sheet Update-Auftrag Nr. 3, Lukas): genretypisch mit Grafiken (Canva), oben direkter Vergleich „Aktueller Bonus / Aktueller Malus“, gern ein Malus mehr (Balancing-Chat). 0.39.0 hat nur die Ordnung/Ebenen gebaut (Chat-Wunsch Lukas 04.12.2026); Zeile im Sheet bleibt offen. Braucht Plan + Go.
+- **Gebaut und live** (Go Lukas 04.12.2026, `0.40.0-1`): Prestige-Fenster – unter „Weg/Bleibt“ Vergleich „Aktueller Bonus“ (Zusammenfassung, Antippen = alle Boni: Prestige-Bonus, Gaben, Charaktere) | „Aktueller Malus“ (Prüfungen direkt, mit Ausgleich); Prüfungen unten in „Dein Durchlauf“ entfernt; Canva-Symbole Taube/Gewitterwolke (`assets/ui/bonus.webp`, `malus.webp`, Export-Design Seite 11); neue Prüfung „Tempo hält kürzer“ (×0,5, gegen Blasorchester, BALANCING-PRUEFEN offen). Symbole im Drive-Ordner „Symbole“ + Assets-Übersicht eingetragen.
+- Die übrigen 0.40.0-Punkte (ntfy, Designupdate Teil 2, Balancing-Prüfungen, Baukosten, Supabase-Projekt, Ministry-Level Nr. 2) sind nach 0.41.0 verschoben.
+
 ## Aus 0.39.0 (live 04.12.2026 11:47, Wunsch Lukas im Chat)
 - **Prestige-Fenster übersichtlicher** (Wunsch Lukas 04.12.2026, gebaut auf `v0.39.0`, `0.39.0-1`): Belohnung oben groß (Segen/Karten als Kacheln, Bonus als Abzeichen, ohne Prestige-Stufe Fortschrittsbalken), Knopf direkt darunter, „Weg/Bleibt“ klein, darunter offen „Dein Durchlauf“ (Ministries mit Gabe, gewählte Charaktere mit Fähigkeits-Titel + zuständigem Ministry, Prüfungen). Auswahl Lukas: Durchlauf offen, Charaktere als Liste; Chance auf seltene Karten nicht dazu. Neue Datei `design/elemente-17-prestige.css`, Texte Vorschlag Claude in `texte/fortschritt.js`.
 - Update-Meldung: keine eigene für 0.39.0 (Wunsch Lukas), `neuigkeiten['0.39.0']` zeigt die Punkte von 0.38.0, damit alle sie sehen. Einstellungen-Neuigkeiten ohne 0.39.0-Eintrag.

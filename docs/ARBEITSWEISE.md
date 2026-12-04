@@ -30,6 +30,7 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 ### Release-Pläne (Google Docs im Ordner „Release-Pläne“)
 | Version | Doc-ID |
 |---|---|
+| 0.41.0 | `1cuXKic0gVlrhWv05768x4T8Nu8CSpzeelQ5tllHPvzA` |
 | 0.40.0 | `1UlOvhLW8JLc71mihYijt7jl1ddsdf0I8AmDxypyLjcM` |
 | 0.39.0 | `1AR5GoA46JIarRmdPV6QEH_Si5-t82mjixeJTaE1TuRk` |
 | 0.38.0 | `1dFCRgVaKJiFt3Zq8C46sOd7YKLfndhs2SQp7E2xGrSA` |
