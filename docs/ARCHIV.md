@@ -2,6 +2,12 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.38.0 (live 04.12.2026 11:12, Wunsch Lukas + Feedback der Spieler)
+- **Feedback der Spieler** (#2–#4, gesendet 02.12.2026 mit 0.34.0): Prestige-Bonus +0,2 % je Stufe des letzten Ministrys über Stufe 10 (max. +100 %, auf Segen und Karten; Wunsch Lukas), Hinweis „Du hast diese Karte für diesen Lauf nicht ausgewählt.“, MAX zeigt Anzahl und Preis.
+- **Charaktere wählen** (Lukas, 04.12.2026): ab dem 1. Prestige 5 Charaktere pro Durchlauf (alle zählen, auch Event-Charaktere), Vorschlag „Empfohlen“; laufende Durchläufe behalten alle (`lauf.charaktere = null`). Sim: Viel-Spieler 41 → 53 Tage für 40 Prestiges → Balancing-Chat prüft (`docs/BALANCING-PRUEFEN.md`).
+- Album: Schalter „Nicht gefundene Karten zeigen“, Seltenheits-Gruppen zuklappbar (nur bei Sortierung Seltenheit). Update-Meldung wird erst nach „OK“ als gesehen gemerkt (vorher ging sie verloren, wenn die App beim Update offen war). Feedback speichert Benutzername (über Konto) und bei Bugs Geräte-Infos (Server-SQL `supabase-0.38.0-feedback-geraet.sql` eingespielt).
+- Offen / Annahme Claude: Josua wirkt auf der Auswahlseite immer; Texte Vorschläge; auf dem echten iPhone prüfen.
+
 ## Aus 0.37.0 (live 04.12.2026 10:10, Wunsch Lukas, selbstständig bis zum Release)
 - **Sammelalbum** (Lukas, 04.12.2026: Kartenübersicht übersichtlicher, Lust aufs Vervollständigen; Aufbau Vorschlag Claude): Reiter Ministries | Charaktere, Kopf mit Fortschrittsring, Level gesamt, „bereit zum Aufsteigen“, Sammler-Ziel = Erfolg „Gesammelte Karten“ (abholbar). 4 Kacheln pro Reihe, Gruppen je Seltenheit mit Zähler/„Komplett!“, goldener Knopf = Filter „Verbesserbar“, Sortierung kompakt. Fehlende Karten als Schattenriss (ändert Regel 0.10.0 „fehlende Karten nicht zeigen“ – Lukas bestätigen); fehlende Event-Charaktere nur während ihres Events. Keine Canva-Assets nötig (CSS, vorhandene Kartenbilder). Keine Zahlen geändert.
 - Offen / Vorschlag Claude: Grundeinstellung Sortierung „Seltenheit“ (nur neue Geräte; gemerkte Einstellung bleibt); Texte und Neuigkeiten sind Vorschläge; auf dem echten iPhone prüfen. Push bei neuem Feedback (ntfy) weiter offen (Token im Vault fehlt).
