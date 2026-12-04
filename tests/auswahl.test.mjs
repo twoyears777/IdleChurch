@@ -485,7 +485,8 @@ test('0.40.1: Update-Meldung von 0.38.0 nicht doppelt (wer sie bestätigt hat, s
   assert.equal(U.schonGesehen('0.39.0-1', '0.40.1-1'), true);
   assert.equal(U.schonGesehen('0.40.0-2', '0.40.1-1'), true);
   assert.equal(U.schonGesehen('0.38.0-3', '0.40.1-1'), true);
-  assert.equal(U.schonGesehen('0.40.0-1', '0.40.1-1'), false); // sah kurz die eigene 0.40.0-Meldung
+  assert.equal(U.schonGesehen('0.40.0-1', '0.40.1-2'), true); // kannte die von 0.38.0 schon
+  assert.equal(U.schonGesehen('0.40.1-1', '0.40.1-2'), true);
   assert.equal(U.schonGesehen('0.37.0-1', '0.40.1-1'), false);
   assert.equal(U.schonGesehen(null, '0.40.1-1'), false);
 });

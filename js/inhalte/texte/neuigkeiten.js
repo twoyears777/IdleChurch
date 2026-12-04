@@ -106,8 +106,9 @@ export const TEXTE_NEUIGKEITEN = {
     punkteFuer(version) {
       return (this.neuigkeiten[String(version || '').replace(/-\d+$/, '')]) || [];
     },
-    // ab 0.40.1 (Wunsch Lukas): Versionen, die eine andere Meldung zeigten, als oben steht (0.40.0-1: kurz eigene Meldung)
-    abweichend: ['0.40.0-1'],
+    // ab 0.40.1 (Wunsch Lukas): Versionen, die eine andere Meldung zeigten, als oben steht. 0.40.0-1 (kurz eigene Meldung)
+    // bewusst NICHT hier: wer sie hatte, kannte die von 0.38.0 fast immer schon (Lukas bekam sie sonst doppelt).
+    abweichend: [],
     // Hat man diese Meldung mit der zuletzt bestätigten Version schon gesehen? Dann keine zweite (sieht sonst wie ein Fehler aus).
     schonGesehen(alt, neu) {
       const a = this.punkteFuer(alt);
