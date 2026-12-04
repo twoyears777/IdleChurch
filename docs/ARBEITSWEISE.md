@@ -31,6 +31,7 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 | Version | Doc-ID |
 |---|---|
 | 0.41.0 | `1cuXKic0gVlrhWv05768x4T8Nu8CSpzeelQ5tllHPvzA` |
+| 0.40.3 | `1k2wp0tvEqEJngxAHGbUK6Iy4F3kC8bclDB0oqWr4vT4` |
 | 0.40.0 | `1UlOvhLW8JLc71mihYijt7jl1ddsdf0I8AmDxypyLjcM` |
 | 0.39.0 | `1AR5GoA46JIarRmdPV6QEH_Si5-t82mjixeJTaE1TuRk` |
 | 0.38.0 | `1dFCRgVaKJiFt3Zq8C46sOd7YKLfndhs2SQp7E2xGrSA` |
@@ -102,7 +103,7 @@ Bei jedem Update mit `js/inhalte/` abgleichen. Lukas' Änderungen (Spalte „Neu
 ## Canva-Assets (Claude Code)
 - Vor jeder Generierung fragen, ob weitere Assets dazukommen; alles in einer Generierung bündeln; Gebäude/Figuren max. 2 pro Bild (Canva-Bild ca. 1776 × 896). Keine Probe-Generierungen. Lieber kein Symbol als ein unnötiges; vorhandene Bilder/CSS prüfen.
 - Kostenlos ohne Rückfrage: Stilreferenz per `upload-asset-from-url` (raw.githubusercontent-URL aus `main`), Seiten im Export-Design anlegen, exportieren.
-- Ablauf: auf weißem Grund generieren → im aktuellen Export-Design (ID in der Tabelle oben; bei ca. 60 Seiten per `copy-design` einer Seite ein neues anlegen, das alte mit 102 Seiten ist nicht mehr bearbeitbar) Seite anlegen (z. B. 2400 × 1350 für 16:9), Bild füllend einsetzen, als PNG exportieren → Export-URL lokal mit `curl` laden → in Python freistellen (scipy `ndimage.label` zum Trennen, Weiß vom Rand her entfernen, Maske 2 px schrumpfen) → Zielmaße (Gebäude 540 × 520 unten bündig, Karten-Hintergründe 720 × 576, Spielwelt-Figuren 960 × 1200 Kopf bei 24 px) → WebP. Bogen vor dem Schneiden prüfen (Canva lässt bei großen Bögen Motive weg).
+- Ablauf: auf weißem Grund generieren → im aktuellen Export-Design (ID in der Tabelle oben; bei ca. 60 Seiten per `copy-design` einer Seite ein neues anlegen, das alte mit 102 Seiten ist nicht mehr bearbeitbar) Seite anlegen (z. B. 2400 × 1350 für 16:9), Bild füllend einsetzen, als PNG exportieren → Export-URL lokal mit `curl` laden → in Python freistellen (scipy `ndimage.label` zum Trennen, Weiß vom Rand her entfernen, Maske 2 px schrumpfen) → Zielmaße (Gebäude 540 × 520 unten bündig, Karten-Hintergründe 720 × 576, Spielwelt-Figuren 320 × 400 (ab 0.40.3; aus Canva in 960 × 1200 schneiden, dann verkleinern) Kopf bei 8 px) → WebP. Bogen vor dem Schneiden prüfen (Canva lässt bei großen Bögen Motive weg).
 - Danach ins Drive „Idle Church – Assets“ (passender Unterordner) + Übersicht-Sheet.
 
 ## Sonstiges
