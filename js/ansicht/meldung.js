@@ -23,20 +23,23 @@ export function offlineMelden(ebene, verdient, sek, beiZu) {
   ebene.append(hg, box);
 }
 
-// ab 0.26.0: Update-Meldung als Fenster; bleibt, bis man auf OK tippt. Titel, Version, Stichpunkte (falls vorhanden).
-// beiOk (ab 0.38.0): wird beim Tippen auf OK gerufen (merkt die Version als gesehen)
-export function updateMelden(ebene, version, beiOk = null) {
-  ebene.querySelectorAll('.update-meldung').forEach((e) => e.remove());
+// ab 0.40.1 (Wunsch Lukas): nach einem Update nur ein kleiner Hinweis oben („Spiel aktualisiert“), verschwindet von selbst
+export function updateMelden(ebene, version) {
   const T = TEXTE.update;
-  const punkte = T.punkteFuer(version);
+  hinweisZeigen(ebene, SYMBOLE.fertig, T.titel, T.text(version), null, 'toast-update');
+}
+
+// ab 0.40.1: Fenster „Neuigkeiten“ (nur nach Lukas' Freigabe, siehe TEXTE.neuigkeitenMeldung); bleibt bis OK
+export function neuigkeitenMelden(ebene, beiOk = null) {
+  const T = TEXTE.neuigkeitenMeldung;
+  ebene.querySelectorAll('.update-meldung').forEach((e) => e.remove());
   const hg = document.createElement('div');
   hg.className = 'hintergrund update-meldung';
   const box = document.createElement('div');
   box.className = 'meldung update-meldung';
   box.innerHTML = `
     <h2>${esc(T.titel)}</h2>
-    <p>${esc(T.text(version))}</p>
-    ${punkte.length ? `<ul class="update-liste">${punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    ${T.punkte.length ? `<ul class="update-liste">${T.punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
     <button>${esc(T.knopf)}</button>`;
   const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };
   box.querySelector('button').addEventListener('click', zu);

@@ -408,3 +408,12 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     } finally { u.zurueck(); }
   });
 }
+
+// ===== ab 0.40.1 (Wunsch Lukas): kleiner Hinweis statt Fenster, „Neuigkeiten“ nur nach Freigabe =====
+test('0.40.1: Update-Hinweis „Spiel aktualisiert“ mit Version ohne Zähler; Neuigkeiten-Meldung standardmäßig aus', () => {
+  assert.equal(TEXTE.update.titel, 'Spiel aktualisiert');
+  assert.equal(TEXTE.update.text('0.40.1-2'), 'Version 0.40.1');
+  const M = TEXTE.neuigkeitenMeldung;
+  assert.equal(M.titel, 'Neuigkeiten');
+  assert.ok(M.id === null || (typeof M.id === 'string' && M.punkte.length > 0), 'freigegebene Meldung braucht Stichpunkte');
+});

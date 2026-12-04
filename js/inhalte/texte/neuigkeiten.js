@@ -1,7 +1,7 @@
 // INHALT: Texte – Update-Meldung und Neuigkeiten (bei jedem Update oben eine Version ergänzen).
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
 
-// Stichpunkte 0.38.0 (Vorschlag Claude), auch für 0.39.0, 0.40.0 und 0.40.1 gezeigt (Wunsch Lukas)
+// Stichpunkte 0.38.0 (Vorschlag Claude), auch für 0.39.0 gezeigt
 const NEU_0380 = [
   'Wähle nach dem Prestige 5 Charaktere für deinen Durchlauf',
   'Prestige-Bonus: Jede Stufe über 10 im letzten Ministry bringt mehr Segen und Karten',
@@ -10,17 +10,13 @@ const NEU_0380 = [
 ];
 
 export const TEXTE_NEUIGKEITEN = {
-  // Meldung nach einem automatischen Update (ab 0.19.3, Wunsch Lukas)
+  // ab 0.40.1 (Wunsch Lukas): Nach einem Update nur noch ein kleiner Hinweis oben, verschwindet von selbst.
   update: {
-    titel: 'Update installiert!',
-    text: (version) => `Neu: Version ${version.replace(/-\d+$/, '')}`, // „0.19.3-1“ → „0.19.3“
-    knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
+    titel: 'Spiel aktualisiert',
+    text: (version) => `Version ${version.replace(/-\d+$/, '')}`, // „0.19.3-1“ → „0.19.3“
+    // Bis 0.40.0 gab es pro Version ein Fenster mit Stichpunkten (nur noch als Archiv, wird nicht mehr gezeigt).
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
-      // 0.39.0–0.40.1 (Wunsch Lukas 04.12.2026): keine eigene Meldung, damit alle die von 0.38.0 sehen
-      // (dort stehen die umgesetzten Spieler-Wünsche). Neue Meldung erst wieder, wenn Lukas sie freigibt.
-      '0.40.1': NEU_0380,
-      '0.40.0': NEU_0380,
       '0.39.0': NEU_0380,
       '0.38.0': NEU_0380,
       '0.37.0': [ // Vorschlag Claude
@@ -106,14 +102,15 @@ export const TEXTE_NEUIGKEITEN = {
     punkteFuer(version) {
       return (this.neuigkeiten[String(version || '').replace(/-\d+$/, '')]) || [];
     },
-    // ab 0.40.1 (Wunsch Lukas): Versionen, die eine andere Meldung zeigten, als oben steht. 0.40.0-1 (kurz eigene Meldung)
-    // bewusst NICHT hier: wer sie hatte, kannte die von 0.38.0 fast immer schon (Lukas bekam sie sonst doppelt).
-    abweichend: [],
-    // Hat man diese Meldung mit der zuletzt bestätigten Version schon gesehen? Dann keine zweite (sieht sonst wie ein Fehler aus).
-    schonGesehen(alt, neu) {
-      const a = this.punkteFuer(alt);
-      return !!alt && a.length > 0 && a === this.punkteFuer(neu) && !this.abweichend.includes(alt);
-    },
+  },
+
+  // ab 0.40.1 (Wunsch Lukas): großes Fenster „Neuigkeiten“ NUR nach Lukas' Freigabe. Zum Rausbringen: id neu setzen
+  // (z. B. '2026-12-05') und punkte eintragen – jedes Gerät zeigt sie genau einmal. id: null = keine Meldung.
+  neuigkeitenMeldung: {
+    titel: 'Neuigkeiten',
+    knopf: 'OK',
+    id: null,
+    punkte: [],
   },
 
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,

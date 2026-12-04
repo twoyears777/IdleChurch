@@ -29,13 +29,13 @@ import { VOEGEL } from './inhalte/voegel.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
-import { offlineMelden, hinweisZeigen, updateMelden, fehlerMelden, tabMelden } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl, faktor } from './ansicht/format.js';
-import { updatesEinrichten, aktuelleVersion } from './system/update.js';
+import { updatesEinrichten, aktuelleVersion, neuigkeitenPruefen } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { bilderVorladen } from './system/vorladen.js';
 import { vorladePfade } from '../design/assets.js';
@@ -489,6 +489,7 @@ zurueck();
 wolke.start(lokalZeitStart); // ab 0.21.0: neuerer Stand im Konto (anderes Gerät)? → übernehmen
 nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
+neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
 if (wolkeMeldungHolen()) hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update');
 
 // ---------- Anzeige ----------
@@ -594,8 +595,7 @@ window.addEventListener('pagehide', sichern);
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
-  // ab 0.19.3; ab 0.26.0 als Fenster mit OK; ab 0.40.1 keine zweite gleiche Meldung (alt = zuletzt bestätigte Version)
-  (version, beiOk, alt) => (TEXTE.update.schonGesehen(alt, version) ? beiOk() : updateMelden(ebene, version, beiOk)),
+  (version, merken) => { updateMelden(ebene, version); merken(); }, // ab 0.40.1 nur kleiner Hinweis oben (Wunsch Lukas)
   () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist (Fehler-Hinweis zählt nicht)
 
 // ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)

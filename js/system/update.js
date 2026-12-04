@@ -146,7 +146,20 @@ async function gesehenPruefen() {
   const merken = () => { try { localStorage.setItem(GESEHEN, v); } catch { /* egal */ } };
   // ab 0.38.0 (Lukas bekam die Meldung zu 0.37.0 nicht): erst nach „OK“ als gesehen merken. Vorher wurde schon beim
   // Anzeigen gemerkt – lud die App gleich danach neu (zweites Update, App beendet, weggewischt), kam die Meldung nie.
-  if ((alt || hatteSpielstand) && meldeNeu) { gemeldet = v; meldeNeu(v, merken, alt); } else merken();
+  if ((alt || hatteSpielstand) && meldeNeu) { gemeldet = v; meldeNeu(v, merken); } else merken();
+}
+
+// ab 0.40.1 (Wunsch Lukas): großes Fenster „Neuigkeiten“ nur, wenn Lukas eine Meldung freigibt (id in
+// js/inhalte/texte/neuigkeiten.js → TEXTE.neuigkeitenMeldung). Pro Gerät genau einmal, unabhängig von der Version.
+// Neue Spieler (noch kein Spielstand) bekommen sie nicht, sie wird nur gemerkt.
+const NEUIGKEITEN_GESEHEN = 'idlechurch_neuigkeiten_gesehen';
+export function neuigkeitenPruefen(id, zeigen) {
+  if (!id || typeof zeigen !== 'function') return;
+  let gesehen = null;
+  try { gesehen = localStorage.getItem(NEUIGKEITEN_GESEHEN); } catch { return; }
+  if (gesehen === id) return;
+  const merken = () => { try { localStorage.setItem(NEUIGKEITEN_GESEHEN, id); } catch { /* egal */ } };
+  if (hatteSpielstand) zeigen(merken); else merken();
 }
 
 export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, freigabe = null) {

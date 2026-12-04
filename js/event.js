@@ -211,7 +211,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 bildschirmEinrichten();
-updatesEinrichten(sichern, (version, beiOk) => updateMelden(ebene, version, beiOk), () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0: Update-Meldung auch im Event-Lauf (B14), nicht mitten in einem Fenster neu laden (B6)
+updatesEinrichten(sichern, (version, merken) => { updateMelden(ebene, version); merken(); }, () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0: Update-Meldung auch im Event-Lauf (B14), nicht mitten in einem Fenster neu laden (B6)
 
 breiteBeobachten(() => scrollAnteilBehalten(welt, () => { // ab 0.36.0 (B14): Scroll-Stelle behalten
   ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
