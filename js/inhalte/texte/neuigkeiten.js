@@ -9,6 +9,12 @@ export const TEXTE_NEUIGKEITEN = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
+      '0.38.0': [ // Vorschlag Claude
+        'Wähle nach dem Prestige 5 Charaktere für deinen Durchlauf',
+        'Prestige-Bonus: Jede Stufe über 10 im letzten Ministry bringt mehr Segen und Karten',
+        'MAX-Knopf zeigt jetzt Stufen und Preis',
+        'Album: Seltenheiten zuklappen, nicht gefundene Karten ausblenden',
+      ],
       '0.37.0': [ // Vorschlag Claude
         'Neues Sammelalbum: alle Karten auf einen Blick, nach Seltenheit sortiert',
         'Fehlende Karten siehst du als Schatten – kannst du alle finden?',
@@ -104,6 +110,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.38.0', punkte: ['5 Charaktere pro Durchlauf wählen', 'Prestige-Bonus über Stufe 10', 'MAX zeigt den Preis', 'Album zuklappen und filtern'] }, // Vorschlag Claude
       { version: '0.37.0', punkte: ['Neues Sammelalbum mit Fortschritt, Seltenheits-Gruppen und fehlenden Karten'] }, // Vorschlag Claude
       { version: '0.36.0', punkte: ['Aufräum-Update: stabiler, sparsamer, sicherer'] }, // Vorschlag Claude
       { version: '0.35.2', punkte: ['Updates zuverlässiger', 'Adventskalender sicher bei falscher Uhr', 'Event-Belohnung bis 31.12.'] }, // Vorschlag Claude

@@ -9,6 +9,7 @@ import { preis, maxAnzahl, naechsterBonus, vorherigerBonus, levelRahmen, ministr
 import { dauer, ertrag, bereit, kannAutomatisieren, autoPreis, mitarbeiterLevel } from '../../logik/spiel.js';
 import { zeitSegenRest, zeitSegenWert, zeitSpendenBetrag } from '../../logik/zeitsegen.js';
 import { karrenDa } from '../../logik/karren.js';
+import { aktiverCharakter } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { zahl, setzen, betragSetzen, prozent } from '../format.js';
 import { tradeAktualisieren } from '../trade.js';
 import { T, RING, TORTE } from './hilfen.js';
@@ -21,7 +22,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
   // über David, Daniel, Timotheus und Abraham die Uhr, bei 0 die Blase zum Antippen
   const jetztMs = Date.now();
   for (const b of ansichten.bereich || []) {
-    const e = zustand.dauerhaft.mitarbeiter[b.ma.id];
+    const e = aktiverCharakter(zustand, b.ma.id); // ab 0.38.0: nur Charaktere, die im Durchlauf mitspielen
     b.platz.hidden = !e;
     if (!e) continue;
     if (b.levelVorher !== e.level) {
@@ -83,7 +84,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     if (!a) continue;
     let gastNr = 0; // ab 0.20.0: mehrere Gäste an einem Ministry (Jona + Elia) nebeneinander, ohne Überlappung
     for (const g of a.gaeste || []) {
-      const e = zustand.dauerhaft.mitarbeiter[g.ma.id];
+      const e = aktiverCharakter(zustand, g.ma.id); // ab 0.38.0: nur gewählte Gäste
       g.figur.hidden = !e;
       if (e && g.gastNr !== gastNr) { g.gastNr = gastNr; g.figur.style.setProperty('--gast-nr', gastNr); }
       if (e) gastNr += 1;
@@ -166,7 +167,11 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     betragSetzen(a.eins.unten, SYMBOLE.spenden, zahl(p1));
     a.eins.disabled = spenden < p1;
     const n = maxAnzahl(m, l.stufe, spenden);
-    setzen(a.max.unten, n > 0 ? T.maxAnzahl(n) : T.nichtsKaufbar);
+    // ab 0.38.0 (Feedback #4, Wunsch Lukas): oben „MAX +n“, unten der Preis für alle n Stufen (gleiche Formel wie beim Kauf)
+    setzen(a.max.oben, n > 0 ? T.maxMitAnzahl(n) : T.max);
+    if (n > 0) betragSetzen(a.max.unten, SYMBOLE.spenden, zahl(preis(m, l.stufe, n)));
+    else if (a.max.unten._betragSymbol) { a.max.unten._betragSymbol = null; a.max.unten._text = null; setzen(a.max.unten, T.nichtsKaufbar); }
+    else setzen(a.max.unten, T.nichtsKaufbar);
     a.max.disabled = n <= 0;
     // MAX-Vorschau (ab 0.13.0): grauer Schatten im Stufen-Balken bis dahin, wo man mit MAX käme
     a.maxSchatten.style.width = n > 0 ? Math.round(((l.stufe + n - vorher) / (naechster - vorher)) * 1000) / 10 + '%' : '0%';

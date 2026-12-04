@@ -123,6 +123,15 @@
 .auswahl-zeile .z-text span { display: block; line-height: 1.25; }
 .auswahl-gleicht { margin-top: 2px; color: var(--gabe-text) !important; }
 .auswahl-los { position: sticky; bottom: 0; z-index: 2; }
+.auswahl-los:disabled { background: var(--aus); color: var(--aus-text); }
+/* ab 0.38.0: Charakter-Auswahl (Kacheln wie im Album, gewählte mit Haken und Leuchtrand) */
+.auswahl-charaktere { margin-bottom: 14px; }
+.album-kachel.auswahl-charakter { opacity: .6; filter: saturate(.6); }
+.album-kachel.auswahl-charakter.gewaehlt { opacity: 1; filter: none; outline: 4px solid var(--auswahl-markiert); outline-offset: 1px; }
+.album-kachel.auswahl-charakter.voll { opacity: .45; }
+.ac-haken { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+  background: var(--auswahl-markiert); border: 2px solid var(--menue-kontur); border-radius: 50%; }
+.ac-haken img.asset, .ac-haken .zeichen { width: 14px; height: 14px; }
 .blatt .gabe-box { margin-top: 12px; }
 
 /* ---------- 0.32.0 Mose im Dorfrand (js/ansicht/welt.js → moseBauen, Stellen design/dorfrand.js → MOSE_DORF) ----------

@@ -5,6 +5,7 @@
 // Ist sie um, wartet er mit der Belohnung (verfällt nicht): Antippen bringt mit epischChance eine epische Karte,
 // sonst segenMin–segenMax Segen; danach ist er wieder da (Rabatt wieder an, Annahme Claude: erst nach dem Abholen).
 // Werte in js/inhalte/mitarbeiter/paulus.js. Zeit und Zufall werden übergeben (Tests). Kein HTML, keine Texte, keine Farben.
+import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { baukostenRabatt } from './formeln.js';
 import { epischeKarte, kartenGeben } from './karten.js';
@@ -14,7 +15,7 @@ export const PAULUS = BESONDERE.find((c) => c.paulusMission) || null;
 
 // Level von Paulus im Spielstand (0 = nicht freigeschaltet)
 export function paulusLevel(zustand) {
-  return PAULUS ? zustand?.dauerhaft?.mitarbeiter?.[PAULUS.id]?.level || 0 : 0;
+  return PAULUS ? aktivesLevel(zustand, PAULUS.id) : 0; // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 
 // Rabatt (Anteil 0–1) und Reisedauer (Sek.) für ein Level

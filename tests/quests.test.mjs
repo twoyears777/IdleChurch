@@ -126,18 +126,35 @@ test('Kaputte Quest im Spielstand wird ersetzt', () => {
 });
 
 // ---------- 0.19.2: Filter in der Kartenübersicht ----------
-import { ansichtPruefen, filterUmschalten, charakterAufFeld, neueAnsicht } from '../js/logik/sammlung.js';
+import { ansichtPruefen, filterUmschalten, charakterAufFeld, neueAnsicht, gruppeUmschalten } from '../js/logik/sammlung.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { saeen } from './hilfen.mjs';
 const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 test('0.19.2: Filter Verbesserbar/Aktuell live schalten, werden gemerkt und geprüft', () => {
   let a = neueAnsicht();
-  assert.deepEqual(a.filter, { verbesserbar: false, live: false });
+  assert.deepEqual(a.filter, { verbesserbar: false, live: false, ohneFehlende: false });
   a = filterUmschalten(a, 'live');
   assert.equal(a.filter.live, true);
-  assert.deepEqual(ansichtPruefen(JSON.parse(JSON.stringify(a))).filter, { verbesserbar: false, live: true });
-  assert.deepEqual(ansichtPruefen({ filter: { live: 'ja' } }).filter, { verbesserbar: false, live: false });
+  assert.deepEqual(ansichtPruefen(JSON.parse(JSON.stringify(a))).filter, { verbesserbar: false, live: true, ohneFehlende: false });
+  assert.deepEqual(ansichtPruefen({ filter: { live: 'ja' } }).filter, { verbesserbar: false, live: false, ohneFehlende: false });
+});
+
+test('0.38.0: Haken „Fehlende“ und zuklappbare Seltenheits-Gruppen werden gemerkt und geprüft', () => {
+  let a = neueAnsicht();
+  assert.deepEqual(a.gruppenZu, { ministry: [], charakter: [] });
+  a = filterUmschalten(a, 'ohneFehlende');
+  assert.equal(a.filter.ohneFehlende, true);
+  a = gruppeUmschalten(a, 'ministry', 'selten');
+  a = gruppeUmschalten(a, 'charakter', 'episch');
+  assert.deepEqual(a.gruppenZu, { ministry: ['selten'], charakter: ['episch'] });
+  const geladen = ansichtPruefen(JSON.parse(JSON.stringify(a)));
+  assert.deepEqual(geladen.gruppenZu, a.gruppenZu);
+  assert.equal(geladen.filter.ohneFehlende, true);
+  assert.deepEqual(gruppeUmschalten(a, 'ministry', 'selten').gruppenZu.ministry, []);
+  assert.equal(gruppeUmschalten(a, 'ministry', 'quatsch'), a);
+  assert.deepEqual(ansichtPruefen({ gruppenZu: { ministry: ['quatsch', 'selten'], charakter: 'x' } }).gruppenZu, { ministry: ['selten'], charakter: [] });
+  assert.deepEqual(ansichtPruefen({ sortierung: 'level' }).gruppenZu, { ministry: [], charakter: [] }); // alter gemerkter Stand
 });
 
 test('0.19.2: Charaktere auf dem Feld', () => {

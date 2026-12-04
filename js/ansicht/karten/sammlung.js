@@ -6,6 +6,7 @@ import { ALLE_CHARAKTERE } from '../../inhalte/mitarbeiter/index.js';
 import { SYMBOLE } from '../../../design/aussehen.js';
 import { ministryKarteFrei, karteVerbesserbar, mitarbeiterVerbesserbar } from '../../logik/spiel.js';
 import { imTopf } from '../../logik/events.js';
+import { charakterImLauf } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { esc } from '../format.js';
 import { ansichtLaden, ansichtSpeichern, SORTIERUNGEN, charakterAufFeld, albumStand, albumGruppen, albumListe } from '../../logik/sammlung.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
@@ -36,8 +37,10 @@ function sortierLeiste(ansicht) {
     return `<button class="sort-knopf ${aktiv ? 'aktiv' : ''}" data-sortieren="${s}" aria-pressed="${aktiv}" aria-label="${esc(label)}">${esc(T.sortierung[s])}${pfeil}</button>`;
   }).join('');
   const live = ansicht.filter.live;
+  const fehlende = !ansicht.filter.ohneFehlende; // ab 0.38.0 (Wunsch Lukas): Haken „Fehlende“ = Karten, die man nicht hat, zeigen
   return `<div class="sortier-leiste album-leiste">${knoepfe}<span class="al-trenner" aria-hidden="true"></span>
-    <button class="sort-knopf ${live ? 'aktiv' : ''}" data-filter="live" aria-pressed="${live}">${esc(T.filter.live)}</button></div>`;
+    <button class="sort-knopf ${live ? 'aktiv' : ''}" data-filter="live" aria-pressed="${live}">${esc(T.filter.live)}</button></div>
+    <div class="album-optionen"><button class="al-haken ${fehlende ? 'an' : ''}" data-filter="ohneFehlende" role="checkbox" aria-checked="${fehlende}"><i class="al-kasten" aria-hidden="true"></i>${esc(T.filter.fehlende)}</button></div>`;
 }
 
 // Goldener Knopf „3 Karten können aufsteigen“ = Filter „Verbesserbar“ an/aus (ab 0.37.0)
@@ -69,6 +72,7 @@ function eintraegeFuer(zustand, bereich) {
 }
 
 // Sammelalbum (ab 0.37.0): ein Bereich (Reiter Ministries | Charaktere), immer offen.
+// ab 0.38.0: Haken „Fehlende“ (Filter ohneFehlende) und zuklappbare Seltenheits-Gruppen (nur bei Sortierung Seltenheit).
 // Ohne Filter erscheinen auch fehlende Karten (Schattenriss) – ändert die Regel aus 0.10.0 „fehlende Karten gar nicht zeigen“
 // (Vorschlag Claude: die Lücken machen Lust aufs Vervollständigen). Mit Filter nur gefundene Karten.
 export function sammlungHtml(zustand) {
@@ -82,20 +86,22 @@ export function sammlungHtml(zustand) {
     charakter: T.anzahl(albumStand(alle.charakter).frei, alle.charakter.length) };
   const eintraege = alle[bereich];
   const stand = albumStand(eintraege);
-  const gefiltert = a.filter.verbesserbar || a.filter.live;
+  const gefiltert = a.filter.verbesserbar || a.filter.live || a.filter.ohneFehlende;
   const sichtbar = !gefiltert ? eintraege : eintraege
     .filter((e) => e.frei)
     .filter((e) => !a.filter.verbesserbar || e.bereit)
-    .filter((e) => !a.filter.live || (bereich === 'ministry' ? aktiveIds.includes(e.id) : charakterAufFeld(e.ma, aktiveIds)));
+    .filter((e) => !a.filter.live || (bereich === 'ministry' ? aktiveIds.includes(e.id) : charakterAufFeld(e.ma, aktiveIds) && charakterImLauf(zustand, e.id))); // ab 0.38.0: nur gewählte
   let inhalt;
   if (!sichtbar.length) inhalt = `<p class="album-leer">${esc(T.leer)}</p>`;
   else if (a.sortierung === 'seltenheit') {
     // Zähler der Gruppen immer aus allen Karten des Bereichs, Kacheln nur die sichtbaren
     const zeigen = new Set(sichtbar);
+    const zu = a.gruppenZu?.[bereich] || [];
     inhalt = albumGruppen(eintraege, a.richtung)
       .map((g) => ({ g, liste: g.eintraege.filter((e) => zeigen.has(e)) }))
       .filter((x) => x.liste.length)
-      .map(({ g, liste }) => `${gruppeKopf(g)}<div class="album-raster">${liste.map((e) => albumKachel(zustand, e)).join('')}</div>`).join('');
+      .map(({ g, liste }) => zu.includes(g.seltenheit) ? gruppeKopf(g, true)
+        : `${gruppeKopf(g, false)}<div class="album-raster">${liste.map((e) => albumKachel(zustand, e)).join('')}</div>`).join('');
   } else {
     inhalt = `<div class="album-raster">${albumListe(sichtbar, a.sortierung, a.richtung).map((e) => albumKachel(zustand, e)).join('')}</div>`;
   }

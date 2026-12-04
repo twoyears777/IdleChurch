@@ -6,6 +6,7 @@
 // Kein Deckel (Vorschlag Claude): der Vorrat wächst nur durch eigenes Antippen, ist also höchstens so groß wie das, was man
 // selbst von Hand eingesammelt hat (× Faktor) – AUTO-Ministries kann man nicht von Hand einsammeln.
 // Kein HTML, keine Texte, keine Farben.
+import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { spendenGutschreiben } from './spiel.js';
 
@@ -28,7 +29,7 @@ export function ruthWerte(level, c = RUTH) {
 
 // Level von Ruth im Spielstand (0 = nicht freigeschaltet)
 export function ruthLevel(zustand) {
-  return RUTH ? zustand.dauerhaft.mitarbeiter[RUTH.id]?.level || 0 : 0;
+  return RUTH ? aktivesLevel(zustand, RUTH.id) : 0; // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 
 // Zustand: 'fehlt' (keine Ruth) | 'sammelt' | 'abklingen', dazu Restsekunden, Anteil (0–1) der Abklingzeit und Vorrat.

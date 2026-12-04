@@ -81,13 +81,32 @@
 .album-leiste { margin: 10px 0 4px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .album-leiste::-webkit-scrollbar { display: none; }
 .album-leiste .sort-knopf { flex: none; font-size: 12px; padding: 3px 9px; white-space: nowrap; }
+/* ab 0.38.0: Haken „Nicht gefundene Karten zeigen“ (eigene Zeile unter der Leiste, gezeichnetes Kästchen) */
+.album-optionen { display: flex; justify-content: flex-end; margin: 2px 0 0; }
+.al-haken { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 2px; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 800; color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.al-haken .al-kasten { width: 16px; height: 16px; }
+.al-haken.an .al-kasten::after { left: 3px; top: 0; width: 5px; height: 9px; }
+.al-kasten { flex: none; width: 12px; height: 12px; border: 2px solid var(--menue-kontur); border-radius: 3px; background: var(--weiss); position: relative; box-sizing: border-box; }
+.al-haken.an .al-kasten::after {
+  content: ''; position: absolute; left: 2px; top: -1px; width: 4px; height: 7px;
+  border: solid var(--menue-kontur); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
 .al-trenner { flex: none; width: 2px; height: 20px; background: var(--menue-kontur); opacity: .5; border-radius: 2px; margin: 0 2px; }
 
 /* ---------- Gruppen-Überschrift je Seltenheit ---------- */
 .album-gruppe {
   --sf: var(--tcg-selten-gewoehnlich);
   display: flex; align-items: center; gap: 8px; margin: 14px 0 7px; color: var(--menue-text); text-shadow: var(--umriss-duenn);
+  width: 100%; padding: 0; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; /* ab 0.38.0 Knopf */
 }
+/* ab 0.38.0: Pfeil zum Auf-/Zuklappen (zeigt nach unten = offen, nach rechts = zu) */
+.ag-pfeil {
+  flex: none; width: 8px; height: 8px; margin: 0 4px 3px 0;
+  border: solid var(--menue-kontur); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform .2s ease;
+}
+.album-gruppe.zu .ag-pfeil { transform: rotate(-45deg); margin-bottom: 0; }
+.album-gruppe.zu { margin-bottom: 4px; opacity: .85; }
 .album-gruppe.selten-selten { --sf: var(--tcg-selten-selten); }
 .album-gruppe.selten-sehrSelten { --sf: var(--tcg-selten-sehrSelten); }
 .album-gruppe.selten-ultraSelten { --sf: var(--tcg-selten-ultraSelten); }

@@ -13,7 +13,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen, laden, speichern, meldungMerken, me
 import {
   zeitVergeht, nachholen, einsammeln, bereit, bauen, stufenKaufen, automatisieren, kannAutomatisieren,
   karteAufsteigen, mitarbeiterAufsteigen, mitarbeiterLevel, meldungZeigen, spendenProSekunde, ertragGesamtProSekunde,
-  kannPrestige, prestige, prestigeSegen, prestigeFortschritt,
+  kannPrestige, prestige, prestigeSegen, prestigeFortschritt, prestigeBonus, prestigeKartenAnzahl,
   karteVerbesserbar, mitarbeiterVerbesserbar, etwasVerbesserbar,
 } from '../js/logik/spiel.js';
 import { kartenStand, zufallsKarten, kartenGeben, sammelbareKarten, nochZiehbareKarten, kartenFuerLevel, kartenSumme } from '../js/logik/karten.js';
@@ -518,6 +518,27 @@ test('Prestige: Spenden, Stufen und AUTO weg; Segen, Karten, Mitarbeiter bleiben
   prestigeBereit(z);
   assert.equal(prestige(z, MINISTRIES).segen, 7);
   assert.equal(prestigeSegen(z), 8);
+});
+
+test('0.38.0: Prestige-Bonus +0,2 % je Stufe über 10 auf Segen und Karten, höchstens +100 %', () => {
+  const z = neu();
+  const letzter = z.lauf.plaetze[z.lauf.plaetze.length - 1];
+  z.dauerhaft.prestige = 44; // Grund-Segen 50
+  z.lauf.ministries[letzter].stufe = REGELN.prestigeAbStufe;
+  assert.equal(prestigeBonus(z), 0);
+  assert.equal(prestigeSegen(z), 50);
+  z.lauf.ministries[letzter].stufe = 60; // 50 Stufen drüber = +10 %
+  assert.equal(prestigeBonus(z), 0.1);
+  assert.equal(prestigeSegen(z), 55);
+  assert.equal(prestigeKartenAnzahl(z, () => 0), Math.round(REGELN.prestigeKarten * 1.1));
+  const r = prestige(z, MINISTRIES, () => 0.5);
+  assert.equal(r.segen, 55);
+  assert.equal(kartenSumme(r.karten), Math.round(REGELN.prestigeKarten * 1.1));
+  const z2 = neu();
+  z2.lauf.ministries[z2.lauf.plaetze[z2.lauf.plaetze.length - 1]].stufe = 5000;
+  assert.equal(prestigeBonus(z2), REGELN.prestigeBonusMax, 'Deckel');
+  z2.lauf.ministries[z2.lauf.plaetze[z2.lauf.plaetze.length - 1]].stufe = 5;
+  assert.equal(prestigeBonus(z2), 0, 'unter Stufe 10 kein Abzug');
 });
 
 test('Prestige-Zähler und Plätze werden gespeichert', () => {

@@ -12,7 +12,8 @@ export const KATEGORIEN = ['ministry', 'charakter'];
 // Filter (ab 0.19.2, Wunsch Lukas): einzeln an/aus, kombinierbar.
 //  verbesserbar = nur Karten mit genug Karten fürs nächste Level
 //  live         = nur was gerade auf dem Feld ist: die 7 Ministries des Durchlaufs und ihre Charaktere
-export const FILTER = ['verbesserbar', 'live'];
+//  ohneFehlende = fehlende Karten (Schattenriss) ausblenden (ab 0.38.0, Wunsch Lukas: Haken „Fehlende zeigen“)
+export const FILTER = ['verbesserbar', 'live', 'ohneFehlende'];
 
 // Richtung, mit der eine Sortierung beim ersten Antippen startet (Vorschlag Claude):
 // höchstes Level bzw. seltenste Karte zuerst, Nummer aufsteigend. Nochmal antippen dreht um.
@@ -22,7 +23,8 @@ const START_RICHTUNG = { level: 'ab', seltenheit: 'ab', nummer: 'auf' };
 // (Vorschlag Claude). Gemerkte Einstellungen auf dem Gerät bleiben, wie sie sind.
 export function neueAnsicht() {
   return { sortierung: 'seltenheit', richtung: 'auf', zu: { ministry: false, charakter: false },
-    filter: { verbesserbar: false, live: false } };
+    filter: { verbesserbar: false, live: false, ohneFehlende: false },
+    gruppenZu: { ministry: [], charakter: [] } }; // ab 0.38.0: zugeklappte Seltenheits-Gruppen je Bereich
 }
 
 // Ungültiges oder Fehlendes wird durch die Grundeinstellung ersetzt
@@ -35,6 +37,12 @@ export function ansichtPruefen(roh) {
   }
   if (roh.zu && typeof roh.zu === 'object') for (const k of KATEGORIEN) a.zu[k] = roh.zu[k] === true;
   if (roh.filter && typeof roh.filter === 'object') for (const f of FILTER) a.filter[f] = roh.filter[f] === true;
+  if (roh.gruppenZu && typeof roh.gruppenZu === 'object') {
+    for (const k of KATEGORIEN) {
+      const liste = Array.isArray(roh.gruppenZu[k]) ? roh.gruppenZu[k] : [];
+      a.gruppenZu[k] = REGELN.seltenheiten.filter((s) => liste.includes(s));
+    }
+  }
   return a;
 }
 
@@ -70,6 +78,14 @@ export function kategorieUmschalten(ansicht, kategorie) {
 export function filterUmschalten(ansicht, filter) {
   if (!FILTER.includes(filter)) return ansicht;
   return { ...ansicht, filter: { ...ansicht.filter, [filter]: !ansicht.filter[filter] } };
+}
+
+// Seltenheits-Gruppe eines Bereichs auf-/zuklappen (ab 0.38.0, Wunsch Lukas)
+export function gruppeUmschalten(ansicht, kategorie, seltenheit) {
+  if (!KATEGORIEN.includes(kategorie) || !REGELN.seltenheiten.includes(seltenheit)) return ansicht;
+  const alt = ansicht.gruppenZu?.[kategorie] || [];
+  const neu = alt.includes(seltenheit) ? alt.filter((s) => s !== seltenheit) : [...alt, seltenheit];
+  return { ...ansicht, gruppenZu: { ...ansicht.gruppenZu, [kategorie]: neu } };
 }
 
 // Steht ein Charakter gerade auf dem Feld? (ab 0.19.2)

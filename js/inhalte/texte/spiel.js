@@ -51,6 +51,7 @@ export const TEXTE_SPIEL = {
     bug: 'Bug',
     wunsch: 'Wunsch',
     platzhalter: 'Was ist los?',
+    geraetHinweis: 'Bei Bugs schicken wir Infos zu deinem Gerät mit (Modell, Browser, Bildschirm), damit wir den Fehler finden.', // ab 0.38.0, Vorschlag Claude
     senden: 'Senden',
     sendet: 'Sendet …',
     danke: 'Danke!',
@@ -119,6 +120,7 @@ export const TEXTE_SPIEL = {
     plusEins: '+1',
     max: 'MAX',
     maxAnzahl: (n) => `+${n}`,
+    maxMitAnzahl: (n) => `MAX +${n}`, // ab 0.38.0: oben auf dem MAX-Knopf, unten steht der Preis (Vorschlag Claude)
     nichtsKaufbar: '–',
     stufe: (n) => `Stufe ${n}`,
     nochNichtGebaut: 'Noch nicht gebaut',

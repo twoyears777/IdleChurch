@@ -189,5 +189,6 @@
   background: var(--weiss); border: 3px solid var(--menue-kontur); border-radius: 16px;
 }
 .feedback-meldung { margin: 0; text-align: center; font-family: var(--schrift-titel); color: var(--menue-zahl); }
+.feedback-hinweis { margin: 0; font-size: 11px; line-height: 1.3; color: var(--menue-text); opacity: .75; text-align: center; } /* ab 0.38.0 */
 
 

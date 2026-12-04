@@ -4,6 +4,7 @@
 // Wie der Tempo-Knopf (tempo.js): Zeitstempel dauerhaft.evaStart, wirkt nur in der Spielschleife, beim Nachholen
 // (offline) nicht. Annahme Claude: multipliziert sich mit dem Tempo-Knopf und den Geschwindigkeits-Charakteren.
 // Kein HTML, keine Texte, keine Farben.
+import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 
 // Der Charakter mit dem Boost (Eva)
@@ -26,7 +27,7 @@ export function evaWerte(level, c = EVA) {
 
 // Level von Eva im Spielstand (0 = nicht freigeschaltet)
 export function evaLevel(zustand) {
-  return EVA ? zustand.dauerhaft.mitarbeiter[EVA.id]?.level || 0 : 0;
+  return EVA ? aktivesLevel(zustand, EVA.id) : 0; // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 
 // Zustand: 'fehlt' (keine Eva) | 'bereit' | 'aktiv' | 'abklingen', dazu Restsekunden und Anteil (0–1) der laufenden Phase.

@@ -1,5 +1,6 @@
 // ANSICHT: Große Karten-Fenster: Ministry-Karte und Charakter-Karte mit Level-Zeile.
 // Keine eigenen Texte, Farben oder Spielwerte.
+import { charakterImLauf } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { TEXTE } from '../../inhalte/texte.js';
 import { REGELN } from '../../inhalte/regeln.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
@@ -10,7 +11,7 @@ import { kartenStand, ministryFortschritt } from '../../logik/karten.js';
 import { gebaeudeSvg } from '../../../design/gebaeude.js';
 import { bild, ASSETS } from '../../../design/assets.js';
 import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, ministryLookStufe, alleMinistriesFaktor } from '../../logik/formeln.js';
-import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, mitarbeiterLevel, alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
+import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
 import { zeitSegenRest } from '../../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../../logik/eva.js';
 import { mannaWerte, mannaStatus } from '../../logik/mose.js';
@@ -123,8 +124,8 @@ export function ministryHtml(m, zustand) {
   // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Ministry ·“
   // Ab 0.9.0-5 ohne Platz auf der Karte (Wunsch Lukas): der Platz-Bonus steht in der Spenden-Übersicht.
   const typTeile = mitRahmen ? [] : [esc(TEXTE.tcg.ministry)];
-  if (!imLauf) typTeile.push(esc(T.nichtImLauf));
-  else if (!(l.stufe > 0)) typTeile.push(esc(TEXTE.welt.nochNichtGebaut));
+  // ab 0.38.0: der (längere) Hinweis „nicht ausgewählt“ steht unter der Karte, nicht mehr im schmalen Band
+  if (imLauf && !(l.stufe > 0)) typTeile.push(esc(TEXTE.welt.nochNichtGebaut));
   // Das Band im Kartenrahmen soll nicht leer bleiben: dann steht dort „Ministry“
   if (!typTeile.length) typTeile.push(esc(TEXTE.tcg.ministry));
   const typ = typTeile.join(' · ');
@@ -142,6 +143,7 @@ export function ministryHtml(m, zustand) {
       <span class="pruefung-gegen${gabeAktiv(zustand, m.id) ? ' dabei' : ''}">${esc(gabeAktiv(zustand, m.id) ? TEXTE.pruefungen.gabeAktiv : imLauf ? TEXTE.pruefungen.gabeWartet : TEXTE.pruefungen.gabeHinweis)}</span></div></div>` : '';
   return `${blattKopf(T.schliessen)}
     ${karte}
+    ${imLauf ? '' : `<p class="zeit-segen-stand nicht-gewaehlt">${esc(T.nichtImLauf)}</p>`}
     ${gabeHtml}
     ${kartenLeiste(stand)}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
@@ -357,7 +359,7 @@ function besondersHtml(ma, zustand) {
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
-    ${extra}
+    ${nichtGewaehlt(zustand, ma)}${extra}
     ${kartenLeiste(stand)}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelZeile(level + 1, bringt, stand)}`;
 }
@@ -367,7 +369,8 @@ export function charakterHtml(ma, zustand) {
   const T = TEXTE.charakter;
   const a = mitarbeiterAussehen(ma.id);
   const ministry = MINISTRIES.find((m) => m.id === ma.ministry);
-  const level = mitarbeiterLevel(zustand, ma.ministry) || REGELN.mitarbeiterStartLevel;
+  // ab 0.38.0: Level aus der Sammlung (mitarbeiterLevel ist 0, wenn der Charakter in diesem Durchlauf nicht gewählt ist)
+  const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
   const jetzt = mitarbeiterBoni(level);
   const bringt = mitarbeiterNaechstesBringt(level);
   const stand = kartenStand(zustand, 'charakter', ma.id);
@@ -388,6 +391,13 @@ export function charakterHtml(ma, zustand) {
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
+    ${nichtGewaehlt(zustand, ma)}
     ${kartenLeiste(stand)}
     ${ausblick}`;
+}
+
+// ab 0.38.0 (Charakter-Auswahl): Hinweis unter der Karte, wenn man den Charakter hat, er in diesem Durchlauf aber nicht mitspielt
+function nichtGewaehlt(zustand, ma) {
+  if (!zustand.dauerhaft.mitarbeiter[ma.id] || charakterImLauf(zustand, ma.id)) return '';
+  return `<p class="zeit-segen-stand nicht-gewaehlt">${esc(TEXTE.karte.nichtImLauf)}</p>`;
 }

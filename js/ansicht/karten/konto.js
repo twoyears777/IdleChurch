@@ -114,6 +114,7 @@ export function feedbackHtml(daten) {
         <label><input type="radio" name="art" value="wunsch"><span>${esc(T.wunsch)}</span></label>
       </div>
       <textarea name="text" maxlength="${REGELN.feedbackMaxZeichen}" placeholder="${esc(T.platzhalter)}" rows="5"></textarea>
+      <p class="feedback-hinweis">${esc(T.geraetHinweis)}</p>
       ${meldung ? `<p class="feedback-meldung">${esc(meldung)}</p>` : ''}
       <button type="button" class="segen-knopf prestige-knopf" data-feedback-senden ${sendet ? 'disabled' : ''}>${esc(sendet ? T.sendet : T.senden)}</button>
     </form>`;

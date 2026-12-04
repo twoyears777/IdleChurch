@@ -134,16 +134,19 @@ async function pruefen(vorNeuladen) {
   }
 }
 
-// Läuft die aktuelle Version zum ersten Mal auf diesem Gerät? Dann einmal melden und merken.
+let gemeldet = null; // ab 0.38.0: Version, deren Meldung in dieser Seite schon offen ist (nicht doppelt zeigen)
+// Läuft die aktuelle Version zum ersten Mal auf diesem Gerät? Dann melden und nach „OK“ merken.
 async function gesehenPruefen() {
   // ab 0.35.2: die Version, die wirklich läuft (mit Service Worker aus seinem Speicher), sonst version.json
   const v = (await startVersion) || await versionHolen();
   if (!v) return; // offline: beim nächsten Mal
   let alt = null;
   try { alt = localStorage.getItem(GESEHEN); } catch { return; }
-  if (alt === v) return;
-  try { localStorage.setItem(GESEHEN, v); } catch { /* egal */ }
-  if ((alt || hatteSpielstand) && meldeNeu) meldeNeu(v);
+  if (alt === v || gemeldet === v) return;
+  const merken = () => { try { localStorage.setItem(GESEHEN, v); } catch { /* egal */ } };
+  // ab 0.38.0 (Lukas bekam die Meldung zu 0.37.0 nicht): erst nach „OK“ als gesehen merken. Vorher wurde schon beim
+  // Anzeigen gemerkt – lud die App gleich danach neu (zweites Update, App beendet, weggewischt), kam die Meldung nie.
+  if ((alt || hatteSpielstand) && meldeNeu) { gemeldet = v; meldeNeu(v, merken); } else merken();
 }
 
 export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, freigabe = null) {

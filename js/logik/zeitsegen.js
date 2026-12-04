@@ -10,6 +10,7 @@ import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { kartenGeben, zufallsKartenAusAllen, selteneKartenAusAllen } from './karten.js';
 import { spendenProSekunde, spendenGutschreiben } from './spiel.js';
 import { abklingWirkung } from './pruefungen.js'; // ab 0.35.0
+import { aktivesLevel } from './charakterauswahl.js'; // ab 0.38.0
 
 // Liste der Werte pro Level: zeitSegen (Segen) oder zeitKarten (Karten)
 // Ab 0.18.0 auch zeitSpenden (Timotheus): Spenden für `hochrechnung` Minuten nach dem aktuellen Ertrag.
@@ -31,7 +32,7 @@ export function zeitSegenWert(ma, level) {
 }
 
 function level(zustand, ma) {
-  return zustand.dauerhaft.mitarbeiter[ma.id]?.level || 0;
+  return aktivesLevel(zustand, ma.id); // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 
 // Countdown für freigeschaltete Charaktere starten, falls noch keiner läuft (z. B. gerade aus der Truhe).

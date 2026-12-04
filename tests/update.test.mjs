@@ -316,11 +316,28 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   test('0.35.2 B2: Update-Meldung gilt der laufenden Version, nicht der im Netz', async () => {
     const u = await updateLaden({ swAntwort: { neu: false }, metaStart: 'A-2', netzVersion: 'B-1', gesehen: 'A-1' });
     try {
+      let ok = null;
+      await u.modul.updatesEinrichten(() => {}, (v, beiOk) => { u.welt.gemeldet.push(v); ok = beiOk; });
+      await ruhe();
+      assert.deepEqual(u.welt.gemeldet, ['A-2']);
+      // ab 0.38.0: erst nach „OK“ als gesehen gemerkt
+      assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-1');
+      u.welt.sichtbar.forEach((f) => f()); // App zurückgeholt: Meldung ist schon offen, nicht doppelt
+      await ruhe();
+      assert.deepEqual(u.welt.gemeldet, ['A-2']);
+      ok();
+      assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-2');
+      assert.equal(u.modul.aktuelleVersion(), 'A');
+    } finally { u.zurueck(); }
+  });
+
+  test('0.38.0: Update-Meldung ohne OK (App neu geladen) kommt beim nächsten Start wieder', async () => {
+    const u = await updateLaden({ swAntwort: { neu: false }, metaStart: 'A-2', netzVersion: 'A-2', gesehen: 'A-1' });
+    try {
       await u.modul.updatesEinrichten(() => {}, (v) => u.welt.gemeldet.push(v));
       await ruhe();
       assert.deepEqual(u.welt.gemeldet, ['A-2']);
-      assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-2');
-      assert.equal(u.modul.aktuelleVersion(), 'A');
+      assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-1', 'nicht gemerkt, solange OK fehlt');
     } finally { u.zurueck(); }
   });
 

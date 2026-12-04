@@ -3,7 +3,7 @@
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { htmlAbgleichen } from '../abgleich.js';
-import { sortierungWaehlen, kategorieUmschalten, filterUmschalten } from '../../logik/sammlung.js';
+import { sortierungWaehlen, kategorieUmschalten, filterUmschalten, gruppeUmschalten } from '../../logik/sammlung.js';
 import { erfolgDetailHtml, erfolgeHtml } from './erfolge.js';
 import { profilHtml, ranglisteHtml } from './rangliste.js';
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
@@ -131,6 +131,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(Z.sammlungAnsicht, so.dataset.sortieren));
     const fi = e.target.closest('[data-filter]');
     if (fi) return sammlungAnsichtAendern(filterUmschalten(Z.sammlungAnsicht, fi.dataset.filter));
+    const gr = e.target.closest('[data-gruppe]'); // ab 0.38.0: Seltenheits-Gruppe im Album auf-/zuklappen
+    if (gr && Z.offen?.art === 'sammlung') return sammlungAnsichtAendern(gruppeUmschalten(Z.sammlungAnsicht, Z.offen.daten === 'charakter' ? 'charakter' : 'ministry', gr.dataset.gruppe));
     const sr = e.target.closest('[data-sammlung-reiter]'); // Sammelalbum (ab 0.37.0): Reiter Ministries | Charaktere
     if (sr) return sammlungReiterWaehlen(sr.dataset.sammlungReiter);
     const kl = e.target.closest('[data-klappen]');

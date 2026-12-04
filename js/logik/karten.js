@@ -2,6 +2,7 @@
 // Ein Karten-Level steigt mit gesammelten Karten derselben Art (Ministry- und Charakter-Karten gleich).
 // Überzählige Karten bleiben liegen und zählen fürs nächste Level.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/regeln.js.
+import { charakterNeuImLauf } from './charakterauswahl.js'; // ab 0.38.0
 import { REGELN } from '../inhalte/regeln.js';
 import { naechsterFortschritt } from './formeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
@@ -199,6 +200,7 @@ export function kartenGeben(zustand, karten, { freischalten = false } = {}) {
     if (!e && k.art === 'charakter' && (istBesonders(k.art, k.id) || MITARBEITER.some((m) => m.id === k.id))) {
       e = zustand.dauerhaft.mitarbeiter[k.id] = { level: REGELN.mitarbeiterStartLevel, anzahl: 0 };
       neu = true;
+      charakterNeuImLauf(zustand, k.id); // ab 0.38.0: ist in der Charakter-Auswahl noch Platz, spielt er gleich mit
     } else if (!e) continue;
     else if (k.art === 'ministry' && e.frei !== true) {
       // ab 0.16.0: Ministries ohne Start-Platz (start: false) werden mit ihrer ersten Karte immer freigeschaltet

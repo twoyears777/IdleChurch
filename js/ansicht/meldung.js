@@ -24,7 +24,8 @@ export function offlineMelden(ebene, verdient, sek, beiZu) {
 }
 
 // ab 0.26.0: Update-Meldung als Fenster; bleibt, bis man auf OK tippt. Titel, Version, Stichpunkte (falls vorhanden).
-export function updateMelden(ebene, version) {
+// beiOk (ab 0.38.0): wird beim Tippen auf OK gerufen (merkt die Version als gesehen)
+export function updateMelden(ebene, version, beiOk = null) {
   ebene.querySelectorAll('.update-meldung').forEach((e) => e.remove());
   const T = TEXTE.update;
   const punkte = T.punkteFuer(version);
@@ -37,7 +38,7 @@ export function updateMelden(ebene, version) {
     <p>${esc(T.text(version))}</p>
     ${punkte.length ? `<ul class="update-liste">${punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
     <button>${esc(T.knopf)}</button>`;
-  const zu = () => { hg.remove(); box.remove(); };
+  const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };
   box.querySelector('button').addEventListener('click', zu);
   ebene.append(hg, box);
 }

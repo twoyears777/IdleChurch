@@ -101,12 +101,16 @@ function steine(stufe) {
 }
 
 // Gruppen-Überschrift je Seltenheit: Name, Zähler, kleiner Balken, „Komplett!“
-export function gruppeKopf(g) {
+// ab 0.38.0 (Wunsch Lukas): Knopf zum Auf-/Zuklappen der Gruppe, Pfeil rechts (zu = zugeklappt)
+export function gruppeKopf(g, zu = false) {
   const T = TEXTE.sammlung;
   const stufe = g.seltenheit;
-  return `<div class="album-gruppe selten-${esc(stufe)} ${g.komplett ? 'komplett' : ''}">
-    <span class="ag-titel">${steine(stufe)}${esc(TEXTE.seltenheit[stufe] || '')}</span>
+  const name = TEXTE.seltenheit[stufe] || '';
+  return `<button class="album-gruppe selten-${esc(stufe)} ${g.komplett ? 'komplett' : ''} ${zu ? 'zu' : ''}" data-gruppe="${esc(stufe)}"
+    aria-expanded="${!zu}" aria-label="${esc(T.gruppeKlappen(name, zu))}">
+    <span class="ag-titel">${steine(stufe)}${esc(name)}</span>
     <span class="ag-balken"><i style="width:${prozent(g.gesamt ? g.frei / g.gesamt : 0)}%"></i></span>
     ${g.komplett ? `<span class="ag-komplett">${esc(T.komplett)}</span>` : `<span class="ag-zahl">${esc(T.anzahl(g.frei, g.gesamt))}</span>`}
-  </div>`;
+    <i class="ag-pfeil" aria-hidden="true"></i>
+  </button>`;
 }

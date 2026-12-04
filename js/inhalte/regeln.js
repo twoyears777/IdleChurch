@@ -71,6 +71,13 @@ export const REGELN = {
   // Prestige: geht, sobald das Ministry auf dem höchsten Platz (Platz 7) diese Stufe erreicht hat
   // (ab 0.11.0, Entscheidung Lukas, 29.11.2026; vorher: Kontostand über den Baukosten von Platz 7).
   prestigeAbStufe: 10,
+  // ab 0.38.0 (Feedback #2, Wunsch Lukas: „+0,2 % pro Stufe bis max 100 %, auf alles, auch Kartenanzahl“): jede Stufe des
+  // Ministrys auf dem höchsten Platz über prestigeAbStufe erhöht Segen und Karten des Prestiges um diesen Anteil.
+  // Stufe 20 = +2 %, 60 = +10 %, 510 = +100 % (Deckel). Gerundet wird auf ganze Segen/Karten.
+  prestigeBonusProStufe: 0.002,
+  prestigeBonusMax: 1,
+  // ab 0.38.0 (Wunsch Lukas): so viele Charaktere wählt man auf der Seite „Neuer Durchlauf“; die anderen spielen nicht mit.
+  charakterAuswahlAnzahl: 5,
   // Spenden, Stufen und AUTO werden zurückgesetzt, danach werden
   // die Ministries neu gezogen. Segen pro Prestige = segenGrund + segenProPrestige × (Nummer
   // dieses Prestiges), also 6, 7, 8 … (Entscheidung Lukas, 28.11.2026).

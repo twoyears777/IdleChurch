@@ -47,6 +47,7 @@ import { zeitenStarten, zeitAktiv, zeitenAbschliessen, meldeName } from './logik
 import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
 import { profilAufbereiten } from './logik/spielerprofil.js';
 import { feedbackSenden } from './system/konto.js';
+import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
@@ -194,8 +195,8 @@ const aktionen = {
     neueKartenZeigen(zustand, r.karten, ANIMATION.prestigeMs - ANIMATION.prestigeWechselMs + ANIMATION.neueKarteNachBelohnungMs);
   },
   // Seite „Neuer Durchlauf“ (ab 0.35.0, Wunsch Lukas): eigene Auswahl übernehmen, Welt neu bauen
-  auswahlBestaetigen(ids) {
-    if (!auswahlBestaetigen(zustand, MINISTRIES, ids)) { kartenAktualisieren(zustand); return; }
+  auswahlBestaetigen(ids, charaktere) { // ab 0.38.0 mit den gewählten Charakteren
+    if (!auswahlBestaetigen(zustand, MINISTRIES, ids, charaktere)) { kartenAktualisieren(zustand); return; }
     questSichern(zustand); // Gabe der Kinderkirche / Prüfung „Nur 1 Quest“ gleich berücksichtigen
     schliessen();
     ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
@@ -384,7 +385,7 @@ const aktionen = {
     const text = String(werte.text || '').trim().slice(0, REGELN.feedbackMaxZeichen);
     if (!daten || !text || !['bug', 'wunsch'].includes(werte.art)) return;
     daten.status = 'sendet'; kartenAktualisieren(zustand);
-    feedbackSenden(wolke.token(), werte.art, text, aktuelleVersion() || '')
+    feedbackSenden(wolke.token(), werte.art, text, aktuelleVersion() || '', werte.art === 'bug' ? geraetInfo() : '') // ab 0.38.0: Gerät nur bei Bugs
       .then((r) => {
         if (r?.ok) { if (offeneArt() === 'feedback') schliessen(); hinweisZeigen(ebene, SYMBOLE.feedback, TEXTE.feedback.danke, '', null); }
         else daten.status = r?.fehler === 'zu_oft' ? 'zu_oft' : 'fehler';
@@ -593,7 +594,7 @@ window.addEventListener('pagehide', sichern);
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
-  (version) => updateMelden(ebene, version), // ab 0.19.3; ab 0.26.0 als Fenster mit OK
+  (version, beiOk) => updateMelden(ebene, version, beiOk), // ab 0.19.3; ab 0.26.0 als Fenster mit OK
   () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist (Fehler-Hinweis zählt nicht)
 
 // ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)

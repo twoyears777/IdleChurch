@@ -2,6 +2,7 @@
 //  1. "lauf":      der aktuelle Durchlauf (Spenden, Stufen). Wird bei einem Prestige zurückgesetzt.
 //  2. "dauerhaft": Segen, Ministry-Karten, Mitarbeiter, gesammelte Karten und Prestige-Zähler. Bleibt bei einem Prestige.
 
+import { charaktereLesen } from './charakterauswahl.js'; // ab 0.38.0
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { ziehen, anzahlPlaetze, verfuegbareMinistries, autoSchwierigkeitZiehen } from './plaetze.js';
@@ -171,6 +172,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   lauf.pruefungen = pruefungenPruefen(lauf.pruefungen);
   { const a = istObjekt(lauf.auswahl) ? lauf.auswahl : {};
     lauf.auswahl = { offen: a.offen === true, gewuerfelt: Math.floor(zahl(a.gewuerfelt)), gestrichen: Math.floor(zahl(a.gestrichen)) }; }
+  // ab 0.38.0: gewählte Charaktere des Durchlaufs; alte Spielstände = null (alle spielen mit bis zum nächsten Prestige)
+  lauf.charaktere = charaktereLesen(lauf.charaktere);
   lauf.version = VERSION;
   dauerhaft.version = VERSION;
 }

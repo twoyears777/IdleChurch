@@ -21,6 +21,7 @@ export const T = TEXTE.welt;
 
 export function knopf(klasse, oben) {
   const b = el('button', 'kauf-knopf ' + klasse, `<span class="k-oben">${esc(oben)}</span><span class="k-unten"></span>`);
+  b.oben = b.querySelector('.k-oben'); // ab 0.38.0: MAX zeigt oben die Anzahl
   b.unten = b.querySelector('.k-unten');
   return b;
 }

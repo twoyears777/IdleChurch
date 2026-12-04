@@ -10,6 +10,7 @@ import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bo
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
+import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -25,8 +26,7 @@ function gutschreiben(zustand, betrag) {
 export function mitarbeiterLevel(zustand, ministryId) {
   const ma = mitarbeiterFuer(ministryId);
   if (!ma) return 0;
-  const eintrag = zustand.dauerhaft.mitarbeiter[ma.id];
-  return eintrag ? eintrag.level : 0;
+  return aktivesLevel(zustand, ma.id); // ab 0.38.0: nur, wenn der Charakter im Durchlauf mitspielt
 }
 
 // Faktor der besonderen Charaktere (ab 0.8.0-3, z. B. Maria) auf den Ertrag ALLER Ministries.
@@ -34,7 +34,7 @@ export function mitarbeiterLevel(zustand, ministryId) {
 export function alleFaktor(zustand) {
   let f = 1;
   for (const c of BESONDERE) {
-    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    const e = aktiverCharakter(zustand, c.id); // ab 0.38.0: nur gewählte Charaktere
     if (e && c.alleMinistries) f *= alleMinistriesFaktor(alleWirkung(zustand, c), e.level);
     if (e && c.alleOhne && alleOhneAktiv(zustand, c)) f *= alleMinistriesFaktor(c.alleOhne, e.level); // ab 0.21.0, Stephanus
     if (e && c.sammlungBonus) f *= sammlungFaktor(zustand, c); // ab 0.32.0, Salomo
@@ -51,7 +51,7 @@ export function verschiedeneKarten(dauerhaft) {
 // Faktor eines Charakters mit sammlungBonus (Salomo) auf die Spenden aller Ministries:
 // 1 + Anzahl verschiedener Karten × (start + proLevel × (Level − 1)) / 100. Ohne die Karte = 1.
 export function sammlungFaktor(zustand, c) {
-  const e = zustand.dauerhaft.mitarbeiter[c?.id];
+  const e = aktiverCharakter(zustand, c?.id);
   if (!e || !c.sammlungBonus) return 1;
   return sammlungFaktorFuer(c, e.level, verschiedeneKarten(zustand.dauerhaft));
 }
@@ -71,7 +71,7 @@ export function alleWirkung(zustand, c) {
   if (!c?.alleMinistries) return null;
   let plus = 0;
   for (const b of BESONDERE) {
-    const e = zustand.dauerhaft.mitarbeiter[b.id];
+    const e = aktiverCharakter(zustand, b.id);
     if (e && b.mariaBonus?.charakter === c.id) plus += b.mariaBonus.start + b.mariaBonus.proLevel * ((e.level || 1) - 1);
   }
   return plus ? { ...c.alleMinistries, start: c.alleMinistries.start + plus } : c.alleMinistries;
@@ -81,7 +81,7 @@ export function alleWirkung(zustand, c) {
 export function offlineAnteil(zustand) {
   let f = REGELN.offlineAnteil ?? 1;
   for (const c of BESONDERE) {
-    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    const e = aktiverCharakter(zustand, c.id);
     if (e && c.offlineBonus) f *= alleMinistriesFaktor(c.offlineBonus, e.level);
   }
   f *= offlineWirkung(zustand); // ab 0.35.0: Prüfung „Offline halbiert“, Gabe der Bibelstunde
@@ -98,7 +98,7 @@ export function alleOhneAktiv(zustand, c) {
 export function ministryBonusFaktor(zustand, ministryId) {
   let f = 1;
   for (const c of BESONDERE) {
-    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    const e = aktiverCharakter(zustand, c.id);
     if (e && c.ministryBonus && c.ministryBonus.ministry === ministryId) f *= alleMinistriesFaktor(c.ministryBonus, e.level);
   }
   return f;
@@ -110,7 +110,7 @@ export function ministryBonusFaktor(zustand, ministryId) {
 export function geschwindigkeitBonusFaktor(zustand, ministryId) {
   let f = 1;
   for (const c of BESONDERE) {
-    const e = zustand.dauerhaft.mitarbeiter[c.id];
+    const e = aktiverCharakter(zustand, c.id);
     if (!e) continue;
     if (c.geschwindigkeitBonus && c.geschwindigkeitBonus.ministry === ministryId) f *= alleMinistriesFaktor(c.geschwindigkeitBonus, e.level);
     if (c.alleGeschwindigkeit) f *= alleMinistriesFaktor(c.alleGeschwindigkeit, e.level);
@@ -393,9 +393,23 @@ export function prestigeChanceFaktor(prestigeAnzahl) {
   return 1 + REGELN.prestigeChanceMaxPlus * (1 - Math.exp(-n / REGELN.prestigeChanceTempo));
 }
 
-// Segen für das nächste Prestige: 5 + 1 je Prestige (das erste gibt 6).
+// ab 0.38.0 (Feedback #2, Wunsch Lukas): Bonus auf die Prestige-Belohnung, wenn das Ministry auf dem höchsten Platz über
+// REGELN.prestigeAbStufe hinaus gelevelt ist: Anteil 0 … prestigeBonusMax (0,002 je Stufe → Stufe 15 = 0,01 = +1 %).
+export function prestigeBonus(zustand) {
+  const f = prestigeFortschritt(zustand);
+  const ueber = Math.max(0, (f.stufe || 0) - f.ziel);
+  return Math.min(REGELN.prestigeBonusMax, Math.round(ueber * REGELN.prestigeBonusProStufe * 10000) / 10000);
+}
+const mitPrestigeBonus = (zustand, wert) => Math.round(wert * (1 + prestigeBonus(zustand)));
+
+// Segen für das nächste Prestige: 5 + 1 je Prestige (das erste gibt 6), ab 0.38.0 mal (1 + prestigeBonus).
 export function prestigeSegen(zustand) {
-  return REGELN.prestigeSegenGrund + (zustand.dauerhaft.prestige + 1) * REGELN.prestigeSegenProPrestige;
+  return mitPrestigeBonus(zustand, REGELN.prestigeSegenGrund + (zustand.dauerhaft.prestige + 1) * REGELN.prestigeSegenProPrestige);
+}
+
+// Karten fürs nächste Prestige (ab 0.38.0): Grundzahl + Gabe der Jungschar, mal (1 + prestigeBonus)
+export function prestigeKartenAnzahl(zustand, zufall) {
+  return mitPrestigeBonus(zustand, REGELN.prestigeKarten + prestigeKartenPlus(zustand, zufall));
 }
 
 // Neuer Lauf: Spenden, Stufen und AUTO auf 0. Bleiben: Segen, Karten-Level, gesammelte Karten, Mitarbeiter, Prestige-Zähler.
@@ -407,11 +421,12 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   if (!kannPrestige(zustand)) return null;
   const segen = prestigeSegen(zustand);
   const chanceFaktor = prestigeChanceFaktor(zustand.dauerhaft.prestige); // ab 0.23.0, vor dem Hochzählen
-  const extraKarten = prestigeKartenPlus(zustand, zufall); // ab 0.35.0: Gabe der Jungschar im zu Ende gehenden Durchlauf
+  // ab 0.35.0: Gabe der Jungschar im zu Ende gehenden Durchlauf; ab 0.38.0 mit Prestige-Bonus (vor dem Hochzählen)
+  const kartenAnzahl = prestigeKartenAnzahl(zustand, zufall);
   zustand.dauerhaft.prestige += 1;
   zustand.dauerhaft.segen += segen;
   // ab 0.17.0 mit kleiner Chance auf seltene und sehr seltene Karten (wie in den Truhen)
-  const karten = kartenGeben(zustand, truhenKarten(zustand, REGELN.prestigeKarten + extraKarten, REGELN.prestigeSelteneChance * chanceFaktor, zufall, REGELN.prestigeSehrSelteneChance * chanceFaktor, REGELN.prestigeUltraSelteneChance * chanceFaktor));
+  const karten = kartenGeben(zustand, truhenKarten(zustand, kartenAnzahl, REGELN.prestigeSelteneChance * chanceFaktor, zufall, REGELN.prestigeSehrSelteneChance * chanceFaktor, REGELN.prestigeUltraSelteneChance * chanceFaktor));
   // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten; nach den Prestige-Karten, damit neue schon zählen)
   const topf = verfuegbareMinistries(ministries, zustand.dauerhaft);
   const topfIds = topf.map((m) => m.id);
@@ -426,6 +441,8 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   zustand.lauf.autoSchwierigkeit = autoSchwierigkeitZiehen(zustand.lauf.plaetze.length, zufall);
   zustand.lauf.pruefungen = pruefungen;
   zustand.lauf.auswahl = { offen: true, gewuerfelt: 0, gestrichen: 0 };
+  zustand.lauf.charaktere = charakterEmpfehlung(zustand, ids); // ab 0.38.0: Vorschlag, auf der Seite „Neuer Durchlauf“ änderbar
+  zustand.lauf.kosten = kostenFaktoren(zustand, ministries); // ab 0.38.0: nach der Charakter-Auswahl (zählt in die Kartenstärke)
   return { segen, nummer: zustand.dauerhaft.prestige, karten, pruefungen };
 }
 
@@ -449,12 +466,16 @@ export function auswahlEmpfehlung(zustand, ministries) {
 // Auswahl bestätigen: ids = Platz 1, 2, … (genau so viele wie Plätze, alle wählbar, keine doppelten).
 // Setzt Plätze, Kosten pro Platz und schließt die Seite. Was schon im Lauf ist (Spenden, Quests, Prüfungen, AUTO-Schwierigkeit
 // je Platz), bleibt; steht auf einem Platz dasselbe Ministry wie vorher, bleibt auch sein Fortschritt. true = übernommen.
-export function auswahlBestaetigen(zustand, ministries, ids) {
+// ab 0.38.0: charaktere = gewählte Charaktere (charakterAuswahlPruefen); fehlt der Wert, gilt der Vorschlag „Empfohlen“.
+export function auswahlBestaetigen(zustand, ministries, ids, charaktere = undefined) {
   const lauf = zustand.lauf;
   if (!auswahlOffen(zustand)) return false;
   const topf = waehlbareMinistries(zustand, ministries);
   const gueltig = auswahlPruefen(ids, topf.map((m) => m.id), anzahlPlaetze(topf));
   if (!gueltig) return false;
+  const chars = charaktere === undefined ? charakterEmpfehlung(zustand, gueltig) : charakterAuswahlPruefen(zustand, charaktere);
+  if (!chars) return false;
+  lauf.charaktere = chars;
   const alt = lauf.ministries || {};
   const altPlaetze = lauf.plaetze || [];
   lauf.plaetze = gueltig;

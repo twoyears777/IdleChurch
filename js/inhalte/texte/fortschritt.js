@@ -23,6 +23,10 @@ export const TEXTE_FORTSCHRITT = {
     text: (anzahl) => `Neu anfangen: Danach wählst du deine ${anzahl} Ministries und ihre Plätze selbst.`,
     bekommst: 'Du bekommst',
     karten: (n) => `+${n} Karten`,
+    // ab 0.38.0 (Feedback #2): Bonus fürs Weiterleveln des höchsten Platzes (Vorschlag Claude)
+    bonusTitel: 'Bonus für höhere Stufe',
+    bonusText: (ab, prozent) => `+${String(prozent).replace('.', ',')} % Segen und Karten je Stufe über ${ab}`,
+    bonusWert: (prozent) => `+${String(prozent).replace('.', ',')} %`,
     zurueckgesetzt: 'Wird zurückgesetzt',
     zurueckgesetztWas: 'Spenden, Stufen und AUTO',
     bleibt: 'Bleibt',
@@ -110,6 +114,10 @@ export const TEXTE_FORTSCHRITT = {
     reserveTitel: 'Nicht dabei',
     empfohlen: 'Empfohlen',
     los: 'Los geht\'s!',
+    // ab 0.38.0 Charakter-Auswahl (Wunsch Lukas, Texte Vorschlag Claude)
+    charaktereTitel: (n, soll) => `Deine Charaktere ${n}/${soll}`,
+    charaktereErklaerung: (soll) => `Wähle ${soll} Charaktere für diesen Durchlauf. Die anderen spielen nicht mit.`,
+    nochCharaktere: (n) => (n === 1 ? 'Noch 1 Charakter wählen' : `Noch ${n} Charaktere wählen`),
     gewaehlt: (name) => `${name} ausgewählt – jetzt ein zweites antippen`,
     // Josua (ab 0.35.0, Vorschlag Claude)
     wuerfeln: 'Neu würfeln',
