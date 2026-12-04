@@ -1,6 +1,14 @@
 // INHALT: Texte – Update-Meldung und Neuigkeiten (bei jedem Update oben eine Version ergänzen).
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
 
+// Stichpunkte 0.38.0 (Vorschlag Claude), ab 0.39.0 auch für 0.39.0 gezeigt
+const NEU_0380 = [
+  'Wähle nach dem Prestige 5 Charaktere für deinen Durchlauf',
+  'Prestige-Bonus: Jede Stufe über 10 im letzten Ministry bringt mehr Segen und Karten',
+  'MAX-Knopf zeigt jetzt Stufen und Preis',
+  'Album: Seltenheiten zuklappen, nicht gefundene Karten ausblenden',
+];
+
 export const TEXTE_NEUIGKEITEN = {
   // Meldung nach einem automatischen Update (ab 0.19.3, Wunsch Lukas)
   update: {
@@ -9,12 +17,9 @@ export const TEXTE_NEUIGKEITEN = {
     knopf: 'OK', // ab 0.26.0: Meldung bleibt, bis man auf OK tippt
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
-      '0.38.0': [ // Vorschlag Claude
-        'Wähle nach dem Prestige 5 Charaktere für deinen Durchlauf',
-        'Prestige-Bonus: Jede Stufe über 10 im letzten Ministry bringt mehr Segen und Karten',
-        'MAX-Knopf zeigt jetzt Stufen und Preis',
-        'Album: Seltenheiten zuklappen, nicht gefundene Karten ausblenden',
-      ],
+      // 0.39.0 (Wunsch Lukas 04.12.2026): keine eigene Meldung, damit alle die von 0.38.0 sehen
+      '0.39.0': NEU_0380,
+      '0.38.0': NEU_0380,
       '0.37.0': [ // Vorschlag Claude
         'Neues Sammelalbum: alle Karten auf einen Blick, nach Seltenheit sortiert',
         'Fehlende Karten siehst du als Schatten – kannst du alle finden?',
