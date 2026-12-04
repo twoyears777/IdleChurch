@@ -19,18 +19,25 @@ export const TEXTE_FORTSCHRITT = {
   prestige: {
     titel: 'Prestige',
     bisher: (n) => `Bisher ${n}× Prestige`,
-    // ab 0.35.0 (Vorschlag Claude): danach wählt man die Ministries selbst
-    text: (anzahl) => `Neu anfangen: Danach wählst du deine ${anzahl} Ministries und ihre Plätze selbst.`,
-    bekommst: 'Du bekommst',
-    karten: (n) => `+${n} Karten`,
+    // ab 0.39.0 (Wunsch Lukas: Fenster übersichtlicher, Texte Vorschlag Claude): Belohnung oben, Durchlauf darunter
+    text: (anzahl) => `Danach wählst du deine ${anzahl} Ministries und Charaktere neu.`,
+    belohnungTitel: 'Deine Belohnung',
+    segen: 'Segen',
+    karten: 'Karten',
     // ab 0.38.0 (Feedback #2): Bonus fürs Weiterleveln des höchsten Platzes (Vorschlag Claude)
-    bonusTitel: 'Bonus für höhere Stufe',
-    bonusText: (ab, prozent) => `+${String(prozent).replace('.', ',')} % Segen und Karten je Stufe über ${ab}`,
-    bonusWert: (prozent) => `+${String(prozent).replace('.', ',')} %`,
-    zurueckgesetzt: 'Wird zurückgesetzt',
+    bonusText: (ab, prozent) => `+${String(prozent).replace('.', ',')} % je Stufe über ${ab}`,
+    bonusWert: (prozent) => `+${String(prozent).replace('.', ',')} % Bonus`,
+    zurueckgesetzt: 'Weg',
     zurueckgesetztWas: 'Spenden, Stufen und AUTO',
     bleibt: 'Bleibt',
     bleibtWas: 'Segen, Karten, Karten-Level und Charaktere',
+    durchlaufTitel: 'Dein Durchlauf',
+    ministriesTitel: 'Ministries und ihre Gaben',
+    charaktereTitel: 'Charaktere',
+    pruefungenTitel: 'Prüfungen',
+    stufe: (n) => `Stufe ${n}`,
+    nichtGebaut: 'Gabe wirkt ab dem Bau',
+    alleMinistries: 'alle Ministries',
     knopf: 'Prestige!',
     // ab 0.11.0, Wortlaut Lukas (29.11.2026); platz = höchster Platz, stufe = nötige Stufe
     bedingung: (platz, stufe) => `Benötigt das ${platz}. Ministry auf Stufe ${stufe}`,
@@ -123,9 +130,6 @@ export const TEXTE_FORTSCHRITT = {
     wuerfeln: 'Neu würfeln',
     streichen: 'Streichen',
     josuaRest: (name, w, s) => `${name}: noch ${w}× neu würfeln${s ? `, ${s}× streichen` : ''}`,
-    // im laufenden Durchlauf (Prestige-Fenster)
-    gabenTitel: 'Gaben, die gerade wirken',
-    keineGaben: 'Noch keine – baue Ministries, dann wirken ihre Gaben.',
     knopf: 'Prüfungen und Gaben',
   },
 };

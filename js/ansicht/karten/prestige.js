@@ -9,7 +9,7 @@ import { ministryLookStufe } from '../../logik/formeln.js';
 import { kannPrestige, prestigeFortschritt, prestigeSegen, prestigeKartenAnzahl, prestigeBonus, auswahlEmpfehlung } from '../../logik/spiel.js';
 import { anzahlPlaetze, verfuegbareMinistries } from '../../logik/plaetze.js';
 import { josuaWerte, josuaLevel, josuaRest, JOSUA } from '../../logik/josua.js';
-import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, aktiveGaben, gleichtAus, auswahlTauschen } from '../../logik/pruefungen.js';
+import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gleichtAus, auswahlTauschen } from '../../logik/pruefungen.js';
 import { zahl, esc } from '../format.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAuswahlPruefen, auswahlAnzahl } from '../../logik/charakterauswahl.js'; // ab 0.38.0
@@ -187,57 +187,85 @@ function losKnopf(zustand) {
   return `<button class="segen-knopf prestige-knopf auswahl-los" data-auswahl-los ${fehlt ? 'disabled' : ''}>${esc(fehlt ? T.nochCharaktere(fehlt) : T.los)}</button>`;
 }
 
-// Im laufenden Durchlauf (Prestige-Fenster): Prüfungen und Gaben, die gerade wirken
-function laufPruefungenHtml(zustand) {
-  const T = TEXTE.pruefungen;
-  const ids = pruefungenPruefen(zustand.lauf.pruefungen);
-  const gaben = aktiveGaben(zustand);
-  const gabenHtml = gaben.length ? gaben.map((g) => {
-    const m = MINISTRIES.find((x) => x.id === g.id);
-    return `<div class="zeile pruefung-zeile gabe-zeile"><span class="z-symbol">${PRUEFUNG_SYMBOLE[g.gabe.art] || ''}</span>
-      <div class="z-text"><b>${esc(m?.name || g.id)}</b><span>${esc(T.gabe(g.gabe, g.staerke))}</span></div></div>`;
-  }).join('') : `<p class="auswahl-hinweis">${esc(T.keineGaben)}</p>`;
-  return `<h3 class="abschnitt">${esc(T.pruefungenTitel)}</h3>
-    ${ids.length ? ids.map((id) => pruefungZeile(id, null)).join('') : `<p class="auswahl-hinweis">${esc(T.keine)}</p>`}
-    <h3 class="abschnitt">${esc(T.gabenTitel)}</h3>${gabenHtml}`;
-}
+// ---------- Prestige-Fenster (ab 0.39.0 neu geordnet, Wunsch Lukas: „übersichtlicher, Ebenen fürs Auge“) ----------
+// Oben die Belohnung (groß) + Knopf, darunter klein „Weg/Bleibt“, unten ruhiger „Dein Durchlauf“
+// (Ministries mit Gabe, gewählte Charaktere, Prüfungen).
 
-// ab 0.38.0 (Feedback #2): Bonus fürs Weiterleveln des höchsten Platzes über die Prestige-Stufe hinaus.
-// Ab Erreichen der Prestige-Stufe sichtbar, damit man sieht, dass sich Weiterleveln lohnt (Vorschlag Claude).
-function bonusZeile(zustand) {
+// Belohnung: Segen und Karten als zwei große Kacheln, Bonus als Abzeichen, ohne Prestige-Stufe ein Fortschrittsbalken
+function belohnungHtml(zustand, geht) {
   const T = TEXTE.prestige;
   const f = prestigeFortschritt(zustand);
-  if (!(f.platz > 0 && f.stufe >= f.ziel)) return '';
-  const b = prestigeBonus(zustand);
-  return `<div class="zeile"><span class="z-symbol">${SYMBOLE.prestige}</span>
-      <div class="z-text"><b>${esc(T.bonusTitel)}</b><span>${esc(T.bonusText(f.ziel, REGELN.prestigeBonusProStufe * 100))}</span></div>
-      <span class="sz-wert">${esc(T.bonusWert(Math.round(b * 1000) / 10))}</span></div>`;
+  const kachel = (symbol, wert, name) => `<div class="pr-kachel"><span class="pr-symbol">${symbol}</span>
+      <b class="pr-zahl">+${zahl(wert)}</b><span class="pr-name">${esc(name)}</span></div>`;
+  // ab 0.38.0 (Feedback #2): Bonus fürs Weiterleveln des höchsten Platzes, sichtbar ab Erreichen der Prestige-Stufe
+  const b = f.platz > 0 && f.stufe >= f.ziel ? prestigeBonus(zustand) : null;
+  const bonus = b === null ? '' : `<div class="pr-bonus"><b>${SYMBOLE.prestige} ${esc(T.bonusWert(Math.round(b * 1000) / 10))}</b>
+      <span>${esc(T.bonusText(f.ziel, REGELN.prestigeBonusProStufe * 100))}</span></div>`;
+  const anteil = f.ziel > 0 ? Math.min(1, f.stufe / f.ziel) : 0;
+  const fortschritt = geht ? '' : `<div class="pr-fortschritt"><div class="pr-fs-text"><b>${esc(T.bedingung(f.platz, f.ziel))}</b>
+      <span>${zahl(Math.min(f.stufe, f.ziel))}/${zahl(f.ziel)}</span></div>
+      <div class="balken"><div class="balken-fuellung" style="width:${Math.round(anteil * 100)}%"></div></div></div>`;
+  return `<div class="pr-belohnung"><div class="pr-titel">${esc(T.belohnungTitel)}</div>
+    <div class="pr-kacheln">${kachel(SYMBOLE.segen, prestigeSegen(zustand), T.segen)}${kachel(SYMBOLE.karten, prestigeKartenAnzahl(zustand), T.karten)}</div>
+    ${bonus}${fortschritt}</div>`;
+}
+
+// Was passiert: zwei kleine Spalten „Weg“ / „Bleibt“ und ein Satz zur Auswahl danach
+function wasPassiertHtml() {
+  const T = TEXTE.prestige;
+  return `<div class="pr-info">
+    <div class="pr-spalte pr-weg"><b>${SYMBOLE.zuruecksetzen} ${esc(T.zurueckgesetzt)}</b><span>${esc(T.zurueckgesetztWas)}</span></div>
+    <div class="pr-spalte pr-bleibt"><b>${SYMBOLE.fertig} ${esc(T.bleibt)}</b><span>${esc(T.bleibtWas)}</span></div>
+    <p class="pr-hinweis">${esc(T.text(anzahlPlaetze()))}</p></div>`;
+}
+
+// Dein Durchlauf: Ministries (höchster Platz oben wie in der Spielwelt) mit Gabe, Charaktere mit Fähigkeit, Prüfungen
+function durchlaufHtml(zustand) {
+  const T = TEXTE.prestige;
+  const plan = zustand.lauf.plaetze || [];
+  const ministries = [...plan].reverse().map((id) => {
+    const m = MINISTRIES.find((x) => x.id === id);
+    if (!m) return '';
+    const a = aussehenFuer(id);
+    const stufe = zustand.lauf.ministries?.[id]?.stufe || 0;
+    const level = zustand.dauerhaft.karten[id]?.level || 1;
+    return `<div class="pr-zeile${stufe > 0 ? '' : ' aus'}">
+      <span class="pr-bild">${gebaeudeSvg(a, stufe > 0, ministryLookStufe(level)?.datei ?? null)}</span>
+      <div class="pr-text"><b>${esc(m.name)} <small>${esc(stufe > 0 ? T.stufe(stufe) : T.nichtGebaut)}</small></b>
+        <span>${esc(gabeText(zustand, id))}</span></div></div>`;
+  }).join('');
+  // Gewählte Charaktere (lauf.charaktere = null: alle spielen mit, z. B. im ersten Durchlauf)
+  const ids = Array.isArray(zustand.lauf.charaktere) ? zustand.lauf.charaktere : besitzCharaktere(zustand);
+  const charaktere = ids.map((id) => {
+    const c = charakterFuer(id);
+    if (!c) return '';
+    const level = zustand.dauerhaft.mitarbeiter[id]?.level || 1;
+    const fuer = c.ministry ? MINISTRIES.find((x) => x.id === c.ministry)?.name : '';
+    const ruht = c.ministry && !plan.includes(c.ministry); // zuständiges Ministry ist nicht dabei
+    const faehigkeit = [TEXTE.faehigkeiten?.[id], fuer].filter(Boolean).join(' · ');
+    return `<div class="pr-zeile${ruht ? ' aus' : ''}">
+      <span class="pr-bild pr-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich')}</span>
+      <div class="pr-text"><b>${esc(c.name)} <small>${esc(TEXTE.sammlung.level(level))}</small></b><span>${esc(faehigkeit)}</span></div></div>`;
+  }).join('');
+  const pruefungen = pruefungenPruefen(zustand.lauf.pruefungen).map((id) => {
+    const p = pruefungFuer(id);
+    return p ? `<div class="pr-zeile pr-pruefung"><span class="pr-bild">${PRUEFUNG_SYMBOLE[p.art] || ''}</span>
+      <div class="pr-text"><b>${esc(TEXTE.pruefungen.namen[id] || id)}</b><span>${esc(TEXTE.pruefungen.wirkung(p))}</span></div></div>` : '';
+  }).join('');
+  const teil = (titel, inhalt) => (inhalt ? `<div class="pr-unter">${esc(titel)}</div><div class="pr-liste">${inhalt}</div>` : '');
+  const inhalt = teil(T.ministriesTitel, ministries) + teil(T.charaktereTitel, charaktere) + teil(T.pruefungenTitel, pruefungen);
+  return inhalt ? `<h3 class="abschnitt">${esc(T.durchlaufTitel)}</h3><div class="pr-durchlauf">${inhalt}</div>` : '';
 }
 
 export function prestigeHtml(zustand) {
   const T = TEXTE.prestige;
   const geht = kannPrestige(zustand);
-  const f = prestigeFortschritt(zustand);
-  const knopf = geht
-    ? `<button class="segen-knopf prestige-knopf" data-prestige>${esc(T.knopf)}</button>`
-    : `<div class="zeile"><div class="z-text"><b>${esc(T.bedingung(f.platz, f.ziel))}</b></div>
-        <span class="sz-wert">${zahl(Math.min(f.stufe, f.ziel))}/${zahl(f.ziel)}</span></div>`;
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="karte-unter">${esc(T.bisher(zustand.dauerhaft.prestige))}</div>
-    <p class="prestige-text">${esc(T.text(anzahlPlaetze()))}</p>
-    <div class="zeile"><span class="z-symbol">${SYMBOLE.segen}</span>
-      <div class="z-text"><b>${esc(T.bekommst)}</b></div>
-      <span class="sz-wert">${SYMBOLE.segen} +${zahl(prestigeSegen(zustand))}</span></div>
-    <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
-      <div class="z-text"><b>${esc(T.bekommst)}</b></div>
-      <span class="sz-wert">${esc(T.karten(prestigeKartenAnzahl(zustand)))}</span></div>
-    ${bonusZeile(zustand)}
-    <div class="zeile"><span class="z-symbol">${SYMBOLE.zuruecksetzen}</span>
-      <div class="z-text"><b>${esc(T.zurueckgesetzt)}</b><span>${esc(T.zurueckgesetztWas)}</span></div></div>
-    <div class="zeile"><span class="z-symbol">${SYMBOLE.karten}</span>
-      <div class="z-text"><b>${esc(T.bleibt)}</b><span>${esc(T.bleibtWas)}</span></div></div>
-    ${knopf}
-    ${laufPruefungenHtml(zustand)}`;
+    ${belohnungHtml(zustand, geht)}
+    ${geht ? `<button class="segen-knopf prestige-knopf" data-prestige>${esc(T.knopf)}</button>` : ''}
+    ${wasPassiertHtml()}
+    ${durchlaufHtml(zustand)}`;
 }
