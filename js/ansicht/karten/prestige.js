@@ -13,14 +13,16 @@ import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gleichtAus, aus
 import { zahl, esc } from '../format.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAuswahlPruefen, auswahlAnzahl } from '../../logik/charakterauswahl.js'; // ab 0.38.0
+import { bonusGesamt, malusGesamt } from '../../logik/bonusmalus.js'; // ab 0.40.1
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
-// ab 0.40.0: „Aktueller Bonus“ aufgeklappt? (beim Öffnen des Fensters zu)
-let bonusOffen = false;
+// ab 0.40.1: „Aktueller Bonus“/„Aktueller Malus“ aufgeklappt? (beim Öffnen des Fensters zu)
+const offen = { bonus: false, malus: false };
 
 export function prestigeOeffnen(ebene, zustand, aktionen) {
-  bonusOffen = false;
+  offen.bonus = false;
+  offen.malus = false;
   fenster(ebene, 'prestige', null, '', aktionen);
   kartenAktualisieren(zustand);
 }
@@ -223,11 +225,12 @@ function wasPassiertHtml() {
     <p class="pr-hinweis">${esc(T.text(anzahlPlaetze()))}</p></div>`;
 }
 
-// ab 0.40.0 (Wunsch Lukas: direkter Vergleich): links „Aktueller Bonus“ als kurze Zusammenfassung (Prestige-Bonus, Gaben,
-// Charaktere); Antippen klappt die Liste auf. Rechts „Aktueller Malus“ = Prüfungen (höchstens 3) direkt, mit Ausgleich.
+// ab 0.40.0 (Wunsch Lukas: direkter Vergleich), ab 0.40.1 neu: beide Felder gleich aufgebaut – oben nur die Gesamtwirkung
+// (js/logik/bonusmalus.js), unten ein Knopf, der aufklappt, woher sie kommt (Bonus: Prestige, Gaben, Charaktere; Malus: Prüfungen).
 export function prestigeKlick(e) {
-  if (!e.target.closest('[data-bonus-auf]') || !Z.letzterZustand) return false;
-  bonusOffen = !bonusOffen;
+  const k = e.target.closest('[data-bm-auf]');
+  if (!k || !Z.letzterZustand) return false;
+  offen[k.dataset.bmAuf] = !offen[k.dataset.bmAuf];
   kartenAktualisieren(Z.letzterZustand);
   return true;
 }
@@ -237,48 +240,41 @@ function bonusMalusHtml(zustand) {
   const name = (id) => MINISTRIES.find((m) => m.id === id)?.name || id;
   const eintrag = (symbol, titel, text, extra = '', klasse = '') => `<div class="bm-eintrag${klasse}"><span class="bm-symbol">${symbol}</span>
       <div class="bm-text"><b>${esc(titel)}</b><span>${esc(text)}</span>${extra}</div></div>`;
-  // Bonus
-  const b = prestigeBonus(zustand);
-  const prozent = Math.round(b * 1000) / 10;
-  const gaben = aktiveGaben(zustand);
-  const plan = zustand.lauf.plaetze || [];
-  const chars = (Array.isArray(zustand.lauf.charaktere) ? zustand.lauf.charaktere : besitzCharaktere(zustand)).filter((id) => charakterFuer(id));
-  const zeilen = [
-    ...(b > 0 ? [`<li>${SYMBOLE.prestige} ${esc(T.bonusWert(prozent))}</li>`] : []),
-    `<li>${esc(T.gabenAnzahl(gaben.length))}</li>`,
-    ...(chars.length ? [`<li>${esc(T.charaktereAnzahl(chars.length))}</li>`] : []),
-  ].join('');
-  const symbole = gaben.map((g) => `<span class="bm-mini">${PRUEFUNG_SYMBOLE[g.gabe.art] || ''}</span>`).join('');
-  const bonus = `<button class="bm-spalte bm-bonus" data-bonus-auf aria-expanded="${bonusOffen}">
-      <span class="bm-kopf"><span class="bm-kopf-bild">${SYMBOLE.bonus}</span><b>${esc(T.bonusTitel)}</b></span>
-      <ul class="bm-zusammen">${zeilen}</ul>${symbole ? `<span class="bm-minis">${symbole}</span>` : ''}
-      <span class="bm-mehr">${bonusOffen ? SYMBOLE.aufgeklappt : SYMBOLE.zugeklappt} ${esc(bonusOffen ? T.bonusZu : T.bonusAuf)}</span></button>`;
-  // Malus
-  const mali = pruefungenPruefen(zustand.lauf.pruefungen).map((id) => {
-    const p = pruefungFuer(id);
+  const zeile = (symbol, text) => `<li><span class="bm-symbol">${symbol}</span><span>${esc(text)}</span></li>`;
+  const teil = (titel, inhalt) => (inhalt ? `<div class="bm-unter">${esc(titel)}</div>${inhalt}` : '');
+  const spalte = (art, bild, titel, gesamt, leer, woher, quellen) => `<div class="bm-spalte bm-${art}">
+      <div class="bm-kopf"><span class="bm-kopf-bild">${bild}</span><b>${esc(titel)}</b></div>
+      ${gesamt ? `<ul class="bm-gesamt">${gesamt}</ul>` : `<p class="bm-leer">${esc(leer)}</p>`}
+      ${gesamt ? `<button class="bm-mehr" data-bm-auf="${art}" aria-expanded="${offen[art]}">${offen[art] ? SYMBOLE.aufgeklappt : SYMBOLE.zugeklappt} ${esc(offen[art] ? T.zuklappen : woher)}</button>` : ''}
+      ${gesamt && offen[art] ? `<div class="bm-quellen">${quellen()}</div>` : ''}</div>`;
+  // Bonus insgesamt
+  const { liste, prestige } = bonusGesamt(zustand);
+  const prozent = Math.round(prestige * 1000) / 10;
+  const bonusZeilen = (prestige > 0 ? zeile(SYMBOLE.prestige, T.prestigeKurz(prozent)) : '')
+    + liste.map((w) => zeile(PRUEFUNG_SYMBOLE[w.art] || '', TEXTE.pruefungen.gabeKurz(w, w.staerke))).join('');
+  const bonusQuellen = () => {
+    const plan = zustand.lauf.plaetze || [];
+    const chars = (Array.isArray(zustand.lauf.charaktere) ? zustand.lauf.charaktere : besitzCharaktere(zustand)).filter((id) => charakterFuer(id));
+    return teil(T.prestigeBonus, prestige > 0 ? eintrag(SYMBOLE.prestige, T.bonusWert(prozent), T.bonusText(prestigeFortschritt(zustand).ziel, REGELN.prestigeBonusProStufe * 100)) : '')
+      + teil(T.gabenTitel, aktiveGaben(zustand).map((g) => eintrag(PRUEFUNG_SYMBOLE[g.gabe.art] || '', name(g.id), TEXTE.pruefungen.gabeKurz(g.gabe, g.staerke))).join(''))
+      + teil(T.charaktereTitel, chars.map((id) => {
+        const c = charakterFuer(id);
+        const ruht = c.ministry && !plan.includes(c.ministry);
+        const bild = `<span class="pr-figur bm-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich')}</span>`;
+        return eintrag(bild, c.name, TEXTE.faehigkeiten?.[id] || '', '', ruht ? ' aus' : '');
+      }).join(''));
+  };
+  // Malus insgesamt
+  const mali = malusGesamt(zustand);
+  const malusZeilen = mali.map((p) => zeile(PRUEFUNG_SYMBOLE[p.art] || '', TEXTE.pruefungen.wirkungKurz(p))).join('');
+  const malusQuellen = () => teil(TEXTE.pruefungen.pruefungenTitel, mali.map((p) => {
     const aus = gabeAktiv(zustand, p.gegen);
     const hinweis = `<small class="bm-ausgleich${aus ? ' ja' : ''}">${aus ? SYMBOLE.fertig + ' ' : ''}${esc(aus ? T.ausgeglichen(name(p.gegen)) : T.ausgleich(name(p.gegen)))}</small>`;
-    return eintrag(PRUEFUNG_SYMBOLE[p.art] || '', TEXTE.pruefungen.namen[id] || id, TEXTE.pruefungen.wirkung(p), hinweis, aus ? ' ausgeglichen' : '');
-  });
-  const malus = `<div class="bm-spalte bm-malus">
-      <div class="bm-kopf"><span class="bm-kopf-bild">${SYMBOLE.malus}</span><b>${esc(T.malusTitel)}</b><span class="bm-anzahl">${mali.length}</span></div>
-      ${mali.length ? mali.join('') : `<p class="bm-leer">${esc(T.keinMalus)}</p>`}</div>`;
-  // Aufgeklappt: alle Boni übersichtlich, volle Breite
-  let liste = '';
-  if (bonusOffen) {
-    const teil = (titel, inhalt) => (inhalt ? `<div class="bm-unter">${esc(titel)}</div><div class="bm-raster">${inhalt}</div>` : '');
-    const prestigeTeil = b > 0 ? teil(T.prestigeBonus, eintrag(SYMBOLE.prestige, T.bonusWert(prozent), T.bonusText(prestigeFortschritt(zustand).ziel, REGELN.prestigeBonusProStufe * 100))) : '';
-    const gabenTeil = gaben.length ? teil(T.gabenTitel, gaben.map((g) => eintrag(PRUEFUNG_SYMBOLE[g.gabe.art] || '', name(g.id), gabeText(zustand, g.id))).join(''))
-      : `<p class="bm-leer">${esc(T.keinBonus)}</p>`;
-    const charTeil = teil(T.charaktereTitel, chars.map((id) => {
-      const c = charakterFuer(id);
-      const ruht = c.ministry && !plan.includes(c.ministry);
-      const bild = `<span class="pr-figur bm-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich')}</span>`;
-      return eintrag(bild, c.name, TEXTE.faehigkeiten?.[id] || '', '', ruht ? ' aus' : '');
-    }).join(''));
-    liste = `<div class="bm-liste">${prestigeTeil}${gabenTeil}${charTeil}</div>`;
-  }
-  return `<h3 class="abschnitt">${esc(T.vergleichTitel)}</h3><div class="bm-vergleich">${bonus}${malus}</div>${liste}`;
+    return eintrag(PRUEFUNG_SYMBOLE[p.art] || '', TEXTE.pruefungen.namen[p.id] || p.id, TEXTE.pruefungen.wirkung(p), hinweis, aus ? ' ausgeglichen' : '');
+  }).join(''));
+  return `<h3 class="abschnitt">${esc(T.vergleichTitel)}</h3><div class="bm-vergleich">
+    ${spalte('bonus', SYMBOLE.bonus, T.bonusTitel, bonusZeilen, T.keinBonus, T.woherBonus, bonusQuellen)}
+    ${spalte('malus', SYMBOLE.malus, T.malusTitel, malusZeilen, T.keinMalus, T.woherMalus, malusQuellen)}</div>`;
 }
 
 // Dein Durchlauf: Ministries (höchster Platz oben wie in der Spielwelt) mit Gabe, Charaktere mit Fähigkeit

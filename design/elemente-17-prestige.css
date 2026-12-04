@@ -70,8 +70,9 @@
 /* ===== ab 0.40.0: Vergleich „Aktueller Bonus / Aktueller Malus“ (prestige.js → bonusMalusHtml), Wunsch Lukas =====
    Zwei Spalten nebeneinander: links grün (Taube), rechts rot (Gewitterwolke). Ersetzt die Prüfungen unten in „Dein Durchlauf“. */
 .blatt > .abschnitt + .bm-vergleich { margin-top: 4px; }
-.bm-vergleich { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; margin-bottom: 14px; }
-.bm-spalte { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 6px 6px 8px; border-radius: 16px;
+.bm-vergleich { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; column-gap: 8px; margin-bottom: 14px; }
+/* ab 0.40.1: beide Spalten gleich (Kopf, Gesamt, Knopf, Quellen) – subgrid hält Kopf/Gesamt/Knopf auf einer Höhe */
+.bm-spalte { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; row-gap: 5px; min-width: 0; padding: 6px 6px 8px; border-radius: 16px;
   border: 3px solid var(--menue-kontur); box-shadow: 0 4px 0 var(--menue-kontur); color: var(--rand); }
 .bm-bonus { background: var(--gabe); }
 .bm-malus { background: var(--pruefung); }
@@ -82,8 +83,6 @@
 .bm-malus .bm-kopf b { color: var(--pruefung-text); }
 .bm-kopf-bild { flex: none; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; }
 .bm-kopf-bild img.asset { width: 32px; height: 32px; object-fit: contain; }
-.bm-anzahl { flex: none; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 800; background: var(--weiss); border: 2px solid var(--menue-kontur); }
 .bm-eintrag { display: flex; align-items: flex-start; gap: 5px; padding: 4px 5px; background: var(--weiss);
   border: 2px solid var(--menue-kontur); border-radius: 10px; min-width: 0; }
 .bm-symbol { flex: none; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
@@ -97,26 +96,20 @@
 .bm-eintrag.ausgeglichen { opacity: .7; }
 .bm-eintrag.ausgeglichen .bm-text b { text-decoration: line-through; text-decoration-thickness: 2px; }
 .bm-eintrag.aus { opacity: .6; }
-/* Bonus: Zusammenfassung als Knopf, Antippen klappt die Liste darunter auf */
-button.bm-spalte { font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button.bm-spalte:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
-.bm-zusammen { list-style: none; margin: 0; padding: 0 4px; display: flex; flex-direction: column; gap: 3px; }
-.bm-zusammen li { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; color: var(--rand); }
-.bm-zusammen li img.asset { width: 18px; height: 18px; }
-.bm-minis { display: flex; flex-wrap: wrap; gap: 3px; padding: 2px 3px; }
-.bm-mini { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 15px;
-  background: var(--weiss); border: 2px solid var(--menue-kontur); border-radius: 7px; }
-.bm-mini img.asset, .bm-mini .quest-bild { width: 16px; height: 16px; object-fit: contain; }
-.bm-mehr { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: auto; padding: 4px 6px; border-radius: 999px;
-  background: var(--weiss); border: 2px solid var(--menue-kontur); font-size: 12.5px; font-weight: 800; color: var(--gabe-text); }
+.bm-gesamt { list-style: none; margin: 0; padding: 0 2px; display: flex; flex-direction: column; gap: 3px; align-self: start; }
+.bm-gesamt li { display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; line-height: 1.15; color: var(--rand); min-width: 0; overflow-wrap: anywhere; }
+.bm-gesamt .bm-symbol { width: 22px; height: 22px; font-size: 16px; }
+.bm-gesamt .bm-symbol img.asset, .bm-gesamt .bm-symbol .quest-bild { width: 22px; height: 22px; }
+.bm-mehr { display: flex; align-items: center; justify-content: center; gap: 4px; align-self: end; padding: 5px 6px; border-radius: 999px;
+  font: inherit; font-size: 12.5px; font-weight: 800; line-height: 1.1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: var(--weiss); border: 2px solid var(--menue-kontur); color: var(--gabe-text); }
+.bm-malus .bm-mehr { color: var(--pruefung-text); }
+.bm-mehr:active { transform: translateY(1px); }
 .bm-mehr .zeichen { width: 11px; height: 11px; }
-.bm-vergleich { align-items: stretch; }
-.bm-vergleich:has(+ .bm-liste) { margin-bottom: 8px; }
-.bm-liste { margin: 0 0 14px; padding: 6px 8px 8px; background: var(--gabe); border: 3px solid var(--menue-kontur); border-radius: 16px;
-  box-shadow: 0 4px 0 var(--menue-kontur); color: var(--rand); }
-.bm-unter { margin: 6px 2px 4px; font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--gabe-text); }
+.bm-quellen { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bm-unter { margin: 4px 2px 0; font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--gabe-text); }
 .bm-unter:first-child { margin-top: 0; }
-.bm-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.bm-malus .bm-unter { color: var(--pruefung-text); }
 .bm-figur { width: 24px; height: 24px; border-radius: 7px; }
 .bm-figur .kb-emoji { font-size: 15px; }
 .bm-leer { margin: 2px 4px; font-size: 12px; font-weight: 700; color: var(--leise); line-height: 1.25; }

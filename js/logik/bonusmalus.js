@@ -1,0 +1,48 @@
+// LOGIK: Gesamtwirkung für „Bonus und Malus“ im Prestige-Fenster (ab 0.40.1, Wunsch Lukas: oben nur, was insgesamt wirkt).
+// Bonus = Gaben je Art zusammengerechnet + Charaktere, die auf ALLE Ministries wirken + Prestige-Bonus.
+// Malus = Prüfungen (je Art höchstens eine, siehe js/inhalte/pruefungen.js). Kein HTML, keine Texte.
+import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
+import { alleMinistriesFaktor } from './formeln.js';
+import { aktiverCharakter } from './charakterauswahl.js';
+import { aktiveGaben, aktivePruefungen } from './pruefungen.js';
+import { alleFaktor, prestigeBonus } from './spiel.js';
+
+// Gaben-Arten, die sich addieren (Rest multipliziert sich, wie in js/logik/pruefungen.js)
+const SUMME = new Set(['quests', 'bonusKarten', 'prestigeKarten', 'bonusSegen']);
+const REIHE = ['spenden', 'geschwindigkeit', 'offline', 'kosten', 'auto', 'abklingen', 'tempo', 'pfarrer', 'karren', 'bonusKarten', 'quests', 'bonusSegen', 'prestigeKarten'];
+const rund = (x) => Math.round(x * 1000) / 1000;
+
+// Faktor der Charaktere mit einer Eigenschaft, die auf alle Ministries wirkt (alleGeschwindigkeit: Ester, offlineBonus: Hirte)
+function charakterFaktor(zustand, feld) {
+  let f = 1;
+  for (const c of BESONDERE) {
+    const e = aktiverCharakter(zustand, c.id);
+    if (e && c[feld]) f *= alleMinistriesFaktor(c[feld], e.level);
+  }
+  return f;
+}
+
+// [{ art, staerke, karrenSegen }] – nur, was gerade etwas bringt; prestige = Anteil (0,04 = +4 %)
+export function bonusGesamt(zustand) {
+  const werte = {};
+  for (const g of aktiveGaben(zustand)) {
+    const art = g.gabe.art;
+    const w = werte[art] || (werte[art] = { art, staerke: SUMME.has(art) ? 0 : 1, karrenSegen: 0 });
+    w.staerke = SUMME.has(art) ? w.staerke + g.staerke : w.staerke * g.staerke;
+    if (art === 'karren') w.karrenSegen += g.gabe.karrenSegen || 0;
+  }
+  const mal = (art, f) => {
+    if (Math.abs(f - 1) < 0.0005) return;
+    const w = werte[art] || (werte[art] = { art, staerke: 1, karrenSegen: 0 });
+    w.staerke *= f;
+  };
+  mal('spenden', alleFaktor(zustand));
+  mal('geschwindigkeit', charakterFaktor(zustand, 'alleGeschwindigkeit'));
+  mal('offline', charakterFaktor(zustand, 'offlineBonus'));
+  const liste = REIHE.filter((a) => werte[a]).map((a) => ({ ...werte[a], staerke: rund(werte[a].staerke) }))
+    .filter((w) => (SUMME.has(w.art) ? w.staerke > 0 : w.staerke !== 1 || w.karrenSegen > 0));
+  return { liste, prestige: prestigeBonus(zustand) };
+}
+
+// Prüfungen des Durchlaufs (Objekte aus js/inhalte/pruefungen.js)
+export const malusGesamt = (zustand) => aktivePruefungen(zustand);

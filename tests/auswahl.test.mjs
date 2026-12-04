@@ -466,3 +466,16 @@ test('0.40.0: Prüfung „Tempo hält kürzer“ halbiert die Tempo-Dauer, Gabe 
   z.lauf.ministries.blasorchester = { ...(z.lauf.ministries.blasorchester || {}), stufe: 1 };
   assert.ok(Math.abs(P.tempoDauerWirkung(z) - 0.5 * GABEN.blasorchester.start) < 1e-9);
 });
+
+test('0.40.1: Bonus/Malus insgesamt – Gaben je Art zusammengerechnet, Prüfungen mit Kurztext', async () => {
+  const B = await import('../js/logik/bonusmalus.js');
+  const z = neu();
+  z.lauf.charaktere = [];
+  z.lauf.pruefungen = ['spendenHalb', 'teuer'];
+  for (const id of z.lauf.plaetze) z.lauf.ministries[id] = { ...(z.lauf.ministries[id] || {}), stufe: 1 };
+  const { liste, prestige } = B.bonusGesamt(z);
+  assert.equal(prestige, 0);
+  for (const g of P.aktiveGaben(z)) assert.ok(liste.some((w) => w.art === g.gabe.art), g.id);
+  assert.equal(new Set(liste.map((w) => w.art)).size, liste.length);
+  assert.deepEqual(B.malusGesamt(z).map((p) => TEXTE.pruefungen.wirkungKurz(p)), ['Spenden ×0,5', 'Kosten ×2']);
+});
