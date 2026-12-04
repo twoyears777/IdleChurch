@@ -9,11 +9,12 @@ import {
   kontoLaden, kontoSpeichern, beimLogin, abgleich, syncFaellig, standZusammenfassung,
   benutzernamePruefen, passwortPruefen, benutzernameVorschlag,
 } from '../logik/konto.js';
+import { sitzung } from '../logik/ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const MELDUNG = 'idlechurch_wolke_geladen'; // sessionStorage: Hinweis nach dem Übernehmen (übers Neuladen)
 const KEEPALIVE_MAX = 60000; // fetch mit keepalive darf höchstens 64 kB schicken
 
-export function wolkeMeldungHolen(speicher = globalThis.sessionStorage) {
+export function wolkeMeldungHolen(speicher = sitzung()) {
   try { const da = speicher?.getItem(MELDUNG); speicher?.removeItem(MELDUNG); return !!da; } catch { return false; }
 }
 
@@ -61,7 +62,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (r?.ok) { konto.wolkeZeit = Number(r.stand_zeit) || zeit; konto.gesichert = zeit; merken(); zeigen({ status: 'ok' }); }
       else if (r?.fehler === 'konflikt') { geaendert = true; laeuft = null; await abgleichen(lokalBasis); }
       else if (r?.fehler === 'sitzung') lokalAbmelden('sitzung');
-      else zeigen({ status: 'fehler' });
+      else { geaendert = true; zeigen({ status: 'fehler' }); } // ab 0.40.3: unbekannte Antwort → beim nächsten Mal erneut hochladen
     } catch {
       geaendert = true; // offline: später nochmal
       zeigen({ status: 'offline' });

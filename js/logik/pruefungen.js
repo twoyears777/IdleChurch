@@ -11,7 +11,7 @@ export function pruefungFuer(id) {
 }
 
 export function gabeFuer(ministryId) {
-  return Object.hasOwn(GABEN, ministryId) ? GABEN[ministryId] : null;
+  return Object.prototype.hasOwnProperty.call(GABEN, ministryId) ? GABEN[ministryId] : null;
 }
 
 // Stärke einer Gabe auf einem Karten-Level: start + proLevel × (Level − 1) + sprung × ⌊Level / 10⌋ (ab 0.35.1: Sprung bei

@@ -16,6 +16,7 @@ import { ERFOLGE } from '../inhalte/erfolge.js';
 import { aktiveMinistries } from './plaetze.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
 import { nichtNegativ } from './werte.js';
+import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
 // Stand-Version: wird sie erhöht, startet jeder ältere Event-Stand neu (Lauf, Sterne, Quests, Schlitten).
@@ -91,17 +92,17 @@ export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) 
 }
 
 // ---------- Speichern (eigener Schlüssel, unabhängig vom normalen Spielstand) ----------
-export function eventLaden(event, ministries, speicher = globalThis.localStorage, jetzt = Date.now()) {
+export function eventLaden(event, ministries, speicher = lokal(), jetzt = Date.now()) {
   let stand = null;
   try { stand = JSON.parse(speicher?.getItem(SPEICHER_PRAEFIX + event.id) || 'null'); } catch { stand = null; }
   return eventStandPruefen(stand, event, ministries, jetzt);
 }
-export function eventSpeichern(event, stand, speicher = globalThis.localStorage, jetzt = Date.now()) {
+export function eventSpeichern(event, stand, speicher = lokal(), jetzt = Date.now()) {
   stand.zuletzt = Math.max(jetzt, Number(stand.zuletzt) || 0); // ab 0.36.0 (B5): Zeitstempel geht nie rückwärts
-  try { speicher?.setItem(SPEICHER_PRAEFIX + event.id, JSON.stringify(stand)); } catch { /* voll/gesperrt */ }
+  try { speicher.setItem(SPEICHER_PRAEFIX + event.id, JSON.stringify(stand)); return true; } catch { return false; } // ab 0.40.3: true = geschrieben
 }
 // Nach dem Event: Stand löschen (übrige Sterne verfallen, Lukas). Offene Geschenke fürs Spiel vorher übernehmen.
-export function eventLoeschen(id, speicher = globalThis.localStorage) {
+export function eventLoeschen(id, speicher = lokal()) {
   try { speicher?.removeItem(SPEICHER_PRAEFIX + id); } catch { /* egal */ }
 }
 
@@ -284,9 +285,9 @@ export function belohnungGeben(haupt, event, staffel, zufall = Math.random, plat
 }
 
 // Roher Event-Stand aus dem Speicher (nur für die Übergabe ans normale Spiel; null, wenn keiner da ist)
-export function eventStandRoh(id, speicher = globalThis.localStorage) {
+export function eventStandRoh(id, speicher = lokal()) {
   try { return JSON.parse(speicher?.getItem(SPEICHER_PRAEFIX + id) || 'null'); } catch { return null; }
 }
-export function eventStandRohSpeichern(id, stand, speicher = globalThis.localStorage) {
+export function eventStandRohSpeichern(id, stand, speicher = lokal()) {
   try { speicher?.setItem(SPEICHER_PRAEFIX + id, JSON.stringify(stand)); } catch { /* egal */ }
 }

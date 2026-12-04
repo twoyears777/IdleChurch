@@ -15,5 +15,6 @@ export function sichtbarkeitBeobachten(welt, container) {
   beobachter = new IntersectionObserver((eintraege) => {
     for (const e of eintraege) e.target.classList.toggle('aus-sicht', !e.isIntersecting);
   }, { root: welt, rootMargin: `${ANIMATION.ausSichtRandPx}px 0%` });
-  for (const e of container.querySelectorAll(':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich')) beobachter.observe(e);
+  for (const e of container.querySelectorAll(':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich, :scope > .leben > .falter')) beobachter.observe(e);
+  // ab 0.40.3 (Performance-Check): auch die Schmetterlinge – sie flattern ortsfest (±90 px), je 4 Endlos-Animationen
 }

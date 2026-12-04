@@ -4,6 +4,7 @@
 // Kein HTML, keine Texte, keine Farben.
 
 import { REGELN } from '../inhalte/regeln.js';
+import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = 'idlechurch_ansicht';
 
@@ -46,7 +47,7 @@ export function ansichtPruefen(roh) {
   return a;
 }
 
-export function ansichtLaden(speicher = globalThis.localStorage) {
+export function ansichtLaden(speicher = lokal()) {
   try {
     return ansichtPruefen(JSON.parse(speicher?.getItem(SCHLUESSEL) || 'null'));
   } catch {
@@ -54,7 +55,7 @@ export function ansichtLaden(speicher = globalThis.localStorage) {
   }
 }
 
-export function ansichtSpeichern(ansicht, speicher = globalThis.localStorage) {
+export function ansichtSpeichern(ansicht, speicher = lokal()) {
   try {
     speicher?.setItem(SCHLUESSEL, JSON.stringify(ansicht));
     return true;

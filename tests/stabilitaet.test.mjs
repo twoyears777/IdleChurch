@@ -148,3 +148,43 @@ test('Dauertest: 20.000 zufällige Züge über mehrere Prestiges – alle Werte 
   allesGueltig(z, 'Ende');
   assert.ok(prestiges >= 2, `mehrere Prestiges gespielt (${prestiges})`);
 });
+
+// ab 0.40.3 (Stabilitäts-Check): Lauf und Dauerhaft nur paarweise – nie neuer Lauf neben altem Daueranteil
+test('Speichern: scheitert Dauerhaft (Speicher voll), bleibt kein halbes Paar – laden nimmt die Sicherung', () => {
+  const m = new Map();
+  let voll = false;
+  const sp = {
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => { if (voll && k === 'idlechurch_dauerhaft') throw new Error('QuotaExceededError'); m.set(k, String(v)); },
+    removeItem: (k) => m.delete(k),
+  };
+  const z = laden(MINISTRIES, sp);
+  z.dauerhaft.prestige = 1;
+  assert.equal(speichern(z, 1_000_000, sp), true); // erstes Speichern legt auch die Sicherung an
+  voll = true;
+  z.lauf.spenden = 999;
+  z.dauerhaft.prestige = 2;
+  assert.equal(speichern(z, 2_000_000, sp), false);
+  assert.equal(m.has('idlechurch_lauf'), false, 'neuer Lauf wieder entfernt');
+  const neu = laden(MINISTRIES, sp);
+  assert.equal(neu.wiederhergestellt, true);
+  assert.equal(neu.dauerhaft.prestige, 1);
+});
+
+test('Speichern: voller Speicher – aufgehobener kaputter Stand wird gelöscht und erneut versucht', () => {
+  const m = new Map([['idlechurch_kaputt', 'x'.repeat(10)]]);
+  const sp = {
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => { if (m.has('idlechurch_kaputt') && k === 'idlechurch_lauf') throw new Error('QuotaExceededError'); m.set(k, String(v)); },
+    removeItem: (k) => m.delete(k),
+  };
+  const z = laden(MINISTRIES, sp);
+  assert.equal(speichern(z, 1_000_000, sp), true);
+  assert.equal(m.has('idlechurch_kaputt'), false);
+});
+
+test('Speichern/Laden: gesperrter Speicher (null) – Spiel startet trotzdem', () => {
+  const z = laden(MINISTRIES, null);
+  assert.ok(z.lauf && z.dauerhaft);
+  assert.equal(speichern(z, Date.now(), null), false);
+});

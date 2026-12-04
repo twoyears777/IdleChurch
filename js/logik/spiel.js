@@ -262,7 +262,7 @@ export function bauen(zustand, ministry) {
 // aller gebauten Ministries (auch ohne AUTO). Live berechnet; Ansicht und automatisieren() nutzen dieselbe Funktion.
 export function autoPreis(zustand, ministry) {
   const art = zustand.lauf.autoSchwierigkeit?.[(ministry.nr || 1) - 1];
-  const sek = Object.hasOwn(REGELN.autoSekunden, art) ? REGELN.autoSekunden[art] : 0;
+  const sek = Object.prototype.hasOwnProperty.call(REGELN.autoSekunden, art) ? REGELN.autoSekunden[art] : 0;
   const f = autoWirkung(zustand); // ab 0.35.0: Prüfung „AUTO teurer“, Gabe des Jugendgottesdiensts
   if (!(sek > 0)) return ministry.automatisierenKosten * f;
   return Math.max(ministry.automatisierenKosten, sek * ertragGesamtProSekunde(zustand, aktiveMinistries(zustand))) * f;

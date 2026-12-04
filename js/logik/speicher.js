@@ -17,6 +17,7 @@ import { TRUHEN } from '../inhalte/truhen.js';
 import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
 import { EVENTS } from '../inhalte/events/index.js';
 import { nichtNegativ } from './werte.js';
+import { lokal, sitzung } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
@@ -163,7 +164,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   lauf.kosten = lauf.plaetze.map((_, i) => { const k = Number(altKosten[i]); return Number.isFinite(k) && k >= 1 ? k : 1; });
   // AUTO-Schwierigkeit pro Platz (ab 0.23.0, wird beim Prestige gezogen). Fehlt sie (alter Durchlauf), ist alles leicht.
   const altAuto = Array.isArray(lauf.autoSchwierigkeit) ? lauf.autoSchwierigkeit : [];
-  lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.hasOwn(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
+  lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.prototype.hasOwnProperty.call(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
   tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot
@@ -211,7 +212,7 @@ export function startMitarbeiter(lauf, dauerhaft) {
 
 // Ist ein Teil des Spielstands kaputt (nicht lesbar oder kein Objekt), wird die Sicherungskopie
 // genommen statt neu anzufangen (ab 0.7.0). wiederhergestellt = true, wenn das passiert ist.
-export function laden(ministries, speicher = globalThis.localStorage) {
+export function laden(ministries, speicher = lokal()) {
   const l = roh(speicher, SCHLUESSEL.lauf);
   const d = roh(speicher, SCHLUESSEL.dauerhaft);
   const kaputt = (r) => r && (r.kaputt || !istObjekt(r.wert));
@@ -257,15 +258,34 @@ export function laden(ministries, speicher = globalThis.localStorage) {
   return { lauf, dauerhaft, zuletzt, wiederhergestellt };
 }
 
+// Ab 0.40.3 (Stabilitäts-Check): Lauf und Dauerhaft gehören zusammen. Vorher wurden beide immer geschrieben – klappte nur
+// einer (Speicher voll), lag z. B. ein neuer Lauf nach Prestige neben einem alten Daueranteil. Jetzt: erst Lauf, dann
+// Dauerhaft; scheitert Dauerhaft, wird der neue Lauf wieder entfernt (Entfernen braucht keinen Platz). laden() nimmt dann
+// das Paar aus der Sicherung. Bei vollem Speicher wird einmal Platz geschaffen (aufgehobener kaputter Stand) und erneut versucht.
+function paarSchreiben(speicher, zustand) {
+  const versuch = () => {
+    if (!schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf)) return false;
+    if (schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft)) return true;
+    try { speicher.removeItem(SCHLUESSEL.lauf); } catch { /* gesperrt */ }
+    return false;
+  };
+  if (versuch()) return true;
+  try {
+    if (!speicher || speicher.getItem(SCHLUESSEL.kaputt) === null) return false;
+    speicher.removeItem(SCHLUESSEL.kaputt);
+  } catch {
+    return false;
+  }
+  return versuch();
+}
+
 // Sicherungskopie höchstens alle REGELN.sicherungAlleSek (und beim ersten Speichern nach dem Start)
 const letzteSicherung = new WeakMap(); // pro Speicher (in den Tests gibt es mehrere)
 // Ab 0.36.0 (Aufräum-Analyse B5): Der Zeitstempel geht nie rückwärts. Vorher brachte „Uhr vor → Ertrag holen → Uhr zurück“
 // beliebig oft den vollen Offline-Ertrag; jetzt läuft nach dem Zurückstellen erst wieder etwas, wenn die Zeit den Stempel überholt.
-export function speichern(zustand, jetztEcht, speicher = globalThis.localStorage) {
+export function speichern(zustand, jetztEcht, speicher = lokal()) {
   const jetzt = Math.max(jetztEcht, Number(zustand.zuletzt) || 0);
-  const ok = schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf)
-    & schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft)
-    & schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
+  const ok = paarSchreiben(speicher, zustand) && schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
   zustand.zuletzt = jetzt;
   const zuletztGesichert = letzteSicherung.get(speicher) ?? -Infinity;
   if (ok && speicher && Math.abs(jetzt - zuletztGesichert) >= REGELN.sicherungAlleSek * 1000) {
@@ -278,12 +298,12 @@ export function speichern(zustand, jetztEcht, speicher = globalThis.localStorage
 
 // Meldung "Willkommen zurück" übers Neuladen bei einem Update retten.
 // sessionStorage: gilt nur für diese Sitzung der App, nicht dauerhaft.
-export function meldungMerken(meldung, speicher = globalThis.sessionStorage) {
+export function meldungMerken(meldung, speicher = sitzung()) {
   if (!speicher || !meldung || !(meldung.verdient > 0)) return;
   schreiben(speicher, SCHLUESSEL.meldung, { verdient: meldung.verdient, sek: zahl(meldung.sek) });
 }
 
-export function meldungHolen(speicher = globalThis.sessionStorage) {
+export function meldungHolen(speicher = sitzung()) {
   if (!speicher) return null;
   const m = lesen(speicher, SCHLUESSEL.meldung);
   try { speicher.removeItem(SCHLUESSEL.meldung); } catch { /* egal */ }
@@ -294,7 +314,7 @@ export function meldungHolen(speicher = globalThis.sessionStorage) {
 // ab 0.21.0 (Wunsch Lukas): Spielstand aus dem Konto übernehmen. Der bisherige Stand wird vorher gesichert
 // (idlechurch_vor_wolke und idlechurch_sicherung). Danach lädt main.js die Seite neu, laden() liest den neuen Stand.
 // stand = { lauf, dauerhaft, zuletzt }. → true, wenn geschrieben
-export function standUebernehmen(stand, alt, speicher = globalThis.localStorage) {
+export function standUebernehmen(stand, alt, speicher = lokal()) {
   if (!istObjekt(stand) || !istObjekt(stand.dauerhaft) || !istObjekt(stand.lauf)) return false;
   // ab 0.24.0: Event-Spielstände aus dem Konto mit übernehmen (nur bekannte Events, nur Objekte)
   if (istObjekt(stand.events)) for (const e of EVENTS) if (istObjekt(stand.events[e.id])) schreiben(speicher, EVENT_PRAEFIX + e.id, stand.events[e.id]);
@@ -315,7 +335,7 @@ export function standUebernehmen(stand, alt, speicher = globalThis.localStorage)
 // Jeder Event-Lauf hat einen eigenen Schlüssel (idlechurch_event_<id>). Fürs Konto werden alle vorhandenen
 // Event-Stände als stand.events = { <id>: stand } mitgeschickt und beim Übernehmen zurückgeschrieben.
 export const EVENT_PRAEFIX = 'idlechurch_event_';
-export function eventStaendeLesen(speicher = globalThis.localStorage) {
+export function eventStaendeLesen(speicher = lokal()) {
   const alle = {};
   for (const e of EVENTS) {
     const w = lesen(speicher, EVENT_PRAEFIX + e.id);
@@ -324,6 +344,6 @@ export function eventStaendeLesen(speicher = globalThis.localStorage) {
   return alle;
 }
 // Roher Stand des normalen Spiels (für das Konto aus dem Event-Lauf heraus; dort wird das Spiel nicht geladen)
-export function hauptStandRoh(speicher = globalThis.localStorage) {
+export function hauptStandRoh(speicher = lokal()) {
   return { lauf: lesen(speicher, SCHLUESSEL.lauf), dauerhaft: lesen(speicher, SCHLUESSEL.dauerhaft), zuletzt: Number(lesen(speicher, SCHLUESSEL.zuletzt)) || null };
 }

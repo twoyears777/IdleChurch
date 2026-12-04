@@ -87,8 +87,8 @@
   --lr-regenbogen: linear-gradient(115deg, #ff5e7a, #ffa94d, #ffe45c, #5fdc8c, #4fc3f7, #8f7bff, #ff6ad5, #ff5e7a);
   --lr-leuchten: rgba(255, 255, 255, .95);
   /* ab 0.13.0: wie weit der Level-Rahmen hinter der Karte hervorschaut (Prozent der Kartenbreite) und Kontur */
-  --lr-ueber-gross: 2.4cqw;
-  --lr-ueber-klein: 3cqw;
+  --lr-ueber-gross: 2.4; /* ab 0.40.3 ohne Einheit: × Kartenbreite/100 (cqw), siehe elemente-02 */
+  --lr-ueber-klein: 3;
   --lr-kontur: 1.2px;
   /* ab 0.13.0: MAX-Vorschau im Stufen-Balken (grauer Schatten) */
   --max-schatten: rgba(58, 42, 30, .28);

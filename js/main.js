@@ -29,7 +29,7 @@ import { VOEGEL } from './inhalte/voegel.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
-import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
@@ -56,6 +56,7 @@ import { aktuellesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar } from 
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen } from './system/rangliste.js';
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
+import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 const zustand = laden(MINISTRIES);
@@ -65,15 +66,18 @@ const aktive = () => aktiveMinistries(zustand);
 const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
+kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
 
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → hier nichts mehr speichern, Hinweis zeigen
 let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
 tabWache(() => { uebernimmt = true; tabPausiert = true; wolke.pausieren(); tabMelden(ebene, () => location.reload()); });
+let speichernFehlschlaege = 0; // ab 0.40.3 (Stabilitäts-Check): vorher wurde ein Scheitern still übergangen
 function sichern() {
   if (uebernimmt) return;
-  speichern(zustand, Date.now());
+  if (speichern(zustand, Date.now())) speichernFehlschlaege = 0;
+  else if (++speichernFehlschlaege === REGELN.speicherVollHinweisAb) speicherVollMelden(ebene);
   wolke.geaendert(); // ab 0.21.0: höchstens alle 60 s ins Konto
 }
 
@@ -537,6 +541,7 @@ let seitSpeichern = 0;
 
 let moseBlaseWartet = false; // ab 0.32.0: Sprechblase von Mose, sobald das Belohnungsfenster zu ist
 const anzeigeFaellig = drossel(ANIMATION.anzeigeAbstandMs); // ab 0.36.0 (L3)
+const anzeigeFensterFaellig = drossel(ANIMATION.anzeigeAbstandFensterMs); // ab 0.40.3: Fenster offen → seltener
 function schritt(jetzt) {
   // Ab 0.17.0: Lücke nach echter Uhrzeit prüfen. iOS meldet das Zurückkommen in die Homebildschirm-App nicht
   // immer (kein visibilitychange) – dann holt die Spielschleife die verpasste Zeit selbst nach, bevor gespeichert wird.
@@ -554,7 +559,7 @@ function schritt(jetzt) {
   const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
-  if (anzeigeFaellig(jetzt)) anzeigen();
+  if (anzeigeFaellig(jetzt) && (!offeneArt() || anzeigeFensterFaellig(jetzt))) anzeigen();
 
   seitKarte += dt;
   if (seitKarte > 0.25) {

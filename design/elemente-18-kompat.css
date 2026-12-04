@@ -1,0 +1,31 @@
+/* ---------- Ersatz für ältere Browser (ab 0.40.3, Kompatibilitäts-Check) ----------
+   iOS 15.0–15.3 und Chrome/Samsung-Browser vor Version 105 kennen :has() nicht. Dort setzt js/ansicht/kompat.js
+   an <html> die Klasse .kein-has und an den Elementen unten .has-ersatz, sobald das passende Bild darin steckt.
+   Jede Regel hier entspricht 1:1 einer :has()-Regel in den anderen Dateien (dort steht das Original).
+   Moderne Browser setzen keine dieser Klassen – für sie ändert sich nichts. Neue :has()-Regeln hier nachtragen
+   (tests/kompatibilitaet.test.mjs prüft das). */
+
+/* elemente-07-selten-neu.css: epische Karte mit Full-Art */
+.selten-episch.has-ersatz .tcg-bild, .selten-episch.has-ersatz .sk-bild { visibility: hidden; }
+
+/* elemente-08-tempo-quests-look.css: „GRATIS!“-Abzeichen als Bild */
+.leiste-knopf .gratis-abzeichen.has-ersatz { padding: 0; border: 0; background: none; box-shadow: none; top: -22px; }
+.leiste-knopf .gratis-abzeichen.has-ersatz::before { display: none; }
+.leiste-knopf .gratis-abzeichen.has-ersatz b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* elemente-08-tempo-quests-look.css: Fortschrittsbalken mit Rahmenbild */
+.tf-balken.has-ersatz { height: auto; aspect-ratio: 640 / 101; background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+.tf-balken.has-ersatz .tf-innen { inset: 33% 14% 29% 4%; border-radius: 999px; padding: 0 2%; z-index: 1; }
+.mit-rahmen .tf-balken.has-ersatz { height: auto; }
+.sk-zelle.has-ersatz { cursor: pointer; }
+
+/* elemente-09-pass-feedback.css: Pass ohne Bilder (gezeichneter Ersatz) */
+.kein-has .pass-raute:not(.has-ersatz) { background: var(--pass-schiene); border: 3px solid var(--menue-kontur); border-radius: 8px;
+  width: 38px; height: 38px; rotate: 45deg; }
+.kein-has .pass-raute:not(.has-ersatz) .pass-nr { rotate: -45deg; }
+.kein-has .pass-stufe:not(.has-ersatz) { background: radial-gradient(circle at 50% 45%, var(--weiss), var(--pass-feld-innen) 75%);
+  border: 6px solid var(--pass-schiene); outline: 3px solid var(--menue-kontur); border-radius: 14px; }
+
+/* elemente-13-trades-mose.css: Truhen-Bestätigung mit Holztafel */
+.tf-tafel.has-ersatz { background: none; border: 0; box-shadow: none; padding: 12% 12% 15%; filter: drop-shadow(0 8px 0 var(--menue-kontur)); }
+.tf-tafel.has-ersatz .tf-hintergrund { border-radius: 0; }

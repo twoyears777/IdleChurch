@@ -4,6 +4,7 @@
 // Kein HTML, keine Texte, keine Farben.
 
 import { REGELN } from '../inhalte/regeln.js';
+import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = 'idlechurch_profil';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -39,7 +40,7 @@ export function profilPruefen(roh) {
   };
 }
 
-export function profilLaden(speicher = globalThis.localStorage) {
+export function profilLaden(speicher = lokal()) {
   try {
     const p = profilPruefen(JSON.parse(speicher?.getItem(SCHLUESSEL) || 'null'));
     profilSpeichern(p, speicher);
@@ -49,7 +50,7 @@ export function profilLaden(speicher = globalThis.localStorage) {
   }
 }
 
-export function profilSpeichern(profil, speicher = globalThis.localStorage) {
+export function profilSpeichern(profil, speicher = lokal()) {
   try { speicher?.setItem(SCHLUESSEL, JSON.stringify(profil)); } catch { /* voll oder gesperrt: egal */ }
 }
 

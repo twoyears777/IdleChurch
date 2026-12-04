@@ -16,7 +16,7 @@ const rang = (seltenheit) => Math.max(0, REGELN.seltenheiten.indexOf(seltenheit 
 // Karten einer Art mit gültigem Level, in der Reihenfolge der Inhalte (= Kartennummer)
 function karten(art, liste, level) {
   return liste
-    .filter((k) => Object.hasOwn(level, k.id) && ganz(level[k.id]) >= 1)
+    .filter((k) => Object.prototype.hasOwnProperty.call(level, k.id) && ganz(level[k.id]) >= 1)
     .map((k, nr) => ({ art, id: k.id, level: Math.min(ganz(level[k.id]), hoechstesLevel(art, k.id)), selten: rang(k.seltenheit), nr }));
 }
 

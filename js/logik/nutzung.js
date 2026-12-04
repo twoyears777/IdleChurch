@@ -6,6 +6,7 @@
 // Gemessen wird als Unterschied des Stands vor/nach einer Aktion (nutzungMessen). Was dazwischen ohne Aktion passiert
 // (Einkommen der Spielschleife, verspätete Belohnungen), wird beim nächsten Abgleich als „einkommen“/„sonstiges“ gebucht.
 // Kein HTML, keine Texte.
+import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = 'idlechurch_nutzung';
 export const WAEHRUNGEN = ['spenden', 'segen', 'karten'];
@@ -30,7 +31,7 @@ export const NUTZUNG_QUELLEN = {
 const NAME = /^[a-z0-9_]{1,24}$/;
 
 export function quelleFuer(aktion) {
-  if (Object.hasOwn(NUTZUNG_QUELLEN, aktion)) return NUTZUNG_QUELLEN[aktion];
+  if (Object.prototype.hasOwnProperty.call(NUTZUNG_QUELLEN, aktion)) return NUTZUNG_QUELLEN[aktion];
   const n = String(aktion || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24);
   return n || 'sonstiges';
 }
@@ -62,12 +63,12 @@ export function nutzungPruefen(roh) {
   return n;
 }
 
-export function nutzungLaden(speicher = globalThis.localStorage) {
+export function nutzungLaden(speicher = lokal()) {
   try { return nutzungPruefen(JSON.parse(speicher?.getItem(SCHLUESSEL) || 'null')); } catch { return neueNutzung(); }
 }
 
 // Nur die dauerhaften Teile (bezug/gebaut/tiefe sind nur im Speicher)
-export function nutzungSpeichern(n, speicher = globalThis.localStorage) {
+export function nutzungSpeichern(n, speicher = lokal()) {
   const { an, summen, meilensteine, sitzungen, puffer } = n;
   try { speicher?.setItem(SCHLUESSEL, JSON.stringify(an ? { an, summen, meilensteine, sitzungen, puffer } : { an })); } catch { /* egal */ }
 }

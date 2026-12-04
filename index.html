@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="design/elemente-15-animationen.css">
   <link rel="stylesheet" href="design/elemente-16-album.css">
   <link rel="stylesheet" href="design/elemente-17-prestige.css">
+  <link rel="stylesheet" href="design/elemente-18-kompat.css"> <!-- ab 0.40.3: Ersatz für ältere Browser, muss zuletzt kommen -->
 </head>
 <body>
   <!-- Nur das Gerüst. Texte kommen aus js/inhalte/texte.js, Aussehen aus design/. -->
@@ -44,6 +45,9 @@
   <main id="welt"><div id="welt-inhalt"></div></main>
   <nav id="leiste"></nav>
   <div id="ebene"></div>
+  <!-- ab 0.40.3: zu alte Geräte bekommen einen Hinweis statt eines weißen Bildschirms (klassische Skripte, vor dem Spiel) -->
+  <script src="js/inhalte/texte/altgeraet.js"></script>
+  <script src="js/system/altgeraet.js"></script>
   <script type="module" src="js/start.js"></script>
 </body>
 </html>

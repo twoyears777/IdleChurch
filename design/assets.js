@@ -214,7 +214,8 @@ function attr(s) {
 
 // Bilder, die sich in dieser Sitzung nicht laden ließen (fehlende Datei). Für sie gibt es gleich
 // den Platzhalter, statt sie bei jedem Neuzeichnen wieder anzufragen (ab 0.7.0).
-const FEHLEND = (globalThis.__idlechurchFehlendeBilder ||= new Set());
+if (!globalThis.__idlechurchFehlendeBilder) globalThis.__idlechurchFehlendeBilder = new Set(); // ab 0.40.3 ohne ||= (iOS 13/14)
+const FEHLEND = globalThis.__idlechurchFehlendeBilder;
 
 // Bild mit Platzhalter: lädt die Datei nicht, wird der Platzhalter eingesetzt (und gemerkt).
 // decoding="async": große Bilder werden im Hintergrund entpackt, das Spiel ruckelt nicht.

@@ -1,8 +1,12 @@
 // SYSTEM: Bilder im Leerlauf vorladen (ab 0.20.0, Wunsch Lukas: beim Öffnen der Kartenübersicht sollen die
 // Kartenbilder sofort da sein, nicht erst die Hintergründe). Die Bilder werden geladen und dekodiert und in
 // BEHALTEN festgehalten, damit der Browser sie nicht wieder aus dem Speicher wirft.
+// Ab 0.40.3 (Stabilitäts-Check): festgehalten werden nur noch die ersten BEHALTEN_MAX Vorrang-Bilder (die Kartenrahmen).
+// Vorher blieben alle ~150 MB dekodierter Bilder dauerhaft im Speicher – auf alten iPhones/Androids (2 GB) drohte der
+// Neustart der App. Die übrigen Bilder werden weiter geladen und dekodiert (liegen danach im Zwischenspeicher).
 // Dateien aus dem Service-Worker-Zwischenspeicher (sw.js) kommen ohne Netz. Fehlende Bilder werden still übergangen.
 const BEHALTEN = [];
+const BEHALTEN_MAX = 12; // ab 0.40.3
 const PAKET = 4; // so viele Bilder pro Leerlauf-Runde, damit das Spiel nicht ruckelt
 
 const leerlauf = (f) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
@@ -12,13 +16,13 @@ const leerlauf = (f) => (typeof requestIdleCallback === 'function' ? requestIdle
 // Erst danach kommen die übrigen Bilder wie bisher in kleinen Paketen.
 const VORRANG_PARALLEL = 6;
 
-function einLaden(pfad) {
+function einLaden(pfad, behalten = false) {
   return new Promise((fertig) => {
     const img = new Image();
     img.decoding = 'async';
     img.onerror = () => fertig();
     img.src = pfad;
-    BEHALTEN.push(img);
+    if (behalten && BEHALTEN.length < BEHALTEN_MAX) BEHALTEN.push(img);
     (img.decode ? img.decode() : Promise.resolve()).then(fertig, fertig);
   });
 }
@@ -47,14 +51,14 @@ function starten(pfade, vorrang) {
   function runde() {
     const paket = rest.splice(0, PAKET);
     if (!paket.length) return;
-    Promise.all(paket.map(einLaden)).then(() => leerlauf(runde));
+    Promise.all(paket.map((p) => einLaden(p))).then(() => leerlauf(runde));
   }
   const warten = [...vorrang];
   let laufend = 0;
   function arbeiter() {
     const pfad = warten.shift();
     if (!pfad) { if (--laufend === 0) leerlauf(runde); return; }
-    einLaden(pfad).then(() => leerlauf(arbeiter));
+    einLaden(pfad, true).then(() => leerlauf(arbeiter));
   }
   if (!warten.length) return leerlauf(runde);
   laufend = Math.min(VORRANG_PARALLEL, warten.length);

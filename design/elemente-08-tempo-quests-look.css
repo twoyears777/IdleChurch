@@ -44,12 +44,12 @@
 .tt-wert { flex: none; font-family: var(--schrift-titel); font-size: 16px; white-space: nowrap; text-align: right; }
 .tt-wert .te-faktor { font-family: var(--schrift-titel); }
 .mit-rahmen .tcg-tabelle { justify-content: center; }
-.mit-rahmen .tt-zeile { padding: .7cqw 0; gap: 2cqw; border-bottom-width: .4cqw; }
-.mit-rahmen .tt-name { font-size: 3.4cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mit-rahmen .tt-wert { font-size: 4cqw; }
-.mit-rahmen.tcg-ministry .tt-zeile { padding: .55cqw 0; }
-.mit-rahmen.tcg-ministry .tt-name { font-size: 3.3cqw; }
-.mit-rahmen.tcg-ministry .tt-wert { font-size: 3.8cqw; }
+.mit-rahmen .tt-zeile { padding: calc(.7 * var(--cqw, 1cqw)) 0; gap: calc(2 * var(--cqw, 1cqw)); border-bottom-width: calc(.4 * var(--cqw, 1cqw)); }
+.mit-rahmen .tt-name { font-size: calc(3.4 * var(--cqw, 1cqw)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mit-rahmen .tt-wert { font-size: calc(4 * var(--cqw, 1cqw)); }
+.mit-rahmen.tcg-ministry .tt-zeile { padding: calc(.55 * var(--cqw, 1cqw)) 0; }
+.mit-rahmen.tcg-ministry .tt-name { font-size: calc(3.3 * var(--cqw, 1cqw)); }
+.mit-rahmen.tcg-ministry .tt-wert { font-size: calc(3.8 * var(--cqw, 1cqw)); }
 
 /* ===== ab 0.18.1 ===== */
 /* Größere Tippfläche für die fertige Münze im Ring (Lukas: verfehlt sie manchmal); unsichtbar, deckt die ganze sichtbare Münze ab */
@@ -312,11 +312,11 @@
 .tf-balken:has(img.tf-rahmen) .tf-innen { inset: 33% 14% 29% 4%; border-radius: 999px; padding: 0 2%; }
 .tf-balken img.tf-rahmen { z-index: 0; }
 .tf-balken:has(img.tf-rahmen) .tf-innen { z-index: 1; }
-.mit-rahmen .tcg-fortschritt { margin-top: 1.4cqw; }
-.mit-rahmen .tf-balken { height: 6.4cqw; border-radius: 3.2cqw; border-width: .7cqw; box-shadow: 0 .7cqw 0 var(--menue-kontur); }
-.mit-rahmen .tf-innen { padding: 0 2.4cqw; }
+.mit-rahmen .tcg-fortschritt { margin-top: calc(1.4 * var(--cqw, 1cqw)); }
+.mit-rahmen .tf-balken { height: calc(6.4 * var(--cqw, 1cqw)); border-radius: calc(3.2 * var(--cqw, 1cqw)); border-width: calc(.7 * var(--cqw, 1cqw)); box-shadow: 0 calc(.7 * var(--cqw, 1cqw)) 0 var(--menue-kontur); }
+.mit-rahmen .tf-innen { padding: 0 calc(2.4 * var(--cqw, 1cqw)); }
 .mit-rahmen .tf-balken:has(img.tf-rahmen) { height: auto; }
-.mit-rahmen .tf-balken b, .mit-rahmen .tf-innen em { font-size: 3.4cqw; -webkit-text-stroke-width: .6cqw; }
+.mit-rahmen .tf-balken b, .mit-rahmen .tf-innen em { font-size: calc(3.4 * var(--cqw, 1cqw)); -webkit-text-stroke-width: calc(.6 * var(--cqw, 1cqw)); }
 .ohne-paint-order .tf-innen :is(b, em) { -webkit-text-stroke-width: 0; text-shadow: var(--umriss-duenn); }
 .gebaeude.look-glanz { animation: look-glanz 1.4s ease-out 1; }
 @keyframes look-glanz { 0% { filter: brightness(1); } 25% { filter: brightness(1.45) drop-shadow(0 0 8px var(--fortschritt-fertig-glanz)); } 100% { filter: brightness(1); } }

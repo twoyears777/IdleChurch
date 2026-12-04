@@ -43,7 +43,7 @@ export function kartenwert(k, t = TRADES) {
 // Karte darf in einem Trade vorkommen: gibt es, Seltenheit erlaubt, Event-Charaktere nur während ihres Events (imTopf)
 function erlaubt(k, jetzt, t = TRADES) {
   const x = inhalt(k);
-  if (!x || x.id !== k.id || !Object.hasOwn(t.kartenwert, x.seltenheit || 'gewoehnlich')) return false;
+  if (!x || x.id !== k.id || !Object.prototype.hasOwnProperty.call(t.kartenwert, x.seltenheit || 'gewoehnlich')) return false;
   return k.art !== 'charakter' || imTopf(x, jetzt);
 }
 
@@ -258,7 +258,7 @@ export function tradeErgaenzen(dauerhaft) {
   const naechster = Number(alt.naechster);
   let angebot = null;
   const a = alt.angebot;
-  if (istObjekt(a) && Object.hasOwn(TRADES.arten, a.art) && Number.isFinite(Number(a.bis))) {
+  if (istObjekt(a) && Object.prototype.hasOwnProperty.call(TRADES.arten, a.art) && Number.isFinite(Number(a.bis))) {
     const geben = seitePruefen(a.geben, false);
     const bekommen = seitePruefen(a.bekommen, true);
     if (geben && bekommen) angebot = { art: a.art, von: TRADES.anbieter.includes(a.von) ? a.von : TRADES.anbieter[0], bis: Number(a.bis), geben, bekommen };

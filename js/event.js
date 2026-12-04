@@ -23,13 +23,14 @@ import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
   eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
-import { offlineMelden, fehlerMelden, tabMelden, updateMelden } from './ansicht/meldung.js';
+import { offlineMelden, fehlerMelden, tabMelden, updateMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
 import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
+import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
 export const MODUS = 'idlechurch_modus';
 const event = aktuellesEvent();
@@ -40,10 +41,17 @@ const aktive = () => aktiveMinistries(stand, ministries);
 const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
+kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
 document.documentElement.dataset.event = event.bilder; // Winter-Aussehen (elemente.css: [data-event="weihnachten"])
 
 let uebernimmt = false; // Stand aus dem Konto wird übernommen: nichts mehr speichern, Seite lädt neu
-function sichern() { if (uebernimmt) return; eventSpeichern(event, stand); wolke?.geaendert(); }
+let speichernFehlschlaege = 0; // ab 0.40.3 (Stabilitäts-Check), wie im Spiel
+function sichern() {
+  if (uebernimmt) return;
+  if (eventSpeichern(event, stand)) speichernFehlschlaege = 0;
+  else if (++speichernFehlschlaege === REGELN.speicherVollHinweisAb) speicherVollMelden(ebene);
+  wolke?.geaendert();
+}
 let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
 tabWache(() => { uebernimmt = true; tabPausiert = true; wolke.pausieren(); tabMelden(ebene, () => location.reload()); }); // ab 0.36.0 (B12)
 

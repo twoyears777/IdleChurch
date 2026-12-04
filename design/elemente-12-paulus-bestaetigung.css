@@ -1,11 +1,11 @@
 /* ===== ab 0.32.0: Fähigkeits-Titel über der Fähigkeit auf Charakter-Karten (Wunsch Lukas) ===== */
 .tcg-faehigkeit {
   font-family: var(--schrift-titel); font-size: 13px; line-height: 1.1; text-align: center;
-  padding: 3px 2px 1px; overflow-wrap: anywhere;
+  padding: 3px 2px 1px; word-break: break-word; overflow-wrap: anywhere; /* word-break: Ersatz für iOS < 15.4 (ab 0.40.3) */
 }
 .tcg-faehigkeit.lang { font-size: 11px; }
-.mit-rahmen .tcg-faehigkeit { font-size: 4.2cqw; padding: 0 0 .6cqw; }
-.mit-rahmen .tcg-faehigkeit.lang { font-size: 3cqw; line-height: 1.05; }
+.mit-rahmen .tcg-faehigkeit { font-size: calc(4.2 * var(--cqw, 1cqw)); padding: 0 0 calc(.6 * var(--cqw, 1cqw)); }
+.mit-rahmen .tcg-faehigkeit.lang { font-size: calc(3 * var(--cqw, 1cqw)); line-height: 1.05; }
 
 /* ===== ab 0.32.0: Bestätigungsfenster vor dem Truhenkauf (Wunsch Lukas), im Shop-Stil ===== */
 .truhe-frage {

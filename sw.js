@@ -24,7 +24,9 @@
 const PRAEFIX = 'idlechurch-';
 const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
 const FEHLT = 'x-idlechurch-fehlt';   // Kennzeichen für gemerkte fehlende Dateien
-const NAVIGATE_WARTEN_MS = 10000;      // ab 0.35.2: Update-Suche beim Öffnen erst nach 10 s (Seite lädt zuerst fertig)
+const NAVIGATE_WARTEN_MS = 10000;
+const PARALLEL = 8;                   // ab 0.40.3: höchstens so viele Downloads gleichzeitig (vorher alle ~300 auf einmal –
+                                      // alte iPhones/Androids brachen dabei ab, dann begann das Laden von vorn)      // ab 0.35.2: Update-Suche beim Öffnen erst nach 10 s (Seite lädt zuerst fertig)
 
 const pfad = (datei) => new URL(datei, self.registration.scope).href;
 
@@ -74,6 +76,13 @@ async function ausAltemSpeicher(alt, neuePruef, datei) {
   return null;
 }
 
+// ab 0.40.3: arbeitet die Liste mit höchstens „anzahl“ Aufgaben gleichzeitig ab; der erste Fehler bricht ab (wie Promise.all)
+async function gleichzeitig(liste, anzahl, aufgabe) {
+  let i = 0;
+  const arbeiter = async () => { while (i < liste.length) await aufgabe(liste[i++]); };
+  await Promise.all(Array.from({ length: Math.min(anzahl, liste.length) }, arbeiter));
+}
+
 // Lädt alle Dateien einer Version in ihren Speicher. Erst wenn alles da ist, gilt die Version.
 async function versionLaden(version) {
   const name = PRAEFIX + version;
@@ -83,7 +92,7 @@ async function versionLaden(version) {
   const neuePruef = liste.pruef && typeof liste.pruef === 'object' ? liste.pruef : null;
   const alt = neuePruef ? await altePruefsummen() : null;
   const gut = {}; // Prüfsummen der Dateien, die wirklich da sind (nicht „fehlt“)
-  await Promise.all(dateien.map(async (datei) => {
+  await gleichzeitig(dateien, PARALLEL, async (datei) => {
     const url = pfad(datei);
     // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch geladen wurden, nicht noch mal laden.
     // Code immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
@@ -111,7 +120,7 @@ async function versionLaden(version) {
     const passt = soll && await pruefsumme(antwort) === soll;
     await speicher.put(url, antwort);
     if (passt) gut[datei] = soll;
-  }));
+  });
   await versionMerken(version);
   await (await caches.open(META)).put('pruef', new Response(JSON.stringify({ version, pruef: gut })));
   // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher)
@@ -207,7 +216,8 @@ async function antworten(anfrage, url) {
     if (speicher) {
       // ab 0.22.1: nur normale Antworten der eigenen Seite speichern (keine Umleitungen/fremden Inhalte)
       if (antwort.ok && antwort.type === 'basic' && !antwort.redirected) await speicher.put(schluessel, antwort.clone());
-      else if (antwort.status === 404) await speicher.put(schluessel, new Response('', { headers: { [FEHLT]: '1' } }));
+      // ab 0.40.3: nur fehlende Bilder merken – ein 404 bei Code (z. B. kurz nach dem Veröffentlichen) nicht bis zur nächsten Version festhalten
+      else if (antwort.status === 404 && fehlenErlaubt(url.pathname.slice(new URL(self.registration.scope).pathname.length))) await speicher.put(schluessel, new Response('', { headers: { [FEHLT]: '1' } }));
     }
     return antwort;
   } catch {

@@ -28,4 +28,9 @@ export default [
       'no-unused-vars': unusedVars('warn'),
     },
   },
+  // ab 0.40.3 (Kompatibilitäts-Check): Spielcode nur mit Sprachmitteln bis ES2020 (iOS 13.4 / Chrome 80). Neuere Syntax
+  // (z. B. ||=, ??=, #privat, static {}) ist ein Fehler. Neuere Funktionen siehe tests/kompatibilitaet.test.mjs.
+  { files: spielcode, languageOptions: { ecmaVersion: 2020 } },
+  // Hinweis für zu alte Geräte: klassische Skripte in ES5 (müssen auch dort laufen, wo das Spiel nicht startet)
+  { files: ['js/system/altgeraet.js', 'js/inhalte/texte/altgeraet.js'], languageOptions: { ecmaVersion: 5, sourceType: 'script' } },
 ];

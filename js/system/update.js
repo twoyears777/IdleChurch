@@ -75,7 +75,10 @@ const startVersion = swVersion().then((v) => { laufendeVersion = v; return v; })
 
 async function versionHolen() {
   try {
-    const antwort = await fetch(`${VERSIONS_DATEI}?t=${Date.now()}`, { cache: 'no-store' });
+    // ab 0.40.3 (Stabilitäts-Check): höchstens 8 s warten (vorher im Funkloch bis ~60 s ohne Update-Prüfung)
+    const abbruch = typeof AbortController === 'function' ? new AbortController() : null;
+    const uhr = abbruch && setTimeout(() => abbruch.abort(), 8000);
+    const antwort = await fetch(`${VERSIONS_DATEI}?t=${Date.now()}`, { cache: 'no-store', signal: abbruch?.signal }).finally(() => clearTimeout(uhr));
     if (!antwort.ok) return null;
     const daten = await antwort.json();
     if (typeof daten.version !== 'string') return null;

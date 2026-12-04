@@ -11,6 +11,13 @@ export const TEXTE_SPIEL = {
     knopf: 'Hier weiterspielen',
   },
 
+  // ab 0.40.3 (Stabilitäts-Check): Speichern scheitert mehrmals hintereinander (Speicher voll/gesperrt). Vorschlag Claude.
+  speicherVoll: {
+    titel: 'Speichern klappt nicht',
+    text: 'Dein Handy lässt das Spiel gerade nicht speichern (Speicher voll oder privater Modus). Gib etwas Speicher frei, sonst geht dein Fortschritt beim Schließen verloren.',
+    knopf: 'Verstanden',
+  },
+
   // ab 0.36.0 (Aufräum-Analyse B11): Hinweis, wenn das Spiel wegen eines Fehlers hängt. Vorschlag Claude.
   fehler: {
     titel: 'Hoppla!',

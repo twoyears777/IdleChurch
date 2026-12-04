@@ -116,6 +116,7 @@ export const REGELN = {
 
   // Alle wie viele Sekunden automatisch gespeichert wird.
   speichernAlleSek: 5,
+  speicherVollHinweisAb: 3, // ab 0.40.3 (Stabilitäts-Check): nach so vielen gescheiterten Speicher-Versuchen in Folge einmal warnen
   // Ab 0.17.0: Liegt zwischen zwei Bildern der Spielschleife mehr als so viele Sekunden echte Zeit
   // (App war weg, ohne dass iOS es gemeldet hat), wird die Zeit wie nach dem Weglegen nachgeholt.
   lueckeNachholenAbSek: 2,

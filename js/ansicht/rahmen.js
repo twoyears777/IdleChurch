@@ -169,14 +169,19 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   setzen(r.spenden, zahl(zustand.lauf.spenden));
   segenZeigen(r, zustand);
   setzen(r.prestige, zahl(zustand.dauerhaft.prestige));
-  r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
-  // Punkt an Ministries bzw. Charaktere, wenn mindestens eine Karte dieses Bereichs genug Karten fürs nächste Level hat (ab 0.21.0 getrennt)
-  r.ministriesKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, []));
-  r.charaktereKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, [], ALLE_CHARAKTERE));
-  // Punkt am Erfolge-Symbol, wenn eine Erfolgs-Stufe aufs Einsammeln wartet
-  r.erfolgeKnopf.classList.toggle('hinweis', etwasEinsammelbar(zustand));
-  // Punkt am Shop-Symbol nur, wenn der Kollekten-Korb bereit ist (ab 0.21.0: bezahlbare Truhen zählen nicht mehr)
-  r.shopKnopf.classList.toggle('hinweis', etwasImShop(zustand));
+  // ab 0.40.3 (Performance-Check): die Punkte sind teuer (alle Erfolge/Karten durchrechnen) – höchstens 4× pro Sekunde
+  const t = performance.now();
+  if (!(t - (r.punkteZeit ?? -Infinity) < ANIMATION.hinweisPunkteAbstandMs)) {
+    r.punkteZeit = t;
+    r.prestigeKnopf.classList.toggle('bereit', kannPrestige(zustand)); // leuchtet, wenn Prestige geht
+    // Punkt an Ministries bzw. Charaktere, wenn mindestens eine Karte dieses Bereichs genug Karten fürs nächste Level hat (ab 0.21.0 getrennt)
+    r.ministriesKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, MINISTRIES, []));
+    r.charaktereKnopf.classList.toggle('hinweis', etwasVerbesserbar(zustand, [], ALLE_CHARAKTERE));
+    // Punkt am Erfolge-Symbol, wenn eine Erfolgs-Stufe aufs Einsammeln wartet
+    r.erfolgeKnopf.classList.toggle('hinweis', etwasEinsammelbar(zustand));
+    // Punkt am Shop-Symbol nur, wenn der Kollekten-Korb bereit ist (ab 0.21.0: bezahlbare Truhen zählen nicht mehr)
+    r.shopKnopf.classList.toggle('hinweis', etwasImShop(zustand));
+  }
   const gratisDa = korbBereit(zustand, Date.now()); // ab 0.20.0: Abzeichen „GRATIS!“, auch wenn man nicht im Shop ist
   if (r.gratis.hidden === gratisDa) {
     r.gratis.hidden = !gratisDa;

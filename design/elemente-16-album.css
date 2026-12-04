@@ -191,7 +191,7 @@
 .album-kachel.fehlt .kb-vorne { filter: brightness(0); opacity: .75; }
 .ak-frage {
   position: absolute; inset: 0; display: grid; place-items: center; z-index: 1;
-  font-family: var(--schrift-titel); font-size: 34cqw; color: var(--weiss); text-shadow: var(--umriss-dick); opacity: .9;
+  font-family: var(--schrift-titel); font-size: calc(34 * var(--cqw, 1cqw)); color: var(--weiss); text-shadow: var(--umriss-dick); opacity: .9;
 }
 .album-kachel.fehlt .ak-name { opacity: .75; text-shadow: var(--umriss-duenn); }
 .album-kachel.fehlt .ak-zahl { color: var(--menue-text); opacity: .6; font-size: 9px; white-space: normal; }

@@ -35,7 +35,8 @@ export const STANDARD_AUSSEHEN = { symbol: '', dach: '#8a8fa8', dachHell: '#a9ae
 const NEUE_MINISTRIES = {};
 export function aussehenFuer(id) {
   if (MINISTRY_AUSSEHEN[id] || !id) return MINISTRY_AUSSEHEN[id] || STANDARD_AUSSEHEN;
-  return (NEUE_MINISTRIES[id] ||= { ...STANDARD_AUSSEHEN, gebaeudeBild: ASSETS.ministry(id).gebaeude });
+  if (!NEUE_MINISTRIES[id]) NEUE_MINISTRIES[id] = { ...STANDARD_AUSSEHEN, gebaeudeBild: ASSETS.ministry(id).gebaeude }; // ab 0.40.3 ohne ||= (iOS 13/14)
+  return NEUE_MINISTRIES[id];
 }
 
 // Pro Mitarbeiter-Charakter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
@@ -95,13 +96,14 @@ const NEUE_CHARAKTERE = {};
 export function mitarbeiterAussehen(id) {
   if (MITARBEITER_AUSSEHEN[id] || !id) return MITARBEITER_AUSSEHEN[id] || STANDARD_MITARBEITER;
   const emoji = STANDARD_MITARBEITER.bild;
-  return (NEUE_CHARAKTERE[id] ||= {
+  if (!NEUE_CHARAKTERE[id]) NEUE_CHARAKTERE[id] = { // ab 0.40.3 ohne ||= (iOS 13/14)
     ...STANDARD_MITARBEITER,
     bild: figurBild(ASSETS.mitarbeiter, id, emoji),
     portraet: figurBild(ASSETS.mitarbeiter, id, ''),
     figur: figurBild(ASSETS.mitarbeiterWelt, id,
       figurBild(ASSETS.mitarbeiter, id, `<span class="figur-emoji">${emoji}</span>`, 'figur-bild'), 'figur-bild figur-welt'),
-  });
+  };
+  return NEUE_CHARAKTERE[id];
 }
 
 // Seltenheit der Karten (Schlüssel = Stufe aus js/inhalte/regeln.js → seltenheiten).
@@ -334,6 +336,8 @@ export const SYMBOLE = {
 export const TRADE_MASSE = { blaseBreite: 150, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
 
 export const ANIMATION = {
+  anzeigeAbstandFensterMs: 250, // ab 0.40.3 (Performance-Check, Vorschlag Claude): bei offenem Fenster liegt die Welt verdeckt – nur 4× pro Sekunde
+  hinweisPunkteAbstandMs: 250, // ab 0.40.3: rote Punkte an der Leiste (Erfolge/Level/Shop) höchstens 4× pro Sekunde neu berechnen
   anzeigeAbstandMs: 33, // ab 0.36.0 (L3, Vorschlag Claude): Anzeige höchstens ~30× pro Sekunde neu zeichnen (Ringe bleiben flüssig)
   ausSichtRandPx: 200, // ab 0.36.0 (L1, Vorschlag Claude): so weit über/unter der sichtbaren Welt laufen CSS-Animationen noch (js/ansicht/welt/sicht.js)
   tradeMeldungMs: 2600,
