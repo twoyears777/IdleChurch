@@ -43,7 +43,11 @@ export function kompatibilitaetEinrichten(wurzel = document.body) {
     for (const e of eintraege) {
       if (e.type === 'attributes') { neu = true; continue; } // eigene .has-ersatz-Wechsel lösen höchstens einen leeren Durchlauf aus
       for (const k of e.addedNodes) if (k.nodeType === 1) neu = true;
-      if (groesse) for (const k of e.removedNodes) if (k.nodeType === 1) for (const el of passend(k, CQW_CONTAINER)) groesse.unobserve(el);
+      for (const k of e.removedNodes) {
+        if (k.nodeType !== 1) continue;
+        neu = true; // z. B. fehlendes Bild entfernt → .has-ersatz wieder weg
+        if (groesse) for (const el of passend(k, CQW_CONTAINER)) groesse.unobserve(el);
+      }
     }
     if (neu) pruefen();
   });

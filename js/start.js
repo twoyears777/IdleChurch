@@ -30,7 +30,7 @@ starten().catch((fehler) => {
   console.error(fehler);
   notfallUpdate();
   // ab 0.40.3: Syntaxfehler = Browser zu alt für den Spielcode → Hinweis „Gerät zu alt“ (js/system/altgeraet.js), Neuladen hilft da nicht
-  if (fehler instanceof SyntaxError && typeof globalThis.idlechurchAltgeraet === 'function') return globalThis.idlechurchAltgeraet();
+  if (typeof globalThis.idlechurchAltgeraet === 'function' && globalThis.idlechurchAltgeraet(fehler)) return;
   // ab 0.36.0 (B11): Hinweis statt weißem Bildschirm (falls die Meldung selbst laden kann)
   import('./ansicht/meldung.js')
     .then(({ fehlerMelden }) => fehlerMelden(document.getElementById('ebene'), () => location.reload()))

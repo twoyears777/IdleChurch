@@ -67,6 +67,7 @@ const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
 kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
+globalThis.__idlechurchGestartet = true; // ab 0.40.3: ab hier kein Hinweis „Gerät zu alt“ mehr (js/system/altgeraet.js)
 
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu

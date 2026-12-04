@@ -74,12 +74,12 @@ export function fehlerMelden(ebene, beiNeuLaden, T = TEXTE.fehler) {
   ebene.append(hg, box);
 }
 
-// ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → dieser Tab ist pausiert. Knopf lädt neu (dann gewinnt dieser Tab).
 // ab 0.40.3 (Stabilitäts-Check): Speichern scheitert dauerhaft – einmal Bescheid geben, „Verstanden“ schließt
 export function speicherVollMelden(ebene) {
   fehlerMelden(ebene, () => { for (const e of ebene.querySelectorAll('.fehler-meldung')) e.remove(); }, TEXTE.speicherVoll);
 }
 
+// ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → dieser Tab ist pausiert. Knopf lädt neu (dann gewinnt dieser Tab).
 export function tabMelden(ebene, beiWeiter) {
   fehlerMelden(ebene, beiWeiter, TEXTE.tab);
 }

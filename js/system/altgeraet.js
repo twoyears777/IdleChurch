@@ -23,15 +23,21 @@
     box.appendChild(h); box.appendChild(p); box.appendChild(b);
     ebene.appendChild(hg); ebene.appendChild(box);
   }
-  window.idlechurchAltgeraet = zeigen; // für js/start.js: Syntaxfehler beim Nachladen des Spiels
+  // echter Sprach-Syntaxfehler des Browsers (nicht JSON, nicht HTML-Antwort, keine DOMException)
+  function syntaxfehler(fehler, meldung) {
+    var text = String(meldung || (fehler && fehler.message) || '');
+    var echt = fehler ? fehler instanceof SyntaxError : /SyntaxError/.test(text);
+    return echt && !/JSON|</.test(text);
+  }
+  window.idlechurchAltgeraet = function (fehler) { if (syntaxfehler(fehler)) { zeigen(); return true; } return false; }; // für js/start.js
   var s = document.createElement('script');
   if (!('noModule' in s)) { zeigen(); return; }
   window.addEventListener('error', function (e) {
     // nur Syntaxfehler beim Laden des Spielcodes (eigene Seite), keine Fehler zur Laufzeit
-    var name = e && e.error && e.error.name;
-    var text = String((e && e.message) || '');
+    // ab Review 0.40.3: nur vor dem Spielstart (danach setzt main.js/event.js __idlechurchGestartet), nicht bei
+    // DOMException „SyntaxError“ (querySelector), JSON-Fehlern oder HTML statt Skript (Funkloch-Portal, „<“)
+    if (window.__idlechurchGestartet || !syntaxfehler(e.error, e.message)) return;
     var datei = String((e && e.filename) || '');
-    if ((name === 'SyntaxError' || /SyntaxError|Unexpected token|Unexpected identifier|Unexpected character/.test(text))
-      && (!datei || datei.indexOf(location.origin) === 0)) zeigen();
+    if (!datei || datei.indexOf(location.origin) === 0) zeigen();
   });
 })();

@@ -24,9 +24,9 @@
 const PRAEFIX = 'idlechurch-';
 const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
 const FEHLT = 'x-idlechurch-fehlt';   // Kennzeichen für gemerkte fehlende Dateien
-const NAVIGATE_WARTEN_MS = 10000;
-const PARALLEL = 8;                   // ab 0.40.3: höchstens so viele Downloads gleichzeitig (vorher alle ~300 auf einmal –
-                                      // alte iPhones/Androids brachen dabei ab, dann begann das Laden von vorn)      // ab 0.35.2: Update-Suche beim Öffnen erst nach 10 s (Seite lädt zuerst fertig)
+const NAVIGATE_WARTEN_MS = 10000;      // ab 0.35.2: Update-Suche beim Öffnen erst nach 10 s (Seite lädt zuerst fertig)
+const PARALLEL = 8;                    // ab 0.40.3: höchstens so viele Downloads gleichzeitig (vorher alle ~300 auf einmal –
+                                       // alte iPhones/Androids brachen dabei ab, dann begann das Laden von vorn)
 
 const pfad = (datei) => new URL(datei, self.registration.scope).href;
 
@@ -79,7 +79,10 @@ async function ausAltemSpeicher(alt, neuePruef, datei) {
 // ab 0.40.3: arbeitet die Liste mit höchstens „anzahl“ Aufgaben gleichzeitig ab; der erste Fehler bricht ab (wie Promise.all)
 async function gleichzeitig(liste, anzahl, aufgabe) {
   let i = 0;
-  const arbeiter = async () => { while (i < liste.length) await aufgabe(liste[i++]); };
+  let abbruch = false;
+  const arbeiter = async () => {
+    try { while (!abbruch && i < liste.length) await aufgabe(liste[i++]); } catch (fehler) { abbruch = true; throw fehler; }
+  };
   await Promise.all(Array.from({ length: Math.min(anzahl, liste.length) }, arbeiter));
 }
 

@@ -260,13 +260,21 @@ export function laden(ministries, speicher = lokal()) {
 
 // Ab 0.40.3 (Stabilitäts-Check): Lauf und Dauerhaft gehören zusammen. Vorher wurden beide immer geschrieben – klappte nur
 // einer (Speicher voll), lag z. B. ein neuer Lauf nach Prestige neben einem alten Daueranteil. Jetzt: erst Lauf, dann
-// Dauerhaft; scheitert Dauerhaft, wird der neue Lauf wieder entfernt (Entfernen braucht keinen Platz). laden() nimmt dann
-// das Paar aus der Sicherung. Bei vollem Speicher wird einmal Platz geschaffen (aufgehobener kaputter Stand) und erneut versucht.
+// Dauerhaft; scheitert Dauerhaft, kommt der alte Lauf zurück (er passte vorher, also passt er wieder) – das alte Paar bleibt.
+// Klappt nicht einmal das, wird der Lauf entfernt, dann nimmt laden() das Paar aus der Sicherung.
+// Bei vollem Speicher wird einmal Platz geschaffen (aufgehobener kaputter Stand) und erneut versucht.
 function paarSchreiben(speicher, zustand) {
   const versuch = () => {
+    let alt = null;
+    try { alt = speicher.getItem(SCHLUESSEL.lauf); } catch { return false; }
     if (!schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf)) return false;
     if (schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft)) return true;
-    try { speicher.removeItem(SCHLUESSEL.lauf); } catch { /* gesperrt */ }
+    try {
+      if (alt === null) speicher.removeItem(SCHLUESSEL.lauf);
+      else speicher.setItem(SCHLUESSEL.lauf, alt);
+    } catch {
+      try { speicher.removeItem(SCHLUESSEL.lauf); } catch { /* gesperrt */ }
+    }
     return false;
   };
   if (versuch()) return true;

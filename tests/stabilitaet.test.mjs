@@ -150,7 +150,7 @@ test('Dauertest: 20.000 zufällige Züge über mehrere Prestiges – alle Werte 
 });
 
 // ab 0.40.3 (Stabilitäts-Check): Lauf und Dauerhaft nur paarweise – nie neuer Lauf neben altem Daueranteil
-test('Speichern: scheitert Dauerhaft (Speicher voll), bleibt kein halbes Paar – laden nimmt die Sicherung', () => {
+test('Speichern: scheitert Dauerhaft (Speicher voll), bleibt das alte Paar (alter Lauf zurückgeschrieben)', () => {
   const m = new Map();
   let voll = false;
   const sp = {
@@ -165,10 +165,9 @@ test('Speichern: scheitert Dauerhaft (Speicher voll), bleibt kein halbes Paar �
   z.lauf.spenden = 999;
   z.dauerhaft.prestige = 2;
   assert.equal(speichern(z, 2_000_000, sp), false);
-  assert.equal(m.has('idlechurch_lauf'), false, 'neuer Lauf wieder entfernt');
   const neu = laden(MINISTRIES, sp);
-  assert.equal(neu.wiederhergestellt, true);
-  assert.equal(neu.dauerhaft.prestige, 1);
+  assert.notEqual(neu.lauf.spenden, 999, 'alter Lauf zurückgeschrieben');
+  assert.equal(neu.dauerhaft.prestige, 1, 'altes Paar bleibt zusammen');
 });
 
 test('Speichern: voller Speicher – aufgehobener kaputter Stand wird gelöscht und erneut versucht', () => {
