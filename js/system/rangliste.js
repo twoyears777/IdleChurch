@@ -70,7 +70,7 @@ export function eventBelohnungAbholen(token, eventId) {
 // ab 0.40.4 (Wunsch Lukas): Meldung an genau diesen Spieler (Tabelle idlechurch_meldungen, Lukas trägt sie ein).
 // → { id, titel, text, knopf } | { keine: true } | { fehler }
 export function persoenlicheMeldungHolen(token) {
-  return rufen('idlechurch_meldung_holen', { p_token: token });
+  return rufen('idlechurch_meldung_holen', { p_token: token, p_mit_bild: true }); // ab 0.42.0: auch Meldungen mit Bild (ältere Versionen bekommen nur welche ohne)
 }
 export function persoenlicheMeldungGesehen(token, id) {
   return rufen('idlechurch_meldung_gesehen', { p_token: token, p_id: id }, { keepalive: true }).catch(() => null);
