@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.46.0 (live 05.12.2026 23:06, Chat-Wunsch Lukas)
+- ✅ **„67“ auf dem Kontostand** (Wunsch Lukas, 05.12.2026; Variante 1, Werte Vorschlag Claude; live mit `0.46.0-2`): Einmal-Gutschriften (Segen überall, Spenden-Belohnungen, Offline-Ertrag) werden um höchstens 5 % aufgerundet, damit der neue Kontostand eine 67 zeigt (`js/logik/schnapszahl.js`, `REGELN.schnapszahlMaxAufschlag`). Sim: große Gutschriften danach ca. 45–60 % mit 67 (vorher 2 %). Nicht beim laufenden Ertrag pro Sekunde. Balancing-Zeile offen.
+- ✅ Neuigkeiten in den Einstellungen: Eintrag 0.46.0 nur „67“ (Wortlaut Lukas); kein Neuigkeiten-Fenster (Regel 13, Lukas: „kein extra Fenster“).
+
 ## Aus 0.45.0 (live 05.12.2026 22:10, Chat-Wunsch Lukas)
 - ✅ **Charaktere auf „Neuer Durchlauf“ mit Wirkung** (Wunsch Lukas 05.12.2026, Variante B): Liste wie die Ministries – Bild, Name, Level, Fähigkeit und was der Charakter bringt (gleiche Werte wie im aufgeklappten Bonus des Prestige-Fensters, gemeinsame Funktion `charakterWirkung` in `js/ansicht/karten/prestige.js`); Haken rechts; ist sein Ministry nicht dabei, grau mit Hinweis `TEXTE.pruefungen.charakterRuht` (Wortlaut Vorschlag Claude, Lukas prüft). Keine Zahlen geändert.
 - ✅ **Geräte-Check prüft „Neuer Durchlauf“ wirklich** (Fund Claude): Test-Spielstand konnte kein Prestige, die Seite öffnete nie; jetzt mit Prestige-Stufe, sonst Abbruch mit Fehler.
