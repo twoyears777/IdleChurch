@@ -79,6 +79,20 @@ export const TEXTE_SHOP = {
     neueKarteWeiter: 'Tippen zum Weiter', // Hinweis unter der großen neuen Karte in der Mitte (ab 0.22.0)
     knopf: 'Super!',
     schliessen: 'Schließen',
+    // Truhen-Show (ab 0.41.0, Wunsch Lukas „richtig geile Animationen beim Truhen öffnen“) – Texte Vorschlag Claude
+    show: {
+      tippen: 'Tippe die Truhe an!',
+      fester: 'Fester!',
+      gleich: 'Gleich …!',
+      aufwertung: 'Aufwertung!',
+      jetzt: (name) => `Jetzt: ${name}`,
+      weiter: 'Tippen zum Aufdecken',
+      zaehler: (nr, gesamt) => `${nr}/${gesamt}`,
+      mal: (n) => `×${n}`,
+      ueberspringen: 'Überspringen',
+      ausruf: { selten: 'Selten!', sehrSelten: 'Sehr selten!', ultraSelten: 'ULTRA SELTEN!', episch: 'EPISCH!!' },
+      label: 'Truhe öffnen',
+    },
   },
 
   offline: {

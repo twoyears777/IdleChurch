@@ -12,7 +12,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase } from './ansicht/welt.js';
-import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen } from './ansicht/karten.js';
+import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen } from './ansicht/karten.js';
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
@@ -277,14 +277,19 @@ const aktionen = {
   },
   truheKaufen(id) {
     const truhe = truheFuer(id);
-    const r = truheKaufen(zustand, truhe);
+    const r = truheKaufen(zustand, truhe, Math.random, Math.random()); // ab 0.41.0: eigener Wurf für die Aufwertung
     if (!r) return;
     questZaehlen(zustand, 'truhen');
     passXp(zustand, 'truhe'); // Pass-XP (ab 0.23.0)
-    const name = TEXTE.shop.truhen[id]?.name || id;
-    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: id, karten: r.karten, spenden: r.spenden });
-    neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0, Wunsch Lukas: nach dem Aufdecken
     anzeigen(); sichern();
+    const endId = r.aufgewertet || id;
+    const name = TEXTE.shop.truhen[endId]?.name || endId;
+    // ab 0.41.0 (Wunsch Lukas): erst die Truhen-Show, danach die Übersicht wie bisher.
+    // Große „Neue Karte!“ nur, wenn übersprungen – sonst wurde jede Karte schon groß gezeigt.
+    truhenShowZeigen(zustand, { truhe: id, aufgewertet: r.aufgewertet, karten: r.karten }, (ganz) => {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: endId, karten: r.karten, spenden: r.spenden });
+      if (!ganz) neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
+    });
   },
   korbAbholen() {
     const r = korbAbholen(zustand, Date.now());

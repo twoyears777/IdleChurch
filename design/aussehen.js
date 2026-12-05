@@ -360,6 +360,19 @@ export const ANIMATION = {
   prestigeMs: 2800,             // Prestige-Animation (ab 0.21.0, Wunsch Lukas, Animation „pa-…“)
   prestigeWechselMs: 1100,      // … so lange, bis der Bildschirm weiß/golden ist und der neue Lauf dahinter startet
   levelHochMs: 2400,            // „LEVEL x!“ auf der Karte beim Aufsteigen (ab 0.20.0, Animation „level-hoch“)
+  // Truhen-Show (ab 0.41.0, Wunsch Lukas): Truhe 3× antippen, platzt auf, dann jede Karte einzeln aufdecken
+  truheTipps: 3,                // so oft antippen, bis die Truhe aufgeht
+  truheAufwertungMs: 1500,      // gekaufte Truhe wackelt, blitzt und wird zur besseren
+  truheAufMs: 900,              // Truhe platzt auf (Strahlen, Funken), dann kommt der Kartenstapel
+  karteDrehenMs: 420,           // Karte dreht sich um
+  karteSpannungMs: [0, 250, 700, 1100, 1500], // Rückseite zittert vor dem Umdrehen, je Seltenheit (Steine 0–4)
+  truheShowWegMs: 220,         // Ausblenden am Ende
+  truheAufwertungPauseMs: 500,  // nach der Aufwertung kurz nicht antippbar
+  kartePauseMs: [250, 250, 250, 700, 700], // nach dem Aufdecken kurz nicht antippbar (je Seltenheit), damit man den Moment sieht
+  ruhigMaxMs: 150,              // bei „Bewegung reduzieren“ höchstens so lange warten
+  truheFunken: 22,              // Funken beim Aufplatzen
+  karteFunken: 16,              // Funken bei seltenen Karten
+  vibration: [0, 15, 30, 60, 120], // Android: Vibration je Seltenheit beim Aufdecken (iPhone kann es in Web-Apps nicht)
   neueKarteNachBelohnungMs: 1500, // große neue Karte erscheint erst, wenn das Aufdecken in der Belohnung durch ist (ab 0.22.0)
   karteZurLeisteMs: 900,        // Karte von Daniel fliegt so lange zum Karten-Knopf unten (ab 0.10.0-4, Animation „zum-konto“)
 };

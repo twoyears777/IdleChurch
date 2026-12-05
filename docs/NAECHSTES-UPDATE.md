@@ -8,6 +8,8 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.41.0
+- ✅ **Truhen-Show** (Lukas, 05.12.2026: „mehr Gambling-Animationen, richtig geil, Dopaminkicks beim Truhen öffnen“): nur Shop-Truhen; Truhe 3× antippen (Licht in Farbe der besten Karte), platzt auf, jede Karte einzeln antippen (seltene zittern vorher, ab Ultra Vollbild-Moment), „Überspringen“ jederzeit. Gebaut auf `v0.41.0`.
+- ✅ **Truhen-Aufwertung** (Lukas, 05.12.2026: „jede Truhe kann sich mit einer kleinen Wahrscheinlichkeit zur nächst besseren verbessern“): 5 % (Vorschlag Claude, `BALANCING-PRUEFEN.md` offen), Holz → Eisen → Bronze → Silber, Preis bleibt. In der Show sichtbar („Aufwertung!“).
 - **Ministry-Level ohne Wirkung** (Sheet Nr. 2, Bugfix): Jede Stufe beim Verbessern soll einen dauerhaften Fortschritt bringen. Braucht Plan + Go.
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
 - **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.

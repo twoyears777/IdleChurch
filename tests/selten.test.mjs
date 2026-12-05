@@ -41,7 +41,7 @@ test('Maria: seltene Karte ohne Ministry, nicht unter den Mitarbeitern', () => {
 
 test('Eisentruhe: Werte wie entschieden (30 Segen, 10 Karten, 5 % selten, 50 % Spenden, 20 Min.)', () => {
   const e = truheFuer('eisen');
-  assert.deepEqual(e, { id: 'eisen', preisSegen: 30, karten: 10, spendenChance: 0.5, spendenMinuten: 20, selteneChance: 0.05 });
+  assert.deepEqual(e, { id: 'eisen', preisSegen: 30, karten: 10, spendenChance: 0.5, spendenMinuten: 20, selteneChance: 0.05, aufwertZu: 'bronze', aufwertChance: 0.05 });
   assert.equal(TRUHEN[0].id, 'holz', 'Holztruhe bleibt die erste');
   assert.equal(truheFuer('holz').selteneChance, undefined, 'Holztruhe hat keine seltenen Karten');
 });

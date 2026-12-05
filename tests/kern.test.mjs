@@ -314,7 +314,7 @@ test('Zufallskarten: nur freigeschaltete Karten, höchstes Level nur, wenn alles
 
 test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag)', () => {
   const holz = truheFuer('holz');
-  assert.deepEqual(TRUHEN[0], { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10 });
+  assert.deepEqual(TRUHEN[0], { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10, aufwertZu: 'eisen', aufwertChance: 0.05 });
   const z = neu();
   z.dauerhaft.segen = 9;
   z.dauerhaft.korbZuletzt = Date.now(); // Kollekten-Korb gerade abgeholt

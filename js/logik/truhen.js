@@ -62,9 +62,14 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
 
 // Kaufen und öffnen. Rückgabe: { karten: [{ art, id, anzahl, neu }], spenden } oder null
 // Truhen mit selteneChance (ab 0.8.0-3, Eisentruhe) können seltene Karten enthalten, ab 0.20.0 die Silbertruhe auch ultra seltene.
-export function truheKaufen(zustand, truhe, zufall = Math.random) {
-  if (!kannTruheKaufen(zustand, truhe)) return null;
-  zustand.dauerhaft.segen -= truhe.preisSegen;
+// ab 0.41.0 (Wunsch Lukas): mit aufwertChance wird die Truhe zur nächstbesseren (aufwertZu) – Preis bleibt, Inhalt der besseren.
+// Rückgabe dann zusätzlich aufgewertet = id der besseren Truhe (sonst null). Die Episch-Garantie zählt nach der Truhe, die man bekommt.
+// aufwertWurf = eigener Zufallswert (0…1) für die Aufwertung, vom Kauf im Spiel übergeben; fehlt er (Tests, Simulation), keine Aufwertung.
+export function truheKaufen(zustand, gekauft, zufall = Math.random, aufwertWurf = null) {
+  if (!kannTruheKaufen(zustand, gekauft)) return null;
+  zustand.dauerhaft.segen -= gekauft.preisSegen;
+  const besser = gekauft.aufwertZu && aufwertWurf !== null && aufwertWurf < (gekauft.aufwertChance || 0) ? TRUHEN.find((t) => t.id === gekauft.aufwertZu) : null;
+  const truhe = besser || gekauft;
   // ab 0.32.0 (Wunsch Lukas): Silbertruhe mit Garantie – in jeder epischGarantieJede-ten gekauften ist sicher 1 epische Karte
   const garantie = epischGarantie(zustand, truhe, zufall);
   const n = truhe.karten - (garantie ? 1 : 0);
@@ -77,7 +82,7 @@ export function truheKaufen(zustand, truhe, zufall = Math.random) {
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
     spendenGutschreiben(zustand, spenden);
   }
-  return { karten, spenden };
+  return { karten, spenden, aufgewertet: besser ? besser.id : null };
 }
 
 // ---------- Episch-Garantie der Silbertruhe (ab 0.32.0, Wunsch Lukas) ----------

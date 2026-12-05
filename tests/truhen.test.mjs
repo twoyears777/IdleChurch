@@ -160,7 +160,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   test('Truhen: Reihenfolge Holz, Eisen, Bronze, Silber; Bronze = bisherige Silbertruhe', () => {
     assert.deepEqual(TRUHEN.map((t) => t.id), ['holz', 'eisen', 'bronze', 'silber']);
     const bronze = truheFuer('bronze');
-    assert.deepEqual(bronze, { id: 'bronze', preisSegen: 80, karten: 12, spendenChance: 0.5, spendenMinuten: 30, selteneChance: 0.12, sehrSelteneChance: 0.03 });
+    assert.deepEqual(bronze, { id: 'bronze', preisSegen: 80, karten: 12, spendenChance: 0.5, spendenMinuten: 30, selteneChance: 0.12, sehrSelteneChance: 0.03, aufwertZu: 'silber', aufwertChance: 0.05 });
     const silber = truheFuer('silber');
     assert.equal(silber.preisSegen, 100);
     assert.equal(silber.karten, 15);
@@ -533,5 +533,45 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
       assert.equal(z.dauerhaft.epischZaehler, soll, String(roh));
     }
+  });
+}
+
+// ===== ab 0.41.0: Truhen-Aufwertung (Wunsch Lukas) =====
+{
+  const neu = () => {
+    const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
+    ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+    startMitarbeiter(z.lauf, z.dauerhaft);
+    return z;
+  };
+  test('Aufwertung: Holz → Eisen → Bronze → Silber, Silber ohne Aufwertung, Chance je 5 %', () => {
+    assert.equal(truheFuer('holz').aufwertZu, 'eisen');
+    assert.equal(truheFuer('eisen').aufwertZu, 'bronze');
+    assert.equal(truheFuer('bronze').aufwertZu, 'silber');
+    assert.equal(truheFuer('silber').aufwertZu, undefined);
+    for (const id of ['holz', 'eisen', 'bronze']) assert.equal(truheFuer(id).aufwertChance, 0.05);
+  });
+
+  test('Aufwertung: alter Preis, Inhalt der besseren Truhe; ohne Wurf oder mit hohem Wurf keine Aufwertung', () => {
+    const z = neu();
+    z.dauerhaft.segen = 1000;
+    const r = truheKaufen(z, truheFuer('holz'), () => 0.5, 0.01);
+    assert.equal(r.aufgewertet, 'eisen');
+    assert.equal(z.dauerhaft.segen, 990, 'Preis der Holztruhe');
+    assert.equal(r.karten.reduce((s, k) => s + k.anzahl, 0), 10, 'Kartenzahl der Eisentruhe');
+    const n = truheKaufen(z, truheFuer('holz'), () => 0.5, 0.06);
+    assert.equal(n.aufgewertet, null);
+    assert.equal(n.karten.reduce((s, k) => s + k.anzahl, 0), 5);
+    assert.equal(truheKaufen(z, truheFuer('holz'), () => 0.5).aufgewertet, null, 'Tests/Simulation ohne Wurf');
+    assert.equal(truheKaufen(z, truheFuer('silber'), () => 0.5, 0).aufgewertet, null, 'Silber hat keine bessere');
+  });
+
+  test('Aufwertung Bronze → Silber zählt für die Episch-Garantie der Silbertruhe', () => {
+    const z = neu();
+    z.dauerhaft.segen = 1000;
+    const silber = truheFuer('silber');
+    const vorher = epischGarantieIn(z, silber);
+    truheKaufen(z, truheFuer('bronze'), () => 0.5, 0);
+    assert.equal(epischGarantieIn(z, silber), vorher - 1);
   });
 }

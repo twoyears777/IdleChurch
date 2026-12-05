@@ -16,15 +16,18 @@
 // Körbe sammeln sich nicht an: Es wartet höchstens einer (Entscheidung Lukas).
 export const KOLLEKTEN_KORB = { id: 'korb', abstandMinuten: 60, karten: 5, segenMin: 1, segenMax: 3, selteneChance: 0.01 };
 
+// Aufwertung (ab 0.41.0, Wunsch Lukas „jede Truhe kann sich mit einer kleinen Wahrscheinlichkeit zur nächst besseren verbessern“):
+//  aufwertZu     = id der nächstbesseren Truhe; man zahlt den eigenen Preis und bekommt deren Inhalt
+//  aufwertChance = Chance auf die Aufwertung (0,05 = 5 %, Wert Vorschlag Claude, BALANCING-PRUEFEN offen). Silber ist die beste, keine Aufwertung.
 export const TRUHEN = [
-  { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10 },
+  { id: 'holz', preisSegen: 10, karten: 5, spendenChance: 0.3, spendenMinuten: 10, aufwertZu: 'eisen', aufwertChance: 0.05 },
   // Eisentruhe (ab 0.8.0-3): Wunsch Lukas „bessere Truhe mit geringer Chance auf Selten“,
   // Werte Entscheidung Lukas, 28.11.2026 (Vorschlag Claude).
-  { id: 'eisen', preisSegen: 30, karten: 10, spendenChance: 0.5, spendenMinuten: 20, selteneChance: 0.05 },
+  { id: 'eisen', preisSegen: 30, karten: 10, spendenChance: 0.5, spendenMinuten: 20, selteneChance: 0.05, aufwertZu: 'bronze', aufwertChance: 0.05 },
   // Bronzetruhe (ab 0.20.0, Entscheidung Lukas): übernimmt genau den Inhalt der bisherigen Silbertruhe (ab 0.15.0,
   // Wunsch Lukas „neue Truhe für sehr seltene Karten, Chance auf Selten höher als die Eisentruhe“).
   //  sehrSelteneChance = Chance je Karte auf eine sehr seltene Karte (Abraham, Ester). Werte Vorschlag Claude, bestätigt Lukas 29.11.2026.
-  { id: 'bronze', preisSegen: 80, karten: 12, spendenChance: 0.5, spendenMinuten: 30, selteneChance: 0.12, sehrSelteneChance: 0.03 },
+  { id: 'bronze', preisSegen: 80, karten: 12, spendenChance: 0.5, spendenMinuten: 30, selteneChance: 0.12, sehrSelteneChance: 0.03, aufwertZu: 'silber', aufwertChance: 0.05 },
   // Silbertruhe (ab 0.20.0 neu, Entscheidung Lukas): 100 Segen, 15 Karten, je Karte 20 % Selten, 7 % Sehr Selten, 2 % Ultra Selten.
   //  ultraSelteneChance = Chance je Karte auf eine ultra seltene Karte (Elia) – nur hier und beim Prestige.
   //  Spenden: Chance wie bisher, 40 statt 30 Minuten (Vorschlag Claude). Die id bleibt „silber“ (Truhen-ids stehen nicht im Spielstand).

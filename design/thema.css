@@ -52,6 +52,15 @@
   --karten-leuchten: rgba(255, 214, 90, .85);
   --karten-flug: #ffe39a;
   --truhe-glanz: rgba(255, 236, 160, .9);
+  /* Truhen-Show (ab 0.41.0, Wunsch Lukas, Vorschlag Claude): Licht je Seltenheit nimmt --tcg-selten-…, gewöhnlich warmweiß */
+  --ts-grund: radial-gradient(ellipse at 50% 42%, rgba(80, 48, 18, .94) 0%, rgba(22, 12, 4, .985) 100%);
+  --ts-grund-episch: radial-gradient(ellipse at 50% 42%, rgba(30, 24, 60, .9) 0%, rgba(4, 2, 12, .98) 100%);
+  --ts-licht-gewoehnlich: #fff1c8;
+  --ts-rueckseite: #3a2a1e;
+  --ts-rueckseite-muster: rgba(255, 255, 255, .08);
+  --ts-blitz: rgba(255, 252, 235, .95);
+  --ts-text: #fff7e0;
+  --ts-schatten: rgba(0, 0, 0, .55);
 
   /* Sammelalbum (ab 0.37.0, Vorschlag Claude): Kartenübersicht mit Kacheln, Ring und Gruppen je Seltenheit */
   --album-feld: rgba(40, 24, 12, .38);        /* dunkle Mulde hinter Kopf, Gruppen und Kacheln */
