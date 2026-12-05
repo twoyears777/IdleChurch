@@ -1,7 +1,7 @@
 // INHALT: Texte – Spenden-Übersicht, Prestige, Prüfungen und Gaben.
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
 import { REGELN } from '../regeln.js';
-import { komma, dauerText } from './hilfen.js';
+import { komma, dauerText, prozentPlus, prozentBetrag } from './hilfen.js';
 
 
 export const TEXTE_FORTSCHRITT = {
@@ -110,36 +110,52 @@ export const TEXTE_FORTSCHRITT = {
     })[p.art] || '',
     // Gabe eines Ministrys: g = Eintrag aus GABEN, s = Stärke auf dem aktuellen Karten-Level
     gabeTitel: 'Gabe',
-    gabe: (g, s) => ({
-      spenden: `Spenden aller Ministries ×${komma(s)}`,
-      geschwindigkeit: `Alle Ministries ×${komma(s)} schneller`,
-      offline: `Offline-Ertrag ×${komma(s)}`,
+    gabe: (g, s) => ({ // ab 0.43.0 (Wunsch Lukas: jedes Level sichtbar): Faktoren als Prozent mit einer Nachkommastelle
+      spenden: `Spenden aller Ministries ${prozentPlus(s)}`,
+      geschwindigkeit: `Alle Ministries ${prozentBetrag(s)} schneller`,
+      offline: `Offline-Ertrag ${prozentPlus(s)}`,
       quests: `+1 Quest (höchstens 3), Quest-Truhen +${komma(s)} ${s === 1 ? 'Karte' : 'Karten'}`,
-      abklingen: `Abklingzeiten ×${komma(s)} (Tempo-Knopf, Charaktere nach Zeit)`,
-      kosten: `Bauen und Stufen kosten ×${komma(s)}`,
-      auto: `AUTO kostet ×${komma(s)}`,
-      karren: `Bibel-Karren alle ${dauerText(Math.round(REGELN.karrenAbstandSek / 60 * s))}, +${g.karrenSegen || 0} Segen`,
+      abklingen: `Abklingzeiten ${prozentPlus(s)} (Tempo-Knopf, Charaktere nach Zeit)`,
+      kosten: `Bauen und Stufen ${prozentBetrag(s)} günstiger`,
+      auto: `AUTO ${prozentBetrag(s)} günstiger`,
+      karren: `Bibel-Karren ${prozentBetrag(s)} öfter (alle ${dauerText(REGELN.karrenAbstandSek / 60 * s)}), +${g.karrenSegen || 0} Segen`,
       bonusKarten: `Chance auf eine Karte je Bonus +${komma(s * 100)} %`,
-      pfarrer: `Pfarrer bringt ×${komma(s)} Segen`,
-      tempo: `Tempo-Knopf hält ×${komma(s)} so lange`,
+      pfarrer: `Pfarrer bringt ${prozentPlus(s)} Segen`,
+      tempo: `Tempo-Knopf hält ${prozentBetrag(s)} länger`,
       prestigeKarten: `Beim Prestige +${komma(s)} Karten`,
       bonusSegen: `Jeder Bonus +${komma(s)} Segen`,
     })[g?.art] || '',
+    // ab 0.43.0 (Wunsch Lukas: „Name der Gabe“ auf der Ministry-Karte) – Namen Vorschlag Claude, Lukas ändert im Karten-Doc
+    gabeNamen: {
+      orgel: 'Volle Kollekte',
+      lobpreis: 'Mitreißender Beat',
+      bibel: 'Stille Zeit',
+      kinderkirche: 'Kindermund',
+      jugendkreis: 'Energydrink',
+      kirchenchor: 'Gemeinderabatt',
+      jugendgottesdienst: 'Läuft von selbst',
+      senioren: 'Kaffee und Kuchen',
+      krabbelgruppe: 'Krabbelglück',
+      pfadfinder: 'Allzeit bereit',
+      blasorchester: 'Langer Atem',
+      jungschar: 'Schatzsuche',
+      maennerchor: 'Volle Stimme',
+    },
     gabeHinweis: 'Wirkt, solange das Ministry im Durchlauf gebaut ist.',
     gabeKomma: 'Kommazahlen bei Karten und Segen: der Rest ist die Chance auf eins mehr.', // ab 0.35.1
     // ab 0.35.1: kurze Form für die Tabelle der Ministry-Karte und „Nächstes Level bringt“
-    gabeKurz: (g, s) => ({
-      spenden: `Spenden ×${komma(s)}`,
-      geschwindigkeit: `Tempo ×${komma(s)}`,
-      offline: `Offline ×${komma(s)}`,
+    gabeKurz: (g, s) => ({ // ab 0.43.0: Prozent mit einer Nachkommastelle, damit jedes Level sichtbar ist
+      spenden: `Spenden ${prozentPlus(s)}`,
+      geschwindigkeit: `Tempo ${prozentPlus(s)}`,
+      offline: `Offline ${prozentPlus(s)}`,
       quests: `Quest-Truhen +${komma(s)}`,
-      abklingen: `Abklingzeiten ×${komma(s)}`,
-      kosten: `Kosten ×${komma(s)}`,
-      auto: `AUTO ×${komma(s)}`,
-      karren: `Karren ×${komma(s)}`,
+      abklingen: `Abklingzeiten ${prozentPlus(s)}`,
+      kosten: `Kosten ${prozentPlus(s)}`,
+      auto: `AUTO ${prozentPlus(s)}`,
+      karren: `Karren-Abstand ${prozentPlus(s)}`,
       bonusKarten: `Karten-Chance +${komma(s * 100)} %`,
-      pfarrer: `Pfarrer ×${komma(s)}`,
-      tempo: `Tempo-Knopf ×${komma(s)}`,
+      pfarrer: `Pfarrer ${prozentPlus(s)}`,
+      tempo: `Tempo-Knopf ${prozentPlus(s)}`,
       prestigeKarten: `Prestige +${komma(s)} Karten`,
       bonusSegen: `Bonus +${komma(s)} Segen`,
     })[g?.art] || '',

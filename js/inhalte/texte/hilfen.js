@@ -4,6 +4,11 @@ export const TEMPO_X = REGELN.tempoFaktor; // ab 0.20.0: Tempo-Faktor aus den Re
 
 // Zahl mit Komma, höchstens 2 Nachkommastellen (ab 0.35.0, Prüfungen/Gaben): 1.5 → „1,5“
 export const komma = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+// ab 0.43.0 (Gaben, Wunsch Lukas: jedes Level sichtbar): Faktor als Prozent mit genau einer Nachkommastelle
+// prozentPlus(1.127) → „+12,7 %“, prozentPlus(0.877) → „−12,3 %“; prozentBetrag(0.877) → „12,3 %“ (ohne Vorzeichen)
+const prozentZahl = (f) => Math.round(Math.abs(f - 1) * 1000) / 10;
+export const prozentBetrag = (f) => `${prozentZahl(f).toFixed(1).replace('.', ',')} %`;
+export const prozentPlus = (f) => `${f < 1 ? '−' : '+'}${prozentBetrag(f)}`;
 
 // Dauer in Minuten als Text, z. B. 180 → „3 h“, 160 → „2 h 40 min“, 45 → „45 min“ (ab 0.9.0-6)
 export const dauerText = (minuten) => {

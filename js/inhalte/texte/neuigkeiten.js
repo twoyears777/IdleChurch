@@ -109,12 +109,11 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: '0.42.0', // Wunsch Lukas 05.12.2026: Neuigkeiten mit den behobenen Fehlern aus dem Feedback; Stichpunkte Vorschlag Claude
+    id: '0.43.0', // Wunsch Lukas 05.12.2026; letzter Stichpunkt Wortlaut Lukas, Rest Vorschlag Claude
     punkte: [
-      'Fenster lassen sich nach unten wegziehen',
-      'Trades: Auch Opa und Kind antippen – die Blase verdeckt keine Knöpfe mehr',
-      'Behoben: Vögel vor Fenstern, Figuren übereinander, weißes Feld beim Start, grüne Wiese im Schnee, schwer lesbarer Kartentext',
-      'Danke für eure Meldungen – schaut gern nochmal nach!',
+      'Ministry-Karten zeigen jetzt ihre Gabe mit Namen – übersichtlich in der Mitte',
+      'Jedes Level-up ist sichtbar: Gaben stehen genau in Prozent',
+      'Den aktuellen Ertrag von jedem Ministry im aktuellen Durchlauf siehst du weiterhin mit einem Tipp auf deine Spenden auf der Karte.',
     ],
   },
 
@@ -128,6 +127,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.43.0', punkte: ['Gaben mit Namen auf den Ministry-Karten', 'Jedes Level-up sichtbar'] }, // Vorschlag Claude
       { version: '0.42.0', punkte: ['Fenster nach unten wegziehen', 'Trades übersichtlicher', 'Fehler aus euren Meldungen behoben'] }, // Vorschlag Claude
       { version: '0.38.0', punkte: ['5 Charaktere pro Durchlauf wählen', 'Prestige-Bonus über Stufe 10', 'MAX zeigt den Preis', 'Album zuklappen und filtern'] }, // Vorschlag Claude
       { version: '0.37.0', punkte: ['Neues Sammelalbum mit Fortschritt, Seltenheits-Gruppen und fehlenden Karten'] }, // Vorschlag Claude

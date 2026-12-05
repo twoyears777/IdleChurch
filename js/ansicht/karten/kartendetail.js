@@ -10,8 +10,8 @@ import { imTopf } from '../../logik/events.js';
 import { kartenStand, ministryFortschritt } from '../../logik/karten.js';
 import { gebaeudeSvg } from '../../../design/gebaeude.js';
 import { bild, ASSETS } from '../../../design/assets.js';
-import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, kartenBoni, ministryLookStufe, alleMinistriesFaktor } from '../../logik/formeln.js';
-import { ertrag, ertragSek, gesamtFaktor, geschwindigkeitGesamt, alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
+import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, ministryLookStufe, alleMinistriesFaktor } from '../../logik/formeln.js';
+import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
 import { zeitSegenRest } from '../../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../../logik/eva.js';
 import { mannaWerte, mannaStatus } from '../../logik/mose.js';
@@ -19,7 +19,7 @@ import { paulusWerte, paulusStatus } from '../../logik/paulus.js';
 import { ruthWerte, ruthStatus } from '../../logik/ruth.js';
 import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf } from '../../logik/josua.js';
 import { gabeFuer, gabeStaerke, gabeAktiv } from '../../logik/pruefungen.js';
-import { zahl, faktor, faktorKurz, esc, prozent } from '../format.js';
+import { zahl, faktor, esc, prozent } from '../format.js';
 import { blattKopf, eventAbzeichen, tabelle } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { gabeText } from './prestige.js';
@@ -93,7 +93,6 @@ export function ministryHtml(m, zustand) {
   const imLauf = !!zustand.lauf.ministries[m.id] && m.nr;
   const l = zustand.lauf.ministries[m.id] || { stufe: 0, automatisch: false };
   const k = zustand.dauerhaft.karten[m.id];
-  const stufe = Math.max(l.stufe, 1);
 
   const kLevel = k.level || 1;
   // ab 0.35.1 (Wunsch Lukas): ein Karten-Level verbessert nur noch die Gabe
@@ -105,20 +104,14 @@ export function ministryHtml(m, zustand) {
   const levelHtml = levelZeile(kLevel + 1, naechstesKL, stand);
 
   const a = aussehenFuer(m.id);
-  const kb = kartenBoni(m, kLevel);
-  const boniTeile = gabe ? [P.gabeKurz(gabe, gabeStaerke(gabe, kLevel))] : [];
-  if (kb.ertrag !== 1) boniTeile.push(T.bonusSpenden(faktor(kb.ertrag)));
-  if (kb.geschwindigkeit !== 1) boniTeile.push(T.bonusTempo(faktor(kb.geschwindigkeit)));
-  // Ab 0.7.0 ohne Stufe auf der Karte (Wunsch Lukas): die Stufe steht nur in der Spielwelt.
-  // Ab 0.18.0 (Wunsch Lukas): immer dieselbe Tabelle mit 4 Zeilen; nicht im Durchlauf → „–“ (Annahme Claude).
-  const leer = esc(T.leer);
-  const effekte = tabelle([
-    [T.tabelleSpendenProDurchlauf, imLauf
-      ? `<span class="te-faktor">${esc(T.gesamtbonus(faktorKurz(gesamtFaktor(zustand, m, stufe))))}</span> ${zahl(ertrag(zustand, m, stufe))}` : leer],
-    [T.tabelleGeschwindigkeit, imLauf ? esc(T.faktor(faktor(geschwindigkeitGesamt(zustand, m)))) : leer], // ab 0.20.0 mit Geschwindigkeits-Charakteren
-    [T.tabelleProSekunde, imLauf ? zahl(ertragSek(zustand, m, stufe)) : leer],
-    [T.tabelleKartenBonus, esc(boniTeile.length ? boniTeile.join(' · ') : T.keinBonus)],
-  ]) + fortschrittBalken(ministryFortschritt(zustand, m.id));
+  // ab 0.43.0 (Wunsch Lukas): mitten auf der Karte nur noch die Gabe – Name und was sie bringt, dazu ob sie gerade wirkt.
+  // Den Ertrag im Durchlauf sieht man mit einem Tipp auf die Spenden (Spenden-Übersicht).
+  const effekte = (gabe ? `<div class="gabe-mitte">
+      <span class="gabe-symbol">${PRUEFUNG_SYMBOLE[gabe.art] || ''}</span>
+      <b class="gabe-name">${esc(P.gabeNamen[m.id] || P.gabeTitel)}</b>
+      <span class="gabe-wirkung">${esc(gabeText(zustand, m.id))}</span>
+      <small class="gabe-status${gabeAktiv(zustand, m.id) ? ' dabei' : ''}">${esc(gabeAktiv(zustand, m.id) ? P.gabeAktiv : imLauf ? P.gabeWartet : P.gabeHinweis)}</small>
+    </div>` : '') + fortschrittBalken(ministryFortschritt(zustand, m.id));
   const lookDatei = ministryLookStufe(kLevel)?.datei ?? null; // ab 0.22.0
   const mitRahmen = !!kartenRahmen('ministry', m.seltenheit || 'gewoehnlich');
   // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Ministry ·“
@@ -136,15 +129,9 @@ export function ministryHtml(m, zustand) {
     rahmenArt: 'ministry',
   });
 
-  // ab 0.35.0: Gabe des Ministrys (wirkt, solange es im Durchlauf gebaut ist)
-  const gabeHtml = gabe ? `<div class="zeile pruefung-zeile gabe-box"><span class="z-symbol">${PRUEFUNG_SYMBOLE[gabe.art] || ''}</span>
-      <div class="z-text"><b>${esc(TEXTE.pruefungen.gabeTitel)}</b><span>${esc(gabeText(zustand, m.id))}</span>
-      ${['quests', 'prestigeKarten', 'bonusSegen'].includes(gabe.art) ? `<span>${esc(TEXTE.pruefungen.gabeKomma)}</span>` : ''}
-      <span class="pruefung-gegen${gabeAktiv(zustand, m.id) ? ' dabei' : ''}">${esc(gabeAktiv(zustand, m.id) ? TEXTE.pruefungen.gabeAktiv : imLauf ? TEXTE.pruefungen.gabeWartet : TEXTE.pruefungen.gabeHinweis)}</span></div></div>` : '';
   return `${blattKopf(T.schliessen)}
     ${karte}
     ${imLauf ? '' : `<p class="zeit-segen-stand nicht-gewaehlt">${esc(T.nichtImLauf)}</p>`}
-    ${gabeHtml}
     ${kartenLeiste(stand)}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }

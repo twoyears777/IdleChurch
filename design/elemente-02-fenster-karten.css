@@ -316,6 +316,20 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 .mit-rahmen.tcg-ministry .te-text b { font-size: calc(3.3 * var(--cqw, 1cqw)); }
 .mit-rahmen.tcg-ministry .te-text span { font-size: calc(2.7 * var(--cqw, 1cqw)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mit-rahmen.tcg-ministry .te-wert { font-size: calc(3.8 * var(--cqw, 1cqw)); }
+/* ab 0.43.0 (Wunsch Lukas): Ministry-Karte zeigt in der Mitte nur die Gabe – Symbol, Name (Titel-Schrift), Wirkung, Status */
+.gabe-mitte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; padding: 6px 4px; }
+.gabe-symbol { font-size: 22px; line-height: 1; }
+.gabe-symbol img.asset, .gabe-symbol svg { width: 26px; height: 26px; display: block; }
+.gabe-name { font-family: var(--schrift-titel); font-weight: 400; font-size: 18px; line-height: 1.1; color: var(--rand); }
+.gabe-wirkung { font-size: 13px; font-weight: 800; line-height: 1.2; color: var(--rand); }
+.gabe-status { font-size: 11px; font-weight: 800; color: var(--leise); }
+.gabe-status.dabei { color: var(--gabe-text); }
+.mit-rahmen .gabe-mitte { gap: calc(.5 * var(--cqw, 1cqw)); padding: 0; min-height: 0; }
+.mit-rahmen .gabe-symbol { font-size: calc(5 * var(--cqw, 1cqw)); }
+.mit-rahmen .gabe-symbol img.asset, .mit-rahmen .gabe-symbol svg { width: calc(6 * var(--cqw, 1cqw)); height: calc(6 * var(--cqw, 1cqw)); }
+.mit-rahmen .gabe-name { font-size: calc(5 * var(--cqw, 1cqw)); }
+.mit-rahmen .gabe-wirkung { font-size: calc(3.4 * var(--cqw, 1cqw)); }
+.mit-rahmen .gabe-status { font-size: calc(2.8 * var(--cqw, 1cqw)); }
 .mit-rahmen.tcg-ministry .te-symbol { font-size: calc(4.6 * var(--cqw, 1cqw)); width: calc(6 * var(--cqw, 1cqw)); }
 .mit-rahmen.tcg-ministry .te-symbol img.asset { width: calc(6 * var(--cqw, 1cqw)); height: calc(6 * var(--cqw, 1cqw)); }
 .mit-rahmen.tcg-ministry .te-text .balken { height: calc(1.6 * var(--cqw, 1cqw)); margin-top: calc(.4 * var(--cqw, 1cqw)); }

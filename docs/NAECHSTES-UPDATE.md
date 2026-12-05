@@ -7,8 +7,12 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
+## Gebaut in 0.43.0 (Zweig `v0.43.0`, Wunsch Lukas 05.12.2026)
+1. Ministry-Karte: in der Mitte nur noch die Gabe (Symbol, Name, Wirkung, „Wirkt gerade“); Tabelle mit Spenden/Tempo/pro Sekunde und das Gabe-Kästchen darunter entfallen. Gabe-Namen neu (`TEXTE.pruefungen.gabeNamen`, Vorschlag Claude, Lukas ändert im Karten-Doc).
+2. „Ministry-Level ohne Wirkung“ (Sheet Nr. 2): Ursache war die Rundung der Anzeige (2 Stellen, z. B. ×1,127 → „×1,13“); Gaben jetzt in Prozent mit einer Nachkommastelle (`prozentPlus`/`prozentBetrag` in `texte/hilfen.js`), jedes Level sichtbar. Werte unverändert (Variante b, Wahl Lukas). Ganzzahl-Gaben hatten schon die Chance auf eins mehr (seit 0.35.1).
+3. Neuigkeiten 0.43.0 mit Lukas' Hinweis auf den Ertrag per Tipp auf die Spenden.
+
 ## Wünsche für 0.43.0 (aus 0.42.0 verschoben)
-- **Ministry-Level ohne Wirkung** (Sheet Nr. 2, Bugfix): Jede Stufe beim Verbessern soll einen dauerhaften Fortschritt bringen. Braucht Plan + Go.
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
 - **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.
 - **Designupdate Teil 2** (Lukas, 01.12.2026; braucht Plan + Go): Szenen an allen Ministries (Extra ab Lv. 10), Figuren reagieren aufs Antippen, seltene Momente, Tageslicht passend zur Uhrzeit. Canva immer mit Stilvorlage.
