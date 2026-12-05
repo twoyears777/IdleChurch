@@ -26,6 +26,8 @@
 
 /* Event-Lauf: Winter-Spielwelt */
 html[data-event="weihnachten"] { --wiese-farbe: var(--winter-wiese); }
+/* ab 0.42.0 (Feedback Lukas): hinter der Karte (beim Ziehen über den Rand) Schnee statt grüner Wiese */
+html[data-event="weihnachten"] #welt { background: var(--winter-wiese); }
 html[data-event="weihnachten"] #kopf { border-bottom: 6px solid var(--schnee); box-shadow: 0 3px 0 var(--schnee-schatten); }
 html[data-event="weihnachten"] #leiste { border-top: 7px solid var(--schnee); box-shadow: 0 -3px 0 var(--schnee-schatten); }
 html[data-event="weihnachten"] .gebaeude-platz { position: relative; }

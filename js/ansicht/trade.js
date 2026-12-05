@@ -33,23 +33,43 @@ export function tradeBauen(container, breite, orte, aktionen) {
     // ab 0.42.0 (Feedback Lukas): auch die Figur selbst (Opa / Kind mit Drachen) öffnet den Tausch
     if (o.bild) o.bild.addEventListener('click', antippen);
     ebene.appendChild(blase);
-    const q = { ort: o, blase, text: blase.querySelector('.trade-blase-text'), klein: null, schluessel: null, seit: 0 };
-    blaseGroesse(t, q, false);
+    const q = { ort: o, blase, text: blase.querySelector('.trade-blase-text'), gelegt: false };
+    blase.style.width = M.blaseBreite + 'px';
+    lageSetzen(t, q, LAGEN[0]);
     t.plaetze.set(o.von, q);
   }
   container.appendChild(ebene);
   return t;
 }
 
-// ab 0.42.0 (Feedback Lukas, Vorschlag Claude): Die große Blase verdeckte Knöpfe der Ministries darüber. Sie steht nur
-// kurz (ANIMATION.tradeBlaseKleinMs) und schrumpft dann zu einem kleinen Zeichen über der Figur.
-function blaseGroesse(t, q, klein) {
-  if (q.klein === klein) return;
-  q.klein = klein;
-  const w = klein ? M.blaseKlein : M.blaseBreite;
-  q.blase.style.width = w + 'px';
-  q.blase.style.left = klemmen(q.ort.x - w / 2, M.rand / 2, t.breite - M.rand / 2 - w) + 'px';
-  q.blase.classList.toggle('klein', klein);
+// ab 0.42.0 (Feedback Lukas): Die Blase verdeckte Knöpfe der Ministries (z. B. MAX). Sie bleibt groß, sucht sich aber
+// einen freien Platz: über der Figur, neben ihr (rechts/links, auf Kopfhöhe), seitlich versetzt darüber oder darunter
+// (Zipfel zeigt dann nach oben). dx = Versatz als Anteil der Blasenbreite; seite = neben dem Bild; unten = unter dem Bild.
+const LAGEN = [{ dx: 0 }, { seite: 1 }, { seite: -1 }, { dx: 0.4 }, { dx: -0.4 },
+  { dx: 0, unten: true }, { dx: 0.4, unten: true }, { dx: -0.4, unten: true }];
+
+function lageSetzen(t, q, lage) {
+  const o = q.ort, w = M.blaseBreite, bw = o.bild?.offsetWidth || 0, bh = o.bild?.offsetHeight || 0;
+  const links = lage.seite ? (lage.seite > 0 ? o.x + bw / 2 : o.x - bw / 2 - w) : o.x - w / 2 + (lage.dx || 0) * w;
+  q.blase.style.left = klemmen(links, M.rand / 2, t.breite - M.rand / 2 - w) + 'px';
+  q.blase.style.top = (lage.unten ? o.oben + bh : lage.seite ? o.oben + bh * M.blaseSeiteHoehe : o.oben) + 'px';
+  q.blase.classList.toggle('unten', !!lage.unten);
+}
+
+const ueberlappt = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+function blaseLegen(t, q) {
+  const knoepfe = [...(t.ebene.parentElement?.querySelectorAll('.kauf-knopf, .schild, .stufe-zeile, .ring, .ertrag-pille') || [])]
+    .map((k) => k.getBoundingClientRect()).filter((r) => r.width && r.height);
+  const e = t.ebene.getBoundingClientRect();
+  for (const lage of LAGEN) {
+    lageSetzen(t, q, lage);
+    // ohne Animation gerechnet (die Blase fliegt gerade ein und wippt): Oberkante = top, bei „über der Figur“ eine Höhe höher
+    const b = q.blase, h = b.offsetHeight, links = e.left + b.offsetLeft, oben = e.top + b.offsetTop - (lage.unten ? 0 : h);
+    const r = { left: links, right: links + b.offsetWidth, top: oben - M.blaseLuft, bottom: oben + h + M.blaseLuft }; // Luft fürs Wippen
+    if (!knoepfe.some((k) => ueberlappt(r, k))) return;
+  }
+  lageSetzen(t, q, LAGEN[0]); // nirgends ganz frei: wie bisher über der Figur
 }
 
 // Wer gerade in der Welt steht (für die Logik: nur diese bieten an)
@@ -163,13 +183,14 @@ export function tradeAktualisieren(t, zustand) {
     const zeigen = meldung ? von === t.meldungVon : q === p;
     q.blase.hidden = !zeigen;
     q.ort.bild?.classList.toggle('trade-figur', zeigen && !meldung); // Figur antippbar, solange sie etwas anbietet
-    if (!zeigen) continue;
+    if (!zeigen) { q.gelegt = false; continue; }
     q.blase.classList.toggle('meldung', !!meldung);
-    const schluessel = s ? `${s.angebot.art}|${s.angebot.bis}` : null;
-    if (schluessel !== q.schluessel) { q.schluessel = schluessel; q.seit = jetzt; }
-    const klein = !meldung && jetzt - q.seit > ANIMATION.tradeBlaseKleinMs;
-    blaseGroesse(t, q, klein);
-    setzen(q.text, meldung || (klein ? T.blaseKlein : T.blase));
+    setzen(q.text, meldung || T.blase);
+    // Platz suchen, sobald die Blase erscheint (dann stehen die Knöpfe); Kauf-Knöpfe können später dazukommen → ab und zu neu
+    if (!q.gelegt || jetzt - q.gelegt > ANIMATION.tradeBlaseLegenMs) {
+      blaseLegen(t, q);
+      q.gelegt = q.ort.bild?.offsetHeight ? jetzt : 0; // Bild der Figur noch nicht geladen → gleich nochmal
+    }
     q.blase.setAttribute('aria-label', meldung || T.blaseLabel(T.wer[von] || von));
   }
   if (!s) { fensterZu(t); return; }

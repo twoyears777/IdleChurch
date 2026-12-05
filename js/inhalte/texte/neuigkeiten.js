@@ -109,8 +109,13 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: null,
-    punkte: [],
+    id: '0.42.0', // Wunsch Lukas 05.12.2026: Neuigkeiten mit den behobenen Fehlern aus dem Feedback; Stichpunkte Vorschlag Claude
+    punkte: [
+      'Fenster lassen sich nach unten wegziehen',
+      'Trades: Auch Opa und Kind antippen – die Blase verdeckt keine Knöpfe mehr',
+      'Behoben: Vögel vor Fenstern, Figuren übereinander, weißes Feld beim Start, grüne Wiese im Schnee, schwer lesbarer Kartentext',
+      'Danke für eure Meldungen – schaut gern nochmal nach!',
+    ],
   },
 
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,
@@ -123,6 +128,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v) => `Version ${v}`,
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.42.0', punkte: ['Fenster nach unten wegziehen', 'Trades übersichtlicher', 'Fehler aus euren Meldungen behoben'] }, // Vorschlag Claude
       { version: '0.38.0', punkte: ['5 Charaktere pro Durchlauf wählen', 'Prestige-Bonus über Stufe 10', 'MAX zeigt den Preis', 'Album zuklappen und filtern'] }, // Vorschlag Claude
       { version: '0.37.0', punkte: ['Neues Sammelalbum mit Fortschritt, Seltenheits-Gruppen und fehlenden Karten'] }, // Vorschlag Claude
       { version: '0.36.0', punkte: ['Aufräum-Update: stabiler, sparsamer, sicherer'] }, // Vorschlag Claude

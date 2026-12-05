@@ -8,6 +8,14 @@
   padding: 18px 16px calc(var(--unten) + 18px); pointer-events: auto; animation: hochfahren .2s ease-out;
 }
 @keyframes hochfahren { from { transform: translateY(100%); } }
+/* ab 0.42.0 (Feedback Lukas): Fenster nach unten ziehen (js/ansicht/karten/ziehen.js) – kein Federn ins leere Holz,
+   beim Ziehen folgt das ganze Fenster dem Finger, dahinter die Karte; loslassen springt zurück oder schließt */
+.blatt { overscroll-behavior-y: contain; }
+.blatt.bewegt { animation: none; }
+.blatt.zieht { transition: none; }
+.blatt.zurueck { transition: transform .2s ease-out; }
+.blatt.raus { pointer-events: none; }
+.hintergrund { transition: opacity .2s ease-out; }
 /* ab 0.23.0 (Wunsch Lukas): Kartenübersicht immer in voller Höhe, auch wenn der Filter wenige/keine Karten übrig lässt */
 .blatt[data-art="sammlung"] { height: 86%; }
 
@@ -71,6 +79,8 @@
 .meldung p { margin: 0 0 4px; font-weight: 800; color: var(--leise); }
 .meldung .update-liste { margin: 8px 0 14px; padding-left: 20px; text-align: left; font-weight: 800; font-size: 14px; }
 .meldung .update-liste li { margin-bottom: 4px; }
+.meldung .meldung-bild { display: block; width: 100%; max-height: 40vh; object-fit: cover; margin: 6px 0 10px;
+  border: var(--linie) solid var(--rand); border-radius: 14px; box-sizing: border-box; } /* ab 0.42.0: Bild in Meldungen an einzelne Spieler */
 .meldung .gross { font-size: 30px; font-weight: var(--gewicht); margin: 8px 0 14px; }
 .meldung button {
   border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent);
@@ -90,6 +100,8 @@ html, body { letter-spacing: .2px; }
     radial-gradient(circle at 80% 70%, var(--gras-dunkel) 0 30px, transparent 31px),
     var(--gras);
   background-size: 160px 160px, 140px 160px, 190px 210px, auto;
+  /* ab 0.42.0 (Feedback Lukas): Karte federt nicht über den Rand (sonst erscheint dahinter eine andere Fläche) */
+  overscroll-behavior: none;
 }
 .blatt, .meldung { background-image: var(--papier-muster); }
 .waehrung, .kauf-knopf, .zeile, .segen-knopf, .stufe-zeile, .sammel-karte, .meldung, .meldung button, .zaehler { border-radius: var(--krumm); }

@@ -7,7 +7,18 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.42.0 (aus 0.41.0 verschoben)
+## Gebaut in 0.42.0 (Zweig `v0.42.0`, Feedback Lukas/Spieler 05.12.2026)
+1. Amsel/Vögel flogen über dem Trade-Fenster → offenes Trade-Fenster liegt über Vögeln und Figuren.
+2. Weißes Feld beim Start (Video Lukas: großer heller Kasten mit „Spielstand geladen“, nur iPhone; im Browser nicht nachstellbar) → Hinweis fest begrenzt (keine Safari-Knopf-Optik, max. Höhe) und erst 0,8 s nach dem Start. Auf dem iPhone nachprüfen.
+3. Zwei Passanten liefen übereinander → jeder startet erst, wenn der Weg vor ihm frei ist (auch nach dem Stau am Karren).
+4. Trade-Blase verdeckte den MAX-Knopf, nur die Blase war antippbar → Blase sucht freien Platz (über/neben/unter der Figur), Opa/Kind selbst antippbar.
+5. Hinweis im Kartendetail („Eva … antippen“) dunkel auf Holz → hell mit Kontur wie der Rest.
+6. Meldungen an einzelne Spieler mit Bild (Spalte `bild`, SQL 0.42.0). Beim Release: Meldung „67“ mit `assets/meldungen/kartoffelsalat.webp` an till67 und twoyears.
+7. Karte über den Rand ziehen zeigte andere Fläche (Event: grüne Wiese) → kein Federn, Fläche dahinter in Weltfarbe (Event: Schnee).
+8. Fenster oben nach unten ziehen zeigte leeres Holz → Fenster rutscht mit, dahinter die Karte; weit/schnell gezogen schließt es.
+- Neuigkeiten-Meldung 0.42.0 (Wunsch Lukas, Stichpunkte Vorschlag Claude) mit den behobenen Fehlern.
+
+## Wünsche für 0.42.0 (aus 0.41.0 verschoben, nicht in diesem Update)
 - **Ministry-Level ohne Wirkung** (Sheet Nr. 2, Bugfix): Jede Stufe beim Verbessern soll einen dauerhaften Fortschritt bringen. Braucht Plan + Go.
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
 - **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.
@@ -28,7 +39,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - Chance auf seltene Karten im Prestige-Fenster anzeigen.
 - Weitere Quest-Truhen (z. B. Eisentruhe).
 - Quest-Leiste verdeckt beim Scrollen kurz das Gebäude darunter – bei Bedarf fragen.
-- Weißes Fenster ploppt beim Start kurz auf (Lukas 04.12.2026, Ursache unklar; Verdacht: Offline-Meldung + Neuladen durch Konto-Abgleich/Update) – Bildschirmaufnahme abwarten.
+- Weißes Fenster beim Start: ab 0.42.0 abgesichert (siehe oben, Punkt 2) – auf dem iPhone bestätigen.
 - Neuigkeiten-Meldung (großes Fenster) nur nach Freigabe Lukas; Claude schlägt vor, wenn genug Neues da ist (CLAUDE.md Regel 13).
 - Filter „Aktuell live“: Charaktere ohne Ministry immer angezeigt (Annahme Claude) – bestätigen. Ab 0.38.0 zeigt er nur gewählte Charaktere.
 - Josua wirkt auf der Auswahlseite immer, auch wenn er danach nicht gewählt wird (Annahme Claude 0.38.0) – bestätigen.

@@ -15,6 +15,7 @@ import { shopHtml, truheFrageAktualisieren, truheFrageOeffnen, truheFrageSchlies
 import { passHtml } from './pass.js';
 import { belohnungHtml, karteGrossZeigen } from './belohnung.js';
 import { Z } from './zustand.js';
+import { ziehenZumSchliessen } from './ziehen.js';
 
 function weiterOeffnen(aktion, ...werte) {
   Z.verlaufFuerNaechstes = [...Z.offen.verlauf, { art: Z.offen.art, daten: Z.offen.daten }];
@@ -154,6 +155,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     aktionen.kontoAktion(form.dataset.konto, kontoWerte(form));
   });
   ebene.append(hg, blatt);
+  if (art !== 'auswahl') ziehenZumSchliessen(blatt, hg, schliessen); // ab 0.42.0 (Feedback Lukas): nach unten ziehen schließt
   Z.offen = { art, daten, verlauf, hg, blatt, html: '' };
 }
 

@@ -333,7 +333,16 @@ export const SYMBOLE = {
 // Trades (ab 0.32.0): Maße der Sprechblase und des Fensters in der Spielwelt (js/ansicht/trade.js), in px
 // fensterMax: Opa und Kind stehen links; so bleibt rechts die Spalte mit Pass-/Event-/Tempo-Knopf frei (390 px)
 // knopfUeber = so weit steht der Schließen-Knopf oben über das Fenster; zipfel = sichtbare Höhe des Zipfels unter/über dem Fenster, zipfelRand = Mindestabstand des Zipfels zur Fensterecke (px)
-export const TRADE_MASSE = { blaseBreite: 150, blaseKlein: 44, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
+// ab 0.42.0 (Feedback Lukas, Werte Vorschlag Claude): Fenster nach unten ziehen (js/ansicht/karten/ziehen.js)
+export const ZIEHEN = {
+  startPx: 8,            // so weit muss der Finger sich bewegen, bevor entschieden wird (Ziehen oder Scrollen)
+  schliessenAnteil: 0.3, // weiter als dieser Anteil der Fensterhöhe gezogen → Fenster geht zu
+  wischMinPx: 40,        // schneller Wisch nach unten schließt auch, wenn er mindestens so weit geht …
+  wischTempo: 0.6,       // … und schneller ist als so viele px pro ms
+  rausMs: 200,           // so lange rutscht das Fenster beim Schließen nach unten (passt zu .blatt.raus im CSS)
+};
+
+export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.6, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
 
 export const ANIMATION = {
   anzeigeAbstandFensterMs: 250, // ab 0.40.3 (Performance-Check, Vorschlag Claude): bei offenem Fenster liegt die Welt verdeckt – nur 4× pro Sekunde
@@ -342,7 +351,7 @@ export const ANIMATION = {
   ausSichtRandPx: 200, // ab 0.36.0 (L1, Vorschlag Claude): so weit über/unter der sichtbaren Welt laufen CSS-Animationen noch (js/ansicht/welt/sicht.js)
   tradeMeldungMs: 2600,
   kontoHinweisNachStartMs: 800, // ab 0.42.0 (weißes Feld beim Start): „Spielstand geladen“ erst nach dem Aufbau der Welt
-  tradeBlaseKleinMs: 5000, // ab 0.42.0 (Feedback Lukas, Vorschlag Claude): so lange steht die große Trade-Blase, danach nur ein kleines Zeichen
+  tradeBlaseLegenMs: 3000, // ab 0.42.0 (Feedback Lukas): so oft prüft die Trade-Blase, ob sie Knöpfe verdeckt, und sucht sich einen freien Platz
   // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
   eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
