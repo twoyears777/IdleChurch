@@ -119,15 +119,17 @@ export const TEXTE_NEUIGKEITEN = {
   },
 
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,
-  // aber jeden Charakter, sonst „Performance“ oder „Design“; kein Datum, keine Uhrzeit). Neueste Version zuerst.
+  // aber jeden Charakter, sonst „Performance“ oder „Design“). Neueste Version zuerst.
+  // ab 0.44.0 (Wunsch Lukas): jeder neue Eintrag bekommt zeit = Live-Datum und -Uhrzeit kurz („TT.MM.JJ, HH:MM“); ältere ohne.
   // Bei jedem Update oben eine Version ergänzen (Quelle der Einträge: Vorschlag Claude aus ARCHITEKTUR.md und Git-Verlauf).
   neuigkeiten: {
     titel: 'Neuigkeiten',
     aufklappen: 'Aufklappen',
     zuklappen: 'Zuklappen',
-    version: (v) => `Version ${v}`,
+    version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.44.0', zeit: '05.12.26, 13:06', punkte: ['Der Männerchor heißt jetzt Kirchencafé – dein Level bleibt', 'Neue Namen für einige Gaben'] }, // Vorschlag Claude
       { version: '0.43.0', punkte: ['Gaben mit Namen auf den Ministry-Karten', 'Jedes Level-up sichtbar', 'Den aktuellen Ertrag von jedem Ministry im aktuellen Durchlauf siehst du weiterhin mit einem Tipp auf deine Spenden auf der Karte.'] }, // Vorschlag Claude, letzter Punkt Wortlaut Lukas
       { version: '0.42.0', punkte: ['Fenster nach unten wegziehen', 'Trades übersichtlicher', 'Fehler aus euren Meldungen behoben'] }, // Vorschlag Claude
       { version: '0.38.0', punkte: ['5 Charaktere pro Durchlauf wählen', 'Prestige-Bonus über Stufe 10', 'MAX zeigt den Preis', 'Album zuklappen und filtern'] }, // Vorschlag Claude
