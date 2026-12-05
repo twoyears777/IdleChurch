@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.45.0 (live 05.12.2026 22:10, Chat-Wunsch Lukas)
+- ✅ **Charaktere auf „Neuer Durchlauf“ mit Wirkung** (Wunsch Lukas 05.12.2026, Variante B): Liste wie die Ministries – Bild, Name, Level, Fähigkeit und was der Charakter bringt (gleiche Werte wie im aufgeklappten Bonus des Prestige-Fensters, gemeinsame Funktion `charakterWirkung` in `js/ansicht/karten/prestige.js`); Haken rechts; ist sein Ministry nicht dabei, grau mit Hinweis `TEXTE.pruefungen.charakterRuht` (Wortlaut Vorschlag Claude, Lukas prüft). Keine Zahlen geändert.
+- ✅ **Geräte-Check prüft „Neuer Durchlauf“ wirklich** (Fund Claude): Test-Spielstand konnte kein Prestige, die Seite öffnete nie; jetzt mit Prestige-Stufe, sonst Abbruch mit Fehler.
+
 ## Aus 0.43.0 (live 05.12.2026 12:37, Chat-Wunsch Lukas)
 1. Ministry-Karte: in der Mitte nur noch die Gabe (Symbol, Name, Wirkung, „Wirkt gerade“); Tabelle mit Spenden/Tempo/pro Sekunde und das Gabe-Kästchen darunter entfallen. Gabe-Namen neu (`TEXTE.pruefungen.gabeNamen`, Vorschlag Claude, Lukas ändert im Karten-Doc).
 2. „Ministry-Level ohne Wirkung“ (Sheet Nr. 2): Ursache war die Rundung der Anzeige (2 Stellen, z. B. ×1,127 → „×1,13“); Gaben jetzt in Prozent mit einer Nachkommastelle (`prozentPlus`/`prozentBetrag` in `texte/hilfen.js`), jedes Level sichtbar. Werte unverändert (Variante b, Wahl Lukas). Ganzzahl-Gaben hatten schon die Chance auf eins mehr (seit 0.35.1).
