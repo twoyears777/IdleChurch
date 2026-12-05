@@ -342,7 +342,11 @@ export const ZIEHEN = {
   rausMs: 200,           // so lange rutscht das Fenster beim Schließen nach unten (passt zu .blatt.raus im CSS)
 };
 
-export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.6, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
+// ab 0.44.0-3 (Feedback Lukas): Zipfel der kleinen Blase als eigenes Bild, zeigt je nach Lage auf den Kopf der Figur.
+// blaseZipfel = Abstand Blase–Figur für den Zipfel (er ragt 11 px heraus und darf den leeren Bildrand der Figur etwas überdecken); blaseZipfelRand = Abstand der Zipfelmitte zum Blasenrand;
+// blaseZipfelWinkel = so weit darf er sich höchstens zur Figur neigen (Grad); blaseZielOben/-Unten = Ziel auf der Figur (Anteil der Bildhöhe).
+export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.6, blaseZipfel: 7, blaseZipfelUeber: 4,
+  blaseZipfelRand: 30, blaseZipfelWinkel: 55, blaseZielOben: 0.12, blaseZielUnten: 0.6, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
 
 export const ANIMATION = {
   anzeigeAbstandFensterMs: 250, // ab 0.40.3 (Performance-Check, Vorschlag Claude): bei offenem Fenster liegt die Welt verdeckt – nur 4× pro Sekunde

@@ -20,6 +20,13 @@ const klemmen = (x, min, max) => Math.max(min, Math.min(max, x));
 export function tradeBauen(container, breite, orte, aktionen) {
   if (!aktionen?.tradeAnnehmen || !orte.length) return null;
   const ebene = el('div', 'trade-ebene');
+  // ab 0.44.0-3: kleine Blase ohne festen Zipfel; der Zipfel (eigenes Bild) zeigt je nach Lage auf die Figur
+  if (ASSETS.tradeSprechblase && ASSETS.tradeSprechblaseZipfel) {
+    ebene.classList.add('mit-zipfel');
+    ebene.style.setProperty('--trade-sprechblase-bild', `url("${new URL(ASSETS.tradeSprechblase, document.baseURI).href}")`);
+    ebene.style.setProperty('--trade-blase-zipfel', M.blaseZipfel + 'px');
+    ebene.style.setProperty('--trade-sprechblase-zipfel', `url("${new URL(ASSETS.tradeSprechblaseZipfel, document.baseURI).href}")`);
+  }
   const t = { ebene, breite, aktionen, plaetze: new Map(), fenster: null, schluessel: null, meldung: null, meldungBis: 0 };
   for (const o of orte) {
     const blase = el('button', 'trade-blase', `<span class="trade-blase-text"></span>`);
@@ -50,10 +57,46 @@ const LAGEN = [{ dx: 0 }, { seite: 1 }, { seite: -1 }, { dx: 0.4 }, { dx: -0.4 }
 
 function lageSetzen(t, q, lage) {
   const o = q.ort, w = M.blaseBreite, bw = o.bild?.offsetWidth || 0, bh = o.bild?.offsetHeight || 0;
-  const links = lage.seite ? (lage.seite > 0 ? o.x + bw / 2 : o.x - bw / 2 - w) : o.x - w / 2 + (lage.dx || 0) * w;
-  q.blase.style.left = klemmen(links, M.rand / 2, t.breite - M.rand / 2 - w) + 'px';
-  q.blase.style.top = (lage.unten ? o.oben + bh : lage.seite ? o.oben + bh * M.blaseSeiteHoehe : o.oben) + 'px';
+  const z = t.ebene.classList.contains('mit-zipfel') ? M.blaseZipfel : 0; // Platz für den Zipfel neben der Figur
+  const links = lage.seite ? (lage.seite > 0 ? o.x + bw / 2 + z : o.x - bw / 2 - w - z) : o.x - w / 2 + (lage.dx || 0) * w;
+  const l = klemmen(links, M.rand / 2, t.breite - M.rand / 2 - w);
+  const oben = lage.unten ? o.oben + bh : lage.seite ? o.oben + bh * M.blaseSeiteHoehe : o.oben;
+  q.blase.style.left = l + 'px';
+  q.blase.style.top = oben + 'px';
   q.blase.classList.toggle('unten', !!lage.unten);
+  q.blase.classList.toggle('seite', !!lage.seite);
+  if (z) zipfelSetzen(q, lage, l, bh);
+  // ab 0.44.0-3: „neben der Figur“ taugt nicht, wenn der Bildschirmrand die Blase auf die Figur schiebt
+  return !lage.seite || Math.abs(l - links) < 1;
+}
+
+// ab 0.44.0-3 (Feedback Lukas): Der Zipfel sitzt an der Seite der Blase, die zur Figur zeigt, und neigt sich zu ihrem Kopf
+// (bzw. bei „unter der Figur“ zur Mitte). Koordinaten relativ zur Blase; Ergebnis als CSS-Variablen fürs ::after.
+function zipfelSetzen(q, lage, links, bh) {
+  const b = q.blase, w = M.blaseBreite, h = b.offsetHeight;
+  if (!h) return; // noch versteckt – beim nächsten Legen
+  const o = q.ort, kasten = b.offsetTop - (lage.unten ? 0 : h); // Oberkante der Blase in der Welt (ohne Wippen)
+  const ziel = { x: o.x - links, y: o.oben + bh * (lage.unten ? M.blaseZielUnten : M.blaseZielOben) - kasten };
+  // n = Richtung aus der Blase heraus; (x, y) = Mitte des Zipfelfußes, um blaseZipfelUeber in die Blase hinein (deckt die Kontur ab)
+  let n, x, y;
+  if (lage.seite) {
+    n = lage.seite > 0 ? [-1, 0] : [1, 0];
+    x = lage.seite > 0 ? 0 : w;
+    y = h / 2;
+  } else {
+    n = lage.unten ? [0, -1] : [0, 1];
+    x = klemmen(ziel.x, M.blaseZipfelRand, w - M.blaseZipfelRand);
+    y = lage.unten ? 0 : h;
+  }
+  x -= n[0] * M.blaseZipfelUeber;
+  y -= n[1] * M.blaseZipfelUeber;
+  const grad = (dx, dy) => (Math.atan2(dx, -dy) * 180) / Math.PI; // 0° = nach oben, im Uhrzeigersinn
+  const gerade = grad(n[0], n[1]);
+  let abw = grad(ziel.x - x, ziel.y - y) - gerade;
+  abw = ((abw + 540) % 360) - 180;
+  b.style.setProperty('--zipfel-x', x.toFixed(1) + 'px');
+  b.style.setProperty('--zipfel-y', y.toFixed(1) + 'px');
+  b.style.setProperty('--zipfel-winkel', (gerade + klemmen(abw, -M.blaseZipfelWinkel, M.blaseZipfelWinkel)).toFixed(1) + 'deg');
 }
 
 const ueberlappt = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -63,7 +106,7 @@ function blaseLegen(t, q) {
     .map((k) => k.getBoundingClientRect()).filter((r) => r.width && r.height);
   const e = t.ebene.getBoundingClientRect();
   for (const lage of LAGEN) {
-    lageSetzen(t, q, lage);
+    if (!lageSetzen(t, q, lage)) continue;
     // ohne Animation gerechnet (die Blase fliegt gerade ein und wippt): Oberkante = top, bei „über der Figur“ eine Höhe höher
     const b = q.blase, h = b.offsetHeight, links = e.left + b.offsetLeft, oben = e.top + b.offsetTop - (lage.unten ? 0 : h);
     const r = { left: links, right: links + b.offsetWidth, top: oben - M.blaseLuft, bottom: oben + h + M.blaseLuft }; // Luft fürs Wippen

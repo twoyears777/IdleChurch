@@ -93,6 +93,12 @@ export const ASSETS = eventUmleiten({
   // sitzt unter bzw. über dem Fenster und zeigt auf die Figur. null → Menü-Optik (helles Feld mit dunkler Kontur), kein 404.
   tradeBlase: 'assets/ui/trade-blase.webp',
   tradeZipfel: 'assets/ui/trade-zipfel.webp',
+  // ab 0.44.0-3 (Feedback Lukas: Zipfel zeigte nicht auf die Figur): kleine Trade-Blase über/neben der Figur.
+  // trade-sprechblase.webp = Körper ohne Zipfel (619 × 200, Canva, Stil wie sprechblase.webp, in 9 Teilen aufgezogen);
+  // trade-sprechblase-zipfel.webp = Zipfel (96 × 60, zeigt nach oben, gleiche Farben/Kontur), wird per CSS gedreht und
+  // auf den Kopf der Figur gerichtet (js/ansicht/trade.js → zipfelSetzen). null → alte Blase mit festem Zipfel.
+  tradeSprechblase: 'assets/ui/trade-sprechblase.webp',
+  tradeSprechblaseZipfel: 'assets/ui/trade-sprechblase-zipfel.webp',
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,

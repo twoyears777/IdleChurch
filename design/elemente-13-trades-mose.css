@@ -87,6 +87,23 @@
 .deko.trade-figur { pointer-events: auto; cursor: pointer; }
 .trade-fenster.mit-bild .trade-zu { top: -9px; right: -9px; }
 @media (prefers-reduced-motion: reduce) { .trade-blase, .trade-fenster, .trade-fenster.bereit { animation: none; } }
+/* ab 0.44.0-3 (Feedback Lukas: Zipfel zeigte nicht auf die Figur): kleine Blase ohne festen Zipfel (--trade-sprechblase-bild,
+   Canva, in 9 Teilen: runde Enden 100 px des Bilds → 22 px, Kontur ca. 3 px) und der Zipfel als eigenes Bild im ::after.
+   js/ansicht/trade.js → zipfelSetzen legt Fuß (--zipfel-x/-y, etwas in der Blase, deckt die Kontur ab) und Drehung
+   (--zipfel-winkel, 0° = nach oben) fest: über der Figur unten, unter ihr oben, daneben an der Seite, geneigt zum Kopf. */
+.trade-ebene.mit-zipfel .trade-blase { padding: 8px 14px; margin-top: calc(-1 * var(--trade-blase-zipfel, 11px)); }
+.trade-ebene.mit-zipfel .trade-blase.seite { margin-top: 0; }
+.trade-ebene.mit-zipfel .trade-blase.unten { margin-top: var(--trade-blase-zipfel, 11px); }
+.trade-ebene.mit-zipfel .trade-blase::before, .trade-ebene.mit-zipfel .trade-blase.unten::before {
+  inset: 0; transform: none; filter: none; background: none; box-sizing: border-box;
+  border-style: solid; border-color: transparent; border-width: 22px;
+  border-image: var(--trade-sprechblase-bild) 99 100 fill / 22px stretch;
+}
+.trade-ebene.mit-zipfel .trade-blase::after {
+  content: ''; position: absolute; z-index: -1; left: var(--zipfel-x, 50%); top: var(--zipfel-y, 100%); width: 24px; height: 15px;
+  transform-origin: 50% 100%; transform: translate(-50%, -100%) rotate(var(--zipfel-winkel, 180deg));
+  background: var(--trade-sprechblase-zipfel) center / 100% 100% no-repeat; pointer-events: none;
+}
 
 /* ===== ab 0.32.0: Salomo, Ruth, Josua (Paket srj) ===== */
 /* Figuren im Dorfrand oben (design/dorfrand.js → figuren): left/top = Mitte der Füße, wie auf dem Marktplatz */
