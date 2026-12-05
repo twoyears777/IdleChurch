@@ -112,6 +112,9 @@ export const PASSANTEN = {
   stauAbstand: 24,      // Weg (px) zwischen zwei Wartenden in der Schlange
   stauWeiterMs: 450,    // nach dem Einsammeln läuft jeder Wartende so viel später los als sein Vordermann
   stauBlaseMs: 3000,    // so lange zeigt der Erste seine Sprechblase (einmal pro Karren)
+  // ab 0.42.0 (Feedback Lukas, Vorschlag Claude): Figuren laufen nicht mehr übereinander
+  startAbstand: 64,     // Weg (px), den der Vordermann schon gegangen sein muss, bevor der Nächste losgeht (Figur ca. 51 px hoch)
+  startWartenSek: 3,    // ist der Start besetzt, so viel später nochmal versuchen
   arten: [
     { id: 'auflauf' },     // Frau mit viel zu großer Auflaufform (Gemeindefest, Mitbring-Buffet)
     { id: 'kaffee' },      // älterer Herr mit Thermoskanne und Stapel Becher (Kirchenkaffee)

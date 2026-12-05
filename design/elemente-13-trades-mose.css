@@ -78,6 +78,11 @@
 .trade-knoepfe .shop-knopf { font-size: 17px; padding: 6px 4px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trade-knoepfe .trade-nein { background: var(--menue-zu); }
 .fenster-offen > .trade-blase:not(.meldung) { visibility: hidden; }
+/* ab 0.42.0 (Feedback Lukas): offenes Fenster liegt über Vögeln (.vogel-ebene 8) und Figuren vorn (120); Blase schrumpft nach
+   ein paar Sekunden zu einem kleinen Zeichen (verdeckt keine Knöpfe mehr); die Figur selbst ist antippbar (js/ansicht/trade.js) */
+.trade-ebene.fenster-offen { z-index: 130; }
+.trade-blase.klein { min-height: 40px; padding: 4px 4px 12px; font-family: inherit; font-size: 18px; }
+.deko.trade-figur { pointer-events: auto; cursor: pointer; }
 .trade-fenster.mit-bild .trade-zu { top: -9px; right: -9px; }
 @media (prefers-reduced-motion: reduce) { .trade-blase, .trade-fenster, .trade-fenster.bereit { animation: none; } }
 

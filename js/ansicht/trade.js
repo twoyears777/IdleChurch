@@ -24,19 +24,32 @@ export function tradeBauen(container, breite, orte, aktionen) {
   for (const o of orte) {
     const blase = el('button', 'trade-blase', `<span class="trade-blase-text"></span>`);
     blase.hidden = true;
-    const links = klemmen(o.x - M.blaseBreite / 2, M.rand / 2, breite - M.rand / 2 - M.blaseBreite);
-    blase.style.left = links + 'px';
     blase.style.top = o.oben + 'px';
-    blase.style.width = M.blaseBreite + 'px';
-    blase.addEventListener('click', () => {
-      if (blase.classList.contains('meldung')) return;
+    const antippen = () => {
+      if (blase.hidden || blase.classList.contains('meldung')) return;
       if (t.fenster) fensterZu(t); else fensterAuf(t, o);
-    });
+    };
+    blase.addEventListener('click', antippen);
+    // ab 0.42.0 (Feedback Lukas): auch die Figur selbst (Opa / Kind mit Drachen) öffnet den Tausch
+    if (o.bild) o.bild.addEventListener('click', antippen);
     ebene.appendChild(blase);
-    t.plaetze.set(o.von, { ort: o, blase, text: blase.querySelector('.trade-blase-text') });
+    const q = { ort: o, blase, text: blase.querySelector('.trade-blase-text'), klein: null, schluessel: null, seit: 0 };
+    blaseGroesse(t, q, false);
+    t.plaetze.set(o.von, q);
   }
   container.appendChild(ebene);
   return t;
+}
+
+// ab 0.42.0 (Feedback Lukas, Vorschlag Claude): Die große Blase verdeckte Knöpfe der Ministries darüber. Sie steht nur
+// kurz (ANIMATION.tradeBlaseKleinMs) und schrumpft dann zu einem kleinen Zeichen über der Figur.
+function blaseGroesse(t, q, klein) {
+  if (q.klein === klein) return;
+  q.klein = klein;
+  const w = klein ? M.blaseKlein : M.blaseBreite;
+  q.blase.style.width = w + 'px';
+  q.blase.style.left = klemmen(q.ort.x - w / 2, M.rand / 2, t.breite - M.rand / 2 - w) + 'px';
+  q.blase.classList.toggle('klein', klein);
 }
 
 // Wer gerade in der Welt steht (für die Logik: nur diese bieten an)
@@ -149,9 +162,14 @@ export function tradeAktualisieren(t, zustand) {
   for (const [von, q] of t.plaetze) {
     const zeigen = meldung ? von === t.meldungVon : q === p;
     q.blase.hidden = !zeigen;
+    q.ort.bild?.classList.toggle('trade-figur', zeigen && !meldung); // Figur antippbar, solange sie etwas anbietet
     if (!zeigen) continue;
     q.blase.classList.toggle('meldung', !!meldung);
-    setzen(q.text, meldung || T.blase);
+    const schluessel = s ? `${s.angebot.art}|${s.angebot.bis}` : null;
+    if (schluessel !== q.schluessel) { q.schluessel = schluessel; q.seit = jetzt; }
+    const klein = !meldung && jetzt - q.seit > ANIMATION.tradeBlaseKleinMs;
+    blaseGroesse(t, q, klein);
+    setzen(q.text, meldung || (klein ? T.blaseKlein : T.blase));
     q.blase.setAttribute('aria-label', meldung || T.blaseLabel(T.wer[von] || von));
   }
   if (!s) { fensterZu(t); return; }

@@ -34,8 +34,9 @@
 /* Charakter-Karte: Stand des Countdowns unter der Karte */
 .zeit-segen-stand { margin: 6px 2px; font-size: 13px; font-weight: 700; color: var(--leise); text-align: center; }
 .zeit-segen-stand.bereit { color: var(--rand); }
-/* ab 0.38.0: Charakter in diesem Durchlauf nicht gewählt – gut lesbar wie die Hinweise auf der Auswahlseite */
-.blatt .zeit-segen-stand.nicht-gewaehlt { font-size: 14px; font-weight: 800; color: var(--menue-text);
+/* ab 0.38.0: Charakter in diesem Durchlauf nicht gewählt – gut lesbar wie die Hinweise auf der Auswahlseite;
+   ab 0.42.0 (Feedback Lukas): alle Hinweise unter der Karte (z. B. „Eva … antippen“, Countdown) auf dem Holz genauso hell */
+.blatt .zeit-segen-stand { font-size: 14px; font-weight: 800; color: var(--menue-text);
   -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
 
 /* ---------- Marktplatz (ab 0.21.0, Wunsch Lukas) ----------

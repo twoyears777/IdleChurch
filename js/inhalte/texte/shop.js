@@ -105,6 +105,7 @@ export const TEXTE_SHOP = {
   trades: {
     blase: 'joo sollen wir traden, bro?', // Wunsch Lukas (wörtlich)
     wer: { opa: 'Opa auf der Bank', kind: 'Kind mit Drachen' }, // nur für Vorlese-Hilfen
+    blaseKlein: '🤝', // ab 0.42.0 (Vorschlag Claude): kleines Zeichen, wenn die Blase geschrumpft ist
     blaseLabel: (wer) => `${wer} will tauschen`,
     titel: { opa: 'Kleiner Tausch, bro?', kind: 'Deal, bro?' },
     duGibst: 'Du gibst',

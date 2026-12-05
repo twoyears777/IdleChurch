@@ -516,7 +516,8 @@ nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
 setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
 neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
-if (wolkeMeldungHolen()) hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update');
+// ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
+if (wolkeMeldungHolen()) setTimeout(() => hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update'), ANIMATION.kontoHinweisNachStartMs);
 
 // ---------- Anzeige ----------
 function anzeigen() {

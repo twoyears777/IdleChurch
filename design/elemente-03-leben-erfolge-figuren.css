@@ -133,6 +133,9 @@
   padding: 8px 12px; background: var(--papier); background-image: var(--papier-muster); color: var(--rand);
   border: var(--linie) solid var(--rand); border-radius: var(--krumm); box-shadow: var(--schatten); font: inherit; text-align: left;
   animation: toast-rein .35s cubic-bezier(.2, 1.4, .4, 1);
+  /* ab 0.42.0 (Feedback Lukas, Video: beim Start blitzte ein großes weißes Feld mit „Spielstand geladen“ auf, nur auf dem iPhone):
+     Safari-Knopf-Optik aus und Höhe fest begrenzen, damit der Hinweis nie über den Bildschirm aufgezogen wird */
+  -webkit-appearance: none; appearance: none; height: auto; bottom: auto; max-height: 120px; overflow: hidden; box-sizing: border-box;
 }
 .toast.weg { opacity: 0; transform: translate(-50%, -14px); transition: opacity .4s, transform .4s; }
 .toast-symbol { font-size: 30px; line-height: 1; }

@@ -77,21 +77,22 @@ export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen 
   stauLeeren(); // neue Welt: der Stau wird beim nächsten Aktualisieren neu gesetzt
   if (aus || bewegungAus() || !globalThis.CSS?.supports?.('offset-path', "path('M 0 0 L 1 1')")) return;
   const P = PASSANTEN;
-  const naechster = () => {
-    passantZeitgeber = setTimeout(() => {
-      if (!ebene.isConnected) return;
-      if (!document.hidden && ebene.querySelectorAll('.passant:not(.passant-pfarrer)').length < P.maxGleichzeitig) {
-        passantLosschicken(ebene, wegX, endeY, P.arten[Math.floor(Math.random() * P.arten.length)].id);
-      }
-      naechster();
-    }, zufall(P.abstandMinSek, P.abstandMaxSek) * 1000);
+  const versuchen = () => {
+    if (!ebene.isConnected) return;
+    if (!document.hidden && ebene.querySelectorAll('.passant:not(.passant-pfarrer)').length < P.maxGleichzeitig) {
+      // ab 0.42.0 (Feedback Lukas): nicht übereinander – ist der Anfang der Straße besetzt, kurz warten und neu versuchen
+      if (!startFrei(ebene, vorn)) { passantZeitgeber = setTimeout(versuchen, P.startWartenSek * 1000); return; }
+      passantLosschicken(ebene, wegX, endeY, P.arten[Math.floor(Math.random() * P.arten.length)].id);
+    }
+    naechster();
   };
+  const naechster = () => { passantZeitgeber = setTimeout(versuchen, zufall(P.abstandMinSek, P.abstandMaxSek) * 1000); };
   naechster();
   if (!aktionen?.pfarrerFaellig) return;
   const pfarrerPruefen = () => {
     pfarrerZeitgeber = setTimeout(() => {
       if (!vorn.isConnected) return;
-      if (!document.hidden && !vorn.querySelector('.passant-pfarrer') && aktionen.pfarrerFaellig()) {
+      if (!document.hidden && !vorn.querySelector('.passant-pfarrer') && startFrei(ebene, vorn) && aktionen.pfarrerFaellig()) {
         const p = passantLosschicken(vorn, wegX, endeY, P.pfarrer);
         if (p) {
           aktionen.pfarrerLos();
@@ -111,6 +112,20 @@ export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen 
     }, P.pfarrerPruefenSek * 1000);
   };
   pfarrerPruefen();
+}
+
+// ab 0.42.0 (Feedback Lukas: zwei Figuren liefen übereinander): Alle gehen gleich schnell in dieselbe Richtung, also
+// überlappen sie nur, wenn sie zu dicht nacheinander losgehen. Frei ist der Start, wenn jeder schon PASSANTEN.startAbstand px gelaufen ist.
+function startFrei(...ebenen) {
+  for (const e of ebenen) {
+    for (const p of e.querySelectorAll('.passant')) {
+      const a = laufAnimation(p);
+      const dauer = Number(a?.effect?.getTiming?.().duration) || 0;
+      if (!a || !dauer || !p._strecke) continue;
+      if ((Number(a.currentTime) || 0) / dauer * p._strecke.laenge < PASSANTEN.startAbstand) return false;
+    }
+  }
+  return true;
 }
 
 function passantLosschicken(ebene, wegX, endeY, id) {
@@ -198,7 +213,9 @@ function stauLeeren() {
   stau.wartende.forEach((p, i) => {
     clearTimeout(p._stauZeit);
     if (!p.classList.contains('steht')) return;
-    setTimeout(() => { p.classList.remove('steht'); laufAnimation(p)?.play(); }, i * PASSANTEN.stauWeiterMs);
+    // ab 0.42.0: so weit auseinander loslaufen, dass sie danach nicht übereinander gehen (Abstand mind. startAbstand)
+    const weiter = Math.max(PASSANTEN.stauWeiterMs, (PASSANTEN.startAbstand - PASSANTEN.stauAbstand) / PASSANTEN.tempo * 1000);
+    setTimeout(() => { p.classList.remove('steht'); laufAnimation(p)?.play(); }, i * weiter);
   });
   stau.wartende = [];
   stau.y = null;
