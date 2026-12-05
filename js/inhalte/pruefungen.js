@@ -74,5 +74,5 @@ export const GABEN = {
   pfadfinder: { art: 'pfarrer', start: 1.25, proLevel: 0.015, sprung: 0.05 },
   blasorchester: { art: 'tempo', start: 1.25, proLevel: 0.02, sprung: 0.05 },
   jungschar: { art: 'prestigeKarten', start: 5, proLevel: 0.15, sprung: 0.5 },
-  maennerchor: { art: 'bonusSegen', start: 1, proLevel: 0.05, sprung: 0.5 },
+  kirchencafe: { art: 'bonusSegen', start: 1, proLevel: 0.05, sprung: 0.5 },
 };

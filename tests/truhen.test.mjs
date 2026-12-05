@@ -213,7 +213,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   });
 
   test('Neue Charaktere: Seltenheit, Platz, Kartennummern 016–020', () => {
-    const erwartet = { adam: ['selten', 'maennerchor'], jona: ['selten', 'pfadfinder'], gideon: ['selten', 'blasorchester'], ester: ['sehrSelten', undefined], elia: ['ultraSelten', 'pfadfinder'] };
+    const erwartet = { adam: ['selten', 'kirchencafe'], jona: ['selten', 'pfadfinder'], gideon: ['selten', 'blasorchester'], ester: ['sehrSelten', undefined], elia: ['ultraSelten', 'pfadfinder'] };
     Object.entries(erwartet).forEach(([id, [stufe, bei]], i) => {
       const c = charakterFuer(id);
       assert.equal(c.seltenheit, stufe, id);
@@ -242,7 +242,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(geschwindigkeitBonusFaktor(z, 'bibel'), 1);
     z.dauerhaft.mitarbeiter.adam = { level: 1, anzahl: 0 };
     z.dauerhaft.mitarbeiter.gideon = { level: 10, anzahl: 0 };
-    assert.equal(geschwindigkeitBonusFaktor(z, 'maennerchor'), 2);
+    assert.equal(geschwindigkeitBonusFaktor(z, 'kirchencafe'), 2);
     assert.equal(geschwindigkeitBonusFaktor(z, 'blasorchester'), 2.9);
     // Dauer ÷ Faktor, Spenden pro Sekunde × Faktor
     const pf = aufPlatz(MINISTRIES.find((m) => m.id === 'pfadfinder'), 3);

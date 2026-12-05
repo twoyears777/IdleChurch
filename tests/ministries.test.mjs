@@ -20,7 +20,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   // seltene Ministries etwas stärker.
 
   const speicherAttrappe = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
-  const NEU = ['krabbelgruppe', 'blasorchester', 'pfadfinder', 'jungschar', 'maennerchor'];
+  const NEU = ['krabbelgruppe', 'blasorchester', 'pfadfinder', 'jungschar', 'kirchencafe'];
 
   test('Neuer Spielstand: 7 Start-Ministries, nur der Mitarbeiter von Platz 1', () => {
     const z = laden(MINISTRIES, speicherAttrappe());
@@ -54,7 +54,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.ok(ids.has('krabbelgruppe') && ids.has('blasorchester') && ids.has('senioren'));
     assert.ok(!ids.has('pfadfinder'), 'seltene nicht aus normalen Ziehungen');
     const selten = new Set(Array.from({ length: 200 }, () => selteneKarte(z, zufall).id));
-    for (const id of ['pfadfinder', 'jungschar', 'maennerchor']) assert.ok(selten.has(id), id);
+    for (const id of ['pfadfinder', 'jungschar', 'kirchencafe']) assert.ok(selten.has(id), id);
   });
 
   test('Seltene Ministries: +10 % auf den Grundwert (Lukas); ab 0.35.1 keine Level-Boni mehr', () => {
@@ -180,3 +180,26 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.ok(zaehlen(() => 0.5).every((s) => s === 'gewoehnlich'));
   });
 }
+
+// ab 0.44.0 (Wunsch Lukas): Männerchor heißt jetzt Kirchencafé – alte Spielstände behalten Level, Karten, Platz und Lauf
+test('Alter Spielstand: Männerchor wird zum Kirchencafé, Level bleibt', async () => {
+  const { ergaenzen } = await import('../js/logik/speicher.js');
+  const { MINISTRIES, ALTE_IDS } = await import('../js/inhalte/ministries/index.js');
+  assert.equal(ALTE_IDS.maennerchor, 'kirchencafe');
+  const lauf = { spenden: 5, plaetze: ['bibel', 'maennerchor'], ministries: { bibel: { stufe: 3 }, maennerchor: { stufe: 7, fortschritt: 0.5, automatisch: true } } };
+  const dauerhaft = { version: 99, karten: { maennerchor: { level: 12, frei: true, anzahl: 33 } }, mitarbeiter: { adam: { level: 4, anzahl: 1 } },
+    kartenshop: { block: 1, felder: [{ id: 'maennerchor', art: 'ministry', stufe: 'selten' }] } };
+  ergaenzen(lauf, dauerhaft, MINISTRIES);
+  assert.deepEqual(dauerhaft.karten.kirchencafe, { level: 12, frei: true, anzahl: 33 });
+  assert.equal(dauerhaft.karten.maennerchor, undefined);
+  assert.ok(lauf.plaetze.includes('kirchencafe'));
+  assert.equal(lauf.ministries.kirchencafe.stufe, 7);
+  assert.equal(lauf.ministries.kirchencafe.automatisch, true);
+  assert.equal(JSON.stringify([lauf, dauerhaft]).includes('maennerchor'), false);
+});
+
+test('Profil eines Spielers mit älterer Version: Männerchor-Level zählt fürs Kirchencafé', async () => {
+  const { profilAufbereiten } = await import('../js/logik/spielerprofil.js');
+  const p = profilAufbereiten({ name: 'X', ministries: { maennerchor: 9 }, charaktere: {} });
+  assert.deepEqual(p.beste.find((k) => k.id === 'kirchencafe'), { art: 'ministry', id: 'kirchencafe', level: 9 });
+});

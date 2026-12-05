@@ -3,7 +3,7 @@
 // Ab 0.35.0 wählt der Spieler nach jedem Prestige selbst, welche auf welchen Platz kommen (vorher zufällig).
 //
 // ── NEUES MINISTRY IN 5 SCHRITTEN (ab 0.22.0, Schritt 4 ab 0.35.0) ──────────────────────────────────────────────
-//  1. Eine bestehende Datei kopieren (z. B. maennerchor.js = selten, krabbelgruppe.js = gewöhnlich) und umbenennen:
+//  1. Eine bestehende Datei kopieren (z. B. kirchencafe.js = selten, krabbelgruppe.js = gewöhnlich) und umbenennen:
 //     Dateiname = id (nur Kleinbuchstaben, keine Umlaute), id NIE mehr ändern (Spielstand hängt daran).
 //     Darin: name, seltenheit, start: false (kommt erst mit der Karte); ab 0.35.1 keine karte.level-Boni mehr (Level → Gabe),
 //     optional startDauerFaktor / startSpendenFaktor.
@@ -27,10 +27,14 @@ import krabbelgruppe from './krabbelgruppe.js';
 import blasorchester from './blasorchester.js';
 import pfadfinder from './pfadfinder.js';
 import jungschar from './jungschar.js';
-import maennerchor from './maennerchor.js';
+import kirchencafe from './kirchencafe.js';
 
 export const MINISTRIES = [bibel, orgel, jugendkreis, senioren, lobpreis, kinderkirche, kirchenchor, jugendgottesdienst,
-  krabbelgruppe, blasorchester, pfadfinder, jungschar, maennerchor];
+  krabbelgruppe, blasorchester, pfadfinder, jungschar, kirchencafe];
+
+// ab 0.44.0 (Wunsch Lukas): umbenannte Ministries – alte id → neue id. Alte Spielstände (speicher.js → ergaenzen)
+// und Profile anderer Spieler mit älterer Version (spielerprofil.js) werden beim Lesen umgeschrieben, Level bleiben.
+export const ALTE_IDS = { maennerchor: 'kirchencafe' };
 
 // Ab 0.16.0: Ministries ohne `start: false` sind von Anfang an dabei (genau 7), die anderen erst mit ihrer Karte.
 export const START_MINISTRIES = MINISTRIES.filter((m) => m.start !== false);

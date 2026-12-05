@@ -18,7 +18,7 @@ const MINISTRY_FARBEN = {
   blasorchester:      { dach: '#3f7f6a', dachHell: '#6aa58f', wand: '#f4efe2' },
   pfadfinder:         { dach: '#6b8a3e', dachHell: '#93b062', wand: '#f2ecd8' },
   jungschar:          { dach: '#8a5a3a', dachHell: '#b07f5c', wand: '#f7ecdf' },
-  maennerchor:        { dach: '#a8483c', dachHell: '#c9706a', wand: '#f8ebe4' },
+  kirchencafe:        { dach: '#a8483c', dachHell: '#c9706a', wand: '#f8ebe4' },
 };
 export const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map(([id, a]) => [id, {
   ...a,
@@ -60,7 +60,7 @@ const MITARBEITER_FARBEN = {
   zachaeus: { bild: '🌳', farbe: '#c49a5a', hintergrund: 'krabbelgruppe' }, // steht bei der Krabbelgruppe
   // ab 0.20.0: Charaktere mit Geschwindigkeits-Bonus (Emoji + Farbe Vorschlag Claude). Gäste eines Ministrys zeigen
   // auf der Karte dessen Hintergrund; Ester den Hintergrund „Sehr Selten“, Elia die Lava („Ultra Selten“).
-  adam: { bild: '🍎', farbe: '#7fa36a', hintergrund: 'maennerchor' }, // steht beim Männerchor
+  adam: { bild: '🍎', farbe: '#7fa36a', hintergrund: 'kirchencafe' }, // steht beim Kirchencafé
   jona: { bild: '🐋', farbe: '#5f8fb8', hintergrund: 'pfadfinder' }, // steht bei den Pfadfindern
   gideon: { bild: '🎺', farbe: '#b8894a', hintergrund: 'blasorchester' }, // steht beim Blasorchester
   ester: { bild: '👸', farbe: '#9a6fc8' }, // sehr selten, Charakter-Bereich

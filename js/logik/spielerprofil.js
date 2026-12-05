@@ -3,7 +3,8 @@
 // Zahlen begrenzen, unbekannte Karten weglassen, die besten Karten wählen. Der Server liefert Werte aus dem
 // Spielstand eines anderen Spielers – hier wird nichts ungeprüft übernommen. Kein HTML, keine Texte.
 import { REGELN } from '../inhalte/regeln.js';
-import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { MINISTRIES, ALTE_IDS } from '../inhalte/ministries/index.js';
+import { alteIdsUmschreiben } from './werte.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { hoechstesLevel } from './karten.js';
 
@@ -24,7 +25,7 @@ function karten(art, liste, level) {
 // beste (ab 0.36.1, Wunsch Lukas): höchste Seltenheit zuerst; bei Gleichstand das höhere Level, dann Charakter vor Ministry, dann Kartennummer.
 export function profilAufbereiten(roh) {
   if (!roh || typeof roh !== 'object' || typeof roh.name !== 'string' || !roh.name.trim()) return null;
-  const ministries = karten('ministry', MINISTRIES, objekt(roh.ministries));
+  const ministries = karten('ministry', MINISTRIES, alteIdsUmschreiben(objekt(roh.ministries), ALTE_IDS)); // ab 0.44.0: ältere Versionen senden alte ids
   const charaktere = karten('charakter', ALLE_CHARAKTERE, objekt(roh.charaktere));
   const beste = [...charaktere, ...ministries]
     .sort((a, b) => b.selten - a.selten || b.level - a.level || (a.art === b.art ? a.nr - b.nr : a.art === 'charakter' ? -1 : 1))

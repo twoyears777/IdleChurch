@@ -116,7 +116,7 @@ export const TEXTE_FORTSCHRITT = {
       offline: `Offline-Ertrag ${prozentPlus(s)}`,
       quests: `+1 Quest (höchstens 3), Quest-Truhen +${komma(s)} ${s === 1 ? 'Karte' : 'Karten'}`,
       abklingen: `Abklingzeiten ${prozentPlus(s)} (Tempo-Knopf, Charaktere nach Zeit)`,
-      kosten: `Bauen und Stufen ${prozentBetrag(s)} günstiger`,
+      kosten: `Erlös: Bauen und Stufen ${prozentBetrag(s)} günstiger`, // ab 0.44.0 „Erlös:“ (Lukas, Karten-Doc)
       auto: `AUTO ${prozentBetrag(s)} günstiger`,
       karren: `Bibel-Karren ${prozentBetrag(s)} öfter (alle ${dauerText(REGELN.karrenAbstandSek / 60 * s)}), +${g.karrenSegen || 0} Segen`,
       bonusKarten: `Chance auf eine Karte je Bonus +${komma(s * 100)} %`,
@@ -125,21 +125,21 @@ export const TEXTE_FORTSCHRITT = {
       prestigeKarten: `Beim Prestige +${komma(s)} Karten`,
       bonusSegen: `Jeder Bonus +${komma(s)} Segen`,
     })[g?.art] || '',
-    // ab 0.43.0 (Wunsch Lukas: „Name der Gabe“ auf der Ministry-Karte) – Namen Vorschlag Claude, Lukas ändert im Karten-Doc
+    // ab 0.43.0 (Wunsch Lukas: „Name der Gabe“ auf der Ministry-Karte) – Namen Vorschlag Claude, ab 0.44.0 Lukas' Namen aus dem Karten-Doc
     gabeNamen: {
       orgel: 'Volle Kollekte',
-      lobpreis: 'Mitreißender Beat',
-      bibel: 'Stille Zeit',
-      kinderkirche: 'Kindermund',
+      lobpreis: 'Feuer des Geistes',
+      bibel: 'Bibelfest',
+      kinderkirche: 'Spielstunde',
       jugendkreis: 'Energydrink',
-      kirchenchor: 'Gemeinderabatt',
-      jugendgottesdienst: 'Läuft von selbst',
+      kirchenchor: 'Benefizkonzert',
+      jugendgottesdienst: 'Die Jugend macht’s',
       senioren: 'Kaffee und Kuchen',
-      krabbelgruppe: 'Krabbelglück',
+      krabbelgruppe: 'Was hast du da?',
       pfadfinder: 'Allzeit bereit',
       blasorchester: 'Langer Atem',
       jungschar: 'Schatzsuche',
-      maennerchor: 'Volle Stimme',
+      kirchencafe: 'Ständerling',
     },
     gabeHinweis: 'Wirkt, solange das Ministry im Durchlauf gebaut ist.',
     gabeKomma: 'Kommazahlen bei Karten und Segen: der Rest ist die Chance auf eins mehr.', // ab 0.35.1

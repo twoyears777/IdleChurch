@@ -320,17 +320,17 @@ test('Prüfung „Pfarrer gibt weniger“ und Gabe der Pfadfinder', () => {
   assert.equal(pfarrerAntippen(z, jetzt + 1e7 + 1000), Math.round(REGELN.pfarrerSegen * 0.5 * GABEN.pfadfinder.start));
 });
 
-test('Gaben ohne Prüfung: Blasorchester (Tempo länger), Jungschar (Prestige-Karten), Männerchor (Segen je Bonus)', () => {
+test('Gaben ohne Prüfung: Blasorchester (Tempo länger), Jungschar (Prestige-Karten), Kirchencafé (Segen je Bonus)', () => {
   const z = neu();
   const jetzt = 1e12;
   z.lauf.plaetze[PLAETZE.length - 1] = 'blasorchester';
   z.lauf.ministries.blasorchester = { stufe: 1, fortschritt: 0, automatisch: false };
   tempoStarten(z, jetzt);
   assert.ok(Math.abs(tempoStatus(z, jetzt).rest - REGELN.tempoDauerSek * GABEN.blasorchester.start) < 1e-6);
-  // Männerchor: Segen je Bonus
+  // Kirchencafé: Segen je Bonus
   const y = neu(); y.lauf.spenden = 1e9;
-  y.lauf.plaetze[PLAETZE.length - 1] = 'maennerchor';
-  y.lauf.ministries.maennerchor = { stufe: 1, fortschritt: 0, automatisch: false };
+  y.lauf.plaetze[PLAETZE.length - 1] = 'kirchencafe';
+  y.lauf.ministries.kirchencafe = { stufe: 1, fortschritt: 0, automatisch: false };
   const r = S.stufenKaufen(y, aktiveMinistries(y)[0], 9, () => 0.99);
   assert.equal(r.segen, REGELN.segenProBonus + 1);
   // Jungschar: beim Prestige mehr Karten (Gabe des zu Ende gehenden Durchlaufs)
@@ -449,9 +449,9 @@ test('0.35.1: Zähl-Gaben mit Rest-Chance (1,45 = 1 sicher + 45 % auf 1 mehr), A
   assert.equal(gewuerfelt, 0, 'ganze Zahl: kein Würfeln');
   assert.equal(P.zufallsGanz(-2, () => 0), 0);
   const z = neu(); z.lauf.spenden = 1e9;
-  z.lauf.plaetze[PLAETZE.length - 1] = 'maennerchor';
-  z.lauf.ministries.maennerchor = { stufe: 1, fortschritt: 0, automatisch: false };
-  z.dauerhaft.karten.maennerchor.level = 5; // 1 + 4 × 0,05 = 1,2
+  z.lauf.plaetze[PLAETZE.length - 1] = 'kirchencafe';
+  z.lauf.ministries.kirchencafe = { stufe: 1, fortschritt: 0, automatisch: false };
+  z.dauerhaft.karten.kirchencafe.level = 5; // 1 + 4 × 0,05 = 1,2
   const r = S.stufenKaufen(z, aktiveMinistries(z)[0], 9, () => 0.1);
   assert.equal(r.segen, REGELN.segenProBonus + 2);
 });

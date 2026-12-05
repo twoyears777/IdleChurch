@@ -299,7 +299,7 @@ export function stufenKaufen(zustand, ministry, anzahl = 1, zufall = Math.random
   l.stufe += n;
   const boni = boniBis(l.stufe) - boniVorher;
   let segen = boni * REGELN.segenProBonus;
-  for (let i = 0; i < boni; i++) segen += bonusSegenPlus(zustand, zufall); // ab 0.35.0: + Gabe des Männerchors (ab 0.35.1 mit Rest-Chance)
+  for (let i = 0; i < boni; i++) segen += bonusSegenPlus(zustand, zufall); // ab 0.35.0: + Gabe des Kirchencafés (ab 0.35.1 mit Rest-Chance)
   zustand.dauerhaft.segen += segen;
   zustand.dauerhaft.zaehler.boni += boni; // für den Erfolg „Boni eingesammelt“
   let karten = 0;

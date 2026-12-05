@@ -16,8 +16,9 @@ import { voegelPruefen, voegelVereinigen } from './voegel.js'; // Vogel-Update (
 import { TRUHEN } from '../inhalte/truhen.js';
 import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
 import { EVENTS } from '../inhalte/events/index.js';
-import { nichtNegativ } from './werte.js';
+import { nichtNegativ, alteIdsUmschreiben } from './werte.js';
 import { lokal, sitzung } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { ALTE_IDS } from '../inhalte/ministries/index.js'; // ab 0.44.0: umbenannte Ministries
 
 const SCHLUESSEL = {
   lauf: 'idlechurch_lauf',
@@ -76,7 +77,15 @@ function zahl(wert) {
 
 // Ergänzt fehlende Ministries (z. B. neue Dateien) und repariert kaputte Werte.
 // ministries = die ganze Sammlung. Im Lauf stehen nur die Ministries auf den Plätzen.
+function alteIdsErsetzen(obj) {
+  if (!istObjekt(obj)) return;
+  const neu = alteIdsUmschreiben(obj, ALTE_IDS);
+  for (const k of Object.keys(obj)) delete obj[k];
+  Object.assign(obj, neu);
+}
+
 export function ergaenzen(lauf, dauerhaft, ministries) {
+  alteIdsErsetzen(lauf); alteIdsErsetzen(dauerhaft); // ab 0.44.0: Männerchor → Kirchencafé (Level bleibt)
   const leerDauer = neuDauerhaft(ministries);
   lauf.spenden = zahl(lauf.spenden);
   dauerhaft.segen = zahl(dauerhaft.segen);

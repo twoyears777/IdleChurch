@@ -46,7 +46,7 @@ test('13 Ministries in der Sammlung, genau 7 zum Start; die alten 8 mit Mitarbei
   assert.deepEqual(MINISTRIES.map((m) => m.name),
     ['Bibelstunde', 'Orgelgottesdienst', 'Jugendkreis', 'Seniorennachmittag', 'Lobpreisgottesdienst',
       'Kinderkirche', 'Kirchenchor', 'Jugendgottesdienst',
-      'Krabbelgruppe', 'Blasorchester', 'Pfadfinder', 'Gemischte Jungschar', 'Männerchor']);
+      'Krabbelgruppe', 'Blasorchester', 'Pfadfinder', 'Gemischte Jungschar', 'Kirchencafé']);
   assert.equal(START_MINISTRIES.length, 7, 'ab 0.16.0 genau 7 zum Start (Lukas)');
   assert.ok(!START_MINISTRIES.some((m) => m.id === 'senioren'), 'Seniorennachmittag erst mit der Karte');
   for (const m of MINISTRIES.slice(0, 8)) assert.ok(mitarbeiterFuer(m.id), `${m.id} hat keinen Mitarbeiter`);

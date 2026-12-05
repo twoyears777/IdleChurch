@@ -41,7 +41,7 @@ test('Export liefert Werte für alle Dateien und alle Reiter', () => {
   assert.match(f('js/inhalte/plaetze.js', 'PLAETZE[2].kostenFaktor').was, /^Platz 3/);
   assert.equal(f('js/inhalte/pruefungen.js', 'GABEN.orgel.start').wert, 1.25); // ab 0.35.1 statt karte.level
   assert.equal(f('js/inhalte/mitarbeiter/daniel.js', 'zeitKarten[4].minuten').wert, 50);
-  assert.equal(f('js/inhalte/ministries/maennerchor.js', 'start').wert, false);
+  assert.equal(f('js/inhalte/ministries/kirchencafe.js', 'start').wert, false);
   assert.ok(alsTsv(zeilen).split('\n')[0].startsWith('tab\tdatei\tpfad'));
 });
 

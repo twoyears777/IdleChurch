@@ -52,7 +52,7 @@ export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim]
 // Abraham (ab 0.15.0, Sehr Selten) steht ebenfalls im Charakter-Bereich und bringt seltene Karten nach Zeit.
 // Lazarus (ab 0.15.0) steht beim Lobpreisgottesdienst (stehtBei) und verstärkt nur dieses Ministry.
 // Ab 0.18.0: Timotheus (gewöhnlich, Spenden nach Zeit, Charakter-Bereich) und Zachäus (gewöhnlich, bei der Krabbelgruppe).
-// Ab 0.20.0 (Wunsch Lukas): Charaktere mit Geschwindigkeits-Bonus – Adam (Männerchor), Jona (Pfadfinder), Gideon (Blasorchester),
+// Ab 0.20.0 (Wunsch Lukas): Charaktere mit Geschwindigkeits-Bonus – Adam (Kirchencafé), Jona (Pfadfinder), Gideon (Blasorchester),
 // Ester (Sehr Selten, alle Ministries, Charakter-Bereich) und Elia (Ultra Selten, Pfadfinder). Kartennummern 016–020.
 // Ab 0.21.0 (Wunsch Lukas): Eva (Ultra Selten, Tempo zum Antippen) und Stephanus (Sehr Selten, Spenden ohne Lobpreis),
 // beide auf dem Marktplatz. Kartennummern 021–022.
