@@ -9,6 +9,7 @@ import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { truhenKarten, kartenGeben } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 // Der Charakter mit dem Manna (Mose)
 export const MOSE = BESONDERE.find((c) => c.manna) || null;
@@ -87,10 +88,10 @@ export function mannaEinsammeln(zustand, jetzt, zufall = Math.random) {
   for (const p of pakete) {
     if (p === 'segen') {
       r.segen = zwischen(werte.segen, zufall);
-      zustand.dauerhaft.segen += r.segen;
+      r.segen = segenGutschreiben(zustand, r.segen);
     } else if (p === 'spenden') {
       r.spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * zwischen(werte.spendenMinuten, zufall) * 60;
-      spendenGutschreiben(zustand, r.spenden);
+      r.spenden = spendenGutschreiben(zustand, r.spenden);
     } else if (p === 'karten') {
       r.karten = kartenGeben(zustand, truhenKarten(zustand, zwischen(werte.karten, zufall), MOSE.manna.selteneChance || 0, zufall));
     }

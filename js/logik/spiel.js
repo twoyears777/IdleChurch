@@ -10,6 +10,7 @@ import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bo
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
+import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 
 // ---------- Hilfen ----------
@@ -223,7 +224,12 @@ export function nachholen(zustand, ministries, zuletzt, jetzt, opt = {}) {
   const sek = Math.min(Math.max(0, (jetzt - zuletzt) / 1000), max);
   if (sek < 1) return { verdient: 0, sek };
   // ab 0.24.0: nur der Offline-Anteil (Standard 50 %, Hirte mehr)
-  const { verdient } = zeitVergeht(zustand, ministries, sek, 1, opt.anteil ?? offlineAnteil(zustand));
+  let { verdient } = zeitVergeht(zustand, ministries, sek, 1, opt.anteil ?? offlineAnteil(zustand));
+  // ab 0.46.0: Offline-Ertrag mit 67-Aufrundung (schnapszahl.js)
+  if (verdient > 0) {
+    const plus = auf67(zustand.lauf.spenden - verdient, verdient) - verdient;
+    if (plus > 0) { gutschreiben(zustand, plus); verdient += plus; }
+  }
   return { verdient, sek };
 }
 
@@ -233,8 +239,11 @@ export function meldungZeigen(verdient, sek) {
 }
 
 // Ab 0.18.0 (Timotheus): Spenden von außerhalb eines Durchlaufs gutschreiben
+// Ab 0.46.0: mit 67-Aufrundung (schnapszahl.js). Rückgabe: tatsächlich gutgeschriebene Spenden
 export function spendenGutschreiben(zustand, betrag) {
-  gutschreiben(zustand, betrag);
+  const echt = auf67(zustand.lauf.spenden, betrag);
+  gutschreiben(zustand, echt);
+  return echt;
 }
 
 // Antippen am Ende eines Durchlaufs: einsammeln, nächster startet.
@@ -300,7 +309,7 @@ export function stufenKaufen(zustand, ministry, anzahl = 1, zufall = Math.random
   const boni = boniBis(l.stufe) - boniVorher;
   let segen = boni * REGELN.segenProBonus;
   for (let i = 0; i < boni; i++) segen += bonusSegenPlus(zustand, zufall); // ab 0.35.0: + Gabe des Kirchencafés (ab 0.35.1 mit Rest-Chance)
-  zustand.dauerhaft.segen += segen;
+  segen = segenGutschreiben(zustand, segen); // ab 0.46.0: mit 67-Aufrundung
   zustand.dauerhaft.zaehler.boni += boni; // für den Erfolg „Boni eingesammelt“
   let karten = 0;
   const chance = bonusKartenChance(zustand, REGELN.bonusKarteChance); // ab 0.35.0: Prüfung/Gabe (Krabbelgruppe)
@@ -419,12 +428,12 @@ export function prestigeKartenAnzahl(zustand, zufall) {
 // Der alte Parameter wunsch (Josua bis 0.34.0) wird nicht mehr gebraucht.
 export function prestige(zustand, ministries, zufall = Math.random) {
   if (!kannPrestige(zustand)) return null;
-  const segen = prestigeSegen(zustand);
+  let segen = prestigeSegen(zustand);
   const chanceFaktor = prestigeChanceFaktor(zustand.dauerhaft.prestige); // ab 0.23.0, vor dem Hochzählen
   // ab 0.35.0: Gabe der Jungschar im zu Ende gehenden Durchlauf; ab 0.38.0 mit Prestige-Bonus (vor dem Hochzählen)
   const kartenAnzahl = prestigeKartenAnzahl(zustand, zufall);
   zustand.dauerhaft.prestige += 1;
-  zustand.dauerhaft.segen += segen;
+  segen = segenGutschreiben(zustand, segen); // ab 0.46.0: mit 67-Aufrundung
   // ab 0.17.0 mit kleiner Chance auf seltene und sehr seltene Karten (wie in den Truhen)
   const karten = kartenGeben(zustand, truhenKarten(zustand, kartenAnzahl, REGELN.prestigeSelteneChance * chanceFaktor, zufall, REGELN.prestigeSehrSelteneChance * chanceFaktor, REGELN.prestigeUltraSelteneChance * chanceFaktor));
   // ab 0.16.0 nur aus den verfügbaren Ministries (Start + freigeschaltete Karten; nach den Prestige-Karten, damit neue schon zählen)

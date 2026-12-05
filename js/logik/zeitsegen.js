@@ -11,6 +11,7 @@ import { kartenGeben, zufallsKartenAusAllen, selteneKartenAusAllen } from './kar
 import { spendenProSekunde, spendenGutschreiben } from './spiel.js';
 import { abklingWirkung } from './pruefungen.js'; // ab 0.35.0
 import { aktivesLevel } from './charakterauswahl.js'; // ab 0.38.0
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 // Liste der Werte pro Level: zeitSegen (Segen) oder zeitKarten (Karten)
 // Ab 0.18.0 auch zeitSpenden (Timotheus): Spenden für `hochrechnung` Minuten nach dem aktuellen Ertrag.
@@ -68,8 +69,7 @@ export function zeitSegenBereit(zustand, ma, jetzt) {
 // Einsammeln. Rückgabe: Anzahl Segen (0, wenn noch nicht bereit oder kein Segen-Charakter).
 export function zeitSegenAbholen(zustand, ma, jetzt) {
   if (!ma.zeitSegen || !zeitSegenBereit(zustand, ma, jetzt)) return 0;
-  const { segen } = zeitSegenWert(ma, level(zustand, ma));
-  zustand.dauerhaft.segen += segen;
+  const segen = segenGutschreiben(zustand, zeitSegenWert(ma, level(zustand, ma)).segen);
   zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
   return segen;
 }
@@ -99,8 +99,8 @@ export function zeitSpendenBetrag(zustand, ma, ministries) {
 // danach ein neuer Countdown (dann gibt es eben 0 Spenden – Annahme Claude, damit nichts hängen bleibt).
 export function zeitSpendenAbholen(zustand, ma, jetzt, ministries) {
   if (!ma.zeitSpenden || !zeitSegenBereit(zustand, ma, jetzt)) return 0;
-  const betrag = zeitSpendenBetrag(zustand, ma, ministries);
-  if (betrag > 0) spendenGutschreiben(zustand, betrag);
+  let betrag = zeitSpendenBetrag(zustand, ma, ministries);
+  if (betrag > 0) betrag = spendenGutschreiben(zustand, betrag);
   zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
   return betrag;
 }

@@ -2,6 +2,7 @@
 // Kein HTML, keine Texte, keine Farben. Werte stehen in js/inhalte/erfolge.js.
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { kartenGeben, selteneKarte, epischeKarte } from './karten.js';
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 export const ALLE_ERFOLGE = [...ERFOLGE.liste, ERFOLGE.gesamt];
 
@@ -113,7 +114,7 @@ export function erfolgAbholen(zustand, erfolgId, zufall = Math.random) {
     else segen += ERFOLGE.karteErsatzSegen[seltenheit] || 0;
   }
   zustand.dauerhaft.erfolge[erfolg.id] = nr;
-  zustand.dauerhaft.segen += segen;
+  segen = segenGutschreiben(zustand, segen);
   return { nr, segen, karten };
 }
 

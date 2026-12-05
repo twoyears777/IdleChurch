@@ -9,6 +9,7 @@
 // Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
 import { karrenWirkung, karrenSegenPlus } from './pruefungen.js'; // ab 0.35.0
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 // Abstand in Sekunden (ab 0.35.0: Prüfung „Karren seltener“, Gabe des Seniorennachmittags)
 export function karrenAbstand(zustand) {
@@ -36,8 +37,7 @@ export function karrenDa(zustand, jetzt) {
 // Einsammeln. Rückgabe: Anzahl Segen (0, wenn noch keiner da ist). Würfelt die nächste Stelle aus.
 export function karrenEinsammeln(zustand, jetzt, zufall = Math.random) {
   if (!karrenDa(zustand, jetzt)) return 0;
-  const segen = karrenSegen(zustand);
-  zustand.dauerhaft.segen += segen;
+  const segen = segenGutschreiben(zustand, karrenSegen(zustand));
   zustand.dauerhaft.karrenZuletzt = jetzt;
   zustand.dauerhaft.karrenOrt = zufall();
   return segen;

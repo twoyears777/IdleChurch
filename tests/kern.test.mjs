@@ -171,7 +171,9 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
   const r = nachholen(z, A(z), jetzt - 24 * 3600e3, jetzt);
   assert.equal(r.sek, REGELN.offlineMaxStunden * 3600);
   // ab 0.24.0: 50 %; ab 0.35.0 × Gabe der Bibelstunde (steht auf Platz 1 und ist gebaut)
-  assert.equal(r.verdient, Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag * Math.min(1, REGELN.offlineAnteil * offlineWirkung(z)));
+  const basis = Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag * Math.min(1, REGELN.offlineAnteil * offlineWirkung(z));
+  // ab 0.46.0: höchstens um schnapszahlMaxAufschlag aufgerundet (67 auf dem Kontostand)
+  assert.ok(r.verdient >= basis && r.verdient <= basis * (1 + REGELN.schnapszahlMaxAufschlag) + 1e-9);
 });
 
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
@@ -330,7 +332,7 @@ test('Holztruhe: 10 Segen, 5 Karten, mit 30 % Chance Spenden (~10 Minuten Ertrag
   assert.equal(kartenSumme(r.karten), 5);
   const erwartet = ertragGesamtProSekunde(z, A(z)) * 600;
   assert.ok(erwartet > 0);
-  assert.ok(Math.abs(r.spenden - erwartet) < 1e-9);
+  assert.ok(r.spenden >= erwartet - 1e-9 && r.spenden <= erwartet * (1 + REGELN.schnapszahlMaxAufschlag) + 1e-9); // ab 0.46.0: 67-Aufrundung
   assert.equal(z.lauf.spenden, r.spenden);
   const ohne = truheKaufen(z, holz, () => 0.99);
   assert.equal(ohne.spenden, 0, 'Pech: keine Spenden');

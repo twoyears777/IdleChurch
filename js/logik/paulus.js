@@ -9,6 +9,7 @@ import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { baukostenRabatt } from './formeln.js';
 import { epischeKarte, kartenGeben } from './karten.js';
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 // Der Charakter mit der Missionsreise (Paulus)
 export const PAULUS = BESONDERE.find((c) => c.paulusMission) || null;
@@ -64,7 +65,6 @@ export function paulusAbholen(zustand, jetzt, zufall = Math.random) {
     const id = epischeKarte(zustand, zufall);
     if (id) return { segen: 0, karten: kartenGeben(zustand, [{ art: 'charakter', id }]) };
   }
-  const segen = m.segenMin + Math.min(m.segenMax - m.segenMin, Math.floor(zufall() * (m.segenMax - m.segenMin + 1)));
-  zustand.dauerhaft.segen += segen;
+  const segen = segenGutschreiben(zustand, m.segenMin + Math.min(m.segenMax - m.segenMin, Math.floor(zufall() * (m.segenMax - m.segenMin + 1))));
   return { segen, karten: [] };
 }

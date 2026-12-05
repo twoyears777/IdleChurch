@@ -18,6 +18,7 @@ import { kartenStand, kartenGeben } from './karten.js';
 import { imTopf } from './events.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 const istObjekt = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
 const ganz = (x) => { const n = Math.floor(Number(x)); return Number.isFinite(n) && n > 0 ? n : 0; };
@@ -225,11 +226,11 @@ export function tradeAnnehmen(zustand, jetzt, zufall = Math.random, t = TRADES) 
   let karten = [];
   let segen = 0;
   if (a.bekommen.karte) karten = kartenGeben(zustand, Array.from({ length: a.bekommen.karte.anzahl }, () => ({ art: a.bekommen.karte.art, id: a.bekommen.karte.id })));
-  if (a.bekommen.segen) { segen = a.bekommen.segen; d.segen += segen; }
-  if (s.spenden > 0) spendenGutschreiben(zustand, s.spenden);
+  if (a.bekommen.segen) segen = segenGutschreiben(zustand, a.bekommen.segen);
+  const spenden = s.spenden > 0 ? spendenGutschreiben(zustand, s.spenden) : s.spenden;
   tradeZustand(d).angebot = null;
   tradePlanen(zustand, jetzt, zufall, t);
-  return { art: a.art, von: a.von, karten, segen, spenden: s.spenden, abgegeben: a.geben };
+  return { art: a.art, von: a.von, karten, segen, spenden, abgegeben: a.geben };
 }
 
 export function tradeAblehnen(zustand, jetzt, zufall = Math.random, t = TRADES) {

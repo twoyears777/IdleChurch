@@ -11,6 +11,7 @@ import { TRUHEN } from '../inhalte/truhen.js';
 import { kartenGeben, truhenKarten } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 
@@ -128,11 +129,10 @@ function belohnungGeben(zustand, pass, s, i, jetzt, zufall) {
   s.abgeholt.push(i);
   const r = { art: b.art, karten: [], segen: 0, spenden: 0, truhe: null, tempo: null };
   if (b.art === 'segen') {
-    zustand.dauerhaft.segen += b.menge;
-    r.segen = b.menge;
+    r.segen = segenGutschreiben(zustand, b.menge);
   } else if (b.art === 'spenden') {
     r.spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * b.minuten * 60;
-    spendenGutschreiben(zustand, r.spenden);
+    r.spenden = spendenGutschreiben(zustand, r.spenden);
   } else if (b.art === 'tempo') {
     // startet sofort (Wunsch Lukas). Läuft noch einer, gilt der stärkere Faktor und die Zeit wird angehängt (Annahme Claude).
     const t = zustand.dauerhaft.passTempo;
@@ -147,7 +147,7 @@ function belohnungGeben(zustand, pass, s, i, jetzt, zufall) {
       r.karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0));
       if (zufall() < truhe.spendenChance) {
         r.spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
-        spendenGutschreiben(zustand, r.spenden);
+        r.spenden = spendenGutschreiben(zustand, r.spenden);
       }
     }
   } else if (b.art === 'karte') {

@@ -11,6 +11,7 @@ import { karteDerStufe, nochZiehbareKarten } from './karten.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { REGELN } from '../inhalte/regeln.js';
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 // Truhen im Shop: die festen und, solange ein Event läuft, dessen Truhe (ab 0.24.0, Weihnachts-Truhe)
 export function shopTruhen(jetzt = Date.now()) {
@@ -55,8 +56,7 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
   // ab 0.9.0-7: mit kleiner Chance auch seltene Karten (korb.selteneChance)
   const karten = kartenGeben(zustand, truhenKarten(zustand, korb.karten, korb.selteneChance || 0, zufall));
   const spanne = korb.segenMax - korb.segenMin + 1;
-  const segen = korb.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));
-  zustand.dauerhaft.segen += segen;
+  const segen = segenGutschreiben(zustand, korb.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne)));
   return { karten, segen };
 }
 
@@ -80,7 +80,7 @@ export function truheKaufen(zustand, gekauft, zufall = Math.random, aufwertWurf 
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
-    spendenGutschreiben(zustand, spenden);
+    spenden = spendenGutschreiben(zustand, spenden);
   }
   return { karten, spenden, aufgewertet: besser ? besser.id : null };
 }

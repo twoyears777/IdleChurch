@@ -17,6 +17,7 @@ import { aktiveMinistries } from './plaetze.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
 import { nichtNegativ } from './werte.js';
 import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
 // Stand-Version: wird sie erhöht, startet jeder ältere Event-Stand neu (Lauf, Sterne, Quests, Schlitten).
@@ -237,9 +238,9 @@ export function kalenderBereit(stand, event, jetzt = Date.now()) {
 export function eventGeschenkeUebernehmen(haupt, stand) {
   const f = stand?.event?.fuersSpiel;
   if (!f || (!(f.segen > 0) && !f.karten?.length)) return null;
-  haupt.dauerhaft.segen += f.segen;
+  const segen = segenGutschreiben(haupt, f.segen);
   const karten = kartenGeben(haupt, f.karten.map((id) => ({ art: 'charakter', id })));
-  const r = { segen: f.segen, karten };
+  const r = { segen, karten };
   stand.event.fuersSpiel = { segen: 0, karten: [] };
   return r;
 }
@@ -274,14 +275,14 @@ export function belohnungGeben(haupt, event, staffel, zufall = Math.random, plat
   if (!staffel || belohnungAbgeholt(haupt, event)) return null;
   haupt.dauerhaft.eventBelohnungen = { ...(haupt.dauerhaft.eventBelohnungen || {}), [event.id]: true };
   if (platz >= 1 && platz <= ERFOLGE.eventTopPlatz) erfolgZaehlen(haupt, 'eventTop10');
-  haupt.dauerhaft.segen += staffel.segen || 0;
+  const segen = segenGutschreiben(haupt, staffel.segen || 0); // ab 0.46.0: 67-Aufrundung
   const liste = [];
   for (let i = 0; i < (staffel.ultra || 0); i++) {
     const k = selteneKarte(haupt, zufall, 'ultraSelten');
     if (k) liste.push(k);
   }
   for (const id of event.charaktere) for (let i = 0; i < (staffel.je || 0); i++) liste.push({ art: 'charakter', id });
-  return { segen: staffel.segen || 0, karten: kartenGeben(haupt, liste) };
+  return { segen, karten: kartenGeben(haupt, liste) };
 }
 
 // Roher Event-Stand aus dem Speicher (nur für die Übergabe ans normale Spiel; null, wenn keiner da ist)

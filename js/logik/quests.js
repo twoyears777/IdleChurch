@@ -13,6 +13,7 @@ import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
 import { erfolgZaehlen } from './erfolge.js';
 import { questAnzahl as questAnzahlWirkung, questKartenPlus } from './pruefungen.js'; // ab 0.35.0
+import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 const ARTEN = new Set(QUESTS.map((q) => q.art));
 
@@ -127,10 +128,8 @@ export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUES
   // ab 0.35.0: Gabe der Kinderkirche = mehr Karten je Quest-Truhe
   const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten + questKartenPlus(zustand, zufall), truhe.selteneChance, zufall, truhe.sehrSelteneChance));
   const spanne = truhe.segenMax - truhe.segenMin + 1;
-  const segen = truhe.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne));
-  zustand.dauerhaft.segen += segen;
-  const spenden = ertragProSek(zustand) * truhe.spendenMinuten * 60;
-  spendenGutschreiben(zustand, spenden);
+  const segen = segenGutschreiben(zustand, truhe.segenMin + Math.min(spanne - 1, Math.floor(zufall() * spanne)));
+  const spenden = spendenGutschreiben(zustand, ertragProSek(zustand) * truhe.spendenMinuten * 60);
   const liste = zustand.lauf.quests;
   // ab 0.19.4 (Lukas): eine geöffnete Quest-Truhe zählt für „Öffne Truhen“ (bei den anderen laufenden Quests)
   liste.forEach((q, j) => { if (j !== i && q.art === 'truhen') q.stand = Math.min(q.ziel, q.stand + 1); });
