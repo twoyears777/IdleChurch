@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.41.0 (live 05.12.2026 09:56, Chat-Wunsch Lukas, allein veröffentlicht)
+- ✅ **Truhen-Show** (Lukas, 05.12.2026: „mehr Gambling-Animationen, richtig geil, Dopaminkicks beim Truhen öffnen“): nur Shop-Truhen; Truhe 3× antippen (Licht in Farbe der besten Karte), platzt auf, jede Karte einzeln antippen (seltene zittern vorher, ab Ultra Vollbild-Moment), „Überspringen“ jederzeit. Live mit 0.41.0 (`main` ea9c4b7).
+- ✅ **Truhen-Aufwertung** (Lukas, 05.12.2026: „jede Truhe kann sich mit einer kleinen Wahrscheinlichkeit zur nächst besseren verbessern“): 5 % (Vorschlag Claude, `BALANCING-PRUEFEN.md` offen), Holz → Eisen → Bronze → Silber, Preis bleibt. In der Show sichtbar („Aufwertung!“).
+
 ## Aus 0.40.0-2, 0.40.1 und 0.40.2 (Hotfixes, live 04.12.2026 12:26, 13:43 und 13:50, Chat-Wünsche Lukas)
 - **0.40.2** (`main` 13aaccf, `0.40.2-1`): im aufgeklappten Bonus zeigen die Charaktere, was sie bringen (normale: Ministry + Spenden/Tempo; besondere: Zeilen wie auf der Karte über `charakterZeilen` in `kartendetail.js`).
 - **0.40.0-2** (`main` 7560363): keine eigene Update-Meldung für 0.40.0, wieder die von 0.38.0.
