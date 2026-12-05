@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.43.0 (live 05.12.2026 12:37, Chat-Wunsch Lukas)
+1. Ministry-Karte: in der Mitte nur noch die Gabe (Symbol, Name, Wirkung, „Wirkt gerade“); Tabelle mit Spenden/Tempo/pro Sekunde und das Gabe-Kästchen darunter entfallen. Gabe-Namen neu (`TEXTE.pruefungen.gabeNamen`, Vorschlag Claude, Lukas ändert im Karten-Doc).
+2. „Ministry-Level ohne Wirkung“ (Sheet Nr. 2): Ursache war die Rundung der Anzeige (2 Stellen, z. B. ×1,127 → „×1,13“); Gaben jetzt in Prozent mit einer Nachkommastelle (`prozentPlus`/`prozentBetrag` in `texte/hilfen.js`), jedes Level sichtbar. Werte unverändert (Variante b, Wahl Lukas). Ganzzahl-Gaben hatten schon die Chance auf eins mehr (seit 0.35.1).
+3. Kein Neuigkeiten-Fenster (Regel 13); Lukas' Hinweis auf den Ertrag per Tipp auf die Spenden steht in den Neuigkeiten der Einstellungen (0.43.0).
+
 ## Aus 0.42.0 (live 05.12.2026 12:17, Spieler-Feedback über Lukas im Chat)
 1. Amsel/Vögel flogen über dem Trade-Fenster → offenes Trade-Fenster liegt über Vögeln und Figuren.
 2. Weißes Feld beim Start (Video Lukas: großer heller Kasten mit „Spielstand geladen“, nur iPhone; im Browser nicht nachstellbar) → Hinweis fest begrenzt (keine Safari-Knopf-Optik, max. Höhe) und erst 0,8 s nach dem Start. Auf dem iPhone nachprüfen.
