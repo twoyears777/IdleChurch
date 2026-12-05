@@ -2,6 +2,17 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.42.0 (live 05.12.2026 12:17, Spieler-Feedback über Lukas im Chat)
+1. Amsel/Vögel flogen über dem Trade-Fenster → offenes Trade-Fenster liegt über Vögeln und Figuren.
+2. Weißes Feld beim Start (Video Lukas: großer heller Kasten mit „Spielstand geladen“, nur iPhone; im Browser nicht nachstellbar) → Hinweis fest begrenzt (keine Safari-Knopf-Optik, max. Höhe) und erst 0,8 s nach dem Start. Auf dem iPhone nachprüfen.
+3. Zwei Passanten liefen übereinander → jeder startet erst, wenn der Weg vor ihm frei ist (auch nach dem Stau am Karren).
+4. Trade-Blase verdeckte den MAX-Knopf, nur die Blase war antippbar → Blase sucht freien Platz (über/neben/unter der Figur), Opa/Kind selbst antippbar.
+5. Hinweis im Kartendetail („Eva … antippen“) dunkel auf Holz → hell mit Kontur wie der Rest.
+6. Meldungen an einzelne Spieler mit Bild (Spalte `bild`, SQL 0.42.0). Beim Release: Meldung „67“ mit `assets/meldungen/kartoffelsalat.webp` an till67 und twoyears.
+7. Karte über den Rand ziehen zeigte andere Fläche (Event: grüne Wiese) → kein Federn, Fläche dahinter in Weltfarbe (Event: Schnee).
+8. Fenster oben nach unten ziehen zeigte leeres Holz → Fenster rutscht mit, dahinter die Karte; weit/schnell gezogen schließt es.
+- Neuigkeiten-Meldung 0.42.0 (Wunsch Lukas, Stichpunkte Vorschlag Claude) mit den behobenen Fehlern.
+
 ## Aus 0.41.0 (live 05.12.2026 09:56, Chat-Wunsch Lukas, allein veröffentlicht)
 - ✅ **Truhen-Show** (Lukas, 05.12.2026: „mehr Gambling-Animationen, richtig geil, Dopaminkicks beim Truhen öffnen“): nur Shop-Truhen; Truhe 3× antippen (Licht in Farbe der besten Karte), platzt auf, jede Karte einzeln antippen (seltene zittern vorher, ab Ultra Vollbild-Moment), „Überspringen“ jederzeit. Live mit 0.41.0 (`main` ea9c4b7).
 - ✅ **Truhen-Aufwertung** (Lukas, 05.12.2026: „jede Truhe kann sich mit einer kleinen Wahrscheinlichkeit zur nächst besseren verbessern“): 5 % (Vorschlag Claude, `BALANCING-PRUEFEN.md` offen), Holz → Eisen → Bronze → Silber, Preis bleibt. In der Show sichtbar („Aufwertung!“).
