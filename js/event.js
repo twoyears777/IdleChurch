@@ -6,7 +6,7 @@ import { TEXTE } from './inhalte/texte.js';
 import { REGELN } from './inhalte/regeln.js';
 import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { ANIMATION } from '../design/aussehen.js';
-import { aktuellesEvent, ranglisteOffen } from './logik/events.js';
+import { aktuellesEvent, ranglisteOffen, inTestphase } from './logik/events.js';
 import {
   eventMinistries, eventLaden, eventSpeichern, eventLoeschen, sterneGezaehlt, schlittenDa, schlittenEinsammeln,
   eventQuestsSichern, eventQuestTruheOeffnen, tuerOeffnen, SPEICHER_PRAEFIX,
@@ -139,7 +139,7 @@ const aktionen = {
   infoOeffnen() { infoOeffnen(ebene, aktionen); fensterZeichnen(); },
   ranglisteOeffnen() {
     melden(true);
-    const daten = { status: 'laedt', liste: [], hatName: !!token(), vorbei: !ranglisteOffen(event) };
+    const daten = { status: 'laedt', liste: [], hatName: !!token(), vorbei: !ranglisteOffen(event) && !inTestphase(event) }; // ab 0.47.0: Testphase ist nicht „vorbei“
     eventRanglisteOeffnen(ebene, aktionen, daten);
     fensterZeichnen();
     eventRanglisteLesen(token(), event.id, REGELN.ranglisteAnzahl)

@@ -8,12 +8,31 @@ export function zeitMs(text) {
   return Number.isFinite(ms) ? ms : 0;
 }
 
-// Läuft das Event gerade? (Start ≤ jetzt < Ende)
-export function eventLaeuft(event, jetzt = Date.now()) {
-  return !!event && jetzt >= zeitMs(event.start) && jetzt < zeitMs(event.ende);
+// ab 0.47.0 (Wunsch Lukas): Tester-Konten (Server-Tabelle idlechurch_tester) sehen den Event-Lauf schon ab event.testStart
+// (Testphase). Nur der Event-Lauf startet früher: Event-Truhe im Shop, Event-Charaktere in Truhen, Rangliste und Geschenke
+// fürs Hauptspiel gelten erst ab dem echten Start (nichts Dauerhaftes vorab). Gesetzt von js/start.js (gemerkte Server-Antwort).
+let tester = false;
+export function testerSetzen(an) { tester = an === true; }
+export function istTester() { return tester; }
+
+// Start für diesen Spieler: Tester ab testStart (falls früher als start), alle anderen ab start
+export function eventStartMs(event, alsTester = tester) {
+  const start = zeitMs(event.start);
+  const test = alsTester && event.testStart ? zeitMs(event.testStart) : 0;
+  return test > 0 ? Math.min(start, test) : start;
 }
 
-// Das laufende Event oder null (höchstens eins gleichzeitig: das erste passende)
+// Läuft das Event gerade? (Start ≤ jetzt < Ende). alsTester = false: echter Start für alle (Truhen, Shop, Rangliste)
+export function eventLaeuft(event, jetzt = Date.now(), alsTester = tester) {
+  return !!event && jetzt >= eventStartMs(event, alsTester) && jetzt < zeitMs(event.ende);
+}
+
+// Testphase: Event läuft nur für Tester (vor dem echten Start)
+export function inTestphase(event, jetzt = Date.now(), alsTester = tester) {
+  return eventLaeuft(event, jetzt, alsTester) && !eventLaeuft(event, jetzt, false);
+}
+
+// Das laufende Event oder null (höchstens eins gleichzeitig: das erste passende); für Tester auch in der Testphase
 export function aktuellesEvent(jetzt = Date.now(), events = EVENTS) {
   return events.find((e) => eventLaeuft(e, jetzt)) || null;
 }
@@ -21,7 +40,7 @@ export function aktuellesEvent(jetzt = Date.now(), events = EVENTS) {
 // Event-Charaktere (event: '<id>') kommen nur, solange ihr Event läuft, aus Truhen/Korb/Prestige/Daniel (Wunsch Lukas).
 // Gefundene behalten sie in der Sammlung. Charaktere ohne event: immer.
 export function imTopf(c, jetzt = Date.now()) {
-  return !c?.event || eventLaeuft(eventFuer(c.event), jetzt);
+  return !c?.event || eventLaeuft(eventFuer(c.event), jetzt, false); // ab 0.47.0: nicht in der Testphase
 }
 
 // Event eines Charakters (für das Abzeichen „Weihnachten 2026“), sonst null
@@ -31,12 +50,12 @@ export function eventVonCharakter(c) {
 
 // Event-Truhe im Shop (nur während des Events) oder null
 export function eventTruhe(jetzt = Date.now()) {
-  return aktuellesEvent(jetzt)?.truhe || null;
+  return EVENTS.find((e) => eventLaeuft(e, jetzt, false))?.truhe || null; // ab 0.47.0: nicht in der Testphase
 }
 
 // Rangliste: Sterne zählen bis ranglisteEnde; danach abholbar bis belohnungBis (ab 0.35.2, Lukas: bis 31.12.; ohne Angabe bis ende)
 export function ranglisteOffen(event, jetzt = Date.now()) {
-  return eventLaeuft(event, jetzt) && jetzt < zeitMs(event.ranglisteEnde);
+  return eventLaeuft(event, jetzt, false) && jetzt < zeitMs(event.ranglisteEnde); // ab 0.47.0: nicht in der Testphase
 }
 export function belohnungZeit(event, jetzt = Date.now()) {
   return !!event && jetzt >= zeitMs(event.ranglisteEnde) && jetzt < zeitMs(event.belohnungBis || event.ende);

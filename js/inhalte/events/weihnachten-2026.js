@@ -7,6 +7,7 @@ export default {
   bilder: 'weihnachten',             // Ordner assets/events/weihnachten/ (Event-Schalter in design/assets.js)
   // Zeitraum (Europe/Berlin, als feste Uhrzeit mit Zeitzone): ab Release sichtbar, Ende = Knopf und Lauf verschwinden.
   start: '2026-12-01T00:00:00+01:00',
+  // testStart: '…' (ab 0.47.0, optional): Tester-Konten (Server-Tabelle idlechurch_tester) sehen den Event-Lauf schon ab hier.
   ende: '2026-12-25T18:00:00+01:00',
   ranglisteEnde: '2026-12-24T18:00:00+01:00', // Auswertung (Lukas: 18:00, danach zählt nichts mehr)
   belohnungBis: '2027-01-01T00:00:00+01:00',  // ab 0.35.2 (Lukas): Rangliste-Belohnung bis einschließlich 31.12. abholbar

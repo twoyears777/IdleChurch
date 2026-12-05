@@ -52,7 +52,8 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
-import { aktuellesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar } from './logik/events.js';
+import { aktuellesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
+import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
@@ -459,6 +460,15 @@ function persoenlicheMeldungPruefen() {
   }).catch(() => { persoenlicheMeldungOffen = false; });
 }
 
+// ab 0.47.0 (Wunsch Lukas): Ist dieses Konto Tester? (Event schon ab testStart.) Antwort merken für den nächsten Start.
+function testerPruefen() {
+  if (!wolke.angemeldet()) { testerMerken(false); testerSetzen(false); return; }
+  testerFragen(wolke.token()).then((an) => {
+    if (an === null) return; // keine verwertbare Antwort: alles lassen
+    testerMerken(an); testerSetzen(an);
+  }).catch(() => null);
+}
+
 let eventBelohnungDaten = null;
 function eventBelohnungPruefen_() {
   const e = EVENTS.find((x) => belohnungZeit(x));
@@ -515,6 +525,7 @@ wolke.start(lokalZeitStart); // ab 0.21.0: neuerer Stand im Konto (anderes Gerä
 nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
 setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
+setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
 neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
 if (wolkeMeldungHolen()) setTimeout(() => hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update'), ANIMATION.kontoHinweisNachStartMs);
@@ -617,6 +628,7 @@ document.addEventListener('visibilitychange', () => {
     letzte = performance.now();
     setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0
     setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
+    setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
   }
 });
 window.addEventListener('pagehide', sichern);

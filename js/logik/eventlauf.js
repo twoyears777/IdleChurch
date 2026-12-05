@@ -18,6 +18,7 @@ import { PLAETZE } from '../inhalte/plaetze.js';
 import { nichtNegativ } from './werte.js';
 import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
+import { inTestphase } from './events.js'; // ab 0.47.0: Test-Stand der Tester
 
 export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
 // Stand-Version: wird sie erhöht, startet jeder ältere Event-Stand neu (Lauf, Sterne, Quests, Schlitten).
@@ -50,7 +51,7 @@ export function neuerEventStand(event, ministries, jetzt = Date.now()) {
   return {
     lauf, dauerhaft, zuletzt: jetzt,
     event: { id: event.id, version: VERSION, gesammelt: 0, schlittenZuletzt: 0, schlittenOrt: 0.5, kalender: [], questNr: 0,
-      fuersSpiel: { segen: 0, karten: [] }, gemeldet: 0 },
+      fuersSpiel: { segen: 0, karten: [] }, gemeldet: 0, test: inTestphase(event, jetzt) }, // ab 0.47.0: test = Stand aus der Testphase
   };
 }
 
@@ -59,6 +60,9 @@ const zahl = nichtNegativ;
 // Kaputte oder fehlende Werte reparieren (alter/fremder Stand → neuer Stand)
 export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) {
   if (!stand || typeof stand !== 'object' || stand.event?.id !== event.id || !stand.lauf || !stand.dauerhaft) return neuerEventStand(event, ministries, jetzt);
+  // ab 0.47.0 (Wunsch Lukas): Test-Stand aus der Testphase wird beim echten Start verworfen (alle fangen bei null an,
+  // auch Geschenke fürs Spiel verfallen)
+  if (stand.event.test === true && !inTestphase(event, jetzt)) return neuerEventStand(event, ministries, jetzt);
   const neu = neuerEventStand(event, ministries, jetzt);
   if (!(stand.event.version >= VERSION)) {
     // Reset (ab 0.24.1): neuer Lauf, alle Türchen wieder zu (Lukas: Belohnungen neu abholbar); offene Geschenke fürs Spiel bleiben
@@ -86,6 +90,7 @@ export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) 
   e.kalender = Array.isArray(e.kalender) ? [...new Set(e.kalender.filter((n) => Number.isInteger(n) && n >= 1 && n <= event.kalender.tuerchen.length))] : [];
   e.questNr = Math.floor(zahl(e.questNr));
   e.gemeldet = zahl(e.gemeldet);
+  e.test = e.test === true;
   const f = e.fuersSpiel || {};
   e.fuersSpiel = { segen: zahl(f.segen), karten: Array.isArray(f.karten) ? f.karten.filter((id) => event.charaktere.includes(id)) : [] };
   stand.zuletzt = zahl(stand.zuletzt) || jetzt;
@@ -237,6 +242,7 @@ export function kalenderBereit(stand, event, jetzt = Date.now()) {
 // Danach muss erst der Event-Stand (geleert), dann der normale Stand gespeichert werden.
 export function eventGeschenkeUebernehmen(haupt, stand) {
   const f = stand?.event?.fuersSpiel;
+  if (stand?.event?.test === true) return null; // ab 0.47.0: aus der Testphase kommt nichts ins Hauptspiel
   if (!f || (!(f.segen > 0) && !f.karten?.length)) return null;
   const segen = segenGutschreiben(haupt, f.segen);
   const karten = kartenGeben(haupt, f.karten.map((id) => ({ art: 'charakter', id })));

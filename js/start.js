@@ -9,9 +9,11 @@ import { notfallUpdate } from './system/update.js'; // als Erstes: merkt sich di
 const MODUS = 'idlechurch_modus';
 
 async function starten() {
-  const { aktuellesEvent } = await import('./logik/events.js');
+  const { aktuellesEvent, testerSetzen } = await import('./logik/events.js');
   let event = null;
   try {
+    // ab 0.47.0: Tester-Konto (gemerkte Server-Antwort, js/system/tester.js) sieht Events schon ab testStart
+    testerSetzen(localStorage.getItem('idlechurch_tester') === '1');
     const modus = localStorage.getItem(MODUS);
     const laeuft = aktuellesEvent();
     if (modus && laeuft && modus === laeuft.id) event = laeuft;
