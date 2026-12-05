@@ -99,29 +99,44 @@ function charsFuer(zustand) {
   return auswahlChars;
 }
 
-// ab 0.38.0: Abschnitt „Deine Charaktere“ – Kacheln wie im Album, gewählte mit Haken
+// ab 0.45.0 (Wunsch Lukas): Wirkung eines Charakters (Werte wie auf seiner Karte) – gleich im Prestige-Fenster und auf „Neuer Durchlauf“
+function charakterWirkung(zustand, c) {
+  if (c.ministry) {
+    const j = mitarbeiterBoni(zustand.dauerhaft.mitarbeiter[c.id]?.level || REGELN.mitarbeiterStartLevel);
+    const ministry = MINISTRIES.find((m) => m.id === c.ministry)?.name || c.ministry;
+    return `<span class="bm-wert">${esc(TEXTE.prestige.charWirkung(ministry, j.ertrag, j.geschwindigkeit))}</span>`;
+  }
+  return charakterZeilen(c, zustand).map(([n, w]) => `<span class="bm-wert">${esc(n)}: <b>${w}</b></span>`).join('');
+}
+
+// ab 0.38.0: Abschnitt „Deine Charaktere“; ab 0.45.0 (Wunsch Lukas, Variante B) als Liste wie die Ministries:
+// Bild links, rechts Name, Fähigkeit und Wirkung; gewählte mit Haken
 function charaktereHtml(zustand) {
   const T = TEXTE.pruefungen;
   const besitz = besitzCharaktere(zustand);
   if (!besitz.length) return '';
   const chars = charsFuer(zustand);
+  const plan = auswahlPlan || zustand.lauf.plaetze || [];
   const soll = Math.min(auswahlAnzahl(), besitz.length);
-  const kachel = (id) => {
+  const zeile = (id) => {
     const c = charakterFuer(id);
     const dabei = chars.includes(id);
     const voll = !dabei && chars.length >= soll;
     const stufe = c.seltenheit || 'gewoehnlich';
     const level = zustand.dauerhaft.mitarbeiter[id]?.level || 1;
-    return `<button class="album-kachel auswahl-charakter selten-${esc(stufe)}${dabei ? ' gewaehlt' : ''}${voll ? ' voll' : ''}" style="--farbe:${mitarbeiterAussehen(id).farbe}"
-        data-auswahl-charakter="${esc(id)}" role="checkbox" aria-checked="${dabei}" aria-label="${esc(`${c.name}, ${TEXTE.sammlung.level(level)}`)}">
-      <span class="ak-bild">${kartenBildCharakter(id, c.ministry, stufe)}</span>
-      <span class="ak-level" aria-hidden="true">${level}</span>${dabei ? `<span class="ac-haken" aria-hidden="true">${SYMBOLE.fertig}</span>` : ''}
-      <span class="ak-name">${esc(c.name)}</span></button>`;
+    const fehlt = c.ministry && !plan.includes(c.ministry) ? MINISTRIES.find((m) => m.id === c.ministry)?.name : '';
+    return `<button class="zeile auswahl-zeile auswahl-charakter${dabei ? ' gewaehlt' : ''}${voll ? ' voll' : ''}${fehlt ? ' ruht' : ''}"
+        data-auswahl-charakter="${esc(id)}" role="checkbox" aria-checked="${dabei}">
+      <span class="ac-bild pr-figur selten-${esc(stufe)}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, stufe)}</span>
+      <div class="z-text"><b>${esc(c.name)} <small>${esc(TEXTE.sammlung.level(level))}</small></b>
+        ${TEXTE.faehigkeiten?.[id] ? `<span>${esc(TEXTE.faehigkeiten[id])}</span>` : ''}${charakterWirkung(zustand, c)}
+        ${fehlt ? `<span class="ac-ruht">${esc(T.charakterRuht(fehlt))}</span>` : ''}</div>
+      <span class="ac-haken${dabei ? '' : ' leer'}" aria-hidden="true">${dabei ? SYMBOLE.fertig : ''}</span></button>`;
   };
   return `<div class="auswahl-kopf"><h3 class="abschnitt">${esc(T.charaktereTitel(chars.length, soll))}</h3>
       <button class="auswahl-empfohlen" data-charaktere-empfohlen>${esc(T.empfohlen)}</button></div>
     <p class="auswahl-hinweis">${esc(T.charaktereErklaerung(soll))}</p>
-    <div class="album-raster auswahl-charaktere">${besitz.map(kachel).join('')}</div>`;
+    <div class="auswahl-liste auswahl-charaktere">${besitz.map(zeile).join('')}</div>`;
 }
 
 // Eine Prüfung als Zeile; knoepfe = Josua-Knöpfe (neu würfeln/streichen) oder ''
@@ -263,14 +278,7 @@ function bonusMalusHtml(zustand) {
         const ruht = c.ministry && !plan.includes(c.ministry);
         const bild = `<span class="pr-figur bm-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich')}</span>`;
         // ab 0.40.2 (Wunsch Lukas): wie bei den Gaben steht da, was der Charakter bringt (Werte wie auf seiner Karte)
-        let wirkung;
-        if (c.ministry) {
-          const j = mitarbeiterBoni(zustand.dauerhaft.mitarbeiter[id]?.level || REGELN.mitarbeiterStartLevel);
-          wirkung = `<span class="bm-wert">${esc(T.charWirkung(name(c.ministry), j.ertrag, j.geschwindigkeit))}</span>`;
-        } else {
-          wirkung = charakterZeilen(c, zustand).map(([n, w]) => `<span class="bm-wert">${esc(n)}: <b>${w}</b></span>`).join('');
-        }
-        return eintrag(bild, c.name, TEXTE.faehigkeiten?.[id] || '', wirkung, ruht ? ' aus' : '');
+        return eintrag(bild, c.name, TEXTE.faehigkeiten?.[id] || '', charakterWirkung(zustand, c), ruht ? ' aus' : '');
       }).join(''));
   };
   // Malus insgesamt

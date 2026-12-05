@@ -7,6 +7,10 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
+## Gebaut für 0.45.0 (Zweig `v0.45.0`, `0.45.0-1`)
+- ✅ **Charaktere auf „Neuer Durchlauf“ mit Wirkung** (Wunsch Lukas 05.12.2026, Variante B): Liste wie die Ministries – Bild, Name, Level, Fähigkeit und was der Charakter bringt (gleiche Werte wie im aufgeklappten Bonus des Prestige-Fensters, gemeinsame Funktion `charakterWirkung` in `js/ansicht/karten/prestige.js`); Haken rechts; ist sein Ministry nicht dabei, grau mit Hinweis `TEXTE.pruefungen.charakterRuht` (Wortlaut Vorschlag Claude, Lukas prüft). Keine Zahlen geändert.
+- ✅ **Geräte-Check prüft „Neuer Durchlauf“ wirklich** (Fund Claude): Test-Spielstand konnte kein Prestige, die Seite öffnete nie; jetzt mit Prestige-Stufe, sonst Abbruch mit Fehler.
+
 ## Wünsche für 0.45.0 (aus 0.44.0 verschoben)
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
 - **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.

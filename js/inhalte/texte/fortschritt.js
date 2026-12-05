@@ -173,6 +173,7 @@ export const TEXTE_FORTSCHRITT = {
     // ab 0.38.0 Charakter-Auswahl (Wunsch Lukas, Texte Vorschlag Claude)
     charaktereTitel: (n, soll) => `Deine Charaktere ${n}/${soll}`,
     charaktereErklaerung: (soll) => `Wähle ${soll} Charaktere für diesen Durchlauf. Die anderen spielen nicht mit.`,
+    charakterRuht: (ministry) => `${ministry} ist nicht dabei – wirkt in diesem Durchlauf nicht`, // ab 0.45.0, Vorschlag Claude
     nochCharaktere: (n) => (n === 1 ? 'Noch 1 Charakter wählen' : `Noch ${n} Charaktere wählen`),
     gewaehlt: (name) => `${name} ausgewählt – jetzt ein zweites antippen`,
     // Josua (ab 0.35.0, Vorschlag Claude)

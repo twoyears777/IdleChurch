@@ -148,13 +148,21 @@
 .auswahl-gleicht { margin-top: 2px; color: var(--gabe-text) !important; }
 .auswahl-los { position: sticky; bottom: 0; z-index: 2; }
 .auswahl-los:disabled { background: var(--aus); color: var(--aus-text); }
-/* ab 0.38.0: Charakter-Auswahl (Kacheln wie im Album, gewählte mit Haken und Leuchtrand) */
+/* ab 0.38.0: Charakter-Auswahl; ab 0.45.0 als Liste wie die Ministries (Bild, Name, Fähigkeit, Wirkung, Haken rechts) */
 .auswahl-charaktere { margin-bottom: 14px; }
-.album-kachel.auswahl-charakter { opacity: .6; filter: saturate(.6); }
-.album-kachel.auswahl-charakter.gewaehlt { opacity: 1; filter: none; outline: 4px solid var(--auswahl-markiert); outline-offset: 1px; }
-.album-kachel.auswahl-charakter.voll { opacity: .45; }
+.blatt .auswahl-charakter { text-align: left; opacity: .7; }
+.blatt .auswahl-charakter .z-text { flex: 1; min-width: 0; }
+.blatt .auswahl-charakter.gewaehlt { opacity: 1; outline: 4px solid var(--auswahl-markiert); outline-offset: 1px; }
+.blatt .auswahl-charakter.voll { opacity: .5; }
+.blatt .auswahl-charakter.ruht { background: var(--balken-hg); }
+.ac-bild { flex: none; width: 52px; height: 52px; }
+.auswahl-charakter .bm-wert { font-size: 12.5px; }
+.auswahl-zeile .z-text .bm-wert * { display: inline; font-size: inherit; line-height: inherit; }
+.auswahl-zeile .z-text .ac-ruht { margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--leise); }
 .ac-haken { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
   background: var(--auswahl-markiert); border: 2px solid var(--menue-kontur); border-radius: 50%; }
+.auswahl-charakter .ac-haken { position: static; flex: none; width: 26px; height: 26px; }
+.auswahl-charakter .ac-haken.leer { background: var(--weiss); }
 .ac-haken img.asset, .ac-haken .zeichen { width: 14px; height: 14px; }
 .blatt .gabe-box { margin-top: 12px; }
 

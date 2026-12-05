@@ -56,7 +56,10 @@ async function auswahlSpielstand() {
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES); startMitarbeiter(z.lauf, z.dauerhaft);
   for (const id of ['senioren', 'krabbelgruppe', 'jungschar']) z.dauerhaft.karten[id].frei = true;
   z.dauerhaft.prestige = 30; z.dauerhaft.mitarbeiter.josua = { level: 5, anzahl: 0 };
-  S.prestige(z, MINISTRIES, zufall);
+  // ab 0.45.0: ohne Prestige-Stufe machte S.prestige nichts – die Seite „Neuer Durchlauf“ wurde nie geöffnet
+  const { REGELN } = await import(new URL('../js/inhalte/regeln.js', import.meta.url));
+  for (const id of z.lauf.plaetze) z.lauf.ministries[id].stufe = REGELN.prestigeAbStufe;
+  if (!S.prestige(z, MINISTRIES, zufall)) throw new Error('Spielstand „Neuer Durchlauf“: Prestige nicht möglich');
   return { idlechurch_lauf: JSON.stringify(z.lauf), idlechurch_dauerhaft: JSON.stringify(z.dauerhaft),
     idlechurch_zuletzt: String(Date.now()), idlechurch_version_gesehen: '9.9.9' };
 }
