@@ -1,6 +1,6 @@
 -- Idle Church 0.47.0 – Events vorab testen mit Tester-Konto (Wunsch Lukas). Rein additiv für ältere Versionen:
 -- neue Tabelle + neue RPC; idlechurch_event_sterne_melden nimmt zusätzlich vor dem echten Start (idlechurch_events.start)
--- keine Sterne an, damit Test-Sterne nie in die Rangliste kommen. NOCH NICHT ANGEWENDET (braucht Go Lukas).
+-- keine Sterne an, damit Test-Sterne nie in die Rangliste kommen. ANGEWENDET am 06.12.2026 (Go Lukas) per apply_migration „idlechurch_0470_tester“.
 -- Tester eintragen:
 --   insert into public.idlechurch_tester (konto_id) select id from public.idlechurch_konten where benutzername = 'name';
 -- Neues Event: in idlechurch_events auch start setzen (echter Start, nicht testStart).
