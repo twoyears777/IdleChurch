@@ -10,7 +10,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Gebaut in 0.43.0 (Zweig `v0.43.0`, Wunsch Lukas 05.12.2026)
 1. Ministry-Karte: in der Mitte nur noch die Gabe (Symbol, Name, Wirkung, „Wirkt gerade“); Tabelle mit Spenden/Tempo/pro Sekunde und das Gabe-Kästchen darunter entfallen. Gabe-Namen neu (`TEXTE.pruefungen.gabeNamen`, Vorschlag Claude, Lukas ändert im Karten-Doc).
 2. „Ministry-Level ohne Wirkung“ (Sheet Nr. 2): Ursache war die Rundung der Anzeige (2 Stellen, z. B. ×1,127 → „×1,13“); Gaben jetzt in Prozent mit einer Nachkommastelle (`prozentPlus`/`prozentBetrag` in `texte/hilfen.js`), jedes Level sichtbar. Werte unverändert (Variante b, Wahl Lukas). Ganzzahl-Gaben hatten schon die Chance auf eins mehr (seit 0.35.1).
-3. Neuigkeiten 0.43.0 mit Lukas' Hinweis auf den Ertrag per Tipp auf die Spenden.
+3. Kein Neuigkeiten-Fenster (Regel 13); Lukas' Hinweis auf den Ertrag per Tipp auf die Spenden steht in den Neuigkeiten der Einstellungen (0.43.0).
 
 ## Wünsche für 0.43.0 (aus 0.42.0 verschoben)
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
