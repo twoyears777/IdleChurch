@@ -109,12 +109,12 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: '0.42.0', // 0.43.0: kein großes Fenster (Regel 13, Lukas); Hinweis zum Ertrag steht in den Neuigkeiten der Einstellungen
+    id: '0.53.0', // ab 0.53.0 (Freigabe Lukas 06.12.2026); erster Punkt Wortlaut Lukas, Rest Vorschlag Claude
     punkte: [
-      'Fenster lassen sich nach unten wegziehen',
-      'Trades: Auch Opa und Kind antippen – die Blase verdeckt keine Knöpfe mehr',
-      'Behoben: Vögel vor Fenstern, Figuren übereinander, weißes Feld beim Start, grüne Wiese im Schnee, schwer lesbarer Kartentext',
-      'Danke für eure Meldungen – schaut gern nochmal nach!',
+      '„Ich bin das Licht der Welt!“ – Jesus ist gekommen!',
+      'Neue Seltenheit: Legendär',
+      'Goldtruhe: 100 Segen + 1 epische Karte – jede 10. Goldtruhe bringt sicher eine legendäre Karte',
+      'Jesus wirkt ein Wunder: Antippen spult die Zeit vor – alle Ministries, Uhren und Truhen laufen weiter',
     ],
   },
 
@@ -129,6 +129,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.53.0', zeit: '06.12.26, 19:14', punkte: ['Jesus ist gekommen: neue Seltenheit Legendär', 'Goldtruhe mit legendären Karten'] }, // Vorschlag Claude, Wortlaut nach Lukas
       { version: '0.52.4', zeit: '06.12.26, 17:23', punkte: ['67'] }, // Wortlaut wie 0.46.0 (Lukas: nur „67“); Abzeichen auf der Profil-Karte
       { version: '0.52.3', zeit: '06.12.26, 17:09', punkte: ['Das Spiel erkennt beim Start, wenn auf dem Gerät noch ein besserer Spielstand liegt'] }, // Vorschlag Claude
       { version: '0.52.2', zeit: '06.12.26, 17:04', punkte: ['Hilfe beim Wiederherstellen von Spielständen'] }, // Vorschlag Claude (Rettungsseite rettung/)
