@@ -262,19 +262,36 @@ export function bauen(zustand, ministry) {
   zustand.lauf.spenden -= ministry.freischaltKosten;
   l.stufe = 1;
   l.fortschritt = 0;
+  l.autoBasis = autoBasisLive(zustand, ministry); // ab 0.48.0 (Wunsch Lukas, Variante B): AUTO-Preis beim Bauen festschreiben
   zustand.dauerhaft.karten[ministry.id].frei = true;
   // ab 0.16.0 kein Mitarbeiter mehr mit dem Bauen (Lukas): den muss man als Karte ziehen
   return true;
 }
 
 // AUTO-Preis (ab 0.23.0, Wunsch Lukas): der größere von festem Platzpreis und autoSekunden × Einkommen pro Sekunde
-// aller gebauten Ministries (auch ohne AUTO). Live berechnet; Ansicht und automatisieren() nutzen dieselbe Funktion.
-export function autoPreis(zustand, ministry) {
+// aller gebauten Ministries (auch ohne AUTO). Ab 0.48.0 (Wunsch Lukas, Variante B) wird dieser Grundpreis beim Bauen
+// festgeschrieben (lauf.ministries[id].autoBasis), damit weitere Ministries AUTO nicht teurer machen. Prüfung „AUTO teurer“ und
+// Gabe des Jugendgottesdiensts (autoWirkung) wirken weiter live. Ansicht und automatisieren() nutzen dieselbe Funktion.
+function autoBasisLive(zustand, ministry) {
   const art = zustand.lauf.autoSchwierigkeit?.[(ministry.nr || 1) - 1];
   const sek = Object.prototype.hasOwnProperty.call(REGELN.autoSekunden, art) ? REGELN.autoSekunden[art] : 0;
-  const f = autoWirkung(zustand); // ab 0.35.0: Prüfung „AUTO teurer“, Gabe des Jugendgottesdiensts
-  if (!(sek > 0)) return ministry.automatisierenKosten * f;
-  return Math.max(ministry.automatisierenKosten, sek * ertragGesamtProSekunde(zustand, aktiveMinistries(zustand))) * f;
+  if (!(sek > 0)) return ministry.automatisierenKosten;
+  return Math.max(ministry.automatisierenKosten, sek * ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)));
+}
+
+export function autoPreis(zustand, ministry) {
+  const fest = zustand.lauf.ministries[ministry.id]?.autoBasis;
+  return (fest > 0 ? fest : autoBasisLive(zustand, ministry)) * autoWirkung(zustand);
+}
+
+// ab 0.48.0: Spielstände von vorher – gebaute Ministries ohne festen AUTO-Preis bekommen einmal den aktuellen
+export function autoPreiseFestschreiben(zustand) {
+  let geaendert = false;
+  for (const m of aktiveMinistries(zustand)) {
+    const l = zustand.lauf.ministries[m.id];
+    if (l && l.stufe > 0 && !l.automatisch && !(l.autoBasis > 0)) { l.autoBasis = autoBasisLive(zustand, m); geaendert = true; }
+  }
+  return geaendert;
 }
 
 export function kannAutomatisieren(zustand, ministry) {

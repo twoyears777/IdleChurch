@@ -126,6 +126,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   lauf.plaetze.forEach((id, i) => {
     const l = alt[id] || leererEintrag(i);
     lauf.ministries[id] = { stufe: zahl(l.stufe), fortschritt: zahl(l.fortschritt), automatisch: l.automatisch === true };
+    if (Number.isFinite(l.autoBasis) && l.autoBasis > 0) lauf.ministries[id].autoBasis = l.autoBasis; // ab 0.48.0
     if (i === 0 && lauf.ministries[id].stufe < 1) lauf.ministries[id].stufe = 1;
   });
   for (const m of ministries) {

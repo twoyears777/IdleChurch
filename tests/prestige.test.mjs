@@ -5,7 +5,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { ergaenzen, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';
-import { autoPreis, automatisieren, bauen, ertragGesamtProSekunde, kannAutomatisieren, karteAufsteigen, kartenStaerke, kostenFaktoren, prestige, prestigeChanceFaktor, stufenKaufen } from '../js/logik/spiel.js';
+import { autoPreis, autoPreiseFestschreiben, automatisieren, bauen, ertragGesamtProSekunde, kannAutomatisieren, karteAufsteigen, kartenStaerke, kostenFaktoren, prestige, prestigeChanceFaktor, stufenKaufen } from '../js/logik/spiel.js';
 import { kostenFaktor, preis } from '../js/logik/formeln.js';
 import { aktiveMinistries, autoSchwierigkeitZiehen, ersterLaufFaktor } from '../js/logik/plaetze.js';
 import { mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
@@ -141,12 +141,13 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     z.lauf.autoSchwierigkeit = ['leicht', 'mittel', 'knifflig', 'leicht', 'leicht', 'leicht', 'leicht'];
     const ms = aktiveMinistries(z);
     z.lauf.spenden = 1e12;
-    for (const m of ms) bauen(z, m);
-    const e = ertragGesamtProSekunde(z, ms);
-    assert.ok(e > 0);
+    const e = [];
+    for (const m of ms) { bauen(z, m); e.push(ertragGesamtProSekunde(z, ms)); }
+    assert.ok(e[2] > 0);
     assert.equal(autoPreis(z, ms[0]), ms[0].automatisierenKosten, 'leicht = fester Preis');
-    assert.equal(autoPreis(z, ms[1]), Math.max(ms[1].automatisierenKosten, REGELN.autoSekunden.mittel * e));
-    assert.equal(autoPreis(z, ms[2]), Math.max(ms[2].automatisierenKosten, REGELN.autoSekunden.knifflig * e));
+    // ab 0.48.0 (Variante B): Preis = Einkommen beim Bauen des Ministrys, spätere Ministries ändern ihn nicht
+    assert.equal(autoPreis(z, ms[1]), Math.max(ms[1].automatisierenKosten, REGELN.autoSekunden.mittel * e[1]));
+    assert.equal(autoPreis(z, ms[2]), Math.max(ms[2].automatisierenKosten, REGELN.autoSekunden.knifflig * e[2]));
     // Bezahlbarkeit und Abbuchen nutzen denselben Preis
     const p = autoPreis(z, ms[2]);
     z.lauf.spenden = p - 1;
@@ -154,6 +155,28 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     z.lauf.spenden = p;
     assert.equal(automatisieren(z, ms[2]), true);
     assert.equal(z.lauf.spenden, 0);
+  });
+
+  test('0.48.0: AUTO-Preis bleibt beim Weiterbauen und beim Stufenkauf gleich; alte Stände werden festgeschrieben', () => {
+    const z = frisch();
+    z.lauf.autoSchwierigkeit = ['leicht', 'knifflig', 'mittel', 'mittel', 'mittel', 'mittel', 'mittel'];
+    const ms = aktiveMinistries(z);
+    z.lauf.spenden = 1e15;
+    bauen(z, ms[1]);
+    stufenKaufen(z, ms[0], 30);
+    const p = autoPreis(z, ms[1]);
+    for (const m of ms.slice(2)) bauen(z, m);
+    stufenKaufen(z, ms[1], 30);
+    assert.equal(autoPreis(z, ms[1]), p, 'unverändert');
+    // alter Spielstand: kein fester Wert → einmal den aktuellen festschreiben, bleibt nach Speichern/Laden
+    delete z.lauf.ministries[ms[1].id].autoBasis;
+    const live = autoPreis(z, ms[1]);
+    assert.ok(live > p);
+    assert.equal(autoPreiseFestschreiben(z), true);
+    ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+    stufenKaufen(z, ms[2], 30);
+    assert.equal(autoPreis(z, ms[1]), live);
+    assert.equal(autoPreiseFestschreiben(z), false);
   });
 
   test('alter Lauf ohne Wert = alles leicht (fester Preis)', () => {

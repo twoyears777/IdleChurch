@@ -7,7 +7,7 @@ import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventS
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
   meldungZeigen, spendenProSekunde, prestige, kannPrestige, auswahlOffen, auswahlBestaetigen, pruefungNeuWuerfeln, pruefungStreichen, // ab 0.35.0
-  kostenNachrechnen,
+  kostenNachrechnen, autoPreiseFestschreiben,
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
@@ -62,6 +62,7 @@ import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: E
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 const zustand = laden(MINISTRIES);
 kostenNachrechnen(zustand, MINISTRIES); // ab 0.35.1: einmal nach der Änderung der Karten-Level
+autoPreiseFestschreiben(zustand); // ab 0.48.0: AUTO-Preis bereits gebauter Ministries festschreiben
 const lokalZeitStart = zustand.zuletzt; // letztes Speichern vor diesem Start (für den Abgleich mit dem Konto, ab 0.21.0)
 const aktive = () => aktiveMinistries(zustand);
 const welt = document.getElementById('welt');
