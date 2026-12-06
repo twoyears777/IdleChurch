@@ -302,4 +302,7 @@
   --gratis-stern: #ffd24a;
   --gratis-text: #ffffff;
   --luecke-max: 40px;
+  /* ab 0.52.4: geschenktes Abzeichen auf der Profil-Karte (z. B. „67“) */
+  --abzeichen-glanz: #fff7c2;
+  --abzeichen-schein: rgba(242, 193, 78, .7);
 }

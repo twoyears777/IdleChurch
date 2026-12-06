@@ -64,8 +64,12 @@ export function profilHtml(daten) {
     const karten = p.beste.length
       ? `<div class="profil-karten" data-anzahl="${p.beste.length}">${p.beste.map((k) => `<div class="profil-karte">${kleineKarteHtml(fremd, k.art, k.id)}<b class="pk-level">${esc(TEXTE.sammlung.level(k.level))}</b></div>`).join('')}</div>`
       : `<p class="rangliste-hinweis">${esc(T.keineKarten)}</p>`;
+    // ab 0.52.4 (Wunsch Lukas): geschenktes Abzeichen (z. B. „67“) als Schmuck auf der Karte, jedes Zeichen einzeln animiert
+    const abzeichen = p.abzeichen && T.abzeichen[p.abzeichen]
+      ? `<div class="profil-abzeichen" data-abzeichen="${esc(p.abzeichen)}" aria-label="${esc(T.abzeichen[p.abzeichen])}">${[...T.abzeichen[p.abzeichen]].map((z, i) => `<span style="--nr:${i}">${esc(z)}</span>`).join('')}<i aria-hidden="true">${SYMBOLE.funkeln}</i><i aria-hidden="true">${SYMBOLE.funkeln}</i></div>`
+      : '';
     inhalt = `<p class="profil-platz">${esc(daten.ich ? T.platzDu(p.platz) : T.platz(p.platz))}</p>
-      <div class="profil-werte">${wert(SYMBOLE.prestige, p.prestige, T.prestige)}${wert(SYMBOLE.ministries, p.stufen, T.stufen)}${wert(SYMBOLE.charaktere, p.charaktere, T.charaktere)}</div>
+      ${abzeichen}<div class="profil-werte">${wert(SYMBOLE.prestige, p.prestige, T.prestige)}${wert(SYMBOLE.ministries, p.stufen, T.stufen)}${wert(SYMBOLE.charaktere, p.charaktere, T.charaktere)}</div>
       <h3 class="profil-titel">${esc(T.besteKarten)}</h3>
       ${karten}`;
   }

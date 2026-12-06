@@ -29,6 +29,7 @@ export const TEXTE_KONTO = {
     stufen: 'Ministry-Stufen',
     charaktere: 'Charaktere',
     besteKarten: 'Beste Karten',
+    abzeichen: { 67: '67' }, // ab 0.52.4 (Wunsch Lukas): Dankeschön-Abzeichen, Zeichen einzeln animiert
     keineKarten: 'Noch keine Karten gesammelt.',
   },
 

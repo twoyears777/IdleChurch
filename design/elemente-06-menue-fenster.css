@@ -141,6 +141,19 @@
 .profil-wert .pw-symbol img.asset { width: 32px; height: 32px; display: block; object-fit: contain; }
 .profil-wert b { font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 22px; line-height: 1.1; }
 .profil-wert small { font-size: 12px; font-weight: 800; line-height: 1.15; text-align: center; color: var(--leise); }
+/* ab 0.52.4 (Wunsch Lukas): geschenktes Abzeichen „67“ – goldene Zahl, die hüpft, wackelt und funkelt */
+.profil-abzeichen { position: relative; display: flex; justify-content: center; gap: 2px; margin: -4px auto 12px; width: max-content; padding: 2px 18px;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 54px; line-height: 1; }
+.profil-abzeichen span { display: inline-block; color: transparent; -webkit-text-stroke: 2.5px var(--rand); paint-order: stroke fill;
+  background: linear-gradient(100deg, var(--akzent) 0%, var(--akzent) 35%, var(--abzeichen-glanz) 50%, var(--akzent) 65%, var(--akzent) 100%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 3px 0 var(--rand)) drop-shadow(0 0 10px var(--abzeichen-schein));
+  animation: abzeichen-huepfen 1.6s ease-in-out infinite, abzeichen-glanz 2.4s linear infinite; animation-delay: calc(var(--nr) * .18s), 0s; }
+.profil-abzeichen i { position: absolute; top: 2px; left: 0; font-style: normal; font-size: 18px; color: var(--akzent); animation: abzeichen-funkeln 1.4s ease-in-out infinite; }
+.profil-abzeichen i + i { left: auto; right: 0; top: auto; bottom: 4px; animation-delay: .7s; }
+@keyframes abzeichen-huepfen { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7px) rotate(5deg) scale(1.08); } }
+@keyframes abzeichen-glanz { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes abzeichen-funkeln { 0%, 100% { transform: scale(.4) rotate(0); opacity: .2; } 50% { transform: scale(1.2) rotate(40deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .profil-abzeichen span, .profil-abzeichen i { animation: none; } }
 .profil-titel { margin: 0 0 10px; text-align: center; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 18px; color: var(--menue-text); }
 .profil-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 76%; margin: 0 auto 6px; }
 .profil-karten[data-anzahl="1"] { grid-template-columns: minmax(0, 1fr); width: 24%; }

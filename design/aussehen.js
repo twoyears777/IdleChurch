@@ -280,6 +280,7 @@ export const QUEST_TRUHE_BILD = 'holz'; // Bild der Quest-Truhe (assets/truhen/h
 const zeichen = (pfad, strich = false) => `<svg class="zeichen${strich ? ' zeichen-strich' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${pfad}"/></svg>`;
 
 export const SYMBOLE = {
+  funkeln: '✦', // ab 0.52.4: Funkeln neben dem Abzeichen auf der Profil-Karte
   karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙
   segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
