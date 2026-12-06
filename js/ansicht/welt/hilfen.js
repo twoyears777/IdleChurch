@@ -12,7 +12,7 @@ import { el } from '../dom.js';
 // Klasse für den Schein besonderer Figuren nach Seltenheit (Aussehen in design/elemente.css):
 // sehr selten violett (ab 0.15.0), ultra selten glühend (ab 0.20.0, Elia)
 export function seltenKlasse(c) {
-  return c.seltenheit === 'episch' ? ' episch' : c.seltenheit === 'ultraSelten' ? ' ultra-selten' : c.seltenheit === 'sehrSelten' ? ' sehr-selten' : ''; // episch ab 0.32.0
+  return c.seltenheit === 'legendaer' ? ' episch legendaer' : c.seltenheit === 'episch' ? ' episch' : c.seltenheit === 'ultraSelten' ? ' ultra-selten' : c.seltenheit === 'sehrSelten' ? ' sehr-selten' : ''; // episch ab 0.32.0
 }
 
 export const RING = 2 * Math.PI * M.ringRadius;

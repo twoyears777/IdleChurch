@@ -54,7 +54,7 @@
    design/aussehen.js → kartenFullart), darüber der Rahmen assets/karten/charakter-episch.webp (Mitte transparent) und
    der Text auf halbdurchsichtigen Unterlagen. Ein Schimmer läuft langsam über die Karte, die Karte leuchtet türkis.
    Fehlt das Full-Art-Bild: Verlauf --episch-grund und die Figur im normalen Bildfenster. Fehlt der Rahmen: gezeichneter Rand. */
-.selten-episch .tcg-selten i { color: var(--tcg-selten-episch); }
+.selten-episch .tcg-selten i, .selten-legendaer .tcg-selten i { color: var(--tcg-selten-episch); }
 .tcg-fullart {
   position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
   border-radius: 4.5% / 2.6%; background: var(--episch-grund);
@@ -66,35 +66,35 @@
   background: var(--episch-schimmer); background-size: 300% 100%; animation: episch-schimmer 5s ease-in-out infinite;
 }
 @keyframes episch-schimmer { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
-.selten-episch.mit-rahmen::before { z-index: 1; }
-.selten-episch.mit-rahmen .tcg-innen { z-index: 2; color: var(--episch-unterlage-text); }
-.tcg-karte.selten-episch { filter: drop-shadow(0 0 12px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); animation: episch-leuchten 3.2s ease-in-out infinite; }
+.selten-episch.mit-rahmen::before, .selten-legendaer.mit-rahmen::before { z-index: 1; }
+.selten-episch.mit-rahmen .tcg-innen, .selten-legendaer.mit-rahmen .tcg-innen { z-index: 2; color: var(--episch-unterlage-text); }
+.tcg-karte.selten-episch, .tcg-karte.selten-legendaer { filter: drop-shadow(0 0 12px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); animation: episch-leuchten 3.2s ease-in-out infinite; }
 @keyframes episch-leuchten {
   0%, 100% { filter: drop-shadow(0 0 8px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
   50% { filter: drop-shadow(0 0 18px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
 }
-.sammel-karte.selten-episch { box-shadow: 0 0 12px var(--episch-schein); }
+.sammel-karte.selten-episch, .sammel-karte.selten-legendaer { box-shadow: 0 0 12px var(--episch-schein); }
 /* Bildfenster: mit Full-Art leer (die Figur ist im großen Bild), ohne Full-Art zeigt es die Figur */
-.selten-episch.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-episch .sk-bild { background: none; }
-.selten-episch:has(> .tcg-fullart img.asset) .tcg-bild, .selten-episch:has(> .tcg-fullart img.asset) .sk-bild { visibility: hidden; }
-.selten-episch .karten-bild img.asset.kb-hintergrund { display: none; }
+.selten-episch.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-episch .sk-bild, .selten-legendaer.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-legendaer .sk-bild { background: none; }
+.selten-episch:has(> .tcg-fullart img.asset) .tcg-bild, .selten-episch:has(> .tcg-fullart img.asset) .sk-bild, .selten-legendaer:has(> .tcg-fullart img.asset) .tcg-bild, .selten-legendaer:has(> .tcg-fullart img.asset) .sk-bild { visibility: hidden; }
+.selten-episch .karten-bild img.asset.kb-hintergrund, .selten-legendaer .karten-bild img.asset.kb-hintergrund { display: none; }
 /* Lesbare Unterlagen für Name/Level, Typ, Fähigkeit/Tabelle und Nummer */
-.selten-episch.mit-rahmen .tcg-kopf, .selten-episch.mit-rahmen .tcg-typ, .selten-episch.mit-rahmen .tcg-effekte, .selten-episch.mit-rahmen .tcg-fuss {
+.selten-episch.mit-rahmen .tcg-kopf, .selten-episch.mit-rahmen .tcg-typ, .selten-episch.mit-rahmen .tcg-effekte, .selten-episch.mit-rahmen .tcg-fuss, .selten-legendaer.mit-rahmen .tcg-kopf, .selten-legendaer.mit-rahmen .tcg-typ, .selten-legendaer.mit-rahmen .tcg-effekte, .selten-legendaer.mit-rahmen .tcg-fuss {
   background: var(--episch-unterlage); border-radius: calc(2.6 * var(--cqw, 1cqw)); box-shadow: inset 0 0 0 calc(.5 * var(--cqw, 1cqw)) var(--episch-gold);
 }
 .selten-episch.mit-rahmen .tcg-name, .selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-typ, .selten-episch.mit-rahmen .tcg-fuss,
-.selten-episch.mit-rahmen .tcg-faehigkeit, .selten-episch.mit-rahmen .tt-name, .selten-episch.mit-rahmen .tt-wert, .selten-episch.mit-rahmen .alle-schild {
+.selten-episch.mit-rahmen .tcg-faehigkeit, .selten-episch.mit-rahmen .tt-name, .selten-episch.mit-rahmen .tt-wert, .selten-episch.mit-rahmen .alle-schild, .selten-legendaer.mit-rahmen .tcg-name, .selten-legendaer.mit-rahmen .tcg-level, .selten-legendaer.mit-rahmen .tcg-typ, .selten-legendaer.mit-rahmen .tcg-fuss, .selten-legendaer.mit-rahmen .tcg-faehigkeit, .selten-legendaer.mit-rahmen .tt-name, .selten-legendaer.mit-rahmen .tt-wert, .selten-legendaer.mit-rahmen .alle-schild {
   color: var(--episch-unterlage-text);
 }
-.selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-faehigkeit { color: var(--episch-gold); }
-.selten-episch.mit-rahmen .tt-zeile { border-bottom-color: rgba(255, 215, 106, .35); }
-.tcg-mini.mit-rahmen.selten-episch .sk-name, .tcg-mini.mit-rahmen.selten-episch .sk-info {
+.selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-faehigkeit, .selten-legendaer.mit-rahmen .tcg-level, .selten-legendaer.mit-rahmen .tcg-faehigkeit { color: var(--episch-gold); }
+.selten-episch.mit-rahmen .tt-zeile, .selten-legendaer.mit-rahmen .tt-zeile { border-bottom-color: rgba(255, 215, 106, .35); }
+.tcg-mini.mit-rahmen.selten-episch .sk-name, .tcg-mini.mit-rahmen.selten-episch .sk-info, .tcg-mini.mit-rahmen.selten-legendaer .sk-name, .tcg-mini.mit-rahmen.selten-legendaer .sk-info {
   z-index: 2; color: var(--episch-unterlage-text); background: var(--episch-unterlage); border-radius: calc(3 * var(--cqw, 1cqw));
 }
-.tcg-mini.mit-rahmen.selten-episch .sk-bild { z-index: 2; }
-.ks-feld[data-stufe="episch"] .ks-selten { background: var(--tcg-selten-episch); }
-.ev-mini.selten-episch { background: var(--tcg-selten-episch); }
-.pass-stufe[data-seltenheit="episch"] .pass-belohnung-bild { border-color: var(--tcg-selten-episch); box-shadow: 0 0 10px var(--episch-schein); }
+.tcg-mini.mit-rahmen.selten-episch .sk-bild, .tcg-mini.mit-rahmen.selten-legendaer .sk-bild { z-index: 2; }
+.ks-feld[data-stufe="episch"] .ks-selten, .ks-feld[data-stufe="legendaer"] .ks-selten { background: var(--tcg-selten-episch); }
+.ev-mini.selten-episch, .ev-mini.selten-legendaer { background: var(--tcg-selten-episch); }
+.pass-stufe[data-seltenheit="episch"] .pass-belohnung-bild, .pass-stufe[data-seltenheit="legendaer"] .pass-belohnung-bild { border-color: var(--tcg-selten-episch); box-shadow: 0 0 10px var(--episch-schein); }
 /* Mose/Paulus in der Spielwelt: türkiser Schein hinter der Figur */
 .figur-besonders.episch .figur-schein { background: radial-gradient(closest-side, var(--episch-schein), transparent); }
 /* Silbertruhe im Shop: kleiner Zähler bis zur garantierten epischen Karte (Wunsch Lukas „ganz minimal“) */
@@ -105,7 +105,7 @@
 .shop-episch-balken { display: inline-block; width: 26px; height: 5px; border-radius: 3px; background: var(--episch-unterlage); overflow: hidden; }
 .shop-episch-balken i { display: block; height: 100%; background: var(--tcg-selten-episch); }
 @media (prefers-reduced-motion: reduce) {
-  .tcg-fullart::after, .tcg-karte.selten-episch { animation: none; }
+  .tcg-fullart::after, .tcg-karte.selten-episch, .tcg-karte.selten-legendaer { animation: none; }
 }
 
 /* Lazarus beim Lobpreisgottesdienst: steht auf der anderen Seite des Gebäudes als der Mitarbeiter.

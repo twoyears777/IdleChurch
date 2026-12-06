@@ -6,7 +6,7 @@
    (tests/kompatibilitaet.test.mjs prüft das). */
 
 /* elemente-07-selten-neu.css: epische Karte mit Full-Art */
-.selten-episch.has-ersatz .tcg-bild, .selten-episch.has-ersatz .sk-bild { visibility: hidden; }
+.selten-episch.has-ersatz .tcg-bild, .selten-episch.has-ersatz .sk-bild, .selten-legendaer.has-ersatz .tcg-bild, .selten-legendaer.has-ersatz .sk-bild { visibility: hidden; }
 
 /* elemente-08-tempo-quests-look.css: „GRATIS!“-Abzeichen als Bild */
 .leiste-knopf .gratis-abzeichen.has-ersatz { padding: 0; border: 0; background: none; box-shadow: none; top: -22px; }

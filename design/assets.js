@@ -119,6 +119,8 @@ export const ASSETS = eventUmleiten({
   mitarbeiterWelt: (id) => `assets/mitarbeiter/welt/${id}.webp`,
   // Full-Art epischer Karten (ab 0.32.0): Bild über die ganze Karte, 756 × 1285 wie der Kartenrahmen (design/elemente.css → .selten-episch)
   mitarbeiterFullart: (id) => `assets/mitarbeiter/${id}-fullart.webp`,
+  // ab 0.53.0: Effekt-Ebenen der legendären Karte (Canva, transparent; Bewegung in elemente-07b-legendaer.css)
+  legendaer: { kranz: 'assets/karten/legendaer-kranz.webp', staub: 'assets/karten/legendaer-staub.webp', holo: 'assets/karten/legendaer-holo.webp' },
   // Vorläufige Bilder (ab 0.20.0): Solange die eigenen Canva-Bilder der neuen Charaktere fehlen
   // (assets/mitarbeiter/<id>.webp und assets/mitarbeiter/welt/<id>.webp), steht dort das Bild dieses Charakters.
   // Liegt die eigene Datei da, wird sie automatisch genommen. Seit 0.20.0 haben alle eigene Bilder → leer.
@@ -132,7 +134,7 @@ export const ASSETS = eventUmleiten({
   kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
   // Vorläufige Kartenrahmen (ab 0.20.0): Eintrag { 'art-stufe': 'ersatzStufe' } nimmt einen anderen Rahmen und färbt ihn
   // per CSS (.rahmen-ersatz). Ab 0.26.0 leer: charakter-ultraSelten.webp kommt aus Canva (Wunsch Lukas).
-  kartenRahmenVorlaeufig: {},
+  kartenRahmenVorlaeufig: { 'charakter-legendaer': 'episch' }, // ab 0.53.0: bis der Canva-Rahmen da ist
   // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)
   // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
   welt: {
@@ -185,7 +187,7 @@ export const ASSETS = eventUmleiten({
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
   // Vorläufige Truhenbilder (id → Bild einer anderen Truhe), solange die eigene Datei fehlt. Seit 0.20.0 leer (bronze.webp da).
-  truhenVorlaeufig: {},
+  truhenVorlaeufig: { gold: 'silber' }, // ab 0.53.0: bis die Canva-Goldtruhe da ist
   // Quest-Symbole (ab 0.19.0, Canva, Menü-Icon-Stil): assets/ui/quest-<art>.webp, art aus js/inhalte/quests.js.
   // Segen und Spenden nutzen ihre normalen Symbole (design/aussehen.js → QUEST_SYMBOLE).
   quest: (art) => `assets/ui/quest-${art}.webp`,

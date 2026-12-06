@@ -110,7 +110,7 @@
 .album-gruppe.selten-selten { --sf: var(--tcg-selten-selten); }
 .album-gruppe.selten-sehrSelten { --sf: var(--tcg-selten-sehrSelten); }
 .album-gruppe.selten-ultraSelten { --sf: var(--tcg-selten-ultraSelten); }
-.album-gruppe.selten-episch { --sf: var(--tcg-selten-episch); }
+.album-gruppe.selten-episch, .album-gruppe.selten-legendaer { --sf: var(--tcg-selten-episch); }
 .album-gruppe.selten-gewoehnlich { --sf: var(--menue-holz-hell); }
 .ag-titel { flex: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--schrift-titel); font-size: 16px; }
 .ag-steine {
@@ -142,7 +142,7 @@
 .album-kachel.selten-selten { --sf: var(--tcg-selten-selten); }
 .album-kachel.selten-sehrSelten { --sf: var(--tcg-selten-sehrSelten); }
 .album-kachel.selten-ultraSelten { --sf: var(--tcg-selten-ultraSelten); }
-.album-kachel.selten-episch { --sf: var(--tcg-selten-episch); }
+.album-kachel.selten-episch, .album-kachel.selten-legendaer { --sf: var(--tcg-selten-episch); }
 .ak-bild {
   position: relative; display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; container-type: inline-size;
   background: var(--farbe, var(--balken-hg)); border: 1.5px solid var(--sf);
@@ -153,9 +153,9 @@
   width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
 }
 .album-kachel .karten-bild img.asset.kb-figur { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
-.album-kachel.selten-episch .ak-bild { background: var(--episch-grund); }
+.album-kachel.selten-episch .ak-bild, .album-kachel.selten-legendaer .ak-bild { background: var(--episch-grund); }
 /* Ab „Selten“ ein leichter Schimmer über dem Bild (kein Dauer-Glitzer, nur die Seltenheit sichtbar machen) */
-.album-kachel:is(.selten-sehrSelten, .selten-ultraSelten, .selten-episch):not(.fehlt) .ak-bild::after {
+.album-kachel:is(.selten-sehrSelten, .selten-ultraSelten, .selten-episch, .selten-legendaer):not(.fehlt) .ak-bild::after {
   content: ''; position: absolute; inset: 0; background: var(--selten-holo); opacity: .45; pointer-events: none; mix-blend-mode: soft-light;
 }
 .ak-level {

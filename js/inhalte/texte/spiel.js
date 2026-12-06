@@ -153,6 +153,9 @@ export const TEXTE_SPIEL = {
     evaBereit: (name, x) => `${name} antippen: alle Ministries ×${x} schneller`,
     evaAktiv: (name, sek) => `${name}: Tempo läuft noch ${uhrText(sek)}`,
     evaAbklingen: (name, sek) => `${name} wieder bereit in ${uhrText(sek)}`,
+    // Jesus auf dem Marktplatz (ab 0.53.0): Vorlese-Hilfen (Vorschlag Claude, sachlich ohne Witz – Design-Leitlinien)
+    jesusBereit: (name, minuten) => `${name} antippen: Wunder – ${dauerText(minuten)} vorspulen`,
+    jesusAbklingen: (name, sek) => `${name}: nächstes Wunder in ${uhrText(sek)}`,
     // Paulus auf dem Marktplatz (ab 0.32.0): Bestätigung vor der Missionsreise (Vorschlag Claude), Schild mit Restzeit, Vorlese-Hilfen
     paulusFrage: (stunden) => `Auf Missionsreise schicken? (${dauerText(stunden * 60)}, kein Baukosten-Bonus solange)`,
     paulusJa: 'Ja',
@@ -178,6 +181,7 @@ export const TEXTE_SPIEL = {
   flug: {
     bonus: 'BONUS ×2!',
     tempo: `TEMPO ×${TEMPO_X}!`, // ab 0.17.0, über jedem gebauten Ministry beim Antippen des Tempo-Knopfs
+    wunder: (minuten) => `+${dauerText(minuten)}`, // ab 0.53.0 (Vorschlag Claude), über jedem gebauten Ministry beim Wunder von Jesus
     eva: (x) => `EVA ×${x}!`, // ab 0.21.0 (Vorschlag Claude), über jedem gebauten Ministry beim Antippen von Eva
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
@@ -203,6 +207,7 @@ export const TEXTE_SPIEL = {
     kartenWoherEvent: (name, laeuft) => (laeuft ? `Karten von ${name} gibt es nur während des Weihnachts-Events: aus allen Truhen, der Weihnachts-Truhe und dem Adventskalender` : `Karten von ${name} gab es nur während des Weihnachts-Events`),
     kartenWoherSehrSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Bronze- und Silbertruhe`, // ab 0.15.0, ab 0.20.0 mit Bronzetruhe
     kartenWoherUltraSelten: (name) => `Karten von ${name} gibt es nur mit viel Glück aus der Silbertruhe oder beim Prestige`, // ab 0.20.0 (Vorschlag Claude)
+    kartenWoherLegendaer: (name) => `Karten von ${name} gibt es nur aus der Goldtruhe (sicher in jeder 10.)`, // ab 0.53.0 (Vorschlag Claude)
     kartenWoherEpisch: (name) => `Karten von ${name} gibt es nur mit sehr viel Glück aus der Silbertruhe (sicher in jeder 10.) und manchmal im Karten-Shop`, // ab 0.32.0 (Vorschlag Claude)
     manna: (segen, minuten, karten) => `Manna: ${segen[0]}–${segen[1]} Segen, Spenden für ${dauerText(minuten[0])}–${dauerText(minuten[1])} oder ${karten[0]}–${karten[1]} Karten`, // ab 0.32.0, Mose
     einTempo: (name, x) => `Geschwindigkeit ${name} ×${x}`, // ab 0.20.0, Adam/Jona/Gideon/Elia
@@ -211,6 +216,7 @@ export const TEXTE_SPIEL = {
     verstaerkt: (name, x) => `${name} +${x}`,
     offline: (x) => `Offline-Belohnung ×${x}`,
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
+    jesus: (minuten, abklingMinuten) => `Wunder ${dauerText(minuten)} · alle ${dauerText(abklingMinuten)}`, // ab 0.53.0, Jesus
     paulus: (prozent, minuten) => `Baukosten −${prozent} % · Missionsreise ${dauerText(minuten)}`, // ab 0.32.0, Paulus
     ohne: (name, x) => `Spenden aller Ministries ×${x} ohne ${name}`, // ab 0.21.0, Stephanus
     salomo: (prozent) => `Spenden aller Ministries +${prozent} % je verschiedener Karte`, // ab 0.32.0, Salomo

@@ -54,7 +54,7 @@ export function charakterMini(zustand, ma, extra = {}) {
     daten: `data-karte-charakter="${esc(ma.id)}"`, art: 'charakter', farbe: a.farbe,
     bildHtml: kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry, stufe) : a.bild,
     name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit, rahmenArt: 'charakter',
-    fullart: stufe === 'episch' ? kartenFullart(ma.id) : '', // ab 0.32.0
+    fullart: stufe === 'episch' || stufe === 'legendaer' ? kartenFullart(ma.id, stufe) : '', // ab 0.32.0, legendaer ab 0.53.0
     stand: kartenStand(zustand, 'charakter', ma.id), ...extra,
   });
 }

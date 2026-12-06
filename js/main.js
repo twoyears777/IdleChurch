@@ -13,6 +13,7 @@ import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase } from './ansicht/welt.js';
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen } from './ansicht/karten.js';
+import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
@@ -22,6 +23,7 @@ import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarre
 import { tradePruefen, tradeVerschieben, tradeAnnehmen, tradeAblehnen } from './logik/trades.js'; // ab 0.32.0
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
+import { jesusWunder } from './logik/jesus.js'; // ab 0.53.0
 import { ruthSammeln, ruthAbholen } from './logik/ruth.js'; // ab 0.32.0
 import { paulusLosschicken, paulusAbholen } from './logik/paulus.js'; // ab 0.32.0
 import { mannaEinsammeln } from './logik/mose.js'; // ab 0.32.0
@@ -153,6 +155,14 @@ const aktionen = {
     const text = TEXTE.flug.eva(faktor(evaFaktor(zustand, jetzt)));
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
     anzeigen(); sichern();
+  },
+  // Jesus (ab 0.53.0, Wunsch Lukas): bereit → Wunder (Zeit vorspulen); sonst seine Karte öffnen
+  jesusAntippen(ma) {
+    const r = jesusWunder(zustand, aktive(), Date.now());
+    if (!r) { aktionen.charakterOeffnen(ma); return; }
+    const text = TEXTE.flug.wunder(r.sek / 60);
+    for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
+    kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // Paulus (ab 0.32.0, Wunsch Lukas): nach der Bestätigung in der Spielwelt auf Missionsreise schicken
   paulusLosschicken() {
@@ -296,9 +306,10 @@ const aktionen = {
     if (kartenshopRerollen(zustand, Date.now())) kartenshopWechselZeigen();
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
-  truheKaufen(id) {
+  truheKaufen(id, epischId = null) {
     const truhe = truheFuer(id);
-    const r = truheKaufen(zustand, truhe, Math.random, Math.random()); // ab 0.41.0: eigener Wurf für die Aufwertung
+    // ab 0.41.0: eigener Wurf für die Aufwertung; ab 0.53.0: epischId = abgegebene epische Karte (Goldtruhe)
+    const r = truheKaufen(zustand, truhe, Math.random, Math.random(), epischId);
     if (!r) return;
     questZaehlen(zustand, 'truhen');
     passXp(zustand, 'truhe'); // Pass-XP (ab 0.23.0)
@@ -541,6 +552,7 @@ function zurueck() {
 const gerettet = meldungHolen();
 if (gerettet) melden(gerettet.verdient, gerettet.sek);
 zurueck();
+kippenStarten(); // ab 0.53.0: legendäre Karten kippen beim Berühren
 wolke.start(lokalZeitStart); // ab 0.21.0: neuerer Stand im Konto (anderes Gerät)? → übernehmen
 nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto

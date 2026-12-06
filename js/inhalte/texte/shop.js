@@ -16,6 +16,8 @@ export const TEXTE_SHOP = {
       // Silbertruhe (ab 0.15.0, ab 0.20.0 neu mit Ultra Selten)
       silber: { name: 'Silbertruhe', inhalt: (karten) => `${karten} zufällige Karten, oft Spenden, viele seltene, öfter sehr seltene und mit viel Glück eine ultra seltene Karte` },
       // ab 0.24.0 (Weihnachts-Event, nur während des Events) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
+      // Goldtruhe (ab 0.53.0, Wunsch Lukas) – Text Vorschlag Claude
+      gold: { name: 'Goldtruhe', inhalt: (karten) => `${karten} Karten wie in der Silbertruhe und mit Glück eine legendäre Karte` },
       weihnachten: { name: 'Weihnachts-Truhe', inhalt: (karten) => `${karten} Karten wie in der Silbertruhe, dazu viele Karten von Josef, Hirte und Engel Gabriel` },
     },
     inhalt: (karten) => `${karten} zufällige Karten, manchmal auch Spenden`,
@@ -41,6 +43,11 @@ export const TEXTE_SHOP = {
     // ab 0.32.0 (Wunsch Lukas „ganz minimal ein Counter“): kleiner Zähler an der Silbertruhe bis zur garantierten epischen Karte (Text Vorschlag Claude)
     epischIn: (n) => (n === 1 ? 'Episch: nächste Truhe' : `Episch in ${n}`),
     epischHilfe: (n) => (n === 1 ? 'Die nächste Silbertruhe enthält sicher eine epische Karte' : `In ${n} Silbertruhen ist sicher eine epische Karte`),
+    // ab 0.53.0 (Goldtruhe, Wunsch Lukas) – Texte Vorschlag Claude
+    legendaerIn: (n) => (n === 1 ? 'Legendär: nächste Truhe' : `Legendär in ${n}`),
+    legendaerHilfe: (n) => (n === 1 ? 'Die nächste Goldtruhe enthält sicher eine legendäre Karte' : `In ${n} Goldtruhen ist sicher eine legendäre Karte`),
+    preisEpisch: '+ 1 epische Karte',
+    goldGesperrt: 'Du brauchst eine übrige epische Karte',
     // Bestätigungsfenster vor dem Kauf einer Truhe (ab 0.32.0, Wunsch Lukas) – Texte Vorschlag Claude
     bestaetigung: {
       titel: 'Truhe kaufen?',
@@ -49,6 +56,10 @@ export const TEXTE_SHOP = {
       kaufen: 'Kaufen',
       abbrechen: 'Abbrechen',
       zuWenig: 'Zu wenig Segen',
+      // ab 0.53.0 (Goldtruhe): epische Karte als Preis wählen – Vorschlag Claude
+      epischWaehlen: 'Welche epische Karte gibst du ab?',
+      epischUebrig: (n) => `${n} übrig`,
+      keineEpische: 'Keine übrige epische Karte',
       anteil: (zahl) => `${zahl}\u00a0%`, // zahl ist schon formatiert, z. B. „80“, „12,3“ oder „0,05“
     },
     // Karten-Shop (ab 0.25.0, Wunsch Lukas) – Texte Vorschlag Claude
@@ -90,7 +101,7 @@ export const TEXTE_SHOP = {
       zaehler: (nr, gesamt) => `${nr}/${gesamt}`,
       mal: (n) => `×${n}`,
       ueberspringen: 'Überspringen',
-      ausruf: { selten: 'Selten!', sehrSelten: 'Sehr selten!', ultraSelten: 'ULTRA SELTEN!', episch: 'EPISCH!!' },
+      ausruf: { selten: 'Selten!', sehrSelten: 'Sehr selten!', ultraSelten: 'ULTRA SELTEN!', episch: 'EPISCH!!', legendaer: 'LEGENDÄR!!!' },
       label: 'Truhe öffnen',
     },
   },

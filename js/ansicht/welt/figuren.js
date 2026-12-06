@@ -3,6 +3,7 @@
 import { SYMBOLE } from '../../../design/aussehen.js';
 import { PAULUS_BLASE } from '../../../design/szenen.js';
 import { evaStatus, evaWerte } from '../../logik/eva.js';
+import { jesusStatus, jesusWerte, jesusLevel } from '../../logik/jesus.js'; // ab 0.53.0
 import { paulusStatus, paulusWerte } from '../../logik/paulus.js';
 import { ruthStatus } from '../../logik/ruth.js';
 import { mannaBereit } from '../../logik/mose.js';
@@ -215,5 +216,21 @@ export function evaZeigen(b, zustand, jetzt) {
     b.figur.setAttribute('aria-label', st.phase === 'aktiv' ? T.evaAktiv(b.ma.name, st.rest) : T.evaAbklingen(b.ma.name, st.rest));
   } else if (st.phase === 'bereit') {
     b.figur.setAttribute('aria-label', T.evaBereit(b.ma.name, faktor(evaWerte(zustand.dauerhaft.mitarbeiter[b.ma.id]?.level || 1, b.ma).faktor)));
+  }
+}
+
+// Jesus auf dem Marktplatz (ab 0.53.0): wie Eva, nur Phasen bereit/abklingen (Aussehen über .eva-platz[data-phase])
+export function jesusZeigen(b, zustand, jetzt) {
+  const st = jesusStatus(zustand, jetzt);
+  if (b.jesus.phase !== st.phase) {
+    b.jesus.phase = st.phase;
+    b.platz.dataset.phase = st.phase;
+  }
+  if (st.phase === 'abklingen') {
+    setzen(b.jesus.zeit, T.evaUhr(st.rest));
+    b.platz.style.setProperty('--eva-anteil', String(Math.round(st.anteil * 1000) / 1000));
+    b.figur.setAttribute('aria-label', T.jesusAbklingen(b.ma.name, st.rest));
+  } else if (st.phase === 'bereit') {
+    b.figur.setAttribute('aria-label', T.jesusBereit(b.ma.name, jesusWerte(jesusLevel(zustand) || 1).wunderSek / 60));
   }
 }

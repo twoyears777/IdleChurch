@@ -175,6 +175,7 @@ export function truhenShowZeigen(zustand, daten, fertig) {
             ${s ? funken(ANIMATION.karteFunken, 120 + s * 30) : ''}
           </div>`;
         if (s >= 3) f.classList.add('ts-episch');
+        if (s >= 5) f.classList.add('ts-legendaer'); // ab 0.53.0
         if (s >= 2) { f.classList.add('ts-beben'); f.insertAdjacentHTML('beforeend', '<span class="ts-blitz" aria-hidden="true"></span>'); }
         vibrieren(ANIMATION.vibration[s]);
         hinweisSetzen(T.weiter);

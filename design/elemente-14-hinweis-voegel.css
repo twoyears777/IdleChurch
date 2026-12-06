@@ -168,7 +168,7 @@
 /* ===== 0.33.0 Erfolge: Stufen mit Karte (Wunsch Lukas) – Seltenheit vorab sichtbar, Menü-Stil ===== */
 .stufe[data-karte], .stufe-karte, .ek-karte { --ek-farbe: var(--pass-sehr-selten); }
 :is(.stufe, .stufe-karte, .ek-karte):is([data-karte="ultraSelten"], [data-seltenheit="ultraSelten"]) { --ek-farbe: var(--pass-ultra-selten); }
-:is(.stufe, .stufe-karte, .ek-karte):is([data-karte="episch"], [data-seltenheit="episch"]) { --ek-farbe: var(--tcg-selten-episch); }
+:is(.stufe, .stufe-karte, .ek-karte):is([data-karte="episch"], [data-seltenheit="episch"], [data-karte="legendaer"], [data-seltenheit="legendaer"]) { --ek-farbe: var(--tcg-selten-episch); }
 /* Streifen links in der Farbe der Seltenheit */
 .stufe[data-karte] { background-image: linear-gradient(90deg, var(--ek-farbe) 0 7px, transparent 7px); padding-left: 15px; }
 .stufe[data-karte].s-gesperrt { opacity: .8; } /* Karten-Stufen bleiben auch gesperrt gut sichtbar (Ziel zum Hinarbeiten) */
@@ -180,7 +180,7 @@
   -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill;
 }
 .stufe-karte i { font-style: normal; font-size: 9px; letter-spacing: -1px; }
-.stufe-karte[data-seltenheit="episch"] { box-shadow: 0 2px 0 var(--menue-kontur), 0 0 10px var(--episch-schein); }
+.stufe-karte[data-seltenheit="episch"], .stufe-karte[data-seltenheit="legendaer"] { box-shadow: 0 2px 0 var(--menue-kontur), 0 0 10px var(--episch-schein); }
 /* Karten-Schild an der Ecke des Belohnungs-Knopfs in der Übersicht (im Detail-Fenster steht das Schild mit Seltenheit) */
 .erfolg-knopf { position: relative; }
 .ek-karte {
@@ -189,7 +189,7 @@
   -webkit-text-stroke: 0; font-size: 15px; line-height: 1; pointer-events: none;
 }
 .ek-karte img.asset { width: 19px; height: 19px; display: block; }
-.ek-karte[data-seltenheit="episch"] { box-shadow: 0 2px 0 var(--menue-kontur), 0 0 9px var(--episch-schein); }
+.ek-karte[data-seltenheit="episch"], .ek-karte[data-seltenheit="legendaer"] { box-shadow: 0 2px 0 var(--menue-kontur), 0 0 9px var(--episch-schein); }
 
 /* ---------- 0.33.0 Event-Landschaft (design/eventwelt.js → deko, js/ansicht/welt.js → dekoSetzen/dekoLeben) ----------
    Winter-Deko über die ganze Event-Karte, in echten Farben (ohne den Winter-Filter der Sommer-Deko). Ruhige Bewegungen

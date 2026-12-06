@@ -116,12 +116,13 @@ export const SELTENHEIT_AUSSEHEN = {
   sehrSelten: { symbol: '◆◆', steine: 2 }, // ab 0.15.0: violett-goldene Karte mit stärkerem Holo (elemente.css → .selten-sehrSelten)
   ultraSelten: { symbol: '◆◆◆', steine: 3 }, // ab 0.20.0: lava-artige Karte, dezent animiert (elemente.css → .selten-ultraSelten)
   episch: { symbol: '◆◆◆◆', steine: 4 }, // ab 0.32.0: Full-Art-Karte mit Schimmer (elemente.css → .selten-episch)
+  legendaer: { symbol: '◆◆◆◆◆', steine: 5 }, // ab 0.53.0: Full-Art wie Episch, dazu Holo, Ornament-Kranz, Goldstaub (elemente-07b-legendaer.css)
 };
 // Kartenrahmen als Bild (aus Canva), pro Kartenart und Seltenheit.
 // Steht eine Stufe hier, bekommt die Karte den Bild-Rahmen; die Felder darauf liegen in
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
-  charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch'], // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0; episch ab 0.32.0 (Full-Art)
+  charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch', 'legendaer'], // legendaer ab 0.53.0 // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0; episch ab 0.32.0 (Full-Art)
   ministry: ['gewoehnlich', 'selten'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens)
 };
 export function kartenRahmen(art, stufe) {
@@ -155,8 +156,16 @@ export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
 // Full-Art (ab 0.32.0, epische Karten): Bild über die ganze Karte (assets/mitarbeiter/<id>-fullart.webp), liegt hinter
 // Rahmen und Text. Fehlt es, bleibt die Ebene leer: dann zeigt die Karte den Verlauf aus thema.css (--episch-grund)
 // und die Figur im normalen Bildfenster (elemente.css → .selten-episch).
-export function kartenFullart(id) {
-  return `<span class="tcg-fullart" aria-hidden="true">${bild(ASSETS.mitarbeiterFullart(id), '')}</span>`;
+// Ab 0.53.0 (legendär, Wunsch Lukas „deutlich mehr als Episch“): zusätzliche Effekt-Ebenen aus Canva über dem Bild –
+// Ornament-Kranz (dreht sich), Goldstaub (steigt auf), Holo-Folie (wandert mit dem Kippen). Bewegung nur per CSS
+// (elemente-07b-legendaer.css). Fehlt ein Effekt-Bild, zeichnet CSS einen schlichten Ersatz.
+export function kartenFullart(id, stufe = 'episch') {
+  const L = ASSETS.legendaer;
+  const ERSATZ = '<i class="lg-ersatz"></i>';
+  const extra = stufe === 'legendaer'
+    ? `<span class="lg-kranz">${bild(L.kranz, ERSATZ)}</span><span class="lg-staub">${bild(L.staub, ERSATZ)}</span><span class="lg-holo">${bild(L.holo, ERSATZ)}</span>`
+    : '';
+  return `<span class="tcg-fullart${stufe === 'legendaer' ? ' lg-fullart' : ''}" aria-hidden="true">${bild(ASSETS.mitarbeiterFullart(id), '')}${extra}</span>`;
 }
 
 export function seltenheitAussehen(stufe) {
@@ -216,7 +225,7 @@ const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8
 const KORB = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#3a2a1e" stroke-width="7" stroke-linecap="round"/><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#c9955f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="27" rx="30" ry="6" fill="#f2c14e" ${STRICH}/><circle cx="30" cy="25" r="4.5" fill="#f7d774" ${STRICH}/><circle cx="44" cy="24" r="4.5" fill="#f7d774" ${STRICH}/><path d="M8 28 H72 L64 58 C63 60 61 61 59 61 H21 C19 61 17 60 16 58 Z" fill="#c9955f" ${STRICH}/><path d="M12 38 H68 M15 48 H65 M28 29 L30 60 M40 29 V61 M52 29 L50 60" stroke="#8a5a32" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 28 H72" ${STRICH} fill="none"/></svg>`;
 // Eisentruhe (ab 0.8.0-3): dunkles Holz mit Eisenbeschlägen und blauem Schimmer im Schloss
 const TRUHE_EISEN = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#7d6a5c" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#5f4d40" ${STRICH}/><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28" fill="none" stroke="#9aa3ad" stroke-width="5"/><path d="M19 8 V60 M61 8 V60" stroke="#9aa3ad" stroke-width="7" fill="none"/><path d="M8 28 H72" stroke="#9aa3ad" stroke-width="5" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="32" y="21" width="16" height="18" rx="3" fill="#c8ced6" ${STRICH}/><path d="M40 26 L44 30 L40 34 L36 30 Z" fill="#6f8fe0" stroke="#3a2a1e" stroke-width="1.5"/><path d="M12 44 q6 -2 10 0 M52 50 q6 -2 12 0" fill="none" stroke="#4a3a2e" stroke-width="2" stroke-linecap="round"/></svg>`;
-const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN, bronze: TRUHE_EISEN, silber: TRUHE_EISEN };
+const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN, bronze: TRUHE_EISEN, silber: TRUHE_EISEN, gold: TRUHE_EISEN };
 
 // Shop-Panels (ab 0.11.0-5): Farbe pro Truhe zeigt, wie wertvoll sie ist (Vorschlag Claude, Skizze von Lukas abgenommen).
 //  panel = Grundfarbe, info = dunklere Fläche rechts, bild = heller Grund der Bildkarte
@@ -227,6 +236,7 @@ export const SHOP_AUSSEHEN = {
   eisen: { panel: '#8fb3d9', info: '#3f5f86', bild: '#d7e5f5', vorschau: true },
   bronze: { panel: '#d9a073', info: '#8a5230', bild: '#f6e3d2', vorschau: true }, // ab 0.20.0, bronzefarben (Vorschlag Claude)
   silber: { panel: '#b79ae0', info: '#5d3f8f', bild: '#ece2f8', vorschau: true }, // ab 0.15.0, violett (Vorschlag Claude)
+  gold: { panel: '#f0c84a', info: '#8a5a10', bild: '#fbefc4', vorschau: true }, // ab 0.53.0, Goldtruhe (Vorschlag Claude)
   karten: { panel: '#6cbfb4', info: '#2f6f68', bild: '#d9f0ec', vorschau: false }, // Karten-Shop (ab 0.25.0), türkis (Vorschlag Claude)
 };
 // „Chance auf:“ im Shop (ab 0.15.1): höchstens so viele Mini-Porträts in einer Reihe (390 px); sind es mehr,
@@ -381,14 +391,14 @@ export const ANIMATION = {
   truheAufwertungMs: 1500,      // gekaufte Truhe wackelt, blitzt und wird zur besseren
   truheAufMs: 900,              // Truhe platzt auf (Strahlen, Funken), dann kommt der Kartenstapel
   karteDrehenMs: 420,           // Karte dreht sich um
-  karteSpannungMs: [0, 250, 700, 1100, 1500], // Rückseite zittert vor dem Umdrehen, je Seltenheit (Steine 0–4)
+  karteSpannungMs: [0, 250, 700, 1100, 1500, 2300], // Rückseite zittert vor dem Umdrehen, je Seltenheit (Steine 0–5; 5 = Legendär ab 0.53.0)
   truheShowWegMs: 220,         // Ausblenden am Ende
   truheAufwertungPauseMs: 500,  // nach der Aufwertung kurz nicht antippbar
-  kartePauseMs: [250, 250, 250, 700, 700], // nach dem Aufdecken kurz nicht antippbar (je Seltenheit), damit man den Moment sieht
+  kartePauseMs: [250, 250, 250, 700, 700, 1400], // nach dem Aufdecken kurz nicht antippbar (je Seltenheit), damit man den Moment sieht
   ruhigMaxMs: 150,              // bei „Bewegung reduzieren“ höchstens so lange warten
   truheFunken: 22,              // Funken beim Aufplatzen
   karteFunken: 16,              // Funken bei seltenen Karten
-  vibration: [0, 15, 30, 60, 120], // Android: Vibration je Seltenheit beim Aufdecken (iPhone kann es in Web-Apps nicht)
+  vibration: [0, 15, 30, 60, 120, 240], // Android: Vibration je Seltenheit beim Aufdecken (iPhone kann es in Web-Apps nicht)
   neueKarteNachBelohnungMs: 1500, // große neue Karte erscheint erst, wenn das Aufdecken in der Belohnung durch ist (ab 0.22.0)
   karteZurLeisteMs: 900,        // Karte von Daniel fliegt so lange zum Karten-Knopf unten (ab 0.10.0-4, Animation „zum-konto“)
 };

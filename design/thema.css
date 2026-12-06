@@ -175,6 +175,18 @@
   --tf-tafel-rand: #c99560;
   --tf-zeile: rgba(58, 35, 20, .12);
   --tf-episch: var(--tcg-selten-episch, #e0a81e);
+  /* ab 0.53.0: Seltenheit „Legendär“ (Jesus) – Gold mit tiefem Rot, warmes Licht (Vorschlag Claude). Die Episch-Regeln gelten
+     mit, .selten-legendaer setzt dafür die --episch-…-Variablen auf diese Werte (elemente-07b-legendaer.css). */
+  --tcg-selten-legendaer: #e0a020;
+  --legendaer-gold: #ffe08a;
+  --legendaer-rand: #4a1410;
+  --legendaer-grund: radial-gradient(ellipse 70% 45% at 50% 30%, rgba(255,236,170,.7), transparent 70%),
+    linear-gradient(170deg, #3a0e0a 0%, #8f2a12 40%, #e0a020 70%, #2a0806 100%);
+  --legendaer-unterlage: rgba(40, 10, 6, .74);
+  --legendaer-schein: rgba(255, 196, 70, .95);
+  --legendaer-hell: #fff3c4;
+  --legendaer-glut: #ff6a3a;
+  --ts-grund-legendaer: radial-gradient(ellipse at 50% 42%, rgba(90, 40, 8, .92) 0%, rgba(10, 3, 0, .985) 100%);
   /* ab 0.22.0: Fortschrittsbalken „Neuer Look und Rahmen“ auf der Ministry-Karte */
   --fortschritt-grund: #2b1c10;
   --fortschritt-fuellung: #2f9e44;

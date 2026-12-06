@@ -5,10 +5,10 @@ import { MINISTRIES } from '../../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { mitarbeiterAussehen, SYMBOLE, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../../design/aussehen.js';
 import { KOLLEKTEN_KORB } from '../../inhalte/truhen.js';
-import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieIn, truheFuer, truhenVerteilung } from '../../logik/truhen.js';
+import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieIn, legendaerGarantieIn, truheGesperrt, truheFuer, truhenVerteilung } from '../../logik/truhen.js';
 import { kartenshopAngebot, kartenshopRestSek, kartenshopRerollPreis } from '../../logik/kartenshop.js';
 import { KARTENSHOP } from '../../inhalte/kartenshop.js';
-import { sammelbareKarten } from '../../logik/karten.js';
+import { sammelbareKarten, epischeAbgebbar } from '../../logik/karten.js';
 import { zahl, esc, prozent, dauer as zeitText } from '../format.js';
 import { htmlAbgleichen } from '../abgleich.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
@@ -75,6 +75,21 @@ function epischZaehlerHtml(zustand, t) {
   return `<span class="shop-episch" title="${esc(T.epischHilfe(n))}"><span class="shop-episch-balken" aria-hidden="true"><i style="width:${prozent(anteil)}%"></i></span>${esc(T.epischIn(n))}</span>`;
 }
 
+// Ab 0.53.0 (Goldtruhe): Zähler bis zur garantierten legendären Karte, gleiche Optik wie der Episch-Zähler
+function legendaerZaehlerHtml(zustand, t) {
+  const n = legendaerGarantieIn(zustand, t);
+  if (n === null) return '';
+  const T = TEXTE.shop;
+  const anteil = (t.legendaerGarantieJede - n) / t.legendaerGarantieJede;
+  return `<span class="shop-episch shop-legendaer" title="${esc(T.legendaerHilfe(n))}"><span class="shop-episch-balken" aria-hidden="true"><i style="width:${prozent(anteil)}%"></i></span>${esc(T.legendaerIn(n))}</span>`;
+}
+
+// Preis-Schild: Segen, bei der Goldtruhe (ab 0.53.0) zusätzlich „+ 1 epische Karte“
+function preisHtml(t) {
+  const episch = t.preisEpisch ? `<span class="shop-preis-episch">${esc(TEXTE.shop.preisEpisch)}</span>` : '';
+  return `<span class="shop-preis">${SYMBOLE.segen}<b>${zahl(t.preisSegen)}</b></span>${episch}`;
+}
+
 function truheHtml(zustand, t) {
   const T = TEXTE.shop;
   const a = shopAussehen(t.id);
@@ -85,12 +100,13 @@ function truheHtml(zustand, t) {
   const spenden = t.spendenChance ? shopChip(SYMBOLE.spenden, T.spendenChance(prozent(t.spendenChance))) : '';
   return `<button class="shop-panel shop-truhe${!kann && !leer ? ' zu-teuer' : ''}" style="${panelStil(t.id)}" data-truhe="${esc(t.id)}" ${leer ? 'disabled' : ''}
       aria-label="${esc(`${T.kaufen}: ${T.truhen[t.id]?.name || t.id}`)}">
-      <span class="shop-bild">${truheBild(t.id)}<span class="shop-preis">${SYMBOLE.segen}<b>${zahl(t.preisSegen)}</b></span></span>
-      <span class="shop-rechts"><span class="shop-name">${esc(T.truhen[t.id]?.name || t.id)}</span>${epischZaehlerHtml(zustand, t)}
+      <span class="shop-bild">${truheBild(t.id)}${preisHtml(t)}</span>
+      <span class="shop-rechts"><span class="shop-name">${esc(T.truhen[t.id]?.name || t.id)}</span>${epischZaehlerHtml(zustand, t)}${legendaerZaehlerHtml(zustand, t)}
         <span class="shop-info">
           <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span>
           ${spenden ? `<span class="shop-zeile">${spenden}</span>` : ''}
-          ${a.vorschau && t.selteneChance ? chanceAuf(zustand, ['selten', ...(t.sehrSelteneChance ? ['sehrSelten'] : []), ...(t.ultraSelteneChance ? ['ultraSelten'] : []), ...(t.epischeChance ? ['episch'] : [])]) : ''}
+          ${truheGesperrt(zustand, t) ? `<span class="shop-zeile shop-gesperrt">${esc(T.goldGesperrt)}</span>` : ''}
+          ${a.vorschau && t.selteneChance ? chanceAuf(zustand, ['selten', ...(t.sehrSelteneChance ? ['sehrSelten'] : []), ...(t.ultraSelteneChance ? ['ultraSelten'] : []), ...(t.epischeChance ? ['episch'] : []), ...(t.legendaerChance ? ['legendaer'] : [])]) : ''}
         </span></span></button>`;
 }
 
@@ -122,7 +138,7 @@ function truheFrageHtml(zustand, t) {
       ${SYMBOLE.truheBestaetigung}
       <h2 class="shop-titel tf-titel">${esc(B.titel)}</h2>
       <div class="tf-kopf">
-        <span class="shop-bild">${truheBild(t.id)}<span class="shop-preis">${SYMBOLE.segen}<b>${zahl(t.preisSegen)}</b></span></span>
+        <span class="shop-bild">${truheBild(t.id)}${preisHtml(t)}</span>
         <span class="tf-rechts"><span class="shop-name">${esc(name)}</span>
           <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span></span>
       </div>
@@ -131,12 +147,31 @@ function truheFrageHtml(zustand, t) {
         <ul class="tf-liste">${zeilen}</ul>
         <small class="tf-hinweis">${esc(B.hinweis)}</small>
       </div>
+      ${epischWahlHtml(zustand, t)}
       <div class="tf-knoepfe">
         <button class="shop-knopf tf-abbrechen" data-tf-abbrechen>${esc(B.abbrechen)}</button>
         <button class="shop-knopf tf-kaufen" data-tf-kaufen ${kann ? '' : 'disabled'} aria-label="${esc(`${B.kaufen}: ${name}`)}">${esc(B.kaufen)}</button>
       </div>
-      ${kann ? '' : `<span class="tf-zu-wenig">${esc(B.zuWenig)}</span>`}
+      ${kann ? '' : `<span class="tf-zu-wenig">${esc(truheGesperrt(zustand, t) ? B.keineEpische : B.zuWenig)}</span>`}
     </div>`;
+}
+
+// Ab 0.53.0 (Goldtruhe): Auswahl der epischen Karte, die man als Preis abgibt (nur Charaktere mit übrigen Karten)
+function epischWahlHtml(zustand, t) {
+  if (!t.preisEpisch) return '';
+  const B = TEXTE.shop.bestaetigung;
+  const liste = epischeAbgebbar(zustand);
+  if (truheFrage && !liste.some((k) => k.id === truheFrage.epischId)) truheFrage.epischId = liste[0]?.id || null;
+  const wahl = truheFrage?.epischId;
+  const knoepfe = liste.map((k) => {
+    const c = charakterFuer(k.id);
+    const a = mitarbeiterAussehen(k.id);
+    return `<button class="tf-episch${k.id === wahl ? ' gewaehlt' : ''}" data-tf-episch="${esc(k.id)}" aria-pressed="${k.id === wahl}">
+        <span class="shop-mini-bild">${a.portraet || `<span class="tcg-emoji">${a.bild}</span>`}</span>
+        <span class="tf-episch-name">${esc(c?.name || k.id)}</span><small>${esc(B.epischUebrig(k.anzahl))}</small></button>`;
+  }).join('');
+  return `<div class="tf-episch-wahl"><span class="shop-chip">${esc(B.epischWaehlen)}</span>
+      <div class="tf-episch-liste">${knoepfe || `<small>${esc(B.keineEpische)}</small>`}</div></div>`;
 }
 
 export function truheFrageOeffnen(id, aktionen) {
@@ -152,13 +187,20 @@ export function truheFrageOeffnen(id, aktionen) {
     const kaufen = e.target.closest('[data-tf-kaufen]');
     if (kaufen) {
       if (kaufen.disabled) return;
+      const epischId = truheFrage?.epischId || null; // ab 0.53.0 (Goldtruhe)
       truheFrageSchliessen();
-      return aktionen.truheKaufen(id); // bisherige Kauf-Aktion (Belohnung, Animation) unverändert
+      return aktionen.truheKaufen(id, epischId); // bisherige Kauf-Aktion (Belohnung, Animation) unverändert
+    }
+    const episch = e.target.closest('[data-tf-episch]');
+    if (episch && truheFrage) {
+      truheFrage.epischId = episch.dataset.tfEpisch;
+      truheFrage.html = '';
+      return truheFrageAktualisieren(Z.letzterZustand);
     }
     if (e.target.closest('[data-tf-abbrechen]') || !e.target.closest('.tf-tafel')) truheFrageSchliessen();
   });
   document.body.appendChild(el);
-  truheFrage = { id, el, html: '', aktionen };
+  truheFrage = { id, el, html: '', aktionen, epischId: null };
   truheFrageAktualisieren(Z.letzterZustand);
 }
 

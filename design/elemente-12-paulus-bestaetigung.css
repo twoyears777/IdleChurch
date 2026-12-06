@@ -53,7 +53,7 @@
 .tf-zeile[data-stufe="selten"] .tf-stufe { background: var(--tcg-selten-selten); }
 .tf-zeile[data-stufe="sehrSelten"] .tf-stufe { background: var(--tcg-selten-sehrSelten); }
 .tf-zeile[data-stufe="ultraSelten"] .tf-stufe { background: var(--tcg-selten-ultraSelten); }
-.tf-zeile[data-stufe="episch"] .tf-stufe { background: var(--tf-episch); }
+.tf-zeile[data-stufe="episch"] .tf-stufe, .tf-zeile[data-stufe="legendaer"] .tf-stufe { background: var(--tf-episch); }
 .tf-anteil { flex: none; font-size: 18px; color: var(--menue-kontur); font-variant-numeric: tabular-nums; }
 .tf-hinweis { text-align: center; font-size: 12px; line-height: 1.2; color: var(--menue-kontur); opacity: .8; }
 .tf-knoepfe { display: flex; gap: 10px; }

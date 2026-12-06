@@ -76,9 +76,9 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
     // Eva (ab 0.21.0): Antippen startet ihr Tempo (ist es nicht bereit, öffnet sich ihre Karte)
     // Paulus (ab 0.32.0): eigener Klick in paulusBauen (Bestätigung, Abholen)
     // Ruth (ab 0.32.0): Antippen zahlt ihren Vorrat aus (sonst öffnet sich ihre Karte)
-    if (!ma.paulusMission) figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : ma.ruthSammeln ? aktionen.ruthAntippen(ma, figur) : aktionen.charakterOeffnen(ma)));
+    if (!ma.paulusMission) figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : ma.jesusWunder ? aktionen.jesusAntippen(ma) : ma.ruthSammeln ? aktionen.ruthAntippen(ma, figur) : aktionen.charakterOeffnen(ma)));
     platz.append(figur);
-    let uhr = null, blase = null, eva = null, paulus = null, ruth = null;
+    let uhr = null, blase = null, eva = null, jesus = null, paulus = null, ruth = null;
     if (ma.ruthSammeln) ruth = ruthBauen(ma, platz, figur, aktionen); // ab 0.32.0
     const mose = ma.manna ? moseBauen(ma, platz, aktionen) : null; // ab 0.32.0: Dornbusch, Manna, Sprechblase
     if (ma.paulusMission) paulus = paulusBauen(ma, platz, figur, bereich, aktionen); // ab 0.32.0
@@ -102,6 +102,15 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
       platz.append(hinweis, evaUhr);
       eva = { zeit: evaUhr.querySelector('.eva-zeit'), phase: null };
     }
+    if (ma.jesusWunder) {
+      // Jesus (ab 0.53.0): wie Eva – bereit = Hinweis zum Antippen (Uhr-Symbol: Zeit vorspulen), Abklingen = Restzeit + Ring
+      platz.classList.add('eva-platz', 'jesus-platz');
+      const hinweis = el('span', 'eva-hinweis', SYMBOLE.uhr);
+      const jUhr = el('span', 'eva-uhr', `<svg class="eva-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="eva-ring-hg" cx="10" cy="10" r="7.5"/><circle class="eva-ring-vg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span class="eva-zeit"></span>`);
+      hinweis.addEventListener('click', () => aktionen.jesusAntippen(ma));
+      platz.append(hinweis, jUhr);
+      jesus = { zeit: jUhr.querySelector('.eva-zeit'), phase: null };
+    }
     if (ma.alleOhne) {
       // Stephanus (ab 0.21.0): steht in einem Käfig (Käfig als Ebene vor der Figur)
       platz.classList.add('kaefig-platz');
@@ -112,7 +121,7 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
     }
     platz.hidden = true;
     (dorfPlatz ? container : bereich).appendChild(platz);
-    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, paulus, ruth, mose, aktivVorher: null };
+    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, jesus, paulus, ruth, mose, aktivVorher: null };
   });
   container.appendChild(bereich);
   ansichten.marktplatz = bereich; // ab 0.27.0: Brot-Szene (js/ansicht/szenen.js)

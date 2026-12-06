@@ -9,6 +9,7 @@ export const CQW_CONTAINER = '.tcg-karte.mit-rahmen, .sammel-karte.tcg-mini.mit-
 // Inhalt darin steckt (design/elemente-18-kompat.css).
 export const HAS_ERSATZ = [
   ['.selten-episch', ':scope > .tcg-fullart img.asset'],
+  ['.selten-legendaer', ':scope > .tcg-fullart img.asset'], // ab 0.53.0
   ['.gratis-abzeichen', 'img'],
   ['.tf-balken', 'img.tf-rahmen'],
   ['.sk-zelle', '[data-gross-art]'],

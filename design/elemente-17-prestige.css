@@ -59,7 +59,7 @@
 .pr-figur.selten-selten { border-color: var(--tcg-selten-selten); }
 .pr-figur.selten-sehrSelten { border-color: var(--tcg-selten-sehrSelten); }
 .pr-figur.selten-ultraSelten { border-color: var(--tcg-selten-ultraSelten); }
-.pr-figur.selten-episch { border-color: var(--tcg-selten-episch); }
+.pr-figur.selten-episch, .pr-figur.selten-legendaer { border-color: var(--tcg-selten-episch); }
 .pr-figur .karten-bild { position: absolute; inset: 0; }
 .pr-figur .karten-bild img.asset.kb-hintergrund { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pr-figur .karten-bild img.asset.kb-figur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }

@@ -13,7 +13,7 @@ import { aktiverCharakter } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { zahl, setzen, betragSetzen, prozent } from '../format.js';
 import { tradeAktualisieren } from '../trade.js';
 import { T, RING, TORTE } from './hilfen.js';
-import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen } from './figuren.js';
+import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen } from './figuren.js';
 import { hinweisAktualisieren } from './hinweis.js';
 
 export function weltAktualisieren(ansichten, zustand, ministries) {
@@ -31,6 +31,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       b.figurLevel.className = 'figur-level lr-' + levelRahmen(e.level);
     }
     if (b.eva) evaZeigen(b, zustand, jetztMs);
+    if (b.jesus) jesusZeigen(b, zustand, jetztMs); // ab 0.53.0
     if (b.paulus) paulusZeigen(b, zustand, jetztMs); // ab 0.32.0
     if (b.ruth) ruthZeigen(b, zustand, jetztMs); // ab 0.32.0
     if (b.mose) moseZeigen(b, zustand, jetztMs); // ab 0.32.0

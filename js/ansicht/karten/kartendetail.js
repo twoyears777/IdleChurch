@@ -14,6 +14,7 @@ import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, ministryLo
 import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
 import { zeitSegenRest } from '../../logik/zeitsegen.js';
 import { evaWerte, evaStatus } from '../../logik/eva.js';
+import { jesusWerte, jesusStatus } from '../../logik/jesus.js'; // ab 0.53.0
 import { mannaWerte, mannaStatus } from '../../logik/mose.js';
 import { paulusWerte, paulusStatus } from '../../logik/paulus.js';
 import { ruthWerte, ruthStatus } from '../../logik/ruth.js';
@@ -70,6 +71,7 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.einTempo) teile.push(L.einTempo(bringt.einTempo.name, faktor(bringt.einTempo.faktor))); // ab 0.20.0, Adam/Jona/Gideon/Elia
   if (bringt.alleTempo) teile.push(L.alleTempo(faktor(bringt.alleTempo))); // ab 0.20.0, Ester
   if (bringt.manna) teile.push(L.manna(bringt.manna.segen, bringt.manna.spendenMinuten, bringt.manna.karten)); // ab 0.32.0, Mose
+  if (bringt.jesus) teile.push(L.jesus(bringt.jesus.wunderSek / 60, bringt.jesus.abklingSek / 60)); // ab 0.53.0, Jesus
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
   if (bringt.paulus) teile.push(L.paulus(prozent(bringt.paulus.rabatt), bringt.paulus.reiseSek / 60)); // ab 0.32.0, Paulus
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
@@ -151,6 +153,7 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
   const stufe = ma.seltenheit || 'gewoehnlich';
   const level = zustand.dauerhaft.mitarbeiter[ma.id]?.level || REGELN.mitarbeiterStartLevel;
   const woher = ma.event ? TEXTE.level.kartenWoherEvent(ma.name, imTopf(ma)) // ab 0.24.0, Event-Charaktere
+    : stufe === 'legendaer' ? TEXTE.level.kartenWoherLegendaer(ma.name) // ab 0.53.0
     : stufe === 'episch' ? TEXTE.level.kartenWoherEpisch(ma.name) // ab 0.32.0
     : stufe === 'ultraSelten' ? TEXTE.level.kartenWoherUltraSelten(ma.name) // ab 0.20.0
     : stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name)
@@ -243,6 +246,21 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     if (st.phase !== 'fehlt') {
       const text = st.phase === 'bereit' ? T.evaIstBereit : st.phase === 'aktiv' ? T.evaLaeuft(st.rest) : T.evaWiederBereit(st.rest);
       extra += `<p class="zeit-segen-stand ${st.phase === 'bereit' ? 'bereit' : ''}">${SYMBOLE.tempo || ''} ${esc(text)}</p>`;
+    }
+  } else if (ma.jesusWunder) {
+    // Wunder (ab 0.53.0, Jesus): Vorspul-Zeit und Abklingzeit je Level, darunter der aktuelle Stand
+    const w = jesusWerte(level, ma);
+    zeilen = ([
+      [T.jesusVorspulen, esc(T.evaDauerWert(w.wunderSek / 60))],
+      [T.jesusAbklingzeit, esc(T.evaDauerWert(w.abklingSek / 60))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.jesusBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { jesus: jesusWerte(level + 1, ma), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.jesusErklaerung(ma.name))}</p>`;
+    const st = jesusStatus(zustand, Date.now());
+    if (st.phase !== 'fehlt') {
+      const text = st.phase === 'bereit' ? T.jesusIstBereit : T.jesusWiederBereit(st.rest);
+      extra += `<p class="zeit-segen-stand ${st.phase === 'bereit' ? 'bereit' : ''}">${SYMBOLE.uhr || ''} ${esc(text)}</p>`;
     }
   } else if (ma.paulusMission) {
     // Mission (ab 0.32.0, Paulus): Baukosten-Rabatt und Missionsreise je Level, darunter der aktuelle Stand
@@ -345,7 +363,7 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     effekte,
     nr: ALLE_CHARAKTERE.findIndex((x) => x.id === ma.id) + 1, gesamt: ALLE_CHARAKTERE.length, seltenheit: ma.seltenheit,
     rahmenArt: 'charakter', abzeichen: eventAbzeichen(ma), faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
-    fullart: stufe === 'episch' ? kartenFullart(ma.id) : '', // ab 0.32.0
+    fullart: stufe === 'episch' || stufe === 'legendaer' ? kartenFullart(ma.id, stufe) : '', // ab 0.32.0, legendaer ab 0.53.0
   });
   return `${blattKopf(T.schliessen)}
     ${karte}
