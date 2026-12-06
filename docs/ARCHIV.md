@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.49.0 (live 06.12.2026 15:39, Chat-Wunsch Lukas)
+- ✅ **Sortierung auf „Neuer Durchlauf“ dauerhaft** (Lukas, 06.12.2026): `dauerhaft.auswahlSortierung = { ministries, charaktere }` ('standard' | 'level' | 'seltenheit'), bleibt über Neuladen und Prestige; alte Stände = Standard. Logik `sortierungLesen`/`sortierungSetzen` (charakterauswahl.js), Aktion `auswahlSortieren` (main.js). Im Browser geprüft (Neuladen behält „Seltenheit“).
+- ✅ Bestätigt (Lukas, 06.12.2026): Plätze ordnet das Spiel selbst (Regel „Empfohlen“) – kein Tauschen nötig.
+- ✅ Neuigkeiten in den Einstellungen: Eintrag 0.49.0 (Vorschlag Claude); kein Neuigkeiten-Fenster.
+
 ## Aus 0.48.0 (live 06.12.2026 15:34, Chat-Wünsche Lukas)
 - ✅ **Pass öffnet beim aktuellen Stand** (Lukas, 06.12.2026): Beim Öffnen springt der Pass ohne Animation zur ersten abholbaren Stufe, sonst zur nächsten gesperrten (alles abgeholt: letzte Stufe), mittig im Fenster – kein Durchscrollen mehr. `js/ansicht/karten/pass.js` → `zumAktuellenStand()`. Getestet im Browser (390 px). Annahme Claude: Fortschrittsbalken oben ist dann weggescrollt (nach oben wischen zeigt ihn).
 - ✅ **Neuer Durchlauf: Ministries per Haken + Sortieren** (Lukas, 06.12.2026): Ministries werden wie die Charaktere mit Haken gewählt (eine Liste, „Deine Ministries x/n“, „Los geht's!“ erst wenn alle Plätze voll, sonst „Noch x Ministries wählen“). Über beiden Listen „Sortieren: Standard · Level · Seltenheit“ (höchste zuerst, Gleichstand nach dem anderen Merkmal). Annahme Claude: Die Plätze verteilt das Spiel nach der Regel von „Empfohlen“ (Gegen-Ministries der Prüfungen zuerst, sonst stärkstes oben), die Nummer steht an der Zeile – selbst Plätze tauschen geht nicht mehr. Sortierung bleibt bis zum Neuladen. Logik: `auswahlUmschalten` (pruefungen.js, ersetzt `auswahlTauschen`), `auswahlOrdnen` (spiel.js), `auswahlSortieren` (charakterauswahl.js); Texte neu: `plaetzeTitel(n, soll)`, `erklaerung(soll)`, `nochMinistries`, `sortieren`, `sortierung`; entfernt: `reserveTitel`, `gewaehlt`.

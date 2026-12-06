@@ -129,7 +129,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.49.0', zeit: '06.12.26, 15:40', punkte: ['Neuer Durchlauf: Deine Sortierung bleibt gespeichert'] }, // Vorschlag Claude
+      { version: '0.49.0', zeit: '06.12.26, 15:39', punkte: ['Neuer Durchlauf: Deine Sortierung bleibt gespeichert'] }, // Vorschlag Claude
       { version: '0.48.0', zeit: '06.12.26, 15:34', punkte: ['Der Pass öffnet bei deinem aktuellen Stand', 'Neuer Durchlauf: Ministries mit Haken wählen, Listen nach Level oder Seltenheit sortieren', 'AUTO wird nicht mehr teurer, wenn du weitere Ministries baust'] }, // Vorschlag Claude
       { version: '0.47.0', zeit: '06.12.26, 07:43', punkte: ['Vorbereitung für künftige Events'] }, // Vorschlag Claude (Tester-Konto ist für Spieler unsichtbar)
       { version: '0.46.0', zeit: '05.12.26, 23:06', punkte: ['67'] }, // Wortlaut Lukas (05.12.2026): nur „67“, Funktion bleibt geheim
