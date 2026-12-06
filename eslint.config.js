@@ -4,7 +4,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-const spielcode = ['js/**/*.js', 'design/**/*.js', 'sw.js'];
+const spielcode = ['js/**/*.js', 'design/**/*.js', 'sw.js', 'rettung/**/*.js']; // rettung/ ab 0.52.3: lädt auch js/start.js
 const unusedVars = (stufe) => [stufe, { args: 'after-used', caughtErrors: 'none' }];
 
 export default [
@@ -14,7 +14,7 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     rules: { 'no-unused-vars': unusedVars('error') },
   },
-  { files: ['js/**/*.js', 'design/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
+  { files: ['js/**/*.js', 'design/**/*.js', 'rettung/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
   { files: ['sw.js'], languageOptions: { globals: { ...globals.serviceworker } } },
   {
     files: ['tests/**/*.mjs', 'werkzeuge/**/*.mjs', 'eslint.config.js'],
