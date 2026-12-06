@@ -13,6 +13,21 @@ export function passOeffnen(ebene, zustand, aktionen) {
   Z.passBlaseOffen = false;
   fenster(ebene, 'pass', null, '', aktionen);
   kartenAktualisieren(zustand);
+  zumAktuellenStand();
+}
+
+// ab 0.48.0 (Wunsch Lukas): Pass öffnet beim aktuellen Stand – erste abholbare Stufe, sonst die nächste gesperrte
+// (sind alle abgeholt: die letzte). Ohne Animation, damit man nicht durchscrollen muss.
+function zumAktuellenStand() {
+  const blatt = Z.offen?.blatt;
+  if (!blatt) return;
+  const ziel = blatt.querySelector('.pass-zeile[data-status="bereit"]')
+    || blatt.querySelector('.pass-zeile[data-status="gesperrt"]')
+    || [...blatt.querySelectorAll('.pass-zeile')].pop();
+  if (!ziel) return;
+  const b = blatt.getBoundingClientRect();
+  const z = ziel.getBoundingClientRect();
+  blatt.scrollTop = Math.max(0, Math.round(blatt.scrollTop + z.top - b.top - (b.height - z.height) / 2));
 }
 
 function passBelohnung(b) {
