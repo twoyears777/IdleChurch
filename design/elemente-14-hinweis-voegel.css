@@ -266,3 +266,27 @@ html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::be
 .quest-balken { height: 17px; margin-right: 18px; }
 .quest-stand { font-size: 10.5px; line-height: 13px; }
 .quest-truhe { width: 30px; height: 30px; }
+
+/* ---------- 0.51.0 Rave Night: mehr Leben (Wunsch Lukas) – Bass-Pulsieren, Neon-Blinken, Funkeln, Lichtkegel ---------- */
+.deko-pulsieren > img.asset { animation-name: deko-pulsieren; animation-duration: .47s; animation-timing-function: ease-out; } /* ≈ 128 BPM */
+@keyframes deko-pulsieren { 0% { transform: scale(1.07, 1.05); } 40%, 100% { transform: scale(1); } }
+.deko-blinken > img.asset { animation-name: deko-blinken; animation-duration: 1.6s; animation-timing-function: steps(1); }
+@keyframes deko-blinken {
+  0% { filter: brightness(1.3) drop-shadow(0 0 8px var(--rave-pink)); } 25% { filter: brightness(.8) hue-rotate(60deg); }
+  50% { filter: brightness(1.35) hue-rotate(160deg) drop-shadow(0 0 8px var(--rave-cyan)); } 75% { filter: brightness(.9) hue-rotate(260deg); }
+}
+.deko-funkeln i { position: absolute; width: 5px; height: 5px; border-radius: 50%; left: 0; top: 0; pointer-events: none;
+  background: var(--schnee); box-shadow: 0 0 6px 2px var(--rave-cyan);
+  animation: deko-funkeln 2.4s linear infinite; animation-delay: calc(var(--nr) * -.4s + var(--deko-verz, 0s)); }
+.deko-funkeln i:nth-child(odd) { box-shadow: 0 0 6px 2px var(--rave-pink); }
+@keyframes deko-funkeln {
+  0% { transform: rotate(calc(var(--nr) * 60deg)) translateX(14px) scale(.3); opacity: 0; }
+  30% { opacity: 1; } 60% { transform: rotate(calc(var(--nr) * 60deg + 70deg)) translateX(42px) scale(1); opacity: .9; }
+  100% { transform: rotate(calc(var(--nr) * 60deg + 120deg)) translateX(64px) scale(.4); opacity: 0; }
+}
+.deko-strahl i { position: absolute; left: -22px; bottom: 0; width: 44px; height: 170px; transform-origin: 50% 100%; pointer-events: none;
+  background: linear-gradient(to top, var(--rave-laser-a), transparent); clip-path: polygon(42% 100%, 58% 100%, 100% 0, 0 0);
+  animation: deko-strahl 4.2s ease-in-out infinite alternate; animation-delay: var(--deko-verz, 0s); mix-blend-mode: screen; }
+.deko:nth-child(even) .deko-strahl i { background: linear-gradient(to top, var(--rave-laser-b), transparent); }
+@keyframes deko-strahl { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@media (prefers-reduced-motion: reduce) { .deko-funkeln i, .deko-strahl i { animation: none; } }

@@ -218,7 +218,15 @@ const aktionen = {
   // Angekündigte Events (ankuendigungAb): Knopf mit Schild „bald“, Tippen zeigt nur den Start-Hinweis
   eventSichtbar() {
     const knopf = (e, bald) => ({ id: e.id, bilder: e.bilder, name: TEXTE.events[e.id]?.knopf || e.id, bald: bald ? TEXTE.events[e.id]?.bald?.schild || '' : '' });
-    return [...laufendeEvents().map((e) => knopf(e, false)), ...angekuendigteEvents().map((e) => knopf(e, true))];
+    const mitUhr = (e) => { // ab 0.51.0 (Wunsch Lukas: Countdown): Schild „noch 47:12“ am Knopf laufender Events mit countdown
+      const k = knopf(e, false);
+      if (e.countdown && TEXTE.events[e.id]?.countdown) {
+        const min = Math.max(0, Math.floor((Date.parse(e.ende) - Date.now()) / 60000));
+        k.bald = TEXTE.events[e.id].countdown.knopf(`${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`);
+      }
+      return k;
+    };
+    return [...laufendeEvents().map(mitUhr), ...angekuendigteEvents().map((e) => knopf(e, true))];
   },
   eventOeffnen(id) {
     const bald = angekuendigteEvents().find((x) => x.id === id);

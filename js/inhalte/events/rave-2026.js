@@ -23,8 +23,10 @@ export default {
     { id: 'security', bildVon: 'jugendkreis' },       // Scheune mit Tor
   ],
   // Baupreise der Plätze 1–6 in Glowsticks (Weihnachts-Kurve auf 48 h gestaucht, werkzeuge/event-simulation.mjs rave-2026)
-  // Simulation 06.12.2026 (ohne Van/Quests, vorsichtig): Viel-Spieler P2 0,1 h · P3 2 · P4 4 · P5 10 · P6 24 h; Wenig-Spieler P2 5 · P3 5 · P4 12 · P5 24 · P6 36 h
-  bauenKosten: [0, 8e3, 3e5, 6e6, 1e8, 2e9],
+  // ab 0.51.0 (Lukas: „in 1 Minute Ministry 4 und AUTO, sehr wegen den Quests“): Simulation MIT Quests und Van
+  // (MIT=1 EVENT=rave-2026 node werkzeuge/event-simulation.mjs): Viel-Spieler P2 5 min · P3 1 h · P4 5 h · P5 14 h · P6 24 h;
+  // Wenig-Spieler P2 5 min · P3 5 h · P4 12 h · P5 36 h · P6 nicht erreicht. Vorher 0/8e3/3e5/6e6/1e8/2e9 (ohne Quests gerechnet).
+  bauenKosten: [0, 1.2e5, 1.5e6, 3e7, 4e8, 2.5e9],
   // Quests wie bei Weihnachten, ohne „Öffne Geschenke“ (kein Kalender); Van statt Schlitten
   quests: [
     { art: 'stufen', ziel: 50 },
@@ -35,6 +37,7 @@ export default {
   // Equipment-Van (Nachbau Bibel-Karren): alle abstandSek, bringt Glowsticks = Minuten des Event-Ertrags
   schlitten: { abstandSek: 1200, sterneMinuten: 15, sterneMin: 100 },
   kalender: null, // kein Adventskalender
+  countdown: true, // ab 0.51.0 (Wunsch Lukas): 48-h-Countdown unter den Quests und am Knopf im Hauptspiel
   charaktere: [],
   truhe: null,
   // Rangliste-Belohnungen (Lukas 06.12.2026: Platz 1 300 Segen + 3× Mose, Platz 2 250 + 1× Mose, Platz 3 200, dann absteigend;

@@ -4,7 +4,8 @@
 // ab 0.50.0: anderes Event per Umgebung, z. B. EVENT=rave-2026 node werkzeuge/event-simulation.mjs (Tage aus start/ende)
 import { TEXTE } from '../js/inhalte/texte.js';
 import { eventFuer } from '../js/inhalte/events/index.js';
-import { eventMinistries, neuerEventStand } from '../js/logik/eventlauf.js';
+import { eventMinistries, neuerEventStand, eventQuestsSichern, eventQuestTruheOeffnen, schlittenEinsammeln } from '../js/logik/eventlauf.js';
+import { questZaehlen, questPruefen } from '../js/logik/quests.js';
 import { aktiveMinistries } from '../js/logik/plaetze.js';
 import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen } from '../js/logik/spiel.js';
 import { preis } from '../js/logik/formeln.js';
@@ -14,10 +15,17 @@ const TAGE = Math.max(1, Math.round((Date.parse(E.ende) - Date.parse(E.start)) /
 const KOSTEN = JSON.parse(process.argv[2] || 'null'); // feste Baupreise je Platz in Sternen (sonst aus der Event-Datei)
 const EM = eventMinistries(KOSTEN ? { ...E, bauenKosten: KOSTEN } : E, TEXTE.events[E.id].ministries);
 
+// ab 0.50.0 (Rave Night zu schnell, Lukas): MIT=1 rechnet Quests und Van/Schlitten mit (Spieler holt sie sofort ab)
+const MIT = process.env.MIT === '1';
 function session(z, A, sek, gebaut, t0) {
   for (let s = 0; s < sek; s += 1) {
     zeitVergeht(z, A, 1);
     for (const m of A) einsammeln(z, m);
+    if (MIT) {
+      if (schlittenEinsammeln(z, E, EM, (t0 + s) * 1000 + 1)) questZaehlen(z, 'schlitten');
+      questPruefen(z);
+      for (let i = 0; i < 3; i++) eventQuestTruheOeffnen(z, E, EM, i);
+    }
     for (let r = 0; r < 50; r++) {
       let best = null;
       for (const m of A) {
@@ -27,7 +35,7 @@ function session(z, A, sek, gebaut, t0) {
         // Spieler kauft das Lohnendste von dem, was er sich gerade leisten kann (bauen oder +1 Stufe)
         if (l.stufe === 0) { const c = m.freischaltKosten, w = c / ps(1); if (c <= z.lauf.spenden && (!best || w < best.w)) best = { w, c, f: () => bauen(z, m) }; continue; }
         const c = preis(m, l.stufe, 1), w = c / (ps(l.stufe + 1) - ps(l.stufe));
-        if (c <= z.lauf.spenden && (!best || w < best.w)) best = { w, c, f: () => stufenKaufen(z, m, 1) };
+        if (c <= z.lauf.spenden && (!best || w < best.w)) best = { w, c, f: () => { const r = stufenKaufen(z, m, 1); if (MIT && r.gekauft) questZaehlen(z, 'stufen', r.gekauft); } };
       }
       if (best) best.f(); else break;
     }
@@ -36,6 +44,7 @@ function session(z, A, sek, gebaut, t0) {
 }
 export function sim(plan, em = EM, bisPlatz = 0) {
   const z = neuerEventStand(E, em, 0);
+  if (MIT) eventQuestsSichern(z, E, em);
   const A = aktiveMinistries(z, em);
   const gebaut = {}; let t = 0;
   for (let tag = 0; tag < TAGE; tag++) for (const [start, len] of plan) {

@@ -67,6 +67,9 @@ export function dekoLeben(d, a) {
   if (a.art === 'feuer') stelle.innerHTML = [0, 1, 2].map((n) => `<i style="--nr:${n}">${bild(ASSETS.deko('dornbusch-flamme.webp'), '')}</i>`).join('');
   if (a.art === 'drachen') stelle.innerHTML = `<span class="drachen-schnur"></span><span class="drachen-bild">${bild(ASSETS.deko('drachen.webp'), '')}</span>`;
   if (a.art === 'flackern') stelle.innerHTML = '<i></i>'; // ab 0.33.0: Laternen-Schein
+  // ab 0.51.0 (Rave Night, Wunsch Lukas „mehr Leben“): Funkeln einer Discokugel, Lichtkegel eines Scheinwerfers
+  if (a.art === 'funkeln') stelle.innerHTML = [0, 1, 2, 3, 4, 5].map((n) => `<i style="--nr:${n}"></i>`).join('');
+  if (a.art === 'strahl') stelle.innerHTML = '<i></i>';
   d.appendChild(stelle);
 }
 

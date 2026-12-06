@@ -252,3 +252,14 @@ html[data-event="rave"] .schneefall::after {
   animation-duration: 9s; animation-direction: alternate-reverse;
 }
 @keyframes laser { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+
+/* ab 0.51.0 (Wunsch Lukas): 48-h-Countdown unter den Quests (Event-Lauf, events/*.js → countdown) */
+.ev-uhr {
+  position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); pointer-events: none;
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2);
+  display: flex; align-items: center; gap: 5px; padding: 3px 12px 3px 6px; white-space: nowrap;
+  background: var(--menue-knopf); color: var(--menue-text); border: 3px solid var(--menue-kontur); border-radius: 999px;
+  box-shadow: 0 3px 0 var(--menue-kontur); font: var(--gewicht-titel) 15px/1.2 var(--schrift-titel); font-variant-numeric: tabular-nums;
+}
+.ev-uhr .ev-uhr-symbol, .ev-uhr .ev-uhr-symbol img.asset { width: 20px; height: 20px; font-size: 16px; line-height: 20px; }
+html[data-event="rave"] .ev-uhr { background: var(--rave-nacht); color: var(--schnee); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 12px var(--rave-pink); }

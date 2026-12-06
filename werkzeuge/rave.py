@@ -22,7 +22,9 @@ ZIEL = 'assets/events/rave/lichter'
 os.makedirs(ZIEL, exist_ok=True)
 
 for gid in IDS:
-    g = Image.open(f'assets/ministries/{gid}/gebaeude.webp').convert('RGBA')
+    # ab 0.51.0: eigene Rave-Gebäude (Canva), falls vorhanden – sonst das normale Gebäude
+    eigen = f'assets/events/rave/ministries/{gid}/gebaeude.webp'
+    g = Image.open(eigen if os.path.exists(eigen) else f'assets/ministries/{gid}/gebaeude.webp').convert('RGBA')
     a = np.asarray(g)[..., 3] > 128
     h, w = a.shape
     spalten = [x for x in range(w) if a[:, x].any()]

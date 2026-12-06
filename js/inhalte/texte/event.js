@@ -101,6 +101,7 @@ export const TEXTE_EVENT = {
         getraenkestand: 'Getränkestand', security: 'Security-Kontrolle',
       },
       leiste: { info: 'Event', rangliste: 'Rangliste' },
+      countdown: { laeuft: (t) => `Noch ${t}`, bald: (t) => `Start in ${t}`, knopf: (t) => `noch ${t}` }, // ab 0.51.0, Vorschlag Claude
       zurueckSpiel: 'Zurück zum Spiel',
       quests: {
         titel: { stufen: 'Baue Ministries aus', spenden: 'Sammle Glowsticks', schlitten: 'Leere den Equipment-Van' },

@@ -46,6 +46,14 @@ export function eventRahmenBauen(kopf, leiste, aktionen, event) {
   tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
   tempo.addEventListener('click', aktionen.tempoStarten);
   document.body.appendChild(tempo);
+  // ab 0.51.0 (Wunsch Lukas: „48h-Countdown“): Uhr unter den Quests, nur bei Events mit countdown: true
+  let uhr = null;
+  if (event.countdown) {
+    uhr = document.createElement('div');
+    uhr.className = 'ev-uhr';
+    uhr.innerHTML = `<span class="ev-uhr-symbol">${SYMBOLE.uhr}</span><span class="ev-uhr-text"></span>`;
+    document.body.appendChild(uhr);
+  }
   const questLeiste = document.createElement('div');
   questLeiste.className = 'quests';
   const quests = [0, 1, 2].map((i) => {
@@ -64,7 +72,18 @@ export function eventRahmenBauen(kopf, leiste, aktionen, event) {
     event, quests, tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
     sterne: kopf.querySelector('[data-wert="sterne"]'), proSek: kopf.querySelector('.w-pro-sek'),
     kalenderKnopf: leiste.querySelector('[data-leiste="kalender"]'),
+    uhrText: uhr?.querySelector('.ev-uhr-text') || null,
   };
+}
+
+// Countdown bis zum Ende (vor dem echten Start, also in der Testphase: bis zum Start), Format Std:Min:Sek
+export function countdownText(event, jetzt = Date.now()) {
+  const C = T(event).countdown;
+  const start = zeitMs(event.start), vorStart = jetzt < start;
+  const sek = Math.max(0, Math.floor(((vorStart ? start : zeitMs(event.ende)) - jetzt) / 1000));
+  const zz = (n) => String(n).padStart(2, '0');
+  const t = `${Math.floor(sek / 3600)}:${zz(Math.floor(sek / 60) % 60)}:${zz(sek % 60)}`;
+  return vorStart ? C.bald(t) : C.laeuft(t);
 }
 
 const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, geschenke: () => QUEST_SYMBOLE.truhen };
@@ -73,6 +92,7 @@ export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
   const E = T(r.event);
   setzen(r.sterne, zahl(stand.lauf.spenden));
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
+  if (r.uhrText) setzen(r.uhrText, countdownText(r.event, jetzt));
   r.kalenderKnopf?.classList.toggle('hinweis', kalenderBereit(stand, r.event, jetzt));
   r.quests.forEach((el, i) => {
     const q = stand.lauf.quests?.[i];

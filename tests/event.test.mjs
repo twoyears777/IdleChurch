@@ -270,7 +270,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   // mehrere animierte Schneemänner, Start auf dem ersten Ministry). Lage auf dem Bildschirm prüft der Playwright-Prüfer
   // (Rechtecke bei 360/390/440 px), hier nur Form und Verweise der Einträge.
 
-  const PUNKT_ARTEN = ['rauch', 'taube', 'giessen', 'drachen', 'feuer', 'flackern'];
+  const PUNKT_ARTEN = ['rauch', 'taube', 'giessen', 'drachen', 'feuer', 'flackern', 'funkeln', 'strahl']; // ab 0.51.0: Rave
 
   test('Event-Landschaft: jede Event-Welt hat Deko über alle Ministry-Plätze, gültige Einträge', () => {
     for (const ev of EVENTS) {
