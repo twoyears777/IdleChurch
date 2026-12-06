@@ -7,6 +7,12 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
+## Wünsche für 0.53.0 (Lukas, 06.12.2026, Go erteilt)
+- **Neue Seltenheit „Legendär“** (Plan in SPIELKONZEPT: nach Episch, vor Rainbow): 1 Karte je Level wie Episch (max. Lv. 10), nicht im Kartenshop. Karte deutlich stärker animiert als Episch (genretypisch: Holo-Folie, Lichtstrahlen, Funken, pulsierender Rahmen, 3D-Kippen, eigene Truhenshow „LEGENDÄR!!!“). **Alle Grafiken aus Canva** (Wunsch Lukas), CSS bewegt sie nur.
+- **Goldtruhe**: 100 Segen + 1 epische Karte nach Wahl; Inhalt wie Silbertruhe + 5 % Legendär, jede 10. garantiert (Zähler). Ohne epische Karte gesperrt mit Hinweis.
+- **Jesus (Legendär), Fähigkeit „Wunder“**: spult die Zeit vor – alle Timer (Spenden, Pfarrer, Karren, Truhe …) laufen, als wäre die Zeit vergangen. Lv. 1: 30 min, Abklingzeit 24 h; je Level +10 min und −1 h (Vorschlag Claude) → Lv. 10: 2 h / 15 h.
+- Assets (Canva): `mitarbeiter/jesus.webp`, `mitarbeiter/welt/jesus.webp`, `mitarbeiter/jesus-fullart.webp`, `karten/charakter-legendaer.webp`, Goldtruhe, Effekte Lichtstrahlen/Funken/Holo.
+
 ## Wünsche für 0.53.0 (aus 0.52.0 verschoben)
 - **Weihnachts-Balancing mit Quests prüfen** (Balancing-Chat, aus 0.51.0): Event-Sim mit `MIT=1` – Weihnachten P7 schon Tag 11 statt 18.
 - **Rave Night beobachten** (aus 0.50.0, Vorschlag Claude): Rangliste/Belohnungen nach 08.12. 18:00 prüfen, Balancing-Zeilen 0.50.0 offen; Canva-Hilfsdesign `DAHc9vSAUZY` (Seiten 1–5 Füllmaterial) kann Lukas löschen.
