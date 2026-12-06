@@ -9,6 +9,18 @@ import { notfallUpdate } from './system/update.js'; // als Erstes: merkt sich di
 const MODUS = 'idlechurch_modus';
 
 async function starten() {
+  // ab 0.52.3 (Wunsch Lukas, Meldung Till67): Liegt auf dem Gerät eine Spielstand-Kopie mit mehr Prestige als der aktuelle
+  // Stand, kommt vor dem Spiel die Hilfsseite „Spielstand retten“ (rettung/) – bevor irgendetwas gespeichert wird.
+  // Geht dabei etwas schief, startet das Spiel normal.
+  try {
+    const { rettungNoetig } = await import('./logik/rettung.js');
+    if (rettungNoetig()) {
+      const { rettungZeigen } = await import('../rettung/rettung.js');
+      rettungZeigen(() => location.reload(), true);
+      globalThis.__idlechurchGestartet = true; // kein Hinweis „Gerät zu alt“ (js/system/altgeraet.js)
+      return;
+    }
+  } catch { /* Spiel normal starten */ }
   const { laufendesEvent, testerSetzen } = await import('./logik/events.js');
   let event = null;
   try {
