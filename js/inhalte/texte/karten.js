@@ -81,8 +81,8 @@ export const TEXTE_KARTEN = {
     evaLaeuft: (sek) => `Tempo läuft noch ${uhrText(sek)}`,
     evaWiederBereit: (sek) => `Wieder bereit in ${uhrText(sek)}`,
     // Jesus (ab 0.53.0): Wunder (Vorschlag Claude, sachlich – Design-Leitlinien)
-    jesusBringer: 'Wunder',
-    jesusVorspulen: 'Zeit vorspulen',
+    jesusBringer: 'Zeit vorspulen',
+    jesusVorspulen: 'Vorspulen',
     jesusAbklingzeit: 'Abklingzeit',
     jesusErklaerung: (name) => `${name} auf dem Marktplatz antippen: Alle Ministries, Uhren und Truhen laufen, als wäre die Zeit vergangen – mit vollem Ertrag`,
     jesusIstBereit: 'Bereit: Jesus auf dem Marktplatz antippen',
