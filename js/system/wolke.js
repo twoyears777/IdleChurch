@@ -7,7 +7,7 @@
 import * as server from './konto.js';
 import {
   kontoLaden, kontoSpeichern, beimLogin, abgleich, syncFaellig, standZusammenfassung,
-  benutzernamePruefen, passwortPruefen, benutzernameVorschlag,
+  benutzernamePruefen, passwortPruefen, benutzernameVorschlag, prestigeVon, besitzerSpeichern, standFremd,
 } from '../logik/konto.js';
 import { sitzung } from '../logik/ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
@@ -81,18 +81,14 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (!r || r.fehler) return zeigen({ status: 'fehler' });
       const wolke = r.spielstand;
       const zeit = Number(r.stand_zeit) || 0;
-      const was = beimLogin(stand(), wolke);
+      const was = beimLogin(stand(), wolke, standFremd(konto.benutzername)); // ab 0.52.1: fremder Stand → Konto nehmen
       if (was === 'uebernehmen') {
-        konto.frage = false; konto.wolkeZeit = zeit; merken();
+        konto.frage = false; konto.wolkeZeit = zeit; merken(); besitzerSpeichern(konto.benutzername);
         uebernimmt = true;
         return wolkeUebernehmen(wolke);
       }
-      if (was === 'fragen') {
-        wolkeStand = { stand: wolke, zeit };
-        konto.frage = true; merken();
-        return zeigen({ status: 'frage', frage: { lokal: standZusammenfassung(stand()), wolke: standZusammenfassung(wolke) } });
-      }
-      konto.frage = false; konto.wolkeZeit = zeit; merken();
+      if (was === 'fragen') return fragen(wolke, zeit);
+      konto.frage = false; konto.wolkeZeit = zeit; merken(); besitzerSpeichern(konto.benutzername);
       pruefen = false;
       geaendert = true;
       await hochladen({ erzwingen: true });
@@ -103,10 +99,19 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     }
   }
 
-  function wolkeUebernehmen(s) {
+  // gewaehlt = Spieler hat den Stand aus dem Konto selbst ausgesucht (ab 0.52.1: Sicherung dann nicht zurückholen)
+  function wolkeUebernehmen(s, gewaehlt = false) {
     pruefen = true; // nichts mehr hochladen, die Seite lädt gleich neu
     try { globalThis.sessionStorage?.setItem(MELDUNG, '1'); } catch { /* egal */ }
-    uebernehmen(s);
+    uebernehmen(s, gewaehlt);
+  }
+
+  // ab 0.52.1 (Hotfix, Meldung Till67): Prestige sinkt im Spiel nie. Hat der Stand im Konto weniger Prestige als dieses
+  // Gerät, wird er nicht still übernommen, sondern gefragt (wie beim ersten Login).
+  function fragen(wolke, zeit) {
+    wolkeStand = { stand: wolke, zeit };
+    konto.frage = true; merken();
+    zeigen({ status: 'frage', frage: { lokal: standZusammenfassung(stand()), wolke: standZusammenfassung(wolke) } });
   }
 
   // Start / Zurückkommen: Stand im Konto prüfen
@@ -123,11 +128,13 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (r.benutzername && r.benutzername !== konto.benutzername) { konto.benutzername = r.benutzername; merken(); }
       const wolkeZeit = r.spielstand ? Number(r.stand_zeit) || 0 : 0;
       const was = abgleich({ wolkeZeit, bekanntZeit: konto.wolkeZeit, lokalZeit });
+      if (was === 'uebernehmen' && prestigeVon(r.spielstand) < prestigeVon(stand())) return fragen(r.spielstand, wolkeZeit);
       if (was === 'uebernehmen') {
         konto.wolkeZeit = wolkeZeit; merken();
         uebernimmt = true;
         return wolkeUebernehmen(r.spielstand);
       }
+      besitzerSpeichern(konto.benutzername);
       pruefen = false;
       if (was === 'hochladen') { geaendert = true; await hochladen({ erzwingen: true }); }
       else zeigen({ status: 'ok' });
@@ -171,15 +178,15 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     },
     'behalten-lokal': async () => {
       if (!konto || !wolkeStand) return;
-      konto.frage = false; konto.wolkeZeit = wolkeStand.zeit; merken();
+      konto.frage = false; konto.wolkeZeit = wolkeStand.zeit; merken(); besitzerSpeichern(konto.benutzername);
       wolkeStand = null; pruefen = false; geaendert = true;
       zeigen({ frage: null });
       await hochladen({ erzwingen: true });
     },
     'behalten-wolke': () => {
       if (!konto || !wolkeStand) return;
-      konto.frage = false; konto.wolkeZeit = wolkeStand.zeit; merken();
-      wolkeUebernehmen(wolkeStand.stand);
+      konto.frage = false; konto.wolkeZeit = wolkeStand.zeit; merken(); besitzerSpeichern(konto.benutzername);
+      wolkeUebernehmen(wolkeStand.stand, true);
     },
     abmelden: async () => {
       if (!konto) return;

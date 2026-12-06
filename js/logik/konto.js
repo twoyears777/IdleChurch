@@ -56,9 +56,18 @@ export function nennenswert(stand) {
   return z.prestige > 0 || z.segen > 0 || z.stufen >= 10;
 }
 
+// Prestige eines Stands (sinkt im Spiel nie → ein Stand mit weniger Prestige ist älter oder fremd)
+export function prestigeVon(stand) {
+  const p = Number(stand?.dauerhaft?.prestige);
+  return Number.isFinite(p) ? p : 0;
+}
+
 // Erster Login auf diesem Gerät: 'hochladen' | 'uebernehmen' | 'fragen'
-export function beimLogin(lokal, wolke) {
+// ab 0.52.1 (Hotfix, Meldung Till67): fremd = der Stand auf dem Gerät gehört einem anderen Konto (vorher dort eingeloggt)
+// → nie anbieten oder hochladen, sondern den Stand aus dem Konto nehmen
+export function beimLogin(lokal, wolke, fremd = false) {
   if (!wolke || !wolke.dauerhaft) return 'hochladen';
+  if (fremd) return 'uebernehmen';
   if (!nennenswert(lokal)) return 'uebernehmen';
   if (!nennenswert(wolke)) return 'hochladen';
   return 'fragen';
@@ -85,6 +94,21 @@ export function syncFaellig({ geaendert, jetzt, zuletzt, sofort = false }) {
 
 export function minutenSeit(jetzt, zeit) {
   return Math.max(0, Math.floor((jetzt - zeit) / 60000));
+}
+
+// ab 0.52.1: Konto, dem der Spielstand auf diesem Gerät gehört (bleibt nach dem Abmelden stehen)
+const BESITZER = 'idlechurch_besitzer';
+export const nameSchluessel = (name) => String(name ?? '').trim().toLowerCase();
+export function besitzerLaden(speicher = lokal()) {
+  try { return nameSchluessel(speicher?.getItem(BESITZER)); } catch { return ''; }
+}
+export function besitzerSpeichern(name, speicher = lokal()) {
+  try { if (nameSchluessel(name)) speicher?.setItem(BESITZER, nameSchluessel(name)); } catch { /* egal */ }
+}
+// Gehört der Stand auf dem Gerät einem anderen Konto? (unbekannt = nein, wie bisher)
+export function standFremd(benutzername, speicher = lokal()) {
+  const b = besitzerLaden(speicher);
+  return !!b && b !== nameSchluessel(benutzername);
 }
 
 // ---------- Konto auf dem Gerät ----------
