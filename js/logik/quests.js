@@ -124,7 +124,6 @@ export function questAnteil(zustand, i) {
 // Rückgabe: { karten, segen, spenden } oder null
 export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUEST_TRUHE) {
   if (!questFertig(zustand, i)) return null;
-  erfolgZaehlen(zustand, 'quests'); // ab 0.33.0: Erfolg „Abgeschlossene Quests“ (dauerhaft, startet bei 0)
   // ab 0.35.0: Gabe der Kinderkirche = mehr Karten je Quest-Truhe
   const karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten + questKartenPlus(zustand, zufall), truhe.selteneChance, zufall, truhe.sehrSelteneChance));
   const spanne = truhe.segenMax - truhe.segenMin + 1;
@@ -136,6 +135,9 @@ export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUES
   // ab 0.20.0 (Wunsch Lukas): Quests hängen am Kontostand – Segen und Spenden aus der Quest-Truhe zählen für die anderen Quests mit
   // (vorher wurden die Vergleichswerte hier nachgezogen, dadurch ging der Zuwachs verloren)
   const belegt = liste.filter((_, j) => j !== i).map((q) => q.art);
+  // ab 0.33.0: Erfolg „Abgeschlossene Quests“. Ab 0.54.0 erst hier, direkt vor dem Ersetzen der Quest: wirft vorher etwas,
+  // bleibt die Quest fertig und würde sonst beim nächsten Tippen doppelt gezählt.
+  erfolgZaehlen(zustand, 'quests');
   liste[i] = questZiehen(zustand, zufall, [...belegt, liste[i].art]);
   return { karten, segen, spenden };
 }
