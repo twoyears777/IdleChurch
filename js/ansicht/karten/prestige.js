@@ -12,7 +12,7 @@ import { josuaWerte, josuaLevel, josuaRest, JOSUA } from '../../logik/josua.js';
 import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gleichtAus, auswahlUmschalten, aktiveGaben, gabeAktiv } from '../../logik/pruefungen.js';
 import { zahl, esc } from '../format.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
-import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAuswahlPruefen, auswahlAnzahl, auswahlSortieren } from '../../logik/charakterauswahl.js'; // ab 0.38.0
+import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAuswahlPruefen, auswahlAnzahl, auswahlSortieren, sortierungLesen } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { bonusGesamt, malusGesamt } from '../../logik/bonusmalus.js'; // ab 0.40.1
 import { charakterZeilen } from './kartendetail.js'; // ab 0.40.2
 import { fenster, kartenAktualisieren } from './fenster.js';
@@ -34,8 +34,9 @@ export function prestigeOeffnen(ebene, zustand, aktionen) {
 // (js/logik/pruefungen.js → auswahlUmschalten); die Plätze verteilt auswahlOrdnen (spiel.js), Regel wie „Empfohlen“.
 let auswahlPlan = null; // gewählte Ministry-ids (noch nicht übernommen, höchstens so viele wie Plätze)
 
-// ab 0.48.0 (Wunsch Lukas): Sortierung der beiden Listen ('standard' | 'level' | 'seltenheit'), bleibt bis zum Neuladen
-const sortierung = { ministries: 'standard', charaktere: 'standard' };
+// ab 0.48.0 (Wunsch Lukas): Sortierung der beiden Listen ('standard' | 'level' | 'seltenheit'); ab 0.49.0 dauerhaft im
+// Spielstand (dauerhaft.auswahlSortierung, setzt main.js → aktionen.auswahlSortieren)
+const sortierung = (zustand) => sortierungLesen(zustand.dauerhaft.auswahlSortierung);
 
 let auswahlFuer = null; // Prestige-Nr., zu der der Plan gehört (öffnet ein anderes Fenster dazwischen, bleibt der Plan)
 
@@ -70,7 +71,7 @@ export function auswahlKlick(e, aktionen) {
   if (zeile) { auswahlPlan = auswahlUmschalten(plan, topf, zeile.dataset.auswahlId, n); kartenAktualisieren(z); return true; }
   if (e.target.closest('[data-auswahl-empfohlen]')) { auswahlPlan = auswahlEmpfehlung(z, MINISTRIES); kartenAktualisieren(z); return true; }
   const so = e.target.closest('[data-sortieren]'); // ab 0.48.0: Liste sortieren
-  if (so) { sortierung[so.dataset.sortieren] = so.dataset.art; kartenAktualisieren(z); return true; }
+  if (so) { aktionen.auswahlSortieren(so.dataset.sortieren, so.dataset.art); return true; }
   const ch = e.target.closest('[data-auswahl-charakter]'); // ab 0.38.0: Charakter an/aus
   if (ch) { auswahlChars = charakterUmschalten(charsFuer(z), ch.dataset.auswahlCharakter, besitzCharaktere(z)); kartenAktualisieren(z); return true; }
   if (e.target.closest('[data-charaktere-empfohlen]')) { auswahlChars = charakterEmpfehlung(z, plan); kartenAktualisieren(z); return true; }
@@ -102,10 +103,11 @@ function charakterWirkung(zustand, c) {
 }
 
 // ab 0.48.0 (Wunsch Lukas): Knöpfe „Sortieren: Standard · Level · Seltenheit“ über einer Liste
-function sortierZeile(liste) {
+function sortierZeile(zustand, liste) {
   const T = TEXTE.pruefungen;
-  const knopf = (art) => `<button class="auswahl-sort${sortierung[liste] === art ? ' an' : ''}" data-sortieren="${liste}" data-art="${art}"
-      aria-pressed="${sortierung[liste] === art}">${esc(T.sortierung[art])}</button>`;
+  const jetzt = sortierung(zustand)[liste];
+  const knopf = (art) => `<button class="auswahl-sort${jetzt === art ? ' an' : ''}" data-sortieren="${liste}" data-art="${art}"
+      aria-pressed="${jetzt === art}">${esc(T.sortierung[art])}</button>`;
   return `<div class="auswahl-sortieren"><span>${esc(T.sortieren)}</span>${['standard', 'level', 'seltenheit'].map(knopf).join('')}</div>`;
 }
 
@@ -136,8 +138,8 @@ function charaktereHtml(zustand) {
   return `<div class="auswahl-kopf"><h3 class="abschnitt">${esc(T.charaktereTitel(chars.length, soll))}</h3>
       <button class="auswahl-empfohlen" data-charaktere-empfohlen>${esc(T.empfohlen)}</button></div>
     <p class="auswahl-hinweis">${esc(T.charaktereErklaerung(soll))}</p>
-    ${sortierZeile('charaktere')}
-    <div class="auswahl-liste auswahl-charaktere">${auswahlSortieren(besitz, sortierung.charaktere,
+    ${sortierZeile(zustand, 'charaktere')}
+    <div class="auswahl-liste auswahl-charaktere">${auswahlSortieren(besitz, sortierung(zustand).charaktere,
     (id) => zustand.dauerhaft.mitarbeiter[id]?.level, (id) => charakterFuer(id)?.seltenheit).map(zeile).join('')}</div>`;
 }
 
@@ -190,7 +192,7 @@ export function auswahlHtml(zustand) {
         ${aus.length ? `<span class="auswahl-gleicht">${SYMBOLE.fertig} ${esc(T.gleichtAus(aus.join(', ')))}</span>` : ''}</div>
       <span class="ac-haken${dabei ? '' : ' leer'}" aria-hidden="true">${dabei ? SYMBOLE.fertig : ''}</span></button>`;
   };
-  const liste = auswahlSortieren(topf, sortierung.ministries, level, (id) => MINISTRIES.find((m) => m.id === id)?.seltenheit);
+  const liste = auswahlSortieren(topf, sortierung(zustand).ministries, level, (id) => MINISTRIES.find((m) => m.id === id)?.seltenheit);
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.prestige} ${esc(T.titel)}</h2></div>
     <div class="karte-unter">${esc(TEXTE.prestige.bisher(zustand.dauerhaft.prestige))}</div>
@@ -199,7 +201,7 @@ export function auswahlHtml(zustand) {
     <div class="auswahl-kopf"><h3 class="abschnitt">${esc(T.plaetzeTitel(plan.length, n))}</h3>
       <button class="auswahl-empfohlen" data-auswahl-empfohlen>${esc(T.empfohlen)}</button></div>
     <p class="auswahl-hinweis">${esc(T.erklaerung(n))}</p>
-    ${sortierZeile('ministries')}
+    ${sortierZeile(zustand, 'ministries')}
     <div class="auswahl-liste auswahl-ministries">${liste.map(zeile).join('')}</div>
     ${charaktereHtml(zustand)}
     ${losKnopf(zustand)}`;

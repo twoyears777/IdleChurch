@@ -498,3 +498,18 @@ test('0.40.1: Bonus/Malus insgesamt – Gaben je Art zusammengerechnet, Prüfung
   assert.equal(new Set(liste.map((w) => w.art)).size, liste.length);
   assert.deepEqual(B.malusGesamt(z).map((p) => TEXTE.pruefungen.wirkungKurz(p)), ['Spenden ×0,5', 'Kosten ×2']);
 });
+
+test('0.49.0: Sortierung auf „Neuer Durchlauf“ bleibt im Spielstand', () => {
+  const z = neu();
+  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  assert.deepEqual(z.dauerhaft.auswahlSortierung, { ministries: 'standard', charaktere: 'standard' }, 'alte Stände = Standard');
+  assert.equal(C.sortierungSetzen(z, 'charaktere', 'seltenheit'), true);
+  assert.equal(C.sortierungSetzen(z, 'charaktere', 'seltenheit'), false, 'schon gesetzt');
+  assert.equal(C.sortierungSetzen(z, 'ministries', 'quatsch'), false);
+  const kopie = JSON.parse(JSON.stringify(z));
+  ergaenzen(kopie.lauf, kopie.dauerhaft, MINISTRIES);
+  assert.deepEqual(kopie.dauerhaft.auswahlSortierung, { ministries: 'standard', charaktere: 'seltenheit' });
+  kopie.dauerhaft.auswahlSortierung = { ministries: 'level', charaktere: 7 };
+  ergaenzen(kopie.lauf, kopie.dauerhaft, MINISTRIES);
+  assert.deepEqual(kopie.dauerhaft.auswahlSortierung, { ministries: 'level', charaktere: 'standard' });
+});

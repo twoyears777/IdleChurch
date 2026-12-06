@@ -2,7 +2,7 @@
 //  1. "lauf":      der aktuelle Durchlauf (Spenden, Stufen). Wird bei einem Prestige zurückgesetzt.
 //  2. "dauerhaft": Segen, Ministry-Karten, Mitarbeiter, gesammelte Karten und Prestige-Zähler. Bleibt bei einem Prestige.
 
-import { charaktereLesen } from './charakterauswahl.js'; // ab 0.38.0
+import { charaktereLesen, sortierungLesen } from './charakterauswahl.js'; // ab 0.38.0
 import { REGELN } from '../inhalte/regeln.js';
 import { mitarbeiterFuer } from '../inhalte/mitarbeiter/index.js';
 import { ziehen, anzahlPlaetze, verfuegbareMinistries, autoSchwierigkeitZiehen } from './plaetze.js';
@@ -109,6 +109,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.paulusReise = istObjekt(dauerhaft.paulusReise) && zahl(dauerhaft.paulusReise.start) > 0 ? { start: zahl(dauerhaft.paulusReise.start) } : null;
   // ab 0.35.1: Platzkosten nach der Änderung der Karten-Level neu gerechnet? (spiel.js → kostenNachrechnen; alte Stände = 0)
   dauerhaft.kostenStand = Math.max(0, Math.floor(zahl(dauerhaft.kostenStand)));
+  dauerhaft.auswahlSortierung = sortierungLesen(dauerhaft.auswahlSortierung); // ab 0.49.0; alte Stände = Standard
   // ab 0.24.0: abgeholte Event-Rangliste-Belohnungen { <event-id>: true }; alte Spielstände ohne = {}
   if (!dauerhaft.eventBelohnungen || typeof dauerhaft.eventBelohnungen !== 'object' || Array.isArray(dauerhaft.eventBelohnungen)) dauerhaft.eventBelohnungen = {};
   { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }

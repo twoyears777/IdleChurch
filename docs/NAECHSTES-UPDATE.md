@@ -7,6 +7,10 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
+## Gebaut in 0.49.0 (Zweig `v0.49.0`)
+- ✅ **Sortierung auf „Neuer Durchlauf“ dauerhaft** (Lukas, 06.12.2026): `dauerhaft.auswahlSortierung = { ministries, charaktere }` ('standard' | 'level' | 'seltenheit'), bleibt über Neuladen und Prestige; alte Stände = Standard. Logik `sortierungLesen`/`sortierungSetzen` (charakterauswahl.js), Aktion `auswahlSortieren` (main.js). Im Browser geprüft (Neuladen behält „Seltenheit“).
+- ✅ Bestätigt (Lukas, 06.12.2026): Plätze ordnet das Spiel selbst (Regel „Empfohlen“) – kein Tauschen nötig.
+
 ## Wünsche für 0.49.0 (aus 0.48.0 verschoben)
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
 - **Push bei neuem Feedback (ntfy)** (Lukas, 02.12.2026; verschoben, Sheet-Status „Verschoben“): Auslöser auf dem Server ist gebaut; es fehlt ein ntfy-Zugangs-Token im Supabase Vault (`idlechurch_ntfy_token`), danach Test-Meldung.
@@ -18,7 +22,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 - **Studio-Log nachtragen** (aufgefallen 0.44.0): Einträge 0.42.0 und 0.43.0 fehlen im „twoyears Studio“-Log (Tageszählung Sa 05.12. dadurch zu niedrig).
 
-- **Neuer Durchlauf nachprüfen** (aus 0.48.0, Annahme Claude): Plätze ordnet das Spiel selbst (kein Tauschen mehr) – passt das für Lukas? Sortierung merkt sich das Spiel nur bis zum Neuladen – dauerhaft speichern? Pass: Fortschrittsbalken beim Öffnen weggescrollt – auf dem iPhone ansehen.
+- **Pass: Fortschrittsbalken** (aus 0.48.0, Annahme Claude): beim Öffnen weggescrollt – auf dem iPhone ansehen.
 - **AUTO-Preis festgeschrieben prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md` offen, aus 0.48.0).
 
 ## Offen aus älteren Versionen (Auszug; Wortlaut und Rest in `docs/ARCHIV.md`)

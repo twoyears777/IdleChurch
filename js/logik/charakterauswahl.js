@@ -49,6 +49,22 @@ export function auswahlSortieren(ids, art, level, seltenheit) {
     .map((e) => e.id);
 }
 
+// ab 0.49.0 (Wunsch Lukas): gewählte Sortierung dauerhaft im Spielstand (dauerhaft.auswahlSortierung = { ministries, charaktere })
+export const SORTIERUNGEN = ['standard', 'level', 'seltenheit'];
+export function sortierungLesen(roh) {
+  const r = roh && typeof roh === 'object' && !Array.isArray(roh) ? roh : {};
+  const art = (x) => (SORTIERUNGEN.includes(x) ? x : 'standard');
+  return { ministries: art(r.ministries), charaktere: art(r.charaktere) };
+}
+export function sortierungSetzen(zustand, liste, art) {
+  if (!['ministries', 'charaktere'].includes(liste) || !SORTIERUNGEN.includes(art)) return false;
+  const s = sortierungLesen(zustand.dauerhaft.auswahlSortierung);
+  if (s[liste] === art) return false;
+  s[liste] = art;
+  zustand.dauerhaft.auswahlSortierung = s;
+  return true;
+}
+
 // Vorschlag „Empfohlen“ (Vorschlag Claude): Charaktere, die zu den gewählten Ministries passen (Mitarbeiter bzw. stehtBei im
 // Plan) oder für alle wirken (ohne Ministry); davon die seltensten, bei Gleichstand höchstes Level, dann Nummer.
 // Reicht das nicht für alle Plätze, kommen die übrigen dazu.
