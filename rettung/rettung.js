@@ -12,6 +12,11 @@ const NAMEN = {
   idlechurch_kaputt: 'Aufgehobener beschädigter Stand',
   idlechurch_rettung_vorher: 'Stand vor der letzten Rettung',
 };
+// ab 0.54.0: Tagessicherungen haben den Schlüssel idlechurch_tage#JJJJ-MM-TT
+function name(key) {
+  const m = /^idlechurch_tage#(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  return m ? `Tagessicherung vom ${m[3]}.${m[2]}.${m[1]}` : NAMEN[key] || key;
+}
 const STIL = `
 #rettung { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99999; overflow: auto; -webkit-overflow-scrolling: touch;
   background: #f7eedb; color: #3a2a1e; font-family: system-ui, sans-serif; font-size: 16px; text-align: left;
@@ -63,7 +68,7 @@ export function rettungZeigen(zumSpiel, automatisch = false) {
     if (!liste.length) html += '<p class="leer">Auf diesem Gerät ist kein Spielstand gespeichert. Falls du sonst über das App-Symbol spielst: Dort liegt ein eigener Speicher.</p>';
     liste.forEach((s, i) => {
       const besser = !s.aktuell && obj(s.lauf) && zahl(s.dauerhaft.prestige) > jetzt;
-      html += `<div class="stand${s.aktuell ? ' aktuell' : besser ? ' besser' : ''}"><b>${esc(NAMEN[s.key] || s.key)}</b><div class="werte">${werte(s)}</div>`
+      html += `<div class="stand${s.aktuell ? ' aktuell' : besser ? ' besser' : ''}"><b>${esc(name(s.key))}</b><div class="werte">${werte(s)}</div>`
         + (s.aktuell ? '' : obj(s.lauf) ? `<button data-nr="${i}">Diesen Stand wiederherstellen</button>` : 'Unvollständig (kein Durchlauf gespeichert)') + '</div>';
     });
     if (obj(ev) && obj(ev.event)) html += `<div class="stand"><b>Weihnachts-Event</b><div class="werte">Gesammelte Sterne: ${gross(zahl(ev.event.gesammelt))}</div></div>`;

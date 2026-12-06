@@ -9,6 +9,7 @@ const ZULETZT = 'idlechurch_zuletzt';
 const VORHER = 'idlechurch_rettung_vorher';  // Stand vor der letzten Rettung
 const VOR_WOLKE = 'idlechurch_vor_wolke';
 const GESEHEN = 'idlechurch_rettung_gesehen'; // Kopien, die der Spieler schon gesehen und nicht gewollt hat
+export const TAGE = 'idlechurch_tage'; // ab 0.54.0: Tagessicherungen (speicher.js → tagesSicherung); key = idlechurch_tage#JJJJ-MM-TT
 export const KOPIEN = ['idlechurch_sicherung', VOR_WOLKE, 'idlechurch_kaputt', VORHER];
 
 const obj = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
@@ -26,6 +27,10 @@ export function standKopien(speicher = lokal()) {
   for (const key of KOPIEN) {
     const w = lesen(speicher, key);
     if (obj(w) && obj(w.dauerhaft)) liste.push({ key, lauf: w.lauf, dauerhaft: w.dauerhaft, zuletzt: Math.floor(zahl(w.zuletzt)), aktuell: false });
+  }
+  const tage = lesen(speicher, TAGE);
+  for (const t of (Array.isArray(tage) ? tage : []).slice().reverse()) { // neueste zuerst
+    if (obj(t) && typeof t.tag === 'string' && obj(t.dauerhaft)) liste.push({ key: `${TAGE}#${t.tag}`, lauf: t.lauf, dauerhaft: t.dauerhaft, zuletzt: Math.floor(zahl(t.zuletzt)), aktuell: false });
   }
   return liste;
 }

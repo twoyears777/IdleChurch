@@ -128,6 +128,8 @@ export const REGELN = {
   // Alle wie viele Sekunden zusätzlich eine Sicherungskopie geschrieben wird (ab 0.7.0).
   // Ist der Spielstand einmal kaputt, wird sie beim Start genommen.
   sicherungAlleSek: 60,
+  // Ab 0.54.0: so viele Tagessicherungen bleiben auf dem Gerät (eine je Kalendertag, an dem gespielt wurde). Vorschlag Claude.
+  tagesSicherungen: 5,
 
   // Seltenheitsstufen der Karten, von gewöhnlich aufwärts. Jede Karte trägt ihre Stufe
   // in ihrer Datei (seltenheit: '…'). Namen in texte.js, Aussehen in design/aussehen.js.

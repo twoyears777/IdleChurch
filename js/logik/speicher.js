@@ -30,6 +30,7 @@ const SCHLUESSEL = {
   // weil idlechurch_sicherung beim ersten Speichern nach dem Neuladen überschrieben würde (Annahme Claude).
   vorWolke: 'idlechurch_vor_wolke',
   kaputt: 'idlechurch_kaputt', // ab 0.22.1: Spielstand, der beim Laden abgestürzt wäre (zum Retten aufgehoben)
+  tage: 'idlechurch_tage', // ab 0.54.0: Tagessicherungen [{ tag, lauf, dauerhaft, zuletzt }], älteste zuerst
 };
 
 // 5 = ab 0.8.0: gesammelte Karten (anzahl) pro Ministry- und Charakter-Karte
@@ -315,7 +316,38 @@ export function speichern(zustand, jetztEcht, speicher = lokal()) {
       letzteSicherung.set(speicher, jetzt);
     }
   }
+  if (ok && speicher) tagesSicherung(speicher, zustand, jetzt);
   return !!ok;
+}
+
+// Ab 0.54.0 (Stabilitäts-Update, Wunsch Lukas 06.12.2026): Tagessicherungen. idlechurch_sicherung ist höchstens 60 s alt –
+// ein Stand, der lesbar, aber falsch ist (z. B. falsch übernommen), hat sie nach einer Minute überschrieben.
+// Deshalb wird beim ersten Speichern jedes Kalendertags (Gerätezeit) der Stand zusätzlich aufgehoben, für
+// REGELN.tagesSicherungen Tage. Die Kopie mit dem meisten Prestige bleibt, solange sie mehr Prestige hat als der
+// jetzige Stand (Prestige sinkt im Spiel nie). Zurückholen über die Hilfsseite rettung/ (js/logik/rettung.js).
+const letzterTag = new WeakMap(); // pro Speicher: Tag, der schon gesichert ist (spart das Lesen bei jedem Speichern)
+export function tagVon(ms) {
+  const d = new Date(ms);
+  const zwei = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
+}
+function tagesSicherung(speicher, zustand, jetzt) {
+  const tag = tagVon(jetzt);
+  if (letzterTag.get(speicher) === tag) return;
+  const alt = lesen(speicher, SCHLUESSEL.tage);
+  const liste = (Array.isArray(alt) ? alt : []).filter((e) => istObjekt(e) && typeof e.tag === 'string' && istObjekt(e.dauerhaft) && istObjekt(e.lauf));
+  if (liste.some((e) => e.tag === tag)) { letzterTag.set(speicher, tag); return; }
+  liste.push({ tag, lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: jetzt });
+  const max = Math.max(1, REGELN.tagesSicherungen);
+  while (liste.length > max) {
+    const jetztPrestige = prestigeZahl(zustand.dauerhaft);
+    let beste = -1; // geschützt: ältere Kopie mit dem meisten Prestige, wenn es mehr ist als jetzt
+    liste.forEach((e, i) => { if (i < liste.length - 1 && prestigeZahl(e.dauerhaft) > jetztPrestige && (beste < 0 || prestigeZahl(e.dauerhaft) >= prestigeZahl(liste[beste].dauerhaft))) beste = i; });
+    liste.splice(beste === 0 ? 1 : 0, 1);
+  }
+  // Speicher voll: lieber weniger Tage als gar keine Sicherung von heute
+  while (liste.length && !schreiben(speicher, SCHLUESSEL.tage, liste)) liste.shift();
+  if (liste.length) letzterTag.set(speicher, tag);
 }
 
 // Meldung "Willkommen zurück" übers Neuladen bei einem Update retten.
