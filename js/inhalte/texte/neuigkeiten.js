@@ -129,6 +129,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.54.0', zeit: '06.12.26, 20:19', punkte: ['5 neue Vogelarten: Papageien und bunte Vögel', 'Spielstand wird besser gesichert', 'Mehr Stabilität und Sicherheit'] }, // Vorschlag Claude
       { version: '0.53.1', zeit: '06.12.26, 19:26', punkte: ['Goldtruhe: bessere Chancen auf seltene Karten'] }, // Vorschlag Claude
       { version: '0.53.0', zeit: '06.12.26, 19:17', punkte: ['Jesus ist gekommen: neue Seltenheit Legendär', 'Goldtruhe mit legendären Karten'] }, // Vorschlag Claude, Wortlaut nach Lukas
       { version: '0.52.4', zeit: '06.12.26, 17:23', punkte: ['67'] }, // Wortlaut wie 0.46.0 (Lukas: nur „67“); Abzeichen auf der Profil-Karte
