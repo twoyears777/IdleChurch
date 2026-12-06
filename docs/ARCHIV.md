@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.47.0 (live 06.12.2026 07:43, Chat-Wunsch Lukas)
+- ✅ **Events vorab testen (Tester-Konto)** (Wunsch Lukas, 05.12.2026; Weg 1 von 3; live mit `0.47.0-2`, Nachtrag `0.47.0-3` Neuigkeiten-Zeit + `dateien.json`): Event-Datei kann `testStart` haben, Konten in `idlechurch_tester` (Server-SQL `idlechurch_0470_tester`, eingetragen: „twoyears“) sehen den Event-Lauf ab dort. Nichts Dauerhaftes vorab (Truhen, Shop, Rangliste, Geschenke erst ab `start`), Test-Stand wird beim echten Start verworfen (Empfehlung a, keine Auswahl Lukas). Server nimmt Sterne erst ab `idlechurch_events.start` an. Kalender-Türchen gehen in der Testphase nach Datum (meist noch zu). Noch nicht an einem echten Event getestet.
+- ✅ Neuigkeiten in den Einstellungen: Eintrag 0.47.0 „Vorbereitung für künftige Events“ (Vorschlag Claude); kein Neuigkeiten-Fenster.
+
 ## Aus 0.46.0 (live 05.12.2026 23:06, Chat-Wunsch Lukas)
 - ✅ **„67“ auf dem Kontostand** (Wunsch Lukas, 05.12.2026; Variante 1, Werte Vorschlag Claude; live mit `0.46.0-2`): Einmal-Gutschriften (Segen überall, Spenden-Belohnungen, Offline-Ertrag) werden um höchstens 5 % aufgerundet, damit der neue Kontostand eine 67 zeigt (`js/logik/schnapszahl.js`, `REGELN.schnapszahlMaxAufschlag`). Sim: große Gutschriften danach ca. 45–60 % mit 67 (vorher 2 %). Nicht beim laufenden Ertrag pro Sekunde. Balancing-Zeile offen.
 - ✅ Neuigkeiten in den Einstellungen: Eintrag 0.46.0 nur „67“ (Wortlaut Lukas); kein Neuigkeiten-Fenster (Regel 13, Lukas: „kein extra Fenster“).
