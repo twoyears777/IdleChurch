@@ -134,7 +134,7 @@ export const ASSETS = eventUmleiten({
   kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
   // Vorläufige Kartenrahmen (ab 0.20.0): Eintrag { 'art-stufe': 'ersatzStufe' } nimmt einen anderen Rahmen und färbt ihn
   // per CSS (.rahmen-ersatz). Ab 0.26.0 leer: charakter-ultraSelten.webp kommt aus Canva (Wunsch Lukas).
-  kartenRahmenVorlaeufig: { 'charakter-legendaer': 'episch' }, // ab 0.53.0: bis der Canva-Rahmen da ist
+  kartenRahmenVorlaeufig: {},
   // Spielwelt: Hintergrundbild (wird in design/thema.css als --welt-bild gesetzt)
   // und Leben darüber (Wolken, Schmetterlinge, siehe design/leben.js)
   welt: {
@@ -187,7 +187,7 @@ export const ASSETS = eventUmleiten({
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
   // Vorläufige Truhenbilder (id → Bild einer anderen Truhe), solange die eigene Datei fehlt. Seit 0.20.0 leer (bronze.webp da).
-  truhenVorlaeufig: { gold: 'silber' }, // ab 0.53.0: bis die Canva-Goldtruhe da ist
+  truhenVorlaeufig: {},
   // Quest-Symbole (ab 0.19.0, Canva, Menü-Icon-Stil): assets/ui/quest-<art>.webp, art aus js/inhalte/quests.js.
   // Segen und Spenden nutzen ihre normalen Symbole (design/aussehen.js → QUEST_SYMBOLE).
   quest: (art) => `assets/ui/quest-${art}.webp`,

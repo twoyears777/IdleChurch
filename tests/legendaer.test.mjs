@@ -22,7 +22,6 @@ const neu = () => {
   return z;
 };
 const gold = TRUHEN.find((t) => t.id === 'gold');
-const nimm = (...werte) => { let i = 0; return () => werte[Math.min(i++, werte.length - 1)]; };
 
 test('Legendär: letzte Seltenheit, Name, 1 Karte je Level, Jesus ist legendär', () => {
   assert.equal(REGELN.seltenheiten.at(-1), 'legendaer');
