@@ -3,7 +3,7 @@ import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
 import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { TEXTE } from './inhalte/texte.js';
-import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen } from './logik/speicher.js';
+import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen, vorWolkeZurueckholen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
   meldungZeigen, spendenProSekunde, prestige, kannPrestige, auswahlOffen, auswahlBestaetigen, pruefungNeuWuerfeln, pruefungStreichen, // ab 0.35.0
@@ -61,6 +61,7 @@ import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, even
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
+vorWolkeZurueckholen(); // ab 0.52.1 (Hotfix, Meldung Till67): eigenen Stand nach falscher Übernahme zurückholen
 const zustand = laden(MINISTRIES);
 kostenNachrechnen(zustand, MINISTRIES); // ab 0.35.1: einmal nach der Änderung der Karten-Level
 autoPreiseFestschreiben(zustand); // ab 0.48.0: AUTO-Preis bereits gebauter Ministries festschreiben
@@ -91,9 +92,9 @@ function sichern() {
 // Der alte Spitzname (Profil ab 0.12.0) dient nur noch als Vorschlag für den Benutzernamen.
 const wolke = wolkeEinrichten({
   stand: () => ({ lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt, events: eventStaendeLesen() }), // events ab 0.24.0
-  uebernehmen(stand) {
+  uebernehmen(stand, gewaehlt = false) {
     uebernimmt = true;
-    if (standUebernehmen(stand, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt })) location.reload();
+    if (standUebernehmen(stand, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt }, undefined, gewaehlt)) location.reload();
     else uebernimmt = false;
   },
   neuZeichnen: () => kartenAktualisieren(zustand),

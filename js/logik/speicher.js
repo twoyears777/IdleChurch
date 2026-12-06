@@ -333,13 +333,18 @@ export function meldungHolen(speicher = sitzung()) {
 // ab 0.21.0 (Wunsch Lukas): Spielstand aus dem Konto übernehmen. Der bisherige Stand wird vorher gesichert
 // (idlechurch_vor_wolke und idlechurch_sicherung). Danach lädt main.js die Seite neu, laden() liest den neuen Stand.
 // stand = { lauf, dauerhaft, zuletzt }. → true, wenn geschrieben
-export function standUebernehmen(stand, alt, speicher = lokal()) {
+// ab 0.52.1: gewaehlt = Spieler hat den Konto-Stand selbst ausgesucht → Kopie gilt als geprüft (nicht zurückholen)
+export function standUebernehmen(stand, alt, speicher = lokal(), gewaehlt = false) {
   if (!istObjekt(stand) || !istObjekt(stand.dauerhaft) || !istObjekt(stand.lauf)) return false;
   // ab 0.24.0: Event-Spielstände aus dem Konto mit übernehmen (nur bekannte Events, nur Objekte)
   if (istObjekt(stand.events)) for (const e of EVENTS) if (istObjekt(stand.events[e.id])) schreiben(speicher, EVENT_PRAEFIX + e.id, stand.events[e.id]);
   if (alt && istObjekt(alt.dauerhaft)) {
-    const kopie = { lauf: alt.lauf, dauerhaft: alt.dauerhaft, zuletzt: alt.zuletzt || null };
-    schreiben(speicher, SCHLUESSEL.vorWolke, kopie);
+    const kopie = { lauf: alt.lauf, dauerhaft: alt.dauerhaft, zuletzt: alt.zuletzt || null, geprueft: gewaehlt === true };
+    // ab 0.52.1 (Hotfix, Meldung Till67): eine ungeprüfte Kopie mit mehr Prestige nicht durch eine schlechtere ersetzen
+    const bisher = lesen(speicher, SCHLUESSEL.vorWolke);
+    const behalten = istObjekt(bisher) && istObjekt(bisher.dauerhaft) && !bisher.geprueft
+      && prestigeZahl(bisher.dauerhaft) > prestigeZahl(alt.dauerhaft);
+    if (!behalten) schreiben(speicher, SCHLUESSEL.vorWolke, kopie);
     schreiben(speicher, SCHLUESSEL.sicherung, kopie);
   }
   // ab 0.33.0: entdeckte Vogelarten beider Stände zusammenführen (eine Entdeckung soll nie verloren gehen)
@@ -348,6 +353,30 @@ export function standUebernehmen(stand, alt, speicher = lokal()) {
   return !!(schreiben(speicher, SCHLUESSEL.lauf, stand.lauf)
     & schreiben(speicher, SCHLUESSEL.dauerhaft, dauerhaft)
     & schreiben(speicher, SCHLUESSEL.zuletzt, Number(stand.zuletzt) || Date.now()));
+}
+
+const prestigeZahl = (d) => (Number.isFinite(Number(d?.prestige)) ? Number(d.prestige) : 0);
+
+// ab 0.52.1 (Hotfix, Meldung Till67): Wurde ein Stand mit weniger Prestige aus dem Konto übernommen (z. B. fremder Stand
+// eines anderen Handys), liegt der eigene in idlechurch_vor_wolke. Prestige sinkt im Spiel nie → einmalig zurückholen;
+// der jetzige Stand wird zur (geprüften) Kopie. Danach entscheidet der Abgleich mit dem Konto (fragt bei weniger Prestige).
+// Vor laden() aufrufen. → true, wenn zurückgeholt
+export function vorWolkeZurueckholen(speicher = lokal()) {
+  if (!speicher) return false;
+  const k = lesen(speicher, SCHLUESSEL.vorWolke);
+  if (!istObjekt(k) || k.geprueft || !istObjekt(k.dauerhaft) || !istObjekt(k.lauf)) return false;
+  const jetzt = lesen(speicher, SCHLUESSEL.dauerhaft);
+  if (prestigeZahl(k.dauerhaft) <= prestigeZahl(istObjekt(jetzt) ? jetzt : null)) {
+    schreiben(speicher, SCHLUESSEL.vorWolke, { ...k, geprueft: true });
+    return false;
+  }
+  const lauf = lesen(speicher, SCHLUESSEL.lauf);
+  const zuletzt = Number(lesen(speicher, SCHLUESSEL.zuletzt)) || 0;
+  if (istObjekt(jetzt)) schreiben(speicher, SCHLUESSEL.vorWolke, { lauf, dauerhaft: jetzt, zuletzt: zuletzt || null, geprueft: true });
+  else schreiben(speicher, SCHLUESSEL.vorWolke, { ...k, geprueft: true });
+  const ok = schreiben(speicher, SCHLUESSEL.lauf, k.lauf) & schreiben(speicher, SCHLUESSEL.dauerhaft, k.dauerhaft)
+    & schreiben(speicher, SCHLUESSEL.zuletzt, Math.max(zuletzt, Number(k.zuletzt) || 0) || Date.now()); // nie rückwärts (B5)
+  return !!ok;
 }
 
 // ---------- Events (ab 0.24.0, Wunsch Lukas: Event-Spielstand MUSS ins Konto) ----------
