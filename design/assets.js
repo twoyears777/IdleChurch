@@ -21,7 +21,9 @@ export const EVENT_BILDER = {
   // Weihnachts-Event (ab 0.24.0): Schnee-Wiese und Schneeweg per Skript aus wiese/weg (werkzeuge/schnee.py), Rest aus Canva
   weihnachten: { ordner: 'assets/events/weihnachten/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp'] }, // Schlitten statt Karren, Stern statt Münze (Canva 0.24.0)
   // Rave Night (ab 0.50.0): Nacht-Wiese/-Weg per Skript (werkzeuge/rave.py), Equipment-Van, Glowsticks, Banner aus Canva
-  rave: { ordner: 'assets/events/rave/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp'] },
+  rave: { ordner: 'assets/events/rave/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    // ab 0.51.0 (Wunsch Lukas: „ganz neue Grafiken“ für die Ministries): Party-Aufbauten aus Canva
+    'ministries/jugendgottesdienst/gebaeude.webp', 'ministries/lobpreis/gebaeude.webp', 'ministries/pfadfinder/gebaeude.webp', 'ministries/bibel/gebaeude.webp', 'ministries/kirchencafe/gebaeude.webp', 'ministries/jugendkreis/gebaeude.webp'] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.

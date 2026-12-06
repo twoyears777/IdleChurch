@@ -225,7 +225,7 @@ html[data-event="rave"] #leiste { border-top: var(--linie) solid var(--rand); bo
 html[data-event="rave"] .gebaeude-platz { position: relative; }
 html[data-event="rave"] .gebaeude[data-event] img.asset.gebaeude-svg,
 html[data-event="rave"] .gebaeude[data-event] > svg {
-  filter: brightness(.78) saturate(1.15) drop-shadow(0 0 8px var(--rave-lila));
+  filter: brightness(.95) saturate(1.1) drop-shadow(0 0 8px var(--rave-lila)); /* ab 0.51.0: eigene Rave-Gebäude, kaum abdunkeln */
 }
 html[data-event="rave"] .gebaeude .lichter .lichter-a { animation-duration: .9s; }
 html[data-event="rave"] .gebaeude .lichter .lichter-b { animation-duration: .9s; animation-delay: -.45s; }

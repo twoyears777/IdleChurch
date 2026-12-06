@@ -114,7 +114,7 @@ export const EVENT_WELT = {
       { bild: 'getraenketruck.webp', block: 5, dy: -55, seite: 'rechts', rand: 14, breite: 96 },
       { bild: 'taenzer.webp', block: 5, dy: -35, seite: 'rechts', rand: 118, breite: 48, anim: { art: 'wackeln', verz: 0 } },
       { bild: 'scheinwerfer.webp', block: 5, dy: 70, seite: 'links', rand: 10, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: 0 } },
-      { bild: 'absperrgitter.webp', block: 5, dy: 168, seite: 'rechts', rand: 12, breite: 62 },
+      { bild: 'neonschild.webp', block: 5, dy: 160, seite: 'rechts', rand: 12, breite: 62, anim: { art: 'blinken', verz: 0 } },
       { bild: 'boxenturm.webp', block: 5, dy: 150, seite: 'links', rand: 10, breite: 40, anim: { art: 'pulsieren', verz: -1.6 } },
       // links Boxen und Tänzer, rechts Discokugel
       { bild: 'boxenturm.webp', block: 4, dy: 70, seite: 'links', rand: 52, breite: 44, anim: { art: 'pulsieren', verz: -0.7 } },
@@ -124,7 +124,7 @@ export const EVENT_WELT = {
       // rechts: Getränke-Truck mit Scheinwerfer, darunter Absperrung
       { bild: 'getraenketruck.webp', block: 3, dy: 60, seite: 'rechts', rand: 8, breite: 70 },
       { bild: 'scheinwerfer.webp', block: 3, dy: 62, seite: 'rechts', rand: 80, breite: 22, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -1.3 } },
-      { bild: 'absperrgitter.webp', block: 3, dy: 172, seite: 'rechts', rand: 12, breite: 64 },
+      { bild: 'lichterkette.webp', block: 3, dy: 168, seite: 'rechts', rand: 10, breite: 66, anim: { art: 'blinken', verz: -0.4 } },
       { bild: 'taenzer.webp', block: 3, dy: 150, seite: 'links', rand: 56, breite: 44, anim: { art: 'wackeln', verz: -3.4 } },
       { bild: 'boxenturm.webp', block: 3, dy: 62, seite: 'links', rand: 6, breite: 46, anim: { art: 'pulsieren', verz: -2.8 } },
       // rechts: Boxen und Discokugel, darunter Tänzer
@@ -133,7 +133,7 @@ export const EVENT_WELT = {
       { bild: 'taenzer.webp', block: 2, dy: 150, seite: 'rechts', rand: 14, breite: 46, anim: { art: 'wackeln', verz: -1.1 } },
       // links: Absperrung und Getränke-Truck, rechts Scheinwerfer
       { bild: 'absperrgitter.webp', block: 1, dy: 65, seite: 'links', rand: 8, breite: 66 },
-      { bild: 'getraenketruck.webp', block: 1, dy: 140, seite: 'links', rand: 6, breite: 84 },
+      { bild: 'ledwand.webp', block: 1, dy: 130, seite: 'links', rand: 10, breite: 62, anim: { art: 'blinken', verz: -0.8 } },
       { bild: 'scheinwerfer.webp', block: 1, dy: 82, seite: 'rechts', rand: 4, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -2.1 } },
       // neben dem ersten Ministry (Mitte der Startansicht) und darunter: Tanzfläche mit Boxen, Discokugel und Tänzern
       { bild: 'boxenturm.webp', block: 0, dy: 70, seite: 'rechts', rand: 8, breite: 48, anim: { art: 'pulsieren', verz: -4 } },
@@ -142,10 +142,10 @@ export const EVENT_WELT = {
       { bild: 'discokugel.webp', block: 0, dy: 250, seite: 'rechts', rand: 12, breite: 46, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -2 } },
       { bild: 'taenzer.webp', block: 0, dy: 270, seite: 'rechts', rand: 70, breite: 44, anim: { art: 'wackeln', verz: -1.5 } },
       { bild: 'getraenketruck.webp', block: 0, dy: 340, seite: 'rechts', rand: 10, breite: 110 },
-      { bild: 'absperrgitter.webp', block: 0, dy: 530, seite: 'rechts', rand: 10, breite: 66 },
+      { bild: 'lichterkette.webp', block: 0, dy: 530, seite: 'rechts', rand: 10, breite: 66, anim: { art: 'blinken', verz: -1.2 } },
       { bild: 'taenzer.webp', block: 0, dy: 590, seite: 'rechts', rand: 16, breite: 40, anim: { art: 'wackeln', verz: -0.8 } },
       { bild: 'scheinwerfer.webp', block: 0, dy: 260, seite: 'links', rand: 16, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -0.6 } },
-      { bild: 'absperrgitter.webp', block: 0, dy: 290, seite: 'links', rand: 40, breite: 54 },
+      { bild: 'nebelmaschine.webp', block: 0, dy: 290, seite: 'links', rand: 40, breite: 50, anim: { art: 'rauch', x: 0.3, y: 0.25 } },
       { bild: 'boxenturm.webp', block: 0, dy: 390, seite: 'links', rand: 10, breite: 48, anim: { art: 'pulsieren', verz: -3 } },
       { bild: 'taenzer.webp', block: 0, dy: 530, seite: 'links', rand: 8, breite: 56, anim: { art: 'wackeln', verz: -2.6 } },
       { bild: 'taenzer.webp', block: 0, dy: 540, seite: 'links', rand: 112, breite: 42, anim: { art: 'wackeln', verz: -0.2 } },
