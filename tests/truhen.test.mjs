@@ -158,7 +158,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   });
 
   test('Truhen: Reihenfolge Holz, Eisen, Bronze, Silber; Bronze = bisherige Silbertruhe', () => {
-    assert.deepEqual(TRUHEN.map((t) => t.id), ['holz', 'eisen', 'bronze', 'silber']);
+    assert.deepEqual(TRUHEN.map((t) => t.id), ['holz', 'eisen', 'bronze', 'silber', 'gold']); // gold ab 0.53.0
     const bronze = truheFuer('bronze');
     assert.deepEqual(bronze, { id: 'bronze', preisSegen: 80, karten: 12, spendenChance: 0.5, spendenMinuten: 30, selteneChance: 0.12, sehrSelteneChance: 0.03, aufwertZu: 'silber', aufwertChance: 0.05 });
     const silber = truheFuer('silber');
@@ -426,7 +426,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   const um = (h, m = 0) => new Date(2027, 1, 10, h, m, 0, 0).getTime(); // außerhalb des Weihnachts-Events
 
   test('Seltenheit episch: nach ultraSelten, Name, Aussehen, Rahmen, Ministry-Faktor', () => {
-    assert.deepEqual(REGELN.seltenheiten.slice(-2), ['ultraSelten', 'episch']);
+    assert.deepEqual(REGELN.seltenheiten.slice(-3, -1), ['ultraSelten', 'episch']); // ab 0.53.0 folgt legendaer
     assert.equal(TEXTE.seltenheit.episch, 'Episch');
     assert.ok(SELTENHEIT_AUSSEHEN.episch);
     assert.ok(KARTEN_RAHMEN.charakter.includes('episch'));
@@ -447,7 +447,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   test('Silbertruhe: 0,05 % je Karte auf Episch, Garantie jede 10. (Wunsch Lukas); andere Truhen ohne', () => {
     assert.equal(silber.epischeChance, 0.0005);
     assert.equal(silber.epischGarantieJede, 10);
-    for (const t of [...TRUHEN.filter((x) => x !== silber), KOLLEKTEN_KORB]) {
+    for (const t of [...TRUHEN.filter((x) => x !== silber && x.id !== 'gold'), KOLLEKTEN_KORB]) { // Gold (ab 0.53.0) = Inhalt wie Silber
       assert.ok(!t.epischeChance && !t.epischGarantieJede, t.id);
     }
     // Wurf unter der Chance → epische Karte, knapp darüber → ultra selten

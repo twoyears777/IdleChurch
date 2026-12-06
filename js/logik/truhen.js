@@ -1,7 +1,7 @@
 // LOGIK: Truhen im Shop (ab 0.8.0) – mit Segen kaufen, Karten und ggf. Spenden bekommen.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/truhen.js.
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
-import { kartenGeben, sammelbareKarten, truhenKarten, epischeKarte } from './karten.js';
+import { kartenGeben, sammelbareKarten, truhenKarten, epischeKarte, legendaereKarte, epischeAbgebbar, epischeAbgeben } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
 import { eventTruhe } from './events.js';
@@ -24,7 +24,12 @@ export function truheFuer(id) {
 }
 
 export function kannTruheKaufen(zustand, truhe) {
-  return !!truhe && zustand.dauerhaft.segen >= truhe.preisSegen && sammelbareKarten(zustand).length > 0;
+  return !!truhe && zustand.dauerhaft.segen >= truhe.preisSegen && sammelbareKarten(zustand).length > 0 && !truheGesperrt(zustand, truhe);
+}
+
+// Ab 0.53.0 (Goldtruhe): fehlt die epische Karte für den Preis? (dann gesperrt mit Hinweis)
+export function truheGesperrt(zustand, truhe) {
+  return !!truhe?.preisEpisch && epischeAbgebbar(zustand).length === 0;
 }
 
 // Kollekten-Korb bereit? (Punkt am Shop-Symbol)
@@ -65,17 +70,22 @@ export function korbAbholen(zustand, jetzt, zufall = Math.random, korb = KOLLEKT
 // ab 0.41.0 (Wunsch Lukas): mit aufwertChance wird die Truhe zur nächstbesseren (aufwertZu) – Preis bleibt, Inhalt der besseren.
 // Rückgabe dann zusätzlich aufgewertet = id der besseren Truhe (sonst null). Die Episch-Garantie zählt nach der Truhe, die man bekommt.
 // aufwertWurf = eigener Zufallswert (0…1) für die Aufwertung, vom Kauf im Spiel übergeben; fehlt er (Tests, Simulation), keine Aufwertung.
-export function truheKaufen(zustand, gekauft, zufall = Math.random, aufwertWurf = null) {
+// epischId (ab 0.53.0, Goldtruhe): welche epische Karte man als Preis abgibt (Pflicht, wenn die Truhe preisEpisch hat).
+export function truheKaufen(zustand, gekauft, zufall = Math.random, aufwertWurf = null, epischId = null) {
   if (!kannTruheKaufen(zustand, gekauft)) return null;
+  if (gekauft.preisEpisch && !epischeAbgeben(zustand, epischId)) return null;
   zustand.dauerhaft.segen -= gekauft.preisSegen;
   const besser = gekauft.aufwertZu && aufwertWurf !== null && aufwertWurf < (gekauft.aufwertChance || 0) ? TRUHEN.find((t) => t.id === gekauft.aufwertZu) : null;
   const truhe = besser || gekauft;
   // ab 0.32.0 (Wunsch Lukas): Silbertruhe mit Garantie – in jeder epischGarantieJede-ten gekauften ist sicher 1 epische Karte
   const garantie = epischGarantie(zustand, truhe, zufall);
-  const n = truhe.karten - (garantie ? 1 : 0);
+  // ab 0.53.0 (Goldtruhe): legendäre Karte – sicher in jeder legendaerGarantieJede-ten, sonst mit legendaerChance je Truhe
+  const legendaer = legendaerZiehen(zustand, truhe, zufall);
+  const n = truhe.karten - (garantie ? 1 : 0) - (legendaer ? 1 : 0);
   const gezogen = truhe.eventChance ? eventTruhenKarten(zustand, truhe, zufall)
     : truhenKarten(zustand, n, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0, truhe.epischeChance || 0);
   if (garantie) gezogen.splice(Math.min(gezogen.length, Math.floor(zufall() * (gezogen.length + 1))), 0, { art: 'charakter', id: garantie });
+  if (legendaer) gezogen.splice(Math.min(gezogen.length, Math.floor(zufall() * (gezogen.length + 1))), 0, { art: 'charakter', id: legendaer });
   const karten = kartenGeben(zustand, gezogen);
   let spenden = 0;
   if (zufall() < truhe.spendenChance) {
@@ -104,6 +114,29 @@ function epischGarantie(zustand, truhe, zufall) {
   }
   zustand.dauerhaft.epischZaehler = 0;
   return epischeKarte(zustand, zufall);
+}
+
+// ---------- Legendär der Goldtruhe (ab 0.53.0, Wunsch Lukas) ----------
+// dauerhaft.legendaerZaehler = gekaufte Truhen mit legendaerGarantieJede seit der letzten Garantie (0 … jede−1).
+// Truhen, bis die nächste Garantie kommt (1 = die nächste gekaufte). null = Truhe hat keine Garantie.
+export function legendaerGarantieIn(zustand, truhe) {
+  if (!truhe?.legendaerGarantieJede) return null;
+  const z = Math.max(0, Math.floor(zustand.dauerhaft.legendaerZaehler || 0));
+  return Math.max(1, truhe.legendaerGarantieJede - z);
+}
+
+// Beim Kauf: Garantie-Truhe → Zähler auf 0 und sicher eine legendäre Karte; sonst Zähler +1 und Wurf mit legendaerChance.
+// Ein Glückstreffer setzt den Zähler nicht zurück (Annahme Claude, wie Episch). Rückgabe: Charakter-id oder null.
+function legendaerZiehen(zustand, truhe, zufall) {
+  if (!truhe.legendaerGarantieJede && !truhe.legendaerChance) return null;
+  if (truhe.legendaerGarantieJede) {
+    if (legendaerGarantieIn(zustand, truhe) <= 1) {
+      zustand.dauerhaft.legendaerZaehler = 0;
+      return legendaereKarte(zustand, zufall);
+    }
+    zustand.dauerhaft.legendaerZaehler = Math.max(0, Math.floor(zustand.dauerhaft.legendaerZaehler || 0)) + 1;
+  }
+  return zufall() < (truhe.legendaerChance || 0) ? legendaereKarte(zustand, zufall) : null;
 }
 
 // Event-Truhe (ab 0.24.0, Weihnachts-Truhe): je Karte eventChance auf einen Event-Charakter (nach eventGewichte,
@@ -143,7 +176,7 @@ function stufeVonKarte(k) {
 
 // Kann selteneKarte (bzw. epischeKarte) in dieser Stufe noch etwas ziehen?
 function stufeZiehbar(zustand, stufe) {
-  return karteDerStufe(stufe).some((k) => (stufe !== 'episch' || k.art === 'charakter') && !kartenStand(zustand, k.art, k.id)?.hoechstes);
+  return karteDerStufe(stufe).some((k) => ((stufe !== 'episch' && stufe !== 'legendaer') || k.art === 'charakter') && !kartenStand(zustand, k.art, k.id)?.hoechstes);
 }
 
 // Topf einer normalen Zufallskarte (wie zufallsKarten) → { stufe: Wahrscheinlichkeit }; leer = es käme keine Karte
@@ -196,9 +229,13 @@ export function truhenVerteilung(zustand, truhe) {
   const proKarte = truhe.eventChance ? eventKarteVerteilung(zustand, truhe) : truhenKarteVerteilung(zustand, truhe);
   const n = truhe.karten || 0;
   const garantie = typeof epischGarantieIn === 'function' && epischGarantieIn(zustand, truhe) === 1 && stufeZiehbar(zustand, 'episch');
+  // ab 0.53.0: erwartete legendäre Karten je Truhe (Garantie = 1, sonst legendaerChance)
+  const leg = !stufeZiehbar(zustand, 'legendaer') ? 0
+    : legendaerGarantieIn(zustand, truhe) === 1 ? 1 : Math.min(1, Math.max(0, truhe.legendaerChance || 0));
   const summe = {};
-  dazu(summe, proKarte, garantie ? n - 1 : n);
+  dazu(summe, proKarte, (garantie ? n - 1 : n) - leg);
   if (garantie) summe.episch = (summe.episch || 0) + 1;
+  if (leg > 0) summe.legendaer = (summe.legendaer || 0) + leg;
   const gesamt = Object.values(summe).reduce((s, x) => s + x, 0);
   if (gesamt <= 0) return [];
   const reihenfolge = [...REGELN.seltenheiten, ...Object.keys(summe).filter((st) => !REGELN.seltenheiten.includes(st))];

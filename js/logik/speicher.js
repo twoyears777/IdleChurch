@@ -64,7 +64,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, zeiten: neueZeiten(true), voegel: [], kostenStand: 2 };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], kostenStand: 2 };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -96,6 +96,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.pfarrerUnterwegs = zahl(dauerhaft.pfarrerUnterwegs);
   dauerhaft.tempoStart = zahl(dauerhaft.tempoStart); // Tempo-Knopf (ab 0.17.0)
   dauerhaft.evaStart = zahl(dauerhaft.evaStart); // Evas Tempo zum Antippen (ab 0.21.0); alte Spielstände ohne Wert = 0
+  dauerhaft.jesusZuletzt = zahl(dauerhaft.jesusZuletzt); // Jesus' Wunder (ab 0.53.0); alte Spielstände = 0 (bereit)
   // ab 0.32.0 (Ruth „Ähren sammeln“): Vorrat gehört zum Durchlauf, Ende der Abklingzeit (ms) bleibt; alte Spielstände = 0
   lauf.ruthVorrat = zahl(lauf.ruthVorrat);
   dauerhaft.ruthBereitAb = zahl(dauerhaft.ruthBereitAb);
@@ -103,6 +104,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.questNr = Math.floor(zahl(dauerhaft.questNr)); // nächste Quest im Wechsel (ab 0.19.0)
   // ab 0.32.0: gekaufte Silbertruhen seit der letzten Episch-Garantie (0–9); alte Spielstände = 0
   dauerhaft.epischZaehler = Math.min(Math.floor(zahl(dauerhaft.epischZaehler)), Math.max(0, (TRUHEN.find((t) => t.epischGarantieJede)?.epischGarantieJede || 1) - 1));
+  // ab 0.53.0: gekaufte Goldtruhen seit der letzten Legendär-Garantie (0–9); alte Spielstände = 0
+  dauerhaft.legendaerZaehler = Math.min(Math.floor(zahl(dauerhaft.legendaerZaehler)), Math.max(0, (TRUHEN.find((t) => t.legendaerGarantieJede)?.legendaerGarantieJede || 1) - 1));
   // ab 0.32.0 (Mose): Tag (JJJJ-MM-TT, Gerätezeit), an dem zuletzt Manna eingesammelt wurde; alte Spielstände = ''
   dauerhaft.mannaTag = typeof dauerhaft.mannaTag === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dauerhaft.mannaTag) ? dauerhaft.mannaTag : '';
   // ab 0.32.0 (Paulus): laufende/abholbereite Missionsreise { start } oder null; alte Spielstände = null (Paulus ist da)

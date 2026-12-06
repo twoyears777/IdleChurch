@@ -45,6 +45,8 @@ export const REGELN = {
   // Episch (Wunsch Lukas: Karten sind sehr selten, deshalb kleine Zahlen; Werte Vorschlag Claude): 1 Karte je Level → Lv. n = n Karten insgesamt.
   kartenFuerLevelJeSeltenheit: {
     episch: [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    // Legendär (ab 0.53.0, Wunsch Lukas „ja, wie Episch“): 1 Karte je Level.
+    legendaer: [1, 1, 1, 1, 1, 1, 1, 1, 1],
   },
 
   // Karten pro Prestige, zufällig auf die freigeschalteten Karten verteilt (Entscheidung Lukas, 28.11.2026).
@@ -133,10 +135,11 @@ export const REGELN = {
   // „sehrSelten“ ab 0.15.0 (Wunsch Lukas, erste Karte: Abraham).
   // „ultraSelten“ ab 0.20.0 (Wunsch Lukas, erste Karte: Elia; lava-artige Karte).
   // „episch“ ab 0.32.0 (Wunsch Lukas, erste Karten: Mose, Paulus; Full-Art-Karte).
-  seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch'],
+  // „legendaer“ ab 0.53.0 (Wunsch Lukas, erste Karte: Jesus; nur aus der Goldtruhe, stärker animierte Full-Art-Karte).
+  seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch', 'legendaer'],
   // Seltene Ministry-Karten (ab 0.16.0, Lukas: +10 %): Ertrag und Geschwindigkeit der Karte ×Faktor,
   // und jedes Karten-Level noch einmal ×Faktor (bessere Skalierung).
-  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1, ultraSelten: 1.1, episch: 1.1 }, // ultraSelten ab 0.20.0, episch ab 0.32.0 (Annahme Claude, noch keine Ministry-Karte)
+  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1, ultraSelten: 1.1, episch: 1.1, legendaer: 1.1 }, // ultraSelten ab 0.20.0, episch ab 0.32.0 (Annahme Claude, noch keine Ministry-Karte)
 
   // Bibel-Karren (ab 0.15.0, Wunsch Lukas 29.11.2026): erscheint so viele Sekunden nach dem letzten Einsammeln
   // auf dem Weg (Countdown unsichtbar) und bringt beim Antippen so viel Segen.

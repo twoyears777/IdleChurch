@@ -129,6 +129,28 @@ export function epischeKarte(zustand, zufall = Math.random) {
   return topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))].id;
 }
 
+// Ab 0.53.0: eine zufällige legendäre Karte (wie epischeKarte). Rückgabe: Charakter-id oder null.
+export function legendaereKarte(zustand, zufall = Math.random) {
+  const topf = karteDerStufe('legendaer').filter((k) => k.art === 'charakter' && !kartenStand(zustand, k.art, k.id)?.hoechstes);
+  if (!topf.length) return null;
+  return topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))].id;
+}
+
+// Ab 0.53.0 (Goldtruhe): epische Charaktere, von denen man eine übrige Karte abgeben kann (noch nicht fürs Level verbraucht).
+// Rückgabe: [{ id, anzahl }]
+export function epischeAbgebbar(zustand) {
+  return karteDerStufe('episch').filter((k) => k.art === 'charakter')
+    .map((k) => ({ id: k.id, anzahl: Math.floor(zustand.dauerhaft.mitarbeiter[k.id]?.anzahl || 0) }))
+    .filter((k) => k.anzahl >= 1);
+}
+
+// Eine übrige epische Karte abgeben. Rückgabe: true, wenn es geklappt hat.
+export function epischeAbgeben(zustand, id) {
+  if (!epischeAbgebbar(zustand).some((k) => k.id === id)) return false;
+  zustand.dauerhaft.mitarbeiter[id].anzahl -= 1;
+  return true;
+}
+
 // n Karten für eine Truhe: jede Karte ist mit selteneChance eine seltene, sonst eine normale Zufallskarte.
 // sehrSelteneChance (ab 0.15.0, Silbertruhe): zuerst wird auf „Sehr Selten“ gewürfelt, dann auf „Selten“.
 // ultraSelteneChance (ab 0.20.0, neue Silbertruhe und Prestige): mit demselben Wurf vor „Sehr Selten“.

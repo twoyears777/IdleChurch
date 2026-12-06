@@ -41,6 +41,7 @@ import salomo from './salomo.js';
 import ruth from './ruth.js';
 import paulus from './paulus.js';
 import josua from './josua.js';
+import jesus from './jesus.js'; // ab 0.53.0 (Legendär)
 
 // Zugehörige Charaktere der alten Ministries (intern weiter „Mitarbeiter“, damit alte Spielstände passen).
 // Ab 0.18.0 heißt es im Spiel nicht mehr „Mitarbeiter“ (Wunsch Lukas).
@@ -60,7 +61,8 @@ export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim]
 // Ab 0.32.0 (Wunsch Lukas): Mose (Episch, Dorfrand beim Dornbusch, Manna; js/logik/mose.js) und Paulus (Episch, Marktplatz, Missionsreise; js/logik/paulus.js).
 // Ab 0.32.0 (Wunsch Lukas): Salomo (Ultra Selten, Weisheit), Ruth (Sehr Selten, Ähren sammeln), Josua (Ultra Selten,
 // Ministries beim Prestige wählen) – alle drei im Dorfrand oben (design/dorfrand.js → figuren).
-export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus, adam, jona, gideon, ester, elia, eva, stephanus, josef, hirte, gabriel, mose, salomo, ruth, paulus, josua];
+// Ab 0.53.0 (Wunsch Lukas): Jesus (Legendär, Marktplatz, Wunder = Zeit vorspulen; js/logik/jesus.js), nur aus der Goldtruhe.
+export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus, adam, jona, gideon, ester, elia, eva, stephanus, josef, hirte, gabriel, mose, salomo, ruth, paulus, josua, jesus];
 
 // Ab 0.18.0: gewöhnliche Charaktere ohne eigenes Ministry kommen wie die anderen gewöhnlichen Karten aus
 // normalen Ziehungen (Truhen, Korb, Prestige, Daniel), nicht nur aus den Selten-Chancen.

@@ -243,6 +243,7 @@ export const TEXTE_SPIEL = {
     mose: 'Versorgung in der Wüste',
     salomo: 'Weisheit',
     ruth: 'Ähren sammeln',
+    jesus: 'Wunder', // ab 0.53.0 (Wunsch Lukas)
     paulus: 'Mission',
     josua: 'Die Verteilung des verheißenen Landes an die Stämme',
   },

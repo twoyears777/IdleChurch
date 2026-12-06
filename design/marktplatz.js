@@ -34,8 +34,8 @@ export const MARKTPLATZ = {
     { id: 'gabriel', x: 0.71, y: 0.67 },    // links vor dem Brunnen (mit Uhr)
     { id: 'hirte', x: 0.09, y: 0.66 },      // vor dem Brotstand
     { id: 'paulus', x: 0.29, y: 0.50 },     // ab 0.32.0: rechts neben dem Brotstand, links der Straße (Vorschlag Claude; Reserve-Plätze liegen auf der Straße)
+    { id: 'jesus', x: 0.44, y: 0.14 },      // ab 0.53.0: oben in der Mitte (bisheriger Reserve-Platz, Vorschlag Claude)
     // Reserve für neue Charaktere
-    { x: 0.44, y: 0.14 },
     { x: 0.66, y: 0.82 },
     { x: 0.08, y: 0.84 },
     { x: 0.52, y: 0.24 },

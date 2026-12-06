@@ -35,4 +35,11 @@ export const TRUHEN = [
   //  epischGarantieJede (ab 0.32.0, Wunsch Lukas) = in jeder 10. gekauften Silbertruhe ist sicher 1 epische Karte (statt einer der Karten).
   { id: 'silber', preisSegen: 100, karten: 15, spendenChance: 0.5, spendenMinuten: 40, selteneChance: 0.2, sehrSelteneChance: 0.07, ultraSelteneChance: 0.02,
     epischeChance: 0.0005, epischGarantieJede: 10 },
+  // Goldtruhe (ab 0.53.0, Wunsch Lukas): Preis 100 Segen UND 1 epische Karte nach Wahl (preisEpisch; nur übrige Karten, die
+  // noch nicht fürs Level verbraucht sind – Annahme Claude). Inhalt wie die Silbertruhe, dazu:
+  //  legendaerChance = Chance JE TRUHE (nicht je Karte, Annahme Claude), dass eine der Karten legendär ist (Wunsch Lukas 5 %).
+  //  legendaerGarantieJede = in jeder 10. gekauften Goldtruhe ist sicher 1 legendäre Karte (Wunsch Lukas), eigener Zähler.
+  // Nicht im Kartenshop (Wunsch Lukas). Silber wird nicht zu Gold aufgewertet (Gold kostet eine epische Karte).
+  { id: 'gold', preisSegen: 100, preisEpisch: 1, karten: 15, spendenChance: 0.5, spendenMinuten: 40, selteneChance: 0.2, sehrSelteneChance: 0.07, ultraSelteneChance: 0.02,
+    epischeChance: 0.0005, legendaerChance: 0.05, legendaerGarantieJede: 10 },
 ];

@@ -166,6 +166,7 @@ export const TEXTE_KARTEN = {
     sehrSelten: 'Sehr Selten', // ab 0.15.0
     ultraSelten: 'Ultra Selten', // ab 0.20.0 (Wunsch Lukas)
     episch: 'Episch', // ab 0.32.0 (Wunsch Lukas)
+    legendaer: 'Legendär', // ab 0.53.0 (Wunsch Lukas)
   },
 
   navigation: {
