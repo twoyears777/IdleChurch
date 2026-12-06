@@ -2,6 +2,17 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.54.0 (live 06.12.2026 20:19, Go Lukas)
+- ✅ **5 neue Vogelarten: Papageien und bunte Vögel** (Lukas, 06.12.2026: „passend zum event release bitte 5 weitere vogelarten, papageien und bunte vögel. aber echte wieder mit funfacts und grafiken so erstellt wie die bisherigen“; Antworten Lukas: dauerhaft im normalen Spiel als seltene Arten, zählen für den Erfolg mit einer weiteren Stufe, Arten wie vorgeschlagen). Hellroter Ara, Allfarblori, Halsbandsittich, Riesentukan, Eisvogel – Grafiken aus Canva (Export-Design Seiten 20–22), Funfacts und Gewichte Vorschlag Claude; Erfolg „Vogelarten“ Stufen 1/3/6/9/12/**17** (Karte ultra selten, Vorschlag Claude), Sammler-Rang bis 120.
+- ✅ **Bug-, Performance-, Stabilitäts- und Sicherheitsupdate** (Lukas, 06.12.2026: „weil sowas wie fehlende backups waren jetzt tödlich“):
+  - Tagessicherungen auf dem Gerät (`idlechurch_tage`, 5 Tage, Kopie mit mehr Prestige bleibt; in der Hilfsseite `rettung/` wählbar, die Seite kommt von selbst, wenn eine Tagessicherung mehr Prestige hat).
+  - Server-Sicherungen länger (`werkzeuge/sql/supabase-0.54.0-sicherungen.sql`): 5 × erzwungen, alle 6 h für 7 Tage, 1 je Tag für 30 Tage, 10 × weniger Prestige, 10 × weniger Charaktere. Vorher reichten die 10 Stück nur ~2 Stunden zurück.
+  - Sicherungskopie des Event-Stands (`idlechurch_eventkopie_<id>`), Browser wird um dauerhaften Speicher gebeten (`js/system/dauerspeicher.js`).
+  - Service Worker: Code mit falscher Prüfsumme wird bis zu 3 Versuche abgelehnt (kein Gemisch aus alter und neuer Version direkt nach einem Release).
+  - Passwort-Hash stärker (`werkzeuge/sql/supabase-0.54.0-passwort-hash.sql`): bcrypt-Kosten 10 statt 6, alte Hashes werden beim nächsten Login erneuert; mit Testkonto geprüft.
+  - Kleine Fixes: Vögel/Passanten-Zeitgeber, Update-Prüfung, Messung stört Aktionen nie, Event-Ende nur einmal, Tab-Hinweis kommt immer.
+- ✅ 0.53.1 (live 06.12.2026 19:26): Goldtruhe mit höheren Chancen als Silber (Episch wie Silber, ohne Garantie), Anzeige „5 % pro Truhe“. 0.53.2 (nur Server): Sterne-Grenze der Event-Rangliste angehoben.
+
 ## Aus 0.53.0 (live 06.12.2026 19:17, Go Lukas)
 - ✅ **Neue Seltenheit „Legendär“** (Plan in SPIELKONZEPT: nach Episch, vor Rainbow): 1 Karte je Level wie Episch (max. Lv. 10), nicht im Kartenshop. Karte deutlich stärker animiert als Episch (genretypisch: Holo-Folie, Lichtstrahlen, Funken, pulsierender Rahmen, 3D-Kippen, eigene Truhenshow „LEGENDÄR!!!“). **Alle Grafiken aus Canva** (Wunsch Lukas), CSS bewegt sie nur.
 - ✅ **Goldtruhe**: 100 Segen + 1 epische Karte nach Wahl; Inhalt wie Silbertruhe + 5 % Legendär, jede 10. garantiert (Zähler). Ohne epische Karte gesperrt mit Hinweis.
