@@ -71,3 +71,38 @@ test('Tagessicherung: Speicher voll → ältere Tage weichen, Spielstand wird tr
   assert.equal(tage(kaputt).length, 1);
   assert.equal(standKopien(kaputt).filter((k) => k.key.startsWith('idlechurch_tage#')).length, 1);
 });
+
+test('Dauerspeicher: fragt nur, wenn nötig, und wirft nie', async () => {
+  const { dauerspeicherAnfragen } = await import('../js/system/dauerspeicher.js');
+  assert.equal(await dauerspeicherAnfragen(undefined), false);
+  assert.equal(await dauerspeicherAnfragen({}), false);
+  let gefragt = 0;
+  assert.equal(await dauerspeicherAnfragen({ storage: { persisted: async () => true, persist: async () => { gefragt++; return true; } } }), true);
+  assert.equal(gefragt, 0);
+  assert.equal(await dauerspeicherAnfragen({ storage: { persisted: async () => false, persist: async () => { gefragt++; return true; } } }), true);
+  assert.equal(gefragt, 1);
+  assert.equal(await dauerspeicherAnfragen({ storage: { persist: () => Promise.reject(new Error('nein')) } }), false);
+  assert.equal(await dauerspeicherAnfragen({ get storage() { throw new Error('gesperrt'); } }), false);
+});
+
+test('Event-Stand: kaputter Eintrag → Sicherungskopie; gelöschtes Event bleibt gelöscht', async () => {
+  const { eventLaden, eventSpeichern, eventLoeschen, eventMinistries, neuerEventStand, KOPIE_PRAEFIX, SPEICHER_PRAEFIX } = await import('../js/logik/eventlauf.js');
+  const { EVENTS } = await import('../js/inhalte/events/index.js');
+  const E = EVENTS[0]; const EM = eventMinistries(E);
+  const jetzt = Date.parse(E.start) + 3600000;
+  const sp = speicher();
+  const s = neuerEventStand(E, EM, jetzt);
+  s.event.gesammelt = 4321;
+  assert.equal(eventSpeichern(E, s, sp, jetzt), true);
+  assert.ok(sp.daten[KOPIE_PRAEFIX + E.id]);
+  s.event.gesammelt = 5000;
+  eventSpeichern(E, s, sp, jetzt + 5000); // Kopie höchstens alle 60 s
+  assert.equal(JSON.parse(sp.daten[KOPIE_PRAEFIX + E.id]).event.gesammelt, 4321);
+  eventSpeichern(E, s, sp, jetzt + 61000);
+  assert.equal(JSON.parse(sp.daten[KOPIE_PRAEFIX + E.id]).event.gesammelt, 5000);
+  sp.daten[SPEICHER_PRAEFIX + E.id] = '{"event":{"gesam'; // beim Schreiben abgebrochen
+  assert.equal(eventLaden(E, EM, sp, jetzt + 62000).event.gesammelt, 5000);
+  eventLoeschen(E.id, sp);
+  assert.equal(sp.daten[KOPIE_PRAEFIX + E.id], undefined);
+  assert.equal(eventLaden(E, EM, sp, jetzt + 63000).event.gesammelt, 0);
+});

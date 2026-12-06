@@ -22,8 +22,9 @@ export function voegelPlanen(welt, ebene, breite, aktionen, erster = false) {
   clearTimeout(vogelZeitgeber);
   vogelZeitgeber = setTimeout(() => {
     if (!ebene.isConnected) return;
-    if (!document.hidden) vogelLosschicken(welt, ebene, breite, aktionen);
+    // ab 0.54.0: erst die nächste Runde planen – wirft das Losschicken, flogen vorher bis zum Neuaufbau keine Vögel mehr
     voegelPlanen(welt, ebene, breite, aktionen);
+    if (!document.hidden) vogelLosschicken(welt, ebene, breite, aktionen);
   }, vogelPauseMs(erster));
 }
 

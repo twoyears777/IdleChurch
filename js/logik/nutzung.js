@@ -153,11 +153,12 @@ export function nutzungMessen(n, zustand, quelle, fn, jetztMs = Date.now()) {
   if (!n.bezug || n.tiefe > 0) return fn();
   n.tiefe = 1;
   try {
-    nutzungAbgleichen(n, zustand, null, jetztMs);
+    // ab 0.54.0: die Messung darf die Aktion selbst nie verhindern oder ihr Ergebnis verfälschen
+    try { nutzungAbgleichen(n, zustand, null, jetztMs); } catch { /* nur Messung */ }
     return fn();
   } finally {
     n.tiefe = 0;
-    nutzungAbgleichen(n, zustand, quelle, jetztMs);
+    try { nutzungAbgleichen(n, zustand, quelle, jetztMs); } catch { /* nur Messung */ }
   }
 }
 

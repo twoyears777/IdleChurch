@@ -21,6 +21,8 @@ async function starten() {
       return;
     }
   } catch { /* Spiel normal starten */ }
+  // ab 0.54.0: Browser bitten, den Speicher (Spielstand) nicht von sich aus zu leeren; Antwort wird nicht abgewartet
+  import('./system/dauerspeicher.js').then((m) => m.dauerspeicherAnfragen()).catch(() => {});
   const { laufendesEvent, testerSetzen } = await import('./logik/events.js');
   let event = null;
   try {

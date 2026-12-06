@@ -102,7 +102,8 @@ function swFragen() {
     const ende = (wert) => { clearTimeout(zeit); kanal.port1.onmessage = null; kanal.port1.close(); fertig(wert); };
     const zeit = setTimeout(() => ende(false), 60000);
     kanal.port1.onmessage = (e) => ende(!!(e.data && e.data.neu && !e.data.fehler));
-    sw.postMessage({ art: 'aktualisieren' }, [kanal.port2]);
+    // ab 0.54.0: wirft postMessage (Service Worker wurde gerade ersetzt), zählt das als „nicht neu“ statt als unbehandelter Fehler
+    try { sw.postMessage({ art: 'aktualisieren' }, [kanal.port2]); } catch { ende(false); }
   });
 }
 

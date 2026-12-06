@@ -98,18 +98,36 @@ export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) 
 }
 
 // ---------- Speichern (eigener Schlüssel, unabhängig vom normalen Spielstand) ----------
+// Ab 0.54.0 (Stabilitäts-Update): Sicherungskopie des Event-Stands (eigener Schlüssel, höchstens alle REGELN_SICHERUNG_MS).
+// Vorher gab es keine: war der Eintrag nicht lesbar (z. B. beim Schreiben abgebrochen), fing das Event still von vorn an.
+export const KOPIE_PRAEFIX = 'idlechurch_eventkopie_';
+const REGELN_SICHERUNG_MS = 60000;
+const kopieZuletzt = new WeakMap(); // pro Speicher: { <event-id>: ms }
+const istStand = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
 export function eventLaden(event, ministries, speicher = lokal(), jetzt = Date.now()) {
   let stand = null;
-  try { stand = JSON.parse(speicher?.getItem(SPEICHER_PRAEFIX + event.id) || 'null'); } catch { stand = null; }
+  let text = null;
+  try { text = speicher?.getItem(SPEICHER_PRAEFIX + event.id) ?? null; } catch { text = null; }
+  try { stand = JSON.parse(text || 'null'); } catch { stand = null; }
+  if (text && !istStand(stand)) { // da, aber kaputt → Sicherungskopie nehmen
+    try { stand = JSON.parse(speicher.getItem(KOPIE_PRAEFIX + event.id) || 'null'); } catch { stand = null; }
+  }
   return eventStandPruefen(stand, event, ministries, jetzt);
 }
 export function eventSpeichern(event, stand, speicher = lokal(), jetzt = Date.now()) {
   stand.zuletzt = Math.max(jetzt, Number(stand.zuletzt) || 0); // ab 0.36.0 (B5): Zeitstempel geht nie rückwärts
-  try { speicher.setItem(SPEICHER_PRAEFIX + event.id, JSON.stringify(stand)); return true; } catch { return false; } // ab 0.40.3: true = geschrieben
+  let text;
+  try { text = JSON.stringify(stand); speicher.setItem(SPEICHER_PRAEFIX + event.id, text); } catch { return false; } // ab 0.40.3: true = geschrieben
+  const zeiten = kopieZuletzt.get(speicher) || {};
+  if (Math.abs(jetzt - (zeiten[event.id] ?? -Infinity)) >= REGELN_SICHERUNG_MS) {
+    try { speicher.setItem(KOPIE_PRAEFIX + event.id, text); zeiten[event.id] = jetzt; kopieZuletzt.set(speicher, zeiten); } catch { /* Speicher voll: Spielstand ist geschrieben */ }
+  }
+  return true;
 }
 // Nach dem Event: Stand löschen (übrige Sterne verfallen, Lukas). Offene Geschenke fürs Spiel vorher übernehmen.
 export function eventLoeschen(id, speicher = lokal()) {
   try { speicher?.removeItem(SPEICHER_PRAEFIX + id); } catch { /* egal */ }
+  try { speicher?.removeItem(KOPIE_PRAEFIX + id); } catch { /* egal */ }
 }
 
 // ---------- Gesammelte Sterne (Rangliste) ----------

@@ -82,7 +82,9 @@ export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen 
     if (!document.hidden && ebene.querySelectorAll('.passant:not(.passant-pfarrer)').length < P.maxGleichzeitig) {
       // ab 0.42.0 (Feedback Lukas): nicht übereinander – ist der Anfang der Straße besetzt, kurz warten und neu versuchen
       if (!startFrei(ebene, vorn)) { passantZeitgeber = setTimeout(versuchen, P.startWartenSek * 1000); return; }
-      passantLosschicken(ebene, wegX, endeY, P.arten[Math.floor(Math.random() * P.arten.length)].id);
+      // ab 0.54.0: wirft das Losschicken, kommen trotzdem weiter Passanten (vorher blieb der Zeitgeber stehen)
+      try { passantLosschicken(ebene, wegX, endeY, P.arten[Math.floor(Math.random() * P.arten.length)].id); } finally { naechster(); }
+      return;
     }
     naechster();
   };

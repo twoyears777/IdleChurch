@@ -86,7 +86,10 @@ function melden(sofort = false) {
   eventSterneMelden(t, event.id, Math.floor(stand.event.gesammelt));
 }
 
+let beendet = false; // ab 0.54.0: nur einmal (sonst lief das bis zum Neuladen bei jedem Bild: Speichern, Melden, Hochladen)
 function zurueckZumSpiel() {
+  if (beendet) return;
+  beendet = true;
   sichern(); melden(true); wolke.hintergrund();
   try { localStorage.removeItem(MODUS); } catch { /* egal */ }
   location.reload();
