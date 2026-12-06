@@ -12,14 +12,15 @@ import {
 import { saeen } from './hilfen.mjs';
 const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
-const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfink', 'star', 'elster', 'eichelhaeher', 'buntspecht', 'rauchschwalbe', 'weissstorch'];
+const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfink', 'star', 'elster', 'eichelhaeher', 'buntspecht', 'rauchschwalbe', 'weissstorch',
+  'halsbandsittich', 'eisvogel', 'allfarblori', 'ara', 'riesentukan']; // ab 0.54.0
 
 // gleichmäßige Zufallsfolge (deterministisch)
 function folge(n) { let i = 0; return () => ((i++ % n) + 0.5) / n; }
 
 test('genau die 12 abgesprochenen Arten, jede mit Name und Funfact (höchstens ca. 90 Zeichen)', () => {
   assert.deepEqual(VOEGEL.arten.map((a) => a.id).sort(), [...IDS].sort());
-  assert.equal(VOGEL_ANZAHL, 12);
+  assert.equal(VOGEL_ANZAHL, 17);
   for (const id of IDS) {
     const t = TEXTE.voegel.arten[id];
     assert.ok(t?.name && t?.fakt, `Text fehlt: ${id}`);

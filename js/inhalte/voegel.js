@@ -1,5 +1,5 @@
 // INHALTE: Vogelarten in der Spielwelt (ab 0.33.0, Wunsch Lukas „Das Vogel-Update“).
-// Zwölf echte heimische Vögel fliegen einzeln (Stare als kleiner Trupp) in unregelmäßigen Abständen über die Karte.
+// Zwölf echte heimische Vögel (ab 0.54.0 dazu fünf bunte: Papageien, Tukan, Eisvogel) fliegen einzeln (Stare als kleiner Trupp) in unregelmäßigen Abständen über die Karte.
 // Antippen zeigt Name und Funfact (TEXTE.voegel.arten), das erste Antippen einer Art = entdeckt (dauerhaft.voegel,
 // Erfolg „Entdeckte Vogelarten“). Auswahl und Entdecken: js/logik/voegel.js. Größe, Tempo und Flügelschlag: design/voegel.js.
 //
@@ -26,5 +26,12 @@ export const VOEGEL = {
     { id: 'buntspecht', gewicht: 2.2 },
     // sehr selten
     { id: 'weissstorch', gewicht: 0.8 },
+    // ab 0.54.0 (Wunsch Lukas: 5 weitere echte Arten, Papageien und bunte Vögel, dauerhaft und selten).
+    // Arten und Gewichte Vorschlag Claude (Arten von Lukas bestätigt), Summe jetzt 115,1.
+    { id: 'halsbandsittich', gewicht: 1.5 },
+    { id: 'eisvogel', gewicht: 1.2 },
+    { id: 'allfarblori', gewicht: 1 },
+    { id: 'ara', gewicht: 0.8 },
+    { id: 'riesentukan', gewicht: 0.6 },
   ],
 };

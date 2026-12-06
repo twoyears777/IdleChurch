@@ -33,6 +33,12 @@ export const VOGEL_FLUG = {
     buntspecht: { breite: 54, flugSek: [8, 10.5], schlag: 0.18, flug: 'wellen' },
     rauchschwalbe: { breite: 52, flugSek: [4.5, 6], schlag: 0.12, flug: 'flitzen' },
     weissstorch: { breite: 112, flugSek: [15, 19], schlag: 0.6, flug: 'gleiten' },
+    // ab 0.54.0: Papageien und bunte Vögel (Vorschlag Claude)
+    halsbandsittich: { breite: 64, flugSek: [6, 8], schlag: 0.14, flug: 'flattern' },
+    eisvogel: { breite: 44, flugSek: [4.5, 6], schlag: 0.11, flug: 'flitzen' },
+    allfarblori: { breite: 56, flugSek: [6, 8], schlag: 0.14, flug: 'flattern' },
+    ara: { breite: 104, flugSek: [11, 14], schlag: 0.34, flug: 'flattern' },
+    riesentukan: { breite: 84, flugSek: [10, 13], schlag: 0.2, flug: 'wellen' },
   },
 };
 

@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.54.0
-- **5 neue Vogelarten: Papageien und bunte Vögel** (Lukas, 06.12.2026: „passend zum event release bitte 5 weitere vogelarten, papageien und bunte vögel. aber echte wieder mit funfacts und grafiken so erstellt wie die bisherigen“). Noch kein Go – offen: wo/wann sie fliegen (Rave Night / dauerhaft), ob sie für den Erfolg zählen, Auswahl der Arten (Vorschlag Claude: Hellroter Ara, Allfarblori, Halsbandsittich, Riesentukan, Eisvogel), Canva-Bündelung (3 Bilder).
+- ✅ gebaut (0.54.0-1, noch nicht live) **5 neue Vogelarten: Papageien und bunte Vögel** (Lukas, 06.12.2026: „passend zum event release bitte 5 weitere vogelarten, papageien und bunte vögel. aber echte wieder mit funfacts und grafiken so erstellt wie die bisherigen“; Antworten Lukas: dauerhaft im normalen Spiel als seltene Arten, zählen für den Erfolg mit einer weiteren Stufe, Arten wie vorgeschlagen). Hellroter Ara, Allfarblori, Halsbandsittich, Riesentukan, Eisvogel – Grafiken aus Canva (Export-Design Seiten 20–22), Funfacts und Gewichte Vorschlag Claude; Erfolg „Vogelarten“ Stufen 1/3/6/9/12/**17** (Karte ultra selten, Vorschlag Claude), Sammler-Rang bis 120.
 - **Feedback #11** (Spieler-Wunsch, 05.12.2026): eigene legendäre Karte „El hardero“ – Lukas entscheidet noch.
 
 ## Wünsche für 0.54.0 (aus 0.53.0 verschoben)

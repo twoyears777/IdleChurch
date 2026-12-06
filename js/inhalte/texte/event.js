@@ -21,6 +21,12 @@ export const TEXTE_EVENT = {
       buntspecht: { name: 'Buntspecht', fakt: 'Trommelt über zehnmal pro Sekunde – und bekommt davon trotzdem kein Kopfweh.' },
       rauchschwalbe: { name: 'Rauchschwalbe', fakt: 'Fängt Insekten im Flug und trinkt im Tiefflug übers Wasser. Landen? Überbewertet.' },
       weissstorch: { name: 'Weißstorch', fakt: 'Bringt keine Babys – fliegt aber jeden Herbst bis zu 10.000 km nach Afrika.' },
+      // ab 0.54.0 (Wunsch Lukas: Papageien und bunte Vögel; Funfacts Vorschlag Claude)
+      halsbandsittich: { name: 'Halsbandsittich', fakt: 'Eigentlich aus Indien und Afrika – lebt aber längst wild in Köln, Düsseldorf und Heidelberg.' },
+      eisvogel: { name: 'Eisvogel', fakt: 'Stürzt sich kopfüber ins Wasser. Sein Schnabel war Vorbild für japanische Schnellzüge.' },
+      allfarblori: { name: 'Allfarblori', fakt: 'Hat eine Pinselzunge: Mit den feinen Borsten schleckt er Nektar und Pollen aus Blüten.' },
+      ara: { name: 'Hellroter Ara', fakt: 'Kann über 50 Jahre alt werden – und bleibt seinem Partner meist ein Leben lang treu.' },
+      riesentukan: { name: 'Riesentukan', fakt: 'Sein riesiger Schnabel ist federleicht und dient als Klimaanlage: Er gibt Wärme ab.' },
     },
   },
 

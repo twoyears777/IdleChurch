@@ -49,7 +49,7 @@ test('Erfolge 0.33.0: neue Erfolge mit Texten und Symbol, Karten-Stufen gültig 
     assert.ok(e, id);
     assert.ok(TEXTE.erfolge[id]?.name && TEXTE.erfolge[id]?.zaehlt, `Text ${id}`);
   }
-  assert.deepEqual(erfolgFuer('voegel').stufen, [1, 3, 6, 9, 12]);
+  assert.deepEqual(erfolgFuer('voegel').stufen, [1, 3, 6, 9, 12, 17]);
   let anzahl = 0, episch = 0;
   for (const e of ALLE_ERFOLGE) {
     const nrn = (e.karten || []).map((k) => k.stufe);

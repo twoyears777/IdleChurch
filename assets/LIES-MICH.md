@@ -151,7 +151,7 @@ Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK
 - UI: `ui/truhe-bestaetigung.webp` (780 × 1200, ab 0.40.3 verkleinert von 1200 × 1846; Holztafel mit Pergament; Hotfix 0.33.0-6: in Canva neu gezeichnet, Bild `MAHck6tPaAg`, Export-Design Seite 10), `ui/trade-blase.webp` (960 × 454, Körper der Sprechblase ohne Zipfel, Innenfläche einfarbig – wird in 9 Teilen aufgezogen), `ui/trade-zipfel.webp` (90 × 54, in denselben Farben gezeichnet, nicht aus Canva). Ab 0.44.0-3: `ui/trade-sprechblase.webp` (619 × 200, kleine Trade-Blase ohne Zipfel, Canva, Bild `MAHc3BDPrSc`, Export-Design `DAHckpSpCPI` Seite 14; in 9 Teilen aufgezogen, Enden 100 px) und `ui/trade-sprechblase-zipfel.webp` (96 × 60, zeigt nach oben, gleiche Farben/Kontur, nicht aus Canva; per CSS gedreht und auf die Figur gerichtet).
 
 ## Ab 0.33.0
-- `welt/voegel/<id>.webp` (12 Vogelarten, 240 × 200, fliegend, Seitenansicht nach rechts, flacher Cartoon).
+- `welt/voegel/<id>.webp` (17 Vogelarten – 12 heimische, ab 0.54.0 dazu ara, allfarblori, halsbandsittich, riesentukan, eisvogel; 240 × 200, fliegend, Seitenansicht nach rechts, flacher Cartoon).
 - `deko/schneemann-2.webp` (300 × 360), `schneemann-3.webp` (240 × 270), `schlitten.webp` (360 × 240), `iglu.webp` (420 × 300), `schneetanne.webp` (300 × 420), `schneehuegel.webp` (360 × 180): Winter-Deko fürs Event, unten bündig.
 - `ui/pfeil.webp`, `ui/reroll.webp` (256 × 256, Menü-Stil), `ui/leiste-kante.webp` (1560 × 95, Zierleiste, läuft zweimal über die Breite).
 - `erfolge/symbol-eventTop10.webp`, `symbol-prestige.webp`, `symbol-quests.webp`, `symbol-voegel.webp` (192 × 192, Aquarell).
