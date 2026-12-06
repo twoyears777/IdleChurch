@@ -129,6 +129,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.52.2', zeit: '06.12.26, 17:16', punkte: ['Hilfe beim Wiederherstellen von Spielständen'] }, // Vorschlag Claude (Rettungsseite rettung/)
       { version: '0.52.1', zeit: '06.12.26, 16:52', punkte: ['Konto: Dein Spielstand ist beim Einloggen auf einem fremden Handy jetzt geschützt'] }, // Vorschlag Claude (Hotfix, Meldung Till67)
       { version: '0.52.0', zeit: '06.12.26, 16:19', punkte: ['Rave Night: Die Party-Deko steht nicht mehr hinter den Gebäuden'] }, // Vorschlag Claude
       { version: '0.51.0', zeit: '06.12.26, 16:11', punkte: ['Rave Night: neue Party-Gebäude, mehr Licht und Bewegung', 'Countdown bis zum Ende der Rave Night'] }, // Vorschlag Claude

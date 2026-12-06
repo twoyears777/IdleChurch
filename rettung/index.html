@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Idle Church – Spielstand retten</title>
+  <!-- ab 0.52.2 (Wunsch Lukas 06.12.2026, Meldung Till67): Hilfsseite für den Support, kein Teil des Spiels.
+       Zeigt alle Spielstand-Kopien auf diesem Gerät und stellt eine davon wieder her. Sendet nichts ins Netz. -->
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f7eedb; color: #3a2a1e; margin: 0; padding: 16px; max-width: 480px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 8px 0; }
+    p { line-height: 1.4; }
+    .stand { background: #fffaf0; border: 2px solid #3a2a1e; border-radius: 14px; padding: 12px; margin: 12px 0; }
+    .stand b { font-size: 17px; }
+    .stand.aktuell { border-color: #8fb87a; border-width: 3px; }
+    .werte { margin: 6px 0 10px; font-size: 15px; }
+    button { font: inherit; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 2px solid #3a2a1e; background: #f2c14e; width: 100%; }
+    .leer, .ok { font-weight: 700; padding: 12px; border-radius: 12px; background: #eadfc8; }
+    .ok { background: #dcebcf; }
+    a { color: #6b4a35; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Spielstand retten</h1>
+  <p>Diese Seite zeigt alle Spielstände, die auf <b>diesem Gerät</b> gespeichert sind. Bitte mach einen Screenshot dieser Seite, bevor du etwas antippst.</p>
+  <div id="meldung"></div>
+  <div id="liste"></div>
+  <p><a href="../">Zurück zum Spiel</a></p>
+  <script src="rettung.js"></script>
+</body>
+</html>

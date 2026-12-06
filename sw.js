@@ -195,6 +195,8 @@ self.addEventListener('fetch', (e) => {
   if (anfrage.method !== 'GET' || url.origin !== self.location.origin) return;
   // version.json und dateien.json immer frisch aus dem Netz
   if (/\/(version|dateien)\.json$/.test(url.pathname)) return;
+  // ab 0.52.2: Hilfsseite „Spielstand retten“ (rettung/) nie aus dem Speicher – sonst käme dort das Spiel
+  if (url.pathname.startsWith(new URL('rettung/', self.registration.scope).pathname)) return;
   e.respondWith(antworten(anfrage, url));
   // ab 0.35.2: beim Öffnen der App selbst nach einem Update suchen (auch wenn die Seite danach abstürzt).
   // Erst nach NAVIGATE_WARTEN_MS, damit die Seite ihre Dateien sicher noch aus der alten Version bekommt.
