@@ -1,9 +1,10 @@
 // INHALT: Liste aller Events (ab 0.24.0). Neues Event: Datei kopieren (z. B. weihnachten-2026.js), hier eintragen.
-// Es läuft höchstens ein Event gleichzeitig (das erste, dessen Zeitraum passt). Abgelaufene Events bleiben eingetragen,
+// Ab 0.50.0 (Wunsch Lukas: Rave Night parallel zu Weihnachten) können mehrere Events gleichzeitig laufen (je ein Knopf). Abgelaufene Events bleiben eingetragen,
 // damit ihre Charaktere ihr Abzeichen behalten.
 import weihnachten2026 from './weihnachten-2026.js';
+import rave2026 from './rave-2026.js';
 
-export const EVENTS = [weihnachten2026];
+export const EVENTS = [weihnachten2026, rave2026];
 
 export function eventFuer(id) {
   return EVENTS.find((e) => e.id === id) || null;

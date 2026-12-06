@@ -87,7 +87,7 @@ export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) 
   e.gesammelt = zahl(e.gesammelt);
   e.schlittenZuletzt = zahl(e.schlittenZuletzt);
   e.schlittenOrt = Math.min(1, zahl(e.schlittenOrt));
-  e.kalender = Array.isArray(e.kalender) ? [...new Set(e.kalender.filter((n) => Number.isInteger(n) && n >= 1 && n <= event.kalender.tuerchen.length))] : [];
+  e.kalender = Array.isArray(e.kalender) ? [...new Set(e.kalender.filter((n) => Number.isInteger(n) && n >= 1 && n <= (event.kalender?.tuerchen.length || 0)))] : [];
   e.questNr = Math.floor(zahl(e.questNr));
   e.gemeldet = zahl(e.gemeldet);
   e.test = e.test === true;
@@ -198,7 +198,7 @@ export function kalenderTag(event, jetzt = Date.now()) {
   const teile = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' }).formatToParts(new Date(jetzt));
   const tag = Number(teile.find((t) => t.type === 'day')?.value);
   const monat = Number(teile.find((t) => t.type === 'month')?.value);
-  return monat === event.kalender.monat ? tag : 0;
+  return event.kalender && monat === event.kalender.monat ? tag : 0; // ab 0.50.0: Events ohne Kalender (Rave Night)
 }
 // Zustand eines Türchens (n = 1–24): 'offen' (schon geöffnet), 'heute' (gratis), 'verpasst' (gegen Sterne), 'zu'
 export function tuerZustand(stand, event, n, jetzt = Date.now()) {
@@ -233,6 +233,7 @@ export function tuerOeffnen(stand, event, ministries, n, jetzt = Date.now()) {
 }
 // ab 0.36.0 (B13): gleiche Regel wie tuerZustand – nach dem letzten Türchen (25.12.) ist das letzte noch gratis, also auch Punkt am Symbol
 export function kalenderBereit(stand, event, jetzt = Date.now()) {
+  if (!event.kalender) return false;
   const tag = Math.min(kalenderTag(event, jetzt), event.kalender.tuerchen.length);
   return tag >= 1 && tuerZustand(stand, event, tag, jetzt) === 'heute';
 }

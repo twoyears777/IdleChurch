@@ -9,18 +9,19 @@ import { notfallUpdate } from './system/update.js'; // als Erstes: merkt sich di
 const MODUS = 'idlechurch_modus';
 
 async function starten() {
-  const { aktuellesEvent, testerSetzen } = await import('./logik/events.js');
+  const { laufendesEvent, testerSetzen } = await import('./logik/events.js');
   let event = null;
   try {
     // ab 0.47.0: Tester-Konto (gemerkte Server-Antwort, js/system/tester.js) sieht Events schon ab testStart
     testerSetzen(localStorage.getItem('idlechurch_tester') === '1');
     const modus = localStorage.getItem(MODUS);
-    const laeuft = aktuellesEvent();
-    if (modus && laeuft && modus === laeuft.id) event = laeuft;
+    const laeuft = modus ? laufendesEvent(modus) : null; // ab 0.50.0: mehrere Events gleichzeitig möglich
+    if (laeuft) event = laeuft;
     else if (modus) localStorage.removeItem(MODUS);
   } catch { event = null; }
 
   if (event) {
+    globalThis.__idlechurchEventId = event.id; // ab 0.50.0: welches Event (js/event.js)
     globalThis.__idlechurchEventBilder = event.bilder; // Event-Bilder (design/assets.js → EVENT), nur im Event-Lauf
     await import('./event.js');
   } else {

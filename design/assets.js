@@ -20,6 +20,8 @@ export const EVENT = globalThis.__idlechurchEventBilder || null;
 export const EVENT_BILDER = {
   // Weihnachts-Event (ab 0.24.0): Schnee-Wiese und Schneeweg per Skript aus wiese/weg (werkzeuge/schnee.py), Rest aus Canva
   weihnachten: { ordner: 'assets/events/weihnachten/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp'] }, // Schlitten statt Karren, Stern statt Münze (Canva 0.24.0)
+  // Rave Night (ab 0.50.0): Nacht-Wiese/-Weg per Skript (werkzeuge/rave.py), Equipment-Van, Glowsticks, Banner aus Canva
+  rave: { ordner: 'assets/events/rave/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp'] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
@@ -201,6 +203,7 @@ export const ASSETS = eventUmleiten({
     schneehaube: 'assets/ui/schneehaube.webp',
     deko: (name) => `assets/deko/${name}.webp`,
     // Lichterketten der Event-Gebäude (werkzeuge/lichterketten.py), teil 'a' oder 'b' (leuchten abwechselnd)
+    knopfVon: (bilder) => `assets/events/${bilder}/ui/event.webp`, // ab 0.50.0: eigener Event-Knopf im normalen Spiel
     lichter: (bilder, gebaeude, teil) => `assets/events/${bilder}/lichter/${gebaeude}-${teil}.webp`,
   },
 });

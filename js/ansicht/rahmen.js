@@ -12,7 +12,7 @@ import { aktiverPass, passAbholbar, passTempoFaktor, passTempoRest } from '../lo
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc, prozent } from './format.js';
-import { EVENT_SYMBOLE } from '../../design/eventwelt.js';
+import { eventKnopfSymbol } from '../../design/eventwelt.js';
 
 export function rahmenBauen(kopf, leiste, aktionen) {
   kopf.innerHTML = `
@@ -90,13 +90,9 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   pass.setAttribute('aria-label', TEXTE.pass.knopf);
   pass.addEventListener('click', aktionen.passOeffnen);
   document.body.appendChild(pass);
-  // Event-Knopf (ab 0.24.0, Wunsch Lukas: rechts unter dem Pass): wechselt in den Event-Lauf, nur während eines Events sichtbar
-  const eventKnopf = document.createElement('button');
-  eventKnopf.className = 'event-knopf';
-  eventKnopf.hidden = true;
-  eventKnopf.innerHTML = `<span class="event-bild">${EVENT_SYMBOLE.knopf}</span>`;
-  eventKnopf.addEventListener('click', aktionen.eventOeffnen);
-  document.body.appendChild(eventKnopf);
+  // Event-Knöpfe (ab 0.24.0, Wunsch Lukas: rechts unter dem Pass): wechseln in den Event-Lauf, nur während eines Events sichtbar.
+  // Ab 0.50.0 (Wunsch Lukas: Rave Night parallel zu Weihnachten) je laufendem Event ein Knopf, untereinander.
+  const eventKnoepfe = new Map(); // Event-id → Knopf
   // Feedback-Button (ab 0.23.0, Wunsch Lukas): links unter den Quests, genau gegenüber vom Pass; nur eingeloggt sichtbar
   const feedback = document.createElement('button');
   feedback.className = 'feedback-knopf';
@@ -106,7 +102,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   feedback.addEventListener('click', aktionen.feedbackOeffnen);
   document.body.appendChild(feedback);
   const r = {
-    eventKnopf, eventSichtbar: aktionen.eventSichtbar,
+    eventKnoepfe, eventOeffnen: aktionen.eventOeffnen, eventSichtbar: aktionen.eventSichtbar,
     feedback, feedbackSichtbar: aktionen.feedbackSichtbar,
     pass, passZahl: pass.querySelector('.pass-zahl'), passTempo: pass.querySelector('.pass-tempo'),
     quests,
@@ -193,12 +189,7 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   tempoZeigen(r, zustand);
   questZeigen(r, zustand);
   passZeigen(r, zustand);
-  const ev = r.eventSichtbar?.(); // Event-Knopf (ab 0.24.0): { name } während eines Events, sonst null
-  if (r.eventKnopf.hidden === !!ev) {
-    r.eventKnopf.hidden = !ev;
-    if (ev) r.eventKnopf.setAttribute('aria-label', ev.name);
-  }
-  if (ev) r.eventKnopf.classList.toggle('mit-pass', !r.pass.hidden);
+  eventKnoepfeZeigen(r);
   const fb = !!r.feedbackSichtbar?.(); // Feedback nur eingeloggt (ab 0.23.0)
   if (r.feedback.hidden === fb) r.feedback.hidden = !fb;
 }
@@ -325,4 +316,25 @@ export function karteZurLeiste(r, von, anzahl) {
       k.classList.add('puls');
     }
   }, ANIMATION.karteZurLeisteMs);
+}
+
+// Event-Knöpfe (ab 0.50.0): r.eventSichtbar() liefert die laufenden Events [{ id, name, bilder }] (leer ohne Event)
+function eventKnoepfeZeigen(r) {
+  const liste = r.eventSichtbar?.() || [];
+  for (const [id, k] of r.eventKnoepfe) if (!liste.some((e) => e.id === id)) { k.remove(); r.eventKnoepfe.delete(id); }
+  liste.forEach((ev, i) => {
+    let k = r.eventKnoepfe.get(ev.id);
+    if (!k) {
+      k = document.createElement('button');
+      k.className = 'event-knopf';
+      k.dataset.eventKnopf = ev.id;
+      k.innerHTML = `<span class="event-bild">${eventKnopfSymbol(ev.bilder)}</span>`;
+      k.setAttribute('aria-label', ev.name);
+      k.addEventListener('click', () => r.eventOeffnen(ev.id));
+      document.body.appendChild(k);
+      r.eventKnoepfe.set(ev.id, k);
+    }
+    if (k.style.getPropertyValue('--event-nr') !== String(i)) k.style.setProperty('--event-nr', String(i));
+    k.classList.toggle('mit-pass', !r.pass.hidden);
+  });
 }

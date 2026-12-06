@@ -2,11 +2,12 @@
 /* Event-Knopf im normalen Spiel: rechts unter dem Pass (ohne Pass an dessen Stelle) */
 .event-knopf {
   position: fixed; z-index: 9; right: var(--quest-abstand);
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px + var(--event-nr, 0) * (var(--pass-groesse) + var(--quest-abstand)));
   width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
   -webkit-tap-highlight-color: transparent;
 }
-.event-knopf.mit-pass { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 3 + 8px + var(--pass-groesse)); }
+.event-knopf.mit-pass { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 3 + 8px + var(--pass-groesse) + var(--event-nr, 0) * (var(--pass-groesse) + var(--quest-abstand))); }
+/* ab 0.50.0: mehrere Event-Knöpfe untereinander (--event-nr = 0, 1, … aus js/ansicht/rahmen.js) */
 .event-knopf[hidden] { display: none; }
 .event-knopf .event-bild, .event-knopf .event-bild img.asset { display: block; width: 100%; height: 100%; object-fit: contain; }
 .event-knopf .event-bild { font-size: calc(var(--pass-groesse) * .62); line-height: var(--pass-groesse); text-align: center;
@@ -205,3 +206,42 @@ html[data-event="weihnachten"] #leiste::before { top: -13px; }
 .ev-gruppe-zahl { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border-radius: 999px;
   background: var(--menue-preis); color: var(--menue-kontur); font: var(--gewicht-titel) 11px/1.2 var(--schrift-titel); border: 2px solid var(--menue-kontur); }
 
+
+
+/* ---------- 0.50.0: Rave Night (Wunsch Lukas: Nacht, Neon, lebendig wie die Schneewelt) ---------- */
+html[data-event="rave"] { --wiese-farbe: var(--rave-nacht); }
+html[data-event="rave"] #welt { background: var(--rave-nacht); }
+/* Neon-Kante an Kopf und Leiste */
+html[data-event="rave"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--rave-pink), 0 6px 14px var(--rave-pink); }
+html[data-event="rave"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--rave-cyan), 0 -6px 14px var(--rave-cyan); }
+/* Gebäude nachts etwas dunkler, mit farbigem Schimmer; die Neon-Röhren (.lichter) leuchten darüber */
+html[data-event="rave"] .gebaeude-platz { position: relative; }
+html[data-event="rave"] .gebaeude[data-event] img.asset.gebaeude-svg,
+html[data-event="rave"] .gebaeude[data-event] > svg {
+  filter: brightness(.78) saturate(1.15) drop-shadow(0 0 8px var(--rave-lila));
+}
+html[data-event="rave"] .gebaeude .lichter .lichter-a { animation-duration: .9s; }
+html[data-event="rave"] .gebaeude .lichter .lichter-b { animation-duration: .9s; animation-delay: -.45s; }
+html[data-event="rave"] .deko img.asset { filter: brightness(.92) drop-shadow(0 0 5px var(--rave-lila)); }
+/* Konfetti statt Schnee: farbige Schnipsel, die sich drehen */
+html[data-event="rave"] .schneefall i {
+  border-radius: 2px; height: calc(var(--groesse) * .5px); background: var(--farbe, var(--rave-pink));
+  box-shadow: 0 0 4px var(--farbe, var(--rave-pink)); opacity: .9; animation-name: konfetti;
+}
+@keyframes konfetti {
+  from { transform: translate(0, -12px) rotate(0); }
+  50% { transform: translate(calc(var(--wehen) * 1px), 50vh) rotate(360deg); }
+  to { transform: translate(0, 105vh) rotate(720deg); }
+}
+/* Laser: zwei Lichtkegel, die langsam über die Szene schwenken (hinter Kopf und Leiste) */
+html[data-event="rave"] .schneefall::before, html[data-event="rave"] .schneefall::after {
+  content: ""; position: absolute; top: -10%; width: 140vw; height: 140vh; transform-origin: 50% 0;
+  background: conic-gradient(from 170deg at 50% 0, transparent 0deg, var(--rave-laser-a) 8deg, transparent 16deg);
+  animation: laser 7s ease-in-out infinite alternate;
+}
+html[data-event="rave"] .schneefall::before { left: -70vw; }
+html[data-event="rave"] .schneefall::after {
+  left: 30vw; background: conic-gradient(from 170deg at 50% 0, transparent 0deg, var(--rave-laser-b) 8deg, transparent 16deg);
+  animation-duration: 9s; animation-direction: alternate-reverse;
+}
+@keyframes laser { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }

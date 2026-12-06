@@ -53,7 +53,7 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
-import { aktuellesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
+import { laufendeEvents, laufendesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
 import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
@@ -214,9 +214,10 @@ const aktionen = {
   pruefungWuerfeln(i) { if (pruefungNeuWuerfeln(zustand, MINISTRIES, i)) { kartenAktualisieren(zustand); sichern(); } },
   pruefungStreichen(i) { if (pruefungStreichen(zustand, i)) { kartenAktualisieren(zustand); sichern(); } },
   // Event-Knopf (ab 0.24.0, Wunsch Lukas): wechselt in den Event-Lauf (eigener Spielstand, js/event.js)
-  eventSichtbar() { const e = aktuellesEvent(); return e ? { name: TEXTE.events[e.id]?.knopf || e.id } : null; },
-  eventOeffnen() {
-    const e = aktuellesEvent();
+  // ab 0.50.0: je laufendem Event ein Knopf (Wunsch Lukas: Rave Night parallel zu Weihnachten)
+  eventSichtbar() { return laufendeEvents().map((e) => ({ id: e.id, bilder: e.bilder, name: TEXTE.events[e.id]?.knopf || e.id })); },
+  eventOeffnen(id) {
+    const e = laufendesEvent(id);
     if (!e) return;
     sichern(); wolke.hintergrund();
     try { localStorage.setItem('idlechurch_modus', e.id); } catch { return; }
@@ -475,7 +476,7 @@ function testerPruefen() {
 
 let eventBelohnungDaten = null;
 function eventBelohnungPruefen_() {
-  const e = EVENTS.find((x) => belohnungZeit(x));
+  const e = EVENTS.find((x) => belohnungZeit(x) && !belohnungAbgeholt(zustand, x)); // ab 0.50.0: mehrere Events
   if (!e || !wolke.angemeldet() || belohnungAbgeholt(zustand, e) || eventBelohnungDaten) return;
   eventBelohnungPruefen(wolke.token(), e.id).then((r) => {
     const staffel = staffelFuer(e, r?.platz);
@@ -567,7 +568,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
     truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
     looks: REGELN.ministryLook.map((l) => l.datei), // ab 0.22.0: Gebäude im neuen Look (ohne Vorrang)
     voegel: VOEGEL.arten.map((a) => a.id), // ab 0.33.0: Vogelarten
-    eventDeko: aktuellesEvent() ? eventDekoPfade(aktuellesEvent().bilder) : [], // ab 0.33.0: Winter-Deko der Event-Karte
+    eventDeko: laufendeEvents().flatMap((e) => eventDekoPfade(e.bilder)), // ab 0.33.0: Winter-Deko der Event-Karte
   });
   bilderVorladen(rest, vorrang);
 }));

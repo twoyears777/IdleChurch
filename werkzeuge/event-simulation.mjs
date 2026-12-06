@@ -1,6 +1,7 @@
 // Balancing-Simulation Event-Lauf (ab 0.24.1, Wunsch Lukas: Event-Ministries über die 24 Tage nach und nach freischalten).
 // Spielt den Event-Lauf mit der echten Spiellogik (ohne Schlitten, Quests, Kalender = vorsichtig gerechnet).
 // Aufruf: node werkzeuge/event-simulation.mjs [Kostenfaktoren als JSON-Liste, sonst aus der Event-Datei]
+// ab 0.50.0: anderes Event per Umgebung, z. B. EVENT=rave-2026 node werkzeuge/event-simulation.mjs (Tage aus start/ende)
 import { TEXTE } from '../js/inhalte/texte.js';
 import { eventFuer } from '../js/inhalte/events/index.js';
 import { eventMinistries, neuerEventStand } from '../js/logik/eventlauf.js';
@@ -8,7 +9,8 @@ import { aktiveMinistries } from '../js/logik/plaetze.js';
 import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen } from '../js/logik/spiel.js';
 import { preis } from '../js/logik/formeln.js';
 
-const E = eventFuer('weihnachten-2026');
+const E = eventFuer(process.env.EVENT || 'weihnachten-2026');
+const TAGE = Math.max(1, Math.round((Date.parse(E.ende) - Date.parse(E.start)) / 86400000));
 const KOSTEN = JSON.parse(process.argv[2] || 'null'); // feste Baupreise je Platz in Sternen (sonst aus der Event-Datei)
 const EM = eventMinistries(KOSTEN ? { ...E, bauenKosten: KOSTEN } : E, TEXTE.events[E.id].ministries);
 
@@ -36,7 +38,7 @@ export function sim(plan, em = EM, bisPlatz = 0) {
   const z = neuerEventStand(E, em, 0);
   const A = aktiveMinistries(z, em);
   const gebaut = {}; let t = 0;
-  for (let tag = 0; tag < 24; tag++) for (const [start, len] of plan) {
+  for (let tag = 0; tag < TAGE; tag++) for (const [start, len] of plan) {
     const ziel = tag * 86400 + start;
     if (ziel > t) { nachholen(z, A, 1, 1 + (ziel - t) * 1000); t = ziel; }
     session(z, A, len, gebaut, t); t += len;
@@ -46,9 +48,9 @@ export function sim(plan, em = EM, bisPlatz = 0) {
 }
 const viel = Array.from({ length: 16 }, (_, h) => [(7 + h) * 3600, 600]);
 const wenig = [[8 * 3600, 300], [13 * 3600, 300], [20 * 3600, 300]];
-const tag = (s, start) => (s === undefined ? '–' : `Tag ${((s - start) / 86400 + 1).toFixed(1)}`);
+const tag = (s, start) => (s === undefined ? '–' : TAGE <= 3 ? `${((s - start) / 3600).toFixed(1)} h` : `Tag ${((s - start) / 86400 + 1).toFixed(1)}`);
 export const PLAN = { viel, wenig };
 if (process.argv[1]?.endsWith('event-simulation.mjs')) for (const [name, plan] of [['viel', viel], ['wenig', wenig]]) {
   const g = sim(plan);
-  console.log(name.padEnd(6), [1, 2, 3, 4, 5, 6, 7].map((n) => `P${n}: ${tag(g['P' + n], plan[0][0])}`).join(' | '));
+  console.log(name.padEnd(6), EM.map((_, i) => i + 1).map((n) => `P${n}: ${tag(g['P' + n], plan[0][0])}`).join(' | '));
 }

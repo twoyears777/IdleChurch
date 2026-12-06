@@ -229,6 +229,13 @@
   --event-tuer: #b8473f;
   --event-tuer-offen: #f5ead6;
   --event-schneehaube: url("../assets/ui/schneehaube.webp");
+  /* Event-Lauf Rave Night (ab 0.50.0) */
+  --rave-nacht: #241c40;
+  --rave-pink: #ff3cc8;
+  --rave-cyan: #28e6ff;
+  --rave-lila: #aa5aff;
+  --rave-laser-a: rgba(255, 60, 200, .16);
+  --rave-laser-b: rgba(40, 230, 255, .14);
 
   /* Größen */
   --kopf-hoehe: 66px;

@@ -6,7 +6,7 @@ import { TEXTE } from './inhalte/texte.js';
 import { REGELN } from './inhalte/regeln.js';
 import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { ANIMATION } from '../design/aussehen.js';
-import { aktuellesEvent, ranglisteOffen, inTestphase } from './logik/events.js';
+import { laufendesEvent, eventLaeuft, ranglisteOffen, inTestphase } from './logik/events.js';
 import {
   eventMinistries, eventLaden, eventSpeichern, eventLoeschen, sterneGezaehlt, schlittenDa, schlittenEinsammeln,
   eventQuestsSichern, eventQuestTruheOeffnen, tuerOeffnen, SPEICHER_PRAEFIX,
@@ -33,7 +33,7 @@ import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
 export const MODUS = 'idlechurch_modus';
-const event = aktuellesEvent();
+const event = laufendesEvent(globalThis.__idlechurchEventId); // ab 0.50.0: das betretene Event (js/start.js)
 const E = TEXTE.events[event.id];
 const ministries = eventMinistries(event, E.ministries);
 const stand = eventLaden(event, ministries);
@@ -167,7 +167,7 @@ schneeBauen(event);
 let tickZuletzt = 0;
 function zurueckKommen() {
   const jetztMs = Date.now();
-  if (!aktuellesEvent(jetztMs)) return zurueckZumSpiel(); // Event vorbei: zurück ins normale Spiel
+  if (!eventLaeuft(event, jetztMs)) return zurueckZumSpiel(); // Event vorbei: zurück ins normale Spiel
   const ab = Math.max(stand.zuletzt || 0, tickZuletzt) || null;
   tickZuletzt = jetztMs;
   const { verdient, sek } = nachholen(stand, aktive(), ab, jetztMs);
@@ -205,7 +205,7 @@ function schritt(jetzt) {
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) {
     seitSpeichern = 0; sichern(); melden();
-    if (!aktuellesEvent(jetztMs)) zurueckZumSpiel();
+    if (!eventLaeuft(event, jetztMs)) zurueckZumSpiel();
   }
 }
 bildSchleife(schritt, { // ab 0.36.0 (B11)

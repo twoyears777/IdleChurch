@@ -27,10 +27,10 @@ export function eventRahmenBauen(kopf, leiste, aktionen, event) {
     </button>`;
   kopf.querySelector('[data-kopf="zurueck"]').addEventListener('click', aktionen.zurueck);
   const knoepfe = [
-    ['kalender', EVENT_SYMBOLE.kalender, aktionen.kalenderOeffnen],
+    event.kalender ? ['kalender', EVENT_SYMBOLE.kalender, aktionen.kalenderOeffnen] : null, // ab 0.50.0: nur mit Kalender
     ['info', EVENT_SYMBOLE.info, aktionen.infoOeffnen],
     ['rangliste', SYMBOLE.rangliste, aktionen.ranglisteOeffnen],
-  ];
+  ].filter(Boolean);
   leiste.innerHTML = knoepfe.map(([k, sym]) => `<button class="leiste-knopf haupt" data-leiste="${k}"><span>${sym}</span><small>${esc(E.leiste[k])}</small></button>`).join('');
   leiste.addEventListener('click', (e) => {
     const k = e.target.closest('[data-leiste]');
@@ -73,7 +73,7 @@ export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
   const E = T(r.event);
   setzen(r.sterne, zahl(stand.lauf.spenden));
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
-  r.kalenderKnopf.classList.toggle('hinweis', kalenderBereit(stand, r.event, jetzt));
+  r.kalenderKnopf?.classList.toggle('hinweis', kalenderBereit(stand, r.event, jetzt));
   r.quests.forEach((el, i) => {
     const q = stand.lauf.quests?.[i];
     if (!q) return;
@@ -133,6 +133,7 @@ export function schneeBauen(event) {
     f.style.setProperty('--verzoegerung', (-zwischen(F.dauerSek)).toFixed(1) + 's');
     f.style.setProperty('--groesse', zwischen(F.groesse).toFixed(1));
     f.style.setProperty('--wehen', zwischen(F.wehen).toFixed(0));
+    if (F.farben) f.style.setProperty('--farbe', F.farben[i % F.farben.length]); // ab 0.50.0: Konfetti (Rave Night)
     schnee.appendChild(f);
   }
   document.body.appendChild(schnee);

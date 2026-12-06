@@ -32,9 +32,17 @@ export function inTestphase(event, jetzt = Date.now(), alsTester = tester) {
   return eventLaeuft(event, jetzt, alsTester) && !eventLaeuft(event, jetzt, false);
 }
 
-// Das laufende Event oder null (höchstens eins gleichzeitig: das erste passende); für Tester auch in der Testphase
+// Das laufende Event oder null (das erste passende); für Tester auch in der Testphase
 export function aktuellesEvent(jetzt = Date.now(), events = EVENTS) {
   return events.find((e) => eventLaeuft(e, jetzt)) || null;
+}
+// ab 0.50.0 (Wunsch Lukas: Rave Night parallel zu Weihnachten): alle laufenden Events (je ein Event-Knopf)
+export function laufendeEvents(jetzt = Date.now(), events = EVENTS) {
+  return events.filter((e) => eventLaeuft(e, jetzt));
+}
+// Das laufende Event mit dieser id oder null (Event-Lauf: welches Event der Spieler betreten hat)
+export function laufendesEvent(id, jetzt = Date.now(), events = EVENTS) {
+  return laufendeEvents(jetzt, events).find((e) => e.id === id) || null;
 }
 
 // Event-Charaktere (event: '<id>') kommen nur, solange ihr Event läuft, aus Truhen/Korb/Prestige/Daniel (Wunsch Lukas).
@@ -50,7 +58,7 @@ export function eventVonCharakter(c) {
 
 // Event-Truhe im Shop (nur während des Events) oder null
 export function eventTruhe(jetzt = Date.now()) {
-  return EVENTS.find((e) => eventLaeuft(e, jetzt, false))?.truhe || null; // ab 0.47.0: nicht in der Testphase
+  return EVENTS.find((e) => e.truhe && eventLaeuft(e, jetzt, false))?.truhe || null; // ab 0.47.0: nicht in der Testphase
 }
 
 // Rangliste: Sterne zählen bis ranglisteEnde; danach abholbar bis belohnungBis (ab 0.35.2, Lukas: bis 31.12.; ohne Angabe bis ende)

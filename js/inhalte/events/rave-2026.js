@@ -1,0 +1,47 @@
+// INHALT: Kurz-Event „Rave Night“ (ab 0.50.0, Wunsch Lukas 06.12.2026): 48 Stunden, parallel zum Weihnachts-Event.
+// Vorlage weihnachten-2026.js, ohne Adventskalender, ohne Event-Charaktere und ohne Event-Truhe (Lukas: Rangliste ja,
+// keine Charaktere). Nur Werte, keine Logik. Texte: texte.js → events['rave-2026'], Bilder: assets/events/rave/.
+// Ministry-Namen Lukas, Gebäude (bildVon) und alle Zahlen Vorschlag Claude; Zahlen prüft der Balancing-Chat
+// (docs/BALANCING-PRUEFEN.md).
+export default {
+  id: 'rave-2026',
+  bilder: 'rave',
+  // Zeitraum (Lukas: „ab heute 18 Uhr, vielleicht etwas später“, 48 Stunden). Tester sehen es ab testStart.
+  testStart: '2026-12-06T12:00:00+01:00',
+  start: '2026-12-06T18:00:00+01:00',
+  ende: '2026-12-08T18:00:00+01:00',
+  ranglisteEnde: '2026-12-08T18:00:00+01:00', // Auswertung zum Ende (Vorschlag Claude)
+  belohnungBis: '2026-12-15T00:00:00+01:00',  // Rangliste-Belohnung eine Woche abholbar (Vorschlag Claude)
+  ministries: [
+    { id: 'djpult', bildVon: 'jugendgottesdienst' },  // Boxen auf dem Dach
+    { id: 'lasershow', bildVon: 'lobpreis' },         // Glashalle
+    { id: 'chillout', bildVon: 'pfadfinder' },        // Zelt mit Lagerfeuer
+    { id: 'infostaende', bildVon: 'bibel' },          // Haus mit Schild
+    { id: 'getraenkestand', bildVon: 'kirchencafe' }, // Café mit Markise
+    { id: 'security', bildVon: 'jugendkreis' },       // Scheune mit Tor
+  ],
+  // Baupreise der Plätze 1–6 in Glowsticks (Weihnachts-Kurve auf 48 h gestaucht, werkzeuge/event-simulation.mjs rave-2026)
+  // Simulation 06.12.2026 (ohne Van/Quests, vorsichtig): Viel-Spieler P2 0,1 h · P3 2 · P4 4 · P5 10 · P6 24 h; Wenig-Spieler P2 5 · P3 5 · P4 12 · P5 24 · P6 36 h
+  bauenKosten: [0, 8e3, 3e5, 6e6, 1e8, 2e9],
+  // Quests wie bei Weihnachten, ohne „Öffne Geschenke“ (kein Kalender); Van statt Schlitten
+  quests: [
+    { art: 'stufen', ziel: 50 },
+    { art: 'spenden', minuten: 30 },
+    { art: 'schlitten', ziel: 2 },
+  ],
+  questTruhe: { sterneMinuten: 15, sterneMin: 50 },
+  // Equipment-Van (Nachbau Bibel-Karren): alle abstandSek, bringt Glowsticks = Minuten des Event-Ertrags
+  schlitten: { abstandSek: 1200, sterneMinuten: 15, sterneMin: 100 },
+  kalender: null, // kein Adventskalender
+  charaktere: [],
+  truhe: null,
+  // Rangliste-Belohnungen in Segen (keine Karten, Lukas). Etwa halbe Weihnachts-Werte (Vorschlag Claude)
+  belohnungen: [
+    { bis: 1, segen: 750, ultra: 0, je: 0 },
+    { bis: 3, segen: 500, ultra: 0, je: 0 },
+    { bis: 10, segen: 300, ultra: 0, je: 0 },
+    { bis: 50, segen: 150, ultra: 0, je: 0 },
+    { bis: null, segen: 50, ultra: 0, je: 0 },
+  ],
+  abzeichen: false,
+};
