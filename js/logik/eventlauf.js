@@ -289,6 +289,7 @@ export function belohnungGeben(haupt, event, staffel, zufall = Math.random, plat
     if (k) liste.push(k);
   }
   for (const id of event.charaktere) for (let i = 0; i < (staffel.je || 0); i++) liste.push({ art: 'charakter', id });
+  for (const [id, n] of Object.entries(staffel.karten || {})) for (let i = 0; i < n; i++) liste.push({ art: 'charakter', id }); // ab 0.50.0: feste Karten (Rave Night: Mose)
   return { segen, karten: kartenGeben(haupt, liste) };
 }
 

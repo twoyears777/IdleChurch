@@ -328,7 +328,7 @@ function eventKnoepfeZeigen(r) {
       k = document.createElement('button');
       k.className = 'event-knopf';
       k.dataset.eventKnopf = ev.id;
-      k.innerHTML = `<span class="event-bild">${eventKnopfSymbol(ev.bilder)}</span>`;
+      k.innerHTML = `<span class="event-bild">${eventKnopfSymbol(ev.bilder)}</span><span class="event-ab" hidden></span>`;
       k.setAttribute('aria-label', ev.name);
       k.addEventListener('click', () => r.eventOeffnen(ev.id));
       document.body.appendChild(k);
@@ -336,5 +336,7 @@ function eventKnoepfeZeigen(r) {
     }
     if (k.style.getPropertyValue('--event-nr') !== String(i)) k.style.setProperty('--event-nr', String(i));
     k.classList.toggle('mit-pass', !r.pass.hidden);
+    const ab = k.querySelector('.event-ab'); // ab 0.50.0: Schild „ab 18:00“, solange das Event nur angekündigt ist
+    if (ab.textContent !== ev.bald) { ab.textContent = ev.bald; ab.hidden = !ev.bald; }
   });
 }

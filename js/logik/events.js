@@ -40,6 +40,10 @@ export function aktuellesEvent(jetzt = Date.now(), events = EVENTS) {
 export function laufendeEvents(jetzt = Date.now(), events = EVENTS) {
   return events.filter((e) => eventLaeuft(e, jetzt));
 }
+// ab 0.50.0 (Wunsch Lukas): angekündigte Events – Knopf schon ab event.ankuendigungAb, aber das Event läuft noch nicht
+export function angekuendigteEvents(jetzt = Date.now(), events = EVENTS) {
+  return events.filter((e) => e.ankuendigungAb && jetzt >= zeitMs(e.ankuendigungAb) && jetzt < eventStartMs(e) && !eventLaeuft(e, jetzt));
+}
 // Das laufende Event mit dieser id oder null (Event-Lauf: welches Event der Spieler betreten hat)
 export function laufendesEvent(id, jetzt = Date.now(), events = EVENTS) {
   return laufendeEvents(jetzt, events).find((e) => e.id === id) || null;

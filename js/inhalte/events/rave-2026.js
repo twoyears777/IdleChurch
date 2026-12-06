@@ -8,6 +8,8 @@ export default {
   bilder: 'rave',
   // Zeitraum (Lukas: „ab heute 18 Uhr, vielleicht etwas später“, 48 Stunden). Tester sehen es ab testStart.
   testStart: '2026-12-06T12:00:00+01:00',
+  // ab 0.50.0 (Wunsch Lukas): Event-Knopf schon vorher für alle, mit Hinweis auf den Start (Ankündigung)
+  ankuendigungAb: '2026-12-06T12:00:00+01:00',
   start: '2026-12-06T18:00:00+01:00',
   ende: '2026-12-08T18:00:00+01:00',
   ranglisteEnde: '2026-12-08T18:00:00+01:00', // Auswertung zum Ende (Vorschlag Claude)
@@ -35,12 +37,14 @@ export default {
   kalender: null, // kein Adventskalender
   charaktere: [],
   truhe: null,
-  // Rangliste-Belohnungen in Segen (keine Karten, Lukas). Etwa halbe Weihnachts-Werte (Vorschlag Claude)
+  // Rangliste-Belohnungen (Lukas 06.12.2026: Platz 1 300 Segen + 3× Mose, Platz 2 250 + 1× Mose, Platz 3 200, dann absteigend;
+  // Plätze 4–alle Vorschlag Claude). karten = feste Charakter-Karten { id: Anzahl }.
   belohnungen: [
-    { bis: 1, segen: 750, ultra: 0, je: 0 },
-    { bis: 3, segen: 500, ultra: 0, je: 0 },
-    { bis: 10, segen: 300, ultra: 0, je: 0 },
-    { bis: 50, segen: 150, ultra: 0, je: 0 },
+    { bis: 1, segen: 300, ultra: 0, je: 0, karten: { mose: 3 } },
+    { bis: 2, segen: 250, ultra: 0, je: 0, karten: { mose: 1 } },
+    { bis: 3, segen: 200, ultra: 0, je: 0 },
+    { bis: 10, segen: 150, ultra: 0, je: 0 },
+    { bis: 50, segen: 100, ultra: 0, je: 0 },
     { bis: null, segen: 50, ultra: 0, je: 0 },
   ],
   abzeichen: false,

@@ -7,6 +7,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 .event-knopf.mit-pass { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 3 + 8px + var(--pass-groesse) + var(--event-nr, 0) * (var(--pass-groesse) + var(--quest-abstand))); }
+/* ab 0.50.0: Schild „ab 18:00“ am angekündigten Event-Knopf */
+.event-knopf .event-ab {
+  position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  background: var(--rave-pink); color: var(--schnee); border: 2px solid var(--menue-kontur); border-radius: 999px;
+  padding: 1px 6px; font: 700 10px/1.3 var(--schrift-titel); box-shadow: 0 2px 0 var(--menue-kontur);
+}
+.event-knopf .event-ab[hidden] { display: none; }
 /* ab 0.50.0: mehrere Event-Knöpfe untereinander (--event-nr = 0, 1, … aus js/ansicht/rahmen.js) */
 .event-knopf[hidden] { display: none; }
 .event-knopf .event-bild, .event-knopf .event-bild img.asset { display: block; width: 100%; height: 100%; object-fit: contain; }

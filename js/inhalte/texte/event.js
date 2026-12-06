@@ -93,6 +93,8 @@ export const TEXTE_EVENT = {
       titel: 'Rave Night',
       abzeichen: 'Rave Night 2026',
       knopf: 'Rave Night',
+      // Ankündigung vor dem Start (ab 0.50.0, Wunsch Lukas: Knopf für alle, Hinweis auf 18 Uhr) – Vorschlag Claude
+      bald: { schild: 'ab 18:00', titel: 'Rave Night', text: 'Die Rave Night startet heute um 18:00 Uhr! 48 Stunden Party in der Kirche – sei dabei!', knopf: 'Bis gleich!' },
       sterne: 'Glowsticks',
       ministries: {
         djpult: 'DJ-Pult', lasershow: 'Lasershow', chillout: 'Chill-Out-Area', infostaende: 'Infostände',

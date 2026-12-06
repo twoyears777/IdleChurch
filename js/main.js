@@ -53,7 +53,7 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
-import { laufendeEvents, laufendesEvent, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
+import { laufendeEvents, laufendesEvent, angekuendigteEvents, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
 import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
@@ -215,8 +215,14 @@ const aktionen = {
   pruefungStreichen(i) { if (pruefungStreichen(zustand, i)) { kartenAktualisieren(zustand); sichern(); } },
   // Event-Knopf (ab 0.24.0, Wunsch Lukas): wechselt in den Event-Lauf (eigener Spielstand, js/event.js)
   // ab 0.50.0: je laufendem Event ein Knopf (Wunsch Lukas: Rave Night parallel zu Weihnachten)
-  eventSichtbar() { return laufendeEvents().map((e) => ({ id: e.id, bilder: e.bilder, name: TEXTE.events[e.id]?.knopf || e.id })); },
+  // Angekündigte Events (ankuendigungAb): Knopf mit Schild „bald“, Tippen zeigt nur den Start-Hinweis
+  eventSichtbar() {
+    const knopf = (e, bald) => ({ id: e.id, bilder: e.bilder, name: TEXTE.events[e.id]?.knopf || e.id, bald: bald ? TEXTE.events[e.id]?.bald?.schild || '' : '' });
+    return [...laufendeEvents().map((e) => knopf(e, false)), ...angekuendigteEvents().map((e) => knopf(e, true))];
+  },
   eventOeffnen(id) {
+    const bald = angekuendigteEvents().find((x) => x.id === id);
+    if (bald) { const B = TEXTE.events[id].bald; persoenlicheMeldungZeigen(ebene, { titel: B.titel, text: B.text, knopf: B.knopf }); return; }
     const e = laufendesEvent(id);
     if (!e) return;
     sichern(); wolke.hintergrund();

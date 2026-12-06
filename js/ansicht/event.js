@@ -252,6 +252,7 @@ function staffelnHtml(event) {
       // ultra seltene: eine davon zufällig – als Gruppe mit einer Zahl
       b.ultra ? `<span class="ev-gruppe"><b class="ev-gruppe-zahl">${esc(I.oder(b.ultra))}</b>${ULTRA_KARTEN.map((id) => miniKarte(id)).join('')}</span>` : '',
       ...(b.je ? event.charaktere.map((id) => miniKarte(id, I.mal(b.je))) : []),
+      ...Object.entries(b.karten || {}).map(([id, n]) => miniKarte(id, I.mal(n))), // ab 0.50.0: feste Karten
     ].join('');
     const z = `<div class="ev-staffel" data-platz="${i}">
       <span class="ev-pokal">${EVENT_SYMBOLE[PLATZ_SYMBOL[i]] || EVENT_SYMBOLE.geschenk}</span>
