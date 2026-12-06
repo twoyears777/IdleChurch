@@ -472,6 +472,14 @@ export function auswahlEmpfehlung(zustand, ministries) {
     (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)));
 }
 
+// ab 0.48.0 (Wunsch Lukas: Haken statt Tauschen): gewählte Ministries auf die Plätze verteilen – gleiche Regel wie „Empfohlen“
+// (Gegen-Ministries der Prüfungen zuerst, dann schwächste unten, stärkste oben). Annahme Claude.
+export function auswahlOrdnen(zustand, ministries, ids) {
+  const topf = waehlbareMinistries(zustand, ministries).filter((m) => (ids || []).includes(m.id));
+  return empfohleneAuswahl(topf.map((m) => m.id), topf.length, pruefungenPruefen(zustand.lauf.pruefungen),
+    (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)));
+}
+
 // Auswahl bestätigen: ids = Platz 1, 2, … (genau so viele wie Plätze, alle wählbar, keine doppelten).
 // Setzt Plätze, Kosten pro Platz und schließt die Seite. Was schon im Lauf ist (Spenden, Quests, Prüfungen, AUTO-Schwierigkeit
 // je Platz), bleibt; steht auf einem Platz dasselbe Ministry wie vorher, bleibt auch sein Fortschritt. true = übernommen.

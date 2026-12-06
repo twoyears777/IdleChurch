@@ -39,6 +39,16 @@ function seltenRang(c) {
   return i < 0 ? 0 : i;
 }
 
+// ab 0.48.0 (Wunsch Lukas): Listen auf „Neuer Durchlauf“ sortieren. art 'level' | 'seltenheit' (sonst Standard-Reihenfolge).
+// level(id) / seltenheit(id) liefern die Werte; höchste zuerst, bei Gleichstand das andere Merkmal, dann Standard.
+export function auswahlSortieren(ids, art, level, seltenheit) {
+  if (art !== 'level' && art !== 'seltenheit') return [...ids];
+  const rang = (id) => seltenRang({ seltenheit: seltenheit(id) });
+  return ids.map((id, i) => ({ id, i, l: Number(level(id)) || 1, s: rang(id) }))
+    .sort((a, b) => (art === 'level' ? b.l - a.l || b.s - a.s : b.s - a.s || b.l - a.l) || a.i - b.i)
+    .map((e) => e.id);
+}
+
 // Vorschlag „Empfohlen“ (Vorschlag Claude): Charaktere, die zu den gewählten Ministries passen (Mitarbeiter bzw. stehtBei im
 // Plan) oder für alle wirken (ohne Ministry); davon die seltensten, bei Gleichstand höchstes Level, dann Nummer.
 // Reicht das nicht für alle Plätze, kommen die übrigen dazu.

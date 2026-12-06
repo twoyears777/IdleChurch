@@ -136,8 +136,19 @@
 .auswahl-liste { display: flex; flex-direction: column; }
 .blatt .auswahl-zeile { padding: 6px 10px 6px 6px; gap: 8px; font: inherit; color: inherit; cursor: pointer; }
 .blatt .auswahl-zeile.gleicht { background: var(--gabe); }
-.blatt .auswahl-zeile.reserve { opacity: .85; }
-.blatt .auswahl-zeile.markiert { outline: 4px solid var(--auswahl-markiert); outline-offset: 1px; transform: translateY(-2px); }
+/* ab 0.48.0 (Wunsch Lukas): Ministries per Haken wie die Charaktere; Sortier-Knöpfe über beiden Listen */
+.blatt .auswahl-ministry { text-align: left; opacity: .7; }
+.blatt .auswahl-ministry .z-text { flex: 1; min-width: 0; }
+.blatt .auswahl-ministry.gewaehlt { opacity: 1; outline: 4px solid var(--auswahl-markiert); outline-offset: 1px; }
+.blatt .auswahl-ministry.voll { opacity: .5; }
+.auswahl-ministry .ac-haken { position: static; flex: none; width: 26px; height: 26px; }
+.auswahl-ministry .ac-haken.leer { background: var(--weiss); }
+.auswahl-platz.leer { background: var(--aus); }
+.auswahl-sortieren { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 2px 10px; }
+.blatt .auswahl-sortieren > span { font-size: 14px; font-weight: 800; color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.auswahl-sort { min-height: 40px; padding: 4px 12px; border-radius: 10px; border: var(--linie-duenn) solid var(--menue-kontur);
+  background: var(--weiss); color: var(--rand); font: inherit; font-weight: var(--gewicht); font-size: 14px; }
+.auswahl-sort.an { background: var(--auswahl-markiert); }
 .auswahl-platz { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--farbe, var(--akzent)); color: var(--weiss); border: 2px solid var(--menue-kontur);
   font-family: var(--schrift-titel); font-size: 16px; -webkit-text-stroke: 2px var(--menue-kontur); paint-order: stroke fill; }

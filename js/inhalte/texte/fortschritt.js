@@ -164,10 +164,13 @@ export const TEXTE_FORTSCHRITT = {
     gabeWartet: 'Wirkt ab dem Bau',
     gleichtAus: (name) => `Mildert „${name}“`,
     gegen: (name) => `Hilft dagegen: ${name}`,
-    plaetzeTitel: 'Deine Ministries',
-    erklaerung: 'Tippe zwei Ministries an, um sie zu tauschen. Platz 1 steht unten und wird zuerst gebaut – seine Gabe wirkt also sofort.',
+    // ab 0.48.0 (Wunsch Lukas): Ministries per Haken wie die Charaktere, Texte Vorschlag Claude
+    plaetzeTitel: (n, soll) => `Deine Ministries ${n}/${soll}`,
+    erklaerung: (soll) => `Wähle ${soll} Ministries für diesen Durchlauf. Die Plätze verteilt das Spiel: Platz 1 steht unten und wird zuerst gebaut.`,
     platz: (nr) => `Platz ${nr}`,
-    reserveTitel: 'Nicht dabei',
+    nochMinistries: (n) => (n === 1 ? 'Noch 1 Ministry wählen' : `Noch ${n} Ministries wählen`),
+    sortieren: 'Sortieren',
+    sortierung: { standard: 'Standard', level: 'Level', seltenheit: 'Seltenheit' },
     empfohlen: 'Empfohlen',
     los: 'Los geht\'s!',
     // ab 0.38.0 Charakter-Auswahl (Wunsch Lukas, Texte Vorschlag Claude)
@@ -175,7 +178,6 @@ export const TEXTE_FORTSCHRITT = {
     charaktereErklaerung: (soll) => `Wähle ${soll} Charaktere für diesen Durchlauf. Die anderen spielen nicht mit.`,
     charakterRuht: (ministry) => `${ministry} ist nicht dabei – wirkt in diesem Durchlauf nicht`, // ab 0.45.0, Vorschlag Claude
     nochCharaktere: (n) => (n === 1 ? 'Noch 1 Charakter wählen' : `Noch ${n} Charaktere wählen`),
-    gewaehlt: (name) => `${name} ausgewählt – jetzt ein zweites antippen`,
     // Josua (ab 0.35.0, Vorschlag Claude)
     wuerfeln: 'Neu würfeln',
     streichen: 'Streichen',

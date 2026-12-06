@@ -13,6 +13,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logi
 import { aktiveMinistries, verfuegbareMinistries, anzahlPlaetze } from '../js/logik/plaetze.js';
 import * as S from '../js/logik/spiel.js';
 import * as P from '../js/logik/pruefungen.js';
+import * as C from '../js/logik/charakterauswahl.js';
 import { questSichern, questAnzahl, questTruheOeffnen } from '../js/logik/quests.js';
 import { karrenRest, karrenEinsammeln } from '../js/logik/karren.js';
 import { pfarrerLosgehen, pfarrerAntippen } from '../js/logik/pfarrer.js';
@@ -399,16 +400,34 @@ test('Neues Spiel: zufällige Reihenfolge, keine Seite, keine Prüfungen', () =>
   assert.deepEqual(z.lauf.pruefungen, []);
 });
 
-test('Auswahlseite: zwei antippen tauscht Plätze oder holt eins aus der Reserve', () => {
+test('0.48.0: Ministries per Haken an/aus, höchstens so viele wie Plätze', () => {
   const topf = ['a', 'b', 'c', 'd'];
-  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'a', 'c'), ['c', 'b', 'a']);
-  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'b', 'd'), ['a', 'd', 'c']);
-  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'd', 'a'), ['d', 'b', 'c']);
-  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'a', 'a'), ['a', 'b', 'c']);
-  assert.deepEqual(P.auswahlTauschen(['a', 'b', 'c'], topf, 'a', 'x'), ['a', 'b', 'c']);
-  const plan = ['a', 'b', 'c'];
-  P.auswahlTauschen(plan, topf, 'a', 'b');
-  assert.deepEqual(plan, ['a', 'b', 'c'], 'Original bleibt');
+  assert.deepEqual(P.auswahlUmschalten(['a', 'b'], topf, 'c', 3), ['a', 'b', 'c']);
+  assert.deepEqual(P.auswahlUmschalten(['a', 'b', 'c'], topf, 'd', 3), ['a', 'b', 'c'], 'voll');
+  assert.deepEqual(P.auswahlUmschalten(['a', 'b', 'c'], topf, 'b', 3), ['a', 'c'], 'Haken raus');
+  assert.deepEqual(P.auswahlUmschalten(['a'], topf, 'x', 3), ['a'], 'nicht wählbar');
+  const liste = ['a'];
+  P.auswahlUmschalten(liste, topf, 'b', 3);
+  assert.deepEqual(liste, ['a'], 'Original bleibt');
+});
+
+test('0.48.0: gewählte Ministries werden wie „Empfohlen“ auf die Plätze verteilt', () => {
+  const z = neu();
+  const topf = S.waehlbareMinistries(z, MINISTRIES).map((m) => m.id);
+  const ids = topf.slice(0, S.waehlbareMinistries(z, MINISTRIES).length >= 3 ? 3 : 1);
+  const geordnet = S.auswahlOrdnen(z, MINISTRIES, [...ids].reverse());
+  assert.deepEqual([...geordnet].sort(), [...ids].sort());
+  assert.deepEqual(geordnet, P.empfohleneAuswahl(ids, ids.length, P.pruefungenPruefen(z.lauf.pruefungen),
+    (id) => S.kartenStaerke(z, MINISTRIES.find((m) => m.id === id))));
+});
+
+test('0.48.0: Auswahl sortieren nach Level oder Seltenheit', () => {
+  const lv = { a: 3, b: 9, c: 3, d: 1 };
+  const se = { a: 'selten', b: 'gewoehnlich', c: 'episch', d: 'selten' };
+  const sortiere = (art) => C.auswahlSortieren(['a', 'b', 'c', 'd'], art, (id) => lv[id], (id) => se[id]);
+  assert.deepEqual(sortiere('level'), ['b', 'c', 'a', 'd']);
+  assert.deepEqual(sortiere('seltenheit'), ['c', 'a', 'd', 'b']);
+  assert.deepEqual(sortiere('standard'), ['a', 'b', 'c', 'd']);
 });
 
 test('Review 0.35.0: Prüfung „Nur 1 Quest“ kommt dazu → fertige Quest bleibt, offene fallen weg', () => {
