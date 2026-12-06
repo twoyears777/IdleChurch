@@ -129,7 +129,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.53.0', zeit: '06.12.26, 19:14', punkte: ['Jesus ist gekommen: neue Seltenheit Legendär', 'Goldtruhe mit legendären Karten'] }, // Vorschlag Claude, Wortlaut nach Lukas
+      { version: '0.53.0', zeit: '06.12.26, 19:17', punkte: ['Jesus ist gekommen: neue Seltenheit Legendär', 'Goldtruhe mit legendären Karten'] }, // Vorschlag Claude, Wortlaut nach Lukas
       { version: '0.52.4', zeit: '06.12.26, 17:23', punkte: ['67'] }, // Wortlaut wie 0.46.0 (Lukas: nur „67“); Abzeichen auf der Profil-Karte
       { version: '0.52.3', zeit: '06.12.26, 17:09', punkte: ['Das Spiel erkennt beim Start, wenn auf dem Gerät noch ein besserer Spielstand liegt'] }, // Vorschlag Claude
       { version: '0.52.2', zeit: '06.12.26, 17:04', punkte: ['Hilfe beim Wiederherstellen von Spielständen'] }, // Vorschlag Claude (Rettungsseite rettung/)

@@ -2,6 +2,13 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.53.0 (live 06.12.2026 19:17, Go Lukas)
+- ✅ **Neue Seltenheit „Legendär“** (Plan in SPIELKONZEPT: nach Episch, vor Rainbow): 1 Karte je Level wie Episch (max. Lv. 10), nicht im Kartenshop. Karte deutlich stärker animiert als Episch (genretypisch: Holo-Folie, Lichtstrahlen, Funken, pulsierender Rahmen, 3D-Kippen, eigene Truhenshow „LEGENDÄR!!!“). **Alle Grafiken aus Canva** (Wunsch Lukas), CSS bewegt sie nur.
+- ✅ **Goldtruhe**: 100 Segen + 1 epische Karte nach Wahl; Inhalt wie Silbertruhe + 5 % Legendär, jede 10. garantiert (Zähler). Ohne epische Karte gesperrt mit Hinweis.
+- ✅ **Jesus (Legendär), Fähigkeit „Wunder“**: spult die Zeit vor – alle Timer (Spenden, Pfarrer, Karren, Truhe …) laufen, als wäre die Zeit vergangen. Lv. 1: 30 min, Abklingzeit 24 h; je Level +10 min und −1 h (Vorschlag Claude) → Lv. 10: 2 h / 15 h.
+- ✅ Assets (Canva): `mitarbeiter/jesus.webp`, `mitarbeiter/welt/jesus.webp`, `mitarbeiter/jesus-fullart.webp`, `karten/charakter-legendaer.webp`, Goldtruhe, Effekte Kranz/Goldstaub/Holo (statt Lichtstrahlen, Design-Leitlinien; Freigabe Lukas).
+- ✅ Neuigkeiten-Fenster `0.53.0` (Freigabe Lukas): erster Punkt Wortlaut Lukas „„Ich bin das Licht der Welt!“ – Jesus ist gekommen!“ (aus „da“ wurde „das“), Eintrag in den Einstellungen.
+
 ## Aus 0.52.0 (live 06.12.2026 16:19, Chat-Wunsch Lukas)
 - ✅ **Rave-Deko nicht hinter Ministries** (Lukas, 06.12.2026: „Mehrere Sachen wie das Rave-Schild sind hinter Ministrys. Die sollten eher dort sein, wo aktuell wenig los ist.“): Ursache – Plätze aus der Winter-Welt übernommen, Rave hat 6 statt 7 Ministries (Gebäude auf der anderen Seite). 7 Teile in `design/eventwelt.js` → `rave.deko` (Blöcke 3–5) neu gesetzt, Rechteck-Prüfung bei 360/390/440 px.
 - ✅ Neuigkeiten in den Einstellungen: Eintrag 0.52.0 (Vorschlag Claude); kein Neuigkeiten-Fenster.
