@@ -153,3 +153,14 @@ test('Spielstand: alte Stände ohne jesusZuletzt/legendaerZaehler → 0, Zähler
   assert.equal(z.dauerhaft.jesusZuletzt, 0);
   assert.equal(z.dauerhaft.legendaerZaehler, 9);
 });
+
+test('Goldtruhe (0.53.1): höhere Chancen als Silber außer Episch, keine Episch-Garantie, Legendär pro Truhe', () => {
+  const silber = TRUHEN.find((t) => t.id === 'silber');
+  for (const k of ['selteneChance', 'sehrSelteneChance', 'ultraSelteneChance']) assert.ok(gold[k] > silber[k], k);
+  assert.equal(gold.epischeChance, silber.epischeChance);
+  assert.ok(!gold.epischGarantieJede);
+  const z = neu();
+  assert.equal(truhenVerteilung(z, gold).find((x) => x.stufe === 'legendaer').proTruhe, gold.legendaerChance);
+  z.dauerhaft.legendaerZaehler = 9;
+  assert.equal(truhenVerteilung(z, gold).find((x) => x.stufe === 'legendaer').proTruhe, 1);
+});

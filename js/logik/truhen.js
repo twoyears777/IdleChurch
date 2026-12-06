@@ -239,5 +239,6 @@ export function truhenVerteilung(zustand, truhe) {
   const gesamt = Object.values(summe).reduce((s, x) => s + x, 0);
   if (gesamt <= 0) return [];
   const reihenfolge = [...REGELN.seltenheiten, ...Object.keys(summe).filter((st) => !REGELN.seltenheiten.includes(st))];
-  return reihenfolge.filter((st) => summe[st] > 0).map((stufe) => ({ stufe, anteil: summe[stufe] / gesamt }));
+  // ab 0.53.1: bei Legendär zusätzlich die Chance je Truhe (proTruhe), die Anzeige zeigt diese statt des Anteils je Karte
+  return reihenfolge.filter((st) => summe[st] > 0).map((stufe) => (stufe === 'legendaer' ? { stufe, anteil: summe[stufe] / gesamt, proTruhe: leg } : { stufe, anteil: summe[stufe] / gesamt }));
 }

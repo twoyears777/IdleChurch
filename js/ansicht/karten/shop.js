@@ -133,7 +133,7 @@ function truheFrageHtml(zustand, t) {
   const name = T.truhen[t.id]?.name || t.id;
   const zeilen = truhenVerteilung(zustand, t).map((e) => `<li class="tf-zeile" data-stufe="${esc(e.stufe)}">
         <span class="tf-stufe">${esc(TEXTE.seltenheit[e.stufe] || e.stufe)}</span>
-        <b class="tf-anteil">${esc(B.anteil(anteilText(e.anteil)))}</b></li>`).join('');
+        <b class="tf-anteil">${esc(e.proTruhe ? B.anteilProTruhe(anteilText(e.proTruhe)) : B.anteil(anteilText(e.anteil)))}</b></li>`).join('');
   return `<div class="tf-tafel" style="${panelStil(t.id)}">
       ${SYMBOLE.truheBestaetigung}
       <h2 class="shop-titel tf-titel">${esc(B.titel)}</h2>

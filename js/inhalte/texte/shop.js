@@ -60,6 +60,7 @@ export const TEXTE_SHOP = {
       epischWaehlen: 'Welche epische Karte gibst du ab?',
       epischUebrig: (n) => `${n} übrig`,
       keineEpische: 'Keine übrige epische Karte',
+      anteilProTruhe: (zahl) => `${zahl}\u00a0% pro Truhe`, // ab 0.53.1: Legendär in der Goldtruhe
       anteil: (zahl) => `${zahl}\u00a0%`, // zahl ist schon formatiert, z. B. „80“, „12,3“ oder „0,05“
     },
     // Karten-Shop (ab 0.25.0, Wunsch Lukas) – Texte Vorschlag Claude
