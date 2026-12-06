@@ -25,6 +25,7 @@ const PRAEFIX = 'idlechurch-';
 const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
 const FEHLT = 'x-idlechurch-fehlt';   // Kennzeichen für gemerkte fehlende Dateien
 const NAVIGATE_WARTEN_MS = 10000;      // ab 0.35.2: Update-Suche beim Öffnen erst nach 10 s (Seite lädt zuerst fertig)
+const STRENG_VERSUCHE = 3;             // ab 0.54.0: so oft wird Code mit falscher Prüfsumme abgelehnt, danach wie bisher genommen
 const PARALLEL = 8;                    // ab 0.40.3: höchstens so viele Downloads gleichzeitig (vorher alle ~300 auf einmal –
                                        // alte iPhones/Androids brachen dabei ab, dann begann das Laden von vorn)
 
@@ -95,6 +96,7 @@ async function versionLaden(version) {
   const neuePruef = liste.pruef && typeof liste.pruef === 'object' ? liste.pruef : null;
   const alt = neuePruef ? await altePruefsummen() : null;
   const gut = {}; // Prüfsummen der Dateien, die wirklich da sind (nicht „fehlt“)
+  const versuch = await versuchZaehlen(version);
   await gleichzeitig(dateien, PARALLEL, async (datei) => {
     const url = pfad(datei);
     // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch geladen wurden, nicht noch mal laden.
@@ -120,7 +122,13 @@ async function versionLaden(version) {
       const nochmal = await fetch(url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(version), { cache: 'reload' }).catch(() => null);
       if (nochmal && nochmal.ok) antwort = nochmal;
     }
-    const passt = soll && await pruefsumme(antwort) === soll;
+    const ist = soll ? await pruefsumme(antwort) : null;
+    const passt = soll && ist === soll;
+    // ab 0.54.0 (Stabilitäts-Update): Code mit falscher Prüfsumme (CDN liefert kurz nach dem Veröffentlichen noch die alte
+    // Datei) wird nicht mehr sofort genommen – sonst liefen alte und neue Dateien gemischt, bis zur nächsten Version.
+    // Die alte Version bleibt, der nächste Versuch (Öffnen der App, alle 5 min) lädt neu. Erst ab dem
+    // STRENG_VERSUCHE+1-ten Versuch gilt wieder die alte, nachsichtige Regel (damit ein Update nie für immer hängt).
+    if (soll && ist && !passt && !fehlenErlaubt(datei) && versuch <= STRENG_VERSUCHE) throw new Error(`${datei}: Prüfsumme passt nicht`);
     await speicher.put(url, antwort);
     if (passt) gut[datei] = soll;
   });
@@ -128,6 +136,20 @@ async function versionLaden(version) {
   await (await caches.open(META)).put('pruef', new Response(JSON.stringify({ version, pruef: gut })));
   // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher)
   for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== name) await caches.delete(n);
+}
+
+// ab 0.54.0: der wievielte Versuch, diese Version zu laden? (im Meta-Speicher; neue Version → wieder 1)
+async function versuchZaehlen(version) {
+  try {
+    const meta = await caches.open(META);
+    const eintrag = await meta.match('versuch');
+    const alt = eintrag ? JSON.parse(await eintrag.text()) : null;
+    const n = alt && alt.version === version && Number.isFinite(alt.n) ? alt.n + 1 : 1;
+    await meta.put('versuch', new Response(JSON.stringify({ version, n })));
+    return n;
+  } catch {
+    return STRENG_VERSUCHE + 1; // Zähler geht nicht → nachsichtig wie bisher
+  }
 }
 
 // Erste 16 Hex-Zeichen von SHA-256 (wie werkzeuge/dateiliste.mjs); ohne crypto.subtle → null (dann nie „gut“)

@@ -9,6 +9,13 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 ## Wünsche für 0.54.0
 - ✅ gebaut (0.54.0-1, noch nicht live) **5 neue Vogelarten: Papageien und bunte Vögel** (Lukas, 06.12.2026: „passend zum event release bitte 5 weitere vogelarten, papageien und bunte vögel. aber echte wieder mit funfacts und grafiken so erstellt wie die bisherigen“; Antworten Lukas: dauerhaft im normalen Spiel als seltene Arten, zählen für den Erfolg mit einer weiteren Stufe, Arten wie vorgeschlagen). Hellroter Ara, Allfarblori, Halsbandsittich, Riesentukan, Eisvogel – Grafiken aus Canva (Export-Design Seiten 20–22), Funfacts und Gewichte Vorschlag Claude; Erfolg „Vogelarten“ Stufen 1/3/6/9/12/**17** (Karte ultra selten, Vorschlag Claude), Sammler-Rang bis 120.
+- ✅ gebaut (0.54.0-2, noch nicht live; Server-Teil ist schon aktiv) **Bug-, Performance-, Stabilitäts- und Sicherheitsupdate** (Lukas, 06.12.2026: „weil sowas wie fehlende backups waren jetzt tödlich“):
+  - Tagessicherungen auf dem Gerät (`idlechurch_tage`, 5 Tage, Kopie mit mehr Prestige bleibt; in der Hilfsseite `rettung/` wählbar, die Seite kommt von selbst, wenn eine Tagessicherung mehr Prestige hat).
+  - Server-Sicherungen länger (schon aktiv, `werkzeuge/sql/supabase-0.54.0-sicherungen.sql`): 5 × erzwungen, alle 6 h für 7 Tage, 1 je Tag für 30 Tage, 10 × weniger Prestige, 10 × weniger Charaktere. Vorher reichten die 10 Stück nur ~2 Stunden zurück.
+  - Sicherungskopie des Event-Stands (`idlechurch_eventkopie_<id>`), Browser wird um dauerhaften Speicher gebeten (`js/system/dauerspeicher.js`).
+  - Service Worker: Code mit falscher Prüfsumme wird bis zu 3 Versuche abgelehnt (kein Gemisch aus alter und neuer Version direkt nach einem Release).
+  - Kleine Fixes: Vögel/Passanten-Zeitgeber, Update-Prüfung, Messung stört Aktionen nie, Event-Ende nur einmal, Tab-Hinweis kommt immer.
+  - **Offen, Lukas entscheidet** (Befunde der Durchsicht, nicht gebaut): (1) Event-Rangliste: erste Meldung bis 10^(9+0,5·h) erlaubt → per Skript fälschbar; (2) Melde-Funktionen `nutzung_melden`/`prestige_zeit_melden` ohne Grenze je IP, Beträge bis 1e300; (3) Passwort-Hash mit Standardkosten (`gen_salt('bf')`), stärker + Neu-Hash beim Login; (4) Prestige-Zeit-Meldung schickt Geräte-Kennung + Spitzname ohne Abschalter; (5) Welt-Animationen unter offenen Fenstern anhalten (spart Akku, sichtbar); (6) `lueckeNachholenAbSek` 2 s → Ruckler zählt als „offline“ (nur 50 %); (7) Spieler können Server-Sicherungen nicht selbst zurückholen (nur Lukas per SQL).
 - **Feedback #11** (Spieler-Wunsch, 05.12.2026): eigene legendäre Karte „El hardero“ – Lukas entscheidet noch.
 
 ## Wünsche für 0.54.0 (aus 0.53.0 verschoben)

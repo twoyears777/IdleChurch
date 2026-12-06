@@ -237,10 +237,15 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(await (await (await caches.open('idlechurch-2')).match(BASIS + 'js/a.js')).text(), 'neu');
     let gemerkt = JSON.parse(await (await (await caches.open('idlechurch-meta')).match('pruef')).text());
     assert.equal(gemerkt.pruef['js/a.js'], H('neu'), 'nach erfolgreichem Nachladen gemerkt');
-    // CDN liefert auch mit ?v= noch alt → genommen, aber nicht gemerkt
+    // CDN liefert auch mit ?v= noch alt → ab 0.54.0 dreimal abgelehnt (alte Version bleibt, kein Gemisch) …
     cdnAlt = true;
     server['version.json'] = '{"version":"3"}';
     server['dateien.json'] = mitPruef(['js/a.js'], { 'js/a.js': H('neuer') });
+    for (let i = 0; i < 3; i++) {
+      assert.equal((await sw.aktualisieren()).neu, false, `Versuch ${i + 1}: abgelehnt`);
+      assert.equal(await (await (await caches.open('idlechurch-meta')).match('aktuell')).text(), '2', 'alte Version gilt weiter');
+    }
+    // … danach genommen, aber nicht gemerkt (ein Update darf nie für immer hängen)
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     gemerkt = JSON.parse(await (await (await caches.open('idlechurch-meta')).match('pruef')).text());
     assert.equal(gemerkt.pruef['js/a.js'], undefined, 'passt nicht → nicht gemerkt, beim nächsten Update wieder laden');

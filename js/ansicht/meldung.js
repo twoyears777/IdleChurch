@@ -102,5 +102,7 @@ export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
 
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → dieser Tab ist pausiert. Knopf lädt neu (dann gewinnt dieser Tab).
 export function tabMelden(ebene, beiWeiter) {
+  // ab 0.54.0: ein schon offener Hinweis (Fehler, Speicher voll) darf diesen nicht verhindern – dieser Tab speichert ab jetzt nicht mehr
+  if (ebene) for (const e of ebene.querySelectorAll('.fehler-meldung')) e.remove();
   fehlerMelden(ebene, beiWeiter, TEXTE.tab);
 }
