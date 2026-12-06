@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.52.0 (live 06.12.2026 16:19, Chat-Wunsch Lukas)
+- ✅ **Rave-Deko nicht hinter Ministries** (Lukas, 06.12.2026: „Mehrere Sachen wie das Rave-Schild sind hinter Ministrys. Die sollten eher dort sein, wo aktuell wenig los ist.“): Ursache – Plätze aus der Winter-Welt übernommen, Rave hat 6 statt 7 Ministries (Gebäude auf der anderen Seite). 7 Teile in `design/eventwelt.js` → `rave.deko` (Blöcke 3–5) neu gesetzt, Rechteck-Prüfung bei 360/390/440 px.
+- ✅ Neuigkeiten in den Einstellungen: Eintrag 0.52.0 (Vorschlag Claude); kein Neuigkeiten-Fenster.
+
 ## Aus 0.49.0 (live 06.12.2026 15:39, Chat-Wunsch Lukas)
 - ✅ **Sortierung auf „Neuer Durchlauf“ dauerhaft** (Lukas, 06.12.2026): `dauerhaft.auswahlSortierung = { ministries, charaktere }` ('standard' | 'level' | 'seltenheit'), bleibt über Neuladen und Prestige; alte Stände = Standard. Logik `sortierungLesen`/`sortierungSetzen` (charakterauswahl.js), Aktion `auswahlSortieren` (main.js). Im Browser geprüft (Neuladen behält „Seltenheit“).
 - ✅ Bestätigt (Lukas, 06.12.2026): Plätze ordnet das Spiel selbst (Regel „Empfohlen“) – kein Tauschen nötig.
