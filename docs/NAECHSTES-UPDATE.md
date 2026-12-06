@@ -8,7 +8,8 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.54.0
-- (noch keine)
+- **5 neue Vogelarten: Papageien und bunte Vögel** (Lukas, 06.12.2026: „passend zum event release bitte 5 weitere vogelarten, papageien und bunte vögel. aber echte wieder mit funfacts und grafiken so erstellt wie die bisherigen“). Noch kein Go – offen: wo/wann sie fliegen (Rave Night / dauerhaft), ob sie für den Erfolg zählen, Auswahl der Arten (Vorschlag Claude: Hellroter Ara, Allfarblori, Halsbandsittich, Riesentukan, Eisvogel), Canva-Bündelung (3 Bilder).
+- **Feedback #11** (Spieler-Wunsch, 05.12.2026): eigene legendäre Karte „El hardero“ – Lukas entscheidet noch.
 
 ## Wünsche für 0.54.0 (aus 0.53.0 verschoben)
 - **Weihnachts-Balancing mit Quests prüfen** (Balancing-Chat, aus 0.51.0): Event-Sim mit `MIT=1` – Weihnachten P7 schon Tag 11 statt 18.
