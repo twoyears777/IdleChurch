@@ -234,12 +234,13 @@ export const TEXTE_SPIEL = {
   faehigkeiten: {
     hanna: 'Treuer Diener', johann: 'Treuer Diener', jonas: 'Treuer Diener', gerda: 'Treuer Diener', // Spenden + Tempo ihres Ministrys
     mia: 'Treuer Diener', lena: 'Treuer Diener', martha: 'Treuer Diener', tim: 'Treuer Diener',
+    zachaeus: 'Treuer Diener', // ab 0.55.0 (Wunsch Lukas), vorher Stammgast
     maria: 'Gnade für alle', // alleMinistries: Spenden aller Ministries
     ester: 'Für eine Zeit wie diese', // alleGeschwindigkeit: Tempo aller Ministries
     david: 'Segensquelle', gabriel: 'Segensquelle', // zeitSegen: Segen nach Zeit
     daniel: 'Sterne zählen', abraham: 'Sterne zählen', // zeitKarten: Karten nach Zeit
     timotheus: 'Kollektenbote', // zeitSpenden: Spenden nach Zeit
-    lazarus: 'Stammgast', zachaeus: 'Stammgast', // ministryBonus: Spenden eines Ministrys
+    lazarus: 'Stammgast', // ministryBonus: Spenden eines Ministrys
     adam: 'Im Gleichschritt', jona: 'Im Gleichschritt', gideon: 'Im Gleichschritt', elia: 'Im Gleichschritt', // geschwindigkeitBonus: Tempo eines Ministrys
     eva: 'Süße Versuchung', // evaBoost: Tempo zum Antippen
     stephanus: 'Stille Zeugen', // alleOhne: Spenden aller Ministries ohne Lobpreis

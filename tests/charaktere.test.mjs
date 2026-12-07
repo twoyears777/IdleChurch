@@ -83,15 +83,13 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(timotheus.zeitSpenden[9].minuten, 360);
   });
 
-  test('Zachäus: ×1,3 nur auf die Krabbelgruppe, +0,1 pro Level', () => {
+  test('Zachäus (ab 0.55.0): Mitarbeiter der Krabbelgruppe („Treuer Diener“), kein Extra-Bonus mehr', () => {
+    assert.equal(mitarbeiterFuer('krabbelgruppe'), zachaeus);
+    assert.equal(zachaeus.ministry, 'krabbelgruppe');
+    assert.ok(!zachaeus.stehtBei && !zachaeus.ministryBonus);
     const z = neu();
+    z.dauerhaft.mitarbeiter.zachaeus = { level: 3 };
     assert.equal(ministryBonusFaktor(z, 'krabbelgruppe'), 1);
-    z.dauerhaft.mitarbeiter.zachaeus = { level: 1 };
-    assert.equal(ministryBonusFaktor(z, 'krabbelgruppe'), 1.3);
-    assert.equal(ministryBonusFaktor(z, 'bibel'), 1);
-    z.dauerhaft.mitarbeiter.zachaeus.level = 3;
-    assert.equal(ministryBonusFaktor(z, 'krabbelgruppe'), 1.5);
-    assert.equal(zachaeus.stehtBei, 'krabbelgruppe');
   });
 
   test('Erfolg „Gesammelte Karten“: verschiedene Karten im Besitz, erste Stufe 25', () => {
@@ -269,7 +267,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
   test('Marktplatz: genug feste Plätze für alle Charaktere ohne Ministry (+ Reserve), keine doppelten', () => {
     // ab 0.32.0: Charaktere im Dorfrand (design/dorfrand.js → figuren) stehen nicht auf dem Marktplatz
-    const imBereich = BESONDERE.filter((c) => !c.stehtBei && !DORFRAND.figuren?.some((f) => f.id === c.id));
+    const imBereich = BESONDERE.filter((c) => !c.stehtBei && !c.ministry && !DORFRAND.figuren?.some((f) => f.id === c.id));
     assert.ok(MARKTPLATZ.plaetze.length > imBereich.length, 'Reserve-Plätze');
     const ids = MARKTPLATZ.plaetze.filter((p) => p.id).map((p) => p.id);
     assert.equal(new Set(ids).size, ids.length);

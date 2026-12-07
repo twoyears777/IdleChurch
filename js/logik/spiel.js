@@ -223,8 +223,9 @@ export function nachholen(zustand, ministries, zuletzt, jetzt, opt = {}) {
   const max = REGELN.offlineMaxStunden * 3600;
   const sek = Math.min(Math.max(0, (jetzt - zuletzt) / 1000), max);
   if (sek < 1) return { verdient: 0, sek };
-  // ab 0.24.0: nur der Offline-Anteil (Standard 50 %, Hirte mehr)
-  let { verdient } = zeitVergeht(zustand, ministries, sek, 1, opt.anteil ?? offlineAnteil(zustand));
+  // ab 0.24.0: nur der Offline-Anteil (Standard 50 %, Hirte mehr); ab 0.55.0 erst ab REGELN.offlineAnteilAbSek (10 s), kürzer = voll
+  const anteil = opt.anteil ?? (sek < (REGELN.offlineAnteilAbSek ?? 0) ? 1 : offlineAnteil(zustand));
+  let { verdient } = zeitVergeht(zustand, ministries, sek, 1, anteil);
   // ab 0.46.0: Offline-Ertrag mit 67-Aufrundung (schnapszahl.js)
   if (verdient > 0) {
     const plus = auf67(zustand.lauf.spenden - verdient, verdient) - verdient;

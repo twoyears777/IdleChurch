@@ -2,7 +2,7 @@
 //
 // ── NEUER CHARAKTER IN 4 SCHRITTEN (ab 0.22.0) ─────────────────────────────────────────────
 //  1. Einen ähnlichen Charakter kopieren und umbenennen (Dateiname = id, id NIE mehr ändern):
-//     gewöhnlich bei einem Ministry → zachaeus.js · Tempo-Bonus bei einem Ministry → adam.js ·
+//     Mitarbeiter eines Ministrys (Treuer Diener) → zachaeus.js · Spenden-Bonus bei einem Ministry → lazarus.js · Tempo-Bonus bei einem Ministry → adam.js ·
 //     Segen nach Zeit → david.js · Karten nach Zeit → daniel.js · Spenden nach Zeit → timotheus.js ·
 //     alle Ministries schneller → ester.js. Darin name, seltenheit und die Werte anpassen.
 //  2. Hier importieren und HINTEN an BESONDERE anhängen (Reihenfolge = Kartennummer; MITARBEITER bleibt für die alten 8).
@@ -71,8 +71,9 @@ export const GEWOEHNLICHE_CHARAKTERE = [...MITARBEITER, ...BESONDERE].filter((c)
 // Alle Charakter-Karten (für Übersicht und Kartennummern)
 export const ALLE_CHARAKTERE = [...MITARBEITER, ...BESONDERE];
 
+// Ab 0.55.0 auch besondere Charaktere mit eigenem Ministry (Zachäus → Krabbelgruppe).
 export function mitarbeiterFuer(ministryId) {
-  return MITARBEITER.find((m) => m.ministry === ministryId) || null;
+  return ALLE_CHARAKTERE.find((m) => m.ministry === ministryId) || null;
 }
 
 export function charakterFuer(id) {

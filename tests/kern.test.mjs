@@ -50,7 +50,7 @@ test('13 Ministries in der Sammlung, genau 7 zum Start; die alten 8 mit Mitarbei
   assert.equal(START_MINISTRIES.length, 7, 'ab 0.16.0 genau 7 zum Start (Lukas)');
   assert.ok(!START_MINISTRIES.some((m) => m.id === 'senioren'), 'Seniorennachmittag erst mit der Karte');
   for (const m of MINISTRIES.slice(0, 8)) assert.ok(mitarbeiterFuer(m.id), `${m.id} hat keinen Mitarbeiter`);
-  for (const m of MINISTRIES.slice(8)) assert.equal(mitarbeiterFuer(m.id), null, `${m.id}: neue Ministries ohne Mitarbeiter`);
+  for (const m of MINISTRIES.slice(8)) assert.equal(mitarbeiterFuer(m.id)?.id ?? null, m.id === 'krabbelgruppe' ? 'zachaeus' : null, `${m.id}: neue Ministries ohne Mitarbeiter (ab 0.55.0 außer Krabbelgruppe → Zachäus)`);
   for (const m of MINISTRIES) assert.ok(!('freischaltKosten' in m), `${m.id}: Kosten gehören an den Platz`);
   assert.equal(new Set(MITARBEITER.map((m) => m.ministry)).size, MITARBEITER.length);
   assert.equal(PLAETZE.length, 7);
@@ -174,6 +174,20 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
   const basis = Math.round(r.sek / A(z)[0].durchlaufSek) * REGELN.mitarbeiterStartErtrag * Math.min(1, REGELN.offlineAnteil * offlineWirkung(z));
   // ab 0.46.0: höchstens um schnapszahlMaxAufschlag aufgerundet (67 auf dem Kontostand)
   assert.ok(r.verdient >= basis && r.verdient <= basis * (1 + REGELN.schnapszahlMaxAufschlag) + 1e-9);
+});
+
+test('Offline-Anteil erst ab 10 s Lücke (ab 0.55.0, Wunsch Lukas), kürzer zählt voll', () => {
+  assert.equal(REGELN.offlineAnteilAbSek, 10);
+  const lauf = (sek, opt) => {
+    const z = neu();
+    z.lauf.ministries.bibel.automatisch = true;
+    z.lauf.spenden = 0;
+    const jetzt = 1_000_000_000_000;
+    return nachholen(z, A(z), jetzt - sek * 1000, jetzt, opt).verdient;
+  };
+  for (const sek of [9, 60]) assert.ok(lauf(sek, { anteil: 1 }) > 0, `${sek} s bringt etwas`);
+  assert.equal(lauf(9), lauf(9, { anteil: 1 }), '9 s: voll wie online');
+  assert.ok(lauf(60) < lauf(60, { anteil: 1 }) * 0.9, '60 s: nur Offline-Anteil');
 });
 
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
