@@ -66,10 +66,40 @@ export function aktiverPass(zustand, jetzt) {
   return null;
 }
 
-// Sekunden bis zum Ende des laufenden Passes (0 = keiner)
+// ab 0.56.0 (Go Lukas 07.12.2026): Pass ohne Nachfolger ist abgelaufen, aber noch in der Abholfrist (pass.abholTage)
+// und hat Erreichtes, das noch nicht abgeholt ist → { pass, stand, bis } (bis = Ende der Frist, ms), sonst null.
+// In der Frist gibt es keine neuen XP (passXp nutzt aktiverPass); danach verfällt der Rest.
+export function passAbholfrist(zustand, jetzt) {
+  const paesse = zustand.dauerhaft.paesse || {};
+  let id = AKTUELLER_PASS;
+  for (let schutz = 0; id && schutz < 20; schutz++) {
+    const pass = passFuer(id);
+    const s = paesse[id];
+    if (!pass || !s) return null;
+    const ende = s.start + pass.dauerTage * TAG_MS;
+    if (jetzt < ende) return null; // läuft noch (oder Uhr vor dem Start)
+    if (pass.folgt) { id = pass.folgt; continue; }
+    const bis = ende + (pass.abholTage || 0) * TAG_MS;
+    if (jetzt >= bis || offeneStufen(pass, s) === 0) return null;
+    return { pass, stand: s, bis };
+  }
+  return null;
+}
+
+// Laufender Pass oder Pass in der Abholfrist (für Symbol und Fenster): { pass, stand, frist } – frist = Ende der Abholfrist (ms) oder 0
+export function sichtbarerPass(zustand, jetzt) {
+  const a = aktiverPass(zustand, jetzt);
+  if (a) return { ...a, frist: 0 };
+  const f = passAbholfrist(zustand, jetzt);
+  return f ? { pass: f.pass, stand: f.stand, frist: f.bis } : null;
+}
+
+// Sekunden bis zum Ende des laufenden Passes (0 = keiner); ab 0.56.0 in der Abholfrist: bis zum Ende der Frist
 export function passRest(zustand, jetzt) {
   const a = aktiverPass(zustand, jetzt);
-  return a ? Math.max(0, (a.stand.start + a.pass.dauerTage * TAG_MS - jetzt) / 1000) : 0;
+  if (a) return Math.max(0, (a.stand.start + a.pass.dauerTage * TAG_MS - jetzt) / 1000);
+  const f = passAbholfrist(zustand, jetzt);
+  return f ? Math.max(0, (f.bis - jetzt) / 1000) : 0;
 }
 
 // XP-Stand: erreichte Stufen, XP in der aktuellen Stufe und benötigte XP
@@ -101,14 +131,17 @@ export function passXp(zustand, quelle, menge = 1, jetzt = Date.now()) {
   return xp;
 }
 
-// Wie viele erreichte Stufen warten aufs Abholen (rote Zahl am Symbol)
-export function passAbholbar(zustand, jetzt) {
-  const a = aktiverPass(zustand, jetzt);
-  if (!a) return 0;
-  const { stufe } = passFortschritt(a.pass, a.stand);
+function offeneStufen(pass, s) {
+  const { stufe } = passFortschritt(pass, s);
   let n = 0;
-  for (let i = 0; i < stufe; i++) if (!a.stand.abgeholt.includes(i)) n++;
+  for (let i = 0; i < stufe; i++) if (!s.abgeholt.includes(i)) n++;
   return n;
+}
+
+// Wie viele erreichte Stufen warten aufs Abholen (rote Zahl am Symbol); ab 0.56.0 auch in der Abholfrist
+export function passAbholbar(zustand, jetzt) {
+  const a = sichtbarerPass(zustand, jetzt);
+  return a ? offeneStufen(a.pass, a.stand) : 0;
 }
 
 // Status einer Stufe für die Anzeige: 'abgeholt' | 'bereit' | 'gesperrt'
@@ -119,7 +152,7 @@ export function stufeStatus(pass, s, i) {
 
 // Belohnung einer Stufe abholen. Rückgabe: { art, karten, segen, spenden, truhe, tempo } oder null
 export function passAbholen(zustand, i, jetzt, zufall = Math.random) {
-  const a = aktiverPass(zustand, jetzt);
+  const a = sichtbarerPass(zustand, jetzt); // ab 0.56.0: auch in der Abholfrist
   if (!a || stufeStatus(a.pass, a.stand, i) !== 'bereit') return null;
   return belohnungGeben(zustand, a.pass, a.stand, i, jetzt, zufall);
 }

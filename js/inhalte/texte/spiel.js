@@ -43,6 +43,9 @@ export const TEXTE_SPIEL = {
     fertig: 'Öffnen!', // steht im Balken, sobald die Quest geschafft ist
     oeffnen: 'Quest geschafft: Truhe öffnen', // für Vorlese-Hilfen
     belohnung: 'Quest-Truhe geöffnet!',
+    // ab 0.56.0 (Feedback #12, Vorschlag Claude): Karren-Quest angetippt, der Karren ist gerade nicht da
+    karrenUnterwegs: 'Der Bibel-Karren ist unterwegs',
+    karrenUnterwegsText: 'Bald steht er wieder am Weg.',
   },
 
   // Tempo-Knopf unten rechts in der Spielwelt (ab 0.17.0, Wunsch Lukas). Auf dem Knopf steht nur die Restzeit.
@@ -76,6 +79,8 @@ export const TEXTE_SPIEL = {
     knopf: 'Die gute Rase öffnen', // für Vorlese-Hilfen am Symbol
     abholbar: (n) => `${n} Belohnung${n === 1 ? '' : 'en'} abholen`, // für Vorlese-Hilfen an der roten Zahl
     endetIn: (tage, std) => (tage > 0 ? `Endet in ${tage} T ${std} Std` : `Endet in ${std} Std`),
+    // ab 0.56.0 (Vorschlag Claude): Pass vorbei, Erreichtes kann noch abgeholt werden (Abholfrist, keine neuen XP)
+    abholenNoch: (tage, std) => `Pass vorbei – abholen noch ${tage > 0 ? `${tage} T ${std} Std` : `${std} Std`}`,
     stufe: (n) => `Stufe ${n}`,
     stand: (xp, noetig) => `${xp}/${noetig} Pass-XP`,
     alles: 'Alle Stufen geschafft!',

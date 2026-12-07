@@ -116,3 +116,39 @@ test('Pass bleibt bei Prestige, alter Spielstand ohne Pass lädt', () => {
     assert.equal(z.lauf.passBoniXp, 0);
   }
 });
+
+// ab 0.56.0 (Go Lukas 07.12.2026): Pass ohne Nachfolger – nach dem Ablauf 3 Tage nur noch abholen, dann verfällt der Rest
+test('Pass: Abholfrist nach dem Ablauf – keine neuen XP, Erreichtes 3 Tage abholbar, dann weg', async () => {
+  const { sichtbarerPass, passAbholfrist } = await import('../js/logik/pass.js');
+  assert.equal(pass.abholTage, 3);
+  const z = neu();
+  passSichern(z, T0);
+  passXp(z, 'prestige', 10, T0 + TAG); // 350 XP → einige Stufen erreicht
+  const ende = T0 + pass.dauerTage * TAG;
+  const offen = passAbholbar(z, T0 + TAG);
+  assert.ok(offen >= 3);
+  // nach dem Ablauf: kein aktiver Pass, keine XP, aber sichtbar und abholbar
+  passSichern(z, ende + 1000);
+  assert.equal(aktiverPass(z, ende + 1000), null);
+  assert.equal(passXp(z, 'prestige', 1, ende + 1000), 0);
+  assert.ok(sichtbarerPass(z, ende + 1000).frist > 0);
+  assert.equal(passAbholbar(z, ende + 1000), offen);
+  assert.ok(Math.abs(passRest(z, ende + 1000) - (3 * TAG - 1000) / 1000) < 1);
+  assert.ok(passAbholen(z, 0, ende + TAG));
+  assert.equal(passAbholbar(z, ende + TAG), offen - 1);
+  // gesperrte Stufen bleiben gesperrt
+  assert.equal(passAbholen(z, pass.stufen.length - 1, ende + TAG), null);
+  // nach der Frist: alles weg, Rest verfällt
+  const nach = ende + 3 * TAG;
+  assert.equal(sichtbarerPass(z, nach), null);
+  assert.equal(passAbholbar(z, nach), 0);
+  assert.equal(passAbholen(z, 1, nach), null);
+  assert.equal(passRest(z, nach), 0);
+  // alles abgeholt → Symbol verschwindet sofort, auch in der Frist
+  const y = neu();
+  passSichern(y, T0);
+  passXp(y, 'prestige', 3, T0 + TAG);
+  for (let i = 0; i < pass.stufen.length; i++) passAbholen(y, i, T0 + TAG);
+  assert.equal(passAbholfrist(y, ende + 1000), null);
+  assert.equal(sichtbarerPass(y, ende + 1000), null);
+});

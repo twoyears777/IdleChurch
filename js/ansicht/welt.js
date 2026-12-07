@@ -3,4 +3,5 @@
 export { weltBauen } from './welt/aufbau.js';
 export { weltAktualisieren } from './welt/aktualisieren.js';
 export { moseBlase } from './welt/figuren.js';
+export { hinweisHinscrollen } from './welt/hinweis.js'; // ab 0.56.0
 export { karrenAbfahren, flugBei, fliegen, auszahlungFliegen } from './welt/fluege.js';

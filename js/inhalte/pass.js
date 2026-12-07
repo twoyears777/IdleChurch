@@ -5,6 +5,8 @@
 //  - neuen Eintrag mit neuer id in PAESSE hinten anhängen (oder AKTUELLER_PASS auf die neue id setzen).
 //  - Der Spielstand merkt sich Fortschritt pro Pass-id; ein neuer Pass startet bei 0.
 //  - nachAblauf: 'verschwinden' = Pass endet, Symbol weg, nicht Abgeholtes verfällt (erster Pass, Entscheidung Lukas).
+//    ab 0.56.0 (Go Lukas 07.12.2026): abholTage = nach dem Ablauf so viele Tage nur noch Erreichtes abholen (keine neuen XP),
+//    das Symbol bleibt nur, solange noch etwas abholbar ist; danach verfällt der Rest (gilt für 'verschwinden').
 //    'gutschreiben' = beim Ablauf wird alles Erreichte, noch nicht Abgeholte automatisch gutgeschrieben (vorbereitet).
 //  - folgt: id des nächsten Passes, der direkt nach dem Ablauf startet (null = keiner, erster Pass).
 //
@@ -34,6 +36,7 @@ export const PAESSE = [
     id: 'rase1',
     dauerTage: 14,
     nachAblauf: 'verschwinden',
+    abholTage: 3, // ab 0.56.0 (Lukas 07.12.2026): Abholfrist nach dem Ablauf
     folgt: null,
     xpStufe1: 75,
     xpWachstum: 1.07,

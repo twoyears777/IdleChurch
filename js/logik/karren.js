@@ -12,8 +12,12 @@ import { karrenWirkung, karrenSegenPlus } from './pruefungen.js'; // ab 0.35.0
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 
 // Abstand in Sekunden (ab 0.35.0: Prüfung „Karren seltener“, Gabe des Seniorennachmittags)
+// ab 0.56.0 (Go Lukas: „Karren kommt wirklich immer“): ein ungültiger Faktor (NaN, ≤ 0, unendlich) fällt auf den Grundabstand zurück,
+// sonst bliebe der Karren für immer weg (NaN-Rest ist nie 0). Höchstens 24 h.
 export function karrenAbstand(zustand) {
-  return REGELN.karrenAbstandSek * karrenWirkung(zustand);
+  const f = karrenWirkung(zustand);
+  const a = REGELN.karrenAbstandSek * (Number.isFinite(f) && f > 0 ? f : 1);
+  return Math.min(a, 24 * 3600);
 }
 
 // Segen je Karren (ab 0.35.0: + Gabe des Seniorennachmittags)
@@ -25,7 +29,8 @@ export function karrenSegen(zustand) {
 // ab 0.55.0 (Feedback #12, Balancing-Chat): Liegt das letzte Einsammeln in der Zukunft (Uhr stand beim Einsammeln vor), zählt
 // der Abstand ab jetzt. Vorher blieb der Karren weg, bis die Uhr den alten Zeitpunkt eingeholt hatte, und dann noch eine Stunde.
 export function karrenRest(zustand, jetzt) {
-  let zuletzt = zustand.dauerhaft.karrenZuletzt || 0;
+  let zuletzt = Number(zustand.dauerhaft.karrenZuletzt) || 0;
+  if (!Number.isFinite(jetzt)) return 0; // ab 0.56.0: kaputte Uhr → Karren steht da
   if (!zuletzt) return 0;
   if (zuletzt > jetzt) zuletzt = zustand.dauerhaft.karrenZuletzt = jetzt;
   const abstand = karrenAbstand(zustand);

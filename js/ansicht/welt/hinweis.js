@@ -74,6 +74,24 @@ export function hinweisBauen(welt) {
   return h;
 }
 
+// ab 0.56.0 (Feedback #12, Variante a Lukas): weich zu einem Ziel der Welt scrollen (z. B. 'karren' beim Antippen der Karren-Quest).
+// Gleiche Ziel-Mitte wie beim Pfeil (unter dem Quest-Streifen). Rückgabe: true, wenn das Ziel gerade in der Welt steht.
+export function hinweisHinscrollen(id) {
+  const h = hinweisAktiv;
+  const z = h?.ziele.find((x) => x.id === id);
+  if (!z || !z.el.isConnected) return false;
+  const w = h.welt;
+  const r = w.getBoundingClientRect();
+  const e = z.el.getBoundingClientRect();
+  if (!e.height) return false;
+  const q = document.querySelector('.quests')?.getBoundingClientRect();
+  const oben = q && q.height ? Math.min(w.clientHeight / 2, Math.max(0, q.bottom - r.top)) : 0;
+  const y = e.top + e.height / 2 - r.top + w.scrollTop;
+  const ziel = Math.min(Math.max(y - (oben + (w.clientHeight - oben) / 2), 0), Math.max(0, w.scrollHeight - w.clientHeight));
+  w.scrollTo({ top: ziel, behavior: bewegungAus() ? 'auto' : 'smooth' });
+  return true;
+}
+
 // Aus der Spielschleife (jedes Bild): nur die Ziele bestimmen; gemessen/geschrieben wird erst, wenn sie sich ändern
 export function hinweisAktualisieren(ansichten, zustand, jetzt) {
   const h = ansichten.hinweis;

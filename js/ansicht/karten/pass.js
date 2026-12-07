@@ -4,7 +4,7 @@ import { TEXTE } from '../../inhalte/texte.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { mitarbeiterAussehen, SYMBOLE, truheBild } from '../../../design/aussehen.js';
 import { zahl, esc, prozent, restZeit } from '../format.js';
-import { aktiverPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest } from '../../logik/pass.js';
+import { sichtbarerPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest } from '../../logik/pass.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
@@ -44,7 +44,7 @@ function passBelohnung(b) {
 export function passHtml(zustand) {
   const T = TEXTE.pass;
   const jetzt = Date.now();
-  const a = aktiverPass(zustand, jetzt);
+  const a = sichtbarerPass(zustand, jetzt); // ab 0.56.0: auch in der Abholfrist (a.frist > 0)
   const kopf = `<div class="pass-kopf"><span class="pass-banner">${SYMBOLE.passBanner}<h2 class="pass-titel">${esc(T.titel)}</h2></span>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
   if (!a) return kopf;
@@ -70,7 +70,7 @@ export function passHtml(zustand) {
         ${knopf && st === 'bereit' ? `<span class="pass-status">${knopf}</span>` : ''}${marke}</button></div>`;
   }).join('');
   return `${kopf}
-    <div class="pass-endet">${SYMBOLE.uhr}<span>${esc(T.endetIn(tage, std))}</span></div>
+    <div class="pass-endet">${SYMBOLE.uhr}<span>${esc(a.frist ? T.abholenNoch(tage, std) : T.endetIn(tage, std))}</span></div>
     <button class="pass-fortschritt" data-pass-balken aria-expanded="${Z.passBlaseOffen}">
       <span class="pass-stufe-jetzt">${esc(T.stufe(f.stufe))}</span>
       <span class="pass-balken"><i style="width:${prozent(f.anteil, 1)}%"></i>

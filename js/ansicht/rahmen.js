@@ -8,7 +8,7 @@ import { questFertig, questAnteil } from '../logik/quests.js';
 import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop, korbBereit } from '../logik/truhen.js';
-import { aktiverPass, passAbholbar, passTempoFaktor, passTempoRest } from '../logik/pass.js';
+import { sichtbarerPass, passAbholbar, passTempoFaktor, passTempoRest } from '../logik/pass.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc, prozent } from './format.js';
@@ -194,10 +194,10 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   if (r.feedback.hidden === fb) r.feedback.hidden = !fb;
 }
 
-// Pass-Symbol (ab 0.23.0): nur solange der Pass läuft; rote Zahl = abholbare Stufen; darunter die Restzeit eines Pass-Tempos
+// Pass-Symbol (ab 0.23.0): nur solange der Pass läuft (ab 0.56.0 auch in der Abholfrist, solange noch etwas abholbar ist); rote Zahl = abholbare Stufen; darunter die Restzeit eines Pass-Tempos
 function passZeigen(r, zustand) {
   const jetzt = Date.now();
-  const da = !!aktiverPass(zustand, jetzt);
+  const da = !!sichtbarerPass(zustand, jetzt);
   if (r.pass.hidden === da) r.pass.hidden = !da;
   if (!da) return;
   const n = passAbholbar(zustand, jetzt);

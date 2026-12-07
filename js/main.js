@@ -11,7 +11,7 @@ import {
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
-import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase } from './ansicht/welt.js';
+import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
@@ -413,7 +413,13 @@ const aktionen = {
   // Quest-Truhe (ab 0.19.0): geschaffte Quest antippen → Truhe öffnet sich, nächste Quest
   questTruheOeffnen(i) { // ab 0.19.3: i = welche der 3 Quests
     const r = questTruheOeffnen(zustand, i);
-    if (!r) return;
+    if (!r) {
+      // ab 0.56.0 (Feedback #12, Variante a Lukas): Karren-Quest antippen scrollt zum Karren; ist er unterwegs, kurzer Hinweis
+      if (zustand.lauf.quests?.[i]?.art === 'karren' && !hinweisHinscrollen('karren')) {
+        hinweisZeigen(ebene, SYMBOLE.karren, TEXTE.quests.karrenUnterwegs, TEXTE.quests.karrenUnterwegsText, null);
+      }
+      return;
+    }
     passXp(zustand, 'questTruhe'); // Pass-XP (ab 0.23.0)
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
