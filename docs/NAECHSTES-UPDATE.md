@@ -1,7 +1,7 @@
 # Idle Church – Nächstes Update: 0.55.0
 
-Live: 0.54.0 (06.12.2026, 20:19, `main` 2c4065c, `0.54.0-3`; 5 neue Vogelarten, Stabilitäts-/Sicherheitsupdate mit Tagessicherungen; kein Neuigkeiten-Fenster). Davor 0.53.1 (19:26, Goldtruhen-Chancen) und Server-Hotfix 0.53.2 (Event-Rangliste-Grenze). Release-Plan `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`. Für 0.55.0 gibt es noch kein Release-Plan-Doc.
-Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.54.0 (06.12.2026, 20:19, `main` 2c4065c, `0.54.0-3`; 5 neue Vogelarten, Stabilitäts-/Sicherheitsupdate mit Tagessicherungen; kein Neuigkeiten-Fenster). Davor 0.53.1 (19:26, Goldtruhen-Chancen) und Server-Hotfix 0.53.2 (Event-Rangliste-Grenze). Release-Plan `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`. Release-Plan 0.55.0: `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI` (angelegt 07.12.2026).
+Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
