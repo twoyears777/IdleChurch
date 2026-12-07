@@ -74,7 +74,7 @@ export const TEXTE_KONTO = {
     sicherungenTitel: 'Sicherungen im Konto',
     sicherungenText: 'Hier kannst du einen früheren Spielstand zurückholen.',
     sicherungenLeer: 'Noch keine Sicherungen vorhanden.',
-    sicherungZeile: (datum, prestige) => `${datum} · Prestige ${prestige}`,
+    sicherungPrestige: (prestige) => `Prestige ${prestige}`,
     sicherungWaehlen: 'Zurückholen',
     sicherungFrageTitel: 'Diesen Spielstand zurückholen?',
     sicherungFrageText: (datum, prestige) => `Stand vom ${datum} mit Prestige ${prestige}. Dein jetziger Spielstand wird ersetzt – er wird vorher gesichert und steht danach oben in der Liste.`,

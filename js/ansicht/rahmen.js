@@ -225,7 +225,7 @@ function questZeigen(r, zustand) {
     }
     const fertig = questFertig(zustand, i);
     el.knopf.classList.toggle('fertig', fertig);
-    el.knopf.disabled = !fertig;
+    el.knopf.disabled = !fertig && q.art !== 'karren'; // ab 0.56.0 (Feedback #12): Karren-Quest antippbar → scrollt zum Karren
     const breite = prozent(questAnteil(zustand, i), 1) + '%';
     if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
     const stand = T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));

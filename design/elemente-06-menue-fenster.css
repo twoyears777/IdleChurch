@@ -195,7 +195,8 @@
 /* Server-Sicherungen in den Einstellungen (ab 0.56.0, Wunsch Lukas): Liste mit Datum/Prestige, neueste oben */
 .sicherungen-liste { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
 .sicherung-zeile { margin: 0; padding: 6px 10px; }
-.sicherung-zeile .z-text span { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sicherung-zeile .z-text b { display: block; font-size: 15px; font-weight: var(--gewicht); font-variant-numeric: tabular-nums; }
+.sicherung-zeile .z-text span { font-size: 13px; font-weight: 700; color: var(--leise); }
 .sicherung-zeile .segen-knopf { flex: 0 0 auto; }
 /* Schalter „Nutzungsdaten teilen“ in den Einstellungen (ab 0.25.0) */
 .nutzung-zeile .z-text b { font-size: 16px; font-weight: var(--gewicht); }
