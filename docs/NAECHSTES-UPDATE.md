@@ -8,6 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.59.0
+- **Bugfix Shop (Screenshot Lukas 07.12.2026):** Stückzahl-Abzeichen („×3“) der Karten im Karten-Shop rutschten beim Scrollen über den festen Shop-Kopf → `.ks-feld` mit `isolation: isolate` (erledigt).
 - **Login-Serie beobachten** (aus 0.58.0): Balancing-Zeile offen (Werte nicht simuliert); Canva-Symbol statt gezeichneter Flamme (Vorschlag Claude).
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
 
