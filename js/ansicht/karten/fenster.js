@@ -114,6 +114,9 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   blatt.addEventListener('click', (e) => {
     if (e.target.closest('.schliessen')) return schliessen();
     if (e.target.closest('[data-zurueck]')) return zurueckGehen(aktionen);
+    // ab 0.58.2: Full-Art-Karte antippen blendet die Textfelder aus/ein (Wunsch Lukas, Variante 1)
+    const fa = art === 'charakter' && e.target.closest('.tcg-karte.mit-fullart');
+    if (fa) { fa.classList.toggle('bild-frei'); return; }
     const hoch = e.target.closest('[data-aufsteigen]');
     if (hoch && !hoch.disabled) {
       if (art === 'ministry') aktionen.karteAufsteigen(daten);

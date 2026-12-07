@@ -202,6 +202,7 @@ export const TEXTE_KARTEN = {
     mitarbeiter: 'Charakter', // ab 0.18.0 statt „Mitarbeiter“ (Wunsch Lukas)
     levelKurz: 'Lv.',
     nummer: (nr, gesamt) => `${String(nr).padStart(3, '0')}/${String(gesamt).padStart(3, '0')}`,
+    fullartHinweis: 'Antippen fürs ganze Bild', // ab 0.58.2 (Vorschlag Claude, Variante 1 von Lukas gewählt)
   },
 
   seltenheit: {

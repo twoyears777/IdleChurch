@@ -73,7 +73,7 @@ export function kleineKarteHtml(zustand, art, id) {
 export function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null, abzeichen = '', faehigkeit = '', fullart = '' }) {
   const stufe = seltenheit || 'gewoehnlich';
   const r = rahmenAttr(rahmenArt, stufe);
-  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}" data-seltenheit="${esc(stufe)}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}>${fullart}${abzeichen ? `<span class="tcg-abzeichen">${esc(abzeichen)}</span>` : ''}<div class="tcg-innen">
+  return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}${fullart ? ' mit-fullart' : ''}" data-seltenheit="${esc(stufe)}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}>${fullart}${abzeichen ? `<span class="tcg-abzeichen">${esc(abzeichen)}</span>` : ''}<div class="tcg-innen">
     <div class="tcg-kopf"><div class="tcg-kopf-text"><span class="tcg-art">${esc(art)}</span>
       <h2 class="tcg-name">${esc(name)}</h2></div>
       <span class="tcg-level"><small>${esc(TEXTE.tcg.levelKurz)}</small>${level}</span></div>

@@ -96,6 +96,7 @@ export const TEXTE_KONTO = {
       sitzung: 'Du wurdest abgemeldet. Bitte logg dich neu ein.',
       fehler: 'Das hat nicht geklappt. Versuch es später nochmal.',
       keine_sicherung: 'Diese Sicherung gibt es nicht mehr.', // ab 0.56.0
+      einmal_am_tag: 'Du kannst nur einmal am Tag einen Spielstand zurückholen. Versuch es morgen nochmal.', // ab 0.58.2, Vorschlag Claude
     },
   },
 };

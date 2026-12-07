@@ -104,8 +104,15 @@
 }
 .shop-episch-balken { display: inline-block; width: 26px; height: 5px; border-radius: 3px; background: var(--episch-unterlage); overflow: hidden; }
 .shop-episch-balken i { display: block; height: 100%; background: var(--tcg-selten-episch); }
+/* ab 0.58.2 (Wunsch Lukas, Variante 1): Full-Art im Detailfenster antippen → Typ, Textfeld und Fußleiste blenden aus,
+   das ganze Bild ist zu sehen; nochmal antippen holt sie zurück (js/ansicht/karten/fenster.js). */
+.tcg-karte.mit-fullart { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tcg-karte.mit-fullart .tcg-typ, .tcg-karte.mit-fullart .tcg-effekte, .tcg-karte.mit-fullart .tcg-fuss { transition: opacity .25s ease; }
+.tcg-karte.mit-fullart.bild-frei .tcg-typ, .tcg-karte.mit-fullart.bild-frei .tcg-effekte, .tcg-karte.mit-fullart.bild-frei .tcg-fuss { opacity: 0; }
+.fullart-hinweis { margin: 6px 0 0; text-align: center; font-size: 12px; color: var(--menue-text); opacity: .75; }
 @media (prefers-reduced-motion: reduce) {
   .tcg-fullart::after, .tcg-karte.selten-episch, .tcg-karte.selten-legendaer { animation: none; }
+  .tcg-karte.mit-fullart .tcg-typ, .tcg-karte.mit-fullart .tcg-effekte, .tcg-karte.mit-fullart .tcg-fuss { transition: none; }
 }
 
 /* Lazarus beim Lobpreisgottesdienst: steht auf der anderen Seite des Gebäudes als der Mitarbeiter.
