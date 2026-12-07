@@ -197,14 +197,15 @@ test('Prüfung „Spenden halbiert“ und Gabe des Orgelgottesdiensts (nur gebau
   assert.ok(Math.abs(S.ertrag(z, m) - basis * 0.5 * GABEN.orgel.start) < 1e-9);
 });
 
-test('Prüfung „Langsam“: Durchläufe dauern ×1,5; Gabe des Lobpreisgottesdiensts macht schneller', () => {
+test('Prüfung „Langsam“: Durchläufe dauern ×Faktor; Gabe des Lobpreisgottesdiensts macht schneller', () => {
+  const LF = PRUEFUNGEN.find((p) => p.id === 'langsam').faktor; // ab 0.56.0 aus den Inhalten (1,5 → 1,25)
   const z = neu(ohne('lobpreis'));
   const m = aktiveMinistries(z)[0];
   const d = S.dauer(z, m);
   z.lauf.pruefungen = ['langsam'];
-  assert.ok(Math.abs(S.dauer(z, m) - d * 1.5) < 1e-9);
+  assert.ok(Math.abs(S.dauer(z, m) - d * LF) < 1e-9);
   z.lauf.ministries.lobpreis.stufe = 1;
-  assert.ok(Math.abs(S.dauer(z, m) - d * 1.5 / GABEN.lobpreis.start) < 1e-9);
+  assert.ok(Math.abs(S.dauer(z, m) - d * LF / GABEN.lobpreis.start) < 1e-9);
 });
 
 test('Prüfung „Offline halbiert“ und Gabe der Bibelstunde (höchstens 100 %)', () => {
@@ -262,14 +263,15 @@ test('Prüfung „Abklingzeiten verdoppelt“ (Tempo-Knopf, Charaktere nach Zeit
 });
 
 test('Prüfung „Teurer bauen“ (Bauen/Stufen) und Gabe des Kirchenchors', () => {
+  const TF = PRUEFUNGEN.find((p) => p.id === 'teuer').faktor; // ab 0.56.0 aus den Inhalten (2 → 1,3)
   const z = neu(ohne('kirchenchor'));
   const vorher = aktiveMinistries(z).map((m) => [m.freischaltKosten, m.basisKosten]);
   z.lauf.pruefungen = ['teuer'];
   const nachher = aktiveMinistries(z).map((m) => [m.freischaltKosten, m.basisKosten]);
-  nachher.forEach(([f, b], i) => { assert.ok(Math.abs(f - vorher[i][0] * 2) < 1e-6); assert.ok(Math.abs(b - vorher[i][1] * 2) < 1e-6); });
+  nachher.forEach(([f, b], i) => { assert.ok(Math.abs(f - vorher[i][0] * TF) < 1e-6); assert.ok(Math.abs(b - vorher[i][1] * TF) < 1e-6); });
   z.lauf.ministries.kirchenchor.stufe = 1;
   const mit = aktiveMinistries(z).map((m) => m.basisKosten);
-  mit.forEach((b, i) => assert.ok(Math.abs(b - vorher[i][1] * 2 * GABEN.kirchenchor.start) < 1e-6));
+  mit.forEach((b, i) => assert.ok(Math.abs(b - vorher[i][1] * TF * GABEN.kirchenchor.start) < 1e-6));
 });
 
 test('Prüfung „AUTO teurer“ und Gabe des Jugendgottesdiensts', () => {
@@ -498,7 +500,7 @@ test('0.40.1: Bonus/Malus insgesamt – Gaben je Art zusammengerechnet, Prüfung
   assert.equal(prestige, 0);
   for (const g of P.aktiveGaben(z)) assert.ok(liste.some((w) => w.art === g.gabe.art), g.id);
   assert.equal(new Set(liste.map((w) => w.art)).size, liste.length);
-  assert.deepEqual(B.malusGesamt(z).map((p) => TEXTE.pruefungen.wirkungKurz(p)), ['Spenden ×0,5', 'Kosten ×2']);
+  assert.deepEqual(B.malusGesamt(z).map((p) => TEXTE.pruefungen.wirkungKurz(p)), ['spendenHalb', 'teuer'].map((id) => TEXTE.pruefungen.wirkungKurz(PRUEFUNGEN.find((p) => p.id === id))));
 });
 
 test('0.49.0: Sortierung auf „Neuer Durchlauf“ bleibt im Spielstand', () => {

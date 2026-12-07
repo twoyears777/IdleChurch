@@ -31,11 +31,11 @@ export const PRUEFUNGEN_ANZAHL = [
 //  tempo         Tempo-Knopf hält ×faktor so lange (ab 0.40.0)
 export const PRUEFUNGEN = [
   { id: 'spendenHalb', art: 'spenden', faktor: 0.5, gegen: 'orgel' },
-  { id: 'langsam', art: 'dauer', faktor: 1.5, gegen: 'lobpreis' },
+  { id: 'langsam', art: 'dauer', faktor: 1.25, gegen: 'lobpreis' }, // ab 0.56.0: 1,5 → 1,25 (Sim: +65 % → +23 % Zeit je Prestige)
   { id: 'offlineWenig', art: 'offline', faktor: 0.5, gegen: 'bibel' },
   { id: 'eineQuest', art: 'quests', anzahl: 1, gegen: 'kinderkirche' },
   { id: 'abklingDoppelt', art: 'abklingen', faktor: 2, gegen: 'jugendkreis' },
-  { id: 'teuer', art: 'kosten', faktor: 2, gegen: 'kirchenchor' },
+  { id: 'teuer', art: 'kosten', faktor: 1.3, gegen: 'kirchenchor' }, // ab 0.56.0: 2 → 1,3 (Sim: +80 % → +21 %)
   { id: 'autoTeuer', art: 'auto', faktor: 4, gegen: 'jugendgottesdienst' },
   { id: 'karrenSelten', art: 'karren', faktor: 2, gegen: 'senioren' },
   { id: 'wenigerKarten', art: 'bonusKarten', faktor: 0.5, gegen: 'krabbelgruppe' },
