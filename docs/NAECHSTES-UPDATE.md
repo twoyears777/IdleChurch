@@ -1,18 +1,16 @@
-# Idle Church – Nächstes Update: 0.57.0
+# Idle Church – Nächstes Update: 0.58.0
 
-Live: 0.56.0 (07.12.2026, 11:49, `main`, `0.56.0-1`; Server-Sicherheit, Sicherungen selbst zurückholen, Karren-Quest scrollt zum Karren, Pass 3 Tage abholbar, Welt pausiert hinter Fenstern, Mali langsam/teuer abgeschwächt; kein Neuigkeiten-Fenster). Release-Plan `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`. Release-Plan 0.57.0: `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg` (angelegt 07.12.2026).
-Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`, 0.56.0 `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.57.0 (07.12.2026, 14:36, `main`; Neuigkeiten-Fenster 14:40, `0.57.0-5`; Kain, Abel, Isaak, Jakob, Familien-Bonus, Karten leveln kostet Segen, Korb 3–6 Segen). Release-Plan 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`. Release-Plan 0.58.0: `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w` (angelegt 07.12.2026).
+Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`, 0.56.0 `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`, 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.57.0
-- **4 neue Charaktere (Lukas, 07.12.2026; Go Lukas, gebaut auf `v0.57.0`):** Kain (Selten, wirkt nur mit Abel und nimmt ihm dann die Gabe, bringt viel Segen nach Zeit), Abel (Sehr Selten, Segen nach Zeit), Isaak (Episch, „Die Brunnen“: Brunnen im Durchlauf, je +x % Spenden, Rehobot doppelt), Jakob (Episch, „Sieben Jahre für Rahel“: abwechselnd Lea/Rahel), Familien-Bonus Abraham + Isaak + Jakob (+25 %). Karten je nach Seltenheit. Werte Vorschlag Claude, in `BALANCING-PRUEFEN.md` offen. Bilder aus Canva ✅ (0.57.0-2: 4 Karten-Figuren, 4 Spielwelt-Figuren, Full-Art Isaak/Jakob).
-- **Karten leveln kostet Segen (Lukas, 07.12.2026; Go Lukas, gebaut auf `v0.57.0`, 0.57.0-3):** Charakter Level × Seltenheit, Ministry Level ÷ 2; Kollekten-Korb 1–3 → 3–6 Segen. Werte in `BALANCING-PRUEFEN.md` offen.
+## Wünsche für 0.58.0
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
 
-## Wünsche für 0.57.0 (aus älteren Versionen verschoben)
+## Wünsche für 0.58.0 (aus älteren Versionen verschoben)
 - **Weihnachts-Balancing mit Quests prüfen** (Balancing-Chat, aus 0.51.0): Event-Sim mit `MIT=1` – Weihnachten P7 schon Tag 11 statt 18.
 - **Rave Night beobachten** (aus 0.50.0, Vorschlag Claude): Rangliste/Belohnungen nach 08.12. 18:00 prüfen, Balancing-Zeilen 0.50.0 offen; Canva-Hilfsdesign `DAHc9vSAUZY` (Seiten 1–5 Füllmaterial) kann Lukas löschen.
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
