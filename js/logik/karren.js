@@ -22,9 +22,12 @@ export function karrenSegen(zustand) {
 }
 
 // Sekunden bis der Karren da ist (0 = steht da). Steht die Uhr des Geräts zurück, wartet man höchstens einmal den Abstand.
+// ab 0.55.0 (Feedback #12, Balancing-Chat): Liegt das letzte Einsammeln in der Zukunft (Uhr stand beim Einsammeln vor), zählt
+// der Abstand ab jetzt. Vorher blieb der Karren weg, bis die Uhr den alten Zeitpunkt eingeholt hatte, und dann noch eine Stunde.
 export function karrenRest(zustand, jetzt) {
-  const zuletzt = zustand.dauerhaft.karrenZuletzt || 0;
+  let zuletzt = zustand.dauerhaft.karrenZuletzt || 0;
   if (!zuletzt) return 0;
+  if (zuletzt > jetzt) zuletzt = zustand.dauerhaft.karrenZuletzt = jetzt;
   const abstand = karrenAbstand(zustand);
   const rest = abstand - (jetzt - zuletzt) / 1000;
   return Math.min(Math.max(rest, 0), abstand);

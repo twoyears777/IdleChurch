@@ -9,7 +9,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { neuerLauf, neuDauerhaft, EVENT_PRAEFIX } from './speicher.js';
 import { ertragGesamtProSekunde } from './spiel.js';
-import { schoeneZahl } from './quests.js';
+import { schoeneZahl, questNummer } from './quests.js';
 import { kartenGeben, selteneKarte } from './karten.js';
 import { erfolgZaehlen } from './erfolge.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
@@ -158,8 +158,9 @@ export function minutenBetrag(stand, ministries, minuten, min = 0) {
 
 // ---------- Geschenke-Schlitten (Nachbau Bibel-Karren) ----------
 export function schlittenRest(stand, event, jetzt) {
-  const zuletzt = stand.event.schlittenZuletzt || 0;
+  let zuletzt = stand.event.schlittenZuletzt || 0;
   if (!zuletzt) return 0;
+  if (zuletzt > jetzt) zuletzt = stand.event.schlittenZuletzt = jetzt; // ab 0.55.0: wie beim Karren (Zeitstempel in der Zukunft)
   const abstand = event.schlitten.abstandSek;
   return Math.min(Math.max(abstand - (jetzt - zuletzt) / 1000, 0), abstand);
 }
@@ -174,15 +175,17 @@ export function schlittenEinsammeln(stand, event, ministries, jetzt, zufall = Ma
 
 // ---------- Quests (wie im Spiel: 3 gleichzeitig, im Wechsel, nie dieselbe Art doppelt) ----------
 // Zählen/Prüfen/Balken kommen unverändert aus js/logik/quests.js (questZaehlen, questPruefen, questFertig, questAnteil).
-function questVorlage(stand, event, belegt) {
+// ab 0.55.0 (Wunsch Lukas): nie eine Art, die schon läuft (questNummer in quests.js); null, wenn alle Arten laufen.
+function questVorlage(stand, event, belegt, vermeiden) {
   const liste = event.quests;
-  let nr = stand.event.questNr % liste.length;
-  for (let i = 0; i < liste.length && belegt.includes(liste[nr].art); i++) nr = (nr + 1) % liste.length;
+  const nr = questNummer(liste, stand.event.questNr, belegt, vermeiden);
+  if (nr < 0) return null;
   stand.event.questNr = (nr + 1) % liste.length;
   return liste[nr];
 }
-export function eventQuestZiehen(stand, event, ministries, belegt = []) {
-  const v = questVorlage(stand, event, belegt);
+export function eventQuestZiehen(stand, event, ministries, belegt = [], vermeiden = null) {
+  const v = questVorlage(stand, event, belegt, vermeiden);
+  if (!v) return null;
   let ziel = v.ziel;
   if (v.minuten) ziel = schoeneZahl(Math.max(1, ertragProSek(stand, ministries)) * v.minuten * 60);
   else if (v.zielMin !== undefined) ziel = v.zielMin + Math.floor(Math.random() * (v.zielMax - v.zielMin + 1));
@@ -195,7 +198,7 @@ export function eventQuestsSichern(stand, event, ministries) {
     .filter((q) => q && arten.includes(q.art) && q.ziel > 0 && q.stand >= 0 && !belegt.includes(q.art) && belegt.push(q.art))
     .slice(0, QUESTS_GLEICHZEITIG);
   const neu = liste.length < QUESTS_GLEICHZEITIG;
-  while (liste.length < QUESTS_GLEICHZEITIG) liste.push(eventQuestZiehen(stand, event, ministries, liste.map((q) => q.art)));
+  while (liste.length < QUESTS_GLEICHZEITIG) { const q = eventQuestZiehen(stand, event, ministries, liste.map((x) => x.art)); if (!q) break; liste.push(q); }
   stand.lauf.quests = liste;
   return neu;
 }
@@ -205,7 +208,7 @@ export function eventQuestTruheOeffnen(stand, event, ministries, i) {
   if (!q || q.stand < q.ziel) return null;
   const sterne = sterneGutschreiben(stand, minutenBetrag(stand, ministries, event.questTruhe.sterneMinuten, event.questTruhe.sterneMin));
   const liste = stand.lauf.quests;
-  liste[i] = eventQuestZiehen(stand, event, ministries, [...liste.filter((_, j) => j !== i).map((x) => x.art), q.art]);
+  liste[i] = eventQuestZiehen(stand, event, ministries, liste.filter((_, j) => j !== i).map((x) => x.art), q.art) || { ...q, stand: 0 };
   return { sterne };
 }
 

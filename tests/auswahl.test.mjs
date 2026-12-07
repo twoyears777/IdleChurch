@@ -85,7 +85,9 @@ test('Anzahl der Prüfungen nach Prestige-Nummer', () => {
   assert.equal(P.pruefungenAnzahl(2), 0);
   assert.equal(P.pruefungenAnzahl(3), 1);
   assert.equal(P.pruefungenAnzahl(10), 2);
-  assert.equal(P.pruefungenAnzahl(100), 3);
+  assert.equal(P.pruefungenAnzahl(24), 2);
+  assert.equal(P.pruefungenAnzahl(25), 2); // ab 0.55.0: keine 3. Prüfung mehr
+  assert.equal(P.pruefungenAnzahl(100), 2);
 });
 
 test('Prüfungen ziehen: nur mit wählbarem Gegen-Ministry, keine doppelten', () => {

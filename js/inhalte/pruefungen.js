@@ -8,11 +8,12 @@
 
 // Wie viele Prüfungen ein Durchlauf hat, nach der Nummer des Prestiges, das ihn gestartet hat.
 // abPrestige aufsteigend; das letzte passende gilt. Prestige 1–2: keine (man lernt die Auswahl erst kennen).
+// ab 0.55.0 (Balancing-Chat, Go Lukas 07.12.2026): die 3. Prüfung ab Prestige 25 ist gestrichen. Aus der Simulation
+// (npm run sim:prestige, 6 Durchgänge): Viel-Spieler Prestige 31–45 ca. 43 h → 29 h (Ziel ca. 24 h); noch kein Spieler war bei 25.
 export const PRUEFUNGEN_ANZAHL = [
   { abPrestige: 1, anzahl: 0 },
   { abPrestige: 3, anzahl: 1 },
   { abPrestige: 10, anzahl: 2 },
-  { abPrestige: 25, anzahl: 3 },
 ];
 
 // Prüfungen. art = was sie verändert (Logik), faktor = so stark, gegen = das Ministry, dessen Gabe sie ausgleicht.

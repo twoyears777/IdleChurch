@@ -43,11 +43,30 @@ function gueltig(q) {
     && Number.isFinite(q.ziel) && q.ziel > 0 && Number.isFinite(q.stand) && q.stand >= 0;
 }
 
-// Nächste Quest aus der Liste (im Wechsel), ohne Arten, die gerade schon laufen
-export function questZiehen(zustand, zufall = Math.random, belegt = []) {
+// Nummer der nächsten Quest-Vorlage ab start (im Wechsel). laufend = Arten der Quests, die gerade laufen: die kommen NIE
+// noch einmal (keine Quest doppelt). vermeiden = Art der gerade abgeschlossenen Quest: kommt nur dann sofort wieder, wenn
+// sonst keine frei ist (z. B. Event mit 3 Arten und 3 Quests). Ab 0.55.0 (Wunsch Lukas): vorher fiel die Suche in diesem
+// Fall auf die Start-Nummer zurück und konnte eine Art ziehen, die schon läuft. Gilt für Hauptspiel und Event.
+// Rückgabe −1, wenn alle Arten schon laufen (mehr Quests als Arten – dann darf keine weitere dazukommen).
+export function questNummer(vorlagen, start, laufend = [], vermeiden = null) {
+  const n = vorlagen.length;
+  const s = ((Math.floor(start) || 0) % n + n) % n;
+  let ersatz = -1;
+  for (let i = 0; i < n; i++) {
+    const nr = (s + i) % n, art = vorlagen[nr].art;
+    if (laufend.includes(art)) continue;
+    if (art !== vermeiden) return nr;
+    if (ersatz < 0) ersatz = nr;
+  }
+  return ersatz;
+}
+
+// Nächste Quest aus der Liste (im Wechsel), ohne Arten, die gerade schon laufen. vermeiden = gerade abgeschlossene Art.
+// null, wenn alle Arten schon laufen.
+export function questZiehen(zustand, zufall = Math.random, belegt = [], vermeiden = null) {
   const d = zustand.dauerhaft;
-  let nr = Math.floor(d.questNr || 0) % QUESTS.length;
-  for (let i = 0; i < QUESTS.length && belegt.includes(QUESTS[nr].art); i++) nr = (nr + 1) % QUESTS.length;
+  const nr = questNummer(QUESTS, d.questNr, belegt, vermeiden);
+  if (nr < 0) return null;
   const vorlage = QUESTS[nr];
   d.questNr = (nr + 1) % QUESTS.length;
   return {
@@ -81,7 +100,7 @@ export function questSichern(zustand, zufall = Math.random) {
     if (!Number.isFinite(q.basisSegen)) q.basisSegen = zustand.dauerhaft.segen;
     if (!Number.isFinite(q.basisSpenden)) q.basisSpenden = lauf.spenden;
   }
-  while (liste.length < anzahl) liste.push(questZiehen(zustand, zufall, liste.map((q) => q.art)));
+  while (liste.length < anzahl) { const q = questZiehen(zustand, zufall, liste.map((x) => x.art)); if (!q) break; liste.push(q); }
   lauf.quests = liste;
   return neu;
 }
@@ -138,6 +157,6 @@ export function questTruheOeffnen(zustand, i, zufall = Math.random, truhe = QUES
   // ab 0.33.0: Erfolg „Abgeschlossene Quests“. Ab 0.54.0 erst hier, direkt vor dem Ersetzen der Quest: wirft vorher etwas,
   // bleibt die Quest fertig und würde sonst beim nächsten Tippen doppelt gezählt.
   erfolgZaehlen(zustand, 'quests');
-  liste[i] = questZiehen(zustand, zufall, [...belegt, liste[i].art]);
+  liste[i] = questZiehen(zustand, zufall, belegt, liste[i].art) || { ...liste[i], stand: 0 };
   return { karten, segen, spenden };
 }
