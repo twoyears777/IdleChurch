@@ -10,7 +10,6 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Wünsche für 0.55.0
 - ✅ **Zachäus wird „Treuer Diener“** (Wunsch Lukas, 07.12.2026, gebaut 0.55.0-1): Mitarbeiter der Krabbelgruppe (Spenden + Tempo nach Mitarbeiter-Leveln) statt Gast mit ×1,3 („Stammgast“, bleibt nur Lazarus). Steht in der Welt jetzt als Mitarbeiter am Gebäude. Balancing-Zeile offen. Noch ohne eigenen „Treuer Diener“: Jungschar (gar kein Charakter), Kirchencafé, Pfadfinder, Blasorchester (dort nur Tempo-Charaktere).
 - **Aus dem Stabilitäts-Update 0.54.0 – Offen, Lukas entscheidet** (Befunde der Durchsicht, nicht gebaut): (1) Event-Rangliste: erste Meldung bis 10^(9+0,5·h) erlaubt → per Skript fälschbar; (2) Melde-Funktionen `nutzung_melden`/`prestige_zeit_melden` ohne Grenze je IP, Beträge bis 1e300; (4) Prestige-Zeit-Meldung schickt Geräte-Kennung + Spitzname ohne Abschalter; (5) Welt-Animationen unter offenen Fenstern anhalten (spart Akku, sichtbar); (6) `lueckeNachholenAbSek` 2 s → Ruckler zählt als „offline“ (nur 50 %); (7) Spieler können Server-Sicherungen nicht selbst zurückholen (nur Lukas per SQL).
-- **Feedback #11** (Spieler-Wunsch, 05.12.2026): eigene legendäre Karte „El hardero“ – Lukas entscheidet noch.
 
 ## Wünsche für 0.55.0 (aus älteren Versionen verschoben)
 - **Weihnachts-Balancing mit Quests prüfen** (Balancing-Chat, aus 0.51.0): Event-Sim mit `MIT=1` – Weihnachten P7 schon Tag 11 statt 18.
