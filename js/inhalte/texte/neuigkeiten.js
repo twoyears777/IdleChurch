@@ -109,12 +109,14 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: '0.53.0', // ab 0.53.0 (Freigabe Lukas 06.12.2026); erster Punkt Wortlaut Lukas, Rest Vorschlag Claude
+    id: '0.57.0', // ab 0.57.0 (Freigabe Lukas 07.12.2026); Wortlaut Vorschlag Claude
     punkte: [
-      '„Ich bin das Licht der Welt!“ – Jesus ist gekommen!',
-      'Neue Seltenheit: Legendär',
-      'Goldtruhe: 100 Segen + 1 epische Karte – jede 10. Goldtruhe bringt sicher eine legendäre Karte',
-      'Jesus wirkt ein Wunder: Antippen spult die Zeit vor – alle Ministries, Uhren und Truhen laufen weiter',
+      '4 neue Charaktere: Kain, Abel, Isaak und Jakob',
+      'Kain und Abel: Kain bringt viel Segen – aber nur, wenn Abel auch auf dem Feld ist (dann ruht Abels Gabe)',
+      'Isaak gräbt Brunnen: Jeder Brunnen bringt mehr Spenden für alle Ministries',
+      'Jakob dient für Rahel: abwechselnd Lea und Rahel mit Segen und Karten',
+      'Familien-Bonus: Abraham, Isaak und Jakob zusammen auf dem Feld sind stärker',
+      'Karten leveln kostet jetzt etwas Segen – dafür gibt der Kollekten-Korb mehr Segen',
     ],
   },
 
@@ -129,7 +131,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.57.0', zeit: '07.12.26, 14:33', punkte: ['4 neue Charaktere: Kain, Abel, Isaak und Jakob', 'Familien-Bonus für Abraham, Isaak und Jakob', 'Karten leveln kostet jetzt etwas Segen', 'Kollekten-Korb gibt mehr Segen'] }, // Vorschlag Claude
+      { version: '0.57.0', zeit: '07.12.26, 14:36', punkte: ['4 neue Charaktere: Kain, Abel, Isaak und Jakob', 'Familien-Bonus für Abraham, Isaak und Jakob', 'Karten leveln kostet jetzt etwas Segen', 'Kollekten-Korb gibt mehr Segen'] }, // Vorschlag Claude
       { version: '0.56.0', zeit: '07.12.26, 11:49', punkte: ['Alte Spielstände selbst zurückholen (Konto → Sicherungen)', 'Bibel-Karren: Antippen der Quest zeigt dir den Karren', 'Pass-Belohnungen nach Ende noch 3 Tage abholbar', 'Mehr Sicherheit für Ranglisten'] }, // Vorschlag Claude
       { version: '0.55.0', zeit: '07.12.26, 10:08', punkte: ['Zachäus ist jetzt Treuer Diener der Krabbelgruppe', 'Nie mehr zweimal dieselbe Quest gleichzeitig', 'Höchstens 2 Prüfungen pro Durchlauf'] }, // Vorschlag Claude
       { version: '0.54.0', zeit: '06.12.26, 20:19', punkte: ['5 neue Vogelarten: Papageien und bunte Vögel', 'Spielstand wird besser gesichert', 'Mehr Stabilität und Sicherheit'] }, // Vorschlag Claude
