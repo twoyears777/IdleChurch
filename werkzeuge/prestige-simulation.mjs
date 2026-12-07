@@ -80,13 +80,18 @@ function spielen(plan, seed) {
       else if (c.zeitKarten) zaehle(zeitKartenAbholen(z, c, jetzt, zufall));
       else if (c.zeitSpenden) zeitSpendenAbholen(z, c, jetzt, M);
     }
+    // ab 0.57.0: Karten leveln kostet Segen → erst leveln, dann mit dem Rest Truhen kaufen, danach nochmal leveln
+    const leveln = () => {
+      let weiter = true;
+      while (weiter) {
+        weiter = false;
+        for (const m of ALLE) if (seg('kartenlevel', () => S.karteAufsteigen(z, m))) { weiter = true; xp('karteVerbessert'); questZaehlen(z, 'ministryLevel'); }
+        for (const c of CHARAKTERE) if (seg('kartenlevel', () => S.mitarbeiterAufsteigen(z, c.id))) { weiter = true; xp('karteVerbessert'); questZaehlen(z, 'charakterLevel'); }
+      }
+    };
+    leveln();
     while (kannTruheKaufen(z, EISEN)) { zaehle(seg('truhen', () => truheKaufen(z, EISEN, zufall)).karten); xp('truhe'); questZaehlen(z, 'truhen'); }
-    let weiter = true;
-    while (weiter) {
-      weiter = false;
-      for (const m of ALLE) if (S.karteAufsteigen(z, m)) { weiter = true; xp('karteVerbessert'); questZaehlen(z, 'ministryLevel'); }
-      for (const c of CHARAKTERE) if (S.mitarbeiterAufsteigen(z, c.id)) { weiter = true; xp('karteVerbessert'); questZaehlen(z, 'charakterLevel'); }
-    }
+    leveln();
     quests();
     for (const e of ALLE_ERFOLGE) seg('erfolge', () => erfolgEinsammeln(z, e.id));
     const manna = seg('mose', () => mannaEinsammeln(z, jetzt, zufall)); if (manna?.karten) zaehle(manna.karten);
