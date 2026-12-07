@@ -402,3 +402,50 @@ test('Wolke: pausiert (Spiel in anderem Fenster, B12) → kein Hochladen, kein A
     assert.equal(protokoll.uebernommen.length, 0);
   });
 });
+
+// ab 0.56.0 (Wunsch Lukas): Server-Sicherungen selbst zurückholen
+test('Wolke: Sicherungen – Liste laden, wählen, Sicherheitsabfrage, zurückholen übernimmt den Stand mit eigener Meldung', async () => {
+  const liste = [{ id: 12, erstellt: 1_800_000_000_000, prestige: 9, karten: 4 }, { id: 11, erstellt: 1_799_000_000_000, prestige: 8, karten: 3 }];
+  await mitUmgebung({
+    idlechurch_sicherungen_liste: { liste },
+    idlechurch_sicherung_zurueckholen: (b) => (b.p_id === 12 ? { ok: true, spielstand: STAND_WOLKE, stand_zeit: 777 } : { fehler: 'keine_sicherung' }),
+  }, async (umg) => {
+    const { w, protokoll } = einrichten();
+    await w.aktion('sicherungen');
+    assert.equal(w.ansicht.schritt, 'sicherungen');
+    assert.deepEqual(w.ansicht.sicherungen, liste);
+    w.aktion('sicherung-waehlen:12');
+    assert.equal(w.ansicht.schritt, 'sicherung-frage');
+    assert.equal(w.ansicht.sicherung.id, 12);
+    assert.deepEqual(protokoll.uebernommen, [], 'erst nach „Ja“');
+    await w.aktion('sicherung-ja');
+    assert.deepEqual(protokoll.uebernommen, [STAND_WOLKE]);
+    assert.equal(kontoLaden().wolkeZeit, 777);
+    assert.equal(wolkeMeldungHolen(), 'zurueck');
+    assert.ok(umg.aufrufe.some((a) => a.name === 'idlechurch_sicherung_zurueckholen' && a.body.p_id === 12 && a.body.p_token === TOKEN));
+  });
+});
+
+test('Wolke: Sicherungen – unbekannte Sicherung, Zurück und Sitzung abgelaufen', async () => {
+  await mitUmgebung({
+    idlechurch_sicherungen_liste: { liste: [{ id: 5, erstellt: 1, prestige: 1, karten: 0 }] },
+    idlechurch_sicherung_zurueckholen: { fehler: 'keine_sicherung' },
+  }, async () => {
+    const { w, protokoll } = einrichten();
+    await w.aktion('sicherungen');
+    w.aktion('sicherung-waehlen:99'); // gibt es nicht → bleibt in der Liste
+    assert.equal(w.ansicht.schritt, 'sicherungen');
+    w.aktion('sicherung-waehlen:5');
+    await w.aktion('sicherung-ja');
+    assert.equal(w.ansicht.meldung, 'keine_sicherung');
+    assert.deepEqual(protokoll.uebernommen, []);
+    w.aktion('zurueck');
+    assert.equal(w.ansicht.schritt, 'start');
+    assert.equal(w.ansicht.sicherungen, null);
+  });
+  await mitUmgebung({ idlechurch_sicherungen_liste: { fehler: 'sitzung' } }, async () => {
+    const { w } = einrichten();
+    await w.aktion('sicherungen');
+    assert.equal(w.angemeldet(), false);
+  });
+});

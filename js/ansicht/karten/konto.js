@@ -3,7 +3,7 @@
 import { TEXTE } from '../../inhalte/texte.js';
 import { REGELN } from '../../inhalte/regeln.js';
 import { SYMBOLE } from '../../../design/aussehen.js';
-import { zahl, esc } from '../format.js';
+import { zahl, esc, datumZeit } from '../format.js';
 import { minutenSeit, NAME_MAX } from '../../logik/konto.js';
 import { zurueckKnopf } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
@@ -63,12 +63,25 @@ function kontoHtml(k) {
       <span>${esc(T.uebersicht(zahl(z.prestige), zahl(z.karten), zahl(z.segen)))}</span></div>${knopf(art, T.behalten)}</div>`;
     inhalt = `<b>${esc(T.frageTitel)}</b><span class="konto-text">${esc(T.frageText)}</span>
       ${stand('behalten-lokal', T.dieses, k.frage.lokal)}${stand('behalten-wolke', T.imKonto, k.frage.wolke)}`;
+  } else if (k.angemeldet && k.schritt === 'sicherung-frage' && k.sicherung) {
+    // ab 0.56.0 (Wunsch Lukas): Sicherheitsabfrage vor dem Zurückholen
+    const s = k.sicherung;
+    inhalt = `<b>${esc(T.sicherungFrageTitel)}</b>
+      <span class="konto-text">${esc(T.sicherungFrageText(datumZeit(s.erstellt), zahl(s.prestige)))}</span>
+      <div class="konto-knoepfe">${knopf('sicherungen', T.zurueck, ' konto-zurueck')}${knopf('sicherung-ja', T.sicherungJa)}</div>`;
+  } else if (k.angemeldet && k.schritt === 'sicherungen' && Array.isArray(k.sicherungen)) {
+    // ab 0.56.0 (Wunsch Lukas): Liste der Server-Sicherungen (Datum, Prestige), neueste oben
+    const zeilen = k.sicherungen.map((s) => `<div class="zeile konto-stand sicherung-zeile"><div class="z-text">
+      <span>${esc(T.sicherungZeile(datumZeit(s.erstellt), zahl(s.prestige)))}</span></div>${knopf('sicherung-waehlen:' + s.id, T.sicherungWaehlen)}</div>`).join('');
+    inhalt = `<b>${esc(T.sicherungenTitel)}</b><span class="konto-text">${esc(k.sicherungen.length ? T.sicherungenText : T.sicherungenLeer)}</span>
+      <div class="sicherungen-liste">${zeilen}</div><div class="konto-knoepfe">${zurueck}</div>`;
   } else if (k.angemeldet) {
     const min = k.gesichert ? minutenSeit(Date.now(), k.gesichert) : -1;
     const status = k.status === 'speichert' ? T.speichert : k.status === 'offline' ? T.offline
       : k.status === 'fehler' ? T.fehlerStatus : min < 0 ? T.nochNicht : min < 1 ? T.gespeichertJetzt : T.gespeichertVor(min);
     inhalt = `<div class="konto-zeile"><div class="z-text"><b>${esc(T.angemeldetAls(k.benutzername))}</b><span>${esc(status)}</span></div>
-      ${knopf('abmelden', T.abmelden)}</div>`;
+      ${knopf('abmelden', T.abmelden)}</div>
+      <div class="konto-knoepfe">${knopf('sicherungen', T.sicherungen, ' konto-zurueck')}</div>`; // ab 0.56.0
   } else if (k.schritt === 'passwort') {
     inhalt = `<form class="konto-form" data-konto="anmelden">
       <label><span class="konto-label">${esc(T.benutzername)}</span>${feld('name', 'text', k.name, T.benutzernamePlatzhalter, `autocomplete="username" maxlength="${NAME_MAX}"`)}</label>

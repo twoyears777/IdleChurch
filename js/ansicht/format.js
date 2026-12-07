@@ -69,6 +69,13 @@ export function betragSetzen(element, symbolHtml, text) {
 }
 
 // Sicheres Einfügen von Text in HTML-Vorlagen
+// ab 0.56.0: Zeitpunkt (ms) als „07.12., 14:05“ (Ortszeit des Geräts; Sicherungen in den Einstellungen)
+export function datumZeit(ms) {
+  const d = new Date(Number(ms) || 0);
+  const z = (n) => String(n).padStart(2, '0');
+  return `${z(d.getDate())}.${z(d.getMonth() + 1)}., ${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+
 export function esc(text) {
   return String(text).replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]));
 }

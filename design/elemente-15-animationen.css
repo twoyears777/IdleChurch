@@ -4,3 +4,7 @@
    Animationen (Kurzschreibweise „animation:“) sonst mit höherer Spezifität wieder „running“ setzen würden.
    Pseudo-Elemente (::before/::after) gehören dazu. Web-Animations (Vögel) sind nicht betroffen. */
 .aus-sicht, .aus-sicht *, .aus-sicht::before, .aus-sicht::after, .aus-sicht *::before, .aus-sicht *::after { animation-play-state: paused !important; }
+
+/* ab 0.56.0 (Stabilitäts-Wunsch 5, Go Lukas): Solange ein Fenster offen ist (js/ansicht/karten/fenster.js setzt body.fenster-auf),
+   steht die Welt darunter still. Spart Akku und hält das Fenster flüssig. Die Fenster selbst liegen außerhalb von #welt. */
+.fenster-auf #welt *, .fenster-auf #welt *::before, .fenster-auf #welt *::after { animation-play-state: paused !important; }

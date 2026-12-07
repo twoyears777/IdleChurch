@@ -45,9 +45,11 @@ export function profilLesen(name) {
 }
 
 // ab 0.23.0: Prestige-Zeiten fürs Balancing (Tabelle idlechurch_prestige_zeiten, nur per RPC). Fehler werden still geschluckt.
-export function prestigeZeitMelden(kennung, name, nummer, echtzeitH, aktivH, version) {
+// ab 0.56.0 (Variante A, Lukas): ohne Geräte-Kennung und Spitzname – nur Nummer, Zeiten, Version
+// (Server: werkzeuge/sql/supabase-0.56.0-sicherheit.sql, Grenze je Gerät über den IP-Hash)
+export function prestigeZeitMelden(nummer, echtzeitH, aktivH, version) {
   return rufen('idlechurch_prestige_zeit_melden', {
-    p_kennung: kennung, p_name: name, p_prestige: nummer, p_echtzeit_h: echtzeitH, p_aktiv_h: aktivH, p_version: version,
+    p_prestige: nummer, p_echtzeit_h: echtzeitH, p_aktiv_h: aktivH, p_version: version,
   }, { keepalive: true }).catch(() => null);
 }
 

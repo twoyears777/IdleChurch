@@ -34,9 +34,3 @@ export function zeitenAbschliessen(dauerhaft, jetztMs) {
   dauerhaft.zeiten = { start: jetztMs, aktiv: 0, voll: true };
   return ergebnis;
 }
-
-// Name für die Tabelle: Spitzname, sonst „anonym #xxxx“ (erste 4 Zeichen der Kennung)
-export function meldeName(spitzname, kennung) {
-  const n = String(spitzname || '').trim();
-  return n || 'anonym #' + String(kennung || '').replace(/-/g, '').slice(0, 4);
-}

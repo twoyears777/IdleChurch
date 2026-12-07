@@ -46,7 +46,7 @@ import { eventDekoPfade } from '../design/eventwelt.js'; // ab 0.33.0: Winter-De
 import { TRUHEN, KOLLEKTEN_KORB } from './inhalte/truhen.js';
 import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
 import { profilLaden } from './logik/profil.js';
-import { zeitenStarten, zeitAktiv, zeitenAbschliessen, meldeName } from './logik/zeiten.js';
+import { zeitenStarten, zeitAktiv, zeitenAbschliessen } from './logik/zeiten.js';
 import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
 import { profilAufbereiten } from './logik/spielerprofil.js';
 import { feedbackSenden } from './system/konto.js';
@@ -104,13 +104,13 @@ const wolke = wolkeEinrichten({
 });
 
 // ab 0.23.0: Echtzeit und aktive Zeit seit dem letzten Prestige an Supabase (Balancing). Fehler werden still geschluckt.
+// ab 0.56.0 (Variante A, Lukas): nur noch die Zeiten, ohne Geräte-Kennung und Spitzname
 function prestigeZeitSenden() {
   try {
     const z = zeitenAbschliessen(zustand.dauerhaft, Date.now());
     const version = aktuelleVersion();
     if (!z || !version) return;
-    const p = profilLaden();
-    prestigeZeitMelden(p.kennung, meldeName(p.spitzname, p.kennung), z.nummer, z.echtzeitH, z.aktivH, version);
+    prestigeZeitMelden(z.nummer, z.echtzeitH, z.aktivH, version);
   } catch { /* egal */ }
 }
 zeitenStarten(zustand.dauerhaft, Date.now());
@@ -566,7 +566,11 @@ setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // 
 setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
 neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
-if (wolkeMeldungHolen()) setTimeout(() => hinweisZeigen(ebene, SYMBOLE.konto, TEXTE.konto.geladenTitel, TEXTE.konto.geladenText, null, 'toast-update'), ANIMATION.kontoHinweisNachStartMs);
+{ // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis
+  const m = wolkeMeldungHolen();
+  const T = TEXTE.konto;
+  if (m) setTimeout(() => hinweisZeigen(ebene, SYMBOLE.konto, m === 'zurueck' ? T.zurueckgeholtTitel : T.geladenTitel, m === 'zurueck' ? T.zurueckgeholtText : T.geladenText, null, 'toast-update'), ANIMATION.kontoHinweisNachStartMs);
+}
 
 // ---------- Anzeige ----------
 function anzeigen() {

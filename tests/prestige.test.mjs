@@ -9,7 +9,7 @@ import { autoPreis, autoPreiseFestschreiben, automatisieren, bauen, ertragGesamt
 import { kostenFaktor, preis } from '../js/logik/formeln.js';
 import { aktiveMinistries, autoSchwierigkeitZiehen, ersterLaufFaktor } from '../js/logik/plaetze.js';
 import { mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
-import { meldeName, neueZeiten, zeitAktiv, zeitenAbschliessen, zeitenPruefen, zeitenStarten } from '../js/logik/zeiten.js';
+import { neueZeiten, zeitAktiv, zeitenAbschliessen, zeitenPruefen, zeitenStarten } from '../js/logik/zeiten.js';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
@@ -243,11 +243,6 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.deepEqual(alt.zeiten, { start: 0, aktiv: 0, voll: false });
     assert.equal(neuDauerhaft(MINISTRIES).zeiten.voll, true);
     assert.deepEqual(zeitenPruefen({ start: 'x', aktiv: -3, voll: 1 }), { start: 0, aktiv: 0, voll: false });
-  });
-
-  test('Name: Spitzname oder anonym #xxxx aus der Kennung', () => {
-    assert.equal(meldeName('Lukas', 'abcd1234-0000'), 'Lukas');
-    assert.equal(meldeName('  ', 'abcd1234-0000-4000-a000-000000000000'), 'anonym #abcd');
   });
 }
 

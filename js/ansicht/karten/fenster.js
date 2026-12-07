@@ -49,6 +49,24 @@ function entfernen() {
   Z.offen.hg.remove();
   Z.offen.blatt.remove();
   Z.offen = null;
+  weltAnhalten(false);
+}
+
+// ab 0.56.0 (Stabilitäts-Wunsch 5, Go Lukas): Solange ein Fenster offen ist, stehen die Animationen der Welt darunter still
+// (CSS: body.fenster-auf, elemente-15-animationen.css). Fliegende Vögel (Web-Animationen) werden angehalten und danach
+// weitergeflogen – nur die, die hier angehalten wurden (ein angetippter Vogel bleibt stehen).
+let angehalten = [];
+function weltAnhalten(an) {
+  if (typeof document === 'undefined') return;
+  document.body.classList.toggle('fenster-auf', an);
+  if (an) {
+    if (angehalten.length) return;
+    angehalten = (document.getAnimations?.() || []).filter((a) => a.playState === 'running' && a.effect?.target?.classList?.contains('vogel'));
+    for (const a of angehalten) a.pause();
+  } else {
+    for (const a of angehalten) if (a.playState === 'paused' && a.effect?.target?.isConnected) a.play();
+    angehalten = [];
+  }
 }
 
 // Ab 0.36.0 (Aufräum-Analyse B7, Android): Ein offenes Fenster steht als Eintrag im Browser-Verlauf. Die Zurück-Geste
@@ -157,6 +175,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   ebene.append(hg, blatt);
   if (art !== 'auswahl') ziehenZumSchliessen(blatt, hg, schliessen); // ab 0.42.0 (Feedback Lukas): nach unten ziehen schließt
   Z.offen = { art, daten, verlauf, hg, blatt, html: '' };
+  weltAnhalten(true);
 }
 
 export function kartenAktualisieren(zustand) {

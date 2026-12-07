@@ -14,8 +14,9 @@ import { sitzung } from '../logik/ablage.js'; // ab 0.40.3: Speicher sicher (nul
 const MELDUNG = 'idlechurch_wolke_geladen'; // sessionStorage: Hinweis nach dem Übernehmen (übers Neuladen)
 const KEEPALIVE_MAX = 60000; // fetch mit keepalive darf höchstens 64 kB schicken
 
+// true = neuerer Stand aus dem Konto übernommen; ab 0.56.0 'zurueck' = Sicherung zurückgeholt; false = nichts
 export function wolkeMeldungHolen(speicher = sitzung()) {
-  try { const da = speicher?.getItem(MELDUNG); speicher?.removeItem(MELDUNG); return !!da; } catch { return false; }
+  try { const da = speicher?.getItem(MELDUNG); speicher?.removeItem(MELDUNG); return da === 'zurueck' ? 'zurueck' : !!da; } catch { return false; }
 }
 
 // stand() → { lauf, dauerhaft, zuletzt } dieses Geräts; uebernehmen(stand) schreibt ihn und lädt neu;
@@ -31,6 +32,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   const ansicht = {
     angemeldet: false, benutzername: '', gesichert: 0, status: 'ok', frage: null,
     schritt: 'start', meldung: null, laedt: false, name: benutzernameVorschlag(spitzname),
+    sicherungen: null, sicherung: null, // ab 0.56.0: Liste der Server-Sicherungen / gewählte Sicherung
   };
   function zeigen(teil = {}) {
     Object.assign(ansicht, teil, {
@@ -100,9 +102,9 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   }
 
   // gewaehlt = Spieler hat den Stand aus dem Konto selbst ausgesucht (ab 0.52.1: Sicherung dann nicht zurückholen)
-  function wolkeUebernehmen(s, gewaehlt = false) {
+  function wolkeUebernehmen(s, gewaehlt = false, meldung = '1') {
     pruefen = true; // nichts mehr hochladen, die Seite lädt gleich neu
-    try { globalThis.sessionStorage?.setItem(MELDUNG, '1'); } catch { /* egal */ }
+    try { globalThis.sessionStorage?.setItem(MELDUNG, meldung); } catch { /* egal */ }
     uebernehmen(s, gewaehlt);
   }
 
@@ -163,7 +165,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
 
   const aktionen = {
     'weg-passwort': () => zeigen({ schritt: 'passwort', meldung: null }),
-    zurueck: () => { zeigen({ schritt: 'start', meldung: null, laedt: false }); },
+    zurueck: () => { zeigen({ schritt: 'start', meldung: null, laedt: false, sicherungen: null, sicherung: null }); },
     anmelden: (w) => {
       ansicht.name = String(w.name ?? '').trim();
       if (!ansicht.name || !w.passwort) return zeigen({ meldung: 'falsch' });
@@ -188,6 +190,33 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       konto.frage = false; konto.wolkeZeit = wolkeStand.zeit; merken(); besitzerSpeichern(konto.benutzername);
       wolkeUebernehmen(wolkeStand.stand, true);
     },
+    // ab 0.56.0 (Wunsch Lukas): Server-Sicherungen in den Einstellungen selbst zurückholen
+    sicherungen: () => {
+      if (!konto || konto.frage) return;
+      return mitNetz(async () => {
+        const r = await server.sicherungenLaden(konto.token);
+        if (r?.fehler === 'sitzung') return lokalAbmelden('sitzung');
+        if (!Array.isArray(r?.liste)) return zeigen({ laedt: false, meldung: 'fehler' });
+        zeigen({ laedt: false, schritt: 'sicherungen', sicherungen: r.liste, sicherung: null });
+      });
+    },
+    'sicherung-waehlen': (w) => {
+      const s = (ansicht.sicherungen || []).find((x) => String(x.id) === String(w.arg));
+      if (s) zeigen({ schritt: 'sicherung-frage', sicherung: s, meldung: null });
+    },
+    'sicherung-ja': () => {
+      const s = ansicht.sicherung;
+      if (!konto || konto.frage || !s) return;
+      return mitNetz(async () => {
+        if (geaendert) await hochladen({ erzwingen: true }); // aktuellen Stand erst sichern: er landet als „vor dem Zurückholen“ in der Liste
+        if (!konto) return;
+        const r = await server.sicherungZurueckholen(konto.token, s.id);
+        if (r?.fehler === 'sitzung') return lokalAbmelden('sitzung');
+        if (!r?.ok || !r.spielstand) return zeigen({ laedt: false, meldung: r?.fehler === 'keine_sicherung' || r?.fehler === 'zu_oft' ? r.fehler : 'fehler' });
+        konto.wolkeZeit = Number(r.stand_zeit) || Date.now(); merken();
+        wolkeUebernehmen(r.spielstand, true, 'zurueck');
+      });
+    },
     abmelden: async () => {
       if (!konto) return;
       zeigen({ laedt: true });
@@ -209,7 +238,8 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     ansicht,
     token: () => konto?.token || null,
     angemeldet: () => !!konto,
-    aktion: (name, werte = {}) => aktionen[name]?.(werte),
+    // ab 0.56.0: „name:wert“ (z. B. sicherung-waehlen:123) → aktionen[name]({ …werte, arg: wert })
+    aktion: (name, werte = {}) => { const [n, arg] = String(name).split(':'); return aktionen[n]?.(arg === undefined ? werte : { ...werte, arg }); },
     geaendert: () => { geaendert = true; },
     // ab 0.36.0 (Review zu B12): Spiel läuft in einem anderen Fenster → hier nichts mehr hochladen oder abgleichen,
     // sonst könnte der alte Stand dieses Fensters den neueren im Konto überschreiben

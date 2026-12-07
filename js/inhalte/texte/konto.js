@@ -69,6 +69,18 @@ export const TEXTE_KONTO = {
     behalten: 'Diesen behalten',
     geladenTitel: 'Spielstand geladen',
     geladenText: 'Dein neuerer Spielstand aus dem Konto ist jetzt auf diesem Gerät.',
+    // ab 0.56.0 (Wunsch Lukas, Texte Vorschlag Claude): Server-Sicherungen selbst zurückholen
+    sicherungen: 'Sicherungen',
+    sicherungenTitel: 'Sicherungen im Konto',
+    sicherungenText: 'Hier kannst du einen früheren Spielstand zurückholen.',
+    sicherungenLeer: 'Noch keine Sicherungen vorhanden.',
+    sicherungZeile: (datum, prestige) => `${datum} · Prestige ${prestige}`,
+    sicherungWaehlen: 'Zurückholen',
+    sicherungFrageTitel: 'Diesen Spielstand zurückholen?',
+    sicherungFrageText: (datum, prestige) => `Stand vom ${datum} mit Prestige ${prestige}. Dein jetziger Spielstand wird ersetzt – er wird vorher gesichert und steht danach oben in der Liste.`,
+    sicherungJa: 'Ja, zurückholen',
+    zurueckgeholtTitel: 'Sicherung zurückgeholt',
+    zurueckgeholtText: 'Dein früherer Spielstand ist jetzt wieder da.',
     // Meldungen (Codes aus js/system/wolke.js bzw. der Datenbank)
     meldungen: {
       name_kurz: 'Benutzername: mindestens 3 Zeichen',
@@ -83,6 +95,7 @@ export const TEXTE_KONTO = {
       offline: 'Keine Verbindung. Versuch es später nochmal.',
       sitzung: 'Du wurdest abgemeldet. Bitte logg dich neu ein.',
       fehler: 'Das hat nicht geklappt. Versuch es später nochmal.',
+      keine_sicherung: 'Diese Sicherung gibt es nicht mehr.', // ab 0.56.0
     },
   },
 };
