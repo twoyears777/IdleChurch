@@ -9,6 +9,8 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 ## Wünsche für 0.57.0
 - **4 neue Charaktere (Lukas, 07.12.2026; Go Lukas, gebaut auf `v0.57.0`):** Kain (Selten, wirkt nur mit Abel und nimmt ihm dann die Gabe, bringt viel Segen nach Zeit), Abel (Sehr Selten, Segen nach Zeit), Isaak (Episch, „Die Brunnen“: Brunnen im Durchlauf, je +x % Spenden, Rehobot doppelt), Jakob (Episch, „Sieben Jahre für Rahel“: abwechselnd Lea/Rahel), Familien-Bonus Abraham + Isaak + Jakob (+25 %). Karten je nach Seltenheit. Werte Vorschlag Claude, in `BALANCING-PRUEFEN.md` offen. Bilder aus Canva ✅ (0.57.0-2: 4 Karten-Figuren, 4 Spielwelt-Figuren, Full-Art Isaak/Jakob).
+- **Karten leveln kostet Segen (Lukas, 07.12.2026; Plan, wartet auf Go):** steigend pro Level; dafür gibt der stündliche Kollekten-Korb mehr Segen.
+- **Freunde werben (Lukas, 07.12.2026; Plan, wartet auf Go):** Wer einen Freund eingeladen hat, bekommt für jedes Prestige des Freundes Segen oder eine Truhe.
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
 
 ## Wünsche für 0.57.0 (aus älteren Versionen verschoben)
