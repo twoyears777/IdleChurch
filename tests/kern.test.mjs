@@ -176,6 +176,20 @@ test('Automatisiert: sammelt selbst ein, auch nach dem Weglegen (max. 8 h)', () 
   assert.ok(r.verdient >= basis && r.verdient <= basis * (1 + REGELN.schnapszahlMaxAufschlag) + 1e-9);
 });
 
+test('Offline-Anteil erst ab 10 s Lücke (ab 0.55.0, Wunsch Lukas), kürzer zählt voll', () => {
+  assert.equal(REGELN.offlineAnteilAbSek, 10);
+  const lauf = (sek, opt) => {
+    const z = neu();
+    z.lauf.ministries.bibel.automatisch = true;
+    z.lauf.spenden = 0;
+    const jetzt = 1_000_000_000_000;
+    return nachholen(z, A(z), jetzt - sek * 1000, jetzt, opt).verdient;
+  };
+  for (const sek of [9, 60]) assert.ok(lauf(sek, { anteil: 1 }) > 0, `${sek} s bringt etwas`);
+  assert.equal(lauf(9), lauf(9, { anteil: 1 }), '9 s: voll wie online');
+  assert.ok(lauf(60) < lauf(60, { anteil: 1 }) * 0.9, '60 s: nur Offline-Anteil');
+});
+
 test('Nicht automatisiert: beim Weglegen nur bis zum Ende des Durchlaufs', () => {
   const z = neu();
   const jetzt = Date.now();

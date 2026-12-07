@@ -105,6 +105,9 @@ export const REGELN = {
   offlineMaxStunden: 8,
   // ab 0.24.0 (Wunsch Lukas): Offline gibt es nur noch diesen Anteil des Ertrags; der Hirte (Event-Charakter) erhöht ihn.
   offlineAnteil: 0.5,
+  // ab 0.55.0 (Wunsch Lukas): Lücken kürzer als so viele Sekunden (Ruckler, kurz weggewischt) zählen voll wie online;
+  // erst ab hier gilt offlineAnteil. Vorher galt der Anteil schon ab 1 s.
+  offlineAnteilAbSek: 10,
   // ab 0.46.0 (Wunsch Lukas, Wert Vorschlag Claude): Einmal-Gutschriften (Segen, Spenden-Belohnungen, Offline) werden um höchstens
   // diesen Anteil aufgerundet, damit der neue Kontostand eine „67“ zeigt (js/logik/schnapszahl.js). 0 = aus.
   schnapszahlMaxAufschlag: 0.05,
