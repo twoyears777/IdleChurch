@@ -27,6 +27,10 @@
 - **Balancing-Ziel:** Viel-Spieler ca. 1 Prestige pro Tag, Wenig-Spieler seltener; Fortschritt durch bessere Karten spürbar, aber nicht zu schnell.
 - **Schriften:** Lilita One (Zahlen, Titel, Knöpfe) + Nunito (Text).
 
+## Login-Serie „Ein echter Churchie“ (ab 0.58.0, Wunsch Lukas)
+- 7 Tage in Folge vorbeikommen: ein Abholen pro Kalendertag (Gerätezeit, 0:00 Uhr), verpasster Tag = Tag 1, nach Tag 7 von vorn; bleibt beim Prestige. Kein automatisches Fenster, Knopf (Flamme) links unter dem Feedback mit rotem Punkt.
+- Belohnungen (Vorschlag Claude, Go Lukas): 5 Segen · Holztruhe · 10 Segen · 30 Min. Spenden · 15 Segen · Eisentruhe · Silbertruhe + 25 Segen.
+
 ## Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas)
 - Titel mit „a“ (gewollter Tippfehler, Lukas). Symbol rechts unter den Quests, rote Zahl = abholbare Stufen. 25 Stufen, Countdown 14 Tage, ausgelegt auf ca. 12 Tage viel Spielen.
 - Pass-XP aus: Truhen öffnen (Shop, Kollekten-Korb, Quest-Truhe), Karten verbessern, Prestige, Boni (pro Durchlauf gedeckelt). Antippen des Balkens zeigt die Quellen in einer Sprechblase.

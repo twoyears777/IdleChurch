@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.58.0 (live 07.12.2026 15:25, Go Lukas)
+- **Login-Serie** (Wunsch Lukas 07.12.2026, Go; live 0.58.0-1): 7 Tage in Folge → Bonus. 1 Abholung pro Kalendertag (Gerätezeit), verpasster Tag = Tag 1, nach Tag 7 von vorn. Kein automatisches Fenster, Knopf 📅 links unter dem Feedback (ohne Login an dessen Stelle) mit rotem Punkt. Belohnungen Variante 1a (Vorschlag Claude): 5 Segen · Holztruhe · 10 Segen · 30 Min. Spenden · 15 Segen · Eisentruhe · Silbertruhe + 25 Segen. Titel „Ein echter Churchie“ (Lukas). Offen: Canva-Symbol statt 📅, Balancing-Zeile offen.
+
 ## Aus 0.57.0 (live 07.12.2026 14:36, Neuigkeiten-Fenster 14:40, Go Lukas)
 - **4 neue Charaktere (Lukas, 07.12.2026; Go Lukas, gebaut auf `v0.57.0`):** Kain (Selten, wirkt nur mit Abel und nimmt ihm dann die Gabe, bringt viel Segen nach Zeit), Abel (Sehr Selten, Segen nach Zeit), Isaak (Episch, „Die Brunnen“: Brunnen im Durchlauf, je +x % Spenden, Rehobot doppelt), Jakob (Episch, „Sieben Jahre für Rahel“: abwechselnd Lea/Rahel), Familien-Bonus Abraham + Isaak + Jakob (+25 %). Karten je nach Seltenheit. Werte Vorschlag Claude, in `BALANCING-PRUEFEN.md` offen. Bilder aus Canva ✅ (0.57.0-2: 4 Karten-Figuren, 4 Spielwelt-Figuren, Full-Art Isaak/Jakob).
 - **Karten leveln kostet Segen (Lukas, 07.12.2026; Go Lukas, gebaut auf `v0.57.0`, 0.57.0-3):** Charakter Level × Seltenheit, Ministry Level ÷ 2; Kollekten-Korb 1–3 → 3–6 Segen. Werte in `BALANCING-PRUEFEN.md` offen.

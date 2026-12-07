@@ -1,17 +1,17 @@
-# Idle Church – Nächstes Update: 0.58.0
+# Idle Church – Nächstes Update: 0.59.0
 
-Live: 0.57.0 (07.12.2026, 14:36, `main`; Neuigkeiten-Fenster 14:40, `0.57.0-5`; Kain, Abel, Isaak, Jakob, Familien-Bonus, Karten leveln kostet Segen, Korb 3–6 Segen). Release-Plan 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`. Release-Plan 0.58.0: `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w` (angelegt 07.12.2026).
-Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`, 0.56.0 `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`, 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
+Live: 0.58.0 (07.12.2026, 15:25, `main`, `0.58.0-1`; Login-Serie „Ein echter Churchie“). Release-Plan 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Release-Plan 0.59.0: (wird angelegt).
+Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`, 0.56.0 `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`, 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`, 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.58.0
-- **Login-Serie** (Wunsch Lukas 07.12.2026, Go; gebaut auf `v0.58.0`): 7 Tage in Folge → Bonus. 1 Abholung pro Kalendertag (Gerätezeit), verpasster Tag = Tag 1, nach Tag 7 von vorn. Kein automatisches Fenster, Knopf 📅 links unter dem Feedback (ohne Login an dessen Stelle) mit rotem Punkt. Belohnungen Variante 1a (Vorschlag Claude): 5 Segen · Holztruhe · 10 Segen · 30 Min. Spenden · 15 Segen · Eisentruhe · Silbertruhe + 25 Segen. Titel „Ein echter Churchie“ (Lukas). Offen: Canva-Symbol statt 📅, Balancing-Zeile offen.
+## Wünsche für 0.59.0
+- **Login-Serie beobachten** (aus 0.58.0): Balancing-Zeile offen (Werte nicht simuliert); Canva-Symbol statt gezeichneter Flamme (Vorschlag Claude).
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
 
-## Wünsche für 0.58.0 (aus älteren Versionen verschoben)
+## Wünsche für 0.59.0 (aus älteren Versionen verschoben)
 - **Weihnachts-Balancing mit Quests prüfen** (Balancing-Chat, aus 0.51.0): Event-Sim mit `MIT=1` – Weihnachten P7 schon Tag 11 statt 18.
 - **Rave Night beobachten** (aus 0.50.0, Vorschlag Claude): Rangliste/Belohnungen nach 08.12. 18:00 prüfen, Balancing-Zeilen 0.50.0 offen; Canva-Hilfsdesign `DAHc9vSAUZY` (Seiten 1–5 Füllmaterial) kann Lukas löschen.
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.
