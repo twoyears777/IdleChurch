@@ -10,6 +10,7 @@
     "smoke": "node werkzeuge/smoke.mjs",
     "sim:prestige": "node werkzeuge/prestige-simulation.mjs",
     "balancing": "node werkzeuge/balancing.mjs",
+    "karten-liste": "node werkzeuge/karten-liste.mjs",
     "lint": "eslint ."
   },
   "devDependencies": {

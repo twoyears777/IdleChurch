@@ -15,7 +15,8 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 | Drive-Ordner | „Idle Church – Release-Pläne“ | `1tpOmORuJmDfsZIDMwLzSmf9s9Fg67fU2` | ein Google Doc pro Version „Idle Church – Release-Plan X.Y.Z“ (Tabelle unten); vor dem Anlegen im Ordner suchen, ob es schon existiert |
 | Sheet | „Idle Church – Balancing“ | `13aoH0O5pQE1WkWxegXWWUfYwdSRMbS49Qwb5-nOePXY` | Skill `werte-checken`, `docs/BALANCING.md` |
 | Doc | „Idle Church – Design-Leitlinien“ (Ordner Assets) | `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU` | Ton, Humor, Kitsch-Verbote, Szenen-Regeln; Lukas bearbeitet es direkt |
-| Doc | „Idle Church – Karten“ (selber Ordner) | `1I_OAZRY7wuqRqUpk0ACJi5TIQY31cVzEEYYSfkVMIT4` | siehe Abschnitt „Karten-Doc“ |
+| Sheet | „Idle Church – Karten (Sheet)“ (selber Ordner, ab 07.12.2026) | `16u8MHKBPYmW_GV17Jx8bi9OMzotbFlvlGU3O9YW1rFI` | siehe Abschnitt „Karten-Sheet“ |
+| Doc | „Idle Church – Karten“ (Archiv bis 0.58.0, nicht mehr pflegen) | `1I_OAZRY7wuqRqUpk0ACJi5TIQY31cVzEEYYSfkVMIT4` | nur lesen |
 | Doc | „twoyears Studio“ (Studio-Release-Log) | `1Nbq1cxtLI1tYiNHKZjJG455G9TZY9ozyf4l0KbQhseU` | alle Projekte, nach Tagen (ab 02.12.2026, vorher nach Kalenderwoche) |
 | Drive-Ordner | „Idle Church – Assets“ | `1Lanx-PC8wYqzmXoyHfcGQ9_wqJJPwWfc` | Unterordner Spielwelt `1ThPU1DYAZGK9N-W_AERuNPZW6-JCrhXA`, Symbole `11cA9uHYXqMkTHFgaxF56rL2AFJf4hd9K`, Karten-Hintergründe `1GUj_pa053zKVRhkBO3BSxFX0vBz2PwfM` |
 | Sheet | Assets-Übersicht (zu „Idle Church – Assets“) | `1jhZdWYing_hIr4wtD0_YYiffsagKNPTR9QBUS3aCNSo` | pro Grafik eine Zeile |
@@ -77,16 +78,16 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 Doppeltes leeres Doc „Release-Plan 0.11.0“ (`1hUvEfTmMYA4tKAHnY79Co-zB8U-zSX3IgCuzsPkQ8ug`) nicht benutzen.
 
 ## Ablauf pro Update
-1. Plan im Chat, auf Go warten. Dabei Karten-Doc lesen: Änderungen von Lukas kommen mit in den Plan.
+1. Plan im Chat, auf Go warten. Dabei Karten-Sheet lesen (Spalten „Ändern“, Übersicht „Weitere Wünsche“): Änderungen von Lukas kommen mit in den Plan.
 2. Zweig `vX.Y.Z` von `main`.
 3. Bauen, `npm test` grün; im iPhone-Format prüfen (390 px, zusätzlich 440 px für Lukas' iPhone 17 Pro Max), nur bei sichtbaren Änderungen; dann vor dem Release auch `npm run geraete` (Android 360/384 px + iPhone, alle Menüs: Ersatzschrift, Überlauf, Leiste). Balancing: `npm run sim` / `npm run sim:prestige`. Neue Dateien: `npm run dateien`.
 4. `version.json` hochzählen.
 5. Release-Plan-Doc pflegen (Aufbau unten).
-6. Bei „live“/„veröffentlichen“/„release“: Release-Plan-Doc und Karten-Doc frisch lesen; Neues seit dem Plan → nachfragen. Prüfen, ob alles aus dem Plan gebaut ist; fehlt etwas, fragen (bauen / ohne live / warten). `git fetch origin main`, Fast-Forward prüfen (ggf. `main` in den Zweig mergen, nie rebase/force), `git push origin vX.Y.Z:main`. Live-Uhrzeit = GitHub-Pages-Deployment (`gh api repos/twoyears777/IdleChurch/deployments`, UTC → deutsche Zeit).
+6. Bei „live“/„veröffentlichen“/„release“: Release-Plan-Doc und Karten-Sheet frisch lesen; Neues seit dem Plan → nachfragen. Prüfen, ob alles aus dem Plan gebaut ist; fehlt etwas, fragen (bauen / ohne live / warten). `git fetch origin main`, Fast-Forward prüfen (ggf. `main` in den Zweig mergen, nie rebase/force), `git push origin vX.Y.Z:main`. Live-Uhrzeit = GitHub-Pages-Deployment (`gh api repos/twoyears777/IdleChurch/deployments`, UTC → deutsche Zeit).
 6a. Neuigkeiten in den Einstellungen (`js/inhalte/texte/neuigkeiten.js` → `neuigkeiten.versionen`): bei jedem Release oben einen Eintrag mit `zeit: 'TT.MM.JJ, HH:MM'` (Live-Zeit; Wunsch Lukas ab 0.44.0). Das große Fenster `neuigkeitenMeldung` nur nach Freigabe (Regel 13).
 7. Release-Plan: Status „LIVE seit TT.MM.JJJJ, HH:MM“, Abschnitt „X.Y.Z Veröffentlicht“ ausfüllen.
 8. Studio-Log eintragen (Format unten), dabei die Arbeitszeit mitpflegen (Tages-Zählzeile + Wochentabelle).
-9. Karten-Doc aktualisieren (Stand-Zeile, Art-Stand, neue Karten, Änderungsprotokoll).
+9. Karten-Sheet aktualisieren (Abschnitt „Karten-Sheet“).
    Balancing-Sheet „Wert im Spiel“ aus `main` aktualisieren (Skill `werte-checken`, Teil C; ab 0.22.0).
 10. Sheet: Gebautes in Tab „Erledigt“ verschieben (siehe START-ABLAUF).
 11. Repo-Doku nachziehen: `CLAUDE.md` (nur Stand-Zeile), `docs/ARCHITEKTUR.md` (neue Dateien/Funktionen kurz), `docs/SPIELKONZEPT.md`, `assets/LIES-MICH.md`, `assets/STIL.md`. `docs/NAECHSTES-UPDATE.md` auf die nächste Version umstellen und deren Release-Plan-Doc gleich anlegen.
@@ -110,8 +111,12 @@ Ab 0.16.0 (Lukas): gesammelt wird bis zum Schluss, gebaut alles auf einmal direk
 - **Arbeitszeit (geschätzt)** (Wunsch Lukas über die Manna-Sitzung, 02.12.2026) bei jedem Release mitpflegen: (1) Zählzeile des Tages um „ca. X h Arbeit“ ergänzen (z. B. „24 Releases  ·  …  ·  ca. 13,7 h Arbeit“; Tag von 5 bis 5 Uhr). (2) Wochentabelle unter der Projekttabelle (eine Zeile pro Kalenderwoche: Woche | Arbeitszeit | Manna | Church-Sim | Idle Church | Sandwich | Releases, darunter „Summe“): in der Wochenzeile „Idle Church“, „Arbeitszeit“ und „Releases“ nachziehen, dann „Summe“ neu rechnen. Idle-Church-Zeit = Lukas' Zeit aus den Prompts der Sitzung: Aktivitäten mit unter 30 Minuten Abstand = ein Block, je Block 15 Minuten Vorlauf und 5 Minuten Nachlauf; parallele Arbeit an mehreren Projekten zählt in „Arbeitszeit“ nur einmal. Genaue Regel: Erklärzeile ganz unten im Doc.
 - Achtung: Text am Anfang einer Überschrift wird zu Normaltext → danach Überschrift 3 setzen; Länge beim Einfügen in UTF-16 zählen. Nie über die Grenze Link/Titel/grauer Teil hinweg ersetzen.
 
-## Karten-Doc
-Bei jedem Update mit `js/inhalte/` abgleichen. Lukas' Änderungen (Spalte „Neuer Name“, überschriebene Zahlen, „Weitere Wünsche“) nur in die Inhalts-Dateien übernehmen, danach in „Name im Spiel“/Tabellen eintragen und „Neuer Name“ leeren. Spalte „Art-Stand“ (Bild, Gebäudebild nur Ministries, Seltenheit, Name: „Platzhalter“/„vorläufig“/„fertig“) und Zählzeile pflegen. Bild = fertig, wenn Lukas' eigene Datei in `assets/ministries` bzw. `assets/mitarbeiter` liegt. Zeile ins Änderungsprotokoll. Offen: Ministries 009–013 als Tabellenzeilen nachtragen.
+## Karten-Sheet
+Ab 0.59.0 (Wunsch Lukas, 07.12.2026) ersetzt das Sheet das alte Karten-Doc. Tabs: Übersicht (Stand, Bilder, Anleitung, „Weitere Wünsche“), Charaktere, Ministries, Fähigkeiten, Level & Kosten, Seltenheiten, Änderungen.
+- Werte nie von Hand: `npm run karten-liste -- --json` (`werkzeuge/karten-liste.mjs`) holt alles aus dem Spiel (dieselben Zeilen wie auf der Karte). Bei jedem Release die Spalten aus dem Skript tabweise neu schreiben (Zeilenzahl/Filterbereich anpassen, neue Karten unten).
+- Handspalten (hell hinterlegt) nie überschreiben: „Bild-Stand“, „Gebäude-Stand“ (vorläufig/fertig; fertig = Lukas' eigenes Bild), „Ändern“. Bei neuen Karten „vorläufig“ eintragen.
+- Lukas' Einträge in „Ändern“ und „Weitere Wünsche“ in den Plan nehmen; nach dem Einbau die Zelle leeren.
+- Übersicht: Stand- und Bilder-Zeile nachziehen. Tab „Änderungen“: eine Zeile pro Release mit Kartenänderung (Datum, Version, Was).
 
 ## Canva-Assets (Claude Code)
 - Vor jeder Generierung fragen, ob weitere Assets dazukommen; alles in einer Generierung bündeln; Gebäude/Figuren max. 2 pro Bild (Canva-Bild ca. 1776 × 896). Keine Probe-Generierungen. Lieber kein Symbol als ein unnötiges; vorhandene Bilder/CSS prüfen.
