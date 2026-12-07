@@ -131,6 +131,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.58.2', zeit: '07.12.26, 21:34', punkte: ['Epische und legendäre Karten: Karte antippen zeigt das ganze Bild', 'Truhen & Co. sind jetzt fair: eine Sicherung zurückholen ändert das Ergebnis nicht mehr'] }, // Vorschlag Claude
       { version: '0.58.1', zeit: '07.12.26, 21:08', punkte: ['Shop: Karten-Abzeichen rutschen beim Scrollen nicht mehr über die Überschrift'] }, // Vorschlag Claude
       { version: '0.58.0', zeit: '07.12.26, 15:25', punkte: ['Neu: „Ein echter Churchie“ – 7 Tage in Folge vorbeikommen, am 7. Tag wartet ein großer Bonus'] }, // Vorschlag Claude
       { version: '0.57.0', zeit: '07.12.26, 14:36', punkte: ['4 neue Charaktere: Kain, Abel, Isaak und Jakob', 'Familien-Bonus für Abraham, Isaak und Jakob', 'Karten leveln kostet jetzt etwas Segen', 'Kollekten-Korb gibt mehr Segen'] }, // Vorschlag Claude

@@ -64,6 +64,7 @@ import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
+import { spielZufall } from './logik/zufall.js'; // ab 0.58.2
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
@@ -174,7 +175,7 @@ const aktionen = {
   },
   // Paulus ist zurück: Belohnung abholen – Segen fliegt zum Konto bzw. epische Karte zur Leiste (neu: groß in der Mitte)
   paulusAbholen(ma, von) {
-    const r = paulusAbholen(zustand, Date.now());
+    const r = paulusAbholen(zustand, Date.now(), spielZufall(zustand));
     if (!r) return;
     if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
     if (r.karten.length) {
@@ -186,7 +187,7 @@ const aktionen = {
   // Mose (ab 0.32.0, Wunsch Lukas): Manna antippen (4–12 Uhr, einmal am Tag) → Belohnung im Truhen-Stil;
   // ist das Fenster zu, spricht Mose seinen Vers (Sprechblase, moseBlaseWartet in schritt())
   mannaEinsammeln() {
-    const r = mannaEinsammeln(zustand, Date.now());
+    const r = mannaEinsammeln(zustand, Date.now(), spielZufall(zustand));
     if (!r) return;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.manna, truhe: null, manna: true, karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
@@ -203,7 +204,7 @@ const aktionen = {
     prestigeAnimieren(() => aktionen.prestigeAusfuehren());
   },
   prestigeAusfuehren() {
-    const r = prestige(zustand, MINISTRIES, Math.random);
+    const r = prestige(zustand, MINISTRIES, spielZufall(zustand)); // ab 0.58.2: fester Zufall pro Spielstand
     if (!r) return;
     prestigeZeitSenden(); // ab 0.23.0: Zeiten fürs Balancing, unsichtbar
     questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
@@ -307,13 +308,15 @@ const aktionen = {
   auswahlSortieren(liste, art) { if (sortierungSetzen(zustand, liste, art)) sichern(); kartenAktualisieren(zustand); },
   // Karten-Shop (ab 0.33.0, Wunsch Lukas): alle 3 Felder gegen Segen neu würfeln
   kartenshopRerollen() {
-    if (kartenshopRerollen(zustand, Date.now())) kartenshopWechselZeigen();
+    if (kartenshopRerollen(zustand, Date.now(), spielZufall(zustand))) kartenshopWechselZeigen();
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   truheKaufen(id, epischId = null) {
     const truhe = truheFuer(id);
     // ab 0.41.0: eigener Wurf für die Aufwertung; ab 0.53.0: epischId = abgegebene epische Karte (Goldtruhe)
-    const r = truheKaufen(zustand, truhe, Math.random, Math.random(), epischId);
+    // ab 0.58.2 (Wunsch Lukas): fester Zufall pro Spielstand – alte Sicherung zurückholen und neu öffnen gibt dasselbe
+    const zufall = spielZufall(zustand);
+    const r = truheKaufen(zustand, truhe, zufall, zufall(), epischId);
     if (!r) return;
     questZaehlen(zustand, 'truhen');
     passXp(zustand, 'truhe'); // Pass-XP (ab 0.23.0)
@@ -328,7 +331,7 @@ const aktionen = {
     });
   },
   korbAbholen() {
-    const r = korbAbholen(zustand, Date.now());
+    const r = korbAbholen(zustand, Date.now(), spielZufall(zustand));
     if (!r) return;
     questZaehlen(zustand, 'truhen'); // der stündliche Korb zählt mit (Lukas)
     passXp(zustand, 'korb'); // Pass-XP (ab 0.23.0)
@@ -340,7 +343,7 @@ const aktionen = {
   erfolgeOeffnen() { erfolgeOeffnen(ebene, zustand, aktionen); },
   erfolgOeffnen(id) { erfolgOeffnen(ebene, zustand, aktionen, id); },
   erfolgEinsammeln(id) {
-    const r = erfolgAbholen(zustand, id);
+    const r = erfolgAbholen(zustand, id, spielZufall(zustand));
     if (!r) return;
     // ab 0.33.0: Stufen mit Karte zeigen das Belohnungs-Fenster (Karte + Segen) und „Neue Karte!“
     if (r.karten.length) {
@@ -374,7 +377,7 @@ const aktionen = {
   },
   // Jakob (ab 0.57.0): Belohnung über dem Kopf antippen → Fenster „Lea“ bzw. „Rahel“ mit Segen und Karten, neuer Dienst
   dienstEinsammeln(ma) {
-    const r = jakobAbholen(zustand, ma, Date.now());
+    const r = jakobAbholen(zustand, ma, Date.now(), spielZufall(zustand));
     if (!r) return;
     const W = TEXTE.welt;
     belohnungOeffnen(ebene, zustand, aktionen, { titel: r.rahel ? W.dienstRahelTitel : W.dienstLeaTitel, truhe: null, karten: r.karten, spenden: 0, segen: r.segen });
@@ -425,7 +428,7 @@ const aktionen = {
   // Daniel (ab 0.10.0-4): Karte über dem Kopf antippen → fliegt zum Karten-Knopf, neuer Countdown.
   // Wird dabei eine Karte neu freigeschaltet, erscheint sie groß in der Mitte (ab 0.22.0; vorher Hinweis oben).
   zeitKartenEinsammeln(ma, von) {
-    const karten = zeitKartenAbholen(zustand, ma, Date.now());
+    const karten = zeitKartenAbholen(zustand, ma, Date.now(), spielZufall(zustand));
     if (!karten.length) return;
     karteZurLeiste(rahmen, von, kartenSumme(karten));
     // ab 0.22.0 (Wunsch Lukas): statt des Hinweises oben kommt die neue Karte groß in die Mitte, sobald die Karte unten angekommen ist
@@ -434,7 +437,7 @@ const aktionen = {
   },
   // Quest-Truhe (ab 0.19.0): geschaffte Quest antippen → Truhe öffnet sich, nächste Quest
   questTruheOeffnen(i) { // ab 0.19.3: i = welche der 3 Quests
-    const r = questTruheOeffnen(zustand, i);
+    const r = questTruheOeffnen(zustand, i, spielZufall(zustand));
     if (!r) {
       // ab 0.56.0 (Feedback #12, Variante a Lukas): Karren-Quest antippen scrollt zum Karren; ist er unterwegs, kurzer Hinweis
       if (zustand.lauf.quests?.[i]?.art === 'karren' && !hinweisHinscrollen('karren')) {
@@ -467,7 +470,7 @@ const aktionen = {
   passOeffnen() { passSichern(zustand, Date.now()); passOeffnen(ebene, zustand, aktionen); },
   // erreichte Stufe abholen: Truhen und Karten im Belohnungs-Fenster, Segen fliegt zum Konto, Spenden/Tempo über den Ministries
   passAbholen(i, von) {
-    const r = passAbholen(zustand, i, Date.now());
+    const r = passAbholen(zustand, i, Date.now(), spielZufall(zustand));
     if (!r) return;
     if (r.karten.length || r.truhe) {
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.pass.belohnung(i + 1), truhe: r.truhe, karten: r.karten, spenden: r.spenden, segen: r.segen });
@@ -482,7 +485,7 @@ const aktionen = {
   loginSerieOeffnen() { loginSerieOeffnen(ebene, zustand, aktionen); },
   // heutigen Tag abholen: wie beim Pass – Truhen/Karten im Belohnungs-Fenster, sonst Segen zum Konto bzw. Spenden über dem Ministry
   loginSerieAbholen(von) {
-    const r = loginSerieAbholen(zustand, Date.now());
+    const r = loginSerieAbholen(zustand, Date.now(), spielZufall(zustand));
     if (!r) return;
     if (r.karten.length || r.truhe) {
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.loginSerie.belohnung(r.tag + 1), truhe: r.truhe, karten: r.karten, spenden: r.spenden, segen: r.segen });

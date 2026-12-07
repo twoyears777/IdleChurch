@@ -427,8 +427,10 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     rahmenArt: 'charakter', abzeichen: eventAbzeichen(ma), faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
     fullart: stufe === 'episch' || stufe === 'legendaer' ? kartenFullart(ma.id, stufe) : '', // ab 0.32.0, legendaer ab 0.53.0
   });
+  // ab 0.58.2 (Wunsch Lukas): Full-Art antippen → Textfelder blenden aus, das ganze Bild ist zu sehen (fenster.js)
+  const bildHinweis = karte.includes('mit-fullart') ? `<p class="fullart-hinweis">${esc(TEXTE.tcg.fullartHinweis)}</p>` : '';
   return `${blattKopf(T.schliessen)}
-    ${karte}
+    ${karte}${bildHinweis}
     ${nichtGewaehlt(zustand, ma)}${extra}
     ${kartenLeiste(stand)}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelZeile(level + 1, bringt, stand)}`;

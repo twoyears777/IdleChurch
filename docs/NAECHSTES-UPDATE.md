@@ -1,6 +1,6 @@
 # Idle Church – Nächstes Update: 0.59.0
 
-Live: 0.58.1 (07.12.2026, 21:08, `main`, `0.58.1-1`; Hotfix Shop-Abzeichen; davor 0.58.0 15:25 Login-Serie). Release-Plan 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Release-Plan 0.59.0: `1V8rniusdDRtZe2oTilaoUes-nmsa6AbxzPYHCwEkOcg` (angelegt 07.12.2026).
+Live: 0.58.2 (07.12.2026, 21:34, `main`, `0.58.2-2`; Hotfix fester Zufall + Zurückholen 1× in 24 h + Full-Art antippen; davor 0.58.1 21:08 Shop-Abzeichen, 0.58.0 15:25 Login-Serie). Release-Plan 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Release-Plan 0.59.0: `1V8rniusdDRtZe2oTilaoUes-nmsa6AbxzPYHCwEkOcg` (angelegt 07.12.2026).
 Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`, 0.56.0 `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`, 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`, 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
@@ -9,6 +9,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 ## Wünsche für 0.59.0
 - **Bugfix Shop (Screenshot Lukas 07.12.2026):** Stückzahl-Abzeichen („×3“) der Karten im Karten-Shop rutschten beim Scrollen über den festen Shop-Kopf → `.ks-feld` mit `isolation: isolate` (live als Hotfix 0.58.1, 21:08).
+- **Hotfix 0.58.2 (live 07.12.2026, 21:34, Wunsch Lukas „Truhen-Trick“ + Full-Art):** fester Zufall pro Spielstand (`js/logik/zufall.js`), Server-Sicherung zurückholen 1× in 24 h (außer mehr Prestige), Full-Art im Charakter-Fenster antippen fürs ganze Bild.
 - **Karten-Doc → Karten-Sheet (Wunsch Lukas 07.12.2026, erledigt):** Sheet „Idle Church – Karten (Sheet)“ `16u8MHKBPYmW_GV17Jx8bi9OMzotbFlvlGU3O9YW1rFI`, Werte per `npm run karten-liste`; altes Doc nur noch Archiv.
 - **Login-Serie beobachten** (aus 0.58.0): Balancing-Zeile offen (Werte nicht simuliert); Canva-Symbol statt gezeichneter Flamme (Vorschlag Claude).
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.

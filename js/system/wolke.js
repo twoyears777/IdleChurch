@@ -212,7 +212,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
         if (!konto) return;
         const r = await server.sicherungZurueckholen(konto.token, s.id);
         if (r?.fehler === 'sitzung') return lokalAbmelden('sitzung');
-        if (!r?.ok || !r.spielstand) return zeigen({ laedt: false, meldung: r?.fehler === 'keine_sicherung' || r?.fehler === 'zu_oft' ? r.fehler : 'fehler' });
+        if (!r?.ok || !r.spielstand) return zeigen({ laedt: false, meldung: ['keine_sicherung', 'zu_oft', 'einmal_am_tag'].includes(r?.fehler) ? r.fehler : 'fehler' });
         konto.wolkeZeit = Number(r.stand_zeit) || Date.now(); merken();
         wolkeUebernehmen(r.spielstand, true, 'zurueck');
       });
