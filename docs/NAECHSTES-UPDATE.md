@@ -1,20 +1,18 @@
-# Idle Church – Nächstes Update: 0.55.0
+# Idle Church – Nächstes Update: 0.56.0
 
-Live: 0.54.0 (06.12.2026, 20:19, `main` 2c4065c, `0.54.0-3`; 5 neue Vogelarten, Stabilitäts-/Sicherheitsupdate mit Tagessicherungen; kein Neuigkeiten-Fenster). Davor 0.53.1 (19:26, Goldtruhen-Chancen) und Server-Hotfix 0.53.2 (Event-Rangliste-Grenze). Release-Plan `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`. Release-Plan 0.55.0: `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI` (angelegt 07.12.2026).
+Live: 0.55.0 (07.12.2026, 10:08, `main`, `0.55.0-4`; Zachäus als Treuer Diener, Offline-Anteil erst ab 10 s, höchstens 2 Prüfungen, Quests nie doppelt; kein Neuigkeiten-Fenster). Release-Plan `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`. Release-Plan 0.56.0: noch nicht angelegt.
 Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.55.0
-- ✅ **Zachäus wird „Treuer Diener“** (Wunsch Lukas, 07.12.2026, gebaut 0.55.0-1): Mitarbeiter der Krabbelgruppe (Spenden + Tempo nach Mitarbeiter-Leveln) statt Gast mit ×1,3 („Stammgast“, bleibt nur Lazarus). Steht in der Welt jetzt als Mitarbeiter am Gebäude. Balancing-Zeile offen. Noch ohne eigenen „Treuer Diener“: Jungschar (gar kein Charakter), Kirchencafé, Pfadfinder, Blasorchester (dort nur Tempo-Charaktere).
+## Wünsche für 0.56.0
 - **Aus dem Stabilitäts-Update 0.54.0 → nächstes Update 0.56.0** (Lukas, 07.12.2026: Go für alle, aber erst nach ausführlichem Balancing in 0.55.0; Plan Claude): (1) Event-Rangliste: Server erlaubt nur seit Event-Start realistisch erreichbare Sterne + Grenze pro Meldung (bisher erste Meldung bis 10^(9+0,5·h)); (2) `nutzung_melden`/`prestige_zeit_melden`: Grenze je Gerät pro Stunde, unsinnige Werte (bis 1e300) ablehnen; (4) Prestige-Zeit-Meldung: Geräte-Kennung + Spitzname nicht mehr mitschicken, nur die Zeit (Variante A, Lukas); (5) Welt-Animationen unter offenen Fenstern anhalten (sichtbar → Screenshots); (6) ✅ gebaut 0.55.0-2: Offline-Anteil erst ab 10 s Lücke; (7) Server-Sicherungen in den Einstellungen selbst zurückholen (Liste Datum/Prestige, Sicherheitsabfrage; neue Texte).
-- **Gebaut (Zweig `v0.55.0`, 07.12.2026, Balancing-Chat, Go Lukas):** (1) 3. Prüfung ab Prestige 25 gestrichen (höchstens 2); (2) Quests: nie zweimal dieselbe Quest gleichzeitig und nicht sofort dieselbe nochmal – Hauptspiel und Event (Rave Night konnte doppelt ziehen); (3) Karren/Schlitten: Zeitstempel in der Zukunft hält ihn nicht mehr fest. Tests `tests/quests-nie-doppelt.test.mjs`.
 - **Feedback #12 – Karren nicht gefunden** (geprüft 07.12.2026, kein Fehler in der Logik): Der Karren stand da, aber außerhalb des sichtbaren Bereichs (seit dem Marktplatz 0.53.0 zeigt die Startansicht kein Ministry-Stück des Wegs außer der Bibelstunde). Offen, Lukas entscheidet (Vorschläge Claude): Antippen der Karren-Quest scrollt zum Karren / Karren erscheint im sichtbaren Bereich / Pfeil am Bildrand.
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
 
-## Wünsche für 0.55.0 (aus älteren Versionen verschoben)
+## Wünsche für 0.56.0 (aus älteren Versionen verschoben)
 - **Weihnachts-Balancing mit Quests prüfen** (Balancing-Chat, aus 0.51.0): Event-Sim mit `MIT=1` – Weihnachten P7 schon Tag 11 statt 18.
 - **Rave Night beobachten** (aus 0.50.0, Vorschlag Claude): Rangliste/Belohnungen nach 08.12. 18:00 prüfen, Balancing-Zeilen 0.50.0 offen; Canva-Hilfsdesign `DAHc9vSAUZY` (Seiten 1–5 Füllmaterial) kann Lukas löschen.
 - **Charakter-Auswahl prüfen** (Balancing-Chat, `docs/BALANCING-PRUEFEN.md`, Status offen): Sim 0.38.0 – Viel-Spieler 41 → 53 Tage für 40 Prestiges, Wenig-Spieler 104 → 135, Davids Segen 11 → 1,2 pro Tag. Evtl. mehr Plätze (7 ergab 63 Tage, Streuung groß) oder Ausgleich; ebenso Prestige-Bonus (+0,2 %/Stufe) bewerten.

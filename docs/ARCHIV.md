@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.55.0 (live 07.12.2026 10:08, Go Lukas)
+- ✅ **Zachäus wird „Treuer Diener“** (Wunsch Lukas, 07.12.2026, gebaut 0.55.0-1): Mitarbeiter der Krabbelgruppe (Spenden + Tempo nach Mitarbeiter-Leveln) statt Gast mit ×1,3 („Stammgast“, bleibt nur Lazarus). Steht in der Welt jetzt als Mitarbeiter am Gebäude. Balancing-Zeile offen. Noch ohne eigenen „Treuer Diener“: Jungschar (gar kein Charakter), Kirchencafé, Pfadfinder, Blasorchester (dort nur Tempo-Charaktere).
+- **Gebaut (Zweig `v0.55.0`, 07.12.2026, Balancing-Chat, Go Lukas):** (1) 3. Prüfung ab Prestige 25 gestrichen (höchstens 2); (2) Quests: nie zweimal dieselbe Quest gleichzeitig und nicht sofort dieselbe nochmal – Hauptspiel und Event (Rave Night konnte doppelt ziehen); (3) Karren/Schlitten: Zeitstempel in der Zukunft hält ihn nicht mehr fest. Tests `tests/quests-nie-doppelt.test.mjs`.
+
 ## Aus 0.54.0 (live 06.12.2026 20:19, Go Lukas)
 - ✅ **5 neue Vogelarten: Papageien und bunte Vögel** (Lukas, 06.12.2026: „passend zum event release bitte 5 weitere vogelarten, papageien und bunte vögel. aber echte wieder mit funfacts und grafiken so erstellt wie die bisherigen“; Antworten Lukas: dauerhaft im normalen Spiel als seltene Arten, zählen für den Erfolg mit einer weiteren Stufe, Arten wie vorgeschlagen). Hellroter Ara, Allfarblori, Halsbandsittich, Riesentukan, Eisvogel – Grafiken aus Canva (Export-Design Seiten 20–22), Funfacts und Gewichte Vorschlag Claude; Erfolg „Vogelarten“ Stufen 1/3/6/9/12/**17** (Karte ultra selten, Vorschlag Claude), Sammler-Rang bis 120.
 - ✅ **Bug-, Performance-, Stabilitäts- und Sicherheitsupdate** (Lukas, 06.12.2026: „weil sowas wie fehlende backups waren jetzt tödlich“):
