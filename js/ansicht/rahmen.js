@@ -8,6 +8,7 @@ import { questFertig, questAnteil } from '../logik/quests.js';
 import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { etwasEinsammelbar } from '../logik/erfolge.js';
 import { etwasImShop, korbBereit } from '../logik/truhen.js';
+import { loginSerieBereit } from '../logik/loginserie.js'; // ab 0.58.0
 import { sichtbarerPass, passAbholbar, passTempoFaktor, passTempoRest } from '../logik/pass.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
@@ -101,7 +102,15 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   feedback.setAttribute('aria-label', TEXTE.feedback.knopf);
   feedback.addEventListener('click', aktionen.feedbackOeffnen);
   document.body.appendChild(feedback);
+  // Login-Serie (ab 0.58.0, Wunsch Lukas): links unter dem Feedback (ohne Feedback an dessen Stelle), rote Markierung = heute abholbar
+  const serie = document.createElement('button');
+  serie.className = 'serie-knopf';
+  serie.innerHTML = `<span class="serie-knopf-bild">${SYMBOLE.loginSerie}</span><span class="serie-punkt" hidden></span>`;
+  serie.setAttribute('aria-label', TEXTE.loginSerie.knopf);
+  serie.addEventListener('click', aktionen.loginSerieOeffnen);
+  document.body.appendChild(serie);
   const r = {
+    serie, seriePunkt: serie.querySelector('.serie-punkt'),
     eventKnoepfe, eventOeffnen: aktionen.eventOeffnen, eventSichtbar: aktionen.eventSichtbar,
     feedback, feedbackSichtbar: aktionen.feedbackSichtbar,
     pass, passZahl: pass.querySelector('.pass-zahl'), passTempo: pass.querySelector('.pass-tempo'),
@@ -192,6 +201,17 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   eventKnoepfeZeigen(r);
   const fb = !!r.feedbackSichtbar?.(); // Feedback nur eingeloggt (ab 0.23.0)
   if (r.feedback.hidden === fb) r.feedback.hidden = !fb;
+  serieZeigen(r, zustand, fb);
+}
+
+// Login-Serie (ab 0.58.0): rote Markierung, solange heute ein Tag abholbar ist; rutscht unter das Feedback, wenn es sichtbar ist
+function serieZeigen(r, zustand, mitFeedback) {
+  r.serie.classList.toggle('mit-feedback', mitFeedback);
+  const bereit = loginSerieBereit(zustand, Date.now());
+  if (r.seriePunkt.hidden === bereit) {
+    r.seriePunkt.hidden = !bereit;
+    r.serie.setAttribute('aria-label', bereit ? `${TEXTE.loginSerie.knopf} · ${TEXTE.loginSerie.bereit}` : TEXTE.loginSerie.knopf);
+  }
 }
 
 // Pass-Symbol (ab 0.23.0): nur solange der Pass läuft (ab 0.56.0 auch in der Abholfrist, solange noch etwas abholbar ist); rote Zahl = abholbare Stufen; darunter die Restzeit eines Pass-Tempos

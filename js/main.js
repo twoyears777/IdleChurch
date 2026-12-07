@@ -12,7 +12,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
-import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen } from './ansicht/karten.js';
+import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
@@ -35,6 +35,7 @@ import { VOEGEL } from './inhalte/voegel.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
+import { loginSerieAbholen } from './logik/loginserie.js'; // ab 0.58.0
 import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
@@ -474,6 +475,21 @@ const aktionen = {
     } else if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
     const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
     if (r.art === 'spenden' && r.spenden > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(r.spenden));
+    if (r.tempo) for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.pass.flug(r.tempo.faktor));
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
+  // Login-Serie (ab 0.58.0, Wunsch Lukas): Knopf links unter dem Feedback öffnet das Fenster
+  loginSerieOeffnen() { loginSerieOeffnen(ebene, zustand, aktionen); },
+  // heutigen Tag abholen: wie beim Pass – Truhen/Karten im Belohnungs-Fenster, sonst Segen zum Konto bzw. Spenden über dem Ministry
+  loginSerieAbholen(von) {
+    const r = loginSerieAbholen(zustand, Date.now());
+    if (!r) return;
+    if (r.karten.length || r.truhe) {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.loginSerie.belohnung(r.tag + 1), truhe: r.truhe, karten: r.karten, spenden: r.spenden, segen: r.segen });
+      neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
+    } else if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
+    const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
+    if (r.arten.includes('spenden') && r.spenden > 0 && erstes && !r.truhe) fliegen(ansichten, erstes.id, '+' + zahl(r.spenden));
     if (r.tempo) for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.pass.flug(r.tempo.faktor));
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },

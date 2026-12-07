@@ -1,0 +1,44 @@
+/* ---------- Login-Serie (ab 0.58.0, Wunsch Lukas) ---------- */
+/* Knopf links unter dem Feedback (ohne Feedback an dessen Stelle), rote Markierung = heute abholbar */
+.serie-knopf {
+  position: fixed; z-index: 9; left: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.serie-knopf.mit-feedback { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 3 + 8px + var(--pass-groesse)); }
+.serie-knopf .serie-knopf-bild { display: block; width: 100%; height: 100%; font-size: calc(var(--pass-groesse) * .6);
+  line-height: var(--pass-groesse); text-align: center; filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: transform .1s; }
+.serie-knopf .serie-svg { display: block; width: 88%; height: 88%; margin: 6%; }
+.serie-knopf:active .serie-knopf-bild { transform: scale(.92); }
+.serie-punkt {
+  position: absolute; top: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--hinweis); border: 2px solid var(--menue-kontur); box-shadow: 0 2px 0 var(--menue-kontur);
+  animation: pass-zahl-puls 1.6s ease-in-out infinite;
+}
+.serie-punkt[hidden] { display: none; }
+
+/* Fenster: Tag 1–4 oben, Tag 5–6 + großer Tag 7 unten */
+.serie-unter { text-align: center; }
+.serie-raster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 10px; }
+.serie-feld {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+  padding: 6px 4px 8px; border-radius: 12px; background: var(--pass-feld-innen); border: 3px solid var(--menue-kontur);
+  box-shadow: 0 3px 0 var(--menue-kontur); color: var(--menue-kontur); text-align: center;
+}
+.serie-feld[data-gross] { grid-column: span 2; background: var(--episch-unterlage); border-color: var(--episch-rand); color: var(--episch-unterlage-text); }
+.serie-feld[data-status="gesperrt"]:not([data-gross]) .serie-bilder { filter: saturate(.3) brightness(.85); }
+.serie-feld[data-status="abgeholt"] .serie-bilder, .serie-feld[data-status="abgeholt"] .serie-text { opacity: .55; }
+.serie-feld[data-status="bereit"] { box-shadow: 0 3px 0 var(--menue-kontur), 0 0 14px 4px var(--pass-leuchten);
+  animation: pass-zahl-puls 1.6s ease-in-out infinite; }
+.serie-tag { font-family: var(--schrift-titel); font-size: 14px; line-height: 1.1; }
+.serie-bilder { display: flex; justify-content: center; align-items: center; gap: 4px; height: 40px; }
+.serie-bild { display: grid; place-items: center; width: 40px; height: 40px; font-size: 28px; line-height: 1; }
+.serie-bild img.asset { width: 100%; height: 100%; object-fit: contain; }
+.serie-text { font-family: var(--schrift-titel); font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.serie-haken { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; }
+.serie-haken img.asset, .serie-haken svg { width: 100%; height: 100%; }
+.serie-stand { text-align: center; font-family: var(--schrift-titel); margin-bottom: 8px; color: var(--menue-zahl); }
+.serie-morgen { text-align: center; font-family: var(--schrift-titel); font-size: 18px; padding: 10px 0; color: var(--menue-text); }
+.serie-hinweis { text-align: center; font-size: 13px; color: var(--menue-text); margin-top: 8px; padding-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { .serie-punkt, .serie-feld[data-status="bereit"] { animation: none; } }

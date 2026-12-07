@@ -110,6 +110,26 @@ export const TEXTE_SPIEL = {
     schliessen: 'Schließen',
   },
 
+  // Login-Serie (ab 0.58.0, Wunsch Lukas „7 Tage in Folge gibts Bonus“) – Texte Vorschlag Claude
+  loginSerie: {
+    titel: 'Ein echter Churchie',
+    knopf: 'Ein echter Churchie öffnen', // für Vorlese-Hilfen am Symbol
+    bereit: 'Tagesbelohnung abholen', // für Vorlese-Hilfen, wenn die rote Markierung leuchtet
+    untertitel: 'Komm 7 Tage in Folge vorbei – am 7. Tag wartet der große Bonus!',
+    tag: (n) => `Tag ${n}`,
+    abholen: 'Abholen!',
+    morgen: 'Komm morgen wieder!',
+    serie: (n) => `Serie: ${n} von 7 Tagen`,
+    hinweis: 'Verpasst du einen Tag, beginnt die Serie wieder bei Tag 1.',
+    // Belohnungen auf den Feldern
+    segen: (n) => `${n} Segen`,
+    spenden: (min) => `${min} Min. Spenden`,
+    tempo: (faktor, min) => `Tempo ×${faktor} · ${min} Min.`,
+    karte: (name, n) => (n === 1 ? name : `${n}× ${name}`),
+    belohnung: (n) => `Tag ${n} abgeholt!`, // Fenster nach dem Abholen
+    schliessen: 'Schließen',
+  },
+
   waehrung: {
     spenden: 'Spenden',
     segen: 'Segen',

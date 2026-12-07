@@ -13,6 +13,7 @@ import { sammlungAnsichtAendern, sammlungHtml, sammlungReiterWaehlen } from './s
 import { charakterHtml, ministryHtml } from './kartendetail.js';
 import { shopHtml, truheFrageAktualisieren, truheFrageOeffnen, truheFrageSchliessen } from './shop.js';
 import { passHtml } from './pass.js';
+import { loginSerieHtml } from './loginserie.js'; // ab 0.58.0
 import { belohnungHtml, karteGrossZeigen } from './belohnung.js';
 import { Z } from './zustand.js';
 import { ziehenZumSchliessen } from './ziehen.js';
@@ -139,6 +140,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (fs && !fs.disabled) return aktionen.feedbackSenden(kontoWerte(fs));
     const ps = e.target.closest('[data-pass-stufe]'); // Pass (ab 0.23.0): erreichte Stufe abholen
     if (ps && !ps.disabled) return aktionen.passAbholen(Number(ps.dataset.passStufe), ps);
+    const ls = e.target.closest('[data-loginserie-abholen]'); // Login-Serie (ab 0.58.0): heutigen Tag abholen
+    if (ls) return aktionen.loginSerieAbholen(ls);
     if (e.target.closest('[data-pass-balken]')) { Z.passBlaseOffen = !Z.passBlaseOffen; return Z.letzterZustand && kartenAktualisieren(Z.letzterZustand); }
     if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
     const pf = e.target.closest('[data-profil]'); // Profil-Karte (ab 0.34.0): Spieler in der Rangliste antippen
@@ -191,6 +194,7 @@ export function kartenAktualisieren(zustand) {
           : Z.offen.art === 'shop' ? shopHtml(zustand)
           : Z.offen.art === 'belohnung' ? belohnungHtml(Z.offen.daten, zustand)
           : Z.offen.art === 'pass' ? passHtml(zustand)
+          : Z.offen.art === 'loginserie' ? loginSerieHtml(zustand)
           : Z.offen.art === 'feedback' ? feedbackHtml(Z.offen.daten)
           : Z.offen.art === 'rangliste' ? ranglisteHtml(Z.offen.daten)
           : Z.offen.art === 'profil' ? profilHtml(Z.offen.daten)

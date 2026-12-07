@@ -8,6 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.58.0
+- **Login-Serie** (Wunsch Lukas 07.12.2026, Go; gebaut auf `v0.58.0`): 7 Tage in Folge → Bonus. 1 Abholung pro Kalendertag (Gerätezeit), verpasster Tag = Tag 1, nach Tag 7 von vorn. Kein automatisches Fenster, Knopf 📅 links unter dem Feedback (ohne Login an dessen Stelle) mit rotem Punkt. Belohnungen Variante 1a (Vorschlag Claude): 5 Segen · Holztruhe · 10 Segen · 30 Min. Spenden · 15 Segen · Eisentruhe · Silbertruhe + 25 Segen. Titel „Ein echter Churchie“ (Lukas). Offen: Canva-Symbol statt 📅, Balancing-Zeile offen.
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
 
 ## Wünsche für 0.58.0 (aus älteren Versionen verschoben)

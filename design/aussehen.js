@@ -294,6 +294,8 @@ export const QUEST_TRUHE_BILD = 'holz'; // Bild der Quest-Truhe (assets/truhen/h
 // (.zeichen in design/elemente.css).
 const zeichen = (pfad, strich = false) => `<svg class="zeichen${strich ? ' zeichen-strich' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${pfad}"/></svg>`;
 
+// ab 0.58.0: Login-Serie – Flamme im Truhen-Stil (dunkle Kontur), bis ein Canva-Bild kommt (Vorschlag Claude)
+const SERIE_FLAMME = `<svg class="serie-svg" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 4 C36 18 52 24 54 42 C56 58 46 68 32 68 C18 68 8 58 10 44 C11 34 18 28 20 20 C24 28 26 30 28 30 C28 20 28 12 32 4 Z" fill="#f07a2a" ${STRICH}/><path d="M32 30 C35 40 44 44 44 54 C44 61 39 65 32 65 C25 65 20 61 20 54 C20 48 24 45 26 40 C28 44 30 45 31 45 C31 40 31 35 32 30 Z" fill="#ffd24a" stroke="#3a2a1e" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 40 q-2 6 0 10" fill="none" stroke="#ffc07a" stroke-width="3" stroke-linecap="round"/></svg>`;
 export const SYMBOLE = {
   funkeln: '✦', // ab 0.52.4: Funkeln neben dem Abzeichen auf der Profil-Karte
   karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
@@ -312,6 +314,7 @@ export const SYMBOLE = {
   // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)
   gratis: bild(ASSETS.symbole.gratis, '', 'symbol-gratis'),
   feedback: bild(ASSETS.symbole.feedback, '💬', 'symbol-feedback'), // ab 0.23.0: Feedback-Button
+  loginSerie: SERIE_FLAMME, // ab 0.58.0: Login-Serie links unter dem Feedback (noch ohne Canva-Bild)
   pass: bild(ASSETS.symbole.pass, '🎟️', 'symbol-pass'), // ab 0.23.0: Pass „Die gute Rase“
   passBanner: bild(ASSETS.passBanner, '', 'pass-banner-bild'), // ab 0.23.0: Banner hinter dem Pass-Titel
   truheBestaetigung: bild(ASSETS.truheBestaetigung, '', 'tf-hintergrund'), // ab 0.32.0: Tafel hinter dem Truhen-Bestätigungsfenster

@@ -10,6 +10,7 @@ import { boniBis } from './formeln.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { neueZeiten, zeitenPruefen } from './zeiten.js';
 import { passErgaenzen } from './pass.js';
+import { loginSerieErgaenzen } from './loginserie.js'; // ab 0.58.0
 import { kartenshopErgaenzen } from './kartenshop.js';
 import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
 import { voegelPruefen, voegelVereinigen } from './voegel.js'; // Vogel-Update (ab 0.33.0)
@@ -65,7 +66,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], kostenStand: 2 };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], kostenStand: 2, loginSerie: { tag: 0, zuletzt: '' } };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -183,6 +184,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   // AUTO-Schwierigkeit pro Platz (ab 0.23.0, wird beim Prestige gezogen). Fehlt sie (alter Durchlauf), ist alles leicht.
   const altAuto = Array.isArray(lauf.autoSchwierigkeit) ? lauf.autoSchwierigkeit : [];
   lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.prototype.hasOwnProperty.call(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
+  loginSerieErgaenzen(dauerhaft); // Login-Serie (ab 0.58.0); alte Spielstände = noch keine Serie
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
   tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot

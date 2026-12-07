@@ -14,3 +14,4 @@ export { einstellungenOeffnen, feedbackOeffnen } from './karten/konto.js';
 export { prestigeOeffnen, auswahlOeffnen } from './karten/prestige.js';
 export { kleineKarteHtml } from './karten/minikarten.js';
 export { passOeffnen } from './karten/pass.js';
+export { loginSerieOeffnen } from './karten/loginserie.js'; // ab 0.58.0

@@ -158,8 +158,13 @@ export function passAbholen(zustand, i, jetzt, zufall = Math.random) {
 }
 
 function belohnungGeben(zustand, pass, s, i, jetzt, zufall) {
-  const b = pass.stufen[i];
   s.abgeholt.push(i);
+  return belohnungAuszahlen(zustand, pass.stufen[i], jetzt, zufall);
+}
+
+// Eine Belohnung (Art wie in js/inhalte/pass.js) gutschreiben. Ab 0.58.0 auch für die Login-Serie (js/logik/loginserie.js).
+// Rückgabe: { art, karten, segen, spenden, truhe, tempo }
+export function belohnungAuszahlen(zustand, b, jetzt, zufall = Math.random) {
   const r = { art: b.art, karten: [], segen: 0, spenden: 0, truhe: null, tempo: null };
   if (b.art === 'segen') {
     r.segen = segenGutschreiben(zustand, b.menge);
