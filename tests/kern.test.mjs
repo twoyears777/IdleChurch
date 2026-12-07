@@ -50,7 +50,7 @@ test('13 Ministries in der Sammlung, genau 7 zum Start; die alten 8 mit Mitarbei
   assert.equal(START_MINISTRIES.length, 7, 'ab 0.16.0 genau 7 zum Start (Lukas)');
   assert.ok(!START_MINISTRIES.some((m) => m.id === 'senioren'), 'Seniorennachmittag erst mit der Karte');
   for (const m of MINISTRIES.slice(0, 8)) assert.ok(mitarbeiterFuer(m.id), `${m.id} hat keinen Mitarbeiter`);
-  for (const m of MINISTRIES.slice(8)) assert.equal(mitarbeiterFuer(m.id), null, `${m.id}: neue Ministries ohne Mitarbeiter`);
+  for (const m of MINISTRIES.slice(8)) assert.equal(mitarbeiterFuer(m.id)?.id ?? null, m.id === 'krabbelgruppe' ? 'zachaeus' : null, `${m.id}: neue Ministries ohne Mitarbeiter (ab 0.55.0 außer Krabbelgruppe → Zachäus)`);
   for (const m of MINISTRIES) assert.ok(!('freischaltKosten' in m), `${m.id}: Kosten gehören an den Platz`);
   assert.equal(new Set(MITARBEITER.map((m) => m.ministry)).size, MITARBEITER.length);
   assert.equal(PLAETZE.length, 7);

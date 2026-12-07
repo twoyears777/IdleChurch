@@ -70,7 +70,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   });
 
   test('Neue Ministries haben keinen Mitarbeiter, Prestige zieht nur verfügbare Ministries', () => {
-    for (const id of NEU) assert.equal(mitarbeiterFuer(id), null);
+    for (const id of NEU.filter((x) => x !== 'krabbelgruppe')) assert.equal(mitarbeiterFuer(id), null); // ab 0.55.0: Zachäus → Krabbelgruppe
     const z = laden(MINISTRIES, speicherAttrappe());
     z.lauf.ministries[z.lauf.plaetze[6]].stufe = REGELN.prestigeAbStufe;
     prestige(z, MINISTRIES, () => 0.99);

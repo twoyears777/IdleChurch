@@ -62,7 +62,7 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
   hinstellen(tanne, MP.weihnachtsbaum);
   bereich.append(baum, fahne, tanne, glitzer, fontaene);
   // Plätze verteilen: erst die festen (id), dann neue Charaktere auf die freien Plätze, in Listen-Reihenfolge (stabil)
-  const imBereich = BESONDERE.filter((c) => !c.stehtBei);
+  const imBereich = BESONDERE.filter((c) => !c.stehtBei && !c.ministry); // ab 0.55.0: Zachäus steht als Mitarbeiter am Ministry
   const frei = MP.plaetze.filter((p) => !p.id || !imBereich.some((c) => c.id === p.id));
   const platzFuer = (ma) => MP.plaetze.find((p) => p.id === ma.id) || frei.shift() || MP.plaetze[MP.plaetze.length - 1];
   ansichten.bereich = imBereich.map((ma) => {
