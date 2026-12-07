@@ -10,7 +10,11 @@ import { dauer, ertrag, bereit, kannAutomatisieren, autoPreis, mitarbeiterLevel 
 import { zeitSegenRest, zeitSegenWert, zeitSpendenBetrag } from '../../logik/zeitsegen.js';
 import { karrenDa } from '../../logik/karren.js';
 import { aktiverCharakter } from '../../logik/charakterauswahl.js'; // ab 0.38.0
-import { zahl, setzen, betragSetzen, prozent } from '../format.js';
+import { zahl, setzen, betragSetzen, prozent, faktor } from '../format.js';
+import { TEXTE } from '../../inhalte/texte.js';
+import { gabeGesperrt } from '../../logik/kain.js'; // ab 0.57.0
+import { brunnenProzent } from '../../logik/isaak.js'; // ab 0.57.0
+import { jakobBelohnung } from '../../logik/jakob.js'; // ab 0.57.0
 import { tradeAktualisieren } from '../trade.js';
 import { T, RING, TORTE } from './hilfen.js';
 import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen } from './figuren.js';
@@ -42,12 +46,26 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     }
     if (!b.uhr) continue; // Maria: nichts nach Zeit
     const rest = zeitSegenRest(zustand, b.ma, jetztMs);
+    // ab 0.57.0: Kain ohne Abel / Abel neben Kain leicht ausgegraut; ohne Countdown (auch Isaak mit allen Brunnen) keine Uhr
+    const gesperrt = gabeGesperrt(zustand, b.ma);
+    if (b.aktivVorher !== !gesperrt) { b.aktivVorher = !gesperrt; b.platz.classList.toggle('inaktiv', gesperrt); }
     const istBereit = rest === 0;
-    b.uhr.hidden = istBereit;
+    b.uhr.hidden = istBereit || rest === null;
     b.blase.hidden = !istBereit;
+    if (rest === null) continue;
     if (istBereit) {
       const w = zeitSegenWert(b.ma, e.level);
-      if (b.ma.zeitSpenden) {
+      if (b.ma.zeitBrunnen) {
+        // Isaak (ab 0.57.0): Bonus des nächsten Brunnens
+        const p = faktor(brunnenProzent(zustand, e.level, b.ma));
+        setzen(b.zahl, T.brunnenBereit(p));
+        b.blase.setAttribute('aria-label', T.brunnenEinsammeln(b.ma.name));
+      } else if (b.ma.zeitDienst) {
+        // Jakob (ab 0.57.0): Segen der wartenden Belohnung
+        const bel = jakobBelohnung(zustand, e.level, b.ma);
+        setzen(b.zahl, T.zeitSegenBereit(bel.segen));
+        b.blase.setAttribute('aria-label', T.dienstEinsammeln(b.ma.name, bel.rahel ? TEXTE.charakter.dienstRahelName : TEXTE.charakter.dienstLeaName));
+      } else if (b.ma.zeitSpenden) {
         // Timotheus (ab 0.18.0): Betrag nach dem aktuellen Ertrag der automatisierten Ministries
         const betrag = zahl(zeitSpendenBetrag(zustand, b.ma, ministries));
         setzen(b.zahl, T.zeitSegenBereit(betrag));

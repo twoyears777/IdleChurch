@@ -183,5 +183,8 @@ export const REGELN = {
     { ab: 40, stufe: 'amethyst' },
     { ab: 50, stufe: 'regenbogen' },
   ],
+  // ab 0.57.0 (Wunsch Lukas, Wert Vorschlag Claude): „Gott Abrahams, Isaaks und Jakobs“ – sind alle drei auf dem Feld,
+  // wirken ihre Gaben × faktor (Abraham: Wartezeit ÷ faktor, Isaak: Brunnen-Bonus × faktor, Jakob: Belohnungen × faktor).
+  familienBonus: { ids: ['abraham', 'isaak', 'jakob'], faktor: 1.25 },
   feedbackMaxZeichen: 500, // Feedback-Button (ab 0.23.0): höchstens so viele Zeichen (Entscheidung Lukas); Server prüft dasselbe
 };

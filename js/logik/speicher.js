@@ -101,6 +101,9 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   // ab 0.32.0 (Ruth „Ähren sammeln“): Vorrat gehört zum Durchlauf, Ende der Abklingzeit (ms) bleibt; alte Spielstände = 0
   lauf.ruthVorrat = zahl(lauf.ruthVorrat);
   dauerhaft.ruthBereitAb = zahl(dauerhaft.ruthBereitAb);
+  // ab 0.57.0: Isaaks Brunnen gehören zum Durchlauf, Jakobs nächster Dienst (true = Rahel) bleibt; alte Spielstände = 0 / Lea
+  lauf.brunnen = Math.floor(zahl(lauf.brunnen));
+  dauerhaft.jakobRahel = dauerhaft.jakobRahel === true;
   dauerhaft.zeiten = zeitenPruefen(dauerhaft.zeiten); // Prestige-Zeiten (ab 0.23.0); alte Spielstände = unvollständig
   dauerhaft.questNr = Math.floor(zahl(dauerhaft.questNr)); // nächste Quest im Wechsel (ab 0.19.0)
   // ab 0.32.0: gekaufte Silbertruhen seit der letzten Episch-Garantie (0–9); alte Spielstände = 0

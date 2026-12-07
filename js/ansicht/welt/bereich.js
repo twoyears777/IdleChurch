@@ -85,11 +85,13 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
     if (zeitListe(ma)) {
       uhr = el('span', 'zs-uhr', `<span class="zs-uhr-symbol">${SYMBOLE.uhr}</span><span class="zs-uhr-zeit"></span>`);
       const karten = !!ma.zeitKarten; // Daniel (ab 0.10.0-4): Karte statt Segen
-      const spenden = !!ma.zeitSpenden; // Timotheus (ab 0.18.0): Spenden statt Segen
+      const spenden = !!ma.zeitSpenden || !!ma.zeitBrunnen; // Timotheus (ab 0.18.0): Spenden statt Segen; Isaak (ab 0.57.0): Brunnen
       const symbol = spenden ? SYMBOLE.spenden : karten ? SYMBOLE.karte : SYMBOLE.segen;
       blase = el('button', 'zs-blase' + (karten ? ' zs-karten' : '') + (spenden ? ' zs-spenden' : ''), `<span class="zs-symbol">${symbol}</span><span class="zs-zahl"></span>`);
       blase.hidden = true;
-      blase.addEventListener('click', () => (spenden ? aktionen.zeitSpendenEinsammeln(ma, blase)
+      blase.addEventListener('click', () => (ma.zeitBrunnen ? aktionen.brunnenGraben(ma, blase) // ab 0.57.0, Isaak
+        : ma.zeitDienst ? aktionen.dienstEinsammeln(ma, blase) // ab 0.57.0, Jakob
+        : spenden ? aktionen.zeitSpendenEinsammeln(ma, blase)
         : karten ? aktionen.zeitKartenEinsammeln(ma, blase) : aktionen.zeitSegenEinsammeln(ma, blase)));
       platz.append(uhr, blase);
     }

@@ -35,10 +35,16 @@ export const MARKTPLATZ = {
     { id: 'hirte', x: 0.09, y: 0.66 },      // vor dem Brotstand
     { id: 'paulus', x: 0.29, y: 0.50 },     // ab 0.32.0: rechts neben dem Brotstand, links der Straße (Vorschlag Claude; Reserve-Plätze liegen auf der Straße)
     { id: 'jesus', x: 0.80, y: 0.84 },      // ab 0.53.0: rechts der Straße unter dem Brunnen (bisheriger Reserve-Platz, Vorschlag Claude)
-    // Reserve für neue Charaktere
+    // ab 0.57.0 (Vorschlag Claude, geprüft bei 390/440 px): Kain und Abel unten nebeneinander, Isaak mitten auf der Straße
+    // gegenüber dem Brunnen, Jakob links unten (bisheriger Reserve-Platz). Oben auf der Straße ragt die Blase ins Ministry.
+    { id: 'kain', x: 0.45, y: 0.89 },       // unten auf der Straße, links von Abel (Blase unter Isaaks Füßen)
+    { id: 'abel', x: 0.62, y: 0.97 },       // ganz unten, rechts der Straße (vor dem Tempo-Knopf)
+    { id: 'isaak', x: 0.45, y: 0.55 },      // Mitte der Straße, gegenüber dem Brunnen
+    { id: 'jakob', x: 0.08, y: 0.84 },      // links unten neben dem Apfelbaum
+    // Reserve für neue Charaktere (oben: Blase reicht bis ins erste Ministry – vor der Nutzung prüfen)
     { x: 0.44, y: 0.14 },
-    { x: 0.08, y: 0.84 },
     { x: 0.52, y: 0.24 },
+    { x: 0.20, y: 0.42 },
   ],
   // Stände und Brunnen: x/y = Mitte unten als Anteil der Fläche, breite = Anteil der Flächen-Breite; Ebene nach Tiefe (y).
   teile: [

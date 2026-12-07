@@ -74,7 +74,14 @@ export function charakterEmpfehlung(zustand, plan = zustand?.lauf?.plaetze || []
   const wert = (c) => seltenRang(c) * 1000 + (zustand.dauerhaft.mitarbeiter[c.id]?.level || 1);
   const sortiert = [...besitz].sort((a, b) => (Number(passt(b)) - Number(passt(a))) || wert(b) - wert(a)
     || ALLE_CHARAKTERE.indexOf(a) - ALLE_CHARAKTERE.indexOf(b));
-  return sortiert.slice(0, auswahlAnzahl()).map((c) => c.id);
+  // ab 0.57.0: Charaktere, die einen Partner brauchen (Kain → Abel), nur empfehlen, wenn der Partner auch dabei ist
+  let wahl = sortiert.slice(0, auswahlAnzahl());
+  const ohnePartner = (liste) => liste.filter((c) => c.braucht && !liste.some((x) => x.id === c.braucht));
+  if (ohnePartner(wahl).length) {
+    wahl = wahl.filter((c) => !ohnePartner(wahl).includes(c));
+    for (const c of sortiert) if (wahl.length < auswahlAnzahl() && !wahl.includes(c) && !c.braucht) wahl.push(c);
+  }
+  return wahl.map((c) => c.id);
 }
 
 // Gültige Auswahl: verschiedene Charaktere, die man hat, genau min(Plätze, Anzahl im Besitz). Sonst null.

@@ -12,6 +12,7 @@ import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, 
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
 import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
+import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -39,6 +40,7 @@ export function alleFaktor(zustand) {
     if (e && c.alleMinistries) f *= alleMinistriesFaktor(alleWirkung(zustand, c), e.level);
     if (e && c.alleOhne && alleOhneAktiv(zustand, c)) f *= alleMinistriesFaktor(c.alleOhne, e.level); // ab 0.21.0, Stephanus
     if (e && c.sammlungBonus) f *= sammlungFaktor(zustand, c); // ab 0.32.0, Salomo
+    if (e && c.zeitBrunnen) f *= brunnenFaktor(zustand); // ab 0.57.0, Isaak
   }
   return f;
 }

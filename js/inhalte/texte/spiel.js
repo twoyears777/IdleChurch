@@ -148,6 +148,14 @@ export const TEXTE_SPIEL = {
     zeitSegenEinsammeln: (name, n) => `${n} Segen von ${name} einsammeln`, // für Vorlese-Hilfen
     zeitKartenEinsammeln: (name, n) => (n === 1 ? `1 Karte von ${name} einsammeln` : `${n} Karten von ${name} einsammeln`), // ab 0.10.0-4, Daniel
     zeitSpendenEinsammeln: (name, betrag) => `${betrag} Spenden von ${name} einsammeln`, // ab 0.18.0, Timotheus
+    // ab 0.57.0 (Vorschlag Claude): Isaak (Brunnen) und Jakob (Lea/Rahel)
+    brunnenBereit: (prozent) => `+${prozent}\u00a0%`, // geschütztes Leerzeichen: kein Umbruch in der Blase // Zahl in der Blase über Isaak
+    brunnenEinsammeln: (name) => `Brunnen von ${name} fertigstellen`, // für Vorlese-Hilfen
+    brunnenFertig: (nr, prozent) => `Brunnen ${nr}: +${prozent} % Spenden`, // fliegt über dem ersten Ministry hoch
+    brunnenRehobot: (prozent) => `Rehobot! +${prozent} % Spenden`, // der Brunnen, der doppelt zählt
+    dienstEinsammeln: (name, wer) => `${name} bekommt ${wer}: Belohnung einsammeln`, // für Vorlese-Hilfen
+    dienstLeaTitel: 'Moment … das ist ja Lea!',
+    dienstRahelTitel: 'Endlich: Rahel!',
     karrenEinsammeln: 'Bibel-Karren einsammeln', // ab 0.15.0, für Vorlese-Hilfen
     karrenStau: 'Ey was macht denn dieser Karren hier!', // ab 0.31.0 (Lukas, wörtlich): Sprechblase des ersten Passanten im Stau vor dem Karren
     // ab 0.33.0: Hinweis-Pfeil zu Abholbarem (nur für Vorlese-Hilfen, Vorschlag Claude)
@@ -230,6 +238,8 @@ export const TEXTE_SPIEL = {
     zeitSegen: (segen, minuten) => `${segen} Segen alle ${dauerText(minuten)}`, // ab 0.9.0-6
     zeitKarten: (karten, minuten) => `${karten} ${karten === 1 ? 'Karte' : 'Karten'} alle ${dauerText(minuten)}`, // ab 0.10.0-4, Daniel
     zeitSpenden: (hochrechnung, minuten) => `Spenden für ${dauerText(hochrechnung)} alle ${dauerText(minuten)}`, // ab 0.18.0, Timotheus
+    brunnen: (prozent, max, minuten) => `+${prozent} % je Brunnen, höchstens ${max}, alle ${dauerText(minuten)}`, // ab 0.57.0, Isaak
+    dienst: (minuten, lea, rahel) => `Dienst ${dauerText(minuten)} · Lea ${lea} Segen · Rahel ${rahel} Segen`, // ab 0.57.0, Jakob
     kartenWoherGewoehnlich: 'Karten gibt es durch Prestige, aus Truhen im Shop, aus dem Kollekten-Korb und von Daniel', // ab 0.18.0
   },
 
@@ -258,5 +268,10 @@ export const TEXTE_SPIEL = {
     jesus: 'Wunder', // ab 0.53.0 (Wunsch Lukas)
     paulus: 'Mission',
     josua: 'Die Verteilung des verheißenen Landes an die Stämme',
+    // ab 0.57.0 (Vorschlag Claude): Abel hat dieselbe Fähigkeit wie David → gleicher Titel
+    kain: 'Bruderzwist',
+    abel: 'Segensquelle',
+    isaak: 'Die Brunnen',
+    jakob: 'Sieben Jahre für Rahel',
   },
 };

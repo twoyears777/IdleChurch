@@ -13,6 +13,10 @@ import { bild, ASSETS } from '../../../design/assets.js';
 import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, ministryLookStufe, alleMinistriesFaktor } from '../../logik/formeln.js';
 import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
 import { zeitSegenRest } from '../../logik/zeitsegen.js';
+import { gabeGesperrt } from '../../logik/kain.js'; // ab 0.57.0
+import { familieKomplett } from '../../logik/familie.js'; // ab 0.57.0
+import { brunnenWert, brunnenAnzahl, brunnenProzent, brunnenFaktor, brunnenVoll } from '../../logik/isaak.js'; // ab 0.57.0
+import { jakobBelohnung } from '../../logik/jakob.js'; // ab 0.57.0
 import { evaWerte, evaStatus } from '../../logik/eva.js';
 import { jesusWerte, jesusStatus } from '../../logik/jesus.js'; // ab 0.53.0
 import { mannaWerte, mannaStatus } from '../../logik/mose.js';
@@ -83,7 +87,9 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
-  const symbol = bringt.symbol || (bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen || bringt.manna ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline || bringt.paulus || bringt.salomo || bringt.ruth ? SYMBOLE.ertrag : SYMBOLE.tempo); // ab 0.32.0: bringt.symbol (Josua)
+  if (bringt.brunnen) teile.push(L.brunnen(bringt.brunnen.prozent, bringt.brunnen.max, bringt.brunnen.minuten)); // ab 0.57.0, Isaak
+  if (bringt.dienst) teile.push(L.dienst(bringt.dienst.minuten, bringt.dienst.lea, bringt.dienst.rahel)); // ab 0.57.0, Jakob
+  const symbol = bringt.symbol || (bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen || bringt.manna || bringt.dienst ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline || bringt.paulus || bringt.salomo || bringt.ruth || bringt.brunnen ? SYMBOLE.ertrag : SYMBOLE.tempo); // ab 0.32.0: bringt.symbol (Josua)
   return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
     <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
@@ -159,7 +165,45 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     : stufe === 'sehrSelten' ? TEXTE.level.kartenWoherSehrSelten(ma.name)
     : stufe === 'gewoehnlich' ? TEXTE.level.kartenWoherGewoehnlich : TEXTE.level.kartenWoherSelten(ma.name);
   let zeilen = [], effekte, typ, bringt, extra = '';
-  if (ma.zeitSpenden) {
+  if (ma.zeitBrunnen) {
+    // Brunnen (ab 0.57.0, Isaak): Werte des Levels, gegrabene Brunnen, Bonus jetzt; darunter Erklärung und Stand
+    const w = brunnenWert(level, ma);
+    const n = brunnenAnzahl(zustand);
+    zeilen = ([
+      [T.brunnenAlle, esc(T.brunnenAlleWert(w.minuten))],
+      [T.brunnenMax, esc(T.brunnenMaxWert(w.max))],
+      [T.brunnenJe, esc(T.brunnenJeWert(faktor(brunnenProzent(zustand, level, ma))))],
+      [T.brunnenGegraben, esc(T.brunnenGegrabenWert(Math.min(n, w.max), w.max))],
+      [T.brunnenWirkung, esc(T.faktor(faktor(brunnenFaktor(zustand))))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.brunnenBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel ? { brunnen: brunnenWert(level + 1, ma), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.brunnenErklaerung(ma.name, ma.rehobot))}</p>`;
+    const rest = zeitSegenRest(zustand, ma, Date.now());
+    if (brunnenVoll(zustand, ma)) extra += `<p class="zeit-segen-stand bereit">${esc(T.brunnenAlleFertig)}</p>`;
+    else if (rest !== null) extra += `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${esc(rest === 0 ? T.brunnenIstBereit : T.brunnenNaechster(rest))}</p>`;
+  } else if (ma.zeitDienst) {
+    // Sieben Jahre für Rahel (ab 0.57.0, Jakob): Dauer, Belohnung Lea und Rahel; darunter Erklärung und Stand
+    const dauer = (lv) => ma.zeitDienst[Math.min(lv, ma.zeitDienst.length) - 1].minuten;
+    // Belohnung mit Familien-Bonus (jakobBelohnung prüft ihn über den echten Zustand), Lea bzw. Rahel
+    const echt = (rahelJa, lv) => jakobBelohnung({ ...zustand, dauerhaft: { ...zustand.dauerhaft, jakobRahel: rahelJa } }, lv, ma);
+    const lea = echt(false, level), rahel = echt(true, level);
+    const text = (b) => T.dienstBelohnung(b.segen, b.karten, b.selteneKarten, 0); // epische Chance steht darunter (Zeile zu lang)
+    zeilen = ([
+      [T.dienstDauer, esc(T.dienstDauerWert(dauer(level)))],
+      [T.dienstLea, esc(text(lea))],
+      [T.dienstRahel, esc(text(rahel))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.dienstBringer)}</b>`;
+    bringt = level < REGELN.mitarbeiterMaxLevel
+      ? { dienst: { minuten: dauer(level + 1), lea: echt(false, level + 1).segen, rahel: echt(true, level + 1).segen }, woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.dienstErklaerung(ma.name))}${rahel.epischChance ? ` ${esc(T.dienstEpischHinweis(Math.round(rahel.epischChance * 100)))}` : ''}</p>`;
+    const rest = zeitSegenRest(zustand, ma, Date.now());
+    if (rest !== null) {
+      extra += `<p class="zeit-segen-stand">${esc(T.dienstAlsNaechstes(zustand.dauerhaft.jakobRahel ? T.dienstRahelName : T.dienstLeaName))}</p>`;
+      extra += `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${SYMBOLE.segen} ${esc(rest === 0 ? T.dienstIstBereit : T.dienstNaechster(rest))}</p>`;
+    }
+  } else if (ma.zeitSpenden) {
     // Spenden nach Zeit (ab 0.18.0, Timotheus)
     const w = (lv) => ma.zeitSpenden[Math.min(lv, ma.zeitSpenden.length) - 1];
     const jetzt = w(level);
@@ -181,6 +225,17 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     const rest = zeitSegenRest(zustand, ma, Date.now());
     if (rest !== null) {
       extra = `<p class="zeit-segen-stand ${rest === 0 ? 'bereit' : ''}">${SYMBOLE.segen} ${esc(rest === 0 ? T.zeitSegenIstBereit : T.zeitSegenNaechster(rest))}</p>`;
+    }
+    // ab 0.57.0: Kain braucht Abel, Abel ruht neben Kain
+    const partner = (id) => ALLE_CHARAKTERE.find((c) => c.id === id)?.name || '';
+    const nimmt = ALLE_CHARAKTERE.find((c) => c.nimmtGabe === ma.id);
+    const gesperrt = charakterImLauf(zustand, ma.id) && zustand.dauerhaft.mitarbeiter[ma.id]?.level > 0 && gabeGesperrt(zustand, ma);
+    if (ma.braucht) {
+      extra += `<p class="zeit-segen-stand">${esc(T.kainBedingung(ma.name, partner(ma.braucht)))}</p>`;
+      if (gesperrt) extra += `<p class="zeit-segen-stand">${esc(T.kainOhnePartner(ma.name, partner(ma.braucht)))}</p>`;
+    } else if (nimmt) {
+      extra += `<p class="zeit-segen-stand">${esc(T.abelBedingung(ma.name, nimmt.name))}</p>`;
+      if (gesperrt) extra += `<p class="zeit-segen-stand">${esc(T.abelRuht(ma.name, nimmt.name))}</p>`;
     }
   } else if (ma.zeitKarten) {
     // Karten nach Zeit (ab 0.10.0-4, Daniel)
@@ -351,6 +406,13 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     zeilen = ([[T.alleWirkung, esc(T.faktor(faktor(jetzt)))]]);
     typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { alle: alleMinistriesFaktor(alleWirkung(zustand, ma), level + 1), woher } : null;
+  }
+  // ab 0.57.0: Familien-Bonus (Abraham, Isaak, Jakob)
+  const fam = REGELN.familienBonus;
+  if (fam?.ids.includes(ma.id)) {
+    const namen = fam.ids.map((id) => ALLE_CHARAKTERE.find((c) => c.id === id)?.name).filter(Boolean);
+    const aktiv = familieKomplett(zustand);
+    extra += `<p class="zeit-segen-stand ${aktiv ? 'bereit' : ''}">${esc(T.familieBedingung(namen.join(', ').replace(/, ([^,]*)$/, ' und $1'), Math.round((fam.faktor - 1) * 100)))}${aktiv ? ` ${esc(T.familieAktiv)}` : ''}</p>`;
   }
   if (nurZeilen) return zeilen;
   effekte = tabelle(zeilen);

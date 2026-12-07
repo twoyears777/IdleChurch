@@ -17,7 +17,10 @@ import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
-import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen } from './logik/zeitsegen.js';
+import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen, brunnenGraben } from './logik/zeitsegen.js';
+import { jakobAbholen } from './logik/jakob.js'; // ab 0.57.0
+import { brunnenProzent } from './logik/isaak.js'; // ab 0.57.0
+import { aktivesLevel } from './logik/charakterauswahl.js'; // ab 0.57.0
 import { karrenEinsammeln } from './logik/karren.js';
 import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarrer.js'; // ab 0.29.0
 import { tradePruefen, tradeVerschieben, tradeAnnehmen, tradeAblehnen } from './logik/trades.js'; // ab 0.32.0
@@ -357,6 +360,24 @@ const aktionen = {
     const betrag = zeitSpendenAbholen(zustand, ma, Date.now(), aktive());
     const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
     if (betrag > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(betrag));
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
+  // Isaak (ab 0.57.0): fertigen Brunnen antippen → Bonus fliegt über dem ersten Ministry hoch, neuer Countdown
+  brunnenGraben(ma) {
+    const nr = brunnenGraben(zustand, ma, Date.now());
+    if (!nr) return;
+    const p = faktor(brunnenProzent(zustand, aktivesLevel(zustand, ma.id), ma) * (nr === ma.rehobot ? 2 : 1));
+    const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
+    if (erstes) fliegen(ansichten, erstes.id, nr === ma.rehobot ? TEXTE.welt.brunnenRehobot(p) : TEXTE.welt.brunnenFertig(nr, p));
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
+  // Jakob (ab 0.57.0): Belohnung über dem Kopf antippen → Fenster „Lea“ bzw. „Rahel“ mit Segen und Karten, neuer Dienst
+  dienstEinsammeln(ma) {
+    const r = jakobAbholen(zustand, ma, Date.now());
+    if (!r) return;
+    const W = TEXTE.welt;
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: r.rahel ? W.dienstRahelTitel : W.dienstLeaTitel, truhe: null, karten: r.karten, spenden: 0, segen: r.segen });
+    if (r.karten.length) neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // Bibel-Karren (ab 0.15.0): Karren auf dem Weg antippen → Segen fliegt zum Konto, Karren verschwindet

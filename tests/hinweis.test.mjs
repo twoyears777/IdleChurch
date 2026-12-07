@@ -1,4 +1,5 @@
 // Tests für 0.33.0: Hinweis-Pfeil – welche Charaktere haben etwas zum Abholen, und wo liegt ein Ziel zur Mitte. Ausführen: npm test
+import { gabeGesperrt } from '../js/logik/kain.js'; // ab 0.57.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
@@ -46,7 +47,8 @@ test('Belohnung nach Zeit (David, Daniel, Timotheus, Abraham …): erst wenn die
   // alle Zeit-Charaktere werden erfasst (auch Karten und Spenden)
   for (const c of ZEIT_SEGEN_CHARAKTERE) { geben(z, c.id); z.dauerhaft.zeitSegen[c.id] = 1; }
   const ids = abholbareCharaktere(z, um(9, 20));
-  for (const c of ZEIT_SEGEN_CHARAKTERE) assert.ok(ids.includes(c.id), c.id);
+  // ab 0.57.0: Abel ruht neben Kain (gesperrte Gabe = nichts abzuholen)
+  for (const c of ZEIT_SEGEN_CHARAKTERE) assert.equal(ids.includes(c.id), !gabeGesperrt(z, c), c.id);
   assert.equal(new Set(ids).size, ids.length, 'keine doppelten Ids');
 });
 

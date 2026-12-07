@@ -72,6 +72,11 @@ const MITARBEITER_FARBEN = {
   salomo: { bild: '📖', farbe: '#c9a13b' }, // ultra selten, Weisheit, im Pavillon
   ruth: { bild: '🌾', farbe: '#d9b45a' }, // sehr selten, Ähren sammeln, am Getreidefeld
   josua: { bild: '🗺️', farbe: '#8a6f4e' }, // ultra selten, Ministries beim Prestige wählen, am Rosenbogen
+  // ab 0.57.0 (Emoji + Farbe Vorschlag Claude, bis die Bilder aus Canva da sind): auf dem Marktplatz
+  kain: { bild: '🥕', farbe: '#8a5a3a' }, // selten, Ackerbauer, nimmt Abel die Gabe
+  abel: { bild: '🐑', farbe: '#d8cfa8' }, // sehr selten, Hirte, Segen nach Zeit
+  isaak: { bild: '⛲', farbe: '#5f9fb8' }, // episch, gräbt Brunnen
+  jakob: { bild: '🪜', farbe: '#b88a4a' }, // episch, Himmelsleiter / Lea und Rahel
 };
 // Figur mit vorläufigem Bild (ab 0.20.0, ASSETS.mitarbeiterVorlaeufig): erst das eigene Bild, dann das geliehene, dann der Platzhalter
 function figurBild(pfad, id, ersatz, klasse) {

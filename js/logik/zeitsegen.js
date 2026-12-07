@@ -12,11 +12,15 @@ import { spendenProSekunde, spendenGutschreiben } from './spiel.js';
 import { abklingWirkung } from './pruefungen.js'; // ab 0.35.0
 import { aktivesLevel } from './charakterauswahl.js'; // ab 0.38.0
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
+import { gabeGesperrt } from './kain.js'; // ab 0.57.0: Kain und Abel
+import { familienFaktor } from './familie.js'; // ab 0.57.0: Abraham, Isaak, Jakob
+import { brunnenAnzahl, brunnenVoll } from './isaak.js'; // ab 0.57.0
 
 // Liste der Werte pro Level: zeitSegen (Segen) oder zeitKarten (Karten)
 // Ab 0.18.0 auch zeitSpenden (Timotheus): Spenden für `hochrechnung` Minuten nach dem aktuellen Ertrag.
 export function zeitListe(ma) {
-  const l = ma?.zeitSegen || ma?.zeitKarten || ma?.zeitSpenden;
+  // ab 0.57.0 auch zeitBrunnen (Isaak, js/logik/isaak.js) und zeitDienst (Jakob, js/logik/jakob.js)
+  const l = ma?.zeitSegen || ma?.zeitKarten || ma?.zeitSpenden || ma?.zeitBrunnen || ma?.zeitDienst;
   return Array.isArray(l) && l.length ? l : null;
 }
 
@@ -29,10 +33,13 @@ export function zeitSegenWert(ma, level) {
   const liste = zeitListe(ma);
   const e = liste[Math.min(Math.max((level || 1) - 1, 0), liste.length - 1)];
   if (ma.zeitSpenden) return { hochrechnung: e.hochrechnung, sek: e.minuten * 60 };
+  if (ma.zeitBrunnen) return { max: e.max, prozent: e.prozent, sek: e.minuten * 60 }; // ab 0.57.0, Isaak
+  if (ma.zeitDienst) return { sek: e.minuten * 60 }; // ab 0.57.0, Jakob
   return ma.zeitSegen ? { segen: e.segen, sek: e.minuten * 60 } : { karten: e.karten, sek: e.minuten * 60 };
 }
 
 function level(zustand, ma) {
+  if (gabeGesperrt(zustand, ma)) return 0; // ab 0.57.0: Kain ohne Abel, Abel neben Kain
   return aktivesLevel(zustand, ma.id); // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 
@@ -50,13 +57,16 @@ export function zeitSegenPruefen(zustand, jetzt) {
   return geaendert;
 }
 
-// Sekunden bis zum Segen (0 = bereit), null = Charakter noch nicht freigeschaltet.
+// Sekunden bis zum Segen (0 = bereit), null = Charakter noch nicht freigeschaltet (ab 0.57.0 auch: Gabe gesperrt
+// (Kain/Abel) oder alle Brunnen des Durchlaufs gegraben (Isaak)).
 // Steht die Uhr des Geräts zurück, wartet man höchstens einen ganzen Countdown.
 export function zeitSegenRest(zustand, ma, jetzt) {
   const lv = level(zustand, ma);
   if (!lv) return null;
   // ab 0.35.0: Prüfung „Abklingzeiten verdoppelt“, Gabe des Jugendkreises
-  const sek = zeitSegenWert(ma, lv).sek * abklingWirkung(zustand);
+  if (ma.zeitBrunnen && brunnenVoll(zustand, ma)) return null;
+  // ab 0.57.0: Familien-Bonus verkürzt Abrahams Wartezeit (zeitKarten; Daniel ist nicht in der Familie → Faktor 1)
+  const sek = zeitSegenWert(ma, lv).sek * abklingWirkung(zustand) / (ma.zeitKarten ? familienFaktor(zustand, ma.id) : 1);
   const start = zustand.dauerhaft.zeitSegen?.[ma.id] || jetzt;
   const rest = sek - (jetzt - start) / 1000;
   return Math.min(Math.max(rest, 0), sek);
@@ -103,4 +113,12 @@ export function zeitSpendenAbholen(zustand, ma, jetzt, ministries) {
   if (betrag > 0) betrag = spendenGutschreiben(zustand, betrag);
   zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
   return betrag;
+}
+
+// Brunnen graben (ab 0.57.0, Isaak). Rückgabe: Anzahl Brunnen im Durchlauf danach (0, wenn noch nicht bereit).
+export function brunnenGraben(zustand, ma, jetzt) {
+  if (!ma.zeitBrunnen || !zeitSegenBereit(zustand, ma, jetzt)) return 0;
+  zustand.lauf.brunnen = brunnenAnzahl(zustand) + 1;
+  zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
+  return zustand.lauf.brunnen;
 }
