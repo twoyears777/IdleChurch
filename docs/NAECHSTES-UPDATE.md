@@ -1,6 +1,6 @@
 # Idle Church – Nächstes Update: 0.59.0
 
-Live: 0.58.0 (07.12.2026, 15:25, `main`, `0.58.0-1`; Login-Serie „Ein echter Churchie“). Release-Plan 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Release-Plan 0.59.0: (wird angelegt).
+Live: 0.58.0 (07.12.2026, 15:25, `main`, `0.58.0-1`; Login-Serie „Ein echter Churchie“). Release-Plan 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Release-Plan 0.59.0: `1V8rniusdDRtZe2oTilaoUes-nmsa6AbxzPYHCwEkOcg` (angelegt 07.12.2026).
 Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`, 0.56.0 `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`, 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`, 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
