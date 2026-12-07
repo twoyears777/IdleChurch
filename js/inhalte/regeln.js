@@ -28,6 +28,13 @@ export const REGELN = {
   // mehr Ertrag (gerade Level) und mehr Geschwindigkeit (ungerade Level).
   mitarbeiterStartLevel: 1,
   mitarbeiterMaxLevel: 10,
+  // ab 0.57.0 (Wunsch Lukas: Karten leveln kostet Segen, steigend pro Level; Werte Vorschlag Claude):
+  // Charakter-Karte: Level × proLevel × Seltenheits-Faktor, Ministry-Karte: Level × ministryProLevel (je aufgerundet)
+  kartenLevelSegen: {
+    proLevel: 1,
+    ministryProLevel: 0.5,
+    seltenheit: { gewoehnlich: 1, selten: 1.5, sehrSelten: 1.5, ultraSelten: 2, episch: 2, legendaer: 3 },
+  },
   mitarbeiterStartErtrag: 1.3,    // ab 0.18.0 (Wunsch Lukas): Spenden ×1,3 schon auf Level 1
   mitarbeiterErtragFaktor: 2,     // Spenden pro Durchlauf ×2 (ab 0.18.0, Wunsch Lukas; vorher ×1,5)
   mitarbeiterGeschwindigkeitFaktor: 1.8, // ab 0.20.0 ×1,8 (Wunsch Lukas; vorher ×2, davor Dauer ×0,9)

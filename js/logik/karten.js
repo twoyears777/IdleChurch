@@ -35,7 +35,16 @@ function seltenheitVon(art, id) {
   return x?.seltenheit || 'gewoehnlich';
 }
 
+// Segen fürs nächste Level (ab 0.57.0, Wunsch Lukas): steigt mit dem Level, Charaktere je nach Seltenheit teurer
+export function levelSegenKosten(art, level, seltenheit = 'gewoehnlich') {
+  const k = REGELN.kartenLevelSegen;
+  if (!k) return 0;
+  if (art === 'ministry') return Math.ceil(level * k.ministryProLevel);
+  return Math.ceil(level * k.proLevel * (k.seltenheit[seltenheit] ?? 1));
+}
+
 // Alles, was die Ansicht für den Kartenbalken braucht
+// voll = genug Karten; bereit = genug Karten und genug Segen (ab 0.57.0)
 export function kartenStand(zustand, art, id) {
   const e = eintrag(zustand, art, id);
   if (!e) return null;
@@ -43,9 +52,12 @@ export function kartenStand(zustand, art, id) {
   const anzahl = e.anzahl || 0;
   const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level, seltenheitVon(art, id));
   const hoechstes = noetig === null;
+  const voll = !hoechstes && anzahl >= noetig;
+  const segen = hoechstes ? 0 : levelSegenKosten(art, level, seltenheitVon(art, id));
+  const bezahlbar = (zustand.dauerhaft.segen || 0) >= segen;
   return {
-    level, anzahl, noetig, hoechstes,
-    voll: !hoechstes && anzahl >= noetig,
+    level, anzahl, noetig, hoechstes, voll, segen, bezahlbar,
+    bereit: voll && bezahlbar,
     anteil: hoechstes ? 1 : Math.min(1, anzahl / noetig),
   };
 }
@@ -58,11 +70,12 @@ export function ministryFortschritt(zustand, id) {
   return naechsterFortschritt(s.level, s.hoechstes ? 0 : s.anteil, Infinity);
 }
 
-// Nächstes Level: verbraucht die nötigen Karten, der Rest bleibt
+// Nächstes Level: verbraucht die nötigen Karten (der Rest bleibt) und ab 0.57.0 den Segen
 export function mitKartenAufsteigen(zustand, art, id) {
   const s = kartenStand(zustand, art, id);
-  if (!s || !s.voll) return false;
+  if (!s || !s.bereit) return false;
   const e = eintrag(zustand, art, id);
+  zustand.dauerhaft.segen -= s.segen;
   e.anzahl = s.anzahl - s.noetig;
   e.level = s.level + 1;
   return true;

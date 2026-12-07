@@ -38,11 +38,11 @@ export function albumKachel(zustand, e) {
   const s = kartenStand(zustand, e.art, e.id);
   const daten = e.art === 'ministry' ? `data-karte-ministry="${esc(e.id)}"` : `data-karte-charakter="${esc(e.id)}"`;
   const zahl = !s ? '' : s.hoechstes ? T.max : T.karten(s.anzahl, s.noetig);
-  const zustandKlasse = s?.voll ? ' bereit' : s?.hoechstes ? ' max' : '';
+  const zustandKlasse = s?.bereit ? ' bereit' : s?.hoechstes ? ' max' : '';
   return `<button class="album-kachel selten-${esc(stufe)}${zustandKlasse}" style="--farbe:${kachelFarbe(e)}" ${daten}
       aria-label="${esc(`${e.name}, ${T.level(e.level)}, ${TEXTE.seltenheit[stufe] || ''}`)}">
     <span class="ak-bild">${bildHtml}</span>
-    <span class="ak-level" aria-hidden="true">${e.level}</span>${s?.voll ? abzeichen() : ''}
+    <span class="ak-level" aria-hidden="true">${e.level}</span>${s?.bereit ? abzeichen() : ''}
     <span class="ak-name">${esc(e.name)}</span>
     <span class="ak-fuss"><span class="ak-balken"><i style="width:${prozent(s ? s.anteil : 0)}%"></i></span><span class="ak-zahl">${esc(zahl)}</span></span>
   </button>`;

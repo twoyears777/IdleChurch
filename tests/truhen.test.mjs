@@ -513,6 +513,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(kartenFuerLevel(1, 'episch'), 1);
     assert.equal(kartenFuerLevel(1, 'ultraSelten'), 5);
     const z = neu();
+    z.dauerhaft.segen = 100;
     kartenGeben(z, [{ art: 'charakter', id: 'mose' }]); // erste Karte schaltet frei
     assert.equal(z.dauerhaft.mitarbeiter.mose.level, 1);
     assert.equal(kartenStand(z, 'charakter', 'mose').noetig, 1);

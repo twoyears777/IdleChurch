@@ -353,14 +353,14 @@ export function mitarbeiterAufsteigen(zustand, mitarbeiterId) {
   return mitKartenAufsteigen(zustand, 'charakter', mitarbeiterId);
 }
 
-// Genug Karten fürs nächste Level?
+// Genug Karten und (ab 0.57.0) genug Segen fürs nächste Level?
 export function karteVerbesserbar(zustand, ministry) {
   if (!ministryKarteFrei(zustand, ministry.id)) return false;
-  return kartenStand(zustand, 'ministry', ministry.id)?.voll === true;
+  return kartenStand(zustand, 'ministry', ministry.id)?.bereit === true;
 }
 
 export function mitarbeiterVerbesserbar(zustand, mitarbeiterId) {
-  return kartenStand(zustand, 'charakter', mitarbeiterId)?.voll === true;
+  return kartenStand(zustand, 'charakter', mitarbeiterId)?.bereit === true;
 }
 
 // true, wenn mindestens eine freigeschaltete Karte verbessert werden kann

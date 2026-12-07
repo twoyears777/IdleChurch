@@ -213,6 +213,7 @@ export const TEXTE_SPIEL = {
     kartenGesammelt: (n) => `${n} Karten gesammelt`,
     aufsteigen: 'Level up!',
     kartenWoher: 'Karten gibt es durch Prestige, aus Truhen im Shop und manchmal bei einem Bonus',
+    segenFehlt: (n) => `Genug Karten – für das nächste Level fehlt noch Segen (${n} nötig)`, // ab 0.57.0
     // Seltene Karten (ab 0.8.0-3, z. B. Maria)
     alle: (x) => `Spenden aller Ministries ×${x}`,
     kartenWoherSelten: (name) => `Karten von ${name} gibt es nur mit Glück aus Eisen-, Bronze- und Silbertruhe, dem Kollekten-Korb oder von Abraham`, // ab 0.20.0 mit Bronzetruhe

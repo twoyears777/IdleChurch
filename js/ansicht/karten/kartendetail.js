@@ -90,10 +90,10 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.brunnen) teile.push(L.brunnen(bringt.brunnen.prozent, bringt.brunnen.max, bringt.brunnen.minuten)); // ab 0.57.0, Isaak
   if (bringt.dienst) teile.push(L.dienst(bringt.dienst.minuten, bringt.dienst.lea, bringt.dienst.rahel)); // ab 0.57.0, Jakob
   const symbol = bringt.symbol || (bringt.zeitSpenden ? SYMBOLE.spenden : bringt.zeitSegen || bringt.manna || bringt.dienst ? SYMBOLE.segen : bringt.zeitKarten ? SYMBOLE.karte : (bringt.ertrag && bringt.ertrag !== 1) || bringt.alle || bringt.ein || bringt.ohne || bringt.verstaerkt || bringt.offline || bringt.paulus || bringt.salomo || bringt.ruth || bringt.brunnen ? SYMBOLE.ertrag : SYMBOLE.tempo); // ab 0.32.0: bringt.symbol (Josua)
-  return `<div class="zeile ${stand.voll ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
+  return `<div class="zeile ${stand.bereit ? 'level-bereit' : ''}">${symbol ? `<span class="z-symbol">${symbol}</span>` : ''}
     <div class="z-text"><b>${esc(L.bringt(naechstesLevel))}</b><span>${esc(teile.join(' · '))}</span></div>
-    <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.voll ? '' : 'disabled'}>${esc(L.aufsteigen)}</button></div>
-    <p class="karten-woher">${esc(bringt.woher || L.kartenWoher)}</p>`;
+    <button class="segen-knopf aufsteigen-knopf" data-aufsteigen ${stand.bereit ? '' : 'disabled'}>${esc(L.aufsteigen)}${stand.segen ? `<span class="ak-preis">${esc(zahl(stand.segen))}${SYMBOLE.segen}</span>` : ''}</button></div>
+    <p class="karten-woher">${esc(stand.voll && !stand.bezahlbar ? L.segenFehlt(stand.segen) : bringt.woher || L.kartenWoher)}</p>`;
 }
 
 export function ministryHtml(m, zustand) {

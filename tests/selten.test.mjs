@@ -77,6 +77,8 @@ test('Eisentruhe: erste seltene Karte schaltet Maria frei (neu), weitere zählen
   assert.deepEqual(z.dauerhaft.mitarbeiter.maria, { level: 1, anzahl: 9 });
   const s = kartenStand(z, 'charakter', 'maria');
   assert.equal(s.voll, true, '9 von 5 Karten: Level up möglich');
+  assert.ok(!etwasVerbesserbar(z, MINISTRIES, ALLE_CHARAKTERE), 'ab 0.57.0: ohne Segen noch nicht');
+  z.dauerhaft.segen = 2;
   assert.ok(etwasVerbesserbar(z, MINISTRIES, ALLE_CHARAKTERE));
 });
 

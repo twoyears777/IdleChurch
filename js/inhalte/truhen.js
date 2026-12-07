@@ -14,7 +14,7 @@
 //  segenMin/Max   = zufällig so viel Segen (1–3, Entscheidung Lukas)
 //  selteneChance  = Chance je Karte auf eine seltene Karte (ab 0.9.0-7: 1 %, kleiner als die Eisentruhe; Entscheidung Lukas, 29.11.2026, Wert Vorschlag Claude)
 // Körbe sammeln sich nicht an: Es wartet höchstens einer (Entscheidung Lukas).
-export const KOLLEKTEN_KORB = { id: 'korb', abstandMinuten: 60, karten: 5, segenMin: 1, segenMax: 3, selteneChance: 0.01 };
+export const KOLLEKTEN_KORB = { id: 'korb', abstandMinuten: 60, karten: 5, segenMin: 3, segenMax: 6, selteneChance: 0.01 };
 
 // Aufwertung (ab 0.41.0, Wunsch Lukas „jede Truhe kann sich mit einer kleinen Wahrscheinlichkeit zur nächst besseren verbessern“):
 //  aufwertZu     = id der nächstbesseren Truhe; man zahlt den eigenen Preis und bekommt deren Inhalt
