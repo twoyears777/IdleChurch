@@ -84,7 +84,7 @@ Doppeltes leeres Doc „Release-Plan 0.11.0“ (`1hUvEfTmMYA4tKAHnY79Co-zB8U-zSX
 4. `version.json` hochzählen.
 5. Release-Plan-Doc pflegen (Aufbau unten).
 6. Bei „live“/„veröffentlichen“/„release“: Release-Plan-Doc und Karten-Sheet frisch lesen; Neues seit dem Plan → nachfragen. Prüfen, ob alles aus dem Plan gebaut ist; fehlt etwas, fragen (bauen / ohne live / warten). `git fetch origin main`, Fast-Forward prüfen (ggf. `main` in den Zweig mergen, nie rebase/force), `git push origin vX.Y.Z:main`. Live-Uhrzeit = GitHub-Pages-Deployment (`gh api repos/twoyears777/IdleChurch/deployments`, UTC → deutsche Zeit).
-6a. Neuigkeiten in den Einstellungen (`js/inhalte/texte/neuigkeiten.js` → `neuigkeiten.versionen`): bei jedem Release oben einen Eintrag mit `zeit: 'TT.MM.JJ, HH:MM'` (Live-Zeit; Wunsch Lukas ab 0.44.0). Das große Fenster `neuigkeitenMeldung` nur nach Freigabe (Regel 13).
+6a. Neuigkeiten in den Einstellungen (`js/inhalte/texte/neuigkeiten.js` → `neuigkeiten.versionen`): bei jedem Release oben einen Eintrag mit `zeit: 'TT.MM.JJ, HH:MM'` (Live-Zeit; Wunsch Lukas ab 0.44.0). Das große Fenster `neuigkeitenMeldung` nur nach Freigabe (Regel 13). **Hotfixes (X.Y.Z mit Z > 0, reine Fehlerbehebungen) bekommen keinen Eintrag** (Wunsch Lukas 08.12.2026: Spieler sollen nicht sehen, dass noch gefixt wird).
 7. Release-Plan: Status „LIVE seit TT.MM.JJJJ, HH:MM“, Abschnitt „X.Y.Z Veröffentlicht“ ausfüllen.
 8. Studio-Log eintragen (Format unten), dabei die Arbeitszeit mitpflegen (Tages-Zählzeile + Wochentabelle).
 9. Karten-Sheet aktualisieren (Abschnitt „Karten-Sheet“).

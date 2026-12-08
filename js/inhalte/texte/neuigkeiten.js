@@ -128,7 +128,6 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.59.1', zeit: '08.12.26, 07:27', punkte: ['Musik und Sounds funktionieren jetzt auch auf dem iPhone'] }, // Vorschlag Claude
       { version: '0.59.0', zeit: '08.12.26, 07:14', punkte: ['Neu: Musik und Sounds (in den Einstellungen einschalten)', 'Epische und legendäre Karten: Antippen zeigt nur noch das reine Bild'] }, // Vorschlag Claude
       { version: '0.58.2', zeit: '07.12.26, 21:34', punkte: ['Epische und legendäre Karten: Karte antippen zeigt das ganze Bild', 'Truhen & Co. sind jetzt fair: eine Sicherung zurückholen ändert das Ergebnis nicht mehr'] }, // Vorschlag Claude
       { version: '0.58.1', zeit: '07.12.26, 21:08', punkte: ['Shop: Karten-Abzeichen rutschen beim Scrollen nicht mehr über die Überschrift'] }, // Vorschlag Claude
