@@ -169,6 +169,16 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   color: var(--menue-text); background: var(--menue-zu); border: 2px solid var(--menue-kontur); border-radius: 8px; transform: rotate(12deg);
 }
 
+/* Diamanttruhe (ab 0.61.0, Fake-Angebot): Band „Angebot“ schräg oben links, Euro-Preis ohne Symbol */
+.shop-panel.shop-diamant { position: relative; }
+.shop-angebot {
+  position: absolute; top: -12px; left: -8px; z-index: 2; padding: 1px 8px; font-size: 14px; color: var(--menue-text);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+  background: var(--menue-zu); border: 3px solid var(--menue-kontur); border-radius: 10px; transform: rotate(-8deg);
+}
+.shop-preis.euro { padding: 1px 12px; }
+.shop-diamant .shop-chip .shop-mini { width: 34px; height: 40px; }
+
 /* Karten-Shop (ab 0.25.0): 3 kleine Karten nebeneinander, darunter der Countdown (Vorbild „CARDS“, im Shop-Stil) */
 .shop-panel.kartenshop { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 8px 12px; }
 .ks-felder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

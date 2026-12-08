@@ -21,5 +21,7 @@ export const sicherungZurueckholen = (token, id) => rufen('idlechurch_sicherung_
 export const abmelden = (token) => rufen('idlechurch_abmelden', { p_token: token });
 // Feedback-Button (ab 0.23.0, Wunsch Lukas): nur eingeloggt, art 'bug' | 'wunsch', Text bis REGELN.feedbackMaxZeichen
 // ab 0.38.0: bei Bugs zusätzlich Geräte-Infos (p_geraet, js/system/geraet.js); ohne geraet die alte Funktion mit 4 Werten
+// ab 0.61.0 (Wunsch Lukas): Tipp auf „Kaufen“ der Diamanttruhe (Fake-Angebot) melden – mit Konto, falls angemeldet
+export const diamantVersuchMelden = (token, version) => rufen('idlechurch_diamant_versuch', { p_token: token || '', p_version: version });
 export const feedbackSenden = (token, art, text, version, geraet = '') => rufen('idlechurch_feedback_senden',
   geraet ? { p_token: token, p_art: art, p_text: text, p_version: version, p_geraet: geraet } : { p_token: token, p_art: art, p_text: text, p_version: version });

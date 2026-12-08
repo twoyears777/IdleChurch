@@ -133,6 +133,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (art === 'prestige' && prestigeKlick(e)) return; // ab 0.40.0: „Aktueller Bonus“ auf-/zuklappen
     const pr = e.target.closest('[data-prestige]');
     if (pr && !pr.disabled) return aktionen.prestige();
+    if (e.target.closest('[data-diamant]')) return aktionen.diamantVersuch(); // ab 0.61.0: Fake-Angebot, nur Meldung
     const tr = e.target.closest('[data-truhe]');
     if (tr && !tr.disabled) return truheFrageOeffnen(tr.dataset.truhe, aktionen); // ab 0.32.0: erst bestätigen (Wunsch Lukas)
     const rr = e.target.closest('[data-kartenshop-reroll]'); // Karten-Shop (ab 0.33.0): alle 3 Felder für Segen neu würfeln

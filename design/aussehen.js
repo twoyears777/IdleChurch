@@ -230,7 +230,7 @@ const TRUHE_HOLZ = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8
 const KORB = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#3a2a1e" stroke-width="7" stroke-linecap="round"/><path d="M14 26 C14 8 66 8 66 26" fill="none" stroke="#c9955f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="27" rx="30" ry="6" fill="#f2c14e" ${STRICH}/><circle cx="30" cy="25" r="4.5" fill="#f7d774" ${STRICH}/><circle cx="44" cy="24" r="4.5" fill="#f7d774" ${STRICH}/><path d="M8 28 H72 L64 58 C63 60 61 61 59 61 H21 C19 61 17 60 16 58 Z" fill="#c9955f" ${STRICH}/><path d="M12 38 H68 M15 48 H65 M28 29 L30 60 M40 29 V61 M52 29 L50 60" stroke="#8a5a32" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 28 H72" ${STRICH} fill="none"/></svg>`;
 // Eisentruhe (ab 0.8.0-3): dunkles Holz mit Eisenbeschlägen und blauem Schimmer im Schloss
 const TRUHE_EISEN = `<svg class="truhe-svg" viewBox="0 0 80 64"><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28 Z" fill="#7d6a5c" ${STRICH}/><path d="M8 28 H72 V56 C72 58 70 60 68 60 H12 C10 60 8 58 8 56 Z" fill="#5f4d40" ${STRICH}/><path d="M8 28 C8 12 20 6 40 6 C60 6 72 12 72 28" fill="none" stroke="#9aa3ad" stroke-width="5"/><path d="M19 8 V60 M61 8 V60" stroke="#9aa3ad" stroke-width="7" fill="none"/><path d="M8 28 H72" stroke="#9aa3ad" stroke-width="5" fill="none"/><path d="M8 28 H72" ${STRICH} fill="none"/><rect x="32" y="21" width="16" height="18" rx="3" fill="#c8ced6" ${STRICH}/><path d="M40 26 L44 30 L40 34 L36 30 Z" fill="#6f8fe0" stroke="#3a2a1e" stroke-width="1.5"/><path d="M12 44 q6 -2 10 0 M52 50 q6 -2 12 0" fill="none" stroke="#4a3a2e" stroke-width="2" stroke-linecap="round"/></svg>`;
-const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN, bronze: TRUHE_EISEN, silber: TRUHE_EISEN, gold: TRUHE_EISEN };
+const TRUHE_ERSATZ = { holz: TRUHE_HOLZ, korb: KORB, eisen: TRUHE_EISEN, bronze: TRUHE_EISEN, silber: TRUHE_EISEN, gold: TRUHE_EISEN, diamant: TRUHE_EISEN };
 
 // Shop-Panels (ab 0.11.0-5): Farbe pro Truhe zeigt, wie wertvoll sie ist (Vorschlag Claude, Skizze von Lukas abgenommen).
 //  panel = Grundfarbe, info = dunklere Fläche rechts, bild = heller Grund der Bildkarte
@@ -242,6 +242,7 @@ export const SHOP_AUSSEHEN = {
   bronze: { panel: '#d9a073', info: '#8a5230', bild: '#f6e3d2', vorschau: true }, // ab 0.20.0, bronzefarben (Vorschlag Claude)
   silber: { panel: '#b79ae0', info: '#5d3f8f', bild: '#ece2f8', vorschau: true }, // ab 0.15.0, violett (Vorschlag Claude)
   gold: { panel: '#f0c84a', info: '#8a5a10', bild: '#fbefc4', vorschau: true }, // ab 0.53.0, Goldtruhe (Vorschlag Claude)
+  diamant: { panel: '#6fd3ea', info: '#1f6f8a', bild: '#e2f7fc', vorschau: false }, // ab 0.61.0, Fake-Angebot Diamanttruhe (Vorschlag Claude)
   karten: { panel: '#6cbfb4', info: '#2f6f68', bild: '#d9f0ec', vorschau: false }, // Karten-Shop (ab 0.25.0), türkis (Vorschlag Claude)
 };
 // „Chance auf:“ im Shop (ab 0.15.1): höchstens so viele Mini-Porträts in einer Reihe (390 px); sind es mehr,

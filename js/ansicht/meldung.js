@@ -100,6 +100,24 @@ export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
   ebene.append(hg, box);
 }
 
+// ab 0.61.0 (Wunsch Lukas): Meldung beim Tippen auf „Kaufen“ der Diamanttruhe (Fake-Angebot, es wird nichts gekauft)
+export function diamantMelden(ebene) {
+  ebene.querySelectorAll('.diamant-meldung').forEach((e) => e.remove());
+  const T = TEXTE.shop.diamant;
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund diamant-meldung';
+  const box = document.createElement('div');
+  box.className = 'meldung diamant-meldung';
+  box.innerHTML = `
+    <h2>${esc(T.meldungTitel)}</h2>
+    <p>${esc(T.meldung)}</p>
+    <button>${esc(T.ok)}</button>`;
+  const zu = () => { hg.remove(); box.remove(); };
+  box.querySelector('button').addEventListener('click', zu);
+  hg.addEventListener('click', zu);
+  ebene.append(hg, box);
+}
+
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → dieser Tab ist pausiert. Knopf lädt neu (dann gewinnt dieser Tab).
 export function tabMelden(ebene, beiWeiter) {
   // ab 0.54.0: ein schon offener Hinweis (Fehler, Speicher voll) darf diesen nicht verhindern – dieser Tab speichert ab jetzt nicht mehr

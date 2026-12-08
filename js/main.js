@@ -36,7 +36,7 @@ import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { loginSerieAbholen } from './logik/loginserie.js'; // ab 0.58.0
-import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen, diamantMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
@@ -53,7 +53,7 @@ import { profilLaden } from './logik/profil.js';
 import { zeitenStarten, zeitAktiv, zeitenAbschliessen } from './logik/zeiten.js';
 import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
 import { profilAufbereiten } from './logik/spielerprofil.js';
-import { feedbackSenden } from './system/konto.js';
+import { feedbackSenden, diamantVersuchMelden } from './system/konto.js';
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
@@ -462,6 +462,12 @@ const aktionen = {
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     anzeigen(); sichern();
+  },
+  // Diamanttruhe (ab 0.61.0, Wunsch Lukas): Fake-Angebot – nichts wird gekauft, nur Meldung; der Versuch geht (mit Konto, falls
+  // angemeldet) an Supabase (idlechurch_diamant_versuche), damit Lukas sieht, wer es probiert hat. Fehler beim Senden: egal.
+  diamantVersuch() {
+    diamantMelden(ebene);
+    diamantVersuchMelden(wolke.token(), aktuelleVersion() || '').catch(() => {});
   },
   // Feedback-Button (ab 0.23.0, Wunsch Lukas): nur eingeloggt; Bug/Wunsch + kurzer Text → Supabase (idlechurch_feedback)
   feedbackSichtbar: () => wolke.angemeldet(),

@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.61.0
-- ⏳ **Fake-Angebot „Diamanttruhe“** (Wunsch Lukas 08.12.2026, wartet auf Go): Truhe im Shop, „50 % Chance auf Jesus + viel Segen“, Preis 4,99 €. Es gibt **keine** Kaufmöglichkeit. Beim Tippen auf „Kaufen“ erscheint nur die Meldung (Lukas wörtlich): „Oje. Sogar echtes Geld ist es dir wert besser zu sein als die anderen. Lass es doch lieber ein fairen Wettkampf sein!“ Kauf-Versuche mit Benutzername an Supabase melden; Lukas bei „Feedback checken“ sagen, wer es versucht hat (Namen nur im Chat).
+- ✅ **Fake-Angebot „Diamanttruhe“** (Wunsch Lukas 08.12.2026, Go 08.12.2026, gebaut `0.61.0-1`): Truhe ganz oben im Shop mit Band „Angebot“, „50 % Chance auf Jesus“, „Viel Segen“, Preis 4,99 €. Keine Kaufmöglichkeit: „Kaufen“ zeigt nur die Meldung (Lukas wörtlich): „Oje. Sogar echtes Geld ist es dir wert besser zu sein als die anderen. Lass es doch lieber ein fairen Wettkampf sein!“ Bild: Silbertruhe eingefärbt (`assets/truhen/diamant.webp`, von Lukas abgenommen). Jeder Tipp geht an Supabase `idlechurch_diamant_versuche` (Konto oder „ohne Konto“; Migration `werkzeuge/sql/supabase-0.61.0-diamant-versuche.sql`, am 08.12.2026 eingespielt). Auswertung im Skill „Feedback checken“ (Abschnitt 2b).
 
 ## 0.60.1 (Unterupdate, Wunsch Lukas 08.12.2026, live 12:47)
 - ✅ Hinweis „Spielstand geladen“ (automatischer Abgleich mit dem Konto) entfernt – passiert jetzt unsichtbar. Der Hinweis nach dem Zurückholen einer Sicherung bleibt (Annahme Claude). `0.60.1-1`.
