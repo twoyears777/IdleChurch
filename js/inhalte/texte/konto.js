@@ -69,8 +69,6 @@ export const TEXTE_KONTO = {
     imKonto: 'Im Konto gespeichert',
     uebersicht: (prestige, karten, segen) => `Prestige ${prestige} · ${karten} Karten · ${segen} Segen`,
     behalten: 'Diesen behalten',
-    geladenTitel: 'Spielstand geladen',
-    geladenText: 'Dein neuerer Spielstand aus dem Konto ist jetzt auf diesem Gerät.',
     // ab 0.56.0 (Wunsch Lukas, Texte Vorschlag Claude): Server-Sicherungen selbst zurückholen
     sicherungen: 'Sicherungen',
     sicherungenTitel: 'Sicherungen im Konto',

@@ -619,10 +619,10 @@ setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // 
 setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
 neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
-{ // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis
+{ // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis; ab 0.61.0 (Wunsch Lukas) Abgleich mit dem Konto ohne Hinweis
   const m = wolkeMeldungHolen();
   const T = TEXTE.konto;
-  if (m) setTimeout(() => hinweisZeigen(ebene, SYMBOLE.konto, m === 'zurueck' ? T.zurueckgeholtTitel : T.geladenTitel, m === 'zurueck' ? T.zurueckgeholtText : T.geladenText, null, 'toast-update'), ANIMATION.kontoHinweisNachStartMs);
+  if (m === 'zurueck') setTimeout(() => hinweisZeigen(ebene, SYMBOLE.konto, T.zurueckgeholtTitel, T.zurueckgeholtText, null, 'toast-update'), ANIMATION.kontoHinweisNachStartMs);
 }
 
 // ---------- Anzeige ----------

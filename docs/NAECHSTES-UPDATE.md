@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.61.0
-- (noch keine)
+- ✅ Hinweis „Spielstand geladen“ (automatischer Abgleich mit dem Konto) entfernt – passiert jetzt unsichtbar (Wunsch Lukas, 08.12.2026). Der Hinweis nach dem Zurückholen einer Sicherung bleibt (Annahme Claude). Gebaut, `0.61.0-1`.
 
 ## Wünsche für 0.60.0 (live 08.12.2026, 10:59; Zweig `v0.60.0`, gebaut 08.12.2026 vormittags, Auftrag Lukas „bis 11 Uhr optimieren“)
 - **Ladebildschirm mit Tipps (Wunsch Lukas 08.12.2026: „Start ruckelig, Assets erscheinen nacheinander, Neuigkeiten laden komisch rein“):** Bild aus Canva (flacher Cartoon, Kirche + Weg, Design `DAHdHwYBDAw`), Titel, Balken, 10 Tipps (Vorschlag Claude, Lukas prüft Wortlaut in `js/inhalte/texte/laden.js`). Bleibt, bis Welt + sichtbare Bilder stehen (lokal ~0,8 s + Ausblenden).
