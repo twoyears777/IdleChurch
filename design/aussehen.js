@@ -380,6 +380,7 @@ export const ANIMATION = {
   haltenStartAbstandMs: 180,  // erster Abstand zwischen zwei Käufen …
   haltenBeschleunigung: 0.85, // … wird jedes Mal so viel kürzer …
   haltenMinAbstandMs: 50,     // … bis höchstens 20 Käufe pro Sekunde
+  haltenKlickSchluckenMs: 600, // Klick so lange nach dem Loslassen gilt als Teil des Haltens (kein Kauf extra)
   ladenBilderWartenMs: 2500, // ab 0.60.0: Ladebildschirm wartet höchstens so lange auf die sichtbaren Bilder (js/start.js)
   eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt

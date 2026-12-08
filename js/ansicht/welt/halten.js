@@ -8,6 +8,7 @@ import { ANIMATION } from '../../../design/aussehen.js';
 export function haltenWiederholen(knopf, aktion) {
   let timer = null;
   let wiederholt = false;
+  let schluckenBis = 0; // Klick nur kurz nach dem Loslassen schlucken (Review: sonst ginge später ein Tastatur-/VoiceOver-Klick verloren)
   let abstand = ANIMATION.haltenStartAbstandMs;
   const stopp = () => { clearTimeout(timer); timer = null; };
   const schritt = () => {
@@ -24,10 +25,11 @@ export function haltenWiederholen(knopf, aktion) {
     abstand = ANIMATION.haltenStartAbstandMs;
     timer = setTimeout(schritt, ANIMATION.haltenVerzoegerungMs);
   });
-  for (const art of ['pointerup', 'pointercancel', 'pointerleave', 'contextmenu']) knopf.addEventListener(art, stopp);
+  for (const art of ['pointercancel', 'pointerleave', 'contextmenu']) knopf.addEventListener(art, stopp);
+  knopf.addEventListener('pointerup', () => { stopp(); schluckenBis = wiederholt ? Date.now() + ANIMATION.haltenKlickSchluckenMs : 0; });
   knopf.addEventListener('click', (e) => {
-    if (!wiederholt) return;
+    const schlucken = wiederholt && Date.now() <= schluckenBis;
     wiederholt = false;
-    e.stopImmediatePropagation();
+    if (schlucken) e.stopImmediatePropagation();
   });
 }

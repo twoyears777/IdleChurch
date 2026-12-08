@@ -26,7 +26,7 @@ test('Halten: kurzes Antippen kauft genau einmal', () => {
 });
 
 test('Halten: lang halten kauft wiederholt, immer schneller, Loslass-Klick zählt nicht extra', () => {
-  mock.timers.enable({ apis: ['setTimeout'] });
+  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   try {
   const { ev, kaeufe } = knopfBauen();
   ev('pointerdown');
@@ -41,6 +41,18 @@ test('Halten: lang halten kauft wiederholt, immer schneller, Loslass-Klick zähl
   assert.equal(kaeufe(), nach2s); // nach dem Loslassen nichts mehr
   ev('click'); // nächstes normales Antippen zählt wieder
   assert.equal(kaeufe(), nach2s + 1);
+  } finally { mock.timers.reset(); }
+});
+
+test('Halten: späterer Klick ohne Loslassen am Knopf (Tastatur/VoiceOver) wird nicht geschluckt', () => {
+  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  try {
+    const { ev, kaeufe } = knopfBauen();
+    ev('pointerdown'); warten(ANIMATION.haltenVerzoegerungMs + 300);
+    ev('pointerleave'); // Finger vom Knopf weggezogen → kein Klick
+    const n = kaeufe();
+    warten(2000); ev('click');
+    assert.equal(kaeufe(), n + 1);
   } finally { mock.timers.reset(); }
 });
 

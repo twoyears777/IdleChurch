@@ -14,8 +14,10 @@
 .laden-titel {
   font-family: "Lilita One", "Nunito", sans-serif; font-size: clamp(40px, 13vw, 60px); line-height: 1;
   color: var(--kopf-text, #fff7ea); letter-spacing: .5px;
-  text-shadow: 0 3px 0 var(--rand, #3a2a1e), 0 0 2px var(--rand, #3a2a1e), 0 6px 14px rgba(0, 0, 0, .25);
-  -webkit-text-stroke: 2px var(--rand, #3a2a1e); paint-order: stroke fill;
+  /* Kontur nur über Schatten (kein -webkit-text-stroke/paint-order: ältere iPhones zeichnen den Strich sonst in die Schrift) */
+  text-shadow: 2px 0 0 var(--rand, #3a2a1e), -2px 0 0 var(--rand, #3a2a1e), 0 2px 0 var(--rand, #3a2a1e), 0 -2px 0 var(--rand, #3a2a1e),
+    2px 2px 0 var(--rand, #3a2a1e), -2px 2px 0 var(--rand, #3a2a1e), 2px -2px 0 var(--rand, #3a2a1e), -2px -2px 0 var(--rand, #3a2a1e),
+    0 5px 0 var(--rand, #3a2a1e), 0 8px 14px rgba(0, 0, 0, .25);
   animation: laden-schweben 3s ease-in-out infinite;
 }
 @keyframes laden-schweben { 50% { transform: translateY(-5px); } }
