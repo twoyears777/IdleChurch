@@ -5,3 +5,10 @@ export function el(tag, klasse, html) {
   if (html !== undefined) e.innerHTML = html;
   return e;
 }
+
+// ab 0.60.0 (Leistungs-Check): hidden/disabled nur schreiben, wenn sich der Wert ändert. Vorher wurden sie in jedem Bild neu
+// gesetzt (z. B. hidden = true auf schon versteckten Elementen) – das löste ~1500 DOM-Änderungen und 60 Style-Neuberechnungen
+// pro Sekunde aus (Akku). Verhalten unverändert.
+export function schalten(e, name, an) {
+  if (e && e[name] !== !!an) e[name] = !!an;
+}

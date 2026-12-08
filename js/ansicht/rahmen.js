@@ -15,6 +15,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { zahl, setzen, esc, prozent } from './format.js';
 import { eventKnopfSymbol } from '../../design/eventwelt.js';
+import { schalten } from './dom.js'; // ab 0.60.0
 
 export function rahmenBauen(kopf, leiste, aktionen) {
   kopf.innerHTML = `
@@ -50,7 +51,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   // Abzeichen „GRATIS!“ über dem Shop-Symbol, solange der Kollekten-Korb bereit ist (ab 0.20.0, Wunsch Lukas)
   const gratis = document.createElement('span');
   gratis.className = 'gratis-abzeichen';
-  gratis.hidden = true;
+  schalten(gratis, 'hidden', true);
   gratis.setAttribute('aria-hidden', 'true');
   gratis.innerHTML = `${SYMBOLE.gratis}<b>${esc(L.gratis)}</b>`;
   leiste.querySelector('[data-leiste="shop"]').appendChild(gratis);
@@ -87,7 +88,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   // Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas): Symbol rechts unter den Quests, rote Zahl = Belohnungen zum Abholen
   const pass = document.createElement('button');
   pass.className = 'pass-knopf';
-  pass.hidden = true;
+  schalten(pass, 'hidden', true);
   pass.innerHTML = `<span class="pass-bild">${SYMBOLE.pass}</span><span class="pass-zahl" hidden></span><span class="pass-tempo" hidden></span>`;
   pass.setAttribute('aria-label', TEXTE.pass.knopf);
   pass.addEventListener('click', aktionen.passOeffnen);
@@ -98,7 +99,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   // Feedback-Button (ab 0.23.0, Wunsch Lukas): links unter den Quests, genau gegenüber vom Pass; nur eingeloggt sichtbar
   const feedback = document.createElement('button');
   feedback.className = 'feedback-knopf';
-  feedback.hidden = true;
+  schalten(feedback, 'hidden', true);
   feedback.innerHTML = `<span class="feedback-bild">${SYMBOLE.feedback}</span>`;
   feedback.setAttribute('aria-label', TEXTE.feedback.knopf);
   feedback.addEventListener('click', aktionen.feedbackOeffnen);
@@ -190,7 +191,7 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   }
   const gratisDa = korbBereit(zustand, Date.now()); // ab 0.20.0: Abzeichen „GRATIS!“, auch wenn man nicht im Shop ist
   if (r.gratis.hidden === gratisDa) {
-    r.gratis.hidden = !gratisDa;
+    schalten(r.gratis, 'hidden', !gratisDa);
     r.shopKnopf.setAttribute('aria-label', gratisDa ? `${TEXTE.leiste.shop}: ${TEXTE.leiste.gratis}` : TEXTE.leiste.shop);
   }
   setzen(r.proSek, proSek > 0 ? ' ' + TEXTE.proSekunde(zahl(proSek)) : '');
@@ -210,7 +211,7 @@ function serieZeigen(r, zustand, mitFeedback) {
   r.serie.classList.toggle('mit-feedback', mitFeedback);
   const bereit = loginSerieBereit(zustand, Date.now());
   if (r.seriePunkt.hidden === bereit) {
-    r.seriePunkt.hidden = !bereit;
+    schalten(r.seriePunkt, 'hidden', !bereit);
     r.serie.setAttribute('aria-label', bereit ? `${TEXTE.loginSerie.knopf} · ${TEXTE.loginSerie.bereit}` : TEXTE.loginSerie.knopf);
   }
 }
@@ -246,7 +247,7 @@ function questZeigen(r, zustand) {
     }
     const fertig = questFertig(zustand, i);
     el.knopf.classList.toggle('fertig', fertig);
-    el.knopf.disabled = !fertig && q.art !== 'karren'; // ab 0.56.0 (Feedback #12): Karren-Quest antippbar → scrollt zum Karren
+    schalten(el.knopf, 'disabled', !fertig && q.art !== 'karren'); // ab 0.56.0 (Feedback #12): Karren-Quest antippbar → scrollt zum Karren
     const breite = prozent(questAnteil(zustand, i), 1) + '%';
     if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
     const stand = T.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));
@@ -262,7 +263,7 @@ function tempoZeigen(r, zustand) {
   const s = tempoStatus(zustand, Date.now());
   if (r.tempo.dataset.phase !== s.phase) {
     r.tempo.dataset.phase = s.phase;
-    r.tempo.disabled = s.phase !== 'bereit';
+    schalten(r.tempo, 'disabled', s.phase !== 'bereit');
     if (s.phase === 'bereit') r.tempo.setAttribute('aria-label', TEXTE.tempo.knopf);
   }
   // ab 0.20.0: Timer „0:42“ über der Uhr in beiden Phasen; Ring leert sich beim Boost und füllt sich beim Abklingen

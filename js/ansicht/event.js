@@ -12,6 +12,7 @@ import { zeitMs } from '../logik/events.js';
 import { ASSETS, bild } from '../../design/assets.js';
 import { zahl, setzen, esc, prozent, restZeit } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
+import { schalten } from './dom.js'; // ab 0.60.0
 
 const T = (event) => TEXTE.events[event.id];
 
@@ -104,7 +105,7 @@ export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
     }
     const fertig = questFertig(stand, i);
     el.knopf.classList.toggle('fertig', fertig);
-    el.knopf.disabled = !fertig;
+    schalten(el.knopf, 'disabled', !fertig);
     const breite = prozent(questAnteil(stand, i), 1) + '%';
     if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
     const text = TEXTE.quests.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));

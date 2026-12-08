@@ -9,7 +9,7 @@ import { ASSETS } from '../../design/assets.js';
 import { tradeStand, uebrigeKarten } from '../logik/trades.js';
 import { kleineKarteHtml } from './karten.js';
 import { zahl, setzen, betragSetzen, esc } from './format.js';
-import { el } from './dom.js';
+import { el, schalten } from './dom.js';
 
 const T = TEXTE.trades;
 
@@ -30,7 +30,7 @@ export function tradeBauen(container, breite, orte, aktionen) {
   const t = { ebene, breite, aktionen, plaetze: new Map(), fenster: null, schluessel: null, meldung: null, meldungBis: 0 };
   for (const o of orte) {
     const blase = el('button', 'trade-blase', `<span class="trade-blase-text"></span>`);
-    blase.hidden = true;
+    schalten(blase, 'hidden', true);
     blase.style.top = o.oben + 'px';
     const antippen = () => {
       if (blase.hidden || blase.classList.contains('meldung')) return;
@@ -172,7 +172,8 @@ function lageWaehlen(t, f) {
 }
 
 function fensterZu(t) {
-  if (t.fenster) t.fenster.remove();
+  if (!t.fenster) return; // ab 0.60.0: wird bei jedem Bild aufgerufen – ohne offenes Fenster nichts anfassen (Leistungs-Check)
+  t.fenster.remove();
   t.fenster = null;
   t.ebene.classList.remove('fenster-offen');
   t.schluessel = null;
@@ -224,7 +225,7 @@ export function tradeAktualisieren(t, zustand) {
   if (!meldung) t.meldung = null;
   for (const [von, q] of t.plaetze) {
     const zeigen = meldung ? von === t.meldungVon : q === p;
-    q.blase.hidden = !zeigen;
+    schalten(q.blase, 'hidden', !zeigen);
     q.ort.bild?.classList.toggle('trade-figur', zeigen && !meldung); // Figur antippbar, solange sie etwas anbietet
     if (!zeigen) { q.gelegt = false; continue; }
     q.blase.classList.toggle('meldung', !!meldung);
@@ -234,14 +235,15 @@ export function tradeAktualisieren(t, zustand) {
       blaseLegen(t, q);
       q.gelegt = q.ort.bild?.offsetHeight ? jetzt : 0; // Bild der Figur noch nicht geladen → gleich nochmal
     }
-    q.blase.setAttribute('aria-label', meldung || T.blaseLabel(T.wer[von] || von));
+    const label = meldung || T.blaseLabel(T.wer[von] || von);
+    if (q.blase.getAttribute('aria-label') !== label) q.blase.setAttribute('aria-label', label); // ab 0.60.0: nur bei Änderung
   }
   if (!s) { fensterZu(t); return; }
   if (!t.fenster) return;
   const schluessel = `${s.angebot.art}|${s.angebot.bis}`;
   if (t.schluessel !== schluessel) { t.schluessel = schluessel; fensterFuellen(t, zustand, s); }
   setzen(t.teile.rest, T.rest(s.rest));
-  t.teile.ja.disabled = !s.leistbar;
+  schalten(t.teile.ja, 'disabled', !s.leistbar);
   setzen(t.teile.ja, s.leistbar ? T.annehmen : T.zuWenig);
   for (const b of t.teile.betraege) {
     const segen = b.dataset.art === 'segen';

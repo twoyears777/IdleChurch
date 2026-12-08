@@ -10,7 +10,7 @@ import { mannaBereit } from '../../logik/mose.js';
 import { MOSE_DORF } from '../../../design/dorfrand.js';
 import { ASSETS, bild } from '../../../design/assets.js';
 import { zahl, setzen, esc, faktor } from '../format.js';
-import { el } from '../dom.js';
+import { el, schalten } from '../dom.js';
 import { T, dekoLeben } from './hilfen.js';
 
 // Paulus auf dem Marktplatz (ab 0.32.0, Wunsch Lukas): da → Antippen öffnet eine kleine Frage (Ja/Nein, kein versehentliches
@@ -23,7 +23,7 @@ export function paulusBauen(ma, platz, figur, bereich, aktionen) {
   const schild = el('button', 'paulus-schild', `<span class="paulus-schild-symbol">${SYMBOLE.uhr}</span><span class="paulus-zeit"></span>`);
   const frage = el('div', 'paulus-frage', `<p class="paulus-frage-text"></p><span class="paulus-frage-knoepfe">`
     + `<button class="paulus-ja">${esc(T.paulusJa)}</button><button class="paulus-nein">${esc(T.paulusNein)}</button></span>`);
-  frage.hidden = true;
+  schalten(frage, 'hidden', true);
   platz.append(hinweis, schild, frage);
   const p = { ma, platz, bereich, frage, schild, hinweis, zeit: schild.querySelector('.paulus-zeit'), phase: null, reiseSek: 0, blase: null };
   const zu = () => { frage.hidden = true; paulusVorn(p); };
@@ -32,7 +32,7 @@ export function paulusBauen(ma, platz, figur, bereich, aktionen) {
       if (!frage.hidden) { zu(); return; }
       blaseWeg(p);
       setzen(frage.querySelector('.paulus-frage-text'), T.paulusFrage(p.reiseSek / 3600));
-      frage.hidden = false;
+      schalten(frage, 'hidden', false);
       paulusVorn(p);
       imBildschirm(frage);
     } else if (p.phase === 'zurueck') aktionen.paulusAbholen(ma, figur);
@@ -134,7 +134,7 @@ export function moseBauen(ma, platz, aktionen) {
   manna.style.left = `calc(50% + ${P.manna.dx}px)`;
   manna.style.bottom = (-P.manna.unten) + 'px';
   manna.setAttribute('aria-label', T.mannaEinsammeln(ma.name));
-  manna.hidden = true;
+  schalten(manna, 'hidden', true);
   manna.addEventListener('click', () => aktionen.mannaEinsammeln(manna));
   platz.prepend(busch);
   platz.append(manna);
@@ -145,7 +145,7 @@ export function moseZeigen(b, zustand, jetzt) {
   const bereit = mannaBereit(zustand, jetzt);
   if (b.mose.bereit === bereit) return;
   b.mose.bereit = bereit;
-  b.mose.manna.hidden = !bereit;
+  schalten(b.mose.manna, 'hidden', !bereit);
 }
 
 // Sprechblase über Mose nach dem Einsammeln (Vers wörtlich, mehrzeilig, MOSE_DORF.blase.sichtbarMs lang)
@@ -174,7 +174,7 @@ export function moseBlase(ansichten) {
 export function ruthBauen(ma, platz, figur, aktionen) {
   platz.classList.add('ruth-platz');
   const schild = el('button', 'zs-blase zs-spenden ruth-vorrat', `<span class="zs-symbol">${SYMBOLE.spenden}</span><span class="zs-zahl"></span>`);
-  schild.hidden = true;
+  schalten(schild, 'hidden', true);
   schild.addEventListener('click', () => aktionen.ruthAntippen(ma, figur));
   const uhr = el('span', 'eva-uhr ruth-uhr', `<svg class="eva-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="eva-ring-hg" cx="10" cy="10" r="7.5"/><circle class="eva-ring-vg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span class="eva-zeit"></span>`);
   platz.append(schild, uhr);
@@ -186,7 +186,7 @@ export function ruthZeigen(b, zustand, jetzt) {
   const st = ruthStatus(zustand, jetzt);
   if (r.phase !== st.phase) { r.phase = st.phase; b.platz.dataset.phase = st.phase; }
   const voll = st.phase === 'sammelt' && st.vorrat > 0;
-  r.schild.hidden = !voll;
+  schalten(r.schild, 'hidden', !voll);
   if (voll && r.vorrat !== st.vorrat) {
     r.vorrat = st.vorrat;
     const betrag = zahl(st.vorrat);

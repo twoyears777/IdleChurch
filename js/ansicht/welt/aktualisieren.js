@@ -19,6 +19,7 @@ import { tradeAktualisieren } from '../trade.js';
 import { T, RING, TORTE } from './hilfen.js';
 import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen } from './figuren.js';
 import { hinweisAktualisieren } from './hinweis.js';
+import { schalten } from '../dom.js'; // ab 0.60.0
 
 export function weltAktualisieren(ansichten, zustand, ministries) {
   const spenden = zustand.lauf.spenden;
@@ -27,7 +28,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
   const jetztMs = Date.now();
   for (const b of ansichten.bereich || []) {
     const e = aktiverCharakter(zustand, b.ma.id); // ab 0.38.0: nur Charaktere, die im Durchlauf mitspielen
-    b.platz.hidden = !e;
+    schalten(b.platz, 'hidden', !e);
     if (!e) continue;
     if (b.levelVorher !== e.level) {
       b.levelVorher = e.level;
@@ -50,8 +51,8 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const gesperrt = gabeGesperrt(zustand, b.ma);
     if (b.aktivVorher !== !gesperrt) { b.aktivVorher = !gesperrt; b.platz.classList.toggle('inaktiv', gesperrt); }
     const istBereit = rest === 0;
-    b.uhr.hidden = istBereit || rest === null;
-    b.blase.hidden = !istBereit;
+    schalten(b.uhr, 'hidden', istBereit || rest === null);
+    schalten(b.blase, 'hidden', !istBereit);
     if (rest === null) continue;
     if (istBereit) {
       const w = zeitSegenWert(b.ma, e.level);
@@ -82,7 +83,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
   if (ansichten.karren) {
     const o = ansichten.optionen || {};
     const da = (o.karrenDa ? o.karrenDa(zustand, jetztMs) : karrenDa(zustand, jetztMs)) && ansichten.karrenPunkte.length > 0;
-    ansichten.karren.hidden = !da;
+    schalten(ansichten.karren, 'hidden', !da);
     if (da) {
       const gebaute = Math.max(1, ministries.filter((m) => zustand.lauf.ministries[m.id]?.stufe > 0).length);
       const n = Math.min(gebaute, ansichten.karrenPunkte.length);
@@ -104,7 +105,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     let gastNr = 0; // ab 0.20.0: mehrere Gäste an einem Ministry (Jona + Elia) nebeneinander, ohne Überlappung
     for (const g of a.gaeste || []) {
       const e = aktiverCharakter(zustand, g.ma.id); // ab 0.38.0: nur gewählte Gäste
-      g.figur.hidden = !e;
+      schalten(g.figur, 'hidden', !e);
       if (e && g.gastNr !== gastNr) { g.gastNr = gastNr; g.figur.style.setProperty('--gast-nr', gastNr); }
       if (e) gastNr += 1;
       if (e && g.levelVorher !== e.level) {
@@ -133,16 +134,16 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       a.box.classList.toggle('gesperrt', !gebaut);
       a.ring.style.visibility = gebaut ? 'visible' : 'hidden';
       a.ertragPille.style.visibility = gebaut ? 'visible' : 'hidden';
-      a.eins.hidden = !gebaut;
-      a.max.hidden = !gebaut;
-      a.stufe.querySelector('.balken').hidden = !gebaut;
-      a.bauen.hidden = gebaut;
+      schalten(a.eins, 'hidden', !gebaut);
+      schalten(a.max, 'hidden', !gebaut);
+      schalten(a.stufe.querySelector('.balken'), 'hidden', !gebaut);
+      schalten(a.bauen, 'hidden', gebaut);
     }
 
     // Charakter-Figur: erscheint, sobald der Mitarbeiter da ist; Schild „Lvl x“ in der Farbe des Level-Rahmens
     if (a.figur) {
       const level = mitarbeiterLevel(zustand, m.id);
-      a.figur.hidden = !gebaut || level <= 0;
+      schalten(a.figur, 'hidden', !gebaut || level <= 0);
       if (level > 0 && a.levelVorher !== level) {
         a.levelVorher = level;
         setzen(a.figurLevel, T.figurLevel(level));
@@ -153,8 +154,8 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     if (!gebaut) {
       setzen(a.stufeText, T.nochNichtGebaut);
       betragSetzen(a.bauen.unten, SYMBOLE.spenden, zahl(m.freischaltKosten));
-      a.bauen.disabled = spenden < m.freischaltKosten;
-      a.auto.hidden = true;
+      schalten(a.bauen, 'disabled', spenden < m.freischaltKosten);
+      schalten(a.auto, 'hidden', true);
       continue;
     }
 
@@ -171,8 +172,8 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     }
     a.ring.classList.toggle('leuchtet', leuchtet && !istBereit);
     a.ring.classList.toggle('bereit', istBereit);
-    a.muenze.hidden = !istBereit; // ab 0.16.0 große leuchtende Münze statt „Einsammeln“
-    a.autoMarke.hidden = !l.automatisch;
+    schalten(a.muenze, 'hidden', !istBereit); // ab 0.16.0 große leuchtende Münze statt „Einsammeln“
+    schalten(a.autoMarke, 'hidden', !l.automatisch);
     betragSetzen(a.ertragPille, SYMBOLE.spenden, zahl(ertrag(zustand, m)));
 
     // Stufe und Weg zum nächsten Bonus
@@ -184,21 +185,21 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     // Kaufen
     const p1 = preis(m, l.stufe, 1);
     betragSetzen(a.eins.unten, SYMBOLE.spenden, zahl(p1));
-    a.eins.disabled = spenden < p1;
+    schalten(a.eins, 'disabled', spenden < p1);
     const n = maxAnzahl(m, l.stufe, spenden);
     // ab 0.38.0 (Feedback #4, Wunsch Lukas): oben „MAX +n“, unten der Preis für alle n Stufen (gleiche Formel wie beim Kauf)
     setzen(a.max.oben, n > 0 ? T.maxMitAnzahl(n) : T.max);
     if (n > 0) betragSetzen(a.max.unten, SYMBOLE.spenden, zahl(preis(m, l.stufe, n)));
     else if (a.max.unten._betragSymbol) { a.max.unten._betragSymbol = null; a.max.unten._text = null; setzen(a.max.unten, T.nichtsKaufbar); }
     else setzen(a.max.unten, T.nichtsKaufbar);
-    a.max.disabled = n <= 0;
+    schalten(a.max, 'disabled', n <= 0);
     // MAX-Vorschau (ab 0.13.0): grauer Schatten im Stufen-Balken bis dahin, wo man mit MAX käme
     a.maxSchatten.style.width = n > 0 ? Math.round(((l.stufe + n - vorher) / (naechster - vorher)) * 1000) / 10 + '%' : '0%';
 
     // Automatisieren (ab 0.10.0-4): Knopf immer sichtbar, solange das Ministry nicht automatisiert ist;
     // grau, solange es nicht geht (zu wenig Spenden oder kein Mitarbeiter)
-    a.auto.hidden = l.automatisch;
-    a.auto.disabled = !kannAutomatisieren(zustand, m);
+    schalten(a.auto, 'hidden', l.automatisch);
+    schalten(a.auto, 'disabled', !kannAutomatisieren(zustand, m));
     betragSetzen(a.auto.unten, SYMBOLE.spenden, zahl(autoPreis(zustand, m)));
   }
 }
