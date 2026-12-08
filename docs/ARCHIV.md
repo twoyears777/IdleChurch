@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.62.0 (live 08.12.2026 16:49, Go Lukas)
+- **Neues Kartenset „Mose, Aaron und Mirjam“ (Wunsch Lukas 08.12.2026: „neues Kartenset, wieder Geschwister/Familie“; Plan Claude, Go Lukas 08.12.2026, gebaut `0.62.0-1`):** 2 neue Charaktere am Dorfrand bei Mose. **Aaron** (sehr selten, „Der grünende Stab“): Segen nach Zeit wie David, Werte zwischen David und Abel. **Mirjam** (selten, „Mirjams Lied“): alle Ministries schneller wie Ester, Lv. 1 ×1,5 (+0,05/Level). **Geschwister-Bonus:** Mose + Aaron + Mirjam auf dem Feld → Gaben +25 % (Mose Manna-Mengen, Aaron Wartezeit ÷1,25, Mirjam Tempo ×1,25). Technik: `REGELN.familienBonus` → Liste `REGELN.familienBoni` (Erzväter unverändert), Texte `TEXTE.charakter.familien`. Werte Vorschlag Claude (BALANCING-PRUEFEN). Bilder ab `0.62.0-2` aus Canva (Export-Design `DAHckpSpCPI` S. 29 Karte/Aquarell, S. 30 Spielwelt/Cartoon; Stilreferenz Mose; Media `MAHdJytBHRM`, `MAHdJ7PosOU`).
+
 ## Aus 0.58.0 (live 07.12.2026 15:25, Go Lukas)
 - **Login-Serie** (Wunsch Lukas 07.12.2026, Go; live 0.58.0-1): 7 Tage in Folge → Bonus. 1 Abholung pro Kalendertag (Gerätezeit), verpasster Tag = Tag 1, nach Tag 7 von vorn. Kein automatisches Fenster, Knopf 📅 links unter dem Feedback (ohne Login an dessen Stelle) mit rotem Punkt. Belohnungen Variante 1a (Vorschlag Claude): 5 Segen · Holztruhe · 10 Segen · 30 Min. Spenden · 15 Segen · Eisentruhe · Silbertruhe + 25 Segen. Titel „Ein echter Churchie“ (Lukas). Offen: Canva-Symbol statt 📅, Balancing-Zeile offen.
 

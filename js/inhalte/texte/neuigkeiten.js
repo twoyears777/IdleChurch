@@ -129,6 +129,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.62.0', zeit: '08.12.26, 16:49', punkte: ['2 neue Charaktere: Aaron und Mirjam', 'Geschwister-Bonus für Mose, Aaron und Mirjam'] }, // Vorschlag Claude
       { version: '0.61.0', zeit: '08.12.26, 13:52', punkte: ['Neu im Shop: die Diamanttruhe', 'Kein Hinweis mehr beim Laden des Spielstands aus dem Konto'] }, // Vorschlag Claude
       { version: '0.60.0', zeit: '08.12.26, 10:59', punkte: ['Neu: Ladebildschirm mit Tipps zum Spiel', '„+1“ gedrückt halten kauft immer schneller weiter', 'Schnellerer Start, schont den Akku', 'Musik läuft nach einem Anruf weiter'] }, // Vorschlag Claude
       { version: '0.59.0', zeit: '08.12.26, 07:14', punkte: ['Neu: Musik und Sounds (in den Einstellungen einschalten)', 'Epische und legendäre Karten: Antippen zeigt nur noch das reine Bild'] }, // Vorschlag Claude
