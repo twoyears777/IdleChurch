@@ -15,6 +15,10 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Tests:** +50 (Spielstand-Robustheit, Halten, werte/ablage/zeiten); kein Fehler in `speicher.js` gefunden.
 - **Aufräumen:** 27 ungenutzte CSS-Regeln, 8 ungenutzte Texte entfernt.
 - **Prestige-Zeitmessung (Statistik, Vorschlag Claude):** bei zurückgestellter Uhr keine Meldung mehr (vorher aktiv > echt).
+- **Erster Start schneller (Messung Claude):** Service Worker meldet sich erst nach dem Laden der Seite an (vorher lud er ~590 Dateien/11 MB parallel zu den Startbildern), höchstens 8 s warten.
+- **Keine 404 beim Start (Konsolen-Check Claude):** fehlende Bilder `gratis`, `wolke`, `schmetterling` stehen in `design/assets.js` auf `null` (Platzhalter wie bisher); neuer Test: jeder Bildpfad in `ASSETS` existiert.
+- **Simulationen wiederholbar (Werkzeug):** `sim:prestige` und Event-Sim mit festem Zufall – zwei Läufe = gleiches Ergebnis; Vergleich main ↔ v0.60.0 identisch (Balancing unverändert).
+- **Geprüft ohne Befund (Claude):** 5-Min-Langzeittest (keine Speicherlecks: Knoten/Listener pendeln), alle Reiter ohne Konsolenfehler, Smoke-Test prüft jetzt auch den Ladebildschirm, 36 ungenutzte `export` entfernt.
 - **Offen/Notiz (Vorschläge Claude, nicht gebaut):** Modul-Vorladen (188 JS-Dateien beim Start, ~0,2 s bei langsamem Gerät) – später mit Bündeln; Supabase: Index auf `idlechurch_event_rangliste.konto_id` fehlt, alte Überladungen `idlechurch_feedback_senden` (4 Parameter) und `idlechurch_prestige_zeit_melden` (alt) evtl. löschbar – nur mit Go Lukas.
 
 ## Wünsche für 0.59.0 (live)
