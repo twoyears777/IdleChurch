@@ -109,12 +109,12 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: '0.61.0', // ab 0.61.0 (Lukas: „mach die Meldung“, 08.12.2026); Wortlaut Vorschlag Claude
+    id: '0.63.0', // ab 0.63.0 (Lukas: „richtige Benachrichtigung“, 08.12.2026); Einleitung Lukas wörtlich, Punkte nach Lukas' Stichpunkten
+    einleitung: 'Vögel! Du willst Vögel, wir haben Vögel! Füße!',
     punkte: [
-      'Neu im Shop: die Diamanttruhe – schau mal ganz oben rein',
-      'Neuer Ladebildschirm mit Tipps zum Spiel',
-      '„+1“ gedrückt halten kauft immer schneller weiter',
-      'Schnellerer Start und schont den Akku',
+      '13 neue Vögel: Grünfink, Stieglitz, Kleiber, Zaunkönig, Hausrotschwanz, Mauersegler, Turmfalke, Ringeltaube, Kolkrabe, Wiedehopf, Bienenfresser, Pirol und Uhu',
+      'Nur im Weihnachts-Event: Gimpel, Seidenschwanz, Schneeeule, Wintergoldhähnchen, Bergfink und Schneeammer',
+      'Neu: das Sammelalbum – tippe auf den Erfolg „Entdeckte Vogelarten“ und blättere durch dein Vogelkunde-Buch',
     ],
   },
 

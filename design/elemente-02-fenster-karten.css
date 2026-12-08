@@ -78,6 +78,7 @@
 .meldung p { margin: 0 0 4px; font-weight: 800; color: var(--leise); }
 .meldung .update-liste { margin: 8px 0 14px; padding-left: 20px; text-align: left; font-weight: 800; font-size: 14px; }
 .meldung .update-liste li { margin-bottom: 4px; }
+.meldung .update-einleitung { margin: 4px 0 6px; font-family: var(--schrift-titel); font-size: 17px; line-height: 1.25; } /* ab 0.63.0: Einleitungssatz der Neuigkeiten */
 .meldung .meldung-bild { display: block; width: 100%; max-height: 40vh; object-fit: cover; margin: 6px 0 10px;
   border: var(--linie) solid var(--rand); border-radius: 14px; box-sizing: border-box; } /* ab 0.42.0: Bild in Meldungen an einzelne Spieler */
 .meldung .gross { font-size: 30px; font-weight: var(--gewicht); margin: 8px 0 14px; }

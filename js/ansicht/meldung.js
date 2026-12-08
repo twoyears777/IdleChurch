@@ -39,6 +39,7 @@ export function neuigkeitenMelden(ebene, beiOk = null) {
   box.className = 'meldung update-meldung';
   box.innerHTML = `
     <h2>${esc(T.titel)}</h2>
+    ${T.einleitung ? `<p class="update-einleitung">${esc(T.einleitung)}</p>` : ''}
     ${T.punkte.length ? `<ul class="update-liste">${T.punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
     <button>${esc(T.knopf)}</button>`;
   const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };

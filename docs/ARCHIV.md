@@ -2,7 +2,7 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
-## Aus 0.63.0 (live 08.12.2026 21:25, Go Lukas)
+## Aus 0.63.0 (live 08.12.2026 21:25, Neuigkeiten-Fenster `0.63.0-3`, Go Lukas)
 - **Vogel-Update + Vogelkunde-Buch** (Wunsch Lukas 08.12.2026, Go 08.12.2026, gebaut `0.63.0-1`, live 21:25): 13 neue heimische/bunte Vögel (Grünfink, Stieglitz, Kleiber, Zaunkönig, Hausrotschwanz, Mauersegler, Turmfalke, Ringeltaube, Kolkrabe, Wiedehopf, Bienenfresser, Pirol, Uhu) + 6 Event-Vögel nur während Weihnachten (Gimpel, Seidenschwanz, Schneeeule, Wintergoldhähnchen, Bergfink, Schneeammer; zählen mit, später bei anderen Events wieder einsetzbar über `events` in `js/inhalte/voegel.js`). Jetzt 36 Arten, alle mit Funfact + Steckbrief. Erfolg „Entdeckte Vogelarten“ bis 36 (Stufen 1/3/6/9/12/17/22/26/30/36). Antippen des Erfolgs öffnet das Vogelkunde-Buch (Einband, Inhalt mit ausgegrauten Vögeln, Steckbrief je Art mit Fund-Datum, Belohnungsseite; Blättern per Pfeil/Wischen). Bilder aus Canva (13 Generierungen). Gewichte, Funfacts, Steckbriefe, Stufen: Vorschlag Claude.
 
 ## Aus 0.62.0 (live 08.12.2026 16:49, Go Lukas)
