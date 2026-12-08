@@ -152,6 +152,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
     if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
+    if (e.target.closest('[data-musik-schalter]')) return aktionen.musikUmschalten(); // Musik (ab 0.59.0)
+    if (e.target.closest('[data-sounds-schalter]')) return aktionen.soundsUmschalten(); // Sounds (ab 0.59.0)
     if (e.target.closest('[data-neuigkeiten]')) { Z.neuigkeitenOffen = !Z.neuigkeitenOffen; return Z.letzterZustand && kartenAktualisieren(Z.letzterZustand); }
     const so = e.target.closest('[data-sortieren]');
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(Z.sammlungAnsicht, so.dataset.sortieren));

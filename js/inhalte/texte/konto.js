@@ -38,6 +38,8 @@ export const TEXTE_KONTO = {
     titel: 'Einstellungen',
     schliessen: 'Schließen',
     nutzungsdaten: 'Nutzungsdaten teilen', // ab 0.25.0, Formulierung Lukas (Schalter, Standard an)
+    musik: 'Musik', // ab 0.59.0 (Wunsch Lukas, Schalter, Standard aus)
+    sounds: 'Sounds', // ab 0.59.0 (Wunsch Lukas, Schalter, Standard aus)
   },
 
   // Konto in den Einstellungen (ab 0.21.0, Wunsch Lukas). Einladung = Wortlaut Lukas, Rest Platzhalter (Vorschlag Claude).

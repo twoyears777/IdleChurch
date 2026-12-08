@@ -109,14 +109,11 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: '0.57.0', // ab 0.57.0 (Freigabe Lukas 07.12.2026); Wortlaut Vorschlag Claude
+    id: '0.59.0', // ab 0.59.0 (Wunsch Lukas: Musik und Sounds, standardmäßig aus); Wortlaut Vorschlag Claude
     punkte: [
-      '4 neue Charaktere: Kain, Abel, Isaak und Jakob',
-      'Kain und Abel: Kain bringt viel Segen – aber nur, wenn Abel auch auf dem Feld ist (dann ruht Abels Gabe)',
-      'Isaak gräbt Brunnen: Jeder Brunnen bringt mehr Spenden für alle Ministries',
-      'Jakob dient für Rahel: abwechselnd Lea und Rahel mit Segen und Karten',
-      'Familien-Bonus: Abraham, Isaak und Jakob zusammen auf dem Feld sind stärker',
-      'Karten leveln kostet jetzt etwas Segen – dafür gibt der Kollekten-Korb mehr Segen',
+      'Neu: Musik und Sounds – ruhige Orgelmusik und sanfte Klänge für mehr Atmosphäre',
+      'Beides ist erst einmal ausgeschaltet. Du kannst es in den Einstellungen (unten in der Leiste) einschalten',
+      'Epische und legendäre Karten: Antippen zeigt jetzt nur noch das reine Bild – ohne Rahmen und Namen',
     ],
   },
 

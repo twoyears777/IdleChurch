@@ -24,6 +24,7 @@ export function einstellungenHtml(daten) {
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.einstellungen} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${kontoHtml(daten.konto)}
+    ${klangHtml(daten.klangAn)}
     ${nutzungHtml(daten.nutzungAn)}
     ${neuigkeitenHtml(daten.version)}`;
 }
@@ -35,6 +36,16 @@ function nutzungHtml(an) {
   const ein = an();
   return `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(T.nutzungsdaten)}</b></div>
     <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(T.nutzungsdaten)}" data-nutzung-schalter><i></i></button></div>`;
+}
+
+// Schalter „Musik“ und „Sounds“ (ab 0.59.0, Wunsch Lukas): Standard aus. an = () => ({ musik, sounds }) aus js/system/klang.js
+function klangHtml(an) {
+  if (!an) return '';
+  const T = TEXTE.einstellungen;
+  const e = an();
+  const zeile = (text, ein, attr) => `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(text)}</b></div>
+    <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(text)}" ${attr}><i></i></button></div>`;
+  return zeile(T.musik, e.musik, 'data-musik-schalter') + zeile(T.sounds, e.sounds, 'data-sounds-schalter');
 }
 
 // Werte aller Felder im Formular des Knopfs (Konto, ab 0.21.0)

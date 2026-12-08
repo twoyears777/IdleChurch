@@ -57,6 +57,7 @@ import { feedbackSenden } from './system/konto.js';
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
+import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
 import { laufendeEvents, laufendesEvent, angekuendigteEvents, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
@@ -120,23 +121,26 @@ function prestigeZeitSenden() {
 }
 zeitenStarten(zustand.dauerhaft, Date.now());
 
+const klang = klangEinrichten(); // ab 0.59.0: Musik/Sounds, beide standardmäßig aus
+
 const aktionen = {
   einsammeln(m) {
     const betrag = einsammeln(zustand, m);
     if (betrag > 0) ruthSammeln(zustand, betrag, Date.now()); // ab 0.32.0: Ruth sammelt mit (nur von Hand eingesammelt)
-    if (betrag > 0) { fliegen(ansichten, m.id, '+' + zahl(betrag)); anzeigen(); }
+    if (betrag > 0) { fliegen(ansichten, m.id, '+' + zahl(betrag)); spielen('einsammeln'); anzeigen(); }
   },
   // Ruth (ab 0.32.0, Wunsch Lukas): Antippen zahlt ihren Vorrat aus (Betrag fliegt über ihr hoch), dann Abklingzeit.
   // Nichts auszuzahlen oder Abklingzeit läuft: ihre Karte öffnet sich.
   ruthAntippen(ma, von) {
     const betrag = ruthAbholen(zustand, Date.now());
     if (!(betrag > 0)) { aktionen.charakterOeffnen(ma); return; }
-    flugBei(von, '+' + zahl(betrag));
+    flugBei(von, '+' + zahl(betrag)); spielen('einsammeln');
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   kaufen(m, anzahl) {
     const r = stufenKaufen(zustand, m, anzahl);
     if (!r.gekauft) return;
+    spielen('kaufen');
     questZaehlen(zustand, 'stufen', r.gekauft); // Quest „Baue Ministries aus“ (ab 0.19.0)
     if (r.boni > 0) passXp(zustand, 'bonus', r.boni); // Pass-XP (ab 0.23.0), pro Durchlauf gedeckelt
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
@@ -146,7 +150,7 @@ const aktionen = {
   },
   // ab 0.32.0: frisches Ministry (Baupreis mit Paulus-Rabatt wie in der Anzeige), nicht das beim Weltbau gemerkte
   // ab 0.35.0: questSichern, weil die Gabe der Kinderkirche mit dem Bau eine Quest dazugibt
-  bauen(m) { if (bauen(zustand, ministryFuer(zustand, m.id))) { questSichern(zustand); anzeigen(); sichern(); } },
+  bauen(m) { if (bauen(zustand, ministryFuer(zustand, m.id))) { spielen('bauen'); questSichern(zustand); anzeigen(); sichern(); } },
   // Tempo-Knopf (ab 0.17.0): alle Ministries 1 Minute lang REGELN.tempoFaktor-mal so schnell, danach Abklingzeit
   tempoStarten() {
     if (!tempoStarten(zustand, Date.now())) return;
@@ -291,7 +295,9 @@ const aktionen = {
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an }); },
+  musikUmschalten() { klang.musikUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
+  soundsUmschalten() { klang.soundsUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
   nutzungUmschalten() { nutzung.umschalten(); kartenAktualisieren(zustand); }, // Schalter „Nutzungsdaten teilen“ (ab 0.25.0)
   kontoAktion(name, werte) { wolke.aktion(name, werte); }, // Knöpfe/Formulare im Konto-Bereich (ab 0.21.0)
   shopOeffnen() {
@@ -349,7 +355,7 @@ const aktionen = {
     if (r.karten.length) {
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.erfolge.karteBelohnungTitel(r.nr), truhe: null, karten: r.karten, spenden: 0, segen: r.segen });
       neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
-    }
+    } else spielen('belohnung'); // ab 0.59.0
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   spendenOeffnen() { spendenOeffnen(ebene, zustand, aktionen); },
@@ -389,7 +395,7 @@ const aktionen = {
     const ort = von.getBoundingClientRect(); // vor dem Ausblenden merken, von dort fliegt der Segen los
     const segen = karrenEinsammeln(zustand, Date.now());
     if (segen > 0) questZaehlen(zustand, 'karren');
-    if (segen > 0) { karrenAbfahren(von); segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
+    if (segen > 0) { karrenAbfahren(von); spielen('einsammeln'); segenZumKonto(rahmen, zustand, { getBoundingClientRect: () => ort }, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },
   // Pfarrer auf der Straße (ab 0.29.0): die Ansicht fragt, ob er losgehen darf, meldet den Start und das Antippen
   pfarrerFaellig() { return pfarrerFaellig(zustand, Date.now()); },
@@ -475,7 +481,7 @@ const aktionen = {
     if (r.karten.length || r.truhe) {
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.pass.belohnung(i + 1), truhe: r.truhe, karten: r.karten, spenden: r.spenden, segen: r.segen });
       neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
-    } else if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
+    } else { spielen('belohnung'); if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen); } // Sound ab 0.59.0
     const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
     if (r.art === 'spenden' && r.spenden > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(r.spenden));
     if (r.tempo) for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.pass.flug(r.tempo.faktor));
@@ -490,7 +496,7 @@ const aktionen = {
     if (r.karten.length || r.truhe) {
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.loginSerie.belohnung(r.tag + 1), truhe: r.truhe, karten: r.karten, spenden: r.spenden, segen: r.segen });
       neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
-    } else if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
+    } else { spielen('belohnung'); if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen); } // Sound ab 0.59.0
     const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
     if (r.arten.includes('spenden') && r.spenden > 0 && erstes && !r.truhe) fliegen(ansichten, erstes.id, '+' + zahl(r.spenden));
     if (r.tempo) for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.pass.flug(r.tempo.faktor));

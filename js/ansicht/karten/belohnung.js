@@ -9,6 +9,7 @@ import { bild, ASSETS } from '../../../design/assets.js';
 import { ministryFuer } from '../../logik/plaetze.js';
 import { zahl, esc } from '../format.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
+import { spielen } from '../../system/klang.js'; // Sounds (ab 0.59.0)
 import { charakterMini, ministryMini } from './minikarten.js';
 import { charakterHtml, ministryHtml } from './kartendetail.js';
 import { Z } from './zustand.js';
@@ -16,6 +17,7 @@ import { Z } from './zustand.js';
 // Neue Karten zeigen (nach einer Truhe oder einem Prestige).
 // daten = { titel, truhe (id oder null), karten: [{ art, id, anzahl }], spenden, segen (Kollekten-Korb) }
 export function belohnungOeffnen(ebene, zustand, aktionen, daten) {
+  spielen('belohnung');
   fenster(ebene, 'belohnung', daten, '', aktionen);
   kartenAktualisieren(zustand);
 }
@@ -62,6 +64,7 @@ export function levelHochZeigen(level) {
   if (!karte) return;
   const r = karte.getBoundingClientRect();
   document.querySelectorAll('.level-hoch').forEach((e) => e.remove());
+  spielen('levelHoch');
   const f = document.createElement('div');
   f.className = 'level-hoch';
   f.setAttribute('aria-hidden', 'true');
@@ -96,6 +99,7 @@ export function levelHochZeigen(level) {
 // Die Logik bleibt unverändert, die Animation liegt nur darüber. Ein zweiter Aufruf während der Animation wird ignoriert.
 export function prestigeAnimieren(aktion) {
   if (document.querySelector('.prestige-anim')) return;
+  spielen('prestige');
   const f = document.createElement('div');
   f.className = 'prestige-anim';
   f.setAttribute('aria-hidden', 'true');
@@ -158,6 +162,7 @@ function neueKarteNaechste(zustand) {
   document.querySelectorAll('.neue-karte-gross').forEach((e) => e.remove());
   const n = neueKarteSchlange.shift();
   if (!n) { neueKarteAktiv = false; return; }
+  spielen('neueKarte');
   let karte = null;
   try {
     const m = n.art === 'ministry' ? ministryFuer(zustand, n.id) : null;

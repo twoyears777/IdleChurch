@@ -11,6 +11,7 @@ import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { truheBild, ANIMATION, SELTENHEIT_AUSSEHEN } from '../../../design/aussehen.js';
 import { ministryFuer } from '../../logik/plaetze.js';
 import { esc } from '../format.js';
+import { spielen } from '../../system/klang.js'; // Sounds (ab 0.59.0)
 import { charakterHtml, ministryHtml } from './kartendetail.js';
 
 const ruhig = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,6 +55,7 @@ export function truhenShowZeigen(zustand, daten, fertig) {
   const beste = karten.length ? karten[karten.length - 1].stufe : 'gewoehnlich';
   const endId = daten.aufgewertet || daten.truhe;
   document.querySelectorAll('.truhen-show').forEach((e) => e.remove());
+  spielen('truhe'); // ab 0.59.0
 
   const f = document.createElement('div');
   f.className = `truhen-show licht-${beste}`;

@@ -31,6 +31,7 @@ import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
+import { klangEinrichten, spielen } from './system/klang.js'; // ab 0.59.0: Musik/Sounds wie im Spiel (Schalter in den Einstellungen des Spiels)
 
 export const MODUS = 'idlechurch_modus';
 const event = laufendesEvent(globalThis.__idlechurchEventId); // ab 0.50.0: das betretene Event (js/start.js)
@@ -42,6 +43,7 @@ const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
 kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
+klangEinrichten();
 globalThis.__idlechurchGestartet = true; // ab 0.40.3: ab hier kein Hinweis „Gerät zu alt“ mehr (js/system/altgeraet.js)
 document.documentElement.dataset.event = event.bilder; // Winter-Aussehen (elemente.css: [data-event="weihnachten"])
 
@@ -98,16 +100,17 @@ function zurueckZumSpiel() {
 const aktionen = {
   einsammeln(m) {
     const betrag = einsammeln(stand, m);
-    if (betrag > 0) { sterneGezaehlt(stand, betrag); fliegen(ansichten, m.id, '+' + zahl(betrag)); anzeigen(); }
+    if (betrag > 0) { sterneGezaehlt(stand, betrag); fliegen(ansichten, m.id, '+' + zahl(betrag)); spielen('einsammeln'); anzeigen(); }
   },
   kaufen(m, anzahl) {
     const r = stufenKaufen(stand, m, anzahl);
     if (!r.gekauft) return;
+    spielen('kaufen');
     questZaehlen(stand, 'stufen', r.gekauft);
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus); // Bonus ×2 wie im Spiel, ohne Segen und Karten
     anzeigen(); sichern();
   },
-  bauen(m) { if (bauen(stand, m)) { anzeigen(); sichern(); } },
+  bauen(m) { if (bauen(stand, m)) { spielen('bauen'); anzeigen(); sichern(); } },
   automatisieren(m) { if (automatisieren(stand, m)) { anzeigen(); sichern(); } },
   tempoStarten() {
     if (!tempoStarten(stand, Date.now())) return;
