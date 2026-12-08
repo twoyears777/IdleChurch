@@ -29,6 +29,7 @@ let audio = null;
 let stueck = Math.floor(Math.random() * MUSIK.stuecke.length);
 let musikLaeuft = false;
 let wartet = null; // Timer bis zum nächsten Stück
+let musikFehler = 0; // ab 0.60.0: Ladefehler in Folge (offline) – nach einer Runde durch alle Stücke wird nicht weiter gesprungen
 let freigeschaltet = false;
 const zuletzt = {};
 const einstellung = klangEinstellungLesen();
@@ -91,7 +92,7 @@ function laden() {
         if (p && p.then) p.then(ok, fehler);
       });
     } catch { /* fehlt: dieser Sound bleibt still */ }
-  }));
+  })).then(() => { if (!Object.keys(puffer).length) laedt = null; }); // ab 0.60.0: alles fehlgeschlagen (kurz offline) → beim nächsten Tippen neu
   return laedt;
 }
 
@@ -149,6 +150,18 @@ function audioBauen() {
     audio.src = MUSIK.stuecke[stueck];
     wartet = setTimeout(() => { wartet = null; musikStarten(); }, MUSIK.pauseZwischenMs);
   });
+  // ab 0.60.0 (Review): Anruf, Siri, Kopfhörer ab o. Ä. pausiert das <audio> von außen → beim nächsten Tippen/Zurückkommen
+  // wieder starten (vorher blieb musikLaeuft hängen und die Musik für immer still).
+  audio.addEventListener('pause', () => { if (!audio.ended) musikLaeuft = false; });
+  audio.addEventListener('playing', () => { musikFehler = 0; });
+  // Netzfehler mitten im Stück: zum nächsten Stück (höchstens einmal rundherum, dann bis zum nächsten Tippen still)
+  audio.addEventListener('error', () => {
+    musikLaeuft = false;
+    if (++musikFehler >= MUSIK.stuecke.length) return;
+    stueck = (stueck + 1) % MUSIK.stuecke.length;
+    audio.src = MUSIK.stuecke[stueck];
+    if (!wartet) wartet = setTimeout(() => { wartet = null; musikStarten(); }, MUSIK.pauseZwischenMs);
+  });
   return audio;
 }
 
@@ -159,7 +172,8 @@ function musikStarten() {
   musikLaeuft = true;
   let p;
   try { p = a.play(); } catch { musikLaeuft = false; return; }
-  if (p && p.catch) p.catch(() => { musikLaeuft = false; }); // noch kein Antippen (iOS) – beim nächsten Tippen erneut
+  // noch kein Antippen (iOS) – beim nächsten Tippen erneut. Nur wenn wirklich nichts läuft (schnelles Aus/An: alter play() bricht ab)
+  if (p && p.catch) p.catch(() => { if (a.paused) musikLaeuft = false; });
 }
 
 function musikPausieren() {
@@ -170,8 +184,16 @@ function musikPausieren() {
 
 // ---------- Einrichten / Schalter ----------
 // Gibt { an: () => { musik, sounds }, musikUmschalten, soundsUmschalten } zurück (für Einstellungen in main.js).
+// ab 0.60.0 (Review): „playback“ erst, wenn Musik oder Sounds an sind – sonst pausierte Spotify o. Ä. auch bei Spielern,
+// die nie Ton eingeschaltet haben. Beide aus → wieder „auto“.
+function audioSessionSetzen() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = (einstellung.musik || einstellung.sounds) ? 'playback' : 'auto';
+  } catch { /* älteres Safari */ }
+}
+
 export function klangEinrichten() {
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* älteres Safari */ }
+  audioSessionSetzen();
   // Erste Berührung: Ton freischalten (iOS) und ggf. Musik starten
   const tippen = () => {
     if (einstellung.sounds) { aufwecken(); laden(); }
@@ -197,12 +219,15 @@ export function klangEinrichten() {
     musikUmschalten() {
       einstellung.musik = !einstellung.musik;
       einstellungSpeichern(einstellung);
+      audioSessionSetzen();
       if (einstellung.musik) musikStarten(); else musikPausieren();
     },
     soundsUmschalten() {
       einstellung.sounds = !einstellung.sounds;
       einstellungSpeichern(einstellung);
+      audioSessionSetzen();
       if (einstellung.sounds) { aufwecken(); laden(); spielen('belohnung'); } // kurze Hörprobe (wird nachgeholt, bis der Ton läuft)
+      else if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); // ab 0.60.0: Audio schlafen legen (Akku)
     },
   };
 }

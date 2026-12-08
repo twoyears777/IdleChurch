@@ -11,6 +11,7 @@
     var ebene = document.getElementById('ebene');
     if (!ebene) { document.addEventListener('DOMContentLoaded', zeigen); return; }
     gezeigt = true;
+    if (window.idlechurchLadeEnde) window.idlechurchLadeEnde(); // ab 0.60.0: Ladebildschirm weg, Hinweis sichtbar
     var T = window.IDLECHURCH_ALTGERAET || { titel: '', text: '', knopf: '' };
     var hg = document.createElement('div');
     hg.className = 'hintergrund fehler-meldung';

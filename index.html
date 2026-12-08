@@ -19,6 +19,7 @@
   <link rel="preload" href="design/schriften/lilita-one.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="design/schriften/nunito.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="design/thema.css">
+  <link rel="stylesheet" href="design/laden.css"> <!-- ab 0.60.0: Ladebildschirm -->
   <!-- ab 0.36.0: elemente.css in Abschnitte geteilt; die Reihenfolge ist die Kaskade, nicht ändern -->
   <link rel="stylesheet" href="design/elemente-01-rahmen-welt.css">
   <link rel="stylesheet" href="design/elemente-02-fenster-karten.css">
@@ -43,6 +44,10 @@
   <link rel="stylesheet" href="design/elemente-18-kompat.css"> <!-- ab 0.40.3: Ersatz für ältere Browser, muss zuletzt kommen -->
 </head>
 <body>
+  <!-- ab 0.60.0: Ladebildschirm, bis die Welt steht (js/system/laden.js) -->
+  <div id="laden" aria-hidden="true"></div>
+  <script src="js/inhalte/texte/laden.js"></script>
+  <script src="js/system/laden.js"></script>
   <!-- Nur das Gerüst. Texte kommen aus js/inhalte/texte.js, Aussehen aus design/. -->
   <header id="kopf"></header>
   <main id="welt"><div id="welt-inhalt"></div></main>

@@ -8,6 +8,20 @@ import { notfallUpdate } from './system/update.js'; // als Erstes: merkt sich di
 
 const MODUS = 'idlechurch_modus';
 
+// ab 0.60.0 (Wunsch Lukas, Start ruckelig): Ladebildschirm (js/system/laden.js) erst ausblenden, wenn die Welt gebaut ist und
+// die Bilder im sichtbaren Bereich geladen sind – höchstens ANIMATION.ladenBilderWartenMs, damit ein langsames Bild den Start nicht aufhält.
+const ladeEnde = () => { try { globalThis.idlechurchLadeEnde?.(); } catch { /* ohne Ladebildschirm */ } };
+async function ladenBeenden() {
+  const { ANIMATION } = await import('../design/aussehen.js');
+  await new Promise((weiter) => requestAnimationFrame(() => requestAnimationFrame(weiter)));
+  const sichtbar = [...document.querySelectorAll('#kopf img, #welt img, #leiste img')]
+    .filter((b) => !b.complete && b.getBoundingClientRect().top < innerHeight);
+  const bilder = Promise.all(sichtbar.map((b) => new Promise((ok) => { b.addEventListener('load', ok, { once: true }); b.addEventListener('error', ok, { once: true }); })));
+  const schriften = document.fonts?.ready ?? Promise.resolve();
+  await Promise.race([Promise.all([bilder, schriften]), new Promise((ok) => setTimeout(ok, ANIMATION.ladenBilderWartenMs))]);
+  ladeEnde();
+}
+
 async function starten() {
   // ab 0.52.3 (Wunsch Lukas, Meldung Till67): Liegt auf dem Gerät eine Spielstand-Kopie mit mehr Prestige als der aktuelle
   // Stand, kommt vor dem Spiel die Hilfsseite „Spielstand retten“ (rettung/) – bevor irgendetwas gespeichert wird.
@@ -16,6 +30,7 @@ async function starten() {
     const { rettungNoetig } = await import('./logik/rettung.js');
     if (rettungNoetig()) {
       const { rettungZeigen } = await import('../rettung/rettung.js');
+      ladeEnde();
       rettungZeigen(() => location.reload(), true);
       globalThis.__idlechurchGestartet = true; // kein Hinweis „Gerät zu alt“ (js/system/altgeraet.js)
       return;
@@ -41,10 +56,12 @@ async function starten() {
   } else {
     await import('./main.js');
   }
+  ladenBeenden().catch(ladeEnde);
 }
 
 starten().catch((fehler) => {
   console.error(fehler);
+  ladeEnde();
   notfallUpdate();
   // ab 0.40.3: Syntaxfehler = Browser zu alt für den Spielcode → Hinweis „Gerät zu alt“ (js/system/altgeraet.js), Neuladen hilft da nicht
   if (typeof globalThis.idlechurchAltgeraet === 'function' && globalThis.idlechurchAltgeraet(fehler)) return;

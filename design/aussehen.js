@@ -376,6 +376,7 @@ export const ANIMATION = {
   kontoHinweisNachStartMs: 800, // ab 0.42.0 (weißes Feld beim Start): „Spielstand geladen“ erst nach dem Aufbau der Welt
   tradeBlaseLegenMs: 3000, // ab 0.42.0 (Feedback Lukas): so oft prüft die Trade-Blase, ob sie Knöpfe verdeckt, und sucht sich einen freien Platz
   // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
+  ladenBilderWartenMs: 2500, // ab 0.60.0: Ladebildschirm wartet höchstens so lange auf die sichtbaren Bilder (js/start.js)
   eventBelohnungNachStartMs: 1500, // ab 0.24.0: Rangliste-Belohnung prüfen, kurz nach dem Start/Zurückkommen (nach dem Konto-Abgleich)
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
   flugAbstandMs: 450,

@@ -1,0 +1,47 @@
+/* DESIGN: Ladebildschirm beim Start (ab 0.60.0, Wunsch Lukas). Bild aus Canva (assets/ui/laden.webp, flacher Cartoon-Stil),
+   Titel oben, unten Papier-Feld mit Balken und Tipp. Logik: js/system/laden.js. Nutzt die Farben aus thema.css. */
+#laden {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; flex-direction: column; align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 9vh) 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  background: url("../assets/ui/laden.webp") center bottom / cover no-repeat,
+    linear-gradient(#f6dc9a 0%, #9fd0e8 38%, #9fd0e8 62%, #5d9b56 62%, #4f8a49 100%); /* Ersatz, solange das Bild lädt/fehlt */
+  transition: opacity .35s ease;
+  -webkit-user-select: none; user-select: none;
+}
+#laden.weg { opacity: 0; pointer-events: none; }
+
+.laden-titel {
+  font-family: "Lilita One", "Nunito", sans-serif; font-size: clamp(40px, 13vw, 60px); line-height: 1;
+  color: var(--kopf-text, #fff7ea); letter-spacing: .5px;
+  text-shadow: 0 3px 0 var(--rand, #3a2a1e), 0 0 2px var(--rand, #3a2a1e), 0 6px 14px rgba(0, 0, 0, .25);
+  -webkit-text-stroke: 2px var(--rand, #3a2a1e); paint-order: stroke fill;
+  animation: laden-schweben 3s ease-in-out infinite;
+}
+@keyframes laden-schweben { 50% { transform: translateY(-5px); } }
+
+.laden-balken {
+  margin-top: auto; width: min(320px, 86%); height: 18px; border-radius: 10px;
+  background: var(--balken-hg, #eadfc8); border: 3px solid var(--rand, #3a2a1e); overflow: hidden;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .2);
+}
+.laden-fuellung {
+  width: 0; height: 100%; border-radius: 6px;
+  background: var(--akzent, #f2c14e); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12), inset 0 3px 0 rgba(255, 255, 255, .45);
+  transition: width .25s linear;
+}
+.laden-zeile {
+  margin-top: 8px; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 14px;
+  color: var(--kopf-text, #fff7ea); text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+.laden-tipp {
+  margin-top: 14px; width: min(340px, 92%); padding: 10px 14px; border-radius: 14px; box-sizing: border-box;
+  background: var(--papier, #f7eedb); border: 3px solid var(--rand, #3a2a1e); box-shadow: 0 4px 0 rgba(0, 0, 0, .2);
+  font-family: "Nunito", sans-serif; font-weight: 700; font-size: 14px; line-height: 1.35; color: var(--rand, #3a2a1e);
+  text-align: center; min-height: 3.9em; display: flex; flex-direction: column; justify-content: center;
+  transition: opacity .25s ease;
+}
+.laden-tipp.weg { opacity: 0; }
+.laden-tipp b { font-family: "Lilita One", sans-serif; font-weight: 400; color: var(--holz, #a8683f); font-size: 15px; margin-bottom: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .laden-titel { animation: none; } }
