@@ -106,6 +106,9 @@ export const TEXTE_EVENT = {
     unbekannt: '???',
     unbekanntText: 'Noch nicht entdeckt. Tippe fliegende Vögel an, um sie ins Buch zu bringen.',
     unbekanntEvent: 'Noch nicht entdeckt. Dieser Vogel fliegt nur während des Weihnachts-Events.',
+    // ab 0.64.0 (Wunsch Lukas): Vogelbuch eines anderen Spielers aus dem Profil, nur zum Anschauen (Vorschlag Claude)
+    von: (name) => `Vogelbuch von ${name}`,
+    unbekanntFremd: (name) => `${name} hat diesen Vogel noch nicht entdeckt.`,
     ohneDatum: 'vor dem Buch',
     seite: (n, gesamt) => `Seite ${n} / ${gesamt}`,
     zurueck: 'Vorige Seite',

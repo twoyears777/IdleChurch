@@ -7,6 +7,8 @@ import { MINISTRIES, ALTE_IDS } from '../inhalte/ministries/index.js';
 import { alteIdsUmschreiben } from './werte.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { hoechstesLevel } from './karten.js';
+import { VOEGEL } from '../inhalte/voegel.js';
+import { voegelDatumPruefen } from './voegel.js';
 
 // ab 0.52.4 (Wunsch Lukas 06.12.2026): Schmuck-Abzeichen auf der Profil-Karte, das Lukas einzelnen Konten schenkt
 // (Server-Spalte idlechurch_konten.abzeichen). Nur bekannte Abzeichen werden gezeigt.
@@ -15,6 +17,7 @@ export const PROFIL_BESTE_KARTEN = 3; // so viele Karten zeigt die Profil-Karte 
 
 const ganz = (x) => { const n = Math.floor(Number(x)); return Number.isFinite(n) && n > 0 ? n : 0; };
 const objekt = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const VOGEL_IDS = new Set(VOEGEL.arten.map((a) => a.id));
 const rang = (seltenheit) => Math.max(0, REGELN.seltenheiten.indexOf(seltenheit || 'gewoehnlich'));
 
 // Karten einer Art mit gültigem Level, in der Reihenfolge der Inhalte (= Kartennummer)
@@ -43,7 +46,16 @@ export function profilAufbereiten(roh) {
     ministries: ministries.length,
     beste,
     abzeichen: PROFIL_ABZEICHEN.includes(roh.abzeichen) ? roh.abzeichen : null, // ab 0.52.4
+    // ab 0.64.0 (Wunsch Lukas): Vogelbuch im Profil – nur bekannte Arten, jede einmal; Datum nur für entdeckte Arten
+    ...profilVoegel(roh),
   };
+}
+
+function profilVoegel(roh) {
+  const voegel = [...new Set((Array.isArray(roh.voegel) ? roh.voegel : []).filter((id) => typeof id === 'string' && VOGEL_IDS.has(id)))];
+  const datum = voegelDatumPruefen(roh.voegelDatum);
+  for (const id of Object.keys(datum)) if (!voegel.includes(id)) delete datum[id];
+  return { voegel, voegelDatum: datum };
 }
 
 // Für die Ansicht: Mini-Karten lesen das Level aus einem Zustand. Dieser hier enthält nur die gezeigten Karten

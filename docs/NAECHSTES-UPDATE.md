@@ -8,9 +8,9 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.64.0
-- **Vogelbuch anderer Spieler im Profil** (Wunsch Lukas 08.12.2026, Plan Claude, wartet auf Go): Im Profil-Fenster (Rangliste → Spieler antippen) Knopf „Vogelbuch ansehen“ → dasselbe Buch nur zum Lesen mit den Vögeln des anderen. Dafür liefert `idlechurch_profil` zusätzlich die Liste `voegel` (+ Fund-Daten) aus dem gespeicherten Spielstand, nie mehr.
+- **Vogelbuch anderer Spieler im Profil** (Wunsch Lukas 08.12.2026, Plan Claude, Go Lukas 08.12.2026, gebaut `0.64.0-1`, zusammen mit Hotfix 0.63.1): Im Profil-Fenster (Rangliste → Spieler antippen) Knopf „Vogelbuch ansehen“ → dasselbe Buch nur zum Lesen mit den Vögeln des anderen. Dafür liefert `idlechurch_profil` zusätzlich die Liste `voegel` (+ Fund-Daten) aus dem gespeicherten Spielstand, nie mehr. SQL `werkzeuge/sql/supabase-0.64.0-profil-voegel.sql` **vor dem Release einspielen** (abwärtskompatibel, im Rollback gegen die Live-DB getestet). Fremdes Buch: Titel „Vogelbuch von …“, keine Belohnungsseite, „Zurück“ führt ins Profil.
 
-## 0.63.1 (Hotfix, Bug-Video Lukas 08.12.2026, gebaut `0.63.1-1`, Zweig `v0.63.1`, noch nicht live)
+## 0.63.1 (Hotfix, Bug-Video Lukas 08.12.2026, gebaut `0.63.1-1`, Zweig `v0.63.1`; geht mit 0.64.0 live, Entscheidung Lukas)
 - Fenster nach unten ziehen und loslassen (springt zurück) → Fenster wurde zum schmalen, gequetschten „Knopf“ und hing unten. Ursache: `ziehen.js` setzte die Klasse `zurueck`, die auch der Zurück-Knopf hat (`.zurueck` = inline-flex, 36 px). Fix: Klasse heißt jetzt `federt`; Test `tests/ziehen.test.mjs` verhindert solche Kollisionen. Kein Neuigkeiten-Eintrag (Hotfix).
 
 ## 0.62.1 (Hotfix, Wunsch Lukas 08.12.2026, live 17:23)

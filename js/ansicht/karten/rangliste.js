@@ -7,6 +7,8 @@ import { profilZustand } from '../../logik/spielerprofil.js';
 import { zurueckKnopf } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { kleineKarteHtml } from './minikarten.js';
+import { ASSETS, bild } from '../../../design/assets.js'; // ab 0.64.0: Feder am Vogelbuch-Knopf
+import { VOGEL_ANZAHL } from '../../logik/voegel.js';
 
 // Rangliste (ab 0.12.0, Wunsch Lukas): nur Name und Prestige.
 // daten = { status: 'laedt' | 'fehler' | 'fertig', liste: [{ platz, spitzname, prestige, ich }], hatName }
@@ -71,7 +73,8 @@ export function profilHtml(daten) {
     inhalt = `<p class="profil-platz">${esc(daten.ich ? T.platzDu(p.platz) : T.platz(p.platz))}</p>
       ${abzeichen}<div class="profil-werte">${wert(SYMBOLE.prestige, p.prestige, T.prestige)}${wert(SYMBOLE.ministries, p.stufen, T.stufen)}${wert(SYMBOLE.charaktere, p.charaktere, T.charaktere)}</div>
       <h3 class="profil-titel">${esc(T.besteKarten)}</h3>
-      ${karten}`;
+      ${karten}
+      <button class="profil-vogelbuch" data-profil-vogelbuch>${bild(ASSETS.vogelbuch.feder, '', 'pv-feder')}<span>${esc(T.vogelbuch)}</span><b>${esc(T.vogelbuchStand(p.voegel.length, VOGEL_ANZAHL))}</b></button>`;
   }
   return `
     ${zurueckKnopf()}

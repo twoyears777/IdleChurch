@@ -31,6 +31,8 @@ export const TEXTE_KONTO = {
     besteKarten: 'Beste Karten',
     abzeichen: { 67: '67' }, // ab 0.52.4 (Wunsch Lukas): Dankeschön-Abzeichen, Zeichen einzeln animiert
     keineKarten: 'Noch keine Karten gesammelt.',
+    vogelbuch: 'Vogelbuch ansehen', // ab 0.64.0 (Wunsch Lukas), Wortlaut Vorschlag Claude
+    vogelbuchStand: (n, gesamt) => `${n}/${gesamt}`,
   },
 
   // Einstellungen (ab 0.12.0, Wunsch Lukas)

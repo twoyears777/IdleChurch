@@ -36,6 +36,7 @@ function zurueckGehen(aktionen) {
   else if (ziel.art === 'charakter') aktionen.charakterOeffnen(ziel.daten);
   else if (ziel.art === 'erfolge') aktionen.erfolgeOeffnen();
   else if (ziel.art === 'rangliste') aktionen.ranglisteOeffnen();
+  else if (ziel.art === 'profil') aktionen.profilOeffnen(ziel.daten.name, ziel.daten.ich); // ab 0.64.0: aus dem fremden Vogelbuch zurück
 }
 
 // Art des offenen Fensters (ab 0.23.0, z. B. damit „Danke!“ nur das Feedback-Fenster schließt)
@@ -114,7 +115,9 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   const blatt = document.createElement('div');
   blatt.className = 'blatt';
   blatt.dataset.art = art; // ab 0.11.0-5: Fenster können eigenes Aussehen haben (z. B. Shop)
-  const buch = art === 'erfolg' && daten === 'voegel'; // ab 0.63.0: Erfolg „Entdeckte Vogelarten“ = Vogelkunde-Buch
+  // ab 0.63.0: Erfolg „Entdeckte Vogelarten“ = Vogelkunde-Buch; ab 0.64.0 auch das Buch eines anderen Spielers (art 'vogelbuch')
+  const buch = (art === 'erfolg' && daten === 'voegel') || art === 'vogelbuch';
+  Z.buchFremd = art === 'vogelbuch' ? daten : null;
   if (buch) { blatt.classList.add('mit-vogelbuch'); Z.buchSeite = 0; buchWischen(blatt, neuZeichnen); }
   blatt.style.setProperty('--farbe', farbe);
   blatt.addEventListener('click', (e) => {
@@ -157,6 +160,9 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (e.target.closest('[data-zu-einstellungen]')) return weiterOeffnen(aktionen.einstellungenOeffnen);
     const pf = e.target.closest('[data-profil]'); // Profil-Karte (ab 0.34.0): Spieler in der Rangliste antippen
     if (pf) return weiterOeffnen(aktionen.profilOeffnen, pf.dataset.profil, pf.classList.contains('ich'));
+    // ab 0.64.0 (Wunsch Lukas): im Profil das Vogelbuch des Spielers anschauen (nur die geprüften Profil-Daten)
+    const pv = art === 'profil' && e.target.closest('[data-profil-vogelbuch]');
+    if (pv && daten.profil) return weiterOeffnen(fremdesBuchOeffnen, ebene, aktionen, daten.profil);
     const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
     if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
@@ -194,6 +200,11 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   weltAnhalten(true);
 }
 
+function fremdesBuchOeffnen(ebene, aktionen, profil) {
+  fenster(ebene, 'vogelbuch', { name: profil.name, voegel: profil.voegel, voegelDatum: profil.voegelDatum }, '', aktionen);
+  neuZeichnen();
+}
+
 function neuZeichnen() { if (Z.letzterZustand) kartenAktualisieren(Z.letzterZustand); }
 
 export function kartenAktualisieren(zustand) {
@@ -206,6 +217,7 @@ export function kartenAktualisieren(zustand) {
         : Z.offen.art === 'prestige' ? prestigeHtml(zustand)
           : Z.offen.art === 'erfolge' ? erfolgeHtml(zustand)
           : Z.offen.art === 'erfolg' ? (Z.offen.daten === 'voegel' ? vogelbuchHtml(zustand) : erfolgDetailHtml(Z.offen.daten, zustand))
+          : Z.offen.art === 'vogelbuch' ? vogelbuchHtml(zustand)
           : Z.offen.art === 'shop' ? shopHtml(zustand)
           : Z.offen.art === 'belohnung' ? belohnungHtml(Z.offen.daten, zustand)
           : Z.offen.art === 'pass' ? passHtml(zustand)

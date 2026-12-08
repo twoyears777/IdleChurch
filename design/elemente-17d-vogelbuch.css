@@ -128,3 +128,14 @@ img.asset.vb-feder { width: 46px; left: 12px; top: 8px; transform: rotate(-28deg
 @media (prefers-reduced-motion: reduce) {
   .vb-einband, .vb-aufschlagen, .vb-blatt.vb-vor, .vb-blatt.vb-zurueck { animation: none; }
 }
+
+/* ab 0.64.0 (Wunsch Lukas): Knopf „Vogelbuch ansehen“ im Profil eines Spielers – sieht aus wie der grüne Buchrücken */
+.profil-vogelbuch {
+  display: flex; align-items: center; gap: 10px; width: 76%; margin: 12px auto 4px; padding: 8px 14px;
+  border: 3px solid var(--vb-gold); border-radius: 14px; background: var(--vb-gruen); color: var(--vb-gold-hell);
+  box-shadow: 0 3px 0 var(--menue-kontur); font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 16px;
+}
+.profil-vogelbuch:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.profil-vogelbuch img.asset.pv-feder { width: 28px; height: auto; flex: none; }
+.profil-vogelbuch span { flex: 1; text-align: left; }
+.profil-vogelbuch b { font-size: 14px; color: var(--vb-gold); }
