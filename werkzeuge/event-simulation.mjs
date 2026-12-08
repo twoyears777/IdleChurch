@@ -10,6 +10,9 @@ import { aktiveMinistries } from '../js/logik/plaetze.js';
 import { zeitVergeht, einsammeln, bauen, stufenKaufen, automatisieren, kannAutomatisieren, ertrag, dauer, nachholen } from '../js/logik/spiel.js';
 import { preis } from '../js/logik/formeln.js';
 
+// ab 0.60.0: fester Zufall (Startwert 1), damit zwei Läufe dasselbe Ergebnis geben (Bonus-Karten in stufenKaufen …)
+Math.random = ((seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; })(1);
+
 const E = eventFuer(process.env.EVENT || 'weihnachten-2026');
 const TAGE = Math.max(1, Math.round((Date.parse(E.ende) - Date.parse(E.start)) / 86400000));
 const KOSTEN = JSON.parse(process.argv[2] || 'null'); // feste Baupreise je Platz in Sternen (sonst aus der Event-Datei)

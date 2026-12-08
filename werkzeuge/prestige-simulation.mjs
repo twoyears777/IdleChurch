@@ -44,6 +44,7 @@ const EISEN = TRUHEN.find((t) => t.id === TRUHE_ID) || TRUHEN.find((t) => t.id =
 
 function spielen(plan, seed) {
   const zufall = rng(seed);
+  Math.random = zufall; // ab 0.60.0: auch Spielcode ohne zufall-Parameter (z. B. plaetze.js) nutzt den Startwert → Läufe wiederholbar
   const d = neuDauerhaft(ALLE);
   const z = { lauf: neuerLauf(verfuegbareMinistries(ALLE, d)), dauerhaft: d };
   ergaenzen(z.lauf, z.dauerhaft, ALLE);
