@@ -64,6 +64,7 @@ import { laufendeEvents, laufendesEvent, angekuendigteEvents, belohnungZeit, sta
 import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
+import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
 import { spielZufall } from './logik/zufall.js'; // ab 0.58.2
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
@@ -549,8 +550,16 @@ function persoenlicheMeldungPruefen() {
   const token = wolke.token();
   persoenlicheMeldungHolen(token).then((m) => {
     if (!m || m.fehler || m.keine || !m.id || !m.titel || !m.text) { persoenlicheMeldungOffen = false; return; }
+    // ab 0.62.1: Geschenk schon bekommen (das „gesehen“ kam nicht beim Server an) – nur noch als gesehen markieren
+    if (hatGeschenk(m) && geschenkErhalten(zustand, m.id)) { persoenlicheMeldungOffen = false; persoenlicheMeldungGesehen(token, m.id); return; }
     persoenlicheMeldungZeigen(ebene, m, () => {
       persoenlicheMeldungOffen = false;
+      // ab 0.62.1: Segen/Karten aus der Meldung gutschreiben, erst speichern, dann beim Server als gesehen markieren
+      const g = geschenkGeben(zustand, m);
+      if (g) {
+        sichern(); anzeigen();
+        belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.persoenlicheMeldung.geschenkTitel, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
+      }
       persoenlicheMeldungGesehen(token, m.id);
     });
   }).catch(() => { persoenlicheMeldungOffen = false; });

@@ -12,6 +12,7 @@ import { neueZeiten, zeitenPruefen } from './zeiten.js';
 import { passErgaenzen } from './pass.js';
 import { loginSerieErgaenzen } from './loginserie.js'; // ab 0.58.0
 import { kartenshopErgaenzen } from './kartenshop.js';
+import { geschenkeErgaenzen } from './geschenk.js'; // ab 0.62.1
 import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
 import { voegelPruefen, voegelVereinigen } from './voegel.js'; // Vogel-Update (ab 0.33.0)
 import { TRUHEN } from '../inhalte/truhen.js';
@@ -186,6 +187,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.prototype.hasOwnProperty.call(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
   loginSerieErgaenzen(dauerhaft); // Login-Serie (ab 0.58.0); alte Spielstände = noch keine Serie
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
+  geschenkeErgaenzen(dauerhaft); // Geschenke per Meldung (ab 0.62.1); alte Spielstände = noch keine
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
   tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot
   dauerhaft.voegel = voegelPruefen(dauerhaft.voegel); // entdeckte Vogelarten (ab 0.33.0); alte Spielstände ohne = noch keine
