@@ -5,9 +5,8 @@
 
 export const MUSIK = {
   stuecke: ['musik/theme-1.mp3', 'musik/theme-2.mp3'],
-  lautstaerke: 0.32,
-  einblendenMs: 2500,
-  ausblendenMs: 1200,
+  // Lautstärke und Ein-/Ausblenden stecken fest in den Dateien (ab 0.59.1: ca. −29 LUFS, 2,5 s ein / 4 s aus),
+  // weil iOS die Lautstärke von <audio> ignoriert.
   pauseZwischenMs: 4000, // Stille zwischen zwei Stücken
 };
 

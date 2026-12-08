@@ -219,6 +219,8 @@ self.addEventListener('fetch', (e) => {
   if (/\/(version|dateien)\.json$/.test(url.pathname)) return;
   // ab 0.52.2: Hilfsseite „Spielstand retten“ (rettung/) nie aus dem Speicher – sonst käme dort das Spiel
   if (url.pathname.startsWith(new URL('rettung/', self.registration.scope).pathname)) return;
+  // ab 0.59.1: Musik (musik/) direkt aus dem Netz – Audio lädt in Teilen (Range/206), das kann der Speicher nicht
+  if (url.pathname.startsWith(new URL('musik/', self.registration.scope).pathname)) return;
   e.respondWith(antworten(anfrage, url));
   // ab 0.35.2: beim Öffnen der App selbst nach einem Update suchen (auch wenn die Seite danach abstürzt).
   // Erst nach NAVIGATE_WARTEN_MS, damit die Seite ihre Dateien sicher noch aus der alten Version bekommt.

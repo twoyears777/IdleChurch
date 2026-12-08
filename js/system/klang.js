@@ -1,8 +1,8 @@
 // ARCHITEKTUR: Musik und Sounds (ab 0.59.0, Wunsch Lukas). Klangbild (Stücke, Töne, Lautstärken): design/klang.js.
 // - Beide Schalter liegen in den Einstellungen und sind standardmäßig AUS (Wunsch Lukas: niemand soll überrascht werden).
 //   Gemerkt auf dem Gerät (localStorage idlechurch_klang), nicht im Spielstand und nicht in der Wolke.
-// - Musik: <audio> über Web Audio (GainNode – iOS ignoriert sonst die Lautstärke). Die Datei wird per fetch als Blob
-//   geladen (ganze Antwort, so speichert sie der Service Worker; keine Teil-Anfragen). Stücke im Wechsel, ein-/ausgeblendet.
+// - Musik: normales <audio> (ab 0.59.1, vorher Web Audio – blieb auf dem iPhone stumm), Lautstärke fest in den Dateien,
+//   Stücke im Wechsel (Ein-/Ausblenden steckt in den Dateien).
 //   App im Hintergrund → Musik pausiert. iOS erlaubt Ton erst nach einer Berührung: dann startet sie beim nächsten Tippen.
 // - Sounds: im Browser erzeugte Töne mit etwas Hall. spielen(name) tut nichts, solange Sounds aus sind.
 // - audioSession „ambient“ (Safari ab 16.4): respektiert den Lautlos-Schalter und läuft neben anderer Musik/Podcasts.
@@ -23,12 +23,11 @@ function einstellungSpeichern(e) {
 
 let ctx = null;
 let soundsAusgang = null;
-let musikAusgang = null;
 let audio = null;
 let stueck = Math.floor(Math.random() * MUSIK.stuecke.length);
 let musikLaeuft = false;
 let wartet = null; // Timer bis zum nächsten Stück
-let blobUrl = null;
+let freigeschaltet = false;
 const zuletzt = {};
 const einstellung = klangEinstellungLesen();
 
@@ -36,7 +35,6 @@ function kontext() {
   if (ctx) return ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* älteres Safari */ }
   ctx = new AC();
   soundsAusgang = ctx.createGain();
   soundsAusgang.gain.value = SOUNDS_ALLGEMEIN.lautstaerke;
@@ -55,15 +53,21 @@ function kontext() {
     nass.gain.value = SOUNDS_ALLGEMEIN.hall;
     soundsAusgang.connect(hall); hall.connect(nass); nass.connect(ctx.destination);
   } catch { /* ohne Hall */ }
-  musikAusgang = ctx.createGain();
-  musikAusgang.gain.value = 0;
-  musikAusgang.connect(ctx.destination);
   return ctx;
 }
 
 function aufwecken() {
   const c = kontext();
-  if (c && c.state !== 'running') c.resume().catch(() => {});
+  if (!c) return null;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  if (!freigeschaltet) { // iOS: ein stiller Mini-Ton im Antippen schaltet Web Audio frei (ab 0.59.1)
+    try {
+      const q = c.createBufferSource();
+      q.buffer = c.createBuffer(1, 1, 22050);
+      q.connect(c.destination); q.start(0);
+      freigeschaltet = true;
+    } catch { /* später nochmal */ }
+  }
   return c;
 }
 
@@ -93,87 +97,66 @@ export function spielen(name) {
   const jetzt = performance.now();
   if (s.abstandMs && jetzt - (zuletzt[name] || 0) < s.abstandMs) return;
   zuletzt[name] = jetzt;
-  const c = aufwecken();
-  if (!c || c.state !== 'running') return; // iOS: erst nach der ersten Berührung
-  const t0 = c.currentTime + 0.01;
-  for (const t of s.toene) ton(c, soundsAusgang, t0 + (t.t || 0), t);
+  const c = kontext();
+  if (!c) return;
+  const los = () => { const t0 = c.currentTime + 0.01; for (const t of s.toene) ton(c, soundsAusgang, t0 + (t.t || 0), t); };
+  if (c.state === 'running') return los();
+  // ab 0.59.1: noch nicht freigeschaltet/aufgewacht → nachholen, sobald der Ton läuft (statt verwerfen)
+  c.resume().then(() => { if (performance.now() - jetzt < 1500) los(); }).catch(() => {});
 }
 
 // ---------- Musik ----------
-function blenden(ziel, ms) {
-  if (!ctx) return;
-  const g = musikAusgang.gain;
-  const jetzt = ctx.currentTime;
-  g.cancelScheduledValues(jetzt);
-  g.setValueAtTime(g.value, jetzt);
-  g.linearRampToValueAtTime(ziel, jetzt + ms / 1000);
-}
-
-async function stueckLaden(i) {
-  const antwort = await fetch(MUSIK.stuecke[i]);
-  if (!antwort.ok) throw new Error('Musik fehlt');
-  const blob = await antwort.blob();
-  if (blobUrl) URL.revokeObjectURL(blobUrl);
-  blobUrl = URL.createObjectURL(blob);
-  return blobUrl;
-}
-
+// ab 0.59.1 (Hotfix, iPhone blieb stumm): normales <audio> ohne Web Audio, Lautstärke steckt fest in den Dateien
+// (iOS ignoriert audio.volume). play() wird direkt im Antippen aufgerufen – vorher wurde erst geladen, dann gestartet,
+// und iOS hat den Start dann nicht mehr als Antippen gewertet. Der Service Worker lässt musik/ durch (sw.js).
 function audioBauen() {
   if (audio) return audio;
   audio = new Audio();
-  audio.preload = 'auto';
+  audio.preload = 'none';
   audio.setAttribute('playsinline', '');
-  try { ctx.createMediaElementSource(audio).connect(musikAusgang); } catch { /* ohne Web Audio: normale Lautstärke */ audio.volume = MUSIK.lautstaerke; }
+  audio.src = MUSIK.stuecke[stueck];
   audio.addEventListener('ended', () => {
     musikLaeuft = false;
     stueck = (stueck + 1) % MUSIK.stuecke.length;
-    wartet = setTimeout(() => { wartet = null; musikStarten(true); }, MUSIK.pauseZwischenMs);
+    audio.src = MUSIK.stuecke[stueck];
+    wartet = setTimeout(() => { wartet = null; musikStarten(); }, MUSIK.pauseZwischenMs);
   });
   return audio;
 }
 
-async function musikStarten(neuesStueck = false) {
+// muss bei Bedarf synchron aus einem Antippen heraus laufen (kein await davor)
+function musikStarten() {
   if (!einstellung.musik || document.hidden || musikLaeuft) return;
-  const c = aufwecken();
-  if (!c) return;
   const a = audioBauen();
   musikLaeuft = true;
-  try {
-    if (neuesStueck || !a.src) { a.src = await stueckLaden(stueck); }
-    if (!einstellung.musik || document.hidden) { musikLaeuft = false; return; }
-    await a.play();
-    blenden(MUSIK.lautstaerke, MUSIK.einblendenMs);
-  } catch {
-    musikLaeuft = false; // z. B. noch keine Berührung (iOS) oder Datei fehlt – beim nächsten Tippen erneut
-  }
+  let p;
+  try { p = a.play(); } catch { musikLaeuft = false; return; }
+  if (p && p.catch) p.catch(() => { musikLaeuft = false; }); // noch kein Antippen (iOS) – beim nächsten Tippen erneut
 }
 
 function musikPausieren() {
   if (wartet) { clearTimeout(wartet); wartet = null; }
-  if (!audio || !musikLaeuft) { musikLaeuft = false; return; }
   musikLaeuft = false;
-  blenden(0, MUSIK.ausblendenMs);
-  const a = audio;
-  setTimeout(() => { if (!musikLaeuft) a.pause(); }, MUSIK.ausblendenMs);
+  if (audio) audio.pause();
 }
 
 // ---------- Einrichten / Schalter ----------
 // Gibt { an: () => { musik, sounds }, musikUmschalten, soundsUmschalten } zurück (für Einstellungen in main.js).
 export function klangEinrichten() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* älteres Safari */ }
   // Erste Berührung: Ton freischalten (iOS) und ggf. Musik starten
   const tippen = () => {
-    if (!einstellung.musik && !einstellung.sounds) return;
-    aufwecken();
+    if (einstellung.sounds) aufwecken();
     if (einstellung.musik && !musikLaeuft && !wartet) musikStarten();
   };
-  document.addEventListener('pointerdown', tippen, { passive: true });
-  document.addEventListener('touchend', tippen, { passive: true });
+  // ab 0.59.1: bei Touch zählt für iOS erst „Finger hoch“ als Antippen (pointerdown reicht nicht)
+  for (const art of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(art, tippen, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       musikPausieren();
-      if (ctx && ctx.state === 'running') setTimeout(() => { if (document.hidden) ctx.suspend().catch(() => {}); }, MUSIK.ausblendenMs + 100);
-    } else if (einstellung.musik || einstellung.sounds) {
-      aufwecken();
+      if (ctx && ctx.state === 'running') setTimeout(() => { if (document.hidden) ctx.suspend().catch(() => {}); }, 300);
+    } else {
+      if (einstellung.sounds) aufwecken();
       if (einstellung.musik) musikStarten();
     }
   });
@@ -189,7 +172,7 @@ export function klangEinrichten() {
     soundsUmschalten() {
       einstellung.sounds = !einstellung.sounds;
       einstellungSpeichern(einstellung);
-      if (einstellung.sounds) { aufwecken(); setTimeout(() => spielen('belohnung'), 60); } // kurze Hörprobe
+      if (einstellung.sounds) { aufwecken(); spielen('belohnung'); } // kurze Hörprobe (wird nachgeholt, bis der Ton läuft)
     },
   };
 }
