@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.67.0
-- (noch keine)
+- **Meilenstein-Truhen beim Prestige** (Wunsch Lukas 08.12.2026, Plan Claude, wartet auf Go): zusätzlich zur normalen Belohnung 1 Silbertruhe bei Prestige 10, 20, 30, 40 und 1 Goldtruhe bei Prestige 50. Wer schon darüber ist, holt **alle** verpassten Truhen im Prestige-Fenster ab (Entscheidung Lukas). Goldtruhe komplett gratis (kein Segen, keine epische Karte; Entscheidung Lukas). Geschenkte Truhen zählen **nicht** für die Episch-/Legendär-Garantie (Entscheidung Lukas). Abgeholte Meilensteine in `dauerhaft` merken (alte Spielstände über `ergaenzen()`). Zahlen → `BALANCING-PRUEFEN.md`.
 
 ## 0.66.0 (live 08.12.2026, 22:59 = Push auf main)
 - ✅ **Event-Archiv** (Wunsch Lukas 08.12.2026: „eine Datei pro Event, dass wir die später einfach nur abspielen müssen“): je Event eigene Dateien für Werte (`js/inhalte/events/<id>.js`, neu `vorlage:` zum Wiederholen), Texte (`js/inhalte/texte/events/<id>.js`, Platzhalter `{startTag}` usw. statt fester Daten, `js/ansicht/eventtexte.js`), Welt (`design/eventwelt/<bilder>.js`), Look (`design/event-<bilder>.css`). SQL per `node werkzeuge/event-sql.mjs <id>`. Anleitung `docs/EVENTS.md`. Aussehen unverändert (Screenshots aller 3 Events). `0.66.0-1`.
