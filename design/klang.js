@@ -1,7 +1,10 @@
 // DESIGN: Klangbild (ab 0.59.0, Wunsch Lukas: „Atmosphäre schaffen, nicht überladen, kein Bling-Bling“).
 // Musik: die zwei Theme-Stücke von Lukas (Drive „Idle Church – Release-Pläne/Musik“), leise im Hintergrund, im Wechsel.
-// Sounds: werden im Browser erzeugt (Web Audio, keine Dateien) – weiche Glocken-/Orgel-Klänge mit etwas Kirchenhall.
+// Sounds: ab 0.59.2 echte Aufnahmen (Kenney, CC0, assets/sounds/, Lizenz assets/sounds/LIZENZ-kenney.txt) statt erzeugter
+// Töne (Lukas: „klingen billig“). Etwas Kirchenhall darüber. Glocken = Glas-Klänge, per Tonhöhe zu Akkorden gestimmt.
 // Abspielen: js/system/klang.js. Alle Werte Vorschlag Claude; Lautstärken 0…1.
+
+import { soundPfad } from './assets.js';
 
 export const MUSIK = {
   stuecke: ['musik/theme-1.mp3', 'musik/theme-2.mp3'],
@@ -11,59 +14,52 @@ export const MUSIK = {
 };
 
 export const SOUNDS_ALLGEMEIN = {
-  lautstaerke: 0.55, // Gesamtlautstärke aller Sounds
-  hall: 0.22,        // Anteil Kirchenhall
-  hallSek: 2.2,
+  lautstaerke: 0.9,  // Gesamtlautstärke aller Sounds (ab 0.59.2 klar über der Musik, Wunsch Lukas)
+  hall: 0.18,        // Anteil Kirchenhall
+  hallSek: 2.0,
+  nebenbeiMs: 150,   // „nebenbei“-Sounds (Klick, Fenster) entfallen, wenn gleichzeitig ein richtiger Sound kommt
 };
 
-// Ein Sound = Liste von Tönen. Ton: f = Frequenz (Hz), t = Start (s), d = Ausklingen (s), v = Lautstärke,
-// a = Einschwingen (s), welle = 'sine' | 'triangle', ober = zusätzliche Obertöne [Faktor, Anteil], gleiten = Ziel-Frequenz.
-// abstandMs = so oft höchstens (verhindert Dauerfeuer, z. B. beim schnellen Einsammeln).
-const glocke = [[2, 0.3], [3, 0.12], [4.2, 0.06]];
-const orgel = [[2, 0.45], [3, 0.2], [4, 0.12]];
+// Ein Sound = Lagen, die zusammen klingen. Lage: d = Datei (assets/sounds/<d>.mp3) oder Liste (zufällig eine davon),
+// t = Start (s), v = Lautstärke 0…1, r = Tonhöhe/Tempo (1 = normal; Glocken-Akkord: 1, 1.26, 1.5, 2 = Dur).
+// abstandMs = so oft höchstens. nebenbei = Klick/Fenster (leise, entfällt neben richtigen Sounds).
+const muenzen = ['chip-lay-1', 'chip-lay-2', 'chip-lay-3'];
+const stapel = ['chips-stack-1', 'chips-stack-2', 'chips-stack-3'];
 
 export const SOUNDS = {
-  // Einsammeln (Spenden antippen): ganz leises, kurzes „Pling“
-  einsammeln: { abstandMs: 90, toene: [{ f: 1318, d: 0.16, v: 0.05, ober: [[2, 0.2]] }] },
-  // Stufe kaufen: weiches Holz-„Tock“
-  kaufen: { abstandMs: 70, toene: [{ f: 520, gleiten: 360, d: 0.12, v: 0.12, welle: 'triangle' }] },
-  // Ministry bauen: zwei warme tiefe Töne
-  bauen: { toene: [
-    { f: 196, d: 0.7, v: 0.12, welle: 'triangle', ober: orgel },
-    { f: 294, t: 0.12, d: 0.9, v: 0.1, welle: 'triangle', ober: orgel },
+  // --- Knöpfe & Fenster (nebenbei) ---
+  tipp: { nebenbei: true, abstandMs: 60, lagen: [{ d: 'click-3', v: 0.25 }] },
+  fensterAuf: { nebenbei: true, abstandMs: 250, lagen: [{ d: ['bookFlip1', 'bookFlip3'], v: 0.55 }] },
+  fensterZu: { nebenbei: true, abstandMs: 250, lagen: [{ d: 'bookClose', v: 0.3, r: 1.1 }] },
+  // --- Spiel ---
+  einsammeln: { abstandMs: 70, lagen: [{ d: muenzen, v: 0.45 }] },
+  kaufen: { abstandMs: 60, lagen: [{ d: stapel, v: 0.6 }] },
+  bauen: { lagen: [{ d: 'chop', v: 0.6 }, { d: 'chop', t: 0.18, v: 0.45, r: 0.9 }, { d: 'metalLatch', t: 0.4, v: 0.35 }] },
+  segen: { abstandMs: 120, lagen: [{ d: 'glass-5', v: 0.35, r: 1.26 }, { d: 'glass-5', t: 0.08, v: 0.3, r: 1.5 }] },
+  karteFliegt: { abstandMs: 150, lagen: [{ d: 'card-slide-1', v: 0.6 }] },
+  levelHoch: { lagen: [
+    { d: 'glass-1', v: 0.45, r: 0.75 }, { d: 'glass-1', t: 0.09, v: 0.45, r: 0.94 },
+    { d: 'glass-1', t: 0.18, v: 0.45, r: 1.12 }, { d: 'glass-1', t: 0.27, v: 0.5, r: 1.5 }, { d: 'maximize-6', v: 0.3 },
   ] },
-  // Karte aufsteigen: kleine Glocken-Tonleiter aufwärts
-  levelHoch: { toene: [
-    { f: 523, d: 0.6, v: 0.08, ober: glocke },
-    { f: 659, t: 0.09, d: 0.6, v: 0.08, ober: glocke },
-    { f: 784, t: 0.18, d: 0.7, v: 0.08, ober: glocke },
-    { f: 1047, t: 0.27, d: 1.1, v: 0.07, ober: glocke },
+  neueKarte: { lagen: [{ d: 'card-fan-1', v: 0.6 }, { d: 'glass-5', t: 0.25, v: 0.4 }, { d: 'glass-5', t: 0.33, v: 0.35, r: 1.26 }, { d: 'glass-5', t: 0.41, v: 0.3, r: 1.5 }] },
+  truhe: { lagen: [{ d: 'metalLatch', v: 0.6 }, { d: 'creak2', t: 0.12, v: 0.6 }, { d: 'handleCoins', t: 0.65, v: 0.55 }] },
+  belohnung: { abstandMs: 300, lagen: [{ d: 'handleCoins2', v: 0.6 }, { d: 'confirmation-2', t: 0.1, v: 0.3 }] },
+  prestige: { lagen: [
+    { d: 'bong-1', v: 0.7, r: 0.5 }, { d: 'glass-6', t: 0.1, v: 0.45, r: 0.5 }, { d: 'glass-6', t: 0.35, v: 0.45, r: 0.63 },
+    { d: 'glass-6', t: 0.6, v: 0.45, r: 0.75 }, { d: 'glass-6', t: 0.85, v: 0.5, r: 1 }, { d: 'bong-1', t: 0.85, v: 0.5, r: 0.75 },
   ] },
-  // Neue Karte groß in der Mitte: schimmernder Glockenakkord
-  neueKarte: { toene: [
-    { f: 784, d: 1.6, v: 0.06, a: 0.02, ober: glocke },
-    { f: 988, t: 0.06, d: 1.6, v: 0.05, a: 0.02, ober: glocke },
-    { f: 1175, t: 0.12, d: 1.8, v: 0.05, a: 0.02, ober: glocke },
-  ] },
-  // Truhe öffnen: tiefer, warmer Akkord schwillt an
-  truhe: { toene: [
-    { f: 131, d: 1.6, v: 0.1, a: 0.35, welle: 'triangle', ober: orgel },
-    { f: 196, d: 1.6, v: 0.08, a: 0.35, welle: 'triangle', ober: orgel },
-    { f: 262, d: 1.6, v: 0.07, a: 0.35, ober: orgel },
-    { f: 330, t: 0.1, d: 1.6, v: 0.06, a: 0.35, ober: orgel },
-  ] },
-  // Belohnung / Einsammeln von Erfolg, Quest, Pass, Login-Serie: zwei Glockentöne
-  belohnung: { toene: [
-    { f: 659, d: 0.7, v: 0.07, ober: glocke },
-    { f: 880, t: 0.14, d: 1.0, v: 0.07, ober: glocke },
-  ] },
-  // Prestige: großer, sanfter Orgelakkord
-  prestige: { toene: [
-    { f: 131, d: 3.2, v: 0.09, a: 0.8, welle: 'triangle', ober: orgel },
-    { f: 196, d: 3.2, v: 0.08, a: 0.8, welle: 'triangle', ober: orgel },
-    { f: 262, t: 0.15, d: 3.2, v: 0.07, a: 0.8, ober: orgel },
-    { f: 330, t: 0.3, d: 3.2, v: 0.06, a: 0.8, ober: orgel },
-    { f: 392, t: 0.45, d: 3.4, v: 0.06, a: 0.8, ober: orgel },
-    { f: 1047, t: 0.9, d: 2.4, v: 0.03, ober: glocke },
-  ] },
+  // --- Fähigkeiten ---
+  tempo: { lagen: [{ d: 'maximize-3', v: 0.55 }, { d: 'glass-1', t: 0.12, v: 0.3, r: 1.5 }] },
+  faehigkeit: { lagen: [{ d: 'maximize-6', v: 0.4 }, { d: 'glass-6', t: 0.05, v: 0.4 }, { d: 'glass-6', t: 0.15, v: 0.35, r: 1.26 }] },
+  brunnen: { lagen: [{ d: 'drop-1', v: 0.5 }, { d: 'drop-2', t: 0.12, v: 0.45, r: 0.8 }, { d: 'drop-1', t: 0.26, v: 0.4, r: 0.7 }] },
+  // --- Shop & Truhen ---
+  shopKaufen: { lagen: [{ d: 'cards-pack-take-out-1', v: 0.55 }, { d: stapel, t: 0.15, v: 0.45 }] },
+  neuWuerfeln: { lagen: [{ d: 'card-shuffle', v: 0.55 }] },
+  // --- Welt ---
+  vogel: { lagen: [{ d: 'pluck-1', v: 0.4, r: 1.5 }, { d: 'pluck-2', t: 0.1, v: 0.35, r: 1.8 }] },
+  trade: { lagen: [{ d: 'card-slide-1', v: 0.55 }, { d: stapel, t: 0.2, v: 0.45 }] },
 };
+
+// alle Dateien (zum Vorladen)
+export const SOUND_DATEIEN = [...new Set(Object.values(SOUNDS).flatMap((s) => s.lagen.flatMap((l) => [].concat(l.d))))]
+  .map(soundPfad);

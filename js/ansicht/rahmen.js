@@ -1,6 +1,7 @@
 // ANSICHT: Kopfzeile (Spenden, Prestige-Zähler, Segen, ab 0.12.0 Rangliste-Knopf) und untere Leiste.
 // Ab 0.12.0 (Wunsch Lukas): Prestige steht links neben Segen, an seiner alten Stelle der Rangliste-Knopf.
 import { TEXTE } from '../inhalte/texte.js';
+import { spielen } from '../system/klang.js'; // Sounds (ab 0.59.2)
 import { SYMBOLE, ANIMATION, QUEST_SYMBOLE, QUEST_TRUHE_BILD, truheBild } from '../../design/aussehen.js';
 import { kannPrestige, etwasVerbesserbar } from '../logik/spiel.js';
 import { tempoStatus } from '../logik/tempo.js';
@@ -281,6 +282,7 @@ function segenZeigen(r, zustand) {
 // beim Ankommen hoch und pulsiert kurz. Spiellogik unverändert: der Segen ist schon gutgeschrieben.
 export function segenZumKonto(r, zustand, von, betrag) {
   if (!(betrag > 0)) return;
+  spielen('segen');
   r.segenUnterwegs += betrag;
   segenZeigen(r, zustand);
   setTimeout(() => {
@@ -312,6 +314,7 @@ export function segenZumKonto(r, zustand, von, betrag) {
 // Spiellogik unverändert: die Karten sind schon gutgeschrieben, der Knopf pulsiert beim Ankommen.
 export function karteZurLeiste(r, von, anzahl) {
   if (!(anzahl > 0)) return;
+  spielen('karteFliegt');
   // ab 0.21.0: die Karte kann Ministry oder Charakter sein, daher fliegt sie zwischen beide Knöpfe, beide pulsieren
   const a = r.ministriesKnopf.getBoundingClientRect();
   const b = r.charaktereKnopf.getBoundingClientRect();

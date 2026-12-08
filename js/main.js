@@ -154,6 +154,7 @@ const aktionen = {
   // Tempo-Knopf (ab 0.17.0): alle Ministries 1 Minute lang REGELN.tempoFaktor-mal so schnell, danach Abklingzeit
   tempoStarten() {
     if (!tempoStarten(zustand, Date.now())) return;
+    spielen('tempo');
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
     anzeigen(); sichern();
   },
@@ -161,6 +162,7 @@ const aktionen = {
   evaAntippen(ma) {
     const jetzt = Date.now();
     if (!evaStarten(zustand, jetzt)) { aktionen.charakterOeffnen(ma); return; }
+    spielen('faehigkeit');
     const text = TEXTE.flug.eva(faktor(evaFaktor(zustand, jetzt)));
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
     anzeigen(); sichern();
@@ -169,13 +171,14 @@ const aktionen = {
   jesusAntippen(ma) {
     const r = jesusWunder(zustand, aktive(), Date.now());
     if (!r) { aktionen.charakterOeffnen(ma); return; }
+    spielen('faehigkeit');
     const text = TEXTE.flug.wunder(r.sek / 60);
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // Paulus (ab 0.32.0, Wunsch Lukas): nach der Bestätigung in der Spielwelt auf Missionsreise schicken
   paulusLosschicken() {
-    if (paulusLosschicken(zustand, Date.now())) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
+    if (paulusLosschicken(zustand, Date.now())) { spielen('faehigkeit'); kartenAktualisieren(zustand); anzeigen(); sichern(); }
   },
   // Paulus ist zurück: Belohnung abholen – Segen fliegt zum Konto bzw. epische Karte zur Leiste (neu: groß in der Mitte)
   paulusAbholen(ma, von) {
@@ -307,6 +310,7 @@ const aktionen = {
   // Karten-Shop (ab 0.25.0): 1 Karte kaufen. Zählt nicht für die Quest „Öffne Truhen“ (Lukas). Shop bleibt offen.
   kartenshopKaufen(i) {
     const r = kartenshopKaufen(zustand, i, Date.now());
+    if (r) spielen('shopKaufen');
     if (r) neueKartenZeigen(zustand, r.karten); // „Neue Karte!“, falls die Karte neu ist
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
@@ -314,7 +318,7 @@ const aktionen = {
   auswahlSortieren(liste, art) { if (sortierungSetzen(zustand, liste, art)) sichern(); kartenAktualisieren(zustand); },
   // Karten-Shop (ab 0.33.0, Wunsch Lukas): alle 3 Felder gegen Segen neu würfeln
   kartenshopRerollen() {
-    if (kartenshopRerollen(zustand, Date.now(), spielZufall(zustand))) kartenshopWechselZeigen();
+    if (kartenshopRerollen(zustand, Date.now(), spielZufall(zustand))) { spielen('neuWuerfeln'); kartenshopWechselZeigen(); }
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   truheKaufen(id, epischId = null) {
@@ -332,7 +336,7 @@ const aktionen = {
     // ab 0.41.0 (Wunsch Lukas): erst die Truhen-Show, danach die Übersicht wie bisher.
     // Große „Neue Karte!“ nur, wenn übersprungen – sonst wurde jede Karte schon groß gezeigt.
     truhenShowZeigen(zustand, { truhe: id, aufgewertet: r.aufgewertet, karten: r.karten }, (ganz) => {
-      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: endId, karten: r.karten, spenden: r.spenden });
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: endId, karten: r.karten, spenden: r.spenden, nachShow: true });
       if (!ganz) neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
     });
   },
@@ -369,13 +373,14 @@ const aktionen = {
   zeitSpendenEinsammeln(ma) {
     const betrag = zeitSpendenAbholen(zustand, ma, Date.now(), aktive());
     const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
-    if (betrag > 0 && erstes) fliegen(ansichten, erstes.id, '+' + zahl(betrag));
+    if (betrag > 0 && erstes) { fliegen(ansichten, erstes.id, '+' + zahl(betrag)); spielen('belohnung'); }
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // Isaak (ab 0.57.0): fertigen Brunnen antippen → Bonus fliegt über dem ersten Ministry hoch, neuer Countdown
   brunnenGraben(ma) {
     const nr = brunnenGraben(zustand, ma, Date.now());
     if (!nr) return;
+    spielen('brunnen');
     const p = faktor(brunnenProzent(zustand, aktivesLevel(zustand, ma.id), ma) * (nr === ma.rehobot ? 2 : 1));
     const erstes = aktive().find((m) => zustand.lauf.ministries[m.id]?.stufe > 0);
     if (erstes) fliegen(ansichten, erstes.id, nr === ma.rehobot ? TEXTE.welt.brunnenRehobot(p) : TEXTE.welt.brunnenFertig(nr, p));
@@ -409,6 +414,7 @@ const aktionen = {
   // Rückgabe für die Sprechblase: { neu, anzahl, gesamt }
   vogelEntdecken(id) {
     const neu = vogelEntdecken(zustand.dauerhaft, id);
+    if (neu) spielen('vogel');
     if (neu) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
     return { neu, anzahl: entdeckteVoegel(zustand.dauerhaft), gesamt: VOGEL_ANZAHL };
   },
@@ -418,6 +424,7 @@ const aktionen = {
     const ort = von?.getBoundingClientRect?.(); // vor dem Schließen des Fensters merken, von dort fliegt es los
     const r = tradeAnnehmen(zustand, Date.now());
     if (!r) return false;
+    spielen('trade');
     const start = { getBoundingClientRect: () => ort || { left: 0, top: 0, width: 0, height: 0 } };
     if (r.karten.length) { karteZurLeiste(rahmen, start, kartenSumme(r.karten)); neueKartenZeigen(zustand, r.karten, ANIMATION.karteZurLeisteMs); }
     if (r.segen > 0) segenZumKonto(rahmen, zustand, start, r.segen);

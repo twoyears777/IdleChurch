@@ -17,7 +17,7 @@ import { Z } from './zustand.js';
 // Neue Karten zeigen (nach einer Truhe oder einem Prestige).
 // daten = { titel, truhe (id oder null), karten: [{ art, id, anzahl }], spenden, segen (Kollekten-Korb) }
 export function belohnungOeffnen(ebene, zustand, aktionen, daten) {
-  spielen('belohnung');
+  spielen(daten.truhe && !daten.nachShow ? 'truhe' : 'belohnung'); // Truhe/Korb ohne Truhen-Show: Truhen-Sound (ab 0.59.2)
   fenster(ebene, 'belohnung', daten, '', aktionen);
   kartenAktualisieren(zustand);
 }

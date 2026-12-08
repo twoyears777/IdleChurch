@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { MUSIK, SOUNDS } from '../design/klang.js';
+import { MUSIK, SOUNDS, SOUND_DATEIEN } from '../design/klang.js';
 
 test('Musik und Sounds sind ohne gemerkte Einstellung aus', async () => {
   const daten = {};
@@ -15,10 +15,10 @@ test('Musik und Sounds sind ohne gemerkte Einstellung aus', async () => {
   assert.deepEqual(klangEinstellungLesen(), { musik: false, sounds: false });
 });
 
-test('Musikstücke gibt es, Sounds sind leise', () => {
-  for (const s of MUSIK.stuecke) assert.ok(existsSync(new URL('../' + s, import.meta.url)), s);
+test('Musikstücke und Sound-Dateien gibt es, Lautstärken im Rahmen', () => {
+  for (const s of [...MUSIK.stuecke, ...SOUND_DATEIEN]) assert.ok(existsSync(new URL('../' + s, import.meta.url)), s);
   for (const [name, s] of Object.entries(SOUNDS)) {
-    assert.ok(s.toene.length > 0, name);
-    for (const t of s.toene) assert.ok(t.v > 0 && t.v <= 0.15 && t.f > 20 && t.d > 0, name);
+    assert.ok(s.lagen.length > 0, name);
+    for (const l of s.lagen) assert.ok((l.v ?? 1) > 0 && (l.v ?? 1) <= 1 && (l.r ?? 1) > 0, name);
   }
 });

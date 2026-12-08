@@ -17,6 +17,7 @@ import { loginSerieHtml } from './loginserie.js'; // ab 0.58.0
 import { belohnungHtml, karteGrossZeigen } from './belohnung.js';
 import { Z } from './zustand.js';
 import { ziehenZumSchliessen } from './ziehen.js';
+import { spielen } from '../../system/klang.js'; // Sounds (ab 0.59.2)
 
 function weiterOeffnen(aktion, ...werte) {
   Z.verlaufFuerNaechstes = [...Z.offen.verlauf, { art: Z.offen.art, daten: Z.offen.daten }];
@@ -40,6 +41,7 @@ function zurueckGehen(aktionen) {
 export function offeneArt() { return Z.offen?.art || null; }
 
 export function schliessen() {
+  if (Z.offen) spielen('fensterZu');
   entfernen();
   verlaufZurueck();
 }
@@ -102,6 +104,7 @@ if (typeof window !== 'undefined') {
 export function fenster(ebene, art, daten, farbe, aktionen) {
   const verlauf = Z.verlaufFuerNaechstes;
   Z.verlaufFuerNaechstes = [];
+  spielen('fensterAuf');
   entfernen();
   verlaufMerken();
   const hg = document.createElement('div');

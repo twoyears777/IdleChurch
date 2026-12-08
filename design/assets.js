@@ -44,6 +44,9 @@ function eventUmleiten(wert, event = EVENT_BILDER[EVENT]) {
   return wert;
 }
 
+// Sounds (ab 0.59.2, Kenney CC0): Datei zu einem Namen aus design/klang.js
+export const soundPfad = (name) => `assets/sounds/${name}.mp3`;
+
 export const ASSETS = eventUmleiten({
   // Untere Leiste
   leiste: {

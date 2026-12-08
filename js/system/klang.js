@@ -4,9 +4,11 @@
 // - Musik: normales <audio> (ab 0.59.1, vorher Web Audio – blieb auf dem iPhone stumm), Lautstärke fest in den Dateien,
 //   Stücke im Wechsel (Ein-/Ausblenden steckt in den Dateien).
 //   App im Hintergrund → Musik pausiert. iOS erlaubt Ton erst nach einer Berührung: dann startet sie beim nächsten Tippen.
-// - Sounds: im Browser erzeugte Töne mit etwas Hall. spielen(name) tut nichts, solange Sounds aus sind.
-// - audioSession „ambient“ (Safari ab 16.4): respektiert den Lautlos-Schalter und läuft neben anderer Musik/Podcasts.
-import { MUSIK, SOUNDS, SOUNDS_ALLGEMEIN } from '../../design/klang.js';
+// - Sounds: Aufnahmen (ab 0.59.2) mit etwas Hall. spielen(name) tut nichts, solange Sounds aus sind. Jeder Knopf klickt leise.
+// - audioSession „playback“ (ab 0.59.2, Wunsch Lukas): spielt auch im Stummmodus des iPhones (vorher „ambient“ = still).
+//   Folge (iOS-Regel): andere Musik (Spotify …) pausiert, solange das Spiel Ton macht. Beide Schalter bleiben Standard AUS.
+import { MUSIK, SOUNDS, SOUNDS_ALLGEMEIN, SOUND_DATEIEN } from '../../design/klang.js';
+import { soundPfad } from '../../design/assets.js';
 
 const SCHLUESSEL = 'idlechurch_klang';
 
@@ -72,22 +74,47 @@ function aufwecken() {
 }
 
 // ---------- Sounds ----------
-function ton(c, ziel, start, t) {
-  const o = c.createOscillator();
+// ab 0.59.2: Aufnahmen (design/klang.js → SOUNDS) statt erzeugter Töne. Werden beim Einschalten bzw. beim ersten
+// Antippen geladen (klein, ~180 KB, liegen auch im Offline-Speicher). Rangfolge: Klick (0) < Fenster (1) < richtiger
+// Sound (2) – ein „nebenbei“-Sound wartet kurz und entfällt, wenn gleichzeitig ein wichtigerer angefragt wurde.
+const puffer = {};
+let laedt = null;
+const angefragt = [0, 0, 0];
+
+function laden() {
+  if (laedt || !kontext()) return laedt;
+  laedt = Promise.all(SOUND_DATEIEN.map(async (pfad) => {
+    try {
+      const daten = await (await fetch(pfad)).arrayBuffer();
+      puffer[pfad] = await new Promise((ok, fehler) => {
+        const p = ctx.decodeAudioData(daten, ok, fehler);
+        if (p && p.then) p.then(ok, fehler);
+      });
+    } catch { /* fehlt: dieser Sound bleibt still */ }
+  }));
+  return laedt;
+}
+
+function lage(c, start, l) {
+  const d = Array.isArray(l.d) ? l.d[Math.floor(Math.random() * l.d.length)] : l.d;
+  const buf = puffer[soundPfad(d)];
+  if (!buf) return;
+  const q = c.createBufferSource();
+  q.buffer = buf;
+  q.playbackRate.value = l.r || 1;
   const g = c.createGain();
-  const a = t.a ?? 0.008;
-  const ende = start + a + t.d;
-  o.type = t.welle || 'sine';
-  o.frequency.setValueAtTime(t.f, start);
-  if (t.gleiten) o.frequency.exponentialRampToValueAtTime(t.gleiten, start + Math.min(t.d, 0.15));
-  g.gain.setValueAtTime(0.0001, start);
-  g.gain.linearRampToValueAtTime(t.v, start + a);
-  g.gain.exponentialRampToValueAtTime(0.0001, ende);
-  o.connect(g); g.connect(ziel);
-  o.start(start); o.stop(ende + 0.05);
-  for (const [faktor, anteil] of t.ober || []) {
-    ton(c, ziel, start, { ...t, f: t.f * faktor, gleiten: t.gleiten ? t.gleiten * faktor : 0, v: t.v * anteil, d: t.d * 0.7, ober: null });
-  }
+  g.gain.value = l.v ?? 1;
+  q.connect(g); g.connect(soundsAusgang);
+  q.start(start);
+}
+
+function abspielen(s, seit) {
+  const c = kontext();
+  if (!c) return;
+  const los = () => { const t0 = c.currentTime + 0.01; for (const l of s.lagen) lage(c, t0 + (l.t || 0), l); };
+  const bereit = () => (c.state === 'running' ? Promise.resolve() : c.resume());
+  // noch nicht geladen/aufgewacht → nachholen, wenn es schnell geht (sonst wäre es zu spät)
+  Promise.all([laden(), bereit()]).then(() => { if (performance.now() - seit < 1500) los(); }).catch(() => {});
 }
 
 export function spielen(name) {
@@ -97,12 +124,13 @@ export function spielen(name) {
   const jetzt = performance.now();
   if (s.abstandMs && jetzt - (zuletzt[name] || 0) < s.abstandMs) return;
   zuletzt[name] = jetzt;
-  const c = kontext();
-  if (!c) return;
-  const los = () => { const t0 = c.currentTime + 0.01; for (const t of s.toene) ton(c, soundsAusgang, t0 + (t.t || 0), t); };
-  if (c.state === 'running') return los();
-  // ab 0.59.1: noch nicht freigeschaltet/aufgewacht → nachholen, sobald der Ton läuft (statt verwerfen)
-  c.resume().then(() => { if (performance.now() - jetzt < 1500) los(); }).catch(() => {});
+  const rang = name === 'tipp' ? 0 : s.nebenbei ? 1 : 2;
+  angefragt[rang] = jetzt;
+  if (rang === 2) return abspielen(s, jetzt);
+  setTimeout(() => {
+    for (let r = rang + 1; r < 3; r++) if (performance.now() - angefragt[r] < SOUNDS_ALLGEMEIN.nebenbeiMs) return;
+    abspielen(s, jetzt);
+  }, 40);
 }
 
 // ---------- Musik ----------
@@ -143,12 +171,14 @@ function musikPausieren() {
 // ---------- Einrichten / Schalter ----------
 // Gibt { an: () => { musik, sounds }, musikUmschalten, soundsUmschalten } zurück (für Einstellungen in main.js).
 export function klangEinrichten() {
-  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* älteres Safari */ }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* älteres Safari */ }
   // Erste Berührung: Ton freischalten (iOS) und ggf. Musik starten
   const tippen = () => {
-    if (einstellung.sounds) aufwecken();
+    if (einstellung.sounds) { aufwecken(); laden(); }
     if (einstellung.musik && !musikLaeuft && !wartet) musikStarten();
   };
+  // ab 0.59.2: jeder Knopf klickt leise (entfällt, wenn der Knopf selbst einen Sound oder ein Fenster auslöst)
+  document.addEventListener('click', (e) => { if (e.target.closest?.('button, [role="button"], [role="switch"]')) spielen('tipp'); }, { capture: true });
   // ab 0.59.1: bei Touch zählt für iOS erst „Finger hoch“ als Antippen (pointerdown reicht nicht)
   for (const art of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(art, tippen, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
@@ -172,7 +202,7 @@ export function klangEinrichten() {
     soundsUmschalten() {
       einstellung.sounds = !einstellung.sounds;
       einstellungSpeichern(einstellung);
-      if (einstellung.sounds) { aufwecken(); spielen('belohnung'); } // kurze Hörprobe (wird nachgeholt, bis der Ton läuft)
+      if (einstellung.sounds) { aufwecken(); laden(); spielen('belohnung'); } // kurze Hörprobe (wird nachgeholt, bis der Ton läuft)
     },
   };
 }
