@@ -2,6 +2,12 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.64.0 (live 08.12.2026 22:05, Go Lukas; mit Hotfix 0.63.1)
+- **Vogelbuch anderer Spieler im Profil** (Wunsch Lukas 08.12.2026, Plan Claude, Go Lukas 08.12.2026, gebaut `0.64.0-1`, zusammen mit Hotfix 0.63.1): Im Profil-Fenster (Rangliste → Spieler antippen) Knopf „Vogelbuch ansehen“ → dasselbe Buch nur zum Lesen mit den Vögeln des anderen. Dafür liefert `idlechurch_profil` zusätzlich die Liste `voegel` (+ Fund-Daten) aus dem gespeicherten Spielstand, nie mehr. SQL `werkzeuge/sql/supabase-0.64.0-profil-voegel.sql` **vor dem Release einspielen** (abwärtskompatibel, im Rollback gegen die Live-DB getestet). Fremdes Buch: Titel „Vogelbuch von …“, keine Belohnungsseite, „Zurück“ führt ins Profil.
+
+### 0.63.1 (Hotfix, Bug-Video Lukas 08.12.2026, gebaut `0.63.1-1`, Zweig `v0.63.1`; geht mit 0.64.0 live, Entscheidung Lukas)
+- Fenster nach unten ziehen und loslassen (springt zurück) → Fenster wurde zum schmalen, gequetschten „Knopf“ und hing unten. Ursache: `ziehen.js` setzte die Klasse `zurueck`, die auch der Zurück-Knopf hat (`.zurueck` = inline-flex, 36 px). Fix: Klasse heißt jetzt `federt`; Test `tests/ziehen.test.mjs` verhindert solche Kollisionen. Kein Neuigkeiten-Eintrag (Hotfix).
+
 ## Aus 0.63.0 (live 08.12.2026 21:25, Neuigkeiten-Fenster `0.63.0-3`, Go Lukas)
 - **Vogel-Update + Vogelkunde-Buch** (Wunsch Lukas 08.12.2026, Go 08.12.2026, gebaut `0.63.0-1`, live 21:25): 13 neue heimische/bunte Vögel (Grünfink, Stieglitz, Kleiber, Zaunkönig, Hausrotschwanz, Mauersegler, Turmfalke, Ringeltaube, Kolkrabe, Wiedehopf, Bienenfresser, Pirol, Uhu) + 6 Event-Vögel nur während Weihnachten (Gimpel, Seidenschwanz, Schneeeule, Wintergoldhähnchen, Bergfink, Schneeammer; zählen mit, später bei anderen Events wieder einsetzbar über `events` in `js/inhalte/voegel.js`). Jetzt 36 Arten, alle mit Funfact + Steckbrief. Erfolg „Entdeckte Vogelarten“ bis 36 (Stufen 1/3/6/9/12/17/22/26/30/36). Antippen des Erfolgs öffnet das Vogelkunde-Buch (Einband, Inhalt mit ausgegrauten Vögeln, Steckbrief je Art mit Fund-Datum, Belohnungsseite; Blättern per Pfeil/Wischen). Bilder aus Canva (13 Generierungen). Gewichte, Funfacts, Steckbriefe, Stufen: Vorschlag Claude.
 
