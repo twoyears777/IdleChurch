@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.64.0
-- (noch keine)
+- **Vogelbuch anderer Spieler im Profil** (Wunsch Lukas 08.12.2026, Plan Claude, wartet auf Go): Im Profil-Fenster (Rangliste → Spieler antippen) Knopf „Vogelbuch ansehen“ → dasselbe Buch nur zum Lesen mit den Vögeln des anderen. Dafür liefert `idlechurch_profil` zusätzlich die Liste `voegel` (+ Fund-Daten) aus dem gespeicherten Spielstand, nie mehr.
 
 ## 0.62.1 (Hotfix, Wunsch Lukas 08.12.2026, live 17:23)
 - ✅ Persönliche Meldungen (`idlechurch_meldungen`) können Segen + Karten mitgeben (`js/logik/geschenk.js`, nur einmal pro Meldungs-id). Anlass: Feedback #13 (Jona-Kauf; kein Shop-Bug, Käufe kamen an, erste Karte schaltet nur frei) – Entschädigung trotzdem. SQL `werkzeuge/sql/supabase-0.62.1-meldung-geschenk.sql` vor dem Release eingespielt. Kein Neuigkeiten-Eintrag (Hotfix). `0.62.1-1`.
