@@ -3,9 +3,9 @@
 // Was beim Start aufgeht (Offline-Ertrag, Neuigkeiten, Login-Serie …), ist dann schon fertig aufgebaut.
 // Klassisches Skript in einfachstem JavaScript (ES5) wie altgeraet.js: steht sofort, noch bevor die Module geladen sind.
 // Texte: js/inhalte/texte/laden.js (IDLECHURCH_LADEN). Aussehen: design/laden.css. Ende: js/start.js → idlechurchLadeEnde().
-// Sicherheitsnetz: Nach LADEN_HOECHSTENS_MS verschwindet er in jedem Fall (z. B. Fehler beim Start → Hinweis bleibt sichtbar).
+// Sicherheitsnetz: Nach LADEN_HOECHSTENS_MS (25 s) verschwindet er in jedem Fall (z. B. Fehler beim Start → Hinweis bleibt sichtbar).
 (function () {
-  var LADEN_HOECHSTENS_MS = 12000;
+  var LADEN_HOECHSTENS_MS = 25000; // 3G-Test: erster Besuch ohne Speicher braucht bis ~15 s
   var TIPP_WECHSEL_MS = 3500;
   var AUSBLENDEN_MS = 350;
   var huelle = document.getElementById('laden');
@@ -42,10 +42,10 @@
     setTimeout(function () { tippZeigen(); tipp.className = 'laden-tipp'; }, 250);
   }, TIPP_WECHSEL_MS);
 
-  // Balken: läuft gleichmäßig bis ca. 90 % (genretypisch), springt beim Ende auf 100 %
+  // Balken: läuft immer langsamer Richtung 95 % (genretypisch, steht auch bei langsamem Netz nie ganz still), springt beim Ende auf 100 %
   var anteil = 0;
   var schritt = setInterval(function () {
-    anteil += (90 - anteil) * 0.08;
+    anteil += (95 - anteil) * 0.025;
     fuellung.style.width = anteil.toFixed(1) + '%';
   }, 100);
 
