@@ -24,6 +24,9 @@ export const EVENT_BILDER = {
   rave: { ordner: 'assets/events/rave/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     // ab 0.51.0 (Wunsch Lukas: „ganz neue Grafiken“ für die Ministries): Party-Aufbauten aus Canva
     'ministries/jugendgottesdienst/gebaeude.webp', 'ministries/lobpreis/gebaeude.webp', 'ministries/pfadfinder/gebaeude.webp', 'ministries/bibel/gebaeude.webp', 'ministries/kirchencafe/gebaeude.webp', 'ministries/jugendkreis/gebaeude.webp'] },
+  // Eisdisco (ab 0.65.0): Schnee-Wiese/-Weg und Schlitten von Weihnachten, Party-Gebäude, Glowsticks und Knopf von Rave
+  eisdisco: { ordner: 'assets/events/eisdisco/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    'ministries/jugendgottesdienst/gebaeude.webp', 'ministries/lobpreis/gebaeude.webp', 'ministries/pfadfinder/gebaeude.webp', 'ministries/bibel/gebaeude.webp', 'ministries/kirchencafe/gebaeude.webp', 'ministries/jugendkreis/gebaeude.webp'] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.

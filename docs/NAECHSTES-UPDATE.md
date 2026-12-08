@@ -8,7 +8,8 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.65.0
-- (noch keine)
+- ✅ Mini-Event **Eisdisco** (Wunsch Lukas 08.12.2026, „wie die Rave Night, 48 h ab morgen 18 Uhr“): `js/inhalte/events/eisdisco-2026.js` (Werte wie Rave), Texte `texte/event.js`, Welt `design/eventwelt.js` (Schneewelt + Party-Deko), Look `elemente-10-event.css`, neue Deko-Animation `gleiten`. Grafiken: Wiederverwendung (Weihnachts-Welt, Rave-Gebäude/-Lichter/-Glowsticks) + 2 Canva-Generierungen (Eisläuferin, Kind mit Pinguin-Lernhilfe, Eis-Banner, Event-Knopf; Export-Design Seiten 44–45). SQL `werkzeuge/sql/supabase-0.65.0-eisdisco.sql` vor dem Release einspielen. `0.65.0-1`.
+- ✅ Entschädigung Feedback #13 (DingusKahn: 5× Jona + 50 Segen) als Meldung Nr. 5 eingetragen (08.12.2026) – war in 0.62.1 nur gebaut, nie angelegt.
 
 ## 0.62.1 (Hotfix, Wunsch Lukas 08.12.2026, live 17:23)
 - ✅ Persönliche Meldungen (`idlechurch_meldungen`) können Segen + Karten mitgeben (`js/logik/geschenk.js`, nur einmal pro Meldungs-id). Anlass: Feedback #13 (Jona-Kauf; kein Shop-Bug, Käufe kamen an, erste Karte schaltet nur frei) – Entschädigung trotzdem. SQL `werkzeuge/sql/supabase-0.62.1-meldung-geschenk.sql` vor dem Release eingespielt. Kein Neuigkeiten-Eintrag (Hotfix). `0.62.1-1`.

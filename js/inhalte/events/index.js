@@ -3,8 +3,9 @@
 // damit ihre Charaktere ihr Abzeichen behalten.
 import weihnachten2026 from './weihnachten-2026.js';
 import rave2026 from './rave-2026.js';
+import eisdisco2026 from './eisdisco-2026.js';
 
-export const EVENTS = [weihnachten2026, rave2026];
+export const EVENTS = [weihnachten2026, rave2026, eisdisco2026];
 
 export function eventFuer(id) {
   return EVENTS.find((e) => e.id === id) || null;

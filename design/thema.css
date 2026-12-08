@@ -248,6 +248,11 @@
   --rave-lila: #aa5aff;
   --rave-laser-a: rgba(255, 60, 200, .16);
   --rave-laser-b: rgba(40, 230, 255, .14);
+  /* Event-Lauf Eisdisco (ab 0.65.0): Eis-Abend mit Disco-Licht */
+  --eis-abend: #cfdcf2;
+  --eis-cyan: #5fe3ff;
+  --eis-laser-a: rgba(255, 60, 200, .12);
+  --eis-laser-b: rgba(40, 230, 255, .14);
 
   /* Größen */
   --kopf-hoehe: 66px;

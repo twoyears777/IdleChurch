@@ -44,4 +44,4 @@ export const DEKO = [
 // Stelle darin (Aussehen in design/elemente.css, Block „0.33.0 Event-Landschaft“): wackeln = Schneemann wiegt sich,
 // schwingen = Tanne wiegt sich im Wind, rutschen = Schlitten rutscht ab und zu ein Stück. Punkt-Arten wie rauch/flackern
 // brauchen x/y (Stelle im Bild). verz = Versatz in Sekunden (anim.verz), damit nicht alles gleichzeitig läuft.
-export const DEKO_GANZ = ['wackeln', 'schwingen', 'rutschen', 'pulsieren', 'blinken']; // ab 0.51.0 Rave: pulsieren (Bass), blinken (Neon)
+export const DEKO_GANZ = ['wackeln', 'schwingen', 'rutschen', 'pulsieren', 'blinken', 'gleiten']; // ab 0.51.0 Rave: pulsieren (Bass), blinken (Neon); ab 0.65.0 Eisdisco: gleiten (Eisläufer)
