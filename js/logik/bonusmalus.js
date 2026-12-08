@@ -4,6 +4,7 @@
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { alleMinistriesFaktor } from './formeln.js';
 import { aktiverCharakter } from './charakterauswahl.js';
+import { familienFaktor } from './familie.js'; // ab 0.62.0
 import { aktiveGaben, aktivePruefungen } from './pruefungen.js';
 import { alleFaktor, prestigeBonus } from './spiel.js';
 
@@ -17,7 +18,7 @@ function charakterFaktor(zustand, feld) {
   let f = 1;
   for (const c of BESONDERE) {
     const e = aktiverCharakter(zustand, c.id);
-    if (e && c[feld]) f *= alleMinistriesFaktor(c[feld], e.level);
+    if (e && c[feld]) f *= alleMinistriesFaktor(c[feld], e.level) * familienFaktor(zustand, c.id); // ab 0.62.0: Familien-Bonus (Mirjam)
   }
   return f;
 }

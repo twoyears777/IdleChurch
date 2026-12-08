@@ -33,6 +33,9 @@ export const DORFRAND = {
     // ab 0.32.0: Mose mit Dornbusch (MOSE_DORF) direkt unter dem Streifen rechts vom Weg (im Streifen ist kein Platz mehr frei;
     // unter dem Zaun, über dem Baum rechts, gegenüber dem obersten Ministry)
     { id: 'mose', seite: 'rechts', rand: 80, fuss: 450 },
+    // ab 0.62.0 (Vorschlag Claude): Mirjam und Aaron, Geschwister von Mose, neben und unter dem Dornbusch (geprüft 390/440 px)
+    { id: 'mirjam', seite: 'rechts', rand: 182, fuss: 455 }, // links neben dem Dornbusch
+    { id: 'aaron', seite: 'rechts', rand: 120, fuss: 565 },  // unter dem Dornbusch (Uhr frei)
   ],
 };
 

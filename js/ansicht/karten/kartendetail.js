@@ -14,7 +14,7 @@ import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, ministryLo
 import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
 import { zeitSegenRest } from '../../logik/zeitsegen.js';
 import { gabeGesperrt } from '../../logik/kain.js'; // ab 0.57.0
-import { familieKomplett } from '../../logik/familie.js'; // ab 0.57.0
+import { familieKomplett, familieVon, familienFaktor } from '../../logik/familie.js'; // ab 0.57.0, familieVon ab 0.62.0
 import { brunnenWert, brunnenAnzahl, brunnenProzent, brunnenFaktor, brunnenVoll } from '../../logik/isaak.js'; // ab 0.57.0
 import { jakobBelohnung } from '../../logik/jakob.js'; // ab 0.57.0
 import { evaWerte, evaStatus } from '../../logik/eva.js';
@@ -337,7 +337,7 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     }
   } else if (ma.manna) {
     // Manna am Morgen (ab 0.32.0, Mose): Mengen je Paket, darunter Erklärung und heutiger Stand
-    const w = mannaWerte(level, ma);
+    const w = mannaWerte(level, ma, familienFaktor(zustand, ma.id)); // ab 0.62.0 mit Geschwister-Bonus
     zeilen = ([
       [T.mannaSegen, esc(T.mannaSpanne(w.segen[0], w.segen[1]))],
       [T.mannaSpenden, esc(T.mannaSpendenWert(w.spendenMinuten[0], w.spendenMinuten[1]))],
@@ -407,12 +407,13 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     typ = `${esc(T.zustaendig)} <b class="alle-schild">${esc(T.alleMinistries)}</b>`;
     bringt = level < REGELN.mitarbeiterMaxLevel ? { alle: alleMinistriesFaktor(alleWirkung(zustand, ma), level + 1), woher } : null;
   }
-  // ab 0.57.0: Familien-Bonus (Abraham, Isaak, Jakob)
-  const fam = REGELN.familienBonus;
-  if (fam?.ids.includes(ma.id)) {
+  // ab 0.57.0: Familien-Bonus (Abraham, Isaak, Jakob), ab 0.62.0 je Familie (Mose, Aaron, Mirjam)
+  const fam = familieVon(ma.id);
+  if (fam) {
     const namen = fam.ids.map((id) => ALLE_CHARAKTERE.find((c) => c.id === id)?.name).filter(Boolean);
-    const aktiv = familieKomplett(zustand);
-    extra += `<p class="zeit-segen-stand ${aktiv ? 'bereit' : ''}">${esc(T.familieBedingung(namen.join(', ').replace(/, ([^,]*)$/, ' und $1'), Math.round((fam.faktor - 1) * 100)))}${aktiv ? ` ${esc(T.familieAktiv)}` : ''}</p>`;
+    const aktiv = familieKomplett(zustand, fam);
+    const ft = T.familien?.[fam.id] || {};
+    extra += `<p class="zeit-segen-stand ${aktiv ? 'bereit' : ''}">${esc(T.familieBedingung(ft.titel || '', namen.join(', ').replace(/, ([^,]*)$/, ' und $1'), Math.round((fam.faktor - 1) * 100)))}${aktiv && ft.aktiv ? ` ${esc(ft.aktiv)}` : ''}</p>`;
   }
   if (nurZeilen) return zeilen;
   effekte = tabelle(zeilen);

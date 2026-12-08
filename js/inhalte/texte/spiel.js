@@ -294,5 +294,8 @@ export const TEXTE_SPIEL = {
     abel: 'Segensquelle',
     isaak: 'Die Brunnen',
     jakob: 'Sieben Jahre für Rahel',
+    // ab 0.62.0 (Vorschlag Claude)
+    aaron: 'Der grünende Stab',
+    mirjam: 'Mirjams Lied',
   },
 };

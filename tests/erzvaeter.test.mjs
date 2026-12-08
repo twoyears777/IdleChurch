@@ -151,7 +151,7 @@ test('Familien-Bonus: nur mit Abraham, Isaak und Jakob zusammen', () => {
   const ohne = jakobBelohnung(z, 1).segen;
   geben(z, 'abraham', 1);
   assert.ok(familieKomplett(z));
-  const f = REGELN.familienBonus.faktor;
+  const f = REGELN.familienBoni.find((x) => x.id === 'erzvaeter').faktor;
   assert.equal(familienFaktor(z, 'isaak'), f);
   assert.equal(familienFaktor(z, 'daniel'), 1);
   assert.equal(jakobBelohnung(z, 1).segen, Math.round(ohne * f));

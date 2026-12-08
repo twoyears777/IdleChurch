@@ -13,6 +13,7 @@ import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './k
 import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
+import { familienFaktor } from './familie.js'; // ab 0.62.0
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -116,7 +117,8 @@ export function geschwindigkeitBonusFaktor(zustand, ministryId) {
     const e = aktiverCharakter(zustand, c.id);
     if (!e) continue;
     if (c.geschwindigkeitBonus && c.geschwindigkeitBonus.ministry === ministryId) f *= alleMinistriesFaktor(c.geschwindigkeitBonus, e.level);
-    if (c.alleGeschwindigkeit) f *= alleMinistriesFaktor(c.alleGeschwindigkeit, e.level);
+    // ab 0.62.0: Familien-Bonus (Mirjam mit Mose und Aaron) × faktor
+    if (c.alleGeschwindigkeit) f *= alleMinistriesFaktor(c.alleGeschwindigkeit, e.level) * familienFaktor(zustand, c.id);
   }
   return f;
 }

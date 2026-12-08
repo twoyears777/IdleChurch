@@ -10,6 +10,7 @@ import { truhenKarten, kartenGeben } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
+import { familienFaktor } from './familie.js'; // ab 0.62.0: Geschwister-Bonus
 
 // Der Charakter mit dem Manna (Mose)
 export const MOSE = BESONDERE.find((c) => c.manna) || null;
@@ -29,10 +30,11 @@ function moseLevel(zustand) {
 
 // Mengen je Paket für ein Level: { segen: [min, max], spendenMinuten: [min, max], karten: [min, max] }
 // „Einfach ein bisschen mehr Manna“ (Wunsch Lukas): je Level +steigerungProLevel auf alle Mengen, gerundet.
-export function mannaWerte(level, c = MOSE) {
+// ab 0.62.0: familie = Familien-Bonus (Mose, Aaron, Mirjam auf dem Feld → alle Mengen × faktor)
+export function mannaWerte(level, c = MOSE, familie = 1) {
   const m = c?.manna;
   if (!m) return null;
-  const f = 1 + (Math.max(1, Math.floor(level || 1)) - 1) * m.steigerungProLevel;
+  const f = (1 + (Math.max(1, Math.floor(level || 1)) - 1) * m.steigerungProLevel) * familie;
   const spanne = ([a, b]) => [Math.round(a * f), Math.round(b * f)];
   return { segen: spanne(m.segen), spendenMinuten: spanne(m.spendenMinuten), karten: spanne(m.karten) };
 }
@@ -82,7 +84,7 @@ export function mannaPakete(zufall = Math.random, c = MOSE) {
 export function mannaEinsammeln(zustand, jetzt, zufall = Math.random) {
   if (!mannaBereit(zustand, jetzt)) return null;
   zustand.dauerhaft.mannaTag = mannaTagVon(jetzt);
-  const werte = mannaWerte(moseLevel(zustand));
+  const werte = mannaWerte(moseLevel(zustand), MOSE, familienFaktor(zustand, MOSE.id));
   const pakete = mannaPakete(zufall);
   const r = { segen: 0, spenden: 0, karten: [], pakete };
   for (const p of pakete) {

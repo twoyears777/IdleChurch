@@ -169,8 +169,12 @@ export const TEXTE_KARTEN = {
     dienstIstBereit: 'Dienst ist vorbei: über seinem Kopf antippen',
     dienstNaechster: (sek) => `Dienst endet in ${uhrText(sek)}`,
     // Familien-Bonus (ab 0.57.0, Vorschlag Claude)
-    familieBedingung: (namen, prozent) => `Gott Abrahams, Isaaks und Jakobs: Sind ${namen} alle auf dem Feld, wirkt die Gabe +${prozent} % stärker.`,
-    familieAktiv: 'Familien-Bonus wirkt gerade',
+    // ab 0.62.0 je Familie (REGELN.familienBoni): Titel + Text, wenn alle auf dem Feld sind
+    familien: {
+      erzvaeter: { titel: 'Gott Abrahams, Isaaks und Jakobs', aktiv: 'Familien-Bonus wirkt gerade' },
+      geschwister: { titel: 'Mose, Aaron und Mirjam', aktiv: 'Geschwister-Bonus wirkt gerade' }, // Vorschlag Claude, Micha 6,4
+    },
+    familieBedingung: (titel, namen, prozent) => `${titel}: Sind ${namen} alle auf dem Feld, wirkt die Gabe +${prozent} % stärker.`,
     // Stephanus (ab 0.21.0): Spenden aller Ministries, solange ein Ministry nicht im Durchlauf ist
     ohneWirkung: 'Spenden aller Ministries',
     ohneAktiv: 'Wirkt gerade',

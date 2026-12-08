@@ -65,8 +65,9 @@ export function zeitSegenRest(zustand, ma, jetzt) {
   if (!lv) return null;
   // ab 0.35.0: Prüfung „Abklingzeiten verdoppelt“, Gabe des Jugendkreises
   if (ma.zeitBrunnen && brunnenVoll(zustand, ma)) return null;
-  // ab 0.57.0: Familien-Bonus verkürzt Abrahams Wartezeit (zeitKarten; Daniel ist nicht in der Familie → Faktor 1)
-  const sek = zeitSegenWert(ma, lv).sek * abklingWirkung(zustand) / (ma.zeitKarten ? familienFaktor(zustand, ma.id) : 1);
+  // ab 0.57.0: Familien-Bonus verkürzt Abrahams Wartezeit (zeitKarten; Daniel ist nicht in der Familie → Faktor 1),
+  // ab 0.62.0 auch Aarons (zeitSegen; David, Gabriel, Kain, Abel → Faktor 1). Isaak/Jakob haben eigene Boni.
+  const sek = zeitSegenWert(ma, lv).sek * abklingWirkung(zustand) / (ma.zeitKarten || ma.zeitSegen ? familienFaktor(zustand, ma.id) : 1);
   const start = zustand.dauerhaft.zeitSegen?.[ma.id] || jetzt;
   const rest = sek - (jetzt - start) / 1000;
   return Math.min(Math.max(rest, 0), sek);

@@ -192,6 +192,11 @@ export const REGELN = {
   ],
   // ab 0.57.0 (Wunsch Lukas, Wert Vorschlag Claude): „Gott Abrahams, Isaaks und Jakobs“ – sind alle drei auf dem Feld,
   // wirken ihre Gaben × faktor (Abraham: Wartezeit ÷ faktor, Isaak: Brunnen-Bonus × faktor, Jakob: Belohnungen × faktor).
-  familienBonus: { ids: ['abraham', 'isaak', 'jakob'], faktor: 1.25 },
+  // ab 0.62.0 (Wunsch Lukas, Wert Vorschlag Claude): Liste. „geschwister“ = Mose, Aaron und Mirjam (Micha 6,4):
+  // Mose mehr Manna, Aaron Wartezeit ÷ faktor, Mirjam Tempo × faktor. Texte: TEXTE.karten.familien[id].
+  familienBoni: [
+    { id: 'erzvaeter', ids: ['abraham', 'isaak', 'jakob'], faktor: 1.25 },
+    { id: 'geschwister', ids: ['mose', 'aaron', 'mirjam'], faktor: 1.25 },
+  ],
   feedbackMaxZeichen: 500, // Feedback-Button (ab 0.23.0): höchstens so viele Zeichen (Entscheidung Lukas); Server prüft dasselbe
 };
