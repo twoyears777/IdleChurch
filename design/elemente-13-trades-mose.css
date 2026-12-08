@@ -115,7 +115,6 @@
 /* ---------- 0.35.0 Seite „Neuer Durchlauf“, Prüfungen und Gaben (karten.js → auswahlHtml, laufPruefungenHtml, ministryHtml) ----------
    Bis 0.34.0 stand hier die Josua-Auswahl vor dem Prestige (ersetzt). */
 .blatt .pruefung-zeile { background: var(--pruefung); padding: 8px 10px; }
-.blatt .gabe-zeile, .blatt .gabe-box { background: var(--weiss); }
 .pruefung-zeile .z-symbol img.asset, .pruefung-zeile .z-symbol .quest-bild { width: 34px; height: 34px; object-fit: contain; }
 .pruefung-zeile .z-text span { display: block; line-height: 1.25; }
 .pruefung-gegen { margin-top: 3px; color: var(--pruefung-text) !important; }
@@ -175,7 +174,6 @@
 .auswahl-charakter .ac-haken { position: static; flex: none; width: 26px; height: 26px; }
 .auswahl-charakter .ac-haken.leer { background: var(--weiss); }
 .ac-haken img.asset, .ac-haken .zeichen { width: 14px; height: 14px; }
-.blatt .gabe-box { margin-top: 12px; }
 
 /* ---------- 0.32.0 Mose im Dorfrand (js/ansicht/welt.js → moseBauen, Stellen design/dorfrand.js → MOSE_DORF) ----------
    Neben ihm der brennende Dornbusch (Busch-Bild, darüber flackernde Flammen-Teilbilder, Art „feuer“ wie das Deko-Leben),

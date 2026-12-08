@@ -142,7 +142,6 @@ export const TEXTE_FORTSCHRITT = {
       kirchencafe: 'Ständerling',
     },
     gabeHinweis: 'Wirkt, solange das Ministry im Durchlauf gebaut ist.',
-    gabeKomma: 'Kommazahlen bei Karten und Segen: der Rest ist die Chance auf eins mehr.', // ab 0.35.1
     // ab 0.35.1: kurze Form für die Tabelle der Ministry-Karte und „Nächstes Level bringt“
     gabeKurz: (g, s) => ({ // ab 0.43.0: Prozent mit einer Nachkommastelle, damit jedes Level sichtbar ist
       spenden: `Spenden ${prozentPlus(s)}`,

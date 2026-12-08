@@ -42,7 +42,6 @@
 .tt-zeile:last-child { border-bottom: 0; }
 .tt-name { flex: 1; min-width: 0; font-size: 13px; font-weight: var(--gewicht); line-height: 1.15; }
 .tt-wert { flex: none; font-family: var(--schrift-titel); font-size: 16px; white-space: nowrap; text-align: right; }
-.tt-wert .te-faktor { font-family: var(--schrift-titel); }
 .mit-rahmen .tcg-tabelle { justify-content: center; }
 .mit-rahmen .tt-zeile { padding: calc(.7 * var(--cqw, 1cqw)) 0; gap: calc(2 * var(--cqw, 1cqw)); border-bottom-width: calc(.4 * var(--cqw, 1cqw)); }
 .mit-rahmen .tt-name { font-size: calc(3.4 * var(--cqw, 1cqw)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

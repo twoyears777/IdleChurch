@@ -6,20 +6,14 @@ import { dauerText, uhrText } from './hilfen.js';
 export const TEXTE_KARTEN = {
   karte: {
     // Tabelle auf der Ministry-Karte (ab 0.18.0, Wunsch Lukas): immer diese 4 Zeilen in dieser Reihenfolge
-    tabelleSpendenProDurchlauf: 'Spenden pro Durchlauf',
     tabelleGeschwindigkeit: 'Aktuelle Geschwindigkeit',
-    tabelleProSekunde: 'Aktuelle Spenden pro Sekunde',
-    tabelleKartenBonus: 'Gabe durch Kartenlevel', // ab 0.35.1 (vorher „Bonus durch Kartenlevel“)
     leer: '–', // Wert, wenn das Ministry gerade nicht im Durchlauf ist
     // Fortschrittsbalken unten auf der Ministry-Karte (ab 0.22.0): Text Lukas; 'rahmen' und 'fertig' Vorschlag Claude
     fortschrittLook: 'Neuer Look und Rahmen',
     fortschrittRahmen: 'Neuer Rahmen',
     fortschrittFertig: 'Neuer Look und Rahmen freigeschaltet',
     fortschrittZiel: (level) => `Lv. ${level}`,
-    bonusSpenden: (x) => `Spenden ×${x}`,
-    bonusTempo: (x) => `Tempo ×${x}`,
     keinBonus: '–',
-    gesamtbonus: (x) => `×${x}`, // Gesamtbonus vor der Spenden-Summe (ab 0.8.0-5)
     geschwindigkeit: 'Geschwindigkeit', // ab 0.7.0 statt „Dauer eines Durchlaufs“ (Lukas, 28.11.2026)
     proSekunde: 'Spenden pro Sekunde',
     faktor: (x) => `×${x}`,
@@ -226,7 +220,6 @@ export const TEXTE_KARTEN = {
     sortieren: 'Sortieren',
     sortierung: { level: 'Level', seltenheit: 'Seltenheit', nummer: 'Nummer' },
     richtung: { auf: 'aufsteigend', ab: 'absteigend' }, // für Vorlese-Hilfen am Sortier-Knopf
-    filtern: 'Filter', // ab 0.19.2 (Wunsch Lukas)
     filter: { verbesserbar: 'Verbesserbar', live: 'Aktuell live', fehlende: 'Nicht gefundene Karten zeigen' }, // ab 0.38.0 (Haken, Wunsch Lukas; Text Vorschlag Claude)
     gruppeKlappen: (name, zu) => `${name} ${zu ? 'aufklappen' : 'zuklappen'}`, // ab 0.38.0, für Vorlese-Hilfen
     aufklappen: 'Aufklappen',

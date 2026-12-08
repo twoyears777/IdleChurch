@@ -65,7 +65,6 @@
 .pr-figur .karten-bild img.asset.kb-figur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
 .pr-figur .kb-emoji { font-size: 24px; }
 /* Prüfungen: rötlich getönt */
-.pr-zeile.pr-pruefung { background: var(--pruefung); }
 
 /* ===== ab 0.40.0: Vergleich „Aktueller Bonus / Aktueller Malus“ (prestige.js → bonusMalusHtml), Wunsch Lukas =====
    Zwei Spalten nebeneinander: links grün (Taube), rechts rot (Gewitterwolke). Ersetzt die Prüfungen unten in „Dein Durchlauf“. */
