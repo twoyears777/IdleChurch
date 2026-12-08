@@ -58,9 +58,8 @@ test('zeitenAbschliessen: unvollständige Messung oder ohne Start → null, dana
   assert.equal(b.zeiten.start, T0);
 });
 
-test('zeitenAbschliessen: Uhr zurückgestellt → Echtzeit 0, aktive Zeit bleibt gedeckelt', () => {
+test('zeitenAbschliessen: Uhr zurückgestellt → Messung ungültig (ab 0.60.0), neue Messung beginnt', () => {
   const d = stand({ start: T0, aktiv: 3600, voll: true });
-  const e = zeitenAbschliessen(d, T0 - H);
-  assert.equal(e.echtzeitH, 0);
-  assert.equal(e.aktivH, 1, 'bei Echtzeit 0 fällt die Deckelung auf die aktive Zeit zurück');
+  assert.equal(zeitenAbschliessen(d, T0 - H), null);
+  assert.equal(d.zeiten.start, T0 - H);
 });

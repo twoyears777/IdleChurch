@@ -28,8 +28,9 @@ const stunden = (x) => Math.round((x / 3600) * 100) / 100;
 export function zeitenAbschliessen(dauerhaft, jetztMs) {
   const z = dauerhaft.zeiten;
   const echt = z.start ? Math.max(0, (jetztMs - z.start) / 1000) : 0;
-  const ergebnis = z.voll && z.start
-    ? { nummer: dauerhaft.prestige, echtzeitH: stunden(echt), aktivH: stunden(Math.min(z.aktiv, echt || z.aktiv)) }
+  // ab 0.60.0: Uhr zurückgestellt (Echtzeit 0) = ungültig, nicht melden (vorher aktiv > echt in der Statistik)
+  const ergebnis = z.voll && z.start && echt > 0
+    ? { nummer: dauerhaft.prestige, echtzeitH: stunden(echt), aktivH: stunden(Math.min(z.aktiv, echt)) }
     : null;
   dauerhaft.zeiten = { start: jetztMs, aktiv: 0, voll: true };
   return ergebnis;

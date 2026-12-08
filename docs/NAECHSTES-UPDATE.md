@@ -14,7 +14,8 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **QoL „+1“ gedrückt halten (Vorschlag Claude):** kauft immer schneller weiter (bis 20/s), stoppt bei zu wenig Geld.
 - **Tests:** +50 (Spielstand-Robustheit, Halten, werte/ablage/zeiten); kein Fehler in `speicher.js` gefunden.
 - **Aufräumen:** 27 ungenutzte CSS-Regeln, 8 ungenutzte Texte entfernt.
-- **Offen/Notiz (Vorschläge Claude, nicht gebaut):** Modul-Vorladen (188 JS-Dateien beim Start, ~0,2 s bei langsamem Gerät) – später mit Bündeln; `js/logik/zeiten.js` meldet bei zurückgestellter Uhr aktiv > echt (nur Statistik); Supabase: Index auf `idlechurch_event_rangliste.konto_id` fehlt, alte Überladungen `idlechurch_feedback_senden` (4 Parameter) und `idlechurch_prestige_zeit_melden` (alt) evtl. löschbar – nur mit Go Lukas.
+- **Prestige-Zeitmessung (Statistik, Vorschlag Claude):** bei zurückgestellter Uhr keine Meldung mehr (vorher aktiv > echt).
+- **Offen/Notiz (Vorschläge Claude, nicht gebaut):** Modul-Vorladen (188 JS-Dateien beim Start, ~0,2 s bei langsamem Gerät) – später mit Bündeln; Supabase: Index auf `idlechurch_event_rangliste.konto_id` fehlt, alte Überladungen `idlechurch_feedback_senden` (4 Parameter) und `idlechurch_prestige_zeit_melden` (alt) evtl. löschbar – nur mit Go Lukas.
 
 ## Wünsche für 0.59.0 (live)
 - **Bugfix Shop (Screenshot Lukas 07.12.2026):** Stückzahl-Abzeichen („×3“) der Karten im Karten-Shop rutschten beim Scrollen über den festen Shop-Kopf → `.ks-feld` mit `isolation: isolate` (live als Hotfix 0.58.1, 21:08).
