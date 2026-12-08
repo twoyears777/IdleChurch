@@ -144,6 +144,7 @@ button.waehrung:active { transform: translateY(2px); }
   background: var(--akzent); box-shadow: var(--schatten);
   font-weight: var(--gewicht); padding: 3px 6px; line-height: 1.1;
   display: flex; flex-direction: column; align-items: center; min-width: 52px;
+  -webkit-touch-callout: none; /* ab 0.60.0: gedrückt halten (+1) ohne iOS-Menü */
 }
 .kauf-knopf .k-oben { font-size: 15px; white-space: nowrap; } /* ab 0.40.1: „MAX +2“ nicht umbrechen (Knopf sonst höher, Lukas) */
 .kauf-knopf .k-unten { font-size: 11px; white-space: nowrap; }

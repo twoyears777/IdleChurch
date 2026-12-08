@@ -17,6 +17,7 @@ import { bereichBauen } from './bereich.js';
 import { sichtbarkeitBeobachten } from './sicht.js';
 import { voegelPlanen, vogelBlaseZu, vogelZeitgeberStoppen } from './voegel.js';
 import { hinweisBauen } from './hinweis.js';
+import { haltenWiederholen } from './halten.js'; // ab 0.60.0
 
 // optionen (ab 0.24.0, Event-Lauf): { marktplatz: false, bereichBauen(bereich, breite, hoehe), ohneBlumen, ohneTiere,
 //  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel, deko (ab 0.33.0: eigene Deko-Liste mit block/dy),
@@ -201,6 +202,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const max = knopf('', T.max);
     const auto = knopf('auto', T.auto);
     const bauen = knopf('bauen', T.bauen);
+    haltenWiederholen(eins, () => aktionen.kaufen(m, 1)); // ab 0.60.0: gedrückt halten = immer schneller weiter kaufen
     eins.addEventListener('click', () => aktionen.kaufen(m, 1));
     max.addEventListener('click', () => aktionen.kaufen(m, 'max'));
     auto.addEventListener('click', () => aktionen.automatisieren(m));
