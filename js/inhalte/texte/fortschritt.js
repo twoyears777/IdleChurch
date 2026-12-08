@@ -27,6 +27,9 @@ export const TEXTE_FORTSCHRITT = {
     // ab 0.38.0 (Feedback #2): Bonus fürs Weiterleveln des höchsten Platzes (Vorschlag Claude)
     bonusText: (ab, prozent) => `+${String(prozent).replace('.', ',')} % je Stufe über ${ab}`,
     bonusWert: (prozent) => `+${String(prozent).replace('.', ',')} % Bonus`,
+    // ab 0.67.0 (Wunsch Lukas): Meilenstein-Truhen (Texte Vorschlag Claude)
+    meilensteinNaechste: (nr, truhe) => `Bei Prestige ${nr}: ${truhe} geschenkt`,
+    meilensteinAbholen: (nr, truhe) => `${truhe} (Prestige ${nr}) abholen`,
     zurueckgesetzt: 'Weg',
     zurueckgesetztWas: 'Spenden, Stufen und AUTO',
     bleibt: 'Bleibt',

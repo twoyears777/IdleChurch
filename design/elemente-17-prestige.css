@@ -25,6 +25,14 @@
 .pr-fs-text { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
 .pr-fs-text span { flex: none; font-weight: 800; }
 .pr-fortschritt .balken { height: 14px; border-color: var(--menue-kontur); }
+/* ab 0.67.0: Meilenstein-Truhen (verpasste abholen bzw. Hinweis auf die nächste) */
+.pr-meilensteine { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.pr-meilenstein { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 10px; font-size: 13px; font-weight: 800;
+  text-align: left; color: var(--leise); background: var(--balken-hg); border: 2px solid var(--menue-kontur); border-radius: 12px; }
+.pr-meilenstein.pr-abholen { color: var(--menue-text); background: var(--akzent); font-size: 14px; box-shadow: 0 3px 0 var(--menue-kontur); }
+.pr-meilenstein.pr-abholen b { -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.pr-ms-bild { flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+.pr-ms-bild img { width: 34px; height: 34px; object-fit: contain; }
 
 /* 2. Was passiert: klein und ruhig */
 .pr-info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin: 14px 0 6px; }

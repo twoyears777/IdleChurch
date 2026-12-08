@@ -77,10 +77,23 @@ export function truheKaufen(zustand, gekauft, zufall = Math.random, aufwertWurf 
   zustand.dauerhaft.segen -= gekauft.preisSegen;
   const besser = gekauft.aufwertZu && aufwertWurf !== null && aufwertWurf < (gekauft.aufwertChance || 0) ? TRUHEN.find((t) => t.id === gekauft.aufwertZu) : null;
   const truhe = besser || gekauft;
+  return { ...truheOeffnen(zustand, truhe, zufall, true), aufgewertet: besser ? besser.id : null };
+}
+
+// ab 0.67.0 (Meilenstein-Truhen, Wunsch Lukas): geschenkte Truhe öffnen – kein Preis, keine Aufwertung, zählt nicht für die
+// Episch-/Legendär-Garantie (Entscheidung Lukas). Die Legendär-Chance je Truhe (Goldtruhe) gilt trotzdem. Rückgabe wie truheKaufen.
+export function truheGeschenkt(zustand, truheId, zufall = Math.random) {
+  const truhe = TRUHEN.find((t) => t.id === truheId);
+  return truhe ? { ...truheOeffnen(zustand, truhe, zufall, false), aufgewertet: null } : null;
+}
+
+// Inhalt einer Truhe ziehen und geben. mitGarantie = gekaufte Truhe (zählt die Garantie-Zähler weiter).
+function truheOeffnen(zustand, truhe, zufall, mitGarantie) {
   // ab 0.32.0 (Wunsch Lukas): Silbertruhe mit Garantie – in jeder epischGarantieJede-ten gekauften ist sicher 1 epische Karte
-  const garantie = epischGarantie(zustand, truhe, zufall);
+  const garantie = mitGarantie ? epischGarantie(zustand, truhe, zufall) : null;
   // ab 0.53.0 (Goldtruhe): legendäre Karte – sicher in jeder legendaerGarantieJede-ten, sonst mit legendaerChance je Truhe
-  const legendaer = legendaerZiehen(zustand, truhe, zufall);
+  const legendaer = mitGarantie ? legendaerZiehen(zustand, truhe, zufall)
+    : (zufall() < (truhe.legendaerChance || 0) ? legendaereKarte(zustand, zufall) : null);
   const n = truhe.karten - (garantie ? 1 : 0) - (legendaer ? 1 : 0);
   const gezogen = truhe.eventChance ? eventTruhenKarten(zustand, truhe, zufall)
     : truhenKarten(zustand, n, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0, truhe.epischeChance || 0);
@@ -92,7 +105,7 @@ export function truheKaufen(zustand, gekauft, zufall = Math.random, aufwertWurf 
     spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
     spenden = spendenGutschreiben(zustand, spenden);
   }
-  return { karten, spenden, aufgewertet: besser ? besser.id : null };
+  return { karten, spenden };
 }
 
 // ---------- Episch-Garantie der Silbertruhe (ab 0.32.0, Wunsch Lukas) ----------

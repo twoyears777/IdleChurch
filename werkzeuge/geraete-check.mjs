@@ -35,7 +35,6 @@ const MENUES = [
   ['Ministries', '[data-leiste="ministries"]'],
   ['Charaktere', '[data-leiste="charaktere"]'],
   ['Shop', '[data-leiste="shop"]'],
-  ['Diamant', ['[data-leiste="shop"]', '[data-diamant]']], // ab 0.61.0: Fake-Angebot, Meldung (vor „Event“: danach fehlt der Shop-Knopf)
   ['Erfolge', '[data-leiste="erfolge"]'],
   ['Einstellungen', '[data-leiste="einstellungen"]'],
   ['Spenden', '[data-kopf="spenden"]'],

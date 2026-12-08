@@ -16,6 +16,7 @@ import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOe
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
+import { meilensteinAbholen } from './logik/meilensteine.js'; // ab 0.67.0
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
 import { zeitSegenPruefen, zeitSegenAbholen, zeitKartenAbholen, zeitSpendenAbholen, brunnenGraben } from './logik/zeitsegen.js';
 import { jakobAbholen } from './logik/jakob.js'; // ab 0.57.0
@@ -36,7 +37,7 @@ import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
 import { loginSerieAbholen } from './logik/loginserie.js'; // ab 0.58.0
-import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen, diamantMelden } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
@@ -53,7 +54,7 @@ import { profilLaden } from './logik/profil.js';
 import { zeitenStarten, zeitAktiv, zeitenAbschliessen } from './logik/zeiten.js';
 import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
 import { profilAufbereiten } from './logik/spielerprofil.js';
-import { feedbackSenden, diamantVersuchMelden } from './system/konto.js';
+import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67.0: Top 3 der Diamant-Kaufversuche für die Neuigkeiten
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
@@ -223,9 +224,27 @@ const aktionen = {
     anzeigen(); sichern();
     const erstes = aktive()[0];
     if (erstes) setTimeout(() => fliegen(ansichten, erstes.id, TEXTE.flug.segen(r.segen), 'segen'), ANIMATION.segenFlugNachPrestigeMs);
-    if (r.karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.prestige, truhe: null, karten: r.karten, spenden: 0 });
+    // ab 0.67.0 (Wunsch Lukas): Meilenstein erreicht → geschenkte Truhe gleich mit öffnen, Karten im selben Belohnungs-Fenster
+    const m = meilensteinAbholen(zustand, zustand.dauerhaft.prestige, spielZufall(zustand));
+    if (m) sichern();
+    const karten = m ? [...r.karten, ...m.karten] : r.karten;
+    if (karten.length) {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: m ? TEXTE.belohnung.prestigeMitTruhe(TEXTE.shop.truhen[m.truhe]?.name || m.truhe) : TEXTE.belohnung.prestige,
+        truhe: m ? m.truhe : null, karten, spenden: m ? m.spenden : 0 });
+    }
     // ab 0.22.0: große neue Karte, wenn die Prestige-Animation ausgeblendet hat (läuft noch bis prestigeMs)
-    neueKartenZeigen(zustand, r.karten, ANIMATION.prestigeMs - ANIMATION.prestigeWechselMs + ANIMATION.neueKarteNachBelohnungMs);
+    neueKartenZeigen(zustand, karten, ANIMATION.prestigeMs - ANIMATION.prestigeWechselMs + ANIMATION.neueKarteNachBelohnungMs);
+  },
+  // ab 0.67.0 (Wunsch Lukas): verpasste Meilenstein-Truhe im Prestige-Fenster abholen (geschenkt, zählt nicht für Quest/Pass – Vorschlag Claude)
+  meilensteinAbholen(nr) {
+    const m = meilensteinAbholen(zustand, nr, spielZufall(zustand));
+    if (!m) return;
+    anzeigen(); sichern();
+    const name = TEXTE.shop.truhen[m.truhe]?.name || m.truhe;
+    truhenShowZeigen(zustand, { truhe: m.truhe, aufgewertet: null, karten: m.karten }, (ganz) => {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: m.truhe, karten: m.karten, spenden: m.spenden, nachShow: true });
+      if (!ganz) neueKartenZeigen(zustand, m.karten, ANIMATION.neueKarteNachBelohnungMs);
+    });
   },
   // Seite „Neuer Durchlauf“ (ab 0.35.0, Wunsch Lukas): eigene Auswahl übernehmen, Welt neu bauen
   auswahlBestaetigen(ids, charaktere) { // ab 0.38.0 mit den gewählten Charakteren
@@ -465,12 +484,6 @@ const aktionen = {
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     anzeigen(); sichern();
   },
-  // Diamanttruhe (ab 0.61.0, Wunsch Lukas): Fake-Angebot – nichts wird gekauft, nur Meldung; der Versuch geht (mit Konto, falls
-  // angemeldet) an Supabase (idlechurch_diamant_versuche), damit Lukas sieht, wer es probiert hat. Fehler beim Senden: egal.
-  diamantVersuch() {
-    diamantMelden(ebene);
-    diamantVersuchMelden(wolke.token(), aktuelleVersion() || '').catch(() => {});
-  },
   // Feedback-Button (ab 0.23.0, Wunsch Lukas): nur eingeloggt; Bug/Wunsch + kurzer Text → Supabase (idlechurch_feedback)
   feedbackSichtbar: () => wolke.angemeldet(),
   feedbackOeffnen() { if (wolke.angemeldet()) feedbackOeffnen(ebene, zustand, aktionen, (feedbackOffen = { status: 'bereit' })); },
@@ -633,7 +646,9 @@ nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
 setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
 setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
-neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
+// ab 0.67.0 (Wunsch Lukas): Meldungen mit top3 zeigen die Top 3 der Diamant-Kaufversuche, live vom Server (Namen nicht im Repo)
+neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken,
+  TEXTE.neuigkeitenMeldung.top3 ? () => diamantTop3Laden().then((a) => (Array.isArray(a?.liste) ? a.liste : [])) : null)); // ab 0.40.1, nur nach Lukas' Freigabe
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
 { // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis; ab 0.61.0 (Wunsch Lukas) Abgleich mit dem Konto ohne Hinweis
   const m = wolkeMeldungHolen();

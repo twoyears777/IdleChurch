@@ -109,13 +109,21 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: '0.63.0', // ab 0.63.0 (Lukas: „richtige Benachrichtigung“, 08.12.2026); Einleitung Lukas wörtlich, Punkte nach Lukas' Stichpunkten
-    einleitung: 'Vögel! Du willst Vögel, wir haben Vögel! Füße!',
+    // ab 0.67.0 (Wunsch Lukas 08.12.2026: Diamanttruhe weg, Top 3 der Kaufversuche in der Meldung); Texte Vorschlag Claude, Lukas prüft
+    // Vorher 0.63.0: „Vögel! Du willst Vögel, wir haben Vögel! Füße!“ (13 neue Vögel, Event-Vögel, Sammelalbum)
+    id: '0.67.0',
+    einleitung: 'Die Diamanttruhe ist wieder weg. Echtes Geld gibt es hier nicht, versprochen!',
     punkte: [
-      '13 neue Vögel: Grünfink, Stieglitz, Kleiber, Zaunkönig, Hausrotschwanz, Mauersegler, Turmfalke, Ringeltaube, Kolkrabe, Wiedehopf, Bienenfresser, Pirol und Uhu',
-      'Nur im Weihnachts-Event: Gimpel, Seidenschwanz, Schneeeule, Wintergoldhähnchen, Bergfink und Schneeammer',
-      'Neu: das Sammelalbum – tippe auf den Erfolg „Entdeckte Vogelarten“ und blättere durch dein Vogelkunde-Buch',
+      'Neu: Meilenstein-Truhen – bei Prestige 10, 20, 30 und 40 gibt es eine Silbertruhe, bei Prestige 50 eine Goldtruhe',
+      'Schon weiter? Verpasste Truhen holst du im Prestige-Fenster ab',
     ],
+    // Top 3 der Diamant-Kaufversuche (Namen live vom Server, nur Spieler mit Konto); fehlt die Liste, bleibt das Feld leer
+    top3: {
+      titel: 'Die eifrigsten Diamant-Käufer',
+      platz: (n) => `${n}.`,
+      anzahl: (n) => (n === 1 ? '1 Versuch' : `${n} Versuche`),
+      hinweis: 'Gekauft hat zum Glück keiner.',
+    },
   },
 
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,

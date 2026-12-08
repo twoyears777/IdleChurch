@@ -3,7 +3,7 @@
 import { TEXTE } from '../../inhalte/texte.js';
 import { REGELN } from '../../inhalte/regeln.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
-import { aussehenFuer, SYMBOLE, PRUEFUNG_SYMBOLE, kartenBildCharakter, mitarbeiterAussehen } from '../../../design/aussehen.js';
+import { aussehenFuer, SYMBOLE, PRUEFUNG_SYMBOLE, kartenBildCharakter, mitarbeiterAussehen, truheBild } from '../../../design/aussehen.js';
 import { gebaeudeSvg } from '../../../design/gebaeude.js';
 import { ministryLookStufe, mitarbeiterBoni } from '../../logik/formeln.js';
 import { kannPrestige, prestigeFortschritt, prestigeSegen, prestigeKartenAnzahl, prestigeBonus, auswahlEmpfehlung, auswahlOrdnen } from '../../logik/spiel.js';
@@ -15,6 +15,7 @@ import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAuswahlPruefen, auswahlAnzahl, auswahlSortieren, sortierungLesen } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { bonusGesamt, malusGesamt } from '../../logik/bonusmalus.js'; // ab 0.40.1
 import { charakterZeilen } from './kartendetail.js'; // ab 0.40.2
+import { offeneMeilensteine, naechsterMeilenstein } from '../../logik/meilensteine.js'; // ab 0.67.0
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
@@ -237,7 +238,21 @@ function belohnungHtml(zustand, geht) {
       <div class="balken"><div class="balken-fuellung" style="width:${Math.round(anteil * 100)}%"></div></div></div>`;
   return `<div class="pr-belohnung"><div class="pr-titel">${esc(T.belohnungTitel)}</div>
     <div class="pr-kacheln">${kachel(SYMBOLE.segen, prestigeSegen(zustand), T.segen)}${kachel(SYMBOLE.karten, prestigeKartenAnzahl(zustand), T.karten)}</div>
-    ${bonus}${fortschritt}</div>`;
+    ${bonus}${fortschritt}${meilensteinHtml(zustand)}</div>`;
+}
+
+// ab 0.67.0 (Wunsch Lukas): Meilenstein-Truhen – verpasste abholen (je ein Knopf), sonst Hinweis auf die nächste
+function meilensteinHtml(zustand) {
+  const T = TEXTE.prestige;
+  const name = (id) => TEXTE.shop.truhen[id]?.name || id;
+  const offen = offeneMeilensteine(zustand);
+  if (offen.length) {
+    return `<div class="pr-meilensteine">${offen.map((m) => `<button class="pr-meilenstein pr-abholen" data-meilenstein="${m.prestige}">
+        <span class="pr-ms-bild">${truheBild(m.truhe)}</span><b>${esc(T.meilensteinAbholen(m.prestige, name(m.truhe)))}</b></button>`).join('')}</div>`;
+  }
+  const n = naechsterMeilenstein(zustand);
+  return n ? `<div class="pr-meilensteine"><div class="pr-meilenstein"><span class="pr-ms-bild">${truheBild(n.truhe)}</span>
+      <span>${esc(T.meilensteinNaechste(n.prestige, name(n.truhe)))}</span></div></div>` : '';
 }
 
 // Was passiert: zwei kleine Spalten „Weg“ / „Bleibt“ und ein Satz zur Auswahl danach

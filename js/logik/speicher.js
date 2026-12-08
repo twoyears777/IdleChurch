@@ -112,6 +112,9 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.epischZaehler = Math.min(Math.floor(zahl(dauerhaft.epischZaehler)), Math.max(0, (TRUHEN.find((t) => t.epischGarantieJede)?.epischGarantieJede || 1) - 1));
   // ab 0.53.0: gekaufte Goldtruhen seit der letzten Legendär-Garantie (0–9); alte Spielstände = 0
   dauerhaft.legendaerZaehler = Math.min(Math.floor(zahl(dauerhaft.legendaerZaehler)), Math.max(0, (TRUHEN.find((t) => t.legendaerGarantieJede)?.legendaerGarantieJede || 1) - 1));
+  // ab 0.67.0: abgeholte Meilenstein-Truhen (Prestige-Nummern); alte Spielstände = [] → verpasste im Prestige-Fenster abholen
+  dauerhaft.meilensteinTruhen = Array.isArray(dauerhaft.meilensteinTruhen)
+    ? [...new Set(dauerhaft.meilensteinTruhen.filter((n) => REGELN.meilensteinTruhen.some((m) => m.prestige === n)))].sort((a, b) => a - b) : [];
   // ab 0.32.0 (Mose): Tag (JJJJ-MM-TT, Gerätezeit), an dem zuletzt Manna eingesammelt wurde; alte Spielstände = ''
   dauerhaft.mannaTag = typeof dauerhaft.mannaTag === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dauerhaft.mannaTag) ? dauerhaft.mannaTag : '';
   // ab 0.32.0 (Paulus): laufende/abholbereite Missionsreise { start } oder null; alte Spielstände = null (Paulus ist da)

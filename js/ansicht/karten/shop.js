@@ -48,23 +48,6 @@ function chanceAuf(zustand, stufen = ['selten']) {
   return `<span class="shop-chance"><span class="shop-chance-text">${esc(T.chanceAuf)}</span><span class="shop-minis">${minis}</span></span>`;
 }
 
-// Diamanttruhe (ab 0.61.0, Wunsch Lukas): reines Fake-Angebot mit Euro-Preis. Es gibt keine Kaufmöglichkeit –
-// „Kaufen“ (data-diamant) zeigt nur eine Meldung (main.js → diamantVersuch).
-function diamantHtml() {
-  const T = TEXTE.shop.diamant;
-  const jesus = mitarbeiterAussehen('jesus');
-  const bild = jesus.portraet || `<span class="tcg-emoji">${jesus.bild}</span>`;
-  return `<div class="shop-panel shop-diamant" style="${panelStil('diamant')}">
-      <span class="shop-angebot">${esc(T.angebot)}</span>
-      <span class="shop-bild">${truheBild('diamant')}<span class="shop-preis euro"><b>${esc(T.preis)}</b></span></span>
-      <span class="shop-rechts"><span class="shop-name">${esc(T.name)}</span>
-        <span class="shop-info">
-          <span class="shop-zeile"><span class="shop-chip"><span class="shop-mini"><span class="shop-mini-bild">${bild}</span></span><span>${esc(T.jesus)}</span></span></span>
-          <span class="shop-zeile">${shopChip(SYMBOLE.segen, T.segen)}</span>
-          <button class="shop-knopf diamant-knopf" data-diamant>${esc(T.kaufen)}</button>
-        </span></span></div>`;
-}
-
 // Kollekten-Korb: gratis, einmal pro Stunde (ab 0.8.0-2)
 function korbHtml(zustand) {
   const K = KOLLEKTEN_KORB;
@@ -291,7 +274,6 @@ export function shopHtml(zustand) {
     <div class="shop-kopf"><h2 class="shop-titel">${esc(T.titel)}</h2>
       <span class="shop-konto" aria-label="${esc(T.kontoSegen)}">${SYMBOLE.segen}<b>${zahl(zustand.dauerhaft.segen)}</b></span>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
-    ${diamantHtml()}
     ${korbHtml(zustand)}
     ${kartenshopHtml(zustand)}
     ${shopTruhen().map((t) => truheHtml(zustand, t)).join('')}`; // ab 0.24.0 mit Event-Truhe

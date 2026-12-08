@@ -85,6 +85,15 @@ export const REGELN = {
   // Stufe 20 = +2 %, 60 = +10 %, 510 = +100 % (Deckel). Gerundet wird auf ganze Segen/Karten.
   prestigeBonusProStufe: 0.002,
   prestigeBonusMax: 1,
+  // ab 0.67.0 (Wunsch Lukas 08.12.2026): Meilenstein-Truhen – zusätzlich zur Prestige-Belohnung eine geschenkte Truhe
+  // (ohne Preis, zählt nicht für die Episch-/Legendär-Garantie). Wer schon darüber ist, holt sie im Prestige-Fenster ab.
+  meilensteinTruhen: [
+    { prestige: 10, truhe: 'silber' },
+    { prestige: 20, truhe: 'silber' },
+    { prestige: 30, truhe: 'silber' },
+    { prestige: 40, truhe: 'silber' },
+    { prestige: 50, truhe: 'gold' },
+  ],
   // ab 0.38.0 (Wunsch Lukas): so viele Charaktere wählt man auf der Seite „Neuer Durchlauf“; die anderen spielen nicht mit.
   charakterAuswahlAnzahl: 5,
   // Spenden, Stufen und AUTO werden zurückgesetzt, danach werden

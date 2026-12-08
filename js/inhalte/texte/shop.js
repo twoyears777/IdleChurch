@@ -31,19 +31,6 @@ export const TEXTE_SHOP = {
     },
     kaufen: 'Öffnen',
     schliessen: 'Schließen',
-    // ab 0.61.0 (Wunsch Lukas): Fake-Angebot Diamanttruhe – es gibt keine Kaufmöglichkeit, „Kaufen“ zeigt nur die Meldung.
-    // meldung wörtlich von Lukas (08.12.2026); übrige Texte Vorschlag Claude
-    diamant: {
-      name: 'Diamanttruhe',
-      jesus: '50\u00a0% Chance auf Jesus',
-      segen: 'Viel Segen',
-      preis: '4,99\u00a0€',
-      kaufen: 'Kaufen',
-      angebot: 'Angebot',
-      meldungTitel: 'Diamanttruhe',
-      meldung: 'Oje. Sogar echtes Geld ist es dir wert besser zu sein als die anderen. Lass es doch lieber ein fairen Wettkampf sein!',
-      ok: 'Okay',
-    },
     // Neues Shop-Design (ab 0.11.0-5, Skizze von Lukas abgenommen 29.11.2026)
     karten: (n) => (n === 1 ? '1 Karte' : `${n} Karten`),
     spendenChance: (prozent) => `${prozent}\u00a0% Chance auf Spenden`, // Formulierung bei allen Truhen gleich (Lukas)
@@ -94,6 +81,7 @@ export const TEXTE_SHOP = {
   belohnung: {
     truhe: (name) => `${name} geöffnet!`,
     prestige: 'Prestige-Belohnung',
+    prestigeMitTruhe: (truhe) => `Prestige-Belohnung + ${truhe}`, // ab 0.67.0, Meilenstein-Truhe (Vorschlag Claude)
     manna: 'Manna eingesammelt!', // ab 0.32.0, Mose (Vorschlag Claude)
     karten: (n) => (n === 1 ? '1 neue Karte' : `${n} neue Karten`),
     plus: (n) => `+${n}`,
