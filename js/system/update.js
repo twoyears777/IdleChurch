@@ -20,6 +20,7 @@ const VERSIONS_DATEI = 'version.json';
 //  - Läuft die App lange im Vordergrund, wird zusätzlich alle PRUEF_ABSTAND_MS nach einem Update gefragt.
 const GESEHEN = 'idlechurch_version_gesehen';
 const PRUEF_ABSTAND_MS = 5 * 60 * 1000;
+const SW_WARTEN_MS = 8000; // ab 0.60.0: so lange höchstens auf das load-Ereignis warten, dann Service Worker trotzdem anmelden
 // Vor main.js ausgewertet (Module laufen vor dem Code, der sie importiert): gab es schon einen Spielstand?
 const hatteSpielstand = (() => { try { return !!localStorage.getItem('idlechurch_dauerhaft'); } catch { return false; } })();
 const META = 'idlechurch-meta'; // wie in sw.js: dort steht, welche Version gerade gilt
@@ -172,6 +173,14 @@ export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, fre
   if (typeof freigabe === 'function') darfNeuladen = () => { try { return freigabe() !== false; } catch { return true; } };
   meldeNeu = beiNeuerVersion;
   versionHolen(); // ab 0.22.0: Version für die Anzeige in den Neuigkeiten merken
+  // ab 0.60.0 (Startzeit): Service Worker erst nach dem Laden der Seite anmelden (höchstens SW_WARTEN_MS warten). Beim ersten
+  // Besuch lädt er sonst alle ~300 Dateien gleichzeitig mit den Bildern des Starts (langsames Netz: Ladebildschirm länger).
+  await new Promise((weiter) => {
+    const laedt = document.readyState === 'loading' || document.readyState === 'interactive';
+    if (!laedt || typeof window.addEventListener !== 'function') return weiter();
+    window.addEventListener('load', () => weiter(), { once: true });
+    setTimeout(weiter, SW_WARTEN_MS);
+  });
   try {
     if ('serviceWorker' in navigator && window.isSecureContext) {
       await navigator.serviceWorker.register('sw.js');
