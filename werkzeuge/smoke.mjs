@@ -1,5 +1,6 @@
 // Smoke-Test: startet das Spiel im Browser (iPhone-Größe 390×844), lässt es ca. 30 s laufen und prüft
 //   • keine Konsolenfehler / Seitenfehler,
+//   • der Ladebildschirm (#laden, ab 0.60.0) verschwindet nach dem Start,
 //   • es gibt einen Kauf-Knopf (.kauf-knopf) und ein Klick darauf geht ohne Fehler.
 // Aufruf: npm run smoke            (Ende mit Fehlercode 1, wenn etwas schiefgeht; 2, wenn Playwright fehlt)
 // Braucht Playwright + Chromium (in Claude-Code-Sitzungen vorhanden). Nicht Teil von `npm test` (CI hat evtl. keinen Browser).
@@ -47,6 +48,9 @@ async function pruefen() {
     await seite.route((u) => !['127.0.0.1', 'localhost'].includes(u.hostname), (r) => r.abort());
     await seite.goto(adresse, { waitUntil: 'load' });
 
+    // ab 0.60.0: Ladebildschirm muss nach dem Start verschwinden (sonst bliebe das Spiel verdeckt/nicht antippbar)
+    try { await seite.waitForFunction(() => !document.getElementById('laden'), null, { timeout: 8000 }); }
+    catch { fehler.push('Ladebildschirm (#laden) ist nach 8 s noch da.'); }
     await seite.waitForTimeout(LAUFZEIT_MS);
 
     const knoepfe = await seite.locator('.kauf-knopf').count();
