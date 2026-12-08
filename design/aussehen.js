@@ -77,7 +77,7 @@ const MITARBEITER_FARBEN = {
   abel: { bild: '🐑', farbe: '#d8cfa8' }, // sehr selten, Hirte, Segen nach Zeit
   isaak: { bild: '⛲', farbe: '#5f9fb8' }, // episch, gräbt Brunnen
   jakob: { bild: '🪜', farbe: '#b88a4a' }, // episch, Himmelsleiter / Lea und Rahel
-  // ab 0.62.0 (Emoji + Farbe Vorschlag Claude, bis die Bilder aus Canva da sind): am Dorfrand bei Mose
+  // ab 0.62.0 (Emoji + Farbe Vorschlag Claude; Bilder aus Canva 0.62.0-2): am Dorfrand bei Mose
   aaron: { bild: '🌿', farbe: '#6f8f4a' }, // sehr selten, grünender Stab, Segen nach Zeit
   mirjam: { bild: '🪘', farbe: '#c46a8a' }, // selten, Tamburin, alle Ministries schneller
 };
