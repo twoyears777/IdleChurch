@@ -8,7 +8,7 @@ export default {
   bilder: 'eisdisco',
   // Zeitraum (Lukas: „48h ab morgen 18 Uhr“). Tester sehen es ab testStart, alle sehen den Knopf ab ankuendigungAb.
   testStart: '2026-12-08T22:00:00+01:00', // Lukas: „für mich wie gewohnt ab jetzt zum Ausprobieren“
-  ankuendigungAb: '2026-12-09T12:00:00+01:00',
+  ankuendigungAb: '2026-12-08T22:00:00+01:00', // Lukas: Ankündigungsknopf schon jetzt
   start: '2026-12-09T18:00:00+01:00',
   ende: '2026-12-11T18:00:00+01:00',
   ranglisteEnde: '2026-12-11T18:00:00+01:00',

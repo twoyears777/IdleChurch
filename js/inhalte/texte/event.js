@@ -238,7 +238,7 @@ export const TEXTE_EVENT = {
       titel: 'Eisdisco',
       abzeichen: 'Eisdisco 2026',
       knopf: 'Eisdisco',
-      bald: { schild: 'ab 18:00', titel: 'Eisdisco', text: 'Heute um 18:00 Uhr öffnet die Eisdisco! 48 Stunden Schlittschuhe, Licht und Musik – sei dabei!', knopf: 'Bis gleich!' },
+      bald: { schild: 'Mi 18:00', titel: 'Eisdisco', text: 'Am Mittwoch, 09.12. um 18:00 Uhr öffnet die Eisdisco! 48 Stunden Schlittschuhe, Licht und Musik – sei dabei!', knopf: 'Bis morgen!' },
       sterne: 'Glowsticks',
       ministries: {
         eisflaeche: 'Eisfläche', glitzershow: 'Glitzer-Lichtshow', aufwaermzelt: 'Aufwärm-Zelt',
