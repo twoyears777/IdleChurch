@@ -10,7 +10,7 @@ export function ziehenZumSchliessen(blatt, hg, schliessen) {
   let zieht = false;
 
   const zuruecksetzen = (mitAnimation) => {
-    blatt.classList.toggle('zurueck', mitAnimation);
+    blatt.classList.toggle('federt', mitAnimation); // ab 0.63.1: nicht 'zurueck' – so heißt auch der Zurück-Knopf (.zurueck), das Fenster wurde dann zum Knopf (Bug-Video Lukas)
     blatt.classList.remove('zieht');
     blatt.style.transform = '';
     hg.style.opacity = '';
@@ -22,7 +22,7 @@ export function ziehenZumSchliessen(blatt, hg, schliessen) {
     start = { x: t.clientX, y: t.clientY, zeit: Date.now() };
     dy = 0;
     zieht = false;
-    blatt.classList.remove('zurueck');
+    blatt.classList.remove('federt');
     blatt.classList.add('bewegt'); // Einfahr-Animation nicht neu starten, wenn sich die Klassen ändern
   }, { passive: true });
 
@@ -52,7 +52,7 @@ export function ziehenZumSchliessen(blatt, hg, schliessen) {
     const schnell = dy > ZIEHEN.wischMinPx && dy / dauer > ZIEHEN.wischTempo;
     if (weit || schnell) {
       blatt.classList.remove('zieht');
-      blatt.classList.add('zurueck', 'raus');
+      blatt.classList.add('federt', 'raus');
       blatt.style.transform = 'translateY(100%)';
       hg.style.opacity = '0';
       setTimeout(schliessen, ZIEHEN.rausMs);

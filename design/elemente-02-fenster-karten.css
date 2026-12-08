@@ -13,7 +13,7 @@
 .blatt { overscroll-behavior-y: contain; }
 .blatt.bewegt { animation: none; }
 .blatt.zieht { transition: none; }
-.blatt.zurueck { transition: transform .2s ease-out; }
+.blatt.federt { transition: transform .2s ease-out; } /* ab 0.63.1 statt .zurueck (kollidierte mit dem Zurück-Knopf) */
 .blatt.raus { pointer-events: none; }
 .hintergrund { transition: opacity .2s ease-out; }
 /* ab 0.23.0 (Wunsch Lukas): Kartenübersicht immer in voller Höhe, auch wenn der Filter wenige/keine Karten übrig lässt */
