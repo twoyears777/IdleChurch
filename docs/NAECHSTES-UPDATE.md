@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.61.0
-- (noch keine)
+- ⏳ **Fake-Angebot „Diamanttruhe“** (Wunsch Lukas 08.12.2026, wartet auf Go): Truhe im Shop, „50 % Chance auf Jesus + viel Segen“, Preis 4,99 €. Es gibt **keine** Kaufmöglichkeit. Beim Tippen auf „Kaufen“ erscheint nur die Meldung (Lukas wörtlich): „Oje. Sogar echtes Geld ist es dir wert besser zu sein als die anderen. Lass es doch lieber ein fairen Wettkampf sein!“ Kauf-Versuche mit Benutzername an Supabase melden; Lukas bei „Feedback checken“ sagen, wer es versucht hat (Namen nur im Chat).
 
 ## 0.60.1 (Unterupdate, Wunsch Lukas 08.12.2026, live 12:47)
 - ✅ Hinweis „Spielstand geladen“ (automatischer Abgleich mit dem Konto) entfernt – passiert jetzt unsichtbar. Der Hinweis nach dem Zurückholen einer Sicherung bleibt (Annahme Claude). `0.60.1-1`.
