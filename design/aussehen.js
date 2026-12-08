@@ -313,6 +313,8 @@ export const SYMBOLE = {
   malus: bild(ASSETS.symbole.malus, '⛈️'), // ab 0.40.0 Prestige-Fenster: Aktueller Malus
   reroll: bild(ASSETS.symbole.reroll, '🎲', 'symbol-reroll'), // ab 0.33.0: Reroll-Knopf im Karten-Shop
   // ab 0.33.0: Hinweis-Pfeil zu Abholbarem (Canva, zeigt nach oben; „unten“ dreht CSS). Fehlt die Datei: gezeichneter Pfeil
+  // ab 0.63.0: Vogelkunde-Buch – blättern
+  blaetternZurueck: '‹', blaetternWeiter: '›',
   hinweisPfeil: bild(ASSETS.symbole.hinweisPfeil, zeichen('M12 3 L21 13 H15.5 V21 H8.5 V13 H3 Z'), 'hinweis-pfeil-bild'),
   tempoKnopf: bild(ASSETS.symbole.tempoKnopf, '⏩', 'symbol-tempo'), // ab 0.17.0: Tempo-Knopf (nicht verwechseln mit „tempo“ = Geschwindigkeit, ohne Symbol)
   // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)

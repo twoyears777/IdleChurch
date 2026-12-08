@@ -56,6 +56,7 @@ export const SOUNDS = {
   shopKaufen: { lagen: [{ d: 'cards-pack-take-out-1', v: 0.55 }, { d: stapel, t: 0.15, v: 0.45 }] },
   neuWuerfeln: { lagen: [{ d: 'card-shuffle', v: 0.55 }] },
   // --- Welt ---
+  blaettern: { abstandMs: 120, lagen: [{ d: ['bookFlip1', 'bookFlip3'], v: 0.45, r: 1.1 }] }, // ab 0.63.0: Vogelkunde-Buch
   vogel: { lagen: [{ d: 'pluck-1', v: 0.4, r: 1.5 }, { d: 'pluck-2', t: 0.1, v: 0.35, r: 1.8 }] },
   trade: { lagen: [{ d: 'card-slide-1', v: 0.55 }, { d: stapel, t: 0.2, v: 0.45 }] },
 };

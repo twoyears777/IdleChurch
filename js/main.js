@@ -414,7 +414,7 @@ const aktionen = {
   // Vogel-Update (ab 0.33.0, Wunsch Lukas): Vogel angetippt – erstes Mal = Art entdeckt (Erfolg „Entdeckte Vogelarten“).
   // Rückgabe für die Sprechblase: { neu, anzahl, gesamt }
   vogelEntdecken(id) {
-    const neu = vogelEntdecken(zustand.dauerhaft, id);
+    const neu = vogelEntdecken(zustand.dauerhaft, id, Date.now()); // ab 0.63.0 mit Tag (Vogelkunde-Buch)
     if (neu) spielen('vogel');
     if (neu) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
     return { neu, anzahl: entdeckteVoegel(zustand.dauerhaft), gesamt: VOGEL_ANZAHL };

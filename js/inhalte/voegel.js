@@ -1,5 +1,5 @@
 // INHALTE: Vogelarten in der Spielwelt (ab 0.33.0, Wunsch Lukas „Das Vogel-Update“).
-// Zwölf echte heimische Vögel (ab 0.54.0 dazu fünf bunte: Papageien, Tukan, Eisvogel) fliegen einzeln (Stare als kleiner Trupp) in unregelmäßigen Abständen über die Karte.
+// Zwölf echte heimische Vögel (ab 0.54.0 dazu fünf bunte: Papageien, Tukan, Eisvogel; ab 0.63.0 13 weitere + 6 Event-Vögel) fliegen einzeln (Stare als kleiner Trupp) in unregelmäßigen Abständen über die Karte.
 // Antippen zeigt Name und Funfact (TEXTE.voegel.arten), das erste Antippen einer Art = entdeckt (dauerhaft.voegel,
 // Erfolg „Entdeckte Vogelarten“). Auswahl und Entdecken: js/logik/voegel.js. Größe, Tempo und Flügelschlag: design/voegel.js.
 //
@@ -28,10 +28,44 @@ export const VOEGEL = {
     { id: 'weissstorch', gewicht: 0.8 },
     // ab 0.54.0 (Wunsch Lukas: 5 weitere echte Arten, Papageien und bunte Vögel, dauerhaft und selten).
     // Arten und Gewichte Vorschlag Claude (Arten von Lukas bestätigt), Summe jetzt 115,1.
-    { id: 'halsbandsittich', gewicht: 1.5 },
-    { id: 'eisvogel', gewicht: 1.2 },
-    { id: 'allfarblori', gewicht: 1 },
-    { id: 'ara', gewicht: 0.8 },
-    { id: 'riesentukan', gewicht: 0.6 },
+    { id: 'halsbandsittich', gewicht: 1.5, gruppe: 'bunt' },
+    { id: 'eisvogel', gewicht: 1.2, gruppe: 'bunt' },
+    { id: 'allfarblori', gewicht: 1, gruppe: 'bunt' },
+    { id: 'ara', gewicht: 0.8, gruppe: 'bunt' },
+    { id: 'riesentukan', gewicht: 0.6, gruppe: 'bunt' },
+    // ab 0.63.0 (Wunsch Lukas: „noch mehr Vögel“, Arten und Gewichte Vorschlag Claude, von Lukas bestätigt; BALANCING-PRUEFEN):
+    // 13 weitere dauerhafte Arten (Summe ohne Event-Vögel jetzt 157,8) …
+    { id: 'ringeltaube', gewicht: 8 },
+    { id: 'gruenfink', gewicht: 6 },
+    { id: 'stieglitz', gewicht: 5 },
+    { id: 'kleiber', gewicht: 5 },
+    { id: 'hausrotschwanz', gewicht: 5 },
+    { id: 'zaunkoenig', gewicht: 4 },
+    { id: 'mauersegler', gewicht: 3 },
+    { id: 'turmfalke', gewicht: 2 },
+    { id: 'kolkrabe', gewicht: 1.5 },
+    { id: 'wiedehopf', gewicht: 1, gruppe: 'bunt' },
+    { id: 'pirol', gewicht: 0.9, gruppe: 'bunt' },
+    { id: 'bienenfresser', gewicht: 0.8, gruppe: 'bunt' },
+    { id: 'uhu', gewicht: 0.5 },
+    // … und 6 Event-Vögel (Wintergäste mit Weihnachts-Accessoire): fliegen NUR, solange eines ihrer events läuft
+    // (events = ids aus js/inhalte/events/; Lukas: später bei anderen Events wieder dazunehmen = id ergänzen).
+    // Sie zählen voll beim Erfolg. Häufiger als die seltenen Dauer-Arten, damit man sie in den Event-Tagen findet
+    // (Summe 23,5 → ca. 13 % aller Vögel im Event; Schneeeule ca. 0,8 % ≈ 3× in 400 Vögeln).
+    { id: 'gimpel', gewicht: 6, events: ['weihnachten-2026'] },
+    { id: 'bergfink', gewicht: 5, events: ['weihnachten-2026'] },
+    { id: 'seidenschwanz', gewicht: 4, events: ['weihnachten-2026'] },
+    { id: 'wintergoldhaehnchen', gewicht: 4, events: ['weihnachten-2026'] },
+    { id: 'schneeammer', gewicht: 3, events: ['weihnachten-2026'] },
+    { id: 'schneeeule', gewicht: 1.5, events: ['weihnachten-2026'] },
+  ],
+  // ab 0.63.0: Vogelkunde-Buch – Kapitel (Reihenfolge im Buch). Arten ohne gruppe: 'heimisch' (oder 'winter' mit events).
+  kapitel: ['heimisch', 'bunt', 'winter'],
+  // Seltenheit im Steckbrief nach Gewicht (ab Wert = mindestens so viel Gewicht), Vorschlag Claude
+  seltenheit: [
+    { ab: 10, id: 'haeufig' },
+    { ab: 4, id: 'gelegentlich' },
+    { ab: 1.5, id: 'selten' },
+    { ab: 0, id: 'sehrSelten' },
   ],
 };

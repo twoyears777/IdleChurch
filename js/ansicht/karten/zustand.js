@@ -4,6 +4,7 @@ export const Z = {
   sammlungAnsicht: null, // Sortierung und Auf/Zu der Kartenübersicht (ab 0.10.0-8), beim ersten Öffnen geladen
   passBlaseOffen: false, // ab 0.23.0: Sprechblase „So bekommst du Pass-XP“ am Fortschrittsbalken
   neuigkeitenOffen: false, // ab 0.21.0: Neuigkeiten in den Einstellungen auf/zu (beim Öffnen des Fensters zu)
+  buchSeite: 0, // ab 0.63.0: aufgeschlagene Seite im Vogelkunde-Buch (0 = Einband), beim Öffnen wieder 0
   letzterZustand: null, // damit Sortieren/Zuklappen sofort neu zeichnen kann
   offen: null, // { art: 'ministry'|'charakter'|'sammlung'|'spenden'|'prestige'|'erfolge'|'shop'|'belohnung', daten, verlauf, blatt, hg, html }
   // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,

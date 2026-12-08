@@ -59,13 +59,15 @@ export const ERFOLGE = {
     // ab 0.33.0 (Vogel-Update): jede entdeckte Vogelart zählt 1 (dauerhaft.voegel, 12 Arten)
     // ab 0.54.0 (Wunsch Lukas): 5 bunte Arten dazu → eine weitere Stufe (17); Karte der neuen Stufe Vorschlag Claude
     { id: 'voegel', zaehlt: 'voegel',
-      stufen: [1, 3, 6, 9, 12, 17],
-      karten: [{ stufe: 5, seltenheit: 'sehrSelten' }, { stufe: 6, seltenheit: 'ultraSelten' }] },
+    // ab 0.63.0 (Wunsch Lukas: 13 weitere Arten + 6 Event-Vögel, zählen voll) → 4 weitere Stufen bis 36;
+    // Karten der neuen Stufen Vorschlag Claude (BALANCING-PRUEFEN)
+      stufen: [1, 3, 6, 9, 12, 17, 22, 26, 30, 36],
+      karten: [{ stufe: 5, seltenheit: 'sehrSelten' }, { stufe: 6, seltenheit: 'ultraSelten' }, { stufe: 8, seltenheit: 'ultraSelten' }, { stufe: 10, seltenheit: 'episch' }] },
   ],
 
   // Gesamt-Erfolg „Sammler-Rang“: jede erreichte Stufe der Erfolge oben zählt 1 Punkt.
-  // Letzte Stufe = Summe aller Stufen oben (Test). ab 0.33.0: bis 119, ab 0.54.0: bis 120; Karten auf erreichbaren Stufen
+  // Letzte Stufe = Summe aller Stufen oben (Test). ab 0.33.0: bis 119, ab 0.54.0: bis 120, ab 0.63.0: bis 124; Karten auf erreichbaren Stufen
   // (die letzten Stufen brauchen Karten/Charaktere, die es noch nicht gibt).
-  gesamt: { id: 'rang', zaehlt: 'rang', stufen: [3, 6, 10, 15, 20, 25, 30, 35, 42, 46, 55, 65, 75, 85, 95, 105, 112, 120],
+  gesamt: { id: 'rang', zaehlt: 'rang', stufen: [3, 6, 10, 15, 20, 25, 30, 35, 42, 46, 55, 65, 75, 85, 95, 105, 112, 120, 124],
     karten: [{ stufe: 13, seltenheit: 'sehrSelten' }, { stufe: 15, seltenheit: 'ultraSelten' }, { stufe: 16, seltenheit: 'episch' }] },
 };

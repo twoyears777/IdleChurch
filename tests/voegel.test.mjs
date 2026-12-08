@@ -7,23 +7,34 @@ import { TEXTE } from '../js/inhalte/texte.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, standUebernehmen } from '../js/logik/speicher.js';
 import {
   vogelWaehlen, truppGroesse, vogelPauseMs, voegelPruefen, voegelVereinigen, vogelEntdecken, entdeckteVoegel,
-  istEntdeckt, vogelArt, VOGEL_ANZAHL,
+  istEntdeckt, vogelArt, VOGEL_ANZAHL, verfuegbareArten, vogelFliegtGerade, istEventVogel, vogelKapitel, buchReihenfolge,
+  vogelSeltenheit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen,
 } from '../js/logik/voegel.js';
+import { VOGEL_FLUG } from '../design/voegel.js';
+import { ASSETS } from '../design/assets.js';
+import { existsSync } from 'node:fs';
+import { eventFuer } from '../js/inhalte/events/index.js';
+import { zeitMs } from '../js/logik/events.js';
 import { saeen } from './hilfen.mjs';
 const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfink', 'star', 'elster', 'eichelhaeher', 'buntspecht', 'rauchschwalbe', 'weissstorch',
-  'halsbandsittich', 'eisvogel', 'allfarblori', 'ara', 'riesentukan']; // ab 0.54.0
+  'halsbandsittich', 'eisvogel', 'allfarblori', 'ara', 'riesentukan', // ab 0.54.0
+  'ringeltaube', 'gruenfink', 'stieglitz', 'kleiber', 'hausrotschwanz', 'zaunkoenig', 'mauersegler', 'turmfalke', 'kolkrabe',
+  'wiedehopf', 'pirol', 'bienenfresser', 'uhu']; // ab 0.63.0
+const EVENT_IDS = ['gimpel', 'bergfink', 'seidenschwanz', 'wintergoldhaehnchen', 'schneeammer', 'schneeeule']; // ab 0.63.0
 
 // gleichmäßige Zufallsfolge (deterministisch)
 function folge(n) { let i = 0; return () => ((i++ % n) + 0.5) / n; }
 
 test('genau die 12 abgesprochenen Arten, jede mit Name und Funfact (höchstens ca. 90 Zeichen)', () => {
-  assert.deepEqual(VOEGEL.arten.map((a) => a.id).sort(), [...IDS].sort());
-  assert.equal(VOGEL_ANZAHL, 17);
-  for (const id of IDS) {
+  assert.deepEqual(VOEGEL.arten.map((a) => a.id).sort(), [...IDS, ...EVENT_IDS].sort());
+  assert.equal(VOGEL_ANZAHL, 36);
+  for (const id of [...IDS, ...EVENT_IDS]) {
     const t = TEXTE.voegel.arten[id];
     assert.ok(t?.name && t?.fakt, `Text fehlt: ${id}`);
+    const sb = TEXTE.voegel.steckbrief[id]; // ab 0.63.0: Steckbrief im Vogelkunde-Buch
+    assert.ok(Array.isArray(sb) && sb.length === 3 && sb.every((x) => typeof x === 'string' && x), `Steckbrief fehlt: ${id}`);
     assert.ok(t.fakt.length <= 95, `${id}: Funfact zu lang (${t.fakt.length})`);
   }
   for (const a of VOEGEL.arten) assert.ok(a.gewicht > 0, `${a.id}: Gewicht`);
@@ -96,4 +107,72 @@ test('Konto: beim Übernehmen eines Stands gehen entdeckte Vögel beider Seiten 
   const d = roh.wert ?? roh;
   assert.deepEqual(d.voegel, ['spatz', 'weissstorch']);
   assert.deepEqual(wolke.dauerhaft.voegel, ['spatz'], 'Stand aus dem Konto bleibt unverändert');
+});
+
+// ---------- ab 0.63.0: mehr Vögel, Event-Vögel, Vogelkunde-Buch ----------
+test('0.63.0: jede Art hat Flugbild und Bild, Event-Vögel gehören zu einem echten Event', () => {
+  for (const a of VOEGEL.arten) {
+    assert.ok(VOGEL_FLUG.arten[a.id], `Flugbild fehlt: ${a.id}`);
+    assert.ok(existsSync(new URL('../' + ASSETS.vogel(a.id), import.meta.url)), `Bild fehlt: ${a.id}`);
+    for (const ev of a.events || []) assert.ok(eventFuer(ev), `${a.id}: Event ${ev} unbekannt`);
+  }
+  assert.deepEqual(VOEGEL.arten.filter(istEventVogel).map((a) => a.id).sort(), [...EVENT_IDS].sort());
+  for (const p of Object.values(ASSETS.vogelbuch)) assert.ok(existsSync(new URL('../' + p, import.meta.url)), p);
+});
+
+test('0.63.0: Event-Vögel fliegen nur, solange ihr Event läuft (nicht in der Testphase)', () => {
+  const ev = eventFuer('weihnachten-2026');
+  const mitten = zeitMs(ev.start) + 3600e3, danach = zeitMs(ev.ende) + 1, davor = zeitMs(ev.start) - 1;
+  const ids = (t) => verfuegbareArten(t).map((a) => a.id);
+  for (const id of EVENT_IDS) {
+    assert.ok(ids(mitten).includes(id), `${id} im Event`);
+    assert.ok(!ids(danach).includes(id) && !ids(davor).includes(id), `${id} außerhalb`);
+  }
+  for (const id of IDS) assert.ok(ids(danach).includes(id) && ids(mitten).includes(id), `${id} immer`);
+  assert.equal(vogelFliegtGerade(null), false);
+  // Auswahl mit verfügbaren Arten: außerhalb des Events nie ein Event-Vogel
+  let letzte = null;
+  for (let i = 0; i < 3000; i++) { const a = vogelWaehlen(zufall, letzte, verfuegbareArten(danach)); assert.ok(!istEventVogel(a)); letzte = a.id; }
+  // im Event kommt die seltenste Event-Art in ca. 400 Vögeln mehrmals (Annahme 15–20 Min. am Tag, 17 Tage)
+  const summe = verfuegbareArten(mitten).reduce((s, a) => s + a.gewicht, 0);
+  assert.ok(400 * vogelArt('schneeeule').gewicht / summe >= 2.5);
+});
+
+test('0.63.0: Buch-Reihenfolge nach Kapiteln, Seltenheit im Steckbrief', () => {
+  const r = buchReihenfolge();
+  assert.equal(r.length, 36);
+  const nr = r.map((a) => VOEGEL.kapitel.indexOf(vogelKapitel(a)));
+  for (let i = 1; i < nr.length; i++) assert.ok(nr[i] >= nr[i - 1], 'Kapitel sortiert');
+  assert.equal(vogelKapitel(vogelArt('gimpel')), 'winter');
+  assert.equal(vogelKapitel(vogelArt('ara')), 'bunt');
+  assert.equal(vogelKapitel(vogelArt('amsel')), 'heimisch');
+  assert.equal(vogelSeltenheit(vogelArt('spatz')), 'haeufig');
+  assert.equal(vogelSeltenheit(vogelArt('weissstorch')), 'sehrSelten');
+  assert.equal(vogelSeltenheit(vogelArt('schneeeule')), 'event');
+  for (const a of VOEGEL.arten) assert.ok(TEXTE.vogelbuch.seltenheit[vogelSeltenheit(a)], a.id);
+  for (const k of VOEGEL.kapitel) assert.ok(TEXTE.vogelbuch.kapitel[k], k);
+});
+
+test('0.63.0: Tag der Entdeckung wird gemerkt, alte Stände ohne Datum lesbar, Konto behält den früheren Tag', () => {
+  const d = neuDauerhaft(MINISTRIES);
+  assert.deepEqual(d.voegelDatum, {});
+  vogelEntdecken(d, 'gimpel', 1000);
+  vogelEntdecken(d, 'gimpel', 5000);
+  assert.equal(entdecktAm(d, 'gimpel'), 1000);
+  assert.equal(entdecktAm(d, 'amsel'), null);
+  const alt = neuDauerhaft(MINISTRIES);
+  delete alt.voegelDatum;
+  alt.voegel = ['amsel'];
+  ergaenzen(neuerLauf(MINISTRIES), alt, MINISTRIES);
+  assert.deepEqual(alt.voegelDatum, {});
+  assert.deepEqual(voegelDatumPruefen({ amsel: 5, dodo: 3, star: -1, elster: 'x' }), { amsel: 5 });
+  assert.deepEqual(voegelDatumPruefen([1, 2]), {});
+  assert.deepEqual(voegelDatumVereinigen({ amsel: 9, star: 4 }, { amsel: 3, uhu: 7 }), { amsel: 3, star: 4, uhu: 7 });
+  const speicher = new Map();
+  const sp = { getItem: (k) => speicher.get(k) ?? null, setItem: (k, v) => speicher.set(k, String(v)), removeItem: (k) => speicher.delete(k) };
+  const wolke = { lauf: neuerLauf(MINISTRIES), dauerhaft: { ...neuDauerhaft(MINISTRIES), voegel: ['uhu'], voegelDatum: { uhu: 50 } }, zuletzt: 2 };
+  const lokal = { lauf: neuerLauf(MINISTRIES), dauerhaft: { ...neuDauerhaft(MINISTRIES), voegel: ['uhu', 'gimpel'], voegelDatum: { uhu: 20, gimpel: 30 } }, zuletzt: 1 };
+  assert.ok(standUebernehmen(wolke, lokal, sp));
+  const roh = JSON.parse(speicher.get('idlechurch_dauerhaft'));
+  assert.deepEqual((roh.wert ?? roh).voegelDatum, { uhu: 20, gimpel: 30 });
 });

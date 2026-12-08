@@ -5,6 +5,7 @@ import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { htmlAbgleichen } from '../abgleich.js';
 import { sortierungWaehlen, kategorieUmschalten, filterUmschalten, gruppeUmschalten } from '../../logik/sammlung.js';
 import { erfolgDetailHtml, erfolgeHtml } from './erfolge.js';
+import { vogelbuchHtml, buchKlick, buchWischen } from './vogelbuch.js'; // ab 0.63.0: Vogelkunde-Buch
 import { profilHtml, ranglisteHtml } from './rangliste.js';
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
 import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick } from './prestige.js';
@@ -113,10 +114,13 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   const blatt = document.createElement('div');
   blatt.className = 'blatt';
   blatt.dataset.art = art; // ab 0.11.0-5: Fenster können eigenes Aussehen haben (z. B. Shop)
+  const buch = art === 'erfolg' && daten === 'voegel'; // ab 0.63.0: Erfolg „Entdeckte Vogelarten“ = Vogelkunde-Buch
+  if (buch) { blatt.classList.add('mit-vogelbuch'); Z.buchSeite = 0; buchWischen(blatt, neuZeichnen); }
   blatt.style.setProperty('--farbe', farbe);
   blatt.addEventListener('click', (e) => {
     if (e.target.closest('.schliessen')) return schliessen();
     if (e.target.closest('[data-zurueck]')) return zurueckGehen(aktionen);
+    if (buch && buchKlick(e, neuZeichnen)) return;
     // ab 0.58.2: Full-Art-Karte antippen blendet die Textfelder aus/ein (Wunsch Lukas, Variante 1)
     const fa = art === 'charakter' && e.target.closest('.tcg-karte.mit-fullart');
     if (fa) { fa.classList.toggle('bild-frei'); return; }
@@ -190,6 +194,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   weltAnhalten(true);
 }
 
+function neuZeichnen() { if (Z.letzterZustand) kartenAktualisieren(Z.letzterZustand); }
+
 export function kartenAktualisieren(zustand) {
   Z.letzterZustand = zustand;
   truheFrageAktualisieren(zustand); // ab 0.32.0
@@ -199,7 +205,7 @@ export function kartenAktualisieren(zustand) {
       : Z.offen.art === 'spenden' ? spendenHtml(zustand)
         : Z.offen.art === 'prestige' ? prestigeHtml(zustand)
           : Z.offen.art === 'erfolge' ? erfolgeHtml(zustand)
-          : Z.offen.art === 'erfolg' ? erfolgDetailHtml(Z.offen.daten, zustand)
+          : Z.offen.art === 'erfolg' ? (Z.offen.daten === 'voegel' ? vogelbuchHtml(zustand) : erfolgDetailHtml(Z.offen.daten, zustand))
           : Z.offen.art === 'shop' ? shopHtml(zustand)
           : Z.offen.art === 'belohnung' ? belohnungHtml(Z.offen.daten, zustand)
           : Z.offen.art === 'pass' ? passHtml(zustand)

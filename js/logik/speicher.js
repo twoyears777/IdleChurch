@@ -14,7 +14,7 @@ import { loginSerieErgaenzen } from './loginserie.js'; // ab 0.58.0
 import { kartenshopErgaenzen } from './kartenshop.js';
 import { geschenkeErgaenzen } from './geschenk.js'; // ab 0.62.1
 import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
-import { voegelPruefen, voegelVereinigen } from './voegel.js'; // Vogel-Update (ab 0.33.0)
+import { voegelPruefen, voegelVereinigen, voegelDatumPruefen, voegelDatumVereinigen } from './voegel.js'; // Vogel-Update (ab 0.33.0)
 import { TRUHEN } from '../inhalte/truhen.js';
 import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
 import { EVENTS } from '../inhalte/events/index.js';
@@ -67,7 +67,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], kostenStand: 2, loginSerie: { tag: 0, zuletzt: '' } };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], voegelDatum: {}, kostenStand: 2, loginSerie: { tag: 0, zuletzt: '' } };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -191,6 +191,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
   tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot
   dauerhaft.voegel = voegelPruefen(dauerhaft.voegel); // entdeckte Vogelarten (ab 0.33.0); alte Spielstände ohne = noch keine
+  dauerhaft.voegelDatum = voegelDatumPruefen(dauerhaft.voegelDatum); // ab 0.63.0: Tag der Entdeckung; alte = ohne Datum
   // ab 0.35.0: Prüfungen des Durchlaufs und Zustand der Seite „Neuer Durchlauf“; alte Spielstände = keine Prüfungen, Seite zu
   lauf.pruefungen = pruefungenPruefen(lauf.pruefungen);
   { const a = istObjekt(lauf.auswahl) ? lauf.auswahl : {};
@@ -391,7 +392,8 @@ export function standUebernehmen(stand, alt, speicher = lokal(), gewaehlt = fals
   }
   // ab 0.33.0: entdeckte Vogelarten beider Stände zusammenführen (eine Entdeckung soll nie verloren gehen)
   const dauerhaft = alt && istObjekt(alt.dauerhaft) && (Array.isArray(alt.dauerhaft.voegel) || Array.isArray(stand.dauerhaft.voegel))
-    ? { ...stand.dauerhaft, voegel: voegelVereinigen(stand.dauerhaft.voegel, alt.dauerhaft.voegel) } : stand.dauerhaft;
+    ? { ...stand.dauerhaft, voegel: voegelVereinigen(stand.dauerhaft.voegel, alt.dauerhaft.voegel),
+      voegelDatum: voegelDatumVereinigen(stand.dauerhaft.voegelDatum, alt.dauerhaft.voegelDatum) } : stand.dauerhaft;
   return !!(schreiben(speicher, SCHLUESSEL.lauf, stand.lauf)
     & schreiben(speicher, SCHLUESSEL.dauerhaft, dauerhaft)
     & schreiben(speicher, SCHLUESSEL.zuletzt, Number(stand.zuletzt) || Date.now()));

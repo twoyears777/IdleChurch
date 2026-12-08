@@ -88,13 +88,20 @@ function stufeZeile(st, gesamt, erfolgId) {
 
 export function erfolgDetailHtml(id, zustand) {
   const T = TEXTE.erfolge;
+  return `
+    <div class="karte-kopf">${zurueckKnopf()}<h2 class="karte-titel">${esc(erfolgName(id))}</h2>
+      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    ${erfolgStufenHtml(id, zustand)}`;
+}
+
+// Medaille, Fortschritt und alle Stufen eines Erfolgs (ab 0.63.0 auch auf der letzten Seite des Vogelkunde-Buchs)
+export function erfolgStufenHtml(id, zustand) {
+  const T = TEXTE.erfolge;
   const erfolg = erfolgFuer(id);
   const stand = erfolgStand(zustand, erfolg);
   const stufen = erfolgStufen(zustand, erfolg).map((st) => ({ ...st, wert: stand.wert }));
   const fortschritt = stand.fertig ? T.fertig : T.fortschritt(zahl(stand.wert), zahl(stand.ziel));
   return `
-    <div class="karte-kopf">${zurueckKnopf()}<h2 class="karte-titel">${esc(erfolgName(id))}</h2>
-      <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <div class="erfolg-detail-kopf">${medaille(stand, true)}
       <div class="erfolg-text"><div class="karte-unter">${esc(id === 'rang' ? T.rangZaehlt : T[id].zaehlt)}</div>
         <div class="erfolg-balken"><div style="width:${prozent(stand.anteil)}%"></div><span>${esc(fortschritt)}</span></div></div></div>

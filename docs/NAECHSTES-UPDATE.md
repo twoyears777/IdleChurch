@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.63.0
-- (noch keine)
+- **Vogel-Update + Vogelkunde-Buch** (Wunsch Lukas 08.12.2026, Go 08.12.2026, gebaut `0.63.0-1`): 13 neue heimische/bunte Vögel (Grünfink, Stieglitz, Kleiber, Zaunkönig, Hausrotschwanz, Mauersegler, Turmfalke, Ringeltaube, Kolkrabe, Wiedehopf, Bienenfresser, Pirol, Uhu) + 6 Event-Vögel nur während Weihnachten (Gimpel, Seidenschwanz, Schneeeule, Wintergoldhähnchen, Bergfink, Schneeammer; zählen mit, später bei anderen Events wieder einsetzbar über `events` in `js/inhalte/voegel.js`). Jetzt 36 Arten, alle mit Funfact + Steckbrief. Erfolg „Entdeckte Vogelarten“ bis 36 (Stufen 1/3/6/9/12/17/22/26/30/36). Antippen des Erfolgs öffnet das Vogelkunde-Buch (Einband, Inhalt mit ausgegrauten Vögeln, Steckbrief je Art mit Fund-Datum, Belohnungsseite; Blättern per Pfeil/Wischen). Bilder aus Canva (13 Generierungen). Gewichte, Funfacts, Steckbriefe, Stufen: Vorschlag Claude.
 
 ## 0.62.1 (Hotfix, Wunsch Lukas 08.12.2026, live 17:23)
 - ✅ Persönliche Meldungen (`idlechurch_meldungen`) können Segen + Karten mitgeben (`js/logik/geschenk.js`, nur einmal pro Meldungs-id). Anlass: Feedback #13 (Jona-Kauf; kein Shop-Bug, Käufe kamen an, erste Karte schaltet nur frei) – Entschädigung trotzdem. SQL `werkzeuge/sql/supabase-0.62.1-meldung-geschenk.sql` vor dem Release eingespielt. Kein Neuigkeiten-Eintrag (Hotfix). `0.62.1-1`.

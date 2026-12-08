@@ -2,7 +2,7 @@
 
 import { TEXTE } from '../../inhalte/texte.js';
 import { VOGEL_FLUG, vogelHtml } from '../../../design/voegel.js';
-import { vogelWaehlen, truppGroesse, vogelPauseMs } from '../../logik/voegel.js';
+import { vogelWaehlen, truppGroesse, vogelPauseMs, verfuegbareArten } from '../../logik/voegel.js';
 import { ASSETS } from '../../../design/assets.js';
 import { esc } from '../format.js';
 import { el } from '../dom.js';
@@ -29,7 +29,7 @@ export function voegelPlanen(welt, ebene, breite, aktionen, erster = false) {
 }
 
 function vogelLosschicken(welt, ebene, breite, aktionen) {
-  const art = vogelWaehlen(Math.random, vogelLetzte);
+  const art = vogelWaehlen(Math.random, vogelLetzte, verfuegbareArten()); // ab 0.63.0: Event-Vögel nur im Event
   const F = VOGEL_FLUG;
   const A = art && F.arten[art.id];
   if (!A || !TEXTE.voegel.arten[art.id]) return;

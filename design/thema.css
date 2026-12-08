@@ -318,3 +318,22 @@
   --abzeichen-glanz: #fff7c2;
   --abzeichen-schein: rgba(242, 193, 78, .7);
 }
+
+/* ab 0.63.0: Vogelkunde-Buch (design/elemente-17d-vogelbuch.css) – Papier, Tinte, Einband */
+:root {
+  --vb-tinte: #4a3322;        /* Schrift auf dem Papier */
+  --vb-tinte-hell: #8a6a4e;
+  --vb-linie: rgba(74, 51, 34, .28);
+  --vb-gruen: #2f5a3c;        /* Einband */
+  --vb-gold: #c9a24a;
+  --vb-gold-hell: #f6e6b4;
+  --vb-band: #a3262a;         /* Lesezeichen */
+  --vb-winter: #3f6f9a;       /* Kapitel Wintergäste */
+  --vb-papier-grund: #f1e2c2; /* falls das Papierbild fehlt */
+  --vb-balken: #6ba35a;
+  --vb-selten: #8a4fd6;
+  --vb-foto: #fffdf6;         /* Fotoabzug im Steckbrief */
+  --vb-foto-grund: #e9f1e4;
+  --vb-foto-winter: #e4edf5;
+  --vb-foto-fehlt: #ece4d2;
+}

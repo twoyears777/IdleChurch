@@ -3,6 +3,8 @@
 // Entdeckte Arten stehen dauerhaft (überleben Prestige) als Liste von IDs in dauerhaft.voegel; der Erfolg
 // „Entdeckte Vogelarten“ zählt deren Länge. Kein HTML, keine Texte, keine Farben. Werte: js/inhalte/voegel.js.
 import { VOEGEL } from '../inhalte/voegel.js';
+import { eventFuer } from '../inhalte/events/index.js';
+import { eventLaeuft } from './events.js';
 
 const IDS = new Set(VOEGEL.arten.map((a) => a.id));
 
@@ -10,6 +12,39 @@ export const VOGEL_ANZAHL = VOEGEL.arten.length;
 
 export function vogelArt(id) {
   return VOEGEL.arten.find((a) => a.id === id) || null;
+}
+
+// ab 0.63.0: Event-Vögel (art.events) fliegen nur, solange eines ihrer Events läuft (echter Start, nicht die Testphase)
+export function vogelFliegtGerade(art, jetzt = Date.now()) {
+  if (!art) return false;
+  if (!Array.isArray(art.events) || !art.events.length) return true;
+  return art.events.some((id) => eventLaeuft(eventFuer(id), jetzt, false));
+}
+
+export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten) {
+  return arten.filter((a) => vogelFliegtGerade(a, jetzt));
+}
+
+export function istEventVogel(art) {
+  return Array.isArray(art?.events) && art.events.length > 0;
+}
+
+// Kapitel im Vogelkunde-Buch: 'winter' (Event-Vögel), sonst gruppe oder 'heimisch'
+export function vogelKapitel(art) {
+  return istEventVogel(art) ? 'winter' : (art?.gruppe || 'heimisch');
+}
+
+// Alle Arten in Buch-Reihenfolge: nach Kapitel, darin häufige zuerst
+export function buchReihenfolge(arten = VOEGEL.arten) {
+  const nr = (a) => VOEGEL.kapitel.indexOf(vogelKapitel(a));
+  return [...arten].sort((a, b) => nr(a) - nr(b) || b.gewicht - a.gewicht);
+}
+
+// Seltenheit im Steckbrief: 'event' für Event-Vögel, sonst nach Gewicht (VOEGEL.seltenheit)
+export function vogelSeltenheit(art) {
+  if (!art) return null;
+  if (istEventVogel(art)) return 'event';
+  return (VOEGEL.seltenheit.find((s) => art.gewicht >= s.ab) || VOEGEL.seltenheit[VOEGEL.seltenheit.length - 1]).id;
 }
 
 // Nächste Art nach Gewicht; dieselbe Art kommt nie zweimal hintereinander (letzte = id des vorigen Vogels).
@@ -57,11 +92,34 @@ export function entdeckteVoegel(dauerhaft) {
   return voegelPruefen(dauerhaft?.voegel).length;
 }
 
-// Erstes Antippen einer Art: in die Liste aufnehmen. Rückgabe: true = neu entdeckt
-export function vogelEntdecken(dauerhaft, id) {
+// ab 0.63.0: Tag der Entdeckung je Art (dauerhaft.voegelDatum = { id: ms }) für den Steckbrief im Vogelkunde-Buch.
+// Arten, die vor 0.63.0 entdeckt wurden, haben keinen Eintrag (Steckbrief ohne Datum).
+export function voegelDatumPruefen(daten) {
+  const aus = {};
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return aus;
+  for (const [id, ms] of Object.entries(daten)) if (IDS.has(id) && Number.isFinite(ms) && ms > 0) aus[id] = ms;
+  return aus;
+}
+
+// Beide Stände zusammen (Konto-Abgleich): je Art der frühere Tag
+export function voegelDatumVereinigen(a, b) {
+  const x = voegelDatumPruefen(a), y = voegelDatumPruefen(b);
+  for (const [id, ms] of Object.entries(y)) x[id] = x[id] ? Math.min(x[id], ms) : ms;
+  return x;
+}
+
+export function entdecktAm(dauerhaft, id) {
+  const ms = dauerhaft?.voegelDatum?.[id];
+  return Number.isFinite(ms) && ms > 0 ? ms : null;
+}
+
+// Erstes Antippen einer Art: in die Liste aufnehmen (ab 0.63.0 mit Tag). Rückgabe: true = neu entdeckt
+export function vogelEntdecken(dauerhaft, id, jetzt = Date.now()) {
   if (!dauerhaft || !IDS.has(id)) return false;
   if (!Array.isArray(dauerhaft.voegel)) dauerhaft.voegel = [];
   if (dauerhaft.voegel.includes(id)) return false;
   dauerhaft.voegel.push(id);
+  if (!dauerhaft.voegelDatum || typeof dauerhaft.voegelDatum !== 'object' || Array.isArray(dauerhaft.voegelDatum)) dauerhaft.voegelDatum = {};
+  dauerhaft.voegelDatum[id] = jetzt;
   return true;
 }

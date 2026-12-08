@@ -39,8 +39,32 @@ export const VOGEL_FLUG = {
     allfarblori: { breite: 56, flugSek: [6, 8], schlag: 0.14, flug: 'flattern' },
     ara: { breite: 104, flugSek: [11, 14], schlag: 0.34, flug: 'flattern' },
     riesentukan: { breite: 84, flugSek: [10, 13], schlag: 0.2, flug: 'wellen' },
+    // ab 0.63.0 (Vorschlag Claude): Größe grob nach echter Länge, Flugbild nach Art
+    ringeltaube: { breite: 66, flugSek: [8, 10.5], schlag: 0.2, flug: 'flattern' },
+    gruenfink: { breite: 46, flugSek: [7, 9.5], schlag: 0.16, flug: 'wellen' },
+    stieglitz: { breite: 42, flugSek: [6.5, 9], schlag: 0.15, flug: 'wellen' },
+    kleiber: { breite: 42, flugSek: [7, 9], schlag: 0.16, flug: 'wellen' },
+    hausrotschwanz: { breite: 44, flugSek: [7, 9], schlag: 0.16, flug: 'flattern' },
+    zaunkoenig: { breite: 34, flugSek: [6.5, 8.5], schlag: 0.12, flug: 'flattern' },
+    mauersegler: { breite: 52, flugSek: [4, 5.5], schlag: 0.11, flug: 'flitzen' },
+    turmfalke: { breite: 74, flugSek: [9, 12], schlag: 0.2, flug: 'gleiten' },
+    kolkrabe: { breite: 84, flugSek: [10, 13], schlag: 0.32, flug: 'flattern' },
+    wiedehopf: { breite: 62, flugSek: [8, 10.5], schlag: 0.22, flug: 'wellen' },
+    pirol: { breite: 54, flugSek: [7, 9.5], schlag: 0.18, flug: 'wellen' },
+    bienenfresser: { breite: 60, flugSek: [5.5, 7.5], schlag: 0.15, flug: 'flitzen' },
+    uhu: { breite: 98, flugSek: [12, 15], schlag: 0.38, flug: 'gleiten' },
+    // Event-Vögel (Weihnachten)
+    gimpel: { breite: 48, flugSek: [7, 9.5], schlag: 0.17, flug: 'wellen' },
+    bergfink: { breite: 46, flugSek: [7, 9.5], schlag: 0.16, flug: 'wellen' },
+    seidenschwanz: { breite: 54, flugSek: [7.5, 10], schlag: 0.17, flug: 'flattern' },
+    wintergoldhaehnchen: { breite: 32, flugSek: [6.5, 8.5], schlag: 0.11, flug: 'flattern' },
+    schneeammer: { breite: 48, flugSek: [7, 9.5], schlag: 0.16, flug: 'wellen' },
+    schneeeule: { breite: 96, flugSek: [12, 15], schlag: 0.36, flug: 'gleiten' },
   },
 };
+
+// ab 0.63.0: Vogelkunde-Buch (Vorschlag Claude): so weit seitlich wischen = umblättern
+export const VOGELBUCH = { wischPx: 50 };
 
 const RAND = '#3a2a1e';
 // Ersatz, solange ein Bild fehlt: kleine Vogel-Silhouette in Seitenansicht (schaut nach rechts)

@@ -1,0 +1,130 @@
+/* ab 0.63.0 (Wunsch Lukas): Vogelkunde-Buch – öffnet sich beim Antippen des Erfolgs „Entdeckte Vogelarten“.
+   Aufbau: js/ansicht/karten/vogelbuch.js. Bilder (Canva, Aquarell): assets/vogelbuch/. Gemütlich: Papier, Tinte, Fotoecken. */
+
+.blatt.mit-vogelbuch { height: 86%; display: flex; flex-direction: column; }
+.vogelbuch { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; padding-top: 10px; }
+
+/* ---------- Einband ---------- */
+.vb-einband {
+  position: relative; display: block; width: min(320px, 82%); margin: 6px auto 0; padding: 0; border: 0; background: none;
+  filter: drop-shadow(0 8px 0 rgba(30, 18, 10, .45)); animation: vb-schweben 4s ease-in-out infinite;
+}
+.vb-einband img.vb-einband-bild { display: block; width: 100%; height: auto; border-radius: 6px 10px 10px 6px; }
+.vb-schild {
+  position: absolute; left: 50%; top: 29.5%; transform: translate(-50%, -50%); width: 44%;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--vb-tinte); text-align: center;
+}
+.vb-titel { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: clamp(18px, 5.6vw, 24px); line-height: 1; color: var(--vb-gruen); }
+.vb-schild small { font-size: 9.5px; font-weight: 800; line-height: 1.15; color: var(--vb-tinte-hell); }
+.vb-band { position: absolute; left: 21%; bottom: -26px; width: 16px; height: 34px; background: var(--vb-band);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); box-shadow: inset -3px 0 0 rgba(0, 0, 0, .18); }
+.vb-einband-stand {
+  position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); white-space: nowrap;
+  padding: 4px 12px; border-radius: 12px; background: rgba(28, 52, 34, .85); border: 2px solid var(--vb-gold);
+  font-family: "Lilita One", sans-serif; font-size: 14px; color: var(--vb-gold-hell);
+}
+.vb-aufschlagen {
+  position: absolute; left: 50%; bottom: -54px; transform: translateX(-50%); white-space: nowrap;
+  font-family: "Lilita One", sans-serif; font-size: 18px; color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur);
+  paint-order: stroke fill; filter: var(--titel-schatten-klein); animation: vb-winken 1.6s ease-in-out infinite;
+}
+@keyframes vb-schweben { 50% { transform: translateY(-4px) rotate(-.6deg); } }
+@keyframes vb-winken { 50% { transform: translateX(-44%); } }
+
+/* ---------- aufgeschlagene Seite ---------- */
+.vb-blatt {
+  position: relative; width: min(380px, 100%); flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 22px 26px 26px 34px; color: var(--vb-tinte);
+  background: var(--vb-papier) center / 100% 100% no-repeat, var(--vb-papier-grund);
+  border-radius: 4px 12px 12px 4px; box-shadow: 0 6px 0 rgba(30, 18, 10, .5);
+  transform-origin: left center;
+}
+.vb-blatt.vb-vor { animation: vb-vor .32s ease-out; }
+.vb-blatt.vb-zurueck { animation: vb-zurueck .32s ease-out; }
+@keyframes vb-vor { from { transform: perspective(900px) rotateY(-28deg); opacity: .4; } }
+@keyframes vb-zurueck { from { transform: perspective(900px) rotateY(18deg) translateX(-10px); opacity: .4; } }
+
+.vb-ueberschrift, .vb-name {
+  margin: 0 0 6px; font-family: "Lilita One", sans-serif; font-weight: 400; color: var(--vb-tinte); line-height: 1.05;
+}
+.vb-ueberschrift { font-size: 26px; text-align: center; }
+.vb-name { font-size: 28px; text-align: center; }
+.vb-hinweis { margin: 2px 0 8px; font-size: 12px; font-weight: 800; color: var(--vb-tinte-hell); text-align: center; }
+.vb-kapitel-klein { margin: 0 0 2px; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--vb-tinte-hell); }
+.vb-blatt.winter .vb-kapitel-klein { color: var(--vb-winter); }
+
+/* Fortschritt */
+.vb-stand { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-weight: 900; font-size: 13px; }
+.vb-balken { flex: 1; height: 12px; border-radius: 6px; background: rgba(74, 51, 34, .15); border: 2px solid var(--vb-tinte); overflow: hidden; }
+.vb-balken > div { height: 100%; background: var(--vb-balken); }
+
+/* Inhalt: Kacheln */
+.vb-kapitel { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 4px; padding-bottom: 3px;
+  border-bottom: 2px dashed var(--vb-linie); font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 18px; }
+.vb-kapitel span { font-size: 14px; color: var(--vb-tinte-hell); }
+.vb-kapitel[data-kapitel="winter"] { color: var(--vb-winter); }
+.vb-kacheln { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vb-kachel { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 5px; border: 0;
+  border-radius: 8px; background: rgba(255, 250, 238, .55); box-shadow: inset 0 0 0 1.5px var(--vb-linie); color: var(--vb-tinte); }
+.vb-kachel:active { transform: translateY(1px); }
+.vb-kachel-bild { width: 100%; aspect-ratio: 6 / 5; display: flex; align-items: center; justify-content: center; }
+.vb-kachel-bild img.asset { width: 100%; height: 100%; object-fit: contain; }
+.vb-kachel small { font-size: 10px; font-weight: 900; line-height: 1.1; text-align: center; min-height: 2.2em; display: flex; align-items: center; overflow-wrap: anywhere; }
+.vb-kachel.fehlt small { color: var(--vb-tinte-hell); }
+/* fehlende Vögel: graue Silhouette */
+.fehlt .vb-vogel { filter: brightness(0) opacity(.22); }
+.vb-zu-belohnungen {
+  display: block; margin: 14px auto 4px; padding: 8px 18px; border-radius: 18px; border: 3px solid var(--menue-kontur);
+  background: var(--menue-preis); box-shadow: 0 4px 0 var(--menue-kontur); position: relative;
+  font-family: "Lilita One", sans-serif; font-size: 16px; color: var(--menue-kontur);
+}
+.vb-zu-belohnungen.offen::after { content: ""; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--menue-zu); border: 2px solid var(--menue-kontur); }
+
+/* Steckbrief */
+.vb-foto {
+  position: relative; width: 72%; margin: 6px auto 12px; padding: 8px 8px 14px; background: var(--vb-foto); transform: rotate(-2deg);
+  box-shadow: 0 3px 6px rgba(60, 40, 20, .25);
+}
+.vb-foto::before, .vb-foto::after { content: ""; position: absolute; top: -8px; width: 54px; height: 18px; background: rgba(214, 196, 150, .75); }
+.vb-foto::before { left: -14px; transform: rotate(-32deg); }
+.vb-foto::after { right: -14px; transform: rotate(32deg); }
+.vb-foto-grund { display: block; background: var(--vb-foto-grund); }
+.vb-blatt.winter .vb-foto-grund { background: var(--vb-foto-winter); }
+.vb-foto.fehlt .vb-foto-grund { background: var(--vb-foto-fehlt); }
+.vb-foto img.asset { display: block; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: contain; }
+.vb-tabelle { margin: 0 0 10px; }
+.vb-zeile { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1.5px dashed var(--vb-linie); font-size: 13px; }
+.vb-zeile span { font-weight: 800; color: var(--vb-tinte-hell); white-space: nowrap; }
+.vb-zeile b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 14px; text-align: right; }
+.vb-zeile.latein b { font-family: "Nunito", sans-serif; font-weight: 800; font-style: italic; }
+.vb-zeile.selten-selten b, .vb-zeile.selten-sehrSelten b { color: var(--vb-selten); }
+.vb-zeile.selten-event b { color: var(--vb-winter); }
+.vb-fakt { padding: 8px 10px; border-radius: 8px; background: rgba(255, 246, 214, .7); box-shadow: inset 0 0 0 1.5px var(--vb-linie); }
+.vb-fakt b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 14px; }
+.vb-fakt p { margin: 2px 0 0; font-size: 13px; font-weight: 800; line-height: 1.35; }
+.vb-unbekannt { margin: 4px 6px; text-align: center; font-size: 13px; font-weight: 800; color: var(--vb-tinte-hell); }
+
+/* Deko */
+img.asset.vb-deko { position: absolute; pointer-events: none; height: auto; }
+img.asset.vb-siegel { width: 58px; right: 14px; top: 64px; transform: rotate(14deg); opacity: .9; }
+img.asset.vb-lupe { width: 70px; right: 18px; bottom: 16px; transform: rotate(-24deg); opacity: .85; }
+img.asset.vb-feder { width: 46px; left: 12px; top: 8px; transform: rotate(-28deg); opacity: .8; }
+
+/* Belohnungen: Stufenliste des Erfolgs auf Papier (Elemente wie im Erfolgsfenster) */
+.vb-stufen .abschnitt { color: var(--vb-tinte); }
+
+/* Leiste unten */
+.vb-leiste { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 0 2px; }
+.vb-pfeil, .vb-seitenzahl {
+  height: 40px; border-radius: 20px; border: 3px solid var(--menue-kontur); background: var(--menue-holz-hell);
+  box-shadow: 0 4px 0 var(--menue-kontur); font-family: "Lilita One", sans-serif; color: var(--menue-text); -webkit-text-stroke: 2px var(--menue-kontur); paint-order: stroke fill;
+}
+.vb-pfeil { width: 48px; font-size: 26px; line-height: 1; }
+.vb-seitenzahl { padding: 0 16px; font-size: 15px; }
+.vb-pfeil:disabled { background: var(--menue-aus); box-shadow: 0 2px 0 var(--menue-kontur); transform: translateY(2px); }
+.vb-pfeil:active:not(:disabled), .vb-seitenzahl:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-einband, .vb-aufschlagen, .vb-blatt.vb-vor, .vb-blatt.vb-zurueck { animation: none; }
+}

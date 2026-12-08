@@ -155,6 +155,11 @@ export const ASSETS = eventUmleiten({
   // transparent, flacher Cartoon-Stil mit dunkler Kontur, Seitenansicht im Flug, schaut nach rechts.
   // Fehlt eine Datei, zeichnet design/voegel.js eine Silhouette.
   vogel: (id) => `assets/welt/voegel/${id}.webp`,
+  // ab 0.63.0: Vogelkunde-Buch (Canva, Aquarell): Einband, Papierseite, Deko (Feder, Lupe, Siegel-Stempel)
+  vogelbuch: {
+    einband: 'assets/vogelbuch/einband.webp', seite: 'assets/vogelbuch/seite.webp',
+    feder: 'assets/vogelbuch/deko-feder.webp', lupe: 'assets/vogelbuch/deko-lupe.webp', siegel: 'assets/vogelbuch/deko-siegel.webp',
+  },
   // ab 0.27.0 (Designupdate Teil 1): Szenen in der Spielwelt (design/szenen.js). Teile einer Figur haben dieselbe
   // Leinwand (Teil an seiner Stelle, Rest transparent); fehlt eine Datei, zeichnet design/szenen.js einen Ersatz
   szenen: {
@@ -288,6 +293,7 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   rest.push(ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden, ASSETS.symbole.reroll, ASSETS.symbole.hinweisPfeil); // Pfeil ab 0.33.0
   // ab 0.33.0: Erfolge-Fenster (Symbole + Medaillen), damit beim ersten Öffnen nichts nachlädt
   rest.push(...ASSETS.erfolge.mitSymbol.map(ASSETS.erfolge.symbol), ...ASSETS.erfolge.medaillen.map(ASSETS.erfolge.medaille));
+  rest.push(...Object.values(ASSETS.vogelbuch)); // ab 0.63.0: Vogelkunde-Buch
   // ab 0.21.0: Marktplatz und seine Deko; ab 0.33.0 die Vogelarten (fliegen erst später los – vorher geladen, damit kein Bild fehlt)
   rest.push(...Object.values(ASSETS.markt), ...voegel.map(ASSETS.vogel), ...Object.values(ASSETS.marktDeko));
   // ab 0.27.0: Szenen-Bilder (Brot-Szene, Passanten)
