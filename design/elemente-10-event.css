@@ -286,3 +286,8 @@ html[data-event="eisdisco"] .schneefall::after {
 }
 html[data-event="eisdisco"] .ev-uhr { background: var(--rave-nacht); color: var(--schnee); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 12px var(--eis-cyan); }
 @media (prefers-reduced-motion: reduce) { html[data-event="eisdisco"] .schneefall::before, html[data-event="eisdisco"] .schneefall::after { animation: none; } }
+/* ab 0.65.1 (Lukas: „Schlittschuharena“): Eisfläche als Boden (werkzeuge/eisdisco.py), Weg = Gummimatte mit weißer Bande und roter Kante */
+html[data-event="eisdisco"] { --wiese-farbe: var(--eis-flaeche); }
+html[data-event="eisdisco"] #welt { background: var(--eis-flaeche); }
+html[data-event="eisdisco"] svg.weg > path:nth-of-type(1) { stroke: var(--eis-bande-rot); }
+html[data-event="eisdisco"] svg.weg .weg-linie { stroke: var(--schnee); }

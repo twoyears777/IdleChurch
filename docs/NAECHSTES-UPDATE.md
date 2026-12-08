@@ -10,6 +10,9 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Wünsche für 0.66.0
 - (noch keine)
 
+## 0.65.1 (Unterupdate, Wunsch Lukas 08.12.2026)
+- ✅ Eisdisco als Schlittschuharena (Lukas: „deine Zeichnung passt“): Eisflächen-Boden + Gummimatten-Weg per `werkzeuge/eisdisco.py` (0 Canva), weiße Bande mit roter Kante am Weg (CSS). `0.65.1-1`.
+
 ## 0.65.0 (live 08.12.2026, ca. 22:39 = Push auf main; Eisdisco für Tester sofort, für alle 09.12. 18:00–11.12. 18:00)
 - ✅ Mini-Event **Eisdisco** (Wunsch Lukas 08.12.2026, „wie die Rave Night, 48 h ab morgen 18 Uhr“): `js/inhalte/events/eisdisco-2026.js` (Werte wie Rave), Texte `texte/event.js`, Welt `design/eventwelt.js` (Schneewelt + Party-Deko), Look `elemente-10-event.css`, neue Deko-Animation `gleiten`. Grafiken: Wiederverwendung (Weihnachts-Welt, Rave-Gebäude/-Lichter/-Glowsticks) + 2 Canva-Generierungen (Eisläuferin, Kind mit Pinguin-Lernhilfe, Eis-Banner, Event-Knopf; Export-Design Seiten 44–45). SQL `werkzeuge/sql/supabase-0.65.0-eisdisco.sql` eingespielt (08.12.2026). Ankündigungsknopf ab sofort (Lukas). `0.65.0-4`.
 - Offen (Vorschlag Claude): Eisläufer-Figuren etwas größer und mittiger auf die Eisbahnen setzen.
