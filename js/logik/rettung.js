@@ -3,14 +3,14 @@
 // vor dem Spielstart die Hilfsseite „Spielstand retten“ (rettung/). Kein HTML, keine Texte, keine Farben.
 import { lokal } from './ablage.js';
 
-export const AKTUELL = 'idlechurch_dauerhaft';
+const AKTUELL = 'idlechurch_dauerhaft';
 const LAUF = 'idlechurch_lauf';
 const ZULETZT = 'idlechurch_zuletzt';
 const VORHER = 'idlechurch_rettung_vorher';  // Stand vor der letzten Rettung
 const VOR_WOLKE = 'idlechurch_vor_wolke';
 const GESEHEN = 'idlechurch_rettung_gesehen'; // Kopien, die der Spieler schon gesehen und nicht gewollt hat
 export const TAGE = 'idlechurch_tage'; // ab 0.54.0: Tagessicherungen (speicher.js → tagesSicherung); key = idlechurch_tage#JJJJ-MM-TT
-export const KOPIEN = ['idlechurch_sicherung', VOR_WOLKE, 'idlechurch_kaputt', VORHER];
+const KOPIEN = ['idlechurch_sicherung', VOR_WOLKE, 'idlechurch_kaputt', VORHER];
 
 const obj = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
 const zahl = (w) => (Number.isFinite(Number(w)) ? Number(w) : 0);

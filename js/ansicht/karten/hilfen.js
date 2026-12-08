@@ -23,7 +23,7 @@ export function zurueckKnopf() {
   return `<button class="zurueck" data-zurueck>${SYMBOLE.zurueck} ${esc(TEXTE.navigation.zurueckZu(name))}</button>`;
 }
 
-export function sammlungTitel(bereich) {
+function sammlungTitel(bereich) {
   const T = TEXTE.sammlung;
   return bereich === 'ministry' ? T.ministryKarten : bereich === 'charakter' ? T.charakterKarten : T.titel;
 }

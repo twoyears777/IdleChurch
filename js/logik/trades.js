@@ -73,7 +73,7 @@ export function abgebbareKarten(zustand, jetzt, t = TRADES) {
 
 // Karten, die der Spieler bekommen kann: vorhanden (freigeschaltet), erlaubt, nicht auf dem höchsten Level
 // (wie bei den Ziehungen: keine Karte ins Leere)
-export function bekommbareKarten(zustand, jetzt, t = TRADES) {
+function bekommbareKarten(zustand, jetzt, t = TRADES) {
   return ALLE().filter((k) => erlaubt(k, jetzt, t) && eintrag(zustand, k) && !kartenStand(zustand, k.art, k.id)?.hoechstes);
 }
 
@@ -94,12 +94,12 @@ export function seitenWert(seite, t = TRADES) {
 }
 
 // ---------- Planung ----------
-export function tradeZustand(dauerhaft) {
+function tradeZustand(dauerhaft) {
   if (!istObjekt(dauerhaft.trade)) dauerhaft.trade = { naechster: 0, angebot: null };
   return dauerhaft.trade;
 }
 
-export function tradePlanen(zustand, jetzt, zufall = Math.random, t = TRADES) {
+function tradePlanen(zustand, jetzt, zufall = Math.random, t = TRADES) {
   const tr = tradeZustand(zustand.dauerhaft);
   tr.naechster = jetzt + Math.round((t.abstandMinSek + zufall() * (t.abstandMaxSek - t.abstandMinSek)) * 1000);
 }

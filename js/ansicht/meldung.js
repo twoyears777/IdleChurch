@@ -82,7 +82,7 @@ export function speicherVollMelden(ebene) {
 // ab 0.40.4 (Wunsch Lukas): Meldung vom Server an genau diesen Spieler. Titel/Text/Knopf schreibt Lukas in die
 // Tabelle idlechurch_meldungen (Server-Inhalt, kein Spieltext im Code); leerer Knopf → TEXTE.persoenlicheMeldung.knopf.
 // ab 0.42.0 (Wunsch Lukas): Meldung mit Bild – nur Bilder aus dem eigenen Ordner assets/meldungen/ (wie die Prüfung auf dem Server)
-export const bildErlaubt = (b) => typeof b === 'string' && /^assets\/meldungen\/[a-z0-9-]+\.(webp|png|jpg)$/.test(b);
+const bildErlaubt = (b) => typeof b === 'string' && /^assets\/meldungen\/[a-z0-9-]+\.(webp|png|jpg)$/.test(b);
 
 export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
   ebene.querySelectorAll('.persoenliche-meldung').forEach((e) => e.remove());

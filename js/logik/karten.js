@@ -121,7 +121,7 @@ export function karteDerStufe(stufe) { // ab 0.25.0 exportiert (Karten-Shop)
 
 // ---------- Seltene Karten (ab 0.8.0-3) ----------
 // Besondere Charaktere (z. B. Maria) kommen nicht aus den normalen Ziehungen, nur aus Truhen mit selteneChance.
-export function istBesonders(art, id) {
+function istBesonders(art, id) {
   return art === 'charakter' && BESONDERE.some((b) => b.id === id);
 }
 

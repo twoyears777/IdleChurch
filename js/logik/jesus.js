@@ -9,7 +9,7 @@ import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { nachholen } from './spiel.js';
 
-export const JESUS = BESONDERE.find((c) => c.jesusWunder) || null;
+const JESUS = BESONDERE.find((c) => c.jesusWunder) || null;
 
 // Vorspul-Zeit und Abklingzeit (Sek.) für ein Level
 export function jesusWerte(level, c = JESUS) {
@@ -42,7 +42,7 @@ export function jesusStatus(zustand, jetzt) {
 }
 
 // Alle Uhren mit Zeitstempel um ms vorrücken (= Zeitpunkt in die Vergangenheit schieben). 0 bleibt 0 (= „noch nie“).
-export function uhrenVorruecken(zustand, ms) {
+function uhrenVorruecken(zustand, ms) {
   const d = zustand.dauerhaft;
   for (const feld of ['korbZuletzt', 'karrenZuletzt', 'pfarrerNaechster', 'tempoStart', 'evaStart', 'ruthBereitAb']) {
     if (d[feld] > 0) d[feld] = Math.max(1, d[feld] - ms);

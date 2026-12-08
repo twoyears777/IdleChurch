@@ -26,7 +26,7 @@ export function evaWerte(level, c = EVA) {
 }
 
 // Level von Eva im Spielstand (0 = nicht freigeschaltet)
-export function evaLevel(zustand) {
+function evaLevel(zustand) {
   return EVA ? aktivesLevel(zustand, EVA.id) : 0; // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 

@@ -78,7 +78,7 @@ export function eventRahmenBauen(kopf, leiste, aktionen, event) {
 }
 
 // Countdown bis zum Ende (vor dem echten Start, also in der Testphase: bis zum Start), Format Std:Min:Sek
-export function countdownText(event, jetzt = Date.now()) {
+function countdownText(event, jetzt = Date.now()) {
   const C = T(event).countdown;
   const start = zeitMs(event.start), vorStart = jetzt < start;
   const sek = Math.max(0, Math.floor(((vorStart ? start : zeitMs(event.ende)) - jetzt) / 1000));

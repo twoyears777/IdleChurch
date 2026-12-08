@@ -123,7 +123,7 @@ export function geschwindigkeitBonusFaktor(zustand, ministryId) {
 
 // Ab 0.35.0: Geschwindigkeits-Faktor im Durchlauf = Charaktere (geschwindigkeitBonusFaktor) × Prüfungen/Gaben.
 // Prüfungen und Gaben stehen bewusst NICHT in kartenStaerke (sonst würden sie über die Kosten wieder ausgeglichen).
-export function laufGeschwindigkeit(zustand, ministryId) {
+function laufGeschwindigkeit(zustand, ministryId) {
   return geschwindigkeitBonusFaktor(zustand, ministryId) * geschwindigkeitWirkung(zustand);
 }
 

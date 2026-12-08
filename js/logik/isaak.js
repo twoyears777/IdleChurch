@@ -6,7 +6,7 @@ import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aktivesLevel } from './charakterauswahl.js';
 import { familienFaktor } from './familie.js';
 
-export const ISAAK = BESONDERE.find((c) => c.zeitBrunnen) || null;
+const ISAAK = BESONDERE.find((c) => c.zeitBrunnen) || null;
 
 // Werte eines Levels: { minuten, max, prozent }
 export function brunnenWert(level, ma = ISAAK) {

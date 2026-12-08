@@ -9,12 +9,12 @@ import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt A
 const SCHLUESSEL = 'idlechurch_ansicht';
 
 export const SORTIERUNGEN = ['level', 'seltenheit', 'nummer'];
-export const KATEGORIEN = ['ministry', 'charakter'];
+const KATEGORIEN = ['ministry', 'charakter'];
 // Filter (ab 0.19.2, Wunsch Lukas): einzeln an/aus, kombinierbar.
 //  verbesserbar = nur Karten mit genug Karten fürs nächste Level
 //  live         = nur was gerade auf dem Feld ist: die 7 Ministries des Durchlaufs und ihre Charaktere
 //  ohneFehlende = fehlende Karten (Schattenriss) ausblenden (ab 0.38.0, Wunsch Lukas: Haken „Fehlende zeigen“)
-export const FILTER = ['verbesserbar', 'live', 'ohneFehlende'];
+const FILTER = ['verbesserbar', 'live', 'ohneFehlende'];
 
 // Richtung, mit der eine Sortierung beim ersten Antippen startet (Vorschlag Claude):
 // höchstes Level bzw. seltenste Karte zuerst, Nummer aufsteigend. Nochmal antippen dreht um.

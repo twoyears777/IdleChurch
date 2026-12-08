@@ -15,7 +15,7 @@ import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundun
 export const PAULUS = BESONDERE.find((c) => c.paulusMission) || null;
 
 // Level von Paulus im Spielstand (0 = nicht freigeschaltet)
-export function paulusLevel(zustand) {
+function paulusLevel(zustand) {
   return PAULUS ? aktivesLevel(zustand, PAULUS.id) : 0; // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 

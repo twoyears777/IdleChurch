@@ -152,7 +152,7 @@ function ertragProSek(stand, ministries) {
   return Number.isFinite(w) ? w : 0;
 }
 // Betrag „x Minuten des Event-Ertrags, mindestens min“
-export function minutenBetrag(stand, ministries, minuten, min = 0) {
+function minutenBetrag(stand, ministries, minuten, min = 0) {
   return Math.max(min, ertragProSek(stand, ministries) * minuten * 60);
 }
 
@@ -183,7 +183,7 @@ function questVorlage(stand, event, belegt, vermeiden) {
   stand.event.questNr = (nr + 1) % liste.length;
   return liste[nr];
 }
-export function eventQuestZiehen(stand, event, ministries, belegt = [], vermeiden = null) {
+function eventQuestZiehen(stand, event, ministries, belegt = [], vermeiden = null) {
   const v = questVorlage(stand, event, belegt, vermeiden);
   if (!v) return null;
   let ziel = v.ziel;
@@ -284,7 +284,7 @@ export function belohnungAbgeholt(haupt, event) {
 export function belohnungVersuchMerken(haupt, event) {
   haupt.dauerhaft.eventBelohnungVersuch = { ...(haupt.dauerhaft.eventBelohnungVersuch || {}), [event.id]: true };
 }
-export function belohnungVersucht(haupt, event) {
+function belohnungVersucht(haupt, event) {
   return haupt.dauerhaft.eventBelohnungVersuch?.[event.id] === true;
 }
 export function belohnungNurMarkieren(haupt, event) {

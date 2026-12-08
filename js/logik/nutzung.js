@@ -9,14 +9,14 @@
 import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = 'idlechurch_nutzung';
-export const WAEHRUNGEN = ['spenden', 'segen', 'karten'];
+const WAEHRUNGEN = ['spenden', 'segen', 'karten'];
 // Technische Grenzen (keine Spielwerte, Annahme Claude): passen zu den Prüfungen der RPC idlechurch_nutzung_melden
 export const GRENZEN = { summen: 150, meilensteine: 50, sitzungen: 50, puffer: 20, betrag: 1e300, sitzungMaxSek: 86400 };
 // Prestige-Zähler nur grob (untere Grenze der Stufe), damit kein Gerät wiedererkennbar ist
 export const STUFEN = [0, 1, 2, 3, 5, 10, 20, 50];
 
 // Aktionen aus main.js → Name der Quelle/Senke beim Server. Unbekannte Aktionen: Name in Kleinbuchstaben (gekürzt).
-export const NUTZUNG_QUELLEN = {
+const NUTZUNG_QUELLEN = {
   einsammeln: 'einsammeln', kaufen: 'stufen', bauen: 'bauen', automatisieren: 'auto',
   prestigeAusfuehren: 'prestige', truheKaufen: 'truhen', korbAbholen: 'korb',
   zeitSegenEinsammeln: 'david', zeitSpendenEinsammeln: 'timotheus', zeitKartenEinsammeln: 'daniel',
@@ -74,7 +74,7 @@ export function nutzungSpeichern(n, speicher = lokal()) {
 }
 
 // Aktueller Stand der Währungen. Karten = gesammelte Karten + freigeschaltete Ministry-Karten + Charaktere.
-export function nutzungStand(zustand) {
+function nutzungStand(zustand) {
   const d = zustand.dauerhaft;
   let karten = 0;
   for (const k of Object.values(d.karten || {})) karten += (k?.anzahl || 0) + (k?.frei ? 1 : 0);

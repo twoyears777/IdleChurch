@@ -20,7 +20,7 @@ const MINISTRY_FARBEN = {
   jungschar:          { dach: '#8a5a3a', dachHell: '#b07f5c', wand: '#f7ecdf' },
   kirchencafe:        { dach: '#a8483c', dachHell: '#c9706a', wand: '#f8ebe4' },
 };
-export const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map(([id, a]) => [id, {
+const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map(([id, a]) => [id, {
   ...a,
   symbol: '', // ab 0.14.0 ohne Symbol (Wunsch Lukas: der Name reicht)
   gebaeudeBild: ASSETS.ministry(id).gebaeude,
@@ -28,7 +28,7 @@ export const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARB
 }]));
 
 // Fallback, falls ein neues Ministry hier noch nicht eingetragen ist
-export const STANDARD_AUSSEHEN = { symbol: '', dach: '#8a8fa8', dachHell: '#a9aec4', wand: '#f4f4f4' };
+const STANDARD_AUSSEHEN = { symbol: '', dach: '#8a8fa8', dachHell: '#a9aec4', wand: '#f4f4f4' };
 
 // Ab 0.22.0: Auch ein neues Ministry ohne Eintrag in MINISTRY_FARBEN bekommt sein Gebäude-Bild
 // (assets/ministries/<id>/gebaeude.webp), nur die Farben sind dann Standard. Der Eintrag oben ist also optional.
@@ -83,7 +83,7 @@ function figurBild(pfad, id, ersatz, klasse) {
   const vorl = ASSETS.mitarbeiterVorlaeufig[id];
   return bild(pfad(id), vorl ? bild(pfad(vorl), ersatz, klasse) : ersatz, klasse);
 }
-export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
+const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: figurBild(ASSETS.mitarbeiter, id, a.bild),
   // Bild im Fenster der Karte mit Rahmen: ohne Porträt bleibt das Fenster leer
   portraet: figurBild(ASSETS.mitarbeiter, id, ''),
@@ -92,7 +92,7 @@ export const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITE
   figur: figurBild(ASSETS.mitarbeiterWelt, id,
     figurBild(ASSETS.mitarbeiter, id, `<span class="figur-emoji">${a.bild}</span>`, 'figur-bild'), 'figur-bild figur-welt'),
 }]));
-export const STANDARD_MITARBEITER = { bild: '🙂', portraet: '', figur: '<span class="figur-emoji">🙂</span>', farbe: '#8a8fa8' };
+const STANDARD_MITARBEITER = { bild: '🙂', portraet: '', figur: '<span class="figur-emoji">🙂</span>', farbe: '#8a8fa8' };
 
 // Ab 0.22.0: Auch ein neuer Charakter ohne Eintrag in MITARBEITER_FARBEN bekommt seine Bilder
 // (assets/mitarbeiter/<id>.webp, assets/mitarbeiter/welt/<id>.webp); fehlen sie, steht das Standard-Emoji da.
@@ -247,7 +247,7 @@ export const SHOP_AUSSEHEN = {
 // „Chance auf:“ im Shop (ab 0.15.1): höchstens so viele Mini-Porträts in einer Reihe (390 px); sind es mehr,
 // werden eins weniger gezeigt und dahinter „…“
 export const SHOP_CHANCE_MAX = 3;
-export const STANDARD_SHOP_AUSSEHEN = SHOP_AUSSEHEN.holz;
+const STANDARD_SHOP_AUSSEHEN = SHOP_AUSSEHEN.holz;
 export function shopAussehen(id) { return SHOP_AUSSEHEN[id] || STANDARD_SHOP_AUSSEHEN; }
 
 // kleines Karten-Symbol (zwei Karten übereinander) für den Shop, nur CSS

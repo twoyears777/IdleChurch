@@ -28,7 +28,7 @@ export function ruthWerte(level, c = RUTH) {
 }
 
 // Level von Ruth im Spielstand (0 = nicht freigeschaltet)
-export function ruthLevel(zustand) {
+function ruthLevel(zustand) {
   return RUTH ? aktivesLevel(zustand, RUTH.id) : 0; // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 

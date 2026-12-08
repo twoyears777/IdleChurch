@@ -23,7 +23,7 @@ export function mannaTagVon(jetzt) {
 }
 
 // Level von Mose im Spielstand (0 = nicht freigeschaltet)
-export function moseLevel(zustand) {
+function moseLevel(zustand) {
   return MOSE ? aktivesLevel(zustand, MOSE.id) : 0; // ab 0.38.0: nur, wenn im Durchlauf gewählt
 }
 

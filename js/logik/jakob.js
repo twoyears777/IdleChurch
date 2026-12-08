@@ -8,7 +8,7 @@ import { zeitSegenBereit } from './zeitsegen.js';
 import { truhenKarten, selteneKartenAusAllen, epischeKarte, kartenGeben } from './karten.js';
 import { segenGutschreiben } from './schnapszahl.js';
 
-export const JAKOB = BESONDERE.find((c) => c.zeitDienst) || null;
+const JAKOB = BESONDERE.find((c) => c.zeitDienst) || null;
 
 // Die nächste Belohnung: { rahel, segen, karten, selteneKarten, epischChance }
 export function jakobBelohnung(zustand, level, ma = JAKOB) {

@@ -4,7 +4,7 @@
 // – auch offline – richtig entscheidet. Ausgeloggt = kein Tester. Netzfehler ändern nichts.
 import { rufen } from './rangliste.js';
 
-export const TESTER_SCHLUESSEL = 'idlechurch_tester';
+const TESTER_SCHLUESSEL = 'idlechurch_tester';
 
 export function testerGemerkt(speicher = globalThis.localStorage) {
   try { return speicher?.getItem(TESTER_SCHLUESSEL) === '1'; } catch { return false; }

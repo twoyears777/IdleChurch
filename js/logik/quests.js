@@ -29,7 +29,7 @@ function ertragProSek(zustand) {
 }
 
 // Ziel einer Quest-Art beim Ziehen festlegen
-export function questZiel(zustand, vorlage, zufall = Math.random) {
+function questZiel(zustand, vorlage, zufall = Math.random) {
   if (vorlage.minuten) return schoeneZahl(ertragProSek(zustand) * vorlage.minuten * 60);
   if (vorlage.zielMin !== undefined) {
     const spanne = vorlage.zielMax - vorlage.zielMin + 1;
