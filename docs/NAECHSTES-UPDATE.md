@@ -10,7 +10,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Wünsche für 0.66.0
 - (noch keine)
 
-## 0.65.1 (Unterupdate, Wunsch Lukas 08.12.2026)
+## 0.65.1 (Unterupdate, Wunsch Lukas 08.12.2026, live 22:50 = Push auf main)
 - ✅ Eisdisco als Schlittschuharena (Lukas: „deine Zeichnung passt“): Eisflächen-Boden + Gummimatten-Weg per `werkzeuge/eisdisco.py` (0 Canva), weiße Bande mit roter Kante am Weg (CSS). `0.65.1-1`.
 
 ## 0.65.0 (live 08.12.2026, ca. 22:39 = Push auf main; Eisdisco für Tester sofort, für alle 09.12. 18:00–11.12. 18:00)
