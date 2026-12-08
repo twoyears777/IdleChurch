@@ -49,8 +49,8 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Sprechblase (ab 0.16.0) | `ui/sprechblase.webp` ✅ (Canva, Menü-Stil, Zipfel oben) | 480 × 260, WebP mit Transparenz; wird auf die Textgröße gestreckt |
 | Spielwelt: Grundtextur (Wiese, ab 0.9.0-11, Cartoon-Stil ab 0.9.0-12) | `welt/wiese.webp` ✅ (aus Canva) | 768 × 768, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; wird wiederholt (nie gestreckt), eine Kachel = 256 × 256 px auf dem Bildschirm (`--wiese-kachel` in `design/thema.css`) |
 | Spielwelt: Weg-Textur (Sandweg, wird gekachelt) | `welt/weg.webp` ✅ (aus Canva) | 384 × 384, **nahtlos kachelbar**, ohne Transparenz, Draufsicht; ab 0.9.0-12 Cartoon-Kachel 768 × 768, wird auf 220 × 220 px pro Kachel gezeigt |
-| Spielwelt: Wolke (ab 0.9.0-10 ausgeschaltet, `design/leben.js`) | `welt/wolke.png` (Datei gibt es nicht; Wolken sind aus) | 240 × 120 |
-| Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` (Datei gibt es nicht; das Spiel zeichnet den Ersatz) | 120 × 96 |
+| Spielwelt: Wolke (ab 0.9.0-10 ausgeschaltet, `design/leben.js`) | `welt/wolke.png` (Datei gibt es nicht; Wolken sind aus; ab 0.60.0 steht der Pfad in `design/assets.js` auf `null` – mit Bild dort eintragen) | 240 × 120 |
+| Spielwelt: Schmetterling (flattert am Rand) | `welt/schmetterling.png` (Datei gibt es nicht; das Spiel zeichnet den Ersatz; ab 0.60.0 Pfad in `design/assets.js` = `null`, mit Bild eintragen) | 120 × 96 |
 | Truhe im Shop (`holz`, `korb`, `eisen`) | `truhen/<id>.webp` ✅ (aus Canva) | 400 × 320, WebP mit Transparenz, unten bündig |
 | Erfolg: Symbol (`boni`, `charakter`, `ministry`, `rang`) | `erfolge/symbol-<id>.webp` ✅ (aus Canva) | 192 × 192, WebP mit Transparenz |
 | Erfolg: Medaille (`holz`, `bronze`, `silber`, `gold`, `holo`) | `erfolge/medaille-<art>.webp` ✅ (aus Canva) | 192 × 192, runde Medaille, Mitte frei fürs Symbol, WebP mit Transparenz |
@@ -114,7 +114,7 @@ Symbole für Spenden und Segen (stehen in Zahlen-Zeilen und brauchen dafür noch
 
 
 ## Neu in 0.20.0 (Canva, vorläufig)
-- `ui/tempo-uhr.webp` ist entfernt (Zifferblatt hinter dem Tempo-Knopf) · `ui/gratis.webp` optional, Datei gibt es nicht (ca. 240 × 96; fehlt sie, CSS-Banderole)
+- `ui/tempo-uhr.webp` ist entfernt (Zifferblatt hinter dem Tempo-Knopf) · `ui/gratis.webp` optional, Datei gibt es nicht (ca. 240 × 96; fehlt sie, CSS-Banderole; ab 0.60.0 Pfad in `design/assets.js` = `null`, mit Bild eintragen)
 - `truhen/bronze.webp`, `truhen/silber.webp` (neu) 400 × 320
 - `mitarbeiter/{adam,jona,gideon,ester,elia}.webp` 480 × 600 · `mitarbeiter/welt/{…}.webp` 960 × 1200
 - `karten/hintergrund-ultraSelten.webp` 720 × 576 (Lava) · `karten/charakter-ultraSelten.webp` 756 × 1285 ✅ (ab 0.26.0, Canva, Glut-Flammen)

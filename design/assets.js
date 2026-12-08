@@ -77,7 +77,9 @@ export const ASSETS = eventUmleiten({
     // ab 0.40.0 (Canva, Menü-Stil, 256 × 256, transparent): Vergleich „Aktueller Bonus / Aktueller Malus“ im Prestige-Fenster
     bonus: 'assets/ui/bonus.webp', // Taube
     malus: 'assets/ui/malus.webp', // Gewitterwolke
-    gratis: 'assets/ui/gratis.webp', // ab 0.20.0 (kommt aus Canva): Abzeichen „GRATIS!“ über dem Shop-Symbol; fehlt die Datei, zeichnet CSS die Plakette
+    // ab 0.20.0: Abzeichen „GRATIS!“ über dem Shop-Symbol; solange null, zeichnet CSS die Plakette.
+    // ab 0.60.0 null statt Pfad (Datei gibt es noch nicht → sonst bei jedem Start eine 404-Anfrage). Mit Bild: 'assets/ui/gratis.webp'
+    gratis: null,
   },
   // ab 0.22.0: leerer Rahmen des Fortschrittsbalkens auf der Ministry-Karte (Füllung per CSS); fehlt die Datei, zeichnet CSS den Balken
   fortschrittBalken: 'assets/ui/fortschritt-balken.webp',
@@ -143,8 +145,10 @@ export const ASSETS = eventUmleiten({
   welt: {
     wiese: 'assets/welt/wiese.webp', // Grundtextur der Spielwelt (ab 0.9.0-10), nahtlose Kachel
     weg: 'assets/welt/weg.webp', // nahtlose Kachel für den Sandweg
-    wolke: 'assets/welt/wolke.png',
-    schmetterling: 'assets/welt/schmetterling.png',
+    // ab 0.60.0 null statt Pfad (Dateien gibt es noch nicht → sonst 404-Anfragen); Platzhalter aus design/leben.js.
+    // Mit Bild: 'assets/welt/wolke.png' bzw. 'assets/welt/schmetterling.png'
+    wolke: null,
+    schmetterling: null,
     karren: 'assets/welt/karren.webp', // Bibel-Karren auf dem Weg (ab 0.15.0), Cartoon-Stil, freigestellt
   },
   // ab 0.33.0 (Vogel-Update, Wunsch Lukas): ein Bild pro Vogelart (Schlüssel = id aus js/inhalte/voegel.js), 240 × 200,
@@ -236,7 +240,7 @@ const FEHLEND = globalThis.__idlechurchFehlendeBilder;
 // Bild mit Platzhalter: lädt die Datei nicht, wird der Platzhalter eingesetzt (und gemerkt).
 // decoding="async": große Bilder werden im Hintergrund entpackt, das Spiel ruckelt nicht.
 export function bild(pfad, platzhalter, klasse = '') {
-  if (FEHLEND.has(pfad)) return platzhalter;
+  if (!pfad || FEHLEND.has(pfad)) return platzhalter; // ab 0.60.0: kein Pfad (Bild noch nicht da) = gleich Platzhalter
   return `<img class="asset ${klasse}" src="${attr(pfad)}" alt="" draggable="false" decoding="async"`
     + ` data-ersatz="${attr(platzhalter)}">`;
 }

@@ -782,6 +782,9 @@ test('Bilder in design/assets.js: vorhandene Pfade gibt es wirklich', async () =
   const { ASSETS } = await import('../design/assets.js');
   const wurzel = new URL('..', import.meta.url).pathname;
   for (const p of Object.values(ASSETS.leiste)) assert.ok(existsSync(wurzel + p), p);
+  // ab 0.60.0: jeder feste Bildpfad muss es geben (fehlendes Bild = null, sonst 404 bei jedem Start)
+  const geh = (o, weg) => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'string' && /\.(webp|png|jpg|svg)$/.test(v)) assert.ok(existsSync(wurzel + v), weg + k + ' → ' + v); else if (v && typeof v === 'object') geh(v, weg + k + '.'); } };
+  geh(ASSETS, '');
   for (const art of ['charakter', 'ministry']) assert.ok(existsSync(wurzel + ASSETS.karte(art, 'gewoehnlich')), art);
   for (const m of MINISTRIES) {
     assert.ok(existsSync(wurzel + ASSETS.ministry(m.id).gebaeude), m.id);
