@@ -10,6 +10,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Wünsche für 0.59.0
 - **Bugfix Shop (Screenshot Lukas 07.12.2026):** Stückzahl-Abzeichen („×3“) der Karten im Karten-Shop rutschten beim Scrollen über den festen Shop-Kopf → `.ks-feld` mit `isolation: isolate` (live als Hotfix 0.58.1, 21:08).
 - **Hotfix 0.58.2 (live 07.12.2026, 21:34, Wunsch Lukas „Truhen-Trick“ + Full-Art):** fester Zufall pro Spielstand (`js/logik/zufall.js`), Server-Sicherung zurückholen 1× in 24 h (außer mehr Prestige), Full-Art im Charakter-Fenster antippen fürs ganze Bild.
+- **Full-Art nur Bild (Wunsch Lukas 08.12.2026, gebaut):** epische/legendäre Karte im Charakter-Fenster antippen blendet jetzt auch Name/Level, Abzeichen, Kartenrahmen, Level-Rahmen und Goldrand aus – nur die reine Full-Art (`design/elemente-07-selten-neu.css` → `.bild-frei`).
 - **Karten-Doc → Karten-Sheet (Wunsch Lukas 07.12.2026, erledigt):** Sheet „Idle Church – Karten (Sheet)“ `16u8MHKBPYmW_GV17Jx8bi9OMzotbFlvlGU3O9YW1rFI`, Werte per `npm run karten-liste`; altes Doc nur noch Archiv.
 - **Login-Serie beobachten** (aus 0.58.0): Balancing-Zeile offen (Werte nicht simuliert); Canva-Symbol statt gezeichneter Flamme (Vorschlag Claude).
 - **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
