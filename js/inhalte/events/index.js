@@ -1,11 +1,26 @@
 // INHALT: Liste aller Events (ab 0.24.0). Neues Event: Datei kopieren (z. B. weihnachten-2026.js), hier eintragen.
 // Ab 0.50.0 (Wunsch Lukas: Rave Night parallel zu Weihnachten) können mehrere Events gleichzeitig laufen (je ein Knopf). Abgelaufene Events bleiben eingetragen,
 // damit ihre Charaktere ihr Abzeichen behalten.
+// Ab 0.66.0 (Wunsch Lukas: Events sammeln und später „einfach nur abspielen“): Ein Event kann ein früheres wiederholen –
+// kurze Datei mit `vorlage: '<id>'`, neuer `id` und neuen Zeiten. Alles andere (Werte, Bilder, Welt, Look, Texte) kommt von
+// der Vorlage. Test-Start und Ankündigung der Vorlage werden nicht übernommen. Anleitung: docs/EVENTS.md.
 import weihnachten2026 from './weihnachten-2026.js';
 import rave2026 from './rave-2026.js';
 import eisdisco2026 from './eisdisco-2026.js';
 
-export const EVENTS = [weihnachten2026, rave2026, eisdisco2026];
+const ROH = [weihnachten2026, rave2026, eisdisco2026];
+
+// Vorlage auflösen (auch über mehrere Stufen). texteVon = id, deren Texte gelten (js/ansicht/eventtexte.js).
+export function aufloesen(e, tiefe = 0) {
+  if (!e.vorlage) return { ...e, texteVon: e.texteVon || e.id };
+  const v = ROH.find((x) => x.id === e.vorlage);
+  if (!v || tiefe > 5) throw new Error(`Event ${e.id}: Vorlage ${e.vorlage} fehlt`);
+  const basis = aufloesen(v, tiefe + 1);
+  delete basis.testStart; delete basis.ankuendigungAb;
+  return { ...basis, ...e, texteVon: e.texteVon || basis.texteVon };
+}
+
+export const EVENTS = ROH.map((e) => aufloesen(e));
 
 export function eventFuer(id) {
   return EVENTS.find((e) => e.id === id) || null;

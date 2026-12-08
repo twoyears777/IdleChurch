@@ -13,6 +13,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 | `.claude/skills/feedback-checken/SKILL.md` | Lukas schreibt „Feedback checken“ |
 | `.claude/skills/werte-live-checken/SKILL.md` | Lukas schreibt „Werte live checken“ (Nutzungsdaten aus Supabase vs. Simulation) |
 | `docs/NAECHSTES-UPDATE.md` | Planen/Bauen der nächsten Version, Offen-Liste |
+| `docs/EVENTS.md` | Event planen, wiederholen („abspielen“), Übersicht aller Events |
 | `docs/ARBEITSWEISE.md` | Release, Google-Docs-Pflege, Canva, IDs aller Docs/Ordner |
 | `docs/ARCHITEKTUR.md` | Code ändern – nur den passenden Abschnitt (per Grep) |
 | `docs/SPIELKONZEPT.md` | Spielregeln/Balancing nachschlagen |

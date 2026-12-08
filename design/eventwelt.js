@@ -4,6 +4,9 @@
 // rechts (px) statt x: fester Abstand zum rechten Rand. Lage der Straße: siehe Kommentar bei den Teilen (ab 0.27.0).
 import { ASSETS, bild } from './assets.js';
 import { WEIHNACHTSBAUM_ERSATZ } from './marktplatz.js';
+import weihnachten from './eventwelt/weihnachten.js';
+import rave from './eventwelt/rave.js';
+import eisdisco from './eventwelt/eisdisco.js';
 
 const RAND = '#3a2a1e';
 const STRICH = `stroke="${RAND}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -35,184 +38,9 @@ const SCHNEEMANN_ERSATZ = `<svg viewBox="0 0 60 80" aria-hidden="true">
   <path d="M20 16 L40 16 L37 4 L23 4 Z" fill="${RAND}"/>
 </svg>`;
 
-export const EVENT_WELT = {
-  weihnachten: {
-    // ab 0.25.0 (Wunsch Lukas „Winterwonderland“, nichts überschneidet sich): feste px-Plätze (links = Mitte in px,
-    // unten = Unterkante in px über dem Bereichsboden).
-    // ab 0.27.0 (Wunsch Lukas: Straße auch unten als Schlangenlinie): Die Fläche ist so hoch wie breit, die Straße macht
-    // eine S-Kurve – unten Mitte ≈ 230 px, ab ≈ 150 px Höhe nach links (≈ 140–165 px). Darum links drei Reihen, die nach
-    // oben schmaler werden, und rechts oben die große Bucht für die Krippe. Geprüft bei 360/390/440 px.
-    // ab 0.33.0 (Wunsch Lukas: „stehen unten alle auf einem Haufen … uncool“): leer – die Winter-Deko steht jetzt in
-    // `deko` über die ganze Karte verteilt (Krippe, Weihnachtsbaum usw. unter dem ersten Ministry ebenfalls dort).
-    teile: [],
-    // ab 0.33.0 (Wunsch Lukas: Landschaft „wie das Hauptspiel gefüllt … extra Winterassets, wie Schneemänner, mehrere
-    // davon, auch animiert“): Winter-Deko zwischen und neben den Event-Ministries, statt der Sommer-Deko aus design/deko.js.
-    // Format wie design/deko.js, aber die Höhe hängt am Ministry: block = Ministry-Platz (0 = unterstes, Platz 1),
-    // dy = Oberkante des Bilds in px relativ zur Oberkante dieses Ministry-Blocks (negativ = darüber, > 250 = Bereich
-    // unter dem ersten Ministry). Freie Flächen je Block: gegenüber dem Gebäude dy ≈ 50–228 (ab ≈ 106 px vom Rand frei),
-    // neben dem Gebäude am Rand ein schmaler Streifen (≈ 40 px, dy ≈ 80–145). Oben liegen die Quests (bis ≈ 80 px
-    // Weltkoordinate). Plätze Vorschlag Claude, geprüft mit Rechteck-Prüfung bei 360/390/440 px (Straße, Gebäude,
-    // Schilder, Knöpfe, untereinander). anim = Bewegung (design/deko.js → anim; Winter-Arten: wackeln, schwingen,
-    // rutschen, flackern, dazu rauch), verz = Versatz in s, damit nicht alles gleichzeitig wackelt.
-    deko: [
-      // ganz oben rechts: Iglu mit Rauch und Schneemann mit Besen, darunter der Schlitten
-      { bild: 'iglu.webp', block: 6, dy: -55, seite: 'rechts', rand: 14, breite: 96, anim: { art: 'rauch', x: 0.5, y: 0.06 } },
-      { bild: 'schneemann-2.webp', block: 6, dy: -35, seite: 'rechts', rand: 118, breite: 44, anim: { art: 'wackeln', verz: 0 } },
-      { bild: 'laterne.webp', block: 6, dy: 78, seite: 'links', rand: 12, breite: 16, anim: { art: 'flackern', x: 0.5, y: 0.12, verz: 0 } },
-      { bild: 'schlitten.webp', block: 6, dy: 168, seite: 'rechts', rand: 12, breite: 62, anim: { art: 'rutschen', verz: 0 } },
-      // links: kleines Wäldchen mit Schneemann, rechts am Gebäude ein kleiner Schneemann mit Schal
-      { bild: 'schneetanne.webp', block: 5, dy: 70, seite: 'links', rand: 52, breite: 44, anim: { art: 'schwingen', verz: 0 } },
-      { bild: 'tanne.webp', block: 5, dy: 92, seite: 'links', rand: 8, breite: 34 },
-      { bild: 'schneemann.webp', block: 5, dy: 170, seite: 'links', rand: 12, breite: 40, anim: { art: 'wackeln', verz: -2.2 } },
-      { bild: 'schneemann-3.webp', block: 5, dy: 92, seite: 'rechts', rand: 4, breite: 32 },
-      // rechts: Marktbude mit Laterne, darunter ein Schneehaufen
-      { bild: 'marktbude.webp', block: 4, dy: 60, seite: 'rechts', rand: 8, breite: 62 },
-      { bild: 'laterne.webp', block: 4, dy: 62, seite: 'rechts', rand: 76, breite: 16, anim: { art: 'flackern', x: 0.5, y: 0.12, verz: -1.3 } },
-      { bild: 'schneehuegel.webp', block: 4, dy: 172, seite: 'rechts', rand: 12, breite: 64 },
-      // links: Eislaufbahn, darunter Rentier und kleiner Schneemann
-      { bild: 'eislaufbahn.webp', block: 3, dy: 62, seite: 'links', rand: 6, breite: 92 },
-      { bild: 'schneemann-3.webp', block: 3, dy: 155, seite: 'links', rand: 10, breite: 36, anim: { art: 'wackeln', verz: -3.4 } },
-      { bild: 'rentier.webp', block: 3, dy: 150, seite: 'links', rand: 56, breite: 30 },
-      // rechts: zwei verschneite Tannen, darunter Schneemann mit Besen
-      { bild: 'schneetanne.webp', block: 2, dy: 54, seite: 'rechts', rand: 6, breite: 54, anim: { art: 'schwingen', verz: -2.5 } },
-      { bild: 'schneetanne.webp', block: 2, dy: 80, seite: 'rechts', rand: 62, breite: 38 },
-      { bild: 'schneemann-2.webp', block: 2, dy: 150, seite: 'rechts', rand: 14, breite: 42, anim: { art: 'wackeln', verz: -1.1 } },
-      // links: Schlitten und zweites Iglu, rechts am Gebäude ein kleiner Schneemann
-      { bild: 'schlitten.webp', block: 1, dy: 65, seite: 'links', rand: 8, breite: 66 },
-      { bild: 'iglu.webp', block: 1, dy: 140, seite: 'links', rand: 6, breite: 84, anim: { art: 'rauch', x: 0.5, y: 0.06 } },
-      { bild: 'schneemann-3.webp', block: 1, dy: 82, seite: 'rechts', rand: 4, breite: 32 },
-      // neben dem ersten Ministry (Mitte der Startansicht) und darunter: Krippe als Mittelpunkt, Weihnachtsbaum, Rentier
-      { bild: 'schneetanne.webp', block: 0, dy: 70, seite: 'rechts', rand: 8, breite: 50, anim: { art: 'schwingen', verz: -4 } },
-      { bild: 'tanne.webp', block: 0, dy: 102, seite: 'rechts', rand: 62, breite: 30 },
-      { bild: 'laterne.webp', block: 0, dy: 165, seite: 'rechts', rand: 14, breite: 16, anim: { art: 'flackern', x: 0.5, y: 0.12, verz: -2.1 } },
-      { bild: 'weihnachtsbaum.webp', block: 0, dy: 250, seite: 'rechts', rand: 12, breite: 46 },
-      { bild: 'rentier.webp', block: 0, dy: 270, seite: 'rechts', rand: 70, breite: 32 },
-      { bild: 'krippe.webp', block: 0, dy: 340, seite: 'rechts', rand: 10, breite: 120 },
-      { bild: 'schneehuegel.webp', block: 0, dy: 530, seite: 'rechts', rand: 10, breite: 66 },
-      { bild: 'schneemann-3.webp', block: 0, dy: 590, seite: 'rechts', rand: 16, breite: 36 }, // unten rechts liegt der Tempo-Knopf
-      { bild: 'laterne.webp', block: 0, dy: 260, seite: 'links', rand: 16, breite: 16, anim: { art: 'flackern', x: 0.5, y: 0.12, verz: -0.6 } },
-      { bild: 'schneezaun.webp', block: 0, dy: 290, seite: 'links', rand: 40, breite: 54 },
-      { bild: 'schneetanne.webp', block: 0, dy: 390, seite: 'links', rand: 10, breite: 48 },
-      { bild: 'eislaufbahn.webp', block: 0, dy: 530, seite: 'links', rand: 8, breite: 100 },
-      { bild: 'schneemann.webp', block: 0, dy: 540, seite: 'links', rand: 112, breite: 40, anim: { art: 'wackeln', verz: -0.4 } },
-      { bild: 'schneehuegel.webp', block: 0, dy: 645, seite: 'links', rand: 30, breite: 60 },
-    ],
-    // ab 0.33.0 (Wunsch Lukas: Kartenansicht beim Öffnen auf dem ersten Ministry): Mitte des Ministry-Blocks in px unter
-    // seiner Oberkante (Ring oben bis Kauf-Knöpfe unten ≈ 8–246 px); diese Stelle steht beim Öffnen mittig im freien Bild
-    startMitte: 127,
-    schneeflocken: 26, // Anzahl Flocken (aus bei prefers-reduced-motion, elemente.css)
-    flocke: { dauerSek: [8, 18], groesse: [3, 7], wehen: [-30, 30] }, // Fallzeit, Größe (px), seitliches Wehen (px)
-  },
-  // ab 0.50.0 (Wunsch Lukas: Rave Night, „lebendig wie die Schneewelt, nicht leer und random“): Nacht-Party-Deko, gleiche
-  // Plätze wie die geprüfte Winter-Deko (eine Ebene weniger: 6 Ministries). Bilder Canva 0.50.0, Plätze Vorschlag Claude.
-  // ab 0.52.0 (Lukas: „Rave-Schild hinter Ministrys … eher dort, wo wenig los ist“): Blöcke 3–5 neu gesetzt – bei 6 Ministries
-  // steht das Gebäude auf der anderen Seite als in der Winter-Vorlage. Geprüft per Rechteck-Prüfung bei 360/390/440 px.
-  rave: {
-    teile: [],
-    knopf: true, // eigener Event-Knopf im normalen Spiel (eventKnopfSymbol, Bild assets/events/rave/ui/event.webp)
-    knopfErsatz: '🪩',
-    deko: [
-      // ganz oben: Getränke-Truck, Tänzer, Scheinwerfer, Absperrung
-      { bild: 'getraenketruck.webp', block: 5, dy: -55, seite: 'rechts', rand: 14, breite: 96 },
-      { bild: 'taenzer.webp', block: 5, dy: -35, seite: 'rechts', rand: 118, breite: 48, anim: { art: 'wackeln', verz: 0 } },
-      { bild: 'scheinwerfer.webp', block: 5, dy: 70, seite: 'links', rand: 10, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: 0 } },
-      { bild: 'neonschild.webp', block: 5, dy: 95, seite: 'links', rand: 46, breite: 62, anim: { art: 'blinken', verz: 0 } },
-      { bild: 'boxenturm.webp', block: 5, dy: 150, seite: 'links', rand: 10, breite: 40, anim: { art: 'pulsieren', verz: -1.6 } },
-      // links Boxen und Tänzer, rechts Discokugel
-      { bild: 'boxenturm.webp', block: 4, dy: 70, seite: 'rechts', rand: 50, breite: 44, anim: { art: 'pulsieren', verz: -0.7 } },
-      { bild: 'discokugel.webp', block: 4, dy: 92, seite: 'links', rand: 8, breite: 34, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: 0 } },
-      { bild: 'taenzer.webp', block: 4, dy: 160, seite: 'rechts', rand: 16, breite: 46, anim: { art: 'wackeln', verz: -2.2 } },
-      { bild: 'scheinwerfer.webp', block: 4, dy: 92, seite: 'rechts', rand: 4, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -0.9 } },
-      // rechts: Getränke-Truck mit Scheinwerfer, darunter Absperrung
-      { bild: 'getraenketruck.webp', block: 3, dy: 58, seite: 'links', rand: 6, breite: 68 },
-      { bild: 'scheinwerfer.webp', block: 3, dy: 90, seite: 'rechts', rand: 4, breite: 22, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -1.3 } },
-      { bild: 'lichterkette.webp', block: 3, dy: 190, seite: 'links', rand: 8, breite: 62, anim: { art: 'blinken', verz: -0.4 } },
-      { bild: 'taenzer.webp', block: 3, dy: 120, seite: 'links', rand: 52, breite: 40, anim: { art: 'wackeln', verz: -3.4 } },
-      { bild: 'boxenturm.webp', block: 3, dy: 118, seite: 'links', rand: 8, breite: 40, anim: { art: 'pulsieren', verz: -2.8 } },
-      // rechts: Boxen und Discokugel, darunter Tänzer
-      { bild: 'boxenturm.webp', block: 2, dy: 54, seite: 'rechts', rand: 6, breite: 50, anim: { art: 'pulsieren', verz: -2.5 } },
-      { bild: 'discokugel.webp', block: 2, dy: 80, seite: 'rechts', rand: 62, breite: 36, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -1.2 } },
-      { bild: 'taenzer.webp', block: 2, dy: 150, seite: 'rechts', rand: 14, breite: 46, anim: { art: 'wackeln', verz: -1.1 } },
-      // links: Absperrung und Getränke-Truck, rechts Scheinwerfer
-      { bild: 'absperrgitter.webp', block: 1, dy: 65, seite: 'links', rand: 8, breite: 66 },
-      { bild: 'ledwand.webp', block: 1, dy: 130, seite: 'links', rand: 10, breite: 62, anim: { art: 'blinken', verz: -0.8 } },
-      { bild: 'scheinwerfer.webp', block: 1, dy: 82, seite: 'rechts', rand: 4, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -2.1 } },
-      // neben dem ersten Ministry (Mitte der Startansicht) und darunter: Tanzfläche mit Boxen, Discokugel und Tänzern
-      { bild: 'boxenturm.webp', block: 0, dy: 70, seite: 'rechts', rand: 8, breite: 48, anim: { art: 'pulsieren', verz: -4 } },
-      { bild: 'discokugel.webp', block: 0, dy: 102, seite: 'rechts', rand: 62, breite: 32, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -0.4 } },
-      { bild: 'scheinwerfer.webp', block: 0, dy: 165, seite: 'rechts', rand: 14, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -0.3 } },
-      { bild: 'discokugel.webp', block: 0, dy: 250, seite: 'rechts', rand: 12, breite: 46, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -2 } },
-      { bild: 'taenzer.webp', block: 0, dy: 270, seite: 'rechts', rand: 70, breite: 44, anim: { art: 'wackeln', verz: -1.5 } },
-      { bild: 'getraenketruck.webp', block: 0, dy: 340, seite: 'rechts', rand: 10, breite: 110 },
-      { bild: 'lichterkette.webp', block: 0, dy: 530, seite: 'rechts', rand: 10, breite: 66, anim: { art: 'blinken', verz: -1.2 } },
-      { bild: 'taenzer.webp', block: 0, dy: 590, seite: 'rechts', rand: 16, breite: 40, anim: { art: 'wackeln', verz: -0.8 } },
-      { bild: 'scheinwerfer.webp', block: 0, dy: 260, seite: 'links', rand: 16, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -0.6 } },
-      { bild: 'nebelmaschine.webp', block: 0, dy: 290, seite: 'links', rand: 40, breite: 50, anim: { art: 'rauch', x: 0.3, y: 0.25 } },
-      { bild: 'boxenturm.webp', block: 0, dy: 390, seite: 'links', rand: 10, breite: 48, anim: { art: 'pulsieren', verz: -3 } },
-      { bild: 'taenzer.webp', block: 0, dy: 530, seite: 'links', rand: 8, breite: 56, anim: { art: 'wackeln', verz: -2.6 } },
-      { bild: 'taenzer.webp', block: 0, dy: 540, seite: 'links', rand: 112, breite: 42, anim: { art: 'wackeln', verz: -0.2 } },
-      { bild: 'discokugel.webp', block: 0, dy: 645, seite: 'links', rand: 30, breite: 40, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -3.1 } },
-    ],
-    startMitte: 127,
-    // Konfetti statt Schnee (gleiche Mechanik wie der Schneefall, mit Farben)
-    schneeflocken: 45, // ab 0.51.0 (Wunsch Lukas „mehr Leben“) 30 → 45
-    flocke: { dauerSek: [7, 14], groesse: [4, 7], wehen: [-40, 40], farben: ['#ff3cc8', '#28e6ff', '#aa5aff', '#aaff3c', '#ffe14a'] },
-  },  // ab 0.65.0 (Wunsch Lukas 08.12.2026: Mini-Event Eisdisco): Schneewelt + Party-Licht. Plätze wie Rave (6 Ministries,
-  // geprüfte Rechtecke), Bilder gemischt aus Winter- und Rave-Deko; neu (Canva 0.65.0): Eisläuferin und Kind mit
-  // Pinguin-Lernhilfe, die über die Eisbahnen gleiten (anim „gleiten“). Plätze und Auswahl Vorschlag Claude.
-  eisdisco: {
-    teile: [],
-    knopf: true, // eigener Event-Knopf (assets/events/eisdisco/ui/event.webp, Canva 0.65.0)
-    knopfErsatz: '⛸️',
-    deko: [
-      // ganz oben: Eisbahn mit Läuferin, Scheinwerfer, Schneetanne, Boxen
-      { bild: 'eislaufbahn.webp', block: 5, dy: -55, seite: 'rechts', rand: 14, breite: 96 },
-      { bild: 'eislaeuferin.webp', block: 5, dy: -62, seite: 'rechts', rand: 44, breite: 26, anim: { art: 'gleiten', verz: 0 } },
-      { bild: 'scheinwerfer.webp', block: 5, dy: 70, seite: 'links', rand: 10, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: 0 } },
-      { bild: 'schneetanne.webp', block: 5, dy: 80, seite: 'links', rand: 50, breite: 46 },
-      { bild: 'boxenturm.webp', block: 5, dy: 150, seite: 'links', rand: 10, breite: 40, anim: { art: 'pulsieren', verz: -1.6 } },
-      // links Discokugel, rechts Schneemann und Boxen
-      { bild: 'boxenturm.webp', block: 4, dy: 70, seite: 'rechts', rand: 50, breite: 44, anim: { art: 'pulsieren', verz: -0.7 } },
-      { bild: 'discokugel.webp', block: 4, dy: 92, seite: 'links', rand: 8, breite: 34, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: 0 } },
-      { bild: 'schneemann-2.webp', block: 4, dy: 160, seite: 'rechts', rand: 16, breite: 42, anim: { art: 'wackeln', verz: -2.2 } },
-      { bild: 'schneetanne.webp', block: 4, dy: 92, seite: 'rechts', rand: 4, breite: 34 },
-      // links: Eisbahn mit Pinguin-Kind, Lichterkette; rechts Scheinwerfer
-      { bild: 'eislaufbahn.webp', block: 3, dy: 58, seite: 'links', rand: 6, breite: 72 },
-      { bild: 'pinguinkind.webp', block: 3, dy: 50, seite: 'links', rand: 30, breite: 22, anim: { art: 'gleiten', verz: -3 } },
-      { bild: 'scheinwerfer.webp', block: 3, dy: 90, seite: 'rechts', rand: 4, breite: 22, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -1.3 } },
-      { bild: 'lichterkette.webp', block: 3, dy: 190, seite: 'links', rand: 8, breite: 62, anim: { art: 'blinken', verz: -0.4 } },
-      { bild: 'iglu.webp', block: 3, dy: 130, seite: 'links', rand: 52, breite: 50 },
-      // rechts: Schneetanne und Discokugel, darunter Schneemann
-      { bild: 'schneetanne.webp', block: 2, dy: 54, seite: 'rechts', rand: 6, breite: 50, anim: { art: 'schwingen', verz: -2.5 } },
-      { bild: 'discokugel.webp', block: 2, dy: 80, seite: 'rechts', rand: 62, breite: 36, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -1.2 } },
-      { bild: 'schneemann.webp', block: 2, dy: 150, seite: 'rechts', rand: 14, breite: 40 },
-      // links: Schneezaun und LED-Wand, rechts Scheinwerfer
-      { bild: 'schneezaun.webp', block: 1, dy: 65, seite: 'links', rand: 8, breite: 60 },
-      { bild: 'ledwand.webp', block: 1, dy: 130, seite: 'links', rand: 10, breite: 62, anim: { art: 'blinken', verz: -0.8 } },
-      { bild: 'scheinwerfer.webp', block: 1, dy: 82, seite: 'rechts', rand: 4, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -2.1 } },
-      // Startansicht: große Eisbahn mit Läuferin und Pinguin-Kind, Discokugel, Boxen, Nebelmaschine
-      { bild: 'boxenturm.webp', block: 0, dy: 70, seite: 'rechts', rand: 8, breite: 48, anim: { art: 'pulsieren', verz: -4 } },
-      { bild: 'schneetanne.webp', block: 0, dy: 102, seite: 'rechts', rand: 62, breite: 32 },
-      { bild: 'scheinwerfer.webp', block: 0, dy: 165, seite: 'rechts', rand: 14, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -0.3 } },
-      { bild: 'discokugel.webp', block: 0, dy: 250, seite: 'rechts', rand: 12, breite: 46, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -2 } },
-      { bild: 'schneemann-3.webp', block: 0, dy: 270, seite: 'rechts', rand: 70, breite: 32 },
-      { bild: 'eislaufbahn.webp', block: 0, dy: 340, seite: 'rechts', rand: 10, breite: 116 },
-      { bild: 'eislaeuferin.webp', block: 0, dy: 330, seite: 'rechts', rand: 50, breite: 30, anim: { art: 'gleiten', verz: -5 } },
-      { bild: 'lichterkette.webp', block: 0, dy: 530, seite: 'rechts', rand: 10, breite: 66, anim: { art: 'blinken', verz: -1.2 } },
-      { bild: 'schneemann-3.webp', block: 0, dy: 590, seite: 'rechts', rand: 16, breite: 36 }, // unten rechts liegt der Tempo-Knopf
-      { bild: 'scheinwerfer.webp', block: 0, dy: 260, seite: 'links', rand: 16, breite: 24, anim: { art: 'strahl', x: 0.5, y: 0.1, verz: -0.6 } },
-      { bild: 'nebelmaschine.webp', block: 0, dy: 290, seite: 'links', rand: 40, breite: 50, anim: { art: 'rauch', x: 0.3, y: 0.25 } },
-      { bild: 'schneetanne.webp', block: 0, dy: 390, seite: 'links', rand: 10, breite: 48 },
-      { bild: 'eislaufbahn.webp', block: 0, dy: 530, seite: 'links', rand: 8, breite: 100 },
-      { bild: 'pinguinkind.webp', block: 0, dy: 520, seite: 'links', rand: 40, breite: 26, anim: { art: 'gleiten', verz: -1.5 } },
-      { bild: 'discokugel.webp', block: 0, dy: 645, seite: 'links', rand: 30, breite: 40, anim: { art: 'funkeln', x: 0.5, y: 0.18, verz: -3.1 } },
-    ],
-    startMitte: 127,
-    // Schnee mit Neon-Schimmer (gleiche Mechanik wie Weihnachten, Farben wie Rave)
-    schneeflocken: 30,
-    flocke: { dauerSek: [8, 16], groesse: [3, 7], wehen: [-30, 30], farben: ['#ffffff', '#ffffff', '#bfefff', '#ff8ce0', '#8cf2ff'] },
-  },
-};
+// ab 0.66.0 (Wunsch Lukas: Events sammeln und später wieder abspielen): je Bilder-Ordner eine Datei in design/eventwelt/.
+// Ein wiederholtes Event (js/inhalte/events/*.js → vorlage) nimmt automatisch die Welt seines Bilder-Ordners.
+export const EVENT_WELT = { weihnachten, rave, eisdisco };
 
 const ERSATZ = { krippe: KRIPPE_ERSATZ, laterne: LATERNE_ERSATZ, schneemann: SCHNEEMANN_ERSATZ, weihnachtsbaum: WEIHNACHTSBAUM_ERSATZ };
 export function eventDekoBild(name) {

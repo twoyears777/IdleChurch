@@ -2,6 +2,7 @@
 // Rangliste, Geschenk), Deko-Bereich und Schneefall. Setzt nur zusammen: Texte aus texte.js → events.<id>, Bilder/Plätze aus
 // design/eventwelt.js, Regeln aus js/logik/eventlauf.js. Aussehen in design/elemente.css (Abschnitt „Event-Lauf“).
 import { TEXTE } from '../inhalte/texte.js';
+import { eventTexte } from './eventtexte.js';
 import { SYMBOLE, QUEST_SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { EVENT_WELT, EVENT_SYMBOLE, eventDekoBild } from '../../design/eventwelt.js';
 import { questFertig, questAnteil } from '../logik/quests.js';
@@ -14,7 +15,7 @@ import { zahl, setzen, esc, prozent, restZeit } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { schalten } from './dom.js'; // ab 0.60.0
 
-const T = (event) => TEXTE.events[event.id];
+const T = (event) => eventTexte(event); // ab 0.66.0: mit Zeiten, auch für wiederholte Events
 
 // ---------- Kopfzeile, Leiste, Quests, Tempo ----------
 export function eventRahmenBauen(kopf, leiste, aktionen, event) {

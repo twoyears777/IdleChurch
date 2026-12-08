@@ -1,6 +1,7 @@
 // ANSICHT: Gemeinsame Bausteine der Karten-Fenster (Werte-Tabelle, Kopf, Zurück-Knopf, Rahmen, Abzeichen).
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../../inhalte/texte.js';
+import { eventTexte } from '../eventtexte.js'; // ab 0.66.0
 import { kartenRahmen, kartenRahmenErsatz, SYMBOLE } from '../../../design/aussehen.js';
 import { eventVonCharakter } from '../../logik/events.js';
 import { esc } from '../format.js';
@@ -9,7 +10,7 @@ import { Z } from './zustand.js';
 // Abzeichen der Event-Charaktere (ab 0.24.0): Text aus texte.js → events.<id>.abzeichen, sonst leer
 export function eventAbzeichen(ma) {
   const e = eventVonCharakter(ma);
-  return e?.abzeichen ? TEXTE.events[e.id]?.abzeichen || '' : '';
+  return e?.abzeichen ? eventTexte(e)?.abzeichen || '' : '';
 }
 
 // Knopf oben links, nur wenn die Karte aus einem anderen Fenster geöffnet wurde

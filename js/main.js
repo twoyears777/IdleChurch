@@ -66,6 +66,7 @@ import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, event
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
 import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
+import { eventTexte } from './ansicht/eventtexte.js'; // ab 0.66.0: Event-Texte mit Zeiten (auch wiederholte Events)
 import { spielZufall } from './logik/zufall.js'; // ab 0.58.2
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
@@ -241,12 +242,12 @@ const aktionen = {
   // ab 0.50.0: je laufendem Event ein Knopf (Wunsch Lukas: Rave Night parallel zu Weihnachten)
   // Angekündigte Events (ankuendigungAb): Knopf mit Schild „bald“, Tippen zeigt nur den Start-Hinweis
   eventSichtbar() {
-    const knopf = (e, bald) => ({ id: e.id, bilder: e.bilder, name: TEXTE.events[e.id]?.knopf || e.id, bald: bald ? TEXTE.events[e.id]?.bald?.schild || '' : '' });
+    const knopf = (e, bald) => ({ id: e.id, bilder: e.bilder, name: eventTexte(e)?.knopf || e.id, bald: bald ? eventTexte(e)?.bald?.schild || '' : '' });
     const mitUhr = (e) => { // ab 0.51.0 (Wunsch Lukas: Countdown): Schild „noch 47:12“ am Knopf laufender Events mit countdown
       const k = knopf(e, false);
-      if (e.countdown && TEXTE.events[e.id]?.countdown) {
+      if (e.countdown && eventTexte(e)?.countdown) {
         const min = Math.max(0, Math.floor((Date.parse(e.ende) - Date.now()) / 60000));
-        k.bald = TEXTE.events[e.id].countdown.knopf(`${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`);
+        k.bald = eventTexte(e).countdown.knopf(`${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`);
       }
       return k;
     };
@@ -254,7 +255,7 @@ const aktionen = {
   },
   eventOeffnen(id) {
     const bald = angekuendigteEvents().find((x) => x.id === id);
-    if (bald) { const B = TEXTE.events[id].bald; persoenlicheMeldungZeigen(ebene, { titel: B.titel, text: B.text, knopf: B.knopf }); return; }
+    if (bald) { const B = eventTexte(bald).bald; persoenlicheMeldungZeigen(ebene, { titel: B.titel, text: B.text, knopf: B.knopf }); return; }
     const e = laufendesEvent(id);
     if (!e) return;
     sichern(); wolke.hintergrund();
@@ -276,7 +277,7 @@ const aktionen = {
         const g = belohnungGeben(zustand, d.event, d.staffel, Math.random, d.platz); // Platz zählt für den Erfolg „Events in den Top 10“ (ab 0.33.0)
         eventSchliessen(); eventBelohnungDaten = null;
         if (g) {
-          belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.events[d.event.id].belohnung.abgeholt, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
+          belohnungOeffnen(ebene, zustand, aktionen, { titel: eventTexte(d.event).belohnung.abgeholt, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
           neueKartenZeigen(zustand, g.karten, ANIMATION.neueKarteNachBelohnungMs);
         }
         anzeigen(); sichern();
@@ -536,7 +537,7 @@ function eventGeschenkePruefen() {
     else if (g) eventStandRohSpeichern(e.id, roh);
     if (g) {
       sichern();
-      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.events[e.id].geschenkeAusEvent, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: eventTexte(e).geschenkeAusEvent, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
       neueKartenZeigen(zustand, g.karten, ANIMATION.neueKarteNachBelohnungMs);
     }
   }

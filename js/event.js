@@ -3,6 +3,7 @@
 // Nachbau von main.js: dieselbe Spiel-Logik (spiel.js) und Spielwelt (welt.js), aber eigener Spielstand, eigene Ministries,
 // Sterne statt Spenden, Schlitten statt Karren, Kalender, Eventseite, Event-Rangliste. Das normale Spiel wird hier nicht geladen.
 import { TEXTE } from './inhalte/texte.js';
+import { eventTexte } from './ansicht/eventtexte.js'; // ab 0.66.0
 import { REGELN } from './inhalte/regeln.js';
 import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { ANIMATION } from '../design/aussehen.js';
@@ -35,7 +36,7 @@ import { klangEinrichten, spielen } from './system/klang.js'; // ab 0.59.0: Musi
 
 export const MODUS = 'idlechurch_modus';
 const event = laufendesEvent(globalThis.__idlechurchEventId); // ab 0.50.0: das betretene Event (js/start.js)
-const E = TEXTE.events[event.id];
+const E = eventTexte(event);
 const ministries = eventMinistries(event, E.ministries);
 const stand = eventLaden(event, ministries);
 const aktive = () => aktiveMinistries(stand, ministries);

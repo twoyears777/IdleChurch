@@ -1,0 +1,34 @@
+/* Event-Look „rave“ (ab 0.66.0 je Bilder-Ordner eine Datei, vorher in elemente-10-event.css; liegt direkt in design/ wegen url() in Variablen). Gilt über html[data-event="rave"],
+   also auch für wiederholte Events mit dieser Vorlage. Geladen direkt nach elemente-10-event.css (gleiche Kaskade). */
+/* ---------- 0.50.0: Rave Night (Wunsch Lukas: Nacht, Neon, lebendig wie die Schneewelt) ---------- */
+html[data-event="rave"] { --wiese-farbe: var(--rave-nacht); }
+html[data-event="rave"] #welt { background: var(--rave-nacht); }
+/* Neon-Kante an Kopf und Leiste */
+html[data-event="rave"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--rave-pink), 0 6px 14px var(--rave-pink); }
+html[data-event="rave"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--rave-cyan), 0 -6px 14px var(--rave-cyan); }
+/* Gebäude nachts etwas dunkler, mit farbigem Schimmer; die Neon-Röhren (.lichter) leuchten darüber */
+html[data-event="rave"] .gebaeude-platz { position: relative; }
+html[data-event="rave"] .gebaeude[data-event] img.asset.gebaeude-svg,
+html[data-event="rave"] .gebaeude[data-event] > svg {
+  filter: brightness(.95) saturate(1.1) drop-shadow(0 0 8px var(--rave-lila)); /* ab 0.51.0: eigene Rave-Gebäude, kaum abdunkeln */
+}
+html[data-event="rave"] .gebaeude .lichter .lichter-a { animation-duration: .9s; }
+html[data-event="rave"] .gebaeude .lichter .lichter-b { animation-duration: .9s; animation-delay: -.45s; }
+html[data-event="rave"] .deko img.asset { filter: brightness(.92) drop-shadow(0 0 5px var(--rave-lila)); }
+/* Konfetti statt Schnee: farbige Schnipsel, die sich drehen */
+html[data-event="rave"] .schneefall i {
+  border-radius: 2px; height: calc(var(--groesse) * .5px); background: var(--farbe, var(--rave-pink));
+  box-shadow: 0 0 4px var(--farbe, var(--rave-pink)); opacity: .9; animation-name: konfetti;
+}
+/* Laser: zwei Lichtkegel, die langsam über die Szene schwenken (hinter Kopf und Leiste) */
+html[data-event="rave"] .schneefall::before, html[data-event="rave"] .schneefall::after {
+  content: ""; position: absolute; top: -10%; width: 140vw; height: 140vh; transform-origin: 50% 0;
+  background: conic-gradient(from 170deg at 50% 0, transparent 0deg, var(--rave-laser-a) 8deg, transparent 16deg);
+  animation: laser 7s ease-in-out infinite alternate;
+}
+html[data-event="rave"] .schneefall::before { left: -70vw; }
+html[data-event="rave"] .schneefall::after {
+  left: 30vw; background: conic-gradient(from 170deg at 50% 0, transparent 0deg, var(--rave-laser-b) 8deg, transparent 16deg);
+  animation-duration: 9s; animation-direction: alternate-reverse;
+}
+html[data-event="rave"] .ev-uhr { background: var(--rave-nacht); color: var(--schnee); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 12px var(--rave-pink); }

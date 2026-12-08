@@ -1,0 +1,52 @@
+# Idle Church – Event-Archiv (ab 0.66.0)
+
+Wunsch Lukas (08.12.2026): Events gezielt sammeln, damit wir sie später „einfach nur abspielen“ können.
+
+## Alle Events
+
+| id | Name | Zeitraum | Dauer | Bilder-Ordner | Besonderheiten |
+|---|---|---|---|---|---|
+| `weihnachten-2026` | Stern über Bethlehem | 01.12.–25.12.2026 | 24 Tage | `weihnachten` | Adventskalender, Event-Charaktere (Hirte, Josef, Gabriel), Event-Truhe, Abzeichen |
+| `rave-2026` | Rave Night | 06.12. 18:00 – 08.12. 18:00 | 48 h | `rave` | Nacht + Neon, Equipment-Van, Countdown |
+| `eisdisco-2026` | Eisdisco | 09.12. 18:00 – 11.12. 18:00 | 48 h | `eisdisco` | Schlittschuharena, Eisläufer gleiten, Schlitten, Countdown |
+
+## Wo ein Event steckt (je Event eigene Dateien)
+
+| Teil | Datei |
+|---|---|
+| Werte und Zeitraum | `js/inhalte/events/<id>.js` (eingetragen in `js/inhalte/events/index.js`) |
+| Texte | `js/inhalte/texte/events/<id>.js` (eingetragen in `js/inhalte/texte/event.js`) – Daten als Platzhalter `{endeTag}` usw. |
+| Welt (Deko, Schnee/Konfetti) | `design/eventwelt/<bilder>.js` |
+| Look (Farben, Kopf/Leiste, Licht) | `design/event-<bilder>.css` (in `index.html` verlinkt) |
+| Bilder | `assets/events/<bilder>/` (+ Eintrag in `design/assets.js` → `EVENT_BILDER`) |
+| Rangliste (Server) | eine Zeile in `idlechurch_events`, erzeugt mit `node werkzeuge/event-sql.mjs <id>` |
+
+## Event wieder abspielen (Beispiel Rave Night 2027)
+
+1. Datei `js/inhalte/events/rave-2027.js` anlegen:
+   ```js
+   export default {
+     id: 'rave-2027',
+     vorlage: 'rave-2026',
+     testStart: '2027-03-05T12:00:00+01:00',      // optional: Tester sehen es früher
+     ankuendigungAb: '2027-03-05T12:00:00+01:00', // optional: Knopf mit „Start …“ schon vorher
+     start: '2027-03-05T18:00:00+01:00',
+     ende: '2027-03-07T18:00:00+01:00',
+     ranglisteEnde: '2027-03-07T18:00:00+01:00',
+     belohnungBis: '2027-03-14T00:00:00+01:00',
+   };
+   ```
+   Alles andere (Werte, Texte, Welt, Look, Bilder) kommt von der Vorlage. Einzelne Werte lassen sich überschreiben
+   (z. B. `belohnungen: [...]`) – Zahlen dann in `docs/BALANCING-PRUEFEN.md` eintragen (Regel 12).
+2. In `js/inhalte/events/index.js` importieren und in `ROH` eintragen.
+3. `node werkzeuge/event-sql.mjs rave-2027` → Ausgabe in Supabase ausführen (Rangliste).
+4. `npm run dateien`, `npm test`, `version.json` hochzählen, Release wie immer.
+
+Hinweise: Die Rangliste startet frisch (neue id). Daten in Texten (Start, Ende, letzter Abholtag, Jahr im Abzeichen)
+werden automatisch aus den neuen Zeiten gesetzt (`js/ansicht/eventtexte.js`). Eigene Texte für die Wiederholung: Datei
+`js/inhalte/texte/events/rave-2027.js` anlegen und eintragen – dann gelten diese.
+
+## Neues Event (nicht wiederholt)
+Eine vorhandene Event-Datei, Text-Datei, Welt-Datei und CSS-Datei kopieren und anpassen; Bilder-Ordner anlegen und in
+`design/assets.js` → `EVENT_BILDER` eintragen; neue CSS-Datei in `index.html` nach den anderen `design/event-*.css` verlinken.
+Danach diese Tabelle oben ergänzen.

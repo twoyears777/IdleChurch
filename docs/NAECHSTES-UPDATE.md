@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.66.0
-- (noch keine)
+- ✅ **Event-Archiv** (Wunsch Lukas 08.12.2026: „eine Datei pro Event, dass wir die später einfach nur abspielen müssen“): je Event eigene Dateien für Werte (`js/inhalte/events/<id>.js`, neu `vorlage:` zum Wiederholen), Texte (`js/inhalte/texte/events/<id>.js`, Platzhalter `{startTag}` usw. statt fester Daten, `js/ansicht/eventtexte.js`), Welt (`design/eventwelt/<bilder>.js`), Look (`design/event-<bilder>.css`). SQL per `node werkzeuge/event-sql.mjs <id>`. Anleitung `docs/EVENTS.md`. Aussehen unverändert (Screenshots aller 3 Events). `0.66.0-1`.
 
 ## 0.65.1 (Unterupdate, Wunsch Lukas 08.12.2026, live 22:50 = Push auf main)
 - ✅ Eisdisco als Schlittschuharena (Lukas: „deine Zeichnung passt“): Eisflächen-Boden + Gummimatten-Weg per `werkzeuge/eisdisco.py` (0 Canva), weiße Bande mit roter Kante am Weg (CSS). `0.65.1-1`.
@@ -16,7 +16,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## 0.65.0 (live 08.12.2026, ca. 22:39 = Push auf main; Eisdisco für Tester sofort, für alle 09.12. 18:00–11.12. 18:00)
 - ✅ Mini-Event **Eisdisco** (Wunsch Lukas 08.12.2026, „wie die Rave Night, 48 h ab morgen 18 Uhr“): `js/inhalte/events/eisdisco-2026.js` (Werte wie Rave), Texte `texte/event.js`, Welt `design/eventwelt.js` (Schneewelt + Party-Deko), Look `elemente-10-event.css`, neue Deko-Animation `gleiten`. Grafiken: Wiederverwendung (Weihnachts-Welt, Rave-Gebäude/-Lichter/-Glowsticks) + 2 Canva-Generierungen (Eisläuferin, Kind mit Pinguin-Lernhilfe, Eis-Banner, Event-Knopf; Export-Design Seiten 44–45). SQL `werkzeuge/sql/supabase-0.65.0-eisdisco.sql` eingespielt (08.12.2026). Ankündigungsknopf ab sofort (Lukas). `0.65.0-4`.
 - Offen (Vorschlag Claude): Eisläufer-Figuren etwas größer und mittiger auf die Eisbahnen setzen.
-- ✅ Entschädigung Feedback #13 (DingusKahn: 5× Jona + 50 Segen) als Meldung Nr. 5 eingetragen (08.12.2026) – war in 0.62.1 nur gebaut, nie angelegt.
+- ✅ Entschädigung Feedback #13 (5× Jona + 50 Segen) als Meldung Nr. 5 eingetragen (08.12.2026) – war in 0.62.1 nur gebaut, nie angelegt.
 
 ## 0.62.1 (Hotfix, Wunsch Lukas 08.12.2026, live 17:23)
 - ✅ Persönliche Meldungen (`idlechurch_meldungen`) können Segen + Karten mitgeben (`js/logik/geschenk.js`, nur einmal pro Meldungs-id). Anlass: Feedback #13 (Jona-Kauf; kein Shop-Bug, Käufe kamen an, erste Karte schaltet nur frei) – Entschädigung trotzdem. SQL `werkzeuge/sql/supabase-0.62.1-meldung-geschenk.sql` vor dem Release eingespielt. Kein Neuigkeiten-Eintrag (Hotfix). `0.62.1-1`.

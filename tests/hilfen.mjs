@@ -28,6 +28,6 @@ export function saeen(saat = 20260101) {
 export function elementeCss() {
   const wurzel = new URL('..', import.meta.url);
   const html = readFileSync(new URL('index.html', wurzel), 'utf8');
-  const pfade = [...html.matchAll(/href="(design\/elemente-[^"]+\.css)"/g)].map((m) => m[1]);
+  const pfade = [...html.matchAll(/href="(design\/(?:elemente-|event-)[^"]+\.css)"/g)].map((m) => m[1]); // ab 0.66.0 mit design/event-*.css
   return pfade.map((p) => readFileSync(new URL(p, wurzel), 'utf8')).join('');
 }

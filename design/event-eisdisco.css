@@ -1,0 +1,32 @@
+/* Event-Look „eisdisco“ (ab 0.66.0 je Bilder-Ordner eine Datei, vorher in elemente-10-event.css; liegt direkt in design/ wegen url() in Variablen). Gilt über html[data-event="eisdisco"],
+   also auch für wiederholte Events mit dieser Vorlage. Geladen direkt nach elemente-10-event.css (gleiche Kaskade). */
+/* ---------- 0.65.0: Eisdisco (Wunsch Lukas: Mini-Event, Schneewelt + Party-Licht) ---------- */
+html[data-event="eisdisco"] { --wiese-farbe: var(--eis-abend); }
+html[data-event="eisdisco"] #welt { background: var(--eis-abend); }
+html[data-event="eisdisco"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--eis-cyan), 0 6px 14px var(--eis-cyan); }
+html[data-event="eisdisco"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--rave-pink), 0 -6px 14px var(--rave-pink); }
+html[data-event="eisdisco"] .gebaeude-platz { position: relative; }
+html[data-event="eisdisco"] .gebaeude[data-event] img.asset.gebaeude-svg,
+html[data-event="eisdisco"] .gebaeude[data-event] > svg { filter: drop-shadow(0 0 7px var(--eis-cyan)); }
+html[data-event="eisdisco"] .gebaeude .lichter .lichter-a { animation-duration: 1.4s; }
+html[data-event="eisdisco"] .gebaeude .lichter .lichter-b { animation-duration: 1.4s; animation-delay: -.7s; }
+/* Schneeflocken mit leichtem Neon-Schimmer (Farbe je Flocke aus eventwelt.js → flocke.farben) */
+html[data-event="eisdisco"] .schneefall i { background: var(--farbe, var(--schnee)); box-shadow: 0 0 5px var(--farbe, var(--eis-cyan)); }
+/* zwei schwache Disco-Lichtkegel über der Eisfläche (wie Rave, ruhiger) */
+html[data-event="eisdisco"] .schneefall::before, html[data-event="eisdisco"] .schneefall::after {
+  content: ""; position: absolute; top: -10%; width: 140vw; height: 140vh; transform-origin: 50% 0;
+  background: conic-gradient(from 170deg at 50% 0, transparent 0deg, var(--eis-laser-a) 8deg, transparent 16deg);
+  animation: laser 11s ease-in-out infinite alternate;
+}
+html[data-event="eisdisco"] .schneefall::before { left: -70vw; }
+html[data-event="eisdisco"] .schneefall::after {
+  left: 30vw; background: conic-gradient(from 170deg at 50% 0, transparent 0deg, var(--eis-laser-b) 8deg, transparent 16deg);
+  animation-duration: 13s; animation-direction: alternate-reverse;
+}
+html[data-event="eisdisco"] .ev-uhr { background: var(--rave-nacht); color: var(--schnee); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 12px var(--eis-cyan); }
+/* ab 0.65.1 (Lukas: „Schlittschuharena“): Eisfläche als Boden (werkzeuge/eisdisco.py), Weg = Gummimatte mit weißer Bande und roter Kante */
+html[data-event="eisdisco"] { --wiese-farbe: var(--eis-flaeche); }
+html[data-event="eisdisco"] #welt { background: var(--eis-flaeche); }
+html[data-event="eisdisco"] svg.weg > path:nth-of-type(1) { stroke: var(--eis-bande-rot); }
+html[data-event="eisdisco"] svg.weg .weg-linie { stroke: var(--schnee); }
+@media (prefers-reduced-motion: reduce) { html[data-event="eisdisco"] .schneefall::before, html[data-event="eisdisco"] .schneefall::after { animation: none; } }
