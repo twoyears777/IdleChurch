@@ -1,4 +1,4 @@
-# Idle Church – Nächstes Update: 0.59.0
+# Idle Church – Nächstes Update: 0.60.0
 
 Live: 0.59.2 (08.12.2026, 07:46, `main`, `0.59.2-1`; echte Sounds, Stummmodus ignoriert). Davor 0.59.1 (07:27, `0.59.1-2`; Hotfix Musik/Sounds iPhone). Davor 0.59.0 (08.12.2026, 07:14, `0.59.0-4`; Musik und Sounds, Full-Art nur Bild). davor 0.58.2 (07.12.2026, 21:34, `main`, `0.58.2-2`; Hotfix fester Zufall + Zurückholen 1× in 24 h + Full-Art antippen; davor 0.58.1 21:08 Shop-Abzeichen, 0.58.0 15:25 Login-Serie). Release-Plan 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Release-Plan 0.59.0: `1V8rniusdDRtZe2oTilaoUes-nmsa6AbxzPYHCwEkOcg` (angelegt 07.12.2026).
 Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0 `1P0_SsZ7huUP-ulFUAR3v16c2KpyxHB_dMIbZp32XsI8`, 0.53.0 `1CUgyBT5IAFQIOXnHdqJsg9ii7jP4D1CdCzp_AEvKYss` (live), 0.54.0 `1mi-AToTNxNbISVFeGe-4EfzcFiMqh-sFYFwo2iy3LcU`, 0.55.0 `1UXvA1y2ziSG5JNhdbSJNdsXAIJM1fYj7GS8uxas1JZI`, 0.56.0 `1RL7GkPwf1ct7ojMIBBNhvDFIMpbPcSizVvghF1G75h0`, 0.57.0 `1myrMK1qIJHTnaAaXXeXV1VmF9Chf_jnu_6jh5DMyjKg`, 0.58.0 `1vGfLyR5ur6yx05a-n_p60xdzaVnwJqiBBxZvJTyqb-w`. Design-Leitlinien (Google Doc, vor Design-Arbeit lesen): `1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`.
@@ -7,7 +7,16 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
-## Wünsche für 0.59.0
+## Wünsche für 0.60.0 (Zweig `v0.60.0`, gebaut 08.12.2026 vormittags, Auftrag Lukas „bis 11 Uhr optimieren“)
+- **Ladebildschirm mit Tipps (Wunsch Lukas 08.12.2026: „Start ruckelig, Assets erscheinen nacheinander, Neuigkeiten laden komisch rein“):** Bild aus Canva (flacher Cartoon, Kirche + Weg, Design `DAHdHwYBDAw`), Titel, Balken, 10 Tipps (Vorschlag Claude, Lukas prüft Wortlaut in `js/inhalte/texte/laden.js`). Bleibt, bis Welt + sichtbare Bilder stehen (lokal ~0,8 s + Ausblenden).
+- **Musik/Sound-Fixes (Review Claude):** Musik nach Anruf/Siri wieder an, Ladefehler → nächstes Stück, Spotify wird bei Ton aus nicht mehr pausiert, Sounds laden nach Fehlschlag neu, Audio schläft bei Sounds aus.
+- **Leistung/Akku (Messung Claude):** 1500 → 0 DOM-Änderungen/s im Leerlauf, Style-Zeit −35 % (`schalten()` in `js/ansicht/dom.js`).
+- **QoL „+1“ gedrückt halten (Vorschlag Claude):** kauft immer schneller weiter (bis 20/s), stoppt bei zu wenig Geld.
+- **Tests:** +50 (Spielstand-Robustheit, Halten, werte/ablage/zeiten); kein Fehler in `speicher.js` gefunden.
+- **Aufräumen:** 27 ungenutzte CSS-Regeln, 8 ungenutzte Texte entfernt.
+- **Offen/Notiz (Vorschläge Claude, nicht gebaut):** Modul-Vorladen (188 JS-Dateien beim Start, ~0,2 s bei langsamem Gerät) – später mit Bündeln; `js/logik/zeiten.js` meldet bei zurückgestellter Uhr aktiv > echt (nur Statistik); Supabase: Index auf `idlechurch_event_rangliste.konto_id` fehlt, alte Überladungen `idlechurch_feedback_senden` (4 Parameter) und `idlechurch_prestige_zeit_melden` (alt) evtl. löschbar – nur mit Go Lukas.
+
+## Wünsche für 0.59.0 (live)
 - **Bugfix Shop (Screenshot Lukas 07.12.2026):** Stückzahl-Abzeichen („×3“) der Karten im Karten-Shop rutschten beim Scrollen über den festen Shop-Kopf → `.ks-feld` mit `isolation: isolate` (live als Hotfix 0.58.1, 21:08).
 - **Hotfix 0.58.2 (live 07.12.2026, 21:34, Wunsch Lukas „Truhen-Trick“ + Full-Art):** fester Zufall pro Spielstand (`js/logik/zufall.js`), Server-Sicherung zurückholen 1× in 24 h (außer mehr Prestige), Full-Art im Charakter-Fenster antippen fürs ganze Bild.
 - **0.59.2 (Wunsch Lukas 08.12.2026: „Sounds zu leise, billig, zu wenige“; Stummmodus war an):** echte Sounds aus Kenney-Paketen (Interface, Casino, RPG; CC0, `assets/sounds/`), lauter, neue Auslöser (Knöpfe, Fenster, Segen, Karte fliegt, Tempo, Fähigkeiten, Brunnen, Shop, Neu würfeln, Vogel, Trade); Stummmodus wird ignoriert (Schalter weiter Standard aus); Hotfix-Eintrag 0.59.1 aus den Neuigkeiten entfernt (Regel: Hotfixes ohne Eintrag).
