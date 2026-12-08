@@ -109,11 +109,12 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    id: '0.59.0', // ab 0.59.0 (Wunsch Lukas: Musik und Sounds, standardmäßig aus); Wortlaut Vorschlag Claude
+    id: '0.61.0', // ab 0.61.0 (Lukas: „mach die Meldung“, 08.12.2026); Wortlaut Vorschlag Claude
     punkte: [
-      'Neu: Musik und Sounds – ruhige Orgelmusik und sanfte Klänge für mehr Atmosphäre',
-      'Beides ist erst einmal ausgeschaltet. Du kannst es in den Einstellungen (unten in der Leiste) einschalten',
-      'Epische und legendäre Karten: Antippen zeigt jetzt nur noch das reine Bild – ohne Rahmen und Namen',
+      'Neu im Shop: die Diamanttruhe – schau mal ganz oben rein',
+      'Neuer Ladebildschirm mit Tipps zum Spiel',
+      '„+1“ gedrückt halten kauft immer schneller weiter',
+      'Schnellerer Start und schont den Akku',
     ],
   },
 
