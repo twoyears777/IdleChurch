@@ -8,13 +8,13 @@ window.IDLECHURCH_LADEN = {
   tipps: [
     'Mit AUTO arbeitet ein Ministry von allein weiter – auch, wenn die App zu ist.',
     'Ein neuer Durchlauf (Prestige) fängt von vorn an, macht dich aber dauerhaft stärker.',
-    'Truhen bringen neue Karten. Doppelte Karten lassen deine Charaktere aufsteigen.',
+    'Truhen bringen neue Karten. Mit mehreren Karten derselben Art steigt ihr Level.',
     'Jeden Tag reinschauen lohnt sich: Die Login-Serie belohnt jeden Tag in Folge.',
     'Die Quests zeigen dir das nächste Ziel – und bringen eine Belohnung.',
     'Mit einem Konto ist dein Spielstand auch auf dem Server gesichert.',
     'Fehler gefunden oder eine Idee? Über den Feedback-Knopf landet sie direkt beim Entwickler.',
     'Musik und Sounds kannst du in den Einstellungen einschalten.',
     'Tempo lässt deine Ministries eine Weile schneller arbeiten.',
-    'Achte auf die Vögel über der Wiese – manche bringen etwas mit.'
+    'Tippe die Vögel über der Wiese an – jede neu entdeckte Art zählt für einen Erfolg.'
   ]
 };
