@@ -40,7 +40,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Full-Art nur Bild (Wunsch Lukas 08.12.2026, gebaut):** epische/legendäre Karte im Charakter-Fenster antippen blendet jetzt auch Name/Level, Abzeichen, Kartenrahmen, Level-Rahmen und Goldrand aus – nur die reine Full-Art (`design/elemente-07-selten-neu.css` → `.bild-frei`).
 - **Karten-Doc → Karten-Sheet (Wunsch Lukas 07.12.2026, erledigt):** Sheet „Idle Church – Karten (Sheet)“ `16u8MHKBPYmW_GV17Jx8bi9OMzotbFlvlGU3O9YW1rFI`, Werte per `npm run karten-liste`; altes Doc nur noch Archiv.
 - **Login-Serie beobachten** (aus 0.58.0): Balancing-Zeile offen (Werte nicht simuliert); Canva-Symbol statt gezeichneter Flamme (Vorschlag Claude).
-- **Offen aus der Balancing-Prüfung 07.12.2026 (Vorschläge Claude, ohne Go):** einzelne Prüfungs-Mali durchrechnen; Karren-Quest Ziel 2 → 1; Pass läuft je Spieler ab 15.12. ohne Nachfolger aus; „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen.
+- **Offen aus der Balancing-Prüfung 07.12.2026 (Balancing-Chat):** „bessere Karten machen langsamer“ (Silbertruhen-Käufer in der Simulation) untersuchen, hängt mit „Baukosten glätten“ zusammen. (Prüfungs-Mali, Karren-Absicherung und Pass-Abholfrist sind seit 0.56.0 erledigt.)
 
 ## Wünsche für 0.59.0 (aus älteren Versionen verschoben)
 - **Weihnachts-Balancing mit Quests prüfen** (Balancing-Chat, aus 0.51.0): Event-Sim mit `MIT=1` – Weihnachten P7 schon Tag 11 statt 18.
