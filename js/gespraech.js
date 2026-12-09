@@ -68,9 +68,8 @@ export function gespraechEinrichten(d) {
   function klein(anlass, werte, ereignis) {
     ereignisMerken(g, ereignis);
     if (!aktiv() || schlange.length || !darfBlase(g, 'klein', Date.now())) return;
-    const ersatz = ersatzSpruch(T.ersatz[anlass], werte);
-    const s = spruchAusPaket(g, anlass, werte, sichtbareSprecher()) || ersatz;
-    if (s) einreihen({ ...s, ersatz: ersatz?.text }, 'klein');
+    const s = spruchAusPaket(g, anlass, werte, sichtbareSprecher()) || ersatzSpruch(T.ersatz[anlass], werte);
+    if (s) einreihen(s, 'klein');
   }
 
   // großer Moment: eigene KI-Anfrage (Mini-Gespräch mit 1–2 Blasen), sonst ein Ersatz-Spruch
@@ -85,7 +84,7 @@ export function gespraechEinrichten(d) {
       momentLaeuft = false;
       const liste = Array.isArray(r?.sprueche) ? r.sprueche : [];
       if (!liste.length) { const s = ersatzSpruch(T.ersatz[anlass], {}); if (s) einreihen(s, 'moment'); return; }
-      einreihen({ ...liste[0], ersatz: ersatzSpruch(T.ersatz[anlass], {})?.text }, 'moment');
+      einreihen(liste[0], 'moment');
       if (liste[1]) einreihen(liste[1], 'antwort', liste[0].von, GESPRAECH.zweiteNachMs);
     });
   }
@@ -118,13 +117,9 @@ export function gespraechEinrichten(d) {
     if (!s || s.ab > jetzt || d.fensterOffen() || document.hidden) return;
     const sichtbar = sichtbareSprecher();
     if (!sichtbar.length) return;
-    let von = sprecherWaehlen(s.von, sichtbar, Math.random, s.ohne);
-    // KI-Satz, dessen Figur nicht zu sehen ist: allgemeiner Ersatz-Spruch von einer sichtbaren Figur, sonst weglassen
-    if (!von && s.von) {
-      if (!s.ersatz) { schlange.shift(); return; }
-      Object.assign(s, { von: null, text: s.ersatz, ersatz: null });
-      von = sprecherWaehlen(null, sichtbar, Math.random, s.ohne);
-    }
+    const von = sprecherWaehlen(s.von, sichtbar, Math.random, s.ohne);
+    // KI-Satz, dessen Figur nicht zu sehen ist: Blase fällt weg (Entscheidung Lukas 09.12.2026)
+    if (!von && s.von) { schlange.shift(); return; }
     if (!von || !sprechblaseZeigen(von, s.text)) return;
     schlange.shift();
     if (schlange[0]?.art === 'antwort') { schlange[0].ohne = von; schlange[0].ab = Math.max(schlange[0].ab, jetzt + GESPRAECH.zweiteNachMs); }

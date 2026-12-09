@@ -20,7 +20,8 @@ export const GESPRAECH = {
   maxEreignisse: 10,        // so viele letzte Ereignisse gehen an die KI
   maxFiguren: 6,            // so viele Figuren gehen an die KI
   paketStunden: 20,         // Paket gilt so lange (dann am nächsten Tag neu)
-  wartenMs: 25000,          // Antwort der KI abwarten
+  wartenMs: 25000,          // Antwort der KI abwarten (Moment)
+  paketWartenMs: 90000,     // Paket: KI denkt länger (ab 0.74.0, Entscheidung Lukas 09.12.2026)
 };
 
 // Anlässe aus dem Paket (eine Anfrage pro Tag) und große Momente (eigene Anfrage, höchstens 10 pro Tag – Server)

@@ -8,7 +8,12 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.74.0
-- noch keine. Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja).
+- **Sprechende Charaktere: Sprüche klarer** (Rückmeldung Lukas 09.12.2026: „teilweise recht wirr“, Variante B gewählt) – **gebaut (`0.74.0-1`), nicht live**:
+  - Server `idlechurch-sprueche`: Anweisung mit Spielwissen (Ministries, Bonus-Stufen, AUTO, Karten, Tempo, Prestige, Prüfungen), „ein klarer Gedanke, lieber normal als gezwungen witzig“, gute/schlechte Beispiele, 5 Ideen → beste 3, Platzhalter grammatisch; Paket mit effort `high` (max_tokens 16000), Momente bleiben `low`. Getestet als `idlechurch-sprueche-test` (echte Funktion unverändert bis Release).
+  - Fehler aus 0.73.0 (Screenshot Lukas: Gabriel sagte Stephanus' Käfig-Satz): KI-Satz bleibt fest bei seiner Figur; ist sie nicht im Bild, fällt die Blase weg (Entscheidung Lukas); Paket-Sätze sichtbarer Figuren gehen vor.
+  - Paket wartet 90 s auf die KI statt 25 s (`paketWartenMs`, Entscheidung Lukas).
+  - Beim Release: echte Edge Function mit der Quelle aus dem Repo neu einspielen.
+- Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja).
 
 ## 0.73.0 (live 09.12.2026, 21:46 = Push auf main; `0.73.0-2`: Neuigkeiten-Eintrag mit Live-Zeit, Doku)
 - **Sprechende Charaktere (KI-Sprechblasen)** – Plan Claude, Antworten Lukas 09.12.2026, **Go 09.12.2026, gebaut (`0.73.0-1`)**:

@@ -28,5 +28,5 @@ export function gespraechSchalten(an) {
 
 // → { sprueche } | { fehler } | null (Netzfehler)
 export function spruecheHolen(token, daten) {
-  return rufen('idlechurch-sprueche', { token, ...daten }, { adresse: ADRESSE, warten: GESPRAECH.wartenMs }).catch(() => null);
+  return rufen('idlechurch-sprueche', { token, ...daten }, { adresse: ADRESSE, warten: daten.art === 'paket' ? GESPRAECH.paketWartenMs : GESPRAECH.wartenMs }).catch(() => null);
 }
