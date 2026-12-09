@@ -28,6 +28,11 @@
 - **Balancing-Ziel:** Viel-Spieler ca. 1 Prestige pro Tag, Wenig-Spieler seltener; Fortschritt durch bessere Karten spürbar, aber nicht zu schnell.
 - **Schriften:** Lilita One (Zahlen, Titel, Knöpfe) + Nunito (Text).
 
+## Sprechende Charaktere (ab 0.73.0, Wunsch Lukas)
+- Die Mitarbeiter auf dem Feld kommentieren in kurzen Sprechblasen (KI, Claude Haiku), was der Spieler tut: Bonus-Stufe, Level-Up, AUTO, Tempo, vernachlässigtes Ministry, kurz vor Prestige, Plaudern; große Momente: Truhe ab Sehr Selten, Prestige, Rückkehr ab 1 h, Jesus-Wunder.
+- Nur eingeloggt, Schalter in den Einstellungen (Standard an). Höchstens 1 Blase je 3 Min.; je Konto 1 Paket + 10 Momente am Tag, gesamt höchstens 2 $/Tag, sonst Ersatz-Sprüche. Kein Einfluss auf die Economy.
+- Ton: Gemeindealltag-Humor, nie über Gott/Glauben, Jesus spricht nur warm (Design-Leitlinien).
+
 ## Login-Serie „Ein echter Churchie“ (ab 0.58.0, Wunsch Lukas)
 - 7 Tage in Folge vorbeikommen: ein Abholen pro Kalendertag (Gerätezeit, 0:00 Uhr), verpasster Tag = Tag 1, nach Tag 7 von vorn; bleibt beim Prestige. Kein automatisches Fenster, Knopf (Flamme) links unter dem Feedback mit rotem Punkt.
 - Belohnungen (Vorschlag Claude, Go Lukas): 5 Segen · Holztruhe · 10 Segen · 30 Min. Spenden · 15 Segen · Eisentruhe · Silbertruhe + 25 Segen.

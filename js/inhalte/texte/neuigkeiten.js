@@ -131,6 +131,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.73.0', zeit: '09.12.26, 21:46', punkte: ['Sprechende Charaktere: deine Mitarbeiter auf dem Feld kommentieren, was du gerade machst (nur eingeloggt, abschaltbar in den Einstellungen)'] }, // Vorschlag Claude
       { version: '0.72.0', zeit: '09.12.26, 18:27', punkte: ['6 Party-Vögel mit Accessoire fliegen nur auf der Map der 48-Stunden-Events', 'Neues Kapitel „Party-Gäste“ im Vogelkunde-Buch'] }, // Vorschlag Claude
       { version: '0.71.0', zeit: '09.12.26, 15:26', punkte: ['Quests haben klarere Namen, damit du sofort weißt, was zu tun ist'] }, // Vorschlag Claude
       { version: '0.70.0', zeit: '09.12.26, 11:22', punkte: ['Mose hat ein neues Aussehen: mit Gesetzestafeln, und seine epische Karte zeigt ihn am Berg Sinai'] }, // Vorschlag Claude
