@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.71.0
-- (noch keine)
+- **Neue Quest-Titel** (Wunsch Lukas 09.12.2026: Titel aus 0.68.0 zu random; Wortlaut Lukas): „Sammel Segen vom Pfarrer“, „Tippe Vögel an“, „Aktiviere den Tempoboost“, „Sammel den Kollektenkorb ein“. Gebaut `0.71.0-1` (`js/inhalte/texte/spiel.js`), passt bei 360 px in 2 Zeilen.
 
 ## 0.70.0 (live 09.12.2026, 11:22 = Push auf main; `0.70.0-2` hatte veralteten Hash in `dateien.json` → `0.70.0-3` direkt danach)
 - **Mose neu gestalten** (Spieler-Meldung 09.12.2026: Mose und Elia sehen auf der Karte fast gleich aus; Wunsch Lukas: „mach Mose richtig schön“, Elia bleibt). Neue Bilder in Canva: `assets/mitarbeiter/mose.webp`, `mose-fullart.webp`, `welt/mose.webp` (Dateinamen bleiben, kein Code). Idee (Vorschlag Claude): Gesetzestafeln, langer weißer Bart, helles Gewand Beige/Blau, keine Kapuze, Hirtenstab; Full-Art vor Sinai oder Dornbusch. Vor der Generierung fragen, ob weitere Grafiken mitkommen.

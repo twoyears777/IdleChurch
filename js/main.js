@@ -163,7 +163,7 @@ const aktionen = {
   tempoStarten() {
     if (!tempoStarten(zustand, Date.now())) return;
     spielen('tempo');
-    questZaehlen(zustand, 'tempo'); // Quest „Gib Gas!“ (ab 0.68.0)
+    questZaehlen(zustand, 'tempo'); // Quest „Aktiviere den Tempoboost“ (ab 0.68.0)
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
     anzeigen(); sichern();
   },
@@ -172,7 +172,7 @@ const aktionen = {
     const jetzt = Date.now();
     if (!evaStarten(zustand, jetzt)) { aktionen.charakterOeffnen(ma); return; }
     spielen('faehigkeit');
-    questZaehlen(zustand, 'tempo'); // Evas Tempo zählt für „Gib Gas!“ (ab 0.68.0, Vorschlag Claude)
+    questZaehlen(zustand, 'tempo'); // Evas Tempo zählt für „Aktiviere den Tempoboost“ (ab 0.68.0, Vorschlag Claude)
     const text = TEXTE.flug.eva(faktor(evaFaktor(zustand, jetzt)));
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
     anzeigen(); sichern();
@@ -372,7 +372,7 @@ const aktionen = {
     const r = korbAbholen(zustand, Date.now(), spielZufall(zustand));
     if (!r) return;
     questZaehlen(zustand, 'truhen'); // der stündliche Korb zählt mit (Lukas)
-    questZaehlen(zustand, 'kollekte'); // Quest „Geh mit dem Korb rum“ (ab 0.68.0)
+    questZaehlen(zustand, 'kollekte'); // Quest „Sammel den Kollektenkorb ein“ (ab 0.68.0)
     passXp(zustand, 'korb'); // Pass-XP (ab 0.23.0)
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(TEXTE.shop.korb.name), truhe: 'korb', karten: r.karten, spenden: 0, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
@@ -436,7 +436,7 @@ const aktionen = {
   pfarrerLos() { pfarrerLosgehen(zustand, Date.now()); sichern(); },
   pfarrerAntippen(von) {
     const segen = pfarrerAntippen(zustand, Date.now());
-    if (segen > 0) questZaehlen(zustand, 'pfarrer'); // Quest „Sammel den Pfarrer ein“ (ab 0.68.0)
+    if (segen > 0) questZaehlen(zustand, 'pfarrer'); // Quest „Sammel Segen vom Pfarrer“ (ab 0.68.0)
     if (segen > 0) { segenZumKonto(rahmen, zustand, von, segen); kartenAktualisieren(zustand); anzeigen(); sichern(); }
     return segen;
   },
@@ -444,7 +444,7 @@ const aktionen = {
   // Rückgabe für die Sprechblase: { neu, anzahl, gesamt }
   vogelEntdecken(id, zaehlen = true) {
     const neu = vogelEntdecken(zustand.dauerhaft, id, Date.now()); // ab 0.63.0 mit Tag (Vogelkunde-Buch)
-    const quest = zaehlen && questZaehlen(zustand, 'voegel'); // ab 0.69.0: derselbe Vogel zählt nur einmal // Quest „Geh auf Vogelpirsch“ (ab 0.68.0): jeder Vogel zählt
+    const quest = zaehlen && questZaehlen(zustand, 'voegel'); // ab 0.69.0: derselbe Vogel zählt nur einmal // Quest „Tippe Vögel an“ (ab 0.68.0): jeder Vogel zählt
     if (quest && !neu) { anzeigen(); sichern(); }
     if (neu) spielen('vogel');
     if (neu) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
