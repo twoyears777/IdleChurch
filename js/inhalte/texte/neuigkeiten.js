@@ -137,6 +137,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.67.0', zeit: '09.12.26, 09:02', punkte: ['Meilenstein-Truhen: Silbertruhe bei Prestige 10, 20, 30 und 40, Goldtruhe bei Prestige 50', 'Die Diamanttruhe ist wieder weg'] }, // Vorschlag Claude
       { version: '0.65.0', zeit: '08.12.26, 22:39', punkte: ['Neues Mini-Event: die Eisdisco, 09.12. 18 Uhr bis 11.12. 18 Uhr', 'Mit Schlittschuh-Arena, Glitzer-Lichtshow und Punschbar'] }, // Vorschlag Claude (0.65.1 und 0.66.0 ohne sichtbare Neuerung)
       { version: '0.64.0', zeit: '08.12.26, 22:05', punkte: ['Neu: im Profil anderer Spieler ihr Vogelbuch ansehen'] }, // Vorschlag Claude (Hotfix 0.63.1 ohne Eintrag)
       { version: '0.63.0', zeit: '08.12.26, 21:25', punkte: ['19 neue Vogelarten, 6 davon nur im Weihnachts-Event', 'Neu: das Vogelkunde-Buch – tippe auf den Erfolg „Entdeckte Vogelarten“'] }, // Vorschlag Claude
