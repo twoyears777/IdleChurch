@@ -22,11 +22,12 @@ Alle Spielwerte stehen in `js/inhalte/` (feste Regel: Logik rechnet nur damit, e
 - `ersterLaufKostenFaktor` 0,05 (neu): allererster Durchlauf kostet 5 % → erstes Prestige viel ca. 8,6 h statt 17 h (Sim; echte Spieler bisher schneller).
 - Nach einer Woche Live-Daten (Skill „Werte live checken“) beide Werte nachprüfen.
 
-## Stand 0.72.0 (09.12.2026, Prüfung aller offenen Zeilen)
-- Aus der Simulation (`npm run sim:prestige -- 40 6`, dauert ca. 14 min): Viel-Spieler Prestige 2–5 Ø 1,0 Tage, 6–20 Ø 1,2–1,3 Tage, 21–45 Ø 1,1 Tage (40 Prestiges in 46 Tagen); Wenig-Spieler ca. 3 Tage je Prestige (123 Tage). Segen: viel 325/Tag, wenig 77/Tag.
-- Pass in der Sim: Viel-Spieler Stufe 20,8 an Tag 12 (Ziel 25) – beim nächsten Pass die XP nachziehen.
-- Aus den Live-Daten (05.–09.12.): Quest-Truhen sind die größte Quelle (25 % Segen, 39 % Karten; Sim rechnet viel weniger). Prestige 10–19 Median 31 h (6 Meldungen).
-- Beobachten: Kain Lv. 10 (15 Segen/h, braucht nur Abel Lv. 1), Isaak Lv. 10 (bis ×4,6).
+## Stand 0.72.0 (09.12.2026, Prüfung aller offenen Zeilen + Simulation berichtigt)
+- **Fehler in der Simulation behoben (0.73.0, Go Lukas):** Die vier Quest-Arten aus 0.68.0 (Pfarrer, Vögel, Tempo, Korb) wurden nie gezählt und blockierten alle Quest-Plätze (nur ca. 3 Quest-Truhen/Tag). Jetzt zählen sie, und der Sim-Spieler drückt den Tempo-Knopf (`OHNE_TEMPO=1` = ohne). Die Zahlen „Sim 0.72.0“ in `BALANCING-PRUEFEN.md` (46 / 123 Tage, 325 / 77 Segen) stammen noch aus der alten Rechnung.
+- Aus der Simulation neu (`npm run sim:prestige`, 40 Prestiges, 3 Durchgänge, ca. 8 min): Viel-Spieler Prestige 2–5 Ø 18 h, 6–30 Ø 20–22 h, 31–45 Ø 23 h (40 Prestiges in 35 Tagen; ohne Tempo-Knopf 46 Tage); Wenig-Spieler ca. 2,6 Tage je Prestige (105 Tage). Segen: viel 389/Tag (Quests 55), wenig 89/Tag.
+- Pass in der Sim neu: Viel-Spieler Stufe 25 an Tag 10 (Ziel Tag 12), Wenig-Spieler Stufe 14 an Tag 14 – passt, kein Handlungsbedarf (Quest-Truhen bringen jetzt 135 XP/Tag).
+- Aus den Live-Daten (05.–09.12.): Quest-Truhen sind die größte Quelle (25 % Segen, 39 % Karten, ca. 16 je Spielstunde; Sim jetzt ca. 7 je Spielstunde, 14 % der Segen). Prestige 10–19 Median 31 h (6 Meldungen) – echte Spieler sind langsamer als der Sim-Viel-Spieler.
+- Beobachten: Kain Lv. 10 (15 Segen/h, braucht nur Abel Lv. 1), Isaak Lv. 10 (bis ×4,6). Lukas 09.12.2026: vorerst nichts ändern.
 
 ## Ziele (Stand 01.12.2026)
 - Prestige: Viel-Spieler ca. 24 h pro Prestige, darf schwanken, soll auf Dauer bei ca. 24 h bleiben (nicht schneller werden); erstes Prestige nach wenigen Stunden (Wunsch Lukas, 01.12.2026 – umsetzen in 0.24.0).

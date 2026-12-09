@@ -1,13 +1,18 @@
 // Balancing über viele Prestiges (ab 0.19.0): wie lange dauert jeder Durchlauf, wenn die Karten mitwachsen?
 // Spielt mit der echten Spiellogik: Karten aus Prestige, Boni, Kollekten-Korb, Truhen (Eisentruhe, sobald 30 Segen da sind),
 // Daniel/Abraham, Segen aus Karren/David, Spenden von Timotheus, Level-up sofort, Kosten pro Platz nach der Kartenstärke
-// (REGELN.kostenStaerkeHochzahl). Kaufen wie in simulation.mjs (immer das Lohnendste). Ohne Tempo-Knopf.
+// (REGELN.kostenStaerkeHochzahl). Kaufen wie in simulation.mjs (immer das Lohnendste). Tempo-Knopf ab 0.73.0 (siehe unten).
 // Annahmen Claude: Viel-Spieler 16 Sitzungen à 10 min (7–22 Uhr), Wenig-Spieler 3 × 5 min; abgeholt wird bei jeder Sitzung.
 // Ab 0.23.1: Quests (3 gleichzeitig, Quest-Truhe sofort geöffnet), Pass-XP (echte Logik, Belohnungen werden NICHT abgeholt
 // = vorsichtig) und Takt: Ø aktive Sekunden pro Kauf + längste aktive Lücke ohne Kauf je Durchlauf.
 // Ab 0.33.0 (Balancing-Chat, Auftrag Lukas): Segen-Haushalt je Quelle/Tag. Neu gespielt werden Pfarrer (wird in jeder Sitzung
 // angetippt, sobald er kommt), Erfolge, Mose (Manna), Paulus (Reise sofort wieder starten) und Ruth (Vorrat abholen), soweit
 // der Spieler die Karten hat. Nicht gespielt: Karten-Shop, Trades, Event. 4. Angabe = Truhe, die gekauft wird (eisen/silber …).
+// Ab 0.73.0 (Balancing-Chat, Go Lukas 09.12.2026): Quests wie im echten Spiel. Die vier Quest-Arten aus 0.68.0 (Pfarrer, Vögel,
+// Tempo, Kollekten-Korb) wurden nie gezählt → sie blieben liegen und blockierten alle drei Quest-Plätze (Sim: 3 Quest-Truhen
+// pro Tag, live ca. 16 pro Spielstunde). Jetzt: Korb und Pfarrer zählen, der Spieler tippt ca. 1 Vogel pro Minute an
+// (Annahme Claude; es kommen ca. 70 pro Stunde) und drückt den Tempo-Knopf, sobald er bereit ist (echte Wirkung ×3).
+// OHNE_TEMPO=1 npm run sim:prestige rechnet ohne Tempo-Knopf (dann bleibt die Tempo-Quest liegen, wie vor 0.73.0).
 // Aufruf: npm run sim:prestige            (40 Prestiges, 3 Durchgänge mit unterschiedlichem Kartenglück)
 //         npm run sim:prestige -- 80 5    (80 Prestiges, 5 Durchgänge)
 //         npm run sim:prestige -- 60 3 0.85   (andere Hochzahl ausprobieren)
@@ -32,6 +37,9 @@ import { ALLE_ERFOLGE, erfolgEinsammeln } from '../js/logik/erfolge.js';
 import { mannaEinsammeln } from '../js/logik/mose.js';
 import { paulusLosschicken, paulusAbholen } from '../js/logik/paulus.js';
 import { ruthSammeln, ruthAbholen } from '../js/logik/ruth.js';
+import { tempoStarten, tempoFaktor } from '../js/logik/tempo.js';
+
+const MIT_TEMPO = process.env.OHNE_TEMPO !== '1';
 
 const [ANZAHL = 40, DURCHGAENGE = 3, HOCHZAHL] = process.argv.slice(2, 5).map(Number);
 const TRUHE_ID = process.argv[5] || 'eisen';
@@ -74,7 +82,7 @@ function spielen(plan, seed) {
   function nebenbei() {
     const jetzt = BASIS + t * 1000;
     zeitSegenPruefen(z, jetzt);
-    const korb = seg('korb', () => korbAbholen(z, jetzt, zufall)); if (korb) { zaehle(korb.karten); xp('korb'); questZaehlen(z, 'truhen'); }
+    const korb = seg('korb', () => korbAbholen(z, jetzt, zufall)); if (korb) { zaehle(korb.karten); xp('korb'); questZaehlen(z, 'truhen'); questZaehlen(z, 'kollekte'); }
     if (seg('karren', () => karrenEinsammeln(z, jetzt, zufall)) > 0) questZaehlen(z, 'karren');
     for (const c of ZEIT_SEGEN_CHARAKTERE) {
       if (c.zeitSegen) seg(c.id, () => zeitSegenAbholen(z, c, jetzt));
@@ -103,7 +111,7 @@ function spielen(plan, seed) {
   // Pfarrer: kommt er während einer Sitzung, wird er angetippt (Annahme Claude: aktive Spieler verpassen ihn nicht).
   function pfarrer() {
     const jetzt = BASIS + t * 1000;
-    if (pfarrerFaellig(z, jetzt)) { pfarrerLosgehen(z, jetzt); seg('pfarrer', () => pfarrerAntippen(z, jetzt + 20000)); }
+    if (pfarrerFaellig(z, jetzt)) { pfarrerLosgehen(z, jetzt); if (seg('pfarrer', () => pfarrerAntippen(z, jetzt + 20000)) > 0) questZaehlen(z, 'pfarrer'); }
   }
   function kaufen() {
     for (let r = 0; r < 60; r++) {
@@ -129,8 +137,11 @@ function spielen(plan, seed) {
       if (ziel > t) { S.nachholen(z, M, 1, 1 + (ziel - t) * 1000); t = ziel; }
       nebenbei();
       for (let s = 0; s < dauer && laeufe.length < ANZAHL; s += 0.5) {
-        S.zeitVergeht(z, M, 0.5); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
+        const jetzt = BASIS + t * 1000;
+        if (MIT_TEMPO && tempoStarten(z, jetzt)) questZaehlen(z, 'tempo');
+        S.zeitVergeht(z, M, 0.5, MIT_TEMPO ? tempoFaktor(z, jetzt) : 1); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
         for (const m of M) { const b = S.einsammeln(z, m); if (b > 0 && !z.lauf.ministries[m.id].automatisch) ruthSammeln(z, b, BASIS + t * 1000); }
+        if (s % 60 === 0 && s > 0) questZaehlen(z, 'voegel');
         if (s % 30 === 0) { quests(); pfarrer(); }
         if (kaufen()) {
           zaehle(seg('prestige', () => S.prestige(z, ALLE, zufall)).karten); xp('prestige');
