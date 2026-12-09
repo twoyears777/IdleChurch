@@ -83,7 +83,7 @@ function kontoHtml(k) {
   } else if (k.angemeldet && k.schritt === 'sicherungen' && Array.isArray(k.sicherungen)) {
     // ab 0.56.0 (Wunsch Lukas): Liste der Server-Sicherungen (Datum, Prestige), neueste oben
     const zeilen = k.sicherungen.map((s) => `<div class="zeile konto-stand sicherung-zeile"><div class="z-text">
-      <b>${esc(datumZeit(s.erstellt))}</b><span>${esc(T.sicherungPrestige(zahl(s.prestige)))}</span></div>${knopf('sicherung-waehlen:' + s.id, T.sicherungWaehlen)}</div>`).join('');
+      <b>${esc(datumZeit(s.erstellt))}</b><span>${esc(T.sicherungPrestige(zahl(s.prestige)))}</span></div>${knopf('sicherung-waehlen:' + esc(s.id), T.sicherungWaehlen)}</div>`).join('');
     inhalt = `<b>${esc(T.sicherungenTitel)}</b><span class="konto-text">${esc(k.sicherungen.length ? T.sicherungenText : T.sicherungenLeer)}</span>
       <div class="sicherungen-liste">${zeilen}</div><div class="konto-knoepfe">${zurueck}</div>`;
   } else if (k.angemeldet) {

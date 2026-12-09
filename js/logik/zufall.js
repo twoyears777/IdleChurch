@@ -29,6 +29,13 @@ function saatAusStand(d) {
   return streuwert(`${Math.floor(Number(d.prestige) || 0)}#${karten}`);
 }
 
+// Wie spielZufall, zählt den Zähler aber erst beim ersten echten Würfeln weiter (ab 0.69.0) – für Aufrufe, die oft
+// gar nicht würfeln (Karten-Shop-Zeitblock prüfen, Stufen kaufen ohne Bonus-Stufe).
+export function spaeterZufall(zustand) {
+  let f = null;
+  return () => { if (!f) f = spielZufall(zustand); return f(); };
+}
+
 // Zufallsfunktion für die nächste Aktion; jeder Aufruf zählt den Zähler im Spielstand weiter.
 export function spielZufall(zustand) {
   const d = zustand.dauerhaft;

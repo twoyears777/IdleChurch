@@ -77,7 +77,7 @@ test('Konto wird auf dem Gerät gemerkt, kaputtes verworfen', () => {
   const s = speicherAttrappe();
   assert.equal(kontoLaden(s), null);
   kontoSpeichern({ token: TOKEN, benutzername: 'Lukas', wolkeZeit: 5, gesichert: 6, frage: false }, s);
-  assert.deepEqual(kontoLaden(s), { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 5, gesichert: 6, frage: false });
+  assert.deepEqual(kontoLaden(s), { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 5, gesichert: 6, gesendet: [], frage: false });
   kontoSpeichern(null, s);
   assert.equal(kontoLaden(s), null);
   assert.equal(kontoPruefen({ token: 'kurz' }), null);
@@ -94,4 +94,16 @@ test('Stand aus dem Konto übernehmen: alter Stand wird gesichert, laden liest d
   assert.equal(geladen.dauerhaft.prestige, 7);
   assert.equal(geladen.zuletzt, 1234);
   assert.equal(standUebernehmen({ lauf: null, dauerhaft: {} }, alt, s), false);
+});
+
+test('0.69.0: abgleich erkennt eigenen Stand ohne Antwort (gesendet) und übernimmt ihn nicht', async () => {
+  const { abgleich, eigenerStand, gesendetMerken, GESENDET_MAX } = await import('../js/logik/konto.js');
+  assert.equal(abgleich({ wolkeZeit: 200, bekanntZeit: 100, lokalZeit: 50 }), 'uebernehmen', 'fremdes Gerät: wie bisher');
+  assert.equal(abgleich({ wolkeZeit: 200, bekanntZeit: 100, lokalZeit: 50, gesendet: [200, 260] }), 'nichts', 'eigener Stand');
+  assert.equal(abgleich({ wolkeZeit: 200, bekanntZeit: 100, lokalZeit: 300, gesendet: [200] }), 'hochladen');
+  assert.equal(eigenerStand(0, [0]), false);
+  let g = [];
+  for (let i = 1; i <= 9; i++) g = gesendetMerken(g, i);
+  assert.equal(g.length, GESENDET_MAX);
+  assert.equal(g.at(-1), 9);
 });

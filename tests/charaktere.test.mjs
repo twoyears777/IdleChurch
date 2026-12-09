@@ -549,7 +549,11 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.ok(Math.abs(st.rest - 2 * 3600) < 1e-6);
     assert.equal(paulusAbholen(z, t0 + 1 * H, () => 0), null);
     // Uhr zurückgestellt: höchstens eine volle Reise Rest
-    assert.ok(paulusStatus(z, t0 - H).rest <= 3 * 3600);
+    // (ab 0.69.0 an einer Kopie: der Start wird dann auf jetzt gesetzt = volle Reise ab jetzt, kein Hängen)
+    const zurueck = JSON.parse(JSON.stringify(z));
+    assert.equal(paulusStatus(zurueck, t0 - H).rest, 3 * 3600);
+    assert.equal(zurueck.dauerhaft.paulusReise.start, t0 - H);
+    assert.equal(paulusStatus(zurueck, t0 + 2 * H).phase, 'zurueck', 'nach 3 h echter Zeit zurück, nicht erst ab t0 + 3 h');
     // Spielstand speichern/laden während der Reise (offline): Start bleibt, nach 3 h zurück
     const roh = JSON.parse(JSON.stringify(z));
     ergaenzen(roh.lauf, roh.dauerhaft, MINISTRIES);

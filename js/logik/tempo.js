@@ -19,7 +19,8 @@ export function tempoStatus(zustand, jetzt) {
   // ab 0.35.0: Gabe des Blasorchesters (hält länger), Prüfung „Abklingzeiten verdoppelt“ / Gabe des Jugendkreises
   const dauer = REGELN.tempoDauerSek * tempoDauerWirkung(zustand);
   const abkling = REGELN.tempoAbklingSek * abklingWirkung(zustand);
-  if (vergangen < 0) return { phase: 'abklingen', rest: dauer + abkling, anteil: 0 };
+  // ab 0.69.0: Start in der Zukunft → Abklingen beginnt jetzt (volle Abklingzeit), statt zu hängen, bis die Zeit aufholt
+  if (vergangen < 0) { zustand.dauerhaft.tempoStart = jetzt - dauer * 1000; return { phase: 'abklingen', rest: abkling, anteil: 0 }; }
   if (vergangen < dauer) return { phase: 'aktiv', rest: dauer - vergangen, anteil: vergangen / dauer };
   if (vergangen < dauer + abkling) return { phase: 'abklingen', rest: dauer + abkling - vergangen, anteil: (vergangen - dauer) / abkling };
   return { phase: 'bereit', rest: 0, anteil: 1 };

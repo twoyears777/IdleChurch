@@ -77,13 +77,28 @@ export function beimLogin(lokal, wolke, fremd = false) {
 // wolkeZeit = Zeitstempel des Stands im Konto, bekanntZeit = zuletzt von diesem Gerät gesehener/hochgeladener,
 // lokalZeit = letztes Speichern auf diesem Gerät vor dem Start bzw. vor dem Wechsel in den Hintergrund.
 // → 'hochladen' | 'uebernehmen' | 'nichts'
-export function abgleich({ wolkeZeit, bekanntZeit, lokalZeit }) {
+// ab 0.69.0 (Code-Check Claude): gesendet = Zeiten eigener Hochlade-Versuche ohne Antwort. Kam die Antwort nie an
+// (Funkloch, App im Hintergrund beendet), steht eine dieser Zeiten im Konto – das ist der eigene Stand, kein neuerer von
+// einem anderen Gerät. Vorher wurde er dann „übernommen“ und alles seitdem Gespielte ging verloren.
+export function abgleich({ wolkeZeit, bekanntZeit, lokalZeit, gesendet = [] }) {
   const w = Number(wolkeZeit) || 0;
-  const b = Number(bekanntZeit) || 0;
+  const b = Math.max(Number(bekanntZeit) || 0, eigenerStand(w, gesendet) ? w : 0);
   const l = Number(lokalZeit) || 0;
   if (!w) return 'hochladen';
   if (w <= b) return l > b ? 'hochladen' : 'nichts';
   return l > w ? 'hochladen' : 'uebernehmen'; // anderes Gerät hat inzwischen gespeichert
+}
+
+// ab 0.69.0: Steht im Konto ein Stand, den dieses Gerät selbst geschickt hat (Antwort nie angekommen)?
+export function eigenerStand(wolkeZeit, gesendet) {
+  const w = Number(wolkeZeit) || 0;
+  return w > 0 && Array.isArray(gesendet) && gesendet.includes(w);
+}
+
+// Hochlade-Versuch merken (höchstens die letzten GESENDET_MAX)
+export const GESENDET_MAX = 5;
+export function gesendetMerken(gesendet, zeit) {
+  return [...(Array.isArray(gesendet) ? gesendet : []), zeit].slice(-GESENDET_MAX);
 }
 
 // Hochladen fällig? Nur bei Änderungen und höchstens alle SYNC_ALLE_MS (sofort = Hintergrund/Abmelden)
@@ -120,6 +135,8 @@ export function kontoPruefen(roh) {
     benutzername: typeof roh.benutzername === 'string' ? roh.benutzername : '',
     wolkeZeit: Number(roh.wolkeZeit) > 0 ? Number(roh.wolkeZeit) : 0,
     gesichert: Number(roh.gesichert) > 0 ? Number(roh.gesichert) : 0,
+    // ab 0.69.0: Zeiten eigener Hochlade-Versuche ohne Antwort (siehe abgleich)
+    gesendet: Array.isArray(roh.gesendet) ? roh.gesendet.filter((t) => Number.isFinite(t) && t > 0).slice(-GESENDET_MAX) : [],
     frage: roh.frage === true,
   };
 }

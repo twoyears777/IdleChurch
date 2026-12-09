@@ -68,7 +68,7 @@ import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen,
 import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
 import { eventTexte } from './ansicht/eventtexte.js'; // ab 0.66.0: Event-Texte mit Zeiten (auch wiederholte Events)
-import { spielZufall } from './logik/zufall.js'; // ab 0.58.2
+import { spielZufall, spaeterZufall } from './logik/zufall.js'; // ab 0.58.2, spaeterZufall ab 0.69.0
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
@@ -105,8 +105,9 @@ const wolke = wolkeEinrichten({
   stand: () => ({ lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt, events: eventStaendeLesen() }), // events ab 0.24.0
   uebernehmen(stand, gewaehlt = false) {
     uebernimmt = true;
-    if (standUebernehmen(stand, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt }, undefined, gewaehlt)) location.reload();
-    else uebernimmt = false;
+    if (standUebernehmen(stand, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt }, undefined, gewaehlt)) { location.reload(); return true; }
+    uebernimmt = false;
+    return false; // ab 0.69.0: wolke.js gibt dann das Hochladen wieder frei
   },
   neuZeichnen: () => kartenAktualisieren(zustand),
   spitzname: profilLaden().spitzname,
@@ -127,7 +128,10 @@ zeitenStarten(zustand.dauerhaft, Date.now());
 const klang = klangEinrichten(); // ab 0.59.0: Musik/Sounds, beide standardmäßig aus
 
 const aktionen = {
-  einsammeln(m) {
+  // ab 0.69.0: immer das frische Ministry (Preise/Werte wie in der Anzeige), nicht das beim Weltbau gemerkte –
+  // sonst kostet z. B. nach der Gabe des Kirchenchors eine Stufe mehr, als der Knopf zeigt (Code-Check Claude)
+  einsammeln(alt) {
+    const m = ministryFuer(zustand, alt.id) || alt;
     const betrag = einsammeln(zustand, m);
     if (betrag > 0) ruthSammeln(zustand, betrag, Date.now()); // ab 0.32.0: Ruth sammelt mit (nur von Hand eingesammelt)
     if (betrag > 0) { fliegen(ansichten, m.id, '+' + zahl(betrag)); spielen('einsammeln'); anzeigen(); }
@@ -140,8 +144,9 @@ const aktionen = {
     flugBei(von, '+' + zahl(betrag)); spielen('einsammeln');
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
-  kaufen(m, anzahl) {
-    const r = stufenKaufen(zustand, m, anzahl);
+  kaufen(alt, anzahl) {
+    const m = ministryFuer(zustand, alt.id) || alt; // ab 0.69.0: frisch (siehe einsammeln)
+    const r = stufenKaufen(zustand, m, anzahl, spaeterZufall(zustand)); // ab 0.69.0: fester Zufall pro Spielstand
     if (!r.gekauft) return;
     spielen('kaufen');
     questZaehlen(zustand, 'stufen', r.gekauft); // Quest „Baue Ministries aus“ (ab 0.19.0)
@@ -206,7 +211,7 @@ const aktionen = {
     moseBlaseWartet = true;
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
-  automatisieren(m) { if (automatisieren(zustand, m)) { anzeigen(); sichern(); } },
+  automatisieren(m) { if (automatisieren(zustand, ministryFuer(zustand, m.id) || m)) { anzeigen(); sichern(); } }, // ab 0.69.0: frisch
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
   prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
   // ab 0.21.0: erst die Prestige-Animation, beim Höhepunkt läuft der eigentliche Neustart (prestigeAusfuehren)
@@ -257,7 +262,7 @@ const aktionen = {
     anzeigen(); sichern();
   },
   // Josua (ab 0.35.0): Prüfung neu würfeln / streichen
-  pruefungWuerfeln(i) { if (pruefungNeuWuerfeln(zustand, MINISTRIES, i)) { kartenAktualisieren(zustand); sichern(); } },
+  pruefungWuerfeln(i) { if (pruefungNeuWuerfeln(zustand, MINISTRIES, i, spielZufall(zustand))) { kartenAktualisieren(zustand); sichern(); } },
   pruefungStreichen(i) { if (pruefungStreichen(zustand, i)) { kartenAktualisieren(zustand); sichern(); } },
   // Event-Knopf (ab 0.24.0, Wunsch Lukas): wechselt in den Event-Lauf (eigener Spielstand, js/event.js)
   // ab 0.50.0: je laufendem Event ein Knopf (Wunsch Lukas: Rave Night parallel zu Weihnachten)
@@ -327,12 +332,12 @@ const aktionen = {
   nutzungUmschalten() { nutzung.umschalten(); kartenAktualisieren(zustand); }, // Schalter „Nutzungsdaten teilen“ (ab 0.25.0)
   kontoAktion(name, werte) { wolke.aktion(name, werte); }, // Knöpfe/Formulare im Konto-Bereich (ab 0.21.0)
   shopOeffnen() {
-    if (kartenshopSichern(zustand, Date.now())) sichern(); // Karten-Shop (ab 0.25.0): Angebot des Zeitblocks würfeln/merken
+    if (kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); // Karten-Shop (ab 0.25.0): Angebot des Zeitblocks würfeln/merken
     shopOeffnen(ebene, zustand, aktionen);
   },
   // Karten-Shop (ab 0.25.0): 1 Karte kaufen. Zählt nicht für die Quest „Öffne Truhen“ (Lukas). Shop bleibt offen.
   kartenshopKaufen(i) {
-    const r = kartenshopKaufen(zustand, i, Date.now());
+    const r = kartenshopKaufen(zustand, i, Date.now(), undefined, spaeterZufall(zustand)); // ab 0.69.0: fester Zufall
     if (r) spielen('shopKaufen');
     if (r) neueKartenZeigen(zustand, r.karten); // „Neue Karte!“, falls die Karte neu ist
     kartenAktualisieren(zustand); anzeigen(); sichern();
@@ -437,9 +442,9 @@ const aktionen = {
   },
   // Vogel-Update (ab 0.33.0, Wunsch Lukas): Vogel angetippt – erstes Mal = Art entdeckt (Erfolg „Entdeckte Vogelarten“).
   // Rückgabe für die Sprechblase: { neu, anzahl, gesamt }
-  vogelEntdecken(id) {
+  vogelEntdecken(id, zaehlen = true) {
     const neu = vogelEntdecken(zustand.dauerhaft, id, Date.now()); // ab 0.63.0 mit Tag (Vogelkunde-Buch)
-    const quest = questZaehlen(zustand, 'voegel'); // Quest „Geh auf Vogelpirsch“ (ab 0.68.0): jeder Vogel zählt
+    const quest = zaehlen && questZaehlen(zustand, 'voegel'); // ab 0.69.0: derselbe Vogel zählt nur einmal // Quest „Geh auf Vogelpirsch“ (ab 0.68.0): jeder Vogel zählt
     if (quest && !neu) { anzeigen(); sichern(); }
     if (neu) spielen('vogel');
     if (neu) { kartenAktualisieren(zustand); anzeigen(); sichern(); }
@@ -732,7 +737,7 @@ function schritt(jetzt) {
     seitKarte = 0;
     if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
     if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
-    if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now())) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
+    if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
     if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); // Trades (ab 0.32.0): planen, anbieten, verfallen
     if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
     if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } // ab 0.32.0: Mose spricht nach dem Manna

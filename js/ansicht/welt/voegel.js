@@ -79,7 +79,10 @@ function vogelAntippen(v, id, welt, ebene, breite, aktionen) {
   if (offen || !v.isConnected) return; // zweites Antippen desselben Vogels schließt die Blase
   v.flug?.pause();
   v.classList.add('haelt');
-  const r = aktionen?.vogelEntdecken?.(id) || { neu: false };
+  // ab 0.69.0: für die Quest „Geh auf Vogelpirsch“ zählt jeder Vogel nur einmal (vorher: Blase auf/zu = immer wieder)
+  const zaehlen = !v.dataset.gezaehlt;
+  v.dataset.gezaehlt = '1';
+  const r = aktionen?.vogelEntdecken?.(id, zaehlen) || { neu: false };
   const TV = TEXTE.voegel;
   const B = VOGEL_FLUG.blase;
   const mitBild = !!(ASSETS.tradeBlase && ASSETS.tradeZipfel); // Sprechblase in 9 Teilen wie das Trade-Fenster

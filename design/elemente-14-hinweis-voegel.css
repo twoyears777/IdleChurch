@@ -43,6 +43,8 @@
 .hinweis-unten { bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--hp-abstand, 6px)); --hp-weg: 7px; }
 .hinweis-pfeil-wippe { display: block; width: var(--hp-groesse, 58px); height: var(--hp-groesse, 58px); line-height: 0;
   filter: drop-shadow(0 3px 0 var(--hinweis-schatten)); animation: hinweis-wippen var(--hp-wippen-ms, 1.1s) ease-in-out infinite; }
+/* ab 0.69.0 (Performance-Check Claude): unsichtbarer Pfeil wippt nicht (sparte im Test ~60 ms Rechenzeit pro Sekunde) */
+.hinweis-pfeil:not(.sichtbar) .hinweis-pfeil-wippe { animation-play-state: paused; }
 .hinweis-pfeil-wippe img.asset, .hinweis-pfeil-wippe .zeichen { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hinweis-pfeil-wippe .zeichen { fill: var(--menue-preis); stroke: var(--menue-kontur); stroke-width: 1.6; vertical-align: 0; }
 .hinweis-unten .hinweis-pfeil-wippe img.asset, .hinweis-unten .hinweis-pfeil-wippe .zeichen { rotate: 180deg; }

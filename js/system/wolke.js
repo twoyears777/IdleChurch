@@ -6,13 +6,14 @@
 // `ansicht` ist das Objekt, das der Konto-Bereich der Einstellungen anzeigt (nur Codes, keine Texte).
 import * as server from './konto.js';
 import {
-  kontoLaden, kontoSpeichern, beimLogin, abgleich, syncFaellig, standZusammenfassung,
+  kontoLaden, kontoSpeichern, beimLogin, abgleich, eigenerStand, gesendetMerken, syncFaellig, standZusammenfassung,
   benutzernamePruefen, passwortPruefen, benutzernameVorschlag, prestigeVon, besitzerSpeichern, standFremd,
 } from '../logik/konto.js';
 import { sitzung } from '../logik/ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const MELDUNG = 'idlechurch_wolke_geladen'; // sessionStorage: Hinweis nach dem Übernehmen (übers Neuladen)
 const KEEPALIVE_MAX = 60000; // fetch mit keepalive darf höchstens 64 kB schicken
+const REGELN_WOLKE = { backoffStartMs: 10000, backoffMaxMs: 5 * 60000 }; // ab 0.69.0: Wartezeit nach Fehlschlägen (technisch, kein Balancing)
 
 // true = neuerer Stand aus dem Konto übernommen; ab 0.56.0 'zurueck' = Sicherung zurückgeholt; false = nichts
 export function wolkeMeldungHolen(speicher = sitzung()) {
@@ -49,6 +50,11 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   }
 
   let pausiert = false;
+  // ab 0.69.0 (Stabilitäts-Check Claude): nach Fehlschlägen (offline, Serverfehler) wartet der 10-s-Takt immer länger
+  // (20 s, 40 s, … höchstens 5 min), statt bei einem Ausfall alle 10 s anzuklopfen. Hintergrund/Abmelden versuchen es trotzdem.
+  let fehlschlaege = 0;
+  let naechsterVersuch = 0;
+  function fehlschlag() { fehlschlaege++; naechsterVersuch = Date.now() + Math.min(REGELN_WOLKE.backoffMaxMs, REGELN_WOLKE.backoffStartMs * 2 ** fehlschlaege); }
   async function hochladen({ erzwingen = false, keepalive = false } = {}) {
     if (!konto || konto.frage || pruefen || laeuft || pausiert) return;
     const zeit = Date.now();
@@ -57,16 +63,18 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     geaendert = false;
     zeigen({ status: 'speichert' });
     const token = konto.token;
+    konto.gesendet = gesendetMerken(konto.gesendet, zeit); merken(); // ab 0.69.0: vor dem Senden merken – kommt die Antwort nicht an, erkennt abgleich den eigenen Stand
     laeuft = server.spielstandSpeichern(token, s, zeit, konto.wolkeZeit, erzwingen, klein);
     try {
       const r = await laeuft;
       if (!konto || konto.token !== token) return;
-      if (r?.ok) { konto.wolkeZeit = Number(r.stand_zeit) || zeit; konto.gesichert = zeit; merken(); zeigen({ status: 'ok' }); }
+      if (r?.ok) { fehlschlaege = 0; naechsterVersuch = 0; konto.wolkeZeit = Number(r.stand_zeit) || zeit; konto.gesichert = zeit; konto.gesendet = []; merken(); zeigen({ status: 'ok' }); }
       else if (r?.fehler === 'konflikt') { geaendert = true; laeuft = null; await abgleichen(lokalBasis); }
       else if (r?.fehler === 'sitzung') lokalAbmelden('sitzung');
-      else { geaendert = true; zeigen({ status: 'fehler' }); } // ab 0.40.3: unbekannte Antwort → beim nächsten Mal erneut hochladen
+      else { geaendert = true; fehlschlag(); zeigen({ status: 'fehler' }); } // ab 0.40.3: unbekannte Antwort → beim nächsten Mal erneut hochladen
     } catch {
       geaendert = true; // offline: später nochmal
+      fehlschlag();
       zeigen({ status: 'offline' });
     } finally {
       laeuft = null;
@@ -105,7 +113,12 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   function wolkeUebernehmen(s, gewaehlt = false, meldung = '1') {
     pruefen = true; // nichts mehr hochladen, die Seite lädt gleich neu
     try { globalThis.sessionStorage?.setItem(MELDUNG, meldung); } catch { /* egal */ }
-    uebernehmen(s, gewaehlt);
+    // ab 0.69.0: Schreiben gescheitert (Speicher voll) → Sync nicht für immer sperren
+    if (uebernehmen(s, gewaehlt) === false) {
+      pruefen = false;
+      try { globalThis.sessionStorage?.removeItem(MELDUNG); } catch { /* egal */ }
+      zeigen({ status: 'fehler' });
+    }
   }
 
   // ab 0.52.1 (Hotfix, Meldung Till67): Prestige sinkt im Spiel nie. Hat der Stand im Konto weniger Prestige als dieses
@@ -129,7 +142,8 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (!r || r.fehler) return;
       if (r.benutzername && r.benutzername !== konto.benutzername) { konto.benutzername = r.benutzername; merken(); }
       const wolkeZeit = r.spielstand ? Number(r.stand_zeit) || 0 : 0;
-      const was = abgleich({ wolkeZeit, bekanntZeit: konto.wolkeZeit, lokalZeit });
+      if (wolkeZeit > konto.wolkeZeit && eigenerStand(wolkeZeit, konto.gesendet)) { konto.wolkeZeit = wolkeZeit; merken(); } // ab 0.69.0: eigener Stand
+      const was = abgleich({ wolkeZeit, bekanntZeit: konto.wolkeZeit, lokalZeit, gesendet: konto.gesendet });
       if (was === 'uebernehmen' && prestigeVon(r.spielstand) < prestigeVon(stand())) return fragen(r.spielstand, wolkeZeit);
       if (was === 'uebernehmen') {
         konto.wolkeZeit = wolkeZeit; merken();
@@ -229,7 +243,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
 
   // alle 10 s nachsehen, ob Hochladen fällig ist
   setInterval(() => {
-    if (konto && syncFaellig({ geaendert, jetzt: Date.now(), zuletzt: konto.gesichert })) hochladen();
+    if (konto && Date.now() >= naechsterVersuch && syncFaellig({ geaendert, jetzt: Date.now(), zuletzt: konto.gesichert })) hochladen();
   }, 10000);
 
   zeigen({ status: konto?.frage ? 'frage' : 'ok' });

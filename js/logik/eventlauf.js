@@ -56,10 +56,12 @@ export function neuerEventStand(event, ministries, jetzt = Date.now()) {
 }
 
 const zahl = nichtNegativ;
+const istObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 
 // Kaputte oder fehlende Werte reparieren (alter/fremder Stand → neuer Stand)
 export function eventStandPruefen(stand, event, ministries, jetzt = Date.now()) {
-  if (!stand || typeof stand !== 'object' || stand.event?.id !== event.id || !stand.lauf || !stand.dauerhaft) return neuerEventStand(event, ministries, jetzt);
+  // ab 0.69.0: lauf/dauerhaft müssen Objekte sein (vorher Absturz bei z. B. einem Text an ihrer Stelle)
+  if (!stand || typeof stand !== 'object' || stand.event?.id !== event.id || !istObjekt(stand.lauf) || !istObjekt(stand.dauerhaft)) return neuerEventStand(event, ministries, jetzt);
   // ab 0.47.0 (Wunsch Lukas): Test-Stand aus der Testphase wird beim echten Start verworfen (alle fangen bei null an,
   // auch Geschenke fürs Spiel verfallen)
   if (stand.event.test === true && !inTestphase(event, jetzt)) return neuerEventStand(event, ministries, jetzt);

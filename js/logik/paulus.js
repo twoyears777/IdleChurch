@@ -36,6 +36,7 @@ export function paulusStatus(zustand, jetzt) {
   const reise = zustand.dauerhaft.paulusReise;
   if (!reise) return { phase: 'da', rest: 0, anteil: 0 };
   const { reiseSek } = paulusWerte(level);
+  if (reise.start > jetzt && Number.isFinite(jetzt)) reise.start = jetzt; // ab 0.69.0: volle Reise ab jetzt statt hängen
   const vergangen = Math.max(0, (jetzt - (reise.start || 0)) / 1000);
   if (vergangen < reiseSek) return { phase: 'unterwegs', rest: reiseSek - vergangen, anteil: vergangen / reiseSek };
   return { phase: 'zurueck', rest: 0, anteil: 1 };

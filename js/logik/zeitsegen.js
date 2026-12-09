@@ -68,7 +68,10 @@ export function zeitSegenRest(zustand, ma, jetzt) {
   // ab 0.57.0: Familien-Bonus verkürzt Abrahams Wartezeit (zeitKarten; Daniel ist nicht in der Familie → Faktor 1),
   // ab 0.62.0 auch Aarons (zeitSegen; David, Gabriel, Kain, Abel → Faktor 1). Isaak/Jakob haben eigene Boni.
   const sek = zeitSegenWert(ma, lv).sek * abklingWirkung(zustand) / (ma.zeitKarten || ma.zeitSegen ? familienFaktor(zustand, ma.id) : 1);
-  const start = zustand.dauerhaft.zeitSegen?.[ma.id] || jetzt;
+  let start = zustand.dauerhaft.zeitSegen?.[ma.id] || jetzt;
+  // ab 0.69.0 (Code-Check Claude): Start in der Zukunft (Uhr war vorgestellt, Stand von einem Gerät mit falscher Uhr) →
+  // ab jetzt eine volle Wartezeit (wie der Karren seit 0.55.0); vorher hing der Countdown, bis die echte Zeit aufholte
+  if (start > jetzt && Number.isFinite(jetzt)) start = zustand.dauerhaft.zeitSegen[ma.id] = jetzt;
   const rest = sek - (jetzt - start) / 1000;
   return Math.min(Math.max(rest, 0), sek);
 }

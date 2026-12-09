@@ -36,7 +36,7 @@ export function jesusStatus(zustand, jetzt) {
   if (!zuletzt) return { phase: 'bereit', rest: 0, anteil: 1 };
   const { abklingSek } = jesusWerte(level);
   const vergangen = (jetzt - zuletzt) / 1000;
-  if (vergangen < 0) return { phase: 'abklingen', rest: abklingSek, anteil: 0 };
+  if (vergangen < 0) { zustand.dauerhaft.jesusZuletzt = jetzt; return { phase: 'abklingen', rest: abklingSek, anteil: 0 }; } // ab 0.69.0: volle Zeit ab jetzt
   if (vergangen < abklingSek) return { phase: 'abklingen', rest: abklingSek - vergangen, anteil: vergangen / abklingSek };
   return { phase: 'bereit', rest: 0, anteil: 1 };
 }

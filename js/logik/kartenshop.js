@@ -103,8 +103,8 @@ export function kartenshopAngebot(zustand, jetzt, shop = KARTENSHOP) {
 }
 
 // Eine Karte aus Feld i kaufen. Rückgabe: { karten: [{ art, id, anzahl, neu }], preis } oder null
-export function kartenshopKaufen(zustand, i, jetzt, shop = KARTENSHOP) {
-  if (kartenshopSichern(zustand, jetzt, Math.random, shop)) return null; // Zeitblock gewechselt: erst das neue Angebot zeigen
+export function kartenshopKaufen(zustand, i, jetzt, shop = KARTENSHOP, zufall = Math.random) {
+  if (kartenshopSichern(zustand, jetzt, zufall, shop)) return null; // Zeitblock gewechselt: erst das neue Angebot zeigen
   const f = kartenshopAngebot(zustand, jetzt, shop)[i];
   if (!f || !f.kann) return null;
   zustand.dauerhaft.segen -= f.preis;

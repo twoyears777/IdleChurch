@@ -92,7 +92,8 @@ async function versionLaden(version) {
   const name = PRAEFIX + version;
   const speicher = await caches.open(name);
   const liste = await (await fetch(pfad('dateien.json') + '?v=' + encodeURIComponent(version), { cache: 'no-store' })).json();
-  const dateien = ['./', ...liste.dateien];
+  // ab 0.69.0 (Sicherheits-Check Claude): nur Dateien der eigenen Seite in den Speicher, nie fremde Adressen
+  const dateien = ['./', ...liste.dateien].filter((d) => typeof d === 'string' && new URL(pfad(d)).origin === self.location.origin);
   const neuePruef = liste.pruef && typeof liste.pruef === 'object' ? liste.pruef : null;
   const alt = neuePruef ? await altePruefsummen() : null;
   const gut = {}; // Prüfsummen der Dateien, die wirklich da sind (nicht „fehlt“)

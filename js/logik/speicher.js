@@ -397,9 +397,10 @@ export function standUebernehmen(stand, alt, speicher = lokal(), gewaehlt = fals
   const dauerhaft = alt && istObjekt(alt.dauerhaft) && (Array.isArray(alt.dauerhaft.voegel) || Array.isArray(stand.dauerhaft.voegel))
     ? { ...stand.dauerhaft, voegel: voegelVereinigen(stand.dauerhaft.voegel, alt.dauerhaft.voegel),
       voegelDatum: voegelDatumVereinigen(stand.dauerhaft.voegelDatum, alt.dauerhaft.voegelDatum) } : stand.dauerhaft;
-  return !!(schreiben(speicher, SCHLUESSEL.lauf, stand.lauf)
-    & schreiben(speicher, SCHLUESSEL.dauerhaft, dauerhaft)
-    & schreiben(speicher, SCHLUESSEL.zuletzt, Number(stand.zuletzt) || Date.now()));
+  // ab 0.69.0 (Stabilitäts-Check Claude): Lauf + Dauerhaft paarweise (scheitert eins, bleibt der alte Lauf) – vorher konnte
+  // bei vollem Speicher ein neuer Lauf neben dem alten Dauerhaft-Teil liegen
+  return paarSchreiben(speicher, { lauf: stand.lauf, dauerhaft })
+    && schreiben(speicher, SCHLUESSEL.zuletzt, Number(stand.zuletzt) || Date.now());
 }
 
 const prestigeZahl = (d) => (Number.isFinite(Number(d?.prestige)) ? Number(d.prestige) : 0);

@@ -163,9 +163,11 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const d = dauer(zustand, m);
     const istBereit = bereit(zustand, m);
     const leuchtet = d < REGELN.ringLeuchtenUnterSek;
-    const anteil = leuchtet ? 1 : Math.min(1, l.fortschritt / d);
+    // ab 0.69.0 (Performance-Check Claude): in 0,25-%-Schritten (langsame Ministries schreiben nicht mehr jedes Bild) und
+    // nur, wenn der Block im Bild ist (.aus-sicht, js/ansicht/welt/sicht.js) – kommt er ins Bild, holt der nächste Takt es nach
+    const anteil = leuchtet ? 1 : Math.round(Math.min(1, l.fortschritt / d) * 400) / 400;
     const offset = String(RING * (1 - anteil));
-    if (a.ringOffset !== offset) {
+    if (a.ringOffset !== offset && !a.box.classList.contains('aus-sicht')) {
       a.ringOffset = offset;
       a.ringVg.style.strokeDashoffset = offset;
       a.ringTorte.style.strokeDashoffset = String(TORTE * (1 - anteil));

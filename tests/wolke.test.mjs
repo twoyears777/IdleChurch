@@ -164,6 +164,29 @@ test('Wolke: Konflikt beim Hochladen → erneuter Abgleich, Wolke gewinnt wenn s
   });
 });
 
+test('0.69.0: Antwort aufs Hochladen geht verloren → beim Konflikt wird der eigene Stand erkannt, nichts übernommen', async () => {
+  let serverZeit = 100; // was im Konto steht
+  let erstes = true;
+  await mitUmgebung({
+    idlechurch_spielstand_laden: () => ({ spielstand: STAND_ALT, stand_zeit: serverZeit, benutzername: 'Lukas' }),
+    idlechurch_spielstand_speichern: (b) => {
+      if (erstes) { erstes = false; serverZeit = b.p_zeit; return 'offline'; } // kommt an, Antwort verloren (Funkloch)
+      if (b.p_basis < serverZeit && !b.p_erzwingen) return { fehler: 'konflikt', stand_zeit: serverZeit };
+      serverZeit = b.p_zeit; return { ok: true, stand_zeit: b.p_zeit };
+    },
+  }, async (umg) => {
+    const { w, protokoll } = einrichten();
+    await w.start(50);
+    const bis = async (fertig) => { for (let i = 0; i < 200 && !fertig(); i++) await warten(); };
+    w.geaendert(); w.hintergrund(); await bis(() => w.ansicht.status === 'offline'); // 1. Hochladen: Antwort fehlt
+    assert.equal(kontoLaden().wolkeZeit, 100, 'Antwort fehlt: bekannte Zeit noch alt');
+    w.geaendert(); w.hintergrund(); // 2. Hochladen → Konflikt → Abgleich → weiter hochladen (Basis passt jetzt)
+    await bis(() => speichernAufrufe(umg).length >= 3 && w.ansicht.status === 'ok');
+    assert.equal(protokoll.uebernommen.length, 0, 'eigener (älterer) Stand darf den lokalen nicht ersetzen');
+    assert.equal(kontoLaden().wolkeZeit, serverZeit, 'bekannte Zeit nachgezogen');
+  });
+});
+
 test('Wolke: erster Login – lokal leer → Wolke wird übernommen', async () => {
   await mitUmgebung({
     ...ANMELDEN,

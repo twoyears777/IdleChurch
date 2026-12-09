@@ -8,7 +8,20 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.69.0
-- (noch keine)
+Release-Plan 0.69.0: `1tq4gDW-YFMHEX83Io6zy4F8zeS12JCammCuvSYxBCJc`.
+- **Code-Check Sicherheit/Stabilität/Performance/Bugs** (Wunsch Lukas 09.12.2026, gebaut `0.69.0-1`; 5 Prüfungen mit Sonnet-Subagents, jeder Fund von Claude nachgeprüft, +9 Tests):
+  - **Server, offen – braucht Go:** `werkzeuge/sql/supabase-0.69.0-ip-log-reparatur.sql`. Die 0.61.0-Migration (Diamant) hat `idlechurch_ip_log_art_check` ohne `nutzung`/`prestige_zeit`/`zurueckholen` neu angelegt → seit 08.12. keine Nutzungsdaten, keine Prestige-Zeiten (die 400er von `prestige_zeit_melden`, Fehler 23514). Live geprüft. Dazu 2 Indizes (Advisor).
+  - Wolke: verlorene Antwort aufs Hochladen → eigener älterer Stand wurde übernommen (Fortschritt weg). Jetzt `konto.gesendet` (letzte unbestätigte Upload-Zeiten, `eigenerStand`/`gesendetMerken` in `js/logik/konto.js`). Backoff nach Fehlschlägen (10 s → max 5 min), `standUebernehmen` paarweise, gescheiterte Übernahme sperrt den Sync nicht mehr.
+  - `aktionen.kaufen/automatisieren/einsammeln` mit frischem Ministry (`ministryFuer`): vorher alter Preis nach Kostengabe (Kirchenchor).
+  - Uhr in der Zukunft: Zeit-Charaktere, Eva, Tempo, Jesus, Paulus starten die volle Wartezeit ab jetzt (wie Karren seit 0.55.0), statt zu hängen.
+  - Quest „Geh auf Vogelpirsch“: derselbe Vogel zählt nur einmal.
+  - Fester Zufall (`spaeterZufall`) für Karten-Shop-Zeitblock/-Kauf, Bonus-Karten beim Stufenkauf, Prüfung neu würfeln.
+  - `start.js`: Absturz des Event-Laufs löscht `idlechurch_modus`; `eventStandPruefen` prüft lauf/dauerhaft auf Objekt. Ruth gibt den echten Betrag zurück.
+  - Performance: Ringe nur im Bild + 0,25-%-Schritte, unsichtbarer Hinweispfeil pausiert (Leerlauf −57 % DOM-Änderungen, −19 % Rechenzeit, Messung Claude).
+  - Härtung: `sw.js` lädt nur Dateien der eigenen Seite; Sicherungs-ID in `konto.js` escaped.
+  - Geprüft ohne Befund / bewusst gelassen: XSS (alles escaped, strenge CSP), keine Secrets im Repo, alle RPCs mit `search_path`, Event-Belohnung abholen ist atomar (seit 0.35.2), Zeitstempel „nie rückwärts“ (B5) bleibt (Kappen würde den Uhr-Trick wieder öffnen), Spielstand-Fuzz (177 Felder × 11 Beschädigungen) ohne Fehler.
+  - Offen (Vorschlag Claude, Entscheidung Lukas): Prüfung „teuer“ + Kirchenchor-Gabe wirken auch auf den AUTO-Preis (Text: „Bauen und Stufen“); alte Server-Überladungen löschen; Konto-Sperre nach 50 Fehlversuchen von Fremden auslösbar; Rettungsseite offline nicht erreichbar; große Full-Art-Bilder auf Mini-Karten (Speicher).
+- **Event-Belohnungen Plätze 1–3** (Wunsch Lukas 09.12.2026): Segen bleibt; Platz 1 zusätzlich je 1× Isaak, Jakob, Abraham, Josua, Aaron, Mose; Platz 2 je 1× Isaak, Jakob, Abraham; Platz 3 je 1× Isaak, Jakob. Rückfrage offen: welches Event, wann live.
 
 ## 0.68.0 (live 09.12.2026, 09:31 = Push auf main; `0.68.0-2`: Uhrzeit Neuigkeiten-Liste, Doku)
 - ✅ **4 neue Quests** (Wunsch Lukas 09.12.2026, Go 09.12.2026, ✅ live `0.68.0-1`): zusätzlich zu den 7 bestehenden – „Sammel den Pfarrer ein“ (2×), „Geh auf Vogelpirsch“ (3 Vögel antippen, jeder zählt), „Gib Gas!“ (Tempo-Knopf 2×, Evas Tempo zählt mit), „Geh mit dem Korb rum“ (Kollekten-Korb 1×, zählt weiter auch für „Öffne Truhen“). Ziele und Titel Vorschlag Claude; Symbole aus vorhandenen Bildern (Pfarrer-Passant, Vogel-Erfolg, Tempo-Knopf, Korb). Ohne Neuigkeiten-Fenster (Lukas). Nicht gewählt (Vorschlag Claude, offen): Eisentruhe für schwere Quests, 1× neu würfeln pro Durchlauf, Ziele nach Prestige, witzigere Titel der alten Quests, Ketten-Quest „Gemeindefest“, Tagesquest.

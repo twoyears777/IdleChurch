@@ -71,8 +71,9 @@ const wolke = wolkeEinrichten({
   stand: gesamtStand,
   uebernehmen(s) {
     uebernimmt = true;
-    if (standUebernehmen(s, hauptStandRoh())) location.reload();
-    else uebernimmt = false;
+    if (standUebernehmen(s, hauptStandRoh())) { location.reload(); return true; }
+    uebernimmt = false;
+    return false; // ab 0.69.0: wolke.js gibt dann das Hochladen wieder frei
   },
   neuZeichnen: () => {},
 });

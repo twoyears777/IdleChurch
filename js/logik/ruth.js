@@ -60,8 +60,8 @@ export function ruthSammeln(zustand, betrag, jetzt) {
 export function ruthAbholen(zustand, jetzt) {
   const st = ruthStatus(zustand, jetzt);
   if (st.phase !== 'sammelt' || !(st.vorrat > 0)) return 0;
-  const betrag = st.vorrat;
-  spendenGutschreiben(zustand, betrag);
+  // ab 0.69.0: Rückgabe = wirklich gutgeschrieben (mit 67-Aufrundung), damit die Zahl über Ruth stimmt (wie Mose/Timotheus)
+  const betrag = spendenGutschreiben(zustand, st.vorrat);
   zustand.lauf.ruthVorrat = 0;
   zustand.dauerhaft.ruthBereitAb = jetzt + ruthWerte(ruthLevel(zustand)).abklingSek * 1000;
   return betrag;

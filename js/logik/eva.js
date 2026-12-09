@@ -39,7 +39,9 @@ export function evaStatus(zustand, jetzt) {
   const vergangen = (jetzt - start) / 1000;
   if (!start) return { phase: 'bereit', rest: 0, anteil: 1 };
   const { dauerSek, abklingSek } = evaWerte(level);
-  if (vergangen < 0) return { phase: 'abklingen', rest: dauerSek + abklingSek, anteil: 0 };
+  // ab 0.69.0: Start in der Zukunft → Abklingen beginnt jetzt (volle Abklingzeit, wie beim Karren), statt zu hängen,
+  // bis die echte Zeit den Start überholt
+  if (vergangen < 0) { zustand.dauerhaft.evaStart = jetzt - dauerSek * 1000; return { phase: 'abklingen', rest: abklingSek, anteil: 0 }; }
   if (vergangen < dauerSek) return { phase: 'aktiv', rest: dauerSek - vergangen, anteil: vergangen / dauerSek };
   if (vergangen < dauerSek + abklingSek) return { phase: 'abklingen', rest: dauerSek + abklingSek - vergangen, anteil: (vergangen - dauerSek) / abklingSek };
   return { phase: 'bereit', rest: 0, anteil: 1 };
