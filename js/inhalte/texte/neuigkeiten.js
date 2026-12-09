@@ -137,6 +137,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.71.0', zeit: '09.12.26, 15:26', punkte: ['Quests haben klarere Namen, damit du sofort weißt, was zu tun ist'] }, // Vorschlag Claude
       { version: '0.70.0', zeit: '09.12.26, 11:22', punkte: ['Mose hat ein neues Aussehen: mit Gesetzestafeln, und seine epische Karte zeigt ihn am Berg Sinai'] }, // Vorschlag Claude
       { version: '0.69.0', zeit: '09.12.26, 10:49', punkte: ['Eisdisco: Platz 1 bis 3 bekommen zusätzlich Isaak und Jakob, Platz 1 und 2 auch Abraham, Platz 1 auch Josua, Aaron und Mose', 'Spielstand im Konto noch sicherer: bei schlechtem Netz geht kein Fortschritt mehr verloren', 'Viele kleine Fehler behoben, schont den Akku'] }, // Vorschlag Claude
       { version: '0.68.0', zeit: '09.12.26, 09:31', punkte: ['4 neue Quests: Pfarrer einsammeln, Vögel antippen, Tempo-Knopf nutzen und Kollekten-Korb leeren'] }, // Vorschlag Claude
