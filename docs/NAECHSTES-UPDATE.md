@@ -8,7 +8,12 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.73.0
-- (noch keine)
+- **Sprechende Charaktere (KI-Sprechblasen)** – Plan Claude, Antworten Lukas 09.12.2026, **wartet auf Go**:
+  - Die 5 gewählten Charaktere auf dem Feld reagieren in Sprechblasen auf das, was der Spieler tut (in ihrer Bibel-Rolle, mit Bezug auf Prüfungen). Große Momente (Truhe ab Sehr Selten, Prestige, Rückkehr > 1 h, Jesus-Wunder) = eigene Anfrage; kleine (Bonus-Stufe, Karte gelevelt, AUTO, Tempo, Pfarrer/Karren verpasst, vernachlässigtes Ministry, kurz vor Prestige) = ein Paket pro Sitzung. Höchstens 1 Blase / 3 Min. (Vorschlag Claude).
+  - Technik: `js/logik/gespraech.js` (Ereignis-Protokoll), `js/inhalte/gespraech.js` (Rollen, Anlässe, Grenzen), `js/inhalte/texte/gespraech.js` (Ersatz-Sprüche), `js/system/ki.js`, `js/ansicht/sprechblase.js` + CSS; neue Edge Function `idlechurch-sprueche` im Supabase-Projekt „manna“ → Claude Haiku 5.5; Antwort wird geprüft (Länge, keine Links, Verbotsliste), sonst Ersatz-Spruch.
+  - Entscheidungen Lukas: KI-Sätze kommen vom Server (Ausnahme von Regel 6 wie bei persönlichen Meldungen) · **nur eingeloggte Spieler** · Gesamtgrenze **2 $/Tag**, dann nur Ersatz-Sprüche · API-Schlüssel = der vorhandene aus dem Projekt „kartenmappe“ (Limit passt); Lukas trägt ihn in „manna“ als Secret `ANTHROPIC_API_KEY` ein (Secrets gelten nur je Projekt).
+  - Grenze je Konto (Vorschlag Claude): 1 Paket + 10 große Momente pro Tag. An die KI gehen nur Spieldaten, kein Spitzname/Konto/Gerät. Schalter „Sprechende Charaktere“ in den Einstellungen. Ton nach Humor-Regeln der Design-Leitlinien (nie über Gott/Glauben), max. ca. 12 Wörter.
+  - Stufe 2 vorgemerkt (Lukas: ja): Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen auch.
 
 ## 0.72.0 (live 09.12.2026, 18:27 = Push auf main; `0.72.0-2`: Neuigkeiten-Eintrag mit Live-Zeit, Doku)
 - **Party-Vögel auf den 48h-Event-Maps** (Wunsch Lukas 09.12.2026, Go 09.12.2026): 6 Event-Vögel, die nur auf den Maps der 48-Stunden-Events fliegen (Rave, Eisdisco, künftige; erkannt an der Dauer). Echte Arten mit Party-Accessoire (Vorschlag Claude, Lukas Go): Flamingo (Sonnenbrille), Pfau (Kopfhörer), Rosakakadu (Partyhut), Papageitaucher (Schal), Rotkehl-Kolibri (Leuchtstab), Schneegans (Discokugel-Kette). Bilder: 2 Canva-Generierungen à 3 Vögel (Entscheidung Lukas, Ausnahme von Regel 10). Auf der Event-Map fliegen nur diese 6, Entdecken zählt im normalen Spiel (Vogelbuch-Kapitel „Party-Gäste“, Erfolg +1 Stufe bis 42). Neuigkeiten-Fenster für alle (Entscheidung Lukas).
