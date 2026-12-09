@@ -70,6 +70,9 @@ import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, even
 import { eventTexte } from './ansicht/eventtexte.js'; // ab 0.66.0: Event-Texte mit Zeiten (auch wiederholte Events)
 import { spielZufall, spaeterZufall } from './logik/zufall.js'; // ab 0.58.2, spaeterZufall ab 0.69.0
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
+import { gespraechEinrichten } from './gespraech.js'; // ab 0.73.0: Sprechende Charaktere
+import { besteKarte } from './logik/gespraech.js'; // ab 0.73.0
+import { GESPRAECH } from './inhalte/gespraech.js'; // ab 0.73.0
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 vorWolkeZurueckholen(); // ab 0.52.1 (Hotfix, Meldung Till67): eigenen Stand nach falscher Übernahme zurückholen
@@ -152,6 +155,7 @@ const aktionen = {
     questZaehlen(zustand, 'stufen', r.gekauft); // Quest „Baue Ministries aus“ (ab 0.19.0)
     if (r.boni > 0) passXp(zustand, 'bonus', r.boni); // Pass-XP (ab 0.23.0), pro Durchlauf gedeckelt
     if (r.boni > 0) fliegen(ansichten, m.id, TEXTE.flug.bonus);
+    if (r.boni > 0) { const stufe = zustand.lauf.ministries[m.id]?.stufe || 0; gespraech.klein('bonus', { ministry: m.name, stufe }, TEXTE.gespraech.ereignis.bonus(m.name, stufe)); } // ab 0.73.0
     if (r.segen > 0) segenZumKonto(rahmen, zustand, ansichten.get(m.id)?.box, r.segen); // fliegt zum Segen-Konto (ab 0.9.0)
     if (r.karten > 0) setTimeout(() => fliegen(ansichten, m.id, TEXTE.flug.karte(r.karten), 'karte'), ANIMATION.karteFlugNachBonusMs);
     anzeigen(); sichern();
@@ -164,6 +168,7 @@ const aktionen = {
     if (!tempoStarten(zustand, Date.now())) return;
     spielen('tempo');
     questZaehlen(zustand, 'tempo'); // Quest „Aktiviere den Tempoboost“ (ab 0.68.0)
+    gespraech.klein('tempo', {}, TEXTE.gespraech.ereignis.tempo); // ab 0.73.0
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.tempo);
     anzeigen(); sichern();
   },
@@ -183,6 +188,8 @@ const aktionen = {
     if (!r) { aktionen.charakterOeffnen(ma); return; }
     spielen('faehigkeit');
     const text = TEXTE.flug.wunder(r.sek / 60);
+    const minuten = Math.round(r.sek / 60);
+    gespraech.moment('wunder', TEXTE.gespraech.ereignis.wunder(minuten), TEXTE.gespraech.anlass.wunder(minuten)); // ab 0.73.0
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
@@ -211,7 +218,11 @@ const aktionen = {
     moseBlaseWartet = true;
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
-  automatisieren(m) { if (automatisieren(zustand, ministryFuer(zustand, m.id) || m)) { anzeigen(); sichern(); } }, // ab 0.69.0: frisch
+  automatisieren(m) {
+    if (!automatisieren(zustand, ministryFuer(zustand, m.id) || m)) return; // ab 0.69.0: frisch
+    gespraech.klein('auto', { ministry: m.name }, TEXTE.gespraech.ereignis.auto(m.name)); // ab 0.73.0
+    anzeigen(); sichern();
+  },
   ministryOeffnen(m) { if (m) ministryKarteOeffnen(ebene, ministryFuer(zustand, m.id), zustand, aktionen); },
   prestigeOeffnen() { prestigeOeffnen(ebene, zustand, aktionen); },
   // ab 0.21.0: erst die Prestige-Animation, beim Höhepunkt läuft der eigentliche Neustart (prestigeAusfuehren)
@@ -224,6 +235,8 @@ const aktionen = {
     const r = prestige(zustand, MINISTRIES, spielZufall(zustand)); // ab 0.58.2: fester Zufall pro Spielstand
     if (!r) return;
     prestigeZeitSenden(); // ab 0.23.0: Zeiten fürs Balancing, unsichtbar
+    const nr = zustand.dauerhaft.prestige;
+    gespraech.moment('prestige', TEXTE.gespraech.ereignis.prestige(nr), TEXTE.gespraech.anlass.prestige(nr)); // ab 0.73.0 (Blase nach „Neuer Durchlauf“)
     questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
     passXp(zustand, 'prestige'); // Pass-XP (ab 0.23.0)
     schliessen();
@@ -326,7 +339,8 @@ const aktionen = {
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an }); },
+  gespraechUmschalten() { gespraech.umschalten(); kartenAktualisieren(zustand); }, // ab 0.73.0: Schalter „Sprechende Charaktere“
   musikUmschalten() { klang.musikUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
   soundsUmschalten() { klang.soundsUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
   nutzungUmschalten() { nutzung.umschalten(); kartenAktualisieren(zustand); }, // Schalter „Nutzungsdaten teilen“ (ab 0.25.0)
@@ -359,6 +373,8 @@ const aktionen = {
     questZaehlen(zustand, 'truhen');
     passXp(zustand, 'truhe'); // Pass-XP (ab 0.23.0)
     anzeigen(); sichern();
+    const beste = besteKarte(r.karten); // ab 0.73.0: seltene Karte → großer Moment (Blase nach der Truhen-Show)
+    if (beste) { const sel = TEXTE.seltenheit[beste.seltenheit] || beste.seltenheit; gespraech.moment('truhe', TEXTE.gespraech.ereignis.truhe(beste.name, sel), TEXTE.gespraech.anlass.truhe(beste.name, sel)); }
     const endId = r.aufgewertet || id;
     const name = TEXTE.shop.truhen[endId]?.name || endId;
     // ab 0.41.0 (Wunsch Lukas): erst die Truhen-Show, danach die Übersicht wie bisher.
@@ -542,11 +558,14 @@ const aktionen = {
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
   // ab 0.20.0: Level-Up-Animation auf der Karte (Wunsch Lukas)
-  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.karten[m.id]?.level); anzeigen(); sichern(); } },
-  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.mitarbeiter[ma.id]?.level); anzeigen(); sichern(); } },
+  karteAufsteigen(m) { if (karteAufsteigen(zustand, m)) { questZaehlen(zustand, 'ministryLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.karten[m.id]?.level); levelGespraech(m.name, zustand.dauerhaft.karten[m.id]?.level); anzeigen(); sichern(); } },
+  mitarbeiterAufsteigen(ma) { if (mitarbeiterAufsteigen(zustand, ma.id)) { questZaehlen(zustand, 'charakterLevel'); passXp(zustand, 'karteVerbessert'); kartenAktualisieren(zustand); levelHochZeigen(zustand.dauerhaft.mitarbeiter[ma.id]?.level); levelGespraech(ma.name, zustand.dauerhaft.mitarbeiter[ma.id]?.level); anzeigen(); sichern(); } },
 };
 // ab 0.25.0 (Auftrag Lukas): jede Aktion wird für die anonymen Nutzungsdaten gemessen (Quellen/Senken der Währungen)
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
+// ab 0.73.0 (Wunsch Lukas): Sprechende Charaktere – nur eingeloggt, Schalter in den Einstellungen
+const gespraech = gespraechEinrichten({ zustand: () => zustand, aktive, token: () => wolke.token(), fensterOffen: () => !!offeneArt() });
+function levelGespraech(karte, level) { if (level) gespraech.klein('level', { karte, level }, TEXTE.gespraech.ereignis.level(karte, level)); }
 
 // ---------- Events (ab 0.24.0) ----------
 // Geschenke aus dem Adventskalender (Segen, Event-Charakter-Karten) aus dem Event-Stand übernehmen.
@@ -642,6 +661,7 @@ function zurueck() {
   sichern();
   // Kurz weg (unter REGELN.offlineMeldungAbSekunden): keine Meldung, Spenden sind schon gutgeschrieben.
   // Ist noch eine Meldung offen, wird sie trotzdem weiter hochgezählt.
+  if (sek >= GESPRAECH.rueckkehrAbSek) { const stunden = Math.round(sek / 3600); gespraech.moment('rueckkehr', TEXTE.gespraech.ereignis.rueckkehr(stunden), TEXTE.gespraech.anlass.rueckkehr(stunden)); } // ab 0.73.0
   if (offeneMeldung || meldungZeigen(verdient, sek)) melden(verdient, sek);
   else {
     if (verdient > 0) anzeigen();
@@ -741,6 +761,7 @@ function schritt(jetzt) {
     if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); // Trades (ab 0.32.0): planen, anbieten, verfallen
     if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
     if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } // ab 0.32.0: Mose spricht nach dem Manna
+    gespraech.schritt(); // ab 0.73.0: Sprechende Charaktere
     kartenAktualisieren(zustand); erfolgePruefen();
     if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0
   }

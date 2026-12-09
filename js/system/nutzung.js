@@ -11,7 +11,7 @@ import {
 import { rufen } from './rangliste.js';
 
 const ALLE_MS = 15 * 60 * 1000;
-const NICHT_MESSEN = new Set(['feedbackSichtbar', 'eventSichtbar', 'nutzungUmschalten', 'nutzungAn', 'musikUmschalten', 'soundsUmschalten']); // nur lesen/Schalter
+const NICHT_MESSEN = new Set(['feedbackSichtbar', 'eventSichtbar', 'nutzungUmschalten', 'nutzungAn', 'musikUmschalten', 'soundsUmschalten', 'gespraechUmschalten']); // nur lesen/Schalter
 const BEIM_SCHLIESSEN = 3; // keepalive-Anfragen dürfen zusammen nur ~64 KB groß sein
 
 // zustand = Spielstand aus main.js, aktionen werden hier eingepackt (gemessen), version = () => aktuelle Version

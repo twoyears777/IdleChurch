@@ -178,6 +178,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     if (ma) {
       figur = el('button', 'figur', `<span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
       figur.setAttribute('aria-label', ma.name);
+      figur.dataset.charakter = ma.id; // ab 0.73.0: Sprechblasen (js/ansicht/sprechblase.js)
       figur.hidden = true;
       figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
       figurLevel = figur.querySelector('.figur-level');
@@ -188,6 +189,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const gaeste = BESONDERE.filter((c) => c.stehtBei === m.id).map((c) => {
       const g = el('button', 'figur figur-besonders figur-gast' + seltenKlasse(c), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(c.id).figur}`);
       g.setAttribute('aria-label', c.name);
+      g.dataset.charakter = c.id; // ab 0.73.0: Sprechblasen
       g.hidden = true;
       g.addEventListener('click', () => aktionen.charakterOeffnen(c));
       platz.append(g);

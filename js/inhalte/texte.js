@@ -9,6 +9,7 @@ import { TEXTE_NEUIGKEITEN } from './texte/neuigkeiten.js';
 import { TEXTE_ERFOLGE } from './texte/erfolge.js';
 import { TEXTE_SHOP } from './texte/shop.js';
 import { TEXTE_EVENT } from './texte/event.js';
+import { TEXTE_GESPRAECH } from './texte/gespraech.js'; // ab 0.73.0: Sprechende Charaktere
 
 export const TEXTE = {
   ...TEXTE_SPIEL,
@@ -19,4 +20,5 @@ export const TEXTE = {
   ...TEXTE_ERFOLGE,
   ...TEXTE_SHOP,
   ...TEXTE_EVENT,
+  ...TEXTE_GESPRAECH,
 };

@@ -1,0 +1,19 @@
+/* Sprechende Charaktere (ab 0.73.0, Wunsch Lukas): KI-Sprechblase über einer Figur (js/ansicht/sprechblase.js).
+   Eigene feste Ebene über der Spielwelt, unter Kopf/Leiste (z-index 10) und Fenstern (#ebene, 20). Die Blase sitzt mit
+   ihrer Unterkante am Kopf der Figur (top = Oberkante der Figur). Bild wie die anderen Blasen (--sprechblase-bild, gespiegelt). */
+.gespraech-ebene { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.gespraech-blase {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, calc(-100% - 2px));
+  width: max-content; padding: 9px 14px 20px; text-align: center; white-space: normal;
+  font-family: var(--schrift-titel); font-size: 12px; line-height: 1.2; color: var(--menue-kontur, var(--rand));
+  animation: gespraech-blase var(--blase-ms, 7s) ease-out both;
+}
+.gespraech-blase::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleY(-1);
+  background: var(--sprechblase-bild) center / 100% 100% no-repeat; }
+@keyframes gespraech-blase {
+  0% { opacity: 0; scale: .7; }
+  8% { opacity: 1; scale: 1.05; }
+  14%, 88% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: .95; }
+}
+@media (prefers-reduced-motion: reduce) { .gespraech-blase { animation: none; } }

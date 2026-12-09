@@ -12,9 +12,10 @@ export const SCHLUESSEL = 'sb_publishable_XVvHrzG_pDKErkF37hsN4A_NYzt-Dc-';
 const WARTEN_MS = 8000;
 
 // keepalive = beim Wechsel in den Hintergrund
-export async function rufen(funktion, daten, { keepalive = false, adresse = SERVER + funktion } = {}) {
+// warten (ab 0.73.0): eigene Wartezeit, z. B. für die KI-Sprüche (Edge Function, dauert länger)
+export async function rufen(funktion, daten, { keepalive = false, adresse = SERVER + funktion, warten = WARTEN_MS } = {}) {
   const abbruch = new AbortController();
-  const uhr = setTimeout(() => abbruch.abort(), WARTEN_MS);
+  const uhr = setTimeout(() => abbruch.abort(), warten);
   try {
     const headers = { apikey: SCHLUESSEL, 'Content-Type': 'application/json' };
     const antwort = await fetch(adresse, {

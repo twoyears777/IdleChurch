@@ -25,6 +25,7 @@ export function einstellungenHtml(daten) {
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${kontoHtml(daten.konto)}
     ${klangHtml(daten.klangAn)}
+    ${gespraechHtml(daten.gespraechAn)}
     ${nutzungHtml(daten.nutzungAn)}
     ${neuigkeitenHtml(daten.version)}`;
 }
@@ -46,6 +47,15 @@ function klangHtml(an) {
   const zeile = (text, ein, attr) => `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(text)}</b></div>
     <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(text)}" ${attr}><i></i></button></div>`;
   return zeile(T.musik, e.musik, 'data-musik-schalter') + zeile(T.sounds, e.sounds, 'data-sounds-schalter');
+}
+
+// Schalter „Sprechende Charaktere“ (ab 0.73.0, Wunsch Lukas): Standard an, wirkt nur eingeloggt (Hinweis darunter)
+function gespraechHtml(an) {
+  if (!an) return '';
+  const T = TEXTE.gespraech;
+  const ein = an();
+  return `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(T.schalter)}</b><span>${esc(T.schalterHinweis)}</span></div>
+    <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(T.schalter)}" data-gespraech-schalter><i></i></button></div>`;
 }
 
 // Werte aller Felder im Formular des Knopfs (Konto, ab 0.21.0)

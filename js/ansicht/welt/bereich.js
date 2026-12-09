@@ -73,6 +73,7 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
     else hinstellen(platz, platzFuer(ma));
     const figur = el('button', 'figur figur-besonders' + seltenKlasse(ma), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
     figur.setAttribute('aria-label', ma.name);
+    figur.dataset.charakter = ma.id; // ab 0.73.0: Sprechblasen (js/ansicht/sprechblase.js)
     // Eva (ab 0.21.0): Antippen startet ihr Tempo (ist es nicht bereit, öffnet sich ihre Karte)
     // Paulus (ab 0.32.0): eigener Klick in paulusBauen (Bestätigung, Abholen)
     // Ruth (ab 0.32.0): Antippen zahlt ihren Vorrat aus (sonst öffnet sich ihre Karte)
