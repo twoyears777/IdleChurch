@@ -19,6 +19,11 @@ export const QUESTS = [
   { art: 'spenden', minuten: 30 },          // Sammel Spenden (nach dem aktuellen Ertrag, beim Ziehen festgelegt)
   { art: 'truhen', zielMin: 2, zielMax: 4 }, // Öffne Truhen (Shop-Truhen und Kollekten-Korb)
   { art: 'karren', ziel: 2 },               // Leere den Karren
+  // ab 0.68.0 (Wunsch Lukas 09.12.2026, Ziele Vorschlag Claude): vier Quests zusätzlich
+  { art: 'pfarrer', ziel: 2 },              // Sammel den Pfarrer ein (Pfarrer antippen, ≥ 35 min wegen REGELN.pfarrerPauseSek)
+  { art: 'voegel', ziel: 3 },               // Geh auf Vogelpirsch (jeder angetippte Vogel zählt, nicht nur neue Arten)
+  { art: 'tempo', ziel: 2 },                // Gib Gas! (Tempo-Knopf, Evas Tempo zählt mit)
+  { art: 'kollekte', ziel: 1 },             // Geh mit dem Korb rum (Kollekten-Korb; zählt zusätzlich für „Öffne Truhen“)
 ];
 
 // Belohnung: Quest-Holztruhe (Lukas: „erstmal nur eine Holztruhe“, gibt Segen, Spenden und Karten,

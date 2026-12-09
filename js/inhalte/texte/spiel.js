@@ -38,6 +38,10 @@ export const TEXTE_SPIEL = {
       spenden: 'Sammel Spenden',
       truhen: 'Öffne Truhen',
       karren: 'Leere den Karren',
+      pfarrer: 'Sammel den Pfarrer ein', // ab 0.68.0
+      voegel: 'Geh auf Vogelpirsch',
+      tempo: 'Gib Gas!',
+      kollekte: 'Geh mit dem Korb rum',
     },
     stand: (stand, ziel) => `${stand}/${ziel}`,
     fertig: 'Öffnen!', // steht im Balken, sobald die Quest geschafft ist

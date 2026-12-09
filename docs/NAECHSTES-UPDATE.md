@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.68.0
-- (noch keine)
+- ✅ **4 neue Quests** (Wunsch Lukas 09.12.2026, Go 09.12.2026, gebaut `0.68.0-1`): zusätzlich zu den 7 bestehenden – „Sammel den Pfarrer ein“ (2×), „Geh auf Vogelpirsch“ (3 Vögel antippen, jeder zählt), „Gib Gas!“ (Tempo-Knopf 2×, Evas Tempo zählt mit), „Geh mit dem Korb rum“ (Kollekten-Korb 1×, zählt weiter auch für „Öffne Truhen“). Ziele und Titel Vorschlag Claude; Symbole aus vorhandenen Bildern (Pfarrer-Passant, Vogel-Erfolg, Tempo-Knopf, Korb). Ohne Neuigkeiten-Fenster (Lukas). Nicht gewählt (Vorschlag Claude, offen): Eisentruhe für schwere Quests, 1× neu würfeln pro Durchlauf, Ziele nach Prestige, witzigere Titel der alten Quests, Ketten-Quest „Gemeindefest“, Tagesquest.
 
 ## 0.67.0 (live 09.12.2026, 09:02 = Push auf main; `0.67.0-2` 09:04: Dateiliste nachgezogen)
 - **Meilenstein-Truhen beim Prestige** (Wunsch Lukas 08.12.2026, Go 08.12.2026, ✅ live `0.67.0-1`): zusätzlich zur normalen Belohnung 1 Silbertruhe bei Prestige 10, 20, 30, 40 und 1 Goldtruhe bei Prestige 50 – öffnet sich beim Prestige automatisch im selben Belohnungs-Fenster. Wer schon darüber ist, holt **alle** verpassten Truhen im Prestige-Fenster ab (Entscheidung Lukas). Goldtruhe komplett gratis (Entscheidung Lukas). Geschenkte Truhen zählen **nicht** für die Episch-/Legendär-Garantie (Entscheidung Lukas), nicht für Quest/Pass (Vorschlag Claude). `js/logik/meilensteine.js`, `dauerhaft.meilensteinTruhen`, `REGELN.meilensteinTruhen`.

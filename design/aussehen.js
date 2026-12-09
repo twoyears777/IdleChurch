@@ -271,6 +271,11 @@ export const QUEST_SYMBOLE = {
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'quest-bild'),
   truhen: bild(ASSETS.quest('truhen'), '🎁', 'quest-bild'),
   karren: bild(ASSETS.quest('karren'), '🛒', 'quest-bild'),
+  // ab 0.68.0: vorhandene Bilder (keine neuen Grafiken)
+  pfarrer: bild(ASSETS.szenen.passant('pfarrer'), '⛪', 'quest-bild'),
+  voegel: bild(ASSETS.erfolge.symbol('voegel'), '🐦', 'quest-bild'),
+  tempo: bild(ASSETS.symbole.tempoKnopf, '⏩', 'quest-bild'),
+  kollekte: bild(ASSETS.truhen('korb'), '🧺', 'quest-bild'),
 };
 // Prüfungen und Gaben (ab 0.35.0): Symbol je Art (js/inhalte/pruefungen.js), nur vorhandene Bilder (keine neuen Grafiken)
 export const PRUEFUNG_SYMBOLE = {
