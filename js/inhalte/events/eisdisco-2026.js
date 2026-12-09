@@ -36,9 +36,10 @@ export default {
   charaktere: [],
   truhe: null,
   belohnungen: [
-    { bis: 1, segen: 300, ultra: 0, je: 0, karten: { mose: 3 } },
-    { bis: 2, segen: 250, ultra: 0, je: 0, karten: { mose: 1 } },
-    { bis: 3, segen: 200, ultra: 0, je: 0 },
+    // ab 0.69.0 (Wunsch Lukas 09.12.2026): Segen bleibt; Platz 1–3 zusätzlich je 1× Erzväter (+ Josua, Aaron, Mose für Platz 1)
+    { bis: 1, segen: 300, ultra: 0, je: 0, karten: { isaak: 1, jakob: 1, abraham: 1, josua: 1, aaron: 1, mose: 1 } },
+    { bis: 2, segen: 250, ultra: 0, je: 0, karten: { isaak: 1, jakob: 1, abraham: 1 } },
+    { bis: 3, segen: 200, ultra: 0, je: 0, karten: { isaak: 1, jakob: 1 } },
     { bis: 10, segen: 150, ultra: 0, je: 0 },
     { bis: 50, segen: 100, ultra: 0, je: 0 },
     { bis: null, segen: 50, ultra: 0, je: 0 },

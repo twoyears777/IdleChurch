@@ -113,3 +113,21 @@ test('0.69.0: Übernahme aus der Wolke schreibt Lauf + Dauerhaft paarweise (voll
   assert.equal(ok, false);
   assert.deepEqual(JSON.parse(daten.idlechurch_lauf), { alt: true }, 'alter Lauf bleibt, kein halber Stand');
 });
+
+test('0.69.0: Eisdisco-Belohnungen Plätze 1–3 (Wunsch Lukas) – Karten werden gegeben, Segen unverändert', async () => {
+  const { belohnungGeben } = await import('../js/logik/eventlauf.js');
+  const e = EVENTS.find((x) => x.id === 'eisdisco-2026');
+  const erwartet = [['isaak', 'jakob', 'abraham', 'josua', 'aaron', 'mose'], ['isaak', 'jakob', 'abraham'], ['isaak', 'jakob']];
+  const segen = [300, 250, 200];
+  erwartet.forEach((ids, i) => {
+    const b = e.belohnungen[i];
+    assert.equal(b.segen, segen[i]);
+    assert.deepEqual(Object.keys(b.karten).sort(), [...ids].sort());
+    assert.ok(Object.values(b.karten).every((n) => n === 1));
+    const z = neu();
+    const r = belohnungGeben(z, e, b, () => 0.5, i + 1);
+    const gegeben = r.karten.map((k) => k.id).sort();
+    assert.deepEqual([...new Set(gegeben)], [...ids].sort());
+  });
+  assert.ok(!e.belohnungen[3].karten, 'ab Platz 4 nur Segen');
+});
