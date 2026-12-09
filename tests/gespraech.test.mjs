@@ -59,9 +59,20 @@ test('Ersatz-Spruch und Sprecher-Wahl', () => {
   assert.equal(ersatzSpruch(['Hallo {karte}'], {}), null);
   assert.deepEqual(ersatzSpruch(['Hallo'], {}, () => 0), { von: null, text: 'Hallo' });
   assert.equal(sprecherWaehlen('kain', ['kain', 'abel']), 'kain');
-  assert.equal(sprecherWaehlen('josua', ['kain', 'abel'], () => 0), 'kain');
-  assert.equal(sprecherWaehlen('kain', ['kain', 'abel'], () => 0, 'kain'), 'abel'); // Antwort von einer anderen Figur
+  // KI-Satz bleibt bei seiner Figur: nicht zu sehen → null (Fehler 0.73.0: Gabriel sprach Stephanus' Käfig-Satz)
+  assert.equal(sprecherWaehlen('josua', ['kain', 'abel'], () => 0), null);
+  assert.equal(sprecherWaehlen('kain', ['kain', 'abel'], () => 0, 'kain'), null);
   assert.equal(sprecherWaehlen('kain', []), null);
+  // Ersatz-Spruch ohne festen Sprecher: zufällige sichtbare Figur, nicht die ausgeschlossene
+  assert.equal(sprecherWaehlen(null, ['kain', 'abel'], () => 0), 'kain');
+  assert.equal(sprecherWaehlen(null, ['kain', 'abel'], () => 0, 'kain'), 'abel');
+});
+
+test('Paket: Sätze sichtbarer Figuren gehen vor', () => {
+  const g = gespraechNeu();
+  paketSetzen(g, { tempo: [{ von: 'stephanus', text: 'Käfig' }, { von: 'gabriel', text: 'Posaune' }] }, 1);
+  assert.deepEqual(spruchAusPaket(g, 'tempo', {}, ['gabriel']), { von: 'gabriel', text: 'Posaune' });
+  assert.deepEqual(spruchAusPaket(g, 'tempo', {}, ['abel']), { von: 'stephanus', text: 'Käfig' }); // niemand passt: Reihenfolge
 });
 
 test('vernachlässigtes Ministry und kurz vor Prestige', () => {

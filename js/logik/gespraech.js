@@ -65,11 +65,13 @@ export function ersetzen(text, werte = {}) {
 }
 
 // nächster Spruch eines Anlasses aus dem Paket (der Reihe nach, damit sich nichts sofort wiederholt)
-export function spruchAusPaket(g, anlass, werte) {
+// sichtbar (optional): Sätze von Figuren, die gerade zu sehen sind, gehen vor
+export function spruchAusPaket(g, anlass, werte, sichtbar = null) {
   const liste = g.paket?.[anlass];
   if (!liste?.length) return null;
-  for (let i = 0; i < liste.length; i++) {
-    const nr = ((g.naechste[anlass] || 0) + i) % liste.length;
+  const reihe = liste.map((_, i) => ((g.naechste[anlass] || 0) + i) % liste.length);
+  const zuerst = sichtbar ? [...reihe.filter((nr) => sichtbar.includes(liste[nr].von)), ...reihe.filter((nr) => !sichtbar.includes(liste[nr].von))] : reihe;
+  for (const nr of zuerst) {
     const text = ersetzen(liste[nr].text, werte);
     if (text) { g.naechste[anlass] = nr + 1; return { von: liste[nr].von, text }; }
   }
@@ -83,9 +85,10 @@ export function ersatzSpruch(liste, werte, zufall = Math.random) {
   return { von: null, text: brauchbar[Math.floor(zufall() * brauchbar.length) % brauchbar.length] };
 }
 
-// Sprecher: der gewünschte, wenn er zu sehen ist, sonst ein zufälliger sichtbarer (ohne den ausgeschlossenen)
+// Sprecher: ein KI-Satz gehört fest zu seiner Figur (nicht zu sehen → null, nie eine andere Figur);
+// ohne festen Sprecher (Ersatz-Spruch) ein zufälliger sichtbarer (ohne den ausgeschlossenen)
 export function sprecherWaehlen(von, sichtbar, zufall = Math.random, ohne = null) {
-  if (von && sichtbar.includes(von) && von !== ohne) return von;
+  if (von) return sichtbar.includes(von) && von !== ohne ? von : null;
   const auswahl = sichtbar.filter((id) => id !== ohne);
   if (!auswahl.length) return sichtbar.length ? sichtbar[0] : null;
   return auswahl[Math.floor(zufall() * auswahl.length) % auswahl.length];

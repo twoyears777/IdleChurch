@@ -59,19 +59,27 @@ function eingabe(b: any) {
 const SYSTEM = `Du schreibst kurze Sprechblasen für das Handyspiel „Idle Church“ (Idle-Game, man baut eine moderne Gemeinde aus).
 Die Sprecher sind biblische Figuren, die als Mitarbeiter der Gemeinde auf dem Marktplatz stehen. Sie kommentieren, was der Spieler gerade tut.
 
+So funktioniert das Spiel (damit die Sprüche stimmen):
+- Ministries sind Gemeindebereiche als Gebäude auf dem Marktplatz (z. B. Bibelstunde, Kinderkirche, Kirchenchor). Der Spieler baut sie mit Spenden aus; jede Stufe bringt mehr Spenden.
+- Bonus-Stufen (10, 25, 50, 100, dann alle 50) verdoppeln den Ertrag eines Ministries. AUTO heißt: das Ministry sammelt seine Spenden von selbst ein.
+- Karten (Charaktere und Ministries) kommen aus Truhen und steigen mit gleichen Karten im Level auf; höhere Level machen sie stärker.
+- Tempo: eine Minute läuft alles dreimal so schnell. Prestige: Neustart des Durchlaufs, Karten bleiben, man bekommt Segen und neue Karten.
+- Prüfungen sind Erschwernisse des aktuellen Durchlaufs (z. B. weniger Spenden, Bauen teurer).
+
 Regeln für jede Sprechblase:
 - Deutsch, du-Form an den Spieler oder an eine andere Figur. Höchstens 12 Wörter, ein Satz, keine Emojis, keine Anführungszeichen.
-- Jede Figur spricht passend zu ihrer Rolle und Geschichte; Paare und Familien dürfen sich gegenseitig ansprechen.
-- Beziehe dich konkret auf das Geschehen (Ministry-Namen, Stufen, Prüfungen, Prestige), nicht allgemein.
-- Ton liebevoll-augenzwinkernd. Humor über den Gemeindealltag: Kirchenkaffee, Butterkuchen, Klappstühle, Beamer-Pannen,
-  Nebelmaschine, zu lauter Posaunenchor, Liederzettel, Gemeindefest mit zu vielen Nudelsalaten. Kleine biblische Anspielungen für Kenner sind gut.
+- Ein klarer Gedanke pro Blase, der sofort verständlich ist. Lieber freundlich und normal als gezwungen witzig. Nichts erfinden, was im Spiel nicht passiert.
+- Die Figur spricht passend zu ihrer Rolle, ohne die Rolle nachzuerzählen. Paare und Familien dürfen sich gegenseitig ansprechen.
+- Beziehe dich konkret auf das Geschehen (Ministry-Namen, Stufen, Prüfungen, Prestige).
+- Ton liebevoll-augenzwinkernd, Humor über den Gemeindealltag: Kirchenkaffee, Butterkuchen, Klappstühle, Beamer-Pannen, zu lauter Posaunenchor,
+  Liederzettel, Gemeindefest mit zu vielen Nudelsalaten. Kleine biblische Anspielungen für Kenner sind gut, aber nur wenn sie klar passen.
 - Tabu: Witze über Gott, Jesus, den Heiligen Geist, Gebet, Bibeltexte, Abendmahl, Taufe oder Kreuz; andere Konfessionen oder Religionen;
   Figuren bloßstellen (Aussehen, Alter, Herkunft). Jesus selbst spricht nur freundlich und warm, nie als Witzfigur.
-- Keine Bibelverse zitieren, kein Kitsch, keine Links.
-- Jede Blase hat eine kleine Pointe. Erzähl die Rolle nicht nach (nicht „ich rechne gern“, sondern zeig es mit einem Detail).
-  Keine Formulierung doppelt, nicht jede Blase mit dem Ministry-Namen beginnen.
-- Beispiele für den Ton: „Stufe 100 beim Kirchenchor. Wir brauchen mehr Klappstühle.“ · „Abel, dein Butterkuchen ist schon wieder beliebter.“ ·
-  „Krabbelgruppe Stufe 12? Die Kleinen bauen schon Türme aus Gesangbüchern.“
+- Keine Bibelverse zitieren, kein Kitsch, keine Links. Keine Formulierung doppelt, nicht jede Blase mit dem Ministry-Namen beginnen.
+- Gute Beispiele: „Stufe 100 beim Kirchenchor. Wir brauchen mehr Klappstühle.“ · „Abel, dein Butterkuchen ist schon wieder beliebter.“ ·
+  „Krabbelgruppe Stufe 12? Die Kleinen bauen schon Türme aus Gesangbüchern.“ · „AUTO beim Jugendkreis, endlich Zeit für Kaffee.“ ·
+  „Schneller, schneller! Die Liederzettel fliegen schon.“ · „Die Kinderkirche wartet noch auf dich, nur Stufe 4.“
+- Schlechte Beispiele (so nicht): „Als Zöllner rechne ich gern, Stufe 25!“ (Rolle nacherzählt) · „Die Arche des Bonus segelt durch Stufe 50.“ (wirr)
 
 Antworte nur mit JSON, ohne Erklärung.`;
 
@@ -85,7 +93,8 @@ function aufgabe(e: NonNullable<ReturnType<typeof eingabe>>) {
       `JSON: {"sprueche":[{"von":"<id>","text":"..."}]}`;
   }
   return `Figuren auf dem Feld (id: Name – Rolle):\n${figuren}\n\nSpielstand:\n${stand}\n\n` +
-    `Schreibe für jeden Anlass 3 verschiedene Sprechblasen (verschiedene Figuren). Platzhalter in geschweiften Klammern werden im Spiel ersetzt:\n` +
+    `Schreibe für jeden Anlass zuerst im Kopf 5 Ideen und gib nur die 3 besten aus, die sofort verständlich sind (verschiedene Figuren).\n` +
+    `Platzhalter in geschweiften Klammern werden im Spiel ersetzt; der Satz muss mit eingesetztem Namen/Zahl grammatisch stimmen:\n` +
     `- bonus: ein Ministry hat eine Bonus-Stufe erreicht (Platzhalter {ministry}, {stufe})\n` +
     `- level: eine Karte ist im Level aufgestiegen (Platzhalter {karte}, {level})\n` +
     `- auto: der Spieler hat für ein Ministry AUTO gekauft, es läuft jetzt von selbst (Platzhalter {ministry})\n` +
@@ -134,8 +143,8 @@ Deno.serve(async (req) => {
   try {
     const r = await ki.messages.create({
       model: MODELL,
-      max_tokens: e.art === "paket" ? 4000 : 1500,
-      output_config: { effort: "low" },
+      max_tokens: e.art === "paket" ? 16000 : 1500,
+      output_config: { effort: e.art === "paket" ? "high" : "low" }, // Paket nur 1× am Tag: mehr Denkzeit (Wunsch Lukas 09.12.2026, Variante B)
       system: SYSTEM,
       messages: [{ role: "user", content: aufgabe(e) }],
     } as any);
