@@ -109,21 +109,15 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    // ab 0.67.0 (Wunsch Lukas 08.12.2026: Diamanttruhe weg, Top 3 der Kaufversuche in der Meldung); Texte Vorschlag Claude, Lukas prüft
-    // Vorher 0.63.0: „Vögel! Du willst Vögel, wir haben Vögel! Füße!“ (13 neue Vögel, Event-Vögel, Sammelalbum)
-    id: '0.67.0',
-    einleitung: 'Die Diamanttruhe ist wieder weg. Echtes Geld gibt es hier nicht, versprochen!',
+    // ab 0.72.0 (Wunsch Lukas 09.12.2026: Info für alle zu den Party-Vögeln); Texte Vorschlag Claude, Lukas prüft
+    // Vorher 0.67.0: Diamanttruhe weg + Meilenstein-Truhen, mit Top 3 der Diamant-Kaufversuche (top3, Namen vom Server)
+    id: '0.72.0',
+    einleitung: 'Auf den 48-Stunden-Events wird gefeiert – und 6 neue Vögel feiern mit!',
     punkte: [
-      'Neu: Meilenstein-Truhen – bei Prestige 10, 20, 30 und 40 gibt es eine Silbertruhe, bei Prestige 50 eine Goldtruhe',
-      'Schon weiter? Verpasste Truhen holst du im Prestige-Fenster ab',
+      'Flamingo, Pfau, Rosakakadu, Papageitaucher, Kolibri und Schneegans fliegen nur auf der Event-Map',
+      'Tippe sie an: Sie kommen in dein Vogelkunde-Buch und zählen beim Erfolg',
+      'Schon jetzt bei der Eisdisco zu finden',
     ],
-    // Top 3 der Diamant-Kaufversuche (Namen live vom Server, nur Spieler mit Konto); fehlt die Liste, bleibt das Feld leer
-    top3: {
-      titel: 'Die eifrigsten Diamant-Käufer',
-      platz: (n) => `${n}.`,
-      anzahl: (n) => (n === 1 ? '1 Versuch' : `${n} Versuche`),
-      hinweis: 'Gekauft hat zum Glück keiner.',
-    },
   },
 
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,

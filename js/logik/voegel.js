@@ -4,7 +4,7 @@
 // „Entdeckte Vogelarten“ zählt deren Länge. Kein HTML, keine Texte, keine Farben. Werte: js/inhalte/voegel.js.
 import { VOEGEL } from '../inhalte/voegel.js';
 import { eventFuer } from '../inhalte/events/index.js';
-import { eventLaeuft } from './events.js';
+import { eventLaeuft, zeitMs } from './events.js';
 
 const IDS = new Set(VOEGEL.arten.map((a) => a.id));
 
@@ -14,23 +14,35 @@ export function vogelArt(id) {
   return VOEGEL.arten.find((a) => a.id === id) || null;
 }
 
-// ab 0.63.0: Event-Vögel (art.events) fliegen nur, solange eines ihrer Events läuft (echter Start, nicht die Testphase)
+// ab 0.63.0: Event-Vögel (art.events) fliegen nur, solange eines ihrer Events läuft (echter Start, nicht die Testphase).
+// ab 0.72.0: Party-Gäste (art.kurzEvent) fliegen im normalen Spiel nie, nur auf der Map eines Kurz-Events.
 export function vogelFliegtGerade(art, jetzt = Date.now()) {
-  if (!art) return false;
+  if (!art || art.kurzEvent) return false;
   if (!Array.isArray(art.events) || !art.events.length) return true;
   return art.events.some((id) => eventLaeuft(eventFuer(id), jetzt, false));
 }
 
-export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten) {
+// ab 0.72.0: Kurz-Event = Event mit einer Dauer bis VOEGEL.kurzEventBisStunden (Rave Night, Eisdisco, künftige 48h-Events)
+export function istKurzEvent(event) {
+  if (!event?.start || !event?.ende) return false;
+  const dauer = zeitMs(event.ende) - zeitMs(event.start);
+  return dauer > 0 && dauer <= VOEGEL.kurzEventBisStunden * 3600e3;
+}
+
+// Welche Arten gerade fliegen können. eventKarte (ab 0.72.0) = das Kurz-Event, dessen Map gerade zu sehen ist:
+// dort fliegen nur die Party-Gäste; ohne eventKarte (normales Spiel) alle anderen nach vogelFliegtGerade.
+export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten, eventKarte = null) {
+  if (eventKarte) return istKurzEvent(eventKarte) ? arten.filter((a) => a.kurzEvent) : [];
   return arten.filter((a) => vogelFliegtGerade(a, jetzt));
 }
 
 export function istEventVogel(art) {
-  return Array.isArray(art?.events) && art.events.length > 0;
+  return !!art?.kurzEvent || (Array.isArray(art?.events) && art.events.length > 0);
 }
 
-// Kapitel im Vogelkunde-Buch: 'winter' (Event-Vögel), sonst gruppe oder 'heimisch'
+// Kapitel im Vogelkunde-Buch: 'party' (Kurz-Event, ab 0.72.0), 'winter' (Event-Vögel), sonst gruppe oder 'heimisch'
 export function vogelKapitel(art) {
+  if (art?.kurzEvent) return 'party';
   return istEventVogel(art) ? 'winter' : (art?.gruppe || 'heimisch');
 }
 

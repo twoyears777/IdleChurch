@@ -439,6 +439,14 @@ export function eventStaendeLesen(speicher = lokal()) {
   }
   return alle;
 }
+// ab 0.72.0: dauerhaft des normalen Spiels aus dem Event-Lauf heraus ändern (Party-Vögel auf der 48h-Map werden im
+// normalen Spiel entdeckt). aendern(dauerhaft) → true = geändert, dann wird geschrieben. Rückgabe: geschrieben?
+export function hauptDauerhaftAendern(aendern, speicher = lokal()) {
+  const d = lesen(speicher, SCHLUESSEL.dauerhaft);
+  if (!istObjekt(d) || !aendern(d)) return false;
+  return !!schreiben(speicher, SCHLUESSEL.dauerhaft, d);
+}
+
 // Roher Stand des normalen Spiels (für das Konto aus dem Event-Lauf heraus; dort wird das Spiel nicht geladen)
 export function hauptStandRoh(speicher = lokal()) {
   return { lauf: lesen(speicher, SCHLUESSEL.lauf), dauerhaft: lesen(speicher, SCHLUESSEL.dauerhaft), zuletzt: Number(lesen(speicher, SCHLUESSEL.zuletzt)) || null };

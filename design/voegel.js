@@ -60,6 +60,13 @@ export const VOGEL_FLUG = {
     wintergoldhaehnchen: { breite: 32, flugSek: [6.5, 8.5], schlag: 0.11, flug: 'flattern' },
     schneeammer: { breite: 48, flugSek: [7, 9.5], schlag: 0.16, flug: 'wellen' },
     schneeeule: { breite: 96, flugSek: [12, 15], schlag: 0.36, flug: 'gleiten' },
+    // ab 0.72.0: Party-Gäste der 48h-Event-Maps (Vorschlag Claude)
+    flamingo: { breite: 108, flugSek: [11, 14], schlag: 0.3, flug: 'flattern' },
+    rosakakadu: { breite: 64, flugSek: [7, 9.5], schlag: 0.16, flug: 'flattern' },
+    papageitaucher: { breite: 52, flugSek: [5.5, 7.5], schlag: 0.1, flug: 'flitzen' },
+    schneegans: { breite: 96, flugSek: [11, 14], schlag: 0.34, flug: 'gleiten' },
+    kolibri: { breite: 38, flugSek: [4.5, 6], schlag: 0.06, flug: 'flitzen' },
+    pfau: { breite: 124, flugSek: [13, 16], schlag: 0.32, flug: 'gleiten' },
   },
 };
 

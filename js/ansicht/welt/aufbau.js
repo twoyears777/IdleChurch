@@ -132,10 +132,11 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   container.appendChild(leben);
   // ab 0.33.0 (Vogel-Update): echte Vogelarten zum Antippen in einer eigenen Ebene über den Gebäuden (nicht im Event-Lauf)
   vogelBlaseZu();
-  if (!optionen.ohneTiere) {
+  // ab 0.72.0: optionen.voegelEvent = Kurz-Event (48h-Map) → Party-Gäste fliegen trotz ohneTiere
+  if (!optionen.ohneTiere || optionen.voegelEvent) {
     const voegel = el('div', 'vogel-ebene');
     container.appendChild(voegel);
-    voegelPlanen(welt, voegel, breite, aktionen, true);
+    voegelPlanen(welt, voegel, breite, aktionen, true, optionen.voegelEvent || null);
   } else vogelZeitgeberStoppen();
 
   const ansichten = new Map();

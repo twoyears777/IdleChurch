@@ -17,7 +17,8 @@ import { aktiveMinistries } from './logik/plaetze.js';
 import { questZaehlen, questPruefen } from './logik/quests.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kontoLaden } from './logik/konto.js';
-import { standUebernehmen, eventStaendeLesen, hauptStandRoh } from './logik/speicher.js';
+import { standUebernehmen, eventStaendeLesen, hauptStandRoh, hauptDauerhaftAendern } from './logik/speicher.js';
+import { vogelEntdecken, entdeckteVoegel, istKurzEvent, VOGEL_ANZAHL } from './logik/voegel.js'; // ab 0.72.0: Party-Vögel
 import { wolkeEinrichten } from './system/wolke.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
 import {
@@ -100,6 +101,18 @@ function zurueckZumSpiel() {
 }
 
 const aktionen = {
+  // ab 0.72.0 (Wunsch Lukas): Party-Vögel auf der 48h-Map – entdeckt wird im normalen Spiel (dauerhaft.voegel:
+  // Vogelbuch, Erfolg „Entdeckte Vogelarten“). Rückgabe für die Sprechblase wie im Spiel: { neu, anzahl, gesamt }
+  vogelEntdecken(id) {
+    let anzahl = entdeckteVoegel(hauptStandRoh().dauerhaft);
+    const neu = hauptDauerhaftAendern((d) => {
+      const n = vogelEntdecken(d, id, Date.now());
+      anzahl = entdeckteVoegel(d);
+      return n;
+    });
+    if (neu) { spielen('vogel'); wolke?.geaendert(); }
+    return { neu, anzahl, gesamt: VOGEL_ANZAHL };
+  },
   einsammeln(m) {
     const betrag = einsammeln(stand, m);
     if (betrag > 0) { sterneGezaehlt(stand, betrag); fliegen(ansichten, m.id, '+' + zahl(betrag)); spielen('einsammeln'); anzeigen(); }
@@ -166,6 +179,7 @@ const weltOptionen = {
   // ab 0.33.0 (Wunsch Lukas): Winter-Deko über die ganze Karte, Start mittig auf dem ersten Ministry
   deko: EVENT_WELT[event.bilder]?.deko || [], zentrieren: EVENT_WELT[event.bilder]?.startMitte ?? 125,
   lichter: lichterBilder(event.bilder),
+  voegelEvent: istKurzEvent(event) ? event : null, // ab 0.72.0: Party-Vögel nur auf der 48h-Map
   karrenDa: (s, jetzt) => schlittenDa(s, event, jetzt), karrenOrt: (s) => s.event.schlittenOrt,
 };
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);

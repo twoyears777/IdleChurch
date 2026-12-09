@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { VOEGEL } from '../js/inhalte/voegel.js';
 import { TEXTE } from '../js/inhalte/texte.js';
-import { neuerLauf, neuDauerhaft, ergaenzen, standUebernehmen } from '../js/logik/speicher.js';
+import { neuerLauf, neuDauerhaft, ergaenzen, standUebernehmen, hauptDauerhaftAendern } from '../js/logik/speicher.js';
 import {
   vogelWaehlen, truppGroesse, vogelPauseMs, voegelPruefen, voegelVereinigen, vogelEntdecken, entdeckteVoegel,
   istEntdeckt, vogelArt, VOGEL_ANZAHL, verfuegbareArten, vogelFliegtGerade, istEventVogel, vogelKapitel, buchReihenfolge,
-  vogelSeltenheit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen,
+  vogelSeltenheit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen, istKurzEvent,
 } from '../js/logik/voegel.js';
 import { VOGEL_FLUG } from '../design/voegel.js';
 import { ASSETS } from '../design/assets.js';
@@ -23,14 +23,15 @@ const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfin
   'ringeltaube', 'gruenfink', 'stieglitz', 'kleiber', 'hausrotschwanz', 'zaunkoenig', 'mauersegler', 'turmfalke', 'kolkrabe',
   'wiedehopf', 'pirol', 'bienenfresser', 'uhu']; // ab 0.63.0
 const EVENT_IDS = ['gimpel', 'bergfink', 'seidenschwanz', 'wintergoldhaehnchen', 'schneeammer', 'schneeeule']; // ab 0.63.0
+const PARTY_IDS = ['flamingo', 'rosakakadu', 'papageitaucher', 'schneegans', 'kolibri', 'pfau']; // ab 0.72.0 (48h-Event-Maps)
 
 // gleichmäßige Zufallsfolge (deterministisch)
 function folge(n) { let i = 0; return () => ((i++ % n) + 0.5) / n; }
 
 test('genau die 12 abgesprochenen Arten, jede mit Name und Funfact (höchstens ca. 90 Zeichen)', () => {
-  assert.deepEqual(VOEGEL.arten.map((a) => a.id).sort(), [...IDS, ...EVENT_IDS].sort());
-  assert.equal(VOGEL_ANZAHL, 36);
-  for (const id of [...IDS, ...EVENT_IDS]) {
+  assert.deepEqual(VOEGEL.arten.map((a) => a.id).sort(), [...IDS, ...EVENT_IDS, ...PARTY_IDS].sort());
+  assert.equal(VOGEL_ANZAHL, 42);
+  for (const id of [...IDS, ...EVENT_IDS, ...PARTY_IDS]) {
     const t = TEXTE.voegel.arten[id];
     assert.ok(t?.name && t?.fakt, `Text fehlt: ${id}`);
     const sb = TEXTE.voegel.steckbrief[id]; // ab 0.63.0: Steckbrief im Vogelkunde-Buch
@@ -116,7 +117,7 @@ test('0.63.0: jede Art hat Flugbild und Bild, Event-Vögel gehören zu einem ech
     assert.ok(existsSync(new URL('../' + ASSETS.vogel(a.id), import.meta.url)), `Bild fehlt: ${a.id}`);
     for (const ev of a.events || []) assert.ok(eventFuer(ev), `${a.id}: Event ${ev} unbekannt`);
   }
-  assert.deepEqual(VOEGEL.arten.filter(istEventVogel).map((a) => a.id).sort(), [...EVENT_IDS].sort());
+  assert.deepEqual(VOEGEL.arten.filter(istEventVogel).map((a) => a.id).sort(), [...EVENT_IDS, ...PARTY_IDS].sort());
   for (const p of Object.values(ASSETS.vogelbuch)) assert.ok(existsSync(new URL('../' + p, import.meta.url)), p);
 });
 
@@ -140,10 +141,11 @@ test('0.63.0: Event-Vögel fliegen nur, solange ihr Event läuft (nicht in der T
 
 test('0.63.0: Buch-Reihenfolge nach Kapiteln, Seltenheit im Steckbrief', () => {
   const r = buchReihenfolge();
-  assert.equal(r.length, 36);
+  assert.equal(r.length, 42);
   const nr = r.map((a) => VOEGEL.kapitel.indexOf(vogelKapitel(a)));
   for (let i = 1; i < nr.length; i++) assert.ok(nr[i] >= nr[i - 1], 'Kapitel sortiert');
   assert.equal(vogelKapitel(vogelArt('gimpel')), 'winter');
+  assert.equal(vogelKapitel(vogelArt('pfau')), 'party');
   assert.equal(vogelKapitel(vogelArt('ara')), 'bunt');
   assert.equal(vogelKapitel(vogelArt('amsel')), 'heimisch');
   assert.equal(vogelSeltenheit(vogelArt('spatz')), 'haeufig');
@@ -175,4 +177,35 @@ test('0.63.0: Tag der Entdeckung wird gemerkt, alte Stände ohne Datum lesbar, K
   assert.ok(standUebernehmen(wolke, lokal, sp));
   const roh = JSON.parse(speicher.get('idlechurch_dauerhaft'));
   assert.deepEqual((roh.wert ?? roh).voegelDatum, { uhu: 20, gimpel: 30 });
+});
+
+// ---------- ab 0.72.0: Party-Gäste nur auf der Map der 48h-Events ----------
+test('0.72.0: Party-Vögel fliegen nur auf der Map eines Kurz-Events, dort nur sie', () => {
+  const rave = eventFuer('rave-2026'), eis = eventFuer('eisdisco-2026'), weih = eventFuer('weihnachten-2026');
+  assert.ok(istKurzEvent(rave) && istKurzEvent(eis), '48h-Events sind Kurz-Events');
+  assert.ok(!istKurzEvent(weih) && !istKurzEvent(null), 'Weihnachten (24 Tage) nicht');
+  const mitten = zeitMs(eis.start) + 3600e3;
+  // normales Spiel: nie ein Party-Vogel, auch nicht während des Kurz-Events
+  for (const t of [mitten, zeitMs(eis.ende) + 1]) assert.ok(!verfuegbareArten(t).some((a) => a.kurzEvent));
+  // auf der Kurz-Event-Map: genau die Party-Vögel; auf einer langen Event-Map keine Vögel
+  assert.deepEqual(verfuegbareArten(mitten, undefined, eis).map((a) => a.id).sort(), [...PARTY_IDS].sort());
+  assert.deepEqual(verfuegbareArten(mitten, undefined, weih), []);
+  // seltenster Party-Vogel kommt in einer Stunde (ca. 70 Vögel) im Schnitt mindestens einmal
+  const party = verfuegbareArten(mitten, undefined, eis);
+  const summe = party.reduce((s, a) => s + a.gewicht, 0);
+  assert.ok(70 * vogelArt('pfau').gewicht / summe >= 1);
+  assert.equal(vogelSeltenheit(vogelArt('pfau')), 'event');
+  assert.ok(TEXTE.vogelbuch.kapitelHinweis.party && TEXTE.vogelbuch.unbekanntParty);
+});
+
+test('0.72.0: Entdecken aus dem Event-Lauf schreibt in den Spielstand des normalen Spiels', () => {
+  const speicher = new Map();
+  const sp = { getItem: (k) => speicher.get(k) ?? null, setItem: (k, v) => speicher.set(k, String(v)), removeItem: (k) => speicher.delete(k) };
+  assert.equal(hauptDauerhaftAendern((d) => vogelEntdecken(d, 'pfau', 5), sp), false, 'ohne Spielstand nichts');
+  sp.setItem('idlechurch_dauerhaft', JSON.stringify({ ...neuDauerhaft(MINISTRIES), voegel: ['spatz'] }));
+  assert.equal(hauptDauerhaftAendern((d) => vogelEntdecken(d, 'pfau', 5), sp), true);
+  assert.equal(hauptDauerhaftAendern((d) => vogelEntdecken(d, 'pfau', 9), sp), false, 'zweites Mal nicht neu');
+  const d = JSON.parse(speicher.get('idlechurch_dauerhaft'));
+  assert.deepEqual(d.voegel, ['spatz', 'pfau']);
+  assert.equal(d.voegelDatum.pfau, 5);
 });

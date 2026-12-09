@@ -52,6 +52,14 @@ export const TEXTE_EVENT = {
       wintergoldhaehnchen: { name: 'Wintergoldhähnchen', fakt: 'Unser kleinster Vogel: wiegt nur etwa 5 g – so viel wie ein Teelöffel Zucker.' },
       schneeammer: { name: 'Schneeammer', fakt: 'Brütet in der Arktis und überwintert an Nord- und Ostsee. Schnee? Kennt sie.' },
       schneeeule: { name: 'Schneeeule', fakt: 'Jagt auch am Tag: Im arktischen Sommer geht die Sonne wochenlang nicht unter.' },
+      // ab 0.72.0: Party-Gäste, nur auf der Map der 48h-Events (Funfacts Vorschlag Claude)
+      flamingo: { name: 'Flamingo', fakt: 'Rosa wird er durchs Futter: Kleine Krebse färben sein Gefieder. Cool bleibt er von allein.' },
+      rosakakadu: { name: 'Rosakakadu', fakt: 'Australiens Partyvogel: Rosakakadus schaukeln kopfüber an Stromleitungen – einfach so.' },
+      papageitaucher: { name: 'Papageitaucher', fakt: 'Sein bunter Schnabel leuchtet nur zur Brutzeit – im Winter wird er grau. Der Schal bleibt.' },
+      schneegans: { name: 'Schneegans', fakt: 'Fliegt jedes Jahr Tausende Kilometer aus der Arktis in den Süden – in Formation.' },
+      kolibri: { name: 'Rubinkehl\u00adkolibri', // weicher Trennstrich: bricht in der Buch-Kachel sauber um
+        fakt: 'Schlägt bis zu 50-mal pro Sekunde mit den Flügeln und kann sogar rückwärts fliegen.' },
+      pfau: { name: 'Blauer Pfau', fakt: 'Seine Schleppe hat bis zu 200 Federn mit Augenflecken – und er tanzt, um sie zu zeigen.' },
     },
     // ab 0.63.0: Steckbrief im Vogelkunde-Buch (Vorschlag Claude): wissenschaftlicher Name, Größe (Länge), Lebensraum
     steckbrief: {
@@ -91,6 +99,12 @@ export const TEXTE_EVENT = {
       wintergoldhaehnchen: ['Regulus regulus', '8–10 cm', 'Nadelwälder'],
       schneeammer: ['Plectrophenax nivalis', '15–17 cm', 'Arktis, im Winter an der Küste'],
       schneeeule: ['Bubo scandiacus', '52–71 cm', 'Arktische Tundra'],
+      flamingo: ['Phoenicopterus roseus', '120–145 cm', 'Salzseen und Lagunen'],
+      rosakakadu: ['Eolophus roseicapilla', '35–38 cm', 'Offenes Land in Australien'],
+      papageitaucher: ['Fratercula arctica', '26–29 cm', 'Felsküsten am Nordatlantik'],
+      schneegans: ['Anser caerulescens', '65–80 cm', 'Arktische Tundra'],
+      kolibri: ['Archilochus colubris', '7–9 cm', 'Gärten Nordamerikas'],
+      pfau: ['Pavo cristatus', 'bis 2,3 m mit Schleppe', 'Wälder in Indien'],
     },
   },
 
@@ -101,8 +115,8 @@ export const TEXTE_EVENT = {
     fortschritt: (n, gesamt) => `${n} von ${gesamt} entdeckt`,
     aufschlagen: 'Aufschlagen',
     inhalt: 'Inhalt',
-    kapitel: { heimisch: 'Heimische Vögel', bunt: 'Bunte Gäste', winter: 'Wintergäste' },
-    kapitelHinweis: { winter: 'Fliegen nur während des Weihnachts-Events.' },
+    kapitel: { heimisch: 'Heimische Vögel', bunt: 'Bunte Gäste', winter: 'Wintergäste', party: 'Party-Gäste' },
+    kapitelHinweis: { winter: 'Fliegen nur während des Weihnachts-Events.', party: 'Fliegen nur auf der Map der 48-Stunden-Events.' },
     belohnungen: 'Belohnungen',
     belohnungenUnter: 'Für jede entdeckte Art gibt es Fortschritt beim Erfolg.',
     felder: { latein: 'Wissenschaftlich', groesse: 'Größe', lebensraum: 'Lebensraum', seltenheit: 'Im Spiel', entdeckt: 'Entdeckt am', fakt: 'Wusstest du?' },
@@ -110,6 +124,7 @@ export const TEXTE_EVENT = {
     unbekannt: '???',
     unbekanntText: 'Noch nicht entdeckt. Tippe fliegende Vögel an, um sie ins Buch zu bringen.',
     unbekanntEvent: 'Noch nicht entdeckt. Dieser Vogel fliegt nur während des Weihnachts-Events.',
+    unbekanntParty: 'Noch nicht entdeckt. Dieser Vogel fliegt nur auf der Map der 48-Stunden-Events.', // ab 0.72.0
     // ab 0.64.0 (Wunsch Lukas): Vogelbuch eines anderen Spielers aus dem Profil, nur zum Anschauen (Vorschlag Claude)
     von: (name) => `Vogelbuch von ${name}`,
     unbekanntFremd: (name) => `${name} hat diesen Vogel noch nicht entdeckt.`,

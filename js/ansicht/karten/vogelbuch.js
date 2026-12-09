@@ -134,7 +134,7 @@ function steckbrief(art, zustand) {
   const foto = `<div class="vb-foto ${da ? '' : 'fehlt'}"><span class="vb-foto-grund">${vogelBild(art.id)}</span></div>`;
   if (!da) {
     return `${kapitel}<h2 class="vb-name">${esc(T.unbekannt)}</h2>${foto}
-      <p class="vb-unbekannt">${esc(Z.buchFremd ? T.unbekanntFremd(Z.buchFremd.name) : istEventVogel(art) ? T.unbekanntEvent : T.unbekanntText)}</p>
+      <p class="vb-unbekannt">${esc(Z.buchFremd ? T.unbekanntFremd(Z.buchFremd.name) : vogelKapitel(art) === 'party' ? T.unbekanntParty : istEventVogel(art) ? T.unbekanntEvent : T.unbekanntText)}</p>
       ${bild(ASSETS.vogelbuch.lupe, '', 'vb-deko vb-lupe')}`;
   }
   const [latein, groesse, lebensraum] = TEXTE.voegel.steckbrief[art.id] || ['', '', ''];
@@ -171,7 +171,7 @@ export function vogelbuchHtml(zustand) {
       : steckbrief(arten[seite - 2], zustand);
   const art = seite >= 2 && seite < 2 + arten.length ? arten[seite - 2] : null;
   return `${kopf}<div class="vogelbuch auf">
-      <div class="vb-blatt ${art && istEventVogel(art) ? 'winter' : ''}" data-seite="${seite}"
+      <div class="vb-blatt ${art && istEventVogel(art) ? vogelKapitel(art) : ''}" data-seite="${seite}"
         style="--vb-papier:url('${papierUrl()}')">${innen}</div>
       <div class="vb-leiste">
         <button class="vb-pfeil" data-buch-blaettern="-1" aria-label="${esc(T.zurueck)}">${SYMBOLE.blaetternZurueck}</button>

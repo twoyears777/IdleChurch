@@ -58,9 +58,21 @@ export const VOEGEL = {
     { id: 'wintergoldhaehnchen', gewicht: 4, events: ['weihnachten-2026'] },
     { id: 'schneeammer', gewicht: 3, events: ['weihnachten-2026'] },
     { id: 'schneeeule', gewicht: 1.5, events: ['weihnachten-2026'] },
+    // ab 0.72.0 (Wunsch Lukas 09.12.2026: „besondere Event-Vögel nur auf der 48h-Event-Map“): 6 Party-Gäste mit Accessoire.
+    // kurzEvent: fliegen NUR auf der Map eines Kurz-Events (Dauer bis kurzEventBisStunden, z. B. Rave Night, Eisdisco und
+    // jedes künftige 48h-Event) – und dort fliegen nur sie. Im normalen Spiel nie. Zählen voll beim Erfolg.
+    // Gewichte Vorschlag Claude (BALANCING-PRUEFEN): Summe 100; bei ca. 70 Vögeln pro Stunde kommt der Pfau ca. 1,4× pro Stunde.
+    { id: 'flamingo', gewicht: 28, kurzEvent: true },
+    { id: 'rosakakadu', gewicht: 24, kurzEvent: true },
+    { id: 'papageitaucher', gewicht: 20, kurzEvent: true },
+    { id: 'schneegans', gewicht: 16, kurzEvent: true },
+    { id: 'kolibri', gewicht: 10, kurzEvent: true },
+    { id: 'pfau', gewicht: 2, kurzEvent: true },
   ],
+  // ab 0.72.0: Events bis zu dieser Dauer (Start bis Ende) gelten als Kurz-Event → auf ihrer Map fliegen die Party-Gäste
+  kurzEventBisStunden: 72,
   // ab 0.63.0: Vogelkunde-Buch – Kapitel (Reihenfolge im Buch). Arten ohne gruppe: 'heimisch' (oder 'winter' mit events).
-  kapitel: ['heimisch', 'bunt', 'winter'],
+  kapitel: ['heimisch', 'bunt', 'winter', 'party'], // 'party' ab 0.72.0
   // Seltenheit im Steckbrief nach Gewicht (ab Wert = mindestens so viel Gewicht), Vorschlag Claude
   seltenheit: [
     { ab: 10, id: 'haeufig' },

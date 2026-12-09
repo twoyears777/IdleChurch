@@ -18,18 +18,20 @@ let vogelZeitgeber = null;
 let vogelLetzte = null; // id der zuletzt geflogenen Art (dieselbe kommt nicht zweimal hintereinander)
 let vogelBlase = null; // offene Sprechblase: { vogel, zu }
 
-export function voegelPlanen(welt, ebene, breite, aktionen, erster = false) {
+// eventKarte (ab 0.72.0): Kurz-Event, dessen Map gebaut wird – dort fliegen nur die Party-Gäste (js/logik/voegel.js)
+export function voegelPlanen(welt, ebene, breite, aktionen, erster = false, eventKarte = null) {
   clearTimeout(vogelZeitgeber);
   vogelZeitgeber = setTimeout(() => {
     if (!ebene.isConnected) return;
     // ab 0.54.0: erst die nächste Runde planen – wirft das Losschicken, flogen vorher bis zum Neuaufbau keine Vögel mehr
-    voegelPlanen(welt, ebene, breite, aktionen);
-    if (!document.hidden) vogelLosschicken(welt, ebene, breite, aktionen);
+    voegelPlanen(welt, ebene, breite, aktionen, false, eventKarte);
+    if (!document.hidden) vogelLosschicken(welt, ebene, breite, aktionen, eventKarte);
   }, vogelPauseMs(erster));
 }
 
-function vogelLosschicken(welt, ebene, breite, aktionen) {
-  const art = vogelWaehlen(Math.random, vogelLetzte, verfuegbareArten()); // ab 0.63.0: Event-Vögel nur im Event
+function vogelLosschicken(welt, ebene, breite, aktionen, eventKarte) {
+  // ab 0.63.0: Event-Vögel nur im Event; ab 0.72.0 auf der Kurz-Event-Map nur die Party-Gäste
+  const art = vogelWaehlen(Math.random, vogelLetzte, verfuegbareArten(Date.now(), undefined, eventKarte));
   const F = VOGEL_FLUG;
   const A = art && F.arten[art.id];
   if (!A || !TEXTE.voegel.arten[art.id]) return;
