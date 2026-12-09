@@ -22,6 +22,12 @@ Alle Spielwerte stehen in `js/inhalte/` (feste Regel: Logik rechnet nur damit, e
 - `ersterLaufKostenFaktor` 0,05 (neu): allererster Durchlauf kostet 5 % → erstes Prestige viel ca. 8,6 h statt 17 h (Sim; echte Spieler bisher schneller).
 - Nach einer Woche Live-Daten (Skill „Werte live checken“) beide Werte nachprüfen.
 
+## Stand 0.72.0 (09.12.2026, Prüfung aller offenen Zeilen)
+- Aus der Simulation (`npm run sim:prestige -- 40 6`, dauert ca. 14 min): Viel-Spieler Prestige 2–5 Ø 1,0 Tage, 6–20 Ø 1,2–1,3 Tage, 21–45 Ø 1,1 Tage (40 Prestiges in 46 Tagen); Wenig-Spieler ca. 3 Tage je Prestige (123 Tage). Segen: viel 325/Tag, wenig 77/Tag.
+- Pass in der Sim: Viel-Spieler Stufe 20,8 an Tag 12 (Ziel 25) – beim nächsten Pass die XP nachziehen.
+- Aus den Live-Daten (05.–09.12.): Quest-Truhen sind die größte Quelle (25 % Segen, 39 % Karten; Sim rechnet viel weniger). Prestige 10–19 Median 31 h (6 Meldungen).
+- Beobachten: Kain Lv. 10 (15 Segen/h, braucht nur Abel Lv. 1), Isaak Lv. 10 (bis ×4,6).
+
 ## Ziele (Stand 01.12.2026)
 - Prestige: Viel-Spieler ca. 24 h pro Prestige, darf schwanken, soll auf Dauer bei ca. 24 h bleiben (nicht schneller werden); erstes Prestige nach wenigen Stunden (Wunsch Lukas, 01.12.2026 – umsetzen in 0.24.0).
 - Pass: Viel-Spieler Stufe 25 nach ca. 12 Tagen (Wunsch Lukas), Wenig-Spieler ca. Stufe 13–15 nach 14 Tagen (Vorschlag Claude).
