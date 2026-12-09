@@ -8,7 +8,7 @@ Wunsch Lukas (08.12.2026): Events gezielt sammeln, damit wir sie später „einf
 |---|---|---|---|---|---|
 | `weihnachten-2026` | Stern über Bethlehem | 01.12.–25.12.2026 | 24 Tage | `weihnachten` | Adventskalender, Event-Charaktere (Hirte, Josef, Gabriel), Event-Truhe, Abzeichen |
 | `rave-2026` | Rave Night | 06.12. 18:00 – 08.12. 18:00 | 48 h | `rave` | Nacht + Neon, Equipment-Van, Countdown |
-| `eisdisco-2026` | Eisdisco | 09.12. 18:00 – 11.12. 18:00 | 48 h | `eisdisco` | Schlittschuharena, Eisläufer gleiten, Schlitten, Countdown |
+| `eisdisco-2026` | Eisdisco | 09.12. 18:00 – 11.12. 18:00 | 48 h | `eisdisco` | Schlittschuharena, Eisläufer gleiten, Schlitten, Countdown; ab 0.69.0 Platz 1–3 zusätzlich Isaak/Jakob (+ Abraham Platz 1–2, + Josua/Aaron/Mose Platz 1) |
 
 ## Wo ein Event steckt (je Event eigene Dateien)
 
