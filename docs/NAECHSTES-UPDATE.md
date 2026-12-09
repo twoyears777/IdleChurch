@@ -8,7 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.70.0
-- (noch keine)
+- **Mose neu gestalten** (Spieler-Meldung 09.12.2026: Mose und Elia sehen auf der Karte fast gleich aus; Wunsch Lukas: „mach Mose richtig schön“, Elia bleibt). Neue Bilder in Canva: `assets/mitarbeiter/mose.webp`, `mose-fullart.webp`, `welt/mose.webp` (Dateinamen bleiben, kein Code). Idee (Vorschlag Claude): Gesetzestafeln, langer weißer Bart, helles Gewand Beige/Blau, keine Kapuze, Hirtenstab; Full-Art vor Sinai oder Dornbusch. Vor der Generierung fragen, ob weitere Grafiken mitkommen.
 
 ## 0.69.0 (live 09.12.2026, 10:49 = Push auf main; `0.69.0-3`: Neuigkeiten-Eintrag mit Uhrzeit, Doku)
 Release-Plan 0.69.0: `1tq4gDW-YFMHEX83Io6zy4F8zeS12JCammCuvSYxBCJc`. Release-Plan 0.70.0: `1nZFXCeqxQL6d72xeHbHNYERyDT9soHNWdsNYS5Bz7eo` (angelegt 09.12.2026).
