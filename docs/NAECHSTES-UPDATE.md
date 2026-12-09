@@ -10,7 +10,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Wünsche für 0.69.0
 Release-Plan 0.69.0: `1tq4gDW-YFMHEX83Io6zy4F8zeS12JCammCuvSYxBCJc`.
 - **Code-Check Sicherheit/Stabilität/Performance/Bugs** (Wunsch Lukas 09.12.2026, gebaut `0.69.0-1`; 5 Prüfungen mit Sonnet-Subagents, jeder Fund von Claude nachgeprüft, +9 Tests):
-  - **Server, offen – braucht Go:** `werkzeuge/sql/supabase-0.69.0-ip-log-reparatur.sql`. Die 0.61.0-Migration (Diamant) hat `idlechurch_ip_log_art_check` ohne `nutzung`/`prestige_zeit`/`zurueckholen` neu angelegt → seit 08.12. keine Nutzungsdaten, keine Prestige-Zeiten (die 400er von `prestige_zeit_melden`, Fehler 23514). Live geprüft. Dazu 2 Indizes (Advisor).
+  - **Server ✅ eingespielt 09.12.2026, 10:42 (Go Lukas):** `werkzeuge/sql/supabase-0.69.0-ip-log-reparatur.sql`. Die 0.61.0-Migration (Diamant) hat `idlechurch_ip_log_art_check` ohne `nutzung`/`prestige_zeit`/`zurueckholen` neu angelegt → seit 08.12. keine Nutzungsdaten, keine Prestige-Zeiten (die 400er von `prestige_zeit_melden`, Fehler 23514). Live geprüft. Dazu 2 Indizes (Advisor).
   - Wolke: verlorene Antwort aufs Hochladen → eigener älterer Stand wurde übernommen (Fortschritt weg). Jetzt `konto.gesendet` (letzte unbestätigte Upload-Zeiten, `eigenerStand`/`gesendetMerken` in `js/logik/konto.js`). Backoff nach Fehlschlägen (10 s → max 5 min), `standUebernehmen` paarweise, gescheiterte Übernahme sperrt den Sync nicht mehr.
   - `aktionen.kaufen/automatisieren/einsammeln` mit frischem Ministry (`ministryFuer`): vorher alter Preis nach Kostengabe (Kirchenchor).
   - Uhr in der Zukunft: Zeit-Charaktere, Eva, Tempo, Jesus, Paulus starten die volle Wartezeit ab jetzt (wie Karren seit 0.55.0), statt zu hängen.
