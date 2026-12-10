@@ -36,3 +36,11 @@ export async function admin(aktion, daten = {}) {
   if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
   return r;
 }
+
+// ab 0.83.0: Spiel teilen – anonyme Zähler (eigene RPC idlechurch_admin_teilen, prüft die Sitzung selbst)
+export async function adminTeilen() {
+  if (!sitzung?.token) { beiAblauf(); throw new Error('sitzung'); }
+  const r = await rufen('idlechurch_admin_teilen', { p_token: sitzung.token }, { warten: WARTEN });
+  if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
+  return r;
+}

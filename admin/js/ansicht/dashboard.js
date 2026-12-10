@@ -1,5 +1,5 @@
-// ADMIN – Übersicht: Kennzahlen, KI-Kosten, Sitzungen je Tag, Versionen, Top 10, neues Feedback.
-import { admin } from '../server.js';
+// ADMIN – Übersicht: Kennzahlen, KI-Kosten, Sitzungen je Tag, Versionen, Top 10, neues Feedback, Spiel teilen (ab 0.83.0).
+import { admin, adminTeilen } from '../server.js';
 import { h, leeren, kopf, laedt, leer } from './dom.js';
 import { zahl, datum, tageAuffuellen } from '../logik.js';
 
@@ -50,9 +50,26 @@ function saeulen(tage) {
   return svg;
 }
 
+// ab 0.83.0 (Wunsch Lukas): Spiel teilen – verschickt, kopiert, geöffnet, Konten (anonym, gesamt + letzte 7 Tage)
+const TEILEN_ARTEN = [['geteilt', 'verschickt'], ['kopiert', 'Link kopiert'], ['geoeffnet', 'Link geöffnet'], ['konto', 'Konto erstellt']];
+function teilenKarte(t) {
+  const kopfZeile = h('h2', {}, 'Spiel teilen');
+  if (!t || t.fehler) return h('div', { class: 'karte' }, kopfZeile, leer('Noch keine Daten (SQL 0.83.0 eingespielt?).'));
+  const tage = [...new Set((t.tage || []).map((x) => x.tag))].slice(0, 7);
+  const wert = (tag, art) => (t.tage || []).find((x) => x.tag === tag && x.art === art)?.anzahl || 0;
+  return h('div', { class: 'karte' }, kopfZeile,
+    h('p', { class: 'leise klein' }, 'Anonym, nur Spieler mit „Nutzungsdaten teilen“. Geöffnet und Konto: je Gerät einmal.'),
+    h('div', { class: 'kacheln' }, ...TEILEN_ARTEN.map(([art, titel]) => kachel(titel, t.gesamt?.[art] || 0))),
+    tage.length ? h('table', { class: 'tabelle klein' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Tag'), ...TEILEN_ARTEN.map(([, titel]) => h('th', { class: 'zahl' }, titel)))),
+      h('tbody', {}, ...tage.map((tag) => h('tr', {}, h('td', {}, tag), ...TEILEN_ARTEN.map(([art]) => h('td', { class: 'zahl' }, zahl(wert(tag, art)))))))) : leer('Noch nichts geteilt.'));
+}
+
 export async function dashboardZeigen(ziel) {
   leeren(ziel, kopf('Übersicht'), laedt());
+  const teilenAnfrage = adminTeilen().catch((f) => { if (f?.message === 'sitzung') throw f; return null; });
   const d = await admin('dashboard');
+  const teilen = await teilenAnfrage;
   const ki = d.ki || [];
   const heute = ki[0] && ki[0].tag === new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()) ? ki[0] : { dollar: 0, anfragen: 0 };
   const anteil = Math.min(100, (Number(heute.dollar) / KI_GRENZE) * 100);
@@ -85,7 +102,8 @@ export async function dashboardZeigen(ziel) {
         d.feedback?.length ? h('ul', { class: 'liste' }, ...d.feedback.map((f) => h('li', { class: 'block' },
           h('span', { class: `marke ${f.art}` }, f.art === 'bug' ? 'Bug' : 'Wunsch'), ' ', h('strong', {}, f.name || '–'), ' · ', h('span', { class: 'leise' }, datum(f.erstellt)),
           h('p', { class: 'auszug' }, f.text)))) : leer('Alles erledigt 🎉'),
-        h('a', { href: '#/feedback' }, 'Alle ansehen →'))));
+        h('a', { href: '#/feedback' }, 'Alle ansehen →'))),
+    teilenKarte(teilen));
   // Breite per Eigenschaft (CSP erlaubt keine style-Attribute aus Text)
   ziel.querySelector('.meter-fuell').style.width = anteil + '%';
 }

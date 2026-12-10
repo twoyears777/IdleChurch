@@ -56,6 +56,12 @@ export const TEXTE_KONTO = {
     nutzungsdaten: 'Nutzungsdaten teilen', // ab 0.25.0, Formulierung Lukas (Schalter, Standard an)
     musik: 'Musik', // ab 0.59.0 (Wunsch Lukas, Schalter, Standard aus)
     sounds: 'Sounds', // ab 0.59.0 (Wunsch Lukas, Schalter, Standard aus)
+    teilen: 'Spiel teilen', // ab 0.83.0 (Vorschlag Claude), Schalter 'teilen'
+    teilenText: 'Guck mal, ich hab da so ein Spiel entdeckt ....', // Wortlaut Lukas 10.12.2026; Link kommt dahinter
+    teilenKopiert: 'Link kopiert', // ohne Teilen-Menü (Vorschlag Claude)
+    teilenKopiertText: 'Jetzt einfach in eine Nachricht einfügen.',
+    teilenGehtNicht: 'Teilen geht hier nicht',
+    teilenGehtNichtText: 'Schick den Link zum Spiel einfach selbst weiter.',
   },
 
   // Konto in den Einstellungen (ab 0.21.0, Wunsch Lukas). Einladung = Wortlaut Lukas, Rest Platzhalter (Vorschlag Claude).

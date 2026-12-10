@@ -367,6 +367,7 @@ export const SYMBOLE = {
   sortierenAb: zeichen('M4 6 H20 L12 19 Z'),
   aufgeklappt: zeichen('M6 8 H18 L12 18 Z'), // Kategorie in der Kartenübersicht offen / zu (ab 0.10.0-8)
   zugeklappt: zeichen('M8 6 L18 12 L8 18 Z'),
+  teilen: zeichen('M12 3 V15 M7 8 L12 3 L17 8 M5 12 V20 H19 V12', true), // ab 0.83.0: Knopf „Spiel teilen“
   fertig: zeichen('M4 13 L10 19 L20 6', true), // Erfolg: alle Stufen geschafft
   erfolgErreicht: '🎉', // Hinweis oben, wenn eine Erfolgs-Stufe geschafft ist
 };
