@@ -120,6 +120,32 @@ export function wegSvg(breite, hoehe, pfad, masse) {
   </svg>`;
 }
 
+// ab 0.88.0 (Dirt-Kirche, Wunsch Lukas: „der Weg muss auch aus Blöcken sein“): dieselbe Kurve wie wegSvg (wegX = Mitte des
+// Wegs je Höhe), aber auf ein Blockraster gerastert – je Zeile (art.kachel px hoch) ein Streifen aus art.bloecke ganzen
+// Blöcken um die Kurvenmitte der Zeile (die Kurve verschiebt sich je Zeile um weniger als die Streifenbreite, darum hängt
+// die Treppe immer zusammen). Drei Ebenen: Schatten, dunkle Blockkante, Textur
+// (welt/weg.webp = 16 × 16 Blöcke, darum Muster 16 × kachel). Farben in design/event-<bilder>.css (.wb-*). Nur für Event-Welten
+// mit EVENT_WELT.<bilder>.wegBloecke – alle anderen Welten nehmen wegSvg.
+export function wegBloeckeSvg(breite, hoehe, wegX, masse, art) {
+  const k = art.kachel;
+  const n = art.bloecke ?? Math.max(2, Math.round(masse.wegInnen / k));
+  const rand = art.rand ?? 3;
+  const zeilen = [];
+  for (let y = -k; y < hoehe + k; y += k) {
+    const l = Math.round(wegX(y + k / 2) / k - n / 2) * k;
+    zeilen.push([l, y, n * k]);
+  }
+  const pfad = (aussen, dy = 0) => zeilen.map(([x, y, w]) => `M${x - aussen} ${y - aussen + dy}h${w + 2 * aussen}v${k + 2 * aussen}h${-(w + 2 * aussen)}z`).join('');
+  return `<svg class="weg weg-bloecke" viewBox="0 0 ${breite} ${hoehe}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><pattern id="weg-bloecke-textur" patternUnits="userSpaceOnUse" width="${16 * k}" height="${16 * k}">
+      <image href="${ASSETS.welt.weg}" width="${16 * k}" height="${16 * k}" preserveAspectRatio="none"/>
+    </pattern></defs>
+    <path class="wb-schatten" d="${pfad(rand, art.schatten ?? 5)}"/>
+    <path class="wb-kante" d="${pfad(rand)}"/>
+    <path class="wb-flaeche" d="${pfad(0)}" fill="url(#weg-bloecke-textur)"/>
+  </svg>`;
+}
+
 // Grasbüschel am Wegrand, steht aufrecht (x/y = Fußpunkt, seite 1/-1 spiegelt es)
 export function grasBueschelSvg(x, y, seite, gross) {
   const s = gross ? 1.2 : 0.9;

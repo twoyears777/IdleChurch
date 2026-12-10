@@ -1,0 +1,73 @@
+/* Event-Look „block“ (Dirt-Kirche, ab 0.88.0, Wunsch Lukas: Welt aus Klötzchen, „wirklich wie Minecraft“ – eigener Stil B:
+   Holz-Paneele mit Pixelkante, dicke dunkle Kontur, pixelige Schrift). Gilt über html[data-event="block"], auch für
+   wiederholte Events mit dieser Vorlage. Bilder: python3 werkzeuge/block/bauen.py. Farben: --block-* in design/thema.css.
+   Schrift „Jersey 10“ (SIL Open Font License, design/schriften/OFL-jersey-10.txt). */
+@font-face { font-family: "Jersey 10"; src: url("schriften/jersey-10.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+/* Pixel-Schrift: etwas größer als die Spielschrift (kleine x-Höhe), ohne Kontur/Schatten der Spielschrift */
+html[data-event="block"] { --block-schrift: "Jersey 10", var(--schrift, sans-serif); --wiese-farbe: var(--block-gras);
+  --kopf: var(--block-kopf); --quest-panel: var(--block-holz); --quest-kreis: var(--block-holz-hell); }
+
+/* Paneel = Holz mit heller Kante oben links und dunkler unten rechts (Pixelkante), Slot = eingelassenes Feld */
+html[data-event="block"] :is(.quest, .ev-uhr, .schild, .kauf-knopf, .event-zurueck, .leiste-knopf > span) {
+  border: 3px solid var(--block-kontur); border-radius: 0;
+  box-shadow: inset 3px 3px 0 var(--block-holz-hell), inset -3px -3px 0 var(--block-holz-dunkel);
+}
+html[data-event="block"] :is(.waehrung, .ertrag-pille) {
+  border: 3px solid var(--block-kontur); border-radius: 0; background: var(--block-slot);
+  box-shadow: inset 3px 3px 0 var(--block-holz-dunkel), inset -3px -3px 0 var(--block-holz-hell);
+}
+
+/* Kopf und Leiste: Holz mit dunkler Blockkante */
+html[data-event="block"] #kopf { background: var(--block-kopf); border-bottom: 4px solid var(--block-kontur); box-shadow: inset 0 -4px 0 var(--block-holz-dunkel), 0 3px 0 rgba(0, 0, 0, .25); }
+html[data-event="block"] #leiste { background: var(--block-kopf); border-top: 4px solid var(--block-kontur); box-shadow: inset 0 4px 0 var(--block-holz-hell), 0 -3px 0 rgba(0, 0, 0, .25); }
+html[data-event="block"] .event-zurueck { background: var(--block-knopf); }
+html[data-event="block"] .event-zurueck, html[data-event="block"] .event-zurueck * {
+  font-family: var(--block-schrift); font-weight: 400; font-size: 19px; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur);
+}
+html[data-event="block"] .waehrung .w-wert { font-family: var(--block-schrift); font-weight: 400; font-size: 30px; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur); }
+html[data-event="block"] .leiste-knopf > span { background: var(--block-knopf); }
+html[data-event="block"] .leiste-knopf small { font-family: var(--block-schrift); font-weight: 400; font-size: 16px; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur); }
+
+/* Quests und Countdown */
+html[data-event="block"] .quest { background: var(--block-holz); }
+html[data-event="block"] .quest-titel { font-family: var(--block-schrift); font-weight: 400; font-size: 16px; line-height: 1; color: var(--block-kontur); -webkit-text-stroke: 0; text-shadow: none; }
+html[data-event="block"] .quest-balken { border: 0; border-radius: 0; background: var(--block-slot); box-shadow: 0 0 0 2px var(--block-kontur); }
+html[data-event="block"] .quest-balken i { background: var(--block-gruen); border-radius: 0; }
+html[data-event="block"] .quest-stand { font-family: var(--block-schrift); font-weight: 400; font-size: 16px; color: var(--weiss); -webkit-text-stroke: 0; text-shadow: 1px 1px 0 var(--block-kontur); }
+html[data-event="block"] .ev-uhr { background: var(--block-holz); color: var(--block-kontur); font-family: var(--block-schrift); font-weight: 400; font-size: 20px; }
+
+/* Ministry: Schild, Stufe, Kauf-Knöpfe, Ertrag */
+html[data-event="block"] .schild { background: var(--block-holz); text-shadow: none; padding: 2px 10px 1px; }
+html[data-event="block"] .schild-text { font-family: var(--block-schrift); font-weight: 400; font-size: 20px; color: var(--block-kontur); -webkit-text-stroke: 0; filter: none; text-shadow: none; }
+html[data-event="block"] .s-stufe { font-family: var(--block-schrift); font-weight: 400; font-size: 17px; color: var(--weiss); -webkit-text-stroke: 0; text-shadow: 1px 1px 0 var(--block-kontur), -1px -1px 0 var(--block-kontur), 1px -1px 0 var(--block-kontur), -1px 1px 0 var(--block-kontur); }
+html[data-event="block"] .stufe-zeile .balken { border-radius: 0; border-color: var(--block-kontur); background: var(--block-slot); }
+html[data-event="block"] .stufe-zeile .balken > div { border-radius: 0; background: var(--block-gruen); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3); }
+/* Noch nicht gebaut: kleines Holzschild statt der weißen Pille */
+html[data-event="block"] .ministry.gesperrt .stufe-zeile { background: var(--block-holz); border: 3px solid var(--block-kontur); border-radius: 0;
+  box-shadow: inset 2px 2px 0 var(--block-holz-hell), inset -2px -2px 0 var(--block-holz-dunkel); padding: 1px 8px; }
+html[data-event="block"] .ministry.gesperrt .s-stufe { color: var(--block-kontur); text-shadow: none; }
+html[data-event="block"] .kauf-knopf { background: var(--block-knopf); }
+html[data-event="block"] .kauf-knopf :is(.k-oben, .k-unten) { font-family: var(--block-schrift); font-weight: 400; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur); }
+html[data-event="block"] .kauf-knopf .k-oben { font-size: 21px; }
+html[data-event="block"] .kauf-knopf .k-unten { font-size: 15px; }
+html[data-event="block"] .kauf-knopf:disabled { filter: saturate(.45) brightness(.92); }
+html[data-event="block"] .ertrag-pille { font-family: var(--block-schrift); font-weight: 400; font-size: 17px; color: var(--weiss); -webkit-text-stroke: 0; text-shadow: 1px 1px 0 var(--block-kontur); }
+
+/* Gebäude: ungebaut als Baustelle (Bauplan + Gerüst, gebaeude-skizze.webp) – ohne Entsättigen */
+html[data-event="block"] .ministry.gesperrt .gebaeude-svg.gebaeude-skizze { filter: none; }
+
+/* Weg aus Blöcken (design/gebaeude.js → wegBloeckeSvg): Schatten, dunkle Blockkante, Kies-Textur scharf gepixelt */
+html[data-event="block"] svg.weg-bloecke .wb-schatten { fill: rgba(0, 0, 0, .22); }
+html[data-event="block"] svg.weg-bloecke .wb-kante { fill: var(--block-kontur); }
+html[data-event="block"] #welt-inhalt svg.weg-bloecke image { image-rendering: pixelated; }
+/* Wiese und Weg sind Kacheln mit 1 Pixel je Texel (256 px) → scharf vergrößern; alle Bilder darin bleiben weich verkleinert */
+html[data-event="block"] #welt-inhalt { image-rendering: pixelated; }
+html[data-event="block"] #welt-inhalt * { image-rendering: auto; }
+
+/* Fallende kleine Pixel-Würfel statt Schnee: quadratisch, mit dunkler Unterkante */
+html[data-event="block"] .schneefall i { border-radius: 0; width: calc(var(--groesse) * 1px); height: calc(var(--groesse) * 1px);
+  background: var(--farbe, var(--block-gruen)); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .28); opacity: .85; }
+
+/* Event-Fenster (Info, Rangliste, Belohnung): Überschriften in der Pixel-Schrift */
+html[data-event="block"] .ev-titel { font-family: var(--block-schrift); font-weight: 400; -webkit-text-stroke: 0; }

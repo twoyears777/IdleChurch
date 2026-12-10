@@ -5,6 +5,7 @@ import weihnachten2026 from './events/weihnachten-2026.js';
 import rave2026 from './events/rave-2026.js';
 import eisdisco2026 from './events/eisdisco-2026.js';
 import kritzel2026 from './events/kritzel-2026.js'; // ab 0.83.0
+import block2026 from './events/block-2026.js'; // ab 0.88.0 (Dirt-Kirche)
 
 export const TEXTE_EVENT = {
   // Vogel-Update (ab 0.33.0, Wunsch Lukas): Sprechblase beim Antippen eines Vogels in der Spielwelt.
@@ -175,5 +176,6 @@ export const TEXTE_EVENT = {
     'rave-2026': rave2026,
     'eisdisco-2026': eisdisco2026,
     'kritzel-2026': kritzel2026,
+    'block-2026': block2026,
   },
 };

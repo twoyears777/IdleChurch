@@ -317,3 +317,13 @@ html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::be
 }
 .deko[style*="right"].deko-laufen { --lauf: -46px; }
 @media (prefers-reduced-motion: reduce) { .deko-laufen { animation: none; } }
+/* ---------- 0.88.0 Dirt-Kirche: Deko-Arten „wechseln“ und „ziehen“ (design/deko.js → DEKO_GANZ) ----------
+   „wechseln“: Sprite aus zwei Bildern wie „blaettern“, aber gemächlich (Tiere picken, Wasser glitzert, Bienen summen).
+   „ziehen“: das ganze Bild treibt langsam hin und her (eckige Wolken), ohne Spiegeln. --zug = Weg in px (Standard 60). */
+.deko-wechseln { overflow: hidden; }
+.deko-wechseln > img.asset { width: 200%; max-width: none; animation-name: deko-wechseln; animation-duration: 1.6s; animation-timing-function: steps(1); }
+@keyframes deko-wechseln { 0% { transform: translateX(0); } 50% { transform: translateX(-50%); } }
+.deko-ziehen { animation: deko-ziehen 40s ease-in-out infinite alternate; animation-delay: var(--deko-verz, 0s); }
+@keyframes deko-ziehen { 0% { transform: translateX(0); } 100% { transform: translateX(var(--zug, 60px)); } }
+.deko[style*="right"].deko-ziehen { --zug: -60px; }
+@media (prefers-reduced-motion: reduce) { .deko-ziehen { animation: none; } }

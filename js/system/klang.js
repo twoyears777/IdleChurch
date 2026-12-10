@@ -26,7 +26,9 @@ function einstellungSpeichern(e) {
 let ctx = null;
 let soundsAusgang = null;
 let audio = null;
-let stueck = Math.floor(Math.random() * MUSIK.stuecke.length);
+// ab 0.88.0: Stücke dieses Modus – Standard die Theme-Stücke; ein Event kann eigene mitbringen (klangEinrichten({ musik }))
+let stuecke = MUSIK.stuecke;
+let stueck = Math.floor(Math.random() * stuecke.length);
 let musikLaeuft = false;
 let wartet = null; // Timer bis zum nächsten Stück
 let musikFehler = 0; // ab 0.60.0: Ladefehler in Folge (offline) – nach einer Runde durch alle Stücke wird nicht weiter gesprungen
@@ -143,11 +145,11 @@ function audioBauen() {
   audio = new Audio();
   audio.preload = 'none';
   audio.setAttribute('playsinline', '');
-  audio.src = MUSIK.stuecke[stueck];
+  audio.src = stuecke[stueck];
   audio.addEventListener('ended', () => {
     musikLaeuft = false;
-    stueck = (stueck + 1) % MUSIK.stuecke.length;
-    audio.src = MUSIK.stuecke[stueck];
+    stueck = (stueck + 1) % stuecke.length;
+    audio.src = stuecke[stueck];
     wartet = setTimeout(() => { wartet = null; musikStarten(); }, MUSIK.pauseZwischenMs);
   });
   // ab 0.60.0 (Review): Anruf, Siri, Kopfhörer ab o. Ä. pausiert das <audio> von außen → beim nächsten Tippen/Zurückkommen
@@ -157,9 +159,9 @@ function audioBauen() {
   // Netzfehler mitten im Stück: zum nächsten Stück (höchstens einmal rundherum, dann bis zum nächsten Tippen still)
   audio.addEventListener('error', () => {
     musikLaeuft = false;
-    if (++musikFehler >= MUSIK.stuecke.length) return;
-    stueck = (stueck + 1) % MUSIK.stuecke.length;
-    audio.src = MUSIK.stuecke[stueck];
+    if (++musikFehler >= stuecke.length) return;
+    stueck = (stueck + 1) % stuecke.length;
+    audio.src = stuecke[stueck];
     if (!wartet) wartet = setTimeout(() => { wartet = null; musikStarten(); }, MUSIK.pauseZwischenMs);
   });
   return audio;
@@ -192,7 +194,11 @@ function audioSessionSetzen() {
   } catch { /* älteres Safari */ }
 }
 
-export function klangEinrichten() {
+// ab 0.88.0 (Wunsch Lukas: vielleicht eigene Musik je Event): optionen.musik = Liste eigener Stücke (Pfade unter musik/,
+// design/eventwelt/<bilder>.js → musik). Ohne Angabe (null/leer) die normale Musik – so gibt es keine Anfrage nach
+// einer Datei, die es (noch) nicht gibt.
+export function klangEinrichten(optionen = {}) {
+  if (Array.isArray(optionen.musik) && optionen.musik.length) { stuecke = optionen.musik; stueck = Math.floor(Math.random() * stuecke.length); }
   audioSessionSetzen();
   // Erste Berührung: Ton freischalten (iOS) und ggf. Musik starten
   const tippen = () => {

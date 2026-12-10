@@ -45,7 +45,7 @@ const welt = document.getElementById('welt');
 const inhalt = document.getElementById('welt-inhalt');
 const ebene = document.getElementById('ebene');
 kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
-klangEinrichten();
+klangEinrichten({ musik: EVENT_WELT[event.bilder]?.musik }); // ab 0.88.0: eigene Event-Musik, falls eingetragen
 globalThis.__idlechurchGestartet = true; // ab 0.40.3: ab hier kein Hinweis „Gerät zu alt“ mehr (js/system/altgeraet.js)
 document.documentElement.dataset.event = event.bilder; // Winter-Aussehen (elemente.css: [data-event="weihnachten"])
 
@@ -179,6 +179,7 @@ const weltOptionen = {
   // ab 0.33.0 (Wunsch Lukas): Winter-Deko über die ganze Karte, Start mittig auf dem ersten Ministry
   deko: EVENT_WELT[event.bilder]?.deko || [], zentrieren: EVENT_WELT[event.bilder]?.startMitte ?? 125,
   lichter: EVENT_WELT[event.bilder]?.lichter === false ? null : lichterBilder(event.bilder), // ab 0.83.0: Kritzel ohne Lichterketten
+  wegBloecke: EVENT_WELT[event.bilder]?.wegBloecke || null, // ab 0.88.0 (Dirt-Kirche): Weg aus Blöcken
   voegelEvent: istKurzEvent(event) ? event : null, // ab 0.72.0: Party-Vögel nur auf der 48h-Map
   karrenDa: (s, jetzt) => schlittenDa(s, event, jetzt), karrenOrt: (s) => s.event.schlittenOrt,
 };
