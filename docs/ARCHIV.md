@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.88.0 (live 10.12.2026 23:01, `0.88.0-1`)
+- **Koop-Multiplayer** (gebaut auf Zweig `v0.88.0`, `0.88.0-1`; Plan siehe „Großes Projekt: Multiplayer“ unten): hinter Schalter `multiplayer` = `tester` (Spezial-Tester mit Häkchen möglich). Lukas testet mit zweitem Tester vor dem Release.
+  - **Migration vor dem Release** (beide Dateien): `werkzeuge/sql/supabase-0.88.0-koop.sql` (`idlechurch_0_88_0_koop`) und `werkzeuge/sql/supabase-0.88.0-schalter-multiplayer.sql`.
+  - Annahmen Claude: Stufen kaufen geht allein (nur Bauen braucht beide); Pack = Booster `danke`; `kostenFaktor` 1 (Sieg ≈ 36 h laut `npm run sim:koop`). Texte Vorschlag Claude (`js/inhalte/texte/koop.js`); Koop-Symbol als SVG (Canva-Grafik optional später).
+
 ## Aus 0.87.0 (live 10.12.2026 22:38, `0.87.0-1`)
 - **Spezial-Tester** (Wunsch Lukas 10.12.2026: „bestimmte Tester sehen nur bestimmte Funktionen … um den Multiplayer zu testen“; Plan Vorschlag Claude, Go/Auswahl Lukas 10.12.2026: 1a eigene Rolle, 2b normale Tester sehen weiter alles). Gebaut `0.87.0-1`: Rolle „Spezial-Tester“ im Admin-Panel beim Spieler zuweisen, dort Häkchen je Schalter. Wirkung: Schalter auf „Nur Tester“ = an für alle Tester + Spezial-Tester mit Freigabe genau für diesen Schalter (keine neue Stufe nötig, Vorschlag Claude wegen 2b). Server `werkzeuge/sql/supabase-0.87.0-spezialtester.sql` (Tabellen `idlechurch_spezial_tester`, `idlechurch_spezial_freigaben`, RPC `idlechurch_tester_pruefen` liefert zusätzlich `freigaben`, neue RPC `idlechurch_admin_spezial`) – beim Release **vor** dem Push einspielen (additiv, in Transaktion mit Rollback geprüft). Spiel: `freigabenSetzen` in `js/logik/schalter.js`, `testerAbfragen`/`freigabenMerken` in `js/system/tester.js` (localStorage `idlechurch_freigaben`). Panel: Spieler-Seite Abschnitt „Spezial-Tester“, Schalter-Seite zeigt je Schalter die freigegebenen Konten. Kein Neuigkeiten-Eintrag (Spieler sehen nichts). Für den Multiplayer später: eigener Schalter `multiplayer` auf „Nur Tester“ + Häkchen bei den gewünschten Konten.
 
