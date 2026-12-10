@@ -5,7 +5,6 @@ import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { TRADES } from '../js/inhalte/trades.js';
 import { KARTENSHOP } from '../js/inhalte/kartenshop.js';
-import { TRUHEN } from '../js/inhalte/truhen.js';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
@@ -44,14 +43,14 @@ function zufallMit(start) {
 test('Trades: Werte (Wunsch Lukas / Vorschlag Claude)', () => {
   assert.equal(TRADES.stehSek, 120, '2 min Stehzeit (geklärt mit Lukas)');
   assert.ok(TRADES.abstandMinSek >= 6 * 60 && TRADES.abstandMaxSek <= 14 * 60, 'ca. alle 10 min');
-  assert.equal(TRADES.maxKarten, 3);
+  assert.equal(TRADES.maxKarten, 5);
   assert.deepEqual(Object.keys(TRADES.kartenwert).sort(), ['gewoehnlich', 'selten']);
   assert.equal(TEXTE.trades.blase, 'joo sollen wir traden, bro?', 'Text wörtlich von Lukas');
-  // nie günstiger als Karten-Shop bzw. Truhen
-  assert.ok(TRADES.kartenwert.selten * TRADES.kaufAnteil >= KARTENSHOP.stufen.selten.preisSegen);
-  const billigsteTruhe = Math.min(...TRUHEN.map((t) => t.preisSegen / t.karten));
-  assert.ok(TRADES.kartenwert.gewoehnlich * TRADES.kaufAnteil >= billigsteTruhe);
-  assert.ok(TRADES.abgabeAnteil < TRADES.kaufAnteil, 'Abgeben bringt weniger als Kaufen kostet');
+  // ab 0.89.0 günstiger als der Shop (Plan Claude, Go Lukas), aber nicht verschenkt
+  assert.ok(TRADES.kartenwert.selten * TRADES.kaufAnteil < KARTENSHOP.stufen.selten.preisSegen);
+  assert.ok(TRADES.kaufAnteil >= 0.5);
+  assert.ok(TRADES.abgabeAnteil <= TRADES.kaufAnteil, 'Abgeben bringt höchstens so viel, wie Kaufen kostet');
+  assert.equal(TRADES.tauschWenigerChance, 0, 'Karte gegen Karte ohne Abzug');
 });
 
 test('Trades: erstes Angebot nicht sofort, dann nach 8–12 min; nur wenn ein Anbieter steht', () => {
@@ -110,16 +109,18 @@ test('Trades: viele Angebote – Regeln eingehalten, leistbar-oder-ausgegraut ko
     arten.add(a.art);
     for (const seite of [a.geben, a.bekommen]) {
       if (seite.karte) {
-        assert.ok(seite.karte.anzahl >= 1 && seite.karte.anzahl <= TRADES.maxKarten, 'max. 3 Karten');
+        assert.ok(seite.karte.anzahl >= 1 && seite.karte.anzahl <= TRADES.maxKarten, 'max. 5 Karten');
         assert.ok(kartenwert(seite.karte) !== null, 'nur gewöhnlich/selten');
       }
     }
     if (a.bekommen.karte) assert.ok(!kartenStand(z, a.bekommen.karte.art, a.bekommen.karte.id).hoechstes, 'keine Karte auf Max-Level');
     if (a.geben.karte) assert.ok(uebrigeKarten(z, a.geben.karte) >= a.geben.karte.anzahl, 'nur übrige Karten');
-    // Fairness: Gegenwert höchstens Einsatzwert (Segen gegen Karte: Preis mindestens Kartenwert)
+    // Fairness: Karten- und Segen-Tausch nie mehr Wert; Segen gegen Karte = 80 % (ab 0.89.0), Spenden eigene Kurse
     const einsatz = seitenWert(a.geben), gegen = seitenWert(a.bekommen);
-    assert.ok(gegen <= einsatz + 1e-9, `${a.art}: ${gegen} > ${einsatz}`);
-    if (a.geben.karte && !a.bekommen.karte) assert.ok(gegen <= einsatz * TRADES.abgabeAnteil + 1e-9 || gegen === 1);
+    if (!a.bekommen.spendenSek && a.art !== 'segenGegenKarte') assert.ok(gegen <= einsatz + 1e-9, `${a.art}: ${gegen} > ${einsatz}`);
+    if (a.art === 'segenGegenKarte') assert.equal(a.geben.segen, Math.ceil(gegen * TRADES.kaufAnteil - 1e-9), 'Preis = 80 % des Kartenwerts');
+    if (a.art === 'karteGegenSegen') assert.ok(gegen <= einsatz * TRADES.abgabeAnteil + 1e-9 || gegen === 1);
+    if (a.art === 'karteGegenSpenden') assert.ok(Math.abs(a.bekommen.spendenSek - einsatz * TRADES.spendenAnteil * TRADES.spendenSekProSegen) < 1e-6);
     if (a.art === 'karteGegenKarte') assert.ok(!(a.geben.karte.art === a.bekommen.karte.art && a.geben.karte.id === a.bekommen.karte.id));
 
     z.dauerhaft.trade.angebot = a;
@@ -174,9 +175,7 @@ test('Trades: kein Gewinn-Kreislauf (Segen → Karte → Segen/Spenden, Karte �
     for (let n = 1; n <= T.maxKarten; n++) {
       const kauf = Math.ceil(T.kartenwert[stufe] * n * T.kaufAnteil);
       const verkauf = Math.max(1, Math.floor(T.kartenwert[stufe] * n * T.abgabeAnteil));
-      assert.ok(verkauf < kauf, `${stufe} ×${n}: ${verkauf} Segen zurück für ${kauf} Segen`);
-      // über Spenden: Karte → Spenden bringt weniger als Segen → Spenden direkt
-      assert.ok(T.kartenwert[stufe] * n * T.abgabeAnteil * T.spendenSekProSegen < kauf * T.spendenSekProSegen);
+      assert.ok(verkauf <= kauf, `${stufe} ×${n}: ${verkauf} Segen zurück für ${kauf} Segen`);
     }
   }
   assert.ok(T.tauschAnteil <= 1, 'Karte gegen Karte nie mehr Wert');
@@ -201,4 +200,20 @@ test('Trades: alte und kaputte Spielstände', () => {
   delete z.dauerhaft.trade;
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
   assert.deepEqual(z.dauerhaft.trade, { naechster: 0, angebot: null });
+});
+
+test('Trades (0.89.0): bekommene Karte bevorzugt Karten kurz vor dem nächsten Level', () => {
+  const z = neu({ karten: 0 });
+  const nah = ALLE_CHARAKTERE.filter((x) => !x.event)[0];
+  z.dauerhaft.mitarbeiter[nah.id].anzahl = kartenStand(z, 'charakter', nah.id).noetig - 1;
+  const T = { ...TRADES, arten: { segenGegenKarte: 1 } };
+  const zufall = zufallMit(7);
+  let treffer = 0, gesamt = 0, kandidaten = 0;
+  for (let i = 0; i < 600; i++) {
+    const a = tradeErzeugen(z, t0, 'opa', zufall, T);
+    gesamt++;
+    if (a.bekommen.karte.id === nah.id) treffer++;
+  }
+  kandidaten = FEST.length + 8;
+  assert.ok(treffer / gesamt > 2.5 / kandidaten, `nah gewählt ${treffer}/${gesamt}`);
 });
