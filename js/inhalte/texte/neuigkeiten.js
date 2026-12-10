@@ -109,15 +109,14 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    // ab 0.77.0 (Wunsch Lukas 10.12.2026: Info für alle, das Vogelbuch war ein Wunsch aus dem Spieler-Feedback); Texte Vorschlag Claude
-    // Vorher 0.72.0: Party-Vögel; 0.67.0: Diamanttruhe weg + Meilenstein-Truhen, mit Top 3 der Diamant-Kaufversuche (top3, Namen vom Server)
-    id: '0.77.0',
-    einleitung: 'Danke für euer Feedback! Das Vogelkunde-Buch ist jetzt übersichtlicher:',
+    // ab 0.78.1 (Wunsch Lukas 10.12.2026: Info über die neuen Vögel; Zeit nicht verraten); Texte Vorschlag Claude
+    // Vorher 0.77.0: Vogelbuch übersichtlicher; 0.72.0: Party-Vögel; 0.67.0: Diamanttruhe weg + Meilenstein-Truhen, mit Top 3 der Diamant-Kaufversuche (top3, Namen vom Server)
+    id: '0.78.1',
+    einleitung: 'Neue Vögel sind unterwegs!',
     punkte: [
-      'Filter: alle, gefundene oder fehlende Vögel anzeigen',
-      'Kapitel lassen sich auf- und zuklappen',
-      'Hochscrollen schließt das Buch nicht mehr aus Versehen',
-      '„Zurück“ blättert zum Inhalt statt das Buch zu schließen',
+      '12 neue Vogelarten in zwei neuen Kapiteln des Vogelkunde-Buchs',
+      'Sie sind selten – halte die Augen offen und finde heraus, wann sie auftauchen',
+      'Erfolg „Entdeckte Vogelarten“: weniger Stufen, dafür mehr Segen pro Stufe',
     ],
   },
 
