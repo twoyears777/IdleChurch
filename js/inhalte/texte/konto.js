@@ -33,6 +33,20 @@ export const TEXTE_KONTO = {
     keineKarten: 'Noch keine Karten gesammelt.',
     vogelbuch: 'Vogelbuch ansehen', // ab 0.64.0 (Wunsch Lukas), Wortlaut Vorschlag Claude
     vogelbuchStand: (n, gesamt) => `${n}/${gesamt}`,
+    // ab 0.81.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten. Wortlaut Vorschlag Claude.
+    lieblingskarten: 'Lieblingskarten',
+    gestalten: 'Karte gestalten',
+    hintergrund: 'Hintergrund',
+    hintergruende: { '': 'Standard', pergament: 'Pergament', kirchenfenster: 'Kirchenfenster', sternennacht: 'Sternennacht', wiese: 'Wiese', eisdisco: 'Eisdisco', rave: 'Rave Night' },
+    gesperrt: (event) => `Beim Event „${event}“ mitspielen`,
+    gesperrtLabel: (name, event) => `${name} – gesperrt. Beim Event „${event}“ mitspielen.`,
+    lieblingskartenHinweis: (n) => `Tippe bis zu ${n} Karten an. Ohne Auswahl zeigt deine Karte die seltensten.`,
+    keineEigenenKarten: 'Noch keine Karten gesammelt.',
+    lieblingsvogel: 'Lieblingsvogel',
+    keinVogel: 'Kein Vogel',
+    keineVoegel: 'Noch keine Vögel entdeckt. Tippe fliegende Vögel an!',
+    gewaehlt: (name) => `${name} – ausgewählt`,
+    wolke: 'Andere Spieler sehen deine Karte so, sobald dein Spielstand in der Wolke gespeichert ist.',
   },
 
   // Einstellungen (ab 0.12.0, Wunsch Lukas)

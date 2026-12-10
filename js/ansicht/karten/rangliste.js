@@ -48,7 +48,7 @@ export function ranglisteHtml(daten) {
 
 // Profil-Karte (ab 0.34.0, Wunsch Lukas): Spieler in der Rangliste antippen (auch sich selbst). Kompakt:
 // Platz, drei Statistiken, die besten Karten klein und nicht antippbar. Aufbereitung in js/logik/spielerprofil.js.
-// daten = { name, ich, status: 'laedt' | 'fehler' | 'fertig', profil } – main.js ändert daten und ruft kartenAktualisieren.
+// daten = { name, ich, status: 'laedt' | 'fehler' | 'fertig', profil, gestalten (ab 0.81.0: Knopf „Karte gestalten“) } – main.js ändert daten und ruft kartenAktualisieren.
 export function profilOeffnen(ebene, zustand, aktionen, daten) {
   fenster(ebene, 'profil', daten, '', aktionen);
   kartenAktualisieren(zustand);
@@ -70,11 +70,20 @@ export function profilHtml(daten) {
     const abzeichen = p.abzeichen && T.abzeichen[p.abzeichen]
       ? `<div class="profil-abzeichen" data-abzeichen="${esc(p.abzeichen)}" aria-label="${esc(T.abzeichen[p.abzeichen])}">${[...T.abzeichen[p.abzeichen]].map((z, i) => `<span style="--nr:${i}">${esc(z)}</span>`).join('')}<i aria-hidden="true">${SYMBOLE.funkeln}</i><i aria-hidden="true">${SYMBOLE.funkeln}</i></div>`
       : '';
-    inhalt = `<p class="profil-platz">${esc(daten.ich ? T.platzDu(p.platz) : T.platz(p.platz))}</p>
+    // ab 0.81.0 (Wunsch Lukas): gestaltete Karte – Hintergrund (data-hg), Lieblingsvogel oben rechts, „Karte gestalten“ nur bei sich selbst
+    const vogel = p.vogel
+      ? `<span class="profil-lieblingsvogel" role="img" aria-label="${esc(T.lieblingsvogel + ': ' + (TEXTE.voegel.arten[p.vogel]?.name || ''))}">${bild(ASSETS.vogel(p.vogel), '', 'plv-bild')}</span>`
+      : '';
+    const gestalten = daten.ich && daten.gestalten
+      ? `<button class="profil-gestalten" data-profil-gestalten>${esc(T.gestalten)}</button>`
+      : '';
+    inhalt = `<div class="profil-flaeche${p.hintergrund ? ' mit-hg' : ''}${p.vogel ? ' mit-vogel' : ''}"${p.hintergrund ? ` data-hg="${esc(p.hintergrund)}"` : ''}>${vogel}
+      <p class="profil-platz">${esc(daten.ich ? T.platzDu(p.platz) : T.platz(p.platz))}</p>
       ${abzeichen}<div class="profil-werte">${wert(SYMBOLE.prestige, p.prestige, T.prestige)}${wert(SYMBOLE.ministries, p.stufen, T.stufen)}${wert(SYMBOLE.charaktere, p.charaktere, T.charaktere)}</div>
-      <h3 class="profil-titel">${esc(T.besteKarten)}</h3>
-      ${karten}
-      <button class="profil-vogelbuch" data-profil-vogelbuch>${bild(ASSETS.vogelbuch.feder, '', 'pv-feder')}<span>${esc(T.vogelbuch)}</span><b>${esc(T.vogelbuchStand(p.voegel.length, VOGEL_ANZAHL))}</b></button>`;
+      <h3 class="profil-titel">${esc(p.lieblinge ? T.lieblingskarten : T.besteKarten)}</h3>
+      ${karten}</div>
+      <button class="profil-vogelbuch" data-profil-vogelbuch>${bild(ASSETS.vogelbuch.feder, '', 'pv-feder')}<span>${esc(T.vogelbuch)}</span><b>${esc(T.vogelbuchStand(p.voegel.length, VOGEL_ANZAHL))}</b></button>
+      ${gestalten}`;
   }
   return `
     ${zurueckKnopf()}

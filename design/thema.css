@@ -132,6 +132,22 @@
   --tafel: #8a5a3a;
   --tafel-hell: #a8683f;
 
+  /* Profil-Karte gestalten (ab 0.81.0, Wunsch Lukas): Hintergründe aus CSS (design/elemente-17h-profilkarte.css) */
+  --pk-text-dunkel: #4a2e14;
+  --pk-text-wiese: #234016;
+  --pk-hg-pergament: radial-gradient(circle at 30% 20%, #fbf0d2, #ecd7a4 60%, #d9bd82);
+  --pk-hg-kirchenfenster: conic-gradient(from 45deg at 50% 50%, #c2384b 0 25%, #2f6fb8 0 50%, #e5a92c 0 75%, #3d9a5b 0);
+  --pk-hg-bleiglas: repeating-linear-gradient(0deg, transparent 0 42px, #2a1a10 42px 44px), repeating-linear-gradient(90deg, transparent 0 42px, #2a1a10 42px 44px);
+  --pk-hg-sternennacht: radial-gradient(1.5px 1.5px at 12% 18%, #fff 99%, transparent), radial-gradient(1px 1px at 33% 64%, #fff 99%, transparent),
+    radial-gradient(2px 2px at 58% 12%, #fff6c8 99%, transparent), radial-gradient(1px 1px at 76% 42%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 88% 80%, #fff 99%, transparent), radial-gradient(1px 1px at 22% 88%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 46% 36%, #fff 99%, transparent), linear-gradient(180deg, #0f1a3d, #26346e 60%, #4b3d7a);
+  --pk-hg-wiese: radial-gradient(circle at 80% 10%, #fff7c2 0 22px, transparent 23px), linear-gradient(180deg, #bfe8ff 0 42%, #9ed36a 42% 100%);
+  --pk-hg-eisdisco: radial-gradient(circle at 20% 15%, rgba(255, 255, 255, .55) 0 3px, transparent 4px) 0 0 / 38px 38px,
+    radial-gradient(ellipse at 50% 0%, #b9f0ff, transparent 60%), linear-gradient(160deg, #3a8fd8, #6fc8f0 45%, #a77be8);
+  --pk-hg-rave: linear-gradient(115deg, transparent 0 30%, rgba(255, 60, 200, .55) 31% 34%, transparent 35% 62%, rgba(60, 255, 210, .5) 63% 66%, transparent 67%),
+    radial-gradient(circle at 50% 120%, #ff3cc8, transparent 60%), linear-gradient(180deg, #12051f, #2b0b47);
+
   /* Menü-Stil „Shop“ (ab 0.11.0-5, Skizze von Lukas abgenommen 29.11.2026; Regeln in claude/stil.md, Abschnitt 4) */
   --menue-kontur: #3a2314;          /* dicke dunkle Kontur und harte Schatten */
   --menue-holz: #a8743f;            /* Holzleiste oben */

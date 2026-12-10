@@ -14,6 +14,7 @@ import { loginSerieErgaenzen } from './loginserie.js'; // ab 0.58.0
 import { kartenshopErgaenzen } from './kartenshop.js';
 import { geschenkeErgaenzen } from './geschenk.js'; // ab 0.62.1
 import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
+import { profilKartePruefen, leereProfilKarte } from './profilkarte.js'; // ab 0.81.0
 import { voegelPruefen, voegelVereinigen, voegelDatumPruefen, voegelDatumVereinigen } from './voegel.js'; // Vogel-Update (ab 0.33.0)
 import { TRUHEN } from '../inhalte/truhen.js';
 import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
@@ -67,7 +68,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], voegelDatum: {}, voegelStufen078: true, kostenStand: 2, loginSerie: { tag: 0, zuletzt: '' } };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], voegelDatum: {}, voegelStufen078: true, kostenStand: 2, loginSerie: { tag: 0, zuletzt: '' }, profilKarte: leereProfilKarte() };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -122,6 +123,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   // ab 0.35.1: Platzkosten nach der Änderung der Karten-Level neu gerechnet? (spiel.js → kostenNachrechnen; alte Stände = 0)
   dauerhaft.kostenStand = Math.max(0, Math.floor(zahl(dauerhaft.kostenStand)));
   dauerhaft.auswahlSortierung = sortierungLesen(dauerhaft.auswahlSortierung); // ab 0.49.0; alte Stände = Standard
+  dauerhaft.profilKarte = profilKartePruefen(dauerhaft.profilKarte); // ab 0.81.0: Profil-Karte gestalten; alte Stände = Standard
   // ab 0.24.0: abgeholte Event-Rangliste-Belohnungen { <event-id>: true }; alte Spielstände ohne = {}
   if (!dauerhaft.eventBelohnungen || typeof dauerhaft.eventBelohnungen !== 'object' || Array.isArray(dauerhaft.eventBelohnungen)) dauerhaft.eventBelohnungen = {};
   { const o = Number(dauerhaft.karrenOrt); dauerhaft.karrenOrt = Number.isFinite(o) && o >= 0 && o < 1 ? o : 0.5; }

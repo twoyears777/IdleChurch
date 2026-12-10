@@ -10,6 +10,7 @@ export const SCHALTER = {
     neuigkeiten: true, // großes Fenster „Neuigkeiten“ (TEXTE.neuigkeitenMeldung)
     gespraech: true, // Sprechende Charaktere (ab 0.73.0)
     passbonus: false, // Bonusstufen im Pass (ab 0.80.0) – neu: im Zweifel aus, erst 'tester', dann 'an'
+    profilkarte: false, // Profil-Karte gestalten (ab 0.81.0) – erst 'tester', dann 'an'
     tagnacht: false, // Tag-Nacht-Rhythmus: Welt in Dämmerung/Nacht gefärbt (ab 0.80.0) – erst 'tester', dann 'an'
   },
   eventVoreinstellung: true,
