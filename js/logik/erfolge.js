@@ -13,9 +13,9 @@ export function erreichteStufen(stufen, wert) {
   return n;
 }
 
-// Segen für Stufe nr (1, 2, 3 …)
-export function belohnung(nr) {
-  const b = ERFOLGE.belohnungen;
+// Segen für Stufe nr (1, 2, 3 …); ab 0.78.0 kann ein Erfolg eine eigene Tabelle haben (erfolg.belohnungen)
+export function belohnung(nr, erfolg) {
+  const b = erfolg?.belohnungen || ERFOLGE.belohnungen;
   return b[Math.min(nr, b.length) - 1] ?? 0;
 }
 
@@ -64,7 +64,7 @@ export function erfolgStand(zustand, erfolg) {
     erfolg, wert, erreicht, eingesammelt, fertig, ziel, anteil,
     stufenGesamt: erfolg.stufen.length,
     offen: erreicht - eingesammelt,                     // so viele Stufen warten aufs Einsammeln
-    naechsteBelohnung: belohnung(naechsteNr(eingesammelt, erreicht, erfolg)),
+    naechsteBelohnung: belohnung(naechsteNr(eingesammelt, erreicht, erfolg), erfolg),
     naechsteKarte: stufeKarte(erfolg, naechsteNr(eingesammelt, erreicht, erfolg)), // ab 0.33.0: Seltenheit oder null
   };
 }
@@ -82,7 +82,7 @@ export function erfolgStufen(zustand, erfolg) {
     const nr = i + 1;
     const status = nr <= s.eingesammelt ? 'eingesammelt' : nr <= s.erreicht ? 'bereit' : nr === s.erreicht + 1 ? 'aktuell' : 'gesperrt';
     const anteil = status === 'aktuell' ? Math.max(0, Math.min(1, ziel > 0 ? s.wert / ziel : 0)) : status === 'gesperrt' ? 0 : 1;
-    return { nr, ziel, segen: belohnung(nr), karte: stufeKarte(erfolg, nr), status, anteil, naechsteBereit: status === 'bereit' && nr === s.eingesammelt + 1 };
+    return { nr, ziel, segen: belohnung(nr, erfolg), karte: stufeKarte(erfolg, nr), status, anteil, naechsteBereit: status === 'bereit' && nr === s.eingesammelt + 1 };
   });
 }
 
@@ -103,7 +103,7 @@ export function erfolgAbholen(zustand, erfolgId, zufall = Math.random) {
   const s = erfolgStand(zustand, erfolg);
   if (s.offen <= 0) return null;
   const nr = s.eingesammelt + 1;
-  let segen = belohnung(nr);
+  let segen = belohnung(nr, erfolg);
   let karten = [];
   const seltenheit = stufeKarte(erfolg, nr);
   if (seltenheit) {

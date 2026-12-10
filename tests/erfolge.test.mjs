@@ -51,6 +51,8 @@ test('Erfolge 0.33.0: neue Erfolge mit Texten und Symbol, Karten-Stufen gültig 
   }
   assert.deepEqual(erfolgFuer('voegel').stufen, [1, 6, 12, 22, 30, 42, 54]); // ab 0.78.0 halbiert (Wunsch Lukas)
   assert.deepEqual(erfolgFuer('voegel').karten, [{ stufe: 7, seltenheit: 'ultraSelten' }]);
+  assert.equal(belohnung(7, erfolgFuer('voegel')), 25); // eigene Segen-Tabelle
+  assert.equal(belohnung(7, erfolgFuer('boni')), belohnung(7)); // andere Erfolge: gemeinsame Tabelle
   let anzahl = 0, episch = 0;
   for (const e of ALLE_ERFOLGE) {
     const nrn = (e.karten || []).map((k) => k.stufe);
