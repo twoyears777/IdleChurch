@@ -132,6 +132,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.77.0', zeit: '10.12.26, 17:22', punkte: ['Vogelkunde-Buch übersichtlicher: Filter für gefundene und fehlende Vögel, Kapitel zum Auf- und Zuklappen', 'Hochscrollen und „Zurück“ schließen das Buch nicht mehr aus Versehen'] }, // Vorschlag Claude
       { version: '0.76.0', zeit: '10.12.26, 16:43', punkte: ['Wir können dir jetzt kurze Ja/Nein-Fragen schicken, z. B. ob ein gemeldeter Fehler bei dir behoben ist'] }, // Vorschlag Claude
       { version: '0.75.0', zeit: '10.12.26, 12:48', punkte: ['Danke fürs Spielen! Eingeloggte Spieler bekommen ein Booster-Pack mit 5 Karten zum Aufreißen – mit etwas Glück ist eine epische dabei'] }, // Vorschlag Claude
       { version: '0.74.0', zeit: '09.12.26, 22:20', punkte: ['Sprechende Charaktere reden verständlicher und kennen das Spiel besser', 'Jeder Charakter sagt nur noch seine eigenen Sätze'] }, // Vorschlag Claude
