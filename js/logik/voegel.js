@@ -37,6 +37,13 @@ export function tageszeit(serverMs) {
   return 'tag';
 }
 
+// ab 0.80.0 (Wunsch Lukas): Tageszeit, in der die normale Welt gefärbt wird ('nacht' / 'daemmerung'), sonst null.
+// Eigener Schalter 'tagnacht'; ohne Server-Zeit oder bei Tag: null.
+export function weltTageszeit(serverMs) {
+  const zeit = tageszeit(serverMs);
+  return zeit && zeit !== 'tag' && schalterAn('tagnacht') ? zeit : null;
+}
+
 // ab 0.63.0: Event-Vögel (art.events) fliegen nur, solange eines ihrer Events läuft (echter Start, nicht die Testphase).
 // ab 0.72.0: Party-Gäste (art.kurzEvent) fliegen im normalen Spiel nie, nur auf der Map eines Kurz-Events.
 // ab 0.78.0: Vögel mit zeit fliegen nur in ihrer Tageszeit (zeit = Ergebnis von tageszeit(), null = unbekannt → nie).

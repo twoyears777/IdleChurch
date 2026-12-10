@@ -48,7 +48,7 @@ update public.idlechurch_schalter s set beschreibung = b.t from (values
   ('neuigkeiten', 'Großes Fenster „Neuigkeiten“ nach einem Update. Aus: nur der kleine Hinweis „Spiel aktualisiert“.'),
   ('gespraech', 'Sprechende Charaktere: KI-Sprechblasen der Figuren auf dem Feld. Aus: keine Blasen, keine KI-Kosten.'),
   ('passbonus', 'Bonusstufen im Pass nach Stufe 25 (je Stufe 6 oder 7 Segen). Aus: Bonus-Zeile verschwindet.'),
-  ('tagnacht', 'Tag-Nacht-Rhythmus der Welt.'),
+  ('tagnacht', 'Tag-Nacht-Rhythmus: die normale Welt wird in der Dämmerung (6–8, 20–22 Uhr) rötlich und nachts (22–6 Uhr) dunkler mit Sternen. Aus: immer Tag.'),
   ('event:weihnachten-2026', 'Event Weihnachten 2026 (Knopf, Event-Lauf, Rangliste). Aus: Event für alle weg.'),
   ('event:rave-2026', 'Event Rave Night 2026. Aus: Event für alle weg.'),
   ('event:eisdisco-2026', 'Event Eisdisco 2026. Aus: Event für alle weg.')

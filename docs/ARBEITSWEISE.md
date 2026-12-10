@@ -145,8 +145,8 @@ Ab 0.59.0 (Wunsch Lukas, 07.12.2026) ersetzt das Sheet das alte Karten-Doc. Tabs
 ## Notfall: Funktion sofort abschalten (ab 0.79.0)
 Lukas schreibt z. B. „Nachtvögel aus“ → per Supabase `execute_sql` (Projekt `atdfiktajxmhjqrhwgbb`):
 `update public.idlechurch_schalter set stufe = 'aus', geaendert = now() where name = 'nachtvoegel';` (wieder an: `'an'`; nur Lukas/Tester: `'tester'` – neue Funktion erst live auf dem eigenen Konto prüfen, dann `'an'`).
-Namen: `nachtvoegel`, `daemmerungsvoegel`, `partyvoegel`, `neuigkeiten`, `gespraech`, `passbonus` (ab 0.80.0), je Event `event:<id>` (`select * from public.idlechurch_schalter`).
-Wirkt ohne Deployment beim nächsten Abruf (spätestens nach 1 Min. bzw. beim Öffnen der App). Neue Funktionen bekommen einen Schalter (`js/inhalte/schalter.js` + Zeile in der Tabelle).
+Namen: `nachtvoegel`, `daemmerungsvoegel`, `partyvoegel`, `neuigkeiten`, `gespraech`, `passbonus` (ab 0.80.0), `tagnacht` (Tag-Nacht-Rhythmus der Welt, ab 0.80.0), je Event `event:<id>` (`select * from public.idlechurch_schalter`).
+Wirkt ohne Deployment beim nächsten Abruf (spätestens nach 1 Min. bzw. beim Öffnen der App). Neue Funktionen bekommen einen Schalter (`js/inhalte/schalter.js` + Zeile in der Tabelle). **Liste aller Schalter:** `js/inhalte/schalter.js` (Voreinstellungen) bzw. live `select * from public.idlechurch_schalter`.
 
 Ab 0.81.0 geht das auch selbst im **Admin-Panel** (`…/IdleChurch/admin/` → Schalter). Neue Funktionen tauchen dort oben als „Neu – nur Tester“ auf; Lukas gibt sie frei. Beim Anlegen eines neuen Schalters im SQL immer `beschreibung` (was er macht, was bei „aus“ passiert) mitgeben.
 Notbremse Panel (z. B. Passwort verraten): `update public.idlechurch_schalter set stufe = 'aus' where name = 'admin';` und `delete from public.idlechurch_admin_sitzungen;` – danach Passwort im Spiel ändern, wieder `'an'`.
