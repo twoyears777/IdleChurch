@@ -192,3 +192,23 @@
 .feedback-hinweis { margin: 0; font-size: 11px; line-height: 1.3; color: var(--menue-text); opacity: .75; text-align: center; } /* ab 0.38.0 */
 
 
+/* ab 0.80.0 (Wunsch Lukas): Bonusstufen unter der letzten Stufe – Feld wie der Fortschritt oben, leuchtet, wenn etwas abholbar ist */
+.pass-bonus {
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0 0 24px; padding: 12px 12px 14px;
+  color: var(--menue-text); text-align: center; background: var(--quest-panel);
+  border: 3px solid var(--menue-kontur); border-radius: 16px; box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.pass-bonus .pass-balken { flex: none; }
+.pass-bonus-titel { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0;
+  font-family: var(--schrift-titel); font-size: 20px; font-weight: normal; color: var(--weiss);
+  -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.pass-bonus-titel .symbol-segen { width: 24px; height: 24px; }
+.pass-bonus-info { margin: 0; font-size: 14px; font-weight: 700; }
+.pass-bonus-knopf {
+  font-family: var(--schrift-titel); font-size: 17px; color: var(--weiss); padding: 10px 12px;
+  background: var(--menue-knopf); border: 3px solid var(--menue-kontur); border-radius: 14px; box-shadow: 0 4px 0 var(--menue-kontur);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; -webkit-tap-highlight-color: transparent;
+}
+.pass-bonus[data-status="bereit"] { animation: pass-bereit 1.4s ease-in-out infinite;
+  box-shadow: 0 4px 0 var(--menue-kontur), 0 0 12px var(--pass-leuchten); }
+.pass-bonus-knopf:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }

@@ -153,6 +153,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
     const fs = e.target.closest('[data-feedback-senden]'); // Feedback (ab 0.23.0)
     if (fs && !fs.disabled) return aktionen.feedbackSenden(kontoWerte(fs));
+    const pb = e.target.closest('[data-pass-bonus]'); // ab 0.80.0: alle offenen Bonusstufen abholen
+    if (pb) return aktionen.passBonusAbholen(pb);
     const ps = e.target.closest('[data-pass-stufe]'); // Pass (ab 0.23.0): erreichte Stufe abholen
     if (ps && !ps.disabled) return aktionen.passAbholen(Number(ps.dataset.passStufe), ps);
     const ls = e.target.closest('[data-loginserie-abholen]'); // Login-Serie (ab 0.58.0): heutigen Tag abholen

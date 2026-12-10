@@ -88,6 +88,12 @@ export const TEXTE_SPIEL = {
     stufe: (n) => `Stufe ${n}`,
     stand: (xp, noetig) => `${xp}/${noetig} Pass-XP`,
     alles: 'Alle Stufen geschafft!',
+    // ab 0.80.0 (Wunsch Lukas): Bonusstufen nach der letzten Stufe; Texte Vorschlag Claude
+    bonusTitel: 'Bonusstufen',
+    bonusInfo: (werte) => `Jede Bonusstufe: ${werte.join(' oder ')} Segen – ohne Ende!`,
+    bonusAbholen: (n, segen) => `${n}× Bonus abholen · ${segen} Segen`,
+    bonusNaechste: (segen) => `Nächste Bonusstufe: ${segen} Segen`,
+    bonusAbgeholt: (n) => `Bonus ×${n} abgeholt!`, // für Vorlese-Hilfen
     abholen: 'Abholen!',
     abgeholt: 'Abgeholt',
     // Sprechblase beim Antippen des Fortschrittsbalkens: wofür es Pass-XP gibt

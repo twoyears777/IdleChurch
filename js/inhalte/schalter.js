@@ -9,6 +9,7 @@ export const SCHALTER = {
     partyvoegel: true, // Party-Gäste auf der Map der Kurz-Events (ab 0.72.0)
     neuigkeiten: true, // großes Fenster „Neuigkeiten“ (TEXTE.neuigkeitenMeldung)
     gespraech: true, // Sprechende Charaktere (ab 0.73.0)
+    passbonus: false, // Bonusstufen im Pass (ab 0.80.0) – neu: im Zweifel aus, erst 'tester', dann 'an'
   },
   eventVoreinstellung: true,
   neuHolenMin: 1, // Abruf beim Start, jede Minute (Lukas) und beim Zurückkommen in die App
