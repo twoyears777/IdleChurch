@@ -78,7 +78,9 @@ Regeln für jede Sprechblase:
 - Keine Bibelverse zitieren, kein Kitsch, keine Links. Keine Formulierung doppelt, nicht jede Blase mit dem Ministry-Namen beginnen.
 - Gute Beispiele: „Stufe 100 beim Kirchenchor. Wir brauchen mehr Klappstühle.“ · „Abel, dein Butterkuchen ist schon wieder beliebter.“ ·
   „Krabbelgruppe Stufe 12? Die Kleinen bauen schon Türme aus Gesangbüchern.“ · „AUTO beim Jugendkreis, endlich Zeit für Kaffee.“ ·
-  „Schneller, schneller! Die Liederzettel fliegen schon.“ · „Die Kinderkirche wartet noch auf dich, nur Stufe 4.“
+  „Schneller, schneller! Die Liederzettel fliegen schon.“ · „Die Kinderkirche wartet noch auf dich, nur Stufe 4.“ ·
+  Mini-Gespräch: „Gerda, die Seniorenrunde ist auf Stufe 50!“ – „Dann brauche ich zwei Bleche Butterkuchen mehr.“
+- Gute Sprüche haben eine kleine Überraschung am Ende: ein konkretes Detail aus dem Gemeindealltag statt eines allgemeinen Lobs.
 - Schlechte Beispiele (so nicht): „Als Zöllner rechne ich gern, Stufe 25!“ (Rolle nacherzählt) · „Die Arche des Bonus segelt durch Stufe 50.“ (wirr)
 
 Antworte nur mit JSON, ohne Erklärung.`;
@@ -90,10 +92,12 @@ function aufgabe(e: NonNullable<ReturnType<typeof eingabe>>) {
   if (e.art === "moment") {
     return `Figuren auf dem Feld (id: Name – Rolle):\n${figuren}\n\nSpielstand:\n${stand}\n\nGerade eben: ${e.anlass}\n\n` +
       `Schreibe ein Mini-Gespräch mit 1 oder 2 Sprechblasen (zwei verschiedene Figuren), das genau auf „Gerade eben“ reagiert.\n` +
+      `Überlege dir erst mehrere Varianten und nimm die mit der besten Pointe. Bei zwei Blasen antwortet die zweite Figur auf die erste (Rückfrage, Widerspruch, Pointe).\n` +
       `JSON: {"sprueche":[{"von":"<id>","text":"..."}]}`;
   }
   return `Figuren auf dem Feld (id: Name – Rolle):\n${figuren}\n\nSpielstand:\n${stand}\n\n` +
-    `Schreibe für jeden Anlass zuerst im Kopf 5 Ideen und gib nur die 3 besten aus, die sofort verständlich sind (verschiedene Figuren).\n` +
+    `Schreibe für jeden Anlass zuerst im Kopf 8 Ideen. Prüfe jede: Versteht man sie ohne Erklärung? Passt sie zur Figur? Ist sie lustiger oder wärmer als eine Standard-Floskel?\n` +
+    `Gib nur die 3 besten aus (verschiedene Figuren, verschiedene Pointen).\n` +
     `Platzhalter in geschweiften Klammern werden im Spiel ersetzt; der Satz muss mit eingesetztem Namen/Zahl grammatisch stimmen:\n` +
     `- bonus: ein Ministry hat eine Bonus-Stufe erreicht (Platzhalter {ministry}, {stufe})\n` +
     `- level: eine Karte ist im Level aufgestiegen (Platzhalter {karte}, {level})\n` +
@@ -144,7 +148,9 @@ Deno.serve(async (req) => {
     const r = await ki.messages.create({
       model: MODELL,
       max_tokens: e.art === "paket" ? 16000 : 1500,
-      output_config: { effort: e.art === "paket" ? "high" : "low" }, // Paket nur 1× am Tag: mehr Denkzeit (Wunsch Lukas 09.12.2026, Variante B)
+      // Paket nur 1× am Tag: mehr Denkzeit (Wunsch Lukas 09.12.2026, Variante B). Ab 0.89.0 Momente „medium“ statt „low“:
+      // Blasen kommen halb so oft und höchstens 5 Momente am Tag, das Gesparte geht in Qualität (Wunsch Lukas 10.12.2026)
+      output_config: { effort: e.art === "paket" ? "high" : "medium" },
       system: SYSTEM,
       messages: [{ role: "user", content: aufgabe(e) }],
     } as any);
