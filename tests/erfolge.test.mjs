@@ -49,7 +49,8 @@ test('Erfolge 0.33.0: neue Erfolge mit Texten und Symbol, Karten-Stufen gültig 
     assert.ok(e, id);
     assert.ok(TEXTE.erfolge[id]?.name && TEXTE.erfolge[id]?.zaehlt, `Text ${id}`);
   }
-  assert.deepEqual(erfolgFuer('voegel').stufen, [1, 3, 6, 9, 12, 17, 22, 26, 30, 36, 42]); // ab 0.63.0: 36 Arten, ab 0.72.0: 42
+  assert.deepEqual(erfolgFuer('voegel').stufen, [1, 6, 12, 22, 30, 42, 54]); // ab 0.78.0 halbiert (Wunsch Lukas)
+  assert.deepEqual(erfolgFuer('voegel').karten, [{ stufe: 7, seltenheit: 'ultraSelten' }]);
   let anzahl = 0, episch = 0;
   for (const e of ALLE_ERFOLGE) {
     const nrn = (e.karten || []).map((k) => k.stufe);
@@ -184,4 +185,20 @@ test('Erfolge 0.33.0: Episch-Stufe gibt einen epischen Charakter; ohne sinnvolle
   const z3 = neu();
   z3.dauerhaft.prestige = 1;
   assert.equal(erfolgEinsammeln(z3, 'prestige'), belohnung(1));
+});
+
+test('Erfolge 0.78.0: Vogel-Stufen halbiert – alte eingesammelte Stufen werden einmalig umgerechnet', () => {
+  // alte Anzahl eingesammelt (Stufen bis 0.77.0) → neue Anzahl
+  const erwartet = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 5, 10: 5, 11: 6 };
+  for (const [alt, n] of Object.entries(erwartet)) {
+    const z = neu();
+    delete z.dauerhaft.voegelStufen078; z.dauerhaft.erfolge = { voegel: Number(alt) };
+    ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+    assert.equal(z.dauerhaft.erfolge.voegel, n, `alt ${alt}`);
+    assert.equal(z.dauerhaft.voegelStufen078, true);
+    ergaenzen(z.lauf, z.dauerhaft, MINISTRIES); // zweites Laden rechnet nicht noch einmal um
+    assert.equal(z.dauerhaft.erfolge.voegel, n, `alt ${alt} zweimal`);
+  }
+  // neuer Spielstand: nichts umzurechnen
+  assert.equal(neuDauerhaft(MINISTRIES).voegelStufen078, true);
 });

@@ -67,7 +67,7 @@ function plaetzePruefen(lauf, ministries, dauerhaft) {
 }
 
 export function neuDauerhaft(ministries) {
-  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], voegelDatum: {}, kostenStand: 2, loginSerie: { tag: 0, zuletzt: '' } };
+  const d = { version: VERSION, segen: 0, prestige: 0, karten: {}, mitarbeiter: {}, zaehler: { boni: 0, quests: 0, eventTop10: 0 }, erfolge: {}, korbZuletzt: 0, zeitSegen: {}, karrenZuletzt: 0, karrenOrt: 0.5, pfarrerNaechster: 0, pfarrerUnterwegs: 0, tempoStart: 0, questNr: 0, evaStart: 0, jesusZuletzt: 0, legendaerZaehler: 0, zeiten: neueZeiten(true), voegel: [], voegelDatum: {}, voegelStufen078: true, kostenStand: 2, loginSerie: { tag: 0, zuletzt: '' } };
   for (const m of ministries) d.karten[m.id] = { level: 1, frei: false, anzahl: 0 };
   return d;
 }
@@ -177,6 +177,15 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.zaehler.quests = Math.floor(zahl(dauerhaft.zaehler.quests));
   dauerhaft.zaehler.eventTop10 = Math.floor(zahl(dauerhaft.zaehler.eventTop10));
   const alteErfolge = dauerhaft.erfolge && typeof dauerhaft.erfolge === 'object' ? dauerhaft.erfolge : {};
+  // ab 0.78.0: Vogel-Erfolg halbiert – eingesammelte alte Stufen einmalig in neue umrechnen (neue Stufen bis zur
+  // Artenzahl der letzten eingesammelten alten Stufe), sonst gälten neue Stufen als eingesammelt, ohne erreicht zu sein
+  if (!dauerhaft.voegelStufen078) {
+    const alt = ERFOLGE.voegelStufenBis077;
+    const n = Math.min(Math.floor(zahl(alteErfolge.voegel)), alt.length);
+    const neu = ERFOLGE.liste.find((e) => e.id === 'voegel').stufen;
+    alteErfolge.voegel = n > 0 ? neu.filter((ziel) => ziel <= alt[n - 1]).length : 0;
+    dauerhaft.voegelStufen078 = true;
+  }
   dauerhaft.erfolge = {};
   for (const e of [...ERFOLGE.liste, ERFOLGE.gesamt]) {
     dauerhaft.erfolge[e.id] = Math.min(Math.floor(zahl(alteErfolge[e.id])), e.stufen.length);

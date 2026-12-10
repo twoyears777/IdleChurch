@@ -15,6 +15,8 @@
 //   stattdessen karteErsatzSegen.
 
 export const ERFOLGE = {
+  // ab 0.78.0: Vogel-Stufen bis 0.77.0 – nur für die einmalige Umrechnung alter Spielstände (speicher.js → ergaenzen)
+  voegelStufenBis077: [1, 3, 6, 9, 12, 17, 22, 26, 30, 36, 42],
   // Segen für Stufe 1, 2, 3 … eines Erfolgs. Gibt es mehr Stufen als Einträge, gilt der letzte Wert.
   belohnungen: [1, 1, 2, 2, 3, 3, 5, 5, 8, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100], // ab 0.33.0: Stufe 16–25
 
@@ -62,13 +64,16 @@ export const ERFOLGE = {
     // ab 0.63.0 (Wunsch Lukas: 13 weitere Arten + 6 Event-Vögel, zählen voll) → 4 weitere Stufen bis 36;
     // Karten der neuen Stufen Vorschlag Claude (BALANCING-PRUEFEN)
     // ab 0.72.0 (Wunsch Lukas: 6 Party-Gäste der 48h-Event-Maps) → Stufe 42 (Vorschlag Claude, BALANCING-PRUEFEN)
-    // ab 0.78.0 (Wunsch Lukas 10.12.2026: „zu krass für dieses bisschen Sammeln“): keine Karten mehr, nur Segen
-      stufen: [1, 3, 6, 9, 12, 17, 22, 26, 30, 36, 42] },
+    // ab 0.78.0 (Wunsch Lukas 10.12.2026: „zu krass für dieses bisschen Sammeln“): Stufen halbiert (11 → 7, 54 = mit den
+    // Nacht- und Dämmerungsvögeln), Karten raus bis auf eine ultraSeltene auf der letzten Stufe („damit die, die das jetzt
+    // grinden, doch noch einen Erfolg haben“). Eingesammelte Stufen alter Spielstände rechnet speicher.js einmalig um.
+      stufen: [1, 6, 12, 22, 30, 42, 54],
+      karten: [{ stufe: 7, seltenheit: 'ultraSelten' }] },
   ],
 
   // Gesamt-Erfolg „Sammler-Rang“: jede erreichte Stufe der Erfolge oben zählt 1 Punkt.
   // Letzte Stufe = Summe aller Stufen oben (Test). ab 0.33.0: bis 119, ab 0.54.0: bis 120, ab 0.63.0: bis 124; Karten auf erreichbaren Stufen
   // (die letzten Stufen brauchen Karten/Charaktere, die es noch nicht gibt).
-  gesamt: { id: 'rang', zaehlt: 'rang', stufen: [3, 6, 10, 15, 20, 25, 30, 35, 42, 46, 55, 65, 75, 85, 95, 105, 112, 120, 124, 125], // 125 ab 0.72.0 (Vogel-Stufe 42)
+  gesamt: { id: 'rang', zaehlt: 'rang', stufen: [3, 6, 10, 15, 20, 25, 30, 35, 42, 46, 55, 65, 75, 85, 95, 105, 112, 120, 121], // 125 ab 0.72.0, ab 0.78.0 121 (Vogel-Erfolg 11 → 7 Stufen)
     karten: [{ stufe: 13, seltenheit: 'sehrSelten' }, { stufe: 15, seltenheit: 'ultraSelten' }, { stufe: 16, seltenheit: 'episch' }] },
 };
