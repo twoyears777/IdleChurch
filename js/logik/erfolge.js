@@ -13,7 +13,7 @@ export function erreichteStufen(stufen, wert) {
   return n;
 }
 
-// Segen für Stufe nr (1, 2, 3 …); ab 0.78.0 kann ein Erfolg eine eigene Tabelle haben (erfolg.belohnungen)
+// Segen für Stufe nr (1, 2, 3 …); ab 0.77.1 kann ein Erfolg eine eigene Tabelle haben (erfolg.belohnungen)
 export function belohnung(nr, erfolg) {
   const b = erfolg?.belohnungen || ERFOLGE.belohnungen;
   return b[Math.min(nr, b.length) - 1] ?? 0;

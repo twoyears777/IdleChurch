@@ -177,7 +177,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.zaehler.quests = Math.floor(zahl(dauerhaft.zaehler.quests));
   dauerhaft.zaehler.eventTop10 = Math.floor(zahl(dauerhaft.zaehler.eventTop10));
   const alteErfolge = dauerhaft.erfolge && typeof dauerhaft.erfolge === 'object' ? dauerhaft.erfolge : {};
-  // ab 0.78.0: Vogel-Erfolg halbiert – eingesammelte alte Stufen einmalig in neue umrechnen (neue Stufen bis zur
+  // ab 0.77.1: Vogel-Erfolg halbiert – eingesammelte alte Stufen einmalig in neue umrechnen (neue Stufen bis zur
   // Artenzahl der letzten eingesammelten alten Stufe), sonst gälten neue Stufen als eingesammelt, ohne erreicht zu sein
   if (!dauerhaft.voegelStufen078) {
     const alt = ERFOLGE.voegelStufenBis077;
