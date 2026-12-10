@@ -185,6 +185,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (gr && Z.offen?.art === 'sammlung') return sammlungAnsichtAendern(gruppeUmschalten(Z.sammlungAnsicht, Z.offen.daten === 'charakter' ? 'charakter' : 'ministry', gr.dataset.gruppe));
     const sr = e.target.closest('[data-sammlung-reiter]'); // Sammelalbum (ab 0.37.0): Reiter Ministries | Charaktere
     if (sr) return sammlungReiterWaehlen(sr.dataset.sammlungReiter);
+    const rt = e.target.closest('[data-rangliste-reiter]'); // ab 0.89.1: Rangliste-Tabs Prestige | Koop
+    if (rt) return aktionen.ranglisteReiter(rt.dataset.ranglisteReiter);
     const kl = e.target.closest('[data-klappen]');
     if (kl) return sammlungAnsichtAendern(kategorieUmschalten(Z.sammlungAnsicht, kl.dataset.klappen));
     const mk = e.target.closest('[data-karte-ministry]');

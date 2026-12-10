@@ -64,6 +64,8 @@ import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teile
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn, freigabenSetzen } from './logik/schalter.js'; // freigabenSetzen ab 0.87.0: Spezial-Tester
 import { koopMenueEinrichten, KOOP_MODUS } from './koopmenue.js'; // ab 0.88.0: Koop-Multiplayer
+import { koopRanglisteLesen } from './system/koop.js'; // ab 0.89.1: Koop-Rangliste als Tab
+import { KOOP } from './inhalte/koop.js';
 import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.80.0: Tag-Nacht-Rhythmus
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
 import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
@@ -96,6 +98,7 @@ const ebene = document.getElementById('ebene');
 kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
 globalThis.__idlechurchGestartet = true; // ab 0.40.3: ab hier kein Hinweis „Gerät zu alt“ mehr (js/system/altgeraet.js)
 
+let ranglisteDaten = null; // Daten des Rangliste-Fensters (ab 0.89.1: für die Tabs)
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → hier nichts mehr speichern, Hinweis zeigen
@@ -336,11 +339,27 @@ const aktionen = {
   },
   ranglisteOeffnen() {
     const daten = { status: 'laedt', liste: [], hatName: wolke.angemeldet() }; // hatName = eingeloggt (ab 0.21.0)
+    // ab 0.89.1: Tab „Koop“ (Koop-Rangliste, vorher im Koop-Fenster) nur mit Schalter multiplayer
+    Object.assign(daten, { koopAn: schalterAn('multiplayer'), reiter: 'prestige', koop: null });
+    ranglisteDaten = daten;
     ranglisteOeffnen(ebene, zustand, aktionen, daten);
     lesenKonten(wolke.token(), REGELN.ranglisteAnzahl)
       .then((liste) => { daten.status = 'fertig'; daten.liste = liste; })
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
+  },
+  ranglisteReiter(reiter) { // ab 0.89.1: Tabs Prestige | Koop
+    const daten = ranglisteDaten;
+    if (!daten || !daten.koopAn || (reiter !== 'prestige' && reiter !== 'koop')) return;
+    daten.reiter = reiter;
+    if (reiter === 'koop' && (!daten.koop || daten.koop.status === 'fehler')) {
+      daten.koop = { status: 'laedt', liste: [] };
+      koopRanglisteLesen(wolke.token(), KOOP.ranglisteAnzahl)
+        .then((liste) => { daten.koop = { status: 'fertig', liste }; })
+        .catch(() => { daten.koop = { status: 'fehler', liste: [] }; })
+        .finally(() => kartenAktualisieren(zustand));
+    }
+    kartenAktualisieren(zustand);
   },
   profilOeffnen(name, ich) { // Profil-Karte (ab 0.34.0): Spieler in der Rangliste antippen
     const gestaltet = schalterAn('profilkarte'); // ab 0.82.0: Profil-Karte gestalten (erst 'tester')

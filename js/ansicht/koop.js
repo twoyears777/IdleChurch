@@ -81,10 +81,10 @@ export function koopName(el) {
 export function koopFensterAktualisieren(jetzt = Date.now()) {
   if (!offen) return;
   const d = offen.daten;
-  const html = offen.art === 'menue' ? (d.ansicht === 'rangliste' ? ranglisteHtml(d.rangliste, true) : menueHtml(d, jetzt))
+  const html = offen.art === 'menue' ? menueHtml(d, jetzt)
     : offen.art === 'info' ? infoHtml()
       : offen.art === 'aufgeben' ? aufgebenHtml(d)
-        : offen.art === 'rangliste' ? ranglisteHtml(d, false)
+        : offen.art === 'rangliste' ? ranglisteHtml(d)
           : endeHtml(d);
   if (html !== offen.html) { offen.html = html; htmlAbgleichen(offen.blatt, html); }
 }
@@ -125,7 +125,6 @@ function menueHtml(d, jetzt) {
   const p = d.partie;
   const aus = d.sendet ? 'disabled' : '';
   const meldung = d.meldung ? `<p class="koop-meldung">${esc(d.meldung)}</p>` : '';
-  const rangliste = leiserKnopf('rangliste', t.rangliste);
   let inhalt;
   if (!p) {
     const rest = koopWartenRest(d.warten, d.jetzt + (jetzt - d.empfangen));
@@ -163,7 +162,7 @@ function menueHtml(d, jetzt) {
       : p.status === 'abgelehnt' ? t.abgelehnt(p.partner) : t.zurueckgezogen(p.partner);
     inhalt = `<h3 class="koop-gross">${esc(text)}</h3>${knopf('gesehen', t.ok)}`;
   }
-  return `${kopf}<div class="koop-inhalt">${inhalt}</div>${rangliste}`;
+  return `${kopf}<div class="koop-inhalt">${inhalt}</div>`; // Rangliste ab 0.89.1 als Tab in der normalen Rangliste
 }
 
 function zielHtml(p) {
@@ -172,20 +171,22 @@ function zielHtml(p) {
     <span class="koop-balken"><i style="width:${prozent(koopZielAnteil(p), 1)}%"></i></span></div>`;
 }
 
-function ranglisteHtml(d, imMenue) {
+// Koop-Rangliste (Name + Siege). Ab 0.89.1 auch als Tab „Koop“ in der normalen Rangliste (js/ansicht/karten/rangliste.js).
+export function koopListeHtml(d) {
   const R = TEXTE.rangliste, t = T();
-  let inhalt;
-  if (!d || d.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(R.laedt)}</p>`;
-  else if (d.status === 'fehler') inhalt = `<p class="rangliste-hinweis">${esc(R.fehler)}</p>`;
-  else if (!d.liste.length) inhalt = `<p class="rangliste-hinweis">${esc(t.ranglisteLeer)}</p>`;
-  else {
-    inhalt = `<div class="rangliste-kopf"><span>${esc(R.name)}</span><span>${esc(t.siege)}</span></div>
-      <ol class="rangliste-liste">${d.liste.map((e) => `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}">
-        <span class="rang-platz">${esc(R.platz(e.platz))}</span>
-        <div class="z-text"><b>${esc(e.ich ? R.du(e.spitzname) : e.spitzname)}</b></div>
-        <span class="sz-wert">${SYMBOLE.koop} ${esc(zahl(Number(e.siege) || 0))}</span></li>`).join('')}</ol>`;
-  }
-  return `${kopfHtml(t.rangliste, SYMBOLE.rangliste)}${inhalt}${imMenue ? leiserKnopf('zurueck', t.zurueck) : ''}`;
+  if (!d || d.status === 'laedt') return `<p class="rangliste-hinweis">${esc(R.laedt)}</p>`;
+  if (d.status === 'fehler') return `<p class="rangliste-hinweis">${esc(R.fehler)}</p>`;
+  if (!d.liste.length) return `<p class="rangliste-hinweis">${esc(t.ranglisteLeer)}</p>`;
+  return `<div class="rangliste-kopf"><span>${esc(R.name)}</span><span>${esc(t.siege)}</span></div>
+    <ol class="rangliste-liste">${d.liste.map((e) => `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}">
+      <span class="rang-platz">${esc(R.platz(e.platz))}</span>
+      <div class="z-text"><b>${esc(e.ich ? R.du(e.spitzname) : e.spitzname)}</b></div>
+      <span class="sz-wert">${SYMBOLE.koop} ${esc(zahl(Number(e.siege) || 0))}</span></li>`).join('')}</ol>`;
+}
+
+// Rangliste-Fenster in der Koop-Kirche (Knopf in der Leiste)
+function ranglisteHtml(d) {
+  return `${kopfHtml(T().rangliste, SYMBOLE.rangliste)}${koopListeHtml(d)}`;
 }
 
 function infoHtml() {
