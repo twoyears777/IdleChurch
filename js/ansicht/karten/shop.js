@@ -3,6 +3,7 @@
 import { TEXTE } from '../../inhalte/texte.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, charakterFuer } from '../../inhalte/mitarbeiter/index.js';
+import { imTopf } from '../../logik/events.js';
 import { mitarbeiterAussehen, SYMBOLE, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../../design/aussehen.js';
 import { KOLLEKTEN_KORB } from '../../inhalte/truhen.js';
 import { kannTruheKaufen, korbBereit, korbWartezeit, shopTruhen, epischGarantieIn, legendaerGarantieIn, truheGesperrt, truheFuer, truhenVerteilung } from '../../logik/truhen.js';
@@ -35,7 +36,8 @@ function shopChip(symbol, text) {
 // stufen (ab 0.15.0): welche Seltenheiten die Truhe bringen kann; die seltensten zuerst (ab 0.20.0 Silbertruhe: Elia, Ester, Abraham).
 function chanceAuf(zustand, stufen = ['selten']) {
   const T = TEXTE.shop;
-  const selten = [...stufen].reverse().flatMap((st) => ALLE_CHARAKTERE.filter((c) => c.seltenheit === st));
+  // ab 0.82.0: Event-Charaktere (Kritzel-Kalle) nur, solange ihr Event läuft – sonst Spoiler und nicht zu bekommen
+  const selten = [...stufen].reverse().flatMap((st) => ALLE_CHARAKTERE.filter((c) => c.seltenheit === st && imTopf(c)));
   if (!selten.length) return '';
   // ab 0.15.1 (Hotfix, Wunsch Lukas): nie eine zweite Reihe – passen nicht alle, die ersten und dahinter „…“
   const max = SHOP_CHANCE_MAX;
