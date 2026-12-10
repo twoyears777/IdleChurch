@@ -1,0 +1,44 @@
+// SYSTEM: Uhrzeit vom Server (ab 0.78.0, Wunsch Lukas: Nacht- und Dämmerungsvögel ohne Schummeln über die Handy-Uhr).
+// Holt version.json (immer aus dem Netz, auch am Service Worker vorbei) und liest den Date-Header des Servers.
+// Weitergezählt wird mit performance.now() (läuft unabhängig von der Handy-Uhr). Ist die Seite versteckt, wird die
+// Zeit verworfen (im Hintergrund zählt performance.now() auf dem iPhone nicht sicher weiter) und beim Zurückkommen
+// neu geholt. Ohne Netz: null (dann fliegen keine Vögel, die eine Tageszeit brauchen). Keine Texte, kein Design.
+const NEU_HOLEN_MS = 10 * 60 * 1000;
+
+let basis = null; // { server: ms laut Server, mono: performance.now() im selben Moment }
+let laeuft = null;
+
+// Jetzt laut Server (ms seit 1970) oder null, solange keine Server-Zeit bekannt ist
+export function serverJetzt() {
+  if (!basis) return null;
+  return basis.server + (performance.now() - basis.mono);
+}
+
+async function holen() {
+  if (laeuft) return laeuft;
+  laeuft = (async () => {
+    try {
+      const start = performance.now();
+      const antwort = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+      const ende = performance.now();
+      const server = Date.parse(antwort.headers.get('date') || '');
+      if (!antwort.ok || !Number.isFinite(server)) return;
+      // Date-Header ist sekundengenau; Mitte der Anfrage als Zeitpunkt
+      basis = { server: server + 500, mono: (start + ende) / 2 };
+    } catch {
+      // offline: bisherige Zeit bleibt (falls sichtbar geblieben), sonst null
+    } finally {
+      laeuft = null;
+    }
+  })();
+  return laeuft;
+}
+
+export function serverzeitEinrichten() {
+  holen();
+  setInterval(() => { if (!document.hidden) holen(); }, NEU_HOLEN_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) basis = null;
+    else holen();
+  });
+}

@@ -48,6 +48,21 @@ export const VOEGEL = {
     { id: 'pirol', gewicht: 0.9, gruppe: 'bunt' },
     { id: 'bienenfresser', gewicht: 0.8, gruppe: 'bunt' },
     { id: 'uhu', gewicht: 0.5 },
+    // ab 0.78.0 (Wunsch Lukas 10.12.2026): Nacht- und Dämmerungsvögel. zeit: fliegen NUR in dieser Tageszeit (Server-Zeit,
+    // deutsche Uhrzeit, siehe tageszeiten unten), gemischt mit den anderen, eher selten. Wann, steht nirgends im Spiel
+    // (Lukas: „muss man selbst rausfinden“). Arten und Gewichte Vorschlag Claude (BALANCING-PRUEFEN), je Tageszeit Summe 6.
+    { id: 'waldkauz', gewicht: 1.5, zeit: 'nacht' },
+    { id: 'waldohreule', gewicht: 1.2, zeit: 'nacht' },
+    { id: 'schleiereule', gewicht: 1, zeit: 'nacht' },
+    { id: 'nachtigall', gewicht: 1, zeit: 'nacht' },
+    { id: 'nachtreiher', gewicht: 0.8, zeit: 'nacht' },
+    { id: 'raufusskauz', gewicht: 0.5, zeit: 'nacht' },
+    { id: 'waldschnepfe', gewicht: 1.5, zeit: 'daemmerung' },
+    { id: 'ziegenmelker', gewicht: 1.2, zeit: 'daemmerung' },
+    { id: 'steinkauz', gewicht: 1, zeit: 'daemmerung' },
+    { id: 'rohrdommel', gewicht: 1, zeit: 'daemmerung' },
+    { id: 'triel', gewicht: 0.8, zeit: 'daemmerung' },
+    { id: 'sperlingskauz', gewicht: 0.5, zeit: 'daemmerung' },
     // … und 6 Event-Vögel (Wintergäste mit Weihnachts-Accessoire): fliegen NUR, solange eines ihrer events läuft
     // (events = ids aus js/inhalte/events/; Lukas: später bei anderen Events wieder dazunehmen = id ergänzen).
     // Sie zählen voll beim Erfolg. Häufiger als die seltenen Dauer-Arten, damit man sie in den Event-Tagen findet
@@ -72,7 +87,14 @@ export const VOEGEL = {
   // ab 0.72.0: Events bis zu dieser Dauer (Start bis Ende) gelten als Kurz-Event → auf ihrer Map fliegen die Party-Gäste
   kurzEventBisStunden: 72,
   // ab 0.63.0: Vogelkunde-Buch – Kapitel (Reihenfolge im Buch). Arten ohne gruppe: 'heimisch' (oder 'winter' mit events).
-  kapitel: ['heimisch', 'bunt', 'winter', 'party'], // 'party' ab 0.72.0
+  kapitel: ['heimisch', 'bunt', 'nacht', 'daemmerung', 'winter', 'party'], // 'party' ab 0.72.0, 'nacht'/'daemmerung' ab 0.78.0
+  // ab 0.78.0: Tageszeiten für Vögel mit zeit, volle Stunden in deutscher Zeit [von, bis) – Nacht Wunsch Lukas,
+  // Dämmerung Vorschlag Claude. Über Mitternacht: von > bis.
+  zeitzone: 'Europe/Berlin',
+  tageszeiten: {
+    nacht: [[22, 6]],
+    daemmerung: [[6, 8], [20, 22]],
+  },
   // Seltenheit im Steckbrief nach Gewicht (ab Wert = mindestens so viel Gewicht), Vorschlag Claude
   seltenheit: [
     { ab: 10, id: 'haeufig' },

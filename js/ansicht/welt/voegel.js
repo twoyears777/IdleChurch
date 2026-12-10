@@ -3,6 +3,7 @@
 import { TEXTE } from '../../inhalte/texte.js';
 import { VOGEL_FLUG, vogelHtml } from '../../../design/voegel.js';
 import { vogelWaehlen, truppGroesse, vogelPauseMs, verfuegbareArten } from '../../logik/voegel.js';
+import { serverJetzt } from '../../system/serverzeit.js'; // ab 0.78.0: Nacht-/Dämmerungsvögel
 import { ASSETS } from '../../../design/assets.js';
 import { esc } from '../format.js';
 import { el } from '../dom.js';
@@ -31,7 +32,7 @@ export function voegelPlanen(welt, ebene, breite, aktionen, erster = false, even
 
 function vogelLosschicken(welt, ebene, breite, aktionen, eventKarte) {
   // ab 0.63.0: Event-Vögel nur im Event; ab 0.72.0 auf der Kurz-Event-Map nur die Party-Gäste
-  const art = vogelWaehlen(Math.random, vogelLetzte, verfuegbareArten(Date.now(), undefined, eventKarte));
+  const art = vogelWaehlen(Math.random, vogelLetzte, verfuegbareArten(Date.now(), undefined, eventKarte, serverJetzt()));
   const F = VOGEL_FLUG;
   const A = art && F.arten[art.id];
   if (!A || !TEXTE.voegel.arten[art.id]) return;

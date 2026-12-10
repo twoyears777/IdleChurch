@@ -8,7 +8,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen, standUebernehmen, hauptDauerhaftAen
 import {
   vogelWaehlen, truppGroesse, vogelPauseMs, voegelPruefen, voegelVereinigen, vogelEntdecken, entdeckteVoegel,
   istEntdeckt, vogelArt, VOGEL_ANZAHL, verfuegbareArten, vogelFliegtGerade, istEventVogel, vogelKapitel, buchReihenfolge,
-  vogelSeltenheit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen, istKurzEvent,
+  vogelSeltenheit, tageszeit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen, istKurzEvent,
 } from '../js/logik/voegel.js';
 import { VOGEL_FLUG } from '../design/voegel.js';
 import { ASSETS } from '../design/assets.js';
@@ -21,7 +21,10 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfink', 'star', 'elster', 'eichelhaeher', 'buntspecht', 'rauchschwalbe', 'weissstorch',
   'halsbandsittich', 'eisvogel', 'allfarblori', 'ara', 'riesentukan', // ab 0.54.0
   'ringeltaube', 'gruenfink', 'stieglitz', 'kleiber', 'hausrotschwanz', 'zaunkoenig', 'mauersegler', 'turmfalke', 'kolkrabe',
-  'wiedehopf', 'pirol', 'bienenfresser', 'uhu']; // ab 0.63.0
+  'wiedehopf', 'pirol', 'bienenfresser', 'uhu', // ab 0.63.0
+  'waldkauz', 'waldohreule', 'schleiereule', 'nachtigall', 'nachtreiher', 'raufusskauz', // ab 0.78.0 nachts
+  'waldschnepfe', 'ziegenmelker', 'steinkauz', 'rohrdommel', 'triel', 'sperlingskauz']; // ab 0.78.0 Dämmerung
+const NACHT_IDS = IDS.slice(30, 36), DAEMMERUNG_IDS = IDS.slice(36, 42);
 const EVENT_IDS = ['gimpel', 'bergfink', 'seidenschwanz', 'wintergoldhaehnchen', 'schneeammer', 'schneeeule']; // ab 0.63.0
 const PARTY_IDS = ['flamingo', 'rosakakadu', 'papageitaucher', 'schneegans', 'kolibri', 'pfau']; // ab 0.72.0 (48h-Event-Maps)
 
@@ -30,7 +33,7 @@ function folge(n) { let i = 0; return () => ((i++ % n) + 0.5) / n; }
 
 test('genau die 12 abgesprochenen Arten, jede mit Name und Funfact (höchstens ca. 90 Zeichen)', () => {
   assert.deepEqual(VOEGEL.arten.map((a) => a.id).sort(), [...IDS, ...EVENT_IDS, ...PARTY_IDS].sort());
-  assert.equal(VOGEL_ANZAHL, 42);
+  assert.equal(VOGEL_ANZAHL, 54);
   for (const id of [...IDS, ...EVENT_IDS, ...PARTY_IDS]) {
     const t = TEXTE.voegel.arten[id];
     assert.ok(t?.name && t?.fakt, `Text fehlt: ${id}`);
@@ -129,7 +132,7 @@ test('0.63.0: Event-Vögel fliegen nur, solange ihr Event läuft (nicht in der T
     assert.ok(ids(mitten).includes(id), `${id} im Event`);
     assert.ok(!ids(danach).includes(id) && !ids(davor).includes(id), `${id} außerhalb`);
   }
-  for (const id of IDS) assert.ok(ids(danach).includes(id) && ids(mitten).includes(id), `${id} immer`);
+  for (const id of IDS.slice(0, 30)) assert.ok(ids(danach).includes(id) && ids(mitten).includes(id), `${id} immer`); // ab 0.78.0 ohne Nacht-/Dämmerungsvögel (brauchen Server-Zeit)
   assert.equal(vogelFliegtGerade(null), false);
   // Auswahl mit verfügbaren Arten: außerhalb des Events nie ein Event-Vogel
   let letzte = null;
@@ -141,7 +144,9 @@ test('0.63.0: Event-Vögel fliegen nur, solange ihr Event läuft (nicht in der T
 
 test('0.63.0: Buch-Reihenfolge nach Kapiteln, Seltenheit im Steckbrief', () => {
   const r = buchReihenfolge();
-  assert.equal(r.length, 42);
+  assert.equal(r.length, 54);
+  assert.equal(vogelKapitel(vogelArt('waldkauz')), 'nacht');
+  assert.equal(vogelKapitel(vogelArt('triel')), 'daemmerung');
   const nr = r.map((a) => VOEGEL.kapitel.indexOf(vogelKapitel(a)));
   for (let i = 1; i < nr.length; i++) assert.ok(nr[i] >= nr[i - 1], 'Kapitel sortiert');
   assert.equal(vogelKapitel(vogelArt('gimpel')), 'winter');
@@ -208,4 +213,27 @@ test('0.72.0: Entdecken aus dem Event-Lauf schreibt in den Spielstand des normal
   const d = JSON.parse(speicher.get('idlechurch_dauerhaft'));
   assert.deepEqual(d.voegel, ['spatz', 'pfau']);
   assert.equal(d.voegelDatum.pfau, 5);
+});
+
+test('0.78.0: Nacht-/Dämmerungsvögel fliegen nur in ihrer Tageszeit (deutsche Zeit laut Server)', () => {
+  assert.deepEqual(VOEGEL.arten.filter((a) => a.zeit === 'nacht').map((a) => a.id).sort(), [...NACHT_IDS].sort());
+  assert.deepEqual(VOEGEL.arten.filter((a) => a.zeit === 'daemmerung').map((a) => a.id).sort(), [...DAEMMERUNG_IDS].sort());
+  // 10.12.2026 in Deutschland (Winterzeit, UTC+1): Stunde h deutsch = h-1 UTC
+  const um = (h) => Date.UTC(2026, 11, 10, h - 1, 30);
+  const erwartet = { 0: 'nacht', 5: 'nacht', 6: 'daemmerung', 7: 'daemmerung', 8: 'tag', 12: 'tag', 19: 'tag', 20: 'daemmerung', 21: 'daemmerung', 22: 'nacht', 23: 'nacht' };
+  for (const [h, zeit] of Object.entries(erwartet)) assert.equal(tageszeit(um(Number(h))), zeit, `${h} Uhr`);
+  // Sommerzeit (UTC+2): 22 Uhr deutsch = 20 Uhr UTC
+  assert.equal(tageszeit(Date.UTC(2026, 6, 1, 20, 0)), 'nacht');
+  assert.equal(tageszeit(Date.UTC(2026, 6, 1, 19, 59)), 'daemmerung');
+  assert.equal(tageszeit(null), null);
+  const ids = (server) => verfuegbareArten(Date.UTC(2026, 0, 20), undefined, null, server).map((a) => a.id);
+  const nacht = ids(Date.UTC(2026, 0, 20, 23, 0)), daemmerung = ids(Date.UTC(2026, 0, 20, 6, 0)), tag = ids(Date.UTC(2026, 0, 20, 12, 0)), ohne = ids(null);
+  for (const id of NACHT_IDS) { assert.ok(nacht.includes(id)); assert.ok(!daemmerung.includes(id) && !tag.includes(id) && !ohne.includes(id), id); }
+  for (const id of DAEMMERUNG_IDS) { assert.ok(daemmerung.includes(id)); assert.ok(!nacht.includes(id) && !tag.includes(id) && !ohne.includes(id), id); }
+  assert.ok(nacht.includes('amsel') && tag.includes('amsel') && ohne.includes('amsel'), 'normale Vögel immer');
+  // eher selten: je Tageszeit höchstens ca. 4 % aller Vögel
+  const summe = (l) => l.reduce((x, id) => x + vogelArt(id).gewicht, 0);
+  assert.ok(summe(NACHT_IDS) / summe(nacht) < 0.04 && summe(DAEMMERUNG_IDS) / summe(daemmerung) < 0.04);
+  // kein Hinweis auf die Uhrzeit im Buch
+  assert.ok(!TEXTE.vogelbuch.kapitelHinweis.nacht && !TEXTE.vogelbuch.kapitelHinweis.daemmerung);
 });

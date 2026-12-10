@@ -14,10 +14,33 @@ export function vogelArt(id) {
   return VOEGEL.arten.find((a) => a.id === id) || null;
 }
 
+// ab 0.78.0: Stunde (0–23) in deutscher Zeit zu einem Zeitpunkt (ms) – unabhängig von der Zeitzone des Handys
+export function stundeIn(ms, zeitzone = VOEGEL.zeitzone) {
+  try {
+    const teile = new Intl.DateTimeFormat('de-DE', { timeZone: zeitzone, hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ms));
+    const h = Number(teile.find((t) => t.type === 'hour')?.value); // nur die Zahl (format() hängt „Uhr“ an)
+    return Number.isFinite(h) ? h % 24 : null;
+  } catch {
+    return null;
+  }
+}
+
+// ab 0.78.0: Tageszeit ('nacht', 'daemmerung' oder 'tag') zu einer Server-Zeit; ohne Server-Zeit null
+export function tageszeit(serverMs) {
+  if (!Number.isFinite(serverMs)) return null;
+  const h = stundeIn(serverMs);
+  if (h === null) return null;
+  const drin = ([von, bis]) => (von <= bis ? h >= von && h < bis : h >= von || h < bis);
+  for (const [name, fenster] of Object.entries(VOEGEL.tageszeiten)) if (fenster.some(drin)) return name;
+  return 'tag';
+}
+
 // ab 0.63.0: Event-Vögel (art.events) fliegen nur, solange eines ihrer Events läuft (echter Start, nicht die Testphase).
 // ab 0.72.0: Party-Gäste (art.kurzEvent) fliegen im normalen Spiel nie, nur auf der Map eines Kurz-Events.
-export function vogelFliegtGerade(art, jetzt = Date.now()) {
+// ab 0.78.0: Vögel mit zeit fliegen nur in ihrer Tageszeit (zeit = Ergebnis von tageszeit(), null = unbekannt → nie).
+export function vogelFliegtGerade(art, jetzt = Date.now(), zeit = null) {
   if (!art || art.kurzEvent) return false;
+  if (art.zeit) return art.zeit === zeit;
   if (!Array.isArray(art.events) || !art.events.length) return true;
   return art.events.some((id) => eventLaeuft(eventFuer(id), jetzt, false));
 }
@@ -31,18 +54,21 @@ export function istKurzEvent(event) {
 
 // Welche Arten gerade fliegen können. eventKarte (ab 0.72.0) = das Kurz-Event, dessen Map gerade zu sehen ist:
 // dort fliegen nur die Party-Gäste; ohne eventKarte (normales Spiel) alle anderen nach vogelFliegtGerade.
-export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten, eventKarte = null) {
+// ab 0.78.0: serverMs = Zeit laut Server (js/system/serverzeit.js) für Nacht-/Dämmerungsvögel; null = keine von ihnen.
+export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten, eventKarte = null, serverMs = null) {
   if (eventKarte) return istKurzEvent(eventKarte) ? arten.filter((a) => a.kurzEvent) : [];
-  return arten.filter((a) => vogelFliegtGerade(a, jetzt));
+  const zeit = tageszeit(serverMs);
+  return arten.filter((a) => vogelFliegtGerade(a, jetzt, zeit));
 }
 
 export function istEventVogel(art) {
   return !!art?.kurzEvent || (Array.isArray(art?.events) && art.events.length > 0);
 }
 
-// Kapitel im Vogelkunde-Buch: 'party' (Kurz-Event, ab 0.72.0), 'winter' (Event-Vögel), sonst gruppe oder 'heimisch'
+// Kapitel im Vogelkunde-Buch: 'party' (Kurz-Event, ab 0.72.0), 'nacht'/'daemmerung' (ab 0.78.0), 'winter' (Event-Vögel), sonst gruppe oder 'heimisch'
 export function vogelKapitel(art) {
   if (art?.kurzEvent) return 'party';
+  if (art?.zeit) return art.zeit; // ab 0.78.0: 'nacht' / 'daemmerung'
   return istEventVogel(art) ? 'winter' : (art?.gruppe || 'heimisch');
 }
 
