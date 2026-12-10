@@ -79,7 +79,7 @@ for (let lv = 2; lv <= maxLv; lv++) {
   const z = { Level: `Lv. ${lv}`, 'Ministry: Karten': kartenFuerLevel(lv - 1) ?? '', 'Ministry: Segen': levelSegenKosten('ministry', lv) };
   for (const s of STUFEN) {
     const ok = lv <= REGELN.mitarbeiterMaxLevel;
-    z[`Charakter ${TEXTE.seltenheit[s]}: Karten`] = ok ? kartenFuerLevel(lv - 1, s) ?? '' : '';
+    z[`Charakter ${TEXTE.seltenheit[s]}: Karten`] = ok ? kartenFuerLevel(lv - 1, s, 'charakter') ?? '' : '';
     z[`Charakter ${TEXTE.seltenheit[s]}: Segen`] = ok ? levelSegenKosten('charakter', lv, s) : '';
   }
   level.push(z);
