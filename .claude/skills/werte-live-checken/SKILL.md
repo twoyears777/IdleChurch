@@ -9,6 +9,7 @@ Regeln aus CLAUDE.md gelten (kurz, Deutsch, Quelle nennen: „aus den Live-Daten
 - `idlechurch_nutzung_summen` (tag, version, stufe, waehrung spenden|segen|karten, quelle, richtung 1 = Quelle / -1 = Senke, betrag, anzahl)
 - `idlechurch_nutzung_meilensteine` (art 'bau' = erster Bau je Platz mit aktiv_sek/echt_sek seit Laufbeginn; 'prestige' = segen/karten, platz = gebaute Plätze; zeit_klasse = Untergrenze aktive Minuten)
 - `idlechurch_nutzung_sitzungen` (klasse_sek = Untergrenze Sitzungsdauer, anzahl, sek_summe)
+- `idlechurch_teilen` (ab 0.84.0, Spiel teilen: tag, art geteilt|kopiert|geoeffnet|konto, anzahl; ohne Kennung)
 - Prestige-Zeiten stehen weiter in `idlechurch_prestige_zeiten` (0.23.0): dort nur `prestige_nr, echtzeit_h, aktiv_h, version` lesen, keine Kennung/Namen.
 `stufe` = grobe Prestige-Stufe (0, 1, 2, 3–4 = 3, 5–9 = 5, 10–19 = 10, 20–49 = 20, 50+ = 50).
 
@@ -31,6 +32,8 @@ from public.idlechurch_nutzung_meilensteine where art='prestige' and tag >= curr
 -- Sitzungen
 select version, klasse_sek, sum(anzahl) n, round((sum(sek_summe)/sum(anzahl))::numeric) sek
 from public.idlechurch_nutzung_sitzungen where tag >= current_date - 7 group by 1,2 order by 1,2;
+-- Spiel teilen (ab 0.84.0): verschickt/kopiert, über Link geöffnet, daraus Konto (je Gerät 1×)
+select art, sum(anzahl) n from public.idlechurch_teilen where tag >= current_date - 7 group by 1 order by 1;
 -- Prestige-Dauer (0.23.0)
 select version, prestige_nr, count(*) n, round(avg(echtzeit_h),1) echt_h, round(avg(aktiv_h),1) aktiv_h
 from public.idlechurch_prestige_zeiten where erstellt >= now() - interval '7 days' group by 1,2 order by 1,2;

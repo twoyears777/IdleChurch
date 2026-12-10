@@ -173,6 +173,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
     if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
     if (e.target.closest('[data-gespraech-schalter]')) return aktionen.gespraechUmschalten(); // Sprechende Charaktere (ab 0.73.0)
+    if (e.target.closest('[data-spiel-teilen]')) return aktionen.spielTeilen(); // Spiel teilen (ab 0.84.0)
     if (e.target.closest('[data-musik-schalter]')) return aktionen.musikUmschalten(); // Musik (ab 0.59.0)
     if (e.target.closest('[data-sounds-schalter]')) return aktionen.soundsUmschalten(); // Sounds (ab 0.59.0)
     if (e.target.closest('[data-neuigkeiten]')) { Z.neuigkeitenOffen = !Z.neuigkeitenOffen; return Z.letzterZustand && kartenAktualisieren(Z.letzterZustand); }
