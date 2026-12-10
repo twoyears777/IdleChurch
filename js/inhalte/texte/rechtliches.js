@@ -29,7 +29,7 @@ export const TEXTE_RECHTLICHES = {
         IMPRESSUM_LINK,
         { h: 'Hinweis' },
         { p: 'Idle Church ist ein privat entwickeltes, kostenloses Spiel. Es gibt keine Werbung und keine Käufe mit echtem Geld.' },
-        { p: 'Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.' },
+        { p: 'Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.' },
       ],
     },
 
@@ -42,60 +42,60 @@ export const TEXTE_RECHTLICHES = {
           'Du kannst Idle Church ohne Konto spielen. Dann bleibt dein Spielstand nur auf deinem Gerät.',
           'Es gibt keine Werbung, keine Tracking-Dienste, keine Cookies und keine Käufe.',
           'Ein Konto brauchst du nur, wenn du deinen Spielstand sichern, auf mehreren Geräten spielen oder in der Rangliste auftauchen willst. Dafür reichen ein Benutzername und ein Passwort – keine E-Mail-Adresse.',
-          'Deine Daten verkaufe ich nicht und gebe sie nicht weiter – außer an die unten genannten Dienstleister, die das Spiel technisch möglich machen.',
+          'Deine Daten verkaufen wir nicht und geben sie nicht weiter – außer an die unten genannten Dienstleister, die das Spiel technisch möglich machen.',
         ] },
 
         { h: '2. Verantwortlicher' },
         { p: 'Verantwortlich für die Datenverarbeitung ist der im Impressum von Manna Games genannte Anbieter. Dort stehen auch Anschrift und E-Mail-Adresse.' },
         IMPRESSUM_LINK,
-        { p: 'Einen Datenschutzbeauftragten gibt es nicht, da dafür keine Pflicht besteht. Bei Fragen zum Datenschutz schreib mir einfach eine E-Mail an die Adresse im Impressum.' },
+        { p: 'Einen Datenschutzbeauftragten gibt es nicht, da dafür keine Pflicht besteht. Bei Fragen zum Datenschutz schreib uns einfach eine E-Mail an die Adresse im Impressum.' },
 
         { h: '3. Aufruf des Spiels (Hosting bei GitHub Pages)' },
         { p: 'Das Spiel wird über GitHub Pages ausgeliefert, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf des Spiels und wenn das Spiel nach Updates oder der aktuellen Uhrzeit fragt, verarbeitet GitHub technisch notwendige Daten, insbesondere deine IP-Adresse, Datum und Uhrzeit, die angefragte Datei und die Browser-Kennung (Server-Protokolle).' },
-        { p: 'Zweck ist die sichere und zuverlässige Auslieferung des Spiels. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem funktionierenden Angebot). Die Daten können in die USA übermittelt werden. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert, für das ein Angemessenheitsbeschluss der EU-Kommission besteht (Art. 45 DSGVO). Auf die Speicherung der Server-Protokolle durch GitHub habe ich keinen Einfluss; Einzelheiten stehen in der Datenschutzerklärung von GitHub.' },
+        { p: 'Zweck ist die sichere und zuverlässige Auslieferung des Spiels. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem funktionierenden Angebot). Die Daten können in die USA übermittelt werden. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert, für das ein Angemessenheitsbeschluss der EU-Kommission besteht (Art. 45 DSGVO). Auf die Speicherung der Server-Protokolle durch GitHub haben wir keinen Einfluss; Einzelheiten stehen in der Datenschutzerklärung von GitHub.' },
 
         { h: '4. Speicherung auf deinem Gerät' },
         { p: 'Das Spiel speichert im Speicher deines Browsers (localStorage) und im Offline-Speicher der App: deinen Spielstand, eine Sicherungskopie davon, deine Einstellungen (z. B. Musik, Sounds) und, wenn du eingeloggt bist, deinen Benutzernamen und einen Sitzungsschlüssel. Außerdem werden die Dateien des Spiels gespeichert, damit es auch offline startet. Cookies werden nicht verwendet.' },
         { p: 'Diese Speicherung ist unbedingt erforderlich, damit das Spiel so funktioniert, wie du es nutzen willst (§ 25 Abs. 2 Nr. 2 TDDDG). Die Daten bleiben auf deinem Gerät, bis du sie löschst – z. B. indem du die Websitedaten im Browser löschst oder die App vom Homebildschirm entfernst. Ohne Konto ist dein Spielstand dann verloren. Was davon an den Server geht, steht in den folgenden Abschnitten.' },
 
         { h: '5. Server für Konto und Spielfunktionen (Supabase)' },
-        { p: 'Für Konto, Spielstand in der Wolke, Ranglisten, Events, Feedback und Nachrichten nutze ich Supabase, einen Dienst der Supabase, Inc., 970 Toa Payoh North #07-04, Singapur 318992. Die Daten werden auf Servern in Frankfurt am Main (EU) gespeichert. Supabase verarbeitet die Daten in meinem Auftrag (Art. 28 DSGVO). Bei jeder Verbindung verarbeitet Supabase technisch auch deine IP-Adresse in Server-Protokollen. Soweit Supabase oder seine Unterauftragnehmer Daten außerhalb der EU verarbeiten, geschieht das auf Grundlage der Standardvertragsklauseln der EU-Kommission (Art. 46 DSGVO).' },
+        { p: 'Für Konto, Spielstand in der Wolke, Ranglisten, Events, Feedback und Nachrichten nutzen wir Supabase, einen Dienst der Supabase, Inc., 970 Toa Payoh North #07-04, Singapur 318992. Die Daten werden auf Servern in Frankfurt am Main (EU) gespeichert. Supabase verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Bei jeder Verbindung verarbeitet Supabase technisch auch deine IP-Adresse in Server-Protokollen. Soweit Supabase oder seine Unterauftragnehmer Daten außerhalb der EU verarbeiten, geschieht das auf Grundlage der Standardvertragsklauseln der EU-Kommission (Art. 46 DSGVO).' },
 
         { h: '6. Konto (freiwillig)' },
-        { p: 'Wenn du ein Konto anlegst, speichere ich: deinen Benutzernamen, dein Passwort (nur als verschlüsselter Prüfwert – ich kann dein Passwort nicht lesen), Sitzungsschlüssel für das Einloggen, deinen Spielstand, automatische Sicherungen deines Spielstands und die Zeitpunkte von Anmeldung und Speichern.' },
+        { p: 'Wenn du ein Konto anlegst, speichern wir: deinen Benutzernamen, dein Passwort (nur als verschlüsselter Prüfwert – wir können dein Passwort nicht lesen), Sitzungsschlüssel für das Einloggen, deinen Spielstand, automatische Sicherungen deines Spielstands und die Zeitpunkte von Anmeldung und Speichern.' },
         { p: 'Zweck: deinen Spielstand sichern, ihn auf andere Geräte mitnehmen, frühere Spielstände zurückholen und dich an Rangliste und Events teilnehmen lassen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Spiels, das du nutzen willst).' },
-        { p: 'Automatische Sicherungen werden nach höchstens 30 Tagen gelöscht. Dein Konto mit Spielstand bleibt gespeichert, bis du die Löschung verlangst. Schreib dafür eine E-Mail mit deinem Benutzernamen; ich lösche dann dein Konto und alle zugehörigen Daten (Spielstand, Sicherungen, Ranglisten-Einträge, Feedback, Nachrichten).' },
+        { p: 'Automatische Sicherungen werden nach höchstens 30 Tagen gelöscht. Dein Konto mit Spielstand bleibt gespeichert, bis du die Löschung verlangst. Schreib dafür eine E-Mail mit deinem Benutzernamen; wir löschen dann dein Konto und alle zugehörigen Daten (Spielstand, Sicherungen, Ranglisten-Einträge, Feedback, Nachrichten).' },
 
         { h: '7. Was andere Spieler sehen' },
         { p: 'In den Ranglisten und auf deiner Profilkarte sehen andere Spieler deinen Benutzernamen und Angaben zu deinem Spielfortschritt (z. B. Prestige, Karten, Punkte in Events, deinen Lieblingsvogel). Bitte wähle deshalb keinen echten Namen als Benutzernamen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO – die Rangliste ist Teil des Spiels für eingeloggte Spieler.' },
 
         { h: '8. Feedback' },
-        { p: 'Über den Feedback-Knopf (nur eingeloggt) kannst du mir Fehler und Wünsche schicken. Gespeichert werden: die Art (Fehler oder Wunsch), dein Text, die Spielversion, der Zeitpunkt und dein Konto. Bei Fehlermeldungen zusätzlich technische Angaben zu deinem Gerät: Browser-Kennung (enthält Gerätetyp, Betriebssystem und Browser), Bildschirm- und Fenstergröße, Pixeldichte, ob du das Spiel als App oder im Browser nutzt, und die Spracheinstellung. Ein Name oder eine Geräte-ID ist nicht dabei.' },
-        { p: 'Zweck ist, Fehler zu finden und das Spiel zu verbessern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Bitte schreib keine persönlichen Daten in dein Feedback. Ich lösche Feedback, sobald ich es nicht mehr brauche, spätestens mit deinem Konto.' },
+        { p: 'Über den Feedback-Knopf (nur eingeloggt) kannst du uns Fehler und Wünsche schicken. Gespeichert werden: die Art (Fehler oder Wunsch), dein Text, die Spielversion, der Zeitpunkt und dein Konto. Bei Fehlermeldungen zusätzlich technische Angaben zu deinem Gerät: Browser-Kennung (enthält Gerätetyp, Betriebssystem und Browser), Bildschirm- und Fenstergröße, Pixeldichte, ob du das Spiel als App oder im Browser nutzt, und die Spracheinstellung. Ein Name oder eine Geräte-ID ist nicht dabei.' },
+        { p: 'Zweck ist, Fehler zu finden und das Spiel zu verbessern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Bitte schreib keine persönlichen Daten in dein Feedback. Wir löschen Feedback, sobald wir es nicht mehr brauchen, spätestens mit deinem Konto.' },
 
         { h: '9. Nachrichten im Spiel' },
-        { p: 'Ich kann eingeloggten Spielern Nachrichten (z. B. eine Antwort auf dein Feedback oder ein Geschenk) ins Spiel schicken. Dafür wird gespeichert, an welches Konto die Nachricht geht, ob du sie gesehen oder eingelöst hast und, falls die Nachricht eine Ja/Nein-Frage enthält, deine Antwort. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.' },
+        { p: 'Wir können eingeloggten Spielern Nachrichten (z. B. eine Antwort auf dein Feedback oder ein Geschenk) ins Spiel schicken. Dafür wird gespeichert, an welches Konto die Nachricht geht, ob du sie gesehen oder eingelöst hast und, falls die Nachricht eine Ja/Nein-Frage enthält, deine Antwort. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.' },
 
         { h: '10. Sprechende Charaktere (KI)' },
-        { p: 'Wenn du eingeloggt bist und den Schalter „Sprechende Charaktere“ in den Einstellungen anlässt, lassen sich die Figuren im Spiel kurze Sprüche von einer KI schreiben. Dafür schickt das Spiel Angaben zum Spielgeschehen (z. B. welche Figuren und Ministries du hast, ihre Stufen, was gerade passiert ist) an meinen Server bei Supabase. Der Server prüft dein Konto und zählt die Anfragen pro Tag, damit es nicht zu viele werden. Danach schickt er nur die Spieldaten – ohne Benutzernamen, Konto oder deine IP-Adresse – an Anthropic, PBC, 548 Market Street, San Francisco, CA 94104, USA, die die Sprüche mit ihrem KI-Modell „Claude“ erzeugt.' },
-        { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels). Du kannst die Funktion jederzeit mit dem Schalter ausschalten. Die Sprüche werden automatisch erzeugt; sie können unpassend oder falsch sein und sind nicht meine Meinung.' },
+        { p: 'Wenn du eingeloggt bist und den Schalter „Sprechende Charaktere“ in den Einstellungen anlässt, lassen sich die Figuren im Spiel kurze Sprüche von einer KI schreiben. Dafür schickt das Spiel Angaben zum Spielgeschehen (z. B. welche Figuren und Ministries du hast, ihre Stufen, was gerade passiert ist) an unseren Server bei Supabase. Der Server prüft dein Konto und zählt die Anfragen pro Tag, damit es nicht zu viele werden. Danach schickt er nur die Spieldaten – ohne Benutzernamen, Konto oder deine IP-Adresse – an Anthropic, PBC, 548 Market Street, San Francisco, CA 94104, USA, die die Sprüche mit ihrem KI-Modell „Claude“ erzeugt.' },
+        { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels). Du kannst die Funktion jederzeit mit dem Schalter ausschalten. Die Sprüche werden automatisch erzeugt; sie können unpassend oder falsch sein und sind nicht unsere Meinung.' },
 
         { h: '11. Anonyme Nutzungsdaten' },
-        { p: 'Damit ich das Spiel besser ausbalancieren kann, sammelt das Spiel – solange der Schalter „Nutzungsdaten teilen“ in den Einstellungen an ist – anonyme Summen: z. B. wie viel Spenden, Segen und Karten wofür eingenommen und ausgegeben wurden, wann zum ersten Mal etwas gebaut wurde, wie lange eine Spielsitzung dauert, eine grobe Prestige-Stufe und wie oft das Spiel geteilt wurde. Diese Daten werden kurz auf deinem Gerät zwischengespeichert und etwa alle 15 Minuten gesendet. Sie enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID; ich kann sie keiner Person zuordnen.' },
+        { p: 'Damit wir das Spiel besser ausbalancieren können, sammelt das Spiel – solange der Schalter „Nutzungsdaten teilen“ in den Einstellungen an ist – anonyme Summen: z. B. wie viel Spenden, Segen und Karten wofür eingenommen und ausgegeben wurden, wann zum ersten Mal etwas gebaut wurde, wie lange eine Spielsitzung dauert, eine grobe Prestige-Stufe und wie oft das Spiel geteilt wurde. Diese Daten werden kurz auf deinem Gerät zwischengespeichert und etwa alle 15 Minuten gesendet. Sie enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID; wir können sie keiner Person zuordnen.' },
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem fairen, gut ausbalancierten Spiel). Du kannst die Übermittlung jederzeit mit dem Schalter „Nutzungsdaten teilen“ ausschalten; dann wird nichts mehr gesammelt und der Zwischenspeicher gelöscht.' },
 
         { h: '12. Spiel teilen' },
-        { p: 'Wenn du „Spiel teilen“ antippst, öffnet sich das Teilen-Menü deines Geräts oder der Link wird kopiert. Was du teilst und mit wem, bekomme ich nicht mit. Ist „Nutzungsdaten teilen“ an, zählt der Server nur, wie oft pro Tag geteilt wurde.' },
+        { p: 'Wenn du „Spiel teilen“ antippst, öffnet sich das Teilen-Menü deines Geräts oder der Link wird kopiert. Was du teilst und mit wem, bekommen wir nicht mit. Ist „Nutzungsdaten teilen“ an, zählt der Server nur, wie oft pro Tag geteilt wurde.' },
 
         { h: '13. Deine Rechte' },
-        { p: 'Du hast das Recht auf Auskunft über deine gespeicherten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit ich Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeite, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dafür einfach eine E-Mail.' },
+        { p: 'Du hast das Recht auf Auskunft über deine gespeicherten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeite, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dafür einfach eine E-Mail.' },
         { p: 'Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), zum Beispiel bei der Behörde deines Wohnorts.' },
 
         { h: '14. Kinder und Jugendliche' },
         { p: 'Du kannst Idle Church ohne Konto spielen. Wenn du jünger als 16 Jahre bist, frag bitte deine Eltern, bevor du ein Konto anlegst.' },
 
         { h: '15. Änderungen' },
-        { p: 'Wenn neue Funktionen dazukommen, passe ich diese Datenschutzerklärung an. Es gilt die Fassung, die hier steht.' },
+        { p: 'Wenn neue Funktionen dazukommen, passen wir diese Datenschutzerklärung an. Es gilt die Fassung, die hier steht.' },
       ],
     },
 
@@ -123,28 +123,28 @@ export const TEXTE_RECHTLICHES = {
           'Keine Manipulation von Spielständen, keine Bots oder Hilfsprogramme, kein gezieltes Ausnutzen von Fehlern. Fehler meldest du bitte über den Feedback-Knopf.',
           'Keine Angriffe auf das Spiel oder seine Server und keine Versuche, auf fremde Konten zuzugreifen.',
         ] },
-        { p: 'Bei Verstößen kann ich je nach Schwere den Benutzernamen ändern, einen Eintrag aus der Rangliste entfernen, Spielstände korrigieren oder das Konto sperren bzw. löschen.' },
+        { p: 'Bei Verstößen können wir je nach Schwere den Benutzernamen ändern, einen Eintrag aus der Rangliste entfernen, Spielstände korrigieren oder das Konto sperren bzw. löschen.' },
 
         { h: '5. Spielinhalte' },
-        { p: 'Spenden, Segen, Karten, Truhen und alle anderen Inhalte im Spiel sind rein virtuell. Sie haben keinen Geldwert, können nicht in echtes Geld getauscht werden und dürfen nicht gegen Geld verkauft werden. Ich bemühe mich, Spielstände zu sichern; ein Anspruch auf Wiederherstellung verlorener Spielstände oder Inhalte besteht aber nicht.' },
+        { p: 'Spenden, Segen, Karten, Truhen und alle anderen Inhalte im Spiel sind rein virtuell. Sie haben keinen Geldwert, können nicht in echtes Geld getauscht werden und dürfen nicht gegen Geld verkauft werden. Wir bemühen uns, Spielstände zu sichern; ein Anspruch auf Wiederherstellung verlorener Spielstände oder Inhalte besteht aber nicht.' },
 
         { h: '6. Texte von der KI' },
-        { p: 'Einige Sprüche der Figuren werden automatisch von einer KI geschrieben (siehe Datenschutzerklärung). Sie können unpassend oder falsch sein und sind nicht meine Meinung. Du kannst die Funktion in den Einstellungen ausschalten; unpassende Sprüche meldest du bitte über den Feedback-Knopf.' },
+        { p: 'Einige Sprüche der Figuren werden automatisch von einer KI geschrieben (siehe Datenschutzerklärung). Sie können unpassend oder falsch sein und sind nicht unsere Meinung. Du kannst die Funktion in den Einstellungen ausschalten; unpassende Sprüche meldest du bitte über den Feedback-Knopf.' },
 
         { h: '7. Feedback und Ideen' },
-        { p: 'Wenn du mir Ideen oder Wünsche schickst, darf ich sie frei für das Spiel verwenden, ohne dass dafür eine Vergütung anfällt.' },
+        { p: 'Wenn du uns Ideen oder Wünsche schickst, dürfen wir sie frei für das Spiel verwenden, ohne dass dafür eine Vergütung anfällt.' },
 
         { h: '8. Rechte am Spiel' },
         { p: 'Grafiken, Texte, Musik und Programmcode des Spiels sind urheberrechtlich geschützt. Du darfst das Spiel für dich privat nutzen; eine Vervielfältigung oder Weiterverbreitung ist ohne Erlaubnis nicht gestattet. Den Link zum Spiel darfst du natürlich gern teilen.' },
 
         { h: '9. Haftung' },
-        { p: 'Da das Spiel kostenlos ist, hafte ich nur für Vorsatz und grobe Fahrlässigkeit. Unbeschränkt hafte ich bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz.' },
+        { p: 'Da das Spiel kostenlos ist, haften wir nur für Vorsatz und grobe Fahrlässigkeit. Unbeschränkt haften wir bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz.' },
 
         { h: '10. Ende der Nutzung' },
-        { p: 'Du kannst jederzeit aufhören zu spielen und die Löschung deines Kontos verlangen (E-Mail genügt). Ich kann das Spiel oder einzelne Funktionen einstellen; das kündige ich, wenn möglich, vorher im Spiel an.' },
+        { p: 'Du kannst jederzeit aufhören zu spielen und die Löschung deines Kontos verlangen (E-Mail genügt). Wir können das Spiel oder einzelne Funktionen einstellen; das kündigen wir, wenn möglich, vorher im Spiel an.' },
 
         { h: '11. Änderungen dieser Bedingungen' },
-        { p: 'Ich kann diese Bedingungen ändern, wenn neue Funktionen dazukommen oder sich die Rechtslage ändert. Wesentliche Änderungen kündige ich vorher im Spiel an. Bist du nicht einverstanden, kannst du die Löschung deines Kontos verlangen.' },
+        { p: 'Wir können diese Bedingungen ändern, wenn neue Funktionen dazukommen oder sich die Rechtslage ändert. Wesentliche Änderungen kündigen wir vorher im Spiel an. Bist du nicht einverstanden, kannst du die Löschung deines Kontos verlangen.' },
 
         { h: '12. Recht' },
         { p: 'Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften des Landes, in dem du lebst, bleiben davon unberührt. Sollte eine Bestimmung unwirksam sein, bleiben die übrigen wirksam.' },
