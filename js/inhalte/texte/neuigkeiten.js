@@ -12,8 +12,7 @@ const NEU_0380 = [
 export const TEXTE_NEUIGKEITEN = {
   // ab 0.40.1 (Wunsch Lukas): Nach einem Update nur noch ein kleiner Hinweis oben, verschwindet von selbst.
   update: {
-    titel: 'Spiel aktualisiert',
-    text: (version) => `Version ${version.replace(/-\d+$/, '')}`, // „0.19.3-1“ → „0.19.3“
+    // ab 0.89.0: Hinweis „Spiel aktualisiert“ (titel/text) entfernt (Wunsch Lukas)
     // Bis 0.40.0 gab es pro Version ein Fenster mit Stichpunkten (nur noch als Archiv, wird nicht mehr gezeigt).
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {
@@ -130,6 +129,8 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.90.0', zeit: '10.12.26, 23:43', punkte: ['Vorbereitungen für das nächste Mini-Event'] }, // Vorschlag Claude (Event bewusst nicht verraten, solange der Schalter nur für Tester an ist)
+      { version: '0.89.0', zeit: '10.12.26, 23:30', punkte: ['Trades lohnen sich mehr: bessere Kurse, bis zu 5 Karten je Seite und öfter die Karte, die dir zum nächsten Level fehlt', 'Sprechende Charaktere melden sich seltener, dafür mit besseren Sprüchen', 'Updates unterbrechen dein Spiel nicht mehr – sie kommen beim nächsten Öffnen'] }, // Vorschlag Claude
       { version: '0.85.0', zeit: '10.12.26, 21:36', punkte: ['Neu in den Einstellungen: „Rechtliches“ mit Impressum, Datenschutz und Nutzungsbedingungen'] }, // Vorschlag Claude
       { version: '0.83.0', zeit: '10.12.26, 20:34', punkte: ['Vorbereitungen für das nächste Mini-Event', 'Kleine Fehler im Shop behoben'] }, // Vorschlag Claude (Event bewusst nicht verraten, solange der Schalter aus ist)
       { version: '0.78.0', zeit: '10.12.26, 18:01', punkte: ['12 neue Vogelarten in zwei neuen Kapiteln des Vogelkunde-Buchs – halte die Augen offen', 'Erfolg „Entdeckte Vogelarten“: weniger Stufen, dafür mehr Segen pro Stufe'] }, // Vorschlag Claude (wann die Vögel fliegen, bewusst nicht verraten; 0.77.1 Hotfix ohne Eintrag)

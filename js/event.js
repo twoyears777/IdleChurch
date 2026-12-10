@@ -25,7 +25,7 @@ import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
   eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
-import { offlineMelden, fehlerMelden, tabMelden, updateMelden, speicherVollMelden } from './ansicht/meldung.js';
+import { offlineMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
@@ -243,7 +243,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', sichern);
 
 bildschirmEinrichten();
-updatesEinrichten(sichern, (version, merken) => { updateMelden(ebene, version); merken(); }, () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0: Update-Meldung auch im Event-Lauf (B14), nicht mitten in einem Fenster neu laden (B6)
+updatesEinrichten(sichern, () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, wenn ein Fenster offen war; ab 0.89.0 ohne Update-Meldung
 
 breiteBeobachten(() => scrollAnteilBehalten(welt, () => { // ab 0.36.0 (B14): Scroll-Stelle behalten
   ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);

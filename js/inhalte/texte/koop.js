@@ -43,7 +43,6 @@ export const TEXTE_KOOP = {
     rangliste: 'Koop-Rangliste',
     siege: 'Siege',
     ranglisteLeer: 'Noch keine Koop-Siege – seid die Ersten!',
-    zurueck: 'Zurück',
     fehlerCodes: {
       name: 'Diesen Spitznamen gibt es nicht.',
       selbst: 'Mit dir selbst geht es leider nicht.',

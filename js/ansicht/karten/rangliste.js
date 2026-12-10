@@ -9,6 +9,7 @@ import { fenster, kartenAktualisieren } from './fenster.js';
 import { kleineKarteHtml } from './minikarten.js';
 import { ASSETS, bild } from '../../../design/assets.js'; // ab 0.64.0: Feder am Vogelbuch-Knopf
 import { VOGEL_ANZAHL } from '../../logik/voegel.js';
+import { koopListeHtml } from '../koop.js'; // ab 0.89.1: Tab „Koop“
 
 // Rangliste (ab 0.12.0, Wunsch Lukas): nur Name und Prestige.
 // daten = { status: 'laedt' | 'fehler' | 'fertig', liste: [{ platz, spitzname, prestige, ich }], hatName }
@@ -18,10 +19,23 @@ export function ranglisteOeffnen(ebene, zustand, aktionen, daten) {
   kartenAktualisieren(zustand);
 }
 
+// ab 0.89.1 (Wunsch Lukas): Tabs Prestige | Koop – nur mit Schalter multiplayer (daten.koopAn).
+// daten.reiter = 'prestige' | 'koop', daten.koop = { status, liste } (erst beim Antippen geladen)
+function reiterHtml(aktiv) {
+  const R = TEXTE.rangliste.reiter;
+  return `<div class="album-reiter" role="tablist">${['prestige', 'koop'].map((r) => {
+    const an = r === aktiv;
+    return `<button class="ar-knopf ${an ? 'aktiv' : ''}" role="tab" aria-selected="${an}" data-rangliste-reiter="${r}">
+      <span class="ar-symbol">${r === 'koop' ? SYMBOLE.koop : SYMBOLE.prestige}</span>${esc(R[r])}</button>`;
+  }).join('')}</div>`;
+}
+
 export function ranglisteHtml(daten) {
   const T = TEXTE.rangliste;
+  const koop = daten.koopAn && daten.reiter === 'koop';
   let inhalt;
-  if (daten.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(T.laedt)}</p>`;
+  if (koop) inhalt = koopListeHtml(daten.koop);
+  else if (daten.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(T.laedt)}</p>`;
   else if (daten.status === 'fehler') inhalt = `<p class="rangliste-hinweis">${esc(T.fehler)}</p>`;
   else if (!daten.liste.length) inhalt = `<p class="rangliste-hinweis">${esc(T.leer)}</p>`;
   else {
@@ -42,6 +56,7 @@ export function ranglisteHtml(daten) {
     ${zurueckKnopf()}
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.rangliste} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
+    ${daten.koopAn ? reiterHtml(koop ? 'koop' : 'prestige') : ''}
     ${ohneName}
     ${inhalt}`;
 }

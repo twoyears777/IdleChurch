@@ -149,6 +149,14 @@ function abgabeWaehlen(zustand, liste, zufall) {
   return liste[liste.length - 1];
 }
 
+// Karte zum Bekommen: je näher am nächsten Level, desto wahrscheinlicher (ab 0.89.0, Plan Claude)
+function zielWaehlen(zustand, liste, zufall, t) {
+  const gewichte = liste.map((k) => 1 + (t.naheGewicht || 0) * (kartenStand(zustand, k.art, k.id)?.anteil || 0));
+  let w = zufall() * gewichte.reduce((s, g) => s + g, 0);
+  for (let i = 0; i < liste.length; i++) { w -= gewichte[i]; if (w < 0) return liste[i]; }
+  return liste[liste.length - 1];
+}
+
 function anzahlBis(n, zufall) { return 1 + Math.min(n - 1, Math.floor(zufall() * n)); }
 
 export function tradeErzeugen(zustand, jetzt, von, zufall = Math.random, t = TRADES) {
@@ -171,7 +179,7 @@ export function tradeErzeugen(zustand, jetzt, von, zufall = Math.random, t = TRA
 
   let geben, erhalt;
   if (art === 'segenGegenKarte') {
-    const k = wahl(bekommen, zufall);
+    const k = zielWaehlen(zustand, bekommen, zufall, t);
     const anzahl = anzahlBis(t.maxKarten, zufall);
     erhalt = { karte: { art: k.art, id: k.id, anzahl } };
     geben = { segen: Math.ceil(kartenwert(k, t) * anzahl * t.kaufAnteil) };
@@ -185,10 +193,10 @@ export function tradeErzeugen(zustand, jetzt, von, zufall = Math.random, t = TRA
     const wert = kartenwert(k, t) * anzahl;
     geben = { karte: { art: k.art, id: k.id, anzahl } };
     if (art === 'karteGegenSegen') erhalt = { segen: Math.max(1, Math.floor(wert * t.abgabeAnteil)) };
-    else if (art === 'karteGegenSpenden') erhalt = { spendenSek: wert * t.abgabeAnteil * t.spendenSekProSegen };
+    else if (art === 'karteGegenSpenden') erhalt = { spendenSek: wert * t.spendenAnteil * t.spendenSekProSegen };
     else {
       const ziele = bekommen.filter((b) => seltenheitVon(b) === seltenheitVon(k) && !(b.art === k.art && b.id === k.id));
-      const z = wahl(ziele, zufall);
+      const z = zielWaehlen(zustand, ziele, zufall, t);
       let n = Math.min(t.maxKarten, Math.floor(wert * t.tauschAnteil / kartenwert(z, t)));
       if (n > 1 && zufall() < t.tauschWenigerChance) n -= 1;
       if (n < 1) return null;

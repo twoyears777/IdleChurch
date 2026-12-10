@@ -16,6 +16,7 @@ export const TEXTE_KONTO = {
     du: (name) => `${name} (du)`,
     name: 'Name',
     prestige: 'Prestige',
+    reiter: { prestige: 'Prestige', koop: 'Koop' }, // ab 0.89.1: Tabs, „Koop“ nur mit Schalter multiplayer
     schliessen: 'Schließen',
   },
 

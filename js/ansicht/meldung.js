@@ -24,11 +24,7 @@ export function offlineMelden(ebene, verdient, sek, beiZu) {
   ebene.append(hg, box);
 }
 
-// ab 0.40.1 (Wunsch Lukas): nach einem Update nur ein kleiner Hinweis oben („Spiel aktualisiert“), verschwindet von selbst
-export function updateMelden(ebene, version) {
-  const T = TEXTE.update;
-  hinweisZeigen(ebene, SYMBOLE.fertig, T.titel, T.text(version), null, 'toast-update');
-}
+// ab 0.89.0 (Wunsch Lukas): updateMelden („Spiel aktualisiert“) entfernt
 
 // ab 0.40.1: Fenster „Neuigkeiten“ (nur nach Lukas' Freigabe, siehe TEXTE.neuigkeitenMeldung); bleibt bis OK
 // ab 0.67.0 (Wunsch Lukas): top3Laden (optional) liefert ein Promise mit [{ name, anzahl }] – Liste erscheint erst, wenn sie da ist
