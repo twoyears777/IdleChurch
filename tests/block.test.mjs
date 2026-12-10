@@ -30,9 +30,10 @@ test('0.90.0 Dirt-Kirche: Werte wie Kritzel, ohne Event-Charakter, Truhe, Kalend
   assert.equal(B.countdown, true);
   assert.equal(B.abzeichen, false);
   assert.deepEqual(B.ministries.map((m) => m.bildVon), K.ministries.map((m) => m.bildVon));
-  // Belohnungen vorläufig: nur Segen 300/250/200/150/100/50 (Lukas entscheidet noch)
+  // Belohnungen (Lukas 11.12.2026): Segen 300/250/200/150/100/50, Platz 1–3 zusätzlich 3/2/1 zufällige epische Karten
   assert.deepEqual(B.belohnungen.map((b) => [b.bis, b.segen]), [[1, 300], [2, 250], [3, 200], [10, 150], [50, 100], [null, 50]]);
-  for (const b of B.belohnungen) { assert.equal(b.karten, undefined); assert.equal(b.episch, undefined); assert.equal(b.ultra, 0); }
+  assert.deepEqual(B.belohnungen.map((b) => b.episch ?? 0), [3, 2, 1, 0, 0, 0]);
+  for (const b of B.belohnungen) { assert.equal(b.karten, undefined); assert.equal(b.ultra, 0); }
 });
 
 test('0.90.0 Termintausch (Lukas 10.12.2026): Dirt 12.–14.12., Kritzel 15.–17.12., beide Schalter aus der Voreinstellung aus', () => {

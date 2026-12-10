@@ -39,11 +39,12 @@ export default {
   countdown: true,
   charaktere: [], // kein Event-Charakter (Lukas: keine Event-Karten)
   truhe: null,
-  // Rangliste-Belohnungen VORLÄUFIG (Lukas entscheidet noch): nur Segen wie bei den anderen 48-h-Events, keine Karten.
+  // Rangliste-Belohnungen (Lukas 11.12.2026): Segen wie bei den anderen 48-h-Events, dazu zufällige epische Karten
+  // Platz 1: 3, Platz 2: 2, Platz 3: 1 (episch, ab 0.83.0). Keine Charakter-Karten.
   belohnungen: [
-    { bis: 1, segen: 300, ultra: 0, je: 0 },
-    { bis: 2, segen: 250, ultra: 0, je: 0 },
-    { bis: 3, segen: 200, ultra: 0, je: 0 },
+    { bis: 1, segen: 300, ultra: 0, episch: 3, je: 0 },
+    { bis: 2, segen: 250, ultra: 0, episch: 2, je: 0 },
+    { bis: 3, segen: 200, ultra: 0, episch: 1, je: 0 },
     { bis: 10, segen: 150, ultra: 0, je: 0 },
     { bis: 50, segen: 100, ultra: 0, je: 0 },
     { bis: null, segen: 50, ultra: 0, je: 0 },
