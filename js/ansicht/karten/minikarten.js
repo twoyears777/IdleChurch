@@ -23,7 +23,7 @@ function miniBalken(stand) {
 // plus = Anzahl neuer Karten (Belohnung), nr = Reihenfolge fürs Aufdecken
 function miniKarte(k) {
   const stufe = k.seltenheit || 'gewoehnlich';
-  const r = rahmenAttr(k.rahmenArt, stufe);
+  const r = rahmenAttr(k.rahmenArt, stufe, k.id);
   const aufdecken = k.nr !== undefined ? ` aufdecken" style="--i:${k.nr}` : '';
   // ab 0.16.0: neu freigeschaltete Karte groß mit Lichtstrahlen und Banner „Neue Karte!“
   const neu = k.neu && k.nr !== undefined && !k.abzeichenNeu; // ab 0.22.0: in der Belohnung nur Abzeichen, die große Karte kommt als Overlay
@@ -53,7 +53,7 @@ export function charakterMini(zustand, ma, extra = {}) {
   return miniKarte({
     daten: `data-karte-charakter="${esc(ma.id)}"`, art: 'charakter', farbe: a.farbe,
     bildHtml: kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry, stufe) : a.bild,
-    name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit, rahmenArt: 'charakter',
+    name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit, rahmenArt: 'charakter', id: ma.id,
     fullart: stufe === 'episch' || stufe === 'legendaer' ? kartenFullart(ma.id, stufe) : '', // ab 0.32.0, legendaer ab 0.53.0
     stand: kartenStand(zustand, 'charakter', ma.id), ...extra,
   });
@@ -70,9 +70,9 @@ export function kleineKarteHtml(zustand, art, id) {
 // Gerüst einer Sammelkarte: Kopf, Bildfenster, Typ-Zeile, Effekte, Fußzeile
 // abzeichen (ab 0.24.0): kleines Abzeichen oben auf der Karte, z. B. „Weihnachten 2026“ bei Event-Charakteren
 // fullart (ab 0.32.0, epische Karten): Bild-Ebene über die ganze Karte hinter Rahmen und Text (design/aussehen.js → kartenFullart)
-export function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null, abzeichen = '', faehigkeit = '', fullart = '' }) {
+export function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr, gesamt, seltenheit, rahmenArt = null, abzeichen = '', faehigkeit = '', fullart = '', id = null }) {
   const stufe = seltenheit || 'gewoehnlich';
-  const r = rahmenAttr(rahmenArt, stufe);
+  const r = rahmenAttr(rahmenArt, stufe, id);
   return `<div class="tcg-karte ${klasse} selten-${esc(stufe)} lr-${levelRahmen(level)}${r.klasse}${fullart ? ' mit-fullart' : ''}" data-seltenheit="${esc(stufe)}" ${r.stil ? `style="${r.stil.slice(1)}"` : ''}>${fullart}${abzeichen ? `<span class="tcg-abzeichen">${esc(abzeichen)}</span>` : ''}<div class="tcg-innen">
     <div class="tcg-kopf"><div class="tcg-kopf-text"><span class="tcg-art">${esc(art)}</span>
       <h2 class="tcg-name">${esc(name)}</h2></div>

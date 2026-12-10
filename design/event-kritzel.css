@@ -1,0 +1,48 @@
+/* Event-Look „kritzel“ (Kritzel-Kirche, ab 0.82.0, Wunsch Lukas: alles wie gezeichnet, Strichmännchen-Stil).
+   Gilt über html[data-event="kritzel"], auch für wiederholte Events mit dieser Vorlage. Bilder: werkzeuge/kritzel/bauen.py. */
+@font-face { font-family: "Patrick Hand"; src: url("schriften/patrick-hand.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+/* Karopapier als Boden, Kopf und Leiste mit gezeichneter Tintenkante */
+html[data-event="kritzel"] { --wiese-farbe: var(--kritzel-papier); }
+html[data-event="kritzel"] #welt { background: var(--kritzel-papier); }
+html[data-event="kritzel"] #kopf { border-bottom: 3px solid var(--kritzel-tinte); box-shadow: 0 3px 0 var(--kritzel-bleistift); }
+html[data-event="kritzel"] #leiste { border-top: 3px solid var(--kritzel-tinte); box-shadow: 0 -3px 0 var(--kritzel-bleistift); }
+html[data-event="kritzel"] .ev-uhr { background: var(--kritzel-papier); color: var(--kritzel-tinte); font-family: "Patrick Hand", var(--schrift, sans-serif);
+  box-shadow: 0 3px 0 var(--kritzel-tinte); }
+
+/* Weg „reingekritzelt“: Tintenrand, helles Papier mit Bleistift-Schraffur (welt/weg.webp), krakelige Kante */
+html[data-event="kritzel"] svg.weg > path { filter: url(#weg-krakelig); }
+html[data-event="kritzel"] svg.weg > path:nth-of-type(1) { stroke: var(--kritzel-bleistift); opacity: .35; }
+html[data-event="kritzel"] svg.weg .weg-linie { stroke: var(--kritzel-tinte); }
+html[data-event="kritzel"] svg.weg > path:nth-of-type(3) { stroke: var(--kritzel-weg); }
+html[data-event="kritzel"] svg.weg .weg-gras path { stroke: var(--kritzel-tinte); }
+
+/* Gebäude: ungebaut als Bleistift-Skizze (gebaeude-skizze.webp) – ohne Entsättigen; gebaut bunt ausgemalt */
+html[data-event="kritzel"] .ministry.gesperrt .gebaeude-svg.gebaeude-skizze { filter: none; }
+
+/* Papierschnipsel statt Schnee */
+html[data-event="kritzel"] .schneefall i { border-radius: 1px; height: calc(var(--groesse) * .6px); background: var(--farbe, var(--kritzel-violett)); opacity: .75; animation-name: konfetti; }
+
+/* Ministry-Schilder: Papierzettel mit Tintenrand, Schrift wie von Hand */
+html[data-event="kritzel"] .schild { background: var(--kritzel-papier); color: var(--kritzel-tinte); border: 2px solid var(--kritzel-tinte);
+  box-shadow: 2px 3px 0 var(--kritzel-bleistift); text-shadow: none; font-family: "Patrick Hand", var(--schrift, sans-serif); font-weight: 400; font-size: 15px; }
+html[data-event="kritzel"] .schild-text { -webkit-text-stroke: 0; filter: none; }
+
+/* Kopf, Leiste und Quests wie ein Blatt Papier (statt Holz) */
+html[data-event="kritzel"] { --kopf: var(--kritzel-kopf); --quest-panel: var(--kritzel-papier); --quest-kreis: var(--weiss); }
+html[data-event="kritzel"] .quest-titel { font-family: "Patrick Hand", var(--schrift, sans-serif); font-size: 12.5px; font-weight: 400; color: var(--kritzel-tinte); -webkit-text-stroke: 0; text-shadow: none; }
+
+/* ---------- Kritzel-Kalles Karte (eigener Rahmen assets/karten/eigen-kritzel.webp, gilt im ganzen Spiel) ----------
+   Klasse .rahmen-kritzel kommt aus js/ansicht/karten/hilfen.js → rahmenAttr (design/aussehen.js → KARTEN_RAHMEN_EIGEN) */
+.rahmen-kritzel :is(.tcg-name, .tcg-level, .tcg-typ, .tcg-effekte, .tcg-fuss, .tcg-faehigkeit, .sk-name, .sk-info) {
+  font-family: "Patrick Hand", var(--schrift, sans-serif); color: var(--kritzel-tinte); -webkit-text-stroke: 0; text-shadow: none;
+}
+.rahmen-kritzel :is(.tcg-name, .tcg-level, .tt-name, .tt-wert, .alle-schild, .tcg-faehigkeit) { font-weight: 400; }
+/* Patrick Hand ist kleiner als die Spielschrift: gleiche Felder, etwas größere Schrift (Maße wie .mit-rahmen, in cqw) */
+.rahmen-kritzel.mit-rahmen .tcg-name { font-size: calc(7.6 * var(--cqw, 1cqw)); }
+.rahmen-kritzel.mit-rahmen .tcg-level { font-size: calc(8 * var(--cqw, 1cqw)); }
+.rahmen-kritzel.mit-rahmen .tcg-typ { font-size: calc(4.4 * var(--cqw, 1cqw)); }
+.rahmen-kritzel.mit-rahmen .tt-name { font-size: calc(4.4 * var(--cqw, 1cqw)); }
+.rahmen-kritzel.mit-rahmen .tt-wert { font-size: calc(5 * var(--cqw, 1cqw)); }
+.rahmen-kritzel.mit-rahmen .tcg-faehigkeit { font-size: calc(5.4 * var(--cqw, 1cqw)); }
+.rahmen-kritzel.mit-rahmen .tcg-fuss { font-size: calc(4.2 * var(--cqw, 1cqw)); }

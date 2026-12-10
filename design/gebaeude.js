@@ -14,6 +14,8 @@ export function gebaeudeSvg(aussehen, gebaut = true, look = null) {
   const zeichnung = gebaeudeZeichnung(aussehen, gebaut);
   if (!aussehen.gebaeudeBild) return zeichnung;
   const normal = bild(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg');
+  // ab 0.82.0: ungebaut im Kritzel-Event als Bleistift-Skizze (statt entsättigt), fehlt sie: das normale Bild
+  if (!gebaut && aussehen.gebaeudeSkizze) return bild(aussehen.gebaeudeSkizze, normal, 'gebaeude-svg gebaeude-skizze');
   return look && gebaut && aussehen.gebaeudeLook ? bild(aussehen.gebaeudeLook(look), normal, 'gebaeude-svg gebaeude-look') : normal;
 }
 

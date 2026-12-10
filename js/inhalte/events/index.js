@@ -7,8 +7,9 @@
 import weihnachten2026 from './weihnachten-2026.js';
 import rave2026 from './rave-2026.js';
 import eisdisco2026 from './eisdisco-2026.js';
+import kritzel2026 from './kritzel-2026.js'; // ab 0.82.0
 
-const ROH = [weihnachten2026, rave2026, eisdisco2026];
+const ROH = [weihnachten2026, rave2026, eisdisco2026, kritzel2026];
 
 // Vorlage auflösen (auch über mehrere Stufen). texteVon = id, deren Texte gelten (js/ansicht/eventtexte.js).
 export function aufloesen(e, tiefe = 0) {

@@ -304,3 +304,16 @@ html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::be
   94% { transform: translateX(0) scaleX(-1) rotate(0); }
   100% { transform: translateX(0) scaleX(1) rotate(0); }
 }
+/* ---------- 0.82.0 Kritzel-Kirche: Deko-Arten „blaettern“ und „laufen“ (design/deko.js → DEKO_GANZ) ----------
+   Das Bild ist ein Sprite aus zwei Zeichnungen nebeneinander; es springt zwischen beiden (Linien zittern wie im
+   Zeichentrick, Figuren wechseln die Pose). „laufen“: die ganze Figur geht dabei ein Stück hin und her. */
+.deko-blaettern, .deko-laufen { overflow: hidden; }
+.deko-blaettern > img.asset, .deko-laufen > img.asset { width: 200%; max-width: none; animation-name: deko-blaettern; animation-duration: .5s; animation-timing-function: steps(1); }
+@keyframes deko-blaettern { 0% { transform: translateX(0); } 50% { transform: translateX(-50%); } }
+.deko-laufen { animation: deko-laufen 14s linear infinite; animation-delay: var(--deko-verz, 0s); }
+@keyframes deko-laufen {
+  0% { transform: translateX(0) scaleX(1); } 45% { transform: translateX(var(--lauf, 46px)) scaleX(1); }
+  50% { transform: translateX(var(--lauf, 46px)) scaleX(-1); } 95% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0) scaleX(1); }
+}
+.deko[style*="right"].deko-laufen { --lauf: -46px; }
+@media (prefers-reduced-motion: reduce) { .deko-laufen { animation: none; } }

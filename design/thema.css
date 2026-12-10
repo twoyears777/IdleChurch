@@ -261,6 +261,13 @@
   --eis-cyan: #5fe3ff;
   --eis-laser-a: rgba(255, 60, 200, .12);
   --eis-laser-b: rgba(40, 230, 255, .14);
+  /* Event-Lauf Kritzel-Kirche (ab 0.82.0): Papier, Tinte, Bleistift (wie werkzeuge/kritzel/hand.py) */
+  --kritzel-papier: #f8f6ee;
+  --kritzel-tinte: #30323a;
+  --kritzel-bleistift: #9a9ca6;
+  --kritzel-weg: #ecebe4;
+  --kritzel-violett: #8a63c9;
+  --kritzel-kopf: #ebe7da;
 
   /* Größen */
   --kopf-hoehe: 66px;

@@ -27,6 +27,11 @@ export const EVENT_BILDER = {
   // Eisdisco (ab 0.65.0): Schnee-Wiese/-Weg und Schlitten von Weihnachten, Party-Gebäude, Glowsticks und Knopf von Rave
   eisdisco: { ordner: 'assets/events/eisdisco/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     'ministries/jugendgottesdienst/gebaeude.webp', 'ministries/lobpreis/gebaeude.webp', 'ministries/pfadfinder/gebaeude.webp', 'ministries/bibel/gebaeude.webp', 'ministries/kirchencafe/gebaeude.webp', 'ministries/jugendkreis/gebaeude.webp'] },
+  // Kritzel-Kirche (ab 0.82.0): alles per Skript gezeichnet (werkzeuge/kritzel/bauen.py) – Karopapier, Bleistift-Weg,
+  // Papierflieger statt Van, Buntstifte; Gebäude bunt (gebaut) und als Bleistift-Skizze (noch nicht gebaut, gebaeude-skizze)
+  kritzel: { ordner: 'assets/events/kritzel/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)],
+    skizzen: true }, // ministries/<id>/gebaeude-skizze.webp im Event-Ordner (ASSETS.ministry(id).skizze)
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
@@ -116,6 +121,8 @@ export const ASSETS = eventUmleiten({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,
     // ab 0.22.0: ausgebauter Look je Stufe (Dateiname aus REGELN.ministryLook); fehlt die Datei, bleibt gebaeude.webp
     gebaeudeLook: (datei) => `assets/ministries/${id}/${datei}.webp`,
+    // ab 0.82.0 (Kritzel-Kirche): Bild für noch nicht gebaute Gebäude – nur in Events mit skizzen: true (EVENT_BILDER), sonst null
+    skizze: EVENT_BILDER[EVENT]?.skizzen ? `${EVENT_BILDER[EVENT].ordner}ministries/${id}/gebaeude-skizze.webp` : null,
     // Hintergrund im Bildfenster der Karte (auch für den Charakter dieses Ministrys)
     hintergrund: `assets/ministries/${id}/hintergrund.webp`,
   }),
@@ -140,6 +147,9 @@ export const ASSETS = eventUmleiten({
   // Ab 0.20.0: assets/karten/hintergrund-ultraSelten.webp (Lava, Canva); fehlt sie,
   // zeigt das Bildfenster die Lava aus CSS (design/elemente.css → .selten-ultraSelten).
   kartenHintergrund: (stufe) => `assets/karten/hintergrund-${stufe}.webp`,
+  // ab 0.82.0 (Kritzel-Kalle): eigener Rahmen und Karten-Hintergrund für einzelne Charaktere (design/aussehen.js)
+  karteEigen: (name) => `assets/karten/eigen-${name}.webp`,
+  kartenHintergrundEigen: (id) => `assets/karten/hintergrund-${id}.webp`,
   // Vorläufige Kartenrahmen (ab 0.20.0): Eintrag { 'art-stufe': 'ersatzStufe' } nimmt einen anderen Rahmen und färbt ihn
   // per CSS (.rahmen-ersatz). Ab 0.26.0 leer: charakter-ultraSelten.webp kommt aus Canva (Wunsch Lukas).
   kartenRahmenVorlaeufig: {},

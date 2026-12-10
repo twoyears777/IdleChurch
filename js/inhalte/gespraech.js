@@ -67,4 +67,5 @@ export const ROLLEN = {
   jakob: 'Jakob, Sohn Isaaks, arbeitet Jahr um Jahr für Rahel (abwechselnd kommen Lea und Rahel)',
   aaron: 'Aaron, Bruder von Mose, redet für ihn, Hohepriester',
   mirjam: 'Mirjam, Schwester von Mose und Aaron, mit Tamburin, macht alles schneller',
+  kalle: 'Kritzel-Kalle, Junge mit Riesen-Bleistift, malt alles bunt, ist selbst nur gezeichnet',
 };

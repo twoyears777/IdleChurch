@@ -425,7 +425,7 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${typ}`,
     effekte,
     nr: ALLE_CHARAKTERE.findIndex((x) => x.id === ma.id) + 1, gesamt: ALLE_CHARAKTERE.length, seltenheit: ma.seltenheit,
-    rahmenArt: 'charakter', abzeichen: eventAbzeichen(ma), faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
+    rahmenArt: 'charakter', id: ma.id, abzeichen: eventAbzeichen(ma), faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
     fullart: stufe === 'episch' || stufe === 'legendaer' ? kartenFullart(ma.id, stufe) : '', // ab 0.32.0, legendaer ab 0.53.0
   });
   // ab 0.58.2 (Wunsch Lukas): Full-Art antippen → Textfelder blenden aus, das ganze Bild ist zu sehen (fenster.js)
@@ -467,7 +467,7 @@ export function charakterHtml(ma, zustand) {
     // Mit Bild-Rahmen ist das Banner schmal: dort ohne „Mitarbeiter ·“, damit der Ministry-Name Platz hat
     typ: `${mitRahmen ? '' : `${esc(TEXTE.tcg.mitarbeiter)} · `}${esc(T.zustaendig)} ${ministry ? ministrySchild(ministry) : ''}`,
     effekte, nr: ALLE_CHARAKTERE.findIndex((x) => x.id === ma.id) + 1, gesamt: ALLE_CHARAKTERE.length, seltenheit: ma.seltenheit,
-    rahmenArt: 'charakter', faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
+    rahmenArt: 'charakter', id: ma.id, faehigkeit: TEXTE.faehigkeiten?.[ma.id] || '',
   });
   return `${blattKopf(T.schliessen)}
     ${karte}

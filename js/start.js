@@ -39,6 +39,8 @@ async function starten() {
   // ab 0.54.0: Browser bitten, den Speicher (Spielstand) nicht von sich aus zu leeren; Antwort wird nicht abgewartet
   import('./system/dauerspeicher.js').then((m) => m.dauerspeicherAnfragen()).catch(() => {});
   const { laufendesEvent, testerSetzen } = await import('./logik/events.js');
+  // ab 0.82.0: gemerkte Server-Schalter vor der Event-Prüfung laden (Event mit Voreinstellung AUS, z. B. Kritzel-Kirche)
+  try { await import('./system/schalter.js'); } catch { /* Voreinstellung gilt */ }
   let event = null;
   try {
     // ab 0.47.0: Tester-Konto (gemerkte Server-Antwort, js/system/tester.js) sieht Events schon ab testStart
