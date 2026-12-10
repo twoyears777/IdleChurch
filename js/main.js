@@ -35,7 +35,7 @@ import { vogelEntdecken, entdeckteVoegel, VOGEL_ANZAHL } from './logik/voegel.js
 import { VOEGEL } from './inhalte/voegel.js';
 import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
-import { passSichern, passXp, passAbholen, passTempoFaktor } from './logik/pass.js';
+import { passSichern, passXp, passAbholen, passTempoFaktor, passBonusAbholen } from './logik/pass.js';
 import { loginSerieAbholen } from './logik/loginserie.js'; // ab 0.58.0
 import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
@@ -60,7 +60,7 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn } from './logik/schalter.js';
-import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.79.0: Tag-Nacht-Rhythmus
+import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.80.0: Tag-Nacht-Rhythmus
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
 import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
@@ -547,6 +547,14 @@ const aktionen = {
     if (r.tempo) for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.pass.flug(r.tempo.faktor));
     kartenAktualisieren(zustand); anzeigen(); sichern();
   },
+  // ab 0.80.0 (Wunsch Lukas): alle offenen Bonusstufen des Passes abholen – Segen fliegt zum Konto
+  passBonusAbholen(von) {
+    const r = passBonusAbholen(zustand, Date.now());
+    if (!r) return;
+    spielen('belohnung');
+    if (r.segen > 0) segenZumKonto(rahmen, zustand, von, r.segen);
+    kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
   // Login-Serie (ab 0.58.0, Wunsch Lukas): Knopf links unter dem Feedback öffnet das Fenster
   loginSerieOeffnen() { loginSerieOeffnen(ebene, zustand, aktionen); },
   // heutigen Tag abholen: wie beim Pass – Truhen/Karten im Belohnungs-Fenster, sonst Segen zum Konto bzw. Spenden über dem Ministry
@@ -570,7 +578,7 @@ const aktionen = {
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
-tageszeitEinrichten(); // ab 0.79.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
+tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
 // ab 0.73.0 (Wunsch Lukas): Sprechende Charaktere – nur eingeloggt, Schalter in den Einstellungen
 const gespraech = gespraechEinrichten({ zustand: () => zustand, aktive, token: () => wolke.token(), fensterOffen: () => !!offeneArt() });
 function levelGespraech(karte, level) { if (level) gespraech.klein('level', { karte, level }, TEXTE.gespraech.ereignis.level(karte, level)); }

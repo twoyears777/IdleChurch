@@ -41,6 +41,10 @@ export const PAESSE = [
     xpStufe1: 75,
     xpWachstum: 1.07,
     xp: { truhe: 6, korb: 3, questTruhe: 6, karteVerbessert: 9, prestige: 35, bonus: 1, bonusMaxProLauf: 20 },
+    // ab 0.80.0 (Wunsch Lukas 10.12.2026): Bonusstufen nach der letzten Stufe, unbegrenzt (3a). XP je Bonusstufe =
+    // xpAnteil × XP der letzten Stufe (2b: halb so viel, auf 5 gerundet), Segen abwechselnd aus der Liste (1c: 6 und 7).
+    // Schalter 'passbonus' (js/inhalte/schalter.js). Offen im Balancing-Chat (docs/BALANCING-PRUEFEN.md).
+    bonus: { xpAnteil: 0.5, segen: [6, 7] },
     stufen: [
       { art: 'karte', charakter: 'eva', anzahl: 1 },          // 1
       { art: 'segen', menge: 5 },                             // 2

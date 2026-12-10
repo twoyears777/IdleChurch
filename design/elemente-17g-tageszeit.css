@@ -1,4 +1,4 @@
-/* ---------- ab 0.79.0 (Wunsch Lukas): Tag-Nacht-Rhythmus der normalen Welt ----------
+/* ---------- ab 0.80.0 (Wunsch Lukas): Tag-Nacht-Rhythmus der normalen Welt ----------
    Schicht #tageszeit (js/ansicht/tageszeit.js) liegt genau über #welt: über Welt und Vögeln, unter Tempo-Knopf/Quests (9),
    Kopf/Leiste (10) und Fenstern (20). Dezent (Lukas): Dämmerung warmer Schimmer, Nacht ca. 30 % dunkler + Sterne. */
 :root {

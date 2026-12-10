@@ -1,4 +1,4 @@
-// ANSICHT: Tag-Nacht-Rhythmus der normalen Welt (ab 0.79.0, Wunsch Lukas: Hinweis, wann Nacht- und Dämmerungsvögel kommen).
+// ANSICHT: Tag-Nacht-Rhythmus der normalen Welt (ab 0.80.0, Wunsch Lukas: Hinweis, wann Nacht- und Dämmerungsvögel kommen).
 // Eine Schicht über der Spielwelt (unter Knöpfen, Kopf, Leiste und Fenstern); html[data-tageszeit] = 'daemmerung' | 'nacht'
 // färbt sie (design/elemente-17g-tageszeit.css). Welche Tageszeit: js/logik/voegel.js (Server-Zeit, Schalter 'tagnacht').
 // Nur im normalen Spiel (Event-Welten haben eigene Stimmung). Keine Texte, Farben oder Spielwerte; Zeiten in design/aussehen.js (ANIMATION).

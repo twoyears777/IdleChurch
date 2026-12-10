@@ -37,7 +37,7 @@ export function tageszeit(serverMs) {
   return 'tag';
 }
 
-// ab 0.79.0 (Wunsch Lukas): Tageszeit, in der die normale Welt gefärbt wird ('nacht' / 'daemmerung'), sonst null.
+// ab 0.80.0 (Wunsch Lukas): Tageszeit, in der die normale Welt gefärbt wird ('nacht' / 'daemmerung'), sonst null.
 // Eigener Schalter 'tagnacht'; ohne Server-Zeit oder bei Tag: null.
 export function weltTageszeit(serverMs) {
   const zeit = tageszeit(serverMs);

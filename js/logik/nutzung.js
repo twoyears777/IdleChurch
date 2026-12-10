@@ -20,7 +20,7 @@ const NUTZUNG_QUELLEN = {
   einsammeln: 'einsammeln', kaufen: 'stufen', bauen: 'bauen', automatisieren: 'auto',
   prestigeAusfuehren: 'prestige', truheKaufen: 'truhen', korbAbholen: 'korb',
   zeitSegenEinsammeln: 'david', zeitSpendenEinsammeln: 'timotheus', zeitKartenEinsammeln: 'daniel',
-  karrenEinsammeln: 'karren', questTruheOeffnen: 'quests', passAbholen: 'pass', erfolgEinsammeln: 'erfolge',
+  karrenEinsammeln: 'karren', questTruheOeffnen: 'quests', passAbholen: 'pass', passBonusAbholen: 'pass', erfolgEinsammeln: 'erfolge',
   karteAufsteigen: 'kartenlevel', mitarbeiterAufsteigen: 'kartenlevel', belohnungAbholen: 'event',
   kartenshopKaufen: 'kartenshop', kartenShopKaufen: 'kartenshop', // Karten-Shop (0.25.0, parallel gebaut)
   mannaEinsammeln: 'mose', // Mose: Manna (ab 0.32.0)

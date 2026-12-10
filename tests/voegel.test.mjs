@@ -248,7 +248,8 @@ test('ab 0.78.2: Nacht-/Dämmerungs-Kapitel heißen „???“, bis ein Vogel dar
   assert.equal((code.match(/T\.kapitel\[/g) || []).length, 1);
 });
 
-test('0.79.0: Tag-Nacht-Rhythmus der Welt – Tageszeit nur bei Dämmerung/Nacht und mit Schalter tagnacht', () => {
+test('0.80.0: Tag-Nacht-Rhythmus der Welt – Tageszeit nur bei Dämmerung/Nacht und mit Schalter tagnacht', () => {
+  schalterSetzen({ tagnacht: true });
   const um = (h) => Date.UTC(2026, 11, 10, h - 1, 30); // Winter: deutsche Zeit = UTC + 1
   assert.equal(weltTageszeit(um(12)), null);
   assert.equal(weltTageszeit(um(7)), 'daemmerung');
@@ -257,5 +258,5 @@ test('0.79.0: Tag-Nacht-Rhythmus der Welt – Tageszeit nur bei Dämmerung/Nacht
   schalterSetzen({ tagnacht: false });
   assert.equal(weltTageszeit(um(23)), null);
   schalterSetzen({});
-  assert.equal(weltTageszeit(um(23)), 'nacht');
+  assert.equal(weltTageszeit(um(23)), null); // Voreinstellung aus (erst Tester)
 });

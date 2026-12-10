@@ -28,7 +28,6 @@ insert into public.idlechurch_schalter (name, stufe, notiz) values
   ('partyvoegel', 'an', 'Party-Gäste auf Kurz-Event-Maps (0.72.0)'),
   ('neuigkeiten', 'an', 'Fenster Neuigkeiten'),
   ('gespraech', 'an', 'Sprechende Charaktere (0.73.0)'),
-  ('tagnacht', 'tester', 'Tag-Nacht-Rhythmus der Welt (0.79.0)'),
   ('event:weihnachten-2026', 'an', 'Event Weihnachten 2026'),
   ('event:rave-2026', 'an', 'Event Rave Night 2026'),
   ('event:eisdisco-2026', 'an', 'Event Eisdisco 2026')
