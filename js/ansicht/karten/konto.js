@@ -131,8 +131,10 @@ function neuigkeitenHtml(aktuell) {
   const aktuelleZeile = aktuell ? `<div class="zeile neu-version"><div class="z-text"><b>${esc(N.aktuelleVersion(aktuell))}</b></div></div>` : '';
   const liste = aktuelleZeile + N.versionen.map((v) => `<div class="zeile neu-version"><div class="z-text"><b>${esc(N.version(v.version, v.zeit))}</b>
       ${v.punkte.map((p) => `<span class="nv-punkt">${esc(p)}</span>`).join('')}</div></div>`).join('');
-  return `<button class="sammlung-kopf klapp-kopf ${zu ? 'zu' : ''}" data-neuigkeiten aria-expanded="${!zu}" aria-label="${esc(`${N.titel}, ${zu ? N.aufklappen : N.zuklappen}`)}">
+  // ab 0.85.0 (Wunsch Lukas): rechts daneben der Link „Rechtliches“ (eigene Seite, öffnet sich neu, das Spiel läuft weiter)
+  return `<div class="neuigkeiten-zeile"><button class="sammlung-kopf klapp-kopf ${zu ? 'zu' : ''}" data-neuigkeiten aria-expanded="${!zu}" aria-label="${esc(`${N.titel}, ${zu ? N.aufklappen : N.zuklappen}`)}">
       <span class="kopf-titel"><i class="klapp-pfeil">${zu ? SYMBOLE.zugeklappt : SYMBOLE.aufgeklappt}</i>${esc(N.titel)}</span></button>
+      <a class="rechtliches-link" href="rechtliches/" target="_blank" rel="noopener">${esc(TEXTE.einstellungen.rechtliches)}</a></div>
     <div class="neuigkeiten-liste" ${zu ? 'hidden' : ''}>${liste}</div>`;
 }
 

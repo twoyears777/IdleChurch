@@ -62,6 +62,7 @@ export const TEXTE_KONTO = {
     teilenKopiertText: 'Jetzt einfach in eine Nachricht einfügen.',
     teilenGehtNicht: 'Teilen geht hier nicht',
     teilenGehtNichtText: 'Schick den Link zum Spiel einfach selbst weiter.',
+    rechtliches: 'Rechtliches', // ab 0.85.0 (Wunsch Lukas): Link unten neben „Neuigkeiten“ → rechtliches/ (Impressum, Datenschutz, AGB)
   },
 
   // Konto in den Einstellungen (ab 0.21.0, Wunsch Lukas). Einladung = Wortlaut Lukas, Rest Platzhalter (Vorschlag Claude).

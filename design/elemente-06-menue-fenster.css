@@ -211,6 +211,10 @@
 .blatt > .sammlung-kopf[data-neuigkeiten] { margin-top: 8px; }
 .neuigkeiten-liste { margin-top: 6px; }
 .neuigkeiten-liste[hidden] { display: none; }
+/* ab 0.85.0: Zeile „Neuigkeiten“ + Link „Rechtliches“ rechts daneben */
+.neuigkeiten-zeile { display: flex; align-items: center; gap: 10px; }
+.neuigkeiten-zeile .klapp-kopf { flex: 1; min-width: 0; }
+.rechtliches-link { flex: none; color: inherit; opacity: .85; font-size: 14px; font-weight: 800; text-decoration: underline; padding: 6px 0; }
 .neu-version .z-text .nv-punkt { display: block; font-size: 14px; line-height: 1.3; margin-top: 2px; }
 .neu-version .z-text .nv-punkt::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 7px; vertical-align: middle; }
 /* Kopfzeile ab 0.12.0: Prestige und Segen kompakt, damit Spenden auch bei großen Zahlen lesbar bleiben */

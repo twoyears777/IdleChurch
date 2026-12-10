@@ -1,0 +1,35 @@
+/* DESIGN: Seite „Rechtliches“ (rechtliches/index.html, ab 0.85.0). Farben/Schriften aus design/thema.css. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papier); color: var(--rand);
+  font-family: var(--schrift); font-weight: 600; font-size: 15px; line-height: 1.5;
+}
+.recht-seite {
+  max-width: 680px; margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+}
+.recht-kopf { margin-bottom: 8px; }
+.recht-zurueck {
+  display: inline-block; padding: 8px 14px; border-radius: 999px;
+  background: var(--kopf); color: var(--kopf-text); text-decoration: none; font-weight: 800;
+}
+h1, h2 { font-family: var(--schrift-titel); font-weight: 400; color: var(--kopf); line-height: 1.2; }
+h1 { font-size: 30px; margin: 16px 0 10px; }
+h2 { font-size: 23px; margin: 0 0 8px; }
+h3 { font-size: 16px; font-weight: 900; margin: 18px 0 4px; }
+p, ul { margin: 0 0 10px; overflow-wrap: anywhere; }
+ul { padding-left: 20px; }
+li { margin-bottom: 6px; }
+.recht-inhalt { display: flex; flex-wrap: wrap; gap: 8px; }
+.recht-inhalt a {
+  padding: 6px 12px; border-radius: 999px; border: 2px solid var(--holz);
+  color: var(--rand); text-decoration: none; font-weight: 800; background: var(--weiss);
+}
+.recht-abschnitt {
+  margin-top: 18px; padding: 16px; border-radius: 16px;
+  background: var(--weiss); box-shadow: 0 2px 0 var(--aus);
+  scroll-margin-top: calc(10px + env(safe-area-inset-top));
+}
+.recht-oben { display: inline-block; margin-top: 6px; color: var(--leise); font-size: 13px; }
+.recht-stand, .recht-ohne-skript { margin-top: 18px; color: var(--leise); font-size: 13px; text-align: center; }
