@@ -4,17 +4,19 @@
 // Nur Werte, keine Logik. Texte: js/inhalte/texte/events/kritzel-2026.js, Bilder: assets/events/kritzel/.
 // Ministry-Namen Lukas („erstmal ja“), Gebäude (bildVon) und alle Zahlen Vorschlag Claude (wie Rave); Zahlen prüft der
 // Balancing-Chat (docs/BALANCING-PRUEFEN.md).
-// Termin offen (Lukas): Die Zeiten unten sind Platzhalter. Der Server-Schalter 'event:kritzel-2026' steht in
-// js/inhalte/schalter.js auf AUS – erst mit 'tester' (Lukas testet ab testStart) bzw. 'an' und echten Zeiten startet es.
+// Termin (Lukas 10.12.2026): ab 12.12. 18 Uhr, genau 24 h nach dem Ende der Eisdisco, 48 h. Der Server-Schalter
+// 'event:kritzel-2026' steht in js/inhalte/schalter.js auf AUS: Ankündigung mit Countdown erst, wenn Lukas ihn umlegt
+// ('tester' = nur Tester, die ab testStart schon spielen können; 'an' = alle).
 export default {
   id: 'kritzel-2026',
   bilder: 'kritzel',
   testStart: '2026-12-10T12:00:00+01:00',
-  // ankuendigungAb: kommt mit dem echten Termin
-  start: '2027-01-15T18:00:00+01:00', // Platzhalter
-  ende: '2027-01-17T18:00:00+01:00', // Platzhalter (48 h)
-  ranglisteEnde: '2027-01-17T18:00:00+01:00',
-  belohnungBis: '2027-01-24T00:00:00+01:00', // Rangliste-Belohnung eine Woche abholbar (wie Rave)
+  // Ankündigung (Knopf mit Countdown) ab sofort – sichtbar wird sie erst, wenn der Schalter an ist (Lukas)
+  ankuendigungAb: '2026-12-10T12:00:00+01:00',
+  start: '2026-12-12T18:00:00+01:00',
+  ende: '2026-12-14T18:00:00+01:00',
+  ranglisteEnde: '2026-12-14T18:00:00+01:00',
+  belohnungBis: '2026-12-21T00:00:00+01:00', // Rangliste-Belohnung eine Woche abholbar (wie Rave)
   ministries: [
     { id: 'kreidegottesdienst', bildVon: 'jugendgottesdienst' }, // Kirchlein mit Tafel
     { id: 'malgruppe', bildVon: 'lobpreis' },                     // Haus mit Staffelei
@@ -37,14 +39,15 @@ export default {
   countdown: true,
   charaktere: ['kalle'], // Kritzel-Kalle: nur während des Events in den Truhen (kalle.js → event)
   truhe: null, // keine Event-Truhe (Lukas)
-  // Rangliste-Belohnungen wie Rave (nur Segen-Staffeln + Mose für Platz 1–2)
+  // Rangliste-Belohnungen (Lukas 10.12.2026): Segen wie bei den anderen 48-h-Events; dazu Platz 1: 3 zufällige epische
+  // Karten + 10× Kalle, Platz 2: 1 zufällige epische + 5× Kalle, Platz 3: 5× Kalle. episch = zufällige epische Karten (ab 0.82.0).
   belohnungen: [
-    { bis: 1, segen: 300, ultra: 0, je: 0, karten: { mose: 3 } },
-    { bis: 2, segen: 250, ultra: 0, je: 0, karten: { mose: 1 } },
-    { bis: 3, segen: 200, ultra: 0, je: 0 },
+    { bis: 1, segen: 300, ultra: 0, episch: 3, je: 0, karten: { kalle: 10 } },
+    { bis: 2, segen: 250, ultra: 0, episch: 1, je: 0, karten: { kalle: 5 } },
+    { bis: 3, segen: 200, ultra: 0, je: 0, karten: { kalle: 5 } },
     { bis: 10, segen: 150, ultra: 0, je: 0 },
     { bis: 50, segen: 100, ultra: 0, je: 0 },
     { bis: null, segen: 50, ultra: 0, je: 0 },
   ],
-  abzeichen: true, // Kalles Karte zeigt „Kritzel-Kirche 2027“ (wie die Weihnachts-Charaktere)
+  abzeichen: true, // Kalles Karte zeigt „Kritzel-Kirche 2026“ (wie die Weihnachts-Charaktere)
 };

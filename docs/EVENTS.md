@@ -9,7 +9,7 @@ Wunsch Lukas (08.12.2026): Events gezielt sammeln, damit wir sie später „einf
 | `weihnachten-2026` | Stern über Bethlehem | 01.12.–25.12.2026 | 24 Tage | `weihnachten` | Adventskalender, Event-Charaktere (Hirte, Josef, Gabriel), Event-Truhe, Abzeichen |
 | `rave-2026` | Rave Night | 06.12. 18:00 – 08.12. 18:00 | 48 h | `rave` | Nacht + Neon, Equipment-Van, Countdown |
 | `eisdisco-2026` | Eisdisco | 09.12. 18:00 – 11.12. 18:00 | 48 h | `eisdisco` | Schlittschuharena, Eisläufer gleiten, Schlitten, Countdown; ab 0.69.0 Platz 1–3 zusätzlich Isaak/Jakob (+ Abraham Platz 1–2, + Josua/Aaron/Mose Platz 1) |
-| `kritzel-2026` | Kritzel-Kirche | Termin offen (Platzhalter 15.–17.01.2027, Schalter aus) | 48 h | `kritzel` | Strichmännchen-Stil per Skript (`werkzeuge/kritzel/bauen.py`), Papierflieger statt Van, Buntstifte, Gebäude ungebaut als Skizze, Event-Charakter Kritzel-Kalle (sehr selten, eigener Rahmen) |
+| `kritzel-2026` | Kritzel-Kirche | 12.12. 18:00 – 14.12. 18:00 (Ankündigung, sobald Schalter an) | 48 h | `kritzel` | Strichmännchen-Stil per Skript (`werkzeuge/kritzel/bauen.py`), Papierflieger statt Van, Buntstifte, Gebäude ungebaut als Skizze, Event-Charakter Kritzel-Kalle (sehr selten, eigener Rahmen); Platz 1–2 zufällige epische Karten (`episch`), Platz 1–3 Kalle-Karten |
 
 Ab 0.72.0 fliegen auf der Map jedes Events mit höchstens 72 h Dauer automatisch die 6 Party-Vögel (`kurzEvent` in `js/inhalte/voegel.js`) – beim Wiederholen eines 48h-Events nichts extra nötig.
 

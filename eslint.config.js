@@ -14,7 +14,7 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     rules: { 'no-unused-vars': unusedVars('error') },
   },
-  { files: ['js/**/*.js', 'design/**/*.js', 'rettung/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
+  { files: ['js/**/*.js', 'design/**/*.js', 'rettung/**/*.js', 'admin/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
   { files: ['sw.js'], languageOptions: { globals: { ...globals.serviceworker } } },
   {
     files: ['tests/**/*.mjs', 'werkzeuge/**/*.mjs', 'eslint.config.js'],

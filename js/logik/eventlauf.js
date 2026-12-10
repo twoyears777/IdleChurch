@@ -10,7 +10,7 @@ import { QUESTS_GLEICHZEITIG } from '../inhalte/quests.js';
 import { neuerLauf, neuDauerhaft, EVENT_PRAEFIX } from './speicher.js';
 import { ertragGesamtProSekunde } from './spiel.js';
 import { schoeneZahl, questNummer } from './quests.js';
-import { kartenGeben, selteneKarte } from './karten.js';
+import { kartenGeben, selteneKarte, epischeKarte } from './karten.js';
 import { erfolgZaehlen } from './erfolge.js';
 import { ERFOLGE } from '../inhalte/erfolge.js';
 import { aktiveMinistries } from './plaetze.js';
@@ -310,6 +310,11 @@ export function belohnungGeben(haupt, event, staffel, zufall = Math.random, plat
   for (let i = 0; i < (staffel.ultra || 0); i++) {
     const k = selteneKarte(haupt, zufall, 'ultraSelten');
     if (k) liste.push(k);
+  }
+  // ab 0.82.0 (Kritzel-Kirche, Wunsch Lukas): zufällige epische Karten (wie Paulus: ohne Karten auf dem höchsten Level)
+  for (let i = 0; i < (staffel.episch || 0); i++) {
+    const id = epischeKarte(haupt, zufall);
+    if (id) liste.push({ art: 'charakter', id });
   }
   for (const id of event.charaktere) for (let i = 0; i < (staffel.je || 0); i++) liste.push({ art: 'charakter', id });
   for (const [id, n] of Object.entries(staffel.karten || {})) for (let i = 0; i < n; i++) liste.push({ art: 'charakter', id }); // ab 0.50.0: feste Karten (Rave Night: Mose)

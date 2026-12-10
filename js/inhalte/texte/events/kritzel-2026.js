@@ -31,6 +31,8 @@ export default {
     platz: (von, bis) => (bis === null ? 'Alle Teilnehmer' : von === bis ? `Platz ${von}` : `Platz ${von}–${bis}`),
     segen: (n) => `${n} Segen`,
     ultra: (n) => (n === 1 ? '1 ultra seltene Karte' : `${n} ultra seltene Karten`),
+    episch: (n) => (n === 1 ? '1 zufällige epische Karte' : `${n} zufällige epische Karten`), // ab 0.82.0, Vorschlag Claude
+    karte: (n, name) => `${n}× ${name}`,
     je: (n) => `je ${n} Karten`,
     nurLogin: 'Für die Rangliste musst du eingeloggt sein.',
     endetIn: (tage, std) => (tage > 0 ? `Rangliste endet in ${tage} T ${std} Std` : `Rangliste endet in ${std} Std`),

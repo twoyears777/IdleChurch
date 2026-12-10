@@ -204,3 +204,17 @@ test('Erfolge 0.77.1: Vogel-Stufen halbiert – alte eingesammelte Stufen werden
   // neuer Spielstand: nichts umzurechnen
   assert.equal(neuDauerhaft(MINISTRIES).voegelStufen078, true);
 });
+
+test('0.82.0 Kritzel-Kirche: Belohnung Platz 1 = Segen + 3 zufällige epische Karten + 10× Kalle (Lukas)', async () => {
+  const { eventFuer } = await import('../js/inhalte/events/index.js');
+  const { charakterFuer } = await import('../js/inhalte/mitarbeiter/index.js');
+  const event = eventFuer('kritzel-2026');
+  const [p1, p2, p3] = event.belohnungen;
+  assert.deepEqual([p1.episch, p1.karten, p2.episch, p2.karten, p3.episch || 0, p3.karten], [3, { kalle: 10 }, 1, { kalle: 5 }, 0, { kalle: 5 }]);
+  const z = neu();
+  const r = belohnungGeben(z, event, p1, fest(0), 1);
+  assert.equal(z.dauerhaft.mitarbeiter.kalle ? true : r.karten.some((k) => k.id === 'kalle'), true);
+  const ids = JSON.stringify(r);
+  const epische = Object.keys(z.dauerhaft.mitarbeiter).filter((id) => charakterFuer(id)?.seltenheit === 'episch');
+  assert.ok(epische.length >= 1, ids); // fest(0) zieht dreimal dieselbe epische Karte
+});

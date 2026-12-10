@@ -61,7 +61,7 @@ test('Schalter: jedes Event einzeln abschaltbar (läuft nicht, keine Ankündigun
 
 test('Schalter: SQL (alle schalter-Dateien) legt für jede Voreinstellung und jedes Event eine Zeile an', () => {
   const ordner = new URL('../werkzeuge/sql/', import.meta.url);
-  const sql = readdirSync(ordner).filter((f) => f.includes('schalter')).map((f) => readFileSync(new URL(f, ordner), 'utf8')).join('\n');
+  const sql = readdirSync(ordner).filter((f) => f.includes('schalter') || f.includes('-admin')).map((f) => readFileSync(new URL(f, ordner), 'utf8')).join('\n');
   for (const name of Object.keys(SCHALTER.voreinstellung)) assert.ok(sql.includes(`('${name}'`), name);
   for (const e of EVENTS) assert.ok(sql.includes(`('${eventSchalter(e.id)}'`), e.id);
 });
