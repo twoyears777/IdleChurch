@@ -201,6 +201,8 @@ export const ASSETS = eventUmleiten({
   // Truhen im Shop (ab 0.8.0), eine Datei pro Truhe (id aus js/inhalte/truhen.js), z. B. assets/truhen/holz.webp,
   // Kollekten-Korb (ab 0.8.0-2): assets/truhen/korb.webp
   truhen: (id) => `assets/truhen/${id}.webp`,
+  // Booster-Pack (ab 0.75.0, Canva, Aquarell wie die Truhen): assets/booster/<id>.webp, 383 × 720, id aus js/inhalte/booster.js
+  booster: (id) => `assets/booster/${id}.webp`,
   // Vorläufige Truhenbilder (id → Bild einer anderen Truhe), solange die eigene Datei fehlt. Seit 0.20.0 leer (bronze.webp da).
   truhenVorlaeufig: {},
   // Quest-Symbole (ab 0.19.0, Canva, Menü-Icon-Stil): assets/ui/quest-<art>.webp, art aus js/inhalte/quests.js.

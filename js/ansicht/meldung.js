@@ -1,6 +1,7 @@
 // ANSICHT: Meldung "Willkommen zurück" nach dem Weglegen der App.
 import { TEXTE } from '../inhalte/texte.js';
-import { SYMBOLE, ANIMATION } from '../../design/aussehen.js';
+import { SYMBOLE, ANIMATION, boosterBild } from '../../design/aussehen.js';
+import { boosterFuer } from '../logik/booster.js'; // ab 0.75.0
 import { zahl, dauer, esc } from './format.js';
 
 // beiZu: wird aufgerufen, wenn die Meldung geschlossen wird.
@@ -96,6 +97,7 @@ export function speicherVollMelden(ebene) {
 // ab 0.40.4 (Wunsch Lukas): Meldung vom Server an genau diesen Spieler. Titel/Text/Knopf schreibt Lukas in die
 // Tabelle idlechurch_meldungen (Server-Inhalt, kein Spieltext im Code); leerer Knopf → TEXTE.persoenlicheMeldung.knopf.
 // ab 0.42.0 (Wunsch Lukas): Meldung mit Bild – nur Bilder aus dem eigenen Ordner assets/meldungen/ (wie die Prüfung auf dem Server)
+// ab 0.75.0: Meldung mit Booster-Pack zeigt das Pack (schwebend); Aufreißen danach in der Booster-Show
 const bildErlaubt = (b) => typeof b === 'string' && /^assets\/meldungen\/[a-z0-9-]+\.(webp|png|jpg)$/.test(b);
 
 export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
@@ -107,6 +109,7 @@ export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
   box.innerHTML = `
     <h2>${esc(m.titel)}</h2>
     ${bildErlaubt(m.bild) ? `<img class="meldung-bild" src="${esc(m.bild)}" alt="">` : ''}
+    ${boosterFuer(m.booster) ? `<div class="meldung-booster"><img src="${esc(boosterBild(m.booster))}" alt=""></div>` : ''}
     <p>${esc(m.text)}</p>
     <button>${esc(m.knopf || TEXTE.persoenlicheMeldung.knopf)}</button>`;
   const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };

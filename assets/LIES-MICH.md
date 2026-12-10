@@ -84,6 +84,9 @@ Alle 8 Gebäude kommen aus Canva. Ab 0.11.0-3 im flachen Cartoon-Stil der Spielw
 Arbeits-Design zum Exportieren: „Idle Church – Ministry-Gebäude (Export)“, eine Seite pro Ministry (1040 × 1040, transparent).
 Ein eigenes Gebäude einsetzen: Datei `ministries/<id>/gebaeude.webp` ersetzen (540 × 520, transparent, Gebäude unten bündig, seitlich ca. 6 % Rand).
 
+## Booster-Packs (ab 0.75.0)
+`booster/<id>.webp` (id aus `js/inhalte/booster.js`), 383 × 720, WebP mit Transparenz, Pack ohne Rand. Die Riss-Linie liegt bei 9 % der Höhe (`ANIMATION.boosterRissProzent`, unter der gezackten Siegelkante). ✅ `booster/danke.webp` aus Canva (Aquarell, Stilvorlage Eisentruhe; Media-ID freigestellt `MAHdU26zFjQ`, Export-Design `DAHckpSpCPI` Seite 51 „Booster-Pack 0.75.0“).
+
 ## Truhen (ab 0.8.0)
 Ein Bild pro Truhe im Shop: `truhen/<id>.webp` (id aus `js/inhalte/truhen.js`, z. B. `truhen/holz.webp`), 400 × 320, WebP mit Transparenz, Truhe unten bündig, seitlich ca. 6 % Rand.
 ✅ `truhen/holz.webp` (Holztruhe) und `truhen/korb.webp` (Kollekten-Korb, ab 0.8.0-2) aus Canva (0.8.0-3).

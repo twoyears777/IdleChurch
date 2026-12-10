@@ -12,7 +12,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
-import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen } from './ansicht/karten.js';
+import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
@@ -66,6 +66,7 @@ import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
 import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
+import { hatBooster, boosterOeffnen } from './logik/booster.js'; // ab 0.75.0: Booster-Pack per Meldung
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
 import { eventTexte } from './ansicht/eventtexte.js'; // ab 0.66.0: Event-Texte mit Zeiten (auch wiederholte Events)
 import { spielZufall, spaeterZufall } from './logik/zufall.js'; // ab 0.58.2, spaeterZufall ab 0.69.0
@@ -595,7 +596,23 @@ function persoenlicheMeldungPruefen() {
   persoenlicheMeldungHolen(token).then((m) => {
     if (!m || m.fehler || m.keine || !m.id || !m.titel || !m.text) { persoenlicheMeldungOffen = false; return; }
     // ab 0.62.1: Geschenk schon bekommen (das „gesehen“ kam nicht beim Server an) – nur noch als gesehen markieren
-    if (hatGeschenk(m) && geschenkErhalten(zustand, m.id)) { persoenlicheMeldungOffen = false; persoenlicheMeldungGesehen(token, m.id); return; }
+    if ((hatGeschenk(m) || hatBooster(m)) && geschenkErhalten(zustand, m.id)) { persoenlicheMeldungOffen = false; persoenlicheMeldungGesehen(token, m.id); return; }
+    // ab 0.75.0 (Wunsch Lukas): Meldung mit Booster-Pack – Karten ziehen + speichern, dann aufreißen (Show), dann Belohnung
+    if (hatBooster(m)) {
+      persoenlicheMeldungZeigen(ebene, m, () => {
+        persoenlicheMeldungOffen = false;
+        const b = boosterOeffnen(zustand, m, spielZufall(zustand));
+        if (b) {
+          sichern(); anzeigen();
+          boosterShowZeigen(zustand, b, (ganz) => {
+            belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.booster.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, nachShow: true });
+            if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
+          });
+        }
+        persoenlicheMeldungGesehen(token, m.id);
+      });
+      return;
+    }
     persoenlicheMeldungZeigen(ebene, m, () => {
       persoenlicheMeldungOffen = false;
       // ab 0.62.1: Segen/Karten aus der Meldung gutschreiben, erst speichern, dann beim Server als gesehen markieren

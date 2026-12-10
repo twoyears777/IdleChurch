@@ -108,6 +108,18 @@ export const TEXTE_SHOP = {
     },
   },
 
+  // Booster-Pack (ab 0.75.0, Wunsch Lukas). Titel/Text der Danke-Meldung kommen vom Server (Tabelle idlechurch_meldungen).
+  // Texte Vorschlag Claude.
+  booster: {
+    belohnungTitel: 'Dein Booster-Pack',
+    label: 'Booster-Pack aufreißen',
+    reissen: 'Wisch über die Kante oder tipp drauf!',
+    fester: 'Noch mal!',
+    karten: 'Tipp eine Karte zum Aufdecken',
+    alle: 'Alle aufdecken',
+    weiter: 'Weiter',
+  },
+
   offline: {
     titel: 'Willkommen zurück!',
     text: (dauer) => `Während du weg warst (${dauer}):`,

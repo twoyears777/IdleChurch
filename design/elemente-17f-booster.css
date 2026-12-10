@@ -1,0 +1,141 @@
+/* ===== Booster-Pack-Show (ab 0.75.0, Wunsch Lukas „cool animiert“, Gestaltung Vorschlag Claude) =====
+   js/ansicht/karten/boostershow.js. Baut auf der Truhen-Show auf (elemente-17b-truhenshow.css: .truhen-show, .ts-*).
+   Pack = ein Bild (assets/booster/<id>.webp), per clip-path in Lasche (oben) und Körper geteilt (Zacken aus dem JS). */
+.bs-buehne { position: relative; display: flex; align-items: center; justify-content: center; min-height: 320px; }
+.bs-pack { position: relative; width: min(52vw, 210px, calc((100vh - 260px) * .53)); aspect-ratio: 383 / 720; touch-action: none; }
+.bs-koerper, .bs-lasche { position: absolute; inset: 0; z-index: 3; }
+.bs-koerper img, .bs-lasche img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.bs-pack .ts-licht { opacity: .55; transform: translate(-50%, -50%) scale(calc(.75 + var(--tipp, 0) * .2)); }
+.bs-pack .ts-strahlen { z-index: 0; }
+
+/* Glanz läuft schräg über die Folie */
+.bs-glanz { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bs-glanz::before {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, var(--bs-glanz), transparent); animation: bs-glanz 2.6s ease-in-out infinite;
+}
+@keyframes bs-glanz { 0%, 35% { left: -60%; } 75%, 100% { left: 130%; } }
+
+/* Schweben, Einflug */
+.bs-schwebt { animation: bs-einflug .7s cubic-bezier(.2, .9, .3, 1.2) both, bs-schweben 2.4s ease-in-out .7s infinite alternate; }
+@keyframes bs-einflug { from { opacity: 0; transform: translateY(70vh) rotate(-14deg) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes bs-schweben { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-10px) rotate(1.5deg); } }
+.bs-ruck { animation: ts-wackeln .42s ease-out; }
+
+/* Hinweis auf die Riss-Kante: gestrichelte Linie mit wanderndem Lichtpunkt */
+.bs-riss-hinweis {
+  position: absolute; left: 4%; right: 4%; z-index: 5; height: 0; border-top: 3px dashed var(--bs-riss); pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--ts-farbe)); animation: nkg-pulsieren 1s ease-in-out infinite alternate;
+}
+.bs-riss-hinweis i {
+  position: absolute; top: -9px; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--bs-gold-hell);
+  box-shadow: 0 0 14px var(--bs-gold); animation: bs-wischen 1.3s ease-in-out infinite;
+}
+@keyframes bs-wischen { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 15px); opacity: 0; } }
+
+/* Angerissen (erster Tipp): Lasche klappt ein Stück auf */
+.bs-lasche { transform-origin: 100% 0; transition: transform .25s cubic-bezier(.2, .9, .3, 1.4); }
+.bs-angerissen .bs-lasche { transform: rotate(-7deg) translate(-2px, -6px); }
+
+/* Aufgerissen: Lasche fliegt weg, Riss-Funken */
+.bs-auf .bs-riss-hinweis { display: none; }
+.bs-auf .bs-lasche { animation: bs-lasche-weg .75s cubic-bezier(.3, .6, .4, 1) forwards; }
+@keyframes bs-lasche-weg {
+  0% { transform: rotate(-7deg); }
+  30% { transform: translate(30px, -40px) rotate(-28deg); }
+  100% { transform: translate(180px, -260px) rotate(-120deg); opacity: 0; }
+}
+.bs-auf .ts-strahlen { animation: ts-strahlen-rein .5s ease-out forwards, ts-drehen 8s linear infinite; }
+.bs-auf .bs-koerper img { animation: bs-aufleuchten .6s ease-out; }
+@keyframes bs-aufleuchten { 30% { filter: brightness(1.8); } }
+.bs-riss-funken { position: absolute; left: 50%; z-index: 6; width: 0; height: 0; }
+.bs-riss-funken .ts-funken { left: 0; top: 0; }
+
+/* Karten steigen aus dem Pack (hinter dem Körper, kommen oben raus), dann fällt das Pack weg */
+.bs-karten-im-pack { position: absolute; left: 10%; right: 10%; top: 12%; height: 62%; z-index: 2; }
+.bs-steigt { position: absolute; inset: 0; opacity: 0; }
+.bs-steigt .ts-rueckseite { border-width: 3px; box-shadow: 0 0 14px var(--rs); }
+.bs-raus .bs-steigt { animation: bs-steigen .55s cubic-bezier(.2, .9, .3, 1.2) calc(var(--i) * .16s) forwards; }
+@keyframes bs-steigen {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(-78%) translateX(calc((var(--i) - 2) * 14%)) rotate(calc((var(--i) - 2) * 7deg)); }
+}
+.bs-raus .bs-koerper, .bs-raus .ts-licht, .bs-raus .ts-strahlen { animation: bs-pack-faellt .55s ease-in 1s forwards; }
+@keyframes bs-pack-faellt { to { transform: translateY(70vh) rotate(10deg); opacity: 0; } }
+.bs-raus .bs-karten-im-pack { animation: bs-zum-faecher .3s ease-in 1s forwards; }
+@keyframes bs-zum-faecher { to { transform: translateY(30%) scale(.8); opacity: 0; } }
+
+/* Fächer */
+.bs-faecher { position: relative; width: min(94vw, 420px); height: 260px; margin-top: 40px; }
+.bs-karte {
+  position: absolute; left: 50%; bottom: 0; width: 84px; aspect-ratio: 5 / 7; margin-left: -42px; padding: 0; border: 0; background: none;
+  transform-origin: 50% 300%; transform: rotate(var(--r)); transition: transform .3s cubic-bezier(.2, .9, .3, 1.3);
+  cursor: pointer; perspective: 700px; font: inherit; color: inherit;
+}
+.bs-rein .bs-karte { animation: bs-faecher-rein .5s cubic-bezier(.2, .9, .3, 1.25) calc(var(--i) * .07s) both; }
+@keyframes bs-faecher-rein { from { transform: rotate(0deg) translateY(-120px) scale(1.2); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
+.bs-karte:not(.bs-offen):hover, .bs-karte.bs-gewaehlt { transform: rotate(var(--r)) translateY(-18px) scale(1.06); }
+.bs-karte:not(.bs-offen).st-1, .bs-karte:not(.bs-offen).st-2 { animation: bs-funkeln 1.6s ease-in-out infinite alternate; }
+.bs-karte:not(.bs-offen).st-3, .bs-karte:not(.bs-offen).st-4 { animation: bs-zappeln 1.2s ease-in-out infinite; }
+@keyframes bs-funkeln { to { filter: brightness(1.25); } }
+@keyframes bs-zappeln {
+  0%, 70%, 100% { transform: rotate(var(--r)); }
+  76% { transform: rotate(calc(var(--r) - 3deg)) translateY(-4px); } 84% { transform: rotate(calc(var(--r) + 3deg)) translateY(-4px); }
+}
+.bs-innen { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, .7, .3, 1.2); }
+.bs-offen .bs-innen { transform: rotateY(180deg); }
+.bs-seite { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.bs-hinten .ts-rueckseite { border-width: 3px; border-radius: 10px; box-shadow: 0 0 16px var(--rs), 0 5px 0 var(--ts-schatten); }
+.bs-hinten .rs-kreuz { transform: scale(.42); }
+.bs-vorne { transform: rotateY(180deg); }
+/* Kleine Kartenvorderseite: die große Karte (290 px breit) verkleinert */
+.bs-mini { position: absolute; left: 0; top: 0; width: 290px; transform: scale(calc(84 / 290)); transform-origin: 0 0; pointer-events: none; }
+.bs-mini .tcg-karte { width: 100%; margin: 0; transform: none; }
+.bs-neu {
+  position: absolute; left: 50%; top: -12px; z-index: 3; transform: translateX(-50%) rotate(-4deg); padding: 1px 8px; border-radius: 8px;
+  font-family: var(--schrift-titel); font-size: 13px; color: var(--rand); background: var(--bs-gold); border: 2px solid var(--rand);
+}
+.bs-karte .ts-funken { z-index: 5; }
+
+/* Große Karte in der Mitte */
+.bs-gross { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding-bottom: 60px; }
+.bs-gross.bs-gross-weg { opacity: 0; transform: scale(.6) translateY(120px); transition: opacity .2s, transform .2s ease-in; }
+.bs-gross .ts-offen { width: min(74vw, 290px, calc((100vh - 250px) * .72)); }
+.bs-gross-karte { position: relative; width: min(60vw, 230px); aspect-ratio: 5 / 7; animation: bs-hochheben .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+.bs-gross-hinten { position: absolute; inset: 0; }
+@keyframes bs-hochheben { from { transform: translateY(45vh) scale(.4) rotate(-10deg); } to { transform: none; } }
+.bs-vorahnung {
+  position: absolute; left: 50%; top: 50%; width: 180%; aspect-ratio: 1; border-radius: 50%; z-index: -1; pointer-events: none;
+  transform: translate(-50%, -50%); background: radial-gradient(closest-side, var(--rs, var(--ts-farbe)), transparent 70%);
+  animation: bs-vorahnung .5s ease-in-out infinite alternate;
+}
+@keyframes bs-vorahnung { from { opacity: .35; transform: translate(-50%, -50%) scale(.85); } to { opacity: .9; transform: translate(-50%, -50%) scale(1.1); } }
+.booster-show.bs-dunkel::after { content: ''; position: absolute; inset: 0; z-index: 7; background: var(--bs-dunkel); pointer-events: none; animation: einblenden .6s ease-out; }
+
+/* Goldregen bei Episch */
+.bs-goldregen { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+.bs-goldregen i {
+  position: absolute; top: -20px; left: var(--x); width: var(--g); height: var(--g); border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--bs-gold-hell), var(--bs-gold) 60%); box-shadow: 0 0 8px var(--bs-gold);
+  animation: bs-regen var(--t) linear var(--d) infinite;
+}
+@keyframes bs-regen { from { transform: translateY(0) rotate(0); } to { transform: translateY(110vh) rotate(540deg); } }
+
+/* Knöpfe */
+.bs-knoepfe { min-height: 54px; margin-top: 10px; display: flex; justify-content: center; }
+.bs-alle, .bs-weiter {
+  padding: 10px 26px; border-radius: 999px; font-family: var(--schrift-titel); font-size: 19px; color: var(--ts-text); cursor: pointer;
+  background: var(--ts-rueckseite); border: 3px solid var(--ts-text); box-shadow: 0 4px 0 var(--ts-schatten);
+}
+.bs-weiter { background: var(--menue-knopf); color: var(--rand); border-color: var(--rand); animation: ts-hinweis-pop .35s cubic-bezier(.2, .9, .3, 1.3) both; }
+.booster-show .ts-hinweis { margin-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-schwebt, .bs-ruck, .bs-glanz::before, .bs-riss-hinweis, .bs-riss-hinweis i, .bs-karte, .bs-gross-karte, .bs-vorahnung,
+  .bs-goldregen i { animation: none !important; }
+  .bs-goldregen { display: none; }
+}
+
+/* Danke-Meldung mit Pack (js/ansicht/meldung.js) */
+.meldung .meldung-booster { display: flex; justify-content: center; margin: 4px 0 8px; }
+.meldung .meldung-booster img { width: min(30vw, 120px); filter: drop-shadow(0 4px 10px var(--truhe-glanz)); animation: bs-schweben 2.4s ease-in-out infinite alternate; }

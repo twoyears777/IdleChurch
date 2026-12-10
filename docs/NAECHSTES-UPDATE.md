@@ -8,7 +8,12 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.75.0
-- noch keine. Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
+- **Danke-Meldung mit Booster-Pack an alle** (Wunsch Lukas 10.12.2026, Go 10.12.2026; „Boosterpacks testen“) – **gebaut (`0.75.0-1`), noch nicht live (Lukas will erst das fertige Ergebnis sehen)**:
+  - Zustellung: Server-Meldung an alle **eingeloggten** Konten (Entscheidung Lukas). Neue Spalte `booster` in `idlechurch_meldungen`, RPC mit `p_mit_booster` (SQL `werkzeuge/sql/supabase-0.75.0-meldung-booster.sql`, **vor** dem Push auf main einspielen, sonst schlägt die Abfrage der neuen Version fehl). Versand danach: `werkzeuge/sql/supabase-0.75.0-danke-an-alle.sql` (je Konto 1 Meldung). Meldungstext Vorschlag Claude nach Lukas' Worten.
+  - Pack `danke`: 5 Karten, je Karte Selten 10 %, Sehr selten 3 %, Ultra 1 %, Episch 1 % (≈ 4,9 % pro Pack; Lukas: „Episch etwas höher“) – `js/inhalte/booster.js`, BALANCING-PRUEFEN offen. Logik `js/logik/booster.js` (fester Zufall, nie doppelt über `dauerhaft.geschenke`).
+  - Animation (Vorschlag Claude, Lukas „ist gut so“): Pack schwebt/glänzt → wischen oder 2× tippen → Lasche reißt ab → Karten steigen raus → Fächer → einzeln antippen (Spannung je Seltenheit, Episch: dunkel + Goldregen) → „Alle aufdecken“ → „Weiter“ → Belohnungsfenster. `js/ansicht/karten/boostershow.js`, `design/elemente-17f-booster.css`, Sounds `booster*` (Kenney, vorhandene Dateien).
+  - Grafik: Canva (Aquarell, Stilvorlage Eisentruhe), `assets/booster/danke.webp`, Export-Design Seite 51.
+- Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 
 ## 0.74.0 (live 09.12.2026, 22:20 = Push auf main; Server-Funktion v3 eingespielt; `0.74.0-2`: Neuigkeiten-Eintrag, Doku)
 - **Sprechende Charaktere: Sprüche klarer** (Rückmeldung Lukas 09.12.2026: „teilweise recht wirr“, Variante B gewählt) – **gebaut (`0.74.0-1`), live 22:20**:

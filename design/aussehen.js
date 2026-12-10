@@ -256,6 +256,11 @@ export function shopAussehen(id) { return SHOP_AUSSEHEN[id] || STANDARD_SHOP_AUS
 // kleines Karten-Symbol (zwei Karten übereinander) für den Shop, nur CSS
 export const KARTEN_STAPEL = '<span class="karten-stapel" aria-hidden="true"><i></i><i></i></span>';
 
+// Booster-Pack (ab 0.75.0): Pfad zum Bild (die Show teilt es per CSS in Lasche und Körper)
+export function boosterBild(id) {
+  return ASSETS.booster(id);
+}
+
 export function truheBild(id) {
   const ersatz = TRUHE_ERSATZ[id] || TRUHE_HOLZ;
   const vorl = ASSETS.truhenVorlaeufig[id]; // ab 0.20.0: Bronzetruhe vorerst mit dem Bild der Silbertruhe
@@ -416,6 +421,16 @@ export const ANIMATION = {
   truheAufMs: 900,              // Truhe platzt auf (Strahlen, Funken), dann kommt der Kartenstapel
   karteDrehenMs: 420,           // Karte dreht sich um
   karteSpannungMs: [0, 250, 700, 1100, 1500, 2300], // Rückseite zittert vor dem Umdrehen, je Seltenheit (Steine 0–5; 5 = Legendär ab 0.53.0)
+  // Booster-Pack-Show (ab 0.75.0, Vorschlag Claude)
+  boosterTipps: 2,              // so oft auf die Kante tippen, bis das Pack aufreißt (Wischen reißt sofort)
+  boosterWischPx: 50,           // so weit waagerecht über die obere Hälfte wischen = Aufreißen
+  boosterReissMs: 650,          // Lasche fliegt weg, Funken, Blitz
+  boosterRausMs: 160,           // Abstand, in dem die Karten aus dem Pack steigen
+  boosterFaecherMs: 1300,       // Karten steigen raus + Pack fällt weg, dann liegt der Fächer
+  boosterAlleMs: 220,           // „Alle aufdecken“: Abstand zwischen den Karten
+  boosterGoldregen: 40,         // Goldstücke bei einer epischen Karte
+  boosterRissProzent: 9,        // Riss-Linie in % der Pack-Höhe (unter der gezackten Siegelkante von assets/booster/danke.webp)
+  boosterZacken: 14,            // Zacken der Riss-Linie
   truheShowWegMs: 220,         // Ausblenden am Ende
   truheAufwertungPauseMs: 500,  // nach der Aufwertung kurz nicht antippbar
   kartePauseMs: [250, 250, 250, 700, 700, 1400], // nach dem Aufdecken kurz nicht antippbar (je Seltenheit), damit man den Moment sieht

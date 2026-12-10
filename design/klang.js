@@ -43,6 +43,14 @@ export const SOUNDS = {
   ] },
   neueKarte: { lagen: [{ d: 'card-fan-1', v: 0.6 }, { d: 'glass-5', t: 0.25, v: 0.4 }, { d: 'glass-5', t: 0.33, v: 0.35, r: 1.26 }, { d: 'glass-5', t: 0.41, v: 0.3, r: 1.5 }] },
   truhe: { lagen: [{ d: 'metalLatch', v: 0.6 }, { d: 'creak2', t: 0.12, v: 0.6 }, { d: 'handleCoins', t: 0.65, v: 0.55 }] },
+  // Booster-Pack (ab 0.75.0, Vorschlag Claude): Aufreißen, Karten fächern, epische Karte (Glocken-Dur aufwärts)
+  boosterReissen: { lagen: [{ d: 'cards-pack-take-out-1', v: 0.75 }, { d: 'pluck-1', t: 0.05, v: 0.3, r: 1.3 }] },
+  boosterFaecher: { lagen: [{ d: 'card-fan-1', v: 0.6 }, { d: 'card-shuffle', t: 0.15, v: 0.35 }] },
+  boosterDrehen: { abstandMs: 80, lagen: [{ d: 'card-slide-1', v: 0.55, r: 1.1 }] },
+  boosterEpisch: { lagen: [
+    { d: 'bong-1', v: 0.5 }, { d: 'glass-1', t: 0.1, v: 0.45, r: 1 }, { d: 'glass-1', t: 0.2, v: 0.45, r: 1.26 },
+    { d: 'glass-1', t: 0.3, v: 0.5, r: 1.5 }, { d: 'glass-1', t: 0.42, v: 0.55, r: 2 }, { d: 'handleCoins', t: 0.5, v: 0.5 },
+  ] },
   belohnung: { abstandMs: 300, lagen: [{ d: 'handleCoins2', v: 0.6 }, { d: 'confirmation-2', t: 0.1, v: 0.3 }] },
   prestige: { lagen: [
     { d: 'bong-1', v: 0.7, r: 0.5 }, { d: 'glass-6', t: 0.1, v: 0.45, r: 0.5 }, { d: 'glass-6', t: 0.35, v: 0.45, r: 0.63 },

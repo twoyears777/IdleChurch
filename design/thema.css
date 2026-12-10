@@ -61,6 +61,12 @@
   --ts-blitz: rgba(255, 252, 235, .95);
   --ts-text: #fff7e0;
   --ts-schatten: rgba(0, 0, 0, .55);
+  /* Booster-Pack-Show (ab 0.75.0, Vorschlag Claude) */
+  --bs-glanz: rgba(255, 255, 255, .55);
+  --bs-gold: #ffd24a;
+  --bs-gold-hell: #fff2b0;
+  --bs-dunkel: rgba(0, 0, 0, .55);
+  --bs-riss: rgba(255, 247, 224, .9);
 
   /* Sammelalbum (ab 0.37.0, Vorschlag Claude): Kartenübersicht mit Kacheln, Ring und Gruppen je Seltenheit */
   --album-feld: rgba(40, 24, 12, .38);        /* dunkle Mulde hinter Kopf, Gruppen und Kacheln */

@@ -8,6 +8,7 @@ export { spendenOeffnen } from './karten/spenden.js';
 export { shopOeffnen, kartenshopWechselZeigen } from './karten/shop.js';
 export { belohnungOeffnen, levelHochZeigen, prestigeAnimieren, neueKartenZeigen } from './karten/belohnung.js';
 export { truhenShowZeigen } from './karten/truhenshow.js'; // ab 0.41.0
+export { boosterShowZeigen } from './karten/boostershow.js'; // ab 0.75.0
 export { erfolgOeffnen, erfolgeOeffnen } from './karten/erfolge.js';
 export { ranglisteOeffnen, profilOeffnen } from './karten/rangliste.js';
 export { einstellungenOeffnen, feedbackOeffnen } from './karten/konto.js';
