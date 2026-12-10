@@ -116,7 +116,6 @@ export const TEXTE_NEUIGKEITEN = {
     punkte: [
       '12 neue Vogelarten in zwei neuen Kapiteln des Vogelkunde-Buchs',
       'Sie sind selten – halte die Augen offen und finde heraus, wann sie auftauchen',
-      'Erfolg „Entdeckte Vogelarten“: weniger Stufen, dafür mehr Segen pro Stufe',
     ],
   },
 
