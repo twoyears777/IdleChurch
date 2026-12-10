@@ -62,8 +62,8 @@ export const ERFOLGE = {
     // ab 0.63.0 (Wunsch Lukas: 13 weitere Arten + 6 Event-Vögel, zählen voll) → 4 weitere Stufen bis 36;
     // Karten der neuen Stufen Vorschlag Claude (BALANCING-PRUEFEN)
     // ab 0.72.0 (Wunsch Lukas: 6 Party-Gäste der 48h-Event-Maps) → Stufe 42 (Vorschlag Claude, BALANCING-PRUEFEN)
-      stufen: [1, 3, 6, 9, 12, 17, 22, 26, 30, 36, 42],
-      karten: [{ stufe: 5, seltenheit: 'sehrSelten' }, { stufe: 6, seltenheit: 'ultraSelten' }, { stufe: 8, seltenheit: 'ultraSelten' }, { stufe: 10, seltenheit: 'episch' }] },
+    // ab 0.78.0 (Wunsch Lukas 10.12.2026: „zu krass für dieses bisschen Sammeln“): keine Karten mehr, nur Segen
+      stufen: [1, 3, 6, 9, 12, 17, 22, 26, 30, 36, 42] },
   ],
 
   // Gesamt-Erfolg „Sammler-Rang“: jede erreichte Stufe der Erfolge oben zählt 1 Punkt.
