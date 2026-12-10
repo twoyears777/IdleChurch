@@ -144,6 +144,7 @@ Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK
 - Charaktere: `mitarbeiter/{josef,hirte,gabriel}.webp` (480 × 600), `mitarbeiter/welt/{josef,hirte,gabriel}.webp` (960 × 1200)
 - Truhe: `truhen/weihnachten.webp` (400 × 320)
 - Lichterketten: `events/weihnachten/lichter/<ministry>-a.webp` und `-b.webp` (je Event-Ministry zwei Bilder, abwechselnd leuchtend; per `werkzeuge/lichterketten.py`, Größe wie `gebaeude.webp`)
+- Kritzel-Kirche (ab 0.83.0): alle Bilder per Skript `python3 werkzeuge/kritzel/bauen.py` (ohne Canva): `events/kritzel/ministries/<bildVon>/gebaeude.webp` + `gebaeude-skizze.webp` (ungebaut), `events/kritzel/welt/`, `events/kritzel/ui/`, `deko/kritzel-*.webp` (2-Frame-Sprites), `mitarbeiter/kalle.webp` + `welt/kalle.webp`, `karten/eigen-kritzel.webp` (eigener Rahmen) + `karten/hintergrund-kalle.webp`.
 - Event-UI: `ui/event-banner.webp`, `ui/platz-gold|silber|bronze|medaille.webp` (Rangliste), `ui/schneehaube.webp` (Schnee auf den Gebäuden)
 
 ## Neu in 0.32.0 (Canva, Export-Design Seiten 92–102)
