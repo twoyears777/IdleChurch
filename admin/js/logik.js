@@ -81,6 +81,21 @@ export function freigabeMeldung(titel, text) {
   return { an: 'alle', konten: [], titel: t, text: x, knopf: '', bild: '', segen: 0, karten: [], booster: '', frage: false };
 }
 
+// Mehrere Schalter nacheinander freigeben (ab 0.85.0, Wunsch Lukas 10.12.2026). setzen(s) → Antwort des Servers ({ ok } oder { fehler }).
+// Beim ersten Fehler ist Schluss: { an: [Namen, die jetzt an sind], fehler: { name, grund } | null, offen: [nicht mehr versucht] }.
+// Eine abgelaufene Sitzung ('sitzung') wird weitergereicht, ein Netzfehler zählt als Fehler 'netz'.
+export async function nacheinanderFreigeben(liste, setzen) {
+  const an = [];
+  for (let i = 0; i < liste.length; i++) {
+    let r = null;
+    let grund = '';
+    try { r = await setzen(liste[i]); } catch (e) { if (e?.message === 'sitzung') throw e; grund = 'netz'; }
+    if (!r?.ok) return { an, fehler: { name: liste[i].name, grund: grund || r?.fehler || 'unbekannt' }, offen: liste.slice(i + 1).map((s) => s.name) };
+    an.push(liste[i].name);
+  }
+  return { an, fehler: null, offen: [] };
+}
+
 // Hat die Meldung ein Geschenk? (Segen, Karten, Booster)
 export function geschenkText(m) {
   const teile = [];

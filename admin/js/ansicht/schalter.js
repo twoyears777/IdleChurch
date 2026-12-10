@@ -2,7 +2,7 @@
 // → Lukas gibt sie hier frei (Wunsch Lukas 10.12.2026). Jeder Schalter zeigt, was er macht.
 import { admin } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen } from '../logik.js';
+import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen, nacheinanderFreigeben } from '../logik.js';
 import { zaehlerHolen, gehe } from '../haupt.js';
 import { vorschau } from './meldungen.js';
 
@@ -20,7 +20,7 @@ function meldungFelder() {
   titel.addEventListener('input', zeichnen);
   text.addEventListener('input', zeichnen);
   const box = h('fieldset', { class: 'gruppe freigabe-meldung' }, h('legend', {}, 'Meldung an die Spieler (freiwillig)'),
-    h('p', { class: 'leise klein' }, 'Geht an alle Konten, sobald der Schalter an ist. Leer lassen = keine Meldung.'),
+    h('p', { class: 'leise klein' }, 'Geht an alle Konten, sobald freigegeben ist. Leer lassen = keine Meldung.'),
     titel, text, bild);
   return { box, wert: () => freigabeMeldung(titel.value, text.value) };
 }
@@ -50,6 +50,51 @@ async function setzen(ziel, s, stufe) {
   await schalterZeigen(ziel);
 }
 
+// ab 0.85.0 (Wunsch Lukas 10.12.2026): mehrere neue Schalter markieren und zusammen freigeben, mit höchstens einer Meldung.
+// Erst alle Schalter nacheinander, dann die Meldung. Klappt einer nicht: Schluss, keine Meldung, Lukas sieht den Stand.
+const markiert = new Set(); // Namen der markierten neuen Schalter (bleibt beim Neuzeichnen der Seite erhalten)
+const titelVon = (s) => s.notiz || s.name;
+
+async function mehrereFreigeben(ziel, liste) {
+  const felder = meldungFelder();
+  const zusatz = h('div', {}, h('ul', { class: 'freigabe-liste' }, ...liste.map((s) => h('li', {}, h('strong', {}, titelVon(s)), ' ', h('code', { class: 'leise klein' }, s.name)))), felder.box);
+  if (!await bestaetigen({ titel: `${liste.length} Schalter für alle an?`, text: 'Wirkt im Spiel spätestens nach 1 Minute.', knopf: 'Ja, alle freigeben', zusatz,
+    pruefen: () => { const m = felder.wert(); return m ? meldungPruefen(m) : ''; } })) return;
+  const m = felder.wert();
+  const e = await nacheinanderFreigeben(liste, (s) => admin('schalter_setzen', { name: s.name, stufe: 'an' }));
+  e.an.forEach((n) => markiert.delete(n));
+  zaehlerHolen();
+  if (!e.fehler) {
+    hinweis(`${e.an.length} Schalter für alle an`);
+    if (m && !await meldungSenden(m)) return; // Meldungen-Seite ist offen
+    return schalterZeigen(ziel);
+  }
+  const grund = e.fehler.grund === 'netz' ? 'Server nicht erreichbar' : fehlerText(e.fehler.grund);
+  const zurMeldung = await bestaetigen({ titel: 'Nicht alle Schalter freigegeben', knopf: m ? 'Text zur Meldungen-Seite mitnehmen' : 'OK', text: [
+    e.an.length ? `Jetzt für alle an: ${e.an.join(', ')}` : 'Kein Schalter wurde umgestellt.',
+    `Nicht geklappt: ${e.fehler.name} (${grund})`,
+    e.offen.length ? `Nicht mehr versucht: ${e.offen.join(', ')}` : null,
+    m ? 'Die Meldung wurde nicht verschickt.' : null].filter(Boolean) });
+  if (m && zurMeldung) return gehe('meldungen', { an: 'alle', titel: m.titel, text: m.text });
+  return schalterZeigen(ziel);
+}
+
+// Leiste über den neuen Karten: „Alle markieren“ + „Ausgewählte freigeben (n)“. Liefert auch die Funktion zum Nachziehen.
+function sammelLeiste(ziel, neu) {
+  const alle = h('input', { type: 'checkbox', 'aria-label': 'Alle markieren' });
+  const knopf = h('button', { class: 'knopf' });
+  const frisch = () => {
+    const n = neu.filter((s) => markiert.has(s.name)).length;
+    alle.checked = n === neu.length;
+    alle.indeterminate = n > 0 && n < neu.length;
+    knopf.textContent = `Ausgewählte freigeben (${n})`;
+    knopf.disabled = n === 0;
+  };
+  knopf.addEventListener('click', aktion(knopf, async () => { try { await mehrereFreigeben(ziel, neu.filter((s) => markiert.has(s.name))); } finally { if (knopf.isConnected) frisch(); } }));
+  frisch();
+  return { leiste: h('div', { class: 'zeile sammel-leiste' }, h('label', { class: 'radio' }, alle, 'Alle markieren'), knopf), alle, frisch };
+}
+
 function stufenWahl(ziel, s) {
   if (s.name === 'admin') return h('span', { class: 'leise klein' }, 'nur per SQL');
   return h('div', { class: 'stufen', role: 'group', 'aria-label': `Stufe ${s.name}` },
@@ -77,12 +122,13 @@ function beschreibungFeld(ziel, s) {
   return box;
 }
 
-function neuKarte(ziel, s) {
+function neuKarte(ziel, s, haken = null) {
   const frei = h('button', { class: 'knopf' }, 'Für alle freigeben');
   frei.addEventListener('click', aktion(frei, () => setzen(ziel, s, 'an')));
   const aus = h('button', { class: 'knopf zweit' }, 'Ausschalten');
   aus.addEventListener('click', aktion(aus, () => setzen(ziel, s, 'aus')));
   return h('article', { class: 'karte neu-schalter' },
+    haken ? h('label', { class: 'radio klein' }, haken, 'Markieren') : null,
     h('div', { class: 'zeile zwischen' }, h('h3', {}, s.notiz || s.name), marke('Neu – nur Tester', 'tester')),
     h('code', { class: 'leise' }, s.name),
     beschreibungFeld(ziel, s),
@@ -110,11 +156,23 @@ export async function schalterZeigen(ziel) {
   const liste = await admin('schalter');
   const neu = liste.filter((s) => s.neu);
   const rest = liste.filter((s) => !s.neu);
+  [...markiert].forEach((n) => { if (!neu.some((s) => s.name === n)) markiert.delete(n); }); // inzwischen freigegeben/gelöscht
+  const sammel = neu.length > 1 ? sammelLeiste(ziel, neu) : null; // bei nur einem neuen Schalter reicht „Für alle freigeben“
+  const haken = new Map(neu.map((s) => {
+    const k = h('input', { type: 'checkbox', checked: markiert.has(s.name), 'aria-label': `${titelVon(s)} markieren` });
+    k.addEventListener('change', () => { if (k.checked) markiert.add(s.name); else markiert.delete(s.name); sammel.frisch(); });
+    return [s.name, k];
+  }));
+  if (sammel) sammel.alle.addEventListener('change', () => {
+    neu.forEach((s) => { if (sammel.alle.checked) markiert.add(s.name); else markiert.delete(s.name); haken.get(s.name).checked = sammel.alle.checked; });
+    sammel.frisch();
+  });
   leeren(ziel,
     kopf('Schalter', h('button', { class: 'knopf zweit klein', onclick: () => schalterZeigen(ziel) }, 'Neu laden')),
     h('p', { class: 'leise' }, 'An = alle Spieler · Nur Tester = Konten in der Tester-Liste · Aus = niemand. Wirkt ohne Update, spätestens nach 1 Minute.'),
     h('h2', {}, `Neu aus Updates (${neu.length})`),
-    neu.length ? h('div', { class: 'raster zwei' }, ...neu.map((s) => neuKarte(ziel, s))) : leer('Keine neuen Schalter – alles freigegeben.'),
+    sammel?.leiste,
+    neu.length ? h('div', { class: 'raster zwei' }, ...neu.map((s) => neuKarte(ziel, s, sammel ? haken.get(s.name) : null))) : leer('Keine neuen Schalter – alles freigegeben.'),
     h('h2', {}, 'Alle Schalter'),
     h('table', { class: 'tabelle schalter-tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Schalter'), h('th', {}, 'Was er macht'), h('th', {}, 'Stufe'), h('th', {}, 'Geändert'))),

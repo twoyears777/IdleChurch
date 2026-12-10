@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { zuEingabe, vonEingabe, freigabeMeldung, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit } from '../admin/js/logik.js';
+import { zuEingabe, vonEingabe, freigabeMeldung, nacheinanderFreigeben, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit } from '../admin/js/logik.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 
@@ -38,6 +38,24 @@ test('Release-Meldung beim Freigeben: leer = keine, sonst schlichte Meldung an a
   assert.match(meldungPruefen(freigabeMeldung('nur Titel', '')), /Text/);
   assert.match(meldungPruefen(freigabeMeldung('x'.repeat(81), 'Text')), /Titel/);
   assert.match(meldungPruefen(freigabeMeldung('Titel', 'x'.repeat(601))), /Text/);
+});
+
+test('Mehrere Schalter freigeben: der Reihe nach, beim ersten Fehler Schluss', async () => {
+  const liste = [{ name: 'a' }, { name: 'b' }, { name: 'c' }];
+  const rufe = [];
+  const gut = await nacheinanderFreigeben(liste, async (s) => { rufe.push(s.name); return { ok: true }; });
+  assert.deepEqual(gut, { an: ['a', 'b', 'c'], fehler: null, offen: [] });
+  assert.deepEqual(rufe, ['a', 'b', 'c']);
+  rufe.length = 0;
+  const halb = await nacheinanderFreigeben(liste, async (s) => { rufe.push(s.name); return s.name === 'b' ? { fehler: 'unbekannt_schalter' } : { ok: true }; });
+  assert.deepEqual(halb, { an: ['a'], fehler: { name: 'b', grund: 'unbekannt_schalter' }, offen: ['c'] });
+  assert.deepEqual(rufe, ['a', 'b']); // c wird nicht mehr versucht
+  const netz = await nacheinanderFreigeben(liste, async () => { throw new Error('Failed to fetch'); });
+  assert.deepEqual(netz, { an: [], fehler: { name: 'a', grund: 'netz' }, offen: ['b', 'c'] });
+  const leer = await nacheinanderFreigeben(liste, async () => null); // Server antwortet ohne ok
+  assert.equal(leer.fehler.grund, 'unbekannt');
+  await assert.rejects(nacheinanderFreigeben(liste, async () => { throw new Error('sitzung'); }), /sitzung/); // abgelaufene Sitzung → Login
+  assert.deepEqual(await nacheinanderFreigeben([], async () => ({ ok: true })), { an: [], fehler: null, offen: [] });
 });
 
 test('Spielstand prüfen und Schnell-Werte', () => {
