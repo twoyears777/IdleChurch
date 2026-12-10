@@ -8,6 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.76.0
+- **Meldung mit Ja/Nein-Frage** (Wunsch Lukas 10.12.2026, Go 10.12.2026; Anlass: Feedback-Bug #16 „Häuser weg“ – Spielstand in der Wolke vollständig, Spielerin fragen „Bug gelöst?“) – **gebaut (`0.76.0-1`), noch nicht live**: Spalten `frage`/`antwort`, RPC `idlechurch_meldung_antworten`, SQL `werkzeuge/sql/supabase-0.76.0-meldung-frage.sql` (vor dem Push auf main einspielen). Danach Meldung an das Konto aus #16: Titel „Bug gelöst?“, Text „Du hattest gemeldet, dass deine Häuser weg waren. Ist der Bug bei dir gelöst?“, `frage = true`. Antwort beim Feedback-Check mit auslesen.
 - Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 
 ## 0.75.0 (live 10.12.2026, 12:48 = Push auf main; `0.75.0-2`: nur 1× je Konto; `0.75.0-3`: Neuigkeiten-Eintrag, Doku)

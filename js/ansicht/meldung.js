@@ -97,6 +97,7 @@ export function speicherVollMelden(ebene) {
 // ab 0.40.4 (Wunsch Lukas): Meldung vom Server an genau diesen Spieler. Titel/Text/Knopf schreibt Lukas in die
 // Tabelle idlechurch_meldungen (Server-Inhalt, kein Spieltext im Code); leerer Knopf → TEXTE.persoenlicheMeldung.knopf.
 // ab 0.42.0 (Wunsch Lukas): Meldung mit Bild – nur Bilder aus dem eigenen Ordner assets/meldungen/ (wie die Prüfung auf dem Server)
+// ab 0.76.0: Frage-Meldung (m.frage) zeigt „Ja“/„Nein“ statt eines Knopfs
 // ab 0.75.0: Meldung mit Booster-Pack zeigt das Pack (schwebend); Aufreißen danach in der Booster-Show
 const bildErlaubt = (b) => typeof b === 'string' && /^assets\/meldungen\/[a-z0-9-]+\.(webp|png|jpg)$/.test(b);
 
@@ -111,9 +112,12 @@ export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
     ${bildErlaubt(m.bild) ? `<img class="meldung-bild" src="${esc(m.bild)}" alt="">` : ''}
     ${boosterFuer(m.booster) ? `<div class="meldung-booster"><img src="${esc(boosterBild(m.booster))}" alt=""></div>` : ''}
     <p>${esc(m.text)}</p>
-    <button>${esc(m.knopf || TEXTE.persoenlicheMeldung.knopf)}</button>`;
-  const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };
-  box.querySelector('button').addEventListener('click', zu);
+    ${m.frage === true
+      ? `<div class="meldung-frage"><button data-antwort="ja">${esc(TEXTE.persoenlicheMeldung.ja)}</button><button data-antwort="nein">${esc(TEXTE.persoenlicheMeldung.nein)}</button></div>`
+      : `<button>${esc(m.knopf || TEXTE.persoenlicheMeldung.knopf)}</button>`}`;
+  // ab 0.76.0: Frage-Meldung – beiOk bekommt 'ja'/'nein'
+  const zu = (antwort) => { hg.remove(); box.remove(); if (beiOk) beiOk(antwort); };
+  for (const b of box.querySelectorAll('button')) b.addEventListener('click', () => zu(b.dataset.antwort));
   ebene.append(hg, box);
 }
 

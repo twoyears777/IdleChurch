@@ -13,7 +13,7 @@ export const TEXTE_SPIEL = {
 
   // ab 0.40.3 (Stabilitäts-Check): Speichern scheitert mehrmals hintereinander (Speicher voll/gesperrt). Vorschlag Claude.
   // ab 0.40.4: Knopf für Meldungen vom Server, wenn Lukas keinen eigenen Knopftext einträgt. Vorschlag Claude.
-  persoenlicheMeldung: { knopf: 'OK', geschenkTitel: 'Dein Geschenk' }, // geschenkTitel ab 0.62.1: Fenster mit Segen/Karten aus einer Meldung
+  persoenlicheMeldung: { knopf: 'OK', geschenkTitel: 'Dein Geschenk', ja: 'Ja', nein: 'Nein' }, // ja/nein ab 0.76.0: Frage-Meldung // geschenkTitel ab 0.62.1: Fenster mit Segen/Karten aus einer Meldung
 
   speicherVoll: {
     titel: 'Speichern klappt nicht',

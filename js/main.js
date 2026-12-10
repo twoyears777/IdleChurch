@@ -64,7 +64,7 @@ import { EVENTS } from './inhalte/events/index.js';
 import { laufendeEvents, laufendesEvent, angekuendigteEvents, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
 import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
-import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen, meldungEinloesen } from './system/rangliste.js';
+import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen, meldungEinloesen, meldungAntworten } from './system/rangliste.js';
 import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
 import { hatBooster, boosterOeffnen } from './logik/booster.js'; // ab 0.75.0: Booster-Pack per Meldung
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
@@ -613,6 +613,14 @@ function persoenlicheMeldungPruefen() {
             if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
           });
         }).catch(() => { persoenlicheMeldungOffen = false; });
+      });
+      return;
+    }
+    // ab 0.76.0 (Wunsch Lukas): Ja/Nein-Frage – Antwort an den Server (setzt dort auch „gesehen“)
+    if (m.frage === true) {
+      persoenlicheMeldungZeigen(ebene, m, (antwort) => {
+        persoenlicheMeldungOffen = false;
+        if (antwort === 'ja' || antwort === 'nein') meldungAntworten(token, m.id, antwort);
       });
       return;
     }

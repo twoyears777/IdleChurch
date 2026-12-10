@@ -73,12 +73,16 @@ export function eventBelohnungAbholen(token, eventId) {
 // ab 0.40.4 (Wunsch Lukas): Meldung an genau diesen Spieler (Tabelle idlechurch_meldungen, Lukas trägt sie ein).
 // → { id, titel, text, knopf } | { keine: true } | { fehler }
 export function persoenlicheMeldungHolen(token) {
-  return rufen('idlechurch_meldung_holen', { p_token: token, p_mit_bild: true, p_mit_geschenk: true, p_mit_booster: true }); // ab 0.42.0: auch Meldungen mit Bild (ältere Versionen bekommen nur welche ohne); ab 0.62.1 auch mit Geschenk; ab 0.75.0 mit Booster-Pack
+  return rufen('idlechurch_meldung_holen', { p_token: token, p_mit_bild: true, p_mit_geschenk: true, p_mit_booster: true, p_mit_frage: true }); // ab 0.76.0 auch Frage-Meldungen (Ja/Nein) // ab 0.42.0: auch Meldungen mit Bild (ältere Versionen bekommen nur welche ohne); ab 0.62.1 auch mit Geschenk; ab 0.75.0 mit Booster-Pack
 }
 // ab 0.75.0 (Wunsch Lukas „wirklich nur 1x“): Booster-Pack einlösen – der Server lässt das je Meldung nur einmal zu
 // → { ok: true } | { schon: true } | { fehler }
 export function meldungEinloesen(token, id) {
   return rufen('idlechurch_meldung_einloesen', { p_token: token, p_id: id });
+}
+// ab 0.76.0 (Wunsch Lukas): Antwort auf eine Frage-Meldung ('ja'/'nein'); setzt zugleich „gesehen“
+export function meldungAntworten(token, id, antwort) {
+  return rufen('idlechurch_meldung_antworten', { p_token: token, p_id: id, p_antwort: antwort }, { keepalive: true }).catch(() => null);
 }
 export function persoenlicheMeldungGesehen(token, id) {
   return rufen('idlechurch_meldung_gesehen', { p_token: token, p_id: id }, { keepalive: true }).catch(() => null);

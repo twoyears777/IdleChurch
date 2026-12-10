@@ -95,6 +95,8 @@
   border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent);
   box-shadow: var(--schatten); font-weight: var(--gewicht); font-size: 18px; padding: 8px 28px;
 }
+.meldung .meldung-frage { display: flex; justify-content: center; gap: 12px; } /* ab 0.76.0: Ja/Nein-Frage */
+.meldung .meldung-frage button { min-width: 96px; }
 
 /* ---------- Handgezeichnet (Stil-Vorschau 0.2.0) ----------
    Nur Aussehen: krumme Ecken, Papier-Struktur, leicht schiefe Schilder. */
