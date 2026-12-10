@@ -68,6 +68,9 @@ export const ERFOLGE = {
     // Nacht- und Dämmerungsvögeln), Karten raus bis auf eine ultraSeltene auf der letzten Stufe („damit die, die das jetzt
     // grinden, doch noch einen Erfolg haben“). Eingesammelte Stufen alter Spielstände rechnet speicher.js einmalig um.
       stufen: [1, 6, 12, 22, 30, 42, 54],
+      // ab 0.78.0 (Wunsch Lukas: Segen der neuen Stufen „deutlich“ höher, Stufe 7 = 25): eigene Segen-Tabelle statt
+      // ERFOLGE.belohnungen (Werte Vorschlag Claude, BALANCING-PRUEFEN)
+      belohnungen: [1, 3, 5, 8, 12, 18, 25],
       karten: [{ stufe: 7, seltenheit: 'ultraSelten' }] },
   ],
 
