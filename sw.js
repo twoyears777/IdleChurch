@@ -22,7 +22,7 @@
 //  - Gelöscht werden nur noch eigene Speicher (idlechurch-…), nicht die anderer Seiten unter derselben Adresse.
 // Ab 0.89.0 (Wunsch Lukas: kein Neuladen mitten im Spiel): Eine neue Version wird nur noch vorbereitet (ganz geladen,
 //   im Meta-Speicher als „bereit“ gemerkt). Umgeschaltet wird erst beim nächsten Öffnen der App (navigate), also hinter
-//   dem Ladebildschirm. Bis dahin bekommt die laufende Seite alle Dateien weiter aus der alten Version (kein Gemisch).
+//   dem Ladebildschirm – auch beim Wechsel Hauptmap ↔ Event/Koop (location.reload() ist ein navigate). Bis dahin bekommt die laufende Seite alle Dateien weiter aus der alten Version (kein Gemisch).
 //   Ausnahme: gibt es noch gar keine Version (erste Installation), gilt die geladene sofort.
 
 const PRAEFIX = 'idlechurch-';

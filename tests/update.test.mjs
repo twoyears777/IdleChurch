@@ -356,6 +356,14 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     } finally { u.zurueck(); }
   });
 
+  test('0.89.0: Wechsel Hauptmap ↔ Event/Koop lädt die Seite neu (navigate → Service Worker schaltet auf bereites Update um)', () => {
+    const lies = (d) => readFileSync(new URL(`../js/${d}`, import.meta.url), 'utf8');
+    assert.match(lies('main.js'), /setItem\('idlechurch_modus', e\.id\);[\s\S]{0,120}location\.reload\(\)/);
+    assert.match(lies('main.js'), /setItem\('idlechurch_modus', KOOP_MODUS\);[\s\S]{0,120}location\.reload\(\)/);
+    assert.match(lies('event.js'), /function zurueckZumSpiel\(\) \{[\s\S]{0,250}location\.reload\(\)/);
+    assert.match(lies('koop.js'), /function zurueckZumSpiel\(\) \{[\s\S]{0,200}location\.reload\(\)/);
+  });
+
   test('0.89.0: keine Meldung „Spiel aktualisiert“ mehr', () => {
     const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
     const ev = readFileSync(new URL('../js/event.js', import.meta.url), 'utf8');
