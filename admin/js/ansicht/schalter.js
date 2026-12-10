@@ -2,15 +2,52 @@
 // → Lukas gibt sie hier frei (Wunsch Lukas 10.12.2026). Jeder Schalter zeigt, was er macht.
 import { admin } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, seit, STUFEN, fehlerText } from '../logik.js';
-import { zaehlerHolen } from '../haupt.js';
+import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen } from '../logik.js';
+import { zaehlerHolen, gehe } from '../haupt.js';
+import { vorschau } from './meldungen.js';
+
+// ab 0.83.0 (Wunsch Lukas 10.12.2026): Beim ersten Freigeben für alle (s.neu) kann Lukas gleich eine Meldung an alle Konten
+// mitschicken (Tabelle idlechurch_meldungen). Beide Felder leer = keine Meldung. Später aus/an schickt nichts erneut.
+function meldungFelder() {
+  const titel = h('input', { class: 'feld', maxlength: 80, placeholder: 'Titel, z. B. Neu im Spiel', 'aria-label': 'Titel der Meldung' });
+  const text = h('textarea', { class: 'feld', rows: 4, maxlength: 600, placeholder: 'Was ist neu? Wo finden die Spieler es?', 'aria-label': 'Text der Meldung' });
+  const bild = h('div', { class: 'vorschau-box', hidden: true });
+  const zeichnen = () => {
+    const m = freigabeMeldung(titel.value, text.value);
+    bild.hidden = !m;
+    leeren(bild, m ? vorschau(m) : null);
+  };
+  titel.addEventListener('input', zeichnen);
+  text.addEventListener('input', zeichnen);
+  const box = h('fieldset', { class: 'gruppe freigabe-meldung' }, h('legend', {}, 'Meldung an die Spieler (freiwillig)'),
+    h('p', { class: 'leise klein' }, 'Geht an alle Konten, sobald der Schalter an ist. Leer lassen = keine Meldung.'),
+    titel, text, bild);
+  return { box, wert: () => freigabeMeldung(titel.value, text.value) };
+}
+
+// Meldung erst nach dem Freischalten senden. Klappt es nicht, steht der Text auf der Meldungen-Seite bereit (nichts geht verloren).
+async function meldungSenden(m) {
+  let r = null;
+  try { r = await admin('meldung_senden', m); } catch (e) { if (e.message === 'sitzung') throw e; }
+  if (r?.ok) { hinweis(`Meldung verschickt an ${r.verschickt} Konto/Konten`); return true; }
+  hinweis(`Schalter ist an, aber die Meldung ging nicht raus${r?.fehler ? ` (${fehlerText(r.fehler)})` : ''}. Der Text steht hier bereit – bitte nochmal verschicken.`, 'fehler');
+  gehe('meldungen', { an: 'alle', titel: m.titel, text: m.text });
+  return false;
+}
 
 async function setzen(ziel, s, stufe) {
   const text = stufe === 'an' ? 'für alle an' : stufe === 'tester' ? 'nur für Tester an' : 'für alle aus';
+  const felder = stufe === 'an' && s.neu ? meldungFelder() : null;
   if (!await bestaetigen({ titel: `„${s.name}“ ${text}?`, text: [s.beschreibung || s.notiz || '', 'Wirkt im Spiel spätestens nach 1 Minute.'],
-    knopf: stufe === 'aus' ? 'Ausschalten' : 'Ja', gefahr: stufe === 'aus' })) return;
+    knopf: stufe === 'aus' ? 'Ausschalten' : 'Ja', gefahr: stufe === 'aus', zusatz: felder?.box,
+    pruefen: felder ? () => { const m = felder.wert(); return m ? meldungPruefen(m) : ''; } : null })) return;
   const r = await admin('schalter_setzen', { name: s.name, stufe });
-  if (r?.ok) { hinweis(`„${s.name}“: ${text}`); zaehlerHolen(); await schalterZeigen(ziel); } else hinweis(fehlerText(r?.fehler), 'fehler');
+  if (!r?.ok) { hinweis(fehlerText(r?.fehler), 'fehler'); return; }
+  hinweis(`„${s.name}“: ${text}`);
+  zaehlerHolen();
+  const m = felder?.wert();
+  if (m && !await meldungSenden(m)) return; // Meldungen-Seite ist offen
+  await schalterZeigen(ziel);
 }
 
 function stufenWahl(ziel, s) {

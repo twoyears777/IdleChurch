@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { zuEingabe, vonEingabe, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit } from '../admin/js/logik.js';
+import { zuEingabe, vonEingabe, freigabeMeldung, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit } from '../admin/js/logik.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 
@@ -25,6 +25,19 @@ test('Meldung prüfen wie der Server', () => {
   assert.match(meldungPruefen({ ...gut, karten: [{ art: 'charakter', id: 'maria', anzahl: 0 }] }), /Anzahl/);
   assert.match(meldungPruefen({ ...gut, bild: '../boese.png' }), /Bild/);
   assert.equal(geschenkText({ segen: 1000, karten: [{ anzahl: 2 }, { anzahl: 3 }], booster: 'danke' }), '1.000 Segen, 5 Karten, Booster „danke“');
+});
+
+test('Release-Meldung beim Freigeben: leer = keine, sonst schlichte Meldung an alle', () => {
+  assert.equal(freigabeMeldung('', ''), null);
+  assert.equal(freigabeMeldung('  ', '\n '), null);
+  assert.equal(freigabeMeldung(undefined, null), null);
+  const m = freigabeMeldung(' Neu im Spiel ', ' Gestalte deine Profil-Karte! ');
+  assert.deepEqual(m, { an: 'alle', konten: [], titel: 'Neu im Spiel', text: 'Gestalte deine Profil-Karte!', knopf: '', bild: '', segen: 0, karten: [], booster: '', frage: false });
+  assert.equal(meldungPruefen(m), '');
+  assert.match(meldungPruefen(freigabeMeldung('', 'nur Text')), /Titel/); // halb ausgefüllt → Fenster bleibt offen
+  assert.match(meldungPruefen(freigabeMeldung('nur Titel', '')), /Text/);
+  assert.match(meldungPruefen(freigabeMeldung('x'.repeat(81), 'Text')), /Titel/);
+  assert.match(meldungPruefen(freigabeMeldung('Titel', 'x'.repeat(601))), /Text/);
 });
 
 test('Spielstand prüfen und Schnell-Werte', () => {
