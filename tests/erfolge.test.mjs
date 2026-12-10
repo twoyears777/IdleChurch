@@ -205,7 +205,7 @@ test('Erfolge 0.77.1: Vogel-Stufen halbiert – alte eingesammelte Stufen werden
   assert.equal(neuDauerhaft(MINISTRIES).voegelStufen078, true);
 });
 
-test('0.82.0 Kritzel-Kirche: Belohnung Platz 1 = Segen + 3 zufällige epische Karten + 10× Kalle (Lukas)', async () => {
+test('0.83.0 Kritzel-Kirche: Belohnung Platz 1 = Segen + 3 zufällige epische Karten + 10× Kalle (Lukas)', async () => {
   const { eventFuer } = await import('../js/inhalte/events/index.js');
   const { charakterFuer } = await import('../js/inhalte/mitarbeiter/index.js');
   const event = eventFuer('kritzel-2026');

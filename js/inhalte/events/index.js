@@ -7,7 +7,7 @@
 import weihnachten2026 from './weihnachten-2026.js';
 import rave2026 from './rave-2026.js';
 import eisdisco2026 from './eisdisco-2026.js';
-import kritzel2026 from './kritzel-2026.js'; // ab 0.82.0
+import kritzel2026 from './kritzel-2026.js'; // ab 0.83.0
 
 const ROH = [weihnachten2026, rave2026, eisdisco2026, kritzel2026];
 

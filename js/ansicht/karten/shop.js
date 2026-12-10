@@ -36,7 +36,7 @@ function shopChip(symbol, text) {
 // stufen (ab 0.15.0): welche Seltenheiten die Truhe bringen kann; die seltensten zuerst (ab 0.20.0 Silbertruhe: Elia, Ester, Abraham).
 function chanceAuf(zustand, stufen = ['selten']) {
   const T = TEXTE.shop;
-  // ab 0.82.0: Event-Charaktere (Kritzel-Kalle) nur, solange ihr Event läuft – sonst Spoiler und nicht zu bekommen
+  // ab 0.83.0: Event-Charaktere (Kritzel-Kalle) nur, solange ihr Event läuft – sonst Spoiler und nicht zu bekommen
   const selten = [...stufen].reverse().flatMap((st) => ALLE_CHARAKTERE.filter((c) => c.seltenheit === st && imTopf(c)));
   if (!selten.length) return '';
   // ab 0.15.1 (Hotfix, Wunsch Lukas): nie eine zweite Reihe – passen nicht alle, die ersten und dahinter „…“

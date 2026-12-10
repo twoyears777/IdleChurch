@@ -307,6 +307,6 @@ export const TEXTE_SPIEL = {
     // ab 0.62.0 (Vorschlag Claude)
     aaron: 'Der grünende Stab',
     mirjam: 'Mirjams Lied',
-    kalle: 'Malt alles bunt', // ab 0.82.0 Platzhalter (Vorschlag Claude, Lukas entscheidet)
+    kalle: 'Malt alles bunt', // ab 0.83.0 Platzhalter (Vorschlag Claude, Lukas entscheidet)
   },
 };

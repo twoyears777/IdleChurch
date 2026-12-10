@@ -1,4 +1,4 @@
-// INHALT: Texte des Events „kritzel-2026“ (Kritzel-Kirche, ab 0.82.0), Teil von TEXTE.events (js/inhalte/texte/event.js).
+// INHALT: Texte des Events „kritzel-2026“ (Kritzel-Kirche, ab 0.83.0), Teil von TEXTE.events (js/inhalte/texte/event.js).
 // Platzhalter in {…} setzt das Spiel aus den Zeiten des Events ein (js/ansicht/eventtexte.js), z. B. {endeTag} → „17.01.“.
 // Ministry-Namen Lukas („erstmal ja“), alle anderen Texte Vorschlag Claude.
 export default {
@@ -31,7 +31,7 @@ export default {
     platz: (von, bis) => (bis === null ? 'Alle Teilnehmer' : von === bis ? `Platz ${von}` : `Platz ${von}–${bis}`),
     segen: (n) => `${n} Segen`,
     ultra: (n) => (n === 1 ? '1 ultra seltene Karte' : `${n} ultra seltene Karten`),
-    episch: (n) => (n === 1 ? '1 zufällige epische Karte' : `${n} zufällige epische Karten`), // ab 0.82.0, Vorschlag Claude
+    episch: (n) => (n === 1 ? '1 zufällige epische Karte' : `${n} zufällige epische Karten`), // ab 0.83.0, Vorschlag Claude
     karte: (n, name) => `${n}× ${name}`,
     je: (n) => `je ${n} Karten`,
     nurLogin: 'Für die Rangliste musst du eingeloggt sein.',

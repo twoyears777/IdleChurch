@@ -1,4 +1,4 @@
-// INHALT: Kurz-Event „Kritzel-Kirche“ (ab 0.82.0, Wunsch Lukas 10.12.2026): 48 Stunden, alles im Strichmännchen-/Skizzen-
+// INHALT: Kurz-Event „Kritzel-Kirche“ (ab 0.83.0, Wunsch Lukas 10.12.2026): 48 Stunden, alles im Strichmännchen-/Skizzen-
 // Stil (Bilder per Skript, werkzeuge/kritzel/bauen.py, ohne Canva). Vorlage rave-2026.js: ohne Kalender und Event-Truhe,
 // dafür ein Event-Charakter: Kritzel-Kalle (sehr selten, nur während des Events aus den Truhen, js/inhalte/mitarbeiter/kalle.js).
 // Nur Werte, keine Logik. Texte: js/inhalte/texte/events/kritzel-2026.js, Bilder: assets/events/kritzel/.
@@ -40,7 +40,7 @@ export default {
   charaktere: ['kalle'], // Kritzel-Kalle: nur während des Events in den Truhen (kalle.js → event)
   truhe: null, // keine Event-Truhe (Lukas)
   // Rangliste-Belohnungen (Lukas 10.12.2026): Segen wie bei den anderen 48-h-Events; dazu Platz 1: 3 zufällige epische
-  // Karten + 10× Kalle, Platz 2: 1 zufällige epische + 5× Kalle, Platz 3: 5× Kalle. episch = zufällige epische Karten (ab 0.82.0).
+  // Karten + 10× Kalle, Platz 2: 1 zufällige epische + 5× Kalle, Platz 3: 5× Kalle. episch = zufällige epische Karten (ab 0.83.0).
   belohnungen: [
     { bis: 1, segen: 300, ultra: 0, episch: 3, je: 0, karten: { kalle: 10 } },
     { bis: 2, segen: 250, ultra: 0, episch: 1, je: 0, karten: { kalle: 5 } },

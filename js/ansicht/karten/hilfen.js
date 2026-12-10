@@ -43,7 +43,7 @@ export function rahmenAttr(rahmenArt, stufe, id = null) {
   const adresse = new URL(rahmen, document.baseURI).href;
   // ab 0.20.0: geliehener Rahmen (Ultra Selten, bis der Canva-Rahmen da ist) bekommt .rahmen-ersatz zum Umfärben
   const ersatz = kartenRahmenErsatz(rahmenArt, stufe) ? ' rahmen-ersatz' : '';
-  const eigen = rahmenArt === 'charakter' && KARTEN_RAHMEN_EIGEN[id] ? ` rahmen-eigen rahmen-${KARTEN_RAHMEN_EIGEN[id]}` : ''; // ab 0.82.0 (Kalle)
+  const eigen = rahmenArt === 'charakter' && KARTEN_RAHMEN_EIGEN[id] ? ` rahmen-eigen rahmen-${KARTEN_RAHMEN_EIGEN[id]}` : ''; // ab 0.83.0 (Kalle)
   return { klasse: ' mit-rahmen' + ersatz + eigen, stil: `;--rahmen-bild:url('${esc(adresse)}')` };
 }
 

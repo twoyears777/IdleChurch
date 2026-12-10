@@ -273,7 +273,7 @@ function staffelnHtml(event) {
     const karten = [
       // ultra seltene: eine davon zufällig – als Gruppe mit einer Zahl
       b.ultra ? `<span class="ev-gruppe"><b class="ev-gruppe-zahl">${esc(I.oder(b.ultra))}</b>${ULTRA_KARTEN.map((id) => miniKarte(id)).join('')}</span>` : '',
-      // ab 0.82.0: zufällige epische Karten – als Gruppe aller epischen Charaktere mit einer Zahl
+      // ab 0.83.0: zufällige epische Karten – als Gruppe aller epischen Charaktere mit einer Zahl
       b.episch ? `<span class="ev-gruppe"><b class="ev-gruppe-zahl">${esc(I.oder(b.episch))}</b>${ALLE_CHARAKTERE.filter((c) => c.seltenheit === 'episch' && !c.event).map((c) => miniKarte(c.id)).join('')}</span>` : '',
       ...(b.je ? event.charaktere.map((id) => miniKarte(id, I.mal(b.je))) : []),
       ...Object.entries(b.karten || {}).map(([id, n]) => miniKarte(id, I.mal(n))), // ab 0.50.0: feste Karten
@@ -328,7 +328,7 @@ function geschenkHtml(daten) {
 function belohnungHtml(daten) {
   const B = T(daten.event).belohnung, I = T(daten.event).info, s = daten.staffel;
   const teile = [I.segen(zahl(s.segen)), s.ultra ? I.ultra(s.ultra) : '', s.episch && I.episch ? I.episch(s.episch) : '', s.je ? I.je(s.je) : '',
-    ...Object.entries(s.karten || {}).map(([id, n]) => (I.karte ? I.karte(n, charakterFuer(id)?.name || id) : ''))].filter(Boolean); // ab 0.82.0
+    ...Object.entries(s.karten || {}).map(([id, n]) => (I.karte ? I.karte(n, charakterFuer(id)?.name || id) : ''))].filter(Boolean); // ab 0.83.0
   return `<div class="event-geschenk">
     <span class="geschenk-gross">${SYMBOLE.rangliste}</span>
     <h2 class="karte-titel">${esc(B.titel)}</h2>

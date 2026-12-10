@@ -25,7 +25,7 @@ const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map
   symbol: '', // ab 0.14.0 ohne Symbol (Wunsch Lukas: der Name reicht)
   gebaeudeBild: ASSETS.ministry(id).gebaeude,
   gebaeudeLook: ASSETS.ministry(id).gebaeudeLook, // ab 0.22.0
-  // ab 0.82.0 (Kritzel-Kirche): Skizze für ungebaute Gebäude, nur wenn das laufende Event eine hat (sonst null, keine Anfrage)
+  // ab 0.83.0 (Kritzel-Kirche): Skizze für ungebaute Gebäude, nur wenn das laufende Event eine hat (sonst null, keine Anfrage)
   gebaeudeSkizze: ASSETS.ministry(id).skizze,
 }]));
 
@@ -82,7 +82,7 @@ const MITARBEITER_FARBEN = {
   // ab 0.62.0 (Emoji + Farbe Vorschlag Claude; Bilder aus Canva 0.62.0-2): am Dorfrand bei Mose
   aaron: { bild: '🌿', farbe: '#6f8f4a' }, // sehr selten, grünender Stab, Segen nach Zeit
   mirjam: { bild: '🪘', farbe: '#c46a8a' }, // selten, Tamburin, alle Ministries schneller
-  // ab 0.82.0 (Kritzel-Kirche): selbst gezeichnet – eigener Rahmen (KARTEN_RAHMEN_EIGEN) und Hintergrund (Karopapier)
+  // ab 0.83.0 (Kritzel-Kirche): selbst gezeichnet – eigener Rahmen (KARTEN_RAHMEN_EIGEN) und Hintergrund (Karopapier)
   kalle: { bild: '✏️', farbe: '#8a63c9', kartenHintergrund: ASSETS.kartenHintergrundEigen('kalle') },
 };
 // Figur mit vorläufigem Bild (ab 0.20.0, ASSETS.mitarbeiterVorlaeufig): erst das eigene Bild, dann das geliehene, dann der Platzhalter
@@ -137,7 +137,7 @@ export const KARTEN_RAHMEN = {
   charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch', 'legendaer'], // legendaer ab 0.53.0 // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0; episch ab 0.32.0 (Full-Art)
   ministry: ['gewoehnlich', 'selten'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens)
 };
-// ab 0.82.0 (Wunsch Lukas: Kritzel-Kalles Karte selbst gezeichnet, auch im normalen Spiel): eigener Rahmen je Charakter-id
+// ab 0.83.0 (Wunsch Lukas: Kritzel-Kalles Karte selbst gezeichnet, auch im normalen Spiel): eigener Rahmen je Charakter-id
 // (assets/karten/eigen-<name>.webp, Felder wie beim Bild-Rahmen; Schrift über .rahmen-<name> in design/event-kritzel.css)
 export const KARTEN_RAHMEN_EIGEN = { kalle: 'kritzel' };
 export function kartenRahmen(art, stufe, id = null) {
@@ -165,7 +165,7 @@ export function kartenBildMinistry(id, gebaeudeHtml) {
 export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
   ministryId = ministryId || MITARBEITER_FARBEN[id]?.hintergrund || null; // ab 0.18.0
   const a = MITARBEITER_FARBEN[id] || STANDARD_MITARBEITER;
-  return ebenen(a.kartenHintergrund || (ministryId ? ASSETS.ministry(ministryId).hintergrund : ASSETS.kartenHintergrund(stufe)), // ab 0.82.0 eigener (Kalle)
+  return ebenen(a.kartenHintergrund || (ministryId ? ASSETS.ministry(ministryId).hintergrund : ASSETS.kartenHintergrund(stufe)), // ab 0.83.0 eigener (Kalle)
     figurBild(ASSETS.mitarbeiter, id, `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
 }
 

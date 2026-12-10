@@ -1,5 +1,5 @@
 // DESIGN: Event-Welt „kritzel“ (Kritzel-Kirche, Bilder-Ordner assets/events/kritzel/), Teil von design/eventwelt.js → EVENT_WELT.
-// Format der Felder: Kommentare in design/eventwelt/weihnachten.js. ab 0.82.0 (Wunsch Lukas: Strichmännchen-Stil, lebendige
+// Format der Felder: Kommentare in design/eventwelt/weihnachten.js. ab 0.83.0 (Wunsch Lukas: Strichmännchen-Stil, lebendige
 // Karte mit animierten Assets): alle Deko-Bilder sind Sprites aus zwei Zeichnungen (werkzeuge/kritzel/bauen.py) –
 // anim „blaettern“ = Linien zittern wie im Zeichentrick (Figuren: Pose wechselt), „laufen“ = dazu ein Stück hin und her.
 // Plätze wie die geprüfte Rave-Deko (6 Ministries), Auswahl und Plätze Vorschlag Claude.

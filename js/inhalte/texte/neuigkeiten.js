@@ -130,7 +130,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.82.0', zeit: '10.12.26, 20:31', punkte: ['Vorbereitungen für das nächste Mini-Event', 'Kleine Fehler im Shop behoben'] }, // Vorschlag Claude (Event bewusst nicht verraten, solange der Schalter aus ist)
+      { version: '0.83.0', zeit: '10.12.26, 20:33', punkte: ['Vorbereitungen für das nächste Mini-Event', 'Kleine Fehler im Shop behoben'] }, // Vorschlag Claude (Event bewusst nicht verraten, solange der Schalter aus ist)
       { version: '0.78.0', zeit: '10.12.26, 18:01', punkte: ['12 neue Vogelarten in zwei neuen Kapiteln des Vogelkunde-Buchs – halte die Augen offen', 'Erfolg „Entdeckte Vogelarten“: weniger Stufen, dafür mehr Segen pro Stufe'] }, // Vorschlag Claude (wann die Vögel fliegen, bewusst nicht verraten; 0.77.1 Hotfix ohne Eintrag)
       { version: '0.77.0', zeit: '10.12.26, 17:22', punkte: ['Vogelkunde-Buch übersichtlicher: Filter für gefundene und fehlende Vögel, Kapitel zum Auf- und Zuklappen', 'Hochscrollen und „Zurück“ schließen das Buch nicht mehr aus Versehen'] }, // Vorschlag Claude
       { version: '0.76.0', zeit: '10.12.26, 16:43', punkte: ['Wir können dir jetzt kurze Ja/Nein-Fragen schicken, z. B. ob ein gemeldeter Fehler bei dir behoben ist'] }, // Vorschlag Claude

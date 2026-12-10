@@ -1,4 +1,4 @@
-# Kritzel-Kirche (Kurz-Event, ab 0.82.0, Wunsch Lukas: Strichmännchen-/Skizzen-Stil ohne Canva): baut alle Bilder.
+# Kritzel-Kirche (Kurz-Event, ab 0.83.0, Wunsch Lukas: Strichmännchen-/Skizzen-Stil ohne Canva): baut alle Bilder.
 # Aufruf aus dem Repo-Ordner:  python3 werkzeuge/kritzel/bauen.py
 # Ablauf: Skripte schreiben SVGs (hand.py = Handstrich), render.cjs macht PNGs (Playwright), hier kommt Bleistift-Körnung
 # dazu, Deko wird zu Sprites aus zwei Bildern (Linien zittern, js: deko-Art „blaettern“/„laufen“), alles als WebP ins Repo.

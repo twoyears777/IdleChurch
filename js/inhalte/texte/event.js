@@ -4,7 +4,7 @@
 import weihnachten2026 from './events/weihnachten-2026.js';
 import rave2026 from './events/rave-2026.js';
 import eisdisco2026 from './events/eisdisco-2026.js';
-import kritzel2026 from './events/kritzel-2026.js'; // ab 0.82.0
+import kritzel2026 from './events/kritzel-2026.js'; // ab 0.83.0
 
 export const TEXTE_EVENT = {
   // Vogel-Update (ab 0.33.0, Wunsch Lukas): Sprechblase beim Antippen eines Vogels in der Spielwelt.

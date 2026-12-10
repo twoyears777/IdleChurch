@@ -49,7 +49,7 @@ test('Schalter: Party-Vögel aus → auf der Kurz-Event-Map keine Vögel', () =>
 test('Schalter: jedes Event einzeln abschaltbar (läuft nicht, keine Ankündigung)', () => {
   for (const e of EVENTS) {
     const mitte = (zeitMs(e.start) + zeitMs(e.ende)) / 2;
-    // ab 0.82.0: Event mit Voreinstellung AUS (Termin offen, z. B. Kritzel-Kirche) läuft erst, wenn der Server es anschaltet
+    // ab 0.83.0: Event mit Voreinstellung AUS (Termin offen, z. B. Kritzel-Kirche) läuft erst, wenn der Server es anschaltet
     if (SCHALTER.voreinstellung[eventSchalter(e.id)] === false) { assert.equal(eventLaeuft(e, mitte, false), false, e.id); schalterSetzen({ [eventSchalter(e.id)]: true }); }
     assert.equal(eventLaeuft(e, mitte, false), true, e.id);
     schalterSetzen({ [eventSchalter(e.id)]: false });

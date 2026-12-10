@@ -7,7 +7,7 @@ import { WEIHNACHTSBAUM_ERSATZ } from './marktplatz.js';
 import weihnachten from './eventwelt/weihnachten.js';
 import rave from './eventwelt/rave.js';
 import eisdisco from './eventwelt/eisdisco.js';
-import kritzel from './eventwelt/kritzel.js'; // ab 0.82.0
+import kritzel from './eventwelt/kritzel.js'; // ab 0.83.0
 
 const RAND = '#3a2a1e';
 const STRICH = `stroke="${RAND}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;

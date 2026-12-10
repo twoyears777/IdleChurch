@@ -1,4 +1,4 @@
-# Kritzel-Kirche (Event, ab 0.82.0): Boden-Kacheln, Event-Knopf, Banner, Buntstift-Symbole, Papierflieger.
+# Kritzel-Kirche (Event, ab 0.83.0): Boden-Kacheln, Event-Knopf, Banner, Buntstift-Symbole, Papierflieger.
 # Schreibt SVGs nach svg/ (Arbeitsordner von bauen.py). Alles Vorschlag Claude.
 import math, random
 from hand import Bild, INK, schatten

@@ -178,7 +178,7 @@ const weltOptionen = {
   marktplatz: false, bereichBauen: eventBereichBauen(event), ohneBlumen: true, ohneTiere: true, karrenLabel: E.schlitten,
   // ab 0.33.0 (Wunsch Lukas): Winter-Deko über die ganze Karte, Start mittig auf dem ersten Ministry
   deko: EVENT_WELT[event.bilder]?.deko || [], zentrieren: EVENT_WELT[event.bilder]?.startMitte ?? 125,
-  lichter: EVENT_WELT[event.bilder]?.lichter === false ? null : lichterBilder(event.bilder), // ab 0.82.0: Kritzel ohne Lichterketten
+  lichter: EVENT_WELT[event.bilder]?.lichter === false ? null : lichterBilder(event.bilder), // ab 0.83.0: Kritzel ohne Lichterketten
   voegelEvent: istKurzEvent(event) ? event : null, // ab 0.72.0: Party-Vögel nur auf der 48h-Map
   karrenDa: (s, jetzt) => schlittenDa(s, event, jetzt), karrenOrt: (s) => s.event.schlittenOrt,
 };

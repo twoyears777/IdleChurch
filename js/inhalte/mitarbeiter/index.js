@@ -48,7 +48,7 @@ import isaak from './isaak.js'; // ab 0.57.0 (Episch)
 import jakob from './jakob.js'; // ab 0.57.0 (Episch)
 import aaron from './aaron.js'; // ab 0.62.0 (Sehr Selten)
 import mirjam from './mirjam.js'; // ab 0.62.0 (Selten)
-import kalle from './kalle.js'; // ab 0.82.0 Event-Charakter Kritzel-Kirche
+import kalle from './kalle.js'; // ab 0.83.0 Event-Charakter Kritzel-Kirche
 
 // Zugehörige Charaktere der alten Ministries (intern weiter „Mitarbeiter“, damit alte Spielstände passen).
 // Ab 0.18.0 heißt es im Spiel nicht mehr „Mitarbeiter“ (Wunsch Lukas).

@@ -311,7 +311,7 @@ export function belohnungGeben(haupt, event, staffel, zufall = Math.random, plat
     const k = selteneKarte(haupt, zufall, 'ultraSelten');
     if (k) liste.push(k);
   }
-  // ab 0.82.0 (Kritzel-Kirche, Wunsch Lukas): zufällige epische Karten (wie Paulus: ohne Karten auf dem höchsten Level)
+  // ab 0.83.0 (Kritzel-Kirche, Wunsch Lukas): zufällige epische Karten (wie Paulus: ohne Karten auf dem höchsten Level)
   for (let i = 0; i < (staffel.episch || 0); i++) {
     const id = epischeKarte(haupt, zufall);
     if (id) liste.push({ art: 'charakter', id });

@@ -1,4 +1,4 @@
-/* Event-Look „kritzel“ (Kritzel-Kirche, ab 0.82.0, Wunsch Lukas: alles wie gezeichnet, Strichmännchen-Stil).
+/* Event-Look „kritzel“ (Kritzel-Kirche, ab 0.83.0, Wunsch Lukas: alles wie gezeichnet, Strichmännchen-Stil).
    Gilt über html[data-event="kritzel"], auch für wiederholte Events mit dieser Vorlage. Bilder: werkzeuge/kritzel/bauen.py. */
 @font-face { font-family: "Patrick Hand"; src: url("schriften/patrick-hand.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 

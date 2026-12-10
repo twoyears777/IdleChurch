@@ -1,7 +1,7 @@
--- Idle Church 0.82.0 – Schalter für das Kurz-Event „Kritzel-Kirche“ (Wunsch Lukas 10.12.2026, Termin noch offen).
+-- Idle Church 0.83.0 – Schalter für das Kurz-Event „Kritzel-Kirche“ (Wunsch Lukas 10.12.2026, Termin noch offen).
 -- Erst nur für Tester (Lukas testet ab testStart), mit echtem Termin in js/inhalte/events/kritzel-2026.js freischalten:
 --   update public.idlechurch_schalter set stufe = 'an', geaendert = now() where name = 'event:kritzel-2026';
--- Rangliste: supabase-0.82.0-kritzel.sql. Rein additiv; vor dem Push auf main ausführen.
+-- Rangliste: supabase-0.83.0-kritzel.sql. Rein additiv; vor dem Push auf main ausführen.
 insert into public.idlechurch_schalter (name, stufe, notiz) values
-  ('event:kritzel-2026', 'tester', 'Event Kritzel-Kirche (0.82.0)')
+  ('event:kritzel-2026', 'tester', 'Event Kritzel-Kirche (0.83.0)')
 on conflict (name) do nothing;

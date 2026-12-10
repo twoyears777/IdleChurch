@@ -44,7 +44,7 @@ export const MARKTPLATZ = {
     // Reserve für neue Charaktere (oben: Blase reicht bis ins erste Ministry – vor der Nutzung prüfen)
     { x: 0.44, y: 0.14 },
     { x: 0.52, y: 0.24 },
-    { id: 'kalle', x: 0.20, y: 0.42 },     // ab 0.82.0 (Kritzel-Kalle): bisheriger Reserve-Platz links der Straße (Vorschlag Claude)
+    { id: 'kalle', x: 0.20, y: 0.42 },     // ab 0.83.0 (Kritzel-Kalle): bisheriger Reserve-Platz links der Straße (Vorschlag Claude)
   ],
   // Stände und Brunnen: x/y = Mitte unten als Anteil der Fläche, breite = Anteil der Flächen-Breite; Ebene nach Tiefe (y).
   teile: [
