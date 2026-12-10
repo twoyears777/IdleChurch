@@ -13,6 +13,11 @@ export default {
   zeitDienst: [
     { minuten: 420 }, { minuten: 400 }, { minuten: 380 }, { minuten: 360 }, { minuten: 340 },
     { minuten: 320 }, { minuten: 300 }, { minuten: 280 }, { minuten: 260 }, { minuten: 240 },
+    // Lv. 11–30 (ab 0.86.0, Wunsch Lukas; Vorschlag Claude): halbe Steigerung, je Level 5 min weniger (Lv. 30: 2 h 20 min)
+    { minuten: 235 }, { minuten: 230 }, { minuten: 225 }, { minuten: 220 }, { minuten: 215 },
+    { minuten: 210 }, { minuten: 205 }, { minuten: 200 }, { minuten: 195 }, { minuten: 190 },
+    { minuten: 185 }, { minuten: 180 }, { minuten: 175 }, { minuten: 170 }, { minuten: 165 },
+    { minuten: 160 }, { minuten: 155 }, { minuten: 150 }, { minuten: 145 }, { minuten: 140 },
   ],
   // Belohnungen (Vorschlag Claude): Segen +segenProLevel je Stufe über 1 (gerundet), Karten fest.
   dienst: {

@@ -508,7 +508,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   });
 
   test('Level epischer Karten: eigene kleine Kartenzahlen (1 Karte je Level), andere unverändert', () => {
-    assert.deepEqual(REGELN.kartenFuerLevelJeSeltenheit.episch, [1, 1, 1, 1, 1, 1, 1, 1, 1]);
+    assert.deepEqual(REGELN.kartenFuerLevelJeSeltenheit.episch, [...Array(9).fill(1), ...Array(10).fill(2), ...Array(10).fill(3)]); // ab 0.86.0
     assert.equal(kartenFuerLevel(1), 5);
     assert.equal(kartenFuerLevel(1, 'episch'), 1);
     assert.equal(kartenFuerLevel(1, 'ultraSelten'), 5);

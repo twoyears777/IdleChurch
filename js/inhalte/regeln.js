@@ -27,7 +27,15 @@ export const REGELN = {
   // (Wunsch Lukas, vorher ×1,0). Ab Level 2 gibt jedes Level abwechselnd
   // mehr Ertrag (gerade Level) und mehr Geschwindigkeit (ungerade Level).
   mitarbeiterStartLevel: 1,
-  mitarbeiterMaxLevel: 10,
+  // ab 0.86.0 (Wunsch Lukas: Charakter-Karten bis Lv. 30, vorher 10). Lv. 11–30 steigern die Gabe nur noch mit
+  // charakterSteigerungAb11 (½) der bisherigen Steigerung je Level (Vorschlag Claude, Lukas „Balance aber etwas“);
+  // Tabellen-Gaben (David, Daniel …) haben eigene Einträge bis Lv. 30.
+  mitarbeiterMaxLevel: 30,
+  charakterVollBisLevel: 10,
+  charakterSteigerungAb11: 0.5,
+  // Normale Mitarbeiter (Hanna, Gerda …) ab Lv. 11 (ab 0.86.0, Vorschlag Claude): weiter abwechselnd, aber kleiner
+  mitarbeiterErtragFaktorAb11: 1.2,
+  mitarbeiterGeschwindigkeitFaktorAb11: 1.1,
   // ab 0.57.0 (Wunsch Lukas: Karten leveln kostet Segen, steigend pro Level; Werte Vorschlag Claude):
   // Charakter-Karte: Level × proLevel × Seltenheits-Faktor, Ministry-Karte: Level × ministryProLevel (je aufgerundet)
   kartenLevelSegen: {
@@ -51,10 +59,15 @@ export const REGELN = {
   // ab 0.32.0: eigene Kartenzahlen je Seltenheit (gleiche Mechanik, nur andere Zahlen). Fehlt eine Seltenheit, gilt kartenFuerLevel.
   // Episch (Wunsch Lukas: Karten sind sehr selten, deshalb kleine Zahlen; Werte Vorschlag Claude): 1 Karte je Level → Lv. n = n Karten insgesamt.
   kartenFuerLevelJeSeltenheit: {
-    episch: [1, 1, 1, 1, 1, 1, 1, 1, 1],
-    // Legendär (ab 0.53.0, Wunsch Lukas „ja, wie Episch“): 1 Karte je Level.
-    legendaer: [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    // ab 0.86.0 (Wunsch Lukas): Lv. 11–20 je 2 Karten, Lv. 21–30 je 3 Karten
+    episch: [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+    // Legendär (ab 0.53.0, Wunsch Lukas „ja, wie Episch“): 1 Karte je Level; ab 0.86.0 wie Episch
+    legendaer: [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
   },
+  // ab 0.86.0 (Wunsch Lukas: „weniger steil“ als die Ministries; Werte Vorschlag Claude): Charakter-Karten bis Lv. 10 wie
+  // kartenFuerLevel, Lv. 11 = 55 Karten, je Level +5 bis 150 (Lv. 30). Episch/Legendär: kartenFuerLevelJeSeltenheit.
+  kartenFuerLevelCharakter: [5, 8, 12, 16, 20, 25, 30, 40, 50,
+    55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150],
 
   // Karten pro Prestige, zufällig auf die freigeschalteten Karten verteilt (Entscheidung Lukas, 28.11.2026).
   prestigeKarten: 15,

@@ -17,5 +17,9 @@ export default {
     minutenProStufe: 10,
     abklingStunden: 24,
     abklingWenigerProStufe: 1,
+    // Lv. 11–30 (ab 0.86.0, Wunsch Lukas; Vorschlag Claude): +5 Minuten (halbe Steigerung) und −15 Minuten Abklingzeit je Level
+    // → Lv. 30: 3 h 40 min / 10 h
+    minutenProStufeAb11: 5,
+    abklingWenigerProStufeAb11: 0.25,
   },
 };

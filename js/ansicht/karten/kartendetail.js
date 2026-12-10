@@ -77,7 +77,7 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.manna) teile.push(L.manna(bringt.manna.segen, bringt.manna.spendenMinuten, bringt.manna.karten)); // ab 0.32.0, Mose
   if (bringt.jesus) teile.push(L.jesus(bringt.jesus.wunderSek / 60, bringt.jesus.abklingSek / 60)); // ab 0.53.0, Jesus
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
-  if (bringt.paulus) teile.push(L.paulus(prozent(bringt.paulus.rabatt), bringt.paulus.reiseSek / 60)); // ab 0.32.0, Paulus
+  if (bringt.paulus) teile.push(L.paulus(prozent(bringt.paulus.rabatt), bringt.paulus.reiseSek / 60, bringt.paulus.segen)); // ab 0.32.0, Paulus
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
   if (bringt.salomo) teile.push(L.salomo(faktor(bringt.salomo))); // ab 0.32.0, Salomo
   if (bringt.ruth) teile.push(L.ruth(faktor(bringt.ruth.faktor), bringt.ruth.abklingSek / 60)); // ab 0.32.0, Ruth
@@ -324,7 +324,7 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     zeilen = ([
       [T.paulusRabatt, esc(T.paulusRabattWert(prozent(w.rabatt)))],
       [T.paulusReise, esc(T.paulusReiseWert(w.reiseSek / 60))],
-      [T.paulusBelohnung, esc(T.paulusBelohnungWert(m.segenMin, m.segenMax))],
+      [T.paulusBelohnung, esc(T.paulusBelohnungWert(w.segen[0], w.segen[1]))],
       [T.paulusEpisch, esc(T.paulusEpischWert(faktor(m.epischChance * 100)))],
     ]);
     typ = `<b class="alle-schild">${esc(T.paulusBringer)}</b>`;

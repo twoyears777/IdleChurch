@@ -24,8 +24,10 @@ export function hoechstesLevel(art, id) {
 
 // Karten, die man von `level` auf das nächste Level braucht (null = keine Angabe mehr)
 // seltenheit (ab 0.32.0): eigene Zahlen aus REGELN.kartenFuerLevelJeSeltenheit (z. B. episch), sonst kartenFuerLevel
-export function kartenFuerLevel(level, seltenheit = 'gewoehnlich') {
-  const liste = REGELN.kartenFuerLevelJeSeltenheit?.[seltenheit] || REGELN.kartenFuerLevel;
+// art (ab 0.86.0): Charakter-Karten haben eigene Zahlen ab Lv. 11 (REGELN.kartenFuerLevelCharakter)
+export function kartenFuerLevel(level, seltenheit = 'gewoehnlich', art = 'ministry') {
+  const liste = REGELN.kartenFuerLevelJeSeltenheit?.[seltenheit]
+    || (art === 'charakter' ? REGELN.kartenFuerLevelCharakter : REGELN.kartenFuerLevel);
   return liste[level - 1] ?? null;
 }
 
@@ -50,7 +52,7 @@ export function kartenStand(zustand, art, id) {
   if (!e) return null;
   const level = e.level || 1;
   const anzahl = e.anzahl || 0;
-  const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level, seltenheitVon(art, id));
+  const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level, seltenheitVon(art, id), art);
   const hoechstes = noetig === null;
   const voll = !hoechstes && anzahl >= noetig;
   const segen = hoechstes ? 0 : levelSegenKosten(art, level, seltenheitVon(art, id));

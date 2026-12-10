@@ -172,7 +172,7 @@ test('Erfolge 0.33.0: Episch-Stufe gibt einen epischen Charakter; ohne sinnvolle
   // alle Sehr-Selten-Karten auf dem höchsten Level → Ersatz-Segen statt Karte
   const z2 = neu();
   for (const x of karteDerStufe('sehrSelten')) {
-    if (x.art === 'charakter') z2.dauerhaft.mitarbeiter[x.id] = { level: 10, anzahl: 0 };
+    if (x.art === 'charakter') z2.dauerhaft.mitarbeiter[x.id] = { level: 99, anzahl: 0 };
     else z2.dauerhaft.karten[x.id] = { level: 99, frei: true, anzahl: 0 };
   }
   ergaenzen(z2.lauf, z2.dauerhaft, MINISTRIES); // Level auf das Maximum begrenzen

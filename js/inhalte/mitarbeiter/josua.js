@@ -17,5 +17,8 @@ export default {
     { abLevel: 3, neuWuerfeln: 2 },
     { abLevel: 5, streichen: 1 },
     { abLevel: 8, neuWuerfeln: 3 },
+    // ab 0.86.0 (Wunsch Lukas, Karten bis Lv. 30; Vorschlag Claude)
+    { abLevel: 20, neuWuerfeln: 4 },
+    { abLevel: 30, streichen: 2 },
   ],
 };

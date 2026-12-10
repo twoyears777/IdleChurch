@@ -8,5 +8,6 @@ export default {
   ministry: null,
   event: 'weihnachten-2026',
   // Offline-Belohnung × (start + proLevel × (Level − 1)): Lv. 1 ×1,1, Lv. 10 ×2,0 = wieder 100 % (Wunsch Lukas ×1,1, Steigerung Vorschlag Claude)
-  offlineBonus: { start: 1.1, proLevel: 0.1 },
+  // Lv. 11–30 (ab 0.86.0, Wunsch Lukas): nur +0,03 pro Level → Lv. 30 ×2,6 = 130 % offline
+  offlineBonus: { start: 1.1, proLevel: 0.1, proLevelAb11: 0.03 },
 };

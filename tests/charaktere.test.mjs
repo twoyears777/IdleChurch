@@ -493,7 +493,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   });
 
   test('Paulus: Rabatt steigt je Level, Deckel 40 %, Reise kürzer, nie unter 2 h', () => {
-    assert.deepEqual(paulusWerte(1), { rabatt: 0.1, reiseSek: 3 * 3600 });
+    assert.deepEqual(paulusWerte(1), { rabatt: 0.1, reiseSek: 3 * 3600, segen: [15, 25] });
     assert.equal(paulusWerte(2).rabatt, 0.13);
     assert.ok(paulusWerte(2).reiseSek < paulusWerte(1).reiseSek);
     let vorher = 0;
@@ -505,6 +505,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     }
     assert.equal(paulusWerte(50).rabatt, 0.4);
     assert.equal(paulusWerte(50).reiseSek, 2 * 3600);
+    assert.deepEqual(paulusWerte(10).segen, [15, 25]); // ab 0.86.0: Segen steigt erst ab Lv. 11
+    assert.deepEqual(paulusWerte(30).segen, [24, 40]);
   });
 
   test('Paulus: Rabatt nur aufs Bauen (nicht Stufen/AUTO) und nur wenn da', () => {
@@ -601,7 +603,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     paulusLosschicken(v, 0);
     const rv = paulusAbholen(v, 3 * H, () => 0);
     assert.equal(rv.karten.length, 0);
-    assert.equal(rv.segen, 15);
+    assert.equal(rv.segen, 24); // ab 0.86.0: Lv. 30 = 20 Level über 10 × 3 % → 15 × 1,6
   });
 
   test('Paulus: alte und kaputte Spielstände', () => {
@@ -675,7 +677,9 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const vb = nachholen(b, aktiveMinistries(b), 1, 1 + 3600 * 1000).verdient;
     assert.ok(vb > va);
     // Lv. 10 bei 40 Karten: ×1,56 (ab 0.33.0, Balancing, Go Lukas; vorher ×2,3)
-    assert.equal(Math.round((1 + 40 * sammlungProzent(sa, REGELN.mitarbeiterMaxLevel) / 100) * 100) / 100, 1.56);
+    assert.equal(Math.round((1 + 40 * sammlungProzent(sa, 10) / 100) * 100) / 100, 1.56);
+    // ab 0.86.0: Lv. 30 = halbe Steigerung weiter (0,5 + 0,9 + 1,0 = 2,4 % je Karte) → ×1,96
+    assert.equal(Math.round((1 + 40 * sammlungProzent(sa, REGELN.mitarbeiterMaxLevel) / 100) * 100) / 100, 1.96);
   });
 
   test('Ruth: Werte je Level, nie unter der Mindest-Abklingzeit', () => {
@@ -746,7 +750,9 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.deepEqual(josuaWerte(1), { neuWuerfeln: 1, streichen: 0 });
     assert.deepEqual(josuaWerte(3), { neuWuerfeln: 2, streichen: 0 });
     assert.deepEqual(josuaWerte(5), { neuWuerfeln: 2, streichen: 1 });
-    assert.deepEqual(josuaWerte(REGELN.mitarbeiterMaxLevel), { neuWuerfeln: 3, streichen: 1 });
+    assert.deepEqual(josuaWerte(10), { neuWuerfeln: 3, streichen: 1 });
+    assert.deepEqual(josuaWerte(20), { neuWuerfeln: 4, streichen: 1 }); // ab 0.86.0
+    assert.deepEqual(josuaWerte(REGELN.mitarbeiterMaxLevel), { neuWuerfeln: 4, streichen: 2 });
     assert.equal(josuaStufeAuf(2), null); // Lv. 2 bringt nichts → Hinweis
     assert.equal(josuaNaechsteStufe(1).abLevel, 3);
     assert.equal(josuaNaechsteStufe(3).abLevel, 5);

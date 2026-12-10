@@ -26,7 +26,8 @@ const gold = TRUHEN.find((t) => t.id === 'gold');
 test('Legendär: letzte Seltenheit, Name, 1 Karte je Level, Jesus ist legendär', () => {
   assert.equal(REGELN.seltenheiten.at(-1), 'legendaer');
   assert.equal(TEXTE.seltenheit.legendaer, 'Legendär');
-  assert.deepEqual(REGELN.kartenFuerLevelJeSeltenheit.legendaer, Array(9).fill(1));
+  // ab 0.86.0: Lv. 2–10 je 1, Lv. 11–20 je 2, Lv. 21–30 je 3 Karten
+  assert.deepEqual(REGELN.kartenFuerLevelJeSeltenheit.legendaer, [...Array(9).fill(1), ...Array(10).fill(2), ...Array(10).fill(3)]);
   assert.equal(charakterFuer('jesus').seltenheit, 'legendaer');
   assert.equal(TEXTE.faehigkeiten.jesus, 'Wunder');
 });

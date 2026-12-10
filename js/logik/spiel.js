@@ -8,7 +8,7 @@ import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/st
 // ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
 import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
 import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
@@ -63,7 +63,7 @@ export function sammlungFaktor(zustand, c) {
 // Prozent je verschiedener Karte auf einem Level (Salomo) und der Faktor bei anzahl Karten (auch für die Vorschau auf der Karte)
 export function sammlungProzent(c, level) {
   if (!c?.sammlungBonus) return 0;
-  return Math.round((c.sammlungBonus.start + c.sammlungBonus.proLevel * (Math.max(1, Math.floor(level || 1)) - 1)) * 100) / 100;
+  return Math.round(charakterLinear(c.sammlungBonus, level) * 100) / 100; // ab 0.86.0 Lv. 11–30 halbe Steigerung
 }
 export function sammlungFaktorFuer(c, level, anzahl) {
   return Math.round((1 + Math.max(0, anzahl || 0) * sammlungProzent(c, level) / 100) * 100) / 100;
@@ -76,7 +76,7 @@ export function alleWirkung(zustand, c) {
   let plus = 0;
   for (const b of BESONDERE) {
     const e = aktiverCharakter(zustand, b.id);
-    if (e && b.mariaBonus?.charakter === c.id) plus += b.mariaBonus.start + b.mariaBonus.proLevel * ((e.level || 1) - 1);
+    if (e && b.mariaBonus?.charakter === c.id) plus += charakterLinear(b.mariaBonus, e.level || 1);
   }
   return plus ? { ...c.alleMinistries, start: c.alleMinistries.start + plus } : c.alleMinistries;
 }

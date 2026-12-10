@@ -5,6 +5,7 @@
 // Trades und Events (echte Uhrzeit) – Annahme Claude.
 // Zustand: dauerhaft.jesusZuletzt = Zeitpunkt (ms) des letzten Wunders (0 = noch nie, dann sofort bereit).
 // Werte in js/inhalte/mitarbeiter/jesus.js. Kein HTML, keine Texte, keine Farben.
+import { charakterStufen } from './formeln.js'; // ab 0.86.0
 import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { nachholen } from './spiel.js';
@@ -15,10 +16,12 @@ const JESUS = BESONDERE.find((c) => c.jesusWunder) || null;
 export function jesusWerte(level, c = JESUS) {
   const w = c?.jesusWunder;
   if (!w) return { wunderSek: 0, abklingSek: 0 };
-  const plus = Math.max(1, Math.floor(level || 1)) - 1;
+  const { voll, danach } = charakterStufen(level); // ab 0.86.0: Lv. 11–30 mit eigenen Schritten
+  const minuten = w.minuten + voll * w.minutenProStufe + danach * (w.minutenProStufeAb11 ?? w.minutenProStufe / 2);
+  const weniger = voll * w.abklingWenigerProStufe + danach * (w.abklingWenigerProStufeAb11 ?? w.abklingWenigerProStufe / 2);
   return {
-    wunderSek: (w.minuten + plus * w.minutenProStufe) * 60,
-    abklingSek: Math.max(1, w.abklingStunden - plus * w.abklingWenigerProStufe) * 3600,
+    wunderSek: Math.round(minuten * 60),
+    abklingSek: Math.round(Math.max(1, w.abklingStunden - weniger) * 3600),
   };
 }
 
