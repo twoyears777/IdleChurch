@@ -6,6 +6,7 @@
 // Kein Deckel (Vorschlag Claude): der Vorrat wächst nur durch eigenes Antippen, ist also höchstens so groß wie das, was man
 // selbst von Hand eingesammelt hat (× Faktor) – AUTO-Ministries kann man nicht von Hand einsammeln.
 // Kein HTML, keine Texte, keine Farben.
+import { charakterStufenAbwechselnd } from './formeln.js'; // ab 0.86.0
 import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { spendenGutschreiben } from './spiel.js';
@@ -19,8 +20,8 @@ export function ruthWerte(level, c = RUTH) {
   const r = c?.ruthSammeln;
   if (!r) return { faktor: 0, abklingSek: 0 };
   const lv = Math.max(1, Math.floor(level || 1));
-  const faktorStufen = Math.floor(lv / 2);       // Lv. 2, 4, 6 …
-  const abklingStufen = Math.floor((lv - 1) / 2); // Lv. 3, 5, 7 …
+  const faktorStufen = charakterStufenAbwechselnd(lv, true);   // Lv. 2, 4, 6 … (ab Lv. 11 halb, ab 0.86.0)
+  const abklingStufen = charakterStufenAbwechselnd(lv, false); // Lv. 3, 5, 7 …
   return {
     faktor: Math.round((r.faktor + faktorStufen * r.faktorProStufe) * 100) / 100,
     abklingSek: Math.max(r.abklingMinMinuten ?? 0, r.abklingMinuten - abklingStufen * r.abklingProStufe) * 60,

@@ -5,7 +5,7 @@ import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { eventFuer } from '../js/inhalte/events/index.js';
 import { aktuellesEvent, eventLaeuft, eventStartMs, eventTruhe, imTopf, inTestphase, istTester, ranglisteOffen, testerSetzen, zeitMs } from '../js/logik/events.js';
 import { eventGeschenkeUebernehmen, eventMinistries, eventStandPruefen, neuerEventStand } from '../js/logik/eventlauf.js';
-import { testerFragen, testerGemerkt, testerMerken } from '../js/system/tester.js';
+import { testerFragen, testerGemerkt, testerMerken, testerAbfragen, freigabenGemerkt, freigabenMerken } from '../js/system/tester.js';
 
 const basis = eventFuer('weihnachten-2026');
 const ev = { ...basis, testStart: '2026-11-24T00:00:00+01:00' };
@@ -77,4 +77,17 @@ test('0.47.0: Tester-Antwort merken und vom Server fragen', async () => {
   assert.equal(await testerFragen('t', async () => ({ tester: false })), false);
   assert.equal(await testerFragen('t', async () => ({ fehler: 'sitzung' })), null);
   assert.equal(await testerFragen('t', async () => null), null);
+});
+
+test('0.87.0: Freigaben der Spezial-Tester abfragen und merken', async () => {
+  const daten = {};
+  const sp = { getItem: (k) => daten[k] ?? null, setItem: (k, v) => { daten[k] = v; }, removeItem: (k) => { delete daten[k]; } };
+  assert.deepEqual(freigabenGemerkt(sp), []);
+  freigabenMerken(['multiplayer'], sp); assert.deepEqual(freigabenGemerkt(sp), ['multiplayer']);
+  freigabenMerken([], sp); assert.equal('idlechurch_freigaben' in daten, false);
+  daten.idlechurch_freigaben = '{kaputt'; assert.deepEqual(freigabenGemerkt(sp), []);
+  assert.deepEqual(await testerAbfragen(null), { tester: false, freigaben: [] });
+  assert.deepEqual(await testerAbfragen('t', async () => ({ tester: false, freigaben: ['multiplayer', 3] })), { tester: false, freigaben: ['multiplayer'] });
+  assert.deepEqual(await testerAbfragen('t', async () => ({ tester: true })), { tester: true, freigaben: [] }); // alter Server-Stand
+  assert.equal(await testerAbfragen('t', async () => ({ fehler: 'sitzung' })), null);
 });

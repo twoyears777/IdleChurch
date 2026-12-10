@@ -65,31 +65,57 @@ export function mitarbeiterBoni(level) {
   let geschwindigkeit = 1;
   const bis = Math.min(level || 0, REGELN.mitarbeiterMaxLevel);
   for (let l = 2; l <= bis; l++) {
-    if (l % 2 === 0) ertrag *= REGELN.mitarbeiterErtragFaktor;
-    else geschwindigkeit *= REGELN.mitarbeiterGeschwindigkeitFaktor;
+    const voll = l <= REGELN.charakterVollBisLevel; // ab 0.86.0: Lv. 11–30 mit kleineren Faktoren
+    if (l % 2 === 0) ertrag *= voll ? REGELN.mitarbeiterErtragFaktor : REGELN.mitarbeiterErtragFaktorAb11;
+    else geschwindigkeit *= voll ? REGELN.mitarbeiterGeschwindigkeitFaktor : REGELN.mitarbeiterGeschwindigkeitFaktorAb11;
   }
   return { ertrag, geschwindigkeit };
 }
 
 // Was das nächste Level eines Mitarbeiters bringt (Faktoren gegenüber jetzt). null = höchstes Level.
-export function mitarbeiterNaechstesBringt(level) {
-  if (level >= REGELN.mitarbeiterMaxLevel) return null;
+export function mitarbeiterNaechstesBringt(level, max = REGELN.mitarbeiterMaxLevel) { // max ab 0.86.0 (Schalter)
+  if (level >= max) return null;
   const jetzt = mitarbeiterBoni(level);
   const danach = mitarbeiterBoni(level + 1);
   return { ertrag: danach.ertrag / jetzt.ertrag, geschwindigkeit: danach.geschwindigkeit / jetzt.geschwindigkeit };
 }
 
 // ---------- Besondere Charaktere (ab 0.8.0-3, z. B. Maria) ----------
+// Ab 0.86.0 (Charakter-Karten bis Lv. 30): Stufen über Level 1, aufgeteilt in volle (bis Lv. 10) und
+// gebremste (Lv. 11–30, zählen je REGELN.charakterSteigerungAb11). Rückgabe { voll, danach, wert }.
+export function charakterStufen(level) {
+  const lv = Math.max(1, Math.floor(level || 1));
+  const grenze = REGELN.charakterVollBisLevel;
+  const voll = Math.min(lv, grenze) - 1;
+  const danach = Math.max(0, lv - grenze);
+  return { voll, danach, wert: voll + danach * REGELN.charakterSteigerungAb11 };
+}
+
+// Wie charakterStufen, aber nur jedes zweite Level zählt (gerade: Lv. 2, 4 …; ungerade: Lv. 3, 5 …) – Eva, Ruth.
+export function charakterStufenAbwechselnd(level, gerade) {
+  const lv = Math.max(1, Math.floor(level || 1));
+  const zaehl = (l) => (gerade ? Math.floor(l / 2) : Math.floor((l - 1) / 2));
+  const voll = zaehl(Math.min(lv, REGELN.charakterVollBisLevel));
+  return voll + (zaehl(lv) - voll) * REGELN.charakterSteigerungAb11;
+}
+
+// start + proLevel × Stufen; Lv. 11–30 mit proLevelAb11 (falls angegeben, z. B. Hirte) statt der halben Steigerung.
+export function charakterLinear(w, level) {
+  const { voll, danach } = charakterStufen(level);
+  const ab11 = w.proLevelAb11 ?? (w.proLevel || 0) * REGELN.charakterSteigerungAb11;
+  return w.start + (w.proLevel || 0) * voll + ab11 * danach;
+}
+
 // Faktor auf den Ertrag aller Ministries: start + proLevel × (Level − 1), auf zwei Stellen gerundet.
 export function alleMinistriesFaktor(wirkung, level) {
   if (!wirkung || !level) return 1;
-  return Math.round((wirkung.start + wirkung.proLevel * (level - 1)) * 100) / 100;
+  return Math.round(charakterLinear(wirkung, level) * 100) / 100;
 }
 
 // Zuschlag, den ein Verstärker-Charakter (mariaBonus, z. B. Josef) auf seinem Level bringt:
 // start + proLevel × (Level − 1), auf zwei Stellen gerundet (für die Anzeige auf der Karte).
 export function mariaBonusPlus(bonus, level) {
-  return Math.round((bonus.start + bonus.proLevel * (level - 1)) * 100) / 100;
+  return Math.round(charakterLinear(bonus, level) * 100) / 100;
 }
 
 // ---------- Platz-Bonus (ab 0.9.0-5) ----------

@@ -4,6 +4,7 @@
 // Der Inhalt wird beim Einsammeln gezogen: Pakete aus Segen, Spenden (Minuten Einkommen) und/oder Karten.
 // Wer die Uhr zurückstellt, bekommt kein zweites Manna (nur ein späterer Tag zählt).
 // Werte in js/inhalte/mitarbeiter/mose.js. Kein HTML, keine Texte, keine Farben.
+import { charakterStufen } from './formeln.js'; // ab 0.86.0
 import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { truhenKarten, kartenGeben } from './karten.js';
@@ -34,7 +35,7 @@ function moseLevel(zustand) {
 export function mannaWerte(level, c = MOSE, familie = 1) {
   const m = c?.manna;
   if (!m) return null;
-  const f = (1 + (Math.max(1, Math.floor(level || 1)) - 1) * m.steigerungProLevel) * familie;
+  const f = (1 + charakterStufen(level).wert * m.steigerungProLevel) * familie; // ab 0.86.0 Lv. 11–30 halbe Steigerung
   const spanne = ([a, b]) => [Math.round(a * f), Math.round(b * f)];
   return { segen: spanne(m.segen), spendenMinuten: spanne(m.spendenMinuten), karten: spanne(m.karten) };
 }

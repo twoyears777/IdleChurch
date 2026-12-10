@@ -23,6 +23,9 @@ export default {
     // Silbertruhe kostet 100 Segen, Pfarrer gibt 10). Steigt nicht mit dem Level.
     segenMin: 15,
     segenMax: 25,
+    // Lv. 11–30 (ab 0.86.0, Wunsch Lukas; Vorschlag Claude): Rabatt und Reise sind ab Lv. 11 am Anschlag, deshalb
+    // je Level über 10 +3 % Segen pro Reise (Lv. 30: ×1,6 = 24–40 Segen)
+    segenProStufeAb11: 0.03,
     // Chance auf eine epische Karte statt Segen je Reise (Lukas: „mach 0,5% pro missionsreise draus“)
     epischChance: 0.005,
   },

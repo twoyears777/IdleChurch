@@ -4,6 +4,7 @@
 // Wie der Tempo-Knopf (tempo.js): Zeitstempel dauerhaft.evaStart, wirkt nur in der Spielschleife, beim Nachholen
 // (offline) nicht. Annahme Claude: multipliziert sich mit dem Tempo-Knopf und den Geschwindigkeits-Charakteren.
 // Kein HTML, keine Texte, keine Farben.
+import { charakterStufenAbwechselnd } from './formeln.js'; // ab 0.86.0
 import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 
@@ -16,8 +17,8 @@ export function evaWerte(level, c = EVA) {
   const b = c?.evaBoost;
   if (!b) return { dauerSek: 0, faktor: 1, abklingSek: 0 };
   const lv = Math.max(1, Math.floor(level || 1));
-  const dauerStufen = Math.floor(lv / 2);       // Lv. 2, 4, 6 …
-  const faktorStufen = Math.floor((lv - 1) / 2); // Lv. 3, 5, 7 …
+  const dauerStufen = charakterStufenAbwechselnd(lv, true);   // Lv. 2, 4, 6 … (ab Lv. 11 halb, ab 0.86.0)
+  const faktorStufen = charakterStufenAbwechselnd(lv, false); // Lv. 3, 5, 7 …
   return {
     dauerSek: (b.minuten + dauerStufen * b.dauerProStufe) * 60,
     faktor: Math.round((b.faktor + faktorStufen * b.faktorProStufe) * 100) / 100,

@@ -5,6 +5,7 @@
 // Ist sie um, wartet er mit der Belohnung (verfällt nicht): Antippen bringt mit epischChance eine epische Karte,
 // sonst segenMin–segenMax Segen; danach ist er wieder da (Rabatt wieder an, Annahme Claude: erst nach dem Abholen).
 // Werte in js/inhalte/mitarbeiter/paulus.js. Zeit und Zufall werden übergeben (Tests). Kein HTML, keine Texte, keine Farben.
+import { charakterStufen } from './formeln.js'; // ab 0.86.0
 import { aktivesLevel } from './charakterauswahl.js';
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { baukostenRabatt } from './formeln.js';
@@ -25,7 +26,8 @@ export function paulusWerte(level, c = PAULUS) {
   if (!m) return { rabatt: 0, reiseSek: 0 };
   const lv = Math.max(1, Math.floor(level || 1));
   const stunden = Math.max(m.reiseMinStunden ?? 0, m.reiseStunden - m.reiseKuerzerProStufe * (lv - 1));
-  return { rabatt: baukostenRabatt(m, lv), reiseSek: Math.round(stunden * 3600) };
+  const sf = 1 + charakterStufen(lv).danach * (m.segenProStufeAb11 || 0); // ab 0.86.0: Segen je Reise ab Lv. 11
+  return { rabatt: baukostenRabatt(m, lv), reiseSek: Math.round(stunden * 3600), segen: [Math.round(m.segenMin * sf), Math.round(m.segenMax * sf)] };
 }
 
 // Zustand: 'fehlt' (kein Paulus) | 'da' | 'unterwegs' | 'zurueck' (wartet mit Belohnung), dazu Restsekunden und Anteil (0–1) der Reise.
@@ -66,6 +68,8 @@ export function paulusAbholen(zustand, jetzt, zufall = Math.random) {
     const id = epischeKarte(zustand, zufall);
     if (id) return { segen: 0, karten: kartenGeben(zustand, [{ art: 'charakter', id }]) };
   }
-  const segen = segenGutschreiben(zustand, m.segenMin + Math.min(m.segenMax - m.segenMin, Math.floor(zufall() * (m.segenMax - m.segenMin + 1))));
+  // ab 0.86.0: Spanne je Level (ab Lv. 11 +segenProStufeAb11, Rabatt und Reise sind dann am Anschlag)
+  const [min, max] = paulusWerte(paulusLevel(zustand) || 1).segen;
+  const segen = segenGutschreiben(zustand, min + Math.min(max - min, Math.floor(zufall() * (max - min + 1))));
   return { segen, karten: [] };
 }

@@ -5,6 +5,7 @@ import { istTester } from './events.js'; // Tester-Konten (Server-Tabelle idlech
 
 const TESTER = 'tester';
 let stand = {};
+let freigaben = new Set(); // ab 0.87.0: Spezial-Tester – Schalter, die für dieses Konto freigegeben sind (Server)
 
 // Stand übernehmen: nur { name: true | false | 'tester' }, alles andere wird ignoriert.
 // 'tester' (ab 0.79.0, Wunsch Lukas): nur für Tester-Konten an – neue Funktionen erst live auf dem eigenen Konto prüfen.
@@ -17,8 +18,15 @@ export function schalterSetzen(roh) {
   return neu;
 }
 
+// ab 0.87.0 (Wunsch Lukas): Spezial-Tester – nur Namen (Text, max. 80 Zeichen), höchstens 200
+export function freigabenSetzen(liste) {
+  freigaben = new Set(Array.isArray(liste) ? liste.filter((n) => typeof n === 'string' && n.length > 0 && n.length <= 80).slice(0, 200) : []);
+  return [...freigaben];
+}
+
 export function schalterAn(name) {
-  if (stand[name] === TESTER) return istTester();
+  // 'tester': alle Tester (Lukas 2b) + Spezial-Tester mit Freigabe genau für diesen Schalter
+  if (stand[name] === TESTER) return istTester() || freigaben.has(name);
   if (typeof stand[name] === 'boolean') return stand[name];
   if (typeof SCHALTER.voreinstellung[name] === 'boolean') return SCHALTER.voreinstellung[name];
   if (typeof name === 'string' && name.startsWith('event:')) return SCHALTER.eventVoreinstellung;

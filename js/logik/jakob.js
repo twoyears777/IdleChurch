@@ -1,6 +1,7 @@
 // LOGIK: Jakob – „Sieben Jahre für Rahel“ (ab 0.57.0, Wunsch Lukas, Idee Claude). Jakob dient x Stunden (Countdown wie bei
 // David in js/logik/zeitsegen.js), dann wartet die Belohnung. Abwechselnd Lea (klein) und Rahel (groß);
 // dauerhaft.jakobRahel = als Nächstes kommt Rahel. Werte in js/inhalte/mitarbeiter/jakob.js. Kein HTML, keine Texte, keine Farben.
+import { charakterStufen } from './formeln.js'; // ab 0.86.0
 import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { aktivesLevel } from './charakterauswahl.js';
 import { familienFaktor } from './familie.js';
@@ -16,7 +17,7 @@ export function jakobBelohnung(zustand, level, ma = JAKOB) {
   const rahel = zustand?.dauerhaft?.jakobRahel === true;
   const b = rahel ? d.rahel : d.lea;
   const f = familienFaktor(zustand, ma.id);
-  const lvF = 1 + (Math.max(1, Math.floor(level || 1)) - 1) * (d.segenProLevel || 0);
+  const lvF = 1 + charakterStufen(level).wert * (d.segenProLevel || 0); // ab 0.86.0 Lv. 11–30 halbe Steigerung
   return {
     rahel,
     segen: Math.round(b.segen * lvF * f),

@@ -35,12 +35,14 @@ test('König David: seltene Karte ohne Ministry, nur aus Truhen, wirkt nicht auf
   assert.equal(alleFaktor(z), 1);
 });
 
-test('König David: Lv. 1 = 1 Segen alle 3 h, mit jedem Level weniger Zeit und nicht weniger Segen', () => {
+test('König David: Lv. 1 = 1 Segen alle 3 h, mit jedem Level mehr Segen pro Stunde', () => {
   assert.deepEqual(zeitSegenWert(david, 1), { segen: 1, sek: 3 * 3600 });
   assert.equal(david.zeitSegen.length, REGELN.mitarbeiterMaxLevel);
   for (let lv = 2; lv <= REGELN.mitarbeiterMaxLevel; lv++) {
     const vorher = zeitSegenWert(david, lv - 1), jetzt = zeitSegenWert(david, lv);
-    assert.ok(jetzt.sek <= vorher.sek && jetzt.segen >= vorher.segen && (jetzt.sek < vorher.sek || jetzt.segen > vorher.segen), `Lv. ${lv}`);
+    assert.ok(jetzt.segen >= vorher.segen && jetzt.segen / jetzt.sek > vorher.segen / vorher.sek, `Lv. ${lv}`);
+    // bis Lv. 10 nie mehr Zeit; ab Lv. 11 (0.86.0) mehr Segen auf einmal, dafür darf die Zeit etwas länger sein
+    if (lv <= 10) assert.ok(jetzt.sek <= vorher.sek, `Lv. ${lv} Zeit`);
   }
 });
 

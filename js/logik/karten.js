@@ -8,6 +8,7 @@ import { naechsterFortschritt } from './formeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { imTopf } from './events.js';
+import { schalterAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'
 
 // art: 'ministry' (Eintrag in dauerhaft.karten) oder 'charakter' (Eintrag in dauerhaft.mitarbeiter)
 function eintrag(zustand, art, id) {
@@ -15,17 +16,25 @@ function eintrag(zustand, art, id) {
   return (art === 'ministry' ? d.karten : d.mitarbeiter)[id] || null;
 }
 
+// Höchstes Level der Charakter-Karten (ab 0.86.0): 30 mit Schalter 'charakterlevel30', sonst 10 wie bisher.
+// Schon erreichte höhere Level bleiben beim Ausschalten erhalten (nur kein weiteres Aufsteigen).
+export function charakterMaxLevel() {
+  return schalterAn('charakterlevel30') ? REGELN.mitarbeiterMaxLevel : REGELN.charakterVollBisLevel;
+}
+
 export function hoechstesLevel(art, id) {
   if (art === 'ministry') {
     return MINISTRIES.some((x) => x.id === id) ? REGELN.ministryMaxLevel : 1; // ab 0.35.1 zentral
   }
-  return REGELN.mitarbeiterMaxLevel;
+  return charakterMaxLevel();
 }
 
 // Karten, die man von `level` auf das nächste Level braucht (null = keine Angabe mehr)
 // seltenheit (ab 0.32.0): eigene Zahlen aus REGELN.kartenFuerLevelJeSeltenheit (z. B. episch), sonst kartenFuerLevel
-export function kartenFuerLevel(level, seltenheit = 'gewoehnlich') {
-  const liste = REGELN.kartenFuerLevelJeSeltenheit?.[seltenheit] || REGELN.kartenFuerLevel;
+// art (ab 0.86.0): Charakter-Karten haben eigene Zahlen ab Lv. 11 (REGELN.kartenFuerLevelCharakter)
+export function kartenFuerLevel(level, seltenheit = 'gewoehnlich', art = 'ministry') {
+  const liste = REGELN.kartenFuerLevelJeSeltenheit?.[seltenheit]
+    || (art === 'charakter' ? REGELN.kartenFuerLevelCharakter : REGELN.kartenFuerLevel);
   return liste[level - 1] ?? null;
 }
 
@@ -50,7 +59,7 @@ export function kartenStand(zustand, art, id) {
   if (!e) return null;
   const level = e.level || 1;
   const anzahl = e.anzahl || 0;
-  const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level, seltenheitVon(art, id));
+  const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level, seltenheitVon(art, id), art);
   const hoechstes = noetig === null;
   const voll = !hoechstes && anzahl >= noetig;
   const segen = hoechstes ? 0 : levelSegenKosten(art, level, seltenheitVon(art, id));
