@@ -237,3 +237,12 @@ test('0.78.0: Nacht-/Dämmerungsvögel fliegen nur in ihrer Tageszeit (deutsche 
   // kein Hinweis auf die Uhrzeit im Buch
   assert.ok(!TEXTE.vogelbuch.kapitelHinweis.nacht && !TEXTE.vogelbuch.kapitelHinweis.daemmerung);
 });
+
+test('ab 0.78.2: Nacht-/Dämmerungs-Kapitel heißen „???“, bis ein Vogel daraus entdeckt ist', async () => {
+  assert.deepEqual(VOEGEL.geheimeKapitel, ['nacht', 'daemmerung']);
+  for (const k of VOEGEL.geheimeKapitel) assert.ok(VOEGEL.kapitel.includes(k), k);
+  const { readFileSync } = await import('node:fs');
+  const code = readFileSync(new URL('../js/ansicht/karten/vogelbuch.js', import.meta.url), 'utf8');
+  // Kapitelnamen nur über kapitelName() (dort die einzige Stelle mit T.kapitel[…])
+  assert.equal((code.match(/T\.kapitel\[/g) || []).length, 1);
+});

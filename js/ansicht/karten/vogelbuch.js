@@ -130,8 +130,8 @@ function inhalt(zustand) {
     const gefunden = alle.filter((a) => istEntdeckt(d, a.id)).length;
     // ab 0.77.0: Kapitel-Überschrift ist ein Knopf zum Auf-/Zuklappen (wie die Gruppen im Sammelalbum)
     return `<button class="vb-kapitel ${zu ? 'zu' : ''}" data-kapitel="${esc(k)}" data-buch-kapitel="${esc(k)}"
-        aria-expanded="${!zu}" aria-label="${esc(T.kapitelKlappen(T.kapitel[k], zu))}">
-        <span class="vb-kapitel-name"><i class="vb-kapitel-pfeil" aria-hidden="true"></i>${esc(T.kapitel[k])}</span><span>${gefunden}/${alle.length}</span></button>${hinweis}
+        aria-expanded="${!zu}" aria-label="${esc(T.kapitelKlappen(kapitelName(k, d), zu))}">
+        <span class="vb-kapitel-name"><i class="vb-kapitel-pfeil" aria-hidden="true"></i>${esc(kapitelName(k, d))}</span><span>${gefunden}/${alle.length}</span></button>${hinweis}
       ${zu ? '' : `<div class="vb-kacheln">${kacheln}</div>`}`;
   }).join('');
   const filterLeiste = `<div class="vb-filter" role="tablist">${['alle', 'da', 'fehlt'].map((x) =>
@@ -145,12 +145,19 @@ function inhalt(zustand) {
     ${bild(ASSETS.vogelbuch.feder, '', 'vb-deko vb-feder')}`;
 }
 
+// ab 0.78.2: geheime Kapitel heißen „???“, bis ein Vogel daraus entdeckt ist
+function kapitelName(k, d) {
+  const T = TEXTE.vogelbuch;
+  const geheim = VOEGEL.geheimeKapitel?.includes(k) && !ARTEN().some((a) => vogelKapitel(a) === k && istEntdeckt(d, a.id));
+  return geheim ? T.unbekannt : T.kapitel[k];
+}
+
 function steckbrief(art, zustand) {
   const T = TEXTE.vogelbuch;
   const F = T.felder;
   const d = stand(zustand);
   const da = istEntdeckt(d, art.id);
-  const kapitel = `<p class="vb-kapitel-klein">${esc(T.kapitel[vogelKapitel(art)])}</p>`;
+  const kapitel = `<p class="vb-kapitel-klein">${esc(kapitelName(vogelKapitel(art), d))}</p>`;
   const foto = `<div class="vb-foto ${da ? '' : 'fehlt'}"><span class="vb-foto-grund">${vogelBild(art.id)}</span></div>`;
   if (!da) {
     return `${kapitel}<h2 class="vb-name">${esc(T.unbekannt)}</h2>${foto}
