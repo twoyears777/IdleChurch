@@ -1,0 +1,44 @@
+/* ---------- ab 0.79.0 (Wunsch Lukas): Tag-Nacht-Rhythmus der normalen Welt ----------
+   Schicht #tageszeit (js/ansicht/tageszeit.js) liegt genau über #welt: über Welt und Vögeln, unter Tempo-Knopf/Quests (9),
+   Kopf/Leiste (10) und Fenstern (20). Dezent (Lukas): Dämmerung warmer Schimmer, Nacht ca. 30 % dunkler + Sterne. */
+:root {
+  --tz-daemmerung-oben: rgba(255, 128, 72, .26);
+  --tz-daemmerung-mitte: rgba(255, 160, 120, .12);
+  --tz-daemmerung-unten: rgba(150, 90, 160, .10);
+  --tz-nacht: rgba(16, 24, 78, .34);
+  --tz-stern: rgba(255, 250, 225, .9);
+  --tz-uebergang: 4s;
+}
+#tageszeit {
+  position: fixed; left: 0; right: 0; z-index: 8; pointer-events: none;
+  top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten));
+  opacity: 0; transition: opacity var(--tz-uebergang) ease;
+}
+#tageszeit::before, #tageszeit::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity var(--tz-uebergang) ease; }
+/* Dämmerung: Abendrot, oben kräftiger */
+#tageszeit::before {
+  background: linear-gradient(to bottom, var(--tz-daemmerung-oben) 0%, var(--tz-daemmerung-mitte) 45%, var(--tz-daemmerung-unten) 100%);
+}
+/* Nacht: Sterne oben (nur im oberen Drittel, ruhiges Funkeln) */
+#tageszeit::after {
+  bottom: 62%;
+  background:
+    radial-gradient(2.6px 2.6px at 8% 18%, var(--tz-stern), transparent 70%),
+    radial-gradient(2px 2px at 21% 52%, var(--tz-stern), transparent 70%),
+    radial-gradient(3px 3px at 34% 12%, var(--tz-stern), transparent 70%),
+    radial-gradient(2px 2px at 47% 40%, var(--tz-stern), transparent 70%),
+    radial-gradient(2.6px 2.6px at 61% 22%, var(--tz-stern), transparent 70%),
+    radial-gradient(2px 2px at 73% 58%, var(--tz-stern), transparent 70%),
+    radial-gradient(3px 3px at 86% 15%, var(--tz-stern), transparent 70%),
+    radial-gradient(2px 2px at 94% 44%, var(--tz-stern), transparent 70%),
+    radial-gradient(2px 2px at 14% 80%, var(--tz-stern), transparent 70%),
+    radial-gradient(2.6px 2.6px at 55% 75%, var(--tz-stern), transparent 70%);
+}
+html:not([data-event])[data-tageszeit] #tageszeit { opacity: 1; }
+html:not([data-event])[data-tageszeit="daemmerung"] #tageszeit::before { opacity: 1; }
+html:not([data-event])[data-tageszeit="nacht"] #tageszeit {
+  background: var(--tz-nacht);
+}
+html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; animation: tz-funkeln 5s ease-in-out infinite alternate; }
+@keyframes tz-funkeln { from { filter: brightness(1); } to { filter: brightness(.55); } }
+@media (prefers-reduced-motion: reduce) { #tageszeit::after { animation: none !important; } }

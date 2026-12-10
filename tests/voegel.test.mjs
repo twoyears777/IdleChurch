@@ -8,7 +8,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen, standUebernehmen, hauptDauerhaftAen
 import {
   vogelWaehlen, truppGroesse, vogelPauseMs, voegelPruefen, voegelVereinigen, vogelEntdecken, entdeckteVoegel,
   istEntdeckt, vogelArt, VOGEL_ANZAHL, verfuegbareArten, vogelFliegtGerade, istEventVogel, vogelKapitel, buchReihenfolge,
-  vogelSeltenheit, tageszeit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen, istKurzEvent,
+  vogelSeltenheit, tageszeit, weltTageszeit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen, istKurzEvent,
 } from '../js/logik/voegel.js';
 import { VOGEL_FLUG } from '../design/voegel.js';
 import { ASSETS } from '../design/assets.js';
@@ -16,6 +16,7 @@ import { existsSync } from 'node:fs';
 import { eventFuer } from '../js/inhalte/events/index.js';
 import { zeitMs } from '../js/logik/events.js';
 import { saeen } from './hilfen.mjs';
+import { schalterSetzen } from '../js/logik/schalter.js';
 const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfink', 'star', 'elster', 'eichelhaeher', 'buntspecht', 'rauchschwalbe', 'weissstorch',
@@ -245,4 +246,16 @@ test('ab 0.78.2: Nacht-/Dämmerungs-Kapitel heißen „???“, bis ein Vogel dar
   const code = readFileSync(new URL('../js/ansicht/karten/vogelbuch.js', import.meta.url), 'utf8');
   // Kapitelnamen nur über kapitelName() (dort die einzige Stelle mit T.kapitel[…])
   assert.equal((code.match(/T\.kapitel\[/g) || []).length, 1);
+});
+
+test('0.79.0: Tag-Nacht-Rhythmus der Welt – Tageszeit nur bei Dämmerung/Nacht und mit Schalter tagnacht', () => {
+  const um = (h) => Date.UTC(2026, 11, 10, h - 1, 30); // Winter: deutsche Zeit = UTC + 1
+  assert.equal(weltTageszeit(um(12)), null);
+  assert.equal(weltTageszeit(um(7)), 'daemmerung');
+  assert.equal(weltTageszeit(um(23)), 'nacht');
+  assert.equal(weltTageszeit(null), null);
+  schalterSetzen({ tagnacht: false });
+  assert.equal(weltTageszeit(um(23)), null);
+  schalterSetzen({});
+  assert.equal(weltTageszeit(um(23)), 'nacht');
 });

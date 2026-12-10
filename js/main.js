@@ -60,6 +60,7 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn } from './logik/schalter.js';
+import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.79.0: Tag-Nacht-Rhythmus
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
 import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
@@ -569,6 +570,7 @@ const aktionen = {
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
+tageszeitEinrichten(); // ab 0.79.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
 // ab 0.73.0 (Wunsch Lukas): Sprechende Charaktere – nur eingeloggt, Schalter in den Einstellungen
 const gespraech = gespraechEinrichten({ zustand: () => zustand, aktive, token: () => wolke.token(), fensterOffen: () => !!offeneArt() });
 function levelGespraech(karte, level) { if (level) gespraech.klein('level', { karte, level }, TEXTE.gespraech.ereignis.level(karte, level)); }
