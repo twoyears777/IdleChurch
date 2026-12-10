@@ -10,7 +10,7 @@ export const JOSUA = BESONDERE.find((c) => c.josuaStufen) || null;
 
 // Was auf einem Level gilt: { neuWuerfeln: so oft pro Durchlauf, streichen: so viele Prüfungen } (alle Stufen bis zum Level).
 export function josuaWerte(level, c = JOSUA) {
-  const w = { neuWuerfeln: 0, streichen: 0, mauern: 0, mauernSegen: 0 }; // mauern ab 0.86.1 (Schalter „gabenneu“)
+  const w = { neuWuerfeln: 0, streichen: 0, mauern: 0, mauernSegen: 0 }; // mauern ab 0.87.1 (Schalter „gabenneu“)
   const lv = Math.floor(level || 0);
   for (const s of c?.josuaStufen || []) {
     if (lv < s.abLevel) continue;

@@ -258,7 +258,7 @@ export const TEXTE_SPIEL = {
     alleTempo: (x) => `Geschwindigkeit aller Ministries ×${x}`, // ab 0.20.0, Ester
     // ab 0.24.0 (Weihnachts-Event) – Vorschlag Claude, von Lukas freigegeben (01.12.2026)
     verstaerkt: (name, x) => `${name} +${x}`,
-    offline: (x, minuten) => `Offline-Belohnung ×${x}${minuten ? ` · offline höchstens ${dauerText(minuten)}` : ''}`, // Zeit ab 0.86.1 (Vorschlag Claude)
+    offline: (x, minuten) => `Offline-Belohnung ×${x}${minuten ? ` · offline höchstens ${dauerText(minuten)}` : ''}`, // Zeit ab 0.87.1 (Vorschlag Claude)
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
     jesus: (minuten, abklingMinuten) => `Wunder ${dauerText(minuten)} · alle ${dauerText(abklingMinuten)}`, // ab 0.53.0, Jesus
     paulus: (prozent, minuten, segen) => `Baukosten −${prozent} % · Missionsreise ${dauerText(minuten)}${segen ? ` · ${segen[0]}–${segen[1]} Segen` : ''}`, // ab 0.32.0, Paulus; Segen ab 0.86.0 (Vorschlag Claude)

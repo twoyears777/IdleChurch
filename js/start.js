@@ -46,11 +46,22 @@ async function starten() {
     // ab 0.47.0: Tester-Konto (gemerkte Server-Antwort, js/system/tester.js) sieht Events schon ab testStart
     testerSetzen(localStorage.getItem('idlechurch_tester') === '1');
     const modus = localStorage.getItem(MODUS);
-    const laeuft = modus ? laufendesEvent(modus) : null; // ab 0.50.0: mehrere Events gleichzeitig möglich
+    const laeuft = modus && modus !== 'koop' ? laufendesEvent(modus) : null; // ab 0.50.0: mehrere Events gleichzeitig möglich
     if (laeuft) event = laeuft;
-    else if (modus) localStorage.removeItem(MODUS);
+    else if (modus && modus !== 'koop') localStorage.removeItem(MODUS); // ab 0.88.0: 'koop' prüft der Block unten
   } catch { event = null; }
 
+  // ab 0.88.0 (Koop-Multiplayer): idlechurch_modus = 'koop' → Koop-Kirche (js/koop.js), nur solange der Schalter an ist
+  if (localStorage.getItem(MODUS) === 'koop') {
+    let koop = false;
+    try { koop = (await import('./logik/schalter.js')).schalterAn('multiplayer'); } catch { koop = false; }
+    if (koop) {
+      try { await import('./koop.js'); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* egal */ } throw fehler; }
+      ladenBeenden().catch(ladeEnde);
+      return;
+    }
+    localStorage.removeItem(MODUS);
+  }
   if (event) {
     globalThis.__idlechurchEventId = event.id; // ab 0.50.0: welches Event (js/event.js)
     globalThis.__idlechurchEventBilder = event.bilder; // Event-Bilder (design/assets.js → EVENT), nur im Event-Lauf

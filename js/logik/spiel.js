@@ -14,7 +14,7 @@ import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
 import { familienFaktor } from './familie.js'; // ab 0.62.0
-import { gabenNeuAn } from './gabenneu.js'; // ab 0.86.1: Schalter „gabenneu“ (installiert auch die neuen Gaben-Werte)
+import { gabenNeuAn } from './gabenneu.js'; // ab 0.87.1: Schalter „gabenneu“ (installiert auch die neuen Gaben-Werte)
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -90,7 +90,7 @@ export function offlineAnteil(zustand) {
     if (e && c.offlineBonus) f *= alleMinistriesFaktor(c.offlineBonus, e.level);
   }
   f *= offlineWirkung(zustand); // ab 0.35.0: Prüfung „Offline halbiert“, Gabe der Bibelstunde
-  // ab 0.86.1 (Wunsch Lukas, Schalter „gabenneu“): Deckel 120 % statt 100 %
+  // ab 0.87.1 (Wunsch Lukas, Schalter „gabenneu“): Deckel 120 % statt 100 %
   return Math.min(gabenNeuAn() ? REGELN.offlineAnteilMaxGabenNeu : 1, f);
 }
 
@@ -223,7 +223,7 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   return { verdient, ausgezahlt };
 }
 
-// Höchste Offline-Zeit in Stunden (ab 0.86.1): REGELN.offlineMaxStunden + Hirte ab Lv. 11 (offlineBonus.stundenProLevelAb11).
+// Höchste Offline-Zeit in Stunden (ab 0.87.1): REGELN.offlineMaxStunden + Hirte ab Lv. 11 (offlineBonus.stundenProLevelAb11).
 export function offlineMaxStunden(zustand) {
   let h = REGELN.offlineMaxStunden;
   for (const c of BESONDERE) {
@@ -571,7 +571,7 @@ export function pruefungStreichen(zustand, i) {
   return true;
 }
 
-// Josua „Die Mauern fallen“ (ab 0.86.1, Wunsch Lukas, Schalter „gabenneu“): eine Prüfung streichen und dafür Segen bekommen.
+// Josua „Die Mauern fallen“ (ab 0.87.1, Wunsch Lukas, Schalter „gabenneu“): eine Prüfung streichen und dafür Segen bekommen.
 // Rückgabe: gutgeschriebener Segen (0 = nicht erlaubt).
 export function pruefungMauern(zustand, i) {
   const rest = josuaRest(zustand);

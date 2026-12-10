@@ -46,7 +46,7 @@ export default {
     { segen: 30, minuten: 60 },
     { segen: 31, minuten: 61 },
   ],
-  // ab 0.86.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
+  // ab 0.87.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
   // neue Werte, gelten nur mit Schalter „gabenneu“ (js/logik/gabenneu.js), sonst die Werte oben.
   gabenNeu: {
     zeitSegen: [

@@ -44,3 +44,12 @@ export async function adminTeilen() {
   if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
   return r;
 }
+
+// ab 0.87.0: Spezial-Tester – Rolle + Freigaben je Schalter (eigene RPC idlechurch_admin_spezial, prüft die Sitzung selbst)
+// aktion: 'liste' | 'rolle_setzen' { konto, an } | 'freigabe_setzen' { konto, name, an }
+export async function adminSpezial(aktion, daten = {}) {
+  if (!sitzung?.token) { beiAblauf(); throw new Error('sitzung'); }
+  const r = await rufen('idlechurch_admin_spezial', { p_token: sitzung.token, p_aktion: aktion, p_daten: daten }, { warten: WARTEN });
+  if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
+  return r;
+}

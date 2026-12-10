@@ -14,7 +14,7 @@ export default {
   // Steigerung abwechselnd (Vorschlag Claude, Muster wie Eva): gerade Level +faktorProStufe (Lv. 2, 4, …),
   // ungerade Level ab 3 −abklingProStufe Minuten (Lv. 3, 5, …), nie unter abklingMinMinuten. Lv. 10: ×2,25, 11 Minuten.
   ruthSammeln: { faktor: 1, abklingMinuten: 15, faktorProStufe: 0.25, abklingProStufe: 1, abklingMinMinuten: 8 },
-  // ab 0.86.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
+  // ab 0.87.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
   // neue Werte, gelten nur mit Schalter „gabenneu“ (js/logik/gabenneu.js), sonst die Werte oben.
   gabenNeu: {
     ruthSammeln: { faktor: 1, abklingMinuten: 15, faktorProStufe: 0.5, abklingProStufe: 1, abklingMinMinuten: 8 },

@@ -45,7 +45,7 @@ export default {
     { minuten: 265, hochrechnung: 177 },
     { minuten: 260, hochrechnung: 180 },
   ],
-  // ab 0.86.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
+  // ab 0.87.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
   // neue Werte, gelten nur mit Schalter „gabenneu“ (js/logik/gabenneu.js), sonst die Werte oben.
   gabenNeu: {
     zeitSpenden: [
