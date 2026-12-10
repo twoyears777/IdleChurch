@@ -1,0 +1,81 @@
+/* ---------- Koop-Multiplayer (ab 0.87.0, Wunsch Lukas) ---------- */
+/* Knopf im Spiel: links unter der Login-Serie (die steht unter dem Feedback; Koop gibt es nur eingeloggt, also mit Feedback) */
+.koop-knopf {
+  position: fixed; z-index: 9; left: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.koop-knopf[hidden] { display: none; }
+.koop-knopf .koop-knopf-bild { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: transform .1s; }
+.koop-knopf:active .koop-knopf-bild { transform: scale(.92); }
+.koop-svg { display: block; width: 88%; height: 88%; margin: 6%; }
+.koop-punkt {
+  position: absolute; top: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--hinweis); border: 2px solid var(--menue-kontur); box-shadow: 0 2px 0 var(--menue-kontur);
+  animation: pass-zahl-puls 1.6s ease-in-out infinite;
+}
+.koop-punkt[hidden] { display: none; }
+
+/* Fenster */
+.koop-kopf { align-items: center; }
+.koop-kopf-symbol { flex: none; width: 34px; height: 34px; }
+.koop-kopf-symbol .koop-svg, .koop-kopf-symbol img.asset { width: 100%; height: 100%; margin: 0; }
+/* Text auf Holz immer hell (Wunsch Lukas: keine dunkle Schrift auf Braun) */
+.koop-inhalt, .koop-punkte { color: var(--menue-text); }
+.koop-inhalt { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.koop-text { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.koop-text.leise { opacity: .8; font-size: 13px; }
+.koop-gross { margin: 4px 0 0; font: var(--gewicht-titel) 20px/1.2 var(--schrift-titel); text-align: center; overflow-wrap: anywhere; }
+.koop-label { margin: 2px 0 0; font-size: 14px; font-weight: 800; }
+.koop-zaehler { opacity: .8; font-size: 13px; white-space: nowrap; }
+.koop-meldung { margin: 0; font-size: 14px; font-weight: 800; color: var(--menue-preis); }
+.koop-form { display: flex; flex-direction: column; gap: 6px; }
+.koop-form input {
+  min-width: 0; font: inherit; font-size: 17px; font-weight: 800; color: var(--menue-kontur);
+  padding: 8px 12px; border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--weiss);
+}
+.koop-form input:focus { outline: 3px solid var(--menue-preis); outline-offset: 1px; }
+.koop-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 248px; overflow-y: auto; padding: 2px; }
+.koop-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; min-width: 0;
+  background: var(--weiss); border: 3px solid var(--menue-kontur); border-radius: 12px; box-shadow: 0 3px 0 var(--menue-kontur);
+  font: inherit; color: var(--menue-kontur); -webkit-tap-highlight-color: transparent;
+}
+button.koop-chip.gewaehlt { background: var(--akzent); transform: translateY(1px); box-shadow: 0 2px 0 var(--menue-kontur); }
+.koop-chip-bild { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.koop-chip-bild img.asset { width: 100%; height: 100%; object-fit: contain; }
+.koop-chip-name { max-width: 100%; font-size: 12px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.koop-chip-level { font-size: 11px; font-weight: 800; color: var(--leise); }
+.koop-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.koop-zwei .breit-knopf, .koop-zwei .koop-leise { margin: 0; }
+.koop-leise {
+  display: block; width: 100%; margin: 0 0 8px; padding: 10px; font: inherit; font-size: 15px; font-weight: 800;
+  background: var(--weiss); color: var(--menue-kontur); border: 3px solid var(--menue-kontur); border-radius: 12px;
+  box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.koop-leise:disabled { color: var(--aus-text); }
+.koop-warten { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; }
+.koop-warten img.asset { width: 26px; height: 26px; }
+.koop-sieg { width: 72px; height: 72px; margin: 0 auto; font-size: 54px; line-height: 72px; text-align: center; }
+.koop-sieg img.asset { width: 100%; height: 100%; }
+.koop-ziel-zeile { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 800; }
+.koop-balken { display: block; height: 12px; border: 2px solid var(--menue-kontur); border-radius: 999px; background: var(--balken-hg); overflow: hidden; }
+.koop-balken i { display: block; height: 100%; background: var(--gruen); transition: width .3s; }
+.koop-punkte { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+
+/* Koop-Kirche: Konto mit Partner-Namen, Ziel-Leiste über der unteren Leiste (oben würde sie Bau-Knöpfe verdecken) */
+.koop-konto .koop-mit { margin-right: 4px; }
+.koop-ziel {
+  position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); pointer-events: none;
+  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + 8px);
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 190px; max-width: calc(100% - 32px);
+  padding: 5px 14px 7px; background: var(--menue-knopf); color: var(--menue-text); border: 3px solid var(--menue-kontur);
+  border-radius: 16px; box-shadow: 0 3px 0 var(--menue-kontur); font: var(--gewicht-titel) 15px/1.2 var(--schrift-titel);
+  text-align: center; white-space: nowrap;
+}
+.koop-ziel .koop-ziel-text { -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.koop-offline { font-size: 12px; font-weight: 800; line-height: 1.2; white-space: normal; }
+.koop-offline[hidden] { display: none; }
+/* Bau-Knopf: Partner hat schon getippt → leuchtet */
+.kauf-knopf.bauen.koop-partner:not(:disabled) { background: var(--akzent); animation: pass-zahl-puls 1.6s ease-in-out infinite; }

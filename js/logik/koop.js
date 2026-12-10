@@ -1,0 +1,171 @@
+// LOGIK: Koop-Multiplayer (ab 0.87.0, Wunsch Lukas 10.12.2026). Zwei Spieler, eine gemeinsame Karte (7 Ministries),
+// gemeinsames Konto. Der Server führt Konto, Stufen und Bau-Haken (werkzeuge/sql/supabase-0.87.0-koop.sql); hier steht,
+// wie das Handy daraus einen spielbaren Zustand baut (für welt.js) und dieselben Preise/Erträge rechnet wie der Server.
+//  - Alle Ministries laufen von selbst (wie AUTO); Spenden pro Sekunde = Σ Stufe × 2^Boni × Faktor des Platzes
+//  - Faktor des Platzes = Spenden pro Sekunde auf Stufe 1 mit allen 4 Charakteren (ertragSek), einmal beim Annehmen
+//  - Preise wie im Spiel (formeln.js) mit den Platz-Werten × KOOP.kostenFaktor
+// Kein HTML, keine Texte, keine Farben.
+import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
+import { PLAETZE } from '../inhalte/plaetze.js';
+import { KOOP } from '../inhalte/koop.js';
+import { neuerLauf, neuDauerhaft, ergaenzen } from './speicher.js';
+import { aufPlatz, ziehen, verfuegbareMinistries } from './plaetze.js';
+import { ertragSek } from './spiel.js';
+import { boniBis, maxAnzahl, preis } from './formeln.js';
+
+export const KOOP_PLAETZE = PLAETZE.length;
+export const KOOP_STATUS = ['eingeladen', 'laufend', 'gewonnen', 'aufgegeben', 'abgelehnt', 'zurueckgezogen'];
+
+// 7 Ministries für eine neue Partie (zieht der Einladende): nur Start-Ministries (wie im allerersten Durchlauf)
+export function koopPlaetzeZiehen(zufall = Math.random) {
+  return ziehen(verfuegbareMinistries(MINISTRIES, null), KOOP_PLAETZE, zufall);
+}
+
+// Charaktere, die man mitbringen kann (die man hat), Reihenfolge wie in der Sammlung
+export function koopCharakterWahl(dauerhaft) {
+  return ALLE_CHARAKTERE.filter((c) => (dauerhaft?.mitarbeiter?.[c.id]?.level || 0) >= 1).map((c) => c.id);
+}
+
+// Auswahl für den Server: höchstens KOOP.charaktereJeSpieler eigene Charaktere mit Level → [{ id, level }]
+export function koopCharaktereSenden(dauerhaft, ids) {
+  const besitz = new Set(koopCharakterWahl(dauerhaft));
+  return [...new Set(Array.isArray(ids) ? ids : [])].filter((id) => besitz.has(id)).slice(0, KOOP.charaktereJeSpieler)
+    .map((id) => ({ id, level: Math.min(100, Math.max(1, Math.floor(dauerhaft.mitarbeiter[id].level))) }));
+}
+
+// Antippen in der Auswahl: an/aus, höchstens KOOP.charaktereJeSpieler
+export function koopCharakterUmschalten(auswahl, id) {
+  if (auswahl.includes(id)) return auswahl.filter((x) => x !== id);
+  return auswahl.length >= KOOP.charaktereJeSpieler ? auswahl : [...auswahl, id];
+}
+
+function charaktereLesen(roh) {
+  if (!Array.isArray(roh)) return [];
+  const bekannt = new Set(ALLE_CHARAKTERE.map((c) => c.id));
+  return roh.filter((c) => c && bekannt.has(c.id) && Number(c.level) >= 1)
+    .slice(0, KOOP.charaktereJeSpieler).map((c) => ({ id: c.id, level: Math.min(100, Math.floor(Number(c.level))) }));
+}
+
+const zahl = (x) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : 0);
+const liste = (roh, f, leer) => Array.from({ length: KOOP_PLAETZE }, (_, i) => (Array.isArray(roh) ? f(roh[i]) : leer));
+
+// Antwort des Servers (idlechurch_koop_sicht) prüfen → Partie oder null (kaputt / unbekannte Ministries)
+export function partiePruefen(roh) {
+  if (!roh || typeof roh !== 'object' || !KOOP_STATUS.includes(roh.status)) return null;
+  const id = Number(roh.id);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const bekannt = new Set(MINISTRIES.map((m) => m.id));
+  const plaetze = Array.isArray(roh.plaetze) ? roh.plaetze.filter((x) => bekannt.has(x)) : [];
+  if (plaetze.length !== KOOP_PLAETZE || new Set(plaetze).size !== KOOP_PLAETZE) return null;
+  const faktoren = Array.isArray(roh.faktoren) ? liste(roh.faktoren, (x) => zahl(Number(x)), 0) : null;
+  return {
+    id, status: roh.status, ich: roh.ich === 'b' ? 'b' : 'a',
+    partner: typeof roh.partner === 'string' ? roh.partner : '',
+    plaetze,
+    stufen: liste(roh.stufen, (x) => Math.floor(zahl(Number(x))), 0),
+    faktoren: faktoren && faktoren.every((x) => x > 0) ? faktoren : null,
+    charaktereIch: charaktereLesen(roh.charaktereIch),
+    charakterePartner: charaktereLesen(roh.charakterePartner),
+    bauIch: liste(roh.bauIch, (x) => x === true, false),
+    bauPartner: liste(roh.bauPartner, (x) => x === true, false),
+    spenden: zahl(Number(roh.spenden)),
+    rate: zahl(Number(roh.rate)),
+    stand: Math.floor(zahl(Number(roh.stand))),
+    ende: zahl(Number(roh.ende)) || null,
+    aufgegebenIch: roh.aufgegebenIch === true,
+    belohnt: roh.belohnt === true,
+  };
+}
+
+// Die 7 Ministries der Partie mit Platz-Werten (Preise × KOOP.kostenFaktor, wie auf dem Server)
+export function koopMinistries(partie) {
+  return partie.plaetze.map((id, i) => aufPlatz(MINISTRIES.find((m) => m.id === id), i + 1, KOOP.kostenFaktor));
+}
+
+// Alle 4 Charaktere (meine 2 + die 2 des Partners); bringen beide denselben mit, zählt das höhere Level
+export function koopCharaktere(partie) {
+  const level = {};
+  for (const c of [...partie.charaktereIch, ...partie.charakterePartner]) level[c.id] = Math.max(level[c.id] || 0, c.level);
+  return level;
+}
+
+// Spielbarer Zustand für Spiel-Logik und Welt (welt.js): eigener Lauf mit den 7 Ministries, alle automatisch,
+// Charaktere = die 4 mitgebrachten. Wird nie gespeichert – der Stand kommt immer vom Server.
+export function koopZustand(partie) {
+  const lauf = neuerLauf(MINISTRIES, partie.plaetze);
+  const dauerhaft = neuDauerhaft(MINISTRIES);
+  ergaenzen(lauf, dauerhaft, MINISTRIES);
+  const level = koopCharaktere(partie);
+  dauerhaft.mitarbeiter = {};
+  for (const [id, l] of Object.entries(level)) dauerhaft.mitarbeiter[id] = { level: l, anzahl: 0 };
+  lauf.charaktere = Object.keys(level);
+  lauf.pruefungen = [];
+  const zustand = { lauf, dauerhaft };
+  koopStandSetzen(zustand, partie, partie.spenden);
+  return zustand;
+}
+
+// Neuen Server-Stand in den Zustand übernehmen (Fortschritt der Ringe bleibt)
+export function koopStandSetzen(zustand, partie, spenden) {
+  zustand.lauf.spenden = zahl(spenden);
+  partie.plaetze.forEach((id, i) => {
+    const l = zustand.lauf.ministries[id];
+    l.stufe = partie.stufen[i];
+    l.automatisch = true;
+    if (l.stufe <= 0) l.fortschritt = 0;
+  });
+}
+
+// Spenden pro Sekunde je Platz auf Stufe 1 (mit allen 4 Charakteren) – schickt der Annehmende an den Server
+export function koopFaktoren(zustand, ministries) {
+  return ministries.map((m) => {
+    const f = ertragSek(zustand, m, 1);
+    return Number.isFinite(f) && f > 0 ? f : m.basisErtrag / m.durchlaufSek;
+  });
+}
+
+// Spenden pro Sekunde der Karte (wie idlechurch_koop_rate auf dem Server)
+export function koopRate(stufen, faktoren) {
+  if (!faktoren) return 0;
+  let summe = 0;
+  stufen.forEach((s, i) => { if (s > 0) summe += s * Math.pow(2, boniBis(s)) * faktoren[i]; });
+  return summe;
+}
+
+// Kontostand jetzt: Server-Stand + Spenden pro Sekunde × Zeit seit der Antwort (nur in einer laufenden Partie)
+export function koopSpenden(partie, empfangenMs, jetztMs) {
+  if (!partie || partie.status !== 'laufend') return partie?.spenden || 0;
+  return partie.spenden + partie.rate * Math.max(0, jetztMs - empfangenMs) / 1000;
+}
+
+// Wie viele Stufen ein Kauf bringt ('max' = bis zum nächsten Bonus, wie im Spiel), 0 = geht nicht
+export function koopKaufAnzahl(ministry, stufe, spenden, anzahl) {
+  if (!(stufe > 0)) return 0;
+  const n = anzahl === 'max' ? maxAnzahl(ministry, stufe, spenden) : Math.floor(Number(anzahl) || 0);
+  if (n <= 0 || n > KOOP.maxKaufAnzahl) return 0;
+  return preis(ministry, stufe, n) <= spenden ? n : 0;
+}
+
+// Bau-Stand eines Platzes (Index ab 0): 'gebaut' | 'beide' (beide haben getippt, Konto reicht noch nicht) |
+// 'ich' (ich habe getippt, warte auf Partner) | 'partner' (Partner hat getippt) | 'offen'
+export function koopBauStand(partie, i) {
+  if (partie.stufen[i] > 0) return 'gebaut';
+  if (partie.bauIch[i] && partie.bauPartner[i]) return 'beide';
+  if (partie.bauIch[i]) return 'ich';
+  if (partie.bauPartner[i]) return 'partner';
+  return 'offen';
+}
+
+// Ziel (Platz 7 auf Stufe 10)
+export function koopGewonnen(stufen) {
+  return (stufen[KOOP.zielPlatz - 1] || 0) >= KOOP.zielStufe;
+}
+export function koopZielAnteil(partie) {
+  return Math.max(0, Math.min(1, (partie.stufen[KOOP.zielPlatz - 1] || 0) / KOOP.zielStufe));
+}
+
+// Rest der Wartezeit in ms (Server liefert warten = Ende der Wartezeit in ms), 0 = frei
+export function koopWartenRest(wartenMs, serverJetzt) {
+  return wartenMs > serverJetzt ? wartenMs - serverJetzt : 0;
+}

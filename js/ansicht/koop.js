@@ -1,0 +1,261 @@
+// ANSICHT: Koop-Multiplayer (ab 0.87.0, Wunsch Lukas). Knopf im Spiel (links unter der Login-Serie), Koop-Fenster im Spiel
+// (einladen, annehmen, warten, Sieg, Rangliste) und Kopf/Leiste/Fenster der Koop-Kirche (js/koop.js).
+// Keine eigenen Texte, Farben oder Spielwerte. Klicks gehen als aktionen.koop(aktion, wert, element) an den Aufrufer.
+import { TEXTE } from '../inhalte/texte.js';
+import { KOOP } from '../inhalte/koop.js';
+import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
+import { SYMBOLE, mitarbeiterAussehen } from '../../design/aussehen.js';
+import { EVENT_SYMBOLE } from '../../design/eventwelt.js';
+import { esc, zahl, setzen, prozent } from './format.js';
+import { htmlAbgleichen } from './abgleich.js';
+import { schalten } from './dom.js';
+import { koopBauStand, koopZielAnteil, koopWartenRest } from '../logik/koop.js';
+
+const T = () => TEXTE.koop;
+
+// ---------- Knopf im Spiel ----------
+export function koopKnopfBauen(beiTippen) {
+  const k = document.createElement('button');
+  k.className = 'koop-knopf';
+  k.hidden = true;
+  k.innerHTML = `<span class="koop-knopf-bild">${SYMBOLE.koop}</span><span class="koop-punkt" hidden></span>`;
+  k.setAttribute('aria-label', T().knopf);
+  k.addEventListener('click', beiTippen);
+  document.body.appendChild(k);
+  return k;
+}
+export function koopKnopfZeigen(k, sichtbar, punkt) {
+  schalten(k, 'hidden', !sichtbar);
+  const p = k.querySelector('.koop-punkt');
+  if (p.hidden === punkt) {
+    schalten(p, 'hidden', !punkt);
+    k.setAttribute('aria-label', punkt ? T().neu : T().knopf);
+  }
+}
+
+// ---------- Fenster (wie im Event-Lauf: eigenes kleines Blatt) ----------
+let offen = null; // { art, daten, hg, blatt, html, aktionen }
+export function koopFensterArt() { return offen?.art || null; }
+export function koopSchliessen() {
+  if (!offen) return;
+  const beiZu = offen.daten?.beiZu;
+  offen.hg.remove(); offen.blatt.remove(); offen = null;
+  beiZu?.();
+}
+function fenster(ebene, art, daten, aktionen) {
+  koopSchliessen();
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund';
+  hg.addEventListener('click', koopSchliessen);
+  const blatt = document.createElement('div');
+  blatt.className = 'blatt koop-blatt';
+  blatt.dataset.art = 'koop-' + art;
+  blatt.addEventListener('click', (e) => {
+    if (e.target.closest('.schliessen')) return koopSchliessen();
+    const c = e.target.closest('[data-koop-charakter]');
+    if (c) return aktionen.koop('charakter', c.dataset.koopCharakter, c);
+    const a = e.target.closest('[data-koop]');
+    if (a && !a.disabled) return aktionen.koop(a.dataset.koop, a.dataset.wert || null, a);
+  });
+  blatt.addEventListener('submit', (e) => { // Eingabetaste im Namensfeld = Einladen
+    e.preventDefault();
+    document.activeElement?.blur?.();
+    aktionen.koop('einladen', null, e.target);
+  });
+  ebene.append(hg, blatt);
+  offen = { art, daten, hg, blatt, html: '', aktionen };
+  koopFensterAktualisieren();
+}
+export function koopFensterOeffnen(ebene, aktionen, daten) { fenster(ebene, 'menue', daten, aktionen); }
+export function koopInfoOeffnen(ebene, aktionen) { fenster(ebene, 'info', {}, aktionen); }
+export function koopAufgebenOeffnen(ebene, aktionen, daten) { fenster(ebene, 'aufgeben', daten, aktionen); }
+export function koopEndeOeffnen(ebene, aktionen, daten) { fenster(ebene, 'ende', daten, aktionen); }
+export function koopRanglisteOeffnen(ebene, aktionen, daten) { fenster(ebene, 'rangliste', daten, aktionen); }
+
+// Formularwerte (Spitzname) aus dem Fenster
+export function koopName(el) {
+  const form = el?.closest?.('form') || offen?.blatt.querySelector('form');
+  return form ? String(new FormData(form).get('name') || '').trim() : '';
+}
+
+export function koopFensterAktualisieren(jetzt = Date.now()) {
+  if (!offen) return;
+  const d = offen.daten;
+  const html = offen.art === 'menue' ? (d.ansicht === 'rangliste' ? ranglisteHtml(d.rangliste, true) : menueHtml(d, jetzt))
+    : offen.art === 'info' ? infoHtml()
+      : offen.art === 'aufgeben' ? aufgebenHtml(d)
+        : offen.art === 'rangliste' ? ranglisteHtml(d, false)
+          : endeHtml(d);
+  if (html !== offen.html) { offen.html = html; htmlAbgleichen(offen.blatt, html); }
+}
+
+function kopfHtml(titel, symbol = SYMBOLE.koop) {
+  return `<div class="karte-kopf koop-kopf"><span class="koop-kopf-symbol">${symbol}</span><h2 class="karte-titel">${esc(titel)}</h2>
+    <button class="schliessen" aria-label="${esc(T().schliessen)}">${SYMBOLE.schliessen}</button></div>`;
+}
+const knopf = (aktion, text, mehr = '', klasse = 'segen-knopf breit-knopf') =>
+  `<button class="${klasse}" data-koop="${aktion}" ${mehr}>${esc(text)}</button>`;
+const leiserKnopf = (aktion, text, mehr = '') => knopf(aktion, text, mehr, 'koop-leise');
+
+function charakterChip(c, gewaehlt = null) {
+  const a = mitarbeiterAussehen(c.id);
+  const name = charakterFuer(c.id)?.name || c.id;
+  const bild = a.portraet || `<span class="tcg-emoji">${a.bild}</span>`;
+  const inhalt = `<span class="koop-chip-bild">${bild}</span><span class="koop-chip-name">${esc(name)}</span>
+    <span class="koop-chip-level">${esc(TEXTE.welt.figurLevel(c.level))}</span>`;
+  if (gewaehlt === null) return `<span class="koop-chip">${inhalt}</span>`;
+  return `<button class="koop-chip${gewaehlt ? ' gewaehlt' : ''}" data-koop-charakter="${esc(c.id)}" aria-pressed="${gewaehlt}">${inhalt}</button>`;
+}
+
+// Auswahl der mitgebrachten Charaktere: d.wahl = [{ id, level }] (die man hat), d.auswahl = gewählte ids
+function auswahlHtml(d) {
+  const max = KOOP.charaktereJeSpieler;
+  if (!d.wahl.length) return `<p class="koop-text leise">${esc(T().keineCharaktere)}</p>`;
+  return `<p class="koop-label">${esc(T().charaktereLabel(max))} <span class="koop-zaehler">${esc(T().gewaehlt(d.auswahl.length, max))}</span></p>
+    <div class="koop-chips">${d.wahl.map((c) => charakterChip(c, d.auswahl.includes(c.id))).join('')}</div>`;
+}
+
+// d = { status: 'laedt'|'fertig'|'fehler', partie (geprüft) | null, warten (ms), jetzt (Server-ms), empfangen (Gerät-ms),
+//       wahl, auswahl, meldung, sendet }
+function menueHtml(d, jetzt) {
+  const t = T();
+  const kopf = kopfHtml(t.titel);
+  if (d.status === 'laedt' && !d.geladen) return `${kopf}<p class="koop-text">${esc(t.laedt)}</p>`;
+  if (d.status === 'fehler' && !d.geladen) return `${kopf}<p class="koop-text">${esc(t.fehler)}</p>${knopf('nochmal', t.nochmal)}`;
+  const p = d.partie;
+  const aus = d.sendet ? 'disabled' : '';
+  const meldung = d.meldung ? `<p class="koop-meldung">${esc(d.meldung)}</p>` : '';
+  const rangliste = leiserKnopf('rangliste', t.rangliste);
+  let inhalt;
+  if (!p) {
+    const rest = koopWartenRest(d.warten, d.jetzt + (jetzt - d.empfangen));
+    if (rest > 0) {
+      inhalt = `<p class="koop-text">${esc(t.intro)}</p><div class="koop-warten">${SYMBOLE.uhr}<b>${esc(t.warten(Math.ceil(rest / 60000)))}</b></div>
+        <p class="koop-text leise">${esc(t.wartenText)}</p>`;
+    } else {
+      inhalt = `<p class="koop-text">${esc(t.intro)}</p>
+        <form class="koop-form" data-koop-form>
+          <label class="koop-label" for="koop-name">${esc(t.nameLabel)}</label>
+          <input id="koop-name" name="name" type="text" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t.namePlatzhalter)}">
+        </form>
+        ${auswahlHtml(d)}${meldung}${knopf('einladen', d.sendet ? t.sendet : t.einladen, aus)}`;
+    }
+  } else if (p.status === 'eingeladen' && p.ich === 'a') {
+    inhalt = `<h3 class="koop-gross">${esc(t.wartetAuf(p.partner))}</h3><p class="koop-text">${esc(t.wartetText)}</p>
+      ${meldung}${leiserKnopf('aufgeben', t.zurueckziehen, aus)}`;
+  } else if (p.status === 'eingeladen') {
+    const mit = p.charakterePartner.length ? `<div class="koop-chips">${p.charakterePartner.map((c) => charakterChip(c)).join('')}</div>`
+      : `<p class="koop-text leise">${esc(t.nichts)}</p>`;
+    inhalt = `<h3 class="koop-gross">${esc(t.einladung(p.partner))}</h3><p class="koop-text">${esc(t.einladungText)}</p>
+      <p class="koop-label">${esc(t.bringtMit(p.partner))}</p>${mit}
+      ${auswahlHtml(d)}${meldung}
+      <div class="koop-zwei">${knopf('annehmen', d.sendet ? t.sendet : t.annehmen, aus)}${leiserKnopf('aufgeben', t.ablehnen, aus)}</div>`;
+  } else if (p.status === 'laufend') {
+    const bauen = p.bauPartner.some((b, i) => b && !p.bauIch[i] && p.stufen[i] === 0);
+    inhalt = `<h3 class="koop-gross">${esc(t.laeuft(p.partner))}</h3>${zielHtml(p)}
+      ${bauen ? `<p class="koop-meldung">${esc(t.partnerWillBauen(p.partner))}</p>` : ''}${meldung}${knopf('kirche', t.zurKirche)}`;
+  } else if (p.status === 'gewonnen') {
+    inhalt = `<div class="koop-sieg">${SYMBOLE.rangliste}</div><h3 class="koop-gross">${esc(t.gewonnen)}</h3>
+      <p class="koop-text">${esc(t.gewonnenText(p.partner))}</p><p class="koop-text"><b>${esc(t.belohnung(KOOP.belohnung.segen))}</b></p>
+      ${meldung}${p.belohnt ? knopf('ok', t.ok) : knopf('abholen', d.sendet ? t.sendet : t.abholen, aus)}`;
+  } else {
+    const text = p.status === 'aufgegeben' ? t.aufgegebenPartner(p.partner)
+      : p.status === 'abgelehnt' ? t.abgelehnt(p.partner) : t.zurueckgezogen(p.partner);
+    inhalt = `<h3 class="koop-gross">${esc(text)}</h3>${knopf('gesehen', t.ok)}`;
+  }
+  return `${kopf}<div class="koop-inhalt">${inhalt}</div>${rangliste}`;
+}
+
+function zielHtml(p) {
+  const stufe = p.stufen[KOOP.zielPlatz - 1] || 0;
+  return `<div class="koop-ziel-zeile"><span>${esc(T().ziel(stufe, KOOP.zielStufe))}</span>
+    <span class="koop-balken"><i style="width:${prozent(koopZielAnteil(p), 1)}%"></i></span></div>`;
+}
+
+function ranglisteHtml(d, imMenue) {
+  const R = TEXTE.rangliste, t = T();
+  let inhalt;
+  if (!d || d.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(R.laedt)}</p>`;
+  else if (d.status === 'fehler') inhalt = `<p class="rangliste-hinweis">${esc(R.fehler)}</p>`;
+  else if (!d.liste.length) inhalt = `<p class="rangliste-hinweis">${esc(t.ranglisteLeer)}</p>`;
+  else {
+    inhalt = `<div class="rangliste-kopf"><span>${esc(R.name)}</span><span>${esc(t.siege)}</span></div>
+      <ol class="rangliste-liste">${d.liste.map((e) => `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}">
+        <span class="rang-platz">${esc(R.platz(e.platz))}</span>
+        <div class="z-text"><b>${esc(e.ich ? R.du(e.spitzname) : e.spitzname)}</b></div>
+        <span class="sz-wert">${SYMBOLE.koop} ${esc(zahl(Number(e.siege) || 0))}</span></li>`).join('')}</ol>`;
+  }
+  return `${kopfHtml(t.rangliste, SYMBOLE.rangliste)}${inhalt}${imMenue ? leiserKnopf('zurueck', t.zurueck) : ''}`;
+}
+
+function infoHtml() {
+  const t = T();
+  return `${kopfHtml(t.infoTitel)}<ul class="koop-punkte">${t.infoPunkte(KOOP.zielStufe, KOOP.belohnung.segen).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${knopf('schliessen', t.ok)}`;
+}
+
+function aufgebenHtml(d) {
+  const t = T();
+  return `${kopfHtml(t.aufgebenFrage)}<p class="koop-text">${esc(t.aufgebenText(d.partner))}</p>
+    <div class="koop-zwei">${knopf('schliessen', t.aufgebenNein)}${leiserKnopf('aufgebenJa', t.aufgebenJa, d.sendet ? 'disabled' : '')}</div>`;
+}
+
+// Ende in der Koop-Kirche: d = { titel, text, knopf }
+function endeHtml(d) {
+  return `${kopfHtml(d.titel)}<p class="koop-text">${esc(d.text)}</p>${knopf('zurueckSpiel', d.knopf)}`;
+}
+
+// ---------- Koop-Kirche: Kopf, Leiste, Ziel ----------
+export function koopRahmenBauen(kopf, leiste, aktionen) {
+  const t = T();
+  kopf.innerHTML = `
+    <button class="event-zurueck" data-kopf="zurueck"><span class="ez-pfeil">${SYMBOLE.zurueck}</span><span class="ez-text">${esc(t.zurueckSpiel)}</span></button>
+    <button class="waehrung spenden koop-konto" aria-label="${esc(t.konto)}">
+      <span class="w-symbol">${SYMBOLE.spenden}</span>
+      <div class="w-text"><span class="w-wert" data-wert="konto">0</span><span class="w-name"><span class="koop-mit"></span><span class="w-pro-sek"></span></span></div>
+    </button>`;
+  kopf.querySelector('[data-kopf="zurueck"]').addEventListener('click', aktionen.zurueck);
+  const knoepfe = [['info', EVENT_SYMBOLE.info, aktionen.infoOeffnen], ['rangliste', SYMBOLE.rangliste, aktionen.ranglisteOeffnen],
+    ['aufgeben', SYMBOLE.schliessen, aktionen.aufgebenOeffnen]];
+  leiste.innerHTML = knoepfe.map(([k, sym]) => `<button class="leiste-knopf haupt" data-leiste="${k}"><span>${sym}</span><small>${esc(t.leiste[k])}</small></button>`).join('');
+  leiste.addEventListener('click', (e) => {
+    const k = e.target.closest('[data-leiste]');
+    knoepfe.find((x) => x[0] === k?.dataset.leiste)?.[2]();
+  });
+  const ziel = document.createElement('div');
+  ziel.className = 'koop-ziel';
+  ziel.innerHTML = `<span class="koop-ziel-text"></span><span class="koop-balken"><i></i></span><span class="koop-offline" hidden>${esc(t.offline)}</span>`;
+  document.body.appendChild(ziel);
+  return {
+    konto: kopf.querySelector('[data-wert="konto"]'), proSek: kopf.querySelector('.w-pro-sek'), mit: kopf.querySelector('.koop-mit'),
+    zielText: ziel.querySelector('.koop-ziel-text'), zielBalken: ziel.querySelector('.koop-balken i'), offline: ziel.querySelector('.koop-offline'),
+  };
+}
+
+export function koopRahmenAktualisieren(r, partie, spenden, offline) {
+  const t = T();
+  setzen(r.konto, zahl(spenden));
+  setzen(r.proSek, partie.rate > 0 ? ' ' + TEXTE.proSekunde(zahl(partie.rate)) : '');
+  setzen(r.mit, t.mit(partie.partner));
+  setzen(r.zielText, t.zielKurz(partie.stufen[KOOP.zielPlatz - 1] || 0, KOOP.zielStufe));
+  const breite = prozent(koopZielAnteil(partie), 1) + '%';
+  if (r.zielBalken.style.width !== breite) r.zielBalken.style.width = breite;
+  schalten(r.offline, 'hidden', !offline);
+}
+
+// Bau-Knöpfe nach dem gemeinsamen Bau-Stand beschriften (nach weltAktualisieren, jedes Bild):
+// ich habe getippt → „Warte …“ (grau), Partner hat getippt → „<Name> wartet!“ (leuchtet), beide → „Bauen!“
+export function koopBauKnoepfe(ansichten, ministries, partie, spenden, beschaeftigt) {
+  const t = T();
+  ministries.forEach((m, i) => {
+    const a = ansichten.get(m.id);
+    if (!a) return;
+    const stand = koopBauStand(partie, i);
+    if (stand === 'gebaut') return;
+    const oben = stand === 'ich' ? t.bauenIch : stand === 'partner' ? t.bauenPartner(partie.partner) : stand === 'beide' ? t.bauenBeide : TEXTE.welt.bauen;
+    setzen(a.bauen.oben, oben);
+    const zu = beschaeftigt || stand === 'ich' || (stand === 'beide' && spenden < m.freischaltKosten) || (stand === 'offen' && spenden < m.freischaltKosten);
+    schalten(a.bauen, 'disabled', zu);
+    a.bauen.classList.toggle('koop-partner', stand === 'partner' || stand === 'beide');
+  });
+}

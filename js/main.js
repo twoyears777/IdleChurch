@@ -63,6 +63,7 @@ import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.
 import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn } from './logik/schalter.js';
+import { koopMenueEinrichten, KOOP_MODUS } from './koopmenue.js'; // ab 0.87.0: Koop-Multiplayer
 import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.80.0: Tag-Nacht-Rhythmus
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
 import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
@@ -708,6 +709,25 @@ questSichern(zustand); // ab 0.19.0 Quests (ab 0.19.3 immer drei)
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
+// ---------- Koop-Multiplayer (ab 0.87.0, Wunsch Lukas): Knopf, Fenster, Wechsel in die Koop-Kirche, Sieg-Belohnung ----------
+const koop = koopMenueEinrichten({
+  ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern,
+  zufall: () => spielZufall(zustand),
+  belohnungZeigen(b) { // 1 Pack + Segen (js/logik/koopbelohnung.js): erst das Pack aufreißen, dann das Belohnungsfenster
+    anzeigen();
+    boosterShowZeigen(zustand, b, (ganz) => {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.koop.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, segen: b.segen, nachShow: true });
+      if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
+    });
+  },
+  wechseln() {
+    sichern(); wolke.hintergrund();
+    try { localStorage.setItem('idlechurch_modus', KOOP_MODUS); } catch { return; }
+    uebernimmt = true; // nichts mehr speichern, Seite lädt neu (wie beim Event)
+    location.reload();
+  },
+});
+
 // ---------- Weggelegt: verpasste Zeit nachholen ----------
 // offeneMeldung: die gerade angezeigte Meldung. Lädt die App wegen eines Updates neu,
 // wird sie gemerkt und danach wieder gezeigt (sonst wäre sie einfach weg).
@@ -763,6 +783,7 @@ function anzeigen() {
   questPruefen(zustand); // Zuwachs bei Segen/Spenden für die Quest (ab 0.19.0)
   rahmenAktualisieren(rahmen, zustand, proSek);
   weltAktualisieren(ansichten, zustand, aktive());
+  koop.aktualisieren(); // ab 0.87.0
 }
 
 // ---------- Erfolge: Hinweis, sobald eine neue Stufe geschafft ist ----------
@@ -857,6 +878,7 @@ document.addEventListener('visibilitychange', () => {
     setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0
     setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
     setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
+    koop.pruefen(); // ab 0.87.0: Koop-Stand beim nächsten Anzeigen neu holen
   }
 });
 window.addEventListener('pagehide', sichern);
