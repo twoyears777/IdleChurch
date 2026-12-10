@@ -31,5 +31,6 @@ li { margin-bottom: 6px; }
   background: var(--weiss); box-shadow: 0 2px 0 var(--aus);
   scroll-margin-top: calc(10px + env(safe-area-inset-top));
 }
+.recht-abschnitt p > a { color: var(--kopf); font-weight: 800; }
 .recht-oben { display: inline-block; margin-top: 6px; color: var(--leise); font-size: 13px; }
 .recht-stand, .recht-ohne-skript { margin-top: 18px; color: var(--leise); font-size: 13px; text-align: center; }

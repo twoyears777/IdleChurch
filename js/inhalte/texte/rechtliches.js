@@ -1,14 +1,16 @@
 // INHALT: Texte der Seite „Rechtliches“ (rechtliches/index.html) – Impressum, Datenschutz, Nutzungsbedingungen (AGB).
 // Ab 0.85.0 (Wunsch Lukas 10.12.2026: „alle drei, du machst Vorschlag, aber gewissenhaft“).
 // Quelle: Vorschlag Claude anhand des Codes (welche Daten wohin gehen, Stand 0.84.0). KEINE Rechtsberatung –
-// vor dem Release von Lukas prüfen (lassen). Platzhalter in [eckigen Klammern] muss Lukas ausfüllen, sonst nicht live.
+// vor dem Release von Lukas prüfen (lassen).
+// Impressum (Wunsch Lukas 10.12.2026): kein eigenes, sondern Verweis + Link auf das Impressum von manna-games.de
+// (das Spiel ist nur eine GitHub-Seite). Adresse IMPRESSUM_URL von Lukas.
 // Nicht Teil von TEXTE (js/inhalte/texte.js): nur die Seite rechtliches/ lädt diese Datei.
 // Aufbau: abschnitte[] = { id (Sprungmarke), titel, bloecke[] }; ein Block ist { h } (Zwischenüberschrift),
-// { p } (Absatz) oder { liste: [...] } (Aufzählung). Nur Text, kein HTML (wird beim Anzeigen maskiert).
+// { p } (Absatz), { liste: [...] } (Aufzählung) oder { link: { text, url } } (Link, öffnet in neuem Fenster).
+// Nur Text, kein HTML (wird beim Anzeigen maskiert).
 
-const NAME = '[Vorname Nachname]'; // Platzhalter – Lukas
-const ANSCHRIFT = ['[Straße Hausnummer]', '[PLZ Ort]', 'Deutschland']; // Platzhalter – Lukas (ladungsfähige Anschrift, kein Postfach)
-const EMAIL = '[E-Mail-Adresse]'; // Platzhalter – Lukas
+const IMPRESSUM_URL = 'https://www.manna-games.de/rechtliches.html'; // Adresse von Lukas (10.12.2026)
+const IMPRESSUM_LINK = { link: { text: 'Impressum von Manna Games (manna-games.de)', url: IMPRESSUM_URL } };
 
 export const TEXTE_RECHTLICHES = {
   seitenTitel: 'Idle Church – Rechtliches',
@@ -23,12 +25,8 @@ export const TEXTE_RECHTLICHES = {
       id: 'impressum',
       titel: 'Impressum',
       bloecke: [
-        { h: 'Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)' },
-        { p: [NAME, ...ANSCHRIFT].join('\n') },
-        { h: 'Kontakt' },
-        { p: `E-Mail: ${EMAIL}` },
-        { h: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 Medienstaatsvertrag (MStV)' },
-        { p: `${NAME}, Anschrift wie oben` },
+        { p: 'Idle Church ist ein Spiel von Manna Games. Es läuft auf einer Seite bei GitHub Pages und hat keine eigene Website. Anbieter, Kontakt und alle Angaben nach § 5 Digitale-Dienste-Gesetz (DDG) und § 18 Abs. 2 Medienstaatsvertrag (MStV) findest du im Impressum von Manna Games. Es gilt auch für dieses Spiel.' },
+        IMPRESSUM_LINK,
         { h: 'Hinweis' },
         { p: 'Idle Church ist ein privat entwickeltes, kostenloses Spiel. Es gibt keine Werbung und keine Käufe mit echtem Geld.' },
         { p: 'Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.' },
@@ -48,8 +46,9 @@ export const TEXTE_RECHTLICHES = {
         ] },
 
         { h: '2. Verantwortlicher' },
-        { p: `Verantwortlich für die Datenverarbeitung ist:\n${[NAME, ...ANSCHRIFT].join('\n')}\nE-Mail: ${EMAIL}` },
-        { p: 'Einen Datenschutzbeauftragten gibt es nicht, da dafür keine Pflicht besteht. Bei Fragen zum Datenschutz schreib mir einfach eine E-Mail.' },
+        { p: 'Verantwortlich für die Datenverarbeitung ist der im Impressum von Manna Games genannte Anbieter. Dort stehen auch Anschrift und E-Mail-Adresse.' },
+        IMPRESSUM_LINK,
+        { p: 'Einen Datenschutzbeauftragten gibt es nicht, da dafür keine Pflicht besteht. Bei Fragen zum Datenschutz schreib mir einfach eine E-Mail an die Adresse im Impressum.' },
 
         { h: '3. Aufruf des Spiels (Hosting bei GitHub Pages)' },
         { p: 'Das Spiel wird über GitHub Pages ausgeliefert, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf des Spiels und wenn das Spiel nach Updates oder der aktuellen Uhrzeit fragt, verarbeitet GitHub technisch notwendige Daten, insbesondere deine IP-Adresse, Datum und Uhrzeit, die angefragte Datei und die Browser-Kennung (Server-Protokolle).' },
@@ -105,7 +104,7 @@ export const TEXTE_RECHTLICHES = {
       titel: 'Nutzungsbedingungen (AGB)',
       bloecke: [
         { h: '1. Geltungsbereich' },
-        { p: 'Diese Bedingungen gelten für die Nutzung des Spiels Idle Church (im Browser und als App auf dem Homebildschirm). Anbieter ist die im Impressum genannte Person. Mit der Nutzung des Spiels, spätestens mit dem Anlegen eines Kontos, erklärst du dich mit diesen Bedingungen einverstanden.' },
+        { p: 'Diese Bedingungen gelten für die Nutzung des Spiels Idle Church (im Browser und als App auf dem Homebildschirm). Anbieter ist der im Impressum von Manna Games genannte Anbieter (Link oben unter „Impressum“). Mit der Nutzung des Spiels, spätestens mit dem Anlegen eines Kontos, erklärst du dich mit diesen Bedingungen einverstanden.' },
 
         { h: '2. Das Spiel' },
         { p: 'Idle Church ist kostenlos. Es gibt keine Käufe mit echtem Geld. Das Spiel wird laufend weiterentwickelt: Inhalte, Spielwerte und Funktionen können sich ändern, Events sind zeitlich begrenzt. Ein Anspruch auf bestimmte Inhalte oder auf ständige Erreichbarkeit besteht nicht.' },

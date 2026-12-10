@@ -14,6 +14,9 @@ test('Rechtliches: Seite wird gebaut, Text wird maskiert', () => {
   const html = rechtlichesHtml({ ...TEXTE_RECHTLICHES, abschnitte: [{ id: 'x', titel: '<b>', bloecke: [{ p: 'a\nb' }, { liste: ['c'] }, { h: 'd' }] }] });
   assert.ok(html.includes('&lt;b&gt;') && html.includes('a<br>b') && html.includes('<li>c</li>') && html.includes('<h3>d</h3>'));
   assert.ok(rechtlichesHtml().includes('id="datenschutz"'));
+  assert.ok(rechtlichesHtml({ ...TEXTE_RECHTLICHES, abschnitte: [{ id: 'x', titel: 't', bloecke: [{ link: { text: 'L', url: 'https://a.de/"x' } }] }] })
+    .includes('<a href="https://a.de/&quot;x" target="_blank" rel="noopener">L</a>'));
+  assert.doesNotMatch(JSON.stringify(TEXTE_RECHTLICHES), /\[[A-ZÄÖÜ][a-zäöüß-]+[ \]]/, 'keine Platzhalter mehr');
 });
 
 test('Rechtliches: Service Worker liefert rechtliches/ aus dem Netz, nicht das Spiel', () => {

@@ -9,6 +9,7 @@ const zeilen = (s) => esc(s).replace(/\n/g, '<br>');
 
 function block(b) {
   if (b.h) return `<h3>${esc(b.h)}</h3>`;
+  if (b.link) return `<p><a href="${esc(b.link.url)}" target="_blank" rel="noopener">${esc(b.link.text)}</a></p>`;
   if (b.liste) return `<ul>${b.liste.map((p) => `<li>${zeilen(p)}</li>`).join('')}</ul>`;
   return `<p>${zeilen(b.p || '')}</p>`;
 }
