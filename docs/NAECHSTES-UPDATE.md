@@ -9,6 +9,8 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.88.0
+- **Trades besser** (Wunsch Lukas 10.12.2026: „die Trades sollen besser werden, die sind aktuell echt weak“; Go Lukas Variante a, nicht öfter). Gebaut `0.88.0-2`: Karte → Segen 80 % (vorher 50 %), Segen → Karte 80 % (vorher 100 %), Karte → Spenden 150 %, 1 Segen ≙ 60 s Ertrag (vorher 30 s), Karte gegen Karte ohne Abzug, bekommene Karte bevorzugt kurz vor Level-Up, bis 5 Karten je Seite, Segen gegen Spenden 10–30 Segen. Zahlen in `BALANCING-PRUEFEN.md` (offen).
+- **KI-Sprechblasen halb so oft, dafür besser** (Wunsch Lukas 10.12.2026, Plan Claude wartet auf Go – siehe Chat).
 - **Koop-Multiplayer** (gebaut auf Zweig `v0.88.0`, `0.88.0-1`; Plan siehe „Großes Projekt: Multiplayer“ unten): hinter Schalter `multiplayer` = `tester` (Spezial-Tester mit Häkchen möglich). Lukas testet mit zweitem Tester vor dem Release.
   - **Migration vor dem Release** (beide Dateien): `werkzeuge/sql/supabase-0.88.0-koop.sql` (`idlechurch_0_88_0_koop`) und `werkzeuge/sql/supabase-0.88.0-schalter-multiplayer.sql`.
   - Annahmen Claude: Stufen kaufen geht allein (nur Bauen braucht beide); Pack = Booster `danke`; `kostenFaktor` 1 (Sieg ≈ 36 h laut `npm run sim:koop`). Texte Vorschlag Claude (`js/inhalte/texte/koop.js`); Koop-Symbol als SVG (Canva-Grafik optional später).
