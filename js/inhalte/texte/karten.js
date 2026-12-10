@@ -63,6 +63,7 @@ export const TEXTE_KARTEN = {
     offlineWirkung: 'Offline-Belohnung',
     offlineAnteil: 'Offline gibt es',
     offlineBringer: 'Offline-Belohnung',
+    offlineZeit: 'Offline höchstens', // ab 0.86.1 (Vorschlag Claude)
     prozent: (x) => `${x} %`,
     // Eva (ab 0.21.0): Tempo zum Antippen (Vorschlag Claude)
     evaBringer: 'Tempo zum Antippen',

@@ -8,7 +8,7 @@ import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/st
 // ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
 import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
 import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
@@ -221,10 +221,25 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   return { verdient, ausgezahlt };
 }
 
+// Höchste Offline-Zeit in Stunden (ab 0.86.1): REGELN.offlineMaxStunden + Hirte ab Lv. 11 (offlineBonus.stundenProLevelAb11).
+export function offlineMaxStunden(zustand) {
+  let h = REGELN.offlineMaxStunden;
+  for (const c of BESONDERE) {
+    const e = c.offlineBonus?.stundenProLevelAb11 ? aktiverCharakter(zustand, c.id) : null;
+    if (e) h += offlineStundenPlus(c, e.level);
+  }
+  return Math.round(h * 100) / 100;
+}
+
+// Zusätzliche Offline-Stunden eines Charakters auf einem Level (Hirte: 0 bis Lv. 10, danach je Level stundenProLevelAb11)
+export function offlineStundenPlus(c, level) {
+  return charakterStufen(level).danach * (c?.offlineBonus?.stundenProLevelAb11 || 0);
+}
+
 // Verpasste Zeit nachholen (App war weg), gedeckelt.
 export function nachholen(zustand, ministries, zuletzt, jetzt, opt = {}) {
   if (!zuletzt) return { verdient: 0, sek: 0 };
-  const max = REGELN.offlineMaxStunden * 3600;
+  const max = offlineMaxStunden(zustand) * 3600;
   const sek = Math.min(Math.max(0, (jetzt - zuletzt) / 1000), max);
   if (sek < 1) return { verdient: 0, sek };
   // ab 0.24.0: nur der Offline-Anteil (Standard 50 %, Hirte mehr); ab 0.55.0 erst ab REGELN.offlineAnteilAbSek (10 s), kürzer = voll

@@ -11,7 +11,7 @@ import { kartenStand, ministryFortschritt, charakterMaxLevel } from '../../logik
 import { gebaeudeSvg } from '../../../design/gebaeude.js';
 import { bild, ASSETS } from '../../../design/assets.js';
 import { mariaBonusPlus, mitarbeiterBoni, mitarbeiterNaechstesBringt, ministryLookStufe, alleMinistriesFaktor } from '../../logik/formeln.js';
-import { alleOhneAktiv, alleWirkung, offlineAnteil, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
+import { alleOhneAktiv, alleWirkung, offlineAnteil, offlineMaxStunden, offlineStundenPlus, verschiedeneKarten, sammlungProzent, sammlungFaktorFuer } from '../../logik/spiel.js';
 import { zeitSegenRest } from '../../logik/zeitsegen.js';
 import { gabeGesperrt } from '../../logik/kain.js'; // ab 0.57.0
 import { familieKomplett, familieVon, familienFaktor } from '../../logik/familie.js'; // ab 0.57.0, familieVon ab 0.62.0
@@ -83,7 +83,7 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.ruth) teile.push(L.ruth(faktor(bringt.ruth.faktor), bringt.ruth.abklingSek / 60)); // ab 0.32.0, Ruth
   if (bringt.text) teile.push(bringt.text); // ab 0.32.0, Josua (fertiger Text)
   if (bringt.verstaerkt) teile.push(L.verstaerkt(bringt.verstaerkt.name, faktor(bringt.verstaerkt.plus))); // ab 0.24.0, Josef
-  if (bringt.offline) teile.push(L.offline(faktor(bringt.offline))); // ab 0.24.0, Hirte
+  if (bringt.offline) teile.push(L.offline(faktor(bringt.offline), bringt.offlineStunden ? bringt.offlineStunden * 60 : null)); // ab 0.24.0, Hirte; Zeit ab 0.86.1
   if (bringt.zeitSegen) teile.push(L.zeitSegen(bringt.zeitSegen.segen, bringt.zeitSegen.minuten)); // ab 0.9.0-6
   if (bringt.zeitKarten) teile.push(L.zeitKarten(bringt.zeitKarten.karten, bringt.zeitKarten.minuten)); // ab 0.10.0-4
   if (bringt.zeitSpenden) teile.push(L.zeitSpenden(bringt.zeitSpenden.hochrechnung, bringt.zeitSpenden.minuten)); // ab 0.18.0
@@ -283,9 +283,12 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
   } else if (ma.offlineBonus) {
     // Offline-Belohnung (ab 0.24.0, Hirte)
     const jetzt = alleMinistriesFaktor(ma.offlineBonus, level);
-    zeilen = ([[T.offlineWirkung, esc(T.faktor(faktor(jetzt)))], [T.offlineAnteil, esc(T.prozent(prozent(offlineAnteil(zustand))))]]);
+    zeilen = ([[T.offlineWirkung, esc(T.faktor(faktor(jetzt)))], [T.offlineAnteil, esc(T.prozent(prozent(offlineAnteil(zustand))))],
+      [T.offlineZeit, esc(T.evaDauerWert(offlineMaxStunden(zustand) * 60))]]); // ab 0.86.1
     typ = `<b class="alle-schild">${esc(T.offlineBringer)}</b>`;
-    bringt = level < charakterMaxLevel() ? { offline: alleMinistriesFaktor(ma.offlineBonus, level + 1), woher } : null;
+    // ab 0.86.1: ab Lv. 11 dazu längere Offline-Zeit
+    const plus = offlineStundenPlus(ma, level + 1);
+    bringt = level < charakterMaxLevel() ? { offline: alleMinistriesFaktor(ma.offlineBonus, level + 1), offlineStunden: plus ? REGELN.offlineMaxStunden + plus : null, woher } : null;
   } else if (ma.evaBoost) {
     // Tempo zum Antippen (ab 0.21.0, Eva): Dauer, Faktor, Abklingzeit; darunter der aktuelle Stand
     const w = evaWerte(level, ma);
