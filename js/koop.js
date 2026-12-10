@@ -3,6 +3,9 @@
 // Der Stand kommt nur vom Server (werkzeuge/sql/supabase-0.88.0-koop.sql): gemeinsames Konto, Stufen, Bau-Haken.
 // Kaufen und Bauen gehen an den Server, der Kontostand läuft dazwischen mit den Spenden pro Sekunde weiter.
 // Abgleich alle KOOP.abgleichSek Sekunden und beim Zurückkommen. Hier wird nichts gespeichert; das Hauptspiel bleibt unberührt.
+// Ab 0.91.0 (Wunsch Lukas: Latenz): Live-Verbindung (js/system/koopkanal.js) meldet jede Änderung sofort, dann nur noch alle
+// KOOP.abgleichLiveSek zur Sicherheit. Käufe/Bau-Tipps erscheinen sofort (koopVorab), der Server bestätigt nacheinander im
+// Hintergrund (auftraege). Dazu Online-Anzeige (Presence) und Chat (letzte 30 Nachrichten, Sprechblase).
 import { TEXTE } from './inhalte/texte.js';
 import { KOOP } from './inhalte/koop.js';
 import { REGELN } from './inhalte/regeln.js';
@@ -11,12 +14,17 @@ import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from '.
 import { zeitVergeht } from './logik/spiel.js';
 import { boniBis } from './logik/formeln.js';
 import { kontoLaden } from './logik/konto.js';
-import { partiePruefen, koopMinistries, koopZustand, koopStandSetzen, koopSpenden, koopKaufAnzahl } from './logik/koop.js';
-import { koopLesen, koopKaufen, koopBauen, koopAufgeben, koopRanglisteLesen } from './system/koop.js';
+import {
+  partiePruefen, koopMinistries, koopZustand, koopStandSetzen, koopSpenden, koopKaufAnzahl, koopVorab, koopChatText, koopChatPruefen,
+} from './logik/koop.js';
+import {
+  koopLesen, koopKaufen, koopBauen, koopAufgeben, koopRanglisteLesen, koopChatLesen, koopSchreiben, koopChatGelesen, koopChatGelesenSetzen,
+} from './system/koop.js';
+import { koopKanalStarten } from './system/koopkanal.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import {
   koopRahmenBauen, koopRahmenAktualisieren, koopBauKnoepfe, koopInfoOeffnen, koopAufgebenOeffnen, koopEndeOeffnen,
-  koopRanglisteOeffnen, koopFensterAktualisieren, koopFensterArt, koopSchliessen,
+  koopRanglisteOeffnen, koopFensterAktualisieren, koopFensterArt, koopSchliessen, koopChatOeffnen, koopChatFeld, koopFensterDaten, koopBlaseZeigen, koopBlaseWeg,
 } from './ansicht/koop.js';
 import { fehlerMelden, hinweisZeigen } from './ansicht/meldung.js';
 import { updatesEinrichten } from './system/update.js';
@@ -35,20 +43,29 @@ document.documentElement.dataset.koop = 'an';
 const T = TEXTE.koop;
 const token = kontoLaden()?.token || null;
 
-let partie = null; // geprüfter Server-Stand
-let empfangen = 0; // Gerätezeit der letzten Antwort
+let server = null; // geprüfter Server-Stand
+let serverEmpfangen = 0; // Gerätezeit der letzten Server-Antwort
+let partie = null; // angezeigter Stand = Server-Stand + Aufträge, die noch unterwegs sind (koopVorab)
+let empfangen = 0; // Gerätezeit, zu der partie.spenden galt
+let auftraege = []; // [{ art: 'kauf'|'bau', i, n, nochmal }] – werden nacheinander an den Server geschickt
+let unterwegs = null; // Auftrag, der gerade beim Server ist
+let nachholen = false; // Abgleich, sobald alle Aufträge durch sind
+let kanal = null; // Live-Verbindung (ab 0.91.0)
+let partnerDa = null; // true/false, null = unbekannt (keine Live-Verbindung)
 let zustand = null;
 let ministries = [];
 let ansichten = null;
 let rahmen = null;
 let offline = false;
-let beschaeftigt = false; // Kauf/Bau unterwegs
 let beendet = false;
+// Chat (ab 0.91.0)
+const chat = { status: 'fertig', nachrichten: [], unterwegs: [], meldung: '', laeuft: false, nochmal: false, gelesen: 0 };
 
 function zurueckZumSpiel() {
   if (beendet) return;
   beendet = true;
   try { localStorage.removeItem(MODUS); } catch { /* egal */ }
+  kanal?.beenden();
   location.reload();
 }
 const spenden = () => koopSpenden(partie, empfangen, Date.now());
@@ -67,57 +84,99 @@ const aktionen = {
       .finally(() => koopFensterAktualisieren());
   },
   aufgebenOeffnen() { if (partie) koopAufgebenOeffnen(ebene, aktionen, { partner: partie.partner, sendet: false }); },
-  koop(art) {
+  koop(art, wert) {
     if (art === 'schliessen') return koopSchliessen();
     if (art === 'zurueckSpiel') return zurueckZumSpiel();
+    if (art === 'senden') return chatSenden(wert);
     if (art === 'aufgebenJa' && partie) {
       koopAufgeben(token, partie.id).then((r) => { if (r?.ok || r?.fehler === 'status') zurueckZumSpiel(); else hinweis(T.fehlerCodes[r?.fehler] || T.fehler); })
         .catch(() => hinweis(T.fehler));
     }
   },
+  // ab 0.91.0: sofort anzeigen, Server bestätigt im Hintergrund (senden)
   kaufen(m, anzahl) {
     const i = ministries.indexOf(m);
-    if (i < 0 || beschaeftigt || !partie || partie.status !== 'laufend') return;
+    if (i < 0 || !partie || partie.status !== 'laufend') return;
     const stufe = partie.stufen[i];
     const n = koopKaufAnzahl(m, stufe, spenden(), anzahl);
     if (!n) return;
-    beschaeftigt = true;
-    koopKaufen(token, partie.id, i + 1, stufe, n).then((r) => {
-      if (r?.ok) {
-        spielen('kaufen');
-        if (boniBis(stufe + n) > boniBis(stufe)) fliegen(ansichten, m.id, TEXTE.flug.bonus);
-      } else if (r?.fehler === 'veraltet') hinweis(T.fehlerCodes.veraltet);
-      antwort(r);
-    }).catch(() => { offline = true; }).finally(() => { beschaeftigt = false; anzeigen(); });
+    auftraege.push({ art: 'kauf', i, n });
+    neuRechnen();
+    spielen('kaufen');
+    if (boniBis(stufe + n) > boniBis(stufe)) fliegen(ansichten, m.id, TEXTE.flug.bonus);
+    anzeigen(); senden();
   },
   bauen(m) {
     const i = ministries.indexOf(m);
-    if (i < 0 || beschaeftigt || !partie || partie.status !== 'laufend') return;
-    beschaeftigt = true;
-    koopBauen(token, partie.id, i + 1).then((r) => {
-      if (r?.gebaut) spielen('bauen');
-      else if (r?.ok && partie.bauPartner[i] && !r.gebaut) hinweis(T.fehlerCodes.zu_wenig);
-      antwort(r);
-    }).catch(() => { offline = true; }).finally(() => { beschaeftigt = false; anzeigen(); });
+    if (i < 0 || !partie || partie.status !== 'laufend' || partie.stufen[i] > 0 || partie.bauIch[i]) return;
+    auftraege.push({ art: 'bau', i });
+    neuRechnen();
+    if (partie.stufen[i] > 0) spielen('bauen');
+    anzeigen(); senden();
+  },
+  chatOeffnen() {
+    if (!partie) return;
+    chat.meldung = '';
+    koopBlaseWeg();
+    koopChatOeffnen(ebene, aktionen, chatDaten());
+    gelesenSetzen();
+    chatLaden();
   },
   // alles läuft von selbst – diese Aktionen der Welt gibt es im Koop nicht
   einsammeln() {}, automatisieren() {}, tempoStarten() {}, ministryOeffnen() {}, charakterOeffnen() {}, karrenEinsammeln() {},
   vogelEntdecken() { return { neu: false, anzahl: 0, gesamt: 0 }; },
 };
 
-// Neuer Server-Stand
-function antwort(r) {
-  if (!r) return;
-  offline = false;
-  const p = partiePruefen(r.partie);
-  if (p) partieSetzen(p);
+// ---------- Aufträge (Kaufen/Bauen) nacheinander an den Server ----------
+// Angezeigter Stand = Server-Stand + alle Aufträge, die noch nicht bestätigt sind. Passt einer nicht mehr (Partner war
+// schneller, Konto reicht nicht), fällt er weg.
+function neuRechnen() {
+  if (!server) return;
+  if (!auftraege.length) { partie = server; empfangen = serverEmpfangen; }
+  else {
+    const r = koopVorab(server, koopSpenden(server, serverEmpfangen, Date.now()), auftraege, ministries);
+    partie = r.partie; empfangen = Date.now();
+    const weg = r.weg.filter((a) => a !== unterwegs);
+    if (weg.length) {
+      auftraege = auftraege.filter((a) => !weg.includes(a));
+      hinweis(weg.some((a) => a.nochmal) ? T.fehlerCodes.veraltet : T.fehlerCodes.zu_wenig);
+    }
+  }
+  if (zustand) koopStandSetzen(zustand, partie, spenden());
 }
-function partieSetzen(p) {
+
+function senden() {
+  if (unterwegs || beendet || !server) return;
+  const a = auftraege[0];
+  if (!a) { if (nachholen) { nachholen = false; abgleichen(); } return; }
+  unterwegs = a;
+  const anfrage = a.art === 'kauf' ? koopKaufen(token, server.id, a.i + 1, server.stufen[a.i], a.n) : koopBauen(token, server.id, a.i + 1);
+  anfrage.then((r) => {
+    auftraege = auftraege.filter((x) => x !== a);
+    if (!r) return;
+    offline = false;
+    // Partner hat dieselbe Stufe gerade gekauft: einmal mit dem neuen Stand nochmal versuchen (wenn das Konto noch reicht)
+    if (r.fehler === 'veraltet' && a.art === 'kauf' && !a.nochmal) { a.nochmal = true; auftraege.unshift(a); }
+    else if (r.fehler && r.fehler !== 'veraltet') hinweis(T.fehlerCodes[r.fehler] || T.fehler);
+    const p = partiePruefen(r.partie);
+    if (p) serverSetzen(p); else neuRechnen();
+  }).catch(() => {
+    offline = true; nachholen = true; // ob der Server ihn noch gebucht hat, zeigt der nächste Abgleich
+    auftraege = auftraege.filter((x) => x !== a);
+    neuRechnen();
+  }).finally(() => { unterwegs = null; anzeigen(); senden(); });
+}
+
+// Neuer Server-Stand
+function serverSetzen(p) {
   if (!p || (partie && p.id !== partie.id)) return zurueckZumSpiel();
+  if (server && p.status === server.status && p.stand < server.stand) return; // ältere Antwort
   const erstes = !partie;
-  partie = p;
-  empfangen = Date.now();
+  server = p; serverEmpfangen = Date.now();
+  neuRechnen();
+  if (p.chatId > (chat.nachrichten[chat.nachrichten.length - 1]?.id || 0) || p.chatPartner > chat.gelesen) chatLaden();
   if (erstes) {
+    chat.gelesen = koopChatGelesen(p.id);
     ministries = koopMinistries(p);
     zustand = koopZustand(p);
     rahmen = koopRahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
@@ -127,8 +186,9 @@ function partieSetzen(p) {
       beiHaenger: () => fehlerMelden(ebene, () => location.reload()),
       beiFehler: (jetzt) => { letzte = jetzt; },
     });
-  } else koopStandSetzen(zustand, p, spenden());
-  if (p.status === 'laufend') return;
+  }
+  if (p.status === 'laufend') return liveStarten(p);
+  kanal?.beenden(); kanal = null; partnerDa = null;
   // Partie zu Ende (Sieg oder der Partner hat aufgegeben): Hinweis, dann zurück ins Spiel (Belohnung gibt es dort)
   if (p.status === 'aufgegeben' && p.aufgegebenIch) return zurueckZumSpiel();
   if (koopFensterArt() === 'ende') return;
@@ -146,20 +206,89 @@ const weltOptionen = { marktplatz: false, ohneTiere: true, zentrieren: 125, karr
 // ---------- Abgleich mit dem Server ----------
 let abgleichLaeuft = false;
 let abgleichZuletzt = 0;
+let abgleichNochmal = false;
 function abgleichen() {
-  if (abgleichLaeuft || beendet) return;
+  if (beendet) return;
+  if (abgleichLaeuft) { abgleichNochmal = true; return; }
+  if (auftraege.length) { nachholen = true; return; } // die Antworten der Aufträge bringen den Stand mit
   abgleichLaeuft = true; abgleichZuletzt = Date.now();
   koopLesen(token).then((r) => {
     if (!r || r.fehler) return zurueckZumSpiel();
     offline = false;
     const p = partiePruefen(r.partie);
-    if (!p) return partie ? partieSetzen(null) : zurueckZumSpiel();
+    if (!p) return partie ? serverSetzen(null) : zurueckZumSpiel();
     if (!partie && p.status !== 'laufend') return zurueckZumSpiel();
-    partieSetzen(p);
+    if (auftraege.length) { nachholen = true; return; } // inzwischen getippt: Stand könnte den Auftrag schon enthalten
+    serverSetzen(p);
   }).catch(() => {
     offline = true;
     if (!partie) fehlerMelden(ebene, () => location.reload(), { ...TEXTE.fehler, text: T.fehler });
-  }).finally(() => { abgleichLaeuft = false; });
+  }).finally(() => {
+    abgleichLaeuft = false;
+    if (abgleichNochmal) { abgleichNochmal = false; abgleichen(); }
+  });
+}
+
+// ---------- Live-Verbindung (ab 0.91.0) ----------
+function liveStarten(p) {
+  if (kanal || !p.kanal || beendet) return;
+  kanal = koopKanalStarten({
+    kanal: p.kanal, ich: p.ich, neuMs: KOOP.liveNeuSek * 1000,
+    beiSignal: (art) => { if (art === 'chat') chatLaden(); else abgleichen(); if (art === 'verbunden') chatLaden(); },
+    beiOnline: (seiten) => { partnerDa = kanal?.verbunden ? seiten.has(p.ich === 'a' ? 'b' : 'a') : null; chatFenster(); },
+    beiVerbunden: (an) => { if (!an) partnerDa = null; chatFenster(); },
+  });
+}
+
+// ---------- Chat (ab 0.91.0) ----------
+const chatDaten = () => ({ partner: partie?.partner || '', da: partnerDa, ...chat });
+function chatFenster() {
+  if (koopFensterArt() !== 'chat') return;
+  Object.assign(koopFensterDaten(), chatDaten());
+  koopFensterAktualisieren();
+}
+function gelesenSetzen() {
+  const id = Math.max(server?.chatPartner || 0, ...chat.nachrichten.filter((n) => !n.ich).map((n) => n.id));
+  if (server && id > chat.gelesen) { chat.gelesen = id; koopChatGelesenSetzen(server.id, id); }
+}
+function chatLaden() {
+  if (!server || beendet) return;
+  if (chat.laeuft) { chat.nochmal = true; return; }
+  chat.laeuft = true;
+  if (!chat.nachrichten.length) chat.status = 'laedt';
+  koopChatLesen(token, server.id).then((r) => {
+    if (!r?.ok) { chat.status = 'fehler'; return; }
+    chat.nachrichten = koopChatPruefen(r.nachrichten);
+    chat.status = 'fertig';
+    const neu = chat.nachrichten.filter((n) => !n.ich && n.id > chat.gelesen).pop();
+    if (koopFensterArt() === 'chat') gelesenSetzen();
+    else if (neu && neu.id > (chat.blaseId || 0)) { chat.blaseId = neu.id; koopBlaseZeigen(partie.partner, neu.text, aktionen.chatOeffnen); }
+  }).catch(() => { chat.status = 'fehler'; })
+    .finally(() => {
+      chat.laeuft = false; chatFenster();
+      if (chat.nochmal) { chat.nochmal = false; chatLaden(); }
+    });
+}
+function chatSenden(wert) {
+  if (!server || server.status !== 'laufend') return;
+  const feld = koopChatFeld();
+  const schnell = wert !== null && wert !== undefined;
+  const text = koopChatText(schnell ? T.chatSchnell[Number(wert)] : feld?.value);
+  if (!text) return;
+  if (!schnell && feld) feld.value = '';
+  chat.unterwegs.push(text); chat.meldung = ''; chatFenster();
+  koopSchreiben(token, server.id, text).then((r) => {
+    if (!r?.ok) {
+      chat.meldung = T.fehlerCodes[r?.fehler] && r?.fehler !== 'wert' ? T.fehlerCodes[r.fehler] : T.chatFehler;
+      if (!schnell && feld && !feld.value) feld.value = text;
+    }
+  }).catch(() => {
+    chat.meldung = T.chatFehler;
+    if (!schnell && feld && !feld.value) feld.value = text;
+  }).finally(() => {
+    chat.unterwegs = chat.unterwegs.filter((x, i) => i !== chat.unterwegs.indexOf(text));
+    chatLaden();
+  });
 }
 
 function anzeigen() {
@@ -167,8 +296,9 @@ function anzeigen() {
   const s = spenden();
   zustand.lauf.spenden = s;
   weltAktualisieren(ansichten, zustand, ministries);
-  koopBauKnoepfe(ansichten, ministries, partie, s, beschaeftigt);
-  koopRahmenAktualisieren(rahmen, partie, s, offline);
+  koopBauKnoepfe(ansichten, ministries, partie, s, false);
+  const chatNeu = koopFensterArt() !== 'chat' && Math.max(server?.chatPartner || 0, ...chat.nachrichten.filter((n) => !n.ich).map((n) => n.id)) > chat.gelesen;
+  koopRahmenAktualisieren(rahmen, partie, s, offline, { da: partnerDa, chatNeu });
 }
 
 // ---------- Spielschleife: Ringe laufen lassen (Anzeige), Geld kommt vom Server ----------
@@ -186,7 +316,7 @@ function schritt(jetzt) {
   if (anzeigeFaellig(jetzt)) anzeigen();
   seitFenster += dt;
   if (seitFenster > 0.25) { seitFenster = 0; if (koopFensterArt()) koopFensterAktualisieren(); }
-  if (Date.now() - abgleichZuletzt > KOOP.abgleichSek * 1000) abgleichen();
+  if (Date.now() - abgleichZuletzt > (kanal?.verbunden ? KOOP.abgleichLiveSek : KOOP.abgleichSek) * 1000) abgleichen();
 }
 
 document.addEventListener('visibilitychange', () => {

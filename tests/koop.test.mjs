@@ -14,7 +14,7 @@ import { preis } from '../js/logik/formeln.js';
 import {
   koopPlaetzeZiehen, koopCharakterWahl, koopCharaktereSenden, koopCharakterUmschalten, partiePruefen, koopMinistries,
   koopZustand, koopStandSetzen, koopFaktoren, koopRate, koopSpenden, koopKaufAnzahl, koopBauStand, koopGewonnen, koopZielAnteil,
-  koopWartenRest, KOOP_PLAETZE,
+  koopWartenRest, KOOP_PLAETZE, koopVorab, koopChatText, koopChatPruefen,
 } from '../js/logik/koop.js';
 import { koopBelohnen, koopBelohnt } from '../js/logik/koopbelohnung.js';
 
@@ -149,4 +149,52 @@ test('Koop: Sieg-Belohnung nur einmal je Partie, bleibt im Spielstand', () => {
   delete alt.dauerhaft.koopBelohnt;
   ergaenzen(alt.lauf, alt.dauerhaft, MINISTRIES);
   assert.deepEqual(alt.dauerhaft.koopBelohnt, []);
+});
+
+// ---------- ab 0.91.0: Koop live (sofort anzeigen, Chat) ----------
+const LIVE_SQL = readFileSync(new URL('../werkzeuge/sql/supabase-0.91.0-koop-live.sql', import.meta.url), 'utf8');
+
+test('Koop live: Chat-Werte in der SQL-Datei = Spiel-Werte', () => {
+  assert.match(LIVE_SQL, new RegExp(`char_length\\(v_text\\) not between 1 and ${KOOP.chatMaxZeichen}`));
+  assert.equal(LIVE_SQL.match(new RegExp(`limit ${KOOP.chatAnzahl}\\b`, 'g'))?.length, 2);
+  assert.ok(KOOP.abgleichSek < KOOP.abgleichLiveSek);
+});
+
+test('Koop live: Server-Antwort mit Kanal und Chat-Zählern', () => {
+  const p = partiePruefen(roh({ kanal: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', chatId: 7, chatPartner: 6 }));
+  assert.equal(p.kanal, 'a1b2c3d4e5f60718293a4b5c6d7e8f90');
+  assert.equal(p.chatId, 7); assert.equal(p.chatPartner, 6);
+  const alt = partiePruefen(roh()); // alter Server (bis 0.90.x)
+  assert.equal(alt.kanal, null); assert.equal(alt.chatId, 0);
+  assert.equal(partiePruefen(roh({ kanal: 'x"><b>' })).kanal, null);
+});
+
+test('Koop live: Käufe und Bau sofort anzeigen (wie der Server rechnet)', () => {
+  const server = partiePruefen(roh({ spenden: 1e9 }));
+  const ms = koopMinistries(server);
+  const kosten = preis(ms[0], 3, 2);
+  const r = koopVorab(server, 1e9, [{ art: 'kauf', i: 0, n: 2 }, { art: 'kauf', i: 0, n: 1 }], ms);
+  assert.equal(r.partie.stufen[0], 6);
+  assert.ok(Math.abs(r.partie.spenden - (1e9 - kosten - preis(ms[0], 5, 1))) < 1e-3);
+  assert.equal(r.partie.rate, koopRate(r.partie.stufen, server.faktoren));
+  assert.equal(server.stufen[0], 3, 'Server-Stand bleibt unverändert');
+  // Konto reicht nicht → fällt weg
+  const arm = koopVorab(server, kosten - 1, [{ art: 'kauf', i: 0, n: 2 }], ms);
+  assert.equal(arm.weg.length, 1); assert.equal(arm.partie.stufen[0], 3);
+  // Bau: Partner hat getippt (Platz 4) und Konto reicht → gleich gebaut; nur ich getippt → Haken
+  const bau = koopVorab(server, 1e12, [{ art: 'bau', i: 3 }, { art: 'bau', i: 4 }], ms);
+  assert.equal(bau.partie.stufen[3], 1); assert.equal(bau.partie.bauPartner[3], false);
+  assert.equal(bau.partie.stufen[4], 0); assert.equal(bau.partie.bauIch[4], true);
+  // schon gebaut → weg
+  assert.equal(koopVorab(server, 1e12, [{ art: 'bau', i: 0 }], ms).weg.length, 1);
+});
+
+test('Koop live: Chat-Text und Chat-Antwort prüfen', () => {
+  assert.equal(koopChatText('  Hallo\ndu\u0007 '), 'Hallo du');
+  assert.equal(koopChatText('   '), '');
+  assert.equal([...koopChatText('😀'.repeat(200))].length, KOOP.chatMaxZeichen);
+  const liste = koopChatPruefen([{ id: 3, ich: false, text: 'b', zeit: 2 }, { id: 2, ich: true, text: 'a', zeit: 1 }, { id: 0, text: 'x' }, null, { id: 4, text: '' }]);
+  assert.deepEqual(liste.map((n) => n.id), [2, 3]);
+  assert.equal(liste[0].ich, true);
+  assert.deepEqual(koopChatPruefen(null), []);
 });

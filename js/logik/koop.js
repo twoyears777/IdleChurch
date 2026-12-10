@@ -75,6 +75,10 @@ export function partiePruefen(roh) {
     ende: zahl(Number(roh.ende)) || null,
     aufgegebenIch: roh.aufgegebenIch === true,
     belohnt: roh.belohnt === true,
+    // ab 0.91.0 (Koop live): geheimer Kanal für Realtime (nur laufend), neueste Chat-Nachricht / neueste vom Partner
+    kanal: typeof roh.kanal === 'string' && /^[0-9a-f]{16,64}$/.test(roh.kanal) ? roh.kanal : null,
+    chatId: Math.floor(zahl(Number(roh.chatId))),
+    chatPartner: Math.floor(zahl(Number(roh.chatPartner))),
   };
 }
 
@@ -168,4 +172,49 @@ export function koopZielAnteil(partie) {
 // Rest der Wartezeit in ms (Server liefert warten = Ende der Wartezeit in ms), 0 = frei
 export function koopWartenRest(wartenMs, serverJetzt) {
   return wartenMs > serverJetzt ? wartenMs - serverJetzt : 0;
+}
+
+// ---------- Ab 0.91.0: sofort anzeigen (Wunsch Lukas: Latenz) ----------
+// Käufe/Bau-Tipps, die noch beim Server unterwegs sind (auftraege = [{ art: 'kauf'|'bau', i, n }]), schon auf den letzten
+// Server-Stand rechnen. Rechnet wie der Server (Preis, Bau nur wenn beide getippt und das Konto reicht).
+// Gibt { partie (Kopie), auftraege (die noch passen), weg (die nicht mehr passen, z. B. Partner war schneller) } zurück.
+export function koopVorab(server, spenden, auftraege, ministries) {
+  const p = { ...server, stufen: [...server.stufen], bauIch: [...server.bauIch], bauPartner: [...server.bauPartner] };
+  let s = zahl(spenden);
+  const passt = [], weg = [];
+  for (const a of auftraege) {
+    const m = ministries[a.i];
+    if (!m || p.status !== 'laufend') { weg.push(a); continue; }
+    if (a.art === 'kauf') {
+      const stufe = p.stufen[a.i];
+      const kosten = stufe > 0 ? preis(m, stufe, a.n) : Infinity;
+      if (!(kosten <= s)) { weg.push(a); continue; }
+      s -= kosten; p.stufen[a.i] = stufe + a.n;
+    } else {
+      if (p.stufen[a.i] > 0) { weg.push(a); continue; }
+      p.bauIch[a.i] = true;
+      if (p.bauPartner[a.i] && m.freischaltKosten <= s) {
+        s -= m.freischaltKosten; p.stufen[a.i] = 1; p.bauIch[a.i] = false; p.bauPartner[a.i] = false;
+      }
+    }
+    passt.push(a);
+  }
+  p.spenden = s;
+  p.rate = koopRate(p.stufen, p.faktoren);
+  return { partie: p, auftraege: passt, weg };
+}
+
+// ---------- Ab 0.91.0: Koop-Chat ----------
+// Eigene Eingabe → Text zum Senden ('' = nichts senden): Steuerzeichen raus, Ränder weg, höchstens KOOP.chatMaxZeichen
+export function koopChatText(roh) {
+  // eslint-disable-next-line no-control-regex -- Steuerzeichen sollen raus (wie auf dem Server)
+  return [...String(roh ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim()].slice(0, KOOP.chatMaxZeichen).join('').trim();
+}
+
+// Antwort von idlechurch_koop_chat_lesen prüfen → [{ id, ich, text, zeit }] (älteste zuerst, höchstens KOOP.chatAnzahl)
+export function koopChatPruefen(roh) {
+  if (!Array.isArray(roh)) return [];
+  return roh.filter((n) => n && Number(n.id) > 0 && typeof n.text === 'string' && n.text)
+    .map((n) => ({ id: Math.floor(Number(n.id)), ich: n.ich === true, text: [...n.text].slice(0, KOOP.chatMaxZeichen).join(''), zeit: zahl(Number(n.zeit)) }))
+    .sort((a, b) => a.id - b.id).slice(-KOOP.chatAnzahl);
 }

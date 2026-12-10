@@ -18,3 +18,14 @@ export async function koopRanglisteLesen(token, anzahl) {
   const liste = await rufen('idlechurch_koop_rangliste', { p_token: token || null, p_anzahl: anzahl });
   return Array.isArray(liste) ? liste : [];
 }
+// ab 0.91.0 (Koop live): Chat (werkzeuge/sql/supabase-0.91.0-koop-live.sql) → { ok, nachrichten } | { ok, id } | { fehler }
+export const koopChatLesen = (token, id) => rufen('idlechurch_koop_chat_lesen', { p_token: token, p_id: id });
+export const koopSchreiben = (token, id, text) => rufen('idlechurch_koop_schreiben', { p_token: token, p_id: id, p_text: text });
+// Gelesen-Stand des Chats (neueste gelesene Nachricht des Partners) je Partie, pro Gerät: { partie, id }
+const CHAT_GELESEN = 'idlechurch_koop_chat_gelesen';
+export function koopChatGelesen(partieId) {
+  try { const g = JSON.parse(localStorage.getItem(CHAT_GELESEN) || 'null'); return g?.partie === partieId ? Number(g.id) || 0 : 0; } catch { return 0; }
+}
+export function koopChatGelesenSetzen(partieId, id) {
+  try { localStorage.setItem(CHAT_GELESEN, JSON.stringify({ partie: partieId, id })); } catch { /* egal */ }
+}

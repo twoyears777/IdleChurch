@@ -36,6 +36,7 @@ export function koopKnopfZeigen(k, sichtbar, punkt) {
 // ---------- Fenster (wie im Event-Lauf: eigenes kleines Blatt) ----------
 let offen = null; // { art, daten, hg, blatt, html, aktionen }
 export function koopFensterArt() { return offen?.art || null; }
+export function koopFensterDaten() { return offen?.daten || null; } // ab 0.91.0: Chat-Daten nachführen
 export function koopSchliessen() {
   if (!offen) return;
   const beiZu = offen.daten?.beiZu;
@@ -57,10 +58,11 @@ function fenster(ebene, art, daten, aktionen) {
     const a = e.target.closest('[data-koop]');
     if (a && !a.disabled) return aktionen.koop(a.dataset.koop, a.dataset.wert || null, a);
   });
-  blatt.addEventListener('submit', (e) => { // Eingabetaste im Namensfeld = Einladen
+  blatt.addEventListener('submit', (e) => { // Eingabetaste im Namensfeld = Einladen, im Chat-Feld = Senden (ab 0.91.0)
     e.preventDefault();
-    document.activeElement?.blur?.();
-    aktionen.koop('einladen', null, e.target);
+    const art = e.target.dataset.koopAbsenden || 'einladen';
+    if (art === 'einladen') document.activeElement?.blur?.(); // im Chat bleibt die Tastatur offen
+    aktionen.koop(art, null, e.target);
   });
   ebene.append(hg, blatt);
   offen = { art, daten, hg, blatt, html: '', aktionen };
@@ -71,6 +73,10 @@ export function koopInfoOeffnen(ebene, aktionen) { fenster(ebene, 'info', {}, ak
 export function koopAufgebenOeffnen(ebene, aktionen, daten) { fenster(ebene, 'aufgeben', daten, aktionen); }
 export function koopEndeOeffnen(ebene, aktionen, daten) { fenster(ebene, 'ende', daten, aktionen); }
 export function koopRanglisteOeffnen(ebene, aktionen, daten) { fenster(ebene, 'rangliste', daten, aktionen); }
+export function koopChatOeffnen(ebene, aktionen, daten) { fenster(ebene, 'chat', daten, aktionen); }
+
+// Chat-Eingabe (ab 0.91.0): Text lesen / setzen
+export function koopChatFeld() { return offen?.art === 'chat' ? offen.blatt.querySelector('input[name="chat"]') : null; }
 
 // Formularwerte (Spitzname) aus dem Fenster
 export function koopName(el) {
@@ -85,8 +91,11 @@ export function koopFensterAktualisieren(jetzt = Date.now()) {
     : offen.art === 'info' ? infoHtml()
       : offen.art === 'aufgeben' ? aufgebenHtml(d)
         : offen.art === 'rangliste' ? ranglisteHtml(d)
-          : endeHtml(d);
-  if (html !== offen.html) { offen.html = html; htmlAbgleichen(offen.blatt, html); }
+          : offen.art === 'chat' ? chatHtml(d)
+            : endeHtml(d);
+  if (html === offen.html) return;
+  offen.html = html; htmlAbgleichen(offen.blatt, html);
+  if (offen.art === 'chat') { const l = offen.blatt.querySelector('.koop-chat-liste'); if (l) l.scrollTop = l.scrollHeight; }
 }
 
 function kopfHtml(titel, symbol = SYMBOLE.koop) {
@@ -152,7 +161,8 @@ function menueHtml(d, jetzt) {
   } else if (p.status === 'laufend') {
     const bauen = p.bauPartner.some((b, i) => b && !p.bauIch[i] && p.stufen[i] === 0);
     inhalt = `<h3 class="koop-gross">${esc(t.laeuft(p.partner))}</h3>${zielHtml(p)}
-      ${bauen ? `<p class="koop-meldung">${esc(t.partnerWillBauen(p.partner))}</p>` : ''}${meldung}${knopf('kirche', t.zurKirche)}`;
+      ${bauen ? `<p class="koop-meldung">${esc(t.partnerWillBauen(p.partner))}</p>` : ''}
+      ${d.chatNeu ? `<p class="koop-meldung">${esc(t.chatNeuMenue(p.partner))}</p>` : ''}${meldung}${knopf('kirche', t.zurKirche)}`;
   } else if (p.status === 'gewonnen') {
     inhalt = `<div class="koop-sieg">${SYMBOLE.rangliste}</div><h3 class="koop-gross">${esc(t.gewonnen)}</h3>
       <p class="koop-text">${esc(t.gewonnenText(p.partner))}</p><p class="koop-text"><b>${esc(t.belohnung(KOOP.belohnung.segen))}</b></p>
@@ -206,6 +216,46 @@ function endeHtml(d) {
   return `${kopfHtml(d.titel)}<p class="koop-text">${esc(d.text)}</p>${knopf('zurueckSpiel', d.knopf)}`;
 }
 
+// ---------- Koop-Chat (ab 0.91.0, Wunsch Lukas) ----------
+// Online-Zeile: da = true (Partner gerade in der Koop-Kirche) | false | null (keine Live-Verbindung → unbekannt)
+function onlineHtml(name, da) {
+  const t = T();
+  if (da === null) return '';
+  return `<p class="koop-online${da ? ' da' : ''}"><i></i>${esc(da ? t.partnerDa(name) : t.partnerWeg(name))}</p>`;
+}
+
+// d = { partner, da, status: 'laedt'|'fertig'|'fehler', nachrichten: [{ id, ich, text }], unterwegs: [text], meldung, sendet }
+function chatHtml(d) {
+  const t = T();
+  const liste = d.status === 'laedt' && !d.nachrichten.length ? `<p class="koop-chat-leer">${esc(t.laedt)}</p>`
+    : d.status === 'fehler' && !d.nachrichten.length ? `<p class="koop-chat-leer">${esc(t.fehler)}</p>`
+      : !d.nachrichten.length && !d.unterwegs.length ? `<p class="koop-chat-leer">${esc(t.chatLeer(d.partner))}</p>`
+        : d.nachrichten.map((n) => `<p class="koop-chat-nachricht${n.ich ? ' ich' : ''}">${esc(n.text)}</p>`).join('')
+          + d.unterwegs.map((x) => `<p class="koop-chat-nachricht ich unterwegs">${esc(x)}</p>`).join('');
+  const schnell = t.chatSchnell.map((x, i) => `<button class="koop-chat-schnell" data-koop="senden" data-wert="${i}">${esc(x)}</button>`).join('');
+  return `${kopfHtml(t.chatTitel(d.partner), SYMBOLE.feedback)}${onlineHtml(d.partner, d.da)}
+    <div class="koop-chat-liste">${liste}</div>
+    <div class="koop-chat-schnellzeile">${schnell}</div>
+    <form class="koop-chat-form" data-koop-absenden="senden">
+      <input name="chat" type="text" maxlength="${KOOP.chatMaxZeichen}" autocomplete="off" enterkeyhint="send" placeholder="${esc(t.chatPlatzhalter)}" aria-label="${esc(t.chatPlatzhalter)}">
+      <button type="submit" class="segen-knopf koop-chat-senden">${esc(t.chatSenden)}</button>
+    </form>${d.meldung ? `<p class="koop-meldung">${esc(d.meldung)}</p>` : ''}`;
+}
+
+// Sprechblase oben: neue Nachricht des Partners, solange das Chat-Fenster zu ist (Tippen öffnet den Chat)
+let blase = null;
+export function koopBlaseZeigen(name, text, beiTippen) {
+  blase?.remove();
+  const b = document.createElement('button');
+  b.className = 'koop-blase';
+  b.innerHTML = `<b>${esc(name)}</b><span>${esc(text)}</span>`;
+  b.addEventListener('click', () => { b.remove(); beiTippen(); });
+  document.body.appendChild(b);
+  blase = b;
+  setTimeout(() => { if (blase === b) { b.remove(); blase = null; } }, KOOP.chatBlaseSek * 1000);
+}
+export function koopBlaseWeg() { blase?.remove(); blase = null; }
+
 // ---------- Koop-Kirche: Kopf, Leiste, Ziel ----------
 export function koopRahmenBauen(kopf, leiste, aktionen) {
   const t = T();
@@ -213,12 +263,12 @@ export function koopRahmenBauen(kopf, leiste, aktionen) {
     <button class="event-zurueck" data-kopf="zurueck"><span class="ez-pfeil">${SYMBOLE.zurueck}</span><span class="ez-text">${esc(t.zurueckSpiel)}</span></button>
     <button class="waehrung spenden koop-konto" aria-label="${esc(t.konto)}">
       <span class="w-symbol">${SYMBOLE.spenden}</span>
-      <div class="w-text"><span class="w-wert" data-wert="konto">0</span><span class="w-name"><span class="koop-mit"></span><span class="w-pro-sek"></span></span></div>
+      <div class="w-text"><span class="w-wert" data-wert="konto">0</span><span class="w-name"><i class="koop-da" hidden></i><span class="koop-mit"></span><span class="w-pro-sek"></span></span></div>
     </button>`;
   kopf.querySelector('[data-kopf="zurueck"]').addEventListener('click', aktionen.zurueck);
-  const knoepfe = [['info', EVENT_SYMBOLE.info, aktionen.infoOeffnen], ['rangliste', SYMBOLE.rangliste, aktionen.ranglisteOeffnen],
-    ['aufgeben', SYMBOLE.schliessen, aktionen.aufgebenOeffnen]];
-  leiste.innerHTML = knoepfe.map(([k, sym]) => `<button class="leiste-knopf haupt" data-leiste="${k}"><span>${sym}</span><small>${esc(t.leiste[k])}</small></button>`).join('');
+  const knoepfe = [['info', EVENT_SYMBOLE.info, aktionen.infoOeffnen], ['chat', SYMBOLE.feedback, aktionen.chatOeffnen],
+    ['rangliste', SYMBOLE.rangliste, aktionen.ranglisteOeffnen], ['aufgeben', SYMBOLE.schliessen, aktionen.aufgebenOeffnen]];
+  leiste.innerHTML = knoepfe.map(([k, sym]) => `<button class="leiste-knopf haupt" data-leiste="${k}"><span>${sym}</span><small>${esc(t.leiste[k])}</small>${k === 'chat' ? '<i class="koop-punkt koop-chat-punkt" hidden></i>' : ''}</button>`).join('');
   leiste.addEventListener('click', (e) => {
     const k = e.target.closest('[data-leiste]');
     knoepfe.find((x) => x[0] === k?.dataset.leiste)?.[2]();
@@ -229,12 +279,21 @@ export function koopRahmenBauen(kopf, leiste, aktionen) {
   document.body.appendChild(ziel);
   return {
     konto: kopf.querySelector('[data-wert="konto"]'), proSek: kopf.querySelector('.w-pro-sek'), mit: kopf.querySelector('.koop-mit'),
+    da: kopf.querySelector('.koop-da'), chatPunkt: leiste.querySelector('.koop-chat-punkt'), chatKnopf: leiste.querySelector('[data-leiste="chat"]'),
     zielText: ziel.querySelector('.koop-ziel-text'), zielBalken: ziel.querySelector('.koop-balken i'), offline: ziel.querySelector('.koop-offline'),
   };
 }
 
-export function koopRahmenAktualisieren(r, partie, spenden, offline) {
+// live = { da: true|false|null (Partner online, null = unbekannt), chatNeu: boolean } (ab 0.91.0)
+export function koopRahmenAktualisieren(r, partie, spenden, offline, live = { da: null, chatNeu: false }) {
   const t = T();
+  schalten(r.da, 'hidden', live.da === null);
+  r.da.classList.toggle('an', live.da === true);
+  const daText = live.da === null ? '' : live.da ? t.partnerDa(partie.partner) : t.partnerWeg(partie.partner);
+  if (r.da.title !== daText) { r.da.title = daText; r.da.setAttribute('aria-label', daText); }
+  schalten(r.chatPunkt, 'hidden', !live.chatNeu);
+  const chatText = live.chatNeu ? t.chatNeuKnopf : t.leiste.chat;
+  if (r.chatKnopf.getAttribute('aria-label') !== chatText) r.chatKnopf.setAttribute('aria-label', chatText);
   setzen(r.konto, zahl(spenden));
   setzen(r.proSek, partie.rate > 0 ? ' ' + TEXTE.proSekunde(zahl(partie.rate)) : '');
   setzen(r.mit, t.mit(partie.partner));

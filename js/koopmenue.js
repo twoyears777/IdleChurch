@@ -9,7 +9,7 @@ import {
   koopMinistries, koopFaktoren,
 } from './logik/koop.js';
 import { koopBelohnen, koopBelohnt } from './logik/koopbelohnung.js';
-import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen, koopGesehen } from './system/koop.js';
+import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen, koopGesehen, koopChatGelesen } from './system/koop.js';
 import { koopKnopfBauen, koopKnopfZeigen, koopFensterOeffnen, koopFensterAktualisieren, koopFensterArt, koopSchliessen, koopName } from './ansicht/koop.js';
 
 export const KOOP_MODUS = 'koop';
@@ -36,7 +36,9 @@ export function koopMenueEinrichten(o) {
     d.jetzt = Number(r.jetzt) || Date.now();
     d.empfangen = Date.now();
     d.status = 'fertig'; d.geladen = true;
+    d.chatNeu = chatNeu(); // ab 0.91.0: ungelesene Chat-Nachricht vom Partner
   }
+  const chatNeu = () => d.partie?.status === 'laufend' && d.partie.chatPartner > koopChatGelesen(d.partie.id);
   function laden() {
     if (!aktiv() || laeuft) return Promise.resolve();
     laeuft = true; zuletzt = Date.now();
@@ -50,7 +52,7 @@ export function koopMenueEinrichten(o) {
     const p = d.partie;
     if (!p) return false;
     if (p.status === 'eingeladen') return p.ich === 'b';
-    if (p.status === 'laufend') return p.bauPartner.some((b, i) => b && !p.bauIch[i] && p.stufen[i] === 0);
+    if (p.status === 'laufend') return chatNeu() || p.bauPartner.some((b, i) => b && !p.bauIch[i] && p.stufen[i] === 0);
     if (p.status === 'gewonnen') return !p.belohnt;
     return true;
   }

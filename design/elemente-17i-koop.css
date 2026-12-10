@@ -79,3 +79,61 @@ button.koop-chip.gewaehlt { background: var(--akzent); transform: translateY(1px
 .koop-offline[hidden] { display: none; }
 /* Bau-Knopf: Partner hat schon getippt → leuchtet */
 .kauf-knopf.bauen.koop-partner:not(:disabled) { background: var(--akzent); animation: pass-zahl-puls 1.6s ease-in-out infinite; }
+
+/* ---------- Ab 0.91.0: Online-Punkt, Chat, Sprechblase (Wunsch Lukas) ---------- */
+/* Online-Punkt vor „mit <Name>“: grün = Partner gerade in der Koop-Kirche, grau = nicht da (ohne Live-Verbindung versteckt) */
+.koop-da {
+  display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; vertical-align: 1px;
+  background: var(--aus-text); border: 1.5px solid var(--menue-kontur);
+}
+.koop-da.an { background: var(--gruen); }
+.koop-da[hidden] { display: none; }
+.koop-online { display: flex; align-items: center; gap: 6px; margin: -4px 0 8px; font-size: 13px; font-weight: 800; color: var(--menue-text); opacity: .9; }
+.koop-online i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--aus-text); border: 2px solid var(--menue-kontur); }
+.koop-online.da i { background: var(--gruen); }
+/* Chat-Knopf in der Leiste: roter Punkt bei neuer Nachricht */
+.leiste-knopf .koop-chat-punkt { position: absolute; top: 2px; right: 6px; width: 14px; height: 14px; }
+
+/* Chat-Fenster */
+.koop-chat-liste {
+  display: flex; flex-direction: column; gap: 6px; min-height: 120px; max-height: min(42vh, 320px); overflow-y: auto;
+  padding: 8px; margin-bottom: 8px; background: var(--balken-hg); border: 3px solid var(--menue-kontur); border-radius: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+.koop-chat-leer { margin: auto; font-size: 14px; font-weight: 700; color: var(--menue-kontur); text-align: center; opacity: .75; }
+.koop-chat-nachricht {
+  align-self: flex-start; max-width: 82%; margin: 0; padding: 6px 10px; font-size: 15px; font-weight: 700; line-height: 1.3;
+  color: var(--menue-kontur); background: var(--weiss); border: 2px solid var(--menue-kontur); border-radius: 14px 14px 14px 4px;
+  overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; -webkit-user-select: text;
+}
+.koop-chat-nachricht.ich { align-self: flex-end; background: var(--akzent); border-radius: 14px 14px 4px 14px; }
+.koop-chat-nachricht.unterwegs { opacity: .6; }
+.koop-chat-schnellzeile { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin-bottom: 4px; scrollbar-width: none; }
+.koop-chat-schnellzeile::-webkit-scrollbar { display: none; }
+.koop-chat-schnell {
+  flex: none; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 800; white-space: nowrap;
+  color: var(--menue-kontur); background: var(--weiss); border: 2px solid var(--menue-kontur); border-radius: 999px;
+  box-shadow: 0 2px 0 var(--menue-kontur); -webkit-tap-highlight-color: transparent;
+}
+.koop-chat-schnell:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--menue-kontur); }
+.koop-chat-form { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.koop-chat-form input {
+  flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; color: var(--menue-kontur);
+  padding: 8px 12px; border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--weiss);
+}
+.koop-chat-form input:focus { outline: 3px solid var(--menue-preis); outline-offset: 1px; }
+.koop-chat-form .koop-chat-senden { flex: none; width: auto; margin: 0; padding: 8px 14px; }
+
+/* Sprechblase oben (unter dem Kopf): neue Nachricht des Partners */
+.koop-blase {
+  position: fixed; z-index: 12; left: 50%; transform: translateX(-50%);
+  top: calc(var(--oben) + var(--kopf-hoehe) + 10px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: min(320px, calc(100% - 32px));
+  padding: 8px 14px; font: inherit; text-align: left; color: var(--menue-kontur); background: var(--weiss);
+  border: 3px solid var(--menue-kontur); border-radius: 16px 16px 16px 4px; box-shadow: 0 3px 0 var(--menue-kontur);
+  animation: koop-blase-rein .25s ease-out; -webkit-tap-highlight-color: transparent;
+}
+.koop-blase b { font-size: 12px; font-weight: 800; opacity: .75; }
+.koop-blase span { font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@keyframes koop-blase-rein { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .koop-blase { animation: none; } }
