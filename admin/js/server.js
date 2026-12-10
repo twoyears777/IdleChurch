@@ -1,0 +1,38 @@
+// ADMIN – Server: Login und die eine Admin-Funktion idlechurch_admin(token, aktion, daten).
+// Das Token liegt nur im Tab (sessionStorage) – Tab zu = abgemeldet. Der Server prüft jede Anfrage selbst.
+import { rufen } from '../../js/system/rangliste.js';
+
+const MERKEN = 'idlechurch_admin';
+const WARTEN = 20000;
+let sitzung = null;
+try { sitzung = JSON.parse(sessionStorage.getItem(MERKEN) || 'null'); } catch { sitzung = null; }
+let beiAblauf = () => {};
+
+export const angemeldet = () => !!sitzung?.token;
+export const adminName = () => sitzung?.name || '';
+export function ablaufMelden(fn) { beiAblauf = fn; }
+
+function merken(s) {
+  sitzung = s;
+  try { if (s) sessionStorage.setItem(MERKEN, JSON.stringify(s)); else sessionStorage.removeItem(MERKEN); } catch { /* egal */ }
+}
+
+export async function anmelden(name, passwort) {
+  const r = await rufen('idlechurch_admin_anmelden', { p_benutzername: name, p_passwort: passwort }, { warten: WARTEN });
+  if (r?.token) { merken({ token: r.token, name: r.benutzername }); return { ok: true }; }
+  return { fehler: r?.fehler || 'unbekannt' };
+}
+
+export async function abmelden() {
+  const token = sitzung?.token;
+  merken(null);
+  if (token) { try { await rufen('idlechurch_admin_abmelden', { p_token: token }); } catch { /* egal */ } }
+}
+
+// Liefert die Antwort des Servers; bei abgelaufener Sitzung wird lokal abgemeldet (Fehler 'sitzung')
+export async function admin(aktion, daten = {}) {
+  if (!sitzung?.token) { beiAblauf(); throw new Error('sitzung'); }
+  const r = await rufen('idlechurch_admin', { p_token: sitzung.token, p_aktion: aktion, p_daten: daten }, { warten: WARTEN });
+  if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
+  return r;
+}

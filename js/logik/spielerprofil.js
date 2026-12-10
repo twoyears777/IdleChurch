@@ -9,7 +9,7 @@ import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { hoechstesLevel } from './karten.js';
 import { VOEGEL } from '../inhalte/voegel.js';
 import { voegelDatumPruefen } from './voegel.js';
-import { profilKartePruefen } from './profilkarte.js'; // ab 0.81.0
+import { profilKartePruefen } from './profilkarte.js'; // ab 0.82.0
 
 // ab 0.52.4 (Wunsch Lukas 06.12.2026): Schmuck-Abzeichen auf der Profil-Karte, das Lukas einzelnen Konten schenkt
 // (Server-Spalte idlechurch_konten.abzeichen). Nur bekannte Abzeichen werden gezeigt.
@@ -30,9 +30,9 @@ function karten(art, liste, level) {
 
 // roh = Antwort des Servers oder null → { name, prestige, platz, stufen, charaktere, ministries, beste: [{ art, id, level }], …, hintergrund, vogel } | null
 // beste (ab 0.36.1, Wunsch Lukas): höchste Seltenheit zuerst; bei Gleichstand das höhere Level, dann Charakter vor Ministry, dann Kartennummer.
-// optionen (ab 0.81.0, Profil-Karte gestalten): gestaltet = Schalter 'profilkarte' an; eigeneKarte = eigene Auswahl aus dem
+// optionen (ab 0.82.0, Profil-Karte gestalten): gestaltet = Schalter 'profilkarte' an; eigeneKarte = eigene Auswahl aus dem
 // Spielstand auf diesem Gerät (die eigene Karte zeigt Änderungen sofort, nicht erst nach dem Speichern in der Wolke);
-// eigeneVoegel = entdeckte Vögel auf diesem Gerät. Ohne gestaltet sieht die Karte aus wie vor 0.81.0.
+// eigeneVoegel = entdeckte Vögel auf diesem Gerät. Ohne gestaltet sieht die Karte aus wie vor 0.82.0.
 export function profilAufbereiten(roh, { gestaltet = false, eigeneKarte = null, eigeneVoegel = null } = {}) {
   if (!roh || typeof roh !== 'object' || typeof roh.name !== 'string' || !roh.name.trim()) return null;
   const ministries = karten('ministry', MINISTRIES, alteIdsUmschreiben(objekt(roh.ministries), ALTE_IDS)); // ab 0.44.0: ältere Versionen senden alte ids
@@ -58,9 +58,9 @@ export function profilAufbereiten(roh, { gestaltet = false, eigeneKarte = null, 
     abzeichen: PROFIL_ABZEICHEN.includes(roh.abzeichen) ? roh.abzeichen : null, // ab 0.52.4
     // ab 0.64.0 (Wunsch Lukas): Vogelbuch im Profil – nur bekannte Arten, jede einmal; Datum nur für entdeckte Arten
     ...voegel,
-    lieblinge: gewaehlt.length > 0, // ab 0.81.0: Überschrift „Lieblingskarten“ statt „Beste Karten“
-    hintergrund: pk.hintergrund, // ab 0.81.0: '' = Standard
-    vogel: vogelDa ? pk.vogel : '', // ab 0.81.0: Lieblingsvogel, nur wenn entdeckt
+    lieblinge: gewaehlt.length > 0, // ab 0.82.0: Überschrift „Lieblingskarten“ statt „Beste Karten“
+    hintergrund: pk.hintergrund, // ab 0.82.0: '' = Standard
+    vogel: vogelDa ? pk.vogel : '', // ab 0.82.0: Lieblingsvogel, nur wenn entdeckt
   };
 }
 

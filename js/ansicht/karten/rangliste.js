@@ -48,7 +48,7 @@ export function ranglisteHtml(daten) {
 
 // Profil-Karte (ab 0.34.0, Wunsch Lukas): Spieler in der Rangliste antippen (auch sich selbst). Kompakt:
 // Platz, drei Statistiken, die besten Karten klein und nicht antippbar. Aufbereitung in js/logik/spielerprofil.js.
-// daten = { name, ich, status: 'laedt' | 'fehler' | 'fertig', profil, gestalten (ab 0.81.0: Knopf „Karte gestalten“) } – main.js ändert daten und ruft kartenAktualisieren.
+// daten = { name, ich, status: 'laedt' | 'fehler' | 'fertig', profil, gestalten (ab 0.82.0: Knopf „Karte gestalten“) } – main.js ändert daten und ruft kartenAktualisieren.
 export function profilOeffnen(ebene, zustand, aktionen, daten) {
   fenster(ebene, 'profil', daten, '', aktionen);
   kartenAktualisieren(zustand);

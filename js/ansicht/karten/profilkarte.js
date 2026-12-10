@@ -1,4 +1,4 @@
-// ANSICHT: Eigene Profil-Karte gestalten (ab 0.81.0, Wunsch Lukas 10.12.2026): Hintergrund, Lieblingskarten, Lieblingsvogel.
+// ANSICHT: Eigene Profil-Karte gestalten (ab 0.82.0, Wunsch Lukas 10.12.2026): Hintergrund, Lieblingskarten, Lieblingsvogel.
 // Öffnet aus der eigenen Profil-Karte (Knopf „Karte gestalten“, nur mit Schalter 'profilkarte'). Logik: js/logik/profilkarte.js.
 // Keine eigenen Texte (TEXTE.profil), Farben (design/elemente-17h-profilkarte.css) oder Spielwerte.
 import { TEXTE } from '../../inhalte/texte.js';

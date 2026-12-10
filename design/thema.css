@@ -132,7 +132,7 @@
   --tafel: #8a5a3a;
   --tafel-hell: #a8683f;
 
-  /* Profil-Karte gestalten (ab 0.81.0, Wunsch Lukas): Hintergründe aus CSS (design/elemente-17h-profilkarte.css) */
+  /* Profil-Karte gestalten (ab 0.82.0, Wunsch Lukas): Hintergründe aus CSS (design/elemente-17h-profilkarte.css) */
   --pk-text-dunkel: #4a2e14;
   --pk-text-wiese: #234016;
   --pk-hg-pergament: radial-gradient(circle at 30% 20%, #fbf0d2, #ecd7a4 60%, #d9bd82);

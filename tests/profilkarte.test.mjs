@@ -1,4 +1,4 @@
-// Profil-Karte gestalten (ab 0.81.0, Wunsch Lukas 10.12.2026). Ausführen: npm test
+// Profil-Karte gestalten (ab 0.82.0, Wunsch Lukas 10.12.2026). Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

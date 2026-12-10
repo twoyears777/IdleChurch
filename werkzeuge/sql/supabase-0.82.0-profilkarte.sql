@@ -1,4 +1,4 @@
--- Idle Church 0.81.0 (Wunsch Lukas 10.12.2026): Profil-Karte gestalten.
+-- Idle Church 0.82.0 (Wunsch Lukas 10.12.2026): Profil-Karte gestalten.
 -- idlechurch_profil liefert zusätzlich 'profilKarte' (Hintergrund, Lieblingskarten, Lieblingsvogel) aus dem gespeicherten
 -- Spielstand (dauerhaft.profilKarte) – nur wenn es ein Objekt ist und höchstens 1000 Zeichen hat, sonst null.
 -- Das Spiel prüft alles nach (js/logik/profilkarte.js → profilKartePruefen, nur bekannte Werte und eigene Karten/Vögel).
@@ -42,7 +42,7 @@ AS $function$
         where jsonb_typeof(e.value) = 'number' and length(e.key) <= 40 limit 100
       ) d
     ),
-    -- ab 0.81.0: Profil-Karte gestalten
+    -- ab 0.82.0: Profil-Karte gestalten
     'profilKarte', (
       case when jsonb_typeof(r.spielstand #> '{dauerhaft,profilKarte}') = 'object'
         and length((r.spielstand #> '{dauerhaft,profilKarte}')::text) <= 1000

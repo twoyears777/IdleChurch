@@ -1,4 +1,4 @@
-// LOGIK: Eigene Profil-Karte gestalten (ab 0.81.0, Wunsch Lukas 10.12.2026): Hintergrund, bis zu 3 Lieblingskarten,
+// LOGIK: Eigene Profil-Karte gestalten (ab 0.82.0, Wunsch Lukas 10.12.2026): Hintergrund, bis zu 3 Lieblingskarten,
 // Lieblingsvogel. Gespeichert in dauerhaft.profilKarte (bleibt bei Prestige, geht mit dem Konto in die Wolke; der Server
 // liefert es über idlechurch_profil an andere Spieler). Kein HTML, keine Texte, keine Farben. Werte: js/inhalte/profilkarte.js.
 import { PROFILKARTE } from '../inhalte/profilkarte.js';

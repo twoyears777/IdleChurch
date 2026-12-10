@@ -33,7 +33,7 @@ export const TEXTE_KONTO = {
     keineKarten: 'Noch keine Karten gesammelt.',
     vogelbuch: 'Vogelbuch ansehen', // ab 0.64.0 (Wunsch Lukas), Wortlaut Vorschlag Claude
     vogelbuchStand: (n, gesamt) => `${n}/${gesamt}`,
-    // ab 0.81.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten. Wortlaut Vorschlag Claude.
+    // ab 0.82.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten. Wortlaut Vorschlag Claude.
     lieblingskarten: 'Lieblingskarten',
     gestalten: 'Karte gestalten',
     hintergrund: 'Hintergrund',

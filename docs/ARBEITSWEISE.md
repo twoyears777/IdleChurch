@@ -31,6 +31,8 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 ### Release-Pläne (Google Docs im Ordner „Release-Pläne“)
 | Version | Doc-ID |
 |---|---|
+| 0.82.0 | `19f49FMpmZz53x49j6qu80dG5Muzv_LlsHk5mm8MIlY8` |
+| 0.81.0 | `110ANtE2c--VrEmt4-fTNyW49RMH9zuucubh6Z-J25fE` |
 | 0.80.0 | `10xkQhy1kVhnBFbTIaqkjh4uQl0SQA1DZBuyH47-hHj0` |
 | 0.79.0 | `11RjWuT_XsR7EAvUR1Ikseq7ADG3Gr38fdX6nlPLqHuU` |
 | 0.78.0 | `1wmQkpO3DsyZ42b4hk67xGTBGdGC27HXNUBul8LvmksQ` |
@@ -146,6 +148,9 @@ Lukas schreibt z. B. „Nachtvögel aus“ → per Supabase `execute_sql` (Proje
 `update public.idlechurch_schalter set stufe = 'aus', geaendert = now() where name = 'nachtvoegel';` (wieder an: `'an'`; nur Lukas/Tester: `'tester'` – neue Funktion erst live auf dem eigenen Konto prüfen, dann `'an'`).
 Namen: `nachtvoegel`, `daemmerungsvoegel`, `partyvoegel`, `neuigkeiten`, `gespraech`, `passbonus` (ab 0.80.0), `tagnacht` (Tag-Nacht-Rhythmus der Welt, ab 0.80.0), je Event `event:<id>` (`select * from public.idlechurch_schalter`).
 Wirkt ohne Deployment beim nächsten Abruf (spätestens nach 1 Min. bzw. beim Öffnen der App). Neue Funktionen bekommen einen Schalter (`js/inhalte/schalter.js` + Zeile in der Tabelle). **Liste aller Schalter:** `js/inhalte/schalter.js` (Voreinstellungen) bzw. live `select * from public.idlechurch_schalter`.
+
+Ab 0.81.0 geht das auch selbst im **Admin-Panel** (`…/IdleChurch/admin/` → Schalter). Neue Funktionen tauchen dort oben als „Neu – nur Tester“ auf; Lukas gibt sie frei. Beim Anlegen eines neuen Schalters im SQL immer `beschreibung` (was er macht, was bei „aus“ passiert) mitgeben.
+Notbremse Panel (z. B. Passwort verraten): `update public.idlechurch_schalter set stufe = 'aus' where name = 'admin';` und `delete from public.idlechurch_admin_sitzungen;` – danach Passwort im Spiel ändern, wieder `'an'`.
 
 ## Sonstiges
 - Update-Benachrichtigung für alle Spieler bei jedem Release (gebaut 0.19.3) vor dem Live-Gang prüfen.

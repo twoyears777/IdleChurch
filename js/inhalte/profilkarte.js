@@ -1,4 +1,4 @@
-// INHALT: Profil-Karte gestalten (ab 0.81.0, Wunsch Lukas 10.12.2026): Hintergrund, Lieblingskarten, Lieblingsvogel.
+// INHALT: Profil-Karte gestalten (ab 0.82.0, Wunsch Lukas 10.12.2026): Hintergrund, Lieblingskarten, Lieblingsvogel.
 // Kein Rahmen, kein Spruch (Lukas). Hintergründe mit event: nur frei, wenn man bei diesem Event mitgespielt hat (Lukas: B1).
 // Aussehen der Hintergründe: design/elemente-17h-profilkarte.css (data-hg), Namen: TEXTE.profil.hintergruende.
 export const PROFILKARTE = {
