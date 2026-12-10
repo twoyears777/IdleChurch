@@ -38,7 +38,7 @@ import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor, passBonusAbholen } from './logik/pass.js';
 import { loginSerieAbholen } from './logik/loginserie.js'; // ab 0.58.0
-import { offlineMelden, hinweisZeigen, updateMelden, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
@@ -887,9 +887,9 @@ window.addEventListener('pagehide', sichern);
 
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
+// ab 0.89.0 (Wunsch Lukas): keine Meldung „Spiel aktualisiert“ mehr, Updates gelten ab dem nächsten Öffnen
 updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
-  (version, merken) => { updateMelden(ebene, version); merken(); }, // ab 0.40.1 nur kleiner Hinweis oben (Wunsch Lukas)
-  () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, solange ein Fenster offen ist (Fehler-Hinweis zählt nicht)
+  () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6), ab 0.89.0 beim Weggehen geprüft: nicht neu laden, wenn ein Fenster offen war (Fehler-Hinweis zählt nicht)
 
 // ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)
 breiteBeobachten(() => scrollAnteilBehalten(welt, () => {

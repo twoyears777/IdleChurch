@@ -12,8 +12,7 @@ const NEU_0380 = [
 export const TEXTE_NEUIGKEITEN = {
   // ab 0.40.1 (Wunsch Lukas): Nach einem Update nur noch ein kleiner Hinweis oben, verschwindet von selbst.
   update: {
-    titel: 'Spiel aktualisiert',
-    text: (version) => `Version ${version.replace(/-\d+$/, '')}`, // „0.19.3-1“ → „0.19.3“
+    // ab 0.89.0: Hinweis „Spiel aktualisiert“ (titel/text) entfernt (Wunsch Lukas)
     // Bis 0.40.0 gab es pro Version ein Fenster mit Stichpunkten (nur noch als Archiv, wird nicht mehr gezeigt).
     // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
     neuigkeiten: {

@@ -11,41 +11,31 @@
 //  - Die Update-Meldung gilt der Version, die wirklich läuft, nicht der im Netz.
 //  - notfallUpdate(): js/start.js ruft es, wenn main.js/event.js beim Start abstürzt. Dann wird trotzdem nach einem
 //    Update gesucht (vorher wurde die Suche erst am Ende von main.js eingerichtet → App blieb für immer kaputt).
+// Ab 0.89.0 (Wunsch Lukas): kein Neuladen mehr mitten im Spiel und keine Meldung „Spiel aktualisiert“ mehr. Die Suche
+//   (Start, Zurückholen, alle 5 min) lässt den Service Worker die neue Version nur vorbereiten; sie gilt ab dem nächsten
+//   Öffnen der App (Ladebildschirm). Zusätzlich: War die App mindestens HINTERGRUND_NEULADEN_MS weg und liegt ein Update
+//   bereit, startet sie beim Zurückholen neu (fühlt sich an wie neu öffnen). Ausnahme notfallUpdate(): sofort neu laden.
 
 const VERSIONS_DATEI = 'version.json';
-// Ab 0.19.3 (Lukas: alle sollen eine Update-Benachrichtigung bekommen):
-//  - GESEHEN merkt sich auf dem Gerät, welche Version zuletzt lief. Läuft eine neuere (nach dem automatischen
-//    Neuladen), meldet updatesEinrichten das über beiNeuerVersion(version) – aber nur, wenn es schon einen
-//    Spielstand gab (neue Spieler bekommen keine Update-Meldung beim ersten Start).
-//  - Läuft die App lange im Vordergrund, wird zusätzlich alle PRUEF_ABSTAND_MS nach einem Update gefragt.
-const GESEHEN = 'idlechurch_version_gesehen';
+// Ab 0.19.3: Läuft die App lange im Vordergrund, wird zusätzlich alle PRUEF_ABSTAND_MS nach einem Update gefragt.
 const PRUEF_ABSTAND_MS = 5 * 60 * 1000;
+const HINTERGRUND_NEULADEN_MS = 30 * 60 * 1000; // ab 0.89.0 (Lukas, Variante b): so lange weg → beim Zurückholen neu starten
 const SW_WARTEN_MS = 8000; // ab 0.60.0: so lange höchstens auf das load-Ereignis warten, dann Service Worker trotzdem anmelden
 // Vor main.js ausgewertet (Module laufen vor dem Code, der sie importiert): gab es schon einen Spielstand?
 const hatteSpielstand = (() => { try { return !!localStorage.getItem('idlechurch_dauerhaft'); } catch { return false; } })();
-const META = 'idlechurch-meta'; // wie in sw.js: dort steht, welche Version gerade gilt
-let meldeNeu = null;
+const META = 'idlechurch-meta'; // wie in sw.js: dort steht, welche Version gerade gilt bzw. bereitliegt
 let geladeneVersion = null;
 let eingerichtet = false;
 let pruefungLaeuft = false;
-let neueVersionBereit = false; // geladen, aber die App war gerade weg: beim nächsten Zurückholen neu laden
-// ab 0.36.0 (Aufräum-Analyse B6): Neuladen nur, wenn darfNeuladen() ja sagt (main.js: kein Fenster offen). Sonst wird
-// alle FREIGABE_PRUEFEN_MS nachgesehen. Vorher gingen Login-Code, Feedback-Text oder die Prestige-Animation verloren.
+let neueVersionBereit = false; // ab 0.89.0: geladen bzw. im Netz neu – gilt beim nächsten Öffnen
+let sofortNeuladen = false; // ab 0.89.0: nur notfallUpdate() lädt bei neuer Version gleich neu
+// ab 0.36.0 (B6): darfNeuladen() (main.js: kein Fenster offen). Ab 0.89.0 beim Weggehen geprüft: war da z. B. ein
+// Login-Code oder Feedback-Text offen, wird beim Zurückholen nicht neu gestartet.
 let darfNeuladen = () => true;
-const FREIGABE_PRUEFEN_MS = 2000;
-let freigabeTimer = null;
+let wegSeit = null;
+let freiBeimWeggehen = true;
 function neuladen(vorNeuladen) {
   if (document.hidden) return false;
-  if (!darfNeuladen()) {
-    if (!freigabeTimer) {
-      freigabeTimer = setInterval(() => {
-        if (document.hidden || !darfNeuladen()) return;
-        clearInterval(freigabeTimer); freigabeTimer = null;
-        vorNeuladen(); location.reload();
-      }, FREIGABE_PRUEFEN_MS);
-    }
-    return false;
-  }
   vorNeuladen();
   location.reload();
   return true;
@@ -129,29 +119,20 @@ async function pruefen(vorNeuladen) {
       neu = !!(v && geladeneVersion && v !== geladeneVersion);
     }
     if (neu) neueVersionBereit = true;
-    if (neueVersionBereit && !document.hidden) {
-      neuladen(vorNeuladen);
-      return;
-    }
-    if (!neueVersionBereit) await gesehenPruefen();
+    if (neueVersionBereit && sofortNeuladen) neuladen(vorNeuladen);
   } finally {
     pruefungLaeuft = false;
   }
 }
 
-let gemeldet = null; // ab 0.38.0: Version, deren Meldung in dieser Seite schon offen ist (nicht doppelt zeigen)
-// Läuft die aktuelle Version zum ersten Mal auf diesem Gerät? Dann melden und nach „OK“ merken.
-async function gesehenPruefen() {
-  // ab 0.35.2: die Version, die wirklich läuft (mit Service Worker aus seinem Speicher), sonst version.json
-  const v = (await startVersion) || await versionHolen();
-  if (!v) return; // offline: beim nächsten Mal
-  let alt = null;
-  try { alt = localStorage.getItem(GESEHEN); } catch { return; }
-  if (alt === v || gemeldet === v) return;
-  const merken = () => { try { localStorage.setItem(GESEHEN, v); } catch { /* egal */ } };
-  // ab 0.38.0 (Lukas bekam die Meldung zu 0.37.0 nicht): erst nach „OK“ als gesehen merken. Vorher wurde schon beim
-  // Anzeigen gemerkt – lud die App gleich danach neu (zweites Update, App beendet, weggewischt), kam die Meldung nie.
-  if ((alt || hatteSpielstand) && meldeNeu) { gemeldet = v; meldeNeu(v, merken); } else merken();
+// ab 0.89.0: liegt eine neue Version bereit (Service Worker hat sie vorbereitet oder schon umgeschaltet)?
+async function bereitLiegt() {
+  if (neueVersionBereit) return true;
+  try {
+    if (globalThis.caches && navigator.serviceWorker && navigator.serviceWorker.controller
+      && await (await caches.open(META)).match('bereit')) return true;
+  } catch { /* weiter */ }
+  return versionGewechselt();
 }
 
 // ab 0.40.1 (Wunsch Lukas): großes Fenster „Neuigkeiten“ nur, wenn Lukas eine Meldung freigibt (id in
@@ -167,11 +148,10 @@ export function neuigkeitenPruefen(id, zeigen) {
   if (hatteSpielstand) zeigen(merken); else merken();
 }
 
-export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, freigabe = null) {
+export async function updatesEinrichten(vorNeuladen, freigabe = null) {
   if (eingerichtet) return; // ab 0.35.2: nur einmal (Notfall und normaler Start können sich treffen)
   eingerichtet = true;
   if (typeof freigabe === 'function') darfNeuladen = () => { try { return freigabe() !== false; } catch { return true; } };
-  meldeNeu = beiNeuerVersion;
   versionHolen(); // ab 0.22.0: Version für die Anzeige in den Neuigkeiten merken
   // ab 0.60.0 (Startzeit): Service Worker erst nach dem Laden der Seite anmelden (höchstens SW_WARTEN_MS warten). Beim ersten
   // Besuch lädt er sonst alle ~300 Dateien gleichzeitig mit den Bildern des Starts (langsames Netz: Ladebildschirm länger).
@@ -194,8 +174,14 @@ export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, fre
 
   // Reihenfolge beim Zurückholen: main.js holt zuerst die verpasste Zeit nach (eigener
   // visibilitychange, früher angemeldet), danach wird hier nach einem Update gefragt.
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) pruefen(vorNeuladen);
+  // ab 0.89.0: lange weg und Update bereit → neu starten (vorNeuladen speichert und merkt eine offene Meldung), sonst
+  // nur im Hintergrund vorbereiten lassen.
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { wegSeit = Date.now(); freiBeimWeggehen = darfNeuladen(); return; }
+    const lange = wegSeit !== null && Date.now() - wegSeit >= HINTERGRUND_NEULADEN_MS && freiBeimWeggehen;
+    wegSeit = null;
+    if (lange && await bereitLiegt() && neuladen(vorNeuladen)) return;
+    pruefen(vorNeuladen);
   });
   pruefen(vorNeuladen);
   setInterval(() => { if (!document.hidden) pruefen(vorNeuladen); }, PRUEF_ABSTAND_MS); // ab 0.19.3
@@ -204,5 +190,6 @@ export async function updatesEinrichten(vorNeuladen, beiNeuerVersion = null, fre
 // ab 0.35.2: Der Start (main.js/event.js) ist abgestürzt. Trotzdem nach Updates suchen und bei einer neuen Version neu
 // laden – ohne zu speichern (der Spielstand ist evtl. nur halb geladen) und ohne Update-Meldung.
 export function notfallUpdate() {
-  return updatesEinrichten(() => {}, null);
+  if (!eingerichtet) sofortNeuladen = true;
+  return updatesEinrichten(() => {});
 }

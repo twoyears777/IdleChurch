@@ -37,7 +37,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 11. Subagents/kleinere Modelle (Haiku/Sonnet) automatisch nutzen, wenn das Tokens spart – Lukas jedes Mal kurz sagen, welches Modell wofür.
 12. **Economy & Balancing hat einen eigenen Chat.** Zahlen (Kosten, Erträge, Multiplikatoren, Formeln, Drop-Raten, Timer, Belohnungen – v. a. `js/inhalte/*` außer `texte.js`, `js/logik/formeln.js`) dürfen andere Chats im Rahmen eines Updates ändern, müssen **jede** solche Änderung aber in `docs/BALANCING-PRUEFEN.md` eintragen (Status „offen“). Der Balancing-Chat prüft und hakt ab.
 
-13. **Update-Meldungen:** Nach jedem Update erscheint nur der kleine Hinweis „Spiel aktualisiert“ (automatisch). Das große Fenster „Neuigkeiten“ (`TEXTE.neuigkeitenMeldung` in `js/inhalte/texte/neuigkeiten.js`, neue `id` + Stichpunkte) kommt **nur, wenn Lukas es sagt**. Sind genug neue Funktionen zusammen, Lukas eine Neuigkeiten-Meldung vorschlagen.
+13. **Update-Meldungen:** Updates laufen versteckt (ab 0.89.0: gelten ab dem nächsten Öffnen, kein Neuladen im Spiel, keine Meldung „Spiel aktualisiert“). Das große Fenster „Neuigkeiten“ (`TEXTE.neuigkeitenMeldung` in `js/inhalte/texte/neuigkeiten.js`, neue `id` + Stichpunkte) kommt **nur, wenn Lukas es sagt**. Sind genug neue Funktionen zusammen, Lukas eine Neuigkeiten-Meldung vorschlagen.
 
 ## Nutzung sparen (wichtig)
 - Diese Datei bleibt kurz. Docs nur bei Bedarf und nur den nötigen Abschnitt lesen (Grep statt ganze Datei; v. a. `design/elemente-*.css` (ehemals `elemente.css`, nach Abschnitt suchen), `js/ansicht/karten.js`, `js/inhalte/texte.js` sind groß).

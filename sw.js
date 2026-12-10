@@ -20,6 +20,10 @@
 //    „fehlt“ gemerkt. Fehlt Code (js/, design/, index.html), bleibt die alte Version – aber schon geladene Dateien werden
 //    beim nächsten Versuch nicht noch einmal heruntergeladen (vorher alle 5 Minuten ~10 MB).
 //  - Gelöscht werden nur noch eigene Speicher (idlechurch-…), nicht die anderer Seiten unter derselben Adresse.
+// Ab 0.89.0 (Wunsch Lukas: kein Neuladen mitten im Spiel): Eine neue Version wird nur noch vorbereitet (ganz geladen,
+//   im Meta-Speicher als „bereit“ gemerkt). Umgeschaltet wird erst beim nächsten Öffnen der App (navigate), also hinter
+//   dem Ladebildschirm. Bis dahin bekommt die laufende Seite alle Dateien weiter aus der alten Version (kein Gemisch).
+//   Ausnahme: gibt es noch gar keine Version (erste Installation), gilt die geladene sofort.
 
 const PRAEFIX = 'idlechurch-';
 const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
@@ -50,12 +54,32 @@ async function versionMerken(version) {
   await meta.put('aktuell', new Response(version));
 }
 
+// ab 0.89.0: fertig geladene, aber noch nicht geltende Version (null = keine)
+async function bereiteVersion() {
+  const eintrag = await (await caches.open(META)).match('bereit');
+  return eintrag ? eintrag.text() : null;
+}
+
+// ab 0.89.0: beim Öffnen der App auf die vorbereitete Version umschalten (vor der Antwort auf die Seite).
+// Fehlt ihr Speicher (z. B. vom System gelöscht), wird die Markierung verworfen und die alte Version bleibt.
+async function umschalten() {
+  try {
+    const bereit = await bereiteVersion();
+    if (!bereit) return;
+    const meta = await caches.open(META);
+    if (bereit !== await aktuelleVersion() && (await caches.keys()).includes(PRAEFIX + bereit)) await versionMerken(bereit);
+    await meta.delete('bereit');
+    const aktuell = await aktuelleVersion();
+    for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== PRAEFIX + aktuell) await caches.delete(n);
+  } catch { /* alte Version bleibt */ }
+}
+
 // ab 0.36.0: Prüfsummen. dateien.json enthält zusätzlich „pruef“ { pfad: Kurz-Hash }. Der Service Worker merkt sich die
 // Prüfsummen der geladenen Version im Meta-Speicher. Bei einem Update werden Dateien mit gleicher Prüfsumme aus dem
 // alten Speicher kopiert statt neu geladen (spart Datenvolumen). Fehlt irgendetwas, wird normal geladen.
 async function altePruefsummen() {
   try {
-    const alt = await aktuelleVersion();
+    const alt = (await bereiteVersion()) || await aktuelleVersion(); // ab 0.89.0: vorbereitete Version zuerst
     if (!alt) return null;
     const eintrag = await (await caches.open(META)).match('pruef');
     if (!eintrag) return null;
@@ -133,10 +157,13 @@ async function versionLaden(version) {
     await speicher.put(url, antwort);
     if (passt) gut[datei] = soll;
   });
-  await versionMerken(version);
+  // ab 0.89.0: gibt es schon eine Version, nur als „bereit“ merken (umgeschaltet wird beim nächsten Öffnen)
+  const aktuell = await aktuelleVersion();
+  if (aktuell) await (await caches.open(META)).put('bereit', new Response(version));
+  else await versionMerken(version);
   await (await caches.open(META)).put('pruef', new Response(JSON.stringify({ version, pruef: gut })));
-  // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher)
-  for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== name) await caches.delete(n);
+  // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher; ab 0.89.0 bleibt die laufende Version bis zum Umschalten)
+  for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== name && n !== PRAEFIX + aktuell) await caches.delete(n);
 }
 
 // ab 0.54.0: der wievielte Versuch, diese Version zu laden? (im Meta-Speicher; neue Version → wieder 1)
@@ -171,13 +198,19 @@ function eigenerSpeicher(n) {
   return n.startsWith(PRAEFIX) && n !== META;
 }
 
-// Neue Version im Netz? Dann vollständig laden. Gibt true zurück, wenn umgeschaltet wurde.
+// Neue Version im Netz? Dann vollständig laden. Gibt true zurück, wenn eine neue Version bereitliegt (ab 0.89.0:
+// vorbereitet, noch nicht umgeschaltet – außer bei der ersten Installation).
 let laeuft = null;
 function aktualisieren() {
   if (!laeuft) {
     laeuft = (async () => {
       const neu = await netzVersion();
-      if (neu === await aktuelleVersion()) return false;
+      const bereit = await bereiteVersion();
+      if (neu === await aktuelleVersion()) {
+        if (bereit) await (await caches.open(META)).delete('bereit'); // ab 0.89.0: Version zurückgenommen → nicht umschalten
+        return false;
+      }
+      if (neu === bereit && (await caches.keys()).includes(PRAEFIX + bereit)) return true; // ab 0.89.0: liegt schon bereit
       await versionLaden(neu);
       return true;
     })().finally(() => { laeuft = null; });
@@ -195,9 +228,10 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     // Speicher aus 0.6.0 und früher („idlechurch-v1“, erst Netz) wird nicht mehr gebraucht
     const aktuell = await aktuelleVersion();
+    const bereit = await bereiteVersion(); // ab 0.89.0: vorbereitete Version nicht löschen
     for (const n of await caches.keys()) {
       if (!eigenerSpeicher(n)) continue; // ab 0.35.2: fremde Speicher derselben Adresse nicht löschen
-      if (!aktuell || n !== PRAEFIX + aktuell) await caches.delete(n);
+      if ((!aktuell || n !== PRAEFIX + aktuell) && (!bereit || n !== PRAEFIX + bereit)) await caches.delete(n);
     }
     await self.clients.claim();
   })());
@@ -226,7 +260,8 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith(new URL('rechtliches/', self.registration.scope).pathname)) return;
   // ab 0.59.1: Musik (musik/) direkt aus dem Netz – Audio lädt in Teilen (Range/206), das kann der Speicher nicht
   if (url.pathname.startsWith(new URL('musik/', self.registration.scope).pathname)) return;
-  e.respondWith(antworten(anfrage, url));
+  // ab 0.89.0: beim Öffnen der App zuerst auf eine vorbereitete Version umschalten
+  e.respondWith(anfrage.mode === 'navigate' ? umschalten().then(() => antworten(anfrage, url)) : antworten(anfrage, url));
   // ab 0.35.2: beim Öffnen der App selbst nach einem Update suchen (auch wenn die Seite danach abstürzt).
   // Erst nach NAVIGATE_WARTEN_MS, damit die Seite ihre Dateien sicher noch aus der alten Version bekommt.
   if (anfrage.mode === 'navigate') {

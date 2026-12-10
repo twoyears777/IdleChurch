@@ -24,7 +24,7 @@
 - **Vögel (ab 0.72.0):** 42 Arten. Im Spiel fliegen die heimischen und bunten (Winter-Vögel nur im Weihnachts-Event); auf der Map der Kurz-Events (bis 72 h, z. B. Rave, Eisdisco) fliegen nur die 6 Party-Gäste mit Accessoire. Jede neu entdeckte Art zählt für das Vogelbuch und den Erfolg (Stufen bis 42).
 - **Kartenübersicht (ab 0.37.0 Sammelalbum):** Reiter Ministries | Charaktere, Kopf mit Fortschrittsring (gefunden/gesamt), Level gesamt, Anzahl „bereit zum Aufsteigen“ und Sammler-Ziel (Erfolg „Gesammelte Karten“, abholbar). Kompakte Kacheln (4 pro Reihe), standardmäßig nach Seltenheit gruppiert mit Zähler und „Komplett!“; fehlende Karten als Schattenriss mit „?“ (fehlende Event-Charaktere nur während ihres Events). Sortierbar (Level/Seltenheit/Nummer), goldener Knopf = Filter „Verbesserbar“, Filter „Aktuell live“.
 - **Rangliste:** Spitzname + Prestige, ohne Accounts; Spitzname nur in „Einstellungen“.
-- **Update:** Homebildschirm-App lädt Updates selbst (version.json), Meldung „Update installiert!“ einmal pro Version.
+- **Update:** Homebildschirm-App lädt Updates selbst (version.json) im Hintergrund; ab 0.89.0 gelten sie erst beim nächsten Öffnen (oder nach ≥ 30 min im Hintergrund), ohne Meldung.
 - **Balancing-Ziel:** Viel-Spieler ca. 1 Prestige pro Tag, Wenig-Spieler seltener; Fortschritt durch bessere Karten spürbar, aber nicht zu schnell.
 - **Schriften:** Lilita One (Zahlen, Titel, Knöpfe) + Nunito (Text).
 

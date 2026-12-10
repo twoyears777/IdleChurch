@@ -37,6 +37,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const cache = (m) => ({
       async match(k) { const r = m.get(schluessel(k)); return r ? r.clone() : undefined; },
       async put(k, r) { m.set(schluessel(k), r.clone()); },
+      async delete(k) { return m.delete(schluessel(k)); },
     });
     return {
       speicher,
@@ -86,7 +87,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       return warten;
     };
     const version = async () => { const e = await (await caches.open('idlechurch-meta')).match('aktuell'); return e ? e.text() : null; };
-    return { caches, zaehler, aktualisieren, navigieren, version, wartezeiten };
+    const bereit = async () => { const e = await (await caches.open('idlechurch-meta')).match('bereit'); return e ? e.text() : null; };
+    return { caches, zaehler, aktualisieren, navigieren, version, bereit, wartezeiten };
   }
 
   const dateien = (liste) => JSON.stringify({ dateien: liste });
@@ -115,7 +117,11 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.ok(caches.speicher.has('idlechurch-1'), 'alter Speicher bleibt');
     server['js/b.js'] = 'b'; // Datei ist jetzt da
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(await sw.version(), '1', 'ab 0.89.0: nur vorbereitet');
+    assert.equal(await sw.bereit(), '2');
+    await sw.navigieren(); // App geöffnet → umschalten
     assert.equal(await sw.version(), '2');
+    assert.equal(await sw.bereit(), null);
     assert.equal(sw.zaehler['js/a.js'], 2, 'Code wird beim Wiederholen neu geladen (keine veraltete Datei)');
     assert.equal(sw.zaehler['assets/x.webp'], 1, 'schon geladenes Bild nicht noch einmal geladen');
     assert.equal(sw.zaehler['js/b.js'], 2);
@@ -170,6 +176,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(sw.zaehler['assets/x.webp'], 1, 'unverändertes Bild → nicht neu geladen');
     assert.equal(sw.zaehler['js/b.js'], 2, 'geändert → neu geladen');
     assert.equal(sw.zaehler['./'], 2, './ hat keine Prüfsumme → immer geladen');
+    assert.ok(caches.speicher.has('idlechurch-1'), 'ab 0.89.0: laufende Version bleibt bis zum Öffnen');
+    await sw.navigieren();
     const c = await caches.open('idlechurch-2');
     assert.equal(await (await c.match(BASIS + 'js/a.js')).text(), 'a1');
     assert.equal(await (await c.match(BASIS + 'js/b.js')).text(), 'b2');
@@ -290,59 +298,81 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   }
   const ruhe = () => new Promise((r) => setTimeout(r, 20));
 
-  test('0.35.2 B4: hat der Service Worker im Hintergrund umgeschaltet, lädt die Seite neu (auch wenn er „nicht neu“ sagt)', async () => {
-    const u = await updateLaden({ swAntwort: { neu: false }, metaStart: 'A' });
+  // ab 0.89.0: App kurz weg / lange weg simulieren (hidden → sichtbar, Uhr vorstellen)
+  const MIN = 60 * 1000;
+  async function wegUndZurueck(u, ms) {
+    const echt = Date.now;
+    globalThis.document.hidden = true;
+    u.welt.sichtbar.forEach((f) => f());
+    const ab = echt();
+    Date.now = () => ab + ms;
+    try {
+      globalThis.document.hidden = false;
+      u.welt.sichtbar.forEach((f) => f());
+      await ruhe();
+    } finally { Date.now = echt; }
+  }
+
+  test('0.89.0: neue Version im Spiel → kein Neuladen, auch nicht beim kurzen Zurückholen oder alle 5 min', async () => {
+    const u = await updateLaden({ swAntwort: { neu: true } });
     try {
       let gespeichert = 0;
       await u.modul.updatesEinrichten(() => { gespeichert++; });
       await ruhe();
-      assert.equal(u.welt.reload, 0, 'am Anfang kein Neuladen');
-      await (await u.caches.open('idlechurch-meta')).put('aktuell', new Response('B')); // SW hat umgeschaltet
-      u.welt.sichtbar.forEach((f) => f());
+      u.welt.intervalle.forEach((i) => i.fn());
       await ruhe();
+      await wegUndZurueck(u, 29 * MIN);
+      assert.equal(u.welt.reload, 0);
+      assert.equal(gespeichert, 0);
+    } finally { u.zurueck(); }
+  });
+
+  test('0.89.0: mindestens 30 min weg und Update bereit → beim Zurückholen speichern und neu laden', async () => {
+    const u = await updateLaden({ swAntwort: { neu: false } });
+    try {
+      let gespeichert = 0;
+      await u.modul.updatesEinrichten(() => { gespeichert++; });
+      await ruhe();
+      await wegUndZurueck(u, 31 * MIN);
+      assert.equal(u.welt.reload, 0, 'nichts bereit → kein Neuladen');
+      await (await u.caches.open('idlechurch-meta')).put('bereit', new Response('B')); // SW hat vorbereitet
+      await wegUndZurueck(u, 30 * MIN);
       assert.equal(u.welt.reload, 1);
       assert.equal(gespeichert, 1, 'vor dem Neuladen gespeichert');
     } finally { u.zurueck(); }
   });
 
-  test('0.35.2 B4: Fehler/Zeitablauf des Service Workers setzt die Version nicht auf die neue', async () => {
+  test('0.89.0: Fenster beim Weggehen offen → auch nach 30 min nicht neu laden', async () => {
+    const u = await updateLaden({ swAntwort: { neu: true } });
+    try {
+      let fensterOffen = true;
+      await u.modul.updatesEinrichten(() => {}, () => !fensterOffen);
+      await ruhe();
+      await wegUndZurueck(u, 60 * MIN);
+      assert.equal(u.welt.reload, 0);
+      fensterOffen = false;
+      await wegUndZurueck(u, 60 * MIN);
+      assert.equal(u.welt.reload, 1);
+    } finally { u.zurueck(); }
+  });
+
+  test('0.89.0: keine Meldung „Spiel aktualisiert“ mehr', () => {
+    const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+    const ev = readFileSync(new URL('../js/event.js', import.meta.url), 'utf8');
+    assert.ok(!/updateMelden/.test(main) && !/updateMelden/.test(ev));
+    assert.equal(TEXTE.update.titel, undefined);
+  });
+
+  test('0.35.2 B4: Fehler/Zeitablauf des Service Workers zählt nicht als neue Version', async () => {
     const u = await updateLaden({ swAntwort: { neu: false, fehler: true }, metaStart: 'A', netzVersion: 'B' });
     try {
       await u.modul.updatesEinrichten(() => {});
       await ruhe();
+      await wegUndZurueck(u, 60 * MIN);
       assert.equal(u.welt.reload, 0);
-      await (await u.caches.open('idlechurch-meta')).put('aktuell', new Response('B'));
-      u.welt.sichtbar.forEach((f) => f());
-      await ruhe();
+      await (await u.caches.open('idlechurch-meta')).put('aktuell', new Response('B')); // andere Seite hat umgeschaltet
+      await wegUndZurueck(u, 60 * MIN);
       assert.equal(u.welt.reload, 1, 'spätere Umschaltung wird trotzdem erkannt');
-    } finally { u.zurueck(); }
-  });
-
-  test('0.35.2 B2: Update-Meldung gilt der laufenden Version, nicht der im Netz', async () => {
-    const u = await updateLaden({ swAntwort: { neu: false }, metaStart: 'A-2', netzVersion: 'B-1', gesehen: 'A-1' });
-    try {
-      let ok = null;
-      await u.modul.updatesEinrichten(() => {}, (v, beiOk) => { u.welt.gemeldet.push(v); ok = beiOk; });
-      await ruhe();
-      assert.deepEqual(u.welt.gemeldet, ['A-2']);
-      // ab 0.38.0: erst nach „OK“ als gesehen gemerkt
-      assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-1');
-      u.welt.sichtbar.forEach((f) => f()); // App zurückgeholt: Meldung ist schon offen, nicht doppelt
-      await ruhe();
-      assert.deepEqual(u.welt.gemeldet, ['A-2']);
-      ok();
-      assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-2');
-      assert.equal(u.modul.aktuelleVersion(), 'A');
-    } finally { u.zurueck(); }
-  });
-
-  test('0.38.0: Update-Meldung ohne OK (App neu geladen) kommt beim nächsten Start wieder', async () => {
-    const u = await updateLaden({ swAntwort: { neu: false }, metaStart: 'A-2', netzVersion: 'A-2', gesehen: 'A-1' });
-    try {
-      await u.modul.updatesEinrichten(() => {}, (v) => u.welt.gemeldet.push(v));
-      await ruhe();
-      assert.deepEqual(u.welt.gemeldet, ['A-2']);
-      assert.equal(u.lokal.get('idlechurch_version_gesehen'), 'A-1', 'nicht gemerkt, solange OK fehlt');
     } finally { u.zurueck(); }
   });
 
@@ -379,6 +409,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       netz = 'B';
       u.welt.sichtbar.forEach((f) => f());
       await ruhe();
+      assert.equal(u.welt.reload, 0, 'ab 0.89.0: nicht mitten im Spiel');
+      await wegUndZurueck(u, 30 * MIN);
       assert.equal(u.welt.reload, 1);
     } finally { u.zurueck(); }
   });
@@ -393,31 +425,10 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.match(start, /await import\('\.\/event\.js'\)/);
     assert.match(start, /starten\(\)\.catch\([\s\S]*notfallUpdate\(\)/);
   });
-  test('0.36.0 B6: neue Version, aber ein Fenster ist offen → erst nach dem Schließen neu laden', async () => {
-    const u = await updateLaden({ swAntwort: { neu: true } });
-    try {
-      let fensterOffen = true;
-      let gespeichert = 0;
-      await u.modul.updatesEinrichten(() => { gespeichert++; }, null, () => !fensterOffen);
-      await ruhe();
-      assert.equal(u.welt.reload, 0, 'nicht mitten im Fenster neu laden');
-      const warten = u.welt.intervalle.find((i) => i.ms === 2000);
-      assert.ok(warten, 'prüft regelmäßig, ob das Fenster zu ist');
-      warten.fn();
-      assert.equal(u.welt.reload, 0);
-      fensterOffen = false;
-      warten.fn();
-      assert.equal(u.welt.reload, 1);
-      assert.equal(gespeichert, 1, 'vor dem Neuladen gespeichert');
-      assert.equal(warten.aktiv, false, 'Prüfung danach beendet');
-    } finally { u.zurueck(); }
-  });
 }
 
 // ===== ab 0.40.1 (Wunsch Lukas): kleiner Hinweis statt Fenster, „Neuigkeiten“ nur nach Freigabe =====
-test('0.40.1: Update-Hinweis „Spiel aktualisiert“ mit Version ohne Zähler; Neuigkeiten-Meldung standardmäßig aus', () => {
-  assert.equal(TEXTE.update.titel, 'Spiel aktualisiert');
-  assert.equal(TEXTE.update.text('0.40.1-2'), 'Version 0.40.1');
+test('0.40.1: Neuigkeiten-Meldung standardmäßig aus', () => {
   const M = TEXTE.neuigkeitenMeldung;
   assert.equal(M.titel, 'Neuigkeiten');
   assert.ok(M.id === null || (typeof M.id === 'string' && M.punkte.length > 0), 'freigegebene Meldung braucht Stichpunkte');
