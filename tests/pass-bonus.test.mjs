@@ -66,3 +66,31 @@ test('Pass-Bonus: alter Spielstand ohne bonusAbgeholt → 0, kaputte Werte berei
   passErgaenzen(z.lauf, z.dauerhaft);
   assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].bonusAbgeholt, 0);
 });
+
+test('Pass-Bonus: alte XP über Stufe 25 zählen nicht (Lukas), werden aber gemerkt', () => {
+  schalterSetzen({ passbonus: true });
+  const { z } = zustandMitPass(0);
+  const s = z.dauerhaft.paesse[AKTUELLER_PASS];
+  delete s.bonusStartXp; delete s.bonusAltXp;
+  s.xp = fertigXp + bonusXp(pass) * 7 + 10; // Spielstand von vor 0.80.0
+  passErgaenzen(z.lauf, z.dauerhaft);
+  const neu = z.dauerhaft.paesse[AKTUELLER_PASS];
+  assert.equal(neu.bonusAltXp, bonusXp(pass) * 7 + 10);
+  assert.equal(passBonus(pass, neu).offen, 0);
+  assert.equal(passBonus(pass, neu).xp, 0);
+  neu.xp += bonusXp(pass);
+  assert.equal(passBonus(pass, neu).offen, 1);
+  passErgaenzen(z.lauf, z.dauerhaft); // zweites Laden ändert nichts
+  assert.equal(passBonus(pass, z.dauerhaft.paesse[AKTUELLER_PASS]).offen, 1);
+});
+
+test('Pass-Bonus: Spieler unter Stufe 25 beginnt bei 25 mit 0', () => {
+  schalterSetzen({ passbonus: true });
+  const { z } = zustandMitPass(0);
+  const s = z.dauerhaft.paesse[AKTUELLER_PASS];
+  delete s.bonusStartXp; s.xp = 100;
+  passErgaenzen(z.lauf, z.dauerhaft);
+  const neu = z.dauerhaft.paesse[AKTUELLER_PASS];
+  neu.xp = fertigXp + bonusXp(pass) * 2;
+  assert.equal(passBonus(pass, neu).offen, 2);
+});

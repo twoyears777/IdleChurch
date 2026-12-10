@@ -36,7 +36,7 @@ export function passSichern(zustand, jetzt, zufall = Math.random) {
     const pass = passFuer(id);
     if (!pass) return geaendert;
     let s = d.paesse[id];
-    if (!s) { s = d.paesse[id] = { start: jetzt, xp: 0, abgeholt: [], fertig: false }; geaendert = true; }
+    if (!s) { s = d.paesse[id] = { start: jetzt, xp: 0, abgeholt: [], fertig: false, bonusStartXp: xpBisFertig(pass) }; geaendert = true; }
     if (jetzt < s.start + pass.dauerTage * TAG_MS) return geaendert;
     if (!s.fertig) {
       s.fertig = true;
@@ -46,7 +46,7 @@ export function passSichern(zustand, jetzt, zufall = Math.random) {
       }
     }
     if (!pass.folgt) return geaendert;
-    if (!d.paesse[pass.folgt]) d.paesse[pass.folgt] = { start: s.start + pass.dauerTage * TAG_MS, xp: 0, abgeholt: [], fertig: false };
+    if (!d.paesse[pass.folgt]) d.paesse[pass.folgt] = { start: s.start + pass.dauerTage * TAG_MS, xp: 0, abgeholt: [], fertig: false, bonusStartXp: xpBisFertig(passFuer(pass.folgt)) };
     id = pass.folgt;
   }
   return geaendert;
@@ -147,7 +147,9 @@ export function passAbholbar(zustand, jetzt) {
 
 // ---------- Bonusstufen (ab 0.80.0, Wunsch Lukas 10.12.2026) ----------
 // Nach der letzten Stufe zählen Pass-XP weiter: je bonusXp eine Bonusstufe mit Segen (abwechselnd aus pass.bonus.segen).
-// XP über der letzten Stufe gehen nicht verloren – auch XP von vor 0.80.0 zählen. Nur mit Schalter 'passbonus'.
+// Gezählt ab bonusStartXp (Lukas: alte XP über Stufe 25 zählen nicht, man fängt bei 25 mit 0 an). Beim ersten Laden mit
+// 0.80.0 setzt passErgaenzen bonusStartXp = max(XP, XP bis Stufe 25) und merkt die alten Über-XP in bonusAltXp
+// (Lukas: „speicher die mal, falls Spieler rumheulen“). Nur mit Schalter 'passbonus'.
 export function bonusXp(pass) {
   if (!pass.bonus) return 0;
   return Math.max(5, Math.round((xpFuerStufe(pass, pass.stufen.length) * pass.bonus.xpAnteil) / 5) * 5);
@@ -170,7 +172,8 @@ export function bonusSegen(pass, nr) {
 export function passBonus(pass, s) {
   if (!pass?.bonus || !s || !schalterAn('passbonus') || !passFortschritt(pass, s).fertig) return null;
   const noetig = bonusXp(pass);
-  const ueber = Math.max(0, s.xp - xpBisFertig(pass));
+  const start = Math.max(xpBisFertig(pass), Number.isFinite(s.bonusStartXp) ? s.bonusStartXp : 0);
+  const ueber = Math.max(0, s.xp - start);
   const verdient = Math.floor(ueber / noetig);
   const abgeholt = Math.min(Math.floor(s.bonusAbgeholt || 0), verdient);
   let segen = 0;
@@ -265,6 +268,9 @@ export function passErgaenzen(lauf, dauerhaft) {
     const abgeholt = Array.isArray(s.abgeholt) ? s.abgeholt : [];
     dauerhaft.paesse[id] = {
       start: zahl(s.start), xp: zahl(s.xp), fertig: s.fertig === true, bonusAbgeholt: Math.floor(zahl(s.bonusAbgeholt)), // bonusAbgeholt ab 0.80.0
+      // ab 0.80.0: Start der Bonusstufen; fehlt er (Spielstand von vor 0.80.0), zählen bisherige XP über Stufe 25 nicht (Lukas)
+      bonusStartXp: typeof s.bonusStartXp === 'number' && Number.isFinite(s.bonusStartXp) && s.bonusStartXp >= 0 ? s.bonusStartXp : Math.max(zahl(s.xp), xpBisFertig(pass)),
+      bonusAltXp: typeof s.bonusAltXp === 'number' && Number.isFinite(s.bonusAltXp) && s.bonusAltXp >= 0 ? s.bonusAltXp : Math.max(0, zahl(s.xp) - xpBisFertig(pass)),
       abgeholt: [...new Set(abgeholt.filter((i) => Number.isInteger(i) && i >= 0 && i < pass.stufen.length))],
     };
   }
