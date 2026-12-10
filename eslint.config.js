@@ -20,6 +20,8 @@ export default [
     files: ['tests/**/*.mjs', 'werkzeuge/**/*.mjs', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
+  // ab 0.84.0: CommonJS-Werkzeuge (z. B. werkzeuge/kritzel/render.cjs, Playwright) – require/__dirname + document im Browser-Teil
+  { files: ['werkzeuge/**/*.cjs'], languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } } },
   // Spielcode: vorerst nur warnen
   {
     files: spielcode,

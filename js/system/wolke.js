@@ -22,7 +22,7 @@ export function wolkeMeldungHolen(speicher = sitzung()) {
 
 // stand() → { lauf, dauerhaft, zuletzt } dieses Geräts; uebernehmen(stand) schreibt ihn und lädt neu;
 // neuZeichnen() nach jeder Änderung von `ansicht`; spitzname = Vorbelegung für den Benutzernamen
-export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '' }) {
+export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '', beiRegistriert = null }) {
   let konto = kontoLaden();
   let geaendert = false;
   let laeuft = null;     // laufendes Hochladen
@@ -190,7 +190,11 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       ansicht.name = n.name;
       if (!n.ok) return zeigen({ meldung: 'name_' + n.fehler });
       if (!passwortPruefen(w.passwort).ok) return zeigen({ meldung: 'passwort_kurz' });
-      return mitNetz(async () => eingeloggt(await server.registrieren(n.name, w.passwort)));
+      return mitNetz(async () => {
+        const r = await server.registrieren(n.name, w.passwort);
+        if (r?.token && beiRegistriert) { try { beiRegistriert(); } catch { /* egal */ } } // ab 0.84.0: Spiel teilen zählen
+        await eingeloggt(r);
+      });
     },
     'behalten-lokal': async () => {
       if (!konto || !wolkeStand) return;

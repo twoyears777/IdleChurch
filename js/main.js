@@ -60,6 +60,7 @@ import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
+import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn } from './logik/schalter.js';
 import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.80.0: Tag-Nacht-Rhythmus
@@ -121,6 +122,7 @@ const wolke = wolkeEinrichten({
   },
   neuZeichnen: () => kartenAktualisieren(zustand),
   spitzname: profilLaden().spitzname,
+  beiRegistriert: () => teilen.kontoErstellt(), // ab 0.84.0: neues Konto nach geteiltem Link zählen
 });
 
 // ab 0.23.0: Echtzeit und aktive Zeit seit dem letzten Prestige an Supabase (Balancing). Fehler werden still geschluckt.
@@ -363,7 +365,12 @@ const aktionen = {
     sichern();
     kartenAktualisieren(zustand);
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an, teilen: schalterAn('teilen') }); },
+  // ab 0.84.0 (Wunsch Lukas): Spiel teilen – Teilen-Menü, sonst Link kopieren (Hinweis)
+  spielTeilen() {
+    const T = TEXTE.einstellungen;
+    teilen.teilen((ok) => hinweisZeigen(ebene, SYMBOLE.teilen, ok ? T.teilenKopiert : T.teilenGehtNicht, ok ? T.teilenKopiertText : T.teilenGehtNichtText, null));
+  },
   gespraechUmschalten() { gespraech.umschalten(); kartenAktualisieren(zustand); }, // ab 0.73.0: Schalter „Sprechende Charaktere“
   musikUmschalten() { klang.musikUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
   soundsUmschalten() { klang.soundsUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
@@ -595,6 +602,7 @@ const aktionen = {
 };
 // ab 0.25.0 (Auftrag Lukas): jede Aktion wird für die anonymen Nutzungsdaten gemessen (Quellen/Senken der Währungen)
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
+const teilen = teilenEinrichten({ nutzungAn: nutzung.an }); // ab 0.84.0: Spiel teilen (anonym gezählt)
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
 tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
