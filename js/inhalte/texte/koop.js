@@ -1,4 +1,4 @@
-// INHALT: Texte des Koop-Multiplayers (ab 0.87.0, Wunsch Lukas). Alle Texte Vorschlag Claude (lockerer Ton wie im Spiel).
+// INHALT: Texte des Koop-Multiplayers (ab 0.88.0, Wunsch Lukas). Alle Texte Vorschlag Claude (lockerer Ton wie im Spiel).
 export const TEXTE_KOOP = {
   koop: {
     knopf: 'Koop',

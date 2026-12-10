@@ -1,5 +1,5 @@
-// INHALT: Koop-Multiplayer (ab 0.87.0, Wunsch Lukas 10.12.2026). Nur Werte, keine Logik.
-// Server-Gegenstück: werkzeuge/sql/supabase-0.87.0-koop.sql – kostenFaktor, zielPlatz/zielStufe, wartezeitStunden und die
+// INHALT: Koop-Multiplayer (ab 0.88.0, Wunsch Lukas 10.12.2026). Nur Werte, keine Logik.
+// Server-Gegenstück: werkzeuge/sql/supabase-0.88.0-koop.sql – kostenFaktor, zielPlatz/zielStufe, wartezeitStunden und die
 // Platz-Werte (js/inhalte/plaetze.js) stehen dort noch einmal; tests/koop.test.mjs vergleicht sie. Änderung = beide Stellen.
 //  kostenFaktor       Bau- und Stufenpreise × diesen Wert (Vorschlag Claude: 1 = normale Preise → Sieg nach ca. 36 h ohne
 //                     Charaktere, `npm run sim:koop`; 0,3 ≈ 10 h, 0,05 ≈ 1 h)

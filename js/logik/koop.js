@@ -1,5 +1,5 @@
-// LOGIK: Koop-Multiplayer (ab 0.87.0, Wunsch Lukas 10.12.2026). Zwei Spieler, eine gemeinsame Karte (7 Ministries),
-// gemeinsames Konto. Der Server führt Konto, Stufen und Bau-Haken (werkzeuge/sql/supabase-0.87.0-koop.sql); hier steht,
+// LOGIK: Koop-Multiplayer (ab 0.88.0, Wunsch Lukas 10.12.2026). Zwei Spieler, eine gemeinsame Karte (7 Ministries),
+// gemeinsames Konto. Der Server führt Konto, Stufen und Bau-Haken (werkzeuge/sql/supabase-0.88.0-koop.sql); hier steht,
 // wie das Handy daraus einen spielbaren Zustand baut (für welt.js) und dieselben Preise/Erträge rechnet wie der Server.
 //  - Alle Ministries laufen von selbst (wie AUTO); Spenden pro Sekunde = Σ Stufe × 2^Boni × Faktor des Platzes
 //  - Faktor des Platzes = Spenden pro Sekunde auf Stufe 1 mit allen 4 Charakteren (ertragSek), einmal beim Annehmen

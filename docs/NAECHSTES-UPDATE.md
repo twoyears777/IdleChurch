@@ -9,13 +9,10 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.88.0
+- **Koop-Multiplayer** (gebaut auf Zweig `v0.88.0`, `0.88.0-1`; Plan siehe „Großes Projekt: Multiplayer“ unten): hinter Schalter `multiplayer` = `tester` (Spezial-Tester mit Häkchen möglich). Lukas testet mit zweitem Tester vor dem Release.
+  - **Migration vor dem Release** (beide Dateien): `werkzeuge/sql/supabase-0.88.0-koop.sql` (`idlechurch_0_88_0_koop`) und `werkzeuge/sql/supabase-0.88.0-schalter-multiplayer.sql`.
+  - Annahmen Claude: Stufen kaufen geht allein (nur Bauen braucht beide); Pack = Booster `danke`; `kostenFaktor` 1 (Sieg ≈ 36 h laut `npm run sim:koop`). Texte Vorschlag Claude (`js/inhalte/texte/koop.js`); Koop-Symbol als SVG (Canva-Grafik optional später).
 - **Charakter-Level 30 freigeben**: Schalter `charakterlevel30` nach Lukas' Test im Admin-Panel auf „an“. Offen (Entscheidung Lukas): Offline-Anteil ist in `offlineAnteil()` (`js/logik/spiel.js`) auf 100 % gedeckelt – Hirte Lv. 11–30 (×2,0 → ×2,6) wirkt deshalb nur mit Prüfung „Offline halbiert“; Deckel anheben (z. B. 130 %) oder so lassen. Balancing-Chat: Zeilen 0.86.0 in `BALANCING-PRUEFEN.md`.
-## 0.87.0 – Koop-Multiplayer (gebaut auf Zweig `v0.87.0` zusammen mit Spezial-Testern, `0.87.0-2`, noch nicht live)
-- Koop wie geplant (siehe „Großes Projekt: Multiplayer“ unten), hinter Schalter `multiplayer` = `tester`. Lukas testet mit zweitem Tester vor dem Release.
-- **Migration vor dem Release** (beide Dateien): `werkzeuge/sql/supabase-0.87.0-koop.sql` (`idlechurch_0_87_0_koop`) und `werkzeuge/sql/supabase-0.87.0-schalter-multiplayer.sql`.
-- Annahmen Claude: Stufen kaufen geht allein (nur Bauen braucht beide); Pack = Booster `danke`; `kostenFaktor` 1 (Sieg ≈ 36 h laut `npm run sim:koop`).
-- Texte Vorschlag Claude (`js/inhalte/texte/koop.js`); Koop-Symbol als SVG (Canva-Grafik optional später).
-
 ## Wünsche für 0.86.0
 - **Hotfix 0.85.1 – Rechtliches, zwei Sätze genauer** (Wunsch Lukas 10.12.2026, live 10.12.2026, 21:42 = Pages-Deployment, `0.85.1-1`, Commit `e3d99b6`; ohne Neuigkeiten-Eintrag): Datenschutz „Kurz gesagt“ → „keine Tracking- oder Analyse-Dienste von Drittanbietern“; Konto-Satz nennt alle Konto-Funktionen (Sichern, mehrere Geräte, Ranglisten/Events, Feedback, Nachrichten, sprechende Charaktere), „keine E-Mail-Adresse“ gestrichen (Lukas: egal, solange wir keine E-Mail nutzen; es gibt keine – Datenschutz Abschnitt 6 und AGB bleiben so). Kommt je eine E-Mail dazu: Datenschutz Abschnitt 6 und AGB-Satz „Da keine E-Mail-Adresse hinterlegt wird …“ mitändern.
 - **Erinnerung Rechtliches** (Lukas 10.12.2026: „Rest folgt. Aber erinner mich mal irgendwann dran“) – bei „start“/„Release-Check“ ansprechen, bis erledigt: Hinweis auf manna-games.de/rechtliches.html, dass das Impressum auch für Idle Church gilt; Texte prüfen lassen; DPA mit Supabase bestätigen; Anschriften Supabase/Anthropic + USA-Übermittlung gegenprüfen.

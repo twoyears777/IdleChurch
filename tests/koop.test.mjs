@@ -1,4 +1,4 @@
-// Koop-Multiplayer (ab 0.87.0, Wunsch Lukas)
+// Koop-Multiplayer (ab 0.88.0, Wunsch Lukas)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ import {
 } from '../js/logik/koop.js';
 import { koopBelohnen, koopBelohnt } from '../js/logik/koopbelohnung.js';
 
-const SQL = readFileSync(new URL('../werkzeuge/sql/supabase-0.87.0-koop.sql', import.meta.url), 'utf8');
+const SQL = readFileSync(new URL('../werkzeuge/sql/supabase-0.88.0-koop.sql', import.meta.url), 'utf8');
 const PL = MINISTRIES.filter((m) => m.start !== false).slice(0, 7).map((m) => m.id);
 const ZWEI = ALLE_CHARAKTERE.slice(0, 4);
 

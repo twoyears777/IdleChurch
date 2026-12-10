@@ -1,4 +1,4 @@
-// SYSTEM: Server-Aufrufe des Koop-Multiplayers (ab 0.87.0, Wunsch Lukas). RPCs in werkzeuge/sql/supabase-0.87.0-koop.sql,
+// SYSTEM: Server-Aufrufe des Koop-Multiplayers (ab 0.88.0, Wunsch Lukas). RPCs in werkzeuge/sql/supabase-0.88.0-koop.sql,
 // nur mit Sitzungs-Token (eingeloggt). Antworten: { ok, partie } | { fehler, partie? } | Lesen: { jetzt, partie, warten }.
 // Netzfehler werfen (der Aufrufer zeigt „Keine Verbindung“).
 import { rufen } from './rangliste.js';

@@ -317,10 +317,10 @@ const zeichen = (pfad, strich = false) => `<svg class="zeichen${strich ? ' zeich
 
 // ab 0.58.0: Login-Serie – Flamme im Truhen-Stil (dunkle Kontur), bis ein Canva-Bild kommt (Vorschlag Claude)
 const SERIE_FLAMME = `<svg class="serie-svg" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 4 C36 18 52 24 54 42 C56 58 46 68 32 68 C18 68 8 58 10 44 C11 34 18 28 20 20 C24 28 26 30 28 30 C28 20 28 12 32 4 Z" fill="#f07a2a" ${STRICH}/><path d="M32 30 C35 40 44 44 44 54 C44 61 39 65 32 65 C25 65 20 61 20 54 C20 48 24 45 26 40 C28 44 30 45 31 45 C31 40 31 35 32 30 Z" fill="#ffd24a" stroke="#3a2a1e" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 40 q-2 6 0 10" fill="none" stroke="#ffc07a" stroke-width="3" stroke-linecap="round"/></svg>`;
-// ab 0.87.0 (Koop-Multiplayer): zwei Figuren nebeneinander, die sich die Hand geben (Platzhalter bis zu einem Canva-Bild)
+// ab 0.88.0 (Koop-Multiplayer): zwei Figuren nebeneinander, die sich die Hand geben (Platzhalter bis zu einem Canva-Bild)
 const KOOP_FIGUREN = `<svg class="koop-svg" viewBox="0 0 72 64" aria-hidden="true"><path d="M6 60 C6 44 12 36 22 36 C30 36 34 40 36 46 C38 40 42 36 50 36 C60 36 66 44 66 60 Z" fill="#8fb87a" ${STRICH}/><path d="M36 46 C34 50 34 56 36 60" fill="none" stroke="#3a2a1e" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="20" r="11" fill="#f2c14e" ${STRICH}/><circle cx="50" cy="20" r="11" fill="#c9b3e6" ${STRICH}/><path d="M26 47 Q36 41 46 47" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/><path d="M26 47 Q36 41 46 47" fill="none" stroke="#3a2a1e" stroke-width="1.5" stroke-linecap="round" opacity=".55"/></svg>`;
 export const SYMBOLE = {
-  koop: KOOP_FIGUREN, // ab 0.87.0: Koop-Knopf links unter der Login-Serie
+  koop: KOOP_FIGUREN, // ab 0.88.0: Koop-Knopf links unter der Login-Serie
   funkeln: '✦', // ab 0.52.4: Funkeln neben dem Abzeichen auf der Profil-Karte
   karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙

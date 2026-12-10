@@ -48,10 +48,10 @@ async function starten() {
     const modus = localStorage.getItem(MODUS);
     const laeuft = modus && modus !== 'koop' ? laufendesEvent(modus) : null; // ab 0.50.0: mehrere Events gleichzeitig möglich
     if (laeuft) event = laeuft;
-    else if (modus && modus !== 'koop') localStorage.removeItem(MODUS); // ab 0.87.0: 'koop' prüft der Block unten
+    else if (modus && modus !== 'koop') localStorage.removeItem(MODUS); // ab 0.88.0: 'koop' prüft der Block unten
   } catch { event = null; }
 
-  // ab 0.87.0 (Koop-Multiplayer): idlechurch_modus = 'koop' → Koop-Kirche (js/koop.js), nur solange der Schalter an ist
+  // ab 0.88.0 (Koop-Multiplayer): idlechurch_modus = 'koop' → Koop-Kirche (js/koop.js), nur solange der Schalter an ist
   if (localStorage.getItem(MODUS) === 'koop') {
     let koop = false;
     try { koop = (await import('./logik/schalter.js')).schalterAn('multiplayer'); } catch { koop = false; }

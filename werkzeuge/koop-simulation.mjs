@@ -1,4 +1,4 @@
-// Koop-Simulation (ab 0.87.0): wie lange zwei Spieler bis zum Sieg (Platz 7 auf Stufe 10) brauchen.
+// Koop-Simulation (ab 0.88.0): wie lange zwei Spieler bis zum Sieg (Platz 7 auf Stufe 10) brauchen.
 // Gierig: alle `schritt` Sekunden das Ministry kaufen/bauen, das die Spenden pro Sekunde je Spende am meisten hebt.
 // Aufruf: npm run sim:koop  (ohne Charaktere; CHAR=<id>:<level>,… für mitgebrachte Charaktere)
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';

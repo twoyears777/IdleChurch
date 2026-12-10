@@ -1,5 +1,5 @@
--- Idle Church 0.87.0 – Koop-Multiplayer (Wunsch Lukas 10.12.2026). Rein additiv: neue Tabelle, neue RPCs. Schalter `multiplayer`
--- (erst `tester`) in supabase-0.87.0-schalter-multiplayer.sql. Beide vor dem Push auf main einspielen (Migration `idlechurch_0_87_0_koop`).
+-- Idle Church 0.88.0 – Koop-Multiplayer (Wunsch Lukas 10.12.2026). Rein additiv: neue Tabelle, neue RPCs. Schalter `multiplayer`
+-- (erst `tester`) in supabase-0.88.0-schalter-multiplayer.sql. Beide vor dem Push auf main einspielen (Migration `idlechurch_0_88_0_koop`).
 --
 -- Regeln (Lukas): zwei Spieler, eine gemeinsame Karte mit 7 Ministries, gemeinsames Konto („Live-Konto“), beide bauen an denselben
 -- Gebäuden. Ein Ministry wird erst freigeschaltet, wenn BEIDE auf „Bauen“ getippt haben; Stufen kauft jeder allein (Annahme Claude).

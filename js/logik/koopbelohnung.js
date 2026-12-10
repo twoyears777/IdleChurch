@@ -1,4 +1,4 @@
-// LOGIK: Sieg-Belohnung im Koop (ab 0.87.0, Wunsch Lukas: „1 Pack und 50 Segen“) – eigene kleine Datei, weil speicher.js
+// LOGIK: Sieg-Belohnung im Koop (ab 0.88.0, Wunsch Lukas: „1 Pack und 50 Segen“) – eigene kleine Datei, weil speicher.js
 // koopBelohntErgaenzen braucht (koop.js selbst nutzt speicher.js). Der Server lässt die Belohnung je Konto nur einmal zu
 // (RPC idlechurch_koop_belohnung); das Gerät merkt die Partie-id zusätzlich in dauerhaft.koopBelohnt, damit nie doppelt.
 // Kein HTML, keine Texte, keine Farben.

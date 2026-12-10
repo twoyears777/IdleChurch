@@ -15,7 +15,7 @@ export const SCHALTER = {
     profilkarte: false, // Profil-Karte gestalten (ab 0.82.0) – erst 'tester', dann 'an'
     tagnacht: false, // Tag-Nacht-Rhythmus: Welt in Dämmerung/Nacht gefärbt (ab 0.80.0) – erst 'tester', dann 'an'
     charakterlevel30: false, // Charakter-Karten bis Lv. 30 (ab 0.86.0) – aus: höchstes Level 10 wie bisher; erst 'tester', dann 'an'
-    multiplayer: false, // Koop-Multiplayer (ab 0.87.0) – erst 'tester', dann 'an'
+    multiplayer: false, // Koop-Multiplayer (ab 0.88.0) – erst 'tester', dann 'an'
     eventzeiten: false, // Event-Zeiten aus dem Admin-Panel übernehmen (ab 0.81.0, js/logik/eventzeiten.js)
   },
   eventVoreinstellung: true,

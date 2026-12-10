@@ -1,6 +1,6 @@
-// ARCHITEKTUR: Koop-Kirche (ab 0.87.0, Wunsch Lukas) – die gemeinsame Karte zweier Spieler.
+// ARCHITEKTUR: Koop-Kirche (ab 0.88.0, Wunsch Lukas) – die gemeinsame Karte zweier Spieler.
 // Wird von js/start.js statt js/main.js geladen, solange localStorage idlechurch_modus = 'koop' ist (Knopf „Zur Koop-Kirche“).
-// Der Stand kommt nur vom Server (werkzeuge/sql/supabase-0.87.0-koop.sql): gemeinsames Konto, Stufen, Bau-Haken.
+// Der Stand kommt nur vom Server (werkzeuge/sql/supabase-0.88.0-koop.sql): gemeinsames Konto, Stufen, Bau-Haken.
 // Kaufen und Bauen gehen an den Server, der Kontostand läuft dazwischen mit den Spenden pro Sekunde weiter.
 // Abgleich alle KOOP.abgleichSek Sekunden und beim Zurückkommen. Hier wird nichts gespeichert; das Hauptspiel bleibt unberührt.
 import { TEXTE } from './inhalte/texte.js';

@@ -1,4 +1,4 @@
-// ARCHITEKTUR: Koop-Multiplayer im Hauptspiel (ab 0.87.0, Wunsch Lukas) – verdrahtet Knopf, Koop-Fenster, Server und Belohnung.
+// ARCHITEKTUR: Koop-Multiplayer im Hauptspiel (ab 0.88.0, Wunsch Lukas) – verdrahtet Knopf, Koop-Fenster, Server und Belohnung.
 // Aus main.js: koopMenueEinrichten({...}) einmal, danach aktualisieren() bei jedem Anzeigen und pruefen() bei Rückkehr.
 // Sichtbar nur eingeloggt und mit Schalter `multiplayer` (erst `tester`). Wechsel in die Koop-Kirche: localStorage
 // idlechurch_modus = 'koop' und neu laden (js/start.js lädt dann js/koop.js).

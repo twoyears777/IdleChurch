@@ -1,4 +1,4 @@
-// ANSICHT: Koop-Multiplayer (ab 0.87.0, Wunsch Lukas). Knopf im Spiel (links unter der Login-Serie), Koop-Fenster im Spiel
+// ANSICHT: Koop-Multiplayer (ab 0.88.0, Wunsch Lukas). Knopf im Spiel (links unter der Login-Serie), Koop-Fenster im Spiel
 // (einladen, annehmen, warten, Sieg, Rangliste) und Kopf/Leiste/Fenster der Koop-Kirche (js/koop.js).
 // Keine eigenen Texte, Farben oder Spielwerte. Klicks gehen als aktionen.koop(aktion, wert, element) an den Aufrufer.
 import { TEXTE } from '../inhalte/texte.js';
