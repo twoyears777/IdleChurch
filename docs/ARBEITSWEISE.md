@@ -142,9 +142,9 @@ Ab 0.59.0 (Wunsch Lukas, 07.12.2026) ersetzt das Sheet das alte Karten-Doc. Tabs
 
 ## Notfall: Funktion sofort abschalten (ab 0.79.0)
 Lukas schreibt z. B. „Nachtvögel aus“ → per Supabase `execute_sql` (Projekt `atdfiktajxmhjqrhwgbb`):
-`update public.idlechurch_schalter set an = false, geaendert = now() where name = 'nachtvoegel';` (wieder an: `true`).
+`update public.idlechurch_schalter set stufe = 'aus', geaendert = now() where name = 'nachtvoegel';` (wieder an: `'an'`; nur Lukas/Tester: `'tester'` – neue Funktion erst live auf dem eigenen Konto prüfen, dann `'an'`).
 Namen: `nachtvoegel`, `daemmerungsvoegel`, `partyvoegel`, `neuigkeiten`, `gespraech`, je Event `event:<id>` (`select * from public.idlechurch_schalter`).
-Wirkt ohne Deployment beim nächsten Abruf (spätestens nach 5 Min. bzw. beim Öffnen der App). Neue Funktionen bekommen einen Schalter (`js/inhalte/schalter.js` + Zeile in der Tabelle).
+Wirkt ohne Deployment beim nächsten Abruf (spätestens nach 1 Min. bzw. beim Öffnen der App). Neue Funktionen bekommen einen Schalter (`js/inhalte/schalter.js` + Zeile in der Tabelle).
 
 ## Sonstiges
 - Update-Benachrichtigung für alle Spieler bei jedem Release (gebaut 0.19.3) vor dem Live-Gang prüfen.

@@ -11,5 +11,5 @@ export const SCHALTER = {
     gespraech: true, // Sprechende Charaktere (ab 0.73.0)
   },
   eventVoreinstellung: true,
-  neuHolenMin: 5, // Abruf beim Start, alle 5 Minuten und beim Zurückkommen in die App
+  neuHolenMin: 1, // Abruf beim Start, jede Minute (Lukas) und beim Zurückkommen in die App
 };

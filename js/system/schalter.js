@@ -1,5 +1,5 @@
 // SYSTEM: Schalter vom Server laden (ab 0.79.0, Wunsch Lukas 10.12.2026). Supabase-RPC idlechurch_schalter_lesen
-// (werkzeuge/sql/supabase-0.79.0-schalter.sql) → { name: true|false }. Abruf beim Start, alle SCHALTER.neuHolenMin
+// (werkzeuge/sql/supabase-0.79.0-schalter.sql) → { name: true|false|'tester' }. Abruf beim Start, alle SCHALTER.neuHolenMin
 // Minuten (nur sichtbar) und beim Zurückkommen. Der letzte Stand wird gemerkt (localStorage), damit er offline gilt.
 // Ohne jeden Stand: Voreinstellung aus js/inhalte/schalter.js (Lukas: 2a). Keine Texte, kein Design.
 import { rufen } from './rangliste.js';

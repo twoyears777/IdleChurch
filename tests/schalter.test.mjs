@@ -7,9 +7,9 @@ import { SCHALTER } from '../js/inhalte/schalter.js';
 import { VOEGEL } from '../js/inhalte/voegel.js';
 import { EVENTS } from '../js/inhalte/events/index.js';
 import { vogelFliegtGerade, verfuegbareArten } from '../js/logik/voegel.js';
-import { eventLaeuft, angekuendigteEvents, zeitMs } from '../js/logik/events.js';
+import { eventLaeuft, angekuendigteEvents, zeitMs, testerSetzen } from '../js/logik/events.js';
 
-afterEach(() => schalterSetzen(null));
+afterEach(() => { schalterSetzen(null); testerSetzen(false); });
 
 test('Schalter: ohne Server-Stand gilt die Voreinstellung (2a), unbekannte Namen an', () => {
   schalterSetzen(null);
@@ -62,3 +62,19 @@ test('Schalter: SQL legt für jede Voreinstellung und jedes Event eine Zeile an'
   for (const name of Object.keys(SCHALTER.voreinstellung)) assert.ok(sql.includes(`('${name}'`), name);
   for (const e of EVENTS) assert.ok(sql.includes(`('${eventSchalter(e.id)}'`), e.id);
 });
+
+test('Schalter: Stufe „tester“ → nur für Tester-Konten an (Lukas)', () => {
+  assert.deepEqual(schalterSetzen({ nachtvoegel: 'tester', gespraech: 'TESTER' }), { nachtvoegel: 'tester' });
+  testerSetzen(false);
+  assert.equal(schalterAn('nachtvoegel'), false);
+  testerSetzen(true);
+  assert.equal(schalterAn('nachtvoegel'), true);
+  const e = EVENTS[0];
+  schalterSetzen({ [eventSchalter(e.id)]: 'tester' });
+  const mitte = (zeitMs(e.start) + zeitMs(e.ende)) / 2;
+  assert.equal(eventLaeuft(e, mitte, false), true);
+  testerSetzen(false);
+  assert.equal(eventLaeuft(e, mitte, false), false);
+});
+
+test('Schalter: Abruf jede Minute (Lukas)', () => assert.equal(SCHALTER.neuHolenMin, 1));
