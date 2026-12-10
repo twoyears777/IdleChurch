@@ -4,7 +4,7 @@ import { TEXTE } from '../../inhalte/texte.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { mitarbeiterAussehen, SYMBOLE, truheBild } from '../../../design/aussehen.js';
 import { zahl, esc, prozent, restZeit } from '../format.js';
-import { sichtbarerPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest } from '../../logik/pass.js';
+import { sichtbarerPass, passFortschritt, passRest, stufeStatus, passTempoFaktor, passTempoRest, passBonus } from '../../logik/pass.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
@@ -22,6 +22,7 @@ function zumAktuellenStand() {
   const blatt = Z.offen?.blatt;
   if (!blatt) return;
   const ziel = blatt.querySelector('.pass-zeile[data-status="bereit"]')
+    || blatt.querySelector('.pass-bonus') // ab 0.80.0: alle Stufen abgeholt → zu den Bonusstufen
     || blatt.querySelector('.pass-zeile[data-status="gesperrt"]')
     || [...blatt.querySelectorAll('.pass-zeile')].pop();
   if (!ziel) return;
@@ -78,5 +79,23 @@ export function passHtml(zustand) {
       ${blase}
     </button>
     ${tempoRest > 0 ? `<div class="pass-tempo-zeile">${SYMBOLE.tempoKnopf}<span>${esc(T.tempoLaeuft(passTempoFaktor(zustand, jetzt), tempoRest))}</span></div>` : ''}
-    <div class="pass-liste">${stufen}</div>`;
+    <div class="pass-liste">${stufen}</div>
+    ${bonusHtml(a.pass, a.stand)}`;
+}
+
+// ab 0.80.0 (Wunsch Lukas): Bonusstufen unter der letzten Stufe – Balken bis zur nächsten, alle offenen auf einmal abholen
+function bonusHtml(pass, s) {
+  const T = TEXTE.pass;
+  const b = passBonus(pass, s);
+  if (!b) return '';
+  const bereit = b.offen > 0;
+  return `<div class="pass-bonus" data-status="${bereit ? 'bereit' : 'gesperrt'}">
+      <h3 class="pass-bonus-titel">${SYMBOLE.segen}<span>${esc(T.bonusTitel)}</span></h3>
+      <p class="pass-bonus-info">${esc(T.bonusInfo(pass.bonus.segen))}</p>
+      <span class="pass-balken"><i style="width:${prozent(b.anteil, 1)}%"></i>
+        <span class="pass-balken-text">${esc(T.stand(zahl(Math.floor(b.xp)), zahl(b.noetig)))}</span></span>
+      ${bereit
+    ? `<button class="pass-bonus-knopf" data-pass-bonus>${esc(T.bonusAbholen(b.offen, b.segen))}</button>`
+    : `<p class="pass-bonus-info">${esc(T.bonusNaechste(b.naechsterSegen))}</p>`}
+    </div>`;
 }

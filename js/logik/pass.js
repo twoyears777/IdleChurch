@@ -2,7 +2,7 @@
 // Werte und Belohnungen in js/inhalte/pass.js.
 //
 // Spielstand (dauerhaft, bleibt bei Prestige):
-//  dauerhaft.paesse[id] = { start, xp, abgeholt: [Stufen-Index …], fertig }  – pro Pass, damit neue Pässe bei 0 starten
+//  dauerhaft.paesse[id] = { start, xp, abgeholt: [Stufen-Index …], fertig, bonusAbgeholt }  (bonusAbgeholt ab 0.80.0)  – pro Pass, damit neue Pässe bei 0 starten
 //  dauerhaft.passTempo  = { bis, faktor }  – Geschwindigkeits-Bonus aus dem Pass (läuft in echter Zeit, wie der Tempo-Knopf)
 // Lauf (wird bei Prestige zurückgesetzt): lauf.passBoniXp = XP aus Boni in diesem Durchlauf (Obergrenze bonusMaxProLauf).
 // Annahme Claude: Der Countdown startet für jeden Spieler beim ersten Start mit 0.23.0 (kein fester Termin).
@@ -12,6 +12,7 @@ import { kartenGeben, truhenKarten } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
+import { schalterAn } from './schalter.js'; // ab 0.80.0: Bonusstufen hinter Schalter 'passbonus'
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 
@@ -35,7 +36,7 @@ export function passSichern(zustand, jetzt, zufall = Math.random) {
     const pass = passFuer(id);
     if (!pass) return geaendert;
     let s = d.paesse[id];
-    if (!s) { s = d.paesse[id] = { start: jetzt, xp: 0, abgeholt: [], fertig: false }; geaendert = true; }
+    if (!s) { s = d.paesse[id] = { start: jetzt, xp: 0, abgeholt: [], fertig: false, bonusStartXp: xpBisFertig(pass) }; geaendert = true; }
     if (jetzt < s.start + pass.dauerTage * TAG_MS) return geaendert;
     if (!s.fertig) {
       s.fertig = true;
@@ -45,7 +46,7 @@ export function passSichern(zustand, jetzt, zufall = Math.random) {
       }
     }
     if (!pass.folgt) return geaendert;
-    if (!d.paesse[pass.folgt]) d.paesse[pass.folgt] = { start: s.start + pass.dauerTage * TAG_MS, xp: 0, abgeholt: [], fertig: false };
+    if (!d.paesse[pass.folgt]) d.paesse[pass.folgt] = { start: s.start + pass.dauerTage * TAG_MS, xp: 0, abgeholt: [], fertig: false, bonusStartXp: xpBisFertig(passFuer(pass.folgt)) };
     id = pass.folgt;
   }
   return geaendert;
@@ -138,10 +139,56 @@ function offeneStufen(pass, s) {
   return n;
 }
 
-// Wie viele erreichte Stufen warten aufs Abholen (rote Zahl am Symbol); ab 0.56.0 auch in der Abholfrist
+// Wie viele erreichte Stufen warten aufs Abholen (rote Zahl am Symbol); ab 0.56.0 auch in der Abholfrist; ab 0.80.0 plus Bonusstufen
 export function passAbholbar(zustand, jetzt) {
   const a = sichtbarerPass(zustand, jetzt);
-  return a ? offeneStufen(a.pass, a.stand) : 0;
+  return a ? offeneStufen(a.pass, a.stand) + (passBonus(a.pass, a.stand)?.offen || 0) : 0;
+}
+
+// ---------- Bonusstufen (ab 0.80.0, Wunsch Lukas 10.12.2026) ----------
+// Nach der letzten Stufe zählen Pass-XP weiter: je bonusXp eine Bonusstufe mit Segen (abwechselnd aus pass.bonus.segen).
+// Gezählt ab bonusStartXp (Lukas: alte XP über Stufe 25 zählen nicht, man fängt bei 25 mit 0 an). Beim ersten Laden mit
+// 0.80.0 setzt passErgaenzen bonusStartXp = max(XP, XP bis Stufe 25) und merkt die alten Über-XP in bonusAltXp
+// (Lukas: „speicher die mal, falls Spieler rumheulen“). Nur mit Schalter 'passbonus'.
+export function bonusXp(pass) {
+  if (!pass.bonus) return 0;
+  return Math.max(5, Math.round((xpFuerStufe(pass, pass.stufen.length) * pass.bonus.xpAnteil) / 5) * 5);
+}
+
+function xpBisFertig(pass) {
+  let summe = 0;
+  for (let n = 1; n <= pass.stufen.length; n++) summe += xpFuerStufe(pass, n);
+  return summe;
+}
+
+// Segen der Bonusstufe nr (1-basiert)
+export function bonusSegen(pass, nr) {
+  const liste = pass.bonus.segen;
+  return liste[(nr - 1) % liste.length];
+}
+
+// Stand der Bonusstufen oder null (kein Bonus, Schalter aus oder letzte Stufe noch nicht erreicht)
+// → { verdient, abgeholt, offen, segen (offen zusammen), xp, noetig, anteil, naechsterSegen }
+export function passBonus(pass, s) {
+  if (!pass?.bonus || !s || !schalterAn('passbonus') || !passFortschritt(pass, s).fertig) return null;
+  const noetig = bonusXp(pass);
+  const start = Math.max(xpBisFertig(pass), Number.isFinite(s.bonusStartXp) ? s.bonusStartXp : 0);
+  const ueber = Math.max(0, s.xp - start);
+  const verdient = Math.floor(ueber / noetig);
+  const abgeholt = Math.min(Math.floor(s.bonusAbgeholt || 0), verdient);
+  let segen = 0;
+  for (let nr = abgeholt + 1; nr <= verdient; nr++) segen += bonusSegen(pass, nr);
+  const xp = ueber - verdient * noetig;
+  return { verdient, abgeholt, offen: verdient - abgeholt, segen, xp, noetig, anteil: xp / noetig, naechsterSegen: bonusSegen(pass, verdient + 1) };
+}
+
+// Alle offenen Bonusstufen auf einmal abholen (auch in der Abholfrist). Rückgabe: { anzahl, segen } oder null
+export function passBonusAbholen(zustand, jetzt) {
+  const a = sichtbarerPass(zustand, jetzt);
+  const b = a && passBonus(a.pass, a.stand);
+  if (!b || b.offen <= 0) return null;
+  a.stand.bonusAbgeholt = b.verdient;
+  return { anzahl: b.offen, segen: segenGutschreiben(zustand, b.segen) };
 }
 
 // Status einer Stufe für die Anzeige: 'abgeholt' | 'bereit' | 'gesperrt'
@@ -220,7 +267,10 @@ export function passErgaenzen(lauf, dauerhaft) {
     if (!pass || !s || typeof s !== 'object') continue;
     const abgeholt = Array.isArray(s.abgeholt) ? s.abgeholt : [];
     dauerhaft.paesse[id] = {
-      start: zahl(s.start), xp: zahl(s.xp), fertig: s.fertig === true,
+      start: zahl(s.start), xp: zahl(s.xp), fertig: s.fertig === true, bonusAbgeholt: Math.floor(zahl(s.bonusAbgeholt)), // bonusAbgeholt ab 0.80.0
+      // ab 0.80.0: Start der Bonusstufen; fehlt er (Spielstand von vor 0.80.0), zählen bisherige XP über Stufe 25 nicht (Lukas)
+      bonusStartXp: typeof s.bonusStartXp === 'number' && Number.isFinite(s.bonusStartXp) && s.bonusStartXp >= 0 ? s.bonusStartXp : Math.max(zahl(s.xp), xpBisFertig(pass)),
+      bonusAltXp: typeof s.bonusAltXp === 'number' && Number.isFinite(s.bonusAltXp) && s.bonusAltXp >= 0 ? s.bonusAltXp : Math.max(0, zahl(s.xp) - xpBisFertig(pass)),
       abgeholt: [...new Set(abgeholt.filter((i) => Number.isInteger(i) && i >= 0 && i < pass.stufen.length))],
     };
   }

@@ -88,6 +88,7 @@ export const VOEGEL = {
   kurzEventBisStunden: 72,
   // ab 0.63.0: Vogelkunde-Buch – Kapitel (Reihenfolge im Buch). Arten ohne gruppe: 'heimisch' (oder 'winter' mit events).
   kapitel: ['heimisch', 'bunt', 'nacht', 'daemmerung', 'winter', 'party'], // 'party' ab 0.72.0, 'nacht'/'daemmerung' ab 0.78.0
+  zeitSchalter: { nacht: 'nachtvoegel', daemmerung: 'daemmerungsvoegel' }, // ab 0.79.0: Schalter auf dem Server (js/inhalte/schalter.js)
   geheimeKapitel: ['nacht', 'daemmerung'], // ab 0.78.2 (Lukas): Name „???“, bis ein Vogel daraus entdeckt ist
   // ab 0.78.0: Tageszeiten für Vögel mit zeit, volle Stunden in deutscher Zeit [von, bis) – Nacht Wunsch Lukas,
   // Dämmerung Vorschlag Claude. Über Mitternacht: von > bis.

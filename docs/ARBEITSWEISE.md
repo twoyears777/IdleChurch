@@ -31,6 +31,8 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 ### Release-Pläne (Google Docs im Ordner „Release-Pläne“)
 | Version | Doc-ID |
 |---|---|
+| 0.80.0 | `10xkQhy1kVhnBFbTIaqkjh4uQl0SQA1DZBuyH47-hHj0` |
+| 0.79.0 | `11RjWuT_XsR7EAvUR1Ikseq7ADG3Gr38fdX6nlPLqHuU` |
 | 0.78.0 | `1wmQkpO3DsyZ42b4hk67xGTBGdGC27HXNUBul8LvmksQ` |
 | 0.77.1 | `14_E3YI2rSFUcHYkAXfw94bUy8AE-ueLE6-ULYBZ_gp8` |
 | 0.77.0 | `1vBgUzJKbh8vDSfGXNwtTLd_EasfuycqmoS3G5d09zLo` |
@@ -138,6 +140,12 @@ Ab 0.59.0 (Wunsch Lukas, 07.12.2026) ersetzt das Sheet das alte Karten-Doc. Tabs
 - Kostenlos ohne Rückfrage: Stilreferenz per `upload-asset-from-url` (raw.githubusercontent-URL aus `main`), Seiten im Export-Design anlegen, exportieren.
 - Ablauf: auf weißem Grund generieren → im aktuellen Export-Design (ID in der Tabelle oben; bei ca. 60 Seiten per `copy-design` einer Seite ein neues anlegen, das alte mit 102 Seiten ist nicht mehr bearbeitbar) Seite anlegen (z. B. 2400 × 1350 für 16:9), Bild füllend einsetzen, als PNG exportieren → Export-URL lokal mit `curl` laden → in Python freistellen (scipy `ndimage.label` zum Trennen, Weiß vom Rand her entfernen, Maske 2 px schrumpfen) → Zielmaße (Gebäude 540 × 520 unten bündig, Karten-Hintergründe 720 × 576, Spielwelt-Figuren 320 × 400 (ab 0.40.3; aus Canva in 960 × 1200 schneiden, dann verkleinern) Kopf bei 8 px) → WebP. Bogen vor dem Schneiden prüfen (Canva lässt bei großen Bögen Motive weg).
 - Danach ins Drive „Idle Church – Assets“ (passender Unterordner) + Übersicht-Sheet.
+
+## Notfall: Funktion sofort abschalten (ab 0.79.0)
+Lukas schreibt z. B. „Nachtvögel aus“ → per Supabase `execute_sql` (Projekt `atdfiktajxmhjqrhwgbb`):
+`update public.idlechurch_schalter set stufe = 'aus', geaendert = now() where name = 'nachtvoegel';` (wieder an: `'an'`; nur Lukas/Tester: `'tester'` – neue Funktion erst live auf dem eigenen Konto prüfen, dann `'an'`).
+Namen: `nachtvoegel`, `daemmerungsvoegel`, `partyvoegel`, `neuigkeiten`, `gespraech`, `passbonus` (ab 0.80.0), je Event `event:<id>` (`select * from public.idlechurch_schalter`).
+Wirkt ohne Deployment beim nächsten Abruf (spätestens nach 1 Min. bzw. beim Öffnen der App). Neue Funktionen bekommen einen Schalter (`js/inhalte/schalter.js` + Zeile in der Tabelle).
 
 ## Sonstiges
 - Update-Benachrichtigung für alle Spieler bei jedem Release (gebaut 0.19.3) vor dem Live-Gang prüfen.
