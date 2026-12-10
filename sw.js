@@ -220,6 +220,8 @@ self.addEventListener('fetch', (e) => {
   if (/\/(version|dateien)\.json$/.test(url.pathname)) return;
   // ab 0.52.2: Hilfsseite „Spielstand retten“ (rettung/) nie aus dem Speicher – sonst käme dort das Spiel
   if (url.pathname.startsWith(new URL('rettung/', self.registration.scope).pathname)) return;
+  // ab 0.81.0: Admin-Panel (admin/) ist kein Teil des Spiels – immer direkt aus dem Netz
+  if (url.pathname.startsWith(new URL('admin/', self.registration.scope).pathname)) return;
   // ab 0.59.1: Musik (musik/) direkt aus dem Netz – Audio lädt in Teilen (Range/206), das kann der Speicher nicht
   if (url.pathname.startsWith(new URL('musik/', self.registration.scope).pathname)) return;
   e.respondWith(antworten(anfrage, url));

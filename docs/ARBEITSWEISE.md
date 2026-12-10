@@ -148,6 +148,9 @@ Lukas schreibt z. B. „Nachtvögel aus“ → per Supabase `execute_sql` (Proje
 Namen: `nachtvoegel`, `daemmerungsvoegel`, `partyvoegel`, `neuigkeiten`, `gespraech`, `passbonus` (ab 0.80.0), je Event `event:<id>` (`select * from public.idlechurch_schalter`).
 Wirkt ohne Deployment beim nächsten Abruf (spätestens nach 1 Min. bzw. beim Öffnen der App). Neue Funktionen bekommen einen Schalter (`js/inhalte/schalter.js` + Zeile in der Tabelle).
 
+Ab 0.81.0 geht das auch selbst im **Admin-Panel** (`…/IdleChurch/admin/` → Schalter). Neue Funktionen tauchen dort oben als „Neu – nur Tester“ auf; Lukas gibt sie frei. Beim Anlegen eines neuen Schalters im SQL immer `beschreibung` (was er macht, was bei „aus“ passiert) mitgeben.
+Notbremse Panel (z. B. Passwort verraten): `update public.idlechurch_schalter set stufe = 'aus' where name = 'admin';` und `delete from public.idlechurch_admin_sitzungen;` – danach Passwort im Spiel ändern, wieder `'an'`.
+
 ## Sonstiges
 - Update-Benachrichtigung für alle Spieler bei jedem Release (gebaut 0.19.3) vor dem Live-Gang prüfen.
 - Ziel später: iOS-App (App Store), nicht Steam.

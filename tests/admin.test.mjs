@@ -1,0 +1,78 @@
+// Test: Admin-Panel (ab 0.81.0) – reine Logik (admin/js/logik.js) und Sicherheits-Grundsätze der Seite
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { zuEingabe, vonEingabe, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit } from '../admin/js/logik.js';
+import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
+import { MINISTRIES } from '../js/inhalte/ministries/index.js';
+
+test('Zeiten: Berliner Zeit hin und zurück (Winter und Sommer)', () => {
+  assert.equal(zuEingabe('2026-12-11T17:00:00+00:00'), '2026-12-11T18:00');
+  assert.equal(vonEingabe('2026-12-11T18:00'), '2026-12-11T18:00:00+01:00');
+  assert.equal(vonEingabe('2027-07-01T12:30'), '2027-07-01T12:30:00+02:00');
+  assert.equal(zuEingabe(vonEingabe('2027-03-28T04:00')), '2027-03-28T04:00');
+  assert.equal(vonEingabe(''), '');
+  assert.equal(zuEingabe(null), '');
+});
+
+test('Meldung prüfen wie der Server', () => {
+  const gut = { an: 'einzeln', konten: ['x'], titel: 'Hallo', text: 'Text', segen: 10, karten: [{ art: 'charakter', id: 'maria', anzahl: 2 }] };
+  assert.equal(meldungPruefen(gut), '');
+  assert.match(meldungPruefen({ ...gut, konten: [] }), /Empfänger/);
+  assert.equal(meldungPruefen({ ...gut, an: 'alle', konten: [] }), '');
+  assert.match(meldungPruefen({ ...gut, titel: 'x'.repeat(81) }), /Titel/);
+  assert.match(meldungPruefen({ ...gut, segen: 100001 }), /Segen/);
+  assert.match(meldungPruefen({ ...gut, karten: [{ art: 'charakter', id: 'maria', anzahl: 0 }] }), /Anzahl/);
+  assert.match(meldungPruefen({ ...gut, bild: '../boese.png' }), /Bild/);
+  assert.equal(geschenkText({ segen: 1000, karten: [{ anzahl: 2 }, { anzahl: 3 }], booster: 'danke' }), '1.000 Segen, 5 Karten, Booster „danke“');
+});
+
+test('Spielstand prüfen und Schnell-Werte', () => {
+  assert.ok(spielstandPruefen('{').fehler);
+  assert.ok(spielstandPruefen('{"lauf":{}}').fehler);
+  const { stand } = spielstandPruefen('{"lauf":{},"dauerhaft":{"segen":5,"prestige":2}}');
+  const neu = standMitWerten(stand, { segen: 99, prestige: 3 });
+  assert.equal(neu.dauerhaft.segen, 99);
+  assert.equal(neu.dauerhaft.prestige, 3);
+  assert.equal(stand.dauerhaft.segen, 5, 'Original bleibt');
+  assert.ok(spielstandPruefen(JSON.stringify({ lauf: {}, dauerhaft: { x: 'a'.repeat(50001) } })).fehler);
+});
+
+test('Kartenliste enthält jede Karte, die ein Geschenk annehmen würde', () => {
+  const liste = kartenListe(ALLE_CHARAKTERE, MINISTRIES);
+  assert.equal(liste.length, ALLE_CHARAKTERE.length + MINISTRIES.length);
+  assert.ok(liste.every((k) => k.id && k.name && (k.art === 'charakter' || k.art === 'ministry')));
+});
+
+test('Dashboard: Tage auffüllen, Zeit „seit“', () => {
+  const t = tageAuffuellen([{ tag: '2026-12-10', sitzungen: 5, minuten: 30 }], 3, new Date('2026-12-10T12:00:00Z'));
+  assert.deepEqual(t.map((x) => x.tag), ['2026-12-08', '2026-12-09', '2026-12-10']);
+  assert.equal(t[2].sitzungen, 5);
+  assert.equal(seit('2026-12-10T11:55:00Z', Date.parse('2026-12-10T12:00:00Z')), 'vor 5 Min.');
+});
+
+test('Admin-Seite: strenge CSP, noindex, keine fremden Skripte, kein innerHTML', () => {
+  const html = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /script-src 'self'/);
+  assert.match(html, /noindex/);
+  const ordner = new URL('../admin/js/ansicht/', import.meta.url);
+  const code = [...readdirSync(ordner).map((f) => readFileSync(new URL(f, ordner), 'utf8')), readFileSync(new URL('../admin/js/haupt.js', import.meta.url), 'utf8')].join('\n');
+  assert.doesNotMatch(code, /innerHTML|outerHTML|insertAdjacentHTML|eval\(/);
+});
+
+test('Service Worker lässt admin/ aus, dateien.json enthält das Panel nicht', () => {
+  assert.match(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /new URL\('admin\/'/);
+  assert.doesNotMatch(readFileSync(new URL('../dateien.json', import.meta.url), 'utf8'), /"admin\//);
+});
+
+test('SQL: Admin-Funktionen prüfen die Sitzung, Hilfsfunktionen sind nicht öffentlich', () => {
+  const sql = readFileSync(new URL('../werkzeuge/sql/supabase-0.81.0-admin.sql', import.meta.url), 'utf8');
+  assert.match(sql, /v_admin uuid := public\.idlechurch_admin_konto\(p_token\)/);
+  assert.match(sql, /if v_admin is null then return json_build_object\('fehler', 'sitzung'\)/);
+  for (const f of ['idlechurch_admin_konto(text)', 'idlechurch_admin_stand_setzen(uuid, jsonb)']) {
+    assert.ok(sql.includes(`revoke all on function public.${f} from public, anon, authenticated;`), f);
+    assert.ok(!sql.includes(`grant execute on function public.${f}`), f);
+  }
+  assert.match(sql, /revoke all on table public\.idlechurch_admins, public\.idlechurch_admin_sitzungen, public\.idlechurch_admin_log from anon, authenticated/);
+});
