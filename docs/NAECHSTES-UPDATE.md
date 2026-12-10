@@ -8,6 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.81.0
+- **Admin-Panel** (Wunsch Lukas 10.12.2026: „sehr sehr geil, gerne umfangreich, für Desktop, aber sicher – möglichst viel ohne Claude machen“). Noch NICHT geplant → erst Plan mit Rückfragen, dann Go. Ideen (Vorschlag Claude): eigene Seite (nicht im Spiel, Regel 7), Login mit Lukas' Spiel-Konto, jede Schreib-Aktion über eigene Server-Funktionen, die serverseitig eine Admin-Liste prüfen (Seite selbst öffentlich, daher Prüfung nur auf dem Server). Teile: Schalter (an/tester/aus, Tabelle `idlechurch_schalter`), Feedback lesen/erledigt, Meldungen/Geschenke verschicken (`idlechurch_meldungen`), Spieler nachschlagen + Wolken-Sicherungen, Events/Tester, Nutzungs-Dashboard, später automatische Fehler-Meldungen. Datenschutz (Regel 9) beachten: Personenbezug nur im Panel, nie in Docs/Repo.
 - Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 
 ## 0.80.0 (live 10.12.2026, 18:54 = Pages-Deployment; Migration `idlechurch_0_80_0_schalter_passbonus` vorher; Schalter `passbonus` erst `tester`, 18:54 auf Lukas' Wunsch „für alle live“ auf `an` – erster Einsatz der Schalter)
