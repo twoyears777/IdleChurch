@@ -14,6 +14,7 @@ import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
 import { familienFaktor } from './familie.js'; // ab 0.62.0
+import { gabenNeuAn } from './gabenneu.js'; // ab 0.86.1: Schalter „gabenneu“ (installiert auch die neuen Gaben-Werte)
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -89,7 +90,8 @@ export function offlineAnteil(zustand) {
     if (e && c.offlineBonus) f *= alleMinistriesFaktor(c.offlineBonus, e.level);
   }
   f *= offlineWirkung(zustand); // ab 0.35.0: Prüfung „Offline halbiert“, Gabe der Bibelstunde
-  return Math.min(1, f);
+  // ab 0.86.1 (Wunsch Lukas, Schalter „gabenneu“): Deckel 120 % statt 100 %
+  return Math.min(gabenNeuAn() ? REGELN.offlineAnteilMaxGabenNeu : 1, f);
 }
 
 // Ab 0.21.0 (Wunsch Lukas, Stephanus): wirkt, solange das Ministry alleOhne.ohne im aktuellen Durchlauf auf keinem Platz steht.
@@ -567,4 +569,17 @@ export function pruefungStreichen(zustand, i) {
   zustand.lauf.pruefungen = liste;
   zustand.lauf.auswahl.gestrichen = (zustand.lauf.auswahl.gestrichen || 0) + 1;
   return true;
+}
+
+// Josua „Die Mauern fallen“ (ab 0.86.1, Wunsch Lukas, Schalter „gabenneu“): eine Prüfung streichen und dafür Segen bekommen.
+// Rückgabe: gutgeschriebener Segen (0 = nicht erlaubt).
+export function pruefungMauern(zustand, i) {
+  const rest = josuaRest(zustand);
+  if (!auswahlOffen(zustand) || !(rest.mauern > 0)) return 0;
+  const liste = pruefungenPruefen(zustand.lauf.pruefungen);
+  if (!Number.isInteger(i) || !liste[i]) return 0;
+  liste.splice(i, 1);
+  zustand.lauf.pruefungen = liste;
+  zustand.lauf.auswahl.gefallen = (zustand.lauf.auswahl.gefallen || 0) + 1;
+  return rest.mauernSegen > 0 ? segenGutschreiben(zustand, rest.mauernSegen) : 0;
 }

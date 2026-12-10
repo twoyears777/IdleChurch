@@ -6,7 +6,7 @@ import { TEXTE } from './inhalte/texte.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen, vorWolkeZurueckholen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
-  meldungZeigen, spendenProSekunde, prestige, kannPrestige, auswahlOffen, auswahlBestaetigen, pruefungNeuWuerfeln, pruefungStreichen, // ab 0.35.0
+  meldungZeigen, spendenProSekunde, prestige, kannPrestige, auswahlOffen, auswahlBestaetigen, pruefungNeuWuerfeln, pruefungStreichen, pruefungMauern, // ab 0.35.0; Mauern ab 0.86.1
   kostenNachrechnen, autoPreiseFestschreiben,
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
@@ -286,6 +286,7 @@ const aktionen = {
   // Josua (ab 0.35.0): Prüfung neu würfeln / streichen
   pruefungWuerfeln(i) { if (pruefungNeuWuerfeln(zustand, MINISTRIES, i, spielZufall(zustand))) { kartenAktualisieren(zustand); sichern(); } },
   pruefungStreichen(i) { if (pruefungStreichen(zustand, i)) { kartenAktualisieren(zustand); sichern(); } },
+  pruefungMauern(i) { if (pruefungMauern(zustand, i)) { kartenAktualisieren(zustand); anzeigen(); sichern(); } }, // ab 0.86.1, Josua
   // Event-Knopf (ab 0.24.0, Wunsch Lukas): wechselt in den Event-Lauf (eigener Spielstand, js/event.js)
   // ab 0.50.0: je laufendem Event ein Knopf (Wunsch Lukas: Rave Night parallel zu Weihnachten)
   // Angekündigte Events (ankuendigungAb): Knopf mit Schild „bald“, Tippen zeigt nur den Start-Hinweis

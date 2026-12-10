@@ -12,4 +12,9 @@ export default {
   stehtBei: 'pfadfinder',
   // Geschwindigkeit der Pfadfinder × (start + proLevel × (Level − 1)): Lv. 1 ×2, +0,1 pro Level (Wunsch Lukas).
   geschwindigkeitBonus: { ministry: 'pfadfinder', start: 2, proLevel: 0.1 },
+  // ab 0.86.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
+  // neue Werte, gelten nur mit Schalter „gabenneu“ (js/logik/gabenneu.js), sonst die Werte oben.
+  gabenNeu: {
+    geschwindigkeitBonus: { ministry: 'pfadfinder', start: 2.5, proLevel: 0.15 },
+  },
 };

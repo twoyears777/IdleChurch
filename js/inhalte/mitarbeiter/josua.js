@@ -21,4 +21,18 @@ export default {
     { abLevel: 20, neuWuerfeln: 4 },
     { abLevel: 30, streichen: 2 },
   ],
+  // ab 0.86.1 (Wunsch Lukas 10.12.2026: „irgendwie kreativ fortsetzen“; Auswahl Lukas: „Streichen + Segen“, Zahlen Vorschlag Claude):
+  // „Die Mauern fallen“ (Jericho) – eine Prüfung streichen und dafür mauernSegen Segen bekommen. Nur mit Schalter „gabenneu“.
+  gabenNeu: {
+    josuaStufen: [
+      { abLevel: 1, neuWuerfeln: 1 },
+      { abLevel: 3, neuWuerfeln: 2 },
+      { abLevel: 5, streichen: 1 },
+      { abLevel: 8, neuWuerfeln: 3 },
+      { abLevel: 15, mauern: 1, mauernSegen: 10 },
+      { abLevel: 20, neuWuerfeln: 4 },
+      { abLevel: 25, mauern: 2, mauernSegen: 10 },
+      { abLevel: 30, streichen: 2 },
+    ],
+  },
 };

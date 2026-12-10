@@ -386,11 +386,12 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     zeilen = ([
       [T.josuaWuerfeln, esc(T.josuaWuerfelnWert(w.neuWuerfeln))],
       [T.josuaStreichen, esc(w.streichen ? T.josuaStreichenWert(w.streichen) : T.nein)],
+      ...(ma.josuaStufen.some((s) => s.mauern) ? [[T.josuaMauern, esc(w.mauern ? T.josuaMauernWert(w.mauern, w.mauernSegen) : T.nein)]] : []), // ab 0.86.1
     ]);
     typ = `<b class="alle-schild">${esc(T.josuaBringer)}</b>`;
     const neu = josuaStufeAuf(level + 1, ma);
     const naechste = josuaNaechsteStufe(level, ma);
-    const stufeText = (s) => T.josuaStufe(s.neuWuerfeln || 0, s.streichen || 0);
+    const stufeText = (s) => T.josuaStufe(s.neuWuerfeln || 0, s.streichen || 0, s.mauern || 0);
     const hinweis = !neu && naechste ? T.josuaNaechster(naechste.abLevel, stufeText(naechste)) : '';
     bringt = level < charakterMaxLevel()
       ? { text: neu ? stufeText(neu) : [T.josuaKeinBonus, hinweis].filter(Boolean).join(' · '), symbol: SYMBOLE.level, woher } : null;
