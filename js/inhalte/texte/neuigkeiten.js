@@ -131,6 +131,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '0.75.0', zeit: '10.12.26, 12:48', punkte: ['Danke fürs Spielen! Eingeloggte Spieler bekommen ein Booster-Pack mit 5 Karten zum Aufreißen – mit etwas Glück ist eine epische dabei'] }, // Vorschlag Claude
       { version: '0.74.0', zeit: '09.12.26, 22:20', punkte: ['Sprechende Charaktere reden verständlicher und kennen das Spiel besser', 'Jeder Charakter sagt nur noch seine eigenen Sätze'] }, // Vorschlag Claude
       { version: '0.73.0', zeit: '09.12.26, 21:46', punkte: ['Sprechende Charaktere: deine Mitarbeiter auf dem Feld kommentieren, was du gerade machst (nur eingeloggt, abschaltbar in den Einstellungen)'] }, // Vorschlag Claude
       { version: '0.72.0', zeit: '09.12.26, 18:27', punkte: ['6 Party-Vögel mit Accessoire fliegen nur auf der Map der 48-Stunden-Events', 'Neues Kapitel „Party-Gäste“ im Vogelkunde-Buch'] }, // Vorschlag Claude
