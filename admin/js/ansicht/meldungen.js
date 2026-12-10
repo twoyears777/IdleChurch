@@ -63,7 +63,7 @@ function kartenWahl(m, neuZeichnen) {
   return h('div', {}, h('div', { class: 'zeile' }, wahl, anzahl, dazu), liste);
 }
 
-function vorschau(m) {
+export function vorschau(m) {
   const geschenk = geschenkText({ segen: m.segen, karten: m.karten, booster: m.booster });
   return h('div', { class: 'spiel-meldung' },
     m.bild ? h('img', { src: '../' + m.bild, alt: '', class: 'spiel-meldung-bild' }) : null,
@@ -102,7 +102,7 @@ function verschickt(ziel, liste) {
 export async function meldungenZeigen(ziel, { vorlage } = {}) {
   leeren(ziel, kopf('Meldungen & Geschenke'), laedt());
   const [liste, bilder] = await Promise.all([admin('meldungen'), bilderLaden()]);
-  const m = { an: 'einzeln', empfaenger: vorlage?.konten || [], titel: vorlage?.titel || '', text: vorlage?.text || '', knopf: '', bild: '',
+  const m = { an: vorlage?.an === 'alle' ? 'alle' : 'einzeln', empfaenger: vorlage?.konten || [], titel: vorlage?.titel || '', text: vorlage?.text || '', knopf: '', bild: '',
     segen: 0, karten: [], booster: '', frage: false };
 
   const vorschauBox = h('div', { class: 'vorschau-box' });

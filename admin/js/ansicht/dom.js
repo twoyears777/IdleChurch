@@ -35,19 +35,27 @@ export function hinweis(text, art = 'ok') {
 }
 
 // Bestätigen-Fenster. eingabe: Text, der genau eingetippt werden muss (z. B. Kontoname vor dem Löschen)
-export function bestaetigen({ titel, text, knopf = 'Ja, ausführen', gefahr = false, eingabe = '' }) {
+// ab 0.83.0: zusatz (Element unter dem Text, z. B. Felder), pruefen() → Fehlertext hält das Fenster offen
+export function bestaetigen({ titel, text, knopf = 'Ja, ausführen', gefahr = false, eingabe = '', zusatz = null, pruefen = null }) {
   return new Promise((fertig) => {
     const feld = eingabe ? h('input', { type: 'text', class: 'feld', 'aria-label': 'Bestätigung', autocomplete: 'off' }) : null;
     const ok = h('button', { class: gefahr ? 'knopf gefahr' : 'knopf', disabled: !!eingabe }, knopf);
+    const fehler = pruefen ? h('p', { class: 'fehlertext', role: 'alert' }) : null;
     const ende = (wert) => { dlg.close(); dlg.remove(); fertig(wert); };
     const dlg = h('dialog', { class: 'dialog' },
       h('h2', {}, titel),
       ...(Array.isArray(text) ? text : [text]).map((t) => h('p', {}, t)),
       eingabe ? h('p', { class: 'leise' }, 'Zum Bestätigen eintippen: ', h('strong', {}, eingabe)) : null,
       feld,
+      zusatz,
+      fehler,
       h('div', { class: 'zeile ende' }, h('button', { class: 'knopf zweit', onclick: () => ende(false) }, 'Abbrechen'), ok));
     if (feld) feld.addEventListener('input', () => { ok.disabled = feld.value !== eingabe; });
-    ok.addEventListener('click', () => ende(true));
+    ok.addEventListener('click', () => {
+      const f = pruefen ? pruefen() : '';
+      if (f) { fehler.textContent = f; return; }
+      ende(true);
+    });
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); ende(false); });
     document.body.append(dlg);
     dlg.showModal();

@@ -72,6 +72,15 @@ export function meldungPruefen(m) {
   return '';
 }
 
+// Release-Meldung beim Freigeben eines Schalters (ab 0.83.0, Wunsch Lukas 10.12.2026): Titel und Text leer → keine Meldung (null),
+// sonst eine schlichte Meldung an alle Konten (ohne Bild/Geschenk/Frage). Prüfen danach mit meldungPruefen.
+export function freigabeMeldung(titel, text) {
+  const t = String(titel ?? '').trim();
+  const x = String(text ?? '').trim();
+  if (!t && !x) return null;
+  return { an: 'alle', konten: [], titel: t, text: x, knopf: '', bild: '', segen: 0, karten: [], booster: '', frage: false };
+}
+
 // Hat die Meldung ein Geschenk? (Segen, Karten, Booster)
 export function geschenkText(m) {
   const teile = [];
