@@ -2,7 +2,7 @@
 // Termintausch (Dirt zuerst, Kritzel danach), Texte, Bilder, Weg aus Blöcken, eigene Musik optional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { EVENTS, eventFuer } from '../js/inhalte/events/index.js';
 import { zeitMs, laufendeEvents, angekuendigteEvents, belohnungZeit, testerSetzen } from '../js/logik/events.js';
 import { schalterSetzen, eventSchalter } from '../js/logik/schalter.js';
@@ -12,6 +12,7 @@ import { EVENT_WELT } from '../design/eventwelt.js';
 import { EVENT_BILDER } from '../design/assets.js';
 import { wegBloeckeSvg } from '../design/gebaeude.js';
 import { KARTE_MASSE } from '../design/aussehen.js';
+import MASSE from '../design/eventwelt/block-masse.js';
 
 const wurzel = new URL('..', import.meta.url);
 const da = (p) => existsSync(new URL(p, wurzel));
@@ -124,4 +125,34 @@ test('0.90.0: Weg aus Blöcken – gleich breite Zeilen auf dem Raster, die Trep
   }
   assert.match(svg, /weg-bloecke/);
   for (const [name, w] of Object.entries(EVENT_WELT)) if (name !== 'block') assert.equal(w.wegBloecke, undefined, name);
+});
+
+// Breite/Höhe einer verlustfreien WebP-Datei (VP8L) aus dem Kopf lesen
+function webpMass(pfad) {
+  const b = readFileSync(new URL(pfad, wurzel));
+  assert.equal(b.toString('latin1', 12, 16), 'VP8L', `${pfad}: verlustfreies WebP erwartet`);
+  const v = b.readUInt32LE(21);
+  return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1];
+}
+
+test('0.90.0: ein Texelraster – jedes Deko-Bild hat 3 Bildpixel je Texel und wird so breit angezeigt, wie es Texel hat', () => {
+  const SPRITE = ['blaettern', 'wechseln', 'laufen'];
+  for (const k of EVENT_WELT.block.deko) {
+    const name = k.bild.slice(6, -5);
+    assert.equal(k.breite, MASSE[name], `${k.bild}: Breite nicht aus block-masse.js`);
+    const [w] = webpMass(`assets/deko/${k.bild}`);
+    const bilder = SPRITE.includes(k.anim?.art) ? 2 : 1;
+    assert.equal(w, k.breite * 3 * bilder, `${k.bild}: ${w} px statt ${k.breite} Texel × 3 × ${bilder}`);
+  }
+});
+
+test('0.90.0: ein Texelraster – Gebäude 4 Bildpixel je Texel (512 × 492 = 128 px breit), Lore 6 (384 = 64 px), Kacheln 1', () => {
+  assert.equal(512 / 4, 128); // --gebaeude-breite
+  for (const m of B.ministries) for (const n of ['gebaeude', 'gebaeude-skizze']) {
+    assert.deepEqual(webpMass(`assets/events/block/ministries/${m.bildVon}/${n}.webp`), [512, 492], `${m.bildVon}/${n}`);
+  }
+  assert.equal(webpMass('assets/events/block/welt/karren.webp')[0], KARTE_MASSE.karrenBreite * 6);
+  assert.deepEqual(webpMass('assets/events/block/welt/wiese.webp'), [256, 256]);
+  assert.deepEqual(webpMass('assets/events/block/welt/weg.webp'), [256, 256]);
+  assert.equal(EVENT_WELT.block.wegBloecke.kachel * 16, 256, 'ein Weg-Block = 16 Texel = 16 px');
 });

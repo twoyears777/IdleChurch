@@ -39,6 +39,9 @@ class Tex:
 
     def bauen(self, mat, fl):
         p = self.p; r = self.r(mat + fl)
+        if '@' in mat:  # Variante verschoben (Animation): 'wasser@3' = 3 Texel nach rechts, 'fall@4' = 4 Texel nach unten
+            basis, k = mat.split('@'); t = self.get(basis, fl).copy()
+            return np.roll(t, int(k), axis=0 if basis == 'fall' else 1)
         if '~' in mat: mat = mat.split('~')[0]  # Variante mit eigenem Zufall (z. B. 'wasser~1' = zweites Bild)
         if mat.startswith('#'):  # Flachfarbe mit leichtem Pixelrauschen (Deko, Figuren)
             t = self.leer(mat)
@@ -48,9 +51,14 @@ class Tex:
         if mat == 'gras' and fl == 'oben' or mat == 'laub':
             farben = p['gras'] if mat == 'gras' else p['laub']
             t = self.rauschen(self.leer('#000000'), r, farben, [3, 4, 3, 1][:len(farben)])
-            if mat == 'laub':
-                for _ in range(26): t[r.randrange(T), r.randrange(T), :3] = hx(p['laubdunkel'])
-            return t
+            if mat == 'laub':  # Löcher: kleine dunkle Flecken (1–2 Texel), dazwischen helle Blattspitzen
+                for _ in range(16):
+                    x, y = r.randrange(T), r.randrange(T); t[y, x, :3] = hx(p['laubdunkel'])
+                    if r.random() < .5: t[y, (x + 1) % T, :3] = hx(p['laubdunkel']) * 1.15
+                for _ in range(10): t[r.randrange(T), r.randrange(T), :3] = hx(farben[2]) * 1.12
+            else:
+                for _ in range(6): t[r.randrange(T), r.randrange(T), :3] = hx(farben[2]) * 1.12
+            return np.clip(t, 0, 255)
         if mat == 'gras':  # Seite: Erde mit überhängender, unregelmäßiger Grasnarbe
             t = self.bauen('erde', 'seite')
             for x in range(T):
@@ -79,6 +87,7 @@ class Tex:
                     n = near[y, x]; c = farben[n].copy()
                     if near[(y + 1) % T, x] != n or near[y, (x + 1) % T] != n: c = hx(p['fuge'])
                     elif near[(y - 1) % T, x] != n or near[y, (x - 1) % T] != n: c = c * 1.18
+                    elif near[(y + 2) % T, x] != n or near[y, (x + 2) % T] != n: c = c * .86
                     t[y, x, :3] = np.clip(c * r.uniform(.95, 1.05), 0, 255)
             return t
         if mat in ('bretter', 'dach', 'bretterhell'):  # 4 Bretter à 4 Zeilen, versetzte Stöße, Maserung
@@ -86,13 +95,17 @@ class Tex:
             t = self.leer('#000000')
             for b in range(4):
                 c = hx(basis[b % len(basis)]); stoss = r.randrange(3, 13)
+                maser = set()  # zwei gerade Maserungs-Striche je Brett (eine Zeile, 3–6 Texel lang)
+                for _ in range(2):
+                    zeile, x0 = b * 4 + r.randrange(3), r.randrange(T)
+                    maser |= {(zeile, x0 + i) for i in range(r.randint(3, 6))}
                 for y in range(b * 4, b * 4 + 4):
                     for x in range(T):
-                        f = c * r.uniform(.94, 1.04)
+                        f = c * r.uniform(.96, 1.03)
                         if y == b * 4 + 3: f = c * .66
                         elif x == stoss: f = c * .72
-                        elif y == b * 4 and r.random() < .5: f = c * 1.1
-                        elif r.random() < .1: f = c * .85
+                        elif (y, x) in maser or (y, x - T) in maser: f = c * .86
+                        elif y == b * 4: f = c * 1.08
                         t[y, x, :3] = f
             return np.clip(t, 0, 255)
         if mat == 'stamm':
@@ -125,6 +138,30 @@ class Tex:
             for i in range(3, 7): t[i, i + 1, :] = np.append(hx('#ffffff'), 210)
             t[10, 11, :] = t[11, 12, :] = np.append(hx('#ffffff'), 180)
             return t
+        if mat == 'scheibe':  # Fenster: Glas-Texel mit hellem Rahmen alle 8 Texel, Glanz schräg
+            t = self.leer(p['glas'], 235)
+            for y in range(T):
+                for x in range(T):
+                    if x % 8 == 0 or y % 8 == 0: t[y, x, :] = np.append(hx(p['glasrand']), 255)
+                    elif (x - y) % 8 in (3, 4) and (x % 8) < 5: t[y, x, :3] = hx('#e8f6ff')
+                    elif (x + y) % 3 == 0: t[y, x, :3] *= .94
+            return t
+        if mat == 'tuer':  # Tür: dunkle senkrechte Bretter, Rahmen, Griff
+            t = self.leer(p['dach'][0])
+            for y in range(T):
+                for x in range(T):
+                    c = hx(p['tuer'][(x // 4) % 2]) * r.uniform(.95, 1.04)
+                    if x % 4 == 3: c = c * .7
+                    t[y, x, :3] = c
+            t[7:9, 11:13, :3] = hx('#e0b23a')
+            return np.clip(t, 0, 255)
+        if mat == 'fall':  # Wasserfall: senkrechte helle/dunkle Streifen (wandern per 'fall@k' nach unten)
+            t = self.rauschen(self.leer('#000000'), r, p['wasser'], [4, 3, 1])
+            for x in range(T):
+                if r.random() < .45:
+                    y0 = r.randrange(T)
+                    for i in range(r.randint(3, 7)): t[(y0 + i) % T, x, :3] = hx('#bfe4ff') if i < 2 else hx(p['wasser'][2]) * 1.12
+            return np.clip(t, 0, 255)
         if mat == 'fenster':  # leuchtendes Fenster (Abend): Rahmen + warmes Licht
             t = self.leer(p['licht'])
             t[0, :, :3] = t[-1, :, :3] = t[:, 0, :3] = t[:, -1, :3] = hx(p['holz'][0])
@@ -270,7 +307,7 @@ def projektion(art):
 LICHT = {'oben': 1.0, 'vorn': .82, 'rechts': .64}
 
 
-def rendern(modell, tex, cs=8, art='iso', geist=None, nacht=None, leuchtend=(), kontur=None, glanz=True, grenzen=None):
+def rendern(modell, tex, cs=8, art='iso', geist=None, nacht=None, leuchtend=(), kontur=None, glanz=False, grenzen=None):
     """Malt das Modell (Maler-Algorithmus von hinten nach vorn). Rückgabe: PIL RGBA in Texel-Auflösung.
     geist = Menge von Zellen, die nur als halbdurchsichtiger Bau-Umriss erscheinen (Baustelle).
     nacht = (r, g, b)-Faktor für Abendlicht; Materialien in `leuchtend` bleiben hell."""
