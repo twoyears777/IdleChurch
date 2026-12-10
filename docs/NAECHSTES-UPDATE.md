@@ -194,6 +194,16 @@ Release-Plan 0.69.0: `1tq4gDW-YFMHEX83Io6zy4F8zeS12JCammCuvSYxBCJc`. Release-Pla
 - Auf dem echten iPhone/Android prüfen (bisher nur Chromium): Gestensteuerung/untere Leiste (A16), CSP, Full-Art-Karten, Pfarrer-/Eva-Tippflächen, Event-Rangliste mit Konto, Prüfungen/Gaben (0.35.0).
 - ✅ 0.36.0: Unbenutzte Reste gelöscht (Vogelbilder alt, `charakterBereich`, `weganfangFrei`, alte Spitzname-Texte, `TEXTE.flug.neueKarte`, weitere 9 Texte, 5 tote Funktionen, E-Mail-Login), Lint ohne Warnungen.
 
+## Großes Projekt: Multiplayer (Koop) – nur geplant, noch keine Version
+Wunsch Lukas 10.12.2026 („Multiplayer ist wichtig, um Leute zu binden“), Antworten Lukas 10.12.2026; Rest = Vorschlag Claude, vor dem Bauen Go von Lukas.
+- **Spielart (Lukas):** Koop zu zweit auf **einer gemeinsamen Karte**, beide bauen an **denselben Gebäuden**, **getrenntes Geld**, sie **gewinnen zusammen**. Ziel: 7. Ministry auf Stufe 10.
+- **Nur 1 Partie gleichzeitig** je Konto, danach Cooldown bis zur nächsten (Lukas; Dauer offen).
+- **Mitspieler per Spitzname einladen** (Lukas); Teilen-Link aus 0.84.0 als Einladung nutzbar (Vorschlag Claude).
+- Vorschlag Claude, Technik: eigener Lauf neben dem Hauptspiel (wie der Event-Lauf, `eventlauf.js`), Hauptspiel bleibt unberührt. Server: Tabelle `idlechurch_partien` (2 Konten, gemeinsamer Karten-Stand, wer was gebaut hat, Status, Sieg-Zeit), RPCs einladen/annehmen/bauen/lesen; Bauen läuft über den Server (verhindert Doppelkauf), Abgleich alle 15–30 s per Abfrage statt Echtzeit. Nur eingeloggt, eigener Schalter `multiplayer` (erst `tester`).
+- Offen (Lukas entscheiden): Wer zahlt einen Ausbau (der Bauende allein oder zusammenlegen)? Wem gehören die Erträge eines gemeinsamen Ministrys (beide voll, geteilt, nach Anteil)? Zählen Karten/Charaktere aus dem Hauptspiel mit? Belohnung beim Sieg (Vorschlag Claude: Abzeichen/Profilkarten-Hintergrund/Koop-Rangliste, keine Karten-Geschenke)? Zeitlimit oder Aufgeben? Cooldown-Dauer? Was, wenn einer nicht mehr spielt?
+- Grenze (Einschätzung Claude): Erträge rechnet das Handy, Schummeln lässt sich nur grob begrenzen – unter Freunden vertretbar.
+- Zahlen (Kosten, Erträge, Ziel, Cooldown) später in `docs/BALANCING-PRUEFEN.md` eintragen (Regel 12).
+
 ## Offen / Später
 - Chance auf seltene Karten im Prestige-Fenster anzeigen.
 - Weitere Quest-Truhen (z. B. Eisentruhe).
