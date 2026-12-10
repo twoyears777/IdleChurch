@@ -24,7 +24,6 @@ export function einstellungenHtml(daten) {
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.einstellungen} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${kontoHtml(daten.konto)}
-    ${teilenHtml(daten.teilen)}
     ${klangHtml(daten.klangAn)}
     ${gespraechHtml(daten.gespraechAn)}
     ${nutzungHtml(daten.nutzungAn)}
@@ -38,13 +37,6 @@ function nutzungHtml(an) {
   const ein = an();
   return `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(T.nutzungsdaten)}</b></div>
     <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(T.nutzungsdaten)}" data-nutzung-schalter><i></i></button></div>`;
-}
-
-// Knopf „Spiel teilen“ (ab 0.83.0, Wunsch Lukas): zwischen Konto und Musik, nur mit Schalter 'teilen' (daten.teilen)
-function teilenHtml(an) {
-  if (!an) return '';
-  const T = TEXTE.einstellungen;
-  return `<button type="button" class="segen-knopf breit-knopf teilen-knopf" data-spiel-teilen>${SYMBOLE.teilen} ${esc(T.teilen)}</button>`;
 }
 
 // Schalter „Musik“ und „Sounds“ (ab 0.59.0, Wunsch Lukas): Standard aus. an = () => ({ musik, sounds }) aus js/system/klang.js
