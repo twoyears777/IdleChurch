@@ -109,14 +109,15 @@ export const TEXTE_NEUIGKEITEN = {
   neuigkeitenMeldung: {
     titel: 'Neuigkeiten',
     knopf: 'OK',
-    // ab 0.72.0 (Wunsch Lukas 09.12.2026: Info für alle zu den Party-Vögeln); Texte Vorschlag Claude, Lukas prüft
-    // Vorher 0.67.0: Diamanttruhe weg + Meilenstein-Truhen, mit Top 3 der Diamant-Kaufversuche (top3, Namen vom Server)
-    id: '0.72.0',
-    einleitung: 'Auf den 48-Stunden-Events wird gefeiert – und 6 neue Vögel feiern mit!',
+    // ab 0.77.0 (Wunsch Lukas 10.12.2026: Info für alle, das Vogelbuch war ein Wunsch aus dem Spieler-Feedback); Texte Vorschlag Claude
+    // Vorher 0.72.0: Party-Vögel; 0.67.0: Diamanttruhe weg + Meilenstein-Truhen, mit Top 3 der Diamant-Kaufversuche (top3, Namen vom Server)
+    id: '0.77.0',
+    einleitung: 'Danke für euer Feedback! Das Vogelkunde-Buch ist jetzt übersichtlicher:',
     punkte: [
-      'Flamingo, Pfau, Rosakakadu, Papageitaucher, Kolibri und Schneegans fliegen nur auf der Event-Map',
-      'Tippe sie an: Sie kommen in dein Vogelkunde-Buch und zählen beim Erfolg',
-      'Schon jetzt bei der Eisdisco zu finden',
+      'Filter: alle, gefundene oder fehlende Vögel anzeigen',
+      'Kapitel lassen sich auf- und zuklappen',
+      'Hochscrollen schließt das Buch nicht mehr aus Versehen',
+      '„Zurück“ blättert zum Inhalt statt das Buch zu schließen',
     ],
   },
 
