@@ -4,6 +4,13 @@
 // geht es zu, sonst springt es zurück. Werte: design/aussehen.js → ZIEHEN.
 import { ZIEHEN } from '../../../design/aussehen.js';
 
+// ab 0.77.0 (Bug Lukas, Vogelbuch): Liegt der Finger in einem inneren Scrollbereich (z. B. Buchseite .vb-blatt),
+// der nicht ganz oben steht, scrollt man ihn hoch – das Fenster darf dann nicht mitgezogen werden.
+function innenGescrollt(ziel, blatt) {
+  for (let el = ziel; el && el !== blatt; el = el.parentElement) if (el.scrollTop > 0) return true;
+  return false;
+}
+
 export function ziehenZumSchliessen(blatt, hg, schliessen) {
   let start = null; // { x, y, zeit } beim Aufsetzen, nur wenn das Fenster ganz oben steht
   let dy = 0;
@@ -17,7 +24,7 @@ export function ziehenZumSchliessen(blatt, hg, schliessen) {
   };
 
   blatt.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1 || blatt.scrollTop > 0) { start = null; return; }
+    if (e.touches.length !== 1 || blatt.scrollTop > 0 || innenGescrollt(e.target, blatt)) { start = null; return; }
     const t = e.touches[0];
     start = { x: t.clientX, y: t.clientY, zeit: Date.now() };
     dy = 0;
@@ -33,7 +40,7 @@ export function ziehenZumSchliessen(blatt, hg, schliessen) {
     if (!zieht) {
       // erst entscheiden, wenn klar nach unten (nicht seitlich, nicht nach oben = normales Scrollen)
       if (Math.abs(neu) < ZIEHEN.startPx && Math.abs(t.clientX - start.x) < ZIEHEN.startPx) return;
-      if (neu <= 0 || Math.abs(t.clientX - start.x) > Math.abs(neu) || blatt.scrollTop > 0) { start = null; return; }
+      if (neu <= 0 || Math.abs(t.clientX - start.x) > Math.abs(neu) || blatt.scrollTop > 0 || innenGescrollt(e.target, blatt)) { start = null; return; }
       zieht = true;
       blatt.classList.add('zieht');
     }

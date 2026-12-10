@@ -50,6 +50,16 @@ export function buchKlick(e, neuZeichnen) {
   if (b) { buchGehe(seiteAus(Z.buchSeite) + Number(b.dataset.buchBlaettern), neuZeichnen); return true; }
   const s = e.target.closest('[data-buch-seite]');
   if (s) { buchGehe(Number(s.dataset.buchSeite), neuZeichnen); return true; }
+  // ab 0.77.0: Filter Alle/Gefunden/Fehlend und Kapitel auf-/zuklappen (Inhaltsseite)
+  const f = e.target.closest('[data-buch-filter]');
+  if (f) { Z.buchFilter = f.dataset.buchFilter; neuZeichnen(); return true; }
+  const k = e.target.closest('[data-buch-kapitel]');
+  if (k) {
+    const id = k.dataset.buchKapitel;
+    Z.buchKapitelZu = Z.buchKapitelZu.includes(id) ? Z.buchKapitelZu.filter((x) => x !== id) : [...Z.buchKapitelZu, id];
+    neuZeichnen();
+    return true;
+  }
   const v = e.target.closest('[data-buch-vogel]');
   if (v) { buchGehe(2 + ARTEN().findIndex((a) => a.id === v.dataset.buchVogel), neuZeichnen); return true; }
   return false;
@@ -103,24 +113,34 @@ function inhalt(zustand) {
   const fremd = Boolean(Z.buchFremd);
   const offen = !fremd && erfolgStand(zustand, erfolgFuer('voegel')).offen > 0;
   const arten = ARTEN();
+  const filter = ['alle', 'da', 'fehlt'].includes(Z.buchFilter) ? Z.buchFilter : 'alle';
+  const passt = (a) => filter === 'alle' || (filter === 'da') === istEntdeckt(d, a.id);
   const kapitel = VOEGEL.kapitel.map((k) => {
-    const liste = arten.filter((a) => vogelKapitel(a) === k);
+    const alle = arten.filter((a) => vogelKapitel(a) === k);
+    const liste = alle.filter(passt);
     if (!liste.length) return '';
-    const hinweis = T.kapitelHinweis[k] ? `<p class="vb-hinweis">${esc(T.kapitelHinweis[k])}</p>` : '';
+    const zu = Z.buchKapitelZu.includes(k);
+    const hinweis = T.kapitelHinweis[k] && !zu ? `<p class="vb-hinweis">${esc(T.kapitelHinweis[k])}</p>` : '';
     const kacheln = liste.map((a) => {
       const da = istEntdeckt(d, a.id);
       return `<button class="vb-kachel ${da ? 'da' : 'fehlt'}" data-buch-vogel="${esc(a.id)}">
         <span class="vb-kachel-bild">${vogelBild(a.id)}</span>
         <small>${esc(da ? TEXTE.voegel.arten[a.id].name : T.unbekannt)}</small></button>`;
     }).join('');
-    const gefunden = liste.filter((a) => istEntdeckt(d, a.id)).length;
-    return `<h3 class="vb-kapitel" data-kapitel="${esc(k)}">${esc(T.kapitel[k])}<span>${gefunden}/${liste.length}</span></h3>${hinweis}
-      <div class="vb-kacheln">${kacheln}</div>`;
+    const gefunden = alle.filter((a) => istEntdeckt(d, a.id)).length;
+    // ab 0.77.0: Kapitel-Überschrift ist ein Knopf zum Auf-/Zuklappen (wie die Gruppen im Sammelalbum)
+    return `<button class="vb-kapitel ${zu ? 'zu' : ''}" data-kapitel="${esc(k)}" data-buch-kapitel="${esc(k)}"
+        aria-expanded="${!zu}" aria-label="${esc(T.kapitelKlappen(T.kapitel[k], zu))}">
+        <span class="vb-kapitel-name"><i class="vb-kapitel-pfeil" aria-hidden="true"></i>${esc(T.kapitel[k])}</span><span>${gefunden}/${alle.length}</span></button>${hinweis}
+      ${zu ? '' : `<div class="vb-kacheln">${kacheln}</div>`}`;
   }).join('');
+  const filterLeiste = `<div class="vb-filter" role="tablist">${['alle', 'da', 'fehlt'].map((x) =>
+    `<button class="vb-filter-knopf ${x === filter ? 'aktiv' : ''}" role="tab" aria-selected="${x === filter}" data-buch-filter="${x}">${esc(T.filter[x])}</button>`).join('')}</div>`;
   return `<h2 class="vb-ueberschrift">${esc(T.inhalt)}</h2>
     <div class="vb-stand"><div class="vb-balken"><div style="width:${prozent(n / VOGEL_ANZAHL)}%"></div></div>
       <span>${esc(T.fortschritt(n, VOGEL_ANZAHL))}</span></div>
-    ${kapitel}
+    ${filterLeiste}
+    ${kapitel || `<p class="vb-hinweis vb-leer">${esc(T.filterLeer)}</p>`}
     ${fremd ? '' : `<button class="vb-zu-belohnungen ${offen ? 'offen' : ''}" data-buch-seite="${seitenAnzahl() - 1}">${esc(T.belohnungen)} ${SYMBOLE.blaetternWeiter}</button>`}
     ${bild(ASSETS.vogelbuch.feder, '', 'vb-deko vb-feder')}`;
 }
@@ -163,7 +183,13 @@ export function vogelbuchHtml(zustand) {
   const arten = ARTEN();
   const fremd = Boolean(Z.buchFremd);
   const name = fremd ? T.von(Z.buchFremd.name) : TEXTE.erfolge.voegel.name;
-  const kopf = `<div class="karte-kopf">${zurueckKnopf()}<h2 class="karte-titel">${esc(name)}</h2>
+  // ab 0.77.0 (Bug Lukas): „Zurück“ oben geht im Buch eine Ebene höher (Steckbrief/Belohnungen → Inhalt → Einband),
+  // erst auf dem Einband zum vorherigen Fenster – vorher flog man aus dem ganzen Buch
+  const hoch = seite >= 2 ? { ziel: 1, name: T.inhalt } : seite === 1 ? { ziel: 0, name: T.einband } : null;
+  const zurueck = hoch
+    ? `<button class="zurueck" data-buch-seite="${hoch.ziel}">${SYMBOLE.zurueck} ${esc(TEXTE.navigation.zurueckZu(hoch.name))}</button>`
+    : zurueckKnopf();
+  const kopf = `<div class="karte-kopf">${zurueck}<h2 class="karte-titel">${esc(name)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
   if (seite === 0) return `${kopf}<div class="vogelbuch zu">${einband(zustand)}</div>`;
   const innen = seite === 1 ? inhalt(zustand)

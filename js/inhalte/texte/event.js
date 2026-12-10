@@ -133,6 +133,11 @@ export const TEXTE_EVENT = {
     zurueck: 'Vorige Seite',
     weiter: 'Nächste Seite',
     zumInhalt: 'Zum Inhalt',
+    // ab 0.77.0 (Wunsch Lukas „übersichtlicher“, Vorschlag Claude): Filter und einklappbare Kapitel auf der Inhaltsseite
+    filter: { alle: 'Alle', da: 'Gefunden', fehlt: 'Fehlend' },
+    filterLeer: 'Keine Vögel in dieser Auswahl.',
+    einband: 'Einband', // Zurück-Knopf auf der Inhaltsseite (ab 0.77.0)
+    kapitelKlappen: (name, zu) => `${name} ${zu ? 'aufklappen' : 'zuklappen'}`,
     schliessen: 'Schließen',
   },
 

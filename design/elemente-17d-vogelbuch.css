@@ -62,6 +62,20 @@
 .vb-kapitel { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 4px; padding-bottom: 3px;
   border-bottom: 2px dashed var(--vb-linie); font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 18px; }
 .vb-kapitel span { font-size: 14px; color: var(--vb-tinte-hell); }
+/* ab 0.77.0: Kapitel-Überschrift als Knopf zum Auf-/Zuklappen, Pfeil links (unten = offen, rechts = zu) */
+button.vb-kapitel { width: 100%; background: none; border: 0; border-bottom: 2px dashed var(--vb-linie); border-radius: 0;
+  padding: 0 0 3px; color: var(--vb-tinte); text-align: left; cursor: pointer; }
+.vb-kapitel .vb-kapitel-name { display: flex; align-items: center; gap: 8px; font-size: inherit; color: inherit; }
+.vb-kapitel-pfeil { flex: none; width: 7px; height: 7px; margin-bottom: 4px; border: solid currentColor;
+  border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform .2s ease; }
+.vb-kapitel.zu .vb-kapitel-pfeil { transform: rotate(-45deg); margin-bottom: 0; }
+.vb-kapitel.zu { opacity: .8; }
+/* ab 0.77.0: Filter Alle / Gefunden / Fehlend */
+.vb-filter { display: flex; gap: 4px; margin: 0 0 4px; padding: 3px; border-radius: 16px; background: rgba(74, 51, 34, .12); }
+.vb-filter-knopf { flex: 1; min-height: 30px; border: 0; border-radius: 13px; background: none; color: var(--vb-tinte-hell);
+  font-family: "Lilita One", sans-serif; font-size: 14px; cursor: pointer; }
+.vb-filter-knopf.aktiv { background: var(--vb-tinte); color: var(--vb-papier-grund); }
+.vb-leer { margin-top: 18px; }
 .vb-kapitel[data-kapitel="winter"] { color: var(--vb-winter); }
 .vb-kacheln { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .vb-kachel { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 5px; border: 0;

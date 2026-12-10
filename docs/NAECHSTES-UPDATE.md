@@ -8,6 +8,10 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.77.0
+- **Vogelbuch übersichtlicher + Bugs** (Wunsch Lukas 10.12.2026, Variante C, Go 10.12.2026) – **gebaut (`0.77.0-1`)**:
+  - Bug: Beim Hochscrollen einer Buchseite schloss sich das ganze Fenster (Runterziehen prüfte nur das äußere Fenster). Fix in `js/ansicht/karten/ziehen.js`: Steht ein innerer Scrollbereich nicht oben, wird das Fenster nicht gezogen (gilt für alle Fenster).
+  - Bug/Wunsch: „Zurück“ oben verließ das ganze Buch. Jetzt eine Ebene höher: Steckbrief/Belohnungen → Inhalt → Einband → vorheriges Fenster (Vorschlag Claude). ✕ schließt weiter direkt.
+  - Inhaltsseite: Filter Alle · Gefunden · Fehlend und Kapitel per Antippen ein-/ausklappbar (Vorschlag Claude; Zustand bleibt, solange die App offen ist). Texte `TEXTE.vogelbuch.filter`, `filterLeer`, `einband`, `kapitelKlappen`. Keine Spielwerte geändert.
 - Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 
 ## 0.76.0 (live 10.12.2026, 16:43 = Push auf main; Migration `idlechurch_0_76_0_meldung_frage` vorher eingespielt; Frage-Meldung an das Konto aus #16 verschickt (id 17); `0.76.0-2`: Neuigkeiten-Eintrag, Doku)
