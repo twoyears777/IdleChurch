@@ -12,6 +12,7 @@ import {
 import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
+import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
@@ -54,6 +55,7 @@ import { profilLaden } from './logik/profil.js';
 import { zeitenStarten, zeitAktiv, zeitenAbschliessen } from './logik/zeiten.js';
 import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
 import { profilAufbereiten } from './logik/spielerprofil.js';
+import { gespielteEvents, hintergrundWaehlen, karteUmschalten, vogelWaehlen } from './logik/profilkarte.js'; // ab 0.82.0
 import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67.0: Top 3 der Diamant-Kaufversuche für die Neuigkeiten
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
@@ -337,12 +339,29 @@ const aktionen = {
       .finally(() => kartenAktualisieren(zustand));
   },
   profilOeffnen(name, ich) { // Profil-Karte (ab 0.34.0): Spieler in der Rangliste antippen
-    const daten = { name, ich: ich === true, status: 'laedt', profil: null };
+    const gestaltet = schalterAn('profilkarte'); // ab 0.82.0: Profil-Karte gestalten (erst 'tester')
+    const daten = { name, ich: ich === true, status: 'laedt', profil: null, gestalten: gestaltet };
     profilOeffnen(ebene, zustand, aktionen, daten);
+    // die eigene Karte zeigt die Auswahl von diesem Gerät sofort (der Server kennt sie erst nach dem Speichern in der Wolke)
+    const eigen = daten.ich ? { eigeneKarte: zustand.dauerhaft.profilKarte, eigeneVoegel: zustand.dauerhaft.voegel } : {};
     profilLesen(name)
-      .then((roh) => { daten.profil = profilAufbereiten(roh); daten.status = daten.profil ? 'fertig' : 'fehler'; })
+      .then((roh) => { daten.profil = profilAufbereiten(roh, { gestaltet, ...eigen }); daten.status = daten.profil ? 'fertig' : 'fehler'; })
       .catch(() => { daten.status = 'fehler'; })
       .finally(() => kartenAktualisieren(zustand));
+  },
+  // ab 0.82.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten
+  profilGestaltenOeffnen() {
+    if (!schalterAn('profilkarte')) return;
+    profilGestaltenOeffnen(ebene, zustand, aktionen, { gespielt: gespielteEvents(zustand.dauerhaft, eventStaendeLesen()) });
+  },
+  profilKarteAendern(was, id, art) {
+    const d = zustand.dauerhaft;
+    const geaendert = was === 'hintergrund' ? hintergrundWaehlen(d, id, gespielteEvents(d, eventStaendeLesen()))
+      : was === 'karte' ? karteUmschalten(d, art, id)
+        : was === 'vogel' ? vogelWaehlen(d, id) : false;
+    if (!geaendert) return;
+    sichern();
+    kartenAktualisieren(zustand);
   },
   einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an }); },
   gespraechUmschalten() { gespraech.umschalten(); kartenAktualisieren(zustand); }, // ab 0.73.0: Schalter „Sprechende Charaktere“

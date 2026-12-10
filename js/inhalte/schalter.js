@@ -11,6 +11,7 @@ export const SCHALTER = {
     gespraech: true, // Sprechende Charaktere (ab 0.73.0)
     passbonus: false, // Bonusstufen im Pass (ab 0.80.0) – neu: im Zweifel aus, erst 'tester', dann 'an'
     'event:kritzel-2026': false, // Kritzel-Kirche (ab 0.82.0, Start 12.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
+    profilkarte: false, // Profil-Karte gestalten (ab 0.82.0) – erst 'tester', dann 'an'
     tagnacht: false, // Tag-Nacht-Rhythmus: Welt in Dämmerung/Nacht gefärbt (ab 0.80.0) – erst 'tester', dann 'an'
     eventzeiten: false, // Event-Zeiten aus dem Admin-Panel übernehmen (ab 0.81.0, js/logik/eventzeiten.js)
   },

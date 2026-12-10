@@ -11,6 +11,7 @@ export { truhenShowZeigen } from './karten/truhenshow.js'; // ab 0.41.0
 export { boosterShowZeigen } from './karten/boostershow.js'; // ab 0.75.0
 export { erfolgOeffnen, erfolgeOeffnen } from './karten/erfolge.js';
 export { ranglisteOeffnen, profilOeffnen } from './karten/rangliste.js';
+export { profilGestaltenOeffnen } from './karten/profilkarte.js'; // ab 0.82.0
 export { einstellungenOeffnen, feedbackOeffnen } from './karten/konto.js';
 export { prestigeOeffnen, auswahlOeffnen } from './karten/prestige.js';
 export { kleineKarteHtml } from './karten/minikarten.js';

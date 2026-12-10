@@ -7,6 +7,7 @@ import { sortierungWaehlen, kategorieUmschalten, filterUmschalten, gruppeUmschal
 import { erfolgDetailHtml, erfolgeHtml } from './erfolge.js';
 import { vogelbuchHtml, buchKlick, buchWischen } from './vogelbuch.js'; // ab 0.63.0: Vogelkunde-Buch
 import { profilHtml, ranglisteHtml } from './rangliste.js';
+import { profilGestaltenHtml, profilGestaltenKlick } from './profilkarte.js'; // ab 0.82.0
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
 import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick } from './prestige.js';
 import { spendenHtml } from './spenden.js';
@@ -137,6 +138,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     const ed = e.target.closest('[data-erfolg-details]');
     if (ed) return weiterOeffnen(aktionen.erfolgOeffnen, ed.dataset.erfolgDetails);
     if (art === 'auswahl' && auswahlKlick(e, aktionen)) return; // ab 0.35.0: Seite „Neuer Durchlauf“
+    if (art === 'profilgestalten' && profilGestaltenKlick(e, aktionen)) return; // ab 0.82.0: Profil-Karte gestalten
     if (art === 'prestige' && prestigeKlick(e)) return; // ab 0.40.0: „Aktueller Bonus“ auf-/zuklappen
     const ms = e.target.closest('[data-meilenstein]'); // ab 0.67.0: verpasste Meilenstein-Truhe abholen
     if (ms) return aktionen.meilensteinAbholen(Number(ms.dataset.meilenstein));
@@ -166,6 +168,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     // ab 0.64.0 (Wunsch Lukas): im Profil das Vogelbuch des Spielers anschauen (nur die geprüften Profil-Daten)
     const pv = art === 'profil' && e.target.closest('[data-profil-vogelbuch]');
     if (pv && daten.profil) return weiterOeffnen(fremdesBuchOeffnen, ebene, aktionen, daten.profil);
+    if (art === 'profil' && e.target.closest('[data-profil-gestalten]')) return weiterOeffnen(aktionen.profilGestaltenOeffnen); // ab 0.82.0
     const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
     if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
@@ -229,6 +232,7 @@ export function kartenAktualisieren(zustand) {
           : Z.offen.art === 'feedback' ? feedbackHtml(Z.offen.daten)
           : Z.offen.art === 'rangliste' ? ranglisteHtml(Z.offen.daten)
           : Z.offen.art === 'profil' ? profilHtml(Z.offen.daten)
+          : Z.offen.art === 'profilgestalten' ? profilGestaltenHtml(zustand, Z.offen.daten)
           : Z.offen.art === 'einstellungen' ? einstellungenHtml(Z.offen.daten)
           : Z.offen.art === 'auswahl' ? auswahlHtml(zustand)
           : sammlungHtml(zustand);

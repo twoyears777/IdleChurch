@@ -1,0 +1,82 @@
+/* ab 0.82.0 (Wunsch Lukas 10.12.2026): Profil-Karte gestalten – Hintergründe (data-hg), Lieblingsvogel, Auswahl-Fenster.
+   Hintergründe nur aus CSS (Lukas: C1). Helle Hintergründe färben Überschriften dunkel (--menue-text). */
+
+/* ── Fläche der Profil-Karte ── */
+.profil-flaeche { position: relative; }
+.profil-flaeche.mit-hg {
+  margin: 0 -4px; padding: 12px 10px 12px; border: 3px solid var(--menue-kontur); border-radius: 18px;
+  box-shadow: 0 3px 0 var(--menue-kontur), inset 0 0 0 2px rgba(255, 255, 255, .25); overflow: hidden;
+}
+.profil-flaeche.mit-hg .profil-platz, .profil-flaeche.mit-hg .profil-titel, .profil-flaeche.mit-hg .pk-level { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.profil-lieblingsvogel { position: absolute; top: -6px; right: -2px; z-index: 1; width: 52px; height: 52px; pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.profil-flaeche.mit-hg .profil-lieblingsvogel { top: 2px; right: 4px; }
+.profil-lieblingsvogel img.asset { width: 100%; height: 100%; object-fit: contain; display: block; }
+.profil-flaeche.mit-vogel .profil-platz { padding: 0 48px; }
+
+/* Hintergründe (gelten für die Profil-Karte und die Kacheln im Auswahl-Fenster) */
+[data-hg="pergament"] { --menue-text: var(--pk-text-dunkel); background: var(--pk-hg-pergament); }
+[data-hg="pergament"] .profil-platz, [data-hg="pergament"] .profil-titel, [data-hg="pergament"] .pk-level,
+[data-hg="wiese"] .profil-platz, [data-hg="wiese"] .profil-titel, [data-hg="wiese"] .pk-level { text-shadow: none; }
+[data-hg="kirchenfenster"] { background: var(--pk-hg-kirchenfenster) 0 0 / 44px 44px; }
+[data-hg="kirchenfenster"]::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--pk-hg-bleiglas), linear-gradient(rgba(20, 10, 5, .42), rgba(20, 10, 5, .42)); }
+[data-hg="kirchenfenster"] > * { position: relative; }
+[data-hg="kirchenfenster"] > .profil-lieblingsvogel { position: absolute; }
+[data-hg="sternennacht"] { background: var(--pk-hg-sternennacht); }
+[data-hg="wiese"] { --menue-text: var(--pk-text-wiese); background: var(--pk-hg-wiese); }
+[data-hg="eisdisco"] { background: var(--pk-hg-eisdisco); }
+[data-hg="rave"] { background: var(--pk-hg-rave); }
+
+/* ── Knopf „Karte gestalten“ (nur bei sich selbst) ── */
+.profil-gestalten {
+  display: block; width: 76%; margin: 10px auto 4px; padding: 10px 14px; border: 3px solid var(--menue-kontur); border-radius: 14px;
+  background: var(--menue-knopf); color: var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 17px;
+}
+.profil-gestalten:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); }
+
+/* ── Fenster „Profil-Karte gestalten“ ── */
+.pk-hinweis { margin: -4px 0 10px; text-align: center; font-size: 13px; font-weight: 700; color: var(--menue-text); opacity: .85; }
+.pk-wolke { margin-top: 14px; font-size: 12px; }
+.pk-hintergruende { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.pk-hg {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  min-height: 64px; padding: 6px 4px; border: 3px solid var(--menue-kontur); border-radius: 12px;
+  color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur);
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 13px; line-height: 1.1;
+}
+.pk-hg:not([data-hg]) { background: var(--menue-planke-dunkel); }
+.pk-hg > * { position: relative; z-index: 1; }
+.pk-hg-name { color: var(--weiss); padding: 2px 6px; border-radius: 8px; background: rgba(0, 0, 0, .45); }
+.pk-hg small { color: var(--weiss); font-family: var(--schrift); font-weight: 800; font-size: 10px; padding: 1px 4px; border-radius: 6px; background: rgba(0, 0, 0, .55); }
+.pk-hg.aktiv { border-color: var(--menue-preis); box-shadow: 0 0 0 3px var(--menue-kontur), 0 3px 0 3px var(--menue-kontur); }
+.pk-hg.gesperrt { filter: grayscale(.85) brightness(.75); }
+.pk-schloss { font-style: normal; }
+.pk-schloss img.asset { width: 11px; height: 11px; vertical-align: -1px; }
+.pk-hg:active:not(.gesperrt) { transform: translateY(2px); }
+
+.pk-karten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.pk-karte { position: relative; border-radius: 12px; padding: 3px; cursor: pointer; }
+.pk-karte .sammel-karte, .pk-karte .sammel-karte:active { transform: none; pointer-events: none; }
+.pk-karte.aktiv { background: var(--menue-preis); box-shadow: 0 0 0 2px var(--menue-kontur); }
+.pk-nr {
+  position: absolute; top: -6px; left: -6px; z-index: 3; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--menue-preis); color: var(--menue-kontur); border: 2px solid var(--menue-kontur);
+  font-family: var(--schrift-titel); font-size: 14px; line-height: 1;
+}
+
+.pk-voegel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pk-vogel {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 66px; padding: 4px 2px;
+  border: 2px solid var(--menue-kontur); border-radius: 12px; background: var(--weiss); color: var(--rand);
+  font-weight: 800; font-size: 11px; line-height: 1.1;
+}
+.pk-vogel small { font-size: 10px; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.pk-vogel img.asset.pk-vogel-bild { width: 40px; height: 40px; object-fit: contain; }
+.pk-vogel.kein span { font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 12px; text-align: center; }
+.pk-vogel.aktiv { background: var(--menue-preis); box-shadow: 0 0 0 2px var(--menue-kontur); }
+.pk-vogel:active { transform: translateY(2px); }
+
+@media (max-width: 360px) {
+  .pk-karten, .pk-voegel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
