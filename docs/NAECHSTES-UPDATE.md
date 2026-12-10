@@ -9,7 +9,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 ## Wünsche für 0.83.0
 - **Kurz-Event „Kritzel-Kirche“** (Wunsch Lukas 10.12.2026): gebaut auf Zweig `claude/dreamy-pasteur-rjv2e4` (dort noch als `0.82.0-1` – vor dem Release auf 0.83.0 umstellen, `main` mit 0.82.0 hineinmergen, SQL-Dateien umbenennen). Start 12.12. 18 Uhr (Lukas) → Release vorher. Details im Release-Plan 0.83.0.
-- **Spiel teilen (Teilen-Knopf)** (Wunsch Lukas 10.12.2026, Stufe 1 aus Vorschlag Claude): Plan vor dem Bau, offen: Ort, Text, Schalter.
+- **Spiel teilen (Teilen-Knopf, ohne Bonus)** (Wunsch Lukas 10.12.2026, Stufe 1 aus Vorschlag Claude; „Freunde werben“ mit Bonus bleibt gestrichen, siehe `docs/ARCHIV.md`): Knopf öffnet das Teilen-Menü des Handys (Web Share API, sonst Link kopieren) mit Link zum Spiel und kurzem Text. Kein Server, keine Belohnung, keine Daten über Geworbene. Offen: Ort des Knopfs, Text (Lukas), eigener Schalter. Plan vor dem Bau.
 - Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 - Profil-Karte: Schalter `profilkarte` nach Lukas' Test im Admin-Panel freigeben.
 
