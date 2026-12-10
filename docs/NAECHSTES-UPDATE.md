@@ -8,6 +8,10 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
+## Gemerkt für nach 0.91.0 (Wunsch Lukas 10.12.2026: „erst nach Release des laufenden dann rausholen“)
+- **Koop: Charaktere auf der Koop-Karte** – die mitgebrachten Charaktere erscheinen bisher nicht auf der Map. Sollen dort auch erscheinen und ihre Boni **nochmal** geben, mit eigenen Countern (Lukas: „Ja das ist krass.“). Vor dem Bauen planen: Wirkung zusätzlich zu den 4 Charakteren im Faktor (`koopFaktoren`)? Server rechnet Rate selbst → SQL anpassen; Balancing-Zeile (Regel 12).
+- **Koop: Ziel-Anzeige** – Text muss lauten: „7. Ministry Stufe 10“; der Balken soll den **Gesamtfortschritt zum Ziel** zeigen (nicht nur Stufe von Platz 7). Vor dem Bauen klären, wie „Gesamtfortschritt“ gerechnet wird (Vorschlag Claude: ausgegebene Spenden ÷ Gesamtkosten bis Platz 7 Stufe 10).
+
 ## Wünsche für 0.91.0
 - **Koop live: weniger Verzögerung + Online-Anzeige + Chat** (Wunsch Lukas 10.12.2026: „Gleichzeitig zu spielen ist bei der Latenz eine Qual“; Go für A+B+C, dazu „Anzeige ob der Partner grade online ist und ein Livechat“, alles hinter Schalter `multiplayer`). Gebaut `0.91.0-1` auf Zweig `v0.91.0`:
   - Ursache (aus dem Code): Partner-Stand nur alle 15 s abgefragt, jeder Tipp wartete auf den Server (Knöpfe gesperrt), dadurch oft „veraltet“.
