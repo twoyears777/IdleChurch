@@ -13,4 +13,9 @@ export default {
   // Prozent je Karte = start + proLevel × (Level − 1): Lv. 1 0,5 % je Karte, je Level +0,1 Prozentpunkte
   // (ab 0.33.0 Balancing-Chat, Go Lukas; bei 40 Karten Lv. 1 ×1,2, Lv. 10 ×1,56; vorher 1 % + 0,25 = ×1,4 bis ×2,3).
   sammlungBonus: { start: 0.5, proLevel: 0.1 },
+  // ab 0.88.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
+  // neue Werte, gelten nur mit Schalter „gabenneu“ (js/logik/gabenneu.js), sonst die Werte oben.
+  gabenNeu: {
+    sammlungBonus: { start: 1, proLevel: 0.2 },
+  },
 };

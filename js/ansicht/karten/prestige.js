@@ -80,6 +80,8 @@ export function auswahlKlick(e, aktionen) {
   if (wu && !wu.disabled) { aktionen.pruefungWuerfeln(Number(wu.dataset.pruefungWuerfeln)); return true; }
   const st = e.target.closest('[data-pruefung-streichen]');
   if (st && !st.disabled) { aktionen.pruefungStreichen(Number(st.dataset.pruefungStreichen)); return true; }
+  const ma = e.target.closest('[data-pruefung-mauern]'); // ab 0.88.1, Josua „Die Mauern fallen“
+  if (ma && !ma.disabled) { aktionen.pruefungMauern(Number(ma.dataset.pruefungMauern)); return true; }
   const los = e.target.closest('[data-auswahl-los]');
   if (los && !los.disabled) { aktionen.auswahlBestaetigen(auswahlOrdnen(z, MINISTRIES, plan), [...charsFuer(z)]); return true; }
   return false;
@@ -167,13 +169,15 @@ export function auswahlHtml(zustand) {
   const { plan, topf, n } = auswahlPlanFuer(zustand);
   const ids = pruefungenPruefen(zustand.lauf.pruefungen);
   const josua = JOSUA && josuaLevel(zustand) > 0;
-  const rest = josua ? josuaRest(zustand) : { neuWuerfeln: 0, streichen: 0 };
+  const rest = josua ? josuaRest(zustand) : { neuWuerfeln: 0, streichen: 0, mauern: 0 };
+  const jw = josua ? josuaWerte(josuaLevel(zustand)) : { streichen: 0, mauern: 0 };
   const knoepfe = (i) => (josua ? `<span class="pruefung-knoepfe">
       <button class="pruefung-knopf" data-pruefung-wuerfeln="${i}" ${rest.neuWuerfeln > 0 ? '' : 'disabled'}>${SYMBOLE.reroll} ${esc(T.wuerfeln)}</button>
-      ${josuaWerte(josuaLevel(zustand)).streichen ? `<button class="pruefung-knopf" data-pruefung-streichen="${i}" ${rest.streichen > 0 ? '' : 'disabled'}>${SYMBOLE.schliessen} ${esc(T.streichen)}</button>` : ''}</span>` : '');
+      ${josuaWerte(josuaLevel(zustand)).streichen ? `<button class="pruefung-knopf" data-pruefung-streichen="${i}" ${rest.streichen > 0 ? '' : 'disabled'}>${SYMBOLE.schliessen} ${esc(T.streichen)}</button>` : ''}
+      ${jw.mauern ? `<button class="pruefung-knopf" data-pruefung-mauern="${i}" ${rest.mauern > 0 ? '' : 'disabled'}>${SYMBOLE.segen} ${esc(T.mauern(rest.mauernSegen))}</button>` : ''}</span>` : '');
   const pruefungen = ids.length ? ids.map((id, i) => pruefungZeile(id, plan, knoepfe(i))).join('')
     : `<p class="auswahl-hinweis">${esc(T.keine)}</p>`;
-  const josuaZeile = josua && ids.length ? `<p class="auswahl-hinweis">${esc(T.josuaRest(JOSUA.name, rest.neuWuerfeln, josuaWerte(josuaLevel(zustand)).streichen ? rest.streichen : 0))}</p>` : '';
+  const josuaZeile = josua && ids.length ? `<p class="auswahl-hinweis">${esc(T.josuaRest(JOSUA.name, rest.neuWuerfeln, jw.streichen ? rest.streichen : 0, jw.mauern ? rest.mauern : 0))}</p>` : '';
   // ab 0.48.0 (Wunsch Lukas): eine Liste mit Haken wie die Charaktere; Platz-Nummer = wohin das Ministry beim Start kommt
   const geordnet = auswahlOrdnen(zustand, MINISTRIES, plan);
   const level = (id) => zustand.dauerhaft.karten[id]?.level || 1;

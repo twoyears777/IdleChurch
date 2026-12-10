@@ -10,6 +10,7 @@ import { TEXTE_ERFOLGE } from './texte/erfolge.js';
 import { TEXTE_SHOP } from './texte/shop.js';
 import { TEXTE_EVENT } from './texte/event.js';
 import { TEXTE_GESPRAECH } from './texte/gespraech.js'; // ab 0.73.0: Sprechende Charaktere
+import { TEXTE_KOOP } from './texte/koop.js'; // ab 0.88.0: Koop-Multiplayer
 
 export const TEXTE = {
   ...TEXTE_SPIEL,
@@ -21,4 +22,5 @@ export const TEXTE = {
   ...TEXTE_SHOP,
   ...TEXTE_EVENT,
   ...TEXTE_GESPRAECH,
+  ...TEXTE_KOOP,
 };

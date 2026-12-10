@@ -1,4 +1,4 @@
-// INHALT: Kurz-Event „Dirt-Kirche“ (ab 0.88.0, Wunsch Lukas 10.12.2026: „alles komplett neu wie das Sketch-Event“, Welt
+// INHALT: Kurz-Event „Dirt-Kirche“ (ab 0.90.0, Wunsch Lukas 10.12.2026: „alles komplett neu wie das Sketch-Event“, Welt
 // aus Klötzchen). 48 Stunden. Vorbild kritzel-2026.js, aber ohne Event-Karten und ohne Event-Charakter (wie Rave).
 // Nur Werte, keine Logik. Texte: js/inhalte/texte/events/block-2026.js, Bilder: assets/events/block/ (alle per Skript,
 // python3 werkzeuge/block/bauen.py, ohne Canva). Name „Dirt-Kirche“: Entscheidung Lukas; id/Ordner bleiben block.

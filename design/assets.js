@@ -32,7 +32,7 @@ export const EVENT_BILDER = {
   kritzel: { ordner: 'assets/events/kritzel/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)],
     skizzen: true }, // ministries/<id>/gebaeude-skizze.webp im Event-Ordner (ASSETS.ministry(id).skizze)
-  // Dirt-Kirche (ab 0.88.0, Wunsch Lukas: Welt aus Klötzchen): alles per Skript (python3 werkzeuge/block/bauen.py) – Grasblöcke,
+  // Dirt-Kirche (ab 0.90.0, Wunsch Lukas: Welt aus Klötzchen): alles per Skript (python3 werkzeuge/block/bauen.py) – Grasblöcke,
   // Kiesweg-Blöcke, Lore statt Van, Klötzchen als Währung; Gebäude gebaut und als Baustelle (gebaeude-skizze = Bauplan + Gerüst)
   block: { ordner: 'assets/events/block/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)],

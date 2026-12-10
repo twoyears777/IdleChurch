@@ -11,4 +11,9 @@ export default {
   // Ertrag aller Ministries × (start + proLevel × (Level − 1)): Lv. 1 ×1,3, Lv. 2 ×1,4 … Lv. 10 ×2,2
   // (Lv. 1 Wunsch Lukas, +0,1 pro Level Entscheidung Lukas, Vorschlag Claude)
   alleMinistries: { start: 1.3, proLevel: 0.1 },
+  // ab 0.88.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
+  // neue Werte, gelten nur mit Schalter „gabenneu“ (js/logik/gabenneu.js), sonst die Werte oben.
+  gabenNeu: {
+    alleMinistries: { start: 1.3, proLevel: 0.13 },
+  },
 };

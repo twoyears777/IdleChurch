@@ -1,4 +1,4 @@
-# Dirt-Kirche (Kurz-Event block-2026, ab 0.88.0): baut alle Bilder – ohne Canva, fester Zufall, reproduzierbar.
+# Dirt-Kirche (Kurz-Event block-2026, ab 0.90.0): baut alle Bilder – ohne Canva, fester Zufall, reproduzierbar.
 # Aufruf aus dem Repo-Ordner:  python3 werkzeuge/block/bauen.py
 # Stil B (Lukas 10.12.2026: „das ist super“): fast frontale 2,5D-Ansicht, 16×16-Texturen je Block, dicke dunkle Kontur.
 # Renderer + Texturen: voxel.py, Modelle: modelle.py. Ausgabe: assets/events/block/ und assets/deko/block-*.webp.

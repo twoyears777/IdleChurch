@@ -87,3 +87,26 @@ test('Jede Gabe wird bis Lv. 30 mit jedem Level besser (Tabellen bis Lv. 30)', (
   }
   assert.deepEqual([jesusWerte(30).wunderSek / 60, jesusWerte(30).abklingSek / 3600], [220, 10]);
 });
+
+test('Hirte ab Lv. 11 (0.88.1): Offline-Anteil bleibt höchstens 100 %, dafür längere Offline-Zeit (Lv. 30 = 12 h)', async () => {
+  const { offlineMaxStunden, offlineStundenPlus, offlineAnteil, nachholen } = await import('../js/logik/spiel.js');
+  const hirte = charakterFuer('hirte');
+  assert.equal(offlineStundenPlus(hirte, 10), 0);
+  assert.equal(offlineStundenPlus(hirte, 11), 0.2);
+  assert.ok(Math.abs(offlineStundenPlus(hirte, 30) - 4) < 1e-9);
+  const mit = (lv) => {
+    const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
+    z.dauerhaft.mitarbeiter.hirte = { level: lv, anzahl: 0 };
+    ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+    z.lauf.charaktere = ['hirte']; // im Durchlauf gewählt
+    return z;
+  };
+  const z10 = mit(10), z30 = mit(30);
+  assert.equal(offlineAnteil(z10), 1);
+  assert.equal(offlineAnteil(z30), 1);
+  assert.equal(offlineMaxStunden(z10), 8);
+  assert.equal(offlineMaxStunden(z30), 12);
+  // Nachholen: 20 h weg → Lv. 30 zählt 12 h, Lv. 10 8 h
+  assert.equal(nachholen(z30, [], 1, 1 + 20 * 3600 * 1000).sek, 12 * 3600);
+  assert.equal(nachholen(z10, [], 1, 1 + 20 * 3600 * 1000).sek, 8 * 3600);
+});

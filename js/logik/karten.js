@@ -9,6 +9,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { imTopf } from './events.js';
 import { schalterAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'
+import './gabenneu.js'; // ab 0.88.1: Schalter „gabenneu“ (neue Gaben-Werte der Charaktere)
 
 // art: 'ministry' (Eintrag in dauerhaft.karten) oder 'charakter' (Eintrag in dauerhaft.mitarbeiter)
 function eintrag(zustand, art, id) {

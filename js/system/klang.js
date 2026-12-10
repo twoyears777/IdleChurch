@@ -26,7 +26,7 @@ function einstellungSpeichern(e) {
 let ctx = null;
 let soundsAusgang = null;
 let audio = null;
-// ab 0.88.0: Stücke dieses Modus – Standard die Theme-Stücke; ein Event kann eigene mitbringen (klangEinrichten({ musik }))
+// ab 0.90.0: Stücke dieses Modus – Standard die Theme-Stücke; ein Event kann eigene mitbringen (klangEinrichten({ musik }))
 let stuecke = MUSIK.stuecke;
 let stueck = Math.floor(Math.random() * stuecke.length);
 let musikLaeuft = false;
@@ -194,7 +194,7 @@ function audioSessionSetzen() {
   } catch { /* älteres Safari */ }
 }
 
-// ab 0.88.0 (Wunsch Lukas: vielleicht eigene Musik je Event): optionen.musik = Liste eigener Stücke (Pfade unter musik/,
+// ab 0.90.0 (Wunsch Lukas: vielleicht eigene Musik je Event): optionen.musik = Liste eigener Stücke (Pfade unter musik/,
 // design/eventwelt/<bilder>.js → musik). Ohne Angabe (null/leer) die normale Musik – so gibt es keine Anfrage nach
 // einer Datei, die es (noch) nicht gibt.
 export function klangEinrichten(optionen = {}) {

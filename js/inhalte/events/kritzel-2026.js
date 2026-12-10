@@ -4,7 +4,7 @@
 // Nur Werte, keine Logik. Texte: js/inhalte/texte/events/kritzel-2026.js, Bilder: assets/events/kritzel/.
 // Ministry-Namen Lukas („erstmal ja“), Gebäude (bildVon) und alle Zahlen Vorschlag Claude (wie Rave); Zahlen prüft der
 // Balancing-Chat (docs/BALANCING-PRUEFEN.md).
-// Termin (Lukas 10.12.2026): ursprünglich ab 12.12. 18 Uhr; ab 0.88.0 getauscht (Lukas 10.12.2026: Dirt zuerst, Kritzel
+// Termin (Lukas 10.12.2026): ursprünglich ab 12.12. 18 Uhr; ab 0.90.0 getauscht (Lukas 10.12.2026: Dirt zuerst, Kritzel
 // danach) – jetzt ab 15.12. 18 Uhr (24 h nach dem Ende der Dirt-Kirche), 48 h. Der Server-Schalter
 // 'event:kritzel-2026' steht in js/inhalte/schalter.js auf AUS: Ankündigung mit Countdown erst, wenn Lukas ihn umlegt
 // ('tester' = nur Tester, die ab testStart schon spielen können; 'an' = alle).
@@ -14,7 +14,7 @@ export default {
   testStart: '2026-12-10T12:00:00+01:00',
   // Ankündigung (Knopf mit Countdown) ab sofort – sichtbar wird sie erst, wenn der Schalter an ist (Lukas)
   ankuendigungAb: '2026-12-10T12:00:00+01:00',
-  start: '2026-12-15T18:00:00+01:00', // ab 0.88.0 (Tausch mit der Dirt-Kirche), vorher 12.12.
+  start: '2026-12-15T18:00:00+01:00', // ab 0.90.0 (Tausch mit der Dirt-Kirche), vorher 12.12.
   ende: '2026-12-17T18:00:00+01:00',
   ranglisteEnde: '2026-12-17T18:00:00+01:00',
   belohnungBis: '2026-12-24T00:00:00+01:00', // Rangliste-Belohnung eine Woche abholbar (wie Rave)

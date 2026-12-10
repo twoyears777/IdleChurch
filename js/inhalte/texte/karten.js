@@ -63,6 +63,7 @@ export const TEXTE_KARTEN = {
     offlineWirkung: 'Offline-Belohnung',
     offlineAnteil: 'Offline gibt es',
     offlineBringer: 'Offline-Belohnung',
+    offlineZeit: 'Offline höchstens', // ab 0.88.1 (Vorschlag Claude)
     prozent: (x) => `${x} %`,
     // Eva (ab 0.21.0): Tempo zum Antippen (Vorschlag Claude)
     evaBringer: 'Tempo zum Antippen',
@@ -132,7 +133,10 @@ export const TEXTE_KARTEN = {
     josuaStreichenWert: (n) => `${n}× pro Durchlauf`,
     josuaErklaerung: 'Nach dem Prestige darfst du auf der Seite „Neuer Durchlauf“ Prüfungen neu würfeln und später auch ganz streichen.',
     josuaNaechster: (level, was) => `Nächster Kartenbonus auf Level ${level}: ${was}`, // Muster Lukas
-    josuaStufe: (wuerfeln, streichen) => [wuerfeln ? `${wuerfeln}× neu würfeln` : '', streichen ? `${streichen}× streichen` : ''].filter(Boolean).join(' · '),
+    josuaStufe: (wuerfeln, streichen, mauern = 0) => [wuerfeln ? `${wuerfeln}× neu würfeln` : '', streichen ? `${streichen}× streichen` : '', mauern ? `${mauern}× Mauern fallen` : ''].filter(Boolean).join(' · '),
+    // ab 0.88.1 (Auswahl Lukas „Streichen + Segen“, Texte Vorschlag Claude): Die Mauern fallen (Jericho)
+    josuaMauern: 'Die Mauern fallen',
+    josuaMauernWert: (n, segen) => `${n}× pro Durchlauf streichen, +${segen} Segen`,
     josuaKeinBonus: 'Dieses Level bringt keinen neuen Kartenbonus',
     // Kain und Abel (ab 0.57.0, Vorschlag Claude)
     kainBedingung: (name, partner) => `Wirkt nur, wenn ${partner} auch auf dem Feld ist – dann nimmt ${name} ${partner} seine Gabe.`,

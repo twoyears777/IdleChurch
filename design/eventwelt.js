@@ -8,7 +8,7 @@ import weihnachten from './eventwelt/weihnachten.js';
 import rave from './eventwelt/rave.js';
 import eisdisco from './eventwelt/eisdisco.js';
 import kritzel from './eventwelt/kritzel.js'; // ab 0.83.0
-import block from './eventwelt/block.js'; // ab 0.88.0 (Dirt-Kirche)
+import block from './eventwelt/block.js'; // ab 0.90.0 (Dirt-Kirche)
 
 const RAND = '#3a2a1e';
 const STRICH = `stroke="${RAND}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;

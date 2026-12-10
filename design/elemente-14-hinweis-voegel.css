@@ -317,7 +317,7 @@ html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::be
 }
 .deko[style*="right"].deko-laufen { --lauf: -46px; }
 @media (prefers-reduced-motion: reduce) { .deko-laufen { animation: none; } }
-/* ---------- 0.88.0 Dirt-Kirche: Deko-Arten „wechseln“ und „ziehen“ (design/deko.js → DEKO_GANZ) ----------
+/* ---------- 0.90.0 Dirt-Kirche: Deko-Arten „wechseln“ und „ziehen“ (design/deko.js → DEKO_GANZ) ----------
    „wechseln“: Sprite aus zwei Bildern wie „blaettern“, aber gemächlich (Tiere picken, Wasser glitzert, Bienen summen).
    „ziehen“: das ganze Bild treibt langsam hin und her (eckige Wolken), ohne Spiegeln. --zug = Weg in px (Standard 60). */
 .deko-wechseln { overflow: hidden; }

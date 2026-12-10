@@ -1,4 +1,4 @@
-// Tests 0.88.0: Kurz-Event „Dirt-Kirche“ (block-2026, Wunsch Lukas 10.12.2026) – Werte wie Kritzel ohne Event-Karten,
+// Tests 0.90.0: Kurz-Event „Dirt-Kirche“ (block-2026, Wunsch Lukas 10.12.2026) – Werte wie Kritzel ohne Event-Karten,
 // Termintausch (Dirt zuerst, Kritzel danach), Texte, Bilder, Weg aus Blöcken, eigene Musik optional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const B = eventFuer('block-2026');
 const K = eventFuer('kritzel-2026');
 const ids = (liste) => liste.map((e) => e.id).sort();
 
-test('0.88.0 Dirt-Kirche: Werte wie Kritzel, ohne Event-Charakter, Truhe, Kalender und Karten (Lukas)', () => {
+test('0.90.0 Dirt-Kirche: Werte wie Kritzel, ohne Event-Charakter, Truhe, Kalender und Karten (Lukas)', () => {
   assert.ok(B);
   assert.equal(B.bilder, 'block');
   for (const f of ['bauenKosten', 'quests', 'questTruhe', 'schlitten']) assert.deepEqual(B[f], K[f], f);
@@ -34,7 +34,7 @@ test('0.88.0 Dirt-Kirche: Werte wie Kritzel, ohne Event-Charakter, Truhe, Kalend
   for (const b of B.belohnungen) { assert.equal(b.karten, undefined); assert.equal(b.episch, undefined); assert.equal(b.ultra, 0); }
 });
 
-test('0.88.0 Termintausch (Lukas 10.12.2026): Dirt 12.–14.12., Kritzel 15.–17.12., beide Schalter aus der Voreinstellung aus', () => {
+test('0.90.0 Termintausch (Lukas 10.12.2026): Dirt 12.–14.12., Kritzel 15.–17.12., beide Schalter aus der Voreinstellung aus', () => {
   assert.deepEqual([B.start, B.ende, B.ranglisteEnde, B.belohnungBis], ['2026-12-12T18:00:00+01:00', '2026-12-14T18:00:00+01:00', '2026-12-14T18:00:00+01:00', '2026-12-21T00:00:00+01:00']);
   assert.deepEqual([B.testStart, B.ankuendigungAb], ['2026-12-10T12:00:00+01:00', '2026-12-10T12:00:00+01:00']);
   assert.deepEqual([K.start, K.ende, K.ranglisteEnde, K.belohnungBis], ['2026-12-15T18:00:00+01:00', '2026-12-17T18:00:00+01:00', '2026-12-17T18:00:00+01:00', '2026-12-24T00:00:00+01:00']);
@@ -42,7 +42,7 @@ test('0.88.0 Termintausch (Lukas 10.12.2026): Dirt 12.–14.12., Kritzel 15.–1
   assert.equal(SCHALTER.voreinstellung[eventSchalter('kritzel-2026')], false);
 });
 
-test('0.88.0: Kurz-Events (bis 72 h) überschneiden sich nicht', () => {
+test('0.90.0: Kurz-Events (bis 72 h) überschneiden sich nicht', () => {
   const kurz = EVENTS.filter((e) => zeitMs(e.ende) - zeitMs(e.start) <= 72 * 3600e3);
   assert.ok(kurz.length >= 4);
   for (const a of kurz) for (const b of kurz) {
@@ -51,7 +51,7 @@ test('0.88.0: Kurz-Events (bis 72 h) überschneiden sich nicht', () => {
   }
 });
 
-test('0.88.0: Uhr vorgestellt – welches Event läuft, welches ist angekündigt (Schalter an, kein Tester)', () => {
+test('0.90.0: Uhr vorgestellt – welches Event läuft, welches ist angekündigt (Schalter an, kein Tester)', () => {
   testerSetzen(false);
   schalterSetzen({ [eventSchalter('block-2026')]: true, [eventSchalter('kritzel-2026')]: true });
   const t = (s) => zeitMs(s);
@@ -74,7 +74,7 @@ test('0.88.0: Uhr vorgestellt – welches Event läuft, welches ist angekündigt
   assert.ok(!ids(laufendeEvents(t('2026-12-13T12:00:00+01:00'))).includes('block-2026'));
 });
 
-test('0.88.0: Texte der Dirt-Kirche – Name, alle Ministries, Termine aus den Zeiten', () => {
+test('0.90.0: Texte der Dirt-Kirche – Name, alle Ministries, Termine aus den Zeiten', () => {
   const t = eventTexte(B);
   assert.equal(t.titel, 'Dirt-Kirche');
   assert.equal(t.sterne, 'Klötzchen');
@@ -87,7 +87,7 @@ test('0.88.0: Texte der Dirt-Kirche – Name, alle Ministries, Termine aus den Z
   assert.match(k.info.ende, /am 17\.12\. um 18:00 Uhr.*bis 23\.12\. abholen/);
 });
 
-test('0.88.0: Bilder der Dirt-Kirche – alle eingetragenen Dateien, Baustellen, Knopf und Deko gibt es', () => {
+test('0.90.0: Bilder der Dirt-Kirche – alle eingetragenen Dateien, Baustellen, Knopf und Deko gibt es', () => {
   const E = EVENT_BILDER.block;
   assert.equal(E.skizzen, true);
   for (const d of E.dateien) assert.ok(da(E.ordner + d), d);
@@ -110,7 +110,7 @@ test('0.88.0: Bilder der Dirt-Kirche – alle eingetragenen Dateien, Baustellen,
   assert.ok(W.musik === null || (Array.isArray(W.musik) && W.musik.every((p) => p.startsWith('musik/'))));
 });
 
-test('0.88.0: Weg aus Blöcken – gleich breite Zeilen auf dem Raster, die Treppe hängt zusammen; andere Welten ohne', () => {
+test('0.90.0: Weg aus Blöcken – gleich breite Zeilen auf dem Raster, die Treppe hängt zusammen; andere Welten ohne', () => {
   const art = EVENT_WELT.block.wegBloecke;
   const wegX = (y) => 195 + 80 * Math.cos(Math.PI * y / 200);
   const svg = wegBloeckeSvg(390, 1900, wegX, KARTE_MASSE, art);

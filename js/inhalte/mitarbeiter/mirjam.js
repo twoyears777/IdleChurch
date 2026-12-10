@@ -12,4 +12,9 @@ export default {
   // Geschwindigkeit aller Ministries × (start + proLevel × (Level − 1)): Lv. 1 ×1,5, Lv. 10 ×1,95
   // (Vorschlag Claude 08.12.2026; Ester sehr selten: ×2 bis ×2,9).
   alleGeschwindigkeit: { start: 1.5, proLevel: 0.05 },
+  // ab 0.88.1 (Wunsch Lukas 10.12.2026, Notizen in der Charakter-Übersicht; Zahlen Vorschlag Claude, Go Lukas):
+  // neue Werte, gelten nur mit Schalter „gabenneu“ (js/logik/gabenneu.js), sonst die Werte oben.
+  gabenNeu: {
+    alleGeschwindigkeit: { start: 1.5, proLevel: 0.08 },
+  },
 };

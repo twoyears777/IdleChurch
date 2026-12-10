@@ -22,7 +22,7 @@ import { haltenWiederholen } from './halten.js'; // ab 0.60.0
 // optionen (ab 0.24.0, Event-Lauf): { marktplatz: false, bereichBauen(bereich, breite, hoehe), ohneBlumen, ohneTiere,
 //  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel, deko (ab 0.33.0: eigene Deko-Liste mit block/dy),
 //  zentrieren (ab 0.33.0: Start mittig auf dem ersten Ministry, Zahl = Mitte in px unter seiner Oberkante),
-//  wegBloecke (ab 0.88.0: Weg auf ein Blockraster gerastert, { kachel, bloecke, rand, schatten }) } – ohne optionen alles wie bisher.
+//  wegBloecke (ab 0.90.0: Weg auf ein Blockraster gerastert, { kachel, bloecke, rand, schatten }) } – ohne optionen alles wie bisher.
 export function weltBauen(container, welt, ministries, aktionen, optionen = {}) {
   const breite = container.clientWidth || 390;
   // Unten bleibt Platz für den Charakter-Bereich mit den seltenen Charakteren (ab 0.9.0-6)
@@ -70,7 +70,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const r = (v) => Math.round(v * 10) / 10;
     pfad.push(`C ${r(p1.x + (p2.x - p0.x) / 6)} ${r(p1.y + (p2.y - p0.y) / 6)}, ${r(p2.x - (p3.x - p1.x) / 6)} ${r(p2.y - (p3.y - p1.y) / 6)}, ${r(p2.x)} ${r(p2.y)}`);
   }
-  // ab 0.88.0: Event-Welt mit Blockweg (optionen.wegBloecke, design/eventwelt/<bilder>.js) – gleiche Kurve, auf Blöcke gerastert
+  // ab 0.90.0: Event-Welt mit Blockweg (optionen.wegBloecke, design/eventwelt/<bilder>.js) – gleiche Kurve, auf Blöcke gerastert
   container.insertAdjacentHTML('beforeend', optionen.wegBloecke ? wegBloeckeSvg(breite, hoehe, wegX, M, optionen.wegBloecke) : wegSvg(breite, hoehe, pfad.join(' '), M));
   grasAmWeg(container);
   // ab 0.27.0 (Designupdate Teil 1): Passanten laufen auf dem Weg, in einer Ebene direkt über dem Weg (hinter den Gebäuden)

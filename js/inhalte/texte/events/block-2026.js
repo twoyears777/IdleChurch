@@ -1,4 +1,4 @@
-// INHALT: Texte des Events „block-2026“ (Dirt-Kirche, ab 0.88.0), Teil von TEXTE.events (js/inhalte/texte/event.js).
+// INHALT: Texte des Events „block-2026“ (Dirt-Kirche, ab 0.90.0), Teil von TEXTE.events (js/inhalte/texte/event.js).
 // Platzhalter in {…} setzt das Spiel aus den Zeiten des Events ein (js/ansicht/eventtexte.js), z. B. {endeTag} → „14.12.“.
 // Name „Dirt-Kirche“ = Entscheidung Lukas (10.12.2026). Ministry-Namen und alle anderen Texte Vorschlag Claude.
 export default {

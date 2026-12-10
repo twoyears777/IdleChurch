@@ -120,7 +120,7 @@ export function wegSvg(breite, hoehe, pfad, masse) {
   </svg>`;
 }
 
-// ab 0.88.0 (Dirt-Kirche, Wunsch Lukas: „der Weg muss auch aus Blöcken sein“): dieselbe Kurve wie wegSvg (wegX = Mitte des
+// ab 0.90.0 (Dirt-Kirche, Wunsch Lukas: „der Weg muss auch aus Blöcken sein“): dieselbe Kurve wie wegSvg (wegX = Mitte des
 // Wegs je Höhe), aber auf ein Blockraster gerastert – je Zeile (art.kachel px hoch) ein Streifen aus art.bloecke ganzen
 // Blöcken um die Kurvenmitte der Zeile (die Kurve verschiebt sich je Zeile um weniger als die Streifenbreite, darum hängt
 // die Treppe immer zusammen). Drei Ebenen: Schatten, dunkle Blockkante, Textur

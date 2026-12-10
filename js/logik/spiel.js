@@ -8,12 +8,13 @@ import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/st
 // ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
 import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
 import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
 import { familienFaktor } from './familie.js'; // ab 0.62.0
+import { gabenNeuAn } from './gabenneu.js'; // ab 0.88.1: Schalter „gabenneu“ (installiert auch die neuen Gaben-Werte)
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -89,7 +90,8 @@ export function offlineAnteil(zustand) {
     if (e && c.offlineBonus) f *= alleMinistriesFaktor(c.offlineBonus, e.level);
   }
   f *= offlineWirkung(zustand); // ab 0.35.0: Prüfung „Offline halbiert“, Gabe der Bibelstunde
-  return Math.min(1, f);
+  // ab 0.88.1 (Wunsch Lukas, Schalter „gabenneu“): Deckel 120 % statt 100 %
+  return Math.min(gabenNeuAn() ? REGELN.offlineAnteilMaxGabenNeu : 1, f);
 }
 
 // Ab 0.21.0 (Wunsch Lukas, Stephanus): wirkt, solange das Ministry alleOhne.ohne im aktuellen Durchlauf auf keinem Platz steht.
@@ -221,10 +223,25 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   return { verdient, ausgezahlt };
 }
 
+// Höchste Offline-Zeit in Stunden (ab 0.88.1): REGELN.offlineMaxStunden + Hirte ab Lv. 11 (offlineBonus.stundenProLevelAb11).
+export function offlineMaxStunden(zustand) {
+  let h = REGELN.offlineMaxStunden;
+  for (const c of BESONDERE) {
+    const e = c.offlineBonus?.stundenProLevelAb11 ? aktiverCharakter(zustand, c.id) : null;
+    if (e) h += offlineStundenPlus(c, e.level);
+  }
+  return Math.round(h * 100) / 100;
+}
+
+// Zusätzliche Offline-Stunden eines Charakters auf einem Level (Hirte: 0 bis Lv. 10, danach je Level stundenProLevelAb11)
+export function offlineStundenPlus(c, level) {
+  return charakterStufen(level).danach * (c?.offlineBonus?.stundenProLevelAb11 || 0);
+}
+
 // Verpasste Zeit nachholen (App war weg), gedeckelt.
 export function nachholen(zustand, ministries, zuletzt, jetzt, opt = {}) {
   if (!zuletzt) return { verdient: 0, sek: 0 };
-  const max = REGELN.offlineMaxStunden * 3600;
+  const max = offlineMaxStunden(zustand) * 3600;
   const sek = Math.min(Math.max(0, (jetzt - zuletzt) / 1000), max);
   if (sek < 1) return { verdient: 0, sek };
   // ab 0.24.0: nur der Offline-Anteil (Standard 50 %, Hirte mehr); ab 0.55.0 erst ab REGELN.offlineAnteilAbSek (10 s), kürzer = voll
@@ -552,4 +569,17 @@ export function pruefungStreichen(zustand, i) {
   zustand.lauf.pruefungen = liste;
   zustand.lauf.auswahl.gestrichen = (zustand.lauf.auswahl.gestrichen || 0) + 1;
   return true;
+}
+
+// Josua „Die Mauern fallen“ (ab 0.88.1, Wunsch Lukas, Schalter „gabenneu“): eine Prüfung streichen und dafür Segen bekommen.
+// Rückgabe: gutgeschriebener Segen (0 = nicht erlaubt).
+export function pruefungMauern(zustand, i) {
+  const rest = josuaRest(zustand);
+  if (!auswahlOffen(zustand) || !(rest.mauern > 0)) return 0;
+  const liste = pruefungenPruefen(zustand.lauf.pruefungen);
+  if (!Number.isInteger(i) || !liste[i]) return 0;
+  liste.splice(i, 1);
+  zustand.lauf.pruefungen = liste;
+  zustand.lauf.auswahl.gefallen = (zustand.lauf.auswahl.gefallen || 0) + 1;
+  return rest.mauernSegen > 0 ? segenGutschreiben(zustand, rest.mauernSegen) : 0;
 }

@@ -183,7 +183,8 @@ export const TEXTE_FORTSCHRITT = {
     // Josua (ab 0.35.0, Vorschlag Claude)
     wuerfeln: 'Neu würfeln',
     streichen: 'Streichen',
-    josuaRest: (name, w, s) => `${name}: noch ${w}× neu würfeln${s ? `, ${s}× streichen` : ''}`,
+    josuaRest: (name, w, s, m = 0) => `${name}: noch ${w}× neu würfeln${s ? `, ${s}× streichen` : ''}${m ? `, ${m}× Mauern fallen` : ''}`,
+    mauern: (segen) => `Mauern fallen (+${segen} Segen)`, // ab 0.88.1, Josua (Vorschlag Claude)
     knopf: 'Prüfungen und Gaben',
   },
 };

@@ -1,5 +1,5 @@
 // DESIGN: Event-Welt „block“ (Dirt-Kirche, Bilder-Ordner assets/events/block/), Teil von design/eventwelt.js → EVENT_WELT.
-// Format der Felder: Kommentare in design/eventwelt/weihnachten.js. ab 0.88.0 (Wunsch Lukas: Welt aus Klötzchen, „mehr
+// Format der Felder: Kommentare in design/eventwelt/weihnachten.js. ab 0.90.0 (Wunsch Lukas: Welt aus Klötzchen, „mehr
 // Landschaft … je mehr es zu entdecken gibt, umso besser“): alle Bilder per Skript (werkzeuge/block/bauen.py), Sprites aus
 // zwei Bildern. Bewegungen: blaettern = schnell (Feuer, Bienen, Wasserfall), wechseln = gemächlich (Tiere, Wasser),
 // laufen = Figur/Tier geht hin und her, ziehen = Wolke treibt. Breiten = Bildbreite / 6 (scharfe Pixel), Plätze Vorschlag

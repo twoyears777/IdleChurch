@@ -1,4 +1,4 @@
-/* Event-Look „block“ (Dirt-Kirche, ab 0.88.0, Wunsch Lukas: Welt aus Klötzchen, „wirklich wie Minecraft“ – eigener Stil B:
+/* Event-Look „block“ (Dirt-Kirche, ab 0.90.0, Wunsch Lukas: Welt aus Klötzchen, „wirklich wie Minecraft“ – eigener Stil B:
    Holz-Paneele mit Pixelkante, dicke dunkle Kontur, pixelige Schrift). Gilt über html[data-event="block"], auch für
    wiederholte Events mit dieser Vorlage. Bilder: python3 werkzeuge/block/bauen.py. Farben: --block-* in design/thema.css.
    Schrift „Jersey 10“ (SIL Open Font License, design/schriften/OFL-jersey-10.txt). */
