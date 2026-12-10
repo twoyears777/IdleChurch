@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { zuEingabe, vonEingabe, freigabeMeldung, nacheinanderFreigeben, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit } from '../admin/js/logik.js';
+import { zuEingabe, vonEingabe, freigabeMeldung, nacheinanderFreigeben, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit, freigabenJeSchalter } from '../admin/js/logik.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 
@@ -106,4 +106,11 @@ test('SQL: Admin-Funktionen prüfen die Sitzung, Hilfsfunktionen sind nicht öff
     assert.ok(!sql.includes(`grant execute on function public.${f}`), f);
   }
   assert.match(sql, /revoke all on table public\.idlechurch_admins, public\.idlechurch_admin_sitzungen, public\.idlechurch_admin_log from anon, authenticated/);
+});
+
+test('0.87.0: Spezial-Freigaben je Schalter', () => {
+  const m = freigabenJeSchalter([{ name: 'a', freigaben: ['multiplayer', 'x'] }, { name: 'b', freigaben: ['multiplayer'] }, { name: 'c' }]);
+  assert.deepEqual(m.get('multiplayer'), ['a', 'b']);
+  assert.deepEqual(m.get('x'), ['a']);
+  assert.equal(freigabenJeSchalter(null).size, 0);
 });

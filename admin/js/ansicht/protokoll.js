@@ -8,6 +8,7 @@ const NAMEN = {
   feedback_setzen: 'Feedback', meldung_senden: 'Meldung verschickt', meldung_loeschen: 'Meldung zurückgezogen', tester_setzen: 'Tester',
   rangliste_setzen: 'Rangliste', abzeichen_setzen: 'Abzeichen', sperre_loesen: 'Sperre gelöst', event_sterne_loeschen: 'Event-Sterne gelöscht',
   sicherung_zurueckholen: 'Sicherung zurückgeholt', spielstand_setzen: 'Spielstand geändert', konto_loeschen: 'Konto gelöscht', event_zeiten: 'Event-Zeiten',
+  spezial_rolle_setzen: 'Spezial-Tester', spezial_freigabe_setzen: 'Spezial-Freigabe', // ab 0.87.0
 };
 
 export async function protokollZeigen(ziel) {

@@ -141,6 +141,7 @@ label.zeile { display: flex; }
 .marke.wunsch { background: #dbe9f5; border-color: transparent; color: #2f5d86; }
 .marke.an { background: var(--gruen-hg); border-color: transparent; color: var(--gruen-text); }
 .marke.tester { background: var(--tester-hg); border-color: transparent; color: var(--tester-text); }
+.marke.spezial { background: var(--papier); border-color: var(--tester-text); color: var(--tester-text); } /* ab 0.87.0: Spezial-Tester */
 .marke.aus { background: var(--gefahr-hg); border-color: transparent; color: var(--gefahr); }
 .marke.admin { background: var(--rand); color: var(--akzent); border-color: transparent; }
 

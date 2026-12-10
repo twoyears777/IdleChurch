@@ -2,14 +2,14 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { schalterSetzen, schalterAn, eventSchalter } from '../js/logik/schalter.js';
+import { schalterSetzen, schalterAn, eventSchalter, freigabenSetzen } from '../js/logik/schalter.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { VOEGEL } from '../js/inhalte/voegel.js';
 import { EVENTS } from '../js/inhalte/events/index.js';
 import { vogelFliegtGerade, verfuegbareArten } from '../js/logik/voegel.js';
 import { eventLaeuft, angekuendigteEvents, zeitMs, testerSetzen } from '../js/logik/events.js';
 
-afterEach(() => { schalterSetzen(null); testerSetzen(false); });
+afterEach(() => { schalterSetzen(null); testerSetzen(false); freigabenSetzen([]); });
 
 test('Schalter: ohne Server-Stand gilt die Voreinstellung (2a), unbekannte Namen an', () => {
   schalterSetzen(null);
@@ -81,3 +81,19 @@ test('Schalter: Stufe „tester“ → nur für Tester-Konten an (Lukas)', () =>
 });
 
 test('Schalter: Abruf jede Minute (Lukas)', () => assert.equal(SCHALTER.neuHolenMin, 1));
+
+test('0.87.0: Spezial-Tester – Freigabe wirkt nur bei Stufe tester und nur für den freigegebenen Schalter', () => {
+  schalterSetzen({ multiplayer: 'tester', profilkarte: 'tester', nachtvoegel: false, gespraech: true });
+  assert.equal(schalterAn('multiplayer'), false);
+  assert.deepEqual(freigabenSetzen(['multiplayer', 'nachtvoegel', 7, '', 'x'.repeat(81)]), ['multiplayer', 'nachtvoegel']);
+  assert.equal(schalterAn('multiplayer'), true);
+  assert.equal(schalterAn('profilkarte'), false); // nicht freigegeben
+  assert.equal(schalterAn('nachtvoegel'), false); // aus bleibt aus
+  assert.equal(schalterAn('gespraech'), true);
+  testerSetzen(true); // Lukas 2b: normale Tester sehen alles auf „Nur Tester“
+  assert.equal(schalterAn('profilkarte'), true);
+  testerSetzen(false);
+  freigabenSetzen(null);
+  assert.equal(schalterAn('multiplayer'), false);
+  assert.deepEqual(freigabenSetzen('kaputt'), []);
+});

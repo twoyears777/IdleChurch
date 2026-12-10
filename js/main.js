@@ -62,14 +62,14 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
-import { schalterAn } from './logik/schalter.js';
+import { schalterAn, freigabenSetzen } from './logik/schalter.js'; // freigabenSetzen ab 0.87.0: Spezial-Tester
 import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.80.0: Tag-Nacht-Rhythmus
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
 import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
 import { EVENTS } from './inhalte/events/index.js';
 import { laufendeEvents, laufendesEvent, angekuendigteEvents, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
-import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
+import { testerAbfragen, testerMerken, freigabenMerken } from './system/tester.js'; // ab 0.47.0, Freigaben ab 0.87.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen, meldungEinloesen, meldungAntworten } from './system/rangliste.js';
 import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
@@ -681,10 +681,11 @@ function persoenlicheMeldungPruefen() {
 
 // ab 0.47.0 (Wunsch Lukas): Ist dieses Konto Tester? (Event schon ab testStart.) Antwort merken für den nächsten Start.
 function testerPruefen() {
-  if (!wolke.angemeldet()) { testerMerken(false); testerSetzen(false); return; }
-  testerFragen(wolke.token()).then((an) => {
-    if (an === null) return; // keine verwertbare Antwort: alles lassen
-    testerMerken(an); testerSetzen(an);
+  if (!wolke.angemeldet()) { testerMerken(false); testerSetzen(false); freigabenMerken([]); freigabenSetzen([]); return; }
+  testerAbfragen(wolke.token()).then((r) => {
+    if (r === null) return; // keine verwertbare Antwort: alles lassen
+    testerMerken(r.tester); testerSetzen(r.tester);
+    freigabenMerken(r.freigaben); freigabenSetzen(r.freigaben); // ab 0.87.0: Spezial-Tester (gilt ab dem nächsten Neuzeichnen)
   }).catch(() => null);
 }
 

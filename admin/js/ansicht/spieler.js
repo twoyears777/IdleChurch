@@ -1,8 +1,8 @@
 // ADMIN – Spieler: Suche, Profil, Tester/Rangliste/Abzeichen/Sperre, Wolken-Sicherungen, Spielstand bearbeiten, Konto löschen.
 // Personenbezogene Daten nur hier im Panel (Regel 9), nie in Docs/Repo.
-import { admin } from '../server.js';
+import { admin, adminSpezial } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, seit, zahl, GRUND, spielstandPruefen, standMitWerten, fehlerText } from '../logik.js';
+import { datum, seit, zahl, GRUND, spielstandPruefen, standMitWerten, fehlerText, STUFEN } from '../logik.js';
 import { gehe } from '../haupt.js';
 
 let suche = '';
@@ -101,10 +101,52 @@ function sicherungenBereich(ziel, s) {
       }))));
 }
 
+// ab 0.87.0 (Wunsch Lukas 10.12.2026): Spezial-Tester – Rolle zuweisen und einzelne Schalter freigeben (z. B. Multiplayer).
+// Eine Freigabe wirkt, solange der Schalter auf „Nur Tester“ steht; „An“ = alle, „Aus“ = niemand.
+async function spezialAusfuehren(ziel, id, aktionName, daten, okText) {
+  const r = await adminSpezial(aktionName, { konto: id, ...daten });
+  if (r?.ok) { hinweis(okText); await spielerDetailZeigen(ziel, id); } else hinweis(fehlerText(r?.fehler), 'fehler');
+  return r;
+}
+
+function spezialBereich(ziel, s, spezial, schalter) {
+  const titel = h('h2', {}, 'Spezial-Tester');
+  if (!spezial) {
+    const k = h('button', { class: 'knopf klein' }, 'Zum Spezial-Tester machen');
+    k.addEventListener('click', aktion(k, () => spezialAusfuehren(ziel, s.id, 'rolle_setzen', { an: true }, `${s.name} ist jetzt Spezial-Tester`)));
+    return h('section', { class: 'karte' }, titel,
+      h('p', { class: 'leise' }, 'Spezial-Tester sehen nur die Funktionen, die du ihnen hier einzeln freigibst (Schalter auf „Nur Tester“).'), k);
+  }
+  const weg = h('button', { class: 'knopf klein zweit' }, 'Rolle entfernen');
+  weg.addEventListener('click', aktion(weg, async () => {
+    if (!await bestaetigen({ titel: `${s.name}: Spezial-Tester entfernen?`, text: `Alle ${spezial.freigaben.length} Freigaben werden gelöscht.`, knopf: 'Entfernen', gefahr: true })) return;
+    await spezialAusfuehren(ziel, s.id, 'rolle_setzen', { an: false }, 'Kein Spezial-Tester mehr');
+  }));
+  const frei = new Set(spezial.freigaben);
+  const stufeText = (st) => STUFEN.find((x) => x.id === st)?.text || st;
+  const zeilen = schalter.filter((x) => x.name !== 'admin').map((x) => {
+    const haken = h('input', { type: 'checkbox', checked: frei.has(x.name), 'aria-label': `${x.notiz || x.name} freigeben` });
+    haken.addEventListener('change', aktion(haken, async () => {
+      const an = haken.checked;
+      let r = null;
+      try { r = await adminSpezial('freigabe_setzen', { konto: s.id, name: x.name, an }); } catch (e) { haken.checked = !an; throw e; }
+      if (r?.ok) hinweis(`${x.notiz || x.name}: ${an ? 'freigegeben' : 'nicht mehr freigegeben'}`);
+      else { haken.checked = !an; hinweis(fehlerText(r?.fehler), 'fehler'); }
+    }));
+    return h('tr', {}, h('td', {}, h('label', { class: 'radio' }, haken, h('span', {}, h('strong', {}, x.notiz || x.name), ' ', h('code', { class: 'leise klein' }, x.name)))),
+      h('td', {}, marke(stufeText(x.stufe), x.stufe)));
+  });
+  return h('section', { class: 'karte' }, h('div', { class: 'zeile zwischen' }, titel, weg),
+    h('p', { class: 'leise klein' }, 'Haken = dieses Konto sieht die Funktion, solange ihr Schalter auf „Nur Tester“ steht. Wirkt im Spiel nach dem nächsten Öffnen der App.'),
+    s.tester ? h('p', { class: 'leise klein' }, 'Ist auch normaler Tester – sieht damit ohnehin alles auf „Nur Tester“.') : null,
+    h('table', { class: 'tabelle' }, h('thead', {}, h('tr', {}, h('th', {}, 'Freigegeben'), h('th', {}, 'Schalter steht auf'))), h('tbody', {}, ...zeilen)));
+}
+
 export async function spielerDetailZeigen(ziel, id) {
   leeren(ziel, kopf('Spieler'), laedt());
-  const s = await admin('spieler', { konto: id });
+  const [s, spezialListe, schalter] = await Promise.all([admin('spieler', { konto: id }), adminSpezial('liste'), admin('schalter')]);
   if (!s || s.fehler) { leeren(ziel, kopf('Spieler'), leer(fehlerText(s?.fehler || 'nicht_gefunden'))); return; }
+  const spezial = Array.isArray(spezialListe) ? spezialListe.find((x) => x.id === id) || null : null; // ab 0.87.0
   const gesperrt = (s.gesperrt_bis && Date.parse(s.gesperrt_bis) > Date.now()) || s.sperren_geraete > 0;
 
   const abzeichen = h('input', { class: 'feld kurz', value: s.abzeichen || '', maxlength: 20, pattern: '[A-Za-z0-9-]{0,20}', 'aria-label': 'Abzeichen' });
@@ -122,7 +164,7 @@ export async function spielerDetailZeigen(ziel, id) {
 
   leeren(ziel,
     h('a', { href: '#/spieler', class: 'zurueck' }, '← Alle Spieler'),
-    kopf(s.name, s.admin ? marke('Admin', 'admin') : null, s.tester ? marke('Tester', 'tester') : null, s.aus_rangliste ? marke('aus Rangliste', 'aus') : null,
+    kopf(s.name, s.admin ? marke('Admin', 'admin') : null, s.tester ? marke('Tester', 'tester') : null, spezial ? marke('Spezial-Tester', 'spezial') : null, s.aus_rangliste ? marke('aus Rangliste', 'aus') : null,
       gesperrt ? marke('Login gesperrt', 'aus') : null),
     h('div', { class: 'kacheln' },
       h('div', { class: 'kachel' }, h('span', { class: 'kachel-wert' }, zahl(s.prestige)), h('span', { class: 'kachel-titel' }, 'Prestige')),
@@ -138,6 +180,7 @@ export async function spielerDetailZeigen(ziel, id) {
         h('label', { class: 'zeile' }, 'Abzeichen', abzeichen, abzKnopf),
         gesperrt ? sperre : null,
         h('button', { class: 'knopf klein', onclick: () => gehe('meldungen', { konten: [{ id: s.id, name: s.name }] }) }, 'Meldung / Geschenk schicken'))),
+    spezialBereich(ziel, s, spezial, Array.isArray(schalter) ? schalter : []),
     h('div', { class: 'raster zwei' }, spielstandBereich(ziel, s), sicherungenBereich(ziel, s)),
     h('div', { class: 'raster drei' },
       h('section', { class: 'karte' }, h('h2', {}, 'Event-Sterne'),

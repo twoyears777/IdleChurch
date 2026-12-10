@@ -138,7 +138,7 @@ export const GRUND = {
 
 export const STUFEN = [
   { id: 'an', text: 'An (alle)' },
-  { id: 'tester', text: 'Nur Tester' },
+  { id: 'tester', text: 'Nur Tester' }, // ab 0.87.0: plus Spezial-Tester mit Freigabe für diesen Schalter
   { id: 'aus', text: 'Aus' },
 ];
 
@@ -151,7 +151,17 @@ export const FEHLER = {
   gibt_es_schon: 'Diesen Namen gibt es schon.',
   schon_gesehen: 'Schon gesehen – kann nicht mehr zurückgezogen werden.',
   unbekannt: 'Unbekannte Aktion.',
+  kein_spezial: 'Konto ist kein Spezial-Tester.',
 };
+
+// ab 0.87.0: Spezial-Tester je Schalter (aus der Liste idlechurch_admin_spezial 'liste') → Map name → [Kontonamen]
+export function freigabenJeSchalter(spezial) {
+  const m = new Map();
+  for (const k of Array.isArray(spezial) ? spezial : []) {
+    for (const n of k.freigaben || []) m.set(n, [...(m.get(n) || []), k.name]);
+  }
+  return m;
+}
 export const fehlerText = (f) => FEHLER[f] || `Fehler: ${f}`;
 
 // Tagesbalken fürs Dashboard: fehlende Tage mit 0 auffüllen (letzte n Tage bis heute)

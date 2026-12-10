@@ -1,8 +1,8 @@
 // ADMIN – Schalter (Tabelle idlechurch_schalter, ab 0.79.0). Oben: neue Schalter aus Updates („nur Tester“, noch nie für alle frei)
 // → Lukas gibt sie hier frei (Wunsch Lukas 10.12.2026). Jeder Schalter zeigt, was er macht.
-import { admin } from '../server.js';
+import { admin, adminSpezial } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen, nacheinanderFreigeben } from '../logik.js';
+import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen, nacheinanderFreigeben, freigabenJeSchalter } from '../logik.js';
 import { zaehlerHolen, gehe } from '../haupt.js';
 import { vorschau } from './meldungen.js';
 
@@ -122,6 +122,13 @@ function beschreibungFeld(ziel, s) {
   return box;
 }
 
+// ab 0.87.0: welche Spezial-Tester für diesen Schalter freigegeben sind (Namen; ändern auf der Seite des Spielers)
+let spezialJe = new Map();
+function spezialZeile(s) {
+  const namen = spezialJe.get(s.name);
+  return namen?.length ? h('p', { class: 'leise klein' }, marke('Spezial', 'spezial'), ` ${namen.join(', ')}`) : null;
+}
+
 function neuKarte(ziel, s, haken = null) {
   const frei = h('button', { class: 'knopf' }, 'Für alle freigeben');
   frei.addEventListener('click', aktion(frei, () => setzen(ziel, s, 'an')));
@@ -131,6 +138,7 @@ function neuKarte(ziel, s, haken = null) {
     haken ? h('label', { class: 'radio klein' }, haken, 'Markieren') : null,
     h('div', { class: 'zeile zwischen' }, h('h3', {}, s.notiz || s.name), marke('Neu – nur Tester', 'tester')),
     h('code', { class: 'leise' }, s.name),
+    spezialZeile(s),
     beschreibungFeld(ziel, s),
     h('p', { class: 'leise klein' }, `Seit ${datum(s.geaendert)} für Tester an. Prüf es auf deinem Konto, dann freigeben.`),
     h('div', { class: 'zeile' }, frei, aus));
@@ -153,7 +161,8 @@ function anlegenForm(ziel) {
 
 export async function schalterZeigen(ziel) {
   leeren(ziel, kopf('Schalter'), laedt());
-  const liste = await admin('schalter');
+  const [liste, spezial] = await Promise.all([admin('schalter'), adminSpezial('liste').catch((e) => { if (e.message === 'sitzung') throw e; return []; })]);
+  spezialJe = freigabenJeSchalter(spezial);
   const neu = liste.filter((s) => s.neu);
   const rest = liste.filter((s) => !s.neu);
   [...markiert].forEach((n) => { if (!neu.some((s) => s.name === n)) markiert.delete(n); }); // inzwischen freigegeben/gelöscht
@@ -169,7 +178,7 @@ export async function schalterZeigen(ziel) {
   });
   leeren(ziel,
     kopf('Schalter', h('button', { class: 'knopf zweit klein', onclick: () => schalterZeigen(ziel) }, 'Neu laden')),
-    h('p', { class: 'leise' }, 'An = alle Spieler · Nur Tester = Konten in der Tester-Liste · Aus = niemand. Wirkt ohne Update, spätestens nach 1 Minute.'),
+    h('p', { class: 'leise' }, 'An = alle Spieler · Nur Tester = Konten in der Tester-Liste + Spezial-Tester mit Freigabe für diesen Schalter (beim Spieler einstellen) · Aus = niemand. Wirkt ohne Update, spätestens nach 1 Minute.'),
     h('h2', {}, `Neu aus Updates (${neu.length})`),
     sammel?.leiste,
     neu.length ? h('div', { class: 'raster zwei' }, ...neu.map((s) => neuKarte(ziel, s, sammel ? haken.get(s.name) : null))) : leer('Keine neuen Schalter – alles freigegeben.'),
@@ -177,7 +186,7 @@ export async function schalterZeigen(ziel) {
     h('table', { class: 'tabelle schalter-tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Schalter'), h('th', {}, 'Was er macht'), h('th', {}, 'Stufe'), h('th', {}, 'Geändert'))),
       h('tbody', {}, ...rest.map((s) => h('tr', { class: `stufe-zeile-${s.stufe}` },
-        h('td', {}, h('strong', {}, s.notiz || s.name), h('br'), h('code', { class: 'leise klein' }, s.name)),
+        h('td', {}, h('strong', {}, s.notiz || s.name), h('br'), h('code', { class: 'leise klein' }, s.name), spezialZeile(s)),
         h('td', {}, beschreibungFeld(ziel, s)),
         h('td', {}, stufenWahl(ziel, s)),
         h('td', { class: 'leise klein', title: datum(s.geaendert) }, seit(s.geaendert)))))),
