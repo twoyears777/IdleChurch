@@ -64,7 +64,7 @@ import { EVENTS } from './inhalte/events/index.js';
 import { laufendeEvents, laufendesEvent, angekuendigteEvents, belohnungZeit, staffelFuer, eventStandLoeschbar, testerSetzen } from './logik/events.js';
 import { testerFragen, testerMerken } from './system/tester.js'; // ab 0.47.0
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
-import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen } from './system/rangliste.js';
+import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen, meldungEinloesen } from './system/rangliste.js';
 import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
 import { hatBooster, boosterOeffnen } from './logik/booster.js'; // ab 0.75.0: Booster-Pack per Meldung
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
@@ -599,17 +599,20 @@ function persoenlicheMeldungPruefen() {
     if ((hatGeschenk(m) || hatBooster(m)) && geschenkErhalten(zustand, m.id)) { persoenlicheMeldungOffen = false; persoenlicheMeldungGesehen(token, m.id); return; }
     // ab 0.75.0 (Wunsch Lukas): Meldung mit Booster-Pack – Karten ziehen + speichern, dann aufreißen (Show), dann Belohnung
     if (hatBooster(m)) {
+      // Nur 1× je Konto (Wunsch Lukas): erst beim Server einlösen (nur ein Gerät bekommt ok), dann aufreißen.
+      // Kein Netz/Fehler: nichts geben, die Meldung kommt beim nächsten Start wieder.
       persoenlicheMeldungZeigen(ebene, m, () => {
-        persoenlicheMeldungOffen = false;
-        const b = boosterOeffnen(zustand, m, spielZufall(zustand));
-        if (b) {
+        meldungEinloesen(token, m.id).then((e) => {
+          persoenlicheMeldungOffen = false;
+          if (!e?.ok) return;
+          const b = boosterOeffnen(zustand, m, spielZufall(zustand));
+          if (!b) return;
           sichern(); anzeigen();
           boosterShowZeigen(zustand, b, (ganz) => {
             belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.booster.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, nachShow: true });
             if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
           });
-        }
-        persoenlicheMeldungGesehen(token, m.id);
+        }).catch(() => { persoenlicheMeldungOffen = false; });
       });
       return;
     }

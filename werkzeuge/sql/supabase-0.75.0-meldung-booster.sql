@@ -26,3 +26,24 @@ begin
 end $function$;
 revoke all on function public.idlechurch_meldung_holen(text, boolean, boolean, boolean) from public;
 grant execute on function public.idlechurch_meldung_holen(text, boolean, boolean, boolean) to anon, authenticated;
+
+-- Nur 1× je Konto (Wunsch Lukas 10.12.2026 „dass jeder es wirklich nur 1x bekommt“):
+-- (1) höchstens eine Meldung je Konto und Pack-id
+create unique index if not exists idlechurch_meldungen_booster_einmal
+  on public.idlechurch_meldungen (konto_id, booster) where booster <> '';
+-- (2) Einlösen: setzt „gesehen“ nur, wenn noch nicht gesehen – genau ein Aufruf bekommt ok=true
+--     (zwei Geräte mit demselben Konto gleichzeitig: nur eins darf das Pack aufreißen).
+create or replace function public.idlechurch_meldung_einloesen(p_token text, p_id bigint)
+ returns json language plpgsql security definer set search_path to ''
+as $function$
+declare v_konto uuid := public.idlechurch_konto_von(p_token); v_id bigint;
+begin
+  if v_konto is null then return json_build_object('fehler', 'sitzung'); end if;
+  update public.idlechurch_meldungen set gesehen = now()
+    where id = p_id and konto_id = v_konto and gesehen is null
+    returning id into v_id;
+  if v_id is null then return json_build_object('schon', true); end if;
+  return json_build_object('ok', true);
+end $function$;
+revoke all on function public.idlechurch_meldung_einloesen(text, bigint) from public;
+grant execute on function public.idlechurch_meldung_einloesen(text, bigint) to anon, authenticated;
