@@ -28,6 +28,11 @@
 - **Balancing-Ziel:** Viel-Spieler ca. 1 Prestige pro Tag, Wenig-Spieler seltener; Fortschritt durch bessere Karten spürbar, aber nicht zu schnell.
 - **Schriften:** Lilita One (Zahlen, Titel, Knöpfe) + Nunito (Text).
 
+## Koop-Multiplayer (ab 0.88.0, Wunsch Lukas; Schalter `multiplayer`, erst Tester)
+- Zwei eingeloggte Spieler bauen zusammen eine Koop-Kirche (7 Start-Ministries) mit **gemeinsamem Konto**; Einladung per Spitzname, Einladungen laufen nicht ab (Entscheidung Lukas). Jeder bringt 2 Charaktere mit, alle 4 wirken für beide.
+- Stufen kauft jeder allein (Annahme Claude); ein neues Ministry wird erst gebaut, wenn **beide** „Bauen“ getippt haben. Alle Ministries laufen automatisch, auch offline.
+- Sieg: 7. Ministry auf Stufe 10 → je 50 Segen + 1 Danke-Pack, Koop-Rangliste (Siege). Kein Zeitlimit, Aufgeben möglich, nur 1 Partie gleichzeitig, danach 1 h Pause. Preise wie im Hauptspiel (Sieg ≈ 36 h, `npm run sim:koop`).
+
 ## Sprechende Charaktere (ab 0.73.0, Wunsch Lukas)
 - Die Mitarbeiter auf dem Feld kommentieren in kurzen Sprechblasen (KI, Claude Haiku), was der Spieler tut: Bonus-Stufe, Level-Up, AUTO, Tempo, vernachlässigtes Ministry, kurz vor Prestige, Plaudern; große Momente: Truhe ab Sehr Selten, Prestige, Rückkehr ab 1 h, Jesus-Wunder.
 - Nur eingeloggt, Schalter in den Einstellungen (Standard an). Höchstens 1 Blase je 3 Min.; je Konto 1 Paket + 10 Momente am Tag, gesamt höchstens 2 $/Tag, sonst Ersatz-Sprüche. Kein Einfluss auf die Economy.

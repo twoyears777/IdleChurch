@@ -134,7 +134,7 @@ export const REGELN = {
   offlineMaxStunden: 8,
   // ab 0.24.0 (Wunsch Lukas): Offline gibt es nur noch diesen Anteil des Ertrags; der Hirte (Event-Charakter) erhöht ihn.
   offlineAnteil: 0.5,
-  offlineAnteilMaxGabenNeu: 1.2, // ab 0.87.1 (Wunsch Lukas, Schalter „gabenneu“): Offline-Anteil höchstens 120 % (sonst 100 %)
+  offlineAnteilMaxGabenNeu: 1.2, // ab 0.88.1 (Wunsch Lukas, Schalter „gabenneu“): Offline-Anteil höchstens 120 % (sonst 100 %)
   // ab 0.55.0 (Wunsch Lukas): Lücken kürzer als so viele Sekunden (Ruckler, kurz weggewischt) zählen voll wie online;
   // erst ab hier gilt offlineAnteil. Vorher galt der Anteil schon ab 1 s.
   offlineAnteilAbSek: 10,

@@ -88,7 +88,7 @@ test('Jede Gabe wird bis Lv. 30 mit jedem Level besser (Tabellen bis Lv. 30)', (
   assert.deepEqual([jesusWerte(30).wunderSek / 60, jesusWerte(30).abklingSek / 3600], [220, 10]);
 });
 
-test('Hirte ab Lv. 11 (0.87.1): Offline-Anteil bleibt höchstens 100 %, dafür längere Offline-Zeit (Lv. 30 = 12 h)', async () => {
+test('Hirte ab Lv. 11 (0.88.1): Offline-Anteil bleibt höchstens 100 %, dafür längere Offline-Zeit (Lv. 30 = 12 h)', async () => {
   const { offlineMaxStunden, offlineStundenPlus, offlineAnteil, nachholen } = await import('../js/logik/spiel.js');
   const hirte = charakterFuer('hirte');
   assert.equal(offlineStundenPlus(hirte, 10), 0);

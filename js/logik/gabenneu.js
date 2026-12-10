@@ -1,4 +1,4 @@
-// LOGIK: Schalter „gabenneu“ (ab 0.87.1, Wunsch Lukas 10.12.2026: Gaben überarbeitet, mit Schalter).
+// LOGIK: Schalter „gabenneu“ (ab 0.88.1, Wunsch Lukas 10.12.2026: Gaben überarbeitet, mit Schalter).
 // Charaktere mit einem Block gabenNeu (js/inhalte/mitarbeiter/*.js) lesen diese Felder je nach Schalter:
 // an → Werte aus gabenNeu, aus → die alten Werte. Dafür bekommen die Felder einmal einen Getter, alles andere im
 // Spiel liest die Felder ganz normal (c.alleMinistries, c.zeitSegen …). Kein HTML, keine Texte.

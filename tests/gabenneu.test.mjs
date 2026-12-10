@@ -1,4 +1,4 @@
-// Ab 0.87.1 (Wunsch Lukas 10.12.2026, Notizen aus der Charakter-Übersicht): überarbeitete Gaben mit Schalter „gabenneu“.
+// Ab 0.88.1 (Wunsch Lukas 10.12.2026, Notizen aus der Charakter-Übersicht): überarbeitete Gaben mit Schalter „gabenneu“.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGELN } from '../js/inhalte/regeln.js';

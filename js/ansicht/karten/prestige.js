@@ -80,7 +80,7 @@ export function auswahlKlick(e, aktionen) {
   if (wu && !wu.disabled) { aktionen.pruefungWuerfeln(Number(wu.dataset.pruefungWuerfeln)); return true; }
   const st = e.target.closest('[data-pruefung-streichen]');
   if (st && !st.disabled) { aktionen.pruefungStreichen(Number(st.dataset.pruefungStreichen)); return true; }
-  const ma = e.target.closest('[data-pruefung-mauern]'); // ab 0.87.1, Josua „Die Mauern fallen“
+  const ma = e.target.closest('[data-pruefung-mauern]'); // ab 0.88.1, Josua „Die Mauern fallen“
   if (ma && !ma.disabled) { aktionen.pruefungMauern(Number(ma.dataset.pruefungMauern)); return true; }
   const los = e.target.closest('[data-auswahl-los]');
   if (los && !los.disabled) { aktionen.auswahlBestaetigen(auswahlOrdnen(z, MINISTRIES, plan), [...charsFuer(z)]); return true; }
