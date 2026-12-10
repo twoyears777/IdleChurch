@@ -8,6 +8,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.79.0
+- **Schalter auf dem Server (Feature Flags)** (Wunsch Lukas 10.12.2026, nach dem langsamen Deployment von 0.78.2) – Vorschlag Claude: Supabase-Tabelle `idlechurch_schalter` (name, an), nur lesbar für Spieler; `js/system/schalter.js` liest beim Start, alle paar Minuten und beim Wieder-Öffnen; neue Funktionen/Events fragen ihren Schalter ab, offline gilt der letzte Stand (neue Inhalte im Zweifel aus). Im Notfall in Sekunden abschaltbar ohne GitHub. Erst nur An/Aus, keine Zahlen (Balancing-Chat). Plan → Go.
 - Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 
 ## 0.78.0 (live 10.12.2026, 18:01 = Push auf main; Hotfix 0.77.1 vorher 17:48; `0.78.0-6`: Neuigkeiten-Eintrag mit Live-Zeit, Doku)
