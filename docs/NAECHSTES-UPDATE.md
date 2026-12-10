@@ -9,6 +9,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.86.0
+- **Hotfix 0.85.1 – Rechtliches, zwei Sätze genauer** (Wunsch Lukas 10.12.2026, gebaut `0.85.1-1` auf Zweig `v0.85.1`, noch nicht live; ohne Neuigkeiten-Eintrag): Datenschutz „Kurz gesagt“ → „keine Tracking- oder Analyse-Dienste von Drittanbietern“; Konto-Satz nennt alle Konto-Funktionen (Sichern, mehrere Geräte, Ranglisten/Events, Feedback, Nachrichten, sprechende Charaktere), „keine E-Mail-Adresse“ gestrichen (Lukas: E-Mail soll künftig bei der Registrierung abgefragt werden – dann Datenschutz Abschnitt 6 und AGB-Satz „Da keine E-Mail-Adresse hinterlegt wird …“ mitändern).
 - **Erinnerung Rechtliches** (Lukas 10.12.2026: „Rest folgt. Aber erinner mich mal irgendwann dran“) – bei „start“/„Release-Check“ ansprechen, bis erledigt: Hinweis auf manna-games.de/rechtliches.html, dass das Impressum auch für Idle Church gilt; Texte prüfen lassen; DPA mit Supabase bestätigen; Anschriften Supabase/Anthropic + USA-Übermittlung gegenprüfen.
 - Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 - Profil-Karte: Schalter `profilkarte` nach Lukas' Test im Admin-Panel freigeben.

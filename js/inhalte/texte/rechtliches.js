@@ -40,8 +40,8 @@ export const TEXTE_RECHTLICHES = {
         { h: '1. Kurz gesagt' },
         { liste: [
           'Du kannst Idle Church ohne Konto spielen. Dann bleibt dein Spielstand nur auf deinem Gerät.',
-          'Es gibt keine Werbung, keine Tracking-Dienste, keine Cookies und keine Käufe.',
-          'Ein Konto brauchst du nur, wenn du deinen Spielstand sichern, auf mehreren Geräten spielen oder in der Rangliste auftauchen willst. Dafür reichen ein Benutzername und ein Passwort – keine E-Mail-Adresse.',
+          'Es gibt keine Werbung, keine Cookies, keine Käufe und keine Tracking- oder Analyse-Dienste von Drittanbietern.',
+          'Ein Konto ist freiwillig. Du brauchst es, um deinen Spielstand zu sichern und auf mehreren Geräten zu spielen, für Ranglisten und Events, Feedback, Nachrichten und die sprechenden Charaktere.', // 0.85.1: Formulierung Lukas (ohne „keine E-Mail-Adresse“)
           'Deine Daten verkaufen wir nicht und geben sie nicht weiter – außer an die unten genannten Dienstleister, die das Spiel technisch möglich machen.',
         ] },
 
