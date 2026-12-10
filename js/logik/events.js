@@ -2,6 +2,7 @@
 // Zeitraum, welche Event-Charaktere gerade in den Truhen sind, Event-Truhe im Shop, Rangliste-Staffeln.
 // Ein Event ist eine Datei in js/inhalte/events/. Kein HTML, keine Texte, keine Farben.
 import { EVENTS, eventFuer } from '../inhalte/events/index.js';
+import { schalterAn, eventSchalter } from './schalter.js';
 
 export function zeitMs(text) {
   const ms = Date.parse(text);
@@ -23,8 +24,9 @@ export function eventStartMs(event, alsTester = tester) {
 }
 
 // Läuft das Event gerade? (Start ≤ jetzt < Ende). alsTester = false: echter Start für alle (Truhen, Shop, Rangliste)
+// ab 0.79.0: Schalter 'event:<id>' auf dem Server aus → Event läuft nicht (Notfall, Wunsch Lukas)
 export function eventLaeuft(event, jetzt = Date.now(), alsTester = tester) {
-  return !!event && jetzt >= eventStartMs(event, alsTester) && jetzt < zeitMs(event.ende);
+  return !!event && schalterAn(eventSchalter(event.id)) && jetzt >= eventStartMs(event, alsTester) && jetzt < zeitMs(event.ende);
 }
 
 // Testphase: Event läuft nur für Tester (vor dem echten Start)
@@ -42,7 +44,7 @@ export function laufendeEvents(jetzt = Date.now(), events = EVENTS) {
 }
 // ab 0.50.0 (Wunsch Lukas): angekündigte Events – Knopf schon ab event.ankuendigungAb, aber das Event läuft noch nicht
 export function angekuendigteEvents(jetzt = Date.now(), events = EVENTS) {
-  return events.filter((e) => e.ankuendigungAb && jetzt >= zeitMs(e.ankuendigungAb) && jetzt < eventStartMs(e) && !eventLaeuft(e, jetzt));
+  return events.filter((e) => e.ankuendigungAb && schalterAn(eventSchalter(e.id)) && jetzt >= zeitMs(e.ankuendigungAb) && jetzt < eventStartMs(e) && !eventLaeuft(e, jetzt));
 }
 // Das laufende Event mit dieser id oder null (Event-Lauf: welches Event der Spieler betreten hat)
 export function laufendesEvent(id, jetzt = Date.now(), events = EVENTS) {

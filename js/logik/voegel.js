@@ -5,6 +5,8 @@
 import { VOEGEL } from '../inhalte/voegel.js';
 import { eventFuer } from '../inhalte/events/index.js';
 import { eventLaeuft, zeitMs } from './events.js';
+import { schalterAn } from './schalter.js';
+
 
 const IDS = new Set(VOEGEL.arten.map((a) => a.id));
 
@@ -40,7 +42,7 @@ export function tageszeit(serverMs) {
 // ab 0.78.0: Vögel mit zeit fliegen nur in ihrer Tageszeit (zeit = Ergebnis von tageszeit(), null = unbekannt → nie).
 export function vogelFliegtGerade(art, jetzt = Date.now(), zeit = null) {
   if (!art || art.kurzEvent) return false;
-  if (art.zeit) return art.zeit === zeit;
+  if (art.zeit) return art.zeit === zeit && schalterAn(VOEGEL.zeitSchalter[art.zeit]); // ab 0.79.0: Schalter auf dem Server
   if (!Array.isArray(art.events) || !art.events.length) return true;
   return art.events.some((id) => eventLaeuft(eventFuer(id), jetzt, false));
 }
@@ -56,7 +58,7 @@ export function istKurzEvent(event) {
 // dort fliegen nur die Party-Gäste; ohne eventKarte (normales Spiel) alle anderen nach vogelFliegtGerade.
 // ab 0.78.0: serverMs = Zeit laut Server (js/system/serverzeit.js) für Nacht-/Dämmerungsvögel; null = keine von ihnen.
 export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten, eventKarte = null, serverMs = null) {
-  if (eventKarte) return istKurzEvent(eventKarte) ? arten.filter((a) => a.kurzEvent) : [];
+  if (eventKarte) return istKurzEvent(eventKarte) && schalterAn('partyvoegel') ? arten.filter((a) => a.kurzEvent) : [];
   const zeit = tageszeit(serverMs);
   return arten.filter((a) => vogelFliegtGerade(a, jetzt, zeit));
 }

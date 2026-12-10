@@ -58,6 +58,8 @@ import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
+import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
+import { schalterAn } from './logik/schalter.js';
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
 import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
 // ab 0.24.0: Events (Weihnachts-Event) – Knopf in den Event-Lauf, Geschenke aus dem Kalender, Rangliste-Belohnung
@@ -566,6 +568,7 @@ const aktionen = {
 // ab 0.25.0 (Auftrag Lukas): jede Aktion wird für die anonymen Nutzungsdaten gemessen (Quellen/Senken der Währungen)
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 serverzeitEinrichten();
+schalterEinrichten(); // ab 0.79.0
 // ab 0.73.0 (Wunsch Lukas): Sprechende Charaktere – nur eingeloggt, Schalter in den Einstellungen
 const gespraech = gespraechEinrichten({ zustand: () => zustand, aktive, token: () => wolke.token(), fensterOffen: () => !!offeneArt() });
 function levelGespraech(karte, level) { if (level) gespraech.klein('level', { karte, level }, TEXTE.gespraech.ereignis.level(karte, level)); }
@@ -708,7 +711,7 @@ setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0
 setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
 setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
 // ab 0.67.0 (Wunsch Lukas): Meldungen mit top3 zeigen die Top 3 der Diamant-Kaufversuche, live vom Server (Namen nicht im Repo)
-neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken,
+if (schalterAn('neuigkeiten')) neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken,
   TEXTE.neuigkeitenMeldung.top3 ? () => diamantTop3Laden().then((a) => (Array.isArray(a?.liste) ? a.liste : [])) : null)); // ab 0.40.1, nur nach Lukas' Freigabe
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
 { // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis; ab 0.61.0 (Wunsch Lukas) Abgleich mit dem Konto ohne Hinweis

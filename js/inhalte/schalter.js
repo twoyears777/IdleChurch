@@ -1,0 +1,15 @@
+// INHALT: Schalter auf dem Server (ab 0.79.0, Wunsch Lukas 10.12.2026: Funktionen im Notfall in Sekunden abschalten, ohne GitHub).
+// Voreinstellung je Schalter, falls der Server (Tabelle idlechurch_schalter) nichts sagt oder noch nie erreicht wurde (Lukas: 2a).
+// Events haben automatisch je einen Schalter 'event:<id>' (Voreinstellung an) – siehe js/logik/schalter.js.
+// Neue Funktion mit Schalter: hier eintragen, im Code schalterAn('<name>') abfragen, Zeile in der Server-Tabelle anlegen.
+export const SCHALTER = {
+  voreinstellung: {
+    nachtvoegel: true, // Nachtaktive Vögel (ab 0.78.0)
+    daemmerungsvoegel: true, // Dämmerungsaktive Vögel (ab 0.78.0)
+    partyvoegel: true, // Party-Gäste auf der Map der Kurz-Events (ab 0.72.0)
+    neuigkeiten: true, // großes Fenster „Neuigkeiten“ (TEXTE.neuigkeitenMeldung)
+    gespraech: true, // Sprechende Charaktere (ab 0.73.0)
+  },
+  eventVoreinstellung: true,
+  neuHolenMin: 5, // Abruf beim Start, alle 5 Minuten und beim Zurückkommen in die App
+};

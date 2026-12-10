@@ -12,6 +12,7 @@ import {
   vernachlaessigtesMinistry, prestigeNah, anfrageDaten,
 } from './logik/gespraech.js';
 import { gespraechLaden, gespraechSpeichern, gespraechAn, gespraechSchalten, spruecheHolen } from './system/gespraech.js';
+import { schalterAn } from './logik/schalter.js'; // ab 0.79.0: Schalter auf dem Server
 import { sichtbareSprecher, sprechblaseZeigen, sprechblasenWeg } from './ansicht/sprechblase.js';
 
 // d = { zustand: () => zustand, aktive: () => [Ministries], token: () => string|null, fensterOffen: () => bool }
@@ -23,7 +24,7 @@ export function gespraechEinrichten(d) {
   const start = Date.now(); // Plaudern frühestens plaudernNachSek nach dem Start
   const T = TEXTE.gespraech;
 
-  const aktiv = () => an && !!d.token();
+  const aktiv = () => an && !!d.token() && schalterAn('gespraech');
   const speichern = () => gespraechSpeichern(g);
 
   function figuren() {
