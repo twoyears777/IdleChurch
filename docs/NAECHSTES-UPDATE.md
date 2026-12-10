@@ -196,13 +196,16 @@ Release-Plan 0.69.0: `1tq4gDW-YFMHEX83Io6zy4F8zeS12JCammCuvSYxBCJc`. Release-Pla
 
 ## Großes Projekt: Multiplayer (Koop) – nur geplant, noch keine Version
 Wunsch Lukas 10.12.2026 („Multiplayer ist wichtig, um Leute zu binden“), Antworten Lukas 10.12.2026; Rest = Vorschlag Claude, vor dem Bauen Go von Lukas.
-- **Spielart (Lukas):** Koop zu zweit auf **einer gemeinsamen Karte**, beide bauen an **denselben Gebäuden**, **getrenntes Geld**, sie **gewinnen zusammen**. Ziel: 7. Ministry auf Stufe 10.
-- **Nur 1 Partie gleichzeitig** je Konto, danach Cooldown bis zur nächsten (Lukas; Dauer offen).
+- **Spielart (Lukas):** Koop zu zweit auf **einer gemeinsamen Karte**, beide bauen an **denselben Gebäuden**, sie **gewinnen zusammen**. Ziel: 7. Ministry auf Stufe 10.
+- **Geld (Lukas 10.12.2026):** gemeinsames Live-Konto – beide zahlen aus demselben Kontostand, alle Erträge gehen dorthin (ersetzt „getrenntes Geld“).
+- **Charaktere (Lukas):** jeder bringt 2 Charaktere aus dem Hauptspiel ein; beide bekommen die Boni aller 4 Charaktere.
+- **Ministry freischalten (Lukas):** nur, wenn **beide** darauf klicken; erst dann wird es freigeschaltet. Ausbauen kann jeder allein (Annahme Claude).
+- **Sieg (Lukas):** Koop-Rangliste mit Koop-Siegen + je Spieler 1 Pack und 50 Segen (welches Pack: offen).
+- **Kein Zeitlimit**, **Aufgeben möglich**, **nur 1 Partie gleichzeitig**, danach **1 h Wartezeit** (Lukas).
 - **Mitspieler per Spitzname einladen** (Lukas); Teilen-Link aus 0.84.0 als Einladung nutzbar (Vorschlag Claude).
-- Vorschlag Claude, Technik: eigener Lauf neben dem Hauptspiel (wie der Event-Lauf, `eventlauf.js`), Hauptspiel bleibt unberührt. Server: Tabelle `idlechurch_partien` (2 Konten, gemeinsamer Karten-Stand, wer was gebaut hat, Status, Sieg-Zeit), RPCs einladen/annehmen/bauen/lesen; Bauen läuft über den Server (verhindert Doppelkauf), Abgleich alle 15–30 s per Abfrage statt Echtzeit. Nur eingeloggt, eigener Schalter `multiplayer` (erst `tester`).
-- Offen (Lukas entscheiden): Wer zahlt einen Ausbau (der Bauende allein oder zusammenlegen)? Wem gehören die Erträge eines gemeinsamen Ministrys (beide voll, geteilt, nach Anteil)? Zählen Karten/Charaktere aus dem Hauptspiel mit? Belohnung beim Sieg (Vorschlag Claude: Abzeichen/Profilkarten-Hintergrund/Koop-Rangliste, keine Karten-Geschenke)? Zeitlimit oder Aufgeben? Cooldown-Dauer? Was, wenn einer nicht mehr spielt?
+- Vorschlag Claude, Technik: eigener Lauf neben dem Hauptspiel (wie der Event-Lauf, `eventlauf.js`), Hauptspiel bleibt unberührt. Server: Tabelle `idlechurch_partien` (2 Konten, Kontostand, Ministry-Stufen, Freischalt-Klicks, 4 Charaktere, Status, Sieg-Zeit), RPCs einladen/annehmen/bauen/freischalten/aufgeben/lesen; jeder Kauf läuft über den Server (gemeinsames Geld, kein Doppelkauf), Abgleich alle 15–30 s per Abfrage statt Echtzeit. Nur eingeloggt, eigener Schalter `multiplayer` (erst `tester`).
 - Grenze (Einschätzung Claude): Erträge rechnet das Handy, Schummeln lässt sich nur grob begrenzen – unter Freunden vertretbar.
-- Zahlen (Kosten, Erträge, Ziel, Cooldown) später in `docs/BALANCING-PRUEFEN.md` eintragen (Regel 12).
+- Zahlen (Kosten, Erträge, Ziel, 1 h, 50 Segen, Pack) beim Bauen in `docs/BALANCING-PRUEFEN.md` eintragen (Regel 12).
 
 ## Offen / Später
 - Chance auf seltene Karten im Prestige-Fenster anzeigen.
