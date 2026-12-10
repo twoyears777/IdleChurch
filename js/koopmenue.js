@@ -3,14 +3,13 @@
 // Sichtbar nur eingeloggt und mit Schalter `multiplayer` (erst `tester`). Wechsel in die Koop-Kirche: localStorage
 // idlechurch_modus = 'koop' und neu laden (js/start.js lädt dann js/koop.js).
 import { TEXTE } from './inhalte/texte.js';
-import { KOOP } from './inhalte/koop.js';
 import { schalterAn } from './logik/schalter.js';
 import {
   partiePruefen, koopPlaetzeZiehen, koopCharakterWahl, koopCharaktereSenden, koopCharakterUmschalten, koopZustand,
   koopMinistries, koopFaktoren,
 } from './logik/koop.js';
 import { koopBelohnen, koopBelohnt } from './logik/koopbelohnung.js';
-import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen, koopGesehen, koopRanglisteLesen } from './system/koop.js';
+import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen, koopGesehen } from './system/koop.js';
 import { koopKnopfBauen, koopKnopfZeigen, koopFensterOeffnen, koopFensterAktualisieren, koopFensterArt, koopSchliessen, koopName } from './ansicht/koop.js';
 
 export const KOOP_MODUS = 'koop';
@@ -21,7 +20,7 @@ const ABFRAGE_MS = 60000; // im Hauptspiel: Stand für den roten Punkt höchsten
 export function koopMenueEinrichten(o) {
   const d = {
     status: 'laedt', geladen: false, partie: null, warten: null, jetzt: 0, empfangen: 0,
-    wahl: [], auswahl: [], meldung: '', sendet: false, ansicht: 'start', rangliste: null,
+    wahl: [], auswahl: [], meldung: '', sendet: false,
   };
   let zuletzt = 0;
   let laeuft = false;
@@ -61,7 +60,7 @@ export function koopMenueEinrichten(o) {
     const dauer = o.zustand().dauerhaft;
     d.wahl = koopCharakterWahl(dauer).map((id) => ({ id, level: Math.floor(dauer.mitarbeiter[id].level) }));
     d.auswahl = d.auswahl.filter((id) => d.wahl.some((c) => c.id === id));
-    d.meldung = ''; d.sendet = false; d.ansicht = 'start';
+    d.meldung = ''; d.sendet = false;
     koopFensterOeffnen(o.ebene, { koop: aktion }, d);
     laden();
   }
@@ -84,15 +83,6 @@ export function koopMenueEinrichten(o) {
     if (art === 'schliessen') return koopSchliessen();
     if (art === 'charakter') { d.auswahl = koopCharakterUmschalten(d.auswahl, wert); return neuZeichnen(); }
     if (art === 'nochmal') return laden();
-    if (art === 'rangliste') {
-      d.ansicht = 'rangliste'; d.rangliste = { status: 'laedt', liste: [] }; neuZeichnen();
-      koopRanglisteLesen(o.token(), KOOP.ranglisteAnzahl)
-        .then((liste) => { d.rangliste = { status: 'fertig', liste }; })
-        .catch(() => { d.rangliste = { status: 'fehler', liste: [] }; })
-        .finally(neuZeichnen);
-      return;
-    }
-    if (art === 'zurueck') { d.ansicht = 'start'; return neuZeichnen(); }
     if (d.sendet) return;
     if (art === 'einladen') {
       const name = koopName(el);

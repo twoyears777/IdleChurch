@@ -117,6 +117,7 @@ Kern (`js/logik/spiel.js`, `formeln.js`, `plaetze.js`):
 - Neues Ministry: beide müssen `bauen` tippen (`bau_a`/`bau_b`), Stufen kaufen jeder allein. Alle Koop-Ministries laufen automatisch.
 - Dateien: Werte `js/inhalte/koop.js`, Logik `js/logik/koop.js` + `js/logik/koopbelohnung.js` (Segen/Pack, `dauerhaft.koopBelohnt`), Server `js/system/koop.js`, Ansicht `js/ansicht/koop.js`, Menü im Hauptspiel `js/koopmenue.js` (Knopf links, Punkt, Abfrage 60 s), Koop-Kirche `js/koop.js` (Abgleich 15 s, speichert nichts lokal), Texte `js/inhalte/texte/koop.js`, CSS `design/elemente-17i-koop.css`.
 - Einstieg wie Event-Lauf: `localStorage idlechurch_modus = 'koop'` → `js/start.js` lädt `js/koop.js` (nur mit Schalter, sonst Modus weg).
+- Rangliste (ab 0.89.0): als Tab „Koop“ in der normalen Rangliste (`ranglisteHtml` in `js/ansicht/karten/rangliste.js`, Liste `koopListeHtml` aus `js/ansicht/koop.js`, Aktion `ranglisteReiter` in `main.js`, Klick `data-rangliste-reiter`), nur mit Schalter. Im Koop-Menü kein Rangliste-Knopf mehr; in der Koop-Kirche bleibt er (Leiste).
 - Sim: `npm run sim:koop`.
 
 ## [Events]

@@ -119,6 +119,7 @@
 .rang-zeile .z-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rang-zeile .sz-wert { min-width: 0; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
 .rang-zeile .sz-wert img.asset { width: 22px; height: 22px; }
+.rang-zeile .sz-wert .koop-svg { width: 22px; height: 22px; margin: 0; flex: none; } /* ab 0.89.0: Koop-Rangliste (Tab + Koop-Kirche) */
 .rang-zeile.oben1 .rang-platz, .rang-zeile.oben2 .rang-platz, .rang-zeile.oben3 .rang-platz { font-size: 24px; }
 .rang-zeile.ich { background: var(--menue-preis); }
 .rang-zeile.luecke { margin-top: 22px; }
