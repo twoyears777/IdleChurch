@@ -73,8 +73,8 @@ export function mitarbeiterBoni(level) {
 }
 
 // Was das nächste Level eines Mitarbeiters bringt (Faktoren gegenüber jetzt). null = höchstes Level.
-export function mitarbeiterNaechstesBringt(level) {
-  if (level >= REGELN.mitarbeiterMaxLevel) return null;
+export function mitarbeiterNaechstesBringt(level, max = REGELN.mitarbeiterMaxLevel) { // max ab 0.86.0 (Schalter)
+  if (level >= max) return null;
   const jetzt = mitarbeiterBoni(level);
   const danach = mitarbeiterBoni(level + 1);
   return { ertrag: danach.ertrag / jetzt.ertrag, geschwindigkeit: danach.geschwindigkeit / jetzt.geschwindigkeit };

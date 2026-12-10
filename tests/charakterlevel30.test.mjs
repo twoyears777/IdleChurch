@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { MITARBEITER, BESONDERE, charakterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { mitarbeiterBoni, alleMinistriesFaktor, charakterStufen, charakterStufenAbwechselnd } from '../js/logik/formeln.js';
-import { kartenFuerLevel, hoechstesLevel } from '../js/logik/karten.js';
+import { kartenFuerLevel, hoechstesLevel, kartenStand, charakterMaxLevel } from '../js/logik/karten.js';
+import { schalterSetzen } from '../js/logik/schalter.js';
+import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
+import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { zeitSegenWert } from '../js/logik/zeitsegen.js';
 import { evaWerte } from '../js/logik/eva.js';
 import { ruthWerte } from '../js/logik/ruth.js';
@@ -13,9 +16,20 @@ import { mannaWerte } from '../js/logik/mose.js';
 
 const ALLE = [...MITARBEITER, ...BESONDERE];
 
-test('Charakter-Karten: höchstes Level 30, Ministries weiter 30', () => {
+test('Schalter charakterlevel30: aus = höchstes Level 10 (wie bisher), an = 30; erreichte Level bleiben', () => {
   assert.equal(REGELN.mitarbeiterMaxLevel, 30);
+  schalterSetzen({});
+  assert.equal(charakterMaxLevel(), 10); // Voreinstellung aus
+  assert.equal(hoechstesLevel('charakter', 'hirte'), 10);
+  const d = neuDauerhaft(MINISTRIES), lauf = neuerLauf(MINISTRIES);
+  d.mitarbeiter.hirte = { level: 15, anzahl: 0 };
+  ergaenzen(lauf, d, MINISTRIES);
+  assert.equal(d.mitarbeiter.hirte.level, 15, 'Spielstand behält Lv. 15 auch bei Schalter aus');
+  assert.equal(kartenStand({ lauf, dauerhaft: d }, 'charakter', 'hirte').hoechstes, true);
+  schalterSetzen({ charakterlevel30: true });
   assert.equal(hoechstesLevel('charakter', 'hirte'), 30);
+  assert.equal(kartenStand({ lauf, dauerhaft: d }, 'charakter', 'hirte').hoechstes, false);
+  schalterSetzen({});
 });
 
 test('Kartenzahlen Charaktere: bis Lv. 10 wie bisher, dann 55 … 150; Episch/Legendär 1/2/3', () => {
