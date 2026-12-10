@@ -9,6 +9,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.85.0
+- **Mehrere Schalter auf einmal freigeben, mit einer gemeinsamen Meldung** (Wunsch Lukas 10.12.2026, noch kein Go, Plan offen): Im Admin-Panel unter „Neu aus Updates“ mehrere Schalter markieren und zusammen für alle freigeben, dazu freiwillig eine Update-Benachrichtigung an alle Konten (wie die Release-Meldung beim einzelnen Freigeben, live seit 10.12.2026 20:45). Plan Vorschlag Claude: Haken je Karte, Knopf „Ausgewählte freigeben“, ein Fenster mit Liste + Titel/Text/Vorschau; Schalter nacheinander über `schalter_setzen`, Meldung nur einmal und erst danach; ohne Migration.
 - Vorgemerkt: Sprechende Charaktere Stufe 2 (Gedächtnis über Sitzungen, Pfarrer und Passanten sprechen; Lukas: ja). Verbrauch der KI ansehen (Lukas, 10.12.2026).
 - Profil-Karte: Schalter `profilkarte` nach Lukas' Test im Admin-Panel freigeben.
 - Kritzel-Kirche: Schalter `event:kritzel-2026` vor dem 12.12. 18 Uhr auf „an“ (startet die Ankündigung mit Countdown); Kalles Fähigkeits-Titel (Platzhalter „Malt alles bunt“, `js/inhalte/texte/spiel.js`); Name „Kritzel-Kalle“ in der Mini-Karte abgeschnitten (kosmetisch).
