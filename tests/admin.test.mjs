@@ -132,6 +132,6 @@ test('0.95.0: SQL Schalter planen – Sitzung geprüft, Ausführen nicht öffent
   assert.ok(sql.includes('revoke all on function public.idlechurch_schalter_plaene_ausfuehren() from public, anon, authenticated;'));
   assert.ok(!sql.includes('grant execute on function public.idlechurch_schalter_plaene_ausfuehren'));
   assert.match(sql, /for update skip locked/);
-  assert.match(sql, /perform public\.idlechurch_schalter_plaene_ausfuehren\(\);\n  return \(select/); // Spiel liest danach den neuen Stand
+  assert.match(sql, /perform public\.idlechurch_schalter_plaene_ausfuehren\(\);\n {2}return \(select/); // Spiel liest danach den neuen Stand
   assert.match(sql, /where name <> 'admin'\);/); // Notbremse bleibt fürs Spiel unsichtbar
 });
