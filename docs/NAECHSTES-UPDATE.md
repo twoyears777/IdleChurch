@@ -6,7 +6,10 @@ Release-Plan-Docs: 0.51.0 `1QMFZeau6giFxluFvjplAXtYJopbEphhqUNFwCdvvRAU`, 0.52.0
 
 Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag“, „Charaktere“, „Anweisungen“) und das Release-Plan-Doc; hier nur die Kurzfassung. Ablauf: „Release-Check“ (`.claude/skills/release-check/SKILL.md`). Balancing: Sheet „Idle Church – Balancing“, Skill `werte-checken`. Feedback der Spieler: Skill `feedback-checken`.
 
-Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
+Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren). Abschnitt „Ideen für später“ beim Umstellen **nicht** leeren.
+
+## Ideen für später (geparkt, ohne Version – erst auf Lukas' Zuruf)
+- **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 0.96.0
 - **Kritzel-Kirche planen:** Schalter `event:kritzel-2026` (steht auf „aus“) im Admin-Panel → „Planen …“ auf 14.12. 18:00 (nach Ende der Dirt-Kirche), optional mit Meldung.
