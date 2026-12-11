@@ -639,6 +639,7 @@ function persoenlicheMeldungPruefen() {
   const token = wolke.token();
   persoenlicheMeldungHolen(token).then((m) => {
     if (!m || m.fehler || m.keine || !m.id || !m.titel || !m.text) { persoenlicheMeldungOffen = false; return; }
+    if (m.art === 'update') m.version = aktuelleVersion(); // ab 0.91.0: Versions-Plakette im Update-Fenster
     // ab 0.62.1: Geschenk schon bekommen (das „gesehen“ kam nicht beim Server an) – nur noch als gesehen markieren
     if ((hatGeschenk(m) || hatBooster(m)) && geschenkErhalten(zustand, m.id)) { persoenlicheMeldungOffen = false; persoenlicheMeldungGesehen(token, m.id); return; }
     // ab 0.75.0 (Wunsch Lukas): Meldung mit Booster-Pack – Karten ziehen + speichern, dann aufreißen (Show), dann Belohnung

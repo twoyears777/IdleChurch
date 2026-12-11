@@ -3,6 +3,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE, ANIMATION, boosterBild } from '../../design/aussehen.js';
 import { boosterFuer } from '../logik/booster.js'; // ab 0.75.0
 import { zahl, dauer, esc } from './format.js';
+import { updateTextTeilen } from '../logik/updatemeldung.js'; // ab 0.91.0: Update-Fenster
 
 // beiZu: wird aufgerufen, wenn die Meldung geschlossen wird.
 export function offlineMelden(ebene, verdient, sek, beiZu) {
@@ -102,6 +103,7 @@ export function speicherVollMelden(ebene) {
 const bildErlaubt = (b) => typeof b === 'string' && /^assets\/meldungen\/[a-z0-9-]+\.(webp|png|jpg)$/.test(b);
 
 export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
+  if (m.art === 'update' && !m.frage) return updateMeldungZeigen(ebene, m, beiOk); // ab 0.91.0
   ebene.querySelectorAll('.persoenliche-meldung').forEach((e) => e.remove());
   const hg = document.createElement('div');
   hg.className = 'hintergrund persoenliche-meldung';
@@ -118,6 +120,35 @@ export function persoenlicheMeldungZeigen(ebene, m, beiOk) {
   // ab 0.76.0: Frage-Meldung – beiOk bekommt 'ja'/'nein'
   const zu = (antwort) => { hg.remove(); box.remove(); if (beiOk) beiOk(antwort); };
   for (const b of box.querySelectorAll('button')) b.addEventListener('click', () => zu(b.dataset.antwort));
+  ebene.append(hg, box);
+}
+
+// ab 0.91.0 (Wunsch Lukas 10.12.2026: Release-Meldung „wie eine coole genretypische Update-Meldung“): großes Update-Fenster
+// mit Band „Update!“, Versions-Plakette, Punkte-Liste (Zeilen mit „-“) und großem Knopf; Konfetti einmal beim Öffnen
+// (Design-Leitlinien: Glanz nur als Belohnung, keine Lichtstrahlen). m.version setzt main.js (laufende Version).
+function updateMeldungZeigen(ebene, m, beiOk) {
+  const T = TEXTE.persoenlicheMeldung.update;
+  ebene.querySelectorAll('.persoenliche-meldung').forEach((e) => e.remove());
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund persoenliche-meldung update-hg';
+  const box = document.createElement('div');
+  box.className = 'meldung persoenliche-meldung update-fenster';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'update-titel');
+  const inhalt = updateTextTeilen(m.text).map((t) => (t.art === 'liste'
+    ? `<ul class="update-punkte">${t.punkte.map((p, i) => `<li style="--nr:${i}"><span class="update-stern" aria-hidden="true">${SYMBOLE.funkeln}</span><span>${esc(p)}</span></li>`).join('')}</ul>`
+    : `<p>${esc(t.text)}</p>`)).join('');
+  box.innerHTML = `
+    <div class="update-konfetti" aria-hidden="true">${Array.from({ length: ANIMATION.updateKonfetti }, (_, i) => `<i style="--nr:${i}"></i>`).join('')}</div>
+    <div class="update-band"><span>${esc(T.band)}</span></div>
+    <span class="update-funkeln" aria-hidden="true">${`<i>${SYMBOLE.funkeln}</i>`.repeat(3)}</span>
+    ${m.version ? `<div class="update-plakette">${esc(T.version(m.version))}</div>` : ''}
+    <h2 id="update-titel">${esc(m.titel)}</h2>
+    <div class="update-inhalt">${inhalt}</div>
+    <button class="update-knopf">${esc(m.knopf || T.knopf)}</button>`;
+  const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };
+  box.querySelector('button').addEventListener('click', zu);
   ebene.append(hg, box);
 }
 

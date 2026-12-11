@@ -395,6 +395,7 @@ export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.
   blaseZipfelRand: 30, blaseZipfelWinkel: 55, blaseZielOben: 0.12, blaseZielUnten: 0.6, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
 
 export const ANIMATION = {
+  updateKonfetti: 14, // ab 0.91.0: Konfetti-Stücke im Update-Fenster (einmal beim Öffnen)
   tageszeitPruefenMs: 60000, // ab 0.80.0: Tag-Nacht-Rhythmus der Welt jede Minute neu prüfen (js/ansicht/tageszeit.js)
   tageszeitNachholenMs: 3000, // ab 0.80.0: nach Start/Zurückkommen kommt die Server-Zeit kurz später → dann noch einmal prüfen
   anzeigeAbstandFensterMs: 250, // ab 0.40.3 (Performance-Check, Vorschlag Claude): bei offenem Fenster liegt die Welt verdeckt – nur 4× pro Sekunde

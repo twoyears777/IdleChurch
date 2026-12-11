@@ -20,6 +20,7 @@ export const SCHALTER = {
     // Gabriel, Abraham, Timotheus, Salomo, Josua (gabenNeu in js/inhalte/mitarbeiter/*.js), Hirte-Deckel 120 % – erst 'tester', dann 'an'
     multiplayer: false, // Koop-Multiplayer (ab 0.88.0) – erst 'tester', dann 'an'
     eventzeiten: false, // Event-Zeiten aus dem Admin-Panel übernehmen (ab 0.81.0, js/logik/eventzeiten.js)
+    serverevents: false, // Events + Belohnungen aus dem Admin-Kalender (ab 0.91.0, js/logik/serverevents.js) – erst 'tester', dann 'an'
   },
   eventVoreinstellung: true,
   neuHolenMin: 1, // Abruf beim Start, jede Minute (Lukas) und beim Zurückkommen in die App

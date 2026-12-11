@@ -8,6 +8,7 @@ import { feedbackZeigen } from './ansicht/feedback.js';
 import { meldungenZeigen } from './ansicht/meldungen.js';
 import { spielerZeigen, spielerDetailZeigen } from './ansicht/spieler.js';
 import { eventsZeigen } from './ansicht/events.js';
+import { kalenderZeigen } from './ansicht/kalender.js'; // ab 0.91.0
 import { protokollZeigen } from './ansicht/protokoll.js';
 
 const SEITEN = [
@@ -16,6 +17,7 @@ const SEITEN = [
   { id: 'feedback', text: 'Feedback', zeigen: feedbackZeigen, zahl: 'feedback_offen' },
   { id: 'meldungen', text: 'Meldungen & Geschenke', zeigen: meldungenZeigen },
   { id: 'spieler', text: 'Spieler', zeigen: spielerZeigen },
+  { id: 'kalender', text: 'Event-Kalender', zeigen: kalenderZeigen },
   { id: 'events', text: 'Events & Tester', zeigen: eventsZeigen },
   { id: 'protokoll', text: 'Protokoll', zeigen: protokollZeigen },
 ];

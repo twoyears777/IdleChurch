@@ -1,0 +1,105 @@
+/* ab 0.91.0 (Wunsch Lukas 10.12.2026): großes Update-Fenster für Release-Meldungen (js/ansicht/meldung.js → updateMeldungZeigen).
+   Genretypisch: Band über der Kante, Versions-Plakette, Punkte als kleine Karten, großer Knopf. Konfetti nur einmal beim Öffnen
+   (Design-Leitlinien: Glanz nur als Belohnung, keine Lichtstrahlen, „Bewegung reduzieren“ schaltet alles ab). */
+.update-hg { background: var(--update-abdunkeln); }
+
+.meldung.update-fenster {
+  width: min(88%, 350px); max-height: 82vh; display: flex; flex-direction: column; align-items: center;
+  padding: 40px 16px 18px; overflow: visible;
+  border: 4px solid var(--menue-kontur); border-radius: 24px;
+  background: linear-gradient(180deg, var(--update-kopf) 0, var(--papier) 120px);
+  box-shadow: 0 6px 0 var(--menue-kontur), 0 18px 40px var(--update-schatten);
+  animation: update-auf .45s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+@keyframes update-auf {
+  from { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* Band „Update!“ über der oberen Kante, mit eingeschlagenen Enden */
+.update-band {
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+  min-width: 70%; padding: 6px 26px 8px; text-align: center; white-space: nowrap;
+  background: linear-gradient(180deg, var(--update-band-hell) 0, var(--akzent) 55%, var(--update-band-dunkel) 100%);
+  border: 3px solid var(--menue-kontur); border-radius: 10px; box-shadow: 0 4px 0 var(--menue-kontur);
+  animation: update-band .5s .15s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+.update-band::before, .update-band::after {
+  content: ""; position: absolute; top: 9px; z-index: -1; width: 20px; height: calc(100% - 4px);
+  background: var(--update-band-ende); border: 3px solid var(--menue-kontur);
+}
+.update-band::before { left: -21px; border-radius: 8px 0 0 8px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.update-band::after { right: -21px; border-radius: 0 8px 8px 0; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+.update-band span {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 30px; line-height: 1; letter-spacing: 1px;
+  color: var(--weiss); text-shadow: var(--umriss-dick), 0 4px 0 var(--menue-kontur);
+}
+@keyframes update-band {
+  from { transform: translateX(-50%) rotate(-2deg) scale(.2); opacity: 0; }
+  to { transform: translateX(-50%) rotate(-2deg) scale(1); opacity: 1; }
+}
+
+/* drei kleine Funken am Band, funkeln ein paar Mal und hören dann auf */
+.update-funkeln { position: absolute; top: -34px; left: 0; right: 0; height: 60px; pointer-events: none; }
+.update-funkeln i { position: absolute; font-style: normal; color: var(--update-funke); font-size: 18px; text-shadow: 0 0 6px var(--update-funke-schein);
+  opacity: 0; animation: update-funke 1.2s ease-in-out 3; }
+.update-funkeln i:nth-child(1) { left: 8%; top: 6px; animation-delay: .6s; }
+.update-funkeln i:nth-child(2) { right: 9%; top: 0; font-size: 14px; animation-delay: .9s; }
+.update-funkeln i:nth-child(3) { right: 20%; top: 40px; font-size: 12px; animation-delay: 1.2s; }
+@keyframes update-funke { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(25deg); } }
+
+.update-plakette {
+  margin: 2px 0 8px; padding: 2px 12px; border-radius: 99px; background: var(--kopf); color: var(--kopf-text);
+  border: 2px solid var(--menue-kontur); font-size: 13px; font-weight: 900; letter-spacing: .4px;
+}
+.meldung.update-fenster h2 {
+  margin: 0 0 10px; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 25px; line-height: 1.15;
+  color: var(--rand); overflow-wrap: anywhere;
+}
+
+.update-inhalt { width: 100%; min-height: 0; overflow-y: auto; margin-bottom: 14px; padding: 0 2px; -webkit-overflow-scrolling: touch; }
+.update-inhalt p { margin: 0 0 8px; font-size: 15px; line-height: 1.35; color: var(--leise); font-weight: 800; overflow-wrap: anywhere; }
+.update-punkte { list-style: none; margin: 0 0 8px; padding: 0; text-align: left; }
+.update-punkte li {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 7px; padding: 8px 10px;
+  background: var(--weiss); border: 2px solid var(--menue-kontur); border-radius: 12px; box-shadow: 0 3px 0 var(--menue-kontur);
+  font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--rand); overflow-wrap: anywhere;
+  animation: update-punkt .35s calc(.35s + var(--nr) * .09s) ease-out both;
+}
+.update-stern {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--akzent); border: 2px solid var(--menue-kontur); color: var(--menue-kontur); font-size: 13px;
+}
+@keyframes update-punkt { from { transform: translateX(-14px); opacity: 0; } }
+
+.meldung.update-fenster .update-knopf {
+  flex: none; min-width: 70%; padding: 11px 28px; font-size: 22px; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel);
+  color: var(--weiss); text-shadow: var(--umriss-duenn), 0 2px 0 var(--menue-kontur);
+  background: linear-gradient(180deg, var(--update-knopf-hell) 0, var(--gruen) 60%, var(--update-knopf-dunkel) 100%);
+  border: 3px solid var(--menue-kontur); border-radius: 16px; box-shadow: 0 5px 0 var(--menue-kontur);
+  animation: update-knopf 1.6s 1.2s ease-in-out 3;
+}
+.meldung.update-fenster .update-knopf:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--menue-kontur); }
+@keyframes update-knopf { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* Konfetti: einmal beim Öffnen von oben über das Fenster, danach weg */
+.update-konfetti { position: absolute; inset: -30px 0 auto; height: 0; pointer-events: none; z-index: 2; }
+.update-konfetti i {
+  position: absolute; top: 0; left: calc(4% + var(--nr) * 6.8%); width: 8px; height: 13px; border: 1.5px solid var(--menue-kontur); border-radius: 2px;
+  background: var(--akzent); opacity: 0;
+  animation: update-konfetti 1.7s calc(.1s + var(--nr) * .035s) cubic-bezier(.25, .6, .5, 1) both;
+}
+.update-konfetti i:nth-child(3n) { background: var(--segen); }
+.update-konfetti i:nth-child(3n+1) { background: var(--gruen); }
+.update-konfetti i:nth-child(4n) { background: var(--update-konfetti-blau); border-radius: 50%; width: 9px; height: 9px; }
+.update-konfetti i:nth-child(odd) { --dreh: -1; }
+@keyframes update-konfetti {
+  0% { opacity: 1; transform: translateY(0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--dreh, 1) * 24px), 260px) rotate(calc(var(--dreh, 1) * 540deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meldung.update-fenster, .update-band, .update-punkte li, .meldung.update-fenster .update-knopf { animation: none; }
+  .update-funkeln, .update-konfetti { display: none; }
+}
