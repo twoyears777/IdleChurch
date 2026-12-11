@@ -88,6 +88,11 @@
 .bs-hinten .ts-rueckseite { border-width: 3px; border-radius: 10px; box-shadow: 0 0 16px var(--rs), 0 5px 0 var(--ts-schatten); }
 .bs-hinten .rs-kreuz { transform: scale(.42); }
 .bs-vorne { transform: rotateY(180deg); }
+/* iOS Safari ignoriert backface-visibility hier teils → Seiten zur Mitte der Drehung zusätzlich per visibility tauschen */
+.bs-hinten { transition: visibility 0s .22s; }
+.bs-vorne { visibility: hidden; transition: visibility 0s .22s; }
+.bs-offen .bs-hinten { visibility: hidden; }
+.bs-offen .bs-vorne { visibility: visible; }
 /* Kleine Kartenvorderseite: die große Karte (290 px breit) verkleinert */
 .bs-mini { position: absolute; left: 0; top: 0; width: 290px; transform: scale(calc(84 / 290)); transform-origin: 0 0; pointer-events: none; }
 .bs-mini .tcg-karte { width: 100%; margin: 0; transform: none; }
