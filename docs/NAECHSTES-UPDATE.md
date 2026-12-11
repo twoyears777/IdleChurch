@@ -9,6 +9,10 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.93.0
+- **QR-Code für den Jugendkreis: 100 Segen** (Wunsch Lukas 11.12.2026, Go „jo“). Gebaut `0.93.0-1` auf Zweig `v0.93.0`:
+  - Einstellungen → Knopf „QR-Code scannen“ (Kamera in der App, Erkennung mit `js/fremd/jsQR.js`, nur beim Scannen geladen). Der QR-Code ist der Link `…/IdleChurch/?code=jugendkreis`: wer mit der Kamera-App scannt, landet im Browser-Spiel und bekommt die Segen dort.
+  - Code `jugendkreis` = 100 Segen, einmal je Spielstand (`dauerhaft.codes`), gilt bis 12.12.2026 00:00 (`js/inhalte/codes.js`). Logik `js/logik/codes.js`, Ansicht `js/ansicht/scanner.js`, Kamera `js/system/scanner.js`, Texte `TEXTE.codes` (Vorschlag Claude).
+  - A4-Aushang: `docs/aushang/jugendkreis-qr-2026-12-11.pdf`.
 - **Event-Kalender testen und freigeben** (0.92.0 live): im Admin-Panel „Event-Kalender“ ausprobieren (Event aus Vorlage anlegen, verschieben, Belohnungen), dann Schalter `serverevents` freigeben. Update-Fenster: nächste Freigabe-Meldung geht automatisch als Update-Meldung raus.
 - **Koop live mit 2 Handys testen** (0.91.0): Realtime-Verbindung, Online-Punkt, Chat, Charaktere/Counter auf der Koop-Karte, Ziel-Leiste.
 - **Koop-Chat (Vorschlag Claude, offen):** kein Wortfilter / kein Melden (nur zwischen zwei Spielern, die sich einladen); Datenschutzerklärung (Seite Rechtliches) um den Koop-Chat ergänzen?

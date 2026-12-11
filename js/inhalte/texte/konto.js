@@ -66,6 +66,23 @@ export const TEXTE_KONTO = {
     rechtliches: 'Rechtliches', // ab 0.85.0 (Wunsch Lukas): Link unten neben „Neuigkeiten“ → rechtliches/ (Impressum, Datenschutz, AGB)
   },
 
+  // QR-Code scannen / Bonus-Codes (ab 0.93.0, Wunsch Lukas 11.12.2026). Texte Vorschlag Claude.
+  codes: {
+    knopf: 'QR-Code scannen',
+    scanTitel: 'QR-Code scannen',
+    scanHinweis: 'Halte die Kamera auf den QR-Code.',
+    abbrechen: 'Abbrechen',
+    eingeloest: 'Code eingelöst!', // Titel im Belohnungs-Fenster
+    schon: 'Schon eingelöst',
+    schonText: 'Diesen Code hast du schon benutzt.',
+    abgelaufen: 'Code abgelaufen',
+    abgelaufenText: 'Dieser Code gilt leider nicht mehr.',
+    unbekannt: 'Unbekannter Code',
+    unbekanntText: 'Mit diesem QR-Code kann das Spiel nichts anfangen.',
+    keineKamera: 'Kamera geht nicht',
+    keineKameraText: 'Erlaube den Kamera-Zugriff oder scanne den Code mit der Kamera-App.',
+  },
+
   // Konto in den Einstellungen (ab 0.21.0, Wunsch Lukas). Einladung = Wortlaut Lukas, Rest Platzhalter (Vorschlag Claude).
   konto: {
     titel: 'Konto',

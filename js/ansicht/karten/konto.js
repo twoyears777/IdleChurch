@@ -8,6 +8,7 @@ import { minutenSeit, NAME_MAX } from '../../logik/konto.js';
 import { zurueckKnopf } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
+import { scannenKnopfHtml } from '../scanner.js'; // ab 0.93.0
 
 // Einstellungen (ab 0.12.0, Wunsch Lukas). Ab 0.21.0: Konto statt Spitzname (Name in der Rangliste = Benutzername).
 // daten = { konto } – konto = ansicht aus js/system/wolke.js (wird dort geändert, alle 0,25 s neu gezeichnet)
@@ -25,6 +26,7 @@ export function einstellungenHtml(daten) {
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${kontoHtml(daten.konto)}
     ${teilenHtml(daten.teilen)}
+    ${scannenKnopfHtml()}
     ${klangHtml(daten.klangAn)}
     ${gespraechHtml(daten.gespraechAn)}
     ${nutzungHtml(daten.nutzungAn)}

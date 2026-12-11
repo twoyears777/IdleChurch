@@ -8,7 +8,7 @@ const spielcode = ['js/**/*.js', 'design/**/*.js', 'sw.js', 'rettung/**/*.js']; 
 const unusedVars = (stufe) => [stufe, { args: 'after-used', caughtErrors: 'none' }];
 
 export default [
-  { ignores: ['node_modules/**', 'assets/**', 'icons/**', '.claude/**'] },
+  { ignores: ['node_modules/**', 'js/fremd/**', 'assets/**', 'icons/**', '.claude/**'] },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },

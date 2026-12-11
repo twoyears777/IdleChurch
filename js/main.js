@@ -61,6 +61,9 @@ import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
+import { scannen } from './system/scanner.js'; // ab 0.93.0: QR-Code scannen
+import { scannerZeigen } from './ansicht/scanner.js';
+import { codeAusText, codeAusSuche, ohneCode, codeEinloesen } from './logik/codes.js';
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn, freigabenSetzen } from './logik/schalter.js'; // freigabenSetzen ab 0.87.0: Spezial-Tester
 import { koopMenueEinrichten, KOOP_MODUS } from './koopmenue.js'; // ab 0.88.0: Koop-Multiplayer
@@ -392,6 +395,15 @@ const aktionen = {
     const T = TEXTE.einstellungen;
     teilen.teilen((ok) => hinweisZeigen(ebene, SYMBOLE.teilen, ok ? T.teilenKopiert : T.teilenGehtNicht, ok ? T.teilenKopiertText : T.teilenGehtNichtText, null));
   },
+  // ab 0.93.0 (Wunsch Lukas): QR-Code scannen (Einstellungen) → Bonus-Code einlösen
+  qrScannen() {
+    let stopp = () => {};
+    const ui = scannerZeigen(ebene, () => stopp());
+    stopp = scannen(ui.video, (text) => { ui.weg(); codeVerarbeiten(codeAusText(text)); }, () => {
+      ui.weg();
+      hinweisZeigen(ebene, SYMBOLE.segen, TEXTE.codes.keineKamera, TEXTE.codes.keineKameraText, null);
+    });
+  },
   gespraechUmschalten() { gespraech.umschalten(); kartenAktualisieren(zustand); }, // ab 0.73.0: Schalter „Sprechende Charaktere“
   musikUmschalten() { klang.musikUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
   soundsUmschalten() { klang.soundsUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
@@ -624,6 +636,25 @@ const aktionen = {
 // ab 0.25.0 (Auftrag Lukas): jede Aktion wird für die anonymen Nutzungsdaten gemessen (Quellen/Senken der Währungen)
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 const teilen = teilenEinrichten({ nutzungAn: nutzung.an }); // ab 0.84.0: Spiel teilen (anonym gezählt)
+// ab 0.93.0 (Wunsch Lukas): Bonus-Code einlösen – aus dem Scanner oder aus dem Link (?code=…, Kamera-App → Browser)
+function codeVerarbeiten(id) {
+  const T = TEXTE.codes;
+  const r = id ? codeEinloesen(zustand, id, Date.now()) : { fehler: 'unbekannt' };
+  if (r.ok) {
+    sichern();
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: T.eingeloest, truhe: null, karten: [], spenden: 0, segen: r.segen });
+    anzeigen();
+    return;
+  }
+  hinweisZeigen(ebene, SYMBOLE.segen, T[r.fehler], T[r.fehler + 'Text'], null);
+}
+try {
+  const linkCode = codeAusSuche(location.search);
+  if (linkCode) {
+    history.replaceState(history.state, '', location.pathname + ohneCode(location.search) + location.hash);
+    setTimeout(() => codeVerarbeiten(linkCode), ANIMATION.codeNachStartMs); // nach dem Start (Fenster/Hinweise beim Laden zuerst)
+  }
+} catch { /* Code darf das Spiel nie stören */ }
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
 tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
