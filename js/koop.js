@@ -16,6 +16,7 @@ import { boniBis } from './logik/formeln.js';
 import { kontoLaden } from './logik/konto.js';
 import {
   partiePruefen, koopMinistries, koopZustand, koopStandSetzen, koopSpenden, koopKaufAnzahl, koopVorab, koopChatText, koopChatPruefen,
+  koopBauenErlaubt,
 } from './logik/koop.js';
 import {
   koopLesen, koopKaufen, koopBauen, koopAufgeben, koopRanglisteLesen, koopChatLesen, koopSchreiben, koopChatGelesen, koopChatGelesenSetzen,
@@ -114,7 +115,8 @@ const aktionen = {
   },
   bauen(m) {
     const i = ministries.indexOf(m);
-    if (i < 0 || !partie || partie.status !== 'laufend' || partie.stufen[i] > 0 || partie.bauIch[i]) return;
+    if (i < 0 || !partie || partie.status !== 'laufend' || !koopBauenErlaubt(partie, i)) return;
+    if (auftraege.some((a) => a.art === 'bau' && a.i === i)) return; // schon unterwegs
     auftraege.push({ art: 'bau', i });
     neuRechnen();
     if (partie.stufen[i] > 0) spielen('bauen');

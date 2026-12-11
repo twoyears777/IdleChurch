@@ -15,6 +15,7 @@ import {
   koopPlaetzeZiehen, koopCharakterWahl, koopCharaktereSenden, koopCharakterUmschalten, partiePruefen, koopMinistries,
   koopZustand, koopStandSetzen, koopFaktoren, koopRate, koopSpenden, koopKaufAnzahl, koopBauStand, koopGewonnen, koopZielAnteil,
   koopWartenRest, KOOP_PLAETZE, koopVorab, koopChatText, koopChatPruefen,
+  koopBauenErlaubt,
 } from '../js/logik/koop.js';
 import { koopBelohnen, koopBelohnt } from '../js/logik/koopbelohnung.js';
 
@@ -191,6 +192,24 @@ test('Koop live: Käufe und Bau sofort anzeigen (wie der Server rechnet)', () =>
   assert.equal(bau.partie.stufen[4], 0); assert.equal(bau.partie.bauIch[4], true);
   // schon gebaut → weg
   assert.equal(koopVorab(server, 1e12, [{ art: 'bau', i: 0 }], ms).weg.length, 1);
+});
+
+test('Koop: Bauen bleibt möglich, wenn beide getippt haben, das Konto aber erst später reicht (Hotfix 0.95.1)', () => {
+  const p = (ich, partner, stufe = 0) => ({ stufen: [stufe], bauIch: [ich], bauPartner: [partner] });
+  assert.equal(koopBauenErlaubt(p(false, false), 0), true); // offen
+  assert.equal(koopBauenErlaubt(p(false, true), 0), true); // Partner wartet
+  assert.equal(koopBauenErlaubt(p(true, false), 0), false); // ich warte auf Partner
+  assert.equal(koopBauenErlaubt(p(true, true), 0), true); // beide getippt, Konto reichte nicht → nochmal tippen
+  assert.equal(koopBauenErlaubt(p(false, false, 1), 0), false); // schon gebaut
+  // Nochmal-Tipp im Zustand 'beide' baut, sobald das Konto reicht
+  const basis = partiePruefen(roh());
+  const zwei = basis.stufen.map((_, k) => k === 2);
+  const server = { ...basis, stufen: basis.stufen.map((x, k) => (k === 2 ? 0 : x)), bauIch: zwei, bauPartner: [...zwei] };
+  const ms = koopMinistries(server);
+  const zuWenig = koopVorab(server, ms[2].freischaltKosten - 1, [{ art: 'bau', i: 2 }], ms);
+  assert.equal(zuWenig.partie.stufen[2], 0);
+  const reicht = koopVorab(server, ms[2].freischaltKosten, [{ art: 'bau', i: 2 }], ms);
+  assert.equal(reicht.partie.stufen[2], 1);
 });
 
 test('Koop live: Chat-Text und Chat-Antwort prüfen', () => {

@@ -161,6 +161,14 @@ export function koopBauStand(partie, i) {
   return 'offen';
 }
 
+// Darf ich auf „Bauen!“ tippen? (Hotfix 0.95.1) Auch wenn beide schon getippt haben, das Konto beim zweiten Tipp aber noch
+// nicht reichte ('beide'): dann schickt das Handy den Bau nochmal, der Server prüft das Konto erneut und baut. Vorher hing
+// der Platz für immer. Nur 'ich' (warte auf Partner) und 'gebaut' sind gesperrt.
+export function koopBauenErlaubt(partie, i) {
+  const stand = koopBauStand(partie, i);
+  return stand === 'offen' || stand === 'partner' || stand === 'beide';
+}
+
 // Ziel (Platz 7 auf Stufe 10)
 export function koopGewonnen(stufen) {
   return (stufen[KOOP.zielPlatz - 1] || 0) >= KOOP.zielStufe;
