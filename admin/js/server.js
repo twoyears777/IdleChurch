@@ -53,3 +53,18 @@ export async function adminSpezial(aktion, daten = {}) {
   if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
   return r;
 }
+
+// ab 0.92.0: eigene RPCs mit gleicher Sitzungs-Prüfung
+async function eigeneRpc(name, parameter) {
+  if (!sitzung?.token) { beiAblauf(); throw new Error('sitzung'); }
+  const r = await rufen(name, { p_token: sitzung.token, ...parameter }, { warten: WARTEN });
+  if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
+  return r;
+}
+
+// ab 0.92.0: Event-Kalender (RPC idlechurch_admin_kalender)
+// aktion: 'liste' | 'anlegen' { event, vorlage, start, ende, rangliste_ende, belohnung_bis, belohnungen? } | 'belohnungen' { event, belohnungen } | 'loeschen' { event }
+export const adminKalender = (aktion, daten = {}) => eigeneRpc('idlechurch_admin_kalender', { p_aktion: aktion, p_daten: daten });
+
+// ab 0.92.0: Update-Meldung an alle Konten (großes Update-Fenster im Spiel) { titel, text } → { ok, verschickt }
+export const adminUpdateMeldung = (daten) => eigeneRpc('idlechurch_admin_update_meldung', { p_daten: daten });

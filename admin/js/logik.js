@@ -152,6 +152,7 @@ export const FEHLER = {
   schon_gesehen: 'Schon gesehen – kann nicht mehr zurückgezogen werden.',
   unbekannt: 'Unbekannte Aktion.',
   kein_spezial: 'Konto ist kein Spezial-Tester.',
+  schon_da: 'Ein Event mit dieser id gibt es schon.',
 };
 
 // ab 0.87.0: Spezial-Tester je Schalter (aus der Liste idlechurch_admin_spezial 'liste') → Map name → [Kontonamen]
@@ -174,4 +175,114 @@ export function tageAuffuellen(liste, n = 14, heute = new Date()) {
     aus.push({ tag, sitzungen: Number(nach.get(tag)?.sitzungen) || 0, minuten: Number(nach.get(tag)?.minuten) || 0 });
   }
   return aus;
+}
+
+// ---------- ab 0.92.0 (Wunsch Lukas 10.12.2026): Update-Meldung + Event-Kalender ----------
+
+// Update-Meldung (großes Update-Fenster, immer an alle): nur Titel und Text. Rückgabe: Fehlertext oder ''
+export function updateMeldungPruefen(m) {
+  const t = String(m?.titel ?? '').trim();
+  const x = String(m?.text ?? '').trim();
+  if (!t || t.length > 80) return 'Titel: 1–80 Zeichen.';
+  if (!x || x.length > 600) return 'Text: 1–600 Zeichen.';
+  return '';
+}
+
+export const STUNDE = 3600000;
+export const TAG = 24 * STUNDE;
+const ZEITFELDER = ['start', 'ende', 'rangliste_ende', 'belohnung_bis', 'test_start', 'ankuendigung_ab'];
+const ms = (iso) => { const x = Date.parse(iso); return Number.isFinite(x) ? x : null; };
+const iso = (x) => vonEingabe(zuEingabe(new Date(x).toISOString())); // Berliner Zeit mit Versatz, minutengenau
+
+// Zeiten fürs Speichern (idlechurch_admin 'event_zeiten'), leere optionale Felder als ''
+export function zeitenDaten(e) {
+  const d = { event: e.id };
+  for (const f of ZEITFELDER) d[f] = e[f] ? iso(ms(e[f])) : '';
+  return d;
+}
+
+// Ganzes Event um delta ms verschieben (alle Zeiten wandern mit)
+export function eventVerschieben(e, delta) {
+  const neu = { ...e };
+  for (const f of ZEITFELDER) if (ms(e[f]) !== null) neu[f] = new Date(ms(e[f]) + delta).toISOString();
+  return neu;
+}
+
+// Ende ziehen: Rangliste-Ende und Belohnung behalten ihren Abstand zum Ende; mindestens 1 Stunde Dauer
+export function eventDauerAendern(e, neuesEnde) {
+  const start = ms(e.start);
+  const ende = Math.max(start + STUNDE, neuesEnde);
+  const delta = ende - ms(e.ende);
+  const neu = { ...e, ende: new Date(ende).toISOString() };
+  for (const f of ['rangliste_ende', 'belohnung_bis']) if (ms(e[f]) !== null) neu[f] = new Date(Math.max(ms(e[f]) + delta, start + STUNDE)).toISOString();
+  return neu;
+}
+
+// Darf im Kalender gezogen werden? 'ganz' (noch nicht gestartet), 'ende' (läuft: nur das Ende), '' (vorbei)
+export function ziehbar(e, jetzt = Date.now()) {
+  if (ms(e.start) > jetzt) return 'ganz';
+  if (ms(e.ende) > jetzt) return 'ende';
+  return '';
+}
+
+export const runden = (x, schritt = STUNDE) => Math.round(x / schritt) * schritt;
+
+// Tag (Berliner Datum 'YYYY-MM-DD') + Uhrzeit der Vorlage → ISO
+export function startAmTag(tag, vorlageStart) {
+  const uhr = zuEingabe(vorlageStart).slice(11, 16) || '18:00';
+  return vonEingabe(`${tag}T${uhr}`);
+}
+export const tagVon = (x) => zuEingabe(new Date(x).toISOString()).slice(0, 10);
+
+// id fürs neue Event: Vorlage ohne Jahreszahl + Datum, z. B. rave-2027-03-05 (bei Doppelten -2, -3 …)
+export function neueEventId(vorlageId, startIso, vorhanden = []) {
+  const basis = vorlageId.replace(/-\d{4}$/, '');
+  const id = `${basis}-${zuEingabe(startIso).slice(0, 10)}`;
+  if (!vorhanden.includes(id)) return id;
+  let n = 2;
+  while (vorhanden.includes(`${id}-${n}`)) n++;
+  return `${id}-${n}`;
+}
+
+// Neues Event aus einer Vorlage (Code-Event, camelCase-Zeiten): gleiche Dauer und Rangliste-Länge, Belohnung abholbar
+// bis 7 Tage nach dem Ende (Vorschlag Claude), Belohnungen wie die Vorlage. → Daten für 'anlegen'
+export const BELOHNUNG_TAGE = 7;
+export function eventAusVorlage(v, startIso, vorhanden = []) {
+  const start = ms(startIso);
+  const dauer = ms(v.ende) - ms(v.start);
+  const rangliste = Math.min(dauer, ms(v.ranglisteEnde) - ms(v.start));
+  return {
+    event: neueEventId(v.id, startIso, vorhanden), vorlage: v.id,
+    start: iso(start), ende: iso(start + dauer), rangliste_ende: iso(start + rangliste),
+    belohnung_bis: iso(start + dauer + BELOHNUNG_TAGE * TAG),
+    belohnungen: JSON.parse(JSON.stringify(v.belohnungen || [])),
+  };
+}
+
+// Vorlagen = Events aus dem Code, die selbst keine Wiederholung sind
+export const vorlagenVon = (events) => events.filter((e) => !e.vorlage);
+// Farbe im Kalender nach der ursprünglichen Vorlage (weihnachten, rave, eisdisco, kritzel, block …)
+export const familie = (e) => String(e.vorlage || e.id).split('-')[0];
+
+// Zeitraum des Kalenders: 7 Tage zurück bis mindestens 8 Wochen voraus (und bis nach dem letzten Event)
+export function kalenderBereich(events, jetzt = Date.now()) {
+  const heute = ms(vonEingabe(`${tagVon(jetzt)}T00:00`));
+  const ende = Math.max(heute + 56 * TAG, ...events.map((e) => (ms(e.belohnung_bis) || ms(e.ende) || 0) + 2 * TAG));
+  const von = heute - 7 * TAG;
+  return { von, bis: von + Math.ceil((ende - von) / TAG) * TAG };
+}
+
+// Spuren (Zeilen), damit sich Blöcke nicht überlappen (Start bis Belohnungs-Ende) → Map id → Spur
+export function spurenVerteilen(events) {
+  const spuren = [];
+  const ergebnis = new Map();
+  for (const e of [...events].sort((a, b) => ms(a.start) - ms(b.start))) {
+    const a = ms(e.start);
+    const b = ms(e.belohnung_bis) || ms(e.ende);
+    let i = spuren.findIndex((frei) => frei <= a);
+    if (i < 0) { i = spuren.length; spuren.push(0); }
+    spuren[i] = b;
+    ergebnis.set(e.id, i);
+  }
+  return ergebnis;
 }

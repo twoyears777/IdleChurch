@@ -29,6 +29,7 @@ const gueltig = (t) => typeof t === 'string' && t.length <= 40 && Number.isFinit
 export function eventZeitenSetzen(roh, an, events = EVENTS) {
   const geaendert = [];
   for (const e of events) {
+    if (e.kalender) continue; // ab 0.92.0: Event aus dem Admin-Kalender – Zeiten kommen schon vom Server (js/logik/serverevents.js)
     merken(e);
     zuruecksetzen(e);
     const z = an && roh && typeof roh === 'object' && !Array.isArray(roh) ? roh[e.id] : null;

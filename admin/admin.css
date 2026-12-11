@@ -240,3 +240,80 @@ details > summary { cursor: pointer; font-weight: 800; margin: 6px 0; }
   .inhalt { padding: 18px 16px 40px; }
   .raster.zwei, .raster.drei { grid-template-columns: 1fr; }
 }
+
+/* ab 0.92.0: Vorschau der Update-Meldung (wie das Update-Fenster im Spiel, design/elemente-17j-update.css) */
+.spiel-meldung.update-vorschau { position: relative; margin-top: 18px; padding-top: 34px; border-color: #3a2314; background: linear-gradient(180deg, #ffe9a8 0, var(--papier) 110px); box-shadow: 0 5px 0 #3a2314, 0 12px 28px rgba(0, 0, 0, .3); }
+.uv-band { position: absolute; top: -18px; left: 50%; transform: translateX(-50%) rotate(-2deg); padding: 4px 26px 6px; white-space: nowrap;
+  background: linear-gradient(180deg, #ffd766, var(--akzent) 55%, var(--akzent-dunkel)); border: 3px solid #3a2314; border-radius: 10px; box-shadow: 0 4px 0 #3a2314;
+  font-family: var(--titel); font-size: 24px; color: var(--weiss); text-shadow: 2px 0 #3a2314, -2px 0 #3a2314, 0 2px #3a2314, 0 -2px #3a2314, 0 3px 0 #3a2314; }
+.uv-plakette { display: inline-block; margin-bottom: 6px; padding: 1px 10px; border-radius: 99px; background: var(--kopf); color: var(--kopf-text); border: 2px solid #3a2314; font-size: 12px; font-weight: 900; }
+.uv-punkte { list-style: none; margin: 0 0 10px; padding: 0; text-align: left; }
+.uv-punkte li { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; padding: 6px 8px; background: var(--weiss); border: 2px solid #3a2314; border-radius: 10px; box-shadow: 0 2px 0 #3a2314; font-weight: 800; }
+.uv-stern { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--akzent); border: 2px solid #3a2314; font-size: 11px; }
+.spiel-knopf.uv-knopf { background: var(--gruen); color: var(--weiss); font-family: var(--titel); font-weight: 400; font-size: 18px; border: 3px solid #3a2314; box-shadow: 0 4px 0 #3a2314;
+  text-shadow: 1px 0 #3a2314, -1px 0 #3a2314, 0 1px #3a2314, 0 -1px #3a2314; }
+.update-wahl { align-items: flex-start; padding: 10px 12px; background: #fff6dc; border-radius: var(--rund-klein); }
+
+/* ab 0.92.0: Event-Kalender */
+.kal-vorlagen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 12px; }
+.kal-vorlage { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 7px 14px; border: 2px solid var(--rand); border-radius: 12px; cursor: grab;
+  font: inherit; color: var(--weiss); box-shadow: 0 3px 0 var(--rand); touch-action: none; user-select: none; -webkit-user-select: none; }
+.kal-vorlage strong { font-family: var(--titel); font-weight: 400; font-size: 16px; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.kal-vorlage small { font-size: 11px; opacity: .9; }
+.kal-vorlage:active { cursor: grabbing; transform: translateY(2px); box-shadow: 0 1px 0 var(--rand); }
+.kal-geist { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -120%) rotate(-3deg); padding: 6px 14px; border: 2px solid var(--rand);
+  border-radius: 10px; color: var(--weiss); font-family: var(--titel); box-shadow: 0 8px 18px rgba(0, 0, 0, .3); }
+.kal-geist[data-tag]:not([data-tag=""])::after { content: " → " attr(data-tag); }
+
+.kal-scroll { overflow-x: auto; overflow-y: hidden; background: var(--weiss); border: 2px solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+.kal-scroll.ziel { border-color: var(--akzent); box-shadow: 0 0 0 4px rgba(242, 193, 78, .45); }
+.kal-innen { position: relative; }
+.kal-kopf { position: relative; height: 50px; border-bottom: 2px solid var(--linie); }
+.kal-tag { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 4px;
+  font-size: 13px; font-weight: 900; line-height: 1.1; border-left: 1px solid var(--linie); }
+.kal-tag small { font-size: 10px; color: var(--leise); text-transform: uppercase; }
+.kal-tag.wochenende { background: #fbf5e8; }
+.kal-tag.heute span { background: var(--gefahr); color: var(--weiss); border-radius: 99px; padding: 0 6px; }
+.kal-monat { position: absolute; top: 3px; left: 4px; white-space: nowrap; font-family: var(--titel); font-weight: 400; font-size: 13px; color: var(--holz); }
+.kal-flaeche { position: relative; }
+.kal-spalte { position: absolute; top: 0; bottom: 0; border-left: 1px solid #f1e7d4; }
+.kal-spalte.wochenende { background: #fbf5e8; }
+.kal-jetzt { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--gefahr); z-index: 3; }
+.kal-jetzt::before { content: ""; position: absolute; top: 0; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--gefahr); }
+
+.kal-block { position: absolute; z-index: 2; height: 40px; display: flex; flex-direction: column; justify-content: center; padding: 2px 14px 2px 8px; overflow: hidden;
+  border: 2px solid var(--rand); border-radius: 10px; color: var(--weiss); box-shadow: 0 3px 0 var(--rand); cursor: pointer; touch-action: none;
+  user-select: none; -webkit-user-select: none; white-space: nowrap; transition: box-shadow .15s; }
+.kal-block.zieh-ganz { cursor: grab; }
+.kal-block.zieht { cursor: grabbing; z-index: 4; box-shadow: 0 8px 16px rgba(0, 0, 0, .3); opacity: .92; }
+.kal-block.vorbei { filter: saturate(.35) brightness(1.05); opacity: .75; }
+.kal-block.aus { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0, 0, 0, .18) 6px 12px); }
+.kal-block.gewaehlt { outline: 3px solid var(--akzent); outline-offset: 2px; }
+.kal-block:focus-visible { outline: 3px solid var(--balken); outline-offset: 2px; }
+.kal-name { font-family: var(--titel); font-size: 14px; line-height: 1.1; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); overflow: hidden; text-overflow: ellipsis; }
+.kal-zeit { font-size: 10px; font-weight: 800; opacity: .95; overflow: hidden; text-overflow: ellipsis; }
+.kal-stufe { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 5px; border-radius: 50%; background: var(--tester-hg); color: var(--tester-text);
+  font: 900 10px/1 var(--text); font-style: normal; text-shadow: none; vertical-align: 1px; }
+.kal-griff { position: absolute; top: 0; right: 0; bottom: 0; width: 12px; cursor: ew-resize; background: rgba(0, 0, 0, .18); border-left: 2px solid rgba(255, 255, 255, .6); }
+.kal-schweif { position: absolute; z-index: 1; height: 8px; border-radius: 0 6px 6px 0; opacity: .35;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 12px); mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 12px); }
+
+/* Farben je Vorlage */
+.fam-weihnachten { background-color: #c0473a; }
+.fam-rave { background-color: #7b4bc4; }
+.fam-eisdisco { background-color: #3f93c2; }
+.fam-kritzel { background-color: #e0a72a; }
+.fam-block { background-color: #5f9a46; }
+[class*="fam-"]:not(.fam-weihnachten):not(.fam-rave):not(.fam-eisdisco):not(.fam-kritzel):not(.fam-block):not([class*="fam-rand-"]) { background-color: var(--holz); }
+.kal-details { margin-top: 14px; border-top: 6px solid var(--holz); }
+.fam-rand-weihnachten { border-top-color: #c0473a; }
+.fam-rand-rave { border-top-color: #7b4bc4; }
+.fam-rand-eisdisco { border-top-color: #3f93c2; }
+.fam-rand-kritzel { border-top-color: #e0a72a; }
+.fam-rand-block { border-top-color: #5f9a46; }
+
+.belohnungen { overflow-x: auto; margin-bottom: 10px; }
+.belohnung-tabelle td { vertical-align: middle; }
+.belohnung-tabelle .feld.kurz { width: 82px; }
+.karten-zelle { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 190px; }
+.karten-zelle select { width: auto; max-width: 160px; }

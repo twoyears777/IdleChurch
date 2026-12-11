@@ -50,6 +50,13 @@ Hinweise: Die Rangliste startet frisch (neue id). Daten in Texten (Start, Ende, 
 werden automatisch aus den neuen Zeiten gesetzt (`js/ansicht/eventtexte.js`). Eigene Texte für die Wiederholung: Datei
 `js/inhalte/texte/events/rave-2027.js` anlegen und eintragen – dann gelten diese.
 
+## Event wiederholen im Admin-Kalender (ab 0.92.0, ohne App-Update)
+Im Admin-Panel → „Event-Kalender“ ein Vorlagen-Kärtchen in den Kalender ziehen (oder antippen): id, Zeiten und Belohnungen
+prüfen, „Anlegen“. Das Event ist sofort auf dem Server (Rangliste + Schalter `event:<id>` = tester) und im Spiel da, sobald
+Schalter `serverevents` an ist (bei „tester“ nur für Tester). Bilder, Texte, Welt und Werte kommen von der Vorlage im Code.
+Verschieben = Block ziehen, Ende = Griff rechts, Belohnungen/Schalter/Löschen = Block antippen. Danach das Event hier in die
+Tabelle oben eintragen. Vorlage muss in der App-Version des Spielers stecken (ältere Versionen ohne die Vorlage zeigen das Event nicht).
+
 ## Neues Event (nicht wiederholt)
 Eine vorhandene Event-Datei, Text-Datei, Welt-Datei und CSS-Datei kopieren und anpassen; Bilder-Ordner anlegen und in
 `design/assets.js` → `EVENT_BILDER` eintragen; neue CSS-Datei in `index.html` nach den anderen `design/event-*.css` verlinken.

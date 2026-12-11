@@ -6,25 +6,36 @@ import { rufen } from './rangliste.js';
 import { schalterSetzen, schalterAn, freigabenSetzen } from '../logik/schalter.js';
 import { freigabenGemerkt } from './tester.js'; // ab 0.87.0: Spezial-Tester
 import { eventZeitenSetzen } from '../logik/eventzeiten.js';
+import { serverEventsSetzen } from '../logik/serverevents.js'; // ab 0.92.0: Event-Kalender im Admin-Panel
 import { SCHALTER } from '../inhalte/schalter.js';
 
 const GEMERKT = 'idlechurch_schalter';
 const ZEITEN = 'idlechurch_eventzeiten'; // ab 0.81.0: Event-Zeiten aus dem Admin-Panel (RPC idlechurch_eventzeiten_lesen)
+const KALENDER = 'idlechurch_serverevents'; // ab 0.92.0: Events aus dem Admin-Kalender (RPC idlechurch_events_lesen)
 
 function gemerktLaden(schluessel = GEMERKT) {
   try { return JSON.parse(localStorage.getItem(schluessel) || 'null'); } catch { return null; }
 }
 freigabenSetzen(freigabenGemerkt()); // ab 0.87.0: gemerkte Freigaben (Spezial-Tester) vor dem ersten Aufbau
 schalterSetzen(gemerktLaden()); // sofort beim Laden des Moduls, damit schon der erste Aufbau den gemerkten Stand kennt
-const zeitenAnwenden = () => JSON.stringify(eventZeitenSetzen(gemerktLaden(ZEITEN), schalterAn('eventzeiten')));
+// ab 0.92.0: erst die Kalender-Events (hängen an EVENTS an), dann die Zeiten der Code-Events
+const zeitenAnwenden = () => JSON.stringify([serverEventsSetzen(gemerktLaden(KALENDER), schalterAn('serverevents')),
+  eventZeitenSetzen(gemerktLaden(ZEITEN), schalterAn('eventzeiten'))]);
 zeitenAnwenden(); // Tester-Stand kommt erst später (js/start.js) – deshalb nach jedem Abruf erneut
 
 async function zeitenHolen() {
-  if (!schalterAn('eventzeiten')) return;
-  try {
-    const roh = await rufen('idlechurch_eventzeiten_lesen', {});
-    if (roh && typeof roh === 'object' && !Array.isArray(roh)) localStorage.setItem(ZEITEN, JSON.stringify(roh));
-  } catch { /* offline: gemerkter Stand bleibt */ }
+  if (schalterAn('eventzeiten')) {
+    try {
+      const roh = await rufen('idlechurch_eventzeiten_lesen', {});
+      if (roh && typeof roh === 'object' && !Array.isArray(roh)) localStorage.setItem(ZEITEN, JSON.stringify(roh));
+    } catch { /* offline: gemerkter Stand bleibt */ }
+  }
+  if (schalterAn('serverevents')) {
+    try {
+      const roh = await rufen('idlechurch_events_lesen', {});
+      if (Array.isArray(roh)) localStorage.setItem(KALENDER, JSON.stringify(roh));
+    } catch { /* offline: gemerkter Stand bleibt */ }
+  }
 }
 
 async function holen(beiAenderung) {
@@ -33,10 +44,12 @@ async function holen(beiAenderung) {
     const vorher = JSON.stringify(gemerktLaden() || {});
     const zeitenVorher = zeitenAnwenden();
     const zeitenRohVorher = localStorage.getItem(ZEITEN);
+    const kalenderRohVorher = localStorage.getItem(KALENDER);
     const neu = schalterSetzen(roh);
     try { localStorage.setItem(GEMERKT, JSON.stringify(neu)); } catch { /* egal */ }
     await zeitenHolen();
-    const zeitenNeu = zeitenAnwenden() !== zeitenVorher || localStorage.getItem(ZEITEN) !== zeitenRohVorher;
+    const zeitenNeu = zeitenAnwenden() !== zeitenVorher || localStorage.getItem(ZEITEN) !== zeitenRohVorher
+      || localStorage.getItem(KALENDER) !== kalenderRohVorher;
     if ((vorher !== JSON.stringify(neu) || zeitenNeu) && typeof beiAenderung === 'function') beiAenderung();
   } catch {
     // offline oder Server-Fehler: gemerkter Stand bleibt

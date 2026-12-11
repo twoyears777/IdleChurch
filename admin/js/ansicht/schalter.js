@@ -1,26 +1,26 @@
 // ADMIN – Schalter (Tabelle idlechurch_schalter, ab 0.79.0). Oben: neue Schalter aus Updates („nur Tester“, noch nie für alle frei)
 // → Lukas gibt sie hier frei (Wunsch Lukas 10.12.2026). Jeder Schalter zeigt, was er macht.
-import { admin, adminSpezial } from '../server.js';
+import { admin, adminSpezial, adminUpdateMeldung } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
 import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen, nacheinanderFreigeben, freigabenJeSchalter } from '../logik.js';
 import { zaehlerHolen, gehe } from '../haupt.js';
-import { vorschau } from './meldungen.js';
+import { updateVorschau } from './meldungen.js';
 
 // ab 0.83.0 (Wunsch Lukas 10.12.2026): Beim ersten Freigeben für alle (s.neu) kann Lukas gleich eine Meldung an alle Konten
 // mitschicken (Tabelle idlechurch_meldungen). Beide Felder leer = keine Meldung. Später aus/an schickt nichts erneut.
 function meldungFelder() {
   const titel = h('input', { class: 'feld', maxlength: 80, placeholder: 'Titel, z. B. Neu im Spiel', 'aria-label': 'Titel der Meldung' });
-  const text = h('textarea', { class: 'feld', rows: 4, maxlength: 600, placeholder: 'Was ist neu? Wo finden die Spieler es?', 'aria-label': 'Text der Meldung' });
+  const text = h('textarea', { class: 'feld', rows: 4, maxlength: 600, placeholder: 'Was ist neu? Zeilen mit „-“ werden zur Liste, z. B.\n- Neuer Event-Kalender\n- Schönere Meldungen', 'aria-label': 'Text der Meldung' });
   const bild = h('div', { class: 'vorschau-box', hidden: true });
   const zeichnen = () => {
     const m = freigabeMeldung(titel.value, text.value);
     bild.hidden = !m;
-    leeren(bild, m ? vorschau(m) : null);
+    leeren(bild, m ? updateVorschau(m) : null);
   };
   titel.addEventListener('input', zeichnen);
   text.addEventListener('input', zeichnen);
   const box = h('fieldset', { class: 'gruppe freigabe-meldung' }, h('legend', {}, 'Meldung an die Spieler (freiwillig)'),
-    h('p', { class: 'leise klein' }, 'Geht an alle Konten, sobald freigegeben ist. Leer lassen = keine Meldung.'),
+    h('p', { class: 'leise klein' }, 'Geht an alle Konten, sobald freigegeben ist, im großen Update-Fenster. Leer lassen = keine Meldung.'),
     titel, text, bild);
   return { box, wert: () => freigabeMeldung(titel.value, text.value) };
 }
@@ -28,10 +28,10 @@ function meldungFelder() {
 // Meldung erst nach dem Freischalten senden. Klappt es nicht, steht der Text auf der Meldungen-Seite bereit (nichts geht verloren).
 async function meldungSenden(m) {
   let r = null;
-  try { r = await admin('meldung_senden', m); } catch (e) { if (e.message === 'sitzung') throw e; }
+  try { r = await adminUpdateMeldung({ titel: m.titel, text: m.text }); } catch (e) { if (e.message === 'sitzung') throw e; } // ab 0.92.0: großes Update-Fenster
   if (r?.ok) { hinweis(`Meldung verschickt an ${r.verschickt} Konto/Konten`); return true; }
   hinweis(`Schalter ist an, aber die Meldung ging nicht raus${r?.fehler ? ` (${fehlerText(r.fehler)})` : ''}. Der Text steht hier bereit – bitte nochmal verschicken.`, 'fehler');
-  gehe('meldungen', { an: 'alle', titel: m.titel, text: m.text });
+  gehe('meldungen', { an: 'alle', titel: m.titel, text: m.text, update: true });
   return false;
 }
 
@@ -75,7 +75,7 @@ async function mehrereFreigeben(ziel, liste) {
     `Nicht geklappt: ${e.fehler.name} (${grund})`,
     e.offen.length ? `Nicht mehr versucht: ${e.offen.join(', ')}` : null,
     m ? 'Die Meldung wurde nicht verschickt.' : null].filter(Boolean) });
-  if (m && zurMeldung) return gehe('meldungen', { an: 'alle', titel: m.titel, text: m.text });
+  if (m && zurMeldung) return gehe('meldungen', { an: 'alle', titel: m.titel, text: m.text, update: true });
   return schalterZeigen(ziel);
 }
 

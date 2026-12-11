@@ -1,8 +1,10 @@
 // ADMIN – Meldungen & Geschenke (Tabelle idlechurch_meldungen, ab 0.40.4): an einzelne/mehrere/alle Konten, mit Bild, Segen,
 // Karten, Booster-Pack oder Ja/Nein-Frage. Das Spiel zeigt sie beim Start/Zurückkommen (nur eingeloggt).
-import { admin } from '../server.js';
+import { admin, adminUpdateMeldung } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, zahl, meldungPruefen, geschenkText, kartenListe, fehlerText } from '../logik.js';
+import { datum, zahl, meldungPruefen, geschenkText, kartenListe, fehlerText, updateMeldungPruefen } from '../logik.js';
+import { updateTextTeilen } from '../../../js/logik/updatemeldung.js'; // ab 0.92.0
+import { TEXTE } from '../../../js/inhalte/texte.js';
 import { ALLE_CHARAKTERE } from '../../../js/inhalte/mitarbeiter/index.js';
 import { MINISTRIES } from '../../../js/inhalte/ministries/index.js';
 import { BOOSTER } from '../../../js/inhalte/booster.js';
@@ -63,7 +65,21 @@ function kartenWahl(m, neuZeichnen) {
   return h('div', {}, h('div', { class: 'zeile' }, wahl, anzahl, dazu), liste);
 }
 
+// ab 0.92.0: Vorschau des großen Update-Fensters (wie js/ansicht/meldung.js → updateMeldungZeigen, Version = nächste im Spiel)
+export function updateVorschau(m) {
+  const T = TEXTE.persoenlicheMeldung.update;
+  return h('div', { class: 'spiel-meldung update-vorschau' },
+    h('div', { class: 'uv-band' }, T.band),
+    h('div', { class: 'uv-plakette' }, T.version('x.y.z')),
+    h('h3', {}, m.titel || 'Titel'),
+    ...updateTextTeilen(m.text || 'Text …\n- Punkt mit Strich davor').map((t) => (t.art === 'liste'
+      ? h('ul', { class: 'uv-punkte' }, ...t.punkte.map((p) => h('li', {}, h('span', { class: 'uv-stern' }, '✦'), p)))
+      : h('p', {}, t.text))),
+    h('div', { class: 'zeile mitte' }, h('span', { class: 'spiel-knopf uv-knopf' }, T.knopf)));
+}
+
 export function vorschau(m) {
+  if (m.update) return updateVorschau(m);
   const geschenk = geschenkText({ segen: m.segen, karten: m.karten, booster: m.booster });
   return h('div', { class: 'spiel-meldung' },
     m.bild ? h('img', { src: '../' + m.bild, alt: '', class: 'spiel-meldung-bild' }) : null,
@@ -103,7 +119,7 @@ export async function meldungenZeigen(ziel, { vorlage } = {}) {
   leeren(ziel, kopf('Meldungen & Geschenke'), laedt());
   const [liste, bilder] = await Promise.all([admin('meldungen'), bilderLaden()]);
   const m = { an: vorlage?.an === 'alle' ? 'alle' : 'einzeln', empfaenger: vorlage?.konten || [], titel: vorlage?.titel || '', text: vorlage?.text || '', knopf: '', bild: '',
-    segen: 0, karten: [], booster: '', frage: false };
+    segen: 0, karten: [], booster: '', frage: false, update: vorlage?.update === true };
 
   const vorschauBox = h('div', { class: 'vorschau-box' });
   const fehlerZeile = h('p', { class: 'fehlertext', role: 'alert' });
@@ -111,8 +127,19 @@ export async function meldungenZeigen(ziel, { vorlage } = {}) {
   const feld = (name, el) => { el.addEventListener('input', () => { m[name] = el.type === 'number' ? Math.floor(Number(el.value) || 0) : el.type === 'checkbox' ? el.checked : el.value; neuZeichnen(); }); return el; };
 
   const senden = h('button', { class: 'knopf gross', type: 'submit' }, 'Verschicken');
+  // ab 0.92.0: Felder, die eine Update-Meldung nicht hat (an alle, nur Titel + Text)
+  const nurNormal = (el) => { el.classList.add('nur-normal'); el.hidden = m.update; return el; };
   const form = h('form', { class: 'formular', onsubmit: aktion(senden, async (e) => {
     e.preventDefault();
+    if (m.update) { // ab 0.92.0: großes Update-Fenster, an alle, nur Titel + Text
+      const f = updateMeldungPruefen(m);
+      if (f) { fehlerZeile.textContent = f; return; }
+      if (!await bestaetigen({ titel: 'Update-Meldung verschicken?', text: ['An: ALLE Konten', `„${m.titel.trim()}“`, 'Erscheint im Spiel im großen Update-Fenster (ältere App-Versionen: normales Fenster).'],
+        knopf: 'Verschicken', gefahr: true })) return;
+      const r = await adminUpdateMeldung({ titel: m.titel.trim(), text: m.text.trim() });
+      if (r?.ok) { hinweis(`Update-Meldung verschickt an ${r.verschickt} Konto/Konten`); await meldungenZeigen(ziel); } else hinweis(fehlerText(r?.fehler), 'fehler');
+      return;
+    }
     const daten = { an: m.an, konten: m.empfaenger.map((x) => x.id), titel: m.titel.trim(), text: m.text.trim(), knopf: m.knopf.trim(), bild: m.bild,
       segen: m.segen, karten: m.karten, booster: m.booster, frage: m.frage };
     const fehler = meldungPruefen(daten);
@@ -125,20 +152,24 @@ export async function meldungenZeigen(ziel, { vorlage } = {}) {
     if (r?.ok) { hinweis(`Verschickt an ${r.verschickt} Konto/Konten${daten.booster && r.verschickt < (m.an === 'alle' ? Infinity : daten.konten.length) ? ' (wer das Pack schon hat, bekommt es nicht nochmal)' : ''}`); await meldungenZeigen(ziel); }
     else hinweis(fehlerText(r?.fehler), 'fehler');
   }) },
-  empfaengerWahl(m, neuZeichnen),
+  h('label', { class: 'radio update-wahl' }, feld('update', h('input', { type: 'checkbox', checked: m.update, onchange: (ev) => {
+    for (const el of form.querySelectorAll('.nur-normal')) el.hidden = ev.target.checked;
+  } })),
+    h('span', {}, h('strong', {}, 'Als Update-Meldung'), ' – großes Update-Fenster an alle, nur Titel und Text. Zeilen mit „-“ werden zur Liste.')),
+  nurNormal(empfaengerWahl(m, neuZeichnen)),
   vorlage?.zitat ? h('blockquote', { class: 'zitat' }, vorlage.zitat) : null,
   h('label', {}, 'Titel', feld('titel', h('input', { class: 'feld', maxlength: 80, value: m.titel, required: true }))),
   h('label', {}, 'Text', feld('text', h('textarea', { class: 'feld', rows: 5, maxlength: 600, value: m.text, required: true }))),
-  h('div', { class: 'raster zwei eng' },
+  nurNormal(h('div', { class: 'raster zwei eng' },
     h('label', {}, 'Knopf (leer = „OK“)', feld('knopf', h('input', { class: 'feld', maxlength: 40 }))),
-    h('label', {}, 'Bild', feld('bild', h('select', { class: 'feld' }, h('option', { value: '' }, 'kein Bild'), ...bilder.map((b) => h('option', { value: b }, b.split('/').pop())))))),
-  h('fieldset', { class: 'gruppe' }, h('legend', {}, 'Geschenk (optional)'),
+    h('label', {}, 'Bild', feld('bild', h('select', { class: 'feld' }, h('option', { value: '' }, 'kein Bild'), ...bilder.map((b) => h('option', { value: b }, b.split('/').pop()))))))),
+  nurNormal(h('fieldset', { class: 'gruppe' }, h('legend', {}, 'Geschenk (optional)'),
     h('div', { class: 'raster zwei eng' },
       h('label', {}, 'Segen (0–100.000)', feld('segen', h('input', { class: 'feld', type: 'number', min: 0, max: 100000, value: 0 }))),
       h('label', {}, 'Booster-Pack (je Konto nur 1×)', feld('booster', h('select', { class: 'feld' }, h('option', { value: '' }, 'keins'), ...BOOSTER.map((b) => h('option', { value: b.id }, b.id)))))),
-    h('span', { class: 'label' }, 'Karten'), kartenWahl(m, neuZeichnen)),
-  h('label', { class: 'radio' }, feld('frage', h('input', { type: 'checkbox' })), 'Ja/Nein-Frage (Antwort siehst du unten)'),
-  h('p', { class: 'leise klein' }, 'Geschenke, Booster und Fragen bekommen nur Spieler mit aktueller Version; ältere sehen die Meldung erst nach dem Update.'),
+    h('span', { class: 'label' }, 'Karten'), kartenWahl(m, neuZeichnen))),
+  nurNormal(h('label', { class: 'radio' }, feld('frage', h('input', { type: 'checkbox' })), 'Ja/Nein-Frage (Antwort siehst du unten)')),
+  nurNormal(h('p', { class: 'leise klein' }, 'Geschenke, Booster und Fragen bekommen nur Spieler mit aktueller Version; ältere sehen die Meldung erst nach dem Update.')),
   fehlerZeile, senden);
 
   leeren(ziel,

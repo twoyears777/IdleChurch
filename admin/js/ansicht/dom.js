@@ -6,6 +6,7 @@ export function h(tag, attr = {}, ...kinder) {
     if (v === null || v === undefined || v === false) continue;
     if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v; // ab 0.92.0: über CSSOM, die CSP (style-src 'self') sperrt style-Attribute
     else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled') el[k] = v;
     else el.setAttribute(k, v === true ? '' : String(v));
   }

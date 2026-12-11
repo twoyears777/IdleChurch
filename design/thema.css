@@ -150,6 +150,18 @@
 
   /* Menü-Stil „Shop“ (ab 0.11.0-5, Skizze von Lukas abgenommen 29.11.2026; Regeln in claude/stil.md, Abschnitt 4) */
   --menue-kontur: #3a2314;          /* dicke dunkle Kontur und harte Schatten */
+  /* ab 0.92.0: Update-Fenster (design/elemente-17j-update.css) */
+  --update-abdunkeln: rgba(35, 22, 12, .62);
+  --update-kopf: #ffe9a8;            /* warmer Verlauf oben im Fenster */
+  --update-band-hell: #ffd766;
+  --update-band-dunkel: #d9a52c;
+  --update-band-ende: #c98f22;       /* eingeschlagene Enden des Bands */
+  --update-funke: #fff3b8;
+  --update-funke-schein: rgba(255, 214, 102, .9);
+  --update-knopf-hell: #a9d48f;
+  --update-knopf-dunkel: #6f9a5c;
+  --update-konfetti-blau: #8fc9ec;
+  --update-schatten: rgba(0, 0, 0, .35);
   --menue-holz: #a8743f;            /* Holzleiste oben */
   --menue-holz-hell: #c99560;
   --menue-holz-dunkel: #8a5c2f;
