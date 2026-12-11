@@ -165,3 +165,5 @@ Offene Zeilen durchgehen, mit `npm run sim` / `npm run sim:prestige` prüfen, Er
 | 10.12.2026 | 0.91.0 / v0.91.0 | `js/inhalte/koop.js` → `abgleichSek` | 15 → 2 (nur ohne Live-Verbindung) | Koop-Latenz, Wunsch Lukas; Wert Vorschlag Claude | offen | |
 | 10.12.2026 | 0.91.0 / v0.91.0 | `js/inhalte/koop.js` → `abgleichLiveSek`, `liveNeuSek` | neu: 15, 5 | Koop live (Realtime), Vorschlag Claude | offen | |
 | 10.12.2026 | 0.91.0 / v0.91.0 | `js/inhalte/koop.js` → `chatMaxZeichen`, `chatAnzahl`, `chatBlaseSek` (+ SQL 1 Nachricht / 1,5 s) | neu: 120, 30, 5 | Koop-Chat; 30 = Lukas, Rest Vorschlag Claude | offen | |
+| 11.12.2026 | 0.91.0 / v0.91.0 | Koop: Zeit-Gaben der Charaktere auf der Koop-Karte (`js/koop.js`, SQL `idlechurch_koop_bonus`) | neu: eigene Counter je Partie; Segen/Karten zusätzlich ins Hauptspiel, Timotheus Spenden aufs Konto (Server: ≤ 180 min, 1× je 4 h je Spieler) | Wunsch Lukas „nochmal ihre Boni mit eigenen Countern“ | offen | |
+| 11.12.2026 | 0.91.0 / v0.91.0 | `js/logik/koop.js` → `koopZielAnteil` | Stufe Platz 7 ÷ 10 → (gebaute Plätze 1–6 + Stufe Platz 7 bis 10) ÷ 16 | Wunsch Lukas (nur Anzeige) | offen | |

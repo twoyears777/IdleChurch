@@ -78,7 +78,11 @@ export const TEXTE_KOOP = {
     chatNeuKnopf: 'Chat – neue Nachricht',
     chatNeuMenue: (name) => `${name} hat dir im Chat geschrieben!`,
     chatFehler: 'Nachricht nicht gesendet. Versuch es noch mal.',
-    zielKurz: (stufe, ziel) => `Ziel: Stufe ${stufe}/${ziel}`,
+    zielKurz: (platz, ziel) => `Ziel: ${platz}. Ministry Stufe ${ziel}`, // ab 0.91.0 Wortlaut Lukas
+    // ab 0.91.0: Charaktere auf der Koop-Karte (eigene Counter, Belohnung landet im Spiel)
+    bonusSegen: (n) => `+${n} Segen – liegt im Spiel für dich bereit!`,
+    bonusKarten: (n) => n === 1 ? 'Neue Karte – liegt im Spiel für dich bereit!' : `${n} neue Karten – liegen im Spiel für dich bereit!`,
+    bonusNichtDa: 'Das geht nur in deiner eigenen Kirche.',
     offline: 'Keine Verbindung – gerade geht nichts.',
     infoTitel: 'So geht Koop',
     infoPunkte: (ziel, segen) => [
@@ -86,6 +90,7 @@ export const TEXTE_KOOP = {
       'Stufen kaufen kann jeder allein. Ein neues Ministry wird erst gebaut, wenn ihr BEIDE auf „Bauen“ getippt habt.',
       'Alle Ministries arbeiten von selbst. Eure 4 mitgebrachten Charaktere helfen euch beiden.',
       `Bringt das 7. Ministry auf Stufe ${ziel}: Dann habt ihr gewonnen. Jeder bekommt 1 Booster-Pack und ${segen} Segen, und der Sieg zählt für die Koop-Rangliste.`,
+      'Eure Charaktere stehen auch auf der Koop-Karte: Ihre Uhren laufen hier extra – Segen und Karten landen in deinem Spiel, Spenden auf eurem Konto.',
       'Im Chat könnt ihr euch absprechen. Ein grüner Punkt neben dem Namen heißt: Dein Partner ist gerade in der Koop-Kirche.',
       'Es gibt kein Zeitlimit. Nach einer Partie macht ihr 1 Stunde Pause.',
     ],

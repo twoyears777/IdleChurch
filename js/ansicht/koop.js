@@ -297,7 +297,7 @@ export function koopRahmenAktualisieren(r, partie, spenden, offline, live = { da
   setzen(r.konto, zahl(spenden));
   setzen(r.proSek, partie.rate > 0 ? ' ' + TEXTE.proSekunde(zahl(partie.rate)) : '');
   setzen(r.mit, t.mit(partie.partner));
-  setzen(r.zielText, t.zielKurz(partie.stufen[KOOP.zielPlatz - 1] || 0, KOOP.zielStufe));
+  setzen(r.zielText, t.zielKurz(KOOP.zielPlatz, KOOP.zielStufe));
   const breite = prozent(koopZielAnteil(partie), 1) + '%';
   if (r.zielBalken.style.width !== breite) r.zielBalken.style.width = breite;
   schalten(r.offline, 'hidden', !offline);

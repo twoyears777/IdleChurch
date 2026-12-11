@@ -19,7 +19,13 @@ import {
 } from './logik/koop.js';
 import {
   koopLesen, koopKaufen, koopBauen, koopAufgeben, koopRanglisteLesen, koopChatLesen, koopSchreiben, koopChatGelesen, koopChatGelesenSetzen,
+  koopBonus, koopZeitenLaden, koopZeitenSpeichern,
 } from './system/koop.js';
+import { zeitSegenPruefen, zeitSegenBereit, zeitSegenWert } from './logik/zeitsegen.js';
+import { aktivesLevel } from './logik/charakterauswahl.js';
+import { zufallsKartenAusAllen, selteneKartenAusAllen, kartenGeben } from './logik/karten.js';
+import { hauptDauerhaftAendern, hauptStandRoh } from './logik/speicher.js';
+import { zahl } from './ansicht/format.js';
 import { koopKanalStarten } from './system/koopkanal.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import {
@@ -124,6 +130,14 @@ const aktionen = {
   },
   // alles läuft von selbst – diese Aktionen der Welt gibt es im Koop nicht
   einsammeln() {}, automatisieren() {}, tempoStarten() {}, ministryOeffnen() {}, charakterOeffnen() {}, karrenEinsammeln() {},
+  // ab 0.91.0 (Wunsch Lukas): Charaktere auf der Koop-Karte mit eigenen Countern (koopZeiten). Segen und Karten landen im
+  // Hauptspiel, Timotheus' Spenden auf dem gemeinsamen Konto. Spezial-Aktionen (Eva, Jesus, Ruth, Paulus, Mose, Isaak,
+  // Jakob) gibt es im Koop nicht – die Figuren stehen da, ihr Dauer-Bonus steckt schon in den Spenden pro Sekunde.
+  zeitSegenEinsammeln(ma) { bonusEinsammeln(ma, 'segen'); },
+  zeitKartenEinsammeln(ma) { bonusEinsammeln(ma, 'karten'); },
+  zeitSpendenEinsammeln(ma) { bonusEinsammeln(ma, 'spenden'); },
+  evaAntippen() { hinweis(T.bonusNichtDa); }, jesusAntippen() { hinweis(T.bonusNichtDa); }, ruthAntippen() { hinweis(T.bonusNichtDa); },
+  paulusLosschicken() { hinweis(T.bonusNichtDa); }, paulusAbholen() {}, mannaEinsammeln() {}, dienstEinsammeln() {}, brunnenGraben() {},
   vogelEntdecken() { return { neu: false, anzahl: 0, gesamt: 0 }; },
 };
 
@@ -179,6 +193,7 @@ function serverSetzen(p) {
     chat.gelesen = koopChatGelesen(p.id);
     ministries = koopMinistries(p);
     zustand = koopZustand(p);
+    zustand.dauerhaft.zeitSegen = koopZeitenLaden(p.id); // eigene Counter je Partie (ab 0.91.0)
     rahmen = koopRahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
     ansichten = weltBauen(inhalt, welt, ministries, aktionen, weltOptionen);
     bildSchleife(schritt, {
@@ -201,7 +216,8 @@ function serverSetzen(p) {
   });
 }
 
-const weltOptionen = { marktplatz: false, ohneTiere: true, zentrieren: 125, karrenDa: () => false, karrenOrt: () => 0 };
+// ab 0.91.0: Marktplatz mit den mitgebrachten Charakteren (Wunsch Lukas)
+const weltOptionen = { ohneTiere: true, zentrieren: 125, karrenDa: () => false, karrenOrt: () => 0 };
 
 // ---------- Abgleich mit dem Server ----------
 let abgleichLaeuft = false;
@@ -301,6 +317,47 @@ function anzeigen() {
   koopRahmenAktualisieren(rahmen, partie, s, offline, { da: partnerDa, chatNeu });
 }
 
+// ---------- Charaktere: eigene Counter (ab 0.91.0) ----------
+function zeitenSichern() { if (server) koopZeitenSpeichern(server.id, zustand.dauerhaft.zeitSegen); }
+let bonusLaeuft = false;
+function bonusEinsammeln(ma, art) {
+  if (!server || server.status !== 'laufend' || bonusLaeuft) return;
+  const jetzt = Date.now();
+  if (!zeitSegenBereit(zustand, ma, jetzt)) return;
+  const wert = zeitSegenWert(ma, aktivesLevel(zustand, ma.id));
+  const erstes = ministries.find((m, i) => partie.stufen[i] > 0) || ministries[0];
+  if (art === 'spenden') {
+    bonusLaeuft = true;
+    koopBonus(token, server.id, wert.hochrechnung).then((r) => {
+      if (r?.ok) {
+        zustand.dauerhaft.zeitSegen[ma.id] = Date.now(); zeitenSichern();
+        fliegen(ansichten, erstes.id, '+' + zahl(Number(r.betrag) || 0)); spielen('belohnung');
+      } else if (r?.fehler === 'zu_schnell') { zustand.dauerhaft.zeitSegen[ma.id] = Date.now(); zeitenSichern(); hinweis(T.fehlerCodes.zu_schnell); }
+      else hinweis(T.fehlerCodes[r?.fehler] || T.fehler);
+      const p = partiePruefen(r?.partie);
+      if (p) serverSetzen(p);
+    }).catch(() => { offline = true; hinweis(T.fehler); }).finally(() => { bonusLaeuft = false; anzeigen(); });
+    return;
+  }
+  // Segen/Karten: direkt in den Spielstand des Hauptspiels (wie die Vögel im Event-Lauf)
+  let n = 0;
+  try {
+    const roh = hauptStandRoh();
+    hauptDauerhaftAendern((d) => {
+      if (art === 'segen') { n = Math.max(0, Math.floor(wert.segen || 0)); d.segen = (Number(d.segen) || 0) + n; return n > 0; }
+      const z = { lauf: roh.lauf && typeof roh.lauf === 'object' ? roh.lauf : {}, dauerhaft: d };
+      const gezogen = ma.kartenSeltenheit ? selteneKartenAusAllen(z, wert.karten, Math.random, ma.kartenSeltenheit) : zufallsKartenAusAllen(z, wert.karten);
+      n = kartenGeben(z, gezogen, { freischalten: true }).reduce((a, k) => a + (k.anzahl || 1), 0);
+      return n > 0;
+    });
+  } catch { n = 0; }
+  if (!n) return hinweis(T.fehler);
+  zustand.dauerhaft.zeitSegen[ma.id] = jetzt; zeitenSichern();
+  spielen('belohnung');
+  hinweis(art === 'segen' ? T.bonusSegen(n) : T.bonusKarten(n));
+  anzeigen();
+}
+
 // ---------- Spielschleife: Ringe laufen lassen (Anzeige), Geld kommt vom Server ----------
 let letzte = performance.now();
 let seitFenster = 0;
@@ -313,6 +370,7 @@ function schritt(jetzt) {
     const { ausgezahlt } = zeitVergeht(zustand, ministries, dt);
     for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   }
+  if (zeitSegenPruefen(zustand, Date.now())) zeitenSichern(); // Counter starten (ab 0.91.0)
   if (anzeigeFaellig(jetzt)) anzeigen();
   seitFenster += dt;
   if (seitFenster > 0.25) { seitFenster = 0; if (koopFensterArt()) koopFensterAktualisieren(); }

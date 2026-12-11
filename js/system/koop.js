@@ -29,3 +29,17 @@ export function koopChatGelesen(partieId) {
 export function koopChatGelesenSetzen(partieId, id) {
   try { localStorage.setItem(CHAT_GELESEN, JSON.stringify({ partie: partieId, id })); } catch { /* egal */ }
 }
+// ab 0.91.0 (Wunsch Lukas): Charaktere auf der Koop-Karte – Timotheus bringt Spenden aufs gemeinsame Konto
+export const koopBonus = (token, id, minuten) => rufen('idlechurch_koop_bonus', { p_token: token, p_id: id, p_minuten: minuten });
+// Eigene Counter der Charaktere je Partie (pro Gerät): { partie, zeiten: { id: Startzeit ms } }
+const ZEITEN = 'idlechurch_koop_zeiten';
+export function koopZeitenLaden(partieId) {
+  try {
+    const z = JSON.parse(localStorage.getItem(ZEITEN) || 'null');
+    if (z?.partie !== partieId || !z.zeiten || typeof z.zeiten !== 'object') return {};
+    return Object.fromEntries(Object.entries(z.zeiten).filter(([, t]) => Number.isFinite(t) && t > 0));
+  } catch { return {}; }
+}
+export function koopZeitenSpeichern(partieId, zeiten) {
+  try { localStorage.setItem(ZEITEN, JSON.stringify({ partie: partieId, zeiten })); } catch { /* egal */ }
+}
