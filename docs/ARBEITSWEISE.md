@@ -121,7 +121,7 @@ Doppeltes leeres Doc „Release-Plan 0.11.0“ (`1hUvEfTmMYA4tKAHnY79Co-zB8U-zSX
    Balancing-Sheet „Wert im Spiel“ aus `main` aktualisieren (Skill `werte-checken`, Teil C; ab 0.22.0).
 10. Sheet: Gebautes in Tab „Erledigt“ verschieben (siehe START-ABLAUF).
 11. Repo-Doku nachziehen: `CLAUDE.md` (nur Stand-Zeile), `docs/ARCHITEKTUR.md` (neue Dateien/Funktionen kurz), `docs/SPIELKONZEPT.md`, `assets/LIES-MICH.md`, `assets/STIL.md`. `docs/NAECHSTES-UPDATE.md` auf die nächste Version umstellen und deren Release-Plan-Doc gleich anlegen.
-12. Feedback checken (Skill `feedback-checken`): nach jedem Release ungefragt, Ergebnis kurz im Chat (Wunsch Lukas, ab 05.12.2026).
+12. ~~Feedback checken~~ – gestrichen (Wunsch Lukas 11.12.2026: Feedback steht im Admin-Panel). Skill `feedback-checken` nur noch, wenn Lukas „Feedback checken“ schreibt.
 
 Ab 0.16.0 (Lukas): gesammelt wird bis zum Schluss, gebaut alles auf einmal direkt vor dem Release; Wünsche, die beim Bauen dazukommen, gleich mitbauen. Wünsche ohne Go wandern in die nächste Version.
 
