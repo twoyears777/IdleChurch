@@ -9,6 +9,7 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren).
 
 ## Wünsche für 0.94.0
+- **Bugfix Booster-Fächer (gebaut, 0.94.0-1):** auf iOS blieb nach dem Aufdecken die Rückseite (Kreuz) über den kleinen Karten im Fächer liegen (Screenshot Lukas 11.12.2026). Ursache: `backface-visibility` greift in Safari nicht; Fix: Seiten zur Mitte der Drehung per `visibility` tauschen (`design/elemente-17f-booster.css`). Auf dem iPhone prüfen.
 - **QR-Code-Schalter:** `qrcode` (jetzt `tester`) vor dem Jugendkreis am 11.12. im Admin-Panel auf „an“; nach Mitternacht wieder „aus“ oder für neue Codes behalten (neue Codes in `js/inhalte/codes.js`).
 - **Event-Kalender testen und freigeben** (0.92.0 live): im Admin-Panel „Event-Kalender“ ausprobieren (Event aus Vorlage anlegen, verschieben, Belohnungen), dann Schalter `serverevents` freigeben. Update-Fenster: nächste Freigabe-Meldung geht automatisch als Update-Meldung raus.
 - **Koop live mit 2 Handys testen** (0.91.0): Realtime-Verbindung, Online-Punkt, Chat, Charaktere/Counter auf der Koop-Karte, Ziel-Leiste.
