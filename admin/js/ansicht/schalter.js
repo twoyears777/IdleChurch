@@ -1,14 +1,15 @@
 // ADMIN – Schalter (Tabelle idlechurch_schalter, ab 0.79.0). Oben: neue Schalter aus Updates („nur Tester“, noch nie für alle frei)
 // → Lukas gibt sie hier frei (Wunsch Lukas 10.12.2026). Jeder Schalter zeigt, was er macht.
-import { admin, adminSpezial, adminUpdateMeldung } from '../server.js';
+import { admin, adminSpezial, adminUpdateMeldung, adminSchalterPlan } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen, nacheinanderFreigeben, freigabenJeSchalter } from '../logik.js';
+import { datum, seit, STUFEN, fehlerText, freigabeMeldung, meldungPruefen, nacheinanderFreigeben, freigabenJeSchalter,
+  planPruefen, planZeit, zuEingabe, vonEingabe } from '../logik.js';
 import { zaehlerHolen, gehe } from '../haupt.js';
 import { updateVorschau } from './meldungen.js';
 
 // ab 0.83.0 (Wunsch Lukas 10.12.2026): Beim ersten Freigeben für alle (s.neu) kann Lukas gleich eine Meldung an alle Konten
 // mitschicken (Tabelle idlechurch_meldungen). Beide Felder leer = keine Meldung. Später aus/an schickt nichts erneut.
-function meldungFelder() {
+function meldungFelder(vorher = null) {
   const titel = h('input', { class: 'feld', maxlength: 80, placeholder: 'Titel, z. B. Neu im Spiel', 'aria-label': 'Titel der Meldung' });
   const text = h('textarea', { class: 'feld', rows: 4, maxlength: 600, placeholder: 'Was ist neu? Zeilen mit „-“ werden zur Liste, z. B.\n- Neuer Event-Kalender\n- Schönere Meldungen', 'aria-label': 'Text der Meldung' });
   const bild = h('div', { class: 'vorschau-box', hidden: true });
@@ -19,6 +20,7 @@ function meldungFelder() {
   };
   titel.addEventListener('input', zeichnen);
   text.addEventListener('input', zeichnen);
+  if (vorher?.titel) { titel.value = vorher.titel; text.value = vorher.text || ''; zeichnen(); }
   const box = h('fieldset', { class: 'gruppe freigabe-meldung' }, h('legend', {}, 'Meldung an die Spieler (freiwillig)'),
     h('p', { class: 'leise klein' }, 'Geht an alle Konten, sobald freigegeben ist, im großen Update-Fenster. Leer lassen = keine Meldung.'),
     titel, text, bild);
@@ -129,6 +131,56 @@ function spezialZeile(s) {
   return namen?.length ? h('p', { class: 'leise klein' }, marke('Spezial', 'spezial'), ` ${namen.join(', ')}`) : null;
 }
 
+// ab 0.95.0 (Wunsch Lukas 11.12.2026): Schalter planen – „für alle an um … Uhr“ (nur an, Lukas a1). Beim ersten Freigeben
+// kann eine Meldung mitgeplant werden, die zur gleichen Uhrzeit rausgeht (Lukas b2). Umgesetzt wird auf dem Server
+// (werkzeuge/sql/supabase-0.95.0-schalter-planen.sql), spätestens ca. 1 Minute nach der Uhrzeit.
+let plaene = new Map(); // name → { um, titel, text }
+
+// Vorschlag für die Uhrzeit: bestehender Plan, sonst heute 18:00 (Event-Starts), wenn schon vorbei morgen 18:00
+function planVorschlag(p, jetzt = Date.now()) {
+  if (p?.um) return zuEingabe(p.um);
+  const heute = zuEingabe(new Date(jetzt).toISOString()).slice(0, 10);
+  const um = `${heute}T18:00`;
+  if (Date.parse(vonEingabe(um)) > jetzt) return um;
+  return zuEingabe(new Date(Date.parse(vonEingabe(um)) + 86400000).toISOString());
+}
+
+async function planen(ziel, s) {
+  const alt = plaene.get(s.name);
+  const zeit = h('input', { type: 'datetime-local', class: 'feld', value: planVorschlag(alt), 'aria-label': 'Datum und Uhrzeit' });
+  const felder = s.freigegeben ? null : meldungFelder(alt);
+  const zusatz = h('div', {}, h('label', {}, 'Für alle an am (deutsche Zeit)', zeit),
+    felder ? h('p', { class: 'leise klein' }, 'Die Meldung geht zur gleichen Uhrzeit an alle Konten raus.') : null, felder?.box);
+  if (!await bestaetigen({ titel: `„${s.notiz || s.name}“ planen`, text: [s.beschreibung || '', 'Der Schalter geht zur Uhrzeit für alle an (spätestens ca. 1 Minute danach).'],
+    knopf: alt ? 'Plan ändern' : 'Planen', zusatz,
+    pruefen: () => { const p = planPruefen(zeit.value); if (p.fehler) return p.fehler; const m = felder?.wert(); return m ? meldungPruefen(m) : ''; } })) return;
+  const m = felder?.wert();
+  const r = await adminSchalterPlan('planen', { name: s.name, um: planPruefen(zeit.value).um, titel: m?.titel || '', text: m?.text || '' });
+  if (!r?.ok) { hinweis(fehlerText(r?.fehler), 'fehler'); return; }
+  hinweis(`„${s.name}“: für alle an am ${planZeit(planPruefen(zeit.value).um)}${m ? ' – mit Meldung' : ''}`);
+  await schalterZeigen(ziel);
+}
+
+async function planLoeschen(ziel, s) {
+  if (!await bestaetigen({ titel: `Plan für „${s.notiz || s.name}“ löschen?`, text: `Geplant war: für alle an am ${planZeit(plaene.get(s.name)?.um)}.`, knopf: 'Plan löschen', gefahr: true })) return;
+  const r = await adminSchalterPlan('loeschen', { name: s.name });
+  if (!r?.ok) { hinweis(fehlerText(r?.fehler), 'fehler'); return; }
+  hinweis('Plan gelöscht');
+  await schalterZeigen(ziel);
+}
+
+function planZeile(ziel, s) {
+  if (s.name === 'admin') return null;
+  const p = plaene.get(s.name);
+  if (!p && s.stufe === 'an') return null;
+  const knopf = h('button', { class: 'knopf-link klein' }, p ? 'Ändern' : 'Planen …');
+  knopf.addEventListener('click', aktion(knopf, () => planen(ziel, s)));
+  if (!p) return h('div', { class: 'plan-zeile' }, knopf);
+  const weg = h('button', { class: 'knopf-link klein' }, 'Plan löschen');
+  weg.addEventListener('click', aktion(weg, () => planLoeschen(ziel, s)));
+  return h('div', { class: 'plan-zeile' }, marke(`⏰ An für alle: ${planZeit(p.um)}`, 'plan'), p.titel ? marke('mit Meldung') : null, knopf, weg);
+}
+
 function neuKarte(ziel, s, haken = null) {
   const frei = h('button', { class: 'knopf' }, 'Für alle freigeben');
   frei.addEventListener('click', aktion(frei, () => setzen(ziel, s, 'an')));
@@ -141,6 +193,7 @@ function neuKarte(ziel, s, haken = null) {
     spezialZeile(s),
     beschreibungFeld(ziel, s),
     h('p', { class: 'leise klein' }, `Seit ${datum(s.geaendert)} für Tester an. Prüf es auf deinem Konto, dann freigeben.`),
+    planZeile(ziel, s),
     h('div', { class: 'zeile' }, frei, aus));
 }
 
@@ -161,6 +214,9 @@ function anlegenForm(ziel) {
 
 export async function schalterZeigen(ziel) {
   leeren(ziel, kopf('Schalter'), laedt());
+  // Pläne zuerst: der Server setzt dabei fällige Pläne um, die Liste danach zeigt also schon den neuen Stand
+  const p = await adminSchalterPlan('liste').catch((e) => { if (e.message === 'sitzung') throw e; return []; });
+  plaene = new Map((Array.isArray(p) ? p : []).map((x) => [x.name, x]));
   const [liste, spezial] = await Promise.all([admin('schalter'), adminSpezial('liste').catch((e) => { if (e.message === 'sitzung') throw e; return []; })]);
   spezialJe = freigabenJeSchalter(spezial);
   const neu = liste.filter((s) => s.neu);
@@ -179,6 +235,7 @@ export async function schalterZeigen(ziel) {
   leeren(ziel,
     kopf('Schalter', h('button', { class: 'knopf zweit klein', onclick: () => schalterZeigen(ziel) }, 'Neu laden')),
     h('p', { class: 'leise' }, 'An = alle Spieler · Nur Tester = Konten in der Tester-Liste + Spezial-Tester mit Freigabe für diesen Schalter (beim Spieler einstellen) · Aus = niemand. Wirkt ohne Update, spätestens nach 1 Minute.'),
+    plaene.size ? h('p', { class: 'leise' }, `Geplant: ${[...plaene.values()].map((x) => `${x.name} (${planZeit(x.um)})`).join(' · ')}`) : null,
     h('h2', {}, `Neu aus Updates (${neu.length})`),
     sammel?.leiste,
     neu.length ? h('div', { class: 'raster zwei' }, ...neu.map((s) => neuKarte(ziel, s, sammel ? haken.get(s.name) : null))) : leer('Keine neuen Schalter – alles freigegeben.'),
@@ -188,7 +245,7 @@ export async function schalterZeigen(ziel) {
       h('tbody', {}, ...rest.map((s) => h('tr', { class: `stufe-zeile-${s.stufe}` },
         h('td', {}, h('strong', {}, s.notiz || s.name), h('br'), h('code', { class: 'leise klein' }, s.name), spezialZeile(s)),
         h('td', {}, beschreibungFeld(ziel, s)),
-        h('td', {}, stufenWahl(ziel, s)),
+        h('td', {}, stufenWahl(ziel, s), planZeile(ziel, s)),
         h('td', { class: 'leise klein', title: datum(s.geaendert) }, seit(s.geaendert)))))),
     anlegenForm(ziel));
 }

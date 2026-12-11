@@ -5,6 +5,7 @@ import { datum } from '../logik.js';
 
 const NAMEN = {
   anmelden: 'Angemeldet', schalter_setzen: 'Schalter gesetzt', schalter_anlegen: 'Schalter angelegt', schalter_text: 'Schalter-Text',
+  schalter_planen: 'Schalter geplant', schalter_plan_loeschen: 'Schalter-Plan gelöscht', schalter_plan_ausgefuehrt: 'Geplanter Schalter an',
   feedback_setzen: 'Feedback', meldung_senden: 'Meldung verschickt', meldung_loeschen: 'Meldung zurückgezogen', tester_setzen: 'Tester',
   rangliste_setzen: 'Rangliste', abzeichen_setzen: 'Abzeichen', sperre_loesen: 'Sperre gelöst', event_sterne_loeschen: 'Event-Sterne gelöscht',
   sicherung_zurueckholen: 'Sicherung zurückgeholt', spielstand_setzen: 'Spielstand geändert', konto_loeschen: 'Konto gelöscht', event_zeiten: 'Event-Zeiten',

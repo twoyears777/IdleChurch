@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { zuEingabe, vonEingabe, freigabeMeldung, nacheinanderFreigeben, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit, freigabenJeSchalter } from '../admin/js/logik.js';
+import { zuEingabe, vonEingabe, freigabeMeldung, nacheinanderFreigeben, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit, freigabenJeSchalter, planPruefen, planZeit } from '../admin/js/logik.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 
@@ -113,4 +113,25 @@ test('0.87.0: Spezial-Freigaben je Schalter', () => {
   assert.deepEqual(m.get('multiplayer'), ['a', 'b']);
   assert.deepEqual(m.get('x'), ['a']);
   assert.equal(freigabenJeSchalter(null).size, 0);
+});
+
+test('0.95.0: Schalter planen – Uhrzeit prüfen und anzeigen (Berliner Zeit)', () => {
+  const jetzt = Date.parse('2026-12-11T12:00:00Z');
+  assert.deepEqual(planPruefen('2026-12-14T18:00', jetzt), { um: '2026-12-14T18:00:00+01:00' });
+  assert.ok(planPruefen('2026-12-11T12:00', jetzt).fehler, 'schon vorbei');
+  assert.ok(planPruefen('', jetzt).fehler);
+  assert.ok(planPruefen('2027-04-01T18:00', jetzt).fehler, 'mehr als 90 Tage');
+  assert.equal(planZeit('2026-12-12T17:00:00Z'), 'Sa 12.12. 18:00');
+  assert.equal(planZeit(null), '–');
+});
+
+test('0.95.0: SQL Schalter planen – Sitzung geprüft, Ausführen nicht öffentlich, jeder Plan nur einmal', () => {
+  const sql = readFileSync(new URL('../werkzeuge/sql/supabase-0.95.0-schalter-planen.sql', import.meta.url), 'utf8');
+  assert.match(sql, /v_admin uuid := public\.idlechurch_admin_konto\(p_token\)/);
+  assert.match(sql, /if v_admin is null then return json_build_object\('fehler', 'sitzung'\)/);
+  assert.ok(sql.includes('revoke all on function public.idlechurch_schalter_plaene_ausfuehren() from public, anon, authenticated;'));
+  assert.ok(!sql.includes('grant execute on function public.idlechurch_schalter_plaene_ausfuehren'));
+  assert.match(sql, /for update skip locked/);
+  assert.match(sql, /perform public\.idlechurch_schalter_plaene_ausfuehren\(\);\n  return \(select/); // Spiel liest danach den neuen Stand
+  assert.match(sql, /where name <> 'admin'\);/); // Notbremse bleibt fürs Spiel unsichtbar
 });

@@ -143,6 +143,8 @@ label.zeile { display: flex; }
 .marke.tester { background: var(--tester-hg); border-color: transparent; color: var(--tester-text); }
 .marke.spezial { background: var(--papier); border-color: var(--tester-text); color: var(--tester-text); } /* ab 0.87.0: Spezial-Tester */
 .marke.aus { background: var(--gefahr-hg); border-color: transparent; color: var(--gefahr); }
+.marke.plan { background: var(--papier); border-color: var(--gruen); color: var(--gruen-text); white-space: normal; border-radius: 10px; } /* ab 0.95.0: geplanter Schalter */
+.plan-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .marke.admin { background: var(--rand); color: var(--akzent); border-color: transparent; }
 
 .tabelle { width: 100%; border-collapse: collapse; background: var(--weiss); border-radius: var(--rund); overflow: hidden; }

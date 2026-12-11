@@ -153,6 +153,8 @@ export const FEHLER = {
   unbekannt: 'Unbekannte Aktion.',
   kein_spezial: 'Konto ist kein Spezial-Tester.',
   schon_da: 'Ein Event mit dieser id gibt es schon.',
+  vergangen: 'Die Uhrzeit ist schon vorbei.',
+  schon_an: 'Der Schalter ist schon für alle an.',
 };
 
 // ab 0.87.0: Spezial-Tester je Schalter (aus der Liste idlechurch_admin_spezial 'liste') → Map name → [Kontonamen]
@@ -285,4 +287,24 @@ export function spurenVerteilen(events) {
     ergebnis.set(e.id, i);
   }
   return ergebnis;
+}
+
+// ab 0.95.0 (Wunsch Lukas 11.12.2026): Schalter planen – „für alle an um …“. Eingabe = Wert aus <input type="datetime-local">
+// (Berliner Zeit). Rückgabe { um: ISO } oder { fehler: Text }. Grenzen wie der Server (idlechurch_admin_schalter_plan).
+export function planPruefen(eingabe, jetzt = Date.now()) {
+  const um = vonEingabe(eingabe);
+  if (!um) return { fehler: 'Bitte Datum und Uhrzeit wählen.' };
+  const ms = Date.parse(um);
+  if (ms <= jetzt) return { fehler: 'Die Uhrzeit ist schon vorbei.' };
+  if (ms > jetzt + 90 * 24 * 3600000) return { fehler: 'Höchstens 90 Tage im Voraus.' };
+  return { um };
+}
+
+// Kurztext für einen Plan, z. B. „Sa 12.12. 18:00“ (Berliner Zeit)
+export function planZeit(iso) {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '–';
+  const t = Object.fromEntries(new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    .formatToParts(ms).map((p) => [p.type, p.value]));
+  return `${t.weekday.replace('.', '')} ${t.day}.${t.month}. ${t.hour}:${t.minute}`;
 }

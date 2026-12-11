@@ -68,3 +68,7 @@ export const adminKalender = (aktion, daten = {}) => eigeneRpc('idlechurch_admin
 
 // ab 0.92.0: Update-Meldung an alle Konten (großes Update-Fenster im Spiel) { titel, text } → { ok, verschickt }
 export const adminUpdateMeldung = (daten) => eigeneRpc('idlechurch_admin_update_meldung', { p_daten: daten });
+
+// ab 0.95.0: Schalter planen (RPC idlechurch_admin_schalter_plan)
+// aktion: 'liste' → [{ name, um, titel, text }] | 'planen' { name, um, titel?, text? } | 'loeschen' { name }
+export const adminSchalterPlan = (aktion, daten = {}) => eigeneRpc('idlechurch_admin_schalter_plan', { p_aktion: aktion, p_daten: daten });
