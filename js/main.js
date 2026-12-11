@@ -389,7 +389,7 @@ const aktionen = {
     sichern();
     kartenAktualisieren(zustand);
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an, teilen: schalterAn('teilen') }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an, teilen: schalterAn('teilen'), qrcode: schalterAn('qrcode') }); },
   // ab 0.84.0 (Wunsch Lukas): Spiel teilen – Teilen-Menü, sonst Link kopieren (Hinweis)
   spielTeilen() {
     const T = TEXTE.einstellungen;
@@ -397,6 +397,7 @@ const aktionen = {
   },
   // ab 0.93.0 (Wunsch Lukas): QR-Code scannen (Einstellungen) → Bonus-Code einlösen
   qrScannen() {
+    if (!schalterAn('qrcode')) return;
     let stopp = () => {};
     const ui = scannerZeigen(ebene, () => stopp());
     stopp = scannen(ui.video, (text) => { ui.weg(); codeVerarbeiten(codeAusText(text)); }, () => {
@@ -652,7 +653,13 @@ try {
   const linkCode = codeAusSuche(location.search);
   if (linkCode) {
     history.replaceState(history.state, '', location.pathname + ohneCode(location.search) + location.hash);
-    setTimeout(() => codeVerarbeiten(linkCode), ANIMATION.codeNachStartMs); // nach dem Start (Fenster/Hinweise beim Laden zuerst)
+    // nach dem Start (Fenster/Hinweise beim Laden zuerst); Schalter 'qrcode' kommt evtl. erst vom Server → ein paar Mal nachsehen
+    let versuche = 0;
+    const versuchen = () => {
+      if (schalterAn('qrcode')) codeVerarbeiten(linkCode);
+      else if (++versuche < ANIMATION.codeVersuche) setTimeout(versuchen, ANIMATION.codeNachStartMs);
+    };
+    setTimeout(versuchen, ANIMATION.codeNachStartMs);
   }
 } catch { /* Code darf das Spiel nie stören */ }
 serverzeitEinrichten();

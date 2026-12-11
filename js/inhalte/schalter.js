@@ -13,6 +13,7 @@ export const SCHALTER = {
     'event:kritzel-2026': false, // Kritzel-Kirche (ab 0.83.0, ab 0.90.0 Start 15.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     'event:block-2026': false, // Dirt-Kirche (ab 0.90.0, Start 12.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     teilen: false, // Spiel teilen in den Einstellungen (ab 0.84.0) – erst 'tester', dann 'an'
+    qrcode: false, // QR-Code scannen + Bonus-Codes per Link (ab 0.93.0) – erst 'tester', dann 'an'
     profilkarte: false, // Profil-Karte gestalten (ab 0.82.0) – erst 'tester', dann 'an'
     tagnacht: false, // Tag-Nacht-Rhythmus: Welt in Dämmerung/Nacht gefärbt (ab 0.80.0) – erst 'tester', dann 'an'
     charakterlevel30: false, // Charakter-Karten bis Lv. 30 (ab 0.86.0) – aus: höchstes Level 10 wie bisher; erst 'tester', dann 'an'

@@ -26,7 +26,7 @@ export function einstellungenHtml(daten) {
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${kontoHtml(daten.konto)}
     ${teilenHtml(daten.teilen)}
-    ${scannenKnopfHtml()}
+    ${daten.qrcode ? scannenKnopfHtml() : ''}
     ${klangHtml(daten.klangAn)}
     ${gespraechHtml(daten.gespraechAn)}
     ${nutzungHtml(daten.nutzungAn)}
