@@ -125,7 +125,11 @@ test('Koop: Kontostand, Kaufen, Bauen, Ziel, Wartezeit', () => {
   assert.equal(koopBauStand({ ...p, bauPartner: p.bauIch }, 2), 'beide');
   assert.equal(koopGewonnen([1, 1, 1, 1, 1, 1, 9]), false);
   assert.equal(koopGewonnen([1, 1, 1, 1, 1, 1, KOOP.zielStufe]), true);
-  assert.equal(koopZielAnteil({ stufen: [0, 0, 0, 0, 0, 0, 5] }), 5 / KOOP.zielStufe);
+  // ab 0.91.0: Gesamtfortschritt = gebaute Plätze vor dem Ziel + Stufen des Ziel-Platzes (6 + 10 = 16 Schritte)
+  assert.equal(koopZielAnteil({ stufen: [0, 0, 0, 0, 0, 0, 0] }), 0);
+  assert.equal(koopZielAnteil({ stufen: [40, 3, 0, 0, 0, 0, 0] }), 2 / 16);
+  assert.equal(koopZielAnteil({ stufen: [1, 1, 1, 1, 1, 1, 5] }), 11 / 16);
+  assert.equal(koopZielAnteil({ stufen: [1, 1, 1, 1, 1, 1, 25] }), 1);
   assert.equal(koopWartenRest(5000, 2000), 3000);
   assert.equal(koopWartenRest(null, 2000), 0);
 });
@@ -197,4 +201,16 @@ test('Koop live: Chat-Text und Chat-Antwort prüfen', () => {
   assert.deepEqual(liste.map((n) => n.id), [2, 3]);
   assert.equal(liste[0].ich, true);
   assert.deepEqual(koopChatPruefen(null), []);
+});
+
+test('Koop live: Timotheus-Spenden – Server-Grenzen passen zu Timotheus', async () => {
+  const { BESONDERE } = await import('../js/inhalte/mitarbeiter/index.js');
+  const t = BESONDERE.find((c) => c.id === 'timotheus');
+  const liste = t.zeitSpenden;
+  const maxHoch = Math.max(...liste.map((e) => e.hochrechnung));
+  const minMin = Math.min(...liste.map((e) => e.minuten));
+  assert.match(LIVE_SQL, /p_minuten not between 1 and (\d+)/);
+  assert.ok(maxHoch <= Number(LIVE_SQL.match(/p_minuten not between 1 and (\d+)/)[1]), 'Hochrechnung über der Server-Grenze');
+  const stunden = Number(LIVE_SQL.match(/interval '(\d+) hours'/)[1]);
+  assert.ok(stunden * 60 <= minMin, 'Server-Sperre länger als die kürzeste Wartezeit');
 });

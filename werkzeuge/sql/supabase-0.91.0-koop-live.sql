@@ -131,3 +131,35 @@ revoke all on function public.idlechurch_koop_geaendert() from public, anon, aut
 revoke all on function public.idlechurch_koop_chat_neu() from public, anon, authenticated;
 revoke all on function public.idlechurch_koop_chat_lesen(text, bigint) from public;
 revoke all on function public.idlechurch_koop_schreiben(text, bigint, text) from public;
+
+-- ---------- Charaktere auf der Koop-Karte (Wunsch Lukas 11.12.2026): Timotheus bringt Spenden aufs gemeinsame Konto ----------
+-- Jeder Spieler hat eigene Counter (auf dem Handy). Der Server prüft nur: Timotheus ist in der Partie, höchstens 180 Minuten
+-- Hochrechnung (Timotheus Lv. 30), höchstens 1× je 4 Stunden je Spieler (kürzeste Wartezeit Lv. 30 = 4 h 20 min).
+alter table public.idlechurch_koop add column if not exists bonus_a timestamptz;
+alter table public.idlechurch_koop add column if not exists bonus_b timestamptz;
+
+create or replace function public.idlechurch_koop_bonus(p_token text, p_id bigint, p_minuten double precision)
+ returns json language plpgsql security definer set search_path to ''
+as $function$
+declare v_konto uuid := public.idlechurch_konto_von(p_token); p public.idlechurch_koop; v_a boolean; v_seit timestamptz;
+  v_spenden double precision; v_betrag double precision;
+begin
+  if v_konto is null then return json_build_object('fehler', 'sitzung'); end if;
+  if p_minuten is null or p_minuten not between 1 and 180 then return json_build_object('fehler', 'wert'); end if;
+  select * into p from public.idlechurch_koop where id = p_id for update;
+  if p.id is null or v_konto not in (p.konto_a, p.konto_b) then return json_build_object('fehler', 'partie'); end if;
+  if p.status <> 'laufend' then return json_build_object('fehler', 'status', 'partie', public.idlechurch_koop_sicht(p_id, v_konto)); end if;
+  if not (coalesce(p.charaktere_a, '[]'::jsonb) || coalesce(p.charaktere_b, '[]'::jsonb)) @> '[{"id":"timotheus"}]'::jsonb then
+    return json_build_object('fehler', 'wert'); end if;
+  v_a := v_konto = p.konto_a;
+  v_seit := coalesce(case when v_a then p.bonus_a else p.bonus_b end, p.gestartet);
+  if v_seit > now() - interval '4 hours' then return json_build_object('fehler', 'zu_schnell', 'partie', public.idlechurch_koop_sicht(p_id, v_konto)); end if;
+  v_spenden := p.spenden + p.rate * greatest(0, extract(epoch from now() - p.stand_zeit));
+  v_betrag := p.rate * p_minuten * 60;
+  update public.idlechurch_koop set spenden = v_spenden + v_betrag, stand_zeit = now(), stand = stand + 1,
+    bonus_a = case when v_a then now() else bonus_a end, bonus_b = case when v_a then bonus_b else now() end
+    where id = p_id;
+  return json_build_object('ok', true, 'betrag', v_betrag, 'partie', public.idlechurch_koop_sicht(p_id, v_konto));
+end $function$;
+revoke all on function public.idlechurch_koop_bonus(text, bigint, double precision) from public;
+grant execute on function public.idlechurch_koop_bonus(text, bigint, double precision) to anon, authenticated;

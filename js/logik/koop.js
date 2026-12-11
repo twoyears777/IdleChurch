@@ -165,8 +165,13 @@ export function koopBauStand(partie, i) {
 export function koopGewonnen(stufen) {
   return (stufen[KOOP.zielPlatz - 1] || 0) >= KOOP.zielStufe;
 }
+// Gesamtfortschritt zum Ziel (ab 0.91.0, Wunsch Lukas: „ausgebaute Stufen“): Bau der Plätze vor dem Ziel-Platz zählt je 1,
+// dazu die Stufen des Ziel-Platzes bis zur Ziel-Stufe (7 Plätze, Stufe 10 → 6 + 10 = 16 Schritte; Annahme Claude)
 export function koopZielAnteil(partie) {
-  return Math.max(0, Math.min(1, (partie.stufen[KOOP.zielPlatz - 1] || 0) / KOOP.zielStufe));
+  const vorher = KOOP.zielPlatz - 1;
+  let schritte = Math.min(partie.stufen[vorher] || 0, KOOP.zielStufe);
+  for (let i = 0; i < vorher; i++) if ((partie.stufen[i] || 0) > 0) schritte++;
+  return Math.max(0, Math.min(1, schritte / (vorher + KOOP.zielStufe)));
 }
 
 // Rest der Wartezeit in ms (Server liefert warten = Ende der Wartezeit in ms), 0 = frei
