@@ -40,6 +40,9 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 | 0.88.0 | `1n3nio0aOrM3R2iH3joUkMb54GX8UJ62AUXbkTqvTUKc` |
 | 0.89.0 | `15AQVtxhJhCkaC2brLzlFfITypNdzAN4dmodxeYuO2bw` |
 | 0.90.0 | `1MZCh7RayQaBef5TpAheNIzWdBkAIg1S6W_p23Rjn8Ug` |
+| 0.91.0 | `1KrQ8wmZHqLuYxSPlb7opVsyZuOBCRfTnqIs9gn-yWl4` |
+| 0.92.0 | `1qCkSNlNXwrd7qQ9TWXWIq9oMO7GEra2wkSC5r2tU2Mk` |
+| 0.93.0 | `16ZYP8hLVANr-gFGE9spsBxMJ3eCGaO32LOCmZC0zD1s` |
 | 0.81.0 | `110ANtE2c--VrEmt4-fTNyW49RMH9zuucubh6Z-J25fE` |
 | 0.80.0 | `10xkQhy1kVhnBFbTIaqkjh4uQl0SQA1DZBuyH47-hHj0` |
 | 0.79.0 | `11RjWuT_XsR7EAvUR1Ikseq7ADG3Gr38fdX6nlPLqHuU` |
