@@ -18,6 +18,8 @@
 .hintergrund { transition: opacity .2s ease-out; }
 /* ab 0.23.0 (Wunsch Lukas): Kartenübersicht immer in voller Höhe, auch wenn der Filter wenige/keine Karten übrig lässt */
 .blatt[data-art="sammlung"] { height: 86%; }
+/* ab 0.97.1 (Hotfix): Rangliste mit Reitern (Prestige | Koop) behält die Höhe – sonst rutscht das Fenster beim Wechseln/Laden nach unten */
+.blatt[data-art="rangliste"]:has(.album-reiter) { height: 86%; }
 
 .karte-kopf { display: flex; align-items: center; gap: 12px; }
 .zurueck {
