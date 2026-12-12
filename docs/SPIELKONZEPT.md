@@ -33,6 +33,7 @@
 - Stufen kauft jeder allein (Annahme Claude); ein neues Ministry wird erst gebaut, wenn **beide** „Bauen“ getippt haben. Alle Ministries laufen automatisch, auch offline.
 - Sieg: 7. Ministry auf Stufe 10 → je 50 Segen + 1 Danke-Pack. Kein Zeitlimit, Aufgeben möglich, nur 1 Partie gleichzeitig, danach 1 h Pause. Bis 0.95.x (Karte 1): Preise wie im Hauptspiel, Koop-Rangliste nach Siegen.
 - **Ab 0.96.0 Karte 2** (Wunsch Lukas): feste 7 neutrale Gebäude mit eigenen Namen, eigene Werte (`KOOP_KARTE2`), Ministry-Charaktere wirkungslos, andere Charaktere gedämpft (Bonus^0,2). Ziel: extreme Vielspieler (Dauertippen + gute Charaktere) ≈ 4 h (`npm run sim:koop`). Laufzeit ab Annehmen wird gemessen; Koop-Rangliste = schnellster Sieg je Team. Alte Partien laufen auf Karte 1 zu Ende.
+- **Ab 0.97.0 Wochenrangliste** (Wunsch Lukas): Mo 00:00 – So 24:00, schnellster Sieg je Team auf Karte 2. Belohnung je Spieler (bester Platz, beide im Team voll): 1 = 3 Silbertruhen + 1 epische Karte + 250 Segen, 2 = 1 Silbertruhe + 1 epische + 200, 3 = 1 epische + 150, 4–10 = 125/110/100/90/75/60/50 Segen; abholbar beim nächsten Öffnen, 4 Wochen lang. Daneben bleibt die Allzeit-Bestzeit.
 
 ## Sprechende Charaktere (ab 0.73.0, Wunsch Lukas)
 - Die Mitarbeiter auf dem Feld kommentieren in kurzen Sprechblasen (KI, Claude Haiku), was der Spieler tut: Bonus-Stufe, Level-Up, AUTO, Tempo, vernachlässigtes Ministry, kurz vor Prestige, Plaudern; große Momente: Truhe ab Sehr Selten, Prestige, Rückkehr ab 1 h, Jesus-Wunder.
