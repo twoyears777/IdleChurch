@@ -25,7 +25,11 @@ html[data-event="block"] .event-zurueck { background: var(--block-knopf); }
 html[data-event="block"] .event-zurueck, html[data-event="block"] .event-zurueck * {
   font-family: var(--block-schrift); font-weight: 400; font-size: 19px; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur);
 }
-html[data-event="block"] .waehrung .w-wert { font-family: var(--block-schrift); font-weight: 400; font-size: 30px; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur); }
+html[data-event="block"] .waehrung .w-wert { font-family: var(--block-schrift); font-weight: 400; font-size: 30px; line-height: 1; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur); }
+/* ab 0.98.1 (Hotfix): mit „+x/s“ darunter wurde der Kopf höher als --kopf-hoehe und deckte die Quests oben ab */
+html[data-event="block"] .waehrung .w-name { line-height: 1; }
+html[data-event="block"] #kopf { padding-top: calc(var(--oben) + 6px); padding-bottom: 6px; }
+html[data-event="block"] #kopf .waehrung { padding-top: 2px; padding-bottom: 2px; }
 html[data-event="block"] .leiste-knopf > span { background: var(--block-knopf); }
 html[data-event="block"] .leiste-knopf small { font-family: var(--block-schrift); font-weight: 400; font-size: 16px; color: var(--block-text); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--block-kontur); }
 
