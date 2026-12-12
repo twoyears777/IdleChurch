@@ -1,0 +1,87 @@
+/* ---------- ab 0.97.0 (Wunsch Lukas: „mehr Assets, die nachts coole cozy Stimmung verbreiten“) ----------
+   Gemütliche Nacht-Deko (js/ansicht/welt/nachtdeko.js, Plätze/Zeichnungen design/nachtdeko.js). Liegt in der Nacht-Ebene
+   über der Dunkelheit bzw. am Himmel (#tageszeit). Nur normale Welt, nur Nacht/Dämmerung. Nummern = Ideen-Liste. */
+:root {
+  --nd-gluehwurm: rgb(230, 255, 150);
+  --nd-gluehwurm-schein: rgba(205, 255, 120, .6);
+  --nd-feuer-schein: rgba(255, 150, 50, .5);
+  --nd-funke: rgb(255, 205, 100);
+  --nd-kerze-schein: rgba(255, 190, 80, .85);
+  --nd-rauch: rgba(205, 210, 232, .7);
+  --nd-nebel: rgba(238, 226, 246, .34);
+  --nd-mond-schein: rgba(255, 238, 180, .55);
+  --nd-schnuppe: rgba(255, 250, 225, .95);
+}
+.nd-nebel, .nd-gluehwurm, .nd-lagerfeuer, .nd-haus, .nd-katze, .nd-mond, .nd-schnuppe { opacity: 0; pointer-events: none; }
+.nd-lagerfeuer, .nd-haus, .nd-katze, .nd-mond { transition: opacity var(--nl-an) ease 2s; }
+.nd-lagerfeuer svg, .nd-katze svg, .nd-mond svg, .nd-kerzen svg, .nd-haus img { display: block; width: 100%; height: auto; }
+.nacht-ebene .nd-kerzen, .nd-funke, .nd-rauch { position: absolute; }
+
+/* 1 Glühwürmchen: schweben langsam und glimmen auf */
+.nd-gluehwurm { width: 4px; height: 4px; border-radius: 50%; background: var(--nd-gluehwurm); box-shadow: 0 0 6px 2px var(--nd-gluehwurm-schein); }
+html:not([data-event])[data-tageszeit="nacht"] .nd-gluehwurm {
+  animation: nd-schweben var(--dauer) ease-in-out var(--verz) infinite alternate, nd-glimmen 3s ease-in-out var(--verz) infinite;
+}
+@keyframes nd-schweben { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes nd-glimmen { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* 2 Mond mit weichem Schein */
+.nd-mond { position: absolute; transform: translateX(-50%); filter: drop-shadow(0 0 4px var(--nd-mond-schein)) drop-shadow(0 0 14px var(--nd-mond-schein)); }
+html:not([data-event])[data-tageszeit="nacht"] .nd-mond { opacity: 1; }
+html:not([data-event])[data-tageszeit="daemmerung"] .nd-mond { opacity: .45; }
+
+/* 3 Sternschnuppen: kurz (ca. 1 s) alle 45 s, zwei versetzt */
+.nd-schnuppe { position: absolute; width: 70px; height: 2px; border-radius: 2px; transform-origin: left center;
+  background: linear-gradient(to right, transparent, var(--nd-schnuppe)); filter: drop-shadow(0 0 3px var(--nd-schnuppe)); height: 2.5px; }
+html:not([data-event])[data-tageszeit="nacht"] .nd-schnuppe { animation: nd-schnuppe 45s linear var(--verz) infinite; }
+@keyframes nd-schnuppe {
+  0% { opacity: 0; transform: rotate(24deg) translateX(0); }
+  .4% { opacity: 1; }
+  2.4% { opacity: 0; transform: rotate(24deg) translateX(190px); }
+  100% { opacity: 0; transform: rotate(24deg) translateX(190px); }
+}
+
+/* 4 Lagerfeuer: warmer Schein auf der Wiese, Flammen flackern, Funken steigen */
+.nd-lagerfeuer::before { content: ''; position: absolute; left: -45%; right: -45%; top: -10%; bottom: -40%; z-index: -1;
+  background: radial-gradient(closest-side, var(--nd-feuer-schein), transparent); }
+.nd-flamme { transform-box: fill-box; transform-origin: 50% 100%; }
+html:not([data-event])[data-tageszeit] .nd-lagerfeuer { opacity: 1; }
+html:not([data-event])[data-tageszeit] .nd-flamme { animation: nd-flackern .9s ease-in-out infinite alternate; }
+html:not([data-event])[data-tageszeit] .nd-lagerfeuer::before { animation: nl-flackern 1.6s ease-in-out infinite alternate; }
+@keyframes nd-flackern { 0% { transform: scale(1, 1); } 50% { transform: scale(.94, 1.08) skewX(-3deg); } 100% { transform: scale(1.04, .95) skewX(2deg); } }
+.nd-funke { left: 50%; top: 42%; width: 3px; height: 3px; border-radius: 50%; background: var(--nd-funke); opacity: 0; }
+html:not([data-event])[data-tageszeit] .nd-funke { animation: nd-funke 2.4s ease-out calc(var(--nr) * .8s) infinite; }
+@keyframes nd-funke { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc((var(--nr) - 1) * 12px), -46px); } }
+
+/* 5 Teelichter vor den Gebäuden */
+.nd-kerzen { transform: translate(-50%, -100%); filter: drop-shadow(0 0 3px var(--nd-kerze-schein)); }
+.nd-kerzen-flamme { transform-box: fill-box; transform-origin: 50% 100%; animation: nd-flackern .7s ease-in-out infinite alternate; }
+
+/* 6 Häuschen: Fensterlicht und Rauch (im Mondlicht hell) */
+.nd-haus img { filter: drop-shadow(0 0 2px var(--nl-fenster-schein)) drop-shadow(0 0 7px var(--nl-fenster-glimmen)); }
+html:not([data-event])[data-tageszeit] .nd-haus { opacity: 1; }
+.nd-rauch { width: 0; height: 0; }
+.nd-rauch i { position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--nd-rauch); opacity: 0;
+  animation: deko-rauch 4.5s ease-out infinite; animation-delay: calc(var(--nr) * 1.5s); }
+
+/* 7 Bodennebel: nur in der Dämmerung, zieht langsam */
+.nd-nebel { left: -40%; width: 180%; height: 150px; transform: translateY(-50%);
+  background: radial-gradient(closest-side, var(--nd-nebel), transparent); transition: opacity var(--tz-uebergang) ease; }
+html:not([data-event])[data-tageszeit="daemmerung"] .nd-nebel { opacity: 1; animation: nd-nebel 38s ease-in-out calc(var(--nr) * -9s) infinite alternate; }
+@keyframes nd-nebel { from { transform: translate(-12%, -50%); } to { transform: translate(12%, -50%); } }
+
+/* 8 Katze schläft auf der Bank (nur nachts) */
+html:not([data-event])[data-tageszeit="nacht"] .nd-katze { opacity: 1; }
+.nd-katze-atmen { transform-box: fill-box; transform-origin: 50% 100%; animation: nd-atmen 3.6s ease-in-out infinite; }
+.nd-zzz path { animation: nd-zzz 3.6s ease-out infinite; }
+.nd-zzz path + path { animation-delay: 1.8s; }
+@keyframes nd-atmen { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.06); } }
+@keyframes nd-zzz { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+
+html.tz-sofort #tageszeit * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nd-gluehwurm, .nd-schnuppe, .nd-flamme, .nd-funke, .nd-kerzen-flamme, .nd-rauch i, .nd-nebel, .nd-katze-atmen, .nd-zzz path,
+  .nd-lagerfeuer::before { animation: none !important; }
+  html:not([data-event])[data-tageszeit="nacht"] .nd-gluehwurm { opacity: .8; }
+}

@@ -8,6 +8,7 @@ import { MARKTPLATZ, lichterketteSvg } from '../../../design/marktplatz.js';
 import { KARTE_MASSE as M, ANIMATION } from '../../../design/aussehen.js';
 import { bild } from '../../../design/assets.js';
 import { el } from '../dom.js';
+import { nachtKerzen } from './nachtdeko.js'; // ab 0.97.0
 
 // Ebene über der ganzen Welt: Dunkelheit, Fensterlichter (je Ministry), Marktplatz-Lichter. Gibt { ebene, fenster } zurück.
 export function nachtBauen(container, breite, marktHoehe, mitMarkt) {
@@ -48,6 +49,7 @@ export function nachtFensterBild(nacht, id, gebaut, look) {
   if (pfad === f.bild) return;
   f.bild = pfad;
   f.el.innerHTML = pfad ? bild(pfad, '') : '';
+  if (pfad) nachtKerzen(f.el); // ab 0.97.0: Teelichter vor dem Gebäude
   f.el.hidden = !pfad;
   nacht.gemessen = 0; // gleich neu ausrichten
   const img = a.gebaeude.querySelector('img.gebaeude-svg');

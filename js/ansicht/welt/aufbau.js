@@ -19,6 +19,7 @@ import { voegelPlanen, vogelBlaseZu, vogelZeitgeberStoppen } from './voegel.js';
 import { hinweisBauen } from './hinweis.js';
 import { haltenWiederholen } from './halten.js'; // ab 0.60.0
 import { nachtBauen, nachtFensterAnlegen } from './nacht.js'; // ab 0.96.0
+import { nachtDekoBauen } from './nachtdeko.js'; // ab 0.97.0
 
 // optionen (ab 0.24.0, Event-Lauf): { marktplatz: false, bereichBauen(bereich, breite, hoehe), ohneBlumen, ohneTiere,
 //  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel, deko (ab 0.33.0: eigene Deko-Liste mit block/dy),
@@ -88,6 +89,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // Deko (ab 0.9.0-10): nur was in design/deko.js eingetragen ist, ohne Platzhalter
   // ab 0.30.0: „oben“ zählt unterhalb des Dorfrands; dazu Zäune/Hecken (DORF_DEKO) und die Kulisse im Dorfrand
   const dekoFaktor = Math.min(1, (hoehe - dorf) / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
+  const dekoListe = []; // ab 0.97.0: für die Nacht-Deko (Katze auf der Bank, Licht im Häuschen)
   const tradeOrte = []; // ab 0.32.0: Opa auf der Bank / Kind mit Drachen, wenn sie stehen (design/deko.js → trade)
   const dekoSetzen = (k, oben) => {
     if (optionen.ohneBlumen && k.bild.startsWith('blumen')) return; // ab 0.24.0: Winter-Welt ohne Blumen
@@ -105,6 +107,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     d.style.width = k.breite + 'px';
     d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
     if (k.anim) dekoLeben(d, k.anim); // ab 0.28.0: kleine Bewegung (Rauch, Taube, Gießen, Drachen)
+    dekoListe.push({ bild: k.bild, d, links, oben, breite: k.breite });
     if (k.trade) tradeOrte.push({ von: k.trade.von, x: links + k.breite * k.trade.x, oben, bild: d });
     container.appendChild(d);
   };
@@ -231,6 +234,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // ab 0.96.0 (Wunsch Lukas): Lichter nachts – nur in der normalen Welt (Event-Welten haben eigene Stimmung)
   ansichten.nacht = optionen.marktplatz === false ? null : nachtBauen(container, breite, marktHoehe, true);
   if (ansichten.nacht) punkte.forEach((p, i) => nachtFensterAnlegen(ansichten.nacht, p.m.id, ansichten.get(p.m.id), i));
+  // ab 0.97.0 (Wunsch Lukas: „cozy Stimmung nachts“): Glühwürmchen, Lagerfeuer, Katze, Licht im Häuschen, Nebel
+  nachtDekoBauen(ansichten.nacht, dekoListe, breite, hoehe, (o) => dorf + Math.round(o * dekoFaktor));
 
   // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.
   const karren = el('button', 'karren', SYMBOLE.karren);
