@@ -2,6 +2,16 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 0.98.0 (live 12.12.2026 11:45, `0.98.0-3`)
+- **KI-Sprechblasen: eigene Stimmen** (Wunsch Lukas 12.12.2026: „die KI-Stimmen sind irgendwie weird“; Vorschlag Claude A+B+C, Auswahl Lukas „A+B+C klingt gut“). Gebaut `0.98.0-1` auf Zweig `v0.98.0`, live 12.12.2026 11:45 (Edge Function Version 6 vorher eingespielt):
+  - A Steckbriefe: `ROLLEN` in `js/inhalte/gespraech.js` mit „Spricht: …“ (Sprechweise je Figur, z. B. Petrus laut/spontan, Thomas „Echt jetzt?“, Salomo Sprichwörter, Kain grummelig, Aaron redet für Mose); Kaffee/Kuchen nur noch bei Gerda und Adam.
+  - B Prompt (`werkzeuge/supabase/idlechurch-sprueche/index.ts`): Klischee-Liste (Butterkuchen, Klappstühle, Nudelsalat …) raus, Stimme der Figur steht im Mittelpunkt, nur etwa jede dritte Blase witzig, keine erzwungene Pointe, kein Motiv doppelt; Platzhalter {ministry} ohne Artikel/Präposition (Grammatik).
+  - C Gedächtnis: die letzten 12 gezeigten Blasen (`gesagt` in `idlechurch_gespraech`, `gesagtMerken`) gehen an die KI → nichts wiederholen, darf darauf antworten. Alte Spielstände ok (`gespraechErgaenzen`).
+  - Modell bleibt Haiku 5.5, gleiche Grenzen; Kosten ≈ gleich (etwas mehr Eingabe-Text).
+  - `0.98.0-2` (Wunsch Lukas 12.12.2026: „ja entschlacke“): Ersatz-Sprüche ohne KI (`js/inhalte/texte/gespraech.js` → `ersatz`) ohne Klischees, neutral für jede Figur (Texte Vorschlag Claude).
+  - **Vor „live“:** Edge Function `idlechurch-sprueche` neu einspielen (verify_jwt = false). Keine Migration. Altes Tages-Paket gilt bis zu 20 h weiter – neue Stimmen kommen mit dem nächsten Paket bzw. sofort bei großen Momenten.
+- **Gemütliche Nacht-Deko** (Wunsch Lukas 12.12.2026: „ein bisschen mehr nach Assets, die nachts coole cozy Stimmung verbreiten“; Ideen Vorschlag Claude; Lukas: „erstmal nicht über Canva, zeig mir alles, ich segne ab“). Vorschau `0.97.0-2` mit 8 Ideen, **abgesegnet von Lukas 12.12.2026: alle außer 4 Lagerfeuer und 5 Teelichter** → gebaut `0.97.0-3` auf Zweig `v0.97.0`, nur normale Welt, Schalter `tagnacht`: Glühwürmchen (nachts), Mond (fest am Himmel, Dämmerung schwächer), Sternschnuppen (je ca. 1 s alle 45 s), Deko-Häuschen mit Fensterlicht (`assets/deko/haus-nacht.webp` per `werkzeuge/nachtlichter.py`) + hellem Rauch, Bodennebel (nur Dämmerung), schlafende Katze auf der Bank (nachts). Zeichnungen als SVG in `design/nachtdeko.js` (ohne Canva), Code `js/ansicht/welt/nachtdeko.js`, Look `design/elemente-17m-nachtdeko.css`. Keine Spielwerte → kein Eintrag in `BALANCING-PRUEFEN.md`. Kein Neuigkeiten-Eintrag (nur wenn Lukas es sagt). **Nicht live** (0.97.0 ging mit `0.97.0-1` raus) – mit 0.98.0 vom Zweig `v0.97.0` übernehmen.
+
 ## Aus 0.88.0 (live 10.12.2026 23:01, `0.88.0-1`)
 - **Koop-Multiplayer** (gebaut auf Zweig `v0.88.0`, `0.88.0-1`; Plan siehe „Großes Projekt: Multiplayer“ unten): hinter Schalter `multiplayer` = `tester` (Spezial-Tester mit Häkchen möglich). Lukas testet mit zweitem Tester vor dem Release.
   - **Migration vor dem Release** (beide Dateien): `werkzeuge/sql/supabase-0.88.0-koop.sql` (`idlechurch_0_88_0_koop`) und `werkzeuge/sql/supabase-0.88.0-schalter-multiplayer.sql`.

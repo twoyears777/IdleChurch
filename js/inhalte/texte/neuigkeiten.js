@@ -129,7 +129,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '0.98.0', zeit: '12.12.26, 11:43', punkte: ['Die Figuren auf dem Marktplatz reden jetzt mehr wie sie selbst und wiederholen sich seltener', 'Nachts gibt es auf dem Marktplatz noch mehr zu entdecken'] }, // Vorschlag Claude (Nacht-Deko bewusst nicht im Detail verraten)
+      { version: '0.98.0', zeit: '12.12.26, 11:45', punkte: ['Die Figuren auf dem Marktplatz reden jetzt mehr wie sie selbst und wiederholen sich seltener', 'Nachts gibt es auf dem Marktplatz noch mehr zu entdecken'] }, // Vorschlag Claude (Nacht-Deko bewusst nicht im Detail verraten)
       { version: '0.96.1', zeit: '12.12.26, 01:58', punkte: ['Nachts leuchten jetzt die Fenster deiner Gebäude, und über dem Marktplatz hängen Lichterketten', 'Öffnest du das Spiel nachts, ist es sofort Nacht – ohne kurzes Tageslicht'] }, // Vorschlag Claude (Zeit vorab geschätzt)
       { version: '0.92.0', zeit: '11.12.26, 09:27', punkte: ['Neue Updates kündigen wir dir jetzt in einem eigenen Update-Fenster an'] }, // Vorschlag Claude (Event-Kalender bewusst nicht erwähnt, solange der Schalter nur für Tester an ist)
       { version: '0.90.0', zeit: '10.12.26, 23:43', punkte: ['Vorbereitungen für das nächste Mini-Event'] }, // Vorschlag Claude (Event bewusst nicht verraten, solange der Schalter nur für Tester an ist)
