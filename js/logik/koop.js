@@ -231,6 +231,15 @@ export function koopWochePruefen(roh) {
   return { bis: Number.isFinite(bis) && bis > 0 ? bis : 0, liste: koopBestzeitenPruefen(roh?.liste) };
 }
 
+// ab 0.97.1: Ende der Koop-Woche (Montag 00:00 Europe/Berlin) in ms – Ersatz, solange der Server kein „bis“ geliefert hat
+export function koopWochenEnde(jetzt) {
+  const teile = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', weekday: 'short', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
+    .formatToParts(new Date(jetzt)).map((x) => [x.type, x.value]));
+  const tag = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(teile.weekday) + 1; // 1 = Montag
+  const seitMitternacht = (Number(teile.hour) * 3600 + Number(teile.minute) * 60 + Number(teile.second)) * 1000;
+  return jetzt - (jetzt % 1000) + (8 - tag) * 864e5 - seitMitternacht;
+}
+
 // Rest der Wartezeit in ms (Server liefert warten = Ende der Wartezeit in ms), 0 = frei
 export function koopWartenRest(wartenMs, serverJetzt) {
   return wartenMs > serverJetzt ? wartenMs - serverJetzt : 0;

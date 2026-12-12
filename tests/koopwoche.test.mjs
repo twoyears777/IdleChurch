@@ -109,3 +109,12 @@ test('SQL: Woche deutscher Zeit, 4 Wochen, Platz bis 10, nur Karte 2', () => {
   assert.match(SQL, /k\.karte = 2/);
   assert.equal(KOOP.wochenBelohnungen.length, 10);
 });
+
+test('koopWochenEnde: Montag 00:00 Berlin (Winter- und Sommerzeit, genau um Mitternacht nächste Woche)', async () => {
+  const { koopWochenEnde } = await import('../js/logik/koop.js');
+  const iso = (d) => new Date(koopWochenEnde(Date.parse(d))).toISOString();
+  assert.equal(iso('2026-12-12T10:20:00Z'), '2026-12-13T23:00:00.000Z');
+  assert.equal(iso('2026-12-13T22:59:00Z'), '2026-12-13T23:00:00.000Z');
+  assert.equal(iso('2026-12-13T23:00:00Z'), '2026-12-20T23:00:00.000Z');
+  assert.equal(iso('2026-07-05T21:30:00Z'), '2026-07-05T22:00:00.000Z');
+});

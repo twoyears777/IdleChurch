@@ -1,3 +1,4 @@
+-- 0.97.1: koop_woche + koop_wochenpreise volatile (stable = read-only → konto_von schreibt → PostgREST 405), Migration idlechurch_0_97_1_koop_woche_volatile
 -- Idle Church 0.97.0: Koop-Wochenrangliste mit Belohnung (Wunsch Lukas 12.12.2026: „mach die wöchentlich … endet morgen abend
 -- um Mitternacht … man bekommt die jeweils beste Belohnung, nicht alle, wenn man mehrmals in der Rangliste steht … vergeben
 -- Sonntag abend um Mitternacht“; Auswahl Lukas: 4 Wochen abholbar, Tab „Diese Woche | Bestzeit“).
@@ -43,7 +44,7 @@ $function$;
 
 -- Laufende Woche: die besten p_anzahl Teams und das eigene, dazu das Ende der Woche (ms)
 create or replace function public.idlechurch_koop_woche(p_token text, p_anzahl integer)
- returns json language plpgsql stable security definer set search_path to ''
+ returns json language plpgsql volatile security definer set search_path to ''
 as $function$
 declare v_ich uuid := public.idlechurch_konto_von(p_token); v_beginn timestamptz := public.idlechurch_koop_wochenbeginn(now());
 begin
@@ -64,7 +65,7 @@ $function$;
 
 -- Offene Belohnungen: die letzten 4 abgeschlossenen Wochen mit Platz 1–10, noch nicht abgeholt → [{ woche: 'JJJJ-MM-TT', platz }]
 create or replace function public.idlechurch_koop_wochenpreise(p_token text)
- returns json language plpgsql stable security definer set search_path to ''
+ returns json language plpgsql volatile security definer set search_path to ''
 as $function$
 declare v_konto uuid := public.idlechurch_konto_von(p_token); v_jetzt timestamptz := public.idlechurch_koop_wochenbeginn(now());
 begin
