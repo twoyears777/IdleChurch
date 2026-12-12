@@ -15,6 +15,73 @@ export const TEXTE_FORTSCHRITT = {
     schliessen: 'Schließen',
   },
 
+  // ab 0.97.0 (Wunsch Spieler + Lukas, Schalter „uebersicht“): „Dein Durchlauf“ statt „Spenden pro Sekunde“, 3 Reiter. Texte Vorschlag Claude.
+  // Zahlen kommen schon formatiert aus der Ansicht (js/ansicht/format.js), nur die Wörter stehen hier.
+  uebersicht: {
+    titel: 'Dein Durchlauf',
+    schliessen: 'Schließen',
+    mal: (f) => `×${f}`,
+    prozent: (p) => `${komma(p)} %`,
+    stunden: (h) => `${komma(h)} h`,
+    reiter: { durchlauf: 'Durchlauf', boni: 'Boni', offline: 'Offline' },
+    // Reiter „Durchlauf“
+    durchlauf: {
+      prestiges: 'Bisherige Prestiges',
+      dauer: 'Dieser Durchlauf läuft seit',
+      spendenSek: 'Spenden pro Sekunde',
+      prestigeTitel: 'Bis zum nächsten Prestige',
+      prestigeNoch: (platz, stufe, ziel) => `Platz ${platz}: Stufe ${stufe} von ${ziel}`,
+      prestigeKeinPlatz: 'Noch kein Ministry im Durchlauf',
+      prestigeBereit: 'Du kannst Prestige machen!',
+      belohnungTitel: 'Beim nächsten Prestige',
+      segen: 'Segen',
+      karten: 'Karten',
+      pruefungenTitel: 'Prüfungen in diesem Durchlauf',
+      keinePruefungen: 'Keine Prüfungen',
+      gabenTitel: 'Aktive Gaben',
+      keineGaben: 'Noch keine Gabe aktiv',
+    },
+    // Reiter „Boni“
+    boni: {
+      spendenTitel: 'Spenden – alle Ministries',
+      tempoTitel: 'Tempo – alle Ministries',
+      gesamt: 'Zusammen',
+      keine: 'Noch keine Boni',
+      gabe: (ministry) => `Gabe: ${ministry}`,
+      familie: 'Familien-Bonus',
+      art: { alle: '', ohne: 'Bonus', sammlung: 'Sammlung', brunnen: 'Brunnen' },
+      ministriesTitel: 'Pro Ministry',
+      keineMinistries: 'Noch kein Ministry gebaut',
+      stufe: (n) => `Stufe ${n}`,
+      anteil: (p) => `${p} % der Spenden`,
+      ohneAuto: 'ohne AUTO',
+      spenden: (f) => `Spenden ×${f}`,
+      tempo: (f) => `Tempo ×${f}`,
+      dauer: (t) => `Dauer ${t}`,
+      platz: (f) => `Platz-Bonus ×${f}`,
+    },
+    // Reiter „Offline“
+    offline: {
+      titel: 'Offline-Ertrag',
+      erklaerung: `Das bekommst du, wenn du die App schließt. Pausen unter ${REGELN.offlineAnteilAbSek} Sekunden zählen voll.`,
+      anteil: 'Dein Offline-Anteil',
+      grund: 'Grundwert',
+      hirte: (name) => name,
+      keinHirte: 'Hirte (nicht dabei)',
+      gaben: 'Gaben und Prüfungen',
+      deckel: 'Obergrenze',
+      gedeckelt: 'Gedeckelt',
+      zeitTitel: 'Höchstzeit offline',
+      zeitGrund: 'Grundwert',
+      zeitHirte: (name) => name,
+      zeitGesamt: 'Zusammen',
+      ohneTitel: 'Ohne Hirte',
+      ohneAnteil: 'Offline-Anteil',
+      ohneZeit: 'Höchstzeit',
+      hirteHinweis: 'Der Hirte erhöht Anteil und Höchstzeit, solange er in deinem Durchlauf mitspielt.',
+    },
+  },
+
   // Fenster beim Antippen des Prestige-Zählers (Platzhalter-Texte, Lukas kann sie ändern)
   prestige: {
     titel: 'Prestige',

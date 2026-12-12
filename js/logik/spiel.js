@@ -37,14 +37,22 @@ export function mitarbeiterLevel(zustand, ministryId) {
 // Gilt immer, sobald man die Karte hat, auch offline und ohne AUTO.
 export function alleFaktor(zustand) {
   let f = 1;
+  for (const q of alleFaktorQuellen(zustand)) f *= q.faktor;
+  return f;
+}
+
+// ab 0.97.0 (Übersicht „Dein Durchlauf“): dieselben Faktoren einzeln, in derselben Reihenfolge wie in alleFaktor.
+// [{ id, art: 'alle' | 'ohne' | 'sammlung' | 'brunnen', faktor }]
+export function alleFaktorQuellen(zustand) {
+  const liste = [];
   for (const c of BESONDERE) {
     const e = aktiverCharakter(zustand, c.id); // ab 0.38.0: nur gewählte Charaktere
-    if (e && c.alleMinistries) f *= alleMinistriesFaktor(alleWirkung(zustand, c), e.level);
-    if (e && c.alleOhne && alleOhneAktiv(zustand, c)) f *= alleMinistriesFaktor(c.alleOhne, e.level); // ab 0.21.0, Stephanus
-    if (e && c.sammlungBonus) f *= sammlungFaktor(zustand, c); // ab 0.32.0, Salomo
-    if (e && c.zeitBrunnen) f *= brunnenFaktor(zustand); // ab 0.57.0, Isaak
+    if (e && c.alleMinistries) liste.push({ id: c.id, art: 'alle', faktor: alleMinistriesFaktor(alleWirkung(zustand, c), e.level) });
+    if (e && c.alleOhne && alleOhneAktiv(zustand, c)) liste.push({ id: c.id, art: 'ohne', faktor: alleMinistriesFaktor(c.alleOhne, e.level) }); // ab 0.21.0, Stephanus
+    if (e && c.sammlungBonus) liste.push({ id: c.id, art: 'sammlung', faktor: sammlungFaktor(zustand, c) }); // ab 0.32.0, Salomo
+    if (e && c.zeitBrunnen) liste.push({ id: c.id, art: 'brunnen', faktor: brunnenFaktor(zustand) }); // ab 0.57.0, Isaak
   }
-  return f;
+  return liste;
 }
 
 // Ab 0.32.0 (Salomo „Weisheit“, Wunsch Lukas): Anzahl verschiedener Karten in der Sammlung – freigeschaltete
@@ -85,13 +93,20 @@ export function alleWirkung(zustand, c) {
 // Offline-Anteil (ab 0.24.0, Wunsch Lukas): Standard REGELN.offlineAnteil (50 %), × Hirte (offlineBonus).
 export function offlineAnteil(zustand) {
   let f = REGELN.offlineAnteil ?? 1;
-  for (const c of BESONDERE) {
-    const e = aktiverCharakter(zustand, c.id);
-    if (e && c.offlineBonus) f *= alleMinistriesFaktor(c.offlineBonus, e.level);
-  }
+  for (const q of offlineBonusQuellen(zustand)) f *= q.faktor;
   f *= offlineWirkung(zustand); // ab 0.35.0: Prüfung „Offline halbiert“, Gabe der Bibelstunde
   // ab 0.88.1 (Wunsch Lukas, Schalter „gabenneu“): Deckel 120 % statt 100 %
   return Math.min(gabenNeuAn() ? REGELN.offlineAnteilMaxGabenNeu : 1, f);
+}
+
+// ab 0.97.0 (Übersicht): Charaktere mit offlineBonus (Hirte) einzeln – [{ id, faktor }]
+export function offlineBonusQuellen(zustand) {
+  const liste = [];
+  for (const c of BESONDERE) {
+    const e = aktiverCharakter(zustand, c.id);
+    if (e && c.offlineBonus) liste.push({ id: c.id, faktor: alleMinistriesFaktor(c.offlineBonus, e.level) });
+  }
+  return liste;
 }
 
 // Ab 0.21.0 (Wunsch Lukas, Stephanus): wirkt, solange das Ministry alleOhne.ohne im aktuellen Durchlauf auf keinem Platz steht.
@@ -119,10 +134,23 @@ export function geschwindigkeitBonusFaktor(zustand, ministryId) {
     const e = aktiverCharakter(zustand, c.id);
     if (!e) continue;
     if (c.geschwindigkeitBonus && c.geschwindigkeitBonus.ministry === ministryId) f *= alleMinistriesFaktor(c.geschwindigkeitBonus, e.level);
-    // ab 0.62.0: Familien-Bonus (Mirjam mit Mose und Aaron) × faktor
-    if (c.alleGeschwindigkeit) f *= alleMinistriesFaktor(c.alleGeschwindigkeit, e.level) * familienFaktor(zustand, c.id);
   }
+  // ab 0.62.0: Familien-Bonus (Mirjam mit Mose und Aaron) × faktor – steckt in alleGeschwindigkeitQuellen
+  for (const q of alleGeschwindigkeitQuellen(zustand)) f *= q.faktor;
   return f;
+}
+
+// ab 0.97.0 (Übersicht): Charaktere mit alleGeschwindigkeit (Ester, Kalle, Mirjam) einzeln – [{ id, faktor, familie }]
+// faktor enthält den Familien-Faktor (wie oben), familie = nur dieser Anteil (1 = kein Familien-Bonus)
+export function alleGeschwindigkeitQuellen(zustand) {
+  const liste = [];
+  for (const c of BESONDERE) {
+    const e = aktiverCharakter(zustand, c.id);
+    if (!e || !c.alleGeschwindigkeit) continue;
+    const familie = familienFaktor(zustand, c.id);
+    liste.push({ id: c.id, faktor: alleMinistriesFaktor(c.alleGeschwindigkeit, e.level) * familie, familie });
+  }
+  return liste;
 }
 
 // Ab 0.35.0: Geschwindigkeits-Faktor im Durchlauf = Charaktere (geschwindigkeitBonusFaktor) × Prüfungen/Gaben.

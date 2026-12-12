@@ -7,13 +7,17 @@ import { spendenProSekunde } from '../../logik/spiel.js';
 import { aktiveMinistries } from '../../logik/plaetze.js';
 import { zahl, faktorKurz, esc, prozent } from '../format.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
+import { schalterAn } from '../../logik/schalter.js';
+import { uebersichtHtml, uebersichtZuruecksetzen } from './uebersicht.js'; // ab 0.97.0: „Dein Durchlauf“ (Schalter uebersicht)
 
 export function spendenOeffnen(ebene, zustand, aktionen) {
+  uebersichtZuruecksetzen();
   fenster(ebene, 'spenden', null, '', aktionen);
   kartenAktualisieren(zustand);
 }
 
 export function spendenHtml(zustand) {
+  if (schalterAn('uebersicht')) return uebersichtHtml(zustand);
   const T = TEXTE.spendenUebersicht;
   const { summe, liste } = spendenProSekunde(zustand, aktiveMinistries(zustand));
   const zeilen = liste.map((e) => {

@@ -205,6 +205,10 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   geschenkeErgaenzen(dauerhaft); // Geschenke per Meldung (ab 0.62.1); alte Spielstände = noch keine
   codesErgaenzen(dauerhaft); // Bonus-Codes per QR (ab 0.93.0); alte Spielstände = noch keine
+  // ab 0.97.0: abgeholte Koop-Wochen ('JJJJ-MM-TT', js/logik/koopwoche.js); alte Spielstände = noch keine
+  for (const f of ['koopWochen', 'koopWochenVersuch']) {
+    dauerhaft[f] = (Array.isArray(dauerhaft[f]) ? dauerhaft[f] : []).filter((w) => typeof w === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w)).slice(-20);
+  }
   koopBelohntErgaenzen(dauerhaft); // Koop-Siege mit Belohnung (ab 0.88.0); alte Spielstände = noch keine
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
   tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot

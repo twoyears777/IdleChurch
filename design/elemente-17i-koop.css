@@ -140,3 +140,51 @@ button.koop-chip.gewaehlt { background: var(--akzent); transform: translateY(1px
 .koop-blase span { font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @keyframes koop-blase-rein { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .koop-blase { animation: none; } }
+
+/* ab 0.97.0: Koop-Rangliste mit Unter-Reitern „Diese Woche | Bestzeit“, Countdown und Belohnungs-Tabelle */
+.koop-listen {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 4px auto 8px; padding: 3px; max-width: 280px;
+  background: var(--album-feld); border: 2px solid var(--menue-kontur); border-radius: 999px;
+}
+.koop-listen-knopf {
+  font: inherit; font-weight: 900; font-size: 13px; color: var(--menue-text); background: transparent; border: 0;
+  border-radius: 999px; padding: 4px 6px; cursor: pointer; min-width: 0; white-space: nowrap;
+}
+.koop-listen-knopf.aktiv { background: var(--akzent); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18), 0 2px 0 var(--menue-kontur); }
+.koop-woche-ende { text-align: center; font-weight: 800; font-size: 13px; margin: 0 0 8px; color: var(--menue-text); text-shadow: var(--umriss-duenn); }
+.koop-woche-preise { color: var(--menue-text); text-shadow: var(--umriss-duenn); margin: 12px 0 4px; padding: 8px 8px 6px; border: 2px solid var(--menue-kontur); border-radius: 14px; background: var(--album-feld); }
+.koop-woche-preise h3 { margin: 0 0 8px; font-size: 16px; text-align: center; font-family: var(--schrift-titel); font-weight: 400; color: var(--akzent); }
+.koop-woche-preise ol { list-style: none; margin: 0; padding: 0; }
+.koop-woche-preise p { margin: 6px 0 0; font-size: 12px; font-weight: 700; text-align: center; opacity: .9; }
+.koop-woche-preise .kw-legende { font-size: 11px; opacity: .7; margin-top: 2px; }
+/* Platz 1–3: Zeile mit Medaille links, Bild-Kacheln rechts (wie Saison-Belohnungen) */
+.kw-oben { display: grid; gap: 6px; }
+.kw-zeile { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 2px solid var(--menue-kontur); border-radius: 12px;
+  background: var(--menue-holz-dunkel); box-shadow: 0 2px 0 var(--menue-kontur); }
+.kw-zeile.kw-gold { background: var(--menue-holz); }
+.kw-medaille { position: relative; flex: none; width: 44px; height: 44px; }
+.kw-medaille img.asset { width: 100%; height: 100%; object-fit: contain; }
+.kw-medaille b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 6px;
+  font: 400 17px/1 var(--schrift-titel); color: var(--menue-text); text-shadow: var(--umriss-duenn); }
+.kw-kacheln { display: flex; gap: 6px; margin-left: auto; min-width: 0; }
+.kw-kachel { position: relative; width: 50px; height: 50px; flex: none; border: 2px solid var(--menue-kontur); border-radius: 10px;
+  background: var(--papier); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
+.kw-kachel-bild { position: absolute; inset: 4px 4px 12px; display: flex; align-items: center; justify-content: center; }
+.kw-kachel-bild img.asset, .kw-kachel-bild img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.kw-segen .kw-kachel-bild { inset: 6px 10px 14px; }
+.kw-truhe { background: var(--kw-truhe-grund); }
+.kw-truhe .kw-kachel-bild { inset: 1px 1px 8px; }
+.kw-truhe .kw-kachel-bild img.asset { transform: scale(1.6); }
+.kw-episch { background: var(--kw-episch-grund); }
+.kw-segen { background: var(--kw-segen-grund); }
+.kw-episch .kw-kachel-bild img.asset { height: 100%; filter: drop-shadow(0 1px 0 var(--menue-kontur)); }
+.kw-frage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 20px/1 var(--schrift-titel);
+  font-style: normal; padding-bottom: 6px; color: var(--menue-text); text-shadow: var(--umriss-duenn); }
+.kw-zahl { position: absolute; right: -4px; bottom: -6px; min-width: 20px; padding: 1px 5px; border: 2px solid var(--menue-kontur);
+  border-radius: 999px; background: var(--akzent); color: var(--menue-kontur); text-shadow: none; font-size: 12px; font-weight: 900; line-height: 1.2; text-align: center; }
+/* Platz 4–10: kompakte Chips */
+.kw-rest { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 5px; margin-top: 10px !important; }
+.kw-rest li { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 8px; border: 2px solid var(--menue-kontur);
+  border-radius: 999px; background: var(--menue-holz-dunkel); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.kw-rest li span { display: inline-flex; align-items: center; gap: 2px; }
+.kw-rest .symbol-segen, .kw-rest img.asset { width: 16px; height: 16px; }

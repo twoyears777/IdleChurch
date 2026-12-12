@@ -2,7 +2,7 @@
 // nur mit Sitzungs-Token (eingeloggt). Antworten: { ok, partie } | { fehler, partie? } | Lesen: { jetzt, partie, warten }.
 // Netzfehler werfen (der Aufrufer zeigt „Keine Verbindung“).
 import { rufen } from './rangliste.js';
-import { koopBestzeitenPruefen } from '../logik/koop.js';
+import { koopBestzeitenPruefen, koopWochePruefen } from '../logik/koop.js';
 
 export const koopLesen = (token) => rufen('idlechurch_koop_lesen', { p_token: token });
 export const koopEinladen = (token, name, plaetze, charaktere) =>
@@ -19,6 +19,12 @@ export const koopGesehen = (token, id) => rufen('idlechurch_koop_gesehen', { p_t
 export async function koopRanglisteLesen(token, anzahl) {
   return koopBestzeitenPruefen(await rufen('idlechurch_koop_bestzeiten', { p_token: token || null, p_anzahl: anzahl }));
 }
+// ab 0.97.0: Wochenrangliste (werkzeuge/sql/supabase-0.97.0-koop-woche.sql) → { bis, liste }, offene Wochen-Belohnungen, Abholen
+export async function koopWocheLesen(token, anzahl) {
+  return koopWochePruefen(await rufen('idlechurch_koop_woche', { p_token: token || null, p_anzahl: anzahl }));
+}
+export const koopWochenpreiseLesen = (token) => rufen('idlechurch_koop_wochenpreise', { p_token: token });
+export const koopWochenpreisAbholen = (token, woche) => rufen('idlechurch_koop_wochenpreis_abholen', { p_token: token, p_woche: woche });
 // ab 0.91.0 (Koop live): Chat (werkzeuge/sql/supabase-0.91.0-koop-live.sql) → { ok, nachrichten } | { ok, id } | { fehler }
 export const koopChatLesen = (token, id) => rufen('idlechurch_koop_chat_lesen', { p_token: token, p_id: id });
 export const koopSchreiben = (token, id, text) => rufen('idlechurch_koop_schreiben', { p_token: token, p_id: id, p_text: text });

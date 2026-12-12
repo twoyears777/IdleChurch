@@ -1,0 +1,31 @@
+/* DESIGN: Übersicht „Dein Durchlauf“ (ab 0.97.0, Schalter uebersicht) – 3 Reiter im Stil der Album-Reiter (elemente-16-album.css).
+   Aufbau in js/ansicht/karten/uebersicht.js. Farben nur aus design/thema.css. */
+.ub-reiter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ub-reiter .ar-knopf { font-size: 14px; gap: 4px; padding: 6px 4px; }
+.ub-reiter .ar-symbol, .ub-reiter .ar-symbol img.asset { width: 18px; height: 18px; }
+.ub-reiter-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ub-titel { margin: 14px 0 6px; }
+/* wie Schrift direkt auf den Planken (.blatt > .abschnitt), die Überschriften stecken aber in einem Reiter-Inhalt */
+.blatt .ub-titel { color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-size: 18px; }
+.ub-box { background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: 12px; padding: 4px 12px; }
+.ub-zeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; min-width: 0; }
+.ub-zeile + .ub-zeile { border-top: 1px solid var(--rand); }
+.ub-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+.ub-name small { display: block; font-size: 12px; font-weight: 700; color: var(--leise); }
+.ub-wert { flex: none; max-width: 55%; text-align: right; font-size: 15px; font-weight: var(--gewicht); overflow-wrap: anywhere; }
+.ub-wert img.asset, .ub-symbol img.asset { width: 18px; height: 18px; vertical-align: -3px; }
+.ub-symbol { flex: none; width: 22px; display: inline-grid; place-items: center; }
+.ub-summe { border-top: 2px solid var(--rand); }
+.ub-summe .ub-name, .ub-summe .ub-wert { font-size: 16px; }
+.ub-malus .ub-wert { color: var(--leise); }
+.ub-balken { margin: 0 0 8px; height: 8px; }
+.ub-balken > div { background: var(--akzent); }
+.ub-hinweis { margin: 10px 2px 0; font-size: 13px; font-weight: 700; color: var(--menue-text); opacity: .85; }
+
+.ub-ministry { align-items: flex-start; }
+.ub-ministry .z-text > span:not(.ub-chips) { display: block; }
+.ub-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ub-chips i { font-style: normal; font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: transparent; border: 1px solid var(--rand); color: var(--leise); white-space: nowrap; }
+.ub-ministry .sz-wert { min-width: 0; font-size: 14px; }

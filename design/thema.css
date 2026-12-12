@@ -194,6 +194,10 @@
   /* ab 0.32.0: Seltenheit „Episch“ (Mose, Paulus) – Full-Art: Bild über die ganze Karte, Schimmer, türkis-goldener Schein
      (Vorschlag Claude). --episch-grund = Ersatz, solange assets/mitarbeiter/<id>-fullart.webp fehlt. */
   --tcg-selten-episch: #19b3a6;
+  /* ab 0.97.0: Kacheln der Koop-Wochen-Belohnung je Art (Silbertruhe kühl-silbern, epische Karte in Episch-Farbe, Segen warm-gold) */
+  --kw-truhe-grund: #cfd9e6;
+  --kw-episch-grund: #19b3a6;
+  --kw-segen-grund: #ffe9a8;
   --episch-gold: #ffd76a;
   --episch-rand: #1d2b4a;
   --episch-grund: radial-gradient(ellipse 70% 45% at 50% 30%, rgba(255,226,140,.55), transparent 70%),

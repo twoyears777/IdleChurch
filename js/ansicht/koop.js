@@ -6,6 +6,7 @@ import { KOOP } from '../inhalte/koop.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { SYMBOLE, mitarbeiterAussehen } from '../../design/aussehen.js';
 import { EVENT_SYMBOLE } from '../../design/eventwelt.js';
+import { ASSETS, bild } from '../../design/assets.js'; // ab 0.97.0: Bild-Kacheln der Wochen-Belohnung
 import { esc, zahl, setzen, prozent, stoppuhr } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { schalten } from './dom.js';
@@ -55,6 +56,8 @@ function fenster(ebene, art, daten, aktionen) {
     if (e.target.closest('.schliessen')) return koopSchliessen();
     const c = e.target.closest('[data-koop-charakter]');
     if (c) return aktionen.koop('charakter', c.dataset.koopCharakter, c);
+    const l = e.target.closest('[data-koop-liste]'); // ab 0.97.0: Diese Woche | Bestzeit
+    if (l) return aktionen.koop('liste', l.dataset.koopListe);
     const a = e.target.closest('[data-koop]');
     if (a && !a.disabled) return aktionen.koop(a.dataset.koop, a.dataset.wert || null, a);
   });
@@ -188,16 +191,53 @@ function zielHtml(p) {
 
 // Koop-Rangliste. Ab 0.89.1 auch als Tab „Koop“ in der normalen Rangliste (js/ansicht/karten/rangliste.js).
 // Ab 0.96.0 Bestzeiten (Wunsch Lukas): Team „A & B“ + schnellste Zeit auf Karte 2, eigenes Team hervorgehoben
+// ab 0.97.0: d = { art: 'woche' | 'bestzeit', woche: { status, liste, bis }, bestzeit: { status, liste } } – Unter-Reiter
+// „Diese Woche | Bestzeit“; alte Form { status, liste } = nur Bestzeit
 export function koopListeHtml(d) {
+  if (!d?.art) return zeitenListeHtml(d, T().bestzeitLeer);
+  const t = T();
+  const reiter = `<div class="koop-listen" role="tablist">${['woche', 'bestzeit'].map((a) => `<button class="koop-listen-knopf${a === d.art ? ' aktiv' : ''}"
+    role="tab" aria-selected="${a === d.art}" data-koop-liste="${a}">${esc(t.listen[a])}</button>`).join('')}</div>`;
+  if (d.art === 'bestzeit') return reiter + zeitenListeHtml(d.bestzeit, t.bestzeitLeer);
+  const w = d.woche;
+  const rest = w?.bis ? Math.max(0, w.bis - Date.now()) : 0;
+  const endet = rest > 0 ? `<p class="koop-woche-ende">${esc(t.wocheEndet(Math.floor(rest / 864e5), Math.floor(rest % 864e5 / 36e5), Math.floor(rest % 36e5 / 6e4)))}</p>` : '';
+  return reiter + endet + zeitenListeHtml(w, t.wocheLeer) + wochenBelohnungHtml();
+}
+
+function zeitenListeHtml(d, leer) {
   const R = TEXTE.rangliste, t = T();
   if (!d || d.status === 'laedt') return `<p class="rangliste-hinweis">${esc(R.laedt)}</p>`;
   if (d.status === 'fehler') return `<p class="rangliste-hinweis">${esc(R.fehler)}</p>`;
-  if (!d.liste.length) return `<p class="rangliste-hinweis">${esc(t.bestzeitLeer)}</p>`;
+  if (!d.liste.length) return `<p class="rangliste-hinweis">${esc(leer)}</p>`;
   return `<div class="rangliste-kopf"><span>${esc(R.name)}</span><span>${esc(t.zeit)}</span></div>
     <ol class="rangliste-liste">${d.liste.map((e) => `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}">
       <span class="rang-platz">${esc(R.platz(e.platz))}</span>
       <div class="z-text"><b>${esc(t.team(e.team[0], e.team[1]))}</b></div>
       <span class="sz-wert">${esc(stoppuhr(e.ms))}</span></li>`).join('')}</ol>`;
+}
+
+// Belohnungen der Woche (KOOP.wochenBelohnungen), ab 0.97.0 im Stil von Saison-Belohnungen (Wunsch Lukas „genretypisch“):
+// Platz 1–3 als Zeilen mit Medaille und Bild-Kacheln (×Anzahl), Platz 4–10 als kompaktes Raster mit Segen
+const MEDAILLE = ['gold', 'silber', 'bronze'];
+function kachel(bildHtml, zahlText, klasse = '') {
+  return `<span class="kw-kachel ${klasse}"><span class="kw-kachel-bild">${bildHtml}</span><b class="kw-zahl">${esc(zahlText)}</b></span>`;
+}
+function wochenBelohnungHtml() {
+  const t = T();
+  const oben = KOOP.wochenBelohnungen.filter((b) => b.bis <= 3).map((b, i) => {
+    const kacheln = [
+      b.silber ? kachel(bild(ASSETS.truhen('silber'), ''), t.wocheMal(b.silber), 'kw-truhe') : '',
+      b.episch ? kachel(`${bild(ASSETS.karte('charakter', 'episch'), '')}<i class="kw-frage">?</i>`, t.wocheMal(b.episch), 'kw-episch') : '',
+      kachel(SYMBOLE.segen, zahl(b.segen), 'kw-segen'),
+    ].join('');
+    return `<li class="kw-zeile kw-${MEDAILLE[i]}"><span class="kw-medaille">${bild(ASSETS.erfolge.medaille(MEDAILLE[i]), esc(String(i + 1)))}<b>${i + 1}</b></span>
+      <span class="kw-kacheln">${kacheln}</span></li>`;
+  }).join('');
+  const rest = KOOP.wochenBelohnungen.filter((b) => b.bis > 3)
+    .map((b) => `<li><b>${esc(t.wocheRang(b.bis))}</b><span>${SYMBOLE.segen}${esc(zahl(b.segen))}</span></li>`).join('');
+  return `<div class="koop-woche-preise"><h3>${esc(t.wocheBelohnungTitel)}</h3><ol class="kw-oben">${oben}</ol>
+    <ol class="kw-rest">${rest}</ol><p>${esc(t.wocheBelohnungHinweis)}</p><p class="kw-legende">${esc(t.wocheLegende)}</p></div>`;
 }
 
 // Rangliste-Fenster in der Koop-Kirche (Knopf in der Leiste)

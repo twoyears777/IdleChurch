@@ -34,6 +34,21 @@ export const KOOP = {
   chatBlaseSek: 5,
   maxKaufAnzahl: 1000,
   ranglisteAnzahl: 50,
+  // ab 0.97.0 (Wunsch Lukas 12.12.2026): Koop-Wochenrangliste (Mo 00:00 – So 24:00), Belohnung je Spieler nach Platz – jeder im
+  // Team bekommt die volle Belohnung, je Woche nur den besten Platz. Platz 1–3 Lukas, Segen Platz 4–10 Vorschlag Claude (Auswahl Lukas).
+  // silber = geschenkte Silbertruhen (wie Meilenstein-Truhen), episch = zufällige epische Karten (wie Event-Ranglisten)
+  wochenBelohnungen: [
+    { bis: 1, segen: 250, silber: 3, episch: 1 },
+    { bis: 2, segen: 200, silber: 1, episch: 1 },
+    { bis: 3, segen: 150, silber: 0, episch: 1 },
+    { bis: 4, segen: 125, silber: 0, episch: 0 },
+    { bis: 5, segen: 110, silber: 0, episch: 0 },
+    { bis: 6, segen: 100, silber: 0, episch: 0 },
+    { bis: 7, segen: 90, silber: 0, episch: 0 },
+    { bis: 8, segen: 75, silber: 0, episch: 0 },
+    { bis: 9, segen: 60, silber: 0, episch: 0 },
+    { bis: 10, segen: 50, silber: 0, episch: 0 },
+  ],
   karteNeu: 2,
 };
 

@@ -47,6 +47,16 @@ export const TEXTE_KOOP = {
     zeit: 'Zeit',
     team: (a, b) => `${a} & ${b}`,
     bestzeitLeer: 'Noch keine Bestzeit – seid die Ersten!',
+    // ab 0.97.0: Wochenrangliste mit Belohnung (Wunsch Lukas 12.12.2026; Texte Vorschlag Claude)
+    listen: { woche: 'Diese Woche', bestzeit: 'Bestzeit' },
+    wocheEndet: (tage, stunden, minuten) => `Endet in ${tage > 0 ? `${tage} T ${stunden} Std` : stunden > 0 ? `${stunden} Std ${minuten} Min` : `${minuten} Min`} (Sonntag 24 Uhr)`,
+    wocheLeer: 'Diese Woche noch kein Sieg – holt euch Platz 1!',
+    wocheBelohnungTitel: 'Belohnung (für beide im Team)',
+    wocheBelohnungHinweis: 'Stehst du mehrmals drin, zählt dein bester Platz.',
+    wocheMal: (n) => `×${n}`,
+    wocheRang: (n) => `${n}.`,
+    wocheLegende: 'Silbertruhe · zufällige epische Karte · Segen',
+    wocheBelohnungFenster: (platz) => `Koop-Woche: Platz ${platz}!`,
     gewonnenZeit: (zeit) => `Eure Zeit: ${zeit}`,
     uhr: (zeit) => `⏱ ${zeit}`,
     // Namen der 7 Gebäude auf Karte 2, Platz 1 → 7 (Lukas: „witzige aber christliche Namen“; Vorschlag Claude)

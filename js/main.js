@@ -67,7 +67,7 @@ import { codeAusText, codeAusSuche, ohneCode, codeEinloesen } from './logik/code
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn, freigabenSetzen } from './logik/schalter.js'; // freigabenSetzen ab 0.87.0: Spezial-Tester
 import { koopMenueEinrichten, KOOP_MODUS } from './koopmenue.js'; // ab 0.88.0: Koop-Multiplayer
-import { koopRanglisteLesen } from './system/koop.js'; // ab 0.89.1: Koop-Rangliste als Tab
+import { koopRanglisteLesen, koopWocheLesen } from './system/koop.js'; // ab 0.89.1: Koop-Rangliste als Tab
 import { KOOP } from './inhalte/koop.js';
 import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.80.0: Tag-Nacht-Rhythmus
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
@@ -355,11 +355,21 @@ const aktionen = {
     const daten = ranglisteDaten;
     if (!daten || !daten.koopAn || (reiter !== 'prestige' && reiter !== 'koop')) return;
     daten.reiter = reiter;
-    if (reiter === 'koop' && (!daten.koop || daten.koop.status === 'fehler')) {
-      daten.koop = { status: 'laedt', liste: [] };
-      koopRanglisteLesen(wolke.token(), KOOP.ranglisteAnzahl)
-        .then((liste) => { daten.koop = { status: 'fertig', liste }; })
-        .catch(() => { daten.koop = { status: 'fehler', liste: [] }; })
+    if (reiter === 'koop' && !daten.koop) return aktionen.koopListe('woche');
+    kartenAktualisieren(zustand);
+  },
+  koopListe(art) { // ab 0.97.0: im Tab „Koop“ Diese Woche | Bestzeit (je erst beim Antippen geladen)
+    const daten = ranglisteDaten;
+    if (!daten || !daten.koopAn || (art !== 'woche' && art !== 'bestzeit')) return;
+    daten.koop = daten.koop || { art, woche: null, bestzeit: null };
+    daten.koop.art = art;
+    const k = daten.koop;
+    if (!k[art] || k[art].status === 'fehler') {
+      k[art] = { status: 'laedt', liste: [] };
+      const lesen = art === 'woche' ? koopWocheLesen : koopRanglisteLesen;
+      lesen(wolke.token(), KOOP.ranglisteAnzahl)
+        .then((r) => { k[art] = art === 'woche' ? { status: 'fertig', ...r } : { status: 'fertig', liste: r }; })
+        .catch(() => { k[art] = { status: 'fehler', liste: [] }; })
         .finally(() => kartenAktualisieren(zustand));
     }
     kartenAktualisieren(zustand);
@@ -779,6 +789,13 @@ const koop = koopMenueEinrichten({
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.koop.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, segen: b.segen, nachShow: true });
       if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
     });
+  },
+  fensterOffen: () => !!offeneArt() || !!offeneMeldung, // ab 0.97.0 (Offline-Meldung zählt mit)
+  wocheZeigen(b) { // ab 0.97.0: Koop-Wochenbelohnung (js/logik/koopwoche.js) – Truhen sind schon geöffnet, alles in einem Fenster
+    anzeigen();
+    belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.koop.wocheBelohnungFenster(b.platz), truhe: b.truhen > 0 ? 'silber' : null,
+      karten: b.karten, spenden: b.spenden, segen: b.segen });
+    neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
   },
   wechseln() {
     sichern(); wolke.hintergrund();
