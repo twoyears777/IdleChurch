@@ -9,14 +9,16 @@ import {
   koopMinistries, koopFaktoren,
 } from './logik/koop.js';
 import { koopBelohnen, koopBelohnt } from './logik/koopbelohnung.js';
-import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen, koopGesehen, koopChatGelesen } from './system/koop.js';
+import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen, koopGesehen, koopChatGelesen,
+  koopWochenpreiseLesen, koopWochenpreisAbholen } from './system/koop.js';
+import { wochenPreisePruefen, wocheAbgeholt, wocheVersuchMerken, wocheAntwort, wocheBelohnen, wocheMarkieren } from './logik/koopwoche.js';
 import { koopKnopfBauen, koopKnopfZeigen, koopFensterOeffnen, koopFensterAktualisieren, koopFensterArt, koopSchliessen, koopName } from './ansicht/koop.js';
 
 export const KOOP_MODUS = 'koop';
 const ABFRAGE_MS = 60000; // im Hauptspiel: Stand für den roten Punkt höchstens jede Minute (Vorschlag Claude)
 
 // optionen = { ebene, zustand: () => Zustand, token: () => Token|null, angemeldet: () => bool, sichern, zufall: () => fn,
-//              belohnungZeigen(r), wechseln() }
+//              belohnungZeigen(r), wechseln(), fensterOffen() → bool, wocheZeigen(b) (ab 0.97.0) }
 export function koopMenueEinrichten(o) {
   const d = {
     status: 'laedt', geladen: false, partie: null, warten: null, jetzt: 0, empfangen: 0,
@@ -116,14 +118,39 @@ export function koopMenueEinrichten(o) {
     }
   }
 
+  // ab 0.97.0 (Wunsch Lukas): Koop-Wochenbelohnung – nach Sonntag 24 Uhr beim nächsten Öffnen, eine Woche nach der anderen
+  // (je Woche ein Fenster, nur wenn gerade kein anderes Fenster offen ist). Fehler/keine Verbindung → beim nächsten pruefen() nochmal.
+  let wocheGeprueft = false;
+  function wochePruefen() {
+    wocheGeprueft = true;
+    const token = o.token();
+    koopWochenpreiseLesen(token).then((r) => {
+      const z = o.zustand();
+      const offen = wochenPreisePruefen(r).filter((w) => !wocheAbgeholt(z, w.woche));
+      const w = offen[0];
+      if (!w) return;
+      wocheVersuchMerken(z, w.woche); o.sichern();
+      return koopWochenpreisAbholen(token, w.woche).then((a) => {
+        const art = wocheAntwort(o.zustand(), w.woche, a);
+        if (art === 'markieren') { wocheMarkieren(o.zustand(), w.woche); o.sichern(); }
+        if (art === 'geben') {
+          const b = wocheBelohnen(o.zustand(), w.woche, Number(a?.platz) || w.platz, o.zufall());
+          if (b) { o.sichern(); o.wocheZeigen(b); }
+        }
+        if (art !== 'fehler' && offen.length > 1) wocheGeprueft = false; // nächste Woche beim nächsten Anzeigen
+      });
+    }).catch(() => { /* keine Verbindung: beim nächsten pruefen() nochmal */ });
+  }
+
   const knopf = koopKnopfBauen(oeffnen);
   return {
     aktualisieren() {
       const an = aktiv();
       koopKnopfZeigen(knopf, an, an && punkt());
       if (an && !laeuft && Date.now() - zuletzt > ABFRAGE_MS) laden();
+      if (an && !wocheGeprueft && !o.fensterOffen() && !koopFensterArt()) wochePruefen();
       if (koopFensterArt()) neuZeichnen();
     },
-    pruefen() { zuletzt = 0; },
+    pruefen() { zuletzt = 0; wocheGeprueft = false; },
   };
 }

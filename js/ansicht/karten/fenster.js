@@ -11,6 +11,7 @@ import { profilGestaltenHtml, profilGestaltenKlick } from './profilkarte.js'; //
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
 import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick } from './prestige.js';
 import { spendenHtml } from './spenden.js';
+import { uebersichtReiterWaehlen } from './uebersicht.js'; // ab 0.97.0
 import { sammlungAnsichtAendern, sammlungHtml, sammlungReiterWaehlen } from './sammlung.js';
 import { charakterHtml, ministryHtml } from './kartendetail.js';
 import { shopHtml, truheFrageAktualisieren, truheFrageOeffnen, truheFrageSchliessen } from './shop.js';
@@ -188,6 +189,10 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (sr) return sammlungReiterWaehlen(sr.dataset.sammlungReiter);
     const rt = e.target.closest('[data-rangliste-reiter]'); // ab 0.89.1: Rangliste-Tabs Prestige | Koop
     if (rt) return aktionen.ranglisteReiter(rt.dataset.ranglisteReiter);
+    const kli = e.target.closest('[data-koop-liste]'); // ab 0.97.0: Koop-Tab Diese Woche | Bestzeit
+    if (kli) return aktionen.koopListe(kli.dataset.koopListe);
+    const ur = e.target.closest('[data-uebersicht-reiter]'); // ab 0.97.0: Übersicht „Dein Durchlauf“, 3 Reiter
+    if (ur) return uebersichtReiterWaehlen(ur.dataset.uebersichtReiter);
     const kl = e.target.closest('[data-klappen]');
     if (kl) return sammlungAnsichtAendern(kategorieUmschalten(Z.sammlungAnsicht, kl.dataset.klappen));
     const mk = e.target.closest('[data-karte-ministry]');

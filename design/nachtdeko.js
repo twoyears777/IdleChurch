@@ -1,6 +1,6 @@
 // DESIGN: gemütliche Nacht-Deko der normalen Welt (ab 0.97.0, Wunsch Lukas 12.12.2026: „mehr Assets, die nachts coole
 // cozy Stimmung verbreiten“; Ideen Vorschlag Claude, ohne Canva – Zeichnungen hier als SVG). Nur sichtbar in Nacht/Dämmerung
-// (js/ansicht/welt/nachtdeko.js, Look in design/elemente-17l-nachtdeko.css). Alle Plätze/Zahlen Vorschlag Claude.
+// (js/ansicht/welt/nachtdeko.js, Look in design/elemente-17m-nachtdeko.css). Alle Plätze/Zahlen Vorschlag Claude.
 // Jede Idee hat einen eigenen Eintrag – was Lukas nicht will, fliegt hier und im CSS raus.
 const R = '#3a2a1e'; // Kontur wie die Spielwelt
 const S = `stroke="${R}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;

@@ -225,6 +225,12 @@ export function koopBestzeitenPruefen(roh) {
     .map((e) => ({ platz: Math.floor(Number(e.platz)), team: [e.spieler_a, e.spieler_b], ms: Math.floor(Number(e.ms)), ich: e.ich === true }));
 }
 
+// Antwort von idlechurch_koop_woche prüfen (ab 0.97.0, Wochenrangliste) → { bis (ms), liste: [{ platz, team, ms, ich }] }
+export function koopWochePruefen(roh) {
+  const bis = Number(roh?.bis);
+  return { bis: Number.isFinite(bis) && bis > 0 ? bis : 0, liste: koopBestzeitenPruefen(roh?.liste) };
+}
+
 // Rest der Wartezeit in ms (Server liefert warten = Ende der Wartezeit in ms), 0 = frei
 export function koopWartenRest(wartenMs, serverJetzt) {
   return wartenMs > serverJetzt ? wartenMs - serverJetzt : 0;

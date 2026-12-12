@@ -19,7 +19,7 @@ import {
   koopBauenErlaubt, koopLaufzeit,
 } from './logik/koop.js';
 import {
-  koopLesen, koopKaufen, koopBauen, koopAufgeben, koopRanglisteLesen, koopChatLesen, koopSchreiben, koopChatGelesen, koopChatGelesenSetzen,
+  koopLesen, koopKaufen, koopBauen, koopAufgeben, koopRanglisteLesen, koopWocheLesen, koopChatLesen, koopSchreiben, koopChatGelesen, koopChatGelesenSetzen,
   koopBonus, koopZeitenLaden, koopZeitenSpeichern,
 } from './system/koop.js';
 import { zeitSegenPruefen, zeitSegenBereit, zeitSegenWert } from './logik/zeitsegen.js';
@@ -78,21 +78,33 @@ function zurueckZumSpiel() {
 const spenden = () => koopSpenden(partie, empfangen, Date.now());
 const hinweis = (text) => hinweisZeigen(ebene, SYMBOLE.koop, text, '', null);
 
-const ranglisteDaten = { status: 'laedt', liste: [] };
+// ab 0.97.0: Unter-Reiter „Diese Woche | Bestzeit“ (beide erst beim Antippen geladen)
+const ranglisteDaten = { art: 'woche', woche: null, bestzeit: null };
+function koopListeLaden(art) {
+  ranglisteDaten.art = art;
+  const lesen = art === 'woche' ? koopWocheLesen : koopRanglisteLesen;
+  ranglisteDaten[art] = { status: 'laedt', liste: [] };
+  koopFensterAktualisieren();
+  lesen(token, KOOP.ranglisteAnzahl)
+    .then((r) => { ranglisteDaten[art] = art === 'woche' ? { status: 'fertig', ...r } : { status: 'fertig', liste: r }; })
+    .catch(() => { ranglisteDaten[art] = { status: 'fehler', liste: [] }; })
+    .finally(() => koopFensterAktualisieren());
+}
 const aktionen = {
   zurueck: zurueckZumSpiel,
   infoOeffnen() { koopInfoOeffnen(ebene, aktionen); },
   ranglisteOeffnen() {
-    ranglisteDaten.status = 'laedt';
     koopRanglisteOeffnen(ebene, aktionen, ranglisteDaten);
-    koopRanglisteLesen(token, KOOP.ranglisteAnzahl)
-      .then((liste) => { ranglisteDaten.status = 'fertig'; ranglisteDaten.liste = liste; })
-      .catch(() => { ranglisteDaten.status = 'fehler'; })
-      .finally(() => koopFensterAktualisieren());
+    koopListeLaden('woche');
   },
   aufgebenOeffnen() { if (partie) koopAufgebenOeffnen(ebene, aktionen, { partner: partie.partner, sendet: false }); },
   koop(art, wert) {
     if (art === 'schliessen') return koopSchliessen();
+    if (art === 'liste') { // ab 0.97.0
+      if (wert !== 'woche' && wert !== 'bestzeit') return;
+      if (!ranglisteDaten[wert] || ranglisteDaten[wert].status === 'fehler') return koopListeLaden(wert);
+      ranglisteDaten.art = wert; return koopFensterAktualisieren();
+    }
     if (art === 'zurueckSpiel') return zurueckZumSpiel();
     if (art === 'senden') return chatSenden(wert);
     if (art === 'aufgebenJa' && partie) {

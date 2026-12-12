@@ -1,6 +1,6 @@
 // ANSICHT: gemütliche Nacht-Deko (ab 0.97.0, Wunsch Lukas: „mehr Assets, die nachts coole cozy Stimmung verbreiten“).
 // Liegt wie die Lichter in der Nacht-Ebene (js/ansicht/welt/nacht.js) bzw. der Himmels-Schicht #tageszeit und ist nur
-// in Nacht/Dämmerung sichtbar (design/elemente-17l-nachtdeko.css). Keine Texte, keine Spielwerte; Plätze in design/nachtdeko.js.
+// in Nacht/Dämmerung sichtbar (design/elemente-17m-nachtdeko.css). Keine Texte, keine Spielwerte; Plätze in design/nachtdeko.js.
 import { NACHT_DEKO as N, LAGERFEUER_SVG, KERZEN_SVG, KATZE_SVG, MOND_SVG } from '../../../design/nachtdeko.js';
 import { ASSETS, bild } from '../../../design/assets.js';
 import { el } from '../dom.js';
