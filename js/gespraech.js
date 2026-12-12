@@ -8,7 +8,7 @@ import { TEXTE } from './inhalte/texte.js';
 import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
 import { aktiverCharakter } from './logik/charakterauswahl.js';
 import {
-  ereignisMerken, darfBlase, blaseGezeigt, paketGueltig, paketSetzen, spruchAusPaket, ersatzSpruch, sprecherWaehlen,
+  ereignisMerken, gesagtMerken, darfBlase, blaseGezeigt, paketGueltig, paketSetzen, spruchAusPaket, ersatzSpruch, sprecherWaehlen,
   vernachlaessigtesMinistry, prestigeNah, anfrageDaten,
 } from './logik/gespraech.js';
 import { gespraechLaden, gespraechSpeichern, gespraechAn, gespraechSchalten, spruecheHolen } from './system/gespraech.js';
@@ -125,6 +125,7 @@ export function gespraechEinrichten(d) {
     schlange.shift();
     if (schlange[0]?.art === 'antwort') { schlange[0].ohne = von; schlange[0].ab = Math.max(schlange[0].ab, jetzt + GESPRAECH.zweiteNachMs); }
     blaseGezeigt(g, s.art === 'klein' ? 'klein' : 'moment', jetzt);
+    gesagtMerken(g, von, s.text);
     speichern();
   }
 

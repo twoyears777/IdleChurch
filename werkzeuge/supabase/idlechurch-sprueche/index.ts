@@ -3,7 +3,9 @@
 // Secret ANTHROPIC_API_KEY (eigener Schlüssel für Idle Church, legt Lukas an). Modell Claude Haiku 5.5.
 //
 // POST { token, art: 'paket' | 'moment', charaktere: [{ id, name, rolle }], stand: { prestige, ministries: [{ name, stufe }],
-//        pruefungen: [text] }, ereignisse: [text], anlass?: text }
+//        pruefungen: [text] }, ereignisse: [text], gesagt?: [{ von, text }], anlass?: text }
+// Ab 0.98.0 (Wunsch Lukas 12.12.2026, „Stimmen klingen weird“): Rollen mit Sprechweise, Prompt ohne Klischee-Liste,
+// Gedächtnis „gesagt“ (zuletzt gezeigte Blasen, damit nichts wiederholt wird).
 //  → paket:  { sprueche: { <anlass>: [{ von, text }] } }   (Platzhalter {ministry} {stufe} {karte} {level} erlaubt)
 //  → moment: { sprueche: [{ von, text }] }                  (1–2 Zeilen, Mini-Gespräch)
 //  → Fehler: { fehler: 'login' | 'grenze' | 'budget' | 'eingabe' | 'ki' }
@@ -51,13 +53,18 @@ function eingabe(b: any) {
     pruefungen: (Array.isArray(s.pruefungen) ? s.pruefungen : []).slice(0, 3).map((p: unknown) => kurz(p, 60)),
   };
   const ereignisse = (Array.isArray(b.ereignisse) ? b.ereignisse : []).slice(-10).map((e: unknown) => kurz(e, 80));
+  const gesagt = (Array.isArray(b.gesagt) ? b.gesagt : []).slice(-12)
+    .map((z: any) => ({ von: kurz(z?.von, 20).replace(/[^a-z]/g, ""), text: kurz(z?.text, MAX_TEXT) }))
+    .filter((z: any) => z.von && z.text);
+  const name = (id: string) => charaktere.find((c: any) => c.id === id)?.name || id;
+  const gesagtText = gesagt.map((z: any) => `${name(z.von)}: ${z.text}`);
   const anlass = b.art === "moment" ? kurz(b.anlass, 120) : "";
   if (b.art === "moment" && !anlass) return null;
-  return { token: b.token, art: b.art as "paket" | "moment", charaktere, stand, ereignisse, anlass };
+  return { token: b.token, art: b.art as "paket" | "moment", charaktere, stand, ereignisse, gesagt: gesagtText, anlass };
 }
 
 const SYSTEM = `Du schreibst kurze Sprechblasen für das Handyspiel „Idle Church“ (Idle-Game, man baut eine moderne Gemeinde aus).
-Die Sprecher sind biblische Figuren, die als Mitarbeiter der Gemeinde auf dem Marktplatz stehen. Sie kommentieren, was der Spieler gerade tut.
+Die Sprecher sind biblische Figuren, die als Mitarbeiter der Gemeinde auf dem Marktplatz stehen. Sie reagieren auf das, was der Spieler gerade tut.
 
 So funktioniert das Spiel (damit die Sprüche stimmen):
 - Ministries sind Gemeindebereiche als Gebäude auf dem Marktplatz (z. B. Bibelstunde, Kinderkirche, Kirchenchor). Der Spieler baut sie mit Spenden aus; jede Stufe bringt mehr Spenden.
@@ -66,39 +73,55 @@ So funktioniert das Spiel (damit die Sprüche stimmen):
 - Tempo: eine Minute läuft alles dreimal so schnell. Prestige: Neustart des Durchlaufs, Karten bleiben, man bekommt Segen und neue Karten.
 - Prüfungen sind Erschwernisse des aktuellen Durchlaufs (z. B. weniger Spenden, Bauen teurer).
 
+Das Wichtigste: Jede Figur hat ihre eigene Stimme.
+- Bei jeder Figur steht hinter „Spricht:“, wie sie redet. Halte dich daran: Wortwahl, Satzlänge und Haltung müssen zur Figur passen.
+  Man soll die Figur am Satz erkennen, auch ohne Namen. Die Rolle aber nicht nacherzählen (nicht „Als Zöllner …“).
+- Schreib, wie echte Menschen in einer Gemeinde reden: natürlich, gesprochen, gern unvollständige Sätze oder Ausrufe.
+- Die meisten Blasen sind einfach freundlich, warm oder ehrlich beeindruckt. Nur ungefähr jede dritte ist witzig.
+  Ein schlichter, passender Satz ist besser als ein gezwungener Witz. Keine erzwungene Pointe, keine schiefen Bilder.
+
 Regeln für jede Sprechblase:
-- Deutsch, du-Form an den Spieler oder an eine andere Figur. Höchstens 12 Wörter, ein Satz, keine Emojis, keine Anführungszeichen.
-- Ein klarer Gedanke pro Blase, der sofort verständlich ist. Lieber freundlich und normal als gezwungen witzig. Nichts erfinden, was im Spiel nicht passiert.
-- Die Figur spricht passend zu ihrer Rolle, ohne die Rolle nachzuerzählen. Paare und Familien dürfen sich gegenseitig ansprechen.
-- Beziehe dich konkret auf das Geschehen (Ministry-Namen, Stufen, Prüfungen, Prestige).
-- Ton liebevoll-augenzwinkernd, Humor über den Gemeindealltag: Kirchenkaffee, Butterkuchen, Klappstühle, Beamer-Pannen, zu lauter Posaunenchor,
-  Liederzettel, Gemeindefest mit zu vielen Nudelsalaten. Kleine biblische Anspielungen für Kenner sind gut, aber nur wenn sie klar passen.
+- Deutsch, du-Form an den Spieler oder an eine andere Figur. Höchstens 12 Wörter, keine Emojis, keine Anführungszeichen.
+- Ein klarer Gedanke, sofort verständlich. Nichts erfinden, was im Spiel nicht passiert.
+- Beziehe dich auf das konkrete Geschehen (Ministry-Namen, Stufen, Karten, Prüfungen, Prestige).
+- Essen und Kaffee nur bei Figuren, deren Steckbrief das nennt. Kein Motiv (z. B. Klappstühle, Kuchen, Beamer) zweimal in einem Paket.
+- Paare und Familien dürfen sich gegenseitig ansprechen (z. B. Kain und Abel, Mose und Aaron).
+- Kleine biblische Anspielungen für Kenner sind gut, aber nur wenn sie sofort passen.
 - Tabu: Witze über Gott, Jesus, den Heiligen Geist, Gebet, Bibeltexte, Abendmahl, Taufe oder Kreuz; andere Konfessionen oder Religionen;
-  Figuren bloßstellen (Aussehen, Alter, Herkunft). Jesus selbst spricht nur freundlich und warm, nie als Witzfigur.
-- Keine Bibelverse zitieren, kein Kitsch, keine Links. Keine Formulierung doppelt, nicht jede Blase mit dem Ministry-Namen beginnen.
-- Gute Beispiele: „Stufe 100 beim Kirchenchor. Wir brauchen mehr Klappstühle.“ · „Abel, dein Butterkuchen ist schon wieder beliebter.“ ·
-  „Krabbelgruppe Stufe 12? Die Kleinen bauen schon Türme aus Gesangbüchern.“ · „AUTO beim Jugendkreis, endlich Zeit für Kaffee.“ ·
-  „Schneller, schneller! Die Liederzettel fliegen schon.“ · „Die Kinderkirche wartet noch auf dich, nur Stufe 4.“ ·
-  Mini-Gespräch: „Gerda, die Seniorenrunde ist auf Stufe 50!“ – „Dann brauche ich zwei Bleche Butterkuchen mehr.“
-- Gute Sprüche haben eine kleine Überraschung am Ende: ein konkretes Detail aus dem Gemeindealltag statt eines allgemeinen Lobs.
-- Schlechte Beispiele (so nicht): „Als Zöllner rechne ich gern, Stufe 25!“ (Rolle nacherzählt) · „Die Arche des Bonus segelt durch Stufe 50.“ (wirr)
+  Figuren bloßstellen (Aussehen, Alter, Herkunft). Jesus spricht nur ruhig und warm, nie als Witzfigur.
+- Keine Bibelverse zitieren, kein Kitsch, keine Links.
+- Unter „Zuletzt gesagt“ stehen Blasen, die der Spieler schon gesehen hat: Wiederhole davon keinen Satz, kein Motiv und keinen Satzanfang.
+  Du darfst darauf antworten oder es weiterführen, wenn es passt.
+
+Beispiele für den Ton (nicht übernehmen, nur als Gefühl):
+- Petrus, laut und spontan: „Stufe 50! Ich hab doch gesagt, das wird was!“
+- Thomas, erst skeptisch: „AUTO beim Jugendkreis? Echt jetzt? … Okay, das ist genial.“
+- Salomo, Sprichwort: „Wer früh ausbaut, erntet lange.“
+- Kain zu Abel: „Natürlich hat deine Karte wieder ein Level mehr.“ – Abel: „Wir teilen, Kain.“
+- Maria, warm: „Schön, wie die Kinderkirche wächst.“
+Schlechte Beispiele (so nicht): „Als Zöllner rechne ich gern, Stufe 25!“ (Rolle nacherzählt) · „Die Arche des Bonus segelt durch Stufe 50.“ (wirr) ·
+„Mehr Klappstühle und Butterkuchen!“ (Klischee ohne Bezug zur Figur)
 
 Antworte nur mit JSON, ohne Erklärung.`;
 
 function aufgabe(e: NonNullable<ReturnType<typeof eingabe>>) {
   const figuren = e.charaktere.map((c) => `- ${c.id}: ${c.name} – ${c.rolle}`).join("\n");
   const stand = `Prestige: ${e.stand.prestige}\nMinistries: ${e.stand.ministries.map((m) => `${m.name} Stufe ${m.stufe}`).join(", ") || "noch keine"}\n` +
-    `Prüfungen dieses Durchlaufs: ${e.stand.pruefungen.join(", ") || "keine"}\nZuletzt passiert: ${e.ereignisse.join("; ") || "nichts Besonderes"}`;
+    `Prüfungen dieses Durchlaufs: ${e.stand.pruefungen.join(", ") || "keine"}\nZuletzt passiert: ${e.ereignisse.join("; ") || "nichts Besonderes"}\n` +
+    `Zuletzt gesagt (nicht wiederholen):\n${e.gesagt.map((z) => `- ${z}`).join("\n") || "- noch nichts"}`;
   if (e.art === "moment") {
     return `Figuren auf dem Feld (id: Name – Rolle):\n${figuren}\n\nSpielstand:\n${stand}\n\nGerade eben: ${e.anlass}\n\n` +
       `Schreibe ein Mini-Gespräch mit 1 oder 2 Sprechblasen (zwei verschiedene Figuren), das genau auf „Gerade eben“ reagiert.\n` +
-      `Überlege dir erst mehrere Varianten und nimm die mit der besten Pointe. Bei zwei Blasen antwortet die zweite Figur auf die erste (Rückfrage, Widerspruch, Pointe).\n` +
+      `Überlege dir erst mehrere Varianten und nimm die, die am natürlichsten klingt und am besten zu den Stimmen passt.\n` +
+      `Bei zwei Blasen antwortet die zweite Figur wirklich auf die erste (Rückfrage, Widerspruch, Zustimmung) – wie ein echtes kurzes Gespräch.\n` +
       `JSON: {"sprueche":[{"von":"<id>","text":"..."}]}`;
   }
   return `Figuren auf dem Feld (id: Name – Rolle):\n${figuren}\n\nSpielstand:\n${stand}\n\n` +
-    `Schreibe für jeden Anlass zuerst im Kopf 8 Ideen. Prüfe jede: Versteht man sie ohne Erklärung? Passt sie zur Figur? Ist sie lustiger oder wärmer als eine Standard-Floskel?\n` +
+    `Schreibe für jeden Anlass zuerst im Kopf 8 Ideen. Prüfe jede: Versteht man sie ohne Erklärung? Erkennt man die Figur an ihrer Stimme? Klingt sie natürlich gesprochen?\n` +
     `Gib nur die 3 besten aus (verschiedene Figuren, verschiedene Pointen).\n` +
-    `Platzhalter in geschweiften Klammern werden im Spiel ersetzt; der Satz muss mit eingesetztem Namen/Zahl grammatisch stimmen:\n` +
+    `Platzhalter in geschweiften Klammern werden im Spiel ersetzt; der Satz muss mit eingesetztem Namen/Zahl grammatisch stimmen.\n` +
+    `Ministry-Namen haben verschiedene Artikel (die Bibelstunde, der Jugendkreis, das Kirchencafé): stelle {ministry} ohne Artikel und ohne Präposition davor,\n` +
+    `z. B. „{ministry} auf Stufe {stufe}!“ oder „Schau mal, {ministry}!“ – nicht „beim {ministry}“ oder „die {ministry}“.\n` +
     `- bonus: ein Ministry hat eine Bonus-Stufe erreicht (Platzhalter {ministry}, {stufe})\n` +
     `- level: eine Karte ist im Level aufgestiegen (Platzhalter {karte}, {level})\n` +
     `- auto: der Spieler hat für ein Ministry AUTO gekauft, es läuft jetzt von selbst (Platzhalter {ministry})\n` +

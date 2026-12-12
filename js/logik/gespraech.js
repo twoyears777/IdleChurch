@@ -1,6 +1,6 @@
 // LOGIK: Sprechende Charaktere (ab 0.73.0, Wunsch Lukas 09.12.2026). Reines Rechnen, kein DOM, keine Texte.
 // g = Gesprächs-Zustand { ereignisse: [text], paket: { <anlass>: [{ von, text }] } | null, paketZeit, letzteBlase,
-//     letzterMoment, naechste: { <anlass>: index } } – liegt nur auf dem Gerät (js/system/gespraech.js).
+//     letzterMoment, naechste: { <anlass>: index }, gesagt: [{ von, text }] (ab 0.98.0: zuletzt gezeigte Blasen) } – liegt nur auf dem Gerät (js/system/gespraech.js).
 // Ablauf: main.js meldet Anlässe → darfBlase entscheidet → Spruch aus dem Paket (KI) oder Ersatz → Sprecher wählen.
 import { GESPRAECH, PAKET_ANLAESSE } from '../inhalte/gespraech.js';
 import { REGELN } from '../inhalte/regeln.js';
@@ -8,7 +8,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 
 export function gespraechNeu() {
-  return { ereignisse: [], paket: null, paketZeit: 0, letzteBlase: 0, letzterMoment: 0, naechste: {} };
+  return { ereignisse: [], paket: null, paketZeit: 0, letzteBlase: 0, letzterMoment: 0, naechste: {}, gesagt: [] };
 }
 
 // gelesenen Zustand prüfen (kaputt/alt → neu)
@@ -19,6 +19,9 @@ export function gespraechErgaenzen(roh) {
   if (roh.paket && typeof roh.paket === 'object') g.paket = roh.paket;
   for (const k of ['paketZeit', 'letzteBlase', 'letzterMoment']) if (Number.isFinite(roh[k])) g[k] = roh[k];
   if (roh.naechste && typeof roh.naechste === 'object') g.naechste = { ...roh.naechste };
+  if (Array.isArray(roh.gesagt)) {
+    g.gesagt = roh.gesagt.filter((z) => z && typeof z.von === 'string' && typeof z.text === 'string').slice(-GESPRAECH.maxGesagt);
+  }
   return g;
 }
 
@@ -26,6 +29,13 @@ export function ereignisMerken(g, text) {
   if (!text) return;
   g.ereignisse.push(String(text));
   if (g.ereignisse.length > GESPRAECH.maxEreignisse) g.ereignisse.splice(0, g.ereignisse.length - GESPRAECH.maxEreignisse);
+}
+
+// gezeigte Blase merken (ab 0.98.0): geht an die KI, damit sie nichts wiederholt und Gespräche aufgreifen kann
+export function gesagtMerken(g, von, text) {
+  if (!von || !text) return;
+  g.gesagt.push({ von: String(von), text: String(text) });
+  if (g.gesagt.length > GESPRAECH.maxGesagt) g.gesagt.splice(0, g.gesagt.length - GESPRAECH.maxGesagt);
 }
 
 // klein = Anlass aus dem Paket (höchstens alle abstandSek), moment = großer Moment (Vorrang, nur momentAbstandSek)
@@ -136,6 +146,7 @@ export function anfrageDaten(g, art, figuren, stand, anlass = '') {
     charaktere: figuren.slice(0, GESPRAECH.maxFiguren),
     stand,
     ereignisse: g.ereignisse.slice(-GESPRAECH.maxEreignisse),
+    gesagt: g.gesagt.slice(-GESPRAECH.maxGesagt),
     ...(art === 'moment' ? { anlass } : {}),
   };
 }

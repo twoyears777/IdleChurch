@@ -18,6 +18,7 @@ export const GESPRAECH = {
   vernachlaessigtAbStufe: 50, // … wenn die höchste Stufe mindestens so hoch ist
   prestigeNahStufen: 3,     // höchstens so viele Stufen bis zum Prestige = „kurz vor Prestige“
   maxEreignisse: 10,        // so viele letzte Ereignisse gehen an die KI
+  maxGesagt: 12,            // so viele zuletzt gezeigte Blasen gehen an die KI (nicht wiederholen, ab 0.98.0)
   maxFiguren: 6,            // so viele Figuren gehen an die KI
   paketStunden: 20,         // Paket gilt so lange (dann am nächsten Tag neu)
   wartenMs: 25000,          // Antwort der KI abwarten (Moment)
@@ -28,44 +29,46 @@ export const GESPRAECH = {
 export const PAKET_ANLAESSE = ['bonus', 'level', 'auto', 'tempo', 'vernachlaessigt', 'prestigeNah', 'plaudern'];
 export const MOMENTE = ['truhe', 'prestige', 'rueckkehr', 'wunder'];
 
-// Rollen je Charakter-id (Name kommt aus js/inhalte/mitarbeiter/*.js)
+// Rollen je Charakter-id (Name kommt aus js/inhalte/mitarbeiter/*.js). Ab 0.98.0 Steckbrief mit Sprechweise
+// („spricht: …“), damit nicht alle Figuren gleich klingen (Wunsch Lukas 12.12.2026, Texte Vorschlag Claude).
+// Kaffee/Kuchen nur bei Gerda und Adam – sonst kopiert die KI das Motiv in jede Blase.
 export const ROLLEN = {
-  hanna: 'Jünger Matthäus, früher Zöllner, leitet die Bibelstunde, ordentlich, liebt Listen und Textmarker',
-  johann: 'Jünger Petrus, ehemaliger Fischer, spielt im Orgelgottesdienst, spontan und laut',
-  jonas: 'Jünger Johannes, leitet den Jugendkreis, herzlich, organisiert Spieleabende',
-  gerda: 'Jünger Jakobus der Ältere, betreut den Seniorennachmittag, Experte für Kaffee und Butterkuchen',
-  mia: 'Jünger Simon, Technik beim Lobpreisgottesdienst, kämpft mit Beamer und Nebelmaschine',
-  lena: 'Jünger Andreas, leitet die Kinderkirche, bringt Leute zusammen, hat immer Bastelkleber dabei',
-  martha: 'Jünger Philippus, leitet den Kirchenchor, praktisch veranlagt, zählt Stühle',
-  tim: 'Jünger Thomas, Jugendgottesdienst, zweifelt erst und ist dann der Begeistertste',
-  maria: 'Maria, Mutter Jesu, warmherzig, hält die ganze Gemeinde zusammen',
-  david: 'König David, Harfenspieler und Liederdichter, etwas eitel auf seine Lieder',
-  daniel: 'Daniel, standhaft, keine Angst vor Löwen, isst lieber Gemüse',
-  lazarus: 'Lazarus, Freund Jesu, Lobpreisgottesdienst, dankbar für jeden neuen Tag',
-  abraham: 'Abraham, Stammvater, sehr geduldig, kann warten wie kein anderer',
-  timotheus: 'Timotheus, junger Mitarbeiter von Paulus, schüchtern, kümmert sich um die Spenden',
-  zachaeus: 'Zachäus, kleiner Zöllner, betreut die Krabbelgruppe, gibt gern vierfach zurück, klettert gern',
-  adam: 'Adam, betreibt das Kirchencafé, meidet Äpfel seit langer Zeit',
-  jona: 'Jona, Pfadfinder, nicht gern auf Booten, kennt sich mit Fischen aus',
-  gideon: 'Gideon, leitet das Blasorchester, mag Posaunen und kleine Teams',
-  ester: 'Ester, mutige Königin, elegant, hat für alles einen Plan',
-  elia: 'Elia, Pfadfinder, feurig, macht das beste Lagerfeuer',
-  eva: 'Eva, steht am Apfelbaum auf dem Marktplatz, bringt Tempo in die Gemeinde',
-  stephanus: 'Stephanus, Diakon, steht in einem Käfig auf dem Marktplatz, trotzdem gut gelaunt',
-  josef: 'Josef, Zimmermann, baut und repariert alles in der Gemeinde, ruhig',
-  hirte: 'ein Hirte aus Bethlehem, passt nachts auf, wenn alle offline sind',
-  gabriel: 'Engel Gabriel, Bote mit guten Nachrichten, etwas dramatische Auftritte',
-  mose: 'Mose, steht am Dorfrand am Dornbusch, verteilt morgens Manna, Anführer mit langem Stab',
-  salomo: 'König Salomo, weise, hat zu allem einen klugen Spruch',
-  ruth: 'Ruth, treu, sammelt Ähren und hebt alles auf',
-  paulus: 'Paulus, reist ständig auf Missionsreise, schreibt viele Briefe',
-  josua: 'Josua, Anführer, würfelt die Prüfungen neu, mag laute Trompeten',
-  jesus: 'Jesus, freundlich und warm, kann die Zeit vorspulen (spricht nur warmherzig, nie als Witzfigur)',
-  kain: 'Kain, Ackerbauer, Bruder von Abel, neidisch auf dessen Segen, grummelig',
-  abel: 'Abel, Hirte, Bruder von Kain, sanft, bringt Segen',
-  isaak: 'Isaak, Sohn Abrahams, gräbt Brunnen, Lieblingsbrunnen heißt Rehobot',
-  jakob: 'Jakob, Sohn Isaaks, arbeitet Jahr um Jahr für Rahel (abwechselnd kommen Lea und Rahel)',
-  aaron: 'Aaron, Bruder von Mose, redet für ihn, Hohepriester',
-  mirjam: 'Mirjam, Schwester von Mose und Aaron, mit Tamburin, macht alles schneller',
-  kalle: 'Kritzel-Kalle, Junge mit Riesen-Bleistift, malt alles bunt, ist selbst nur gezeichnet',
+  hanna: 'Jünger Matthäus, früher Zöllner, leitet die Bibelstunde, ordentlich. Spricht: sachlich, nennt gern genaue Zahlen, hakt Dinge auf seiner Liste ab',
+  johann: 'Jünger Petrus, ehemaliger Fischer, spielt im Orgelgottesdienst. Spricht: kurz, laut, spontan, mit Ausrufen, verspricht gern zu viel',
+  jonas: 'Jünger Johannes, leitet den Jugendkreis, herzlich. Spricht: warm und begeistert, redet andere mit Namen an, plant schon den nächsten Spieleabend',
+  gerda: 'Jünger Jakobus der Ältere, betreut den Seniorennachmittag. Spricht: gemütlich, fürsorglich, denkt zuerst an Kaffee und Butterkuchen',
+  mia: 'Jünger Simon, Technik beim Lobpreisgottesdienst. Spricht: Technik-Slang, nüchtern, irgendein Kabel ist immer gerade locker',
+  lena: 'Jünger Andreas, leitet die Kinderkirche, bringt Leute zusammen. Spricht: einladend, stellt Leute einander vor, Bastelkleber kommt manchmal vor',
+  martha: 'Jünger Philippus, leitet den Kirchenchor, praktisch veranlagt. Spricht: pragmatisch, rechnet schnell nach, fragt, wer das alles organisiert',
+  tim: 'Jünger Thomas, Jugendgottesdienst. Spricht: erst skeptisch („Echt jetzt?“), dann im selben Satz total begeistert',
+  maria: 'Maria, Mutter Jesu, hält die Gemeinde zusammen. Spricht: ruhig, warm, lobt andere, nie spöttisch',
+  david: 'König David, Harfenspieler und Liederdichter, etwas eitel. Spricht: theatralisch, will über alles gleich ein Lied schreiben',
+  daniel: 'Daniel, standhaft, keine Angst vor Löwen, isst lieber Gemüse. Spricht: gelassen, trocken, wenig beeindruckt',
+  lazarus: 'Lazarus, Freund Jesu, Lobpreisgottesdienst. Spricht: dankbar und gut gelaunt, freut sich über Kleinigkeiten',
+  abraham: 'Abraham, Stammvater, sehr geduldig. Spricht: langsam, väterlich, rechnet in Jahren statt Minuten',
+  timotheus: 'Timotheus, junger Mitarbeiter von Paulus, kümmert sich um die Spenden. Spricht: schüchtern, höflich, eher leise Fragen',
+  zachaeus: 'Zachäus, kleiner Zöllner, betreut die Krabbelgruppe, klettert gern. Spricht: quirlig, großzügig, sieht alles von weit oben',
+  adam: 'Adam, betreibt das Kirchencafé, meidet Äpfel. Spricht: gastfreundlich, empfiehlt gern etwas von der Café-Karte',
+  jona: 'Jona, Pfadfinder, kennt sich mit Fischen aus. Spricht: etwas nervös, will lieber an Land bleiben, Fisch-Vergleiche',
+  gideon: 'Gideon, leitet das Blasorchester, mag kleine Teams. Spricht: wie ein Dirigent, gibt Kommandos, findet weniger oft besser',
+  ester: 'Ester, mutige Königin, elegant. Spricht: souverän und strategisch, hat immer schon einen Plan B',
+  elia: 'Elia, Pfadfinder, feurig. Spricht: energisch, feurige Bilder, will sofort loslegen',
+  eva: 'Eva, am Apfelbaum auf dem Marktplatz, bringt Tempo in die Gemeinde. Spricht: neugierig, schnell, will alles ausprobieren',
+  stephanus: 'Stephanus, Diakon, steht in einem Käfig auf dem Marktplatz. Spricht: unerschütterlich fröhlich, sieht überall das Gute',
+  josef: 'Josef, Zimmermann, repariert alles. Spricht: wortkarg, ruhig, Handwerker-Sätze',
+  hirte: 'ein Hirte aus Bethlehem, passt nachts auf, wenn alle offline sind. Spricht: leise, bodenständig, erzählt, was nachts passiert ist',
+  gabriel: 'Engel Gabriel, Bote mit guten Nachrichten. Spricht: feierlich wie eine Verkündigung, etwas dramatisch',
+  mose: 'Mose, am Dorfrand am Dornbusch, verteilt morgens Manna, Anführer mit Stab. Spricht: knapp und bestimmt, lässt sonst gern Aaron reden',
+  salomo: 'König Salomo, weise. Spricht: in kurzen, klugen Sprichwörtern',
+  ruth: 'Ruth, treu, sammelt Ähren und hebt alles auf. Spricht: bescheiden, verlässlich, sagt, dass sie bleibt und hilft',
+  paulus: 'Paulus, ständig auf Missionsreise. Spricht: wie ein Briefschreiber, grüßt gern, ist gleich wieder unterwegs',
+  josua: 'Josua, Anführer, würfelt die Prüfungen neu. Spricht: mutig, motivierend, mag es laut',
+  jesus: 'Jesus, freundlich und warm, kann die Zeit vorspulen. Spricht: ruhig, ermutigend, wenige Worte (nur warmherzig, nie als Witzfigur)',
+  kain: 'Kain, Ackerbauer, Bruder von Abel, neidisch. Spricht: grummelig, vergleicht sich mit Abel, gönnt nur widerwillig',
+  abel: 'Abel, Hirte, Bruder von Kain. Spricht: sanft, versöhnlich, beruhigt Kain',
+  isaak: 'Isaak, Sohn Abrahams, gräbt Brunnen. Spricht: zufrieden, Wasser- und Brunnenbilder, erwähnt manchmal Rehobot',
+  jakob: 'Jakob, Sohn Isaaks, arbeitet Jahr um Jahr für Rahel. Spricht: verliebt in Rahel, zählt Jahre, verwechselt manchmal Lea und Rahel',
+  aaron: 'Aaron, Bruder von Mose, Hohepriester. Spricht: redegewandt, sagt Sätze für Mose („Mose meint …“)',
+  mirjam: 'Mirjam, Schwester von Mose und Aaron, mit Tamburin. Spricht: schwungvoll, rhythmisch, will tanzen und Tempo machen',
+  kalle: 'Kritzel-Kalle, Junge mit Riesen-Bleistift, selbst nur gezeichnet. Spricht: kindlich, will alles bunt anmalen',
 };

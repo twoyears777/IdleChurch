@@ -7,7 +7,7 @@ import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import {
-  gespraechNeu, gespraechErgaenzen, ereignisMerken, darfBlase, blaseGezeigt, paketGueltig, paketSetzen, ersetzen,
+  gespraechNeu, gespraechErgaenzen, ereignisMerken, gesagtMerken, darfBlase, blaseGezeigt, paketGueltig, paketSetzen, ersetzen,
   spruchAusPaket, ersatzSpruch, sprecherWaehlen, vernachlaessigtesMinistry, prestigeNah, seltenGenug, besteKarte, anfrageDaten,
 } from '../js/logik/gespraech.js';
 
@@ -98,8 +98,20 @@ test('Anfrage enthält nur Spieldaten (kein Name, kein Konto)', () => {
   const g = gespraechNeu();
   ereignisMerken(g, 'Tempo-Knopf gedrückt');
   const d = anfrageDaten(g, 'moment', [{ id: 'kain', name: 'Kain', rolle: 'x' }], { prestige: 3, ministries: [], pruefungen: [] }, 'Truhe');
-  assert.deepEqual(Object.keys(d).sort(), ['anlass', 'art', 'charaktere', 'ereignisse', 'stand']);
+  assert.deepEqual(Object.keys(d).sort(), ['anlass', 'art', 'charaktere', 'ereignisse', 'gesagt', 'stand']);
   assert.equal(anfrageDaten(g, 'paket', [], {}).anlass, undefined);
+});
+
+test('Gedächtnis: zuletzt gezeigte Blasen, begrenzt, gehen mit (ab 0.98.0)', () => {
+  const g = gespraechNeu();
+  for (let i = 0; i < GESPRAECH.maxGesagt + 3; i++) gesagtMerken(g, 'kain', 'Satz ' + i);
+  gesagtMerken(g, null, 'ohne Sprecher');
+  assert.equal(g.gesagt.length, GESPRAECH.maxGesagt);
+  assert.equal(g.gesagt.at(-1).text, 'Satz ' + (GESPRAECH.maxGesagt + 2));
+  assert.deepEqual(anfrageDaten(g, 'paket', [], {}).gesagt, g.gesagt);
+  const alt = gespraechErgaenzen({ gesagt: [{ von: 'abel', text: 'Hallo' }, { von: 1 }, 'x'] });
+  assert.deepEqual(alt.gesagt, [{ von: 'abel', text: 'Hallo' }]);
+  assert.deepEqual(gespraechErgaenzen({ ereignisse: [] }).gesagt, []);
 });
 
 test('kaputter gespeicherter Zustand wird neu angelegt', () => {

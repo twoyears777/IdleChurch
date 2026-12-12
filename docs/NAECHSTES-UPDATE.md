@@ -12,6 +12,12 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 0.98.0
+- **KI-Sprechblasen: eigene Stimmen** (Wunsch Lukas 12.12.2026: „die KI-Stimmen sind irgendwie weird“; Vorschlag Claude A+B+C, Auswahl Lukas „A+B+C klingt gut“). Gebaut `0.98.0-1` auf Zweig `v0.98.0`:
+  - A Steckbriefe: `ROLLEN` in `js/inhalte/gespraech.js` mit „Spricht: …“ (Sprechweise je Figur, z. B. Petrus laut/spontan, Thomas „Echt jetzt?“, Salomo Sprichwörter, Kain grummelig, Aaron redet für Mose); Kaffee/Kuchen nur noch bei Gerda und Adam.
+  - B Prompt (`werkzeuge/supabase/idlechurch-sprueche/index.ts`): Klischee-Liste (Butterkuchen, Klappstühle, Nudelsalat …) raus, Stimme der Figur steht im Mittelpunkt, nur etwa jede dritte Blase witzig, keine erzwungene Pointe, kein Motiv doppelt; Platzhalter {ministry} ohne Artikel/Präposition (Grammatik).
+  - C Gedächtnis: die letzten 12 gezeigten Blasen (`gesagt` in `idlechurch_gespraech`, `gesagtMerken`) gehen an die KI → nichts wiederholen, darf darauf antworten. Alte Spielstände ok (`gespraechErgaenzen`).
+  - Modell bleibt Haiku 5.5, gleiche Grenzen; Kosten ≈ gleich (etwas mehr Eingabe-Text). Ersatz-Sprüche (ohne KI) unverändert.
+  - **Vor „live“:** Edge Function `idlechurch-sprueche` neu einspielen (verify_jwt = false). Keine Migration. Altes Tages-Paket gilt bis zu 20 h weiter – neue Stimmen kommen mit dem nächsten Paket bzw. sofort bei großen Momenten.
 - **Koop-Wochenrangliste testen** (0.97.0): nach So 24:00 kommt beim Öffnen das Fenster „Koop-Woche: Platz X!“ (nur Platz 1–10, Karte 2); bis jetzt (12.12. 11:05) gab es auf Karte 2 noch keinen Sieg.
 - **Übersicht „Dein Durchlauf“ testen und freigeben** (0.97.0): Schalter `uebersicht` (jetzt `tester`) im Admin-Panel auf „an“.
 - **Lichter nachts auf dem iPhone ansehen** (0.96.1): Fenster, Lichterketten, Nacheinander-Einschalten; nachts raus-/reintabben → sofort Nacht.
