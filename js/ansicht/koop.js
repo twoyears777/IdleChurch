@@ -10,7 +10,7 @@ import { ASSETS, bild } from '../../design/assets.js'; // ab 0.97.0: Bild-Kachel
 import { esc, zahl, setzen, prozent, stoppuhr } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { schalten } from './dom.js';
-import { koopBauStand, koopZielAnteil, koopWartenRest, koopLaufzeit } from '../logik/koop.js';
+import { koopBauStand, koopZielAnteil, koopWartenRest, koopLaufzeit, koopWochenEnde } from '../logik/koop.js';
 
 const T = () => TEXTE.koop;
 
@@ -200,7 +200,8 @@ export function koopListeHtml(d) {
     role="tab" aria-selected="${a === d.art}" data-koop-liste="${a}">${esc(t.listen[a])}</button>`).join('')}</div>`;
   if (d.art === 'bestzeit') return reiter + zeitenListeHtml(d.bestzeit, t.bestzeitLeer);
   const w = d.woche;
-  const rest = w?.bis ? Math.max(0, w.bis - Date.now()) : 0;
+  const jetzt = Date.now(); // ab 0.97.1: Ende steht immer da (auch beim Laden/ohne Verbindung)
+  const rest = Math.max(0, (w?.bis || koopWochenEnde(jetzt)) - jetzt);
   const endet = rest > 0 ? `<p class="koop-woche-ende">${esc(t.wocheEndet(Math.floor(rest / 864e5), Math.floor(rest % 864e5 / 36e5), Math.floor(rest % 36e5 / 6e4)))}</p>` : '';
   return reiter + endet + zeitenListeHtml(w, t.wocheLeer) + wochenBelohnungHtml();
 }
