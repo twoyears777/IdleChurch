@@ -6,9 +6,18 @@ import { weltTageszeit } from '../logik/voegel.js';
 import { serverJetzt } from '../system/serverzeit.js';
 import { ANIMATION } from '../../design/aussehen.js';
 
-function setzen() {
-  const zeit = document.hidden ? null : weltTageszeit(serverJetzt());
+// ab 0.96.0 (Feedback Lukas: „raustabben nachts → erst Tag, dann langsam Nacht“): versteckt bleibt die Tageszeit stehen;
+// beim Öffnen/Zurückkommen sofort ohne Überblenden (html.tz-sofort), bis die Server-Zeit da ist nach der Handy-Uhr
+// (nur fürs Aussehen – die Nacht-/Dämmerungsvögel brauchen weiter die Server-Zeit). Langsam nur beim echten Wechsel.
+function setzen(sofort = false) {
+  if (document.hidden) return;
+  const zeit = weltTageszeit(serverJetzt() ?? Date.now());
   const html = document.documentElement;
+  if ((html.dataset.tageszeit || null) === zeit) return;
+  if (sofort) {
+    html.classList.add('tz-sofort');
+    requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('tz-sofort')));
+  }
   if (zeit) html.dataset.tageszeit = zeit;
   else delete html.dataset.tageszeit;
 }
@@ -19,9 +28,9 @@ export function tageszeitEinrichten() {
   schicht.id = 'tageszeit';
   schicht.setAttribute('aria-hidden', 'true');
   document.body.appendChild(schicht);
-  setzen();
+  setzen(true);
   // Server-Zeit kommt kurz nach dem Start bzw. nach dem Zurückkommen → bald noch einmal prüfen
   setTimeout(setzen, ANIMATION.tageszeitNachholenMs);
   setInterval(setzen, ANIMATION.tageszeitPruefenMs);
-  document.addEventListener('visibilitychange', () => { setzen(); if (!document.hidden) setTimeout(setzen, ANIMATION.tageszeitNachholenMs); });
+  document.addEventListener('visibilitychange', () => { setzen(true); if (!document.hidden) setTimeout(setzen, ANIMATION.tageszeitNachholenMs); });
 }
