@@ -41,6 +41,14 @@ export function dauer(sek) {
   return `${s}s`;
 }
 
+// Stoppuhr (ab 0.96.0, Koop-Laufzeit): ms → "1:05:09" bzw. "5:09" unter 1 Stunde
+export function stoppuhr(ms) {
+  const sek = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(sek / 3600), m = Math.floor((sek % 3600) / 60), s = sek % 60;
+  const zwei = (x) => String(x).padStart(2, '0');
+  return h > 0 ? `${h}:${zwei(m)}:${zwei(s)}` : `${m}:${zwei(s)}`;
+}
+
 // Anteil als Prozent-Text ohne Zeichen (0.25 → "25"); stellen = Nachkommastellen mit Punkt (für CSS-Breiten, z. B. "33.3")
 export function prozent(anteil, stellen = 0) {
   return stellen > 0 ? (anteil * 100).toFixed(stellen) : String(Math.round(anteil * 100));

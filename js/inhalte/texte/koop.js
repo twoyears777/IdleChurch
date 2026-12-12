@@ -43,6 +43,14 @@ export const TEXTE_KOOP = {
     rangliste: 'Koop-Rangliste',
     siege: 'Siege',
     ranglisteLeer: 'Noch keine Koop-Siege – seid die Ersten!',
+    // ab 0.96.0: Karte 2, Zeitmessung, Bestzeiten (Wunsch Lukas 12.12.2026; Texte Vorschlag Claude)
+    zeit: 'Zeit',
+    team: (a, b) => `${a} & ${b}`,
+    bestzeitLeer: 'Noch keine Bestzeit – seid die Ersten!',
+    gewonnenZeit: (zeit) => `Eure Zeit: ${zeit}`,
+    uhr: (zeit) => `⏱ ${zeit}`,
+    // Namen der 7 Gebäude auf Karte 2, Platz 1 → 7 (Lukas: „witzige aber christliche Namen“; Vorschlag Claude)
+    gebaeude: ['Bibel to go', 'Halleluja-Orgel', 'Pizza-Jüngerkreis', 'Hosianna-Hitparade', 'Arche-Noah-Kita', 'Schiefer Engelchor', 'Gottesdienst XXL'],
     fehlerCodes: {
       name: 'Diesen Spitznamen gibt es nicht.',
       selbst: 'Mit dir selbst geht es leider nicht.',
@@ -88,11 +96,12 @@ export const TEXTE_KOOP = {
     infoPunkte: (ziel, segen) => [
       'Ihr habt ein gemeinsames Konto: Alles, was eure Kirche verdient, landet dort – auch wenn ihr beide offline seid.',
       'Stufen kaufen kann jeder allein. Ein neues Ministry wird erst gebaut, wenn ihr BEIDE auf „Bauen“ getippt habt.',
-      'Alle Ministries arbeiten von selbst. Eure 4 mitgebrachten Charaktere helfen euch beiden.',
-      `Bringt das 7. Ministry auf Stufe ${ziel}: Dann habt ihr gewonnen. Jeder bekommt 1 Booster-Pack und ${segen} Segen, und der Sieg zählt für die Koop-Rangliste.`,
+      'Alle Ministries arbeiten von selbst. Eure 4 mitgebrachten Charaktere helfen euch beiden – Charaktere, die zu einem bestimmten Ministry gehören, wirken hier aber nicht.',
+      `Bringt das 7. Ministry auf Stufe ${ziel}: Dann habt ihr gewonnen. Jeder bekommt 1 Booster-Pack und ${segen} Segen.`,
+      'Die Uhr läuft ab dem Annehmen. In der Koop-Rangliste zählt eure schnellste Zeit als Team.',
       'Eure Charaktere stehen auch auf der Koop-Karte: Ihre Uhren laufen hier extra – Segen und Karten landen in deinem Spiel, Spenden auf eurem Konto.',
       'Im Chat könnt ihr euch absprechen. Ein grüner Punkt neben dem Namen heißt: Dein Partner ist gerade in der Koop-Kirche.',
-      'Es gibt kein Zeitlimit. Nach einer Partie macht ihr 1 Stunde Pause.',
+      'Es gibt kein Zeitlimit – aber je schneller, desto besser. Nach einer Partie macht ihr 1 Stunde Pause.',
     ],
     aufgebenFrage: 'Partie wirklich aufgeben?',
     aufgebenText: (name) => `Die Partie mit ${name} endet für euch beide. Danach habt ihr 1 Stunde Pause.`,

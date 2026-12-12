@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { REGELN } from '../js/inhalte/regeln.js';
-import { KOOP } from '../js/inhalte/koop.js';
+import { KOOP, KOOP_KARTE2 } from '../js/inhalte/koop.js';
 import { BOOSTER } from '../js/inhalte/booster.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
@@ -15,13 +15,13 @@ import {
   koopPlaetzeZiehen, koopCharakterWahl, koopCharaktereSenden, koopCharakterUmschalten, partiePruefen, koopMinistries,
   koopZustand, koopStandSetzen, koopFaktoren, koopRate, koopSpenden, koopKaufAnzahl, koopBauStand, koopGewonnen, koopZielAnteil,
   koopWartenRest, KOOP_PLAETZE, koopVorab, koopChatText, koopChatPruefen,
-  koopBauenErlaubt,
+  koopBauenErlaubt, koopLaufzeit, koopBestzeitenPruefen,
 } from '../js/logik/koop.js';
 import { koopBelohnen, koopBelohnt } from '../js/logik/koopbelohnung.js';
 
 const SQL = readFileSync(new URL('../werkzeuge/sql/supabase-0.88.0-koop.sql', import.meta.url), 'utf8');
 const PL = MINISTRIES.filter((m) => m.start !== false).slice(0, 7).map((m) => m.id);
-const ZWEI = ALLE_CHARAKTERE.slice(0, 4);
+const ZWEI = ALLE_CHARAKTERE.filter((c) => !c.ministry).slice(0, 4); // ab 0.96.0 ohne Ministry-Charaktere (Karte 2)
 
 function roh(mehr = {}) {
   return {
@@ -232,4 +232,71 @@ test('Koop live: Timotheus-Spenden – Server-Grenzen passen zu Timotheus', asyn
   assert.ok(maxHoch <= Number(LIVE_SQL.match(/p_minuten not between 1 and (\d+)/)[1]), 'Hochrechnung über der Server-Grenze');
   const stunden = Number(LIVE_SQL.match(/interval '(\d+) hours'/)[1]);
   assert.ok(stunden * 60 <= minMin, 'Server-Sperre länger als die kürzeste Wartezeit');
+});
+
+// ---------- ab 0.96.0: Koop-Karte 2, Zeitmessung, Bestzeiten ----------
+const SQL2 = readFileSync(new URL('../werkzeuge/sql/supabase-0.96.0-koop-karte2.sql', import.meta.url), 'utf8');
+const STAB = ALLE_CHARAKTERE.find((c) => c.ministry);
+
+test('Karte 2: Server-Werte (KOOP2_WERTE) = KOOP_KARTE2.plaetze', () => {
+  const block = SQL2.split('-- KOOP2_WERTE_START')[1].split('-- KOOP2_WERTE_ENDE')[0];
+  const zeilen = [...block.matchAll(/\((\d+),\s*([^)]*)\)/g)].map((m) => m[2].split(',').map((x) => Number(x.replace(/::double precision/, '').trim())));
+  assert.equal(zeilen.length, 7);
+  KOOP_KARTE2.plaetze.forEach((p, i) => {
+    assert.deepEqual(zeilen[i], [p.freischaltKosten, p.basisKosten, p.kostenFaktor, p.basisErtrag, p.durchlaufSek]);
+  });
+  assert.equal(KOOP.karteNeu, 2);
+  assert.match(SQL2, /alter column karte set default 2/);
+});
+
+test('Karte 2: feste Gebäude, neutrale Preise, alte Partien bleiben auf Karte 1', () => {
+  assert.deepEqual(koopPlaetzeZiehen(() => 0.3), KOOP_KARTE2.ministries);
+  assert.equal(new Set(KOOP_KARTE2.ministries).size, 7);
+  const alt = partiePruefen(roh());
+  assert.equal(alt.karte, 1);
+  assert.equal(koopMinistries(alt)[1].freischaltKosten, PLAETZE[1].freischaltKosten * KOOP.kostenFaktor);
+  const neu = partiePruefen(roh({ karte: 2, plaetze: KOOP_KARTE2.ministries }));
+  assert.equal(neu.karte, 2);
+  const ms = koopMinistries(neu);
+  ms.forEach((m, i) => {
+    const w = KOOP_KARTE2.plaetze[i];
+    assert.equal(m.freischaltKosten, w.freischaltKosten);
+    assert.equal(m.durchlaufSek, w.durchlaufSek); // ohne ×1,1 und ohne Sonder-Faktoren des Ministrys
+    assert.equal(m.basisErtrag, w.basisErtrag);
+    assert.equal(preis(m, 3, 2), w.basisKosten * Math.pow(w.kostenFaktor, 3) * (Math.pow(w.kostenFaktor, 2) - 1) / (w.kostenFaktor - 1));
+  });
+});
+
+test('Karte 2: Ministry-Charaktere wirken nicht und stehen nicht zur Wahl, andere wirken gedämpft', () => {
+  const basis = { karte: 2, plaetze: KOOP_KARTE2.ministries, charakterePartner: [] };
+  const f = (ich) => { const p = partiePruefen(roh({ ...basis, charaktereIch: ich })); return koopFaktoren(koopZustand(p), koopMinistries(p)); };
+  const ohne = f([]);
+  assert.deepEqual(f([{ id: STAB.id, level: 20 }]), ohne);
+  const p = partiePruefen(roh({ ...basis, charaktereIch: [{ id: STAB.id, level: 20 }] }));
+  assert.equal(koopZustand(p).lauf.charaktere.length, 0);
+  // gedämpft: Bonus hoch KOOP_KARTE2.charakterWirkung (Karte 1 ungedämpft)
+  const id = 'ester';
+  const mit2 = f([{ id, level: 10 }]);
+  const alt = (ich) => { const q = partiePruefen(roh({ charaktereIch: ich, charakterePartner: [] })); return koopFaktoren(koopZustand(q), koopMinistries(q)); };
+  const voll = alt([{ id, level: 10 }])[0] / alt([])[0];
+  assert.ok(voll > 1.5);
+  assert.ok(Math.abs(mit2[0] / ohne[0] - Math.pow(voll, KOOP_KARTE2.charakterWirkung)) < 1e-9);
+  const d = neuDauerhaft(MINISTRIES);
+  d.mitarbeiter = { [STAB.id]: { level: 5, anzahl: 1 }, [ZWEI[0].id]: { level: 1, anzahl: 0 } };
+  assert.deepEqual(koopCharakterWahl(d), [ZWEI[0].id]);
+  assert.deepEqual(koopCharakterWahl(d, 1).sort(), [STAB.id, ZWEI[0].id].sort());
+});
+
+test('Karte 2: Laufzeit und Bestzeiten', () => {
+  const start = 1_000_000;
+  const laufend = partiePruefen(roh({ karte: 2, gestartet: start }));
+  assert.equal(koopLaufzeit(laufend, start + 90_000), 90_000);
+  const fertig = partiePruefen(roh({ status: 'gewonnen', gestartet: start, ende: start + 4 * 3600_000 }));
+  assert.equal(koopLaufzeit(fertig, start + 9 * 3600_000), 4 * 3600_000);
+  assert.equal(koopLaufzeit(partiePruefen(roh({ status: 'eingeladen' })), start), 0);
+  assert.deepEqual(koopBestzeitenPruefen([
+    { platz: 1, spieler_a: 'Ann', spieler_b: 'Ben', ms: 5000, ich: true },
+    { platz: 2, spieler_a: 'X', spieler_b: null, ms: 9000 }, null, { platz: 3, spieler_a: 'C', spieler_b: 'D', ms: 0 },
+  ]), [{ platz: 1, team: ['Ann', 'Ben'], ms: 5000, ich: true }]);
+  assert.deepEqual(koopBestzeitenPruefen(null), []);
 });

@@ -16,7 +16,7 @@ import { boniBis } from './logik/formeln.js';
 import { kontoLaden } from './logik/konto.js';
 import {
   partiePruefen, koopMinistries, koopZustand, koopStandSetzen, koopSpenden, koopKaufAnzahl, koopVorab, koopChatText, koopChatPruefen,
-  koopBauenErlaubt,
+  koopBauenErlaubt, koopLaufzeit,
 } from './logik/koop.js';
 import {
   koopLesen, koopKaufen, koopBauen, koopAufgeben, koopRanglisteLesen, koopChatLesen, koopSchreiben, koopChatGelesen, koopChatGelesenSetzen,
@@ -26,7 +26,7 @@ import { zeitSegenPruefen, zeitSegenBereit, zeitSegenWert } from './logik/zeitse
 import { aktivesLevel } from './logik/charakterauswahl.js';
 import { zufallsKartenAusAllen, selteneKartenAusAllen, kartenGeben } from './logik/karten.js';
 import { hauptDauerhaftAendern, hauptStandRoh } from './logik/speicher.js';
-import { zahl } from './ansicht/format.js';
+import { zahl, stoppuhr } from './ansicht/format.js';
 import { koopKanalStarten } from './system/koopkanal.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen } from './ansicht/welt.js';
 import {
@@ -193,7 +193,8 @@ function serverSetzen(p) {
   if (p.chatId > (chat.nachrichten[chat.nachrichten.length - 1]?.id || 0) || p.chatPartner > chat.gelesen) chatLaden();
   if (erstes) {
     chat.gelesen = koopChatGelesen(p.id);
-    ministries = koopMinistries(p);
+    // ab 0.96.0: Karte 2 hat feste, neutrale Gebäude mit eigenen Namen (TEXTE.koop.gebaeude)
+    ministries = koopMinistries(p).map((m, i) => (p.karte === 2 && T.gebaeude[i] ? { ...m, name: T.gebaeude[i] } : m));
     zustand = koopZustand(p);
     zustand.dauerhaft.zeitSegen = koopZeitenLaden(p.id); // eigene Counter je Partie (ab 0.91.0)
     rahmen = koopRahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
@@ -213,7 +214,7 @@ function serverSetzen(p) {
   if (sieg) spielen('belohnung');
   koopEndeOeffnen(ebene, aktionen, {
     titel: sieg ? T.gewonnen : T.titel,
-    text: sieg ? T.gewonnenLauf : p.status === 'aufgegeben' ? T.aufgegebenPartner(p.partner) : T.fehlerCodes.partie,
+    text: sieg ? (p.gestartet && p.ende ? `${T.gewonnenLauf} ${T.gewonnenZeit(stoppuhr(koopLaufzeit(p, Date.now())))}` : T.gewonnenLauf) : p.status === 'aufgegeben' ? T.aufgegebenPartner(p.partner) : T.fehlerCodes.partie,
     knopf: T.zurueckSpiel, beiZu: zurueckZumSpiel,
   });
 }

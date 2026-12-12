@@ -8,7 +8,7 @@
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
-import { KOOP } from '../inhalte/koop.js';
+import { KOOP, KOOP_KARTE2 } from '../inhalte/koop.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from './speicher.js';
 import { aufPlatz, ziehen, verfuegbareMinistries } from './plaetze.js';
 import { ertragSek } from './spiel.js';
@@ -17,14 +17,27 @@ import { boniBis, maxAnzahl, preis } from './formeln.js';
 export const KOOP_PLAETZE = PLAETZE.length;
 export const KOOP_STATUS = ['eingeladen', 'laufend', 'gewonnen', 'aufgegeben', 'abgelehnt', 'zurueckgezogen'];
 
-// 7 Ministries für eine neue Partie (zieht der Einladende): nur Start-Ministries (wie im allerersten Durchlauf)
-export function koopPlaetzeZiehen(zufall = Math.random) {
+// 7 Ministries für eine neue Partie (schickt der Einladende): ab 0.96.0 auf Karte 2 fest (KOOP_KARTE2.ministries),
+// sonst zufällig aus den Start-Ministries (wie im allerersten Durchlauf)
+export function koopPlaetzeZiehen(zufall = Math.random, karte = KOOP.karteNeu) {
+  if (karte === 2) return [...KOOP_KARTE2.ministries];
   return ziehen(verfuegbareMinistries(MINISTRIES, null), KOOP_PLAETZE, zufall);
 }
 
-// Charaktere, die man mitbringen kann (die man hat), Reihenfolge wie in der Sammlung
-export function koopCharakterWahl(dauerhaft) {
-  return ALLE_CHARAKTERE.filter((c) => (dauerhaft?.mitarbeiter?.[c.id]?.level || 0) >= 1).map((c) => c.id);
+// ---------- Ab 0.96.0: Karte 2 (neutral) ----------
+// Ministry-Charaktere (Charakter mit `ministry`) wirken auf Karte 2 nicht (Lukas 12.12.2026)
+const KARTE2_NEUTRAL = 'koop-neutral';
+function karteVon(partie) { return partie?.karte === 2 ? 2 : 1; }
+function charakterWirkt(partie, id) {
+  return karteVon(partie) !== 2 || !ALLE_CHARAKTERE.find((c) => c.id === id)?.ministry;
+}
+// Gebäude ohne Sonder-Faktoren des Ministrys (Dauer/Spenden/Baupreis wie in der Tabelle)
+function neutral(m) { return { ...m, startDauerFaktor: 1, startSpendenFaktor: 1, freischaltFaktor: 1 }; }
+
+// Charaktere, die man mitbringen kann (die man hat), Reihenfolge wie in der Sammlung.
+// Ab 0.96.0 (Karte 2): ohne Ministry-Charaktere – sie wirken dort nicht (Lukas 12.12.2026)
+export function koopCharakterWahl(dauerhaft, karte = KOOP.karteNeu) {
+  return ALLE_CHARAKTERE.filter((c) => (dauerhaft?.mitarbeiter?.[c.id]?.level || 0) >= 1 && !(karte === 2 && c.ministry)).map((c) => c.id);
 }
 
 // Auswahl für den Server: höchstens KOOP.charaktereJeSpieler eigene Charaktere mit Level → [{ id, level }]
@@ -61,6 +74,8 @@ export function partiePruefen(roh) {
   const faktoren = Array.isArray(roh.faktoren) ? liste(roh.faktoren, (x) => zahl(Number(x)), 0) : null;
   return {
     id, status: roh.status, ich: roh.ich === 'b' ? 'b' : 'a',
+    karte: Number(roh.karte) === 2 ? 2 : 1, // ab 0.96.0; ohne Angabe Karte 1 (alte Partien)
+    gestartet: zahl(Number(roh.gestartet)) || null, // ab 0.96.0 angezeigt (Laufzeit)
     partner: typeof roh.partner === 'string' ? roh.partner : '',
     plaetze,
     stufen: liste(roh.stufen, (x) => Math.floor(zahl(Number(x))), 0),
@@ -82,8 +97,12 @@ export function partiePruefen(roh) {
   };
 }
 
-// Die 7 Ministries der Partie mit Platz-Werten (Preise × KOOP.kostenFaktor, wie auf dem Server)
+// Die 7 Ministries der Partie mit Platz-Werten (wie auf dem Server): Karte 1 = PLAETZE × KOOP.kostenFaktor,
+// Karte 2 = KOOP_KARTE2.plaetze, neutral
 export function koopMinistries(partie) {
+  if (karteVon(partie) === 2) {
+    return partie.plaetze.map((id, i) => aufPlatz(neutral(MINISTRIES.find((m) => m.id === id)), i + 1, 1, 1, KOOP_KARTE2.plaetze));
+  }
   return partie.plaetze.map((id, i) => aufPlatz(MINISTRIES.find((m) => m.id === id), i + 1, KOOP.kostenFaktor));
 }
 
@@ -101,8 +120,10 @@ export function koopZustand(partie) {
   const dauerhaft = neuDauerhaft(MINISTRIES);
   ergaenzen(lauf, dauerhaft, MINISTRIES);
   const level = koopCharaktere(partie);
+  for (const id of Object.keys(level)) if (!charakterWirkt(partie, id)) delete level[id]; // ab 0.96.0 (Karte 2)
   dauerhaft.mitarbeiter = {};
   for (const [id, l] of Object.entries(level)) dauerhaft.mitarbeiter[id] = { level: l, anzahl: 0 };
+  if (karteVon(partie) === 2) dauerhaft.karten[KARTE2_NEUTRAL] = { level: 1, frei: false, anzahl: 0 };
   lauf.charaktere = Object.keys(level);
   lauf.pruefungen = [];
   const zustand = { lauf, dauerhaft };
@@ -122,9 +143,17 @@ export function koopStandSetzen(zustand, partie, spenden) {
 }
 
 // Spenden pro Sekunde je Platz auf Stufe 1 (mit allen 4 Charakteren) – schickt der Annehmende an den Server
+// Karte 2 (ab 0.96.0): mit neutraler id gerechnet → kein Ministry-Bonus (Mitarbeiter, ministryBonus, Karten-Level);
+// der Bonus der Charaktere wirkt gedämpft (hoch KOOP_KARTE2.charakterWirkung)
 export function koopFaktoren(zustand, ministries) {
+  const karte2 = Boolean(zustand.dauerhaft.karten[KARTE2_NEUTRAL]);
+  const ohne = karte2 ? { lauf: { ...zustand.lauf, charaktere: [] }, dauerhaft: { ...zustand.dauerhaft, mitarbeiter: {} } } : null;
   return ministries.map((m) => {
-    const f = ertragSek(zustand, m, 1);
+    let f = ertragSek(zustand, karte2 ? { ...m, id: KARTE2_NEUTRAL } : m, 1);
+    if (karte2) {
+      const basis = ertragSek(ohne, { ...m, id: KARTE2_NEUTRAL }, 1);
+      if (basis > 0 && f > 0) f = basis * Math.pow(f / basis, KOOP_KARTE2.charakterWirkung);
+    }
     return Number.isFinite(f) && f > 0 ? f : m.basisErtrag / m.durchlaufSek;
   });
 }
@@ -180,6 +209,20 @@ export function koopZielAnteil(partie) {
   let schritte = Math.min(partie.stufen[vorher] || 0, KOOP.zielStufe);
   for (let i = 0; i < vorher; i++) if ((partie.stufen[i] || 0) > 0) schritte++;
   return Math.max(0, Math.min(1, schritte / (vorher + KOOP.zielStufe)));
+}
+
+// Laufzeit der Partie in ms (ab 0.96.0, Rangliste = schnellster Run): vom Annehmen bis zum Ende bzw. bis jetzt
+export function koopLaufzeit(partie, jetztMs) {
+  if (!partie?.gestartet) return 0;
+  const bis = partie.status === 'laufend' ? jetztMs : (partie.ende || jetztMs);
+  return Math.max(0, bis - partie.gestartet);
+}
+
+// Antwort von idlechurch_koop_bestzeiten prüfen (ab 0.96.0) → [{ platz, team: [name, name], ms, ich }]
+export function koopBestzeitenPruefen(roh) {
+  if (!Array.isArray(roh)) return [];
+  return roh.filter((e) => e && Number(e.platz) >= 1 && Number(e.ms) > 0 && typeof e.spieler_a === 'string' && typeof e.spieler_b === 'string')
+    .map((e) => ({ platz: Math.floor(Number(e.platz)), team: [e.spieler_a, e.spieler_b], ms: Math.floor(Number(e.ms)), ich: e.ich === true }));
 }
 
 // Rest der Wartezeit in ms (Server liefert warten = Ende der Wartezeit in ms), 0 = frei

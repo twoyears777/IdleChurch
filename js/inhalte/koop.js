@@ -17,6 +17,8 @@
 //  chatBlaseSek       so lange steht eine neue Nachricht des Partners als Sprechblase oben (Vorschlag Claude)
 //  maxKaufAnzahl      höchstens so viele Stufen auf einmal (Server-Grenze)
 //  ranglisteAnzahl    Einträge der Koop-Rangliste
+//  karteNeu           neue Partien laufen auf dieser Karte (ab 0.96.0: 2). Laufende Partien behalten ihre Karte
+//                     (Spalte `karte` auf dem Server; Karte 1 = alte Werte aus js/inhalte/plaetze.js × kostenFaktor)
 export const KOOP = {
   kostenFaktor: 1,
   zielPlatz: 7,
@@ -32,4 +34,27 @@ export const KOOP = {
   chatBlaseSek: 5,
   maxKaufAnzahl: 1000,
   ranglisteAnzahl: 50,
+  karteNeu: 2,
+};
+
+// Koop-Karte 2 (ab 0.96.0, Wunsch Lukas 12.12.2026: „möglichst gut balancte Map, extreme Vielspieler in 4 h“, Zeit wird
+// gemessen, Rangliste = schnellster Run). Feste 7 Gebäude, neutral (Lukas: Ministry-Charaktere wirkungslos, keine
+// Sonder-Faktoren einzelner Ministries). Namen in js/inhalte/texte/koop.js (TEXTE.koop.gebaeude), Bilder der alten Ministries.
+// Server-Gegenstück: werkzeuge/sql/supabase-0.96.0-koop-karte2.sql (KOOP2_WERTE_START), tests/koop.test.mjs vergleicht.
+//  ministries   Bild-ids von Platz 1 bis 7 (fest, Lukas: „feste 7, alte Bilder“)
+//  charakterWirkung  Charakter-Bonus auf Karte 2 hoch diesen Wert (Vorschlag Claude: 0,2; die 4 stärksten Charaktere
+//               Lv. 10 ×36 → ×2,05, Lv. 30 ×119 → ×2,6, Lv. 1 ×7,8 → ×1,5), damit die Bestzeit nicht nur vom Charakter-Level abhängt
+//  plaetze      Werte je Platz wie js/inhalte/plaetze.js (Dauer ohne ×1,1; Werte Vorschlag Claude aus `npm run sim:koop`)
+export const KOOP_KARTE2 = {
+  charakterWirkung: 0.2,
+  ministries: ['bibel', 'orgel', 'jugendkreis', 'lobpreis', 'kinderkirche', 'kirchenchor', 'jugendgottesdienst'],
+  plaetze: [
+    { freischaltKosten: 0, basisKosten: 4, kostenFaktor: 1.07, basisErtrag: 1, durchlaufSek: 2, automatisierenKosten: 0 },
+    { freischaltKosten: 3700, basisKosten: 3700, kostenFaktor: 1.123, basisErtrag: 12, durchlaufSek: 4, automatisierenKosten: 0 },
+    { freischaltKosten: 90000, basisKosten: 90000, kostenFaktor: 1.147, basisErtrag: 160, durchlaufSek: 8, automatisierenKosten: 0 },
+    { freischaltKosten: 680000, basisKosten: 680000, kostenFaktor: 1.14, basisErtrag: 2500, durchlaufSek: 15, automatisierenKosten: 0 },
+    { freischaltKosten: 2800000, basisKosten: 2800000, kostenFaktor: 1.133, basisErtrag: 46000, durchlaufSek: 29, automatisierenKosten: 0 },
+    { freischaltKosten: 270000000, basisKosten: 270000000, kostenFaktor: 1.127, basisErtrag: 930000, durchlaufSek: 52, automatisierenKosten: 0 },
+    { freischaltKosten: 2200000000, basisKosten: 2200000000, kostenFaktor: 1.12, basisErtrag: 20000000, durchlaufSek: 90, automatisierenKosten: 0 },
+  ],
 };

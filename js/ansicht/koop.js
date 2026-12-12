@@ -6,10 +6,10 @@ import { KOOP } from '../inhalte/koop.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { SYMBOLE, mitarbeiterAussehen } from '../../design/aussehen.js';
 import { EVENT_SYMBOLE } from '../../design/eventwelt.js';
-import { esc, zahl, setzen, prozent } from './format.js';
+import { esc, zahl, setzen, prozent, stoppuhr } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { schalten } from './dom.js';
-import { koopBauStand, koopZielAnteil, koopWartenRest } from '../logik/koop.js';
+import { koopBauStand, koopZielAnteil, koopWartenRest, koopLaufzeit } from '../logik/koop.js';
 
 const T = () => TEXTE.koop;
 
@@ -165,7 +165,7 @@ function menueHtml(d, jetzt) {
       ${d.chatNeu ? `<p class="koop-meldung">${esc(t.chatNeuMenue(p.partner))}</p>` : ''}${meldung}${knopf('kirche', t.zurKirche)}`;
   } else if (p.status === 'gewonnen') {
     inhalt = `<div class="koop-sieg">${SYMBOLE.rangliste}</div><h3 class="koop-gross">${esc(t.gewonnen)}</h3>
-      <p class="koop-text">${esc(t.gewonnenText(p.partner))}</p><p class="koop-text"><b>${esc(t.belohnung(KOOP.belohnung.segen))}</b></p>
+      <p class="koop-text">${esc(t.gewonnenText(p.partner))}</p>${zeitHtml(p)}<p class="koop-text"><b>${esc(t.belohnung(KOOP.belohnung.segen))}</b></p>
       ${meldung}${p.belohnt ? knopf('ok', t.ok) : knopf('abholen', d.sendet ? t.sendet : t.abholen, aus)}`;
   } else {
     const text = p.status === 'aufgegeben' ? t.aufgegebenPartner(p.partner)
@@ -175,23 +175,29 @@ function menueHtml(d, jetzt) {
   return `${kopf}<div class="koop-inhalt">${inhalt}</div>`; // Rangliste ab 0.89.1 als Tab in der normalen Rangliste
 }
 
+// Laufzeit (ab 0.96.0): beim Sieg „Eure Zeit: …“
+function zeitHtml(p) {
+  return p.gestartet && p.ende ? `<p class="koop-text koop-zeit"><b>${esc(T().gewonnenZeit(stoppuhr(koopLaufzeit(p, Date.now()))))}</b></p>` : '';
+}
+
 function zielHtml(p) {
   const stufe = p.stufen[KOOP.zielPlatz - 1] || 0;
-  return `<div class="koop-ziel-zeile"><span>${esc(T().ziel(stufe, KOOP.zielStufe))}</span>
+  return `<div class="koop-ziel-zeile"><span>${esc(T().ziel(stufe, KOOP.zielStufe))}</span>${p.gestartet ? `<span>${esc(T().uhr(stoppuhr(koopLaufzeit(p, Date.now()))))}</span>` : ''}
     <span class="koop-balken"><i style="width:${prozent(koopZielAnteil(p), 1)}%"></i></span></div>`;
 }
 
-// Koop-Rangliste (Name + Siege). Ab 0.89.1 auch als Tab „Koop“ in der normalen Rangliste (js/ansicht/karten/rangliste.js).
+// Koop-Rangliste. Ab 0.89.1 auch als Tab „Koop“ in der normalen Rangliste (js/ansicht/karten/rangliste.js).
+// Ab 0.96.0 Bestzeiten (Wunsch Lukas): Team „A & B“ + schnellste Zeit auf Karte 2, eigenes Team hervorgehoben
 export function koopListeHtml(d) {
   const R = TEXTE.rangliste, t = T();
   if (!d || d.status === 'laedt') return `<p class="rangliste-hinweis">${esc(R.laedt)}</p>`;
   if (d.status === 'fehler') return `<p class="rangliste-hinweis">${esc(R.fehler)}</p>`;
-  if (!d.liste.length) return `<p class="rangliste-hinweis">${esc(t.ranglisteLeer)}</p>`;
-  return `<div class="rangliste-kopf"><span>${esc(R.name)}</span><span>${esc(t.siege)}</span></div>
+  if (!d.liste.length) return `<p class="rangliste-hinweis">${esc(t.bestzeitLeer)}</p>`;
+  return `<div class="rangliste-kopf"><span>${esc(R.name)}</span><span>${esc(t.zeit)}</span></div>
     <ol class="rangliste-liste">${d.liste.map((e) => `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}">
       <span class="rang-platz">${esc(R.platz(e.platz))}</span>
-      <div class="z-text"><b>${esc(e.ich ? R.du(e.spitzname) : e.spitzname)}</b></div>
-      <span class="sz-wert">${SYMBOLE.koop} ${esc(zahl(Number(e.siege) || 0))}</span></li>`).join('')}</ol>`;
+      <div class="z-text"><b>${esc(t.team(e.team[0], e.team[1]))}</b></div>
+      <span class="sz-wert">${esc(stoppuhr(e.ms))}</span></li>`).join('')}</ol>`;
 }
 
 // Rangliste-Fenster in der Koop-Kirche (Knopf in der Leiste)
@@ -275,12 +281,13 @@ export function koopRahmenBauen(kopf, leiste, aktionen) {
   });
   const ziel = document.createElement('div');
   ziel.className = 'koop-ziel';
-  ziel.innerHTML = `<span class="koop-ziel-text"></span><span class="koop-balken"><i></i></span><span class="koop-offline" hidden>${esc(t.offline)}</span>`;
+  ziel.innerHTML = `<span class="koop-ziel-text"></span><span class="koop-balken"><i></i></span><span class="koop-uhr" hidden></span><span class="koop-offline" hidden>${esc(t.offline)}</span>`;
   document.body.appendChild(ziel);
   return {
     konto: kopf.querySelector('[data-wert="konto"]'), proSek: kopf.querySelector('.w-pro-sek'), mit: kopf.querySelector('.koop-mit'),
     da: kopf.querySelector('.koop-da'), chatPunkt: leiste.querySelector('.koop-chat-punkt'), chatKnopf: leiste.querySelector('[data-leiste="chat"]'),
     zielText: ziel.querySelector('.koop-ziel-text'), zielBalken: ziel.querySelector('.koop-balken i'), offline: ziel.querySelector('.koop-offline'),
+    uhr: ziel.querySelector('.koop-uhr'), // ab 0.96.0
   };
 }
 
@@ -301,6 +308,9 @@ export function koopRahmenAktualisieren(r, partie, spenden, offline, live = { da
   const breite = prozent(koopZielAnteil(partie), 1) + '%';
   if (r.zielBalken.style.width !== breite) r.zielBalken.style.width = breite;
   schalten(r.offline, 'hidden', !offline);
+  // ab 0.96.0: Laufzeit seit dem Annehmen (Bestzeiten-Rangliste)
+  schalten(r.uhr, 'hidden', !partie.gestartet);
+  if (partie.gestartet) setzen(r.uhr, t.uhr(stoppuhr(koopLaufzeit(partie, Date.now()))));
 }
 
 // Bau-Knöpfe nach dem gemeinsamen Bau-Stand beschriften (nach weltAktualisieren, jedes Bild):

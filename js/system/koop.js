@@ -2,6 +2,7 @@
 // nur mit Sitzungs-Token (eingeloggt). Antworten: { ok, partie } | { fehler, partie? } | Lesen: { jetzt, partie, warten }.
 // Netzfehler werfen (der Aufrufer zeigt „Keine Verbindung“).
 import { rufen } from './rangliste.js';
+import { koopBestzeitenPruefen } from '../logik/koop.js';
 
 export const koopLesen = (token) => rufen('idlechurch_koop_lesen', { p_token: token });
 export const koopEinladen = (token, name, plaetze, charaktere) =>
@@ -14,9 +15,9 @@ export const koopKaufen = (token, id, platz, stufe, anzahl) =>
 export const koopBauen = (token, id, platz) => rufen('idlechurch_koop_bauen', { p_token: token, p_id: id, p_platz: platz });
 export const koopBelohnungHolen = (token, id) => rufen('idlechurch_koop_belohnung', { p_token: token, p_id: id });
 export const koopGesehen = (token, id) => rufen('idlechurch_koop_gesehen', { p_token: token, p_id: id }, { keepalive: true }).catch(() => null);
+// ab 0.96.0: Bestzeiten (schnellster Sieg je Team auf Karte 2) statt Siege → [{ platz, team, ms, ich }]
 export async function koopRanglisteLesen(token, anzahl) {
-  const liste = await rufen('idlechurch_koop_rangliste', { p_token: token || null, p_anzahl: anzahl });
-  return Array.isArray(liste) ? liste : [];
+  return koopBestzeitenPruefen(await rufen('idlechurch_koop_bestzeiten', { p_token: token || null, p_anzahl: anzahl }));
 }
 // ab 0.91.0 (Koop live): Chat (werkzeuge/sql/supabase-0.91.0-koop-live.sql) → { ok, nachrichten } | { ok, id } | { fehler }
 export const koopChatLesen = (token, id) => rufen('idlechurch_koop_chat_lesen', { p_token: token, p_id: id });

@@ -19,10 +19,11 @@ test('mit Schalter: Tabs, Prestige aktiv', () => {
   assert.match(html, /Anna/);
 });
 
-test('Tab Koop: zeigt Koop-Liste mit Siegen statt Prestige', () => {
-  const koop = { status: 'fertig', liste: [{ platz: 1, spitzname: 'Ben', siege: 3, ich: true }] };
+test('Tab Koop: zeigt Bestzeiten (Team + Zeit) statt Prestige (ab 0.96.0)', () => {
+  const koop = { status: 'fertig', liste: [{ platz: 1, team: ['Ben', 'Cleo'], ms: (3 * 3600 + 5 * 60 + 9) * 1000, ich: true }] };
   const html = ranglisteHtml({ ...prestige, koopAn: true, reiter: 'koop', koop });
-  assert.match(html, /Ben \(du\)/);
+  assert.match(html, /Ben &amp; Cleo/);
+  assert.match(html, /3:05:09/);
   assert.doesNotMatch(html, /Anna/);
   assert.match(ranglisteHtml({ ...prestige, koopAn: true, reiter: 'koop', koop: { status: 'laedt', liste: [] } }), /wird geladen/);
 });

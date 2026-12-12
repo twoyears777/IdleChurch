@@ -31,7 +31,8 @@
 ## Koop-Multiplayer (ab 0.88.0, Wunsch Lukas; Schalter `multiplayer`, erst Tester)
 - Zwei eingeloggte Spieler bauen zusammen eine Koop-Kirche (7 Start-Ministries) mit **gemeinsamem Konto**; Einladung per Spitzname, Einladungen laufen nicht ab (Entscheidung Lukas). Jeder bringt 2 Charaktere mit, alle 4 wirken für beide.
 - Stufen kauft jeder allein (Annahme Claude); ein neues Ministry wird erst gebaut, wenn **beide** „Bauen“ getippt haben. Alle Ministries laufen automatisch, auch offline.
-- Sieg: 7. Ministry auf Stufe 10 → je 50 Segen + 1 Danke-Pack, Koop-Rangliste (Siege). Kein Zeitlimit, Aufgeben möglich, nur 1 Partie gleichzeitig, danach 1 h Pause. Preise wie im Hauptspiel (Sieg ≈ 36 h, `npm run sim:koop`).
+- Sieg: 7. Ministry auf Stufe 10 → je 50 Segen + 1 Danke-Pack. Kein Zeitlimit, Aufgeben möglich, nur 1 Partie gleichzeitig, danach 1 h Pause. Bis 0.95.x (Karte 1): Preise wie im Hauptspiel, Koop-Rangliste nach Siegen.
+- **Ab 0.96.0 Karte 2** (Wunsch Lukas): feste 7 neutrale Gebäude mit eigenen Namen, eigene Werte (`KOOP_KARTE2`), Ministry-Charaktere wirkungslos, andere Charaktere gedämpft (Bonus^0,2). Ziel: extreme Vielspieler (Dauertippen + gute Charaktere) ≈ 4 h (`npm run sim:koop`). Laufzeit ab Annehmen wird gemessen; Koop-Rangliste = schnellster Sieg je Team. Alte Partien laufen auf Karte 1 zu Ende.
 
 ## Sprechende Charaktere (ab 0.73.0, Wunsch Lukas)
 - Die Mitarbeiter auf dem Feld kommentieren in kurzen Sprechblasen (KI, Claude Haiku), was der Spieler tut: Bonus-Stufe, Level-Up, AUTO, Tempo, vernachlässigtes Ministry, kurz vor Prestige, Plaudern; große Momente: Truhe ab Sehr Selten, Prestige, Rückkehr ab 1 h, Jesus-Wunder.

@@ -77,6 +77,9 @@ button.koop-chip.gewaehlt { background: var(--akzent); transform: translateY(1px
 .koop-ziel .koop-ziel-text { -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
 .koop-offline { font-size: 12px; font-weight: 800; line-height: 1.2; white-space: normal; }
 .koop-offline[hidden] { display: none; }
+/* ab 0.96.0: Laufzeit (Stoppuhr) unter dem Ziel-Balken */
+.koop-uhr { font-size: 13px; line-height: 1.1; font-variant-numeric: tabular-nums; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.koop-uhr[hidden] { display: none; }
 /* Bau-Knopf: Partner hat schon getippt → leuchtet */
 .kauf-knopf.bauen.koop-partner:not(:disabled) { background: var(--akzent); animation: pass-zahl-puls 1.6s ease-in-out infinite; }
 

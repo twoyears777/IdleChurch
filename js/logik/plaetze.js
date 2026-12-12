@@ -45,8 +45,9 @@ export function autoSchwierigkeitZiehen(anzahl, zufall = Math.random) {
 // Ministry auf einem Platz (nr ab 1): Werte des Platzes kommen dazu.
 // kosten (ab 0.19.0): Kostenfaktor des Platzes in diesem Durchlauf (lauf.kosten), gilt für Bauen, Stufen und AUTO.
 // bau (ab 0.32.0, Paulus „Mission“): eigener Faktor nur auf den Baupreis (freischaltKosten), 1 = kein Rabatt.
-export function aufPlatz(ministry, nr, kosten = 1, bau = 1) {
-  const p = PLAETZE[nr - 1];
+// tabelle (ab 0.96.0): eigene Platz-Werte (Koop-Karte 2, js/inhalte/koop.js), sonst PLAETZE
+export function aufPlatz(ministry, nr, kosten = 1, bau = 1, tabelle = PLAETZE) {
+  const p = tabelle[nr - 1];
   const k = kosten > 0 && Number.isFinite(kosten) ? kosten : 1;
   const b = bau > 0 && bau <= 1 ? bau : 1;
   // ab 0.20.0 (Wunsch Lukas): Start-Dauer ×DAUER_FAKTOR; einzelne Ministries haben eigene Faktoren
