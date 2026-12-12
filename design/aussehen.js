@@ -25,6 +25,7 @@ const MINISTRY_AUSSEHEN = Object.fromEntries(Object.entries(MINISTRY_FARBEN).map
   symbol: '', // ab 0.14.0 ohne Symbol (Wunsch Lukas: der Name reicht)
   gebaeudeBild: ASSETS.ministry(id).gebaeude,
   gebaeudeLook: ASSETS.ministry(id).gebaeudeLook, // ab 0.22.0
+  nachtBild: ASSETS.ministry(id).nacht, // ab 0.96.0: leuchtende Fenster nachts (js/ansicht/welt/nacht.js)
   // ab 0.83.0 (Kritzel-Kirche): Skizze für ungebaute Gebäude, nur wenn das laufende Event eine hat (sonst null, keine Anfrage)
   gebaeudeSkizze: ASSETS.ministry(id).skizze,
 }]));
@@ -397,6 +398,7 @@ export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.
 export const ANIMATION = {
   updateKonfetti: 14, // ab 0.92.0: Konfetti-Stücke im Update-Fenster (einmal beim Öffnen)
   tageszeitPruefenMs: 60000, // ab 0.80.0: Tag-Nacht-Rhythmus der Welt jede Minute neu prüfen (js/ansicht/tageszeit.js)
+  nachtAusrichtenMs: 2000, // ab 0.96.0: Fensterlichter nachts höchstens alle 2 s neu über die Gebäude legen (js/ansicht/welt/nacht.js)
   tageszeitNachholenMs: 3000, // ab 0.80.0: nach Start/Zurückkommen kommt die Server-Zeit kurz später → dann noch einmal prüfen
   anzeigeAbstandFensterMs: 250, // ab 0.40.3 (Performance-Check, Vorschlag Claude): bei offenem Fenster liegt die Welt verdeckt – nur 4× pro Sekunde
   hinweisPunkteAbstandMs: 250, // ab 0.40.3: rote Punkte an der Leiste (Erfolge/Level/Shop) höchstens 4× pro Sekunde neu berechnen

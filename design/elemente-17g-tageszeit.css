@@ -8,6 +8,17 @@
   --tz-nacht: rgba(16, 24, 78, .34);
   --tz-stern: rgba(255, 250, 225, .9);
   --tz-uebergang: 4s;
+  /* ab 0.96.0: Lichter nachts */
+  --nl-fenster-schein: rgba(255, 170, 60, .9);
+  --nl-fenster-glimmen: rgba(255, 150, 40, .45);
+  --nl-boden: rgba(255, 176, 80, .34);
+  --nl-birne: rgb(255, 243, 196);
+  --nl-schein-innen: rgba(255, 214, 130, .55);
+  --nl-leine: rgba(40, 30, 30, .55);
+  --nl-brunnen: rgba(170, 215, 255, .30);
+  --nl-an: 1.6s;               /* Dauer, bis ein Licht ganz an ist */
+  --nl-abstand-fenster: .45s;  /* Gebäude gehen nacheinander an (unten zuerst) */
+  --nl-abstand-lampe: .12s;    /* Lämpchen der Ketten nacheinander */
 }
 #tageszeit {
   position: fixed; left: 0; right: 0; z-index: 8; pointer-events: none;
@@ -36,9 +47,48 @@
 }
 html:not([data-event])[data-tageszeit] #tageszeit { opacity: 1; }
 html:not([data-event])[data-tageszeit="daemmerung"] #tageszeit::before { opacity: 1; }
-html:not([data-event])[data-tageszeit="nacht"] #tageszeit {
-  background: var(--tz-nacht);
-}
 html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; animation: tz-funkeln 5s ease-in-out infinite alternate; }
 @keyframes tz-funkeln { from { filter: brightness(1); } to { filter: brightness(.55); } }
 @media (prefers-reduced-motion: reduce) { #tageszeit::after { animation: none !important; } }
+
+/* ---------- ab 0.96.0 (Wunsch Lukas: Lichter nachts) ----------
+   #welt ist position: fixed – nichts darin kommt über #tageszeit. Darum liegt die Dunkelheit der Nacht als .nacht-ebene
+   in der Welt (js/ansicht/welt/nacht.js), über Gebäuden/Figuren/Vögeln (z-index 125), unter offenen Trade-Fenstern (130).
+   Darüber die Lichter: Fenster (Bilder aus werkzeuge/nachtlichter.py) mit warmem Schein und Licht auf der Wiese,
+   Lichterketten und Schein am Brunnen. Gehen in der Dämmerung nacheinander an (--nr), morgens wieder aus. */
+.nacht-ebene {
+  position: absolute; inset: 0; z-index: 125; pointer-events: none; overflow: hidden;
+  background-color: transparent; opacity: 0;
+  transition: opacity var(--tz-uebergang) ease, background-color var(--tz-uebergang) ease;
+}
+.nacht-ebene > * { position: absolute; }
+.nacht-fenster { opacity: 0; transition: opacity var(--nl-an) ease calc(var(--nr, 0) * var(--nl-abstand-fenster)); }
+.nacht-fenster img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px var(--nl-fenster-schein)) drop-shadow(0 0 7px var(--nl-fenster-glimmen)); }
+/* Licht fällt aus den Fenstern auf die Wiese vor dem Gebäude */
+.nacht-fenster::before {
+  content: ''; position: absolute; left: -18%; right: -18%; top: 50%; bottom: -30%;
+  background: radial-gradient(closest-side, var(--nl-boden), transparent);
+}
+.nacht-markt { left: 0; }
+.nacht-ketten { position: absolute; inset: 0; overflow: visible; }
+.nl-leine { fill: none; stroke: var(--nl-leine); stroke-width: 1.2; }
+.nl-birne { fill: var(--nl-birne); }
+.nl-schein { fill: url(#nl-schein-verlauf); }
+.nl-schein-innen { stop-color: var(--nl-schein-innen); }
+.nl-schein-aussen { stop-color: transparent; stop-opacity: 0; }
+.nl-lampe { opacity: 0; transition: opacity var(--nl-an) ease calc(2s + var(--nr, 0) * var(--nl-abstand-lampe)); }
+.nacht-brunnen {
+  aspect-ratio: 1.6; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--nl-brunnen), transparent);
+  opacity: 0; transition: opacity var(--nl-an) ease 1.5s;
+}
+html:not([data-event])[data-tageszeit] .nacht-ebene { opacity: 1; }
+html:not([data-event])[data-tageszeit="nacht"] .nacht-ebene { background-color: var(--tz-nacht); }
+html:not([data-event])[data-tageszeit] .nacht-fenster,
+html:not([data-event])[data-tageszeit] .nl-lampe,
+html:not([data-event])[data-tageszeit] .nacht-brunnen { opacity: 1; }
+/* Dämmerung: Lichter schon an, aber noch schwächer */
+html:not([data-event])[data-tageszeit="daemmerung"] .nacht-fenster { opacity: .7; }
+html:not([data-event])[data-tageszeit="nacht"] .nl-schein { animation: nl-flackern 3.2s ease-in-out calc(var(--nr, 0) * -.7s) infinite alternate; }
+@keyframes nl-flackern { from { opacity: 1; } to { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { .nl-schein { animation: none !important; } }

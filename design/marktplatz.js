@@ -64,6 +64,16 @@ export const MARKTPLATZ = {
   // Wimpelkette (SVG) vom roten Stand zum Fahnenmast: von – bis, Durchhang, Anzahl Wimpel
   // ab 0.27.0: von der Fahne quer über die Straße zum grünen Stand (wie ein Eingang zum Markt)
   wimpel: { x1: 0.27, y1: 0.05, x2: 0.73, y2: 0.06, durchhang: 0.04, anzahl: 8 },
+  // ab 0.96.0 (Wunsch Lukas: Lichter nachts, Vorschlag Claude): warme Lichterketten über dem Platz und Schein am Brunnen,
+  // nur nachts/in der Dämmerung sichtbar (js/ansicht/welt/nacht.js, Farben in design/elemente-17g-tageszeit.css).
+  // Ketten wie die Wimpel (Anteile der Fläche): von – bis, Durchhang, Anzahl Lämpchen. Die erste hängt an der Wimpel-Leine.
+  nacht: {
+    ketten: [
+      { x1: 0.27, y1: 0.05, x2: 0.73, y2: 0.06, durchhang: 0.04, anzahl: 11 },
+      { x1: 0.21, y1: 0.43, x2: 0.79, y2: 0.41, durchhang: 0.05, anzahl: 13 },
+    ],
+    brunnen: { x: 0.875, y: 0.487, breite: 0.30 }, // Schein über dem Wasser (Mitte, Breite als Anteil)
+  },
 };
 
 const WIMPEL_FARBEN = ['#f2c14e', '#c96f73', '#8fb87a', '#9fc6e0', '#d9824f', '#fffaf0'];
@@ -129,6 +139,27 @@ export const MARKT_BILD = {
   kaefig: bild(ASSETS.marktDeko.kaefig, KAEFIG_ERSATZ),
   weihnachtsbaum: bild(ASSETS.marktDeko.weihnachtsbaum, WEIHNACHTSBAUM_ERSATZ), // ab 0.24.0
 };
+
+// ab 0.96.0: Lichterketten für die Nacht als SVG über die ganze Marktplatz-Fläche (Koordinaten in px). Leine dünn,
+// jedes Lämpchen mit weichem Schein; --nr sorgt fürs Einschalten nacheinander und leichtes Flackern (CSS).
+export function lichterketteSvg(breite, hoehe, ketten = MARKTPLATZ.nacht.ketten) {
+  const r = (v) => Math.round(v * 10) / 10;
+  let inhalt = '';
+  let nr = 0;
+  for (const k of ketten) {
+    const x1 = k.x1 * breite, y1 = k.y1 * hoehe, x2 = k.x2 * breite, y2 = k.y2 * hoehe;
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + k.durchhang * hoehe * 2;
+    inhalt += `<path class="nl-leine" d="M${r(x1)} ${r(y1)} Q${r(cx)} ${r(cy)} ${r(x2)} ${r(y2)}"/>`;
+    for (let i = 1; i <= k.anzahl; i++) {
+      const t = i / (k.anzahl + 1);
+      const x = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t ** 2 * x2;
+      const y = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t ** 2 * y2 + 3;
+      inhalt += `<g class="nl-lampe" style="--nr:${nr++}"><circle class="nl-schein" cx="${r(x)}" cy="${r(y)}" r="9"/><circle class="nl-birne" cx="${r(x)}" cy="${r(y)}" r="2.4"/></g>`;
+    }
+  }
+  return `<svg class="nacht-ketten" viewBox="0 0 ${r(breite)} ${r(hoehe)}" width="${r(breite)}" height="${r(hoehe)}" aria-hidden="true">
+    <defs><radialGradient id="nl-schein-verlauf"><stop offset="0" class="nl-schein-innen"/><stop offset="1" class="nl-schein-aussen"/></radialGradient></defs>${inhalt}</svg>`;
+}
 
 // Wimpelkette als SVG über die ganze Marktplatz-Fläche (Koordinaten in px). Jeder Wimpel hängt an der Leine
 // und schaukelt einzeln (Klasse .wimpel, Verzögerung über --nr).
