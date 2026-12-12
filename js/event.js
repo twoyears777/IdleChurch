@@ -33,6 +33,7 @@ import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
+import { schalterEinrichten } from './system/schalter.js'; // ab 0.98.3: Server-Stand auch im Event jede Minute neu
 import { klangEinrichten, spielen } from './system/klang.js'; // ab 0.59.0: Musik/Sounds wie im Spiel (Schalter in den Einstellungen des Spiels)
 
 export const MODUS = 'idlechurch_modus';
@@ -244,6 +245,8 @@ window.addEventListener('pagehide', sichern);
 
 bildschirmEinrichten();
 updatesEinrichten(sichern, () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6): nicht neu laden, wenn ein Fenster offen war; ab 0.89.0 ohne Update-Meldung
+// ab 0.98.3 (Bug Lukas): Belohnungen/Zeiten aus dem Admin-Panel kamen im Event erst nach dem Wechsel ins Hauptspiel an
+schalterEinrichten(fensterZeichnen);
 
 breiteBeobachten(() => scrollAnteilBehalten(welt, () => { // ab 0.36.0 (B14): Scroll-Stelle behalten
   ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
