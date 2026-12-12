@@ -20,6 +20,7 @@ import { T, RING, TORTE } from './hilfen.js';
 import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen } from './figuren.js';
 import { hinweisAktualisieren } from './hinweis.js';
 import { schalten } from '../dom.js'; // ab 0.60.0
+import { nachtFensterBild, nachtAusrichten } from './nacht.js'; // ab 0.96.0
 
 export function weltAktualisieren(ansichten, zustand, ministries) {
   const spenden = zustand.lauf.spenden;
@@ -126,6 +127,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
       a.gebaeude.innerHTML = gebaeudeSvg(a.aussehen, gebaut, look);
       if (a.lichter) a.gebaeude.appendChild(a.lichter); // ab 0.24.0: Lichterkette (Event-Lauf); ab 0.25.0 an allen Event-Gebäuden, auch ungebauten (Wunsch Lukas)
       gebaeudeOben(a.gebaeude, a.box);
+      nachtFensterBild(ansichten.nacht, m.id, gebaut, look); // ab 0.96.0: Fensterlicht nachts
       if (lookWechsel && gebaut) {
         a.gebaeude.classList.remove('look-glanz');
         void a.gebaeude.offsetWidth;
@@ -204,4 +206,5 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     schalten(a.auto, 'disabled', !kannAutomatisieren(zustand, m));
     betragSetzen(a.auto.unten, SYMBOLE.spenden, zahl(autoPreis(zustand, m)));
   }
+  nachtAusrichten(ansichten.nacht); // ab 0.96.0
 }
