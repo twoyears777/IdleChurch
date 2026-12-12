@@ -8,7 +8,7 @@ import { EVENT_WELT, EVENT_SYMBOLE, eventDekoBild } from '../../design/eventwelt
 import { questFertig, questAnteil } from '../logik/quests.js';
 import { tempoStatus } from '../logik/tempo.js';
 import { tuerZustand, tuerInhalt, nachholenPreis, kalenderBereit } from '../logik/eventlauf.js';
-import { charakterFuer, ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
+import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { zeitMs } from '../logik/events.js';
 import { ASSETS, bild } from '../../design/assets.js';
 import { zahl, setzen, esc, prozent, restZeit } from './format.js';
@@ -259,12 +259,14 @@ function kalenderHtml(stand, event, ministries, jetzt) {
 // Eventseite (ab 0.24.1, Wunsch Lukas: „wie eine Event-Seite aus einem Game, in meinem Design“): Banner, Countdown,
 // Erklärung auf dunklem Holz, Belohnungs-Staffeln als Panels mit Pokal und den möglichen Top-Karten
 const PLATZ_SYMBOL = ['platz1', 'platz2', 'platz3', 'medaille', 'geschenk'];
-const ULTRA_KARTEN = ['elia', 'eva']; // mögliche ultra seltene Karten (Anzeige)
 function miniKarte(id, anzahl = '') {
   const c = charakterFuer(id);
   if (!c) return '';
   return `<span class="ev-mini selten-${esc(c.seltenheit || 'gewoehnlich')}"><span class="ev-mini-bild">${bild(ASSETS.mitarbeiter(id), '')}</span>
     ${anzahl ? `<b class="ev-mini-zahl">${esc(anzahl)}</b>` : ''}<small class="ev-mini-name">${esc(c.name)}</small></span>`;
+}
+function zufallKarten(seltenheit, text) {
+  return `<span class="ev-zufall"><span class="ev-mini ev-verdeckt selten-${esc(seltenheit)}"><b>?</b></span><span class="ev-zufall-text">${esc(text)}</span></span>`;
 }
 function staffelnHtml(event) {
   const I = T(event).info;
@@ -272,9 +274,10 @@ function staffelnHtml(event) {
   return `<div class="ev-staffeln">${event.belohnungen.map((b, i) => {
     const karten = [
       // ultra seltene: eine davon zufällig – als Gruppe mit einer Zahl
-      b.ultra ? `<span class="ev-gruppe"><b class="ev-gruppe-zahl">${esc(I.oder(b.ultra))}</b>${ULTRA_KARTEN.map((id) => miniKarte(id)).join('')}</span>` : '',
+      // ab 0.98.2 (Wunsch Lukas): verdeckte Karte + „n zufällige … Karten“ statt aller möglichen Charaktere (sah aus wie „diese Karten n-mal“)
+      b.ultra ? zufallKarten('ultraSelten', I.ultra(b.ultra)) : '',
       // ab 0.83.0: zufällige epische Karten – als Gruppe aller epischen Charaktere mit einer Zahl
-      b.episch ? `<span class="ev-gruppe"><b class="ev-gruppe-zahl">${esc(I.oder(b.episch))}</b>${ALLE_CHARAKTERE.filter((c) => c.seltenheit === 'episch' && !c.event).map((c) => miniKarte(c.id)).join('')}</span>` : '',
+      b.episch ? zufallKarten('episch', I.episch(b.episch)) : '',
       ...(b.je ? event.charaktere.map((id) => miniKarte(id, I.mal(b.je))) : []),
       ...Object.entries(b.karten || {}).map(([id, n]) => miniKarte(id, I.mal(n))), // ab 0.50.0: feste Karten
     ].join('');

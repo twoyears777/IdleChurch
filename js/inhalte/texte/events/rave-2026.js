@@ -31,7 +31,8 @@ export default {
     belohnungenTitel: 'Belohnungen der Rangliste',
     platz: (von, bis) => (bis === null ? 'Alle Teilnehmer' : von === bis ? `Platz ${von}` : `Platz ${von}–${bis}`),
     segen: (n) => `${n} Segen`,
-    ultra: (n) => (n === 1 ? '1 ultra seltene Karte' : `${n} ultra seltene Karten`),
+    ultra: (n) => (n === 1 ? '1 zufällige ultra seltene Karte' : `${n} zufällige ultra seltene Karten`), // ab 0.98.2 „zufällige“ (Wunsch Lukas)
+    episch: (n) => (n === 1 ? '1 zufällige epische Karte' : `${n} zufällige epische Karten`), // ab 0.98.2 für Panel-Belohnungen
     je: (n) => `je ${n} Karten`,
     nurLogin: 'Für die Rangliste musst du eingeloggt sein.',
     endetIn: (tage, std) => (tage > 0 ? `Rangliste endet in ${tage} T ${std} Std` : `Rangliste endet in ${std} Std`),

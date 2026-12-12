@@ -183,6 +183,12 @@ html[data-event] #kopf .waehrung.sterne { flex: 1; }
 .ev-gruppe-zahl { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border-radius: 999px;
   background: var(--menue-preis); color: var(--menue-kontur); font: var(--gewicht-titel) 11px/1.2 var(--schrift-titel); border: 2px solid var(--menue-kontur); }
 
+/* ab 0.98.2 (Wunsch Lukas): zufällige Karten als verdeckte Karte mit „?“ und Text daneben */
+.ev-zufall { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 9px; background: var(--menue-kontur); }
+.ev-verdeckt { display: grid; place-items: center; flex: none; }
+.ev-verdeckt b { font: var(--gewicht-titel) 30px/1 var(--schrift-titel); color: var(--weiss); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.ev-zufall-text { font: var(--gewicht-titel) 13px/1.15 var(--schrift-titel); color: var(--menue-text); max-width: 120px; }
+
 @keyframes konfetti {
   from { transform: translate(0, -12px) rotate(0); }
   50% { transform: translate(calc(var(--wehen) * 1px), 50vh) rotate(360deg); }

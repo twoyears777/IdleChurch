@@ -30,7 +30,7 @@ export default {
     belohnungenTitel: 'Belohnungen der Rangliste',
     platz: (von, bis) => (bis === null ? 'Alle Teilnehmer' : von === bis ? `Platz ${von}` : `Platz ${von}–${bis}`),
     segen: (n) => `${n} Segen`,
-    ultra: (n) => (n === 1 ? '1 ultra seltene Karte' : `${n} ultra seltene Karten`),
+    ultra: (n) => (n === 1 ? '1 zufällige ultra seltene Karte' : `${n} zufällige ultra seltene Karten`), // ab 0.98.2 „zufällige“ (Wunsch Lukas)
     episch: (n) => (n === 1 ? '1 zufällige epische Karte' : `${n} zufällige epische Karten`),
     karte: (n, name) => `${n}× ${name}`,
     je: (n) => `je ${n} Karten`,
