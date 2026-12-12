@@ -5,6 +5,7 @@
 import { weltTageszeit } from '../logik/voegel.js';
 import { serverJetzt } from '../system/serverzeit.js';
 import { ANIMATION } from '../../design/aussehen.js';
+import { himmelBauen } from './welt/nachtdeko.js'; // ab 0.97.0: Mond, Sternschnuppen
 
 // ab 0.96.0 (Feedback Lukas: „raustabben nachts → erst Tag, dann langsam Nacht“): versteckt bleibt die Tageszeit stehen;
 // beim Öffnen/Zurückkommen sofort ohne Überblenden (html.tz-sofort), bis die Server-Zeit da ist nach der Handy-Uhr
@@ -27,6 +28,7 @@ export function tageszeitEinrichten() {
   const schicht = document.createElement('div');
   schicht.id = 'tageszeit';
   schicht.setAttribute('aria-hidden', 'true');
+  himmelBauen(schicht);
   document.body.appendChild(schicht);
   setzen(true);
   // Server-Zeit kommt kurz nach dem Start bzw. nach dem Zurückkommen → bald noch einmal prüfen
