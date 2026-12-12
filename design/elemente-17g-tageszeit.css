@@ -92,3 +92,6 @@ html:not([data-event])[data-tageszeit="daemmerung"] .nacht-fenster { opacity: .7
 html:not([data-event])[data-tageszeit="nacht"] .nl-schein { animation: nl-flackern 3.2s ease-in-out calc(var(--nr, 0) * -.7s) infinite alternate; }
 @keyframes nl-flackern { from { opacity: 1; } to { opacity: .72; } }
 @media (prefers-reduced-motion: reduce) { .nl-schein { animation: none !important; } }
+/* ab 0.96.0: beim Öffnen/Zurückkommen sofort die richtige Tageszeit, ohne Überblenden (js/ansicht/tageszeit.js) */
+html.tz-sofort #tageszeit, html.tz-sofort #tageszeit::before, html.tz-sofort #tageszeit::after,
+html.tz-sofort .nacht-ebene, html.tz-sofort .nacht-ebene * { transition: none !important; }
