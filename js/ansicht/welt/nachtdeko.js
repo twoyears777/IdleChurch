@@ -1,7 +1,7 @@
 // ANSICHT: gemütliche Nacht-Deko (ab 0.97.0, Wunsch Lukas: „mehr Assets, die nachts coole cozy Stimmung verbreiten“).
 // Liegt wie die Lichter in der Nacht-Ebene (js/ansicht/welt/nacht.js) bzw. der Himmels-Schicht #tageszeit und ist nur
 // in Nacht/Dämmerung sichtbar (design/elemente-17m-nachtdeko.css). Keine Texte, keine Spielwerte; Plätze in design/nachtdeko.js.
-import { NACHT_DEKO as N, LAGERFEUER_SVG, KERZEN_SVG, KATZE_SVG, MOND_SVG } from '../../../design/nachtdeko.js';
+import { NACHT_DEKO as N, KATZE_SVG, MOND_SVG } from '../../../design/nachtdeko.js';
 import { ASSETS, bild } from '../../../design/assets.js';
 import { el } from '../dom.js';
 
@@ -11,8 +11,8 @@ function zufall(saat) {
   return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
 }
 
-// dekoListe: [{ bild, d (Element), links, oben, breite }] aus weltBauen; dekoOben(oben) rechnet Deko-Höhen in Welt-px um
-export function nachtDekoBauen(nacht, dekoListe, breite, hoehe, dekoOben) {
+// dekoListe: [{ bild, d (Element), links, oben, breite }] aus weltBauen
+export function nachtDekoBauen(nacht, dekoListe, breite, hoehe) {
   if (!nacht) return;
   const ebene = nacht.ebene;
   const finde = (name) => dekoListe.find((k) => k.bild === name);
@@ -36,13 +36,6 @@ export function nachtDekoBauen(nacht, dekoListe, breite, hoehe, dekoOben) {
     g.style.setProperty('--verz', (-z() * 12).toFixed(1) + 's');
     ebene.appendChild(g);
   }
-  // 4 Lagerfeuer
-  const f = N.lagerfeuer;
-  const feuer = el('span', 'nd-lagerfeuer', LAGERFEUER_SVG + '<i class="nd-funke" style="--nr:0"></i><i class="nd-funke" style="--nr:1"></i><i class="nd-funke" style="--nr:2"></i>');
-  feuer.style.top = dekoOben(f.oben) + 'px';
-  feuer.style.width = f.breite + 'px';
-  feuer.style[f.seite === 'rechts' ? 'right' : 'left'] = f.rand + 'px';
-  ebene.appendChild(feuer);
   // 6 Häuschen: Fensterlicht + Rauch
   const haus = finde(N.haus.bild);
   if (haus) {
@@ -65,15 +58,6 @@ export function nachtDekoBauen(nacht, dekoListe, breite, hoehe, dekoOben) {
     k.style.width = N.katze.breite + 'px';
     ebene.appendChild(k);
   }
-}
-
-// 5 Kerzen: hängen am Fensterlicht des Gebäudes (wird von nachtAusrichten über das Gebäude gelegt)
-export function nachtKerzen(fensterEl) {
-  const k = el('span', 'nd-kerzen', KERZEN_SVG);
-  k.style.left = (N.kerzen.x * 100) + '%';
-  k.style.top = (N.kerzen.y * 100) + '%';
-  k.style.width = N.kerzen.breite + 'px';
-  fensterEl.appendChild(k);
 }
 
 // 2 Mond + 3 Sternschnuppen in der festen Himmels-Schicht (#tageszeit)

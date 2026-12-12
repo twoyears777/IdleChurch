@@ -234,8 +234,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // ab 0.96.0 (Wunsch Lukas): Lichter nachts – nur in der normalen Welt (Event-Welten haben eigene Stimmung)
   ansichten.nacht = optionen.marktplatz === false ? null : nachtBauen(container, breite, marktHoehe, true);
   if (ansichten.nacht) punkte.forEach((p, i) => nachtFensterAnlegen(ansichten.nacht, p.m.id, ansichten.get(p.m.id), i));
-  // ab 0.97.0 (Wunsch Lukas: „cozy Stimmung nachts“): Glühwürmchen, Lagerfeuer, Katze, Licht im Häuschen, Nebel
-  nachtDekoBauen(ansichten.nacht, dekoListe, breite, hoehe, (o) => dorf + Math.round(o * dekoFaktor));
+  // ab 0.97.0 (Wunsch Lukas: „cozy Stimmung nachts“): Glühwürmchen, Katze, Licht im Häuschen, Nebel
+  nachtDekoBauen(ansichten.nacht, dekoListe, breite, hoehe);
 
   // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.
   const karren = el('button', 'karren', SYMBOLE.karren);
