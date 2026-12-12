@@ -8,18 +8,19 @@ export const TEXTE_GESPRAECH = {
     schalter: 'Sprechende Charaktere',
     schalterHinweis: 'Nur eingeloggt. Für die Sprüche gehen nur Spieldaten an eine KI, kein Name und kein Konto.',
 
+    // ab 0.98.0 entschlackt (Wunsch Lukas 12.12.2026): weniger Klischees, passt zu jeder Figur (Vorschlag Claude)
     ersatz: {
-      bonus: ['Stufe {stufe} bei {ministry}! Wir brauchen mehr Klappstühle.', '{ministry} läuft. Wer kocht den Kaffee?', 'Bonus! Das schreib ich in den Gemeindebrief.'],
-      level: ['{karte} auf Level {level}. Fast schon prominent.', 'Level {level}! {karte} bekommt einen eigenen Stuhl in der ersten Reihe.'],
-      auto: ['{ministry} läuft jetzt von allein. Endlich Kaffeepause.', 'AUTO bei {ministry}? Dann hol ich den Butterkuchen.'],
-      tempo: ['Schneller! Der Posaunenchor kommt kaum hinterher.', 'Tempo! Halt die Liederzettel fest.'],
-      vernachlaessigt: ['{ministry} auf Stufe {stufe}? Da steht noch ein leerer Stuhlkreis.', 'Hat jemand an {ministry} gedacht?'],
-      prestigeNah: ['Gleich geht es von vorn los. Ich pack schon mal die Thermoskannen.', 'Bald Prestige! Wer räumt die Stühle auf?'],
-      plaudern: ['Wer hat schon wieder den letzten Butterkuchen genommen?', 'Der Beamer flackert. Wie jeden Sonntag.', 'Noch drei Nudelsalate fürs Gemeindefest, dann reicht es.'],
-      truhe: ['Was für eine Karte! Das gibt Applaus im Stuhlkreis.', 'Die hat ja einen Glanz! Schnell ins Album damit.'],
-      prestige: ['Neuer Durchlauf, neue Klappstühle. Auf geht’s!', 'Alles auf Anfang. Ich hab die Thermoskannen schon gespült.'],
-      rueckkehr: ['Da bist du ja wieder! Der Kaffee ist noch warm.', 'Willkommen zurück! Wir haben fleißig weitergemacht.'],
-      wunder: ['Hast du das gesehen? Die Uhr ist einfach weitergesprungen.', 'Zack, und schon ist die Predigt vorbei!'],
+      bonus: ['{ministry} auf Stufe {stufe}! Das läuft richtig gut.', 'Stufe {stufe}! Hast du das gesehen?', 'Schau mal, {ministry}: doppelt so viele Spenden.'],
+      level: ['{karte} ist jetzt Level {level}. Stark!', 'Level {level} für {karte}. Das merkt man.'],
+      auto: ['{ministry} läuft jetzt von allein. Sehr praktisch.', 'AUTO für {ministry}! Eine Sorge weniger.'],
+      tempo: ['Huch, alles geht auf einmal so schnell!', 'Tempo! Kommt alle mit?'],
+      vernachlaessigt: ['{ministry} ist erst auf Stufe {stufe}. Schau da mal vorbei.', 'Hat jemand an {ministry} gedacht?'],
+      prestigeNah: ['Bald geht es von vorn los – mit Belohnung.', 'Nur noch ein paar Stufen bis zum Neustart.'],
+      plaudern: ['Ganz schön was los heute auf dem Marktplatz.', 'Weißt du noch, wie klein hier alles angefangen hat?', 'Schön, dass so viele mithelfen.'],
+      truhe: ['Was für eine Karte! Die ist selten.', 'Wow, die glänzt ja richtig!'],
+      prestige: ['Neuer Anfang! Diesmal geht es schneller.', 'Alles auf Anfang. Wir sind dabei.'],
+      rueckkehr: ['Da bist du ja wieder!', 'Willkommen zurück! Hier ist einiges passiert.'],
+      wunder: ['Hast du das gesehen? Die Zeit ist einfach weitergesprungen.', 'Zack – und alles ist ein gutes Stück weiter.'],
     },
 
     // Beschreibungen für die KI (nicht sichtbar): Ereignisse und große Momente

@@ -16,7 +16,8 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
   - A Steckbriefe: `ROLLEN` in `js/inhalte/gespraech.js` mit „Spricht: …“ (Sprechweise je Figur, z. B. Petrus laut/spontan, Thomas „Echt jetzt?“, Salomo Sprichwörter, Kain grummelig, Aaron redet für Mose); Kaffee/Kuchen nur noch bei Gerda und Adam.
   - B Prompt (`werkzeuge/supabase/idlechurch-sprueche/index.ts`): Klischee-Liste (Butterkuchen, Klappstühle, Nudelsalat …) raus, Stimme der Figur steht im Mittelpunkt, nur etwa jede dritte Blase witzig, keine erzwungene Pointe, kein Motiv doppelt; Platzhalter {ministry} ohne Artikel/Präposition (Grammatik).
   - C Gedächtnis: die letzten 12 gezeigten Blasen (`gesagt` in `idlechurch_gespraech`, `gesagtMerken`) gehen an die KI → nichts wiederholen, darf darauf antworten. Alte Spielstände ok (`gespraechErgaenzen`).
-  - Modell bleibt Haiku 5.5, gleiche Grenzen; Kosten ≈ gleich (etwas mehr Eingabe-Text). Ersatz-Sprüche (ohne KI) unverändert.
+  - Modell bleibt Haiku 5.5, gleiche Grenzen; Kosten ≈ gleich (etwas mehr Eingabe-Text).
+  - `0.98.0-2` (Wunsch Lukas 12.12.2026: „ja entschlacke“): Ersatz-Sprüche ohne KI (`js/inhalte/texte/gespraech.js` → `ersatz`) ohne Klischees, neutral für jede Figur (Texte Vorschlag Claude).
   - **Vor „live“:** Edge Function `idlechurch-sprueche` neu einspielen (verify_jwt = false). Keine Migration. Altes Tages-Paket gilt bis zu 20 h weiter – neue Stimmen kommen mit dem nächsten Paket bzw. sofort bei großen Momenten.
 - **Koop-Wochenrangliste testen** (0.97.0): nach So 24:00 kommt beim Öffnen das Fenster „Koop-Woche: Platz X!“ (nur Platz 1–10, Karte 2); bis jetzt (12.12. 11:05) gab es auf Karte 2 noch keinen Sieg.
 - **Übersicht „Dein Durchlauf“ testen und freigeben** (0.97.0): Schalter `uebersicht` (jetzt `tester`) im Admin-Panel auf „an“.
