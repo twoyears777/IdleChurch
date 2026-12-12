@@ -18,6 +18,7 @@ import { sichtbarkeitBeobachten } from './sicht.js';
 import { voegelPlanen, vogelBlaseZu, vogelZeitgeberStoppen } from './voegel.js';
 import { hinweisBauen } from './hinweis.js';
 import { haltenWiederholen } from './halten.js'; // ab 0.60.0
+import { nachtBauen, nachtFensterAnlegen } from './nacht.js'; // ab 0.96.0
 
 // optionen (ab 0.24.0, Event-Lauf): { marktplatz: false, bereichBauen(bereich, breite, hoehe), ohneBlumen, ohneTiere,
 //  karrenDa(zustand, jetzt), karrenOrt(zustand), karrenLabel, deko (ab 0.33.0: eigene Deko-Liste mit block/dy),
@@ -227,6 +228,9 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   }
 
   bereichBauen(container, ansichten, breite, marktHoehe, dorf, aktionen, optionen);
+  // ab 0.96.0 (Wunsch Lukas): Lichter nachts – nur in der normalen Welt (Event-Welten haben eigene Stimmung)
+  ansichten.nacht = optionen.marktplatz === false ? null : nachtBauen(container, breite, marktHoehe, true);
+  if (ansichten.nacht) punkte.forEach((p, i) => nachtFensterAnlegen(ansichten.nacht, p.m.id, ansichten.get(p.m.id), i));
 
   // Bibel-Karren (ab 0.15.0): steht, wenn er da ist, auf dem Weg neben einem zufälligen gebauten Ministry. Stelle aus dauerhaft.karrenOrt, Größe in design/aussehen.js → KARTE_MASSE.karrenBreite.
   const karren = el('button', 'karren', SYMBOLE.karren);

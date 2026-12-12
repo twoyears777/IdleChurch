@@ -126,6 +126,9 @@ export const ASSETS = eventUmleiten({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,
     // ab 0.22.0: ausgebauter Look je Stufe (Dateiname aus REGELN.ministryLook); fehlt die Datei, bleibt gebaeude.webp
     gebaeudeLook: (datei) => `assets/ministries/${id}/${datei}.webp`,
+    // ab 0.96.0 (Wunsch Lukas: Lichter nachts): leuchtende Fenster je Look (werkzeuge/nachtlichter.py),
+    // gebaeude.webp → nacht.webp, gebaeude-10.webp → nacht-10.webp; liegt nachts über der Dunkelheit
+    nacht: (look) => `assets/ministries/${id}/${look ? look.replace('gebaeude', 'nacht') : 'nacht'}.webp`,
     // ab 0.83.0 (Kritzel-Kirche): Bild für noch nicht gebaute Gebäude – nur in Events mit skizzen: true (EVENT_BILDER), sonst null
     skizze: EVENT_BILDER[EVENT]?.skizzen ? `${EVENT_BILDER[EVENT].ordner}ministries/${id}/gebaeude-skizze.webp` : null,
     // Hintergrund im Bildfenster der Karte (auch für den Charakter dieses Ministrys)
@@ -309,6 +312,8 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   const rest = [];
   // ab 0.22.0: Gebäude im neuen Look (REGELN.ministryLook) – nur ab Lv. 10 sichtbar, daher ohne Vorrang
   for (const id of ministries) for (const datei of looks) rest.push(ASSETS.ministry(id).gebaeudeLook(datei));
+  // ab 0.96.0: Fensterlicht für die Nacht (je Grund-Look und ausgebautem Look)
+  for (const id of ministries) for (const datei of [null, ...looks]) rest.push(ASSETS.ministry(id).nacht(datei));
   for (const id of truhen) rest.push(ASSETS.truhen(id));
   rest.push(ASSETS.symbole.karte, ASSETS.symbole.segen, ASSETS.symbole.spenden, ASSETS.symbole.reroll, ASSETS.symbole.hinweisPfeil); // Pfeil ab 0.33.0
   // ab 0.33.0: Erfolge-Fenster (Symbole + Medaillen), damit beim ersten Öffnen nichts nachlädt
