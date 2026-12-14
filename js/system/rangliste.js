@@ -73,7 +73,7 @@ export function eventBelohnungAbholen(token, eventId) {
 // ab 0.40.4 (Wunsch Lukas): Meldung an genau diesen Spieler (Tabelle idlechurch_meldungen, Lukas trägt sie ein).
 // → { id, titel, text, knopf } | { keine: true } | { fehler }
 export function persoenlicheMeldungHolen(token) {
-  return rufen('idlechurch_meldung_holen', { p_token: token, p_mit_bild: true, p_mit_geschenk: true, p_mit_booster: true, p_mit_frage: true }); // ab 0.76.0 auch Frage-Meldungen (Ja/Nein) // ab 0.42.0: auch Meldungen mit Bild (ältere Versionen bekommen nur welche ohne); ab 0.62.1 auch mit Geschenk; ab 0.75.0 mit Booster-Pack
+  return rufen('idlechurch_meldung_holen', { p_token: token, p_mit_bild: true, p_mit_geschenk: true, p_mit_booster: true, p_mit_frage: true, p_mit_reset: true }); // ab 1.1.0 auch Meldungen, die eine Abklingzeit zurücksetzen // ab 0.76.0 auch Frage-Meldungen (Ja/Nein) // ab 0.42.0: auch Meldungen mit Bild (ältere Versionen bekommen nur welche ohne); ab 0.62.1 auch mit Geschenk; ab 0.75.0 mit Booster-Pack
 }
 // ab 0.75.0 (Wunsch Lukas „wirklich nur 1x“): Booster-Pack einlösen – der Server lässt das je Meldung nur einmal zu
 // → { ok: true } | { schon: true } | { fehler }

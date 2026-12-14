@@ -68,3 +68,19 @@ test('Alte Spielstände ohne Geschenke-Liste', () => {
   geschenkeErgaenzen(e);
   assert.deepEqual(e.geschenke, [3, 4]);
 });
+
+test('1.1.0: Meldung setzt Jesus-/Geist-Abklingzeit zurück (nur einmal, unbekannte Namen zählen nicht)', () => {
+  const z = neu();
+  z.dauerhaft.jesusZuletzt = 1_000_000;
+  assert.equal(hatGeschenk({ id: 9, reset: 'gibtsnicht' }), false);
+  assert.equal(hatGeschenk({ id: 9, reset: 'jesus' }), true);
+  const g = geschenkGeben(z, { id: 9, titel: 'T', text: 'x', reset: 'jesus' });
+  assert.deepEqual([g.segen, g.karten.length, g.reset], [0, 0, 'jesus']);
+  assert.equal(z.dauerhaft.jesusZuletzt, 0);
+  z.dauerhaft.jesusZuletzt = 5;
+  assert.equal(geschenkGeben(z, { id: 9, reset: 'jesus' }), null, 'zweites Mal nichts');
+  assert.equal(z.dauerhaft.jesusZuletzt, 5);
+  z.dauerhaft.geistZuletzt = 7;
+  geschenkGeben(z, { id: 10, reset: 'geist' });
+  assert.equal(z.dauerhaft.geistZuletzt, 0);
+});

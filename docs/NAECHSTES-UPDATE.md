@@ -13,6 +13,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 ## Wünsche für 1.1.0
 - **Jesus und Heiliger Geist stärker** (Wunsch Lukas 14.12.2026: Jesus „zu weak“; Werte Vorschlag Claude, gebaut auf `v1.1.0`, Zeilen in `BALANCING-PRUEFEN.md`): Jesus Lv. 1 60 Min. / 18 h (vorher 30 Min. / 24 h), −0,5 h je Level; Geist Tempo ×10, Flamme 15 s, Abklingzeit 8 h.
+- **Meldung kann Jesus-/Geist-Abklingzeit zurücksetzen** (Wunsch Lukas 14.12.2026, gebaut auf `v1.1.0`): Spalte `reset` in `idlechurch_meldungen`. Beim Release: SQL `werkzeuge/sql/supabase-1.1.0-meldung-reset.sql` vor dem Push, danach einem Spieler (Name nur im Chat) Meldung „Jesus ist stärker“ mit `reset = 'jesus'` schicken.
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Dreieinigkeit testen und freigeben** (1.0.0): als Tester Neuigkeiten-Fenster „Es werde Licht“, Jahwe/Geist (Goldtruhe), Pfingstfeuer, 8. Ministry, Event-Streifen in der Goldtruhe ansehen; dann Schalter `dreieinigkeit` im Admin-Panel auf „an“ (Event endet 31.12.2026 23:59). Balancing-Chat: 4 Zeilen 1.0.0 in `BALANCING-PRUEFEN.md`.

@@ -764,10 +764,11 @@ function persoenlicheMeldungPruefen() {
       persoenlicheMeldungOffen = false;
       // ab 0.62.1: Segen/Karten aus der Meldung gutschreiben, erst speichern, dann beim Server als gesehen markieren
       const g = geschenkGeben(zustand, m);
-      if (g) {
-        sichern(); anzeigen();
+      if (g) sichern();
+      if (g && (g.segen > 0 || g.karten.length)) { // ab 1.1.0: nur Abklingzeit zurückgesetzt → kein Belohnungsfenster
+        anzeigen();
         belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.persoenlicheMeldung.geschenkTitel, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
-      }
+      } else if (g) anzeigen();
       persoenlicheMeldungGesehen(token, m.id);
     });
   }).catch(() => { persoenlicheMeldungOffen = false; });

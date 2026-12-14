@@ -3,6 +3,7 @@
 //   m.segen  = ganze Zahl ≥ 0, m.karten = [{ art: 'charakter' | 'ministry', id, anzahl }]
 // Jedes Geschenk kommt nur einmal an: die Meldungs-id wird in dauerhaft.geschenke gemerkt (auch wenn das „gesehen“ beim Server
 // nicht ankommt und die Meldung beim nächsten Start noch einmal kommt). Segen genau wie eingetragen (ohne 67-Aufrundung).
+//   m.reset  = '' | 'jesus' | 'geist' (ab 1.1.0, Wunsch Lukas): setzt die Abklingzeit dieser Fähigkeit zurück (sofort bereit)
 // Kein HTML, keine Texte, keine Farben.
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
@@ -25,9 +26,13 @@ function kartenPruefen(liste) {
   }).filter(Boolean);
 }
 
+// Abklingzeiten, die eine Meldung zurücksetzen darf (ab 1.1.0): Name → Feld in dauerhaft
+const RESETS = { jesus: 'jesusZuletzt', geist: 'geistZuletzt' };
+function resetPruefen(r) { return typeof r === 'string' && Object.prototype.hasOwnProperty.call(RESETS, r) ? r : ''; }
+
 // Bringt die Meldung ein Geschenk mit?
 export function hatGeschenk(m) {
-  return !!m && (Math.floor(Number(m.segen) || 0) > 0 || kartenPruefen(m.karten).length > 0);
+  return !!m && (Math.floor(Number(m.segen) || 0) > 0 || kartenPruefen(m.karten).length > 0 || !!resetPruefen(m.reset));
 }
 
 // Schon bekommen?
@@ -35,7 +40,7 @@ export function geschenkErhalten(zustand, id) {
   return (zustand.dauerhaft.geschenke || []).includes(Number(id));
 }
 
-// Geschenk gutschreiben. Rückgabe: { segen, karten: [{ art, id, anzahl, neu }] } oder null (kein Geschenk / schon bekommen)
+// Geschenk gutschreiben. Rückgabe: { segen, karten: [{ art, id, anzahl, neu }], reset } oder null (kein Geschenk / schon bekommen)
 export function geschenkGeben(zustand, m) {
   const id = Number(m?.id);
   if (!Number.isFinite(id) || !hatGeschenk(m) || geschenkErhalten(zustand, id)) return null;
@@ -44,8 +49,10 @@ export function geschenkGeben(zustand, m) {
   d.segen = (Number(d.segen) || 0) + segen;
   const einzeln = kartenPruefen(m.karten).flatMap((k) => Array.from({ length: k.anzahl }, () => ({ art: k.art, id: k.id })));
   const karten = kartenGeben(zustand, einzeln, { freischalten: true });
+  const reset = resetPruefen(m.reset);
+  if (reset) d[RESETS[reset]] = 0;
   d.geschenke = [...(d.geschenke || []), id].slice(-MAX_GEMERKT);
-  return { segen, karten };
+  return { segen, karten, reset };
 }
 
 // Spielstand prüfen (für speicher.js → ergaenzen). Alte Spielstände: noch keine Geschenke.
