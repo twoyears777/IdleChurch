@@ -2,6 +2,15 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.0.0 (live 14.12.2026 09:17, `1.0.0-1`)
+- **#1 Admin-Panel: Charakter- und Ministry-Übersicht mit Notizen** (Wunsch Lukas 10.12.2026, Go 14.12.): Reiter mit allen Charakteren/Ministries aus `js/inhalte/` (immer aktuell), Notizfeld je Eintrag + allgemeines Notizfeld, gespeichert in Supabase (nur Admins, Migration).
+- **#2 Datenschutzerklärung um den Koop-Chat ergänzen** (Vorschlag Claude, Go Lukas).
+- **#3 Dreieinigkeit: zwei neue legendäre Charaktere „Jahwe“ und „Heiliger Geist“** (Wunsch Lukas): wie Jesus nur aus der Goldtruhe; Darstellung ohne Gesicht (Jahwe: Licht/Wolken, Heiliger Geist: Taube mit Flammen), leuchtend, damit man sie von der Deko unterscheidet; auf dem Marktplatz neben Jesus; Lichtstrahl über allen dreien nur, wenn man alle drei hat (optische Krönung, kein Bonus); Hinweis „Vervollständige die Dreieinigkeit“ in der Goldtruhe mit 3 Silhouetten. Fähigkeiten (Ideen Claude, Auswahl Lukas): Jahwe **J1 „Es werde …“** = erschafft je Durchlauf ein 8. Ministry außerhalb der 7er-Rotation auf eigenem Platz; Heiliger Geist **G2 „Pfingstfeuer“** = Antippen entzündet eine Flamme, die von Ministry zu Ministry springt (×N), Antippen hält die Kette am Laufen, dann lange Abklingzeit.
+- **#4 Mini-Event „Die Dreieinigkeit“** (Wunsch Lukas): ab Freigabe bis 31.12.2026 23:59 alle drei Legendären besitzen → Profil-Hintergrund „Dreieinigkeit“ + eigener Ladebildschirm (neue Einstellung). Banner mit Countdown; während der Aktion ist die sichere Legendäre (jede 10. Goldtruhe) immer eine noch fehlende.
+- **#5 Nacht- und Dämmerungsvögel auch auf den Event-Maps** (Wunsch Lukas): zu ihren Zeiten, dort 4× so häufig (Faktor Vorschlag Claude).
+- **#6 Neuigkeiten-Fenster 1.0.0** (Text Lukas, wörtlich), mystisch gestaltet.
+- **Schalter `dreieinigkeit`** (Entscheidung Lukas): #3–#6 dahinter, beim Release `tester`; Lukas sieht das Fenster vorab und gibt dann im Admin-Panel frei.
+
 ## Aus 0.98.0 (live 12.12.2026 11:45, `0.98.0-3`)
 - **KI-Sprechblasen: eigene Stimmen** (Wunsch Lukas 12.12.2026: „die KI-Stimmen sind irgendwie weird“; Vorschlag Claude A+B+C, Auswahl Lukas „A+B+C klingt gut“). Gebaut `0.98.0-1` auf Zweig `v0.98.0`, live 12.12.2026 11:45 (Edge Function Version 6 vorher eingespielt):
   - A Steckbriefe: `ROLLEN` in `js/inhalte/gespraech.js` mit „Spricht: …“ (Sprechweise je Figur, z. B. Petrus laut/spontan, Thomas „Echt jetzt?“, Salomo Sprichwörter, Kain grummelig, Aaron redet für Mose); Kaffee/Kuchen nur noch bei Gerda und Adam.
