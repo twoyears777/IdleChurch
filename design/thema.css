@@ -350,6 +350,30 @@
   --pass-schiene-dunkel: #b9771c;
   --pass-feld-innen: #f6dfb0;
   --pass-leuchten: #ffe36b;
+  /* ab 1.2.0: Pass „Die Jagd nach der Dreieinigkeit“ (rase2) – Nachthimmel, Gold, Vater/Sohn/Geist (Gold, Blau, Flamme); Vorschlag Claude */
+  --pd-himmel-oben: #3b2a7a;
+  --pd-himmel-mitte: #23306e;
+  --pd-himmel-unten: #141a3a;
+  --pd-kontur: #120d2e;
+  --pd-gold: #ffcf3f;
+  --pd-gold-hell: #fff2b0;
+  --pd-gold-dunkel: #c8861a;
+  --pd-blau: #4fb3ff;
+  --pd-flamme: #ff6a3d;
+  --pd-stern: rgba(255, 250, 225, .85);
+  --pd-glanz: rgba(255, 255, 255, .55);
+  --pass-episch: #ff4fa8;
+  /* Feldfarben je Belohnung (oben hell, unten dunkel) */
+  --pd-segen-1: #b5e8ff; --pd-segen-2: #3a9bd8;
+  --pd-tempo-1: #8ff0a4; --pd-tempo-2: #22a65a;
+  --pd-spenden-1: #7fe7e0; --pd-spenden-2: #1b9a9a;
+  --pd-truhe-1: #d9a27a; --pd-truhe-2: #7e4524;
+  --pd-gewoehnlich-1: #d9dee8; --pd-gewoehnlich-2: #7d8799;
+  --pd-selten-1: #9aa8ff; --pd-selten-2: #3440c4;
+  --pd-sehr-selten-1: #d3a0ff; --pd-sehr-selten-2: #7a35c9;
+  --pd-ultra-selten-1: #ffbe7a; --pd-ultra-selten-2: #e0541a;
+  --pd-episch-1: #ff9fd0; --pd-episch-2: #c4227a;
+  --pd-gesperrt-1: #8a8fb5; --pd-gesperrt-2: #4b4f7a; /* Nummer auf der Schiene, noch gesperrt */
   /* ab 0.20.0: fertige Quest = ganzes Feld gelb/gold (Wunsch Lukas), dazu leichtes Wackeln und Pulsieren */
   --quest-panel-fertig: #f0b429;
   --quest-balken-fertig: #fff3b0;

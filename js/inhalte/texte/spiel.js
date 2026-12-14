@@ -82,7 +82,7 @@ export const TEXTE_SPIEL = {
   // Pass „Die gute Rase“ (ab 0.23.0). Titel von Lukas (mit a, gewollt!); übrige Texte Vorschlag Claude (Lukas: „mach“).
   pass: {
     titel: 'Die gute Rase',
-    titelPass: { rase2: 'Die gute Rase 2' }, // ab 1.2.0: Titel je Pass (fehlt einer, gilt titel); Vorschlag Claude
+    titelPass: { rase2: 'Die Jagd nach der Dreieinigkeit' }, // ab 1.2.0: Titel je Pass (fehlt einer, gilt titel); Name Lukas
     knopf: 'Die gute Rase öffnen', // für Vorlese-Hilfen am Symbol
     abholbar: (n) => `${n} Belohnung${n === 1 ? '' : 'en'} abholen`, // für Vorlese-Hilfen an der roten Zahl
     endetIn: (tage, std) => (tage > 0 ? `Endet in ${tage} T ${std} Std` : `Endet in ${std} Std`),

@@ -1,4 +1,4 @@
-// ANSICHT: Pass „Die gute Rase“.
+// ANSICHT: Pass „Die gute Rase“ (ab 1.2.0 auch Pass 2 „Die Jagd nach der Dreieinigkeit“).
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { TEXTE } from '../../inhalte/texte.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
@@ -12,6 +12,9 @@ import { Z } from './zustand.js';
 export function passOeffnen(ebene, zustand, aktionen) {
   Z.passBlaseOffen = false;
   fenster(ebene, 'pass', null, '', aktionen);
+  // ab 1.2.0: eigenes Aussehen je Pass (design/elemente-17o-pass-dreieinigkeit.css für rase2)
+  const blatt = Z.offen?.blatt;
+  if (blatt) blatt.dataset.pass = sichtbarerPass(zustand, Date.now())?.pass.id || '';
   kartenAktualisieren(zustand);
   zumAktuellenStand();
 }
@@ -46,7 +49,7 @@ export function passHtml(zustand) {
   const T = TEXTE.pass;
   const jetzt = Date.now();
   const a = sichtbarerPass(zustand, jetzt); // ab 0.56.0: auch in der Abholfrist (a.frist > 0)
-  const kopf = `<div class="pass-kopf"><span class="pass-banner">${SYMBOLE.passBanner}<h2 class="pass-titel">${esc(T.titelPass?.[a?.pass.id] || T.titel)}</h2></span>
+  const kopf = `<div class="pass-kopf" data-pass="${esc(a?.pass.id || '')}"><span class="pass-banner">${SYMBOLE.passBanner}<h2 class="pass-titel">${esc(T.titelPass?.[a?.pass.id] || T.titel)}</h2></span>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
   if (!a) return kopf;
   const f = passFortschritt(a.pass, a.stand);
@@ -63,7 +66,7 @@ export function passHtml(zustand) {
       : st === 'abgeholt' ? `<span class="pass-marke">${SYMBOLE.passHaken}</span>` : '';
     return `<div class="pass-zeile" data-seite="${i % 2 ? 'rechts' : 'links'}" data-status="${st}">
       <span class="pass-raute">${SYMBOLE.passRaute}<span class="pass-nr">${i + 1}</span></span>
-      <button class="pass-stufe" data-status="${st}" ${bel.seltenheit ? `data-seltenheit="${esc(bel.seltenheit)}"` : ''} data-pass-stufe="${i}" ${st === 'bereit' ? '' : 'disabled'}
+      <button class="pass-stufe" data-status="${st}" data-belohnung="${esc(b.art)}" ${bel.seltenheit ? `data-seltenheit="${esc(bel.seltenheit)}"` : ''} data-pass-stufe="${i}" ${st === 'bereit' ? '' : 'disabled'}
         aria-label="${esc(`${T.stufe(i + 1)}: ${bel.text}`)}">
         ${SYMBOLE.passFeld}
         <span class="pass-belohnung-bild">${bel.bild}</span>

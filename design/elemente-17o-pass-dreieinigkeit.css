@@ -1,0 +1,132 @@
+/* DESIGN: Pass „Die Jagd nach der Dreieinigkeit“ (rase2, ab 1.2.0, Wunsch Lukas: „schöner, genretypischer, mehr Farbe“;
+   Look Vorschlag Claude). Gilt nur, wenn das Fenster data-pass="rase2" trägt (js/ansicht/karten/pass.js), sonst bleibt
+   der Holz-Look aus elemente-09. Nachthimmel mit Sternen, Gold-Schiene, Titel-Band in Gold/Blau/Flamme (Vater, Sohn, Geist),
+   bunte Felder je Belohnung (data-belohnung) bzw. Seltenheit der Karte (data-seltenheit). Farben aus thema.css (--pd-*).
+   Das Fenster bekommt data-pass in js/ansicht/karten/pass.js → passOeffnen. */
+
+/* ---------- Fenster: Nachthimmel mit Sternen ---------- */
+.blatt[data-art="pass"][data-pass="rase2"] {
+  --menue-kontur: var(--pd-kontur);
+  background:
+    radial-gradient(1.5px 1.5px at 12% 8%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 14%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(2px 2px at 45% 22%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 36%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 48%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 57%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(2px 2px at 26% 71%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(1px 1px at 84% 82%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 93%, var(--pd-stern) 50%, transparent 51%),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 207, 63, .28), transparent 55%),
+    linear-gradient(var(--pd-himmel-oben), var(--pd-himmel-mitte) 45%, var(--pd-himmel-unten));
+  background-size: 100% 420px, 100% 420px, 100% 420px, 100% 420px, 100% 420px, 100% 420px, 100% 420px, 100% 420px, 100% 420px, 100% 100%, 100% 100%;
+  background-attachment: local;
+  border-top: 4px solid var(--pd-gold);
+}
+
+/* ---------- Kopf: Titel als leuchtendes Band ---------- */
+.pass-kopf[data-pass="rase2"] {
+  background: linear-gradient(var(--pd-himmel-oben), var(--pd-himmel-mitte));
+  border-bottom: 3px solid var(--pd-gold);
+  box-shadow: 0 4px 0 var(--pd-kontur), 0 8px 18px rgba(0, 0, 0, .35);
+}
+.pass-kopf[data-pass="rase2"] .pass-banner { height: 70px; }
+.pass-kopf[data-pass="rase2"] .pass-banner > :not(.pass-titel) { display: none; } /* Holz-Banner aus Canva weg */
+.pass-kopf[data-pass="rase2"] .pass-banner::before {
+  content: ''; position: absolute; inset: 8px 0; border-radius: 14px;
+  background: linear-gradient(100deg, var(--pd-gold-dunkel), var(--pd-gold) 22%, var(--pd-blau) 50%, var(--pd-flamme) 78%, var(--pd-gold-dunkel));
+  background-size: 200% 100%; animation: pd-band 6s linear infinite;
+  border: 3px solid var(--pd-kontur); box-shadow: 0 4px 0 var(--pd-kontur), 0 0 16px rgba(255, 207, 63, .55);
+}
+.pass-kopf[data-pass="rase2"] .pass-titel {
+  font-size: clamp(17px, 5.6vw, 23px); line-height: 1.02; text-align: center; padding: 0 10px; transform: none;
+  color: var(--weiss); -webkit-text-stroke: 4px var(--pd-kontur); filter: drop-shadow(0 2px 0 var(--pd-kontur));
+}
+@keyframes pd-band { to { background-position: 200% 0; } }
+
+/* ---------- Zeit, Fortschritt ---------- */
+.blatt[data-art="pass"][data-pass="rase2"] :is(.pass-endet, .pass-tempo-zeile) {
+  background: rgba(18, 13, 46, .75); color: var(--pd-gold-hell); border: 2px solid var(--pd-gold);
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-fortschritt {
+  background: linear-gradient(var(--pd-himmel-oben), var(--pd-himmel-unten)); color: var(--weiss);
+  border-color: var(--pd-gold); box-shadow: 0 4px 0 var(--pd-kontur), 0 0 14px rgba(79, 179, 255, .35);
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe-jetzt {
+  padding: 2px 10px; border-radius: 10px; background: linear-gradient(var(--pd-gold), var(--pd-gold-dunkel));
+  border: 2px solid var(--pd-kontur); color: var(--weiss);
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-balken { background: rgba(0, 0, 0, .45); border-color: var(--pd-kontur); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-balken i {
+  overflow: hidden; background: linear-gradient(90deg, var(--pd-gold-dunkel), var(--pd-gold) 60%, var(--pd-gold-hell));
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-balken i::after { /* Glanz läuft über den Balken */
+  content: ''; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(100deg, transparent, var(--pd-glanz), transparent); animation: pd-glanz 2.4s ease-in-out infinite;
+}
+@keyframes pd-glanz { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+
+/* ---------- Bahn: Gold-Schiene, leuchtende Nummern ---------- */
+.blatt[data-art="pass"][data-pass="rase2"] .pass-liste::before {
+  border-color: var(--pd-kontur); box-shadow: 0 0 14px rgba(255, 207, 63, .6);
+  background: linear-gradient(90deg, var(--pd-gold-dunkel), var(--pd-gold) 40%, var(--pd-gold-hell) 55%, var(--pd-gold-dunkel));
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-raute > :not(.pass-nr) { display: none; }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-raute {
+  width: 36px; height: 36px; rotate: 45deg; border-radius: 9px; border: 3px solid var(--pd-kontur);
+  background: linear-gradient(135deg, var(--pd-gold-hell), var(--pd-gold) 45%, var(--pd-gold-dunkel));
+  box-shadow: 0 0 12px rgba(255, 207, 63, .7);
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-raute .pass-nr { rotate: -45deg; font-size: 17px; -webkit-text-stroke-color: var(--pd-kontur); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-zeile[data-status="gesperrt"] .pass-raute {
+  filter: none; box-shadow: none; background: linear-gradient(135deg, var(--pd-gesperrt-1), var(--pd-gesperrt-2));
+}
+
+/* ---------- Felder: bunte Karten je Belohnung ---------- */
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe {
+  --f1: var(--pd-gewoehnlich-1); --f2: var(--pd-gewoehnlich-2);
+  height: calc(var(--feld-h) * .86); padding: 12px 8px 16px; gap: 4px; border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .55), transparent 45%),
+    linear-gradient(160deg, var(--f1), var(--f2));
+  border: 3px solid var(--pd-kontur); outline: none;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .35), 0 5px 0 var(--pd-kontur);
+  filter: none; overflow: visible;
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe > img.pass-feld-bild { display: none; }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-belohnung="segen"] { --f1: var(--pd-segen-1); --f2: var(--pd-segen-2); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-belohnung="tempo"] { --f1: var(--pd-tempo-1); --f2: var(--pd-tempo-2); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-belohnung="spenden"] { --f1: var(--pd-spenden-1); --f2: var(--pd-spenden-2); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-belohnung="truhe"] { --f1: var(--pd-truhe-1); --f2: var(--pd-truhe-2); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-seltenheit="selten"] { --f1: var(--pd-selten-1); --f2: var(--pd-selten-2); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-seltenheit="sehrSelten"] { --f1: var(--pd-sehr-selten-1); --f2: var(--pd-sehr-selten-2); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-seltenheit="ultraSelten"] { --f1: var(--pd-ultra-selten-1); --f2: var(--pd-ultra-selten-2); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-seltenheit="episch"] { --f1: var(--pd-episch-1); --f2: var(--pd-episch-2);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .45), 0 5px 0 var(--pd-kontur), 0 0 18px var(--pass-episch); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-belohnung-bild { width: 70%; }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-seltenheit] .pass-belohnung-bild {
+  border-color: var(--pd-kontur); background: radial-gradient(circle at 50% 42%, var(--weiss) 0 35%, var(--f1) 85%);
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-belohnung-text { font-size: 13.5px; -webkit-text-stroke-color: var(--pd-kontur); }
+
+/* Status: gesperrt dunkler, bereit leuchtet golden, abgeholt mit Haken */
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-status="gesperrt"] { filter: saturate(.8) brightness(.85); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-status="gesperrt"] :is(.pass-belohnung-bild, .pass-belohnung-text) { filter: none; }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-status="bereit"] {
+  filter: none; border-color: var(--pd-gold-hell);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .5), 0 5px 0 var(--pd-kontur), 0 0 22px var(--pd-gold);
+}
+.blatt[data-art="pass"][data-pass="rase2"] .pass-stufe[data-status="abgeholt"] { filter: saturate(.7) brightness(.9); }
+.blatt[data-art="pass"][data-pass="rase2"] .pass-status {
+  background: linear-gradient(var(--pd-gold), var(--pd-gold-dunkel)); border-color: var(--pd-kontur); box-shadow: 0 3px 0 var(--pd-kontur);
+}
+
+/* Bonusstufen unten im selben Look */
+.blatt[data-art="pass"][data-pass="rase2"] .pass-bonus {
+  background: linear-gradient(var(--pd-himmel-oben), var(--pd-himmel-unten)); color: var(--weiss);
+  border-color: var(--pd-gold); box-shadow: 0 4px 0 var(--pd-kontur), 0 0 14px rgba(255, 207, 63, .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pass-kopf[data-pass="rase2"] .pass-banner::before, .blatt[data-art="pass"][data-pass="rase2"] .pass-balken i::after { animation: none; }
+}
