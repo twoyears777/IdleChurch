@@ -9,9 +9,14 @@ import {
   meldungZeigen, spendenProSekunde, prestige, kannPrestige, auswahlOffen, auswahlBestaetigen, pruefungNeuWuerfeln, pruefungStreichen, pruefungMauern, // ab 0.35.0; Mauern ab 0.88.1
   kostenNachrechnen, autoPreiseFestschreiben,
 } from './logik/spiel.js';
-import { aktiveMinistries, ministryFuer } from './logik/plaetze.js';
+import { aktiveMinistries, ministryFuer, verfuegbareMinistries } from './logik/plaetze.js';
+import { schalterCharaktereAnwenden, dreieinigkeitPruefen, dreieinigkeitGeschafft } from './logik/dreieinigkeit.js'; // ab 1.0.0
+import { DREIEINIGKEIT } from './inhalte/dreieinigkeit.js';
+import { ladebild, ladebildSetzen } from './system/ladebild.js'; // ab 1.0.0: Ladebildschirm-Belohnung
+import { schoepfungPruefen } from './logik/jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
+import { pfingstfeuerStarten, flammeAntippen, pfingstTempo } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
-import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
+import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
@@ -90,6 +95,7 @@ import { GESPRAECH } from './inhalte/gespraech.js'; // ab 0.73.0
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 vorWolkeZurueckholen(); // ab 0.52.1 (Hotfix, Meldung Till67): eigenen Stand nach falscher Übernahme zurückholen
+schalterCharaktereAnwenden(); // ab 1.0.0: Jahwe/Heiliger Geist nur bei Schalter 'dreieinigkeit'
 const zustand = laden(MINISTRIES);
 kostenNachrechnen(zustand, MINISTRIES); // ab 0.35.1: einmal nach der Änderung der Karten-Level
 autoPreiseFestschreiben(zustand); // ab 0.48.0: AUTO-Preis bereits gebauter Ministries festschreiben
@@ -208,6 +214,23 @@ const aktionen = {
     gespraech.moment('wunder', TEXTE.gespraech.ereignis.wunder(minuten), TEXTE.gespraech.anlass.wunder(minuten)); // ab 0.73.0
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
     kartenAktualisieren(zustand); anzeigen(); sichern();
+  },
+  // Heiliger Geist (ab 1.0.0, Wunsch Lukas, Idee Claude G2): bereit → Pfingstfeuer auf einem gebauten Ministry; sonst Karte
+  geistAntippen(ma) {
+    const f = pfingstfeuerStarten(zustand, aktive(), Date.now(), Math.random);
+    if (!f) { aktionen.charakterOeffnen(ma); return; }
+    spielen('faehigkeit');
+    fliegen(ansichten, f.id, TEXTE.flug.pfingstfeuer);
+    flammeHinscrollen(ansichten, f.id);
+    anzeigen(); sichern();
+  },
+  // Brennende Flamme antippen: springt weiter (Kette), am Ende der Kette erlischt sie
+  flammeAntippen(id) {
+    const f = flammeAntippen(zustand, aktive(), id, Date.now(), Math.random);
+    if (!f) return;
+    spielen('einsammeln');
+    if (f !== 'ende') { fliegen(ansichten, f.id, TEXTE.flug.flammeSprung(f.nr, f.max)); flammeHinscrollen(ansichten, f.id); }
+    anzeigen();
   },
   // Paulus (ab 0.32.0, Wunsch Lukas): nach der Bestätigung in der Spielwelt auf Missionsreise schicken
   paulusLosschicken() {
@@ -399,7 +422,7 @@ const aktionen = {
     sichern();
     kartenAktualisieren(zustand);
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an, teilen: schalterAn('teilen'), qrcode: schalterAn('qrcode') }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an, ladeDreiAn: dreieinigkeitGeschafft(zustand) ? () => ladebild() === DREIEINIGKEIT.ladebildschirm : null, teilen: schalterAn('teilen'), qrcode: schalterAn('qrcode') }); },
   // ab 0.84.0 (Wunsch Lukas): Spiel teilen – Teilen-Menü, sonst Link kopieren (Hinweis)
   spielTeilen() {
     const T = TEXTE.einstellungen;
@@ -415,7 +438,8 @@ const aktionen = {
       hinweisZeigen(ebene, SYMBOLE.segen, TEXTE.codes.keineKamera, TEXTE.codes.keineKameraText, null);
     });
   },
-  gespraechUmschalten() { gespraech.umschalten(); kartenAktualisieren(zustand); }, // ab 0.73.0: Schalter „Sprechende Charaktere“
+  gespraechUmschalten() { gespraech.umschalten(); kartenAktualisieren(zustand); },
+  ladebildUmschalten() { ladebildSetzen(ladebild() === DREIEINIGKEIT.ladebildschirm ? '' : DREIEINIGKEIT.ladebildschirm); kartenAktualisieren(zustand); }, // ab 1.0.0 // ab 0.73.0: Schalter „Sprechende Charaktere“
   musikUmschalten() { klang.musikUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
   soundsUmschalten() { klang.soundsUmschalten(); kartenAktualisieren(zustand); }, // ab 0.59.0
   nutzungUmschalten() { nutzung.umschalten(); kartenAktualisieren(zustand); }, // Schalter „Nutzungsdaten teilen“ (ab 0.25.0)
@@ -845,13 +869,36 @@ setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0
 setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
 setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
 // ab 0.67.0 (Wunsch Lukas): Meldungen mit top3 zeigen die Top 3 der Diamant-Kaufversuche, live vom Server (Namen nicht im Repo)
-if (schalterAn('neuigkeiten')) neuigkeitenPruefen(TEXTE.neuigkeitenMeldung.id, (merken) => neuigkeitenMelden(ebene, merken,
-  TEXTE.neuigkeitenMeldung.top3 ? () => diamantTop3Laden().then((a) => (Array.isArray(a?.liste) ? a.liste : [])) : null)); // ab 0.40.1, nur nach Lukas' Freigabe
+// ab 1.0.0: Meldung mit schalter erst, wenn dieser Schalter an ist (Tester-Stand kommt später → dreieinigkeitSchritt prüft erneut)
+let neuigkeitenGeprueft = false;
+function neuigkeitenVersuchen() {
+  const N = TEXTE.neuigkeitenMeldung;
+  if (neuigkeitenGeprueft || !schalterAn('neuigkeiten') || (N.schalter && !schalterAn(N.schalter))) return;
+  neuigkeitenGeprueft = true;
+  neuigkeitenPruefen(N.id, (merken) => neuigkeitenMelden(ebene, merken,
+    N.top3 ? () => diamantTop3Laden().then((a) => (Array.isArray(a?.liste) ? a.liste : [])) : null)); // ab 0.40.1, nur nach Lukas' Freigabe
+}
+neuigkeitenVersuchen();
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
 { // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis; ab 0.61.0 (Wunsch Lukas) Abgleich mit dem Konto ohne Hinweis
   const m = wolkeMeldungHolen();
   const T = TEXTE.konto;
   if (m === 'zurueck') setTimeout(() => hinweisZeigen(ebene, SYMBOLE.konto, T.zurueckgeholtTitel, T.zurueckgeholtText, null, 'toast-update'), ANIMATION.kontoHinweisNachStartMs);
+}
+
+// ---------- Dreieinigkeit (ab 1.0.0, Wunsch Lukas) ----------
+// Schalter 'dreieinigkeit' (auch Tester-Stand, der später kommt) → Jahwe/Heiliger Geist ein- oder ausblenden; Jahwe erschafft
+// sein Ministry (nach Karten-Erhalt, Prestige, Auswahl, Schalter); alle drei Legendären → Belohnung des Mini-Events.
+function dreieinigkeitSchritt() {
+  const neu = schalterCharaktereAnwenden();
+  const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spielZufall(zustand), MINISTRIES);
+  if (neu || erschaffen) { ansichten = weltBauen(inhalt, welt, aktive(), aktionen); anzeigen(); sichern(); }
+  if (dreieinigkeitPruefen(zustand)) { sichern(); dreieinigkeitGeschafftZeigen(); }
+  neuigkeitenVersuchen();
+}
+function dreieinigkeitGeschafftZeigen() {
+  const T = TEXTE.dreieinigkeit;
+  persoenlicheMeldungZeigen(ebene, { titel: T.geschafftTitel, text: T.geschafftText, knopf: T.geschafftKnopf });
 }
 
 // ---------- Anzeige ----------
@@ -915,7 +962,7 @@ function schritt(jetzt) {
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
   // ab 0.17.0 mit Tempo-Knopf; ab 0.21.0 × Evas Tempo (Annahme Claude: beide multiplizieren sich)
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs), 1, pfingstTempo(jetztMs)); // ab 0.23.0 × Pass-Tempo; ab 1.0.0 Pfingstfeuer je Ministry
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
   if (anzeigeFaellig(jetzt) && (!offeneArt() || anzeigeFensterFaellig(jetzt))) anzeigen();
@@ -923,6 +970,7 @@ function schritt(jetzt) {
   seitKarte += dt;
   if (seitKarte > 0.25) {
     seitKarte = 0;
+    dreieinigkeitSchritt(); // ab 1.0.0
     if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
     if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
     if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)

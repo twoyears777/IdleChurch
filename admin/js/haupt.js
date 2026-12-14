@@ -9,6 +9,7 @@ import { meldungenZeigen } from './ansicht/meldungen.js';
 import { spielerZeigen, spielerDetailZeigen } from './ansicht/spieler.js';
 import { eventsZeigen } from './ansicht/events.js';
 import { kalenderZeigen } from './ansicht/kalender.js'; // ab 0.92.0
+import { karteiZeigen } from './ansicht/kartei.js'; // ab 1.0.0
 import { protokollZeigen } from './ansicht/protokoll.js';
 
 const SEITEN = [
@@ -19,6 +20,7 @@ const SEITEN = [
   { id: 'spieler', text: 'Spieler', zeigen: spielerZeigen },
   { id: 'kalender', text: 'Event-Kalender', zeigen: kalenderZeigen },
   { id: 'events', text: 'Events & Tester', zeigen: eventsZeigen },
+  { id: 'kartei', text: 'Charaktere & Ministries', zeigen: karteiZeigen }, // ab 1.0.0
   { id: 'protokoll', text: 'Protokoll', zeigen: protokollZeigen },
 ];
 

@@ -10,6 +10,8 @@
   -webkit-user-select: none; user-select: none;
 }
 #laden.weg { opacity: 0; pointer-events: none; }
+/* ab 1.0.0: Ladebildschirm „Dreieinigkeit“ (Belohnung des Mini-Events, Einstellungen) */
+#laden.laden-dreieinigkeit { background: url("../assets/ui/laden-dreieinigkeit.webp") center / cover no-repeat, linear-gradient(#2a2360, #141a3a); }
 
 .laden-titel {
   font-family: "Lilita One", "Nunito", sans-serif; font-size: clamp(40px, 13vw, 60px); line-height: 1;

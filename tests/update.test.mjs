@@ -438,6 +438,6 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 // ===== ab 0.40.1 (Wunsch Lukas): kleiner Hinweis statt Fenster, „Neuigkeiten“ nur nach Freigabe =====
 test('0.40.1: Neuigkeiten-Meldung standardmäßig aus', () => {
   const M = TEXTE.neuigkeitenMeldung;
-  assert.equal(M.titel, 'Neuigkeiten');
+  assert.ok(typeof M.titel === 'string' && M.titel.length > 0); // ab 1.0.0: eigener Titel („Version 1.0 - Es werde Licht.“, Lukas)
   assert.ok(M.id === null || (typeof M.id === 'string' && M.punkte.length > 0), 'freigegebene Meldung braucht Stichpunkte');
 });

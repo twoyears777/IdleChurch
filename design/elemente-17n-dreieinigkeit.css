@@ -1,0 +1,73 @@
+/* ab 1.0.0 (Wunsch Lukas 14.12.2026): Dreieinigkeit – Jahwe, Heiliger Geist und Jesus auf dem Marktplatz, Pfingstfeuer,
+   von Jahwe erschaffenes Ministry, Neuigkeiten „Es werde Licht“, Mini-Event (Banner, Goldtruhe-Hinweis).
+   Design-Leitlinien: Glanz nur als Belohnung, keine Lichtstrahlen aus dem Himmel – die Lichtsäule steigt aus den Figuren auf
+   und erscheint nur, wenn man alle drei besitzt. „Bewegung reduzieren“ schaltet alle Animationen ab. Vorschlag Claude. */
+
+/* Figuren leuchten (von Deko unterscheidbar) */
+.dreieinigkeit-platz .figur img.figur-bild { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 7px var(--drei-leuchten)); animation: drei-leuchten 4s ease-in-out infinite; }
+@keyframes drei-leuchten { 0%, 100% { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 5px var(--drei-leuchten)); } 50% { filter: drop-shadow(0 2px 0 var(--rand)) drop-shadow(0 0 11px var(--drei-leuchten)); } }
+
+/* Lichtsäule aus den Figuren (nur alle drei besessen) */
+.dreieinigkeit-voll .dreieinigkeit-platz::before {
+  content: ""; position: absolute; left: 50%; bottom: 20px; width: 34px; height: 150px; transform: translateX(-50%);
+  background: linear-gradient(0deg, var(--drei-saeule) 0, var(--drei-saeule-rand) 100%);
+  border-radius: 50% 50% 40% 40%; filter: blur(5px); pointer-events: none; z-index: -1;
+  animation: drei-saeule 5s ease-in-out infinite;
+}
+@keyframes drei-saeule { 0%, 100% { opacity: .55; transform: translateX(-50%) scaleY(.92); } 50% { opacity: 1; transform: translateX(-50%) scaleY(1); } }
+
+/* Pfingstfeuer: Flamme auf dem Ministry (wird kleiner, je näher das Erlöschen) */
+.pfingst-flamme {
+  position: absolute; left: 50%; top: 18%; z-index: 6; width: 52px; height: 64px; padding: 0; margin-left: -26px;
+  border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transform: scale(calc(.6 + .4 * var(--flamme-rest, 1)));
+  transition: transform .2s linear;
+}
+.pfingst-flamme .symbol-flamme { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 10px var(--flamme-glut)); animation: flamme-flackern .5s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+@keyframes flamme-flackern { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(.94, 1.06) rotate(2deg); } }
+.pfingst-flamme.springt { animation: flamme-springt .35s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes flamme-springt { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+.pfingst-flamme:active .symbol-flamme { scale: .9; }
+.pfingst-zahl {
+  position: absolute; right: -6px; bottom: 2px; min-width: 26px; padding: 1px 5px; border-radius: 10px;
+  background: var(--flamme-zahl-grund); color: var(--weiss); font-size: 11px; font-weight: var(--gewicht); line-height: 1.4;
+  border: 2px solid var(--weiss);
+}
+.symbol-flamme { width: 1em; height: 1.3em; vertical-align: -0.2em; }
+.geist-platz .eva-hinweis .symbol-flamme { width: 100%; height: 100%; }
+
+/* Von Jahwe erschaffenes Ministry: leuchtender Platz */
+.ministry.schoepfung .gebaeude-platz::before {
+  content: ""; position: absolute; left: 50%; bottom: 4%; width: 120%; height: 70%; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(closest-side, var(--schoepfung-schein), transparent);
+  pointer-events: none; z-index: 0; animation: figur-schein 4s ease-in-out infinite;
+}
+.ministry.schoepfung .schild { box-shadow: 0 0 0 2px var(--schoepfung-rand), 0 0 12px var(--schoepfung-schein); }
+
+/* Neuigkeiten „Version 1.0 – Es werde Licht.“ */
+.meldung.update-meldung.neuigkeit-licht {
+  background: radial-gradient(ellipse 80% 45% at 50% 0, var(--licht-schein), transparent 70%), linear-gradient(180deg, var(--licht-tiefe), var(--licht-nacht));
+  color: var(--licht-text); border-color: var(--licht-gold);
+  box-shadow: 0 0 0 2px var(--licht-nacht), 0 0 32px var(--licht-schein);
+  animation: licht-auf 1.2s ease-out both;
+}
+.meldung.update-meldung.neuigkeit-licht h2 { color: var(--licht-gold); font-family: var(--schrift-titel); text-shadow: 0 0 12px var(--licht-schein); }
+.meldung.update-meldung.neuigkeit-licht .update-einleitung { color: var(--licht-gold); font-style: italic; }
+.meldung.update-meldung.neuigkeit-licht .update-liste li::marker { color: var(--licht-gold); }
+.meldung.update-meldung.neuigkeit-licht button { background: var(--licht-gold); color: var(--licht-nacht); border-color: var(--licht-nacht); }
+@keyframes licht-auf { from { opacity: 0; filter: brightness(2.2) blur(3px); } to { opacity: 1; filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dreieinigkeit-platz .figur img.figur-bild, .dreieinigkeit-voll .dreieinigkeit-platz::before, .pfingst-flamme .symbol-flamme,
+  .pfingst-flamme.springt, .ministry.schoepfung .gebaeude-platz::before, .meldung.update-meldung.neuigkeit-licht { animation: none; }
+}
+
+/* Goldtruhe: „Vervollständige die Dreieinigkeit“ – drei Silhouetten, eigene leuchten */
+.drei-truhe { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; padding: 4px 6px; border-radius: 10px; background: var(--licht-nacht); color: var(--licht-text); }
+.drei-figuren { display: flex; flex: none; gap: 1px; }
+.drei-figur { width: 22px; height: 28px; line-height: 0; }
+.drei-figur img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) opacity(.55); }
+.drei-figur.hat img { filter: drop-shadow(0 0 4px var(--drei-leuchten)); }
+.drei-text { display: flex; flex-direction: column; min-width: 0; text-align: left; line-height: 1.15; }
+.drei-text b { font-size: 11.5px; color: var(--licht-gold); }
+.drei-text small { font-size: 10px; opacity: .9; }

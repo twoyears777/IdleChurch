@@ -42,6 +42,8 @@ import ruth from './ruth.js';
 import paulus from './paulus.js';
 import josua from './josua.js';
 import jesus from './jesus.js'; // ab 0.53.0 (Legendär)
+import jahwe from './jahwe.js'; // ab 1.0.0 (Legendär, Dreieinigkeit, Schalter 'dreieinigkeit')
+import geist from './geist.js'; // ab 1.0.0 (Legendär, Dreieinigkeit, Schalter 'dreieinigkeit')
 import kain from './kain.js'; // ab 0.57.0
 import abel from './abel.js'; // ab 0.57.0
 import isaak from './isaak.js'; // ab 0.57.0 (Episch)
@@ -73,7 +75,9 @@ export const MITARBEITER = [hanna, johann, jonas, gerda, mia, lena, martha, tim]
 // Ab 0.62.0 (Wunsch Lukas): Aaron (Sehr Selten, Segen nach Zeit) + Mirjam (Selten, Tempo aller Ministries), beide am Dorfrand
 // bei Mose. Geschwister-Bonus Mose/Aaron/Mirjam: REGELN.familienBoni, js/logik/familie.js.
 // Ab 0.53.0 (Wunsch Lukas): Jesus (Legendär, Marktplatz, Wunder = Zeit vorspulen; js/logik/jesus.js), nur aus der Goldtruhe.
-export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus, adam, jona, gideon, ester, elia, eva, stephanus, josef, hirte, gabriel, mose, salomo, ruth, paulus, josua, jesus, kain, abel, isaak, jakob, aaron, mirjam, kalle];
+export const BESONDERE = [maria, david, daniel, lazarus, abraham, timotheus, zachaeus, adam, jona, gideon, ester, elia, eva, stephanus, josef, hirte, gabriel, mose, salomo, ruth, paulus, josua, jesus, kain, abel, isaak, jakob, aaron, mirjam, kalle, jahwe, geist];
+// Ab 1.0.0 (Wunsch Lukas): Jahwe + Heiliger Geist (Legendär, Marktplatz bei Jesus; js/logik/jahwe.js, js/logik/geist.js).
+// Ohne Schalter 'dreieinigkeit' nimmt js/logik/dreieinigkeit.js sie aus BESONDERE und ALLE_CHARAKTERE heraus (kein Spoiler).
 
 // Ab 0.18.0: gewöhnliche Charaktere ohne eigenes Ministry kommen wie die anderen gewöhnlichen Karten aus
 // normalen Ziehungen (Truhen, Korb, Prestige, Daniel), nicht nur aus den Selten-Chancen.

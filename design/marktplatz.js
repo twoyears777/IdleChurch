@@ -35,6 +35,8 @@ export const MARKTPLATZ = {
     { id: 'hirte', x: 0.09, y: 0.66 },      // vor dem Brotstand
     { id: 'paulus', x: 0.29, y: 0.50 },     // ab 0.32.0: rechts neben dem Brotstand, links der Straße (Vorschlag Claude; Reserve-Plätze liegen auf der Straße)
     { id: 'jesus', x: 0.80, y: 0.84 },      // ab 0.53.0: rechts der Straße unter dem Brunnen (bisheriger Reserve-Platz, Vorschlag Claude)
+    { id: 'jahwe', x: 0.70, y: 0.80 },      // ab 1.0.0 (Wunsch Lukas: neben Jesus), Vorschlag Claude – geprüft bei 390/440 px
+    { id: 'geist', x: 0.90, y: 0.78 },      // ab 1.0.0 (Wunsch Lukas: neben Jesus), Vorschlag Claude
     // ab 0.57.0 (Vorschlag Claude, geprüft bei 390/440 px): Kain und Abel unten nebeneinander, Isaak mitten auf der Straße
     // gegenüber dem Brunnen, Jakob links unten (bisheriger Reserve-Platz). Oben auf der Straße ragt die Blase ins Ministry.
     { id: 'kain', x: 0.45, y: 0.89 },       // unten auf der Straße, links von Abel (Blase unter Isaaks Füßen)

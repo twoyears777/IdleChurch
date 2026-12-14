@@ -15,7 +15,7 @@ const IMPRESSUM_LINK = { link: { text: 'Impressum von Manna Games (manna-games.d
 export const TEXTE_RECHTLICHES = {
   seitenTitel: 'Idle Church – Rechtliches',
   titel: 'Rechtliches',
-  stand: 'Stand: 10.12.2026', // beim Release auf das Live-Datum setzen
+  stand: 'Stand: 14.12.2026', // beim Release auf das Live-Datum setzen
   zurueck: 'Zurück zum Spiel',
   inhalt: 'Inhalt',
   nachOben: 'Nach oben',
@@ -41,7 +41,7 @@ export const TEXTE_RECHTLICHES = {
         { liste: [
           'Du kannst Idle Church ohne Konto spielen. Dann bleibt dein Spielstand nur auf deinem Gerät.',
           'Es gibt keine Werbung, keine Cookies, keine Käufe und keine Tracking- oder Analyse-Dienste von Drittanbietern.',
-          'Ein Konto ist freiwillig. Du brauchst es, um deinen Spielstand zu sichern und auf mehreren Geräten zu spielen, für Ranglisten und Events, Feedback, Nachrichten und die sprechenden Charaktere.', // 0.85.1: Formulierung Lukas (ohne „keine E-Mail-Adresse“)
+          'Ein Konto ist freiwillig. Du brauchst es, um deinen Spielstand zu sichern und auf mehreren Geräten zu spielen, für Ranglisten und Events, den Koop-Modus, Feedback, Nachrichten und die sprechenden Charaktere.', // 0.85.1: Formulierung Lukas (ohne „keine E-Mail-Adresse“); 1.0.0: + Koop-Modus
           'Deine Daten verkaufen wir nicht und geben sie nicht weiter – außer an die unten genannten Dienstleister, die das Spiel technisch möglich machen.',
         ] },
 
@@ -76,25 +76,30 @@ export const TEXTE_RECHTLICHES = {
         { h: '9. Nachrichten im Spiel' },
         { p: 'Wir können eingeloggten Spielern Nachrichten (z. B. eine Antwort auf dein Feedback oder ein Geschenk) ins Spiel schicken. Dafür wird gespeichert, an welches Konto die Nachricht geht, ob du sie gesehen oder eingelöst hast und, falls die Nachricht eine Ja/Nein-Frage enthält, deine Antwort. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.' },
 
-        { h: '10. Sprechende Charaktere (KI)' },
+        { h: '10. Koop-Modus und Koop-Chat' },
+        { p: 'Im Koop-Modus (nur eingeloggt) spielst du eine gemeinsame Partie mit einem anderen Spieler, den du über seinen Benutzernamen einlädst. Gespeichert werden die Partie (beide Konten, Einladung, Stand und Fortschritt der Partie, Zeitpunkte) und die Koop-Rangliste. Dein Mitspieler sieht deinen Benutzernamen und deine Beiträge in der Partie. Damit beide Handys sofort den neuen Stand sehen, schickt unser Server bei Supabase kurze Signale ohne persönliche Angaben (Echtzeit-Verbindung).' },
+        { p: 'Im Koop-Chat kannst du deinem Mitspieler kurze Nachrichten (höchstens 120 Zeichen) schreiben. Gespeichert werden der Text, wer von beiden ihn geschrieben hat und der Zeitpunkt – nur die letzten 30 Nachrichten einer Partie. Sobald die Partie endet oder abgebrochen wird, werden alle Nachrichten dieser Partie automatisch gelöscht. Bitte schreib keine persönlichen Daten (z. B. Telefonnummer, Adresse) in den Chat.' },
+        { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels, die du nutzen willst). Partien und Koop-Ranglisten-Einträge werden spätestens mit deinem Konto gelöscht.' }, // ab 1.0.0 (Wunsch Lukas), Vorschlag Claude nach supabase-0.91.0-koop-live.sql
+
+        { h: '11. Sprechende Charaktere (KI)' },
         { p: 'Wenn du eingeloggt bist und den Schalter „Sprechende Charaktere“ in den Einstellungen anlässt, lassen sich die Figuren im Spiel kurze Sprüche von einer KI schreiben. Dafür schickt das Spiel Angaben zum Spielgeschehen (z. B. welche Figuren und Ministries du hast, ihre Stufen, was gerade passiert ist) an unseren Server bei Supabase. Der Server prüft dein Konto und zählt die Anfragen pro Tag, damit es nicht zu viele werden. Danach schickt er nur die Spieldaten – ohne Benutzernamen, Konto oder deine IP-Adresse – an Anthropic, PBC, 548 Market Street, San Francisco, CA 94104, USA, die die Sprüche mit ihrem KI-Modell „Claude“ erzeugt.' },
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels). Du kannst die Funktion jederzeit mit dem Schalter ausschalten. Die Sprüche werden automatisch erzeugt; sie können unpassend oder falsch sein und sind nicht unsere Meinung.' },
 
-        { h: '11. Anonyme Nutzungsdaten' },
+        { h: '12. Anonyme Nutzungsdaten' },
         { p: 'Damit wir das Spiel besser ausbalancieren können, sammelt das Spiel – solange der Schalter „Nutzungsdaten teilen“ in den Einstellungen an ist – anonyme Summen: z. B. wie viel Spenden, Segen und Karten wofür eingenommen und ausgegeben wurden, wann zum ersten Mal etwas gebaut wurde, wie lange eine Spielsitzung dauert, eine grobe Prestige-Stufe und wie oft das Spiel geteilt wurde. Diese Daten werden kurz auf deinem Gerät zwischengespeichert und etwa alle 15 Minuten gesendet. Sie enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID; wir können sie keiner Person zuordnen.' },
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem fairen, gut ausbalancierten Spiel). Du kannst die Übermittlung jederzeit mit dem Schalter „Nutzungsdaten teilen“ ausschalten; dann wird nichts mehr gesammelt und der Zwischenspeicher gelöscht.' },
 
-        { h: '12. Spiel teilen' },
+        { h: '13. Spiel teilen' },
         { p: 'Wenn du „Spiel teilen“ antippst, öffnet sich das Teilen-Menü deines Geräts oder der Link wird kopiert. Was du teilst und mit wem, bekommen wir nicht mit. Ist „Nutzungsdaten teilen“ an, zählt der Server nur, wie oft pro Tag geteilt wurde.' },
 
-        { h: '13. Deine Rechte' },
+        { h: '14. Deine Rechte' },
         { p: 'Du hast das Recht auf Auskunft über deine gespeicherten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeite, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dafür einfach eine E-Mail.' },
         { p: 'Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), zum Beispiel bei der Behörde deines Wohnorts.' },
 
-        { h: '14. Kinder und Jugendliche' },
+        { h: '15. Kinder und Jugendliche' },
         { p: 'Du kannst Idle Church ohne Konto spielen. Wenn du jünger als 16 Jahre bist, frag bitte deine Eltern, bevor du ein Konto anlegst.' },
 
-        { h: '15. Änderungen' },
+        { h: '16. Änderungen' },
         { p: 'Wenn neue Funktionen dazukommen, passen wir diese Datenschutzerklärung an. Es gilt die Fassung, die hier steht.' },
       ],
     },

@@ -33,9 +33,9 @@ export function neuigkeitenMelden(ebene, beiOk = null, top3Laden = null) {
   const T = TEXTE.neuigkeitenMeldung;
   ebene.querySelectorAll('.update-meldung').forEach((e) => e.remove());
   const hg = document.createElement('div');
-  hg.className = 'hintergrund update-meldung';
+  hg.className = 'hintergrund update-meldung' + (T.klasse ? ' ' + T.klasse : '');
   const box = document.createElement('div');
-  box.className = 'meldung update-meldung';
+  box.className = 'meldung update-meldung' + (T.klasse ? ' ' + T.klasse : ''); // ab 1.0.0: eigenes Design je Meldung
   box.innerHTML = `
     <h2>${esc(T.titel)}</h2>
     ${T.einleitung ? `<p class="update-einleitung">${esc(T.einleitung)}</p>` : ''}

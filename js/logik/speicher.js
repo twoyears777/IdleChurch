@@ -102,6 +102,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.pfarrerUnterwegs = zahl(dauerhaft.pfarrerUnterwegs);
   dauerhaft.tempoStart = zahl(dauerhaft.tempoStart); // Tempo-Knopf (ab 0.17.0)
   dauerhaft.evaStart = zahl(dauerhaft.evaStart); // Evas Tempo zum Antippen (ab 0.21.0); alte Spielstände ohne Wert = 0
+  dauerhaft.geistZuletzt = zahl(dauerhaft.geistZuletzt); // ab 1.0.0: Pfingstfeuer (Heiliger Geist), 0 = bereit
   dauerhaft.jesusZuletzt = zahl(dauerhaft.jesusZuletzt); // Jesus' Wunder (ab 0.53.0); alte Spielstände = 0 (bereit)
   // ab 0.32.0 (Ruth „Ähren sammeln“): Vorrat gehört zum Durchlauf, Ende der Abklingzeit (ms) bleibt; alte Spielstände = 0
   lauf.ruthVorrat = zahl(lauf.ruthVorrat);
@@ -146,6 +147,12 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
     if (Number.isFinite(l.autoBasis) && l.autoBasis > 0) lauf.ministries[id].autoBasis = l.autoBasis; // ab 0.48.0
     if (i === 0 && lauf.ministries[id].stufe < 1) lauf.ministries[id].stufe = 1;
   });
+  // ab 1.0.0 (Jahwe „Es werde …“): erschaffenes Ministry (nicht auf den 7 Plätzen) behalten
+  if (typeof lauf.schoepfung === 'string' && ministries.some((m) => m.id === lauf.schoepfung) && !lauf.plaetze.includes(lauf.schoepfung)) {
+    const l = alt[lauf.schoepfung] || {};
+    lauf.ministries[lauf.schoepfung] = { stufe: zahl(l.stufe), fortschritt: zahl(l.fortschritt), automatisch: l.automatisch === true };
+    if (Number.isFinite(l.autoBasis) && l.autoBasis > 0) lauf.ministries[lauf.schoepfung].autoBasis = l.autoBasis;
+  } else delete lauf.schoepfung;
   for (const m of ministries) {
     const gebaut = (lauf.ministries[m.id]?.stufe || 0) > 0;
     const k = istObjekt(dauerhaft.karten[m.id]) ? dauerhaft.karten[m.id] : leerDauer.karten[m.id];

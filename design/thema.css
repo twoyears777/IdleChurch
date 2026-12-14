@@ -402,4 +402,18 @@
   --vb-foto-winter: #e4edf5;
   --vb-foto-party: #f6e4ef; /* ab 0.72.0 */
   --vb-foto-fehlt: #ece4d2;
+  /* ab 1.0.0: Dreieinigkeit (Jahwe, Heiliger Geist, Jesus), Pfingstfeuer, Neuigkeiten „Es werde Licht“ – Vorschlag Claude */
+  --drei-leuchten: rgba(255, 244, 200, .95);
+  --drei-saeule: rgba(255, 246, 214, .55);
+  --drei-saeule-rand: rgba(255, 246, 214, 0);
+  --schoepfung-schein: rgba(255, 236, 160, .75);
+  --schoepfung-rand: rgba(255, 214, 110, .9);
+  --flamme-glut: rgba(255, 120, 30, .85);
+  --flamme-zahl-grund: #7a2e05;
+  --licht-nacht: #141a3a;
+  --licht-tiefe: #2a2360;
+  --licht-gold: #ffe7a3;
+  --licht-text: #fff8e6;
+  --licht-schein: rgba(255, 231, 163, .35);
+  --pk-hg-dreieinigkeit-glanz: linear-gradient(105deg, transparent 35%, rgba(255, 248, 220, .55) 50%, transparent 65%);
 }

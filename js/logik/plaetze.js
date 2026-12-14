@@ -7,6 +7,7 @@ import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 import { paulusBauFaktor } from './paulus.js';
 import { kostenWirkung } from './pruefungen.js'; // ab 0.35.0: Prüfung „Teurer bauen“, Gabe des Kirchenchors
+import { schoepfungAktiv, schoepfungFaktor, jahweLevel, schoepfungPlatzWie } from './jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
 
 // Ab 0.16.0: Ministries, die bei einem Prestige gezogen werden können – alle ohne `start: false`
 // und die, deren Karte man schon hat (dauerhaft.karten[id].frei).
@@ -77,12 +78,20 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   const erst = ministries === MINISTRIES ? ersterLaufFaktor(zustand) : 1;
   // ab 0.35.0: Prüfungen/Gaben auf Bauen und Stufen (wirkt ab dem Bau des Kirchenchors, daher bei jedem Aufruf neu)
   const pg = ministries === MINISTRIES ? kostenWirkung(zustand) : 1;
-  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst + '#' + pg;
+  // ab 1.0.0 (Jahwe): erschaffenes Ministry als zusätzlicher Platz über den 7 Plätzen (nur im normalen Spiel)
+  const schoepfung = ministries === MINISTRIES && schoepfungAktiv(zustand) ? zustand.lauf.schoepfung : null;
+  const sFaktor = schoepfung ? schoepfungFaktor(jahweLevel(zustand)) : 0;
+  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst + '#' + pg + '#' + schoepfung + '#' + sFaktor;
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
     return m ? aufPlatz(m, i + 1, (kosten[i] > 0 ? kosten[i] : 1) * erst * pg, bau) : null;
   }).filter(Boolean);
+  const sm = schoepfung && ministries.find((x) => x.id === schoepfung);
+  if (sm) {
+    const wie = aufPlatz(sm, schoepfungPlatzWie(), erst * pg, bau);
+    liste.push({ ...wie, nr: liste.length + 1, basisErtrag: wie.basisErtrag * sFaktor, schoepfung: true });
+  }
   merker = { schluessel, quelle: ministries, liste };
   return liste;
 }
@@ -94,5 +103,5 @@ export function ministryFuer(zustand, id, ministries = MINISTRIES) {
 }
 
 export function imLauf(zustand, id) {
-  return (zustand.lauf.plaetze || []).includes(id);
+  return (zustand.lauf.plaetze || []).includes(id) || (zustand.lauf.schoepfung === id && schoepfungAktiv(zustand)); // ab 1.0.0 Jahwe
 }

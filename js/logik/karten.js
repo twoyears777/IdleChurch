@@ -153,8 +153,10 @@ export function epischeKarte(zustand, zufall = Math.random) {
 }
 
 // Ab 0.53.0: eine zufällige legendäre Karte (wie epischeKarte). Rückgabe: Charakter-id oder null.
-export function legendaereKarte(zustand, zufall = Math.random) {
-  const topf = karteDerStufe('legendaer').filter((k) => k.art === 'charakter' && !kartenStand(zustand, k.art, k.id)?.hoechstes);
+// nur (ab 1.0.0, Dreieinigkeit): Liste erlaubter ids (z. B. die noch fehlenden), sonst alle
+export function legendaereKarte(zustand, zufall = Math.random, nur = null) {
+  let topf = karteDerStufe('legendaer').filter((k) => k.art === 'charakter' && !kartenStand(zustand, k.art, k.id)?.hoechstes);
+  if (Array.isArray(nur) && topf.some((k) => nur.includes(k.id))) topf = topf.filter((k) => nur.includes(k.id));
   if (!topf.length) return null;
   return topf[Math.min(topf.length - 1, Math.floor(zufall() * topf.length))].id;
 }

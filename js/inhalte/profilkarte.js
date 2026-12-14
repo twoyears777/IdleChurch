@@ -10,6 +10,7 @@ export const PROFILKARTE = {
     { id: 'wiese' },
     { id: 'eisdisco', event: 'eisdisco-2026' },
     { id: 'rave', event: 'rave-2026' },
+    { id: 'dreieinigkeit', event: 'dreieinigkeit-2026', schalter: 'dreieinigkeit' }, // ab 1.0.0: Mini-Event, alle drei Legendären bis 31.12.2026
   ],
   karten: 3, // so viele Lieblingskarten (= PROFIL_BESTE_KARTEN, Wunsch Lukas „top 3“)
 };

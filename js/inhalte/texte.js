@@ -11,6 +11,7 @@ import { TEXTE_SHOP } from './texte/shop.js';
 import { TEXTE_EVENT } from './texte/event.js';
 import { TEXTE_GESPRAECH } from './texte/gespraech.js'; // ab 0.73.0: Sprechende Charaktere
 import { TEXTE_KOOP } from './texte/koop.js'; // ab 0.88.0: Koop-Multiplayer
+import { TEXTE_DREIEINIGKEIT } from './texte/dreieinigkeit.js'; // ab 1.0.0
 
 export const TEXTE = {
   ...TEXTE_SPIEL,
@@ -23,4 +24,5 @@ export const TEXTE = {
   ...TEXTE_EVENT,
   ...TEXTE_GESPRAECH,
   ...TEXTE_KOOP,
+  ...TEXTE_DREIEINIGKEIT,
 };

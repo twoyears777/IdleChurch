@@ -227,7 +227,8 @@ export function bereit(zustand, ministry) {
 //  - automatisiert: sammelt selbst ein, der nächste Durchlauf startet sofort
 // tempo = Faktor des Tempo-Knopfs (ab 0.17.0): die Zeit läuft für alle Ministries so viel schneller. Offline immer 1.
 // anteil (ab 0.24.0): Anteil des Ertrags, der gutgeschrieben wird (nur beim Nachholen < 1, Offline-Belohnung).
-export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
+// extra (ab 1.0.0, Pfingstfeuer): { [ministryId]: Faktor } zusätzlich zum Tempo, nur in der Spielschleife
+export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1, extra = null) {
   let verdient = 0;
   const ausgezahlt = [];
   for (const m of ministries) {
@@ -235,7 +236,7 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
     if (!l || l.stufe <= 0) continue;
     const d = dauer(zustand, m);
     if (!(d > 0) || !(sek > 0)) continue; // Schutz: ohne gültige Dauer/Zeit läuft nichts (kein NaN im Spielstand)
-    l.fortschritt += sek * (tempo > 0 ? tempo : 1);
+    l.fortschritt += sek * (tempo > 0 ? tempo : 1) * (extra?.[m.id] > 0 ? extra[m.id] : 1);
     if (!l.automatisch) {
       if (l.fortschritt > d) l.fortschritt = d;
       continue;
@@ -451,7 +452,7 @@ export function kostenFaktoren(zustand, ministries) {
 // Ab 0.11.0: geht, sobald das Ministry auf dem höchsten Platz REGELN.prestigeAbStufe erreicht hat.
 // Gibt Platz-Nummer, aktuelle Stufe dort (0 = noch nicht gebaut) und Ziel-Stufe zurück.
 export function prestigeFortschritt(zustand) {
-  const aktive = aktiveMinistries(zustand);
+  const aktive = aktiveMinistries(zustand).filter((m) => !m.schoepfung); // ab 1.0.0: Jahwes Ministry zählt nicht fürs Prestige
   const letzter = aktive[aktive.length - 1];
   const l = letzter && zustand.lauf.ministries[letzter.id];
   return { platz: aktive.length, stufe: l ? l.stufe : 0, ziel: REGELN.prestigeAbStufe };

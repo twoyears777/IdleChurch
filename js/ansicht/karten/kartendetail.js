@@ -19,6 +19,8 @@ import { brunnenWert, brunnenAnzahl, brunnenProzent, brunnenFaktor, brunnenVoll 
 import { jakobBelohnung } from '../../logik/jakob.js'; // ab 0.57.0
 import { evaWerte, evaStatus } from '../../logik/eva.js';
 import { jesusWerte, jesusStatus } from '../../logik/jesus.js'; // ab 0.53.0
+import { schoepfungFaktor, schoepfungAktiv } from '../../logik/jahwe.js'; // ab 1.0.0
+import { geistWerte, geistStatus } from '../../logik/geist.js'; // ab 1.0.0
 import { mannaWerte, mannaStatus } from '../../logik/mose.js';
 import { paulusWerte, paulusStatus } from '../../logik/paulus.js';
 import { ruthWerte, ruthStatus } from '../../logik/ruth.js';
@@ -76,6 +78,8 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.alleTempo) teile.push(L.alleTempo(faktor(bringt.alleTempo))); // ab 0.20.0, Ester
   if (bringt.manna) teile.push(L.manna(bringt.manna.segen, bringt.manna.spendenMinuten, bringt.manna.karten)); // ab 0.32.0, Mose
   if (bringt.jesus) teile.push(L.jesus(bringt.jesus.wunderSek / 60, bringt.jesus.abklingSek / 60)); // ab 0.53.0, Jesus
+  if (bringt.jahwe) teile.push(L.jahwe(faktor(bringt.jahwe))); // ab 1.0.0, Jahwe
+  if (bringt.geist) teile.push(L.geist(bringt.geist.spruenge, bringt.geist.abklingSek / 60)); // ab 1.0.0, Heiliger Geist
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
   if (bringt.paulus) teile.push(L.paulus(prozent(bringt.paulus.rabatt), bringt.paulus.reiseSek / 60, bringt.paulus.segen)); // ab 0.32.0, Paulus
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
@@ -319,6 +323,31 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     if (st.phase !== 'fehlt') {
       const text = st.phase === 'bereit' ? T.jesusIstBereit : T.jesusWiederBereit(st.rest);
       extra += `<p class="zeit-segen-stand ${st.phase === 'bereit' ? 'bereit' : ''}">${SYMBOLE.uhr || ''} ${esc(text)}</p>`;
+    }
+  } else if (ma.schoepfung) {
+    // Es werde … (ab 1.0.0, Jahwe): Ertrags-Faktor des erschaffenen Ministrys je Level
+    zeilen = ([[T.jahweErtrag, esc('×' + faktor(schoepfungFaktor(level)))]]);
+    typ = `<b class="alle-schild">${esc(T.jahweBringer)}</b>`;
+    bringt = level < charakterMaxLevel() ? { jahwe: schoepfungFaktor(level + 1), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.jahweErklaerung(ma.name))}</p>`;
+    const sid = schoepfungAktiv(zustand) ? zustand.lauf.schoepfung : null;
+    const sm = sid ? MINISTRIES.find((m) => m.id === sid) : null;
+    if (sm) extra += `<p class="zeit-segen-stand bereit">${esc(T.jahweIstDa(sm.name))}</p>`;
+  } else if (ma.pfingstfeuer) {
+    // Pfingstfeuer (ab 1.0.0, Heiliger Geist): Tempo, Flammen in Folge und Abklingzeit je Level, darunter der Stand
+    const w = geistWerte(level, ma);
+    zeilen = ([
+      [T.geistTempo, esc('×' + faktor(w.tempo))],
+      [T.geistSpruenge, esc(String(w.spruenge))],
+      [T.geistAbklingzeit, esc(T.evaDauerWert(w.abklingSek / 60))],
+    ]);
+    typ = `<b class="alle-schild">${esc(T.geistBringer)}</b>`;
+    bringt = level < charakterMaxLevel() ? { geist: geistWerte(level + 1, ma), woher } : null;
+    extra = `<p class="zeit-segen-stand">${esc(T.geistErklaerung(ma.name, w.flammeSek))}</p>`;
+    const st = geistStatus(zustand, Date.now());
+    if (st.phase !== 'fehlt') {
+      const text = st.phase === 'bereit' ? T.geistIstBereit : st.phase === 'brennt' ? T.geistBrennt : T.geistWiederBereit(st.rest);
+      extra += `<p class="zeit-segen-stand ${st.phase === 'abklingen' ? '' : 'bereit'}">${SYMBOLE.flamme} ${esc(text)}</p>`;
     }
   } else if (ma.paulusMission) {
     // Mission (ab 0.32.0, Paulus): Baukosten-Rabatt und Missionsreise je Level, darunter der aktuelle Stand

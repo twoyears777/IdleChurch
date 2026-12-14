@@ -1,6 +1,7 @@
 // LOGIK: Truhen im Shop (ab 0.8.0) – mit Segen kaufen, Karten und ggf. Spenden bekommen.
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/truhen.js.
 import { TRUHEN, KOLLEKTEN_KORB } from '../inhalte/truhen.js';
+import { fehlendeLegendaere } from './dreieinigkeit.js'; // ab 1.0.0
 import { kartenGeben, sammelbareKarten, truhenKarten, epischeKarte, legendaereKarte, epischeAbgebbar, epischeAbgeben } from './karten.js';
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js'; // spendenGutschreiben ab 0.36.0 (B10)
 import { aktiveMinistries } from './plaetze.js';
@@ -145,7 +146,7 @@ function legendaerZiehen(zustand, truhe, zufall) {
   if (truhe.legendaerGarantieJede) {
     if (legendaerGarantieIn(zustand, truhe) <= 1) {
       zustand.dauerhaft.legendaerZaehler = 0;
-      return legendaereKarte(zustand, zufall);
+      return legendaereKarte(zustand, zufall, fehlendeLegendaere(zustand)); // ab 1.0.0: im Dreieinigkeits-Event eine fehlende
     }
     zustand.dauerhaft.legendaerZaehler = Math.max(0, Math.floor(zustand.dauerhaft.legendaerZaehler || 0)) + 1;
   }

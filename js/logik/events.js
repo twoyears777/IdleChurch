@@ -54,6 +54,7 @@ export function laufendesEvent(id, jetzt = Date.now(), events = EVENTS) {
 // Event-Charaktere (event: '<id>') kommen nur, solange ihr Event läuft, aus Truhen/Korb/Prestige/Daniel (Wunsch Lukas).
 // Gefundene behalten sie in der Sammlung. Charaktere ohne event: immer.
 export function imTopf(c, jetzt = Date.now()) {
+  if (c?.schalter && !schalterAn(c.schalter)) return false; // ab 1.0.0: Jahwe/Heiliger Geist erst mit Schalter 'dreieinigkeit'
   return !c?.event || eventLaeuft(eventFuer(c.event), jetzt, false); // ab 0.47.0: nicht in der Testphase
 }
 

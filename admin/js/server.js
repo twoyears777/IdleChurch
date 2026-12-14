@@ -72,3 +72,8 @@ export const adminUpdateMeldung = (daten) => eigeneRpc('idlechurch_admin_update_
 // ab 0.95.0: Schalter planen (RPC idlechurch_admin_schalter_plan)
 // aktion: 'liste' → [{ name, um, titel, text }] | 'planen' { name, um, titel?, text? } | 'loeschen' { name }
 export const adminSchalterPlan = (aktion, daten = {}) => eigeneRpc('idlechurch_admin_schalter_plan', { p_aktion: aktion, p_daten: daten });
+
+// ab 1.0.0: Notizen zu Charakteren/Ministries (RPCs idlechurch_admin_notizen_laden / idlechurch_admin_notiz_speichern)
+// laden → { notizen: [{ art, schluessel, text, geaendert }] }; speichern (leerer Text = löschen) → { ok } | { fehler }
+export const adminNotizenLaden = () => eigeneRpc('idlechurch_admin_notizen_laden', {});
+export const adminNotizSpeichern = (art, schluessel, text) => eigeneRpc('idlechurch_admin_notiz_speichern', { p_art: art, p_schluessel: schluessel, p_text: text });

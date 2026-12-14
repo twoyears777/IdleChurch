@@ -1,6 +1,7 @@
 // ANSICHT: Spielwelt, Marktplatz / Event-Bereich (ab 0.36.0 aus welt.js ausgelagert, Aufräumen C1). Keine eigenen Texte, Farben oder Spielwerte.
 
 import { BESONDERE } from '../../inhalte/mitarbeiter/index.js';
+import { DREIEINIGKEIT } from '../../inhalte/dreieinigkeit.js'; // ab 1.0.0
 import { mitarbeiterAussehen, SYMBOLE, KARTE_MASSE as M } from '../../../design/aussehen.js';
 import { MARKTPLATZ, MARKT_BILD, wimpelSvg } from '../../../design/marktplatz.js';
 import { DORFRAND } from '../../../design/dorfrand.js';
@@ -77,9 +78,10 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
     // Eva (ab 0.21.0): Antippen startet ihr Tempo (ist es nicht bereit, öffnet sich ihre Karte)
     // Paulus (ab 0.32.0): eigener Klick in paulusBauen (Bestätigung, Abholen)
     // Ruth (ab 0.32.0): Antippen zahlt ihren Vorrat aus (sonst öffnet sich ihre Karte)
-    if (!ma.paulusMission) figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : ma.jesusWunder ? aktionen.jesusAntippen(ma) : ma.ruthSammeln ? aktionen.ruthAntippen(ma, figur) : aktionen.charakterOeffnen(ma)));
+    if (DREIEINIGKEIT.charaktere.includes(ma.id)) platz.classList.add('dreieinigkeit-platz'); // ab 1.0.0: Leuchten + Lichtsäule
+    if (!ma.paulusMission) figur.addEventListener('click', () => (ma.evaBoost ? aktionen.evaAntippen(ma) : ma.jesusWunder ? aktionen.jesusAntippen(ma) : ma.pfingstfeuer ? aktionen.geistAntippen?.(ma) : ma.ruthSammeln ? aktionen.ruthAntippen(ma, figur) : aktionen.charakterOeffnen(ma)));
     platz.append(figur);
-    let uhr = null, blase = null, eva = null, jesus = null, paulus = null, ruth = null;
+    let uhr = null, blase = null, eva = null, jesus = null, geist = null, paulus = null, ruth = null;
     if (ma.ruthSammeln) ruth = ruthBauen(ma, platz, figur, aktionen); // ab 0.32.0
     const mose = ma.manna ? moseBauen(ma, platz, aktionen) : null; // ab 0.32.0: Dornbusch, Manna, Sprechblase
     if (ma.paulusMission) paulus = paulusBauen(ma, platz, figur, bereich, aktionen); // ab 0.32.0
@@ -114,6 +116,15 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
       platz.append(hinweis, jUhr);
       jesus = { zeit: jUhr.querySelector('.eva-zeit'), phase: null };
     }
+    if (ma.pfingstfeuer) {
+      // Heiliger Geist (ab 1.0.0): wie Jesus – bereit = Flammen-Symbol zum Antippen, Abklingen = Restzeit + Ring
+      platz.classList.add('eva-platz', 'geist-platz');
+      const hinweis = el('span', 'eva-hinweis', SYMBOLE.flamme);
+      const gUhr = el('span', 'eva-uhr', `<svg class="eva-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="eva-ring-hg" cx="10" cy="10" r="7.5"/><circle class="eva-ring-vg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span class="eva-zeit"></span>`);
+      hinweis.addEventListener('click', () => aktionen.geistAntippen?.(ma));
+      platz.append(hinweis, gUhr);
+      geist = { zeit: gUhr.querySelector('.eva-zeit'), phase: null };
+    }
     if (ma.alleOhne) {
       // Stephanus (ab 0.21.0): steht in einem Käfig (Käfig als Ebene vor der Figur)
       platz.classList.add('kaefig-platz');
@@ -124,7 +135,7 @@ export function bereichBauen(container, ansichten, breite, marktHoehe, dorf, akt
     }
     platz.hidden = true;
     (dorfPlatz ? container : bereich).appendChild(platz);
-    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, jesus, paulus, ruth, mose, aktivVorher: null };
+    return { ma, platz, figur, uhr, uhrZeit: uhr && uhr.querySelector('.zs-uhr-zeit'), blase, zahl: blase && blase.querySelector('.zs-zahl'), figurLevel: figur.querySelector('.figur-level'), levelVorher: null, eva, jesus, geist, paulus, ruth, mose, aktivVorher: null };
   });
   container.appendChild(bereich);
   ansichten.marktplatz = bereich; // ab 0.27.0: Brot-Szene (js/ansicht/szenen.js)

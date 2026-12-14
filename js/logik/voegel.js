@@ -65,8 +65,15 @@ export function istKurzEvent(event) {
 // dort fliegen nur die Party-Gäste; ohne eventKarte (normales Spiel) alle anderen nach vogelFliegtGerade.
 // ab 0.78.0: serverMs = Zeit laut Server (js/system/serverzeit.js) für Nacht-/Dämmerungsvögel; null = keine von ihnen.
 export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten, eventKarte = null, serverMs = null) {
-  if (eventKarte) return istKurzEvent(eventKarte) && schalterAn('partyvoegel') ? arten.filter((a) => a.kurzEvent) : [];
   const zeit = tageszeit(serverMs);
+  if (eventKarte) {
+    const party = istKurzEvent(eventKarte) && schalterAn('partyvoegel') ? arten.filter((a) => a.kurzEvent) : [];
+    // ab 1.0.0 (Wunsch Lukas, Schalter 'dreieinigkeit'): Nacht-/Dämmerungsvögel zu ihrer Zeit auch auf den Event-Maps, dort
+    // VOEGEL.eventZeitFaktor-mal so häufig (Gewicht ×Faktor)
+    if (!schalterAn('dreieinigkeit')) return party;
+    const f = VOEGEL.eventZeitFaktor || 1;
+    return [...party, ...arten.filter((a) => a.zeit && vogelFliegtGerade(a, jetzt, zeit)).map((a) => ({ ...a, gewicht: a.gewicht * f }))];
+  }
   return arten.filter((a) => vogelFliegtGerade(a, jetzt, zeit));
 }
 

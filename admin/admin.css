@@ -319,3 +319,24 @@ details > summary { cursor: pointer; font-weight: 800; margin: 6px 0; }
 .belohnung-tabelle .feld.kurz { width: 82px; }
 .karten-zelle { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 190px; }
 .karten-zelle select { width: auto; max-width: 160px; }
+
+/* ab 1.0.0: Charaktere & Ministries (admin/js/ansicht/kartei.js) */
+.kartei-filter { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.kartei-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+.kartei-liste > .leer { grid-column: 1 / -1; }
+.kartei-karte { margin-bottom: 0; display: grid; gap: 6px; padding: 12px 14px; }
+.kartei-kopf { display: flex; gap: 12px; align-items: center; }
+.kartei-bild { width: 64px; height: 64px; object-fit: contain; border-radius: var(--rund-klein); background: var(--papier); flex: none; }
+.kartei-titel { min-width: 0; }
+.kartei-titel h3 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.kartei-text { margin: 0; overflow-wrap: anywhere; }
+.notiz { resize: vertical; min-height: 56px; font-weight: 500; }
+.notiz-status { display: block; min-height: 1.3em; margin-top: 2px; }
+.notiz-status.ok { color: var(--gruen-text); }
+.notiz-status.fehler { color: var(--gefahr); font-weight: 800; }
+@media (max-width: 800px) {
+  .kartei-filter { grid-template-columns: 1fr 1fr; }
+  .kartei-filter > :first-child { grid-column: 1 / -1; }
+  .kartei-liste { grid-template-columns: 1fr; }
+  .kartei-bild { width: 52px; height: 52px; }
+}

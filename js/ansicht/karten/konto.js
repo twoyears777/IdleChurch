@@ -29,6 +29,7 @@ export function einstellungenHtml(daten) {
     ${daten.qrcode ? scannenKnopfHtml() : ''}
     ${klangHtml(daten.klangAn)}
     ${gespraechHtml(daten.gespraechAn)}
+    ${ladebildHtml(daten.ladeDreiAn)}
     ${nutzungHtml(daten.nutzungAn)}
     ${neuigkeitenHtml(daten.version)}`;
 }
@@ -57,6 +58,15 @@ function klangHtml(an) {
   const zeile = (text, ein, attr) => `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(text)}</b></div>
     <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(text)}" ${attr}><i></i></button></div>`;
   return zeile(T.musik, e.musik, 'data-musik-schalter') + zeile(T.sounds, e.sounds, 'data-sounds-schalter');
+}
+
+// Schalter „Ladebildschirm Dreieinigkeit“ (ab 1.0.0): nur, wenn die Dreieinigkeit vereint ist. an = () => true/false
+function ladebildHtml(an) {
+  if (!an) return '';
+  const T = TEXTE.dreieinigkeit;
+  const ein = an();
+  return `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(T.ladebildSchalter)}</b><span>${esc(T.ladebildHinweis)}</span></div>
+    <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(T.ladebildSchalter)}" data-ladebild-schalter><i></i></button></div>`;
 }
 
 // Schalter „Sprechende Charaktere“ (ab 0.73.0, Wunsch Lukas): Standard an, wirkt nur eingeloggt (Hinweis darunter)

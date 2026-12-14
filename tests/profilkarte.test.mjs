@@ -109,7 +109,7 @@ test('Inhalte, Texte, Schalter und Stil passen zusammen', () => {
   for (const h of PROFILKARTE.hintergruende) {
     assert.ok(typeof TEXTE.profil.hintergruende[h.id] === 'string', h.id);
     if (h.id) assert.ok(css.includes(`[data-hg="${h.id}"]`), h.id);
-    if (h.event) assert.ok(TEXTE.events[h.event]?.titel, h.event);
+    if (h.event) assert.ok(TEXTE.events[h.event]?.titel || TEXTE.profil.gesperrtSonder?.[h.id], h.event); // ab 1.0.0: eigene Bedingung (Dreieinigkeit)
   }
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('design/elemente-17h-profilkarte.css'));

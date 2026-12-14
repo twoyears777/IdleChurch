@@ -17,6 +17,7 @@ import { bereichBauen } from './bereich.js';
 import { sichtbarkeitBeobachten } from './sicht.js';
 import { voegelPlanen, vogelBlaseZu, vogelZeitgeberStoppen } from './voegel.js';
 import { hinweisBauen } from './hinweis.js';
+import { feuerBauen } from './pfingstfeuer.js'; // ab 1.0.0: Pfingstfeuer des Heiligen Geistes
 import { haltenWiederholen } from './halten.js'; // ab 0.60.0
 import { nachtBauen, nachtFensterAnlegen } from './nacht.js'; // ab 0.96.0
 import { nachtDekoBauen } from './nachtdeko.js'; // ab 0.97.0
@@ -151,7 +152,8 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const aussehen = aussehenFuer(m.bildVon || m.id); // ab 0.24.0: Event-Ministries nutzen ein vorhandenes Gebäude
     const ma = mitarbeiterFuer(m.id);
 
-    const box = el('div', 'ministry ' + (p.links ? 'links' : 'rechts'));
+    const box = el('div', 'ministry ' + (p.links ? 'links' : 'rechts') + (m.schoepfung ? ' schoepfung' : '')); // ab 1.0.0: von Jahwe erschaffen (leuchtet)
+    if (m.schoepfung) box.setAttribute('aria-description', T.schoepfungSchild);
     box.style.left = p.x + 'px';
     // ab 0.20.0: Ring + Ertrag rücken zum Bildschirmrand (design/elemente.css), damit der Weg in der Mitte durchpasst
     box.style.setProperty('--zum-rand', Math.max(0, (p.links ? p.x : breite - p.x) - M.reiheRand - M.ringReiheBreite / 2) + 'px');
@@ -258,6 +260,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   if (optionen.zentrieren && punkte.length) aufMitteScrollen(welt, punkte[0].y + optionen.zentrieren);
   else welt.scrollTop = hoehe;
   ansichten.hinweis = hinweisBauen(welt); // ab 0.33.0: Pfeil zu Abholbarem
+  ansichten.feuer = feuerBauen(aktionen); // ab 1.0.0
   sichtbarkeitBeobachten(welt, container); // ab 0.36.0 (L1): Animationen außerhalb des sichtbaren Teils anhalten
   return ansichten;
 }

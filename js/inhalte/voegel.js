@@ -86,6 +86,7 @@ export const VOEGEL = {
   ],
   // ab 0.72.0: Events bis zu dieser Dauer (Start bis Ende) gelten als Kurz-Event → auf ihrer Map fliegen die Party-Gäste
   kurzEventBisStunden: 72,
+  eventZeitFaktor: 4, // ab 1.0.0 (Wunsch Lukas „spürbar deutlich häufiger“, Zahl Vorschlag Claude): Gewicht der Nacht-/Dämmerungsvögel auf Event-Maps (Schalter 'dreieinigkeit')
   // ab 0.63.0: Vogelkunde-Buch – Kapitel (Reihenfolge im Buch). Arten ohne gruppe: 'heimisch' (oder 'winter' mit events).
   kapitel: ['heimisch', 'bunt', 'nacht', 'daemmerung', 'winter', 'party'], // 'party' ab 0.72.0, 'nacht'/'daemmerung' ab 0.78.0
   zeitSchalter: { nacht: 'nachtvoegel', daemmerung: 'daemmerungsvoegel' }, // ab 0.79.0: Schalter auf dem Server (js/inhalte/schalter.js)

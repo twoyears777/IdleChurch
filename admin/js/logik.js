@@ -308,3 +308,11 @@ export function planZeit(iso) {
     .formatToParts(ms).map((p) => [p.type, p.value]));
   return `${t.weekday.replace('.', '')} ${t.day}.${t.month}. ${t.hour}:${t.minute}`;
 }
+
+// ab 1.0.0: „Charaktere & Ministries“ – Filter + Suche (Karten aus ansicht/kartei.js)
+export function kartenFiltern(karten, { suche = '', seltenheit = '', art = '' } = {}) {
+  const s = String(suche).trim().toLowerCase();
+  return karten.filter((k) => (!seltenheit || k.seltenheit === seltenheit) && (!art || k.art === art)
+    && (!s || [k.name, k.id, k.gehoertZu, k.faehigkeit, k.beschreibung].some((t) => String(t || '').toLowerCase().includes(s))));
+}
+export const NOTIZ_MAX = 5000;

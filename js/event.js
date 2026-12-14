@@ -18,7 +18,7 @@ import { questZaehlen, questPruefen } from './logik/quests.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kontoLaden } from './logik/konto.js';
 import { standUebernehmen, eventStaendeLesen, hauptStandRoh, hauptDauerhaftAendern } from './logik/speicher.js';
-import { vogelEntdecken, entdeckteVoegel, istKurzEvent, VOGEL_ANZAHL } from './logik/voegel.js'; // ab 0.72.0: Party-Vögel
+import { vogelEntdecken, entdeckteVoegel, VOGEL_ANZAHL } from './logik/voegel.js'; // ab 0.72.0: Party-Vögel
 import { wolkeEinrichten } from './system/wolke.js';
 import { weltBauen, weltAktualisieren, fliegen, auszahlungFliegen, karrenAbfahren } from './ansicht/welt.js';
 import {
@@ -181,7 +181,7 @@ const weltOptionen = {
   deko: EVENT_WELT[event.bilder]?.deko || [], zentrieren: EVENT_WELT[event.bilder]?.startMitte ?? 125,
   lichter: EVENT_WELT[event.bilder]?.lichter === false ? null : lichterBilder(event.bilder), // ab 0.83.0: Kritzel ohne Lichterketten
   wegBloecke: EVENT_WELT[event.bilder]?.wegBloecke || null, // ab 0.90.0 (Dirt-Kirche): Weg aus Blöcken
-  voegelEvent: istKurzEvent(event) ? event : null, // ab 0.72.0: Party-Vögel nur auf der 48h-Map
+  voegelEvent: event, // ab 0.72.0: Party-Vögel nur auf der 48h-Map (js/logik/voegel.js); ab 1.0.0 auf allen Event-Maps (Nacht-/Dämmerungsvögel)
   karrenDa: (s, jetzt) => schlittenDa(s, event, jetzt), karrenOrt: (s) => s.event.schlittenOrt,
 };
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);

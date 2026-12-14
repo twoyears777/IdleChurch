@@ -322,6 +322,8 @@ const SERIE_FLAMME = `<svg class="serie-svg" viewBox="0 0 64 72" aria-hidden="tr
 const KOOP_FIGUREN = `<svg class="koop-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 56 C24 42 31 35 42 35 C53 35 60 42 60 56 Z" fill="#9c7fcf" ${STRICH}/><circle cx="42" cy="20" r="11" fill="#e9c9a6" ${STRICH}/><path d="M31 18 C32 9 38 6 44 7 C50 8 54 13 53 19 C49 15 42 13 31 18 Z" fill="#6b4a2e" ${STRICH}/><path d="M4 60 C4 46 12 39 24 39 C36 39 44 46 44 60 Z" fill="#5f9e5a" ${STRICH}/><circle cx="24" cy="24" r="12" fill="#f5d2ad" ${STRICH}/><path d="M12 22 C12 13 18 10 24 10 C31 10 36 14 36 21 C31 17 22 16 12 22 Z" fill="#e0a43a" ${STRICH}/><path d="M19 28 Q24 32 29 28" fill="none" stroke="#3a2a1e" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 export const SYMBOLE = {
   koop: KOOP_FIGUREN, // ab 0.88.0: Koop-Knopf links unter der Login-Serie
+  // ab 1.0.0: Pfingstfeuer des Heiligen Geistes (Hinweis über ihm und Flamme auf dem Ministry), Vorschlag Claude
+  flamme: '<svg class="symbol-flamme" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 6 8 9 8 17a8 8 0 0 1-16 0c0-5 3-7 4-11 1 3 2 4 3 4 0-4 0-7 1-10z" fill="#ff8a1f" stroke="#7a2e05" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 13c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 2-4 3-7 .6 2 1.4 2.6 2 2.6 0-2 0-4 0-5.6z" fill="#ffd34d"/><path d="M12 21c.6 2 2.4 3 2.4 5a2.4 2.4 0 0 1-4.8 0c0-1.4 1-2 1.6-3.4.3.8.6 1 .8 1z" fill="#fff6c8"/></svg>',
   funkeln: '✦', // ab 0.52.4: Funkeln neben dem Abzeichen auf der Profil-Karte
   karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙

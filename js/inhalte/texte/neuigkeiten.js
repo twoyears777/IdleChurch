@@ -106,15 +106,20 @@ export const TEXTE_NEUIGKEITEN = {
   // ab 0.40.1 (Wunsch Lukas): großes Fenster „Neuigkeiten“ NUR nach Lukas' Freigabe. Zum Rausbringen: id neu setzen
   // (z. B. '2026-12-05') und punkte eintragen – jedes Gerät zeigt sie genau einmal. id: null = keine Meldung.
   neuigkeitenMeldung: {
-    titel: 'Neuigkeiten',
+    titel: 'Version 1.0 - Es werde Licht.',
     knopf: 'OK',
-    // ab 0.78.1 (Wunsch Lukas 10.12.2026: Info über die neuen Vögel; Zeit nicht verraten); Texte Vorschlag Claude
-    // Vorher 0.77.0: Vogelbuch übersichtlicher; 0.72.0: Party-Vögel; 0.67.0: Diamanttruhe weg + Meilenstein-Truhen, mit Top 3 der Diamant-Kaufversuche (top3, Namen vom Server)
-    id: '0.78.1',
-    einleitung: 'Neue Vögel sind unterwegs!',
+    // ab 1.0.0 (Wunsch Lukas 14.12.2026, Text von Lukas wörtlich): nur bei Schalter 'dreieinigkeit' (erst Tester, dann alle),
+    // eigenes mystisches Design (klasse → design/elemente-*-dreieinigkeit.css)
+    // Vorher 0.78.1: neue Vögel; 0.77.0: Vogelbuch; 0.72.0: Party-Vögel; 0.67.0: Diamanttruhe weg (top3, Namen vom Server)
+    id: '1.0.0',
+    schalter: 'dreieinigkeit',
+    klasse: 'neuigkeit-licht',
+    einleitung: 'Gott ist drei in eins.',
     punkte: [
-      '12 neue Vogelarten in zwei neuen Kapiteln des Vogelkunde-Buchs',
-      'Sie sind selten – halte die Augen offen und finde heraus, wann sie auftauchen',
+      'Jahwe, der Schöpfergott (legendär). Er schafft dir ein weiteres, besonderes Ministry!',
+      'Heiliger Geist, Gott in uns (legendär). Halte die Flamme am Brennen!',
+      'Die Dreieinigkeit: Vereine alle drei bis 31.12. und erhalte einen Profil-Hintergrund und einen besonderen Ladebildschirm.',
+      'Übrigens: Wenn es dunkel wird, regt sich etwas über den Event-Welten. Wer nachts oder in der Dämmerung hinsieht, entdeckt dort jetzt öfter seltene Flügel, als in der Hauptwelt.',
     ],
   },
 

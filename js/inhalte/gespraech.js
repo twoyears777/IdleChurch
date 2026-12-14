@@ -64,6 +64,9 @@ export const ROLLEN = {
   paulus: 'Paulus, ständig auf Missionsreise. Spricht: wie ein Briefschreiber, grüßt gern, ist gleich wieder unterwegs',
   josua: 'Josua, Anführer, würfelt die Prüfungen neu. Spricht: mutig, motivierend, mag es laut',
   jesus: 'Jesus, freundlich und warm, kann die Zeit vorspulen. Spricht: ruhig, ermutigend, wenige Worte (nur warmherzig, nie als Witzfigur)',
+  // ab 1.0.0 (Vorschlag Claude, Design-Leitlinien: nie als Witzfigur, ohne Gesicht dargestellt)
+  jahwe: 'Jahwe, der Schöpfergott, Licht und Wolke ohne Gesicht, erschafft ein zusätzliches Ministry. Spricht: sehr selten, ruhig, erhaben, kurze Sätze voller Zuversicht (nie als Witzfigur, nie streng)',
+  geist: 'Der Heilige Geist, Taube mit Flammen, entzündet das Pfingstfeuer. Spricht: leise, ermutigend, wenige Worte über Mut, Feuer und Gemeinschaft (nie als Witzfigur)',
   kain: 'Kain, Ackerbauer, Bruder von Abel, neidisch. Spricht: grummelig, vergleicht sich mit Abel, gönnt nur widerwillig',
   abel: 'Abel, Hirte, Bruder von Kain. Spricht: sanft, versöhnlich, beruhigt Kain',
   isaak: 'Isaak, Sohn Abrahams, gräbt Brunnen. Spricht: zufrieden, Wasser- und Brunnenbilder, erwähnt manchmal Rehobot',

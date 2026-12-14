@@ -3,6 +3,7 @@
 import { TEXTE } from '../../inhalte/texte.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, charakterFuer } from '../../inhalte/mitarbeiter/index.js';
+import { dreieinigkeitLaeuft, dreieinigkeitStand, dreieinigkeitRestMs } from '../../logik/dreieinigkeit.js'; // ab 1.0.0
 import { imTopf } from '../../logik/events.js';
 import { mitarbeiterAussehen, SYMBOLE, truheBild, shopAussehen, KARTEN_STAPEL, SHOP_CHANCE_MAX } from '../../../design/aussehen.js';
 import { KOLLEKTEN_KORB } from '../../inhalte/truhen.js';
@@ -86,6 +87,19 @@ function legendaerZaehlerHtml(zustand, t) {
   return `<span class="shop-episch shop-legendaer" title="${esc(T.legendaerHilfe(n))}"><span class="shop-episch-balken" aria-hidden="true"><i style="width:${prozent(anteil)}%"></i></span>${esc(T.legendaerIn(n))}</span>`;
 }
 
+// ab 1.0.0 (Wunsch Lukas): an der Goldtruhe „Vervollständige die Dreieinigkeit“ mit 3 Silhouetten (eigene leuchten) und Countdown
+function dreieinigkeitHtml(zustand, t) {
+  if (!t.legendaerGarantieJede || !dreieinigkeitLaeuft()) return '';
+  const T = TEXTE.dreieinigkeit;
+  const reihe = ['jahwe', 'jesus', 'geist'].map((id) => dreieinigkeitStand(zustand).find((s) => s.id === id)).filter(Boolean);
+  const figuren = reihe.map((s) => {
+    const name = charakterFuer(s.id)?.name || s.id;
+    return `<span class="drei-figur${s.hat ? ' hat' : ''}" title="${esc(s.hat ? T.hat(name) : T.fehlt)}">${mitarbeiterAussehen(s.id).figur}</span>`;
+  }).join('');
+  return `<span class="drei-truhe"><span class="drei-figuren" aria-hidden="true">${figuren}</span>
+    <span class="drei-text"><b>${esc(T.truheTitel)}</b><small>${esc(T.truheText)} · ${esc(T.countdown(dreieinigkeitRestMs()))}</small></span></span>`;
+}
+
 // Preis-Schild: Segen, bei der Goldtruhe (ab 0.53.0) zusätzlich „+ 1 epische Karte“
 function preisHtml(t) {
   const episch = t.preisEpisch ? `<span class="shop-preis-episch">${esc(TEXTE.shop.preisEpisch)}</span>` : '';
@@ -103,7 +117,7 @@ function truheHtml(zustand, t) {
   return `<button class="shop-panel shop-truhe${!kann && !leer ? ' zu-teuer' : ''}" style="${panelStil(t.id)}" data-truhe="${esc(t.id)}" ${leer ? 'disabled' : ''}
       aria-label="${esc(`${T.kaufen}: ${T.truhen[t.id]?.name || t.id}`)}">
       <span class="shop-bild">${truheBild(t.id)}${preisHtml(t)}</span>
-      <span class="shop-rechts"><span class="shop-name">${esc(T.truhen[t.id]?.name || t.id)}</span>${epischZaehlerHtml(zustand, t)}${legendaerZaehlerHtml(zustand, t)}
+      <span class="shop-rechts"><span class="shop-name">${esc(T.truhen[t.id]?.name || t.id)}</span>${epischZaehlerHtml(zustand, t)}${legendaerZaehlerHtml(zustand, t)}${dreieinigkeitHtml(zustand, t)}
         <span class="shop-info">
           <span class="shop-zeile">${shopChip(KARTEN_STAPEL, T.karten(t.karten))}</span>
           ${spenden ? `<span class="shop-zeile">${spenden}</span>` : ''}

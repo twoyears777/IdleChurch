@@ -7,6 +7,7 @@ import { ASSETS, bild } from '../../../design/assets.js';
 import { esc } from '../format.js';
 import { PROFILKARTE } from '../../inhalte/profilkarte.js';
 import { profilKartePruefen, eigeneKarten, hintergrundFrei } from '../../logik/profilkarte.js';
+import { schalterAn } from '../../logik/schalter.js'; // ab 1.0.0
 import { buchReihenfolge } from '../../logik/voegel.js';
 import { zurueckKnopf } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
@@ -26,13 +27,14 @@ export function profilGestaltenHtml(zustand, daten) {
   const pk = profilKartePruefen(d.profilKarte);
   const gespielt = daten?.gespielt || new Set();
 
-  const hg = PROFILKARTE.hintergruende.map((h) => {
+  const hg = PROFILKARTE.hintergruende.filter((h) => !h.schalter || schalterAn(h.schalter) || pk.hintergrund === h.id).map((h) => { // ab 1.0.0: hinter Schalter
     const frei = hintergrundFrei(h.id, gespielt);
     const aktiv = pk.hintergrund === h.id;
     const name = T.hintergruende[h.id] || h.id;
-    const label = frei ? (aktiv ? T.gewaehlt(name) : name) : T.gesperrtLabel(name, eventName(h.event));
+    const sonder = T.gesperrtSonder?.[h.id]; // ab 1.0.0: eigene Bedingung (Dreieinigkeit) statt „beim Event mitspielen“
+    const label = frei ? (aktiv ? T.gewaehlt(name) : name) : sonder ? `${name} – ${sonder}` : T.gesperrtLabel(name, eventName(h.event));
     return `<button class="pk-hg${aktiv ? ' aktiv' : ''}${frei ? '' : ' gesperrt'}" data-pk-hg="${esc(h.id)}"${h.id ? ` data-hg="${esc(h.id)}"` : ''} aria-pressed="${aktiv}" aria-label="${esc(label)}"${frei ? '' : ' aria-disabled="true"'}>
-      <span class="pk-hg-name">${esc(name)}</span>${frei ? '' : `<small><i class="pk-schloss">${SYMBOLE.passSchloss}</i> ${esc(T.gesperrt(eventName(h.event)))}</small>`}</button>`;
+      <span class="pk-hg-name">${esc(name)}</span>${frei ? '' : `<small><i class="pk-schloss">${SYMBOLE.passSchloss}</i> ${esc(sonder || T.gesperrt(eventName(h.event)))}</small>`}</button>`;
   }).join('');
 
   const eigene = eigeneKarten(d);

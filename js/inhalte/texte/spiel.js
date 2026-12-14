@@ -201,6 +201,13 @@ export const TEXTE_SPIEL = {
     // Jesus auf dem Marktplatz (ab 0.53.0): Vorlese-Hilfen (Vorschlag Claude, sachlich ohne Witz – Design-Leitlinien)
     jesusBereit: (name, minuten) => `${name} antippen: Wunder – ${dauerText(minuten)} vorspulen`,
     jesusAbklingen: (name, sek) => `${name}: nächstes Wunder in ${uhrText(sek)}`,
+    // Heiliger Geist (ab 1.0.0): Vorlese-Hilfen (Vorschlag Claude, sachlich – Design-Leitlinien)
+    geistBereit: (name) => `${name} antippen: Pfingstfeuer entzünden`,
+    geistAbklingen: (name, sek) => `${name}: nächstes Pfingstfeuer in ${uhrText(sek)}`,
+    flamme: (nr, max) => `Flamme antippen, bevor sie erlischt (${nr} von ${max})`,
+    flammePfeilOben: 'Nach oben: dort brennt das Pfingstfeuer',
+    flammePfeilUnten: 'Nach unten: dort brennt das Pfingstfeuer',
+    schoepfungSchild: 'Von Jahwe erschaffen', // ab 1.0.0: Vorlese-Hilfe am leuchtenden Platz (Vorschlag Claude)
     // Paulus auf dem Marktplatz (ab 0.32.0): Bestätigung vor der Missionsreise (Vorschlag Claude), Schild mit Restzeit, Vorlese-Hilfen
     paulusFrage: (stunden) => `Auf Missionsreise schicken? (${dauerText(stunden * 60)}, kein Baukosten-Bonus solange)`,
     paulusJa: 'Ja',
@@ -227,6 +234,8 @@ export const TEXTE_SPIEL = {
     bonus: 'BONUS ×2!',
     tempo: `TEMPO ×${TEMPO_X}!`, // ab 0.17.0, über jedem gebauten Ministry beim Antippen des Tempo-Knopfs
     wunder: (minuten) => `+${dauerText(minuten)}`, // ab 0.53.0 (Vorschlag Claude), über jedem gebauten Ministry beim Wunder von Jesus
+    pfingstfeuer: 'Pfingstfeuer!', // ab 1.0.0 (Vorschlag Claude), über dem Ministry, auf dem die erste Flamme brennt
+    flammeSprung: (nr, max) => `${nr}/${max}`, // ab 1.0.0 (Vorschlag Claude): Flamme ist weitergesprungen
     eva: (x) => `EVA ×${x}!`, // ab 0.21.0 (Vorschlag Claude), über jedem gebauten Ministry beim Antippen von Eva
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
@@ -263,6 +272,8 @@ export const TEXTE_SPIEL = {
     offline: (x, minuten) => `Offline-Belohnung ×${x}${minuten ? ` · offline höchstens ${dauerText(minuten)}` : ''}`, // Zeit ab 0.88.1 (Vorschlag Claude)
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
     jesus: (minuten, abklingMinuten) => `Wunder ${dauerText(minuten)} · alle ${dauerText(abklingMinuten)}`, // ab 0.53.0, Jesus
+    jahwe: (x) => `Erschaffenes Ministry ×${x}`, // ab 1.0.0, Jahwe (Vorschlag Claude)
+    geist: (spruenge, abklingMinuten) => `${spruenge} Flammen in Folge · alle ${dauerText(abklingMinuten)}`, // ab 1.0.0, Heiliger Geist
     paulus: (prozent, minuten, segen) => `Baukosten −${prozent} % · Missionsreise ${dauerText(minuten)}${segen ? ` · ${segen[0]}–${segen[1]} Segen` : ''}`, // ab 0.32.0, Paulus; Segen ab 0.86.0 (Vorschlag Claude)
     ohne: (name, x) => `Spenden aller Ministries ×${x} ohne ${name}`, // ab 0.21.0, Stephanus
     salomo: (prozent) => `Spenden aller Ministries +${prozent} % je verschiedener Karte`, // ab 0.32.0, Salomo
@@ -299,6 +310,8 @@ export const TEXTE_SPIEL = {
     salomo: 'Weisheit',
     ruth: 'Ähren sammeln',
     jesus: 'Wunder', // ab 0.53.0 (Wunsch Lukas)
+    jahwe: 'Es werde …', // ab 1.0.0 (Idee J1, Go Lukas)
+    geist: 'Pfingstfeuer', // ab 1.0.0 (Idee G2, Go Lukas)
     paulus: 'Mission',
     josua: 'Die Verteilung des verheißenen Landes an die Stämme',
     // ab 0.57.0 (Vorschlag Claude): Abel hat dieselbe Fähigkeit wie David → gleicher Titel

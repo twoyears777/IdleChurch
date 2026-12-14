@@ -102,7 +102,8 @@ export function hinweisAktualisieren(ansichten, zustand, jetzt) {
     if (ids.length) for (const b of ansichten.bereich) if (ids.includes(b.ma.id) && !b.platz.hidden) ziele.push({ id: b.ma.id, el: b.figur });
   }
   if (ansichten.karren && !ansichten.karren.hidden) ziele.push({ id: 'karren', el: ansichten.karren });
-  const signatur = ziele.map((z) => z.id).join('|') + '#' + (ansichten.karrenStelle ?? '');
+  if (ansichten.feuer && !ansichten.feuer.knopf.hidden) ziele.push({ id: 'flamme', el: ansichten.feuer.knopf }); // ab 1.0.0: Pfingstfeuer
+  const signatur = ziele.map((z) => z.id).join('|') + '#' + (ansichten.karrenStelle ?? '') + '#' + (ansichten.feuer?.id ?? '');
   if (signatur === h.signatur) return;
   h.signatur = signatur;
   h.ziele = ziele;

@@ -26,6 +26,10 @@
 [data-hg="wiese"] { --menue-text: var(--pk-text-wiese); background: var(--pk-hg-wiese); }
 [data-hg="eisdisco"] { background: var(--pk-hg-eisdisco); }
 [data-hg="rave"] { background: var(--pk-hg-rave); }
+/* ab 1.0.0: Dreieinigkeit (Mini-Event) – Bild mit langsam wanderndem Glanz */
+[data-hg="dreieinigkeit"] { background: var(--pk-hg-dreieinigkeit-glanz) -150% 0 / 200% 100% no-repeat, url("../assets/ui/profil-dreieinigkeit.webp") center / cover; animation: pk-hg-drei 7s ease-in-out infinite; }
+@keyframes pk-hg-drei { 0%, 40% { background-position: -150% 0, center; } 100% { background-position: 250% 0, center; } }
+@media (prefers-reduced-motion: reduce) { [data-hg="dreieinigkeit"] { animation: none; } }
 
 /* ── Knopf „Karte gestalten“ (nur bei sich selbst) ── */
 .profil-gestalten {

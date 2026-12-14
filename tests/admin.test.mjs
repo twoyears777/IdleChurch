@@ -135,3 +135,18 @@ test('0.95.0: SQL Schalter planen – Sitzung geprüft, Ausführen nicht öffent
   assert.match(sql, /perform public\.idlechurch_schalter_plaene_ausfuehren\(\);\n {2}return \(select/); // Spiel liest danach den neuen Stand
   assert.match(sql, /where name <> 'admin'\);/); // Notbremse bleibt fürs Spiel unsichtbar
 });
+
+test('1.0.0: Notizen im Admin-Panel – Filter + SQL prüft die Sitzung, Tabelle nur über Funktionen', async () => {
+  const { kartenFiltern } = await import('../admin/js/logik.js');
+  const karten = [{ art: 'charakter', id: 'a', name: 'Anna', seltenheit: 'selten', faehigkeit: 'Segensquelle' }, { art: 'ministry', id: 'b', name: 'Orgel', seltenheit: 'gewoehnlich' }];
+  assert.equal(kartenFiltern(karten, {}).length, 2);
+  assert.equal(kartenFiltern(karten, { suche: 'segens' })[0].id, 'a');
+  assert.equal(kartenFiltern(karten, { seltenheit: 'gewoehnlich' })[0].id, 'b');
+  assert.equal(kartenFiltern(karten, { art: 'ministry' }).length, 1);
+  const sql = readFileSync(new URL('../werkzeuge/sql/idlechurch_1_0_0_admin_notizen.sql', import.meta.url), 'utf8');
+  assert.equal(sql.match(/v_admin uuid := public\.idlechurch_admin_konto\(p_token\)/g).length, 2);
+  assert.equal(sql.match(/if v_admin is null then return json_build_object\('fehler', 'sitzung'\)/g).length, 2);
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /revoke all on table public\.idlechurch_admin_notizen from anon, authenticated/);
+  assert.doesNotMatch(sql, /grant (select|insert|update|delete|all) on table/i);
+});

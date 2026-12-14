@@ -173,6 +173,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     const ko = e.target.closest('[data-konto-knopf]'); // Konto (ab 0.21.0)
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
     if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
+    if (e.target.closest('[data-ladebild-schalter]')) return aktionen.ladebildUmschalten?.(); // ab 1.0.0
     if (e.target.closest('[data-gespraech-schalter]')) return aktionen.gespraechUmschalten(); // Sprechende Charaktere (ab 0.73.0)
     if (e.target.closest('[data-spiel-teilen]')) return aktionen.spielTeilen(); // Spiel teilen (ab 0.84.0)
     if (e.target.closest('[data-qr-scannen]')) return aktionen.qrScannen(); // QR-Code scannen (ab 0.93.0)
