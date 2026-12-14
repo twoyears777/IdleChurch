@@ -2,6 +2,10 @@
 #ebene { position: fixed; inset: 0; bottom: calc(-1 * var(--luecke-unten)); z-index: 20; pointer-events: none; }
 .hintergrund { position: absolute; inset: 0; background: var(--abdunkeln); pointer-events: auto; animation: einblenden .15s ease-out; }
 @keyframes einblenden { from { opacity: 0; } }
+/* ab 1.2.0 (Wunsch Lukas, Kritzel-Map): Ränder außerhalb des Spielbereichs (Statusleiste oben, Streifen unten in der
+   Homebildschirm-App) zeigen die Seitenfarbe – bei offenem Fenster mit abdunkeln, sonst leuchten sie hell (gleiche Mischung wie --abdunkeln) */
+html { transition: background-color .15s ease-out; }
+html:has(#ebene > .hintergrund) { background: color-mix(in srgb, var(--kopf), rgb(45, 30, 18) 50%); }
 .blatt {
   position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; overflow-y: auto;
   background: var(--papier); border-top: var(--linie) solid var(--rand); border-radius: var(--rund-gross) var(--rund-gross) 0 0;

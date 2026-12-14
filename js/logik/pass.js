@@ -43,6 +43,9 @@ export function passSichern(zustand, jetzt, zufall = Math.random) {
       geaendert = true;
       if (pass.nachAblauf === 'gutschreiben') {
         for (let i = 0; i < pass.stufen.length; i++) if (stufeErreicht(pass, s, i) && !s.abgeholt.includes(i)) belohnungGeben(zustand, pass, s, i, jetzt, zufall);
+        // ab 1.2.0: offene Bonusstufen auch gutschreiben
+        const b = passBonus(pass, s);
+        if (b?.offen > 0) { s.bonusAbgeholt = b.verdient; segenGutschreiben(zustand, b.segen); }
       }
     }
     if (!pass.folgt) return geaendert;

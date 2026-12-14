@@ -101,13 +101,13 @@ test('Isaak: Brunnen nach Zeit, +Prozent je Brunnen, Rehobot zählt doppelt, hö
   assert.equal(brunnenFaktor(z), 1);
   zeitSegenPruefen(z, T0);
   const w = zeitSegenWert(isaak, 1);
-  assert.deepEqual([w.max, w.prozent, w.sek], [3, 10, 7200]);
+  assert.deepEqual([w.max, w.prozent, w.sek], [5, 10, 7200]);
   assert.equal(brunnenGraben(z, isaak, T0 + 1000), 0); // noch nicht fertig
   let t = T0;
-  for (let i = 1; i <= 3; i++) { t += w.sek * 1000; assert.equal(brunnenGraben(z, isaak, t), i); }
-  assert.equal(brunnenGezaehlt(3), 4);
-  assert.ok(Math.abs(brunnenFaktor(z) - 1.4) < 1e-9); // 3 Brunnen, Rehobot doppelt: 4 × 10 %
-  assert.ok(Math.abs(alleFaktor(z) - 1.4) < 1e-9);
+  for (let i = 1; i <= 5; i++) { t += w.sek * 1000; assert.equal(brunnenGraben(z, isaak, t), i); }
+  assert.equal(brunnenGezaehlt(5), 6);
+  assert.ok(Math.abs(brunnenFaktor(z) - 1.6) < 1e-9); // 5 Brunnen, Rehobot doppelt: 6 × 10 %
+  assert.ok(Math.abs(alleFaktor(z) - 1.6) < 1e-9);
   // voll: keine Uhr mehr, kein weiterer Brunnen
   assert.equal(zeitSegenRest(z, isaak, t + 1e10), null);
   assert.equal(brunnenGraben(z, isaak, t + 1e10), 0);

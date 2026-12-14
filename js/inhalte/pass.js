@@ -35,9 +35,11 @@ export const PAESSE = [
   {
     id: 'rase1',
     dauerTage: 14,
-    nachAblauf: 'verschwinden',
-    abholTage: 3, // ab 0.56.0 (Lukas 07.12.2026): Abholfrist nach dem Ablauf
-    folgt: null,
+    // ab 1.2.0 (Wunsch Lukas 14.12.2026: neuer Pass, sobald der alte endet): folgt rase2. Mit Nachfolger gibt es keine
+    // Abholfrist mehr (der neue Pass läuft sofort) – deshalb wird Erreichtes, nicht Abgeholtes beim Ablauf gutgeschrieben (Vorschlag Claude).
+    nachAblauf: 'gutschreiben',
+    abholTage: 3, // ab 0.56.0 (Lukas 07.12.2026): Abholfrist nach dem Ablauf (gilt nur ohne Nachfolger)
+    folgt: 'rase2',
     xpStufe1: 75,
     xpWachstum: 1.07,
     xp: { truhe: 6, korb: 3, questTruhe: 6, karteVerbessert: 9, prestige: 35, bonus: 1, bonusMaxProLauf: 20 },
@@ -71,6 +73,47 @@ export const PAESSE = [
       { art: 'segen', menge: 40 },                            // 23
       { art: 'truhe', truhe: 'silber' },                      // 24
       { art: 'karte', charakter: 'elia', anzahl: 6 },         // 25
+    ],
+  },
+  // ab 1.2.0 (Wunsch Lukas 14.12.2026): Pass 2, startet je Spieler direkt nach dem Ende von rase1. Werte wie rase1
+  // (Vorschlag Claude: gleiches Balancing, gleich viele Karten), andere Charaktere derselben Seltenheit:
+  // Salomo statt Eva (Ultra Selten), Gideon statt David (Selten), Ruth statt Ester, Stephanus statt Abraham (Sehr Selten), Josua statt Elia (Ultra Selten).
+  {
+    id: 'rase2',
+    dauerTage: 14,
+    nachAblauf: 'verschwinden',
+    abholTage: 3,
+    folgt: null,
+    xpStufe1: 75,
+    xpWachstum: 1.07,
+    xp: { truhe: 6, korb: 3, questTruhe: 6, karteVerbessert: 9, prestige: 35, bonus: 1, bonusMaxProLauf: 20 },
+    bonus: { xpAnteil: 0.5, segen: [6, 7] },
+    stufen: [
+      { art: 'karte', charakter: 'salomo', anzahl: 1 },       // 1
+      { art: 'segen', menge: 5 },                             // 2
+      { art: 'tempo', faktor: 2, minuten: 5 },                // 3
+      { art: 'truhe', truhe: 'holz' },                        // 4
+      { art: 'spenden', minuten: 10 },                        // 5
+      { art: 'segen', menge: 10 },                            // 6
+      { art: 'karte', charakter: 'gideon', anzahl: 5 },       // 7
+      { art: 'tempo', faktor: 2, minuten: 10 },               // 8
+      { art: 'truhe', truhe: 'eisen' },                       // 9
+      { art: 'segen', menge: 15 },                            // 10
+      { art: 'spenden', minuten: 20 },                        // 11
+      { art: 'karte', charakter: 'ruth', anzahl: 5 },         // 12
+      { art: 'tempo', faktor: 2, minuten: 15 },               // 13
+      { art: 'segen', menge: 20 },                            // 14
+      { art: 'truhe', truhe: 'eisen' },                       // 15
+      { art: 'spenden', minuten: 30 },                        // 16
+      { art: 'karte', charakter: 'salomo', anzahl: 5 },       // 17
+      { art: 'segen', menge: 25 },                            // 18
+      { art: 'tempo', faktor: 3, minuten: 10 },               // 19
+      { art: 'karte', charakter: 'stephanus', anzahl: 5 },    // 20
+      { art: 'truhe', truhe: 'bronze' },                      // 21
+      { art: 'spenden', minuten: 45 },                        // 22
+      { art: 'segen', menge: 40 },                            // 23
+      { art: 'truhe', truhe: 'silber' },                      // 24
+      { art: 'karte', charakter: 'josua', anzahl: 6 },        // 25
     ],
   },
 ];

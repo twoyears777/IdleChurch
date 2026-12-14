@@ -62,7 +62,7 @@ test('gabenneu: Tabellen (Kain, Gabriel, Abraham, Timotheus) – 30 Level, jedes
   assert.deepEqual(zeitSegenWert(c('kain'), 1), { segen: 3, sek: 180 * 60 });
 });
 
-test('gabenneu: Hirte – Offline-Anteil höchstens 120 % (aus: 100 %)', () => {
+test('gabenneu: Hirte – Offline-Anteil höchstens 130 % (aus: 100 %)', () => {
   const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
   z.dauerhaft.mitarbeiter.hirte = { level: 30, anzahl: 0 };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
@@ -71,7 +71,7 @@ test('gabenneu: Hirte – Offline-Anteil höchstens 120 % (aus: 100 %)', () => {
   assert.equal(offlineAnteil(z), 1);
   an();
   assert.equal(offlineAnteil(z), REGELN.offlineAnteilMaxGabenNeu);
-  assert.equal(REGELN.offlineAnteilMaxGabenNeu, 1.2);
+  assert.equal(REGELN.offlineAnteilMaxGabenNeu, 1.3);
   aus();
 });
 

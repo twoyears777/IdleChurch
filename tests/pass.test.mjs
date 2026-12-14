@@ -24,7 +24,7 @@ const pass = PAESSE.find((p) => p.id === AKTUELLER_PASS);
 test('Pass: 25 Stufen, 14 Tage, gültige Belohnungen, XP steigen', () => {
   assert.equal(pass.stufen.length, 25);
   assert.equal(pass.dauerTage, 14);
-  for (const b of pass.stufen) {
+  for (const b of PAESSE.flatMap((p) => p.stufen)) { // ab 1.2.0: alle Pässe
     if (b.art === 'karte') assert.ok(charakterFuer(b.charakter), b.charakter);
     if (b.art === 'truhe') assert.ok(TRUHEN.some((t) => t.id === b.truhe), b.truhe);
     assert.ok(['segen', 'spenden', 'tempo', 'truhe', 'karte'].includes(b.art));
@@ -40,10 +40,31 @@ test('Pass startet beim ersten Start, endet nach 14 Tagen und verschwindet', () 
   assert.ok(aktiverPass(z, T0));
   assert.ok(Math.abs(passRest(z, T0) - 14 * 86400) < 1);
   assert.equal(passSichern(z, T0 + TAG), false);
-  assert.equal(aktiverPass(z, T0 + 14 * TAG), null);
+  assert.equal(aktiverPass(z, T0 + 14 * TAG), null); // Nachfolger erst nach passSichern angelegt
   passSichern(z, T0 + 14 * TAG);
   assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].fertig, true);
-  assert.equal(passXp(z, 'prestige', 1, T0 + 15 * TAG), 0); // abgelaufen: keine XP mehr
+  // ab 1.2.0 (Wunsch Lukas): danach startet sofort der nächste Pass, XP zählen dort
+  assert.equal(aktiverPass(z, T0 + 14 * TAG).pass.id, pass.folgt);
+  assert.equal(z.dauerhaft.paesse[pass.folgt].start, T0 + 14 * TAG);
+  const vorher = z.dauerhaft.paesse[AKTUELLER_PASS].xp;
+  assert.ok(passXp(z, 'prestige', 1, T0 + 15 * TAG) > 0);
+  assert.equal(z.dauerhaft.paesse[AKTUELLER_PASS].xp, vorher); // alter Pass bekommt keine XP mehr
+  // nach dem letzten Pass: keiner mehr
+  passSichern(z, T0 + 28 * TAG);
+  assert.equal(aktiverPass(z, T0 + 28 * TAG), null);
+  assert.equal(passXp(z, 'prestige', 1, T0 + 32 * TAG), 0);
+});
+
+test('Pass-Wechsel: Erreichtes, nicht Abgeholtes aus dem alten Pass wird gutgeschrieben', () => {
+  assert.equal(pass.nachAblauf, 'gutschreiben');
+  const z = neu();
+  passSichern(z, T0);
+  z.dauerhaft.paesse[AKTUELLER_PASS].xp = xpFuerStufe(pass, 1) + xpFuerStufe(pass, 2); // Stufe 1 + 2 erreicht
+  const segen = z.dauerhaft.segen;
+  passSichern(z, T0 + 14 * TAG + 1);
+  assert.deepEqual([...z.dauerhaft.paesse[AKTUELLER_PASS].abgeholt].sort(), [0, 1]);
+  assert.ok(z.dauerhaft.segen > segen); // Stufe 2 = Segen
+  assert.ok(aktiverPass(z, T0 + 14 * TAG + 1));
 });
 
 test('Pass-XP, Stufen und Abholen', () => {
@@ -118,14 +139,18 @@ test('Pass bleibt bei Prestige, alter Spielstand ohne Pass lädt', () => {
 });
 
 // ab 0.56.0 (Go Lukas 07.12.2026): Pass ohne Nachfolger – nach dem Ablauf 3 Tage nur noch abholen, dann verfällt der Rest
-test('Pass: Abholfrist nach dem Ablauf – keine neuen XP, Erreichtes 3 Tage abholbar, dann weg', async () => {
+// ab 1.2.0: Abholfrist gibt es nur beim letzten Pass ohne Nachfolger (rase2); B = Start von rase2
+test('Pass: Abholfrist nach dem Ablauf (letzter Pass) – keine neuen XP, Erreichtes 3 Tage abholbar, dann weg', async () => {
   const { sichtbarerPass, passAbholfrist } = await import('../js/logik/pass.js');
-  assert.equal(pass.abholTage, 3);
+  const letzter = PAESSE.find((p) => p.id === pass.folgt);
+  assert.equal(letzter.abholTage, 3);
+  assert.equal(letzter.folgt, null);
+  const B = T0 + pass.dauerTage * TAG;
   const z = neu();
-  passSichern(z, T0);
-  passXp(z, 'prestige', 10, T0 + TAG); // 350 XP → einige Stufen erreicht
-  const ende = T0 + pass.dauerTage * TAG;
-  const offen = passAbholbar(z, T0 + TAG);
+  passSichern(z, T0); passSichern(z, B);
+  passXp(z, 'prestige', 10, B + TAG); // 350 XP → einige Stufen erreicht
+  const ende = B + letzter.dauerTage * TAG;
+  const offen = passAbholbar(z, B + TAG);
   assert.ok(offen >= 3);
   // nach dem Ablauf: kein aktiver Pass, keine XP, aber sichtbar und abholbar
   passSichern(z, ende + 1000);
@@ -137,7 +162,7 @@ test('Pass: Abholfrist nach dem Ablauf – keine neuen XP, Erreichtes 3 Tage abh
   assert.ok(passAbholen(z, 0, ende + TAG));
   assert.equal(passAbholbar(z, ende + TAG), offen - 1);
   // gesperrte Stufen bleiben gesperrt
-  assert.equal(passAbholen(z, pass.stufen.length - 1, ende + TAG), null);
+  assert.equal(passAbholen(z, letzter.stufen.length - 1, ende + TAG), null);
   // nach der Frist: alles weg, Rest verfällt
   const nach = ende + 3 * TAG;
   assert.equal(sichtbarerPass(z, nach), null);
@@ -146,9 +171,9 @@ test('Pass: Abholfrist nach dem Ablauf – keine neuen XP, Erreichtes 3 Tage abh
   assert.equal(passRest(z, nach), 0);
   // alles abgeholt → Symbol verschwindet sofort, auch in der Frist
   const y = neu();
-  passSichern(y, T0);
-  passXp(y, 'prestige', 3, T0 + TAG);
-  for (let i = 0; i < pass.stufen.length; i++) passAbholen(y, i, T0 + TAG);
+  passSichern(y, T0); passSichern(y, B);
+  passXp(y, 'prestige', 3, B + TAG);
+  for (let i = 0; i < letzter.stufen.length; i++) passAbholen(y, i, B + TAG);
   assert.equal(passAbholfrist(y, ende + 1000), null);
   assert.equal(sichtbarerPass(y, ende + 1000), null);
 });

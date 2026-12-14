@@ -12,7 +12,11 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 1.2.0
-- (noch keine)
+Lukas 14.12.2026 („Bau das alles strukturiert selbstständig“ = Go), gebaut auf Zweig `v1.2.0` (`1.2.0-1`):
+- **Offline höchstens 130 % statt 120 %** (Hirte, Schalter `gabenneu`): `REGELN.offlineAnteilMaxGabenNeu` 1,3.
+- **Isaak: max. 5 Brunnen statt 3**: alle Stufen +2 (Vorschlag Claude, damit höhere Stufen nicht weniger haben).
+- **Kritzel-Map: helle Balken oben/unten beim Laden** (Willkommen-zurück-Fenster): Ränder außerhalb des Spielbereichs (Statusleiste, Streifen unten) dunkeln jetzt mit ab, sobald ein Fenster offen ist (`design/elemente-02-fenster-karten.css`, gilt überall). Auf dem iPhone prüfen.
+- **Neuer Pass, sobald der alte endet**: `rase2` „Die gute Rase 2“ (Titel Vorschlag Claude), startet je Spieler direkt nach rase1; Werte wie rase1, andere Karten (Salomo, Gideon, Ruth, Stephanus, Josua – Vorschlag Claude). Nicht Abgeholtes aus rase1 wird beim Wechsel automatisch gutgeschrieben (keine Abholfrist mehr, weil der neue sofort läuft).
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Dreieinigkeit testen und freigeben** (1.0.0): als Tester Neuigkeiten-Fenster „Es werde Licht“, Jahwe/Geist (Goldtruhe), Pfingstfeuer, 8. Ministry, Event-Streifen in der Goldtruhe ansehen; dann Schalter `dreieinigkeit` im Admin-Panel auf „an“ (Event endet 31.12.2026 23:59). Balancing-Chat: 4 Zeilen 1.0.0 + 2 Zeilen 1.1.0 (Jesus, Geist stärker) in `BALANCING-PRUEFEN.md`.

@@ -46,7 +46,7 @@ export function passHtml(zustand) {
   const T = TEXTE.pass;
   const jetzt = Date.now();
   const a = sichtbarerPass(zustand, jetzt); // ab 0.56.0: auch in der Abholfrist (a.frist > 0)
-  const kopf = `<div class="pass-kopf"><span class="pass-banner">${SYMBOLE.passBanner}<h2 class="pass-titel">${esc(T.titel)}</h2></span>
+  const kopf = `<div class="pass-kopf"><span class="pass-banner">${SYMBOLE.passBanner}<h2 class="pass-titel">${esc(T.titelPass?.[a?.pass.id] || T.titel)}</h2></span>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>`;
   if (!a) return kopf;
   const f = passFortschritt(a.pass, a.stand);
