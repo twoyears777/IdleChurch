@@ -2,6 +2,13 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.2.0 (live 14.12.2026 19:44, `1.2.0-3`)
+Lukas 14.12.2026 („Bau das alles strukturiert selbstständig“ = Go), gebaut auf Zweig `v1.2.0` (`1.2.0-1`):
+- **Offline höchstens 130 % statt 120 %** (Hirte, Schalter `gabenneu`): `REGELN.offlineAnteilMaxGabenNeu` 1,3.
+- **Isaak: max. 5 Brunnen statt 3**: alle Stufen +2 (Vorschlag Claude, damit höhere Stufen nicht weniger haben).
+- **Kritzel-Map: helle Balken oben/unten beim Laden** (Willkommen-zurück-Fenster): Ränder außerhalb des Spielbereichs (Statusleiste, Streifen unten) dunkeln jetzt mit ab, sobald ein Fenster offen ist (`design/elemente-02-fenster-karten.css`, gilt überall). Auf dem iPhone prüfen.
+- **Neuer Pass, sobald der alte endet**: `rase2` „Die Jagd nach der Dreieinigkeit“ (Name Lukas), startet je Spieler direkt nach rase1. Nicht Abgeholtes aus rase1 wird beim Wechsel automatisch gutgeschrieben (keine Abholfrist mehr, weil der neue sofort läuft). Nachtrag Lukas: Belohnungen stärker (Auswahl „Stark + Episch“: Segen ca. ×1,5, Truhen eine Stufe besser, Stufe 24 Goldtruhe gratis, Stufe 21 Isaak episch, Bonus 9/10 Segen; Werte Vorschlag Claude) und eigenes Fenster „schöner, genretypischer, mehr Farbe“ (Nachthimmel, Titel-Band Gold/Blau/Flamme, bunte Felder je Belohnung/Seltenheit; Vorschlag Claude). Karten Salomo, Gideon, Ruth, Stephanus, Josua. Dreieinigkeit laut Lukas schon für alle live (Schalter).
+
 ## Aus 1.1.0 (live 14.12.2026 09:49, `1.1.0-3`)
 - **Jesus und Heiliger Geist stärker** (Wunsch Lukas 14.12.2026: Jesus „zu weak“; Werte Vorschlag Claude, gebaut auf `v1.1.0`, Zeilen in `BALANCING-PRUEFEN.md`): Jesus Lv. 1 60 Min. / 18 h (vorher 30 Min. / 24 h), −0,5 h je Level; Geist Tempo ×10, Flamme 15 s, Abklingzeit 8 h.
 - **Meldung kann Jesus-/Geist-Abklingzeit zurücksetzen** (Wunsch Lukas 14.12.2026, gebaut auf `v1.1.0`): Spalte `reset` in `idlechurch_meldungen`. Beim Release: SQL `werkzeuge/sql/supabase-1.1.0-meldung-reset.sql` vor dem Push, danach einem Spieler (Name nur im Chat) Meldung „Jesus ist stärker“ mit `reset = 'jesus'` schicken.
