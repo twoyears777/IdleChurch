@@ -134,6 +134,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.2.0', zeit: '14.12.26, 19:44', punkte: ['Neuer Pass „Die Jagd nach der Dreieinigkeit“ – startet, sobald dein alter Pass endet, mit stärkeren Belohnungen', 'Nicht abgeholte Belohnungen aus dem alten Pass bekommst du automatisch', 'Isaak gräbt mehr Brunnen', 'Offline gibt es jetzt bis zu 130 %', 'Fenster wirken beim Laden ruhiger'] }, // Vorschlag Claude
       { version: '1.1.0', zeit: '14.12.26, 09:49', punkte: ['Jesus ist stärker: sein Wunder spult länger vor und ist schneller wieder bereit'] }, // Vorschlag Claude (Heiliger Geist bewusst nicht erwähnt, solange Schalter dreieinigkeit nur für Tester an ist)
       { version: '1.0.0', zeit: '14.12.26, 09:17', punkte: ['Die Datenschutzerklärung erklärt jetzt auch den Koop-Modus und den Koop-Chat', 'Vorbereitungen für etwas Großes'] }, // Vorschlag Claude (Dreieinigkeit bewusst nicht verraten, solange der Schalter nur für Tester an ist)
       { version: '0.98.0', zeit: '12.12.26, 11:45', punkte: ['Die Figuren auf dem Marktplatz reden jetzt mehr wie sie selbst und wiederholen sich seltener', 'Nachts gibt es auf dem Marktplatz noch mehr zu entdecken'] }, // Vorschlag Claude (Nacht-Deko bewusst nicht im Detail verraten)
