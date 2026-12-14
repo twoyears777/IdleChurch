@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.1.0 (live 14.12.2026 09:49, `1.1.0-3`)
+- **Jesus und Heiliger Geist stärker** (Wunsch Lukas 14.12.2026: Jesus „zu weak“; Werte Vorschlag Claude, gebaut auf `v1.1.0`, Zeilen in `BALANCING-PRUEFEN.md`): Jesus Lv. 1 60 Min. / 18 h (vorher 30 Min. / 24 h), −0,5 h je Level; Geist Tempo ×10, Flamme 15 s, Abklingzeit 8 h.
+- **Meldung kann Jesus-/Geist-Abklingzeit zurücksetzen** (Wunsch Lukas 14.12.2026, gebaut auf `v1.1.0`): Spalte `reset` in `idlechurch_meldungen`. Beim Release: SQL `werkzeuge/sql/supabase-1.1.0-meldung-reset.sql` vor dem Push, danach einem Spieler (Name nur im Chat) Meldung „Jesus ist stärker“ mit `reset = 'jesus'` schicken.
+
 ## Aus 1.0.0 (live 14.12.2026 09:17, `1.0.0-1`)
 - **#1 Admin-Panel: Charakter- und Ministry-Übersicht mit Notizen** (Wunsch Lukas 10.12.2026, Go 14.12.): Reiter mit allen Charakteren/Ministries aus `js/inhalte/` (immer aktuell), Notizfeld je Eintrag + allgemeines Notizfeld, gespeichert in Supabase (nur Admins, Migration).
 - **#2 Datenschutzerklärung um den Koop-Chat ergänzen** (Vorschlag Claude, Go Lukas).
