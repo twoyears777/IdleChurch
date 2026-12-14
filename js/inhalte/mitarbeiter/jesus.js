@@ -13,12 +13,13 @@ export default {
   jesusWunder: {
     // Lv. 1: 30 Minuten vorspulen, 24 h Abklingzeit (Wunsch Lukas).
     // Je Level +10 Minuten und −1 h Abklingzeit (Vorschlag Claude, Wunsch Lukas „beides“) → Lv. 10: 2 h / 15 h.
-    minuten: 30,
+    // 1.1.0 (Wunsch Lukas „zu weak“, Werte Vorschlag Claude): Lv. 1 60 Min. / 18 h statt 30 Min. / 24 h,
+    // Abklingzeit −0,5 h je Level → Lv. 10: 2 h 30 / 13,5 h, Lv. 30: 4 h 10 / 8,5 h. Prüfen: docs/BALANCING-PRUEFEN.md
+    minuten: 60,
     minutenProStufe: 10,
-    abklingStunden: 24,
-    abklingWenigerProStufe: 1,
+    abklingStunden: 18,
+    abklingWenigerProStufe: 0.5,
     // Lv. 11–30 (ab 0.86.0, Wunsch Lukas; Vorschlag Claude): +5 Minuten (halbe Steigerung) und −15 Minuten Abklingzeit je Level
-    // → Lv. 30: 3 h 40 min / 10 h
     minutenProStufeAb11: 5,
     abklingWenigerProStufeAb11: 0.25,
   },

@@ -85,7 +85,7 @@ test('Jede Gabe wird bis Lv. 30 mit jedem Level besser (Tabellen bis Lv. 30)', (
     assert.ok(e.dauerSek > ev.dauerSek || e.faktor > ev.faktor, `Eva Lv. ${lv}`);
     assert.ok(ruthWerte(lv).faktor >= ruthWerte(lv - 1).faktor);
   }
-  assert.deepEqual([jesusWerte(30).wunderSek / 60, jesusWerte(30).abklingSek / 3600], [220, 10]);
+  assert.deepEqual([jesusWerte(30).wunderSek / 60, jesusWerte(30).abklingSek / 3600], [250, 8.5]);
 });
 
 test('Hirte ab Lv. 11 (0.88.1): Offline-Anteil bleibt höchstens 100 %, dafür längere Offline-Zeit (Lv. 30 = 12 h)', async () => {

@@ -12,7 +12,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 1.1.0
-- (noch keine)
+- **Jesus und Heiliger Geist stärker** (Wunsch Lukas 14.12.2026: Jesus „zu weak“; Werte Vorschlag Claude, gebaut auf `v1.1.0`, Zeilen in `BALANCING-PRUEFEN.md`): Jesus Lv. 1 60 Min. / 18 h (vorher 30 Min. / 24 h), −0,5 h je Level; Geist Tempo ×10, Flamme 15 s, Abklingzeit 8 h.
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Dreieinigkeit testen und freigeben** (1.0.0): als Tester Neuigkeiten-Fenster „Es werde Licht“, Jahwe/Geist (Goldtruhe), Pfingstfeuer, 8. Ministry, Event-Streifen in der Goldtruhe ansehen; dann Schalter `dreieinigkeit` im Admin-Panel auf „an“ (Event endet 31.12.2026 23:59). Balancing-Chat: 4 Zeilen 1.0.0 in `BALANCING-PRUEFEN.md`.

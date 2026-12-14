@@ -97,10 +97,10 @@ test('Goldtruhe: Verteilung zeigt Legendär (5 % bzw. 1 Karte bei Garantie), Sum
   assert.ok(!truhenVerteilung(z, gold).some((x) => x.stufe === 'legendaer'));
 });
 
-test('Jesus: Werte je Level (Lv. 1 30 min / 24 h, je Level +10 min / −1 h)', () => {
-  assert.deepEqual(jesusWerte(1), { wunderSek: 1800, abklingSek: 24 * 3600 });
-  assert.deepEqual(jesusWerte(2), { wunderSek: 2400, abklingSek: 23 * 3600 });
-  assert.deepEqual(jesusWerte(10), { wunderSek: 7200, abklingSek: 15 * 3600 });
+test('Jesus: Werte je Level (1.1.0: Lv. 1 60 min / 18 h, je Level +10 min / −0,5 h)', () => {
+  assert.deepEqual(jesusWerte(1), { wunderSek: 3600, abklingSek: 18 * 3600 });
+  assert.deepEqual(jesusWerte(2), { wunderSek: 4200, abklingSek: 17.5 * 3600 });
+  assert.deepEqual(jesusWerte(10), { wunderSek: 9000, abklingSek: 13.5 * 3600 });
 });
 
 test('Jesus: Wunder spult Ministries mit vollem Ertrag und alle Uhren vor, danach Abklingzeit', () => {
@@ -120,9 +120,9 @@ test('Jesus: Wunder spult Ministries mit vollem Ertrag und alle Uhren vor, danac
   const spenden = z.lauf.spenden;
   const r = jesusWunder(z, aktiveMinistries(z), t0);
   assert.ok(r);
-  assert.equal(r.sek, 1800);
+  assert.equal(r.sek, 3600);
   assert.ok(r.verdient > 0 && z.lauf.spenden > spenden);
-  const ms = 1800 * 1000;
+  const ms = 3600 * 1000;
   assert.equal(z.dauerhaft.korbZuletzt, t0 - 1000 - ms);
   assert.equal(z.dauerhaft.karrenZuletzt, t0 - 1000 - ms);
   assert.equal(z.dauerhaft.pfarrerNaechster, t0 + 60_000 - ms);
@@ -131,7 +131,7 @@ test('Jesus: Wunder spult Ministries mit vollem Ertrag und alle Uhren vor, danac
   assert.equal(z.dauerhaft.tempoStart, 0, 'nie benutzt bleibt 0');
   assert.equal(jesusStatus(z, t0 + 1000).phase, 'abklingen');
   assert.equal(jesusWunder(z, aktiveMinistries(z), t0 + 1000), null);
-  assert.equal(jesusStatus(z, t0 + 24 * 3600 * 1000).phase, 'bereit');
+  assert.equal(jesusStatus(z, t0 + 18 * 3600 * 1000).phase, 'bereit');
   // Uhr zurückgestellt → volle Abklingzeit
   assert.equal(jesusStatus(z, t0 - 1000).phase, 'abklingen');
 });
@@ -142,7 +142,7 @@ test('Jesus: voller Ertrag = doppelter Offline-Anteil (50 %)', () => {
   for (const z of [a, b]) for (const m of aktiveMinistries(z)) z.lauf.ministries[m.id].automatisch = z.lauf.ministries[m.id].stufe > 0;
   a.dauerhaft.mitarbeiter.jesus = { level: 1, anzahl: 0 };
   const ra = jesusWunder(a, aktiveMinistries(a), t0);
-  const rb = nachholen(b, aktiveMinistries(b), t0 - 1800 * 1000, t0);
+  const rb = nachholen(b, aktiveMinistries(b), t0 - 3600 * 1000, t0);
   assert.ok(ra.verdient > 0 && rb.verdient > 0);
   assert.ok(Math.abs(ra.verdient / rb.verdient - 1 / offlineAnteil(b)) < 0.2, `${ra.verdient} / ${rb.verdient}`);
 });

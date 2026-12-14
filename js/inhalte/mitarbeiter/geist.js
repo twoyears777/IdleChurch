@@ -12,14 +12,14 @@ export default {
   ministry: null,
   schalter: 'dreieinigkeit',
   pfingstfeuer: {
-    // Werte Vorschlag Claude (docs/BALANCING-PRUEFEN.md)
-    tempo: 5, // so viel schneller läuft das Ministry, auf dem die Flamme brennt
-    flammeSek: 8, // so lange brennt eine Flamme, bevor sie erlischt
+    // Werte Vorschlag Claude (docs/BALANCING-PRUEFEN.md); 1.1.0 stärker (Wunsch Lukas): Tempo 10 statt 5, 15 s statt 8 s, 8 h statt 12 h
+    tempo: 10, // so viel schneller läuft das Ministry, auf dem die Flamme brennt
+    flammeSek: 15, // so lange brennt eine Flamme, bevor sie erlischt
     spruenge: 4, // Lv. 1: so viele Flammen höchstens in einer Kette
     spruengeProStufe: 1, // Lv. 2–10: +1 je Level → Lv. 10: 13
     spruengeProStufeAb11: 0.5, // Lv. 11–30: +0,5 je Level (abgerundet) → Lv. 30: 23
-    abklingStunden: 12,
-    abklingWenigerProStufe: 0.5, // Lv. 10: 7,5 h
-    abklingWenigerProStufeAb11: 0.1, // Lv. 30: 5,5 h
+    abklingStunden: 8,
+    abklingWenigerProStufe: 0.25, // Lv. 10: 5,75 h
+    abklingWenigerProStufeAb11: 0.05, // Lv. 30: 4,75 h
   },
 };
