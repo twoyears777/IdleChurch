@@ -35,6 +35,9 @@ export const PAESSE = [
   {
     id: 'rase1',
     dauerTage: 14,
+    // ab 1.3.1 (Hotfix, Lukas 15.12.2026: „Spieler sind noch in Die gute Rase“): festes Ende für alle – vorher 14 Tage ab dem
+    // eigenen ersten Start, spätere/neue Spieler hingen noch in Pass 1. 15.12.2026 00:00 (Berlin) = 14.12. 23:00 UTC (Vorschlag Claude).
+    endeFest: Date.UTC(2026, 11, 14, 23, 0, 0),
     // ab 1.2.0 (Wunsch Lukas 14.12.2026: neuer Pass, sobald der alte endet): folgt rase2. Mit Nachfolger gibt es keine
     // Abholfrist mehr (der neue Pass läuft sofort) – deshalb wird Erreichtes, nicht Abgeholtes beim Ablauf gutgeschrieben (Vorschlag Claude).
     nachAblauf: 'gutschreiben',

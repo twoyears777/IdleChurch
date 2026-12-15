@@ -16,6 +16,12 @@ import { schalterAn } from './schalter.js'; // ab 0.80.0: Bonusstufen hinter Sch
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 
+// Ende eines Passes (ms): start + dauerTage, ab 1.3.1 höchstens pass.endeFest (festes Ende für alle Spieler)
+export function passEnde(pass, s) {
+  const ende = s.start + pass.dauerTage * TAG_MS;
+  return Number.isFinite(pass.endeFest) ? Math.min(ende, pass.endeFest) : ende;
+}
+
 export function passFuer(id) {
   return PAESSE.find((p) => p.id === id) || null;
 }
@@ -37,7 +43,7 @@ export function passSichern(zustand, jetzt, zufall = Math.random) {
     if (!pass) return geaendert;
     let s = d.paesse[id];
     if (!s) { s = d.paesse[id] = { start: jetzt, xp: 0, abgeholt: [], fertig: false, bonusStartXp: xpBisFertig(pass) }; geaendert = true; }
-    if (jetzt < s.start + pass.dauerTage * TAG_MS) return geaendert;
+    if (jetzt < passEnde(pass, s)) return geaendert;
     if (!s.fertig) {
       s.fertig = true;
       geaendert = true;
@@ -49,7 +55,8 @@ export function passSichern(zustand, jetzt, zufall = Math.random) {
       }
     }
     if (!pass.folgt) return geaendert;
-    if (!d.paesse[pass.folgt]) d.paesse[pass.folgt] = { start: s.start + pass.dauerTage * TAG_MS, xp: 0, abgeholt: [], fertig: false, bonusStartXp: xpBisFertig(passFuer(pass.folgt)) };
+    if (!d.paesse[pass.folgt]) d.paesse[pass.folgt] = { start: Math.max(passEnde(pass, s), s.start), // ab 1.3.1: neue Spieler nach endeFest starten den Folge-Pass sofort
+       xp: 0, abgeholt: [], fertig: false, bonusStartXp: xpBisFertig(passFuer(pass.folgt)) };
     id = pass.folgt;
   }
   return geaendert;
@@ -63,7 +70,7 @@ export function aktiverPass(zustand, jetzt) {
     const pass = passFuer(id);
     const s = paesse[id];
     if (!pass || !s) return null;
-    if (jetzt >= s.start && jetzt < s.start + pass.dauerTage * TAG_MS) return { pass, stand: s };
+    if (jetzt >= s.start && jetzt < passEnde(pass, s)) return { pass, stand: s };
     if (jetzt < s.start) return null;
     id = pass.folgt;
   }
@@ -80,7 +87,7 @@ export function passAbholfrist(zustand, jetzt) {
     const pass = passFuer(id);
     const s = paesse[id];
     if (!pass || !s) return null;
-    const ende = s.start + pass.dauerTage * TAG_MS;
+    const ende = passEnde(pass, s);
     if (jetzt < ende) return null; // läuft noch (oder Uhr vor dem Start)
     if (pass.folgt) { id = pass.folgt; continue; }
     const bis = ende + (pass.abholTage || 0) * TAG_MS;
@@ -101,7 +108,7 @@ export function sichtbarerPass(zustand, jetzt) {
 // Sekunden bis zum Ende des laufenden Passes (0 = keiner); ab 0.56.0 in der Abholfrist: bis zum Ende der Frist
 export function passRest(zustand, jetzt) {
   const a = aktiverPass(zustand, jetzt);
-  if (a) return Math.max(0, (a.stand.start + a.pass.dauerTage * TAG_MS - jetzt) / 1000);
+  if (a) return Math.max(0, (passEnde(a.pass, a.stand) - jetzt) / 1000);
   const f = passAbholfrist(zustand, jetzt);
   return f ? Math.max(0, (f.bis - jetzt) / 1000) : 0;
 }

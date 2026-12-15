@@ -20,6 +20,33 @@ function neu() {
   return { lauf, dauerhaft };
 }
 const pass = PAESSE.find((p) => p.id === AKTUELLER_PASS);
+const ENDE_FEST = pass.endeFest;
+delete pass.endeFest; // ab 1.3.1: übrige Tests prüfen die 14-Tage-Logik ohne festes Ende
+
+test('Hotfix 1.3.1: Pass 1 endet für alle zum festen Termin, neue Spieler starten direkt in Pass 2', () => {
+  assert.ok(Number.isFinite(ENDE_FEST));
+  pass.endeFest = ENDE_FEST;
+  try {
+    // Spieler mit spätem Start (3 Tage vor dem festen Ende): wechselt zum festen Ende, Erreichtes wird gutgeschrieben
+    const z = neu();
+    passSichern(z, ENDE_FEST - 3 * TAG);
+    assert.equal(aktiverPass(z, ENDE_FEST - 3 * TAG).pass.id, 'rase1');
+    assert.ok(Math.abs(passRest(z, ENDE_FEST - 3 * TAG) - 3 * 86400) < 1);
+    z.dauerhaft.paesse.rase1.xp = xpFuerStufe(pass, 1) + xpFuerStufe(pass, 2);
+    passSichern(z, ENDE_FEST + 1000);
+    assert.equal(z.dauerhaft.paesse.rase1.fertig, true);
+    assert.deepEqual([...z.dauerhaft.paesse.rase1.abgeholt].sort(), [0, 1]);
+    assert.equal(z.dauerhaft.paesse.rase2.start, ENDE_FEST);
+    assert.equal(aktiverPass(z, ENDE_FEST + 1000).pass.id, 'rase2');
+    // neuer Spieler nach dem festen Ende: sofort Pass 2 mit vollen 14 Tagen
+    const n = neu();
+    const spaeter = ENDE_FEST + 5 * TAG;
+    passSichern(n, spaeter);
+    assert.equal(aktiverPass(n, spaeter).pass.id, 'rase2');
+    assert.equal(n.dauerhaft.paesse.rase2.start, spaeter);
+    assert.ok(Math.abs(passRest(n, spaeter) - 14 * 86400) < 1);
+  } finally { delete pass.endeFest; }
+});
 
 test('Pass: 25 Stufen, 14 Tage, gültige Belohnungen, XP steigen', () => {
   assert.equal(pass.stufen.length, 25);

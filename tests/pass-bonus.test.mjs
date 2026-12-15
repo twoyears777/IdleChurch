@@ -8,6 +8,7 @@ import { neuerLauf, neuDauerhaft } from '../js/logik/speicher.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 
 const pass = PAESSE.find((p) => p.id === AKTUELLER_PASS);
+delete pass.endeFest; // ab 1.3.1: Tests prüfen die 14-Tage-Logik ohne festes Ende (eigener Test in pass.test.mjs)
 const fertigXp = Array.from({ length: pass.stufen.length }, (_, i) => xpFuerStufe(pass, i + 1)).reduce((a, b) => a + b, 0);
 
 afterEach(() => schalterSetzen(null));
