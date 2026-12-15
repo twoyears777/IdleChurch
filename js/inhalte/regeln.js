@@ -127,6 +127,9 @@ export const REGELN = {
   // ab 0.33.0 (Balancing-Chat, Go Lukas): 1 statt 0,9 – live und in der Simulation lagen spätere Prestiges bei 4–14 h statt der
   // gewünschten ca. 24 h. Sim mit 1: Prestige 6–30 ca. 23–24 h, 31–60 ca. 29–31 h (Viel-Spieler).
   kostenStaerkeHochzahl: 1,
+  // ab 1.5.1 (Hotfix): Charaktere zählen gedämpft in die Platzkosten – ihr Anteil an der Kartenstärke hoch diese Zahl
+  // (0 = gar nicht, wie 1.3.0; 1 = voll, wie vor 1.3.0). Vorschlag Claude, siehe docs/BALANCING-PRUEFEN.md.
+  kostenCharakterHochzahl: 0.75,
   // ab 0.33.0 (Wunsch Lukas: erstes Prestige nach wenigen Stunden): im allerersten Durchlauf (noch kein Prestige)
   // kosten Bauen, Stufen und AUTO nur diesen Anteil. 1 = kein Rabatt. Wert aus der Simulation (npm run sim:prestige).
   // 0,05: Viel-Spieler 17 h → ca. 8,6 h (rund 90 min aktiv), Wenig-Spieler 2,4 Tage → 20 h; echte Spieler sind bisher schneller als die Sim.

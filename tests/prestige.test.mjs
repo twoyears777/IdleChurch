@@ -5,7 +5,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { ergaenzen, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';
-import { autoPreis, autoPreiseFestschreiben, automatisieren, bauen, ertragGesamtProSekunde, kannAutomatisieren, karteAufsteigen, kartenStaerke, kostenFaktoren, kostenStaerke, prestige, prestigeChanceFaktor, stufenKaufen } from '../js/logik/spiel.js';
+import { autoPreis, autoPreiseFestschreiben, automatisieren, bauen, ertragGesamtProSekunde, kannAutomatisieren, karteAufsteigen, kartenStaerke, kostenFaktoren, kostenStaerke, kostenStaerkeMitCharakteren, prestige, prestigeChanceFaktor, stufenKaufen } from '../js/logik/spiel.js';
 import { kostenFaktor, preis } from '../js/logik/formeln.js';
 import { aktiveMinistries, autoSchwierigkeitZiehen, ersterLaufFaktor } from '../js/logik/plaetze.js';
 import { mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
@@ -62,8 +62,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     prestige(z, MINISTRIES);
     const M = aktiveMinistries(z);
     M.forEach((m, i) => {
-      // ab 1.3.0: nur noch die Ministry-Karte (Seltenheit) zählt, keine Charaktere mehr
-      const k = kostenFaktor(kostenStaerke(MINISTRIES.find((x) => x.id === m.id)));
+      // ab 1.5.1: Ministry-Karte voll, Charaktere gedämpft (REGELN.kostenCharakterHochzahl)
+      const k = kostenFaktor(kostenStaerkeMitCharakteren(z, MINISTRIES.find((x) => x.id === m.id)));
       assert.ok(k >= 1);
       assert.ok(nah(z.lauf.kosten[i], k));
       assert.ok(nah(m.basisKosten, PLAETZE[i].basisKosten * k));
@@ -73,14 +73,22 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.deepEqual(kostenFaktoren(z, MINISTRIES), z.lauf.kosten);
   });
 
-  test('ab 1.3.0: Charaktere ändern die Platzkosten nicht', () => {
+  test('ab 1.5.1: Charaktere zählen gedämpft in die Platzkosten', () => {
     const z = neu();
     prestigeBereit(z);
     prestige(z, MINISTRIES);
-    const vorher = kostenFaktoren(z, MINISTRIES);
     for (const id of Object.keys(z.dauerhaft.mitarbeiter)) z.dauerhaft.mitarbeiter[id] = { level: 10, anzahl: 0 };
-    assert.deepEqual(kostenFaktoren(z, MINISTRIES), vorher);
-    vorher.forEach((k) => assert.ok(k <= 1.1 * 1.1 + 1e-9));
+    let teurer = 0;
+    for (const id of z.lauf.plaetze) {
+      const m = MINISTRIES.find((x) => x.id === id);
+      const karte = kostenStaerke(m);
+      const voll = kartenStaerke(z, m);
+      const k = kostenStaerkeMitCharakteren(z, m);
+      assert.ok(nah(k, karte * Math.pow(Math.max(voll / karte, 1), REGELN.kostenCharakterHochzahl)));
+      assert.ok(k >= karte - 1e-9 && k <= Math.max(voll, karte) + 1e-9); // nie billiger als ohne, nie teurer als mit vollen Charakteren
+      if (voll > karte * 1.01) { teurer++; assert.ok(k > karte && k < voll); }
+    }
+    assert.ok(teurer > 0);
   });
 
   test('Kostenfaktor bleibt den ganzen Durchlauf fest, auch nach einem Level-up', () => {

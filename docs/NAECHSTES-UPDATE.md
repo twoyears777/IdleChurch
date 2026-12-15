@@ -17,6 +17,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Offen (Test-/Beobachtungspunkte)
 - **Dschungel-Kirche freischalten** (1.5.0): Schalter `event:dschungel-2026` steht auf „tester“ – bis spätestens 17.12. 18:00 im Admin-Panel auf „an“ stellen (oder planen), vorher als Tester durchspielen. Balancing-Zeile 1.5.0 (Belohnungen) offen.
 - **Vorlagen beim Prestige ausprobieren** (1.4.0): beim nächsten Prestige Vorlage speichern, nach dem übernächsten laden; auf dem iPhone Tastatur/Namensfeld prüfen. Balancing-Zeile 1.4.0 (Grenzen 5 / 20 Zeichen) offen.
+- **Prestige-Tempo beobachten** (1.5.1, Hotfix): Charaktere zählen wieder gedämpft in die Platzkosten (`kostenCharakterHochzahl` 0,75). Prüfen, ob noch jemand Runden in Minuten schafft und ob Beschwerden „7. Ministry zu teuer“ wiederkommen. Balancing-Zeile 1.5.1 offen.
 - **7. Ministry beobachten** (1.3.0): Platzkosten ohne Charaktere – werden Platz 7 und Prestige schneller? Live-Daten vorher (ab 1.0, 14 Meldungen): Platz 7 nach Ø 11,6 h echt, Prestige-Runde (Nr. ≥ 3, 1.2.0) Ø 40,8 h echt. Balancing-Zeile 1.3.0 offen.
 - **Stand 14.12.2026 19:46:** alle 23 Admin-Schalter stehen auf „an“ (Wunsch Lukas „alle Schalter aktivieren“ – war schon so). Offen im Balancing-Chat: Zeilen 1.0.0, 1.1.0 (Jesus, Geist) und 1.2.0 (Offline 130 %, Isaak, Pass 2) in `BALANCING-PRUEFEN.md`.
 - **Pass 2 beobachten** (1.2.0): erste Spieler wechseln ca. ab 15.12. in „Die Jagd nach der Dreieinigkeit“; prüfen, ob Nicht-Abgeholtes gutgeschrieben wurde und der Look auf dem iPhone passt.

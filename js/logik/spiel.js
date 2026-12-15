@@ -434,8 +434,9 @@ export function kartenStaerke(zustand, ministry) {
 export function kostenNachrechnen(zustand, ministries) {
   const d = zustand.dauerhaft;
   // ab 1.3.0: Stand 3 = Charaktere zählen nicht mehr in die Kosten → laufende Durchläufe einmal neu rechnen
-  if ((d.kostenStand || 0) >= 3) return false;
-  d.kostenStand = 3;
+  // ab 1.5.1: Stand 4 = Charaktere zählen wieder, aber gedämpft (REGELN.kostenCharakterHochzahl) → einmal neu rechnen
+  if ((d.kostenStand || 0) >= 4) return false;
+  d.kostenStand = 4;
   if (!((d.prestige || 0) > 0) || !Array.isArray(zustand.lauf?.plaetze)) return false; // erster Durchlauf: Kosten sind 1
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
   return true;
@@ -450,10 +451,20 @@ export function kostenStaerke(ministry) {
   return kb.ertrag * kb.geschwindigkeit;
 }
 
+// ab 1.5.1 (Hotfix, Go Lukas 15.12.2026): ganz ohne Charaktere waren Prestiges mit starken Charakteren und schwachen
+// Ministry-Karten in Minuten durch (live: 10 Prestiges in 90 min). Charaktere zählen wieder, aber gedämpft
+// (Charakter-Anteil hoch REGELN.kostenCharakterHochzahl) – Platz 7 wird so nicht mehr um das 100-Fache teurer.
+export function kostenStaerkeMitCharakteren(zustand, ministry) {
+  const karte = kostenStaerke(ministry);
+  const gesamt = kartenStaerke(zustand, ministry);
+  const charaktere = karte > 0 && Number.isFinite(gesamt) ? gesamt / karte : 1;
+  return karte * Math.pow(Math.max(charaktere, 1), REGELN.kostenCharakterHochzahl);
+}
+
 export function kostenFaktoren(zustand, ministries) {
   return (zustand.lauf.plaetze || []).map((id) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? kostenFaktor(kostenStaerke(m)) : 1;
+    return m ? kostenFaktor(kostenStaerkeMitCharakteren(zustand, m)) : 1;
   });
 }
 
@@ -528,7 +539,7 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   zustand.lauf.pruefungen = pruefungen;
   zustand.lauf.auswahl = { offen: true, gewuerfelt: 0, gestrichen: 0 };
   zustand.lauf.charaktere = charakterEmpfehlung(zustand, ids); // ab 0.38.0: Vorschlag, auf der Seite „Neuer Durchlauf“ änderbar
-  zustand.lauf.kosten = kostenFaktoren(zustand, ministries); // ab 0.38.0 nach der Charakter-Auswahl (ab 1.3.0 ohne Charaktere)
+  zustand.lauf.kosten = kostenFaktoren(zustand, ministries); // ab 0.38.0 nach der Charakter-Auswahl (ab 1.5.1 Charaktere gedämpft)
   return { segen, nummer: zustand.dauerhaft.prestige, karten, pruefungen };
 }
 
