@@ -21,6 +21,7 @@ import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
+import { vorlageSpeichern, vorlageUmbenennen, vorlageLoeschen } from './logik/vorlagen.js'; // ab 1.4.0
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { meilensteinAbholen } from './logik/meilensteine.js'; // ab 0.67.0
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
@@ -457,6 +458,10 @@ const aktionen = {
   },
   // ab 0.49.0 (Wunsch Lukas): Sortierung auf „Neuer Durchlauf“ dauerhaft merken
   auswahlSortieren(liste, art) { if (sortierungSetzen(zustand, liste, art)) sichern(); kartenAktualisieren(zustand); },
+  // ab 1.4.0 (Wunsch Lukas): Vorlagen auf „Neuer Durchlauf“ (Ministries + Charaktere); true = gespeichert
+  vorlageSpeichern(name, ministries, charaktere, i) { const ok = vorlageSpeichern(zustand, name, ministries, charaktere, i); if (ok) sichern(); kartenAktualisieren(zustand); return ok; },
+  vorlageUmbenennen(i, name) { const ok = vorlageUmbenennen(zustand, i, name); if (ok) sichern(); kartenAktualisieren(zustand); return ok; },
+  vorlageLoeschen(i) { const ok = vorlageLoeschen(zustand, i); if (ok) sichern(); kartenAktualisieren(zustand); return ok; },
   // Karten-Shop (ab 0.33.0, Wunsch Lukas): alle 3 Felder gegen Segen neu würfeln
   kartenshopRerollen() {
     if (kartenshopRerollen(zustand, Date.now(), spielZufall(zustand))) { spielen('neuWuerfeln'); kartenshopWechselZeigen(); }

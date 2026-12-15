@@ -210,3 +210,22 @@
 }
 .tf-tafel:has(> img.tf-hintergrund) .tf-hintergrund { border-radius: 0; }
 
+/* ab 1.4.0 (Wunsch Lukas): Vorlagen auf „Neuer Durchlauf“ – gespeicherte Kombis als Knöpfe (2 nebeneinander), Bearbeiten als Liste */
+.vorlage-kopf-knoepfe { display: flex; gap: 6px; flex: none; }
+.vorlage-kopf-knoepfe .auswahl-empfohlen { padding: 6px 10px; }
+.blatt .auswahl-kopf .abschnitt.vorlagen-titel { white-space: nowrap; }
+.vorlage-knopf span { line-height: 1.2; }
+.vorlagen-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+.vorlagen-liste.bearbeiten { grid-template-columns: 1fr; }
+.blatt .vorlage-knopf { flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; font: inherit; color: var(--rand);
+  background: var(--gabe); cursor: pointer; min-height: 56px; }
+.vorlage-knopf b, .vorlage-zeile .z-text b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.vorlage-knopf span, .vorlage-zeile .z-text span { font-size: 12px; font-weight: 800; color: var(--leise); }
+.blatt .vorlage-zeile { flex-wrap: wrap; padding: 8px 10px; color: var(--rand); }
+.vorlage-zeile .z-text { display: flex; flex-direction: column; }
+.vorlage-aktionen { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.vorlage-loeschen.an { background: var(--pruefung); }
+.vorlage-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.vorlage-form .spitzname-feld { flex: 1 1 100%; }
+.vorlage-form-knoepfe { display: flex; gap: 6px; }
+.blatt .vorlage-hinweis:empty { display: none; }

@@ -253,5 +253,28 @@ export const TEXTE_FORTSCHRITT = {
     josuaRest: (name, w, s, m = 0) => `${name}: noch ${w}× neu würfeln${s ? `, ${s}× streichen` : ''}${m ? `, ${m}× Mauern fallen` : ''}`,
     mauern: (segen) => `Mauern fallen (+${segen} Segen)`, // ab 0.88.1, Josua (Vorschlag Claude)
     knopf: 'Prüfungen und Gaben',
+    // ab 1.4.0 (Wunsch Lukas): Vorlagen für Ministries + Charaktere, Texte Vorschlag Claude
+    vorlagen: {
+      titel: (n, max) => `Vorlagen ${n}/${max}`,
+      erklaerung: 'Speichere deine Auswahl (Ministries + Charaktere) und lade sie beim nächsten Mal mit einem Tipp.',
+      leer: 'Noch keine Vorlage gespeichert.',
+      speichern: '+ Speichern',
+      bearbeiten: 'Bearbeiten',
+      fertig: 'Fertig',
+      platzhalter: 'Name der Vorlage',
+      ok: 'Speichern',
+      abbrechen: 'Abbrechen',
+      umbenennen: 'Umbenennen',
+      ueberschreiben: 'Aktuelle Auswahl speichern',
+      loeschen: 'Löschen',
+      loeschenFrage: 'Wirklich löschen?',
+      voll: (max) => `Alle ${max} Plätze belegt – lösch oder überschreib eine Vorlage.`,
+      inhalt: (m, c) => `${m === 1 ? '1 Ministry' : `${m} Ministries`} · ${c === 1 ? '1 Charakter' : `${c} Charaktere`}`,
+      anzahlMinistries: (m) => (m === 1 ? '1 Ministry' : `${m} Ministries`),
+      anzahlCharaktere: (c) => (c === 1 ? '1 Charakter' : `${c} Charaktere`),
+      geladen: (name) => `„${name}“ geladen`,
+      fehlen: (name, n) => `„${name}“ geladen – ${n === 1 ? '1 Karte ist' : `${n} Karten sind`} gerade nicht verfügbar`,
+      gespeichert: (name) => `„${name}“ gespeichert`,
+    },
   },
 };

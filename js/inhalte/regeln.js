@@ -109,6 +109,9 @@ export const REGELN = {
   ],
   // ab 0.38.0 (Wunsch Lukas): so viele Charaktere wählt man auf der Seite „Neuer Durchlauf“; die anderen spielen nicht mit.
   charakterAuswahlAnzahl: 5,
+  // ab 1.4.0 (Wunsch Lukas 15.12.2026): gespeicherte Vorlagen (Ministries + Charaktere) auf „Neuer Durchlauf“, für alle
+  vorlagenMax: 5,
+  vorlageNameMax: 20, // Zeichen im Namen einer Vorlage (Vorschlag Claude)
   // Spenden, Stufen und AUTO werden zurückgesetzt, danach werden
   // die Ministries neu gezogen. Segen pro Prestige = segenGrund + segenProPrestige × (Nummer
   // dieses Prestiges), also 6, 7, 8 … (Entscheidung Lukas, 28.11.2026).

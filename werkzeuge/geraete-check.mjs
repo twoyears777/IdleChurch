@@ -60,6 +60,9 @@ async function auswahlSpielstand() {
   const { REGELN } = await import(new URL('../js/inhalte/regeln.js', import.meta.url));
   for (const id of z.lauf.plaetze) z.lauf.ministries[id].stufe = REGELN.prestigeAbStufe;
   if (!S.prestige(z, MINISTRIES, zufall)) throw new Error('Spielstand „Neuer Durchlauf“: Prestige nicht möglich');
+  // ab 1.4.0: zwei Vorlagen, damit der Abschnitt „Vorlagen“ mit geprüft wird (langer Name = Überlauf-Test)
+  z.dauerhaft.vorlagen = [{ name: 'Schnell durch', ministries: z.lauf.plaetze, charaktere: [] },
+    { name: 'Mega-Kombi Langname!', ministries: z.lauf.plaetze.slice(0, 3), charaktere: [] }];
   return { idlechurch_lauf: JSON.stringify(z.lauf), idlechurch_dauerhaft: JSON.stringify(z.dauerhaft),
     idlechurch_zuletzt: String(Date.now()), idlechurch_version_gesehen: '9.9.9' };
 }

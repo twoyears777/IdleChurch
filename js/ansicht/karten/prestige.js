@@ -16,6 +16,7 @@ import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAu
 import { bonusGesamt, malusGesamt } from '../../logik/bonusmalus.js'; // ab 0.40.1
 import { charakterZeilen } from './kartendetail.js'; // ab 0.40.2
 import { offeneMeilensteine, naechsterMeilenstein } from '../../logik/meilensteine.js'; // ab 0.67.0
+import { vorlagenLesen, vorlageAnwenden } from '../../logik/vorlagen.js'; // ab 1.4.0
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
@@ -44,10 +45,15 @@ let auswahlFuer = null; // Prestige-Nr., zu der der Plan gehört (öffnet ein an
 // ab 0.38.0 (Wunsch Lukas): gewählte Charaktere (noch nicht übernommen); Start = Vorschlag aus dem Spielstand
 let auswahlChars = null;
 
+// ab 1.4.0 (Wunsch Lukas): Vorlagen – bearbeiten = Knöpfe Umbenennen/Überschreiben/Löschen zeigen, form = 'neu' | Nr. der
+// Vorlage, die umbenannt wird | null, loeschen = Nr. mit offener Rückfrage, hinweis = Meldung nach Laden/Speichern
+const vz = { bearbeiten: false, form: null, loeschen: -1, hinweis: '' };
+
 export function auswahlOeffnen(ebene, zustand, aktionen) {
   if (auswahlFuer !== zustand.dauerhaft.prestige) {
     auswahlPlan = [...(zustand.lauf.plaetze || [])];
     auswahlChars = Array.isArray(zustand.lauf.charaktere) ? [...zustand.lauf.charaktere] : charakterEmpfehlung(zustand, auswahlPlan);
+    Object.assign(vz, { bearbeiten: false, form: null, loeschen: -1, hinweis: '' });
   }
   auswahlFuer = zustand.dauerhaft.prestige;
   fenster(ebene, 'auswahl', null, '', aktionen);
@@ -82,9 +88,106 @@ export function auswahlKlick(e, aktionen) {
   if (st && !st.disabled) { aktionen.pruefungStreichen(Number(st.dataset.pruefungStreichen)); return true; }
   const ma = e.target.closest('[data-pruefung-mauern]'); // ab 0.88.1, Josua „Die Mauern fallen“
   if (ma && !ma.disabled) { aktionen.pruefungMauern(Number(ma.dataset.pruefungMauern)); return true; }
+  if (vorlageKlick(e, z, aktionen)) return true; // ab 1.4.0
   const los = e.target.closest('[data-auswahl-los]');
   if (los && !los.disabled) { aktionen.auswahlBestaetigen(auswahlOrdnen(z, MINISTRIES, plan), [...charsFuer(z)]); return true; }
   return false;
+}
+
+// ---------- Vorlagen (ab 1.4.0, Wunsch Lukas: Ministry-Charakter-Kombis speichern, mehrere, mit Namen) ----------
+function vorlageKlick(e, z, aktionen) {
+  const T = TEXTE.pruefungen.vorlagen;
+  const nr = (el, feld) => Number(el.dataset[feld]);
+  const la = e.target.closest('[data-vorlage-laden]');
+  if (la) {
+    const v = vorlagenLesen(z.dauerhaft.vorlagen)[nr(la, 'vorlageLaden')];
+    const { topf, n } = auswahlPlanFuer(z);
+    const r = vorlageAnwenden(v, topf, n, besitzCharaktere(z));
+    if (!r) return true;
+    auswahlPlan = r.ministries;
+    auswahlChars = r.charaktere;
+    vz.hinweis = r.fehlen ? T.fehlen(v.name, r.fehlen) : T.geladen(v.name);
+    kartenAktualisieren(z);
+    return true;
+  }
+  if (e.target.closest('[data-vorlage-neu]')) { Object.assign(vz, { form: 'neu', loeschen: -1, hinweis: '' }); kartenAktualisieren(z); return true; }
+  if (e.target.closest('[data-vorlage-bearbeiten]')) { Object.assign(vz, { bearbeiten: !vz.bearbeiten, form: null, loeschen: -1, hinweis: '' }); kartenAktualisieren(z); return true; }
+  if (e.target.closest('[data-vorlage-abbrechen]')) { vz.form = null; kartenAktualisieren(z); return true; }
+  const um = e.target.closest('[data-vorlage-umbenennen]');
+  if (um) { Object.assign(vz, { form: nr(um, 'vorlageUmbenennen'), loeschen: -1 }); kartenAktualisieren(z); return true; }
+  const ue = e.target.closest('[data-vorlage-ueberschreiben]');
+  if (ue) {
+    const i = nr(ue, 'vorlageUeberschreiben');
+    const name = vorlagenLesen(z.dauerhaft.vorlagen)[i]?.name;
+    vz.loeschen = -1;
+    vz.hinweis = aktionen.vorlageSpeichern(undefined, [...auswahlPlanFuer(z).plan], [...charsFuer(z)], i) ? T.gespeichert(name) : '';
+    kartenAktualisieren(z);
+    return true;
+  }
+  const lo = e.target.closest('[data-vorlage-loeschen]');
+  if (lo) {
+    const i = nr(lo, 'vorlageLoeschen');
+    if (vz.loeschen !== i) { vz.loeschen = i; kartenAktualisieren(z); return true; } // erst nachfragen (Vorschlag Claude)
+    vz.loeschen = -1;
+    aktionen.vorlageLoeschen(i);
+    if (!vorlagenLesen(z.dauerhaft.vorlagen).length) vz.bearbeiten = false;
+    kartenAktualisieren(z);
+    return true;
+  }
+  return false;
+}
+
+// Formular „Name der Vorlage“ abgeschickt (Eingabetaste oder „Speichern“); fenster.js ruft das beim submit. true = erledigt
+export function vorlageAbschicken(e, aktionen) {
+  const form = e.target.closest('[data-vorlage-form]');
+  const z = Z.letzterZustand;
+  if (!form || !z) return false;
+  e.preventDefault();
+  const name = form.elements['vorlage-name']?.value ?? '';
+  const T = TEXTE.pruefungen.vorlagen;
+  const ok = vz.form === 'neu' ? aktionen.vorlageSpeichern(name, [...auswahlPlanFuer(z).plan], [...charsFuer(z)])
+    : aktionen.vorlageUmbenennen(vz.form, name);
+  if (ok) {
+    document.activeElement?.blur?.(); // Tastatur zu
+    vz.hinweis = vz.form === 'neu' ? T.gespeichert(name.replace(/\s+/g, ' ').trim()) : '';
+    vz.form = null;
+  }
+  kartenAktualisieren(z);
+  return true;
+}
+
+function vorlagenHtml(zustand) {
+  const T = TEXTE.pruefungen.vorlagen;
+  const liste = vorlagenLesen(zustand.dauerhaft.vorlagen);
+  const max = REGELN.vorlagenMax;
+  if (!liste.length) vz.bearbeiten = false;
+  const formHtml = (wert) => `<form class="vorlage-form" data-vorlage-form>
+      <input class="spitzname-feld" name="vorlage-name" type="text" value="${esc(wert)}" maxlength="${REGELN.vorlageNameMax}"
+        placeholder="${esc(T.platzhalter)}" aria-label="${esc(T.platzhalter)}" autocomplete="off" spellcheck="false" enterkeyhint="done">
+      <span class="vorlage-form-knoepfe"><button type="submit" class="auswahl-empfohlen">${esc(T.ok)}</button>
+      <button type="button" class="auswahl-sort" data-vorlage-abbrechen>${esc(T.abbrechen)}</button></span></form>`;
+  const info = (v) => T.inhalt(v.ministries.length, v.charaktere.length);
+  const eintrag = (v, i) => {
+    if (vz.form === i) return `<div class="zeile vorlage-zeile">${formHtml(v.name)}</div>`;
+    if (!vz.bearbeiten) {
+      return `<button class="zeile vorlage-knopf" data-vorlage-laden="${i}"><b>${esc(v.name)}</b>
+        <span>${esc(T.anzahlMinistries(v.ministries.length))}</span><span>${esc(T.anzahlCharaktere(v.charaktere.length))}</span></button>`;
+    }
+    const frage = vz.loeschen === i;
+    return `<div class="zeile vorlage-zeile"><div class="z-text"><b>${esc(v.name)}</b><span>${esc(info(v))}</span></div>
+      <span class="vorlage-aktionen"><button class="auswahl-sort" data-vorlage-umbenennen="${i}">${esc(T.umbenennen)}</button>
+      <button class="auswahl-sort vorlage-loeschen${frage ? ' an' : ''}" data-vorlage-loeschen="${i}">${esc(frage ? T.loeschenFrage : T.loeschen)}</button>
+      <button class="auswahl-sort" data-vorlage-ueberschreiben="${i}">${esc(T.ueberschreiben)}</button></span></div>`;
+  };
+  const knoepfe = `<span class="vorlage-kopf-knoepfe">
+      ${liste.length < max && !vz.bearbeiten ? `<button class="auswahl-empfohlen" data-vorlage-neu>${esc(T.speichern)}</button>` : ''}
+      ${liste.length ? `<button class="auswahl-empfohlen${vz.bearbeiten ? ' an' : ''}" data-vorlage-bearbeiten aria-pressed="${vz.bearbeiten}">${esc(vz.bearbeiten ? T.fertig : T.bearbeiten)}</button>` : ''}</span>`;
+  const hinweis = vz.hinweis ? vz.hinweis : liste.length >= max && !vz.bearbeiten ? T.voll(max) : !liste.length && vz.form !== 'neu' ? T.leer : '';
+  return `<div class="auswahl-kopf"><h3 class="abschnitt vorlagen-titel">${esc(T.titel(liste.length, max))}</h3>${knoepfe}</div>
+    ${liste.length ? '' : `<p class="auswahl-hinweis">${esc(T.erklaerung)}</p>`}
+    <div class="vorlagen-liste${vz.bearbeiten ? ' bearbeiten' : ''}">${liste.map(eintrag).join('')}</div>
+    ${vz.form === 'neu' && liste.length < max ? `<div class="zeile vorlage-zeile">${formHtml('')}</div>` : ''}
+    <p class="auswahl-hinweis vorlage-hinweis" aria-live="polite">${esc(hinweis)}</p>`;
 }
 
 // ab 0.38.0: Charakter-Auswahl, die zum Spielstand passt (nur Charaktere, die man hat, höchstens auswahlAnzahl)
@@ -203,6 +306,7 @@ export function auswahlHtml(zustand) {
     <div class="karte-unter">${esc(TEXTE.prestige.bisher(zustand.dauerhaft.prestige))}</div>
     <h3 class="abschnitt">${esc(T.pruefungenTitel)}</h3>
     ${pruefungen}${josuaZeile}
+    ${vorlagenHtml(zustand)}
     <div class="auswahl-kopf"><h3 class="abschnitt">${esc(T.plaetzeTitel(plan.length, n))}</h3>
       <button class="auswahl-empfohlen" data-auswahl-empfohlen>${esc(T.empfohlen)}</button></div>
     <p class="auswahl-hinweis">${esc(T.erklaerung(n))}</p>

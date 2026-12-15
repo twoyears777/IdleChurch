@@ -9,7 +9,7 @@ import { vogelbuchHtml, buchKlick, buchWischen } from './vogelbuch.js'; // ab 0.
 import { profilHtml, ranglisteHtml } from './rangliste.js';
 import { profilGestaltenHtml, profilGestaltenKlick } from './profilkarte.js'; // ab 0.82.0
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
-import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick } from './prestige.js';
+import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick, vorlageAbschicken } from './prestige.js';
 import { spendenHtml } from './spenden.js';
 import { uebersichtReiterWaehlen } from './uebersicht.js'; // ab 0.97.0
 import { sammlungAnsichtAendern, sammlungHtml, sammlungReiterWaehlen } from './sammlung.js';
@@ -205,6 +205,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   });
   // Konto (ab 0.21.0): Eingabetaste im Formular = Hauptaktion (data-konto). Ersetzt das Spitzname-Feld von 0.12.0.
   blatt.addEventListener('submit', (e) => {
+    if (art === 'auswahl' && vorlageAbschicken(e, aktionen)) return; // ab 1.4.0: Name einer Vorlage
     const form = e.target.closest('[data-konto]');
     if (!form) return;
     e.preventDefault();

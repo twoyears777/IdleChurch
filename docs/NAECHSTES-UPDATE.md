@@ -12,7 +12,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 1.4.0
-- (noch keine)
+- 🔨 **Vorlagen beim Prestige** (Wunsch Lukas 15.12.2026: „beim Prestige Presets für Charaktere-Ministry-Kombis speichern, mehrere, und benennen“; Go Lukas: 5 Vorlagen, für alle). Gebaut `1.4.0-1` auf Zweig `v1.4.0`: Seite „Neuer Durchlauf“ → Abschnitt „Vorlagen x/5“ über den Ministries. Antippen = laden (nur, was gerade wählbar/im Besitz ist; sonst Hinweis „n Karten gerade nicht verfügbar“), „+ Speichern“ = aktuelle Auswahl mit Namen (max. 20 Zeichen) speichern, „Bearbeiten“ = Umbenennen / Löschen (mit Rückfrage) / Aktuelle Auswahl speichern (überschreiben). Spielstand `dauerhaft.vorlagen` (bleibt beim Prestige, geht mit dem Konto mit). Code `js/logik/vorlagen.js`, Test `tests/vorlagen.test.mjs`, Texte `TEXTE.pruefungen.vorlagen` (Vorschlag Claude). Keine Migration, kein Schalter. Neuigkeiten-Eintrag: nur wenn Lukas es sagt.
 
 ## Offen (Test-/Beobachtungspunkte)
 - **7. Ministry beobachten** (1.3.0): Platzkosten ohne Charaktere – werden Platz 7 und Prestige schneller? Live-Daten vorher (ab 1.0, 14 Meldungen): Platz 7 nach Ø 11,6 h echt, Prestige-Runde (Nr. ≥ 3, 1.2.0) Ø 40,8 h echt. Balancing-Zeile 1.3.0 offen.
