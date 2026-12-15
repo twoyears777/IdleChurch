@@ -433,18 +433,27 @@ export function kartenStaerke(zustand, ministry) {
 // Gibt true zurück, wenn neu gerechnet wurde.
 export function kostenNachrechnen(zustand, ministries) {
   const d = zustand.dauerhaft;
-  if ((d.kostenStand || 0) >= 2) return false;
-  d.kostenStand = 2;
+  // ab 1.3.0: Stand 3 = Charaktere zählen nicht mehr in die Kosten → laufende Durchläufe einmal neu rechnen
+  if ((d.kostenStand || 0) >= 3) return false;
+  d.kostenStand = 3;
   if (!((d.prestige || 0) > 0) || !Array.isArray(zustand.lauf?.plaetze)) return false; // erster Durchlauf: Kosten sind 1
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
   return true;
 }
 
 // Kostenfaktoren für die Plätze des aktuellen Laufs (Platz 1 zuerst). ministries = ganze Sammlung.
+// ab 1.3.0 (Wunsch Lukas 15.12.2026: „die Charaktere sollen keinen Einfluss auf die Kosten haben“): nur noch die
+// Ministry-Karte zählt (kostenStaerke), Charaktere nicht mehr. Vorher landete das stärkste Ministry per „Empfohlen“
+// auf Platz 7 und machte dort alles um seine Charakter-Stärke teurer.
+export function kostenStaerke(ministry) {
+  const kb = kartenBoni(ministry);
+  return kb.ertrag * kb.geschwindigkeit;
+}
+
 export function kostenFaktoren(zustand, ministries) {
   return (zustand.lauf.plaetze || []).map((id) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? kostenFaktor(kartenStaerke(zustand, m)) : 1;
+    return m ? kostenFaktor(kostenStaerke(m)) : 1;
   });
 }
 
@@ -519,7 +528,7 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   zustand.lauf.pruefungen = pruefungen;
   zustand.lauf.auswahl = { offen: true, gewuerfelt: 0, gestrichen: 0 };
   zustand.lauf.charaktere = charakterEmpfehlung(zustand, ids); // ab 0.38.0: Vorschlag, auf der Seite „Neuer Durchlauf“ änderbar
-  zustand.lauf.kosten = kostenFaktoren(zustand, ministries); // ab 0.38.0: nach der Charakter-Auswahl (zählt in die Kartenstärke)
+  zustand.lauf.kosten = kostenFaktoren(zustand, ministries); // ab 0.38.0 nach der Charakter-Auswahl (ab 1.3.0 ohne Charaktere)
   return { segen, nummer: zustand.dauerhaft.prestige, karten, pruefungen };
 }
 

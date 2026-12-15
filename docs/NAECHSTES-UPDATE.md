@@ -12,7 +12,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 1.3.0
-- (noch keine)
+- **Charaktere ohne Einfluss auf die Kosten** (Wunsch Lukas 15.12.2026, Spieler beschweren sich über teures 7. Ministry) – gebaut `1.3.0-1`: Platzkosten nur noch nach der Ministry-Karte (`kostenStaerke` in `spiel.js`), laufende Durchläufe werden einmal neu gerechnet. Grund: „Empfohlen“ stellt das stärkste Ministry auf Platz 7, dessen Charakter-Stärke machte dort alles teurer. Live-Daten (ab 1.0, 14 Meldungen): Platz 7 nach Ø 11,6 h echt (Platz 6: 3,3 h).
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Stand 14.12.2026 19:46:** alle 23 Admin-Schalter stehen auf „an“ (Wunsch Lukas „alle Schalter aktivieren“ – war schon so). Offen im Balancing-Chat: Zeilen 1.0.0, 1.1.0 (Jesus, Geist) und 1.2.0 (Offline 130 %, Isaak, Pass 2) in `BALANCING-PRUEFEN.md`.

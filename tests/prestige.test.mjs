@@ -5,7 +5,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { ergaenzen, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';
-import { autoPreis, autoPreiseFestschreiben, automatisieren, bauen, ertragGesamtProSekunde, kannAutomatisieren, karteAufsteigen, kartenStaerke, kostenFaktoren, prestige, prestigeChanceFaktor, stufenKaufen } from '../js/logik/spiel.js';
+import { autoPreis, autoPreiseFestschreiben, automatisieren, bauen, ertragGesamtProSekunde, kannAutomatisieren, karteAufsteigen, kartenStaerke, kostenFaktoren, kostenStaerke, prestige, prestigeChanceFaktor, stufenKaufen } from '../js/logik/spiel.js';
 import { kostenFaktor, preis } from '../js/logik/formeln.js';
 import { aktiveMinistries, autoSchwierigkeitZiehen, ersterLaufFaktor } from '../js/logik/plaetze.js';
 import { mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
@@ -62,9 +62,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     prestige(z, MINISTRIES);
     const M = aktiveMinistries(z);
     M.forEach((m, i) => {
-      const k = kostenFaktor(kartenStaerke(z, MINISTRIES.find((x) => x.id === m.id)));
-      // ab 0.35.2: >= 1 statt > 1 – seit 0.35.1 geben Karten-Level keine Boni mehr, der Faktor ist nur mit passendem
-      // (zufällig gezogenem) Charakter größer als 1. Vorher flackerte der Test (~1 von 15 Läufen rot).
+      // ab 1.3.0: nur noch die Ministry-Karte (Seltenheit) zählt, keine Charaktere mehr
+      const k = kostenFaktor(kostenStaerke(MINISTRIES.find((x) => x.id === m.id)));
       assert.ok(k >= 1);
       assert.ok(nah(z.lauf.kosten[i], k));
       assert.ok(nah(m.basisKosten, PLAETZE[i].basisKosten * k));
@@ -72,6 +71,16 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       assert.ok(nah(preis(m, 1, 1), PLAETZE[i].basisKosten * k * PLAETZE[i].kostenFaktor));
     });
     assert.deepEqual(kostenFaktoren(z, MINISTRIES), z.lauf.kosten);
+  });
+
+  test('ab 1.3.0: Charaktere ändern die Platzkosten nicht', () => {
+    const z = neu();
+    prestigeBereit(z);
+    prestige(z, MINISTRIES);
+    const vorher = kostenFaktoren(z, MINISTRIES);
+    for (const id of Object.keys(z.dauerhaft.mitarbeiter)) z.dauerhaft.mitarbeiter[id] = { level: 10, anzahl: 0 };
+    assert.deepEqual(kostenFaktoren(z, MINISTRIES), vorher);
+    vorher.forEach((k) => assert.ok(k <= 1.1 * 1.1 + 1e-9));
   });
 
   test('Kostenfaktor bleibt den ganzen Durchlauf fest, auch nach einem Level-up', () => {
