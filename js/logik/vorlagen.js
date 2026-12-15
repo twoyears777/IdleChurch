@@ -1,6 +1,8 @@
 // LOGIK: Vorlagen auf der Seite „Neuer Durchlauf“ (ab 1.4.0, Wunsch Lukas 15.12.2026: „beim Prestige Presets für
 // Charaktere-Ministry-Kombis speichern, mehrere, und benennen“; 5 Stück, für alle).
-// dauerhaft.vorlagen = [{ name, ministries: [ids], charaktere: [ids] }] (bleibt beim Prestige, höchstens REGELN.vorlagenMax).
+// dauerhaft.vorlagen = [{ name, ministries: [ids], charaktere: [ids], reihenfolge? }] (bleibt beim Prestige, höchstens REGELN.vorlagenMax).
+// ab 1.4.1 (Hotfix, Bug Lukas): ministries = Platz 1, 2, … wie beim Speichern angezeigt, reihenfolge: true. Vorher kamen
+// Ministries, die einen Malus ausgleichen, beim Laden automatisch auf Platz 1/2 – alte Vorlagen (ohne Merker) sortieren weiter so.
 // Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
@@ -29,10 +31,12 @@ export function vorlagenLesen(roh) {
   const name = (v) => (typeof v?.name === 'string' ? vorlageName([...v.name.trim()].slice(0, REGELN.vorlageNameMax).join('')) : null);
   return roh.filter((v) => v && typeof v === 'object' && name(v))
     .slice(0, REGELN.vorlagenMax)
-    .map((v) => ({ name: name(v), ministries: idsLesen(v.ministries, mIds, mIds.length), charaktere: idsLesen(v.charaktere, cIds, auswahlAnzahl()) }));
+    .map((v) => ({ name: name(v), ministries: idsLesen(v.ministries, mIds, mIds.length), charaktere: idsLesen(v.charaktere, cIds, auswahlAnzahl()),
+      ...(v.reihenfolge === true ? { reihenfolge: true } : {}) }));
 }
 
 // Neue Vorlage anlegen (i fehlt) oder Vorlage i mit der aktuellen Auswahl überschreiben (Name bleibt, wenn name fehlt).
+// ministries in Platz-Reihenfolge (Platz 1 zuerst), ab 1.4.1 gemerkt (reihenfolge: true).
 // true = gespeichert
 export function vorlageSpeichern(zustand, name, ministries, charaktere, i = undefined) {
   const liste = vorlagenLesen(zustand.dauerhaft.vorlagen);
@@ -40,7 +44,7 @@ export function vorlageSpeichern(zustand, name, ministries, charaktere, i = unde
   if (i !== undefined && !alt) return false;
   const n = name === undefined && alt ? alt.name : vorlageName(name);
   if (!n) return false;
-  const neu = vorlagenLesen([{ name: n, ministries, charaktere }])[0];
+  const neu = vorlagenLesen([{ name: n, ministries, charaktere, reihenfolge: true }])[0];
   if (alt) liste[i] = neu;
   else if (liste.length < REGELN.vorlagenMax) liste.push(neu);
   else return false;
@@ -73,4 +77,12 @@ export function vorlageAnwenden(vorlage, topf, n, besitz) {
   const charaktere = vorlage.charaktere.filter((id) => besitz.includes(id)).slice(0, auswahlAnzahl());
   const fehlen = (vorlage.ministries.length - ministries.length) + (vorlage.charaktere.length - charaktere.length);
   return { ministries, charaktere, fehlen };
+}
+
+// ab 1.4.1: Platz-Reihenfolge auf „Neuer Durchlauf“. fest = Reihenfolge aus einer geladenen Vorlage (oder null);
+// gilt, solange genau dieselben Ministries gewählt sind. Sonst auto() (Malus-Ausgleich zuerst, dann nach Stärke).
+export function platzReihenfolge(fest, plan, auto) {
+  const p = plan || [];
+  if (Array.isArray(fest) && fest.length === p.length && new Set(fest).size === fest.length && fest.every((id) => p.includes(id))) return [...fest];
+  return auto();
 }

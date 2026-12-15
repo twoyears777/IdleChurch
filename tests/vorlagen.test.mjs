@@ -6,7 +6,7 @@ import { REGELN } from '../js/inhalte/regeln.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
-import { vorlageName, vorlagenLesen, vorlageSpeichern, vorlageUmbenennen, vorlageLoeschen, vorlageAnwenden } from '../js/logik/vorlagen.js';
+import { vorlageName, vorlagenLesen, vorlageSpeichern, vorlageUmbenennen, vorlageLoeschen, vorlageAnwenden, platzReihenfolge } from '../js/logik/vorlagen.js';
 
 saeen();
 const neuerZustand = () => {
@@ -39,7 +39,7 @@ test('1.4.0: speichern, höchstens 5, umbenennen, überschreiben, löschen', () 
   assert.equal(z.dauerhaft.vorlagen[1].name, 'Speed-Run');
   assert.equal(vorlageUmbenennen(z, 1, ''), false);
   assert.ok(vorlageSpeichern(z, undefined, M.slice(2, 5), C.slice(3, 4), 1)); // überschreiben: Name bleibt
-  assert.deepEqual(z.dauerhaft.vorlagen[1], { name: 'Speed-Run', ministries: M.slice(2, 5), charaktere: C.slice(3, 4) });
+  assert.deepEqual(z.dauerhaft.vorlagen[1], { name: 'Speed-Run', ministries: M.slice(2, 5), charaktere: C.slice(3, 4), reihenfolge: true });
   assert.ok(vorlageLoeschen(z, 0));
   assert.equal(z.dauerhaft.vorlagen.length, REGELN.vorlagenMax - 1);
   assert.equal(z.dauerhaft.vorlagen[0].name, 'Speed-Run');
@@ -63,4 +63,21 @@ test('1.4.0: Laden nimmt nur Wählbares und zählt, was fehlt', () => {
   assert.deepEqual(r, { ministries: [M[0], M[2]], charaktere: [C[1]], fehlen: 2 });
   assert.equal(vorlageAnwenden(v, M, 2, C).ministries.length, 2); // nicht mehr als Plätze
   assert.equal(vorlageAnwenden(undefined, M, 7, C), null);
+});
+
+test('1.4.1: Vorlage merkt die Plätze – Malus-Ausgleicher rutschen beim Laden nicht nach vorn', () => {
+  const z = neuerZustand();
+  const plaetze = [M[4], M[1], M[3], M[0]]; // Platz 1, 2, 3, 4 wie beim Speichern angezeigt
+  assert.ok(vorlageSpeichern(z, 'Fest', plaetze, []));
+  const v = vorlagenLesen(z.dauerhaft.vorlagen)[0];
+  assert.deepEqual(v.ministries, plaetze);
+  assert.equal(v.reihenfolge, true);
+  const r = vorlageAnwenden(v, M, 7, C);
+  const auto = () => [M[0], M[1], M[3], M[4]]; // was die Malus-Sortierung machen würde
+  assert.deepEqual(platzReihenfolge(r.ministries, r.ministries, auto), plaetze);
+  // anderes Ministry gewählt → wieder automatisch
+  assert.deepEqual(platzReihenfolge(plaetze, [M[4], M[1], M[3], M[2]], auto), auto());
+  assert.deepEqual(platzReihenfolge(null, plaetze, auto), auto());
+  // alte Vorlagen ohne Merker bleiben ohne (sortieren automatisch wie bisher)
+  assert.equal(vorlagenLesen([{ name: 'alt', ministries: plaetze, charaktere: [] }])[0].reihenfolge, undefined);
 });

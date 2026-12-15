@@ -16,7 +16,7 @@ import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAu
 import { bonusGesamt, malusGesamt } from '../../logik/bonusmalus.js'; // ab 0.40.1
 import { charakterZeilen } from './kartendetail.js'; // ab 0.40.2
 import { offeneMeilensteine, naechsterMeilenstein } from '../../logik/meilensteine.js'; // ab 0.67.0
-import { vorlagenLesen, vorlageAnwenden } from '../../logik/vorlagen.js'; // ab 1.4.0
+import { vorlagenLesen, vorlageAnwenden, platzReihenfolge } from '../../logik/vorlagen.js'; // ab 1.4.0, platzReihenfolge ab 1.4.1
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
@@ -48,12 +48,20 @@ let auswahlChars = null;
 // ab 1.4.0 (Wunsch Lukas): Vorlagen – bearbeiten = Knöpfe Umbenennen/Überschreiben/Löschen zeigen, form = 'neu' | Nr. der
 // Vorlage, die umbenannt wird | null, loeschen = Nr. mit offener Rückfrage, hinweis = Meldung nach Laden/Speichern
 const vz = { bearbeiten: false, form: null, loeschen: -1, hinweis: '' };
+// ab 1.4.1 (Hotfix): Platz-Reihenfolge aus der geladenen Vorlage; gilt, solange genau diese Ministries gewählt sind
+let auswahlFest = null;
+
+// Plätze 1, 2, … der gewählten Ministries: wie in der geladenen Vorlage, sonst automatisch (auswahlOrdnen)
+function geordnetFuer(zustand, plan) {
+  return platzReihenfolge(auswahlFest, plan, () => auswahlOrdnen(zustand, MINISTRIES, plan));
+}
 
 export function auswahlOeffnen(ebene, zustand, aktionen) {
   if (auswahlFuer !== zustand.dauerhaft.prestige) {
     auswahlPlan = [...(zustand.lauf.plaetze || [])];
     auswahlChars = Array.isArray(zustand.lauf.charaktere) ? [...zustand.lauf.charaktere] : charakterEmpfehlung(zustand, auswahlPlan);
     Object.assign(vz, { bearbeiten: false, form: null, loeschen: -1, hinweis: '' });
+    auswahlFest = null;
   }
   auswahlFuer = zustand.dauerhaft.prestige;
   fenster(ebene, 'auswahl', null, '', aktionen);
@@ -90,7 +98,7 @@ export function auswahlKlick(e, aktionen) {
   if (ma && !ma.disabled) { aktionen.pruefungMauern(Number(ma.dataset.pruefungMauern)); return true; }
   if (vorlageKlick(e, z, aktionen)) return true; // ab 1.4.0
   const los = e.target.closest('[data-auswahl-los]');
-  if (los && !los.disabled) { aktionen.auswahlBestaetigen(auswahlOrdnen(z, MINISTRIES, plan), [...charsFuer(z)]); return true; }
+  if (los && !los.disabled) { aktionen.auswahlBestaetigen(geordnetFuer(z, plan), [...charsFuer(z)]); return true; }
   return false;
 }
 
@@ -105,6 +113,7 @@ function vorlageKlick(e, z, aktionen) {
     const r = vorlageAnwenden(v, topf, n, besitzCharaktere(z));
     if (!r) return true;
     auswahlPlan = r.ministries;
+    auswahlFest = v.reihenfolge ? [...r.ministries] : null; // ab 1.4.1: Plätze wie gespeichert
     auswahlChars = r.charaktere;
     vz.hinweis = r.fehlen ? T.fehlen(v.name, r.fehlen) : T.geladen(v.name);
     kartenAktualisieren(z);
@@ -120,7 +129,7 @@ function vorlageKlick(e, z, aktionen) {
     const i = nr(ue, 'vorlageUeberschreiben');
     const name = vorlagenLesen(z.dauerhaft.vorlagen)[i]?.name;
     vz.loeschen = -1;
-    vz.hinweis = aktionen.vorlageSpeichern(undefined, [...auswahlPlanFuer(z).plan], [...charsFuer(z)], i) ? T.gespeichert(name) : '';
+    vz.hinweis = aktionen.vorlageSpeichern(undefined, geordnetFuer(z, auswahlPlanFuer(z).plan), [...charsFuer(z)], i) ? T.gespeichert(name) : '';
     kartenAktualisieren(z);
     return true;
   }
@@ -145,7 +154,7 @@ export function vorlageAbschicken(e, aktionen) {
   e.preventDefault();
   const name = form.elements['vorlage-name']?.value ?? '';
   const T = TEXTE.pruefungen.vorlagen;
-  const ok = vz.form === 'neu' ? aktionen.vorlageSpeichern(name, [...auswahlPlanFuer(z).plan], [...charsFuer(z)])
+  const ok = vz.form === 'neu' ? aktionen.vorlageSpeichern(name, geordnetFuer(z, auswahlPlanFuer(z).plan), [...charsFuer(z)])
     : aktionen.vorlageUmbenennen(vz.form, name);
   if (ok) {
     document.activeElement?.blur?.(); // Tastatur zu
@@ -282,7 +291,7 @@ export function auswahlHtml(zustand) {
     : `<p class="auswahl-hinweis">${esc(T.keine)}</p>`;
   const josuaZeile = josua && ids.length ? `<p class="auswahl-hinweis">${esc(T.josuaRest(JOSUA.name, rest.neuWuerfeln, jw.streichen ? rest.streichen : 0, jw.mauern ? rest.mauern : 0))}</p>` : '';
   // ab 0.48.0 (Wunsch Lukas): eine Liste mit Haken wie die Charaktere; Platz-Nummer = wohin das Ministry beim Start kommt
-  const geordnet = auswahlOrdnen(zustand, MINISTRIES, plan);
+  const geordnet = geordnetFuer(zustand, plan); // ab 1.4.1: Plätze aus geladener Vorlage
   const level = (id) => zustand.dauerhaft.karten[id]?.level || 1;
   const zeile = (id) => {
     const m = MINISTRIES.find((x) => x.id === id);
