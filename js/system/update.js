@@ -139,12 +139,13 @@ async function bereitLiegt() {
 // js/inhalte/texte/neuigkeiten.js → TEXTE.neuigkeitenMeldung). Pro Gerät genau einmal, unabhängig von der Version.
 // Neue Spieler (noch kein Spielstand) bekommen sie nicht, sie wird nur gemerkt.
 const NEUIGKEITEN_GESEHEN = 'idlechurch_neuigkeiten_gesehen';
-export function neuigkeitenPruefen(id, zeigen) {
+// ab 1.4.2: schluessel = eigener Merker (Charakter-Meldung 'idlechurch_charaktermeldung_gesehen'), damit sie die Neuigkeiten nicht verdrängt
+export function neuigkeitenPruefen(id, zeigen, schluessel = NEUIGKEITEN_GESEHEN) {
   if (!id || typeof zeigen !== 'function') return;
   let gesehen = null;
-  try { gesehen = localStorage.getItem(NEUIGKEITEN_GESEHEN); } catch { return; }
+  try { gesehen = localStorage.getItem(schluessel); } catch { return; }
   if (gesehen === id) return;
-  const merken = () => { try { localStorage.setItem(NEUIGKEITEN_GESEHEN, id); } catch { /* egal */ } };
+  const merken = () => { try { localStorage.setItem(schluessel, id); } catch { /* egal */ } };
   if (hatteSpielstand) zeigen(merken); else merken();
 }
 
