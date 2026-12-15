@@ -1,0 +1,40 @@
+/* Event-Look „dschungel“ (Dschungel-Kirche, ab 1.5.0, Wunsch Lukas: „richtig Dschungel-Vibes“). Gilt über
+   html[data-event="dschungel"], auch für wiederholte Events mit dieser Vorlage. Farben: --dschungel-* in design/thema.css.
+   Bilder: Canva 1.5.0 + python3 werkzeuge/dschungel.py. Vorschlag Claude. */
+html[data-event="dschungel"] { --wiese-farbe: var(--dschungel-gruen); }
+html[data-event="dschungel"] #welt { background: var(--dschungel-gruen); }
+/* Kopf und Leiste: Bambus-Kante mit Blattgrün */
+html[data-event="dschungel"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--dschungel-bambus), 0 6px 0 var(--dschungel-dunkel); }
+html[data-event="dschungel"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--dschungel-bambus), 0 -6px 0 var(--dschungel-dunkel); }
+/* Gebäude mit warmem Fackelschein, Glühwürmchen-Lichterkette (.lichter) blinkt langsam */
+html[data-event="dschungel"] .gebaeude-platz { position: relative; }
+html[data-event="dschungel"] .gebaeude[data-event] img.asset.gebaeude-svg,
+html[data-event="dschungel"] .gebaeude[data-event] > svg { filter: drop-shadow(0 0 6px rgba(255, 180, 60, .45)); }
+html[data-event="dschungel"] .gebaeude .lichter .lichter-a { animation-duration: 2.4s; }
+html[data-event="dschungel"] .gebaeude .lichter .lichter-b { animation-duration: 2.4s; animation-delay: -1.2s; }
+html[data-event="dschungel"] .ev-uhr { background: var(--dschungel-dunkel); color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 10px var(--dschungel-fackel); }
+
+/* Fallende Blätter statt Schnee: Blattform, dreht sich beim Fallen */
+html[data-event="dschungel"] .schneefall i {
+  width: calc(var(--groesse) * 1.6px); height: calc(var(--groesse) * 1px); border-radius: 0 100% 0 100%;
+  background: var(--farbe, var(--dschungel-blatt)); box-shadow: none; opacity: .85; animation-name: konfetti;
+}
+/* Glühwürmchen: zwei Schwärme heller Punkte, die langsam schweben und auf- und abglimmen (hinter Kopf und Leiste) */
+html[data-event="dschungel"] .schneefall::before, html[data-event="dschungel"] .schneefall::after {
+  content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: transparent;
+  box-shadow:
+    12vw 22vh 3px 1px var(--dschungel-gluehen), 31vw 48vh 3px 1px var(--dschungel-gluehen), 77vw 30vh 3px 1px var(--dschungel-gluehen),
+    58vw 71vh 3px 1px var(--dschungel-gluehen), 86vw 62vh 3px 1px var(--dschungel-gluehen), 21vw 82vh 3px 1px var(--dschungel-gluehen),
+    46vw 15vh 3px 1px var(--dschungel-gluehen), 68vw 44vh 3px 1px var(--dschungel-gluehen);
+  animation: gluehwuermchen 6s ease-in-out infinite alternate;
+}
+html[data-event="dschungel"] .schneefall::after {
+  transform: translate(9vw, 11vh); animation-duration: 8s; animation-delay: -3s;
+  box-shadow:
+    5vw 35vh 3px 1px var(--dschungel-gluehen), 40vw 60vh 3px 1px var(--dschungel-gluehen), 63vw 18vh 3px 1px var(--dschungel-gluehen),
+    80vw 77vh 3px 1px var(--dschungel-gluehen), 27vw 8vh 3px 1px var(--dschungel-gluehen), 52vw 88vh 3px 1px var(--dschungel-gluehen);
+}
+@keyframes gluehwuermchen {
+  0% { opacity: .15; translate: 0 0; } 30% { opacity: .9; } 55% { opacity: .3; } 80% { opacity: 1; } 100% { opacity: .4; translate: 14px -22px; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-event="dschungel"] .schneefall::before, html[data-event="dschungel"] .schneefall::after { animation: none; } }

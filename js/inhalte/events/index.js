@@ -9,9 +9,10 @@ import rave2026 from './rave-2026.js';
 import eisdisco2026 from './eisdisco-2026.js';
 import kritzel2026 from './kritzel-2026.js'; // ab 0.83.0
 import block2026 from './block-2026.js'; // ab 0.90.0 (Dirt-Kirche)
+import dschungel2026 from './dschungel-2026.js'; // ab 1.5.0 (Dschungel-Kirche)
 
 // ab 0.90.0 Dirt vor Kritzel (Lukas: Dirt zuerst) – die Reihenfolge ist auch die der Event-Knöpfe im Spiel
-const ROH = [weihnachten2026, rave2026, eisdisco2026, block2026, kritzel2026];
+const ROH = [weihnachten2026, rave2026, eisdisco2026, block2026, kritzel2026, dschungel2026];
 
 // Vorlage auflösen (auch über mehrere Stufen). texteVon = id, deren Texte gelten (js/ansicht/eventtexte.js).
 export function aufloesen(e, tiefe = 0) {

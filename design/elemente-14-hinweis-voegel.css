@@ -199,6 +199,9 @@
 html[data-event] .deko.deko-winter img.asset { filter: none; }
 .deko-ganz > img.asset { transform-origin: 50% 100%; animation-delay: var(--deko-verz, 0s); animation-iteration-count: infinite; }
 /* Schneemann wiegt sich kurz hin und her, dann steht er still */
+/* ab 1.5.0 (Dschungel-Kirche): baumeln = Affe, Faultier, Lianen pendeln vom Aufhängepunkt oben */
+.deko-baumeln > img.asset { transform-origin: 50% 0; animation-name: deko-baumeln; animation-duration: 4.2s; animation-timing-function: ease-in-out; }
+@keyframes deko-baumeln { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 .deko-wackeln > img.asset { animation-name: deko-wackeln; animation-duration: 5.5s; animation-timing-function: ease-in-out; }
 @keyframes deko-wackeln { 0%, 62%, 100% { transform: rotate(0); } 70% { transform: rotate(-4deg); } 79% { transform: rotate(3deg); } 88% { transform: rotate(-1.5deg); } }
 /* Tanne wiegt sich sanft im Wind (Fuß bleibt stehen) */

@@ -37,6 +37,10 @@ export const EVENT_BILDER = {
   block: { ordner: 'assets/events/block/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)],
     skizzen: true },
+  // Dschungel-Kirche (ab 1.5.0): Gebäude, Safari-Jeep, Bananen, Knopf und Banner aus Canva (Export-Design DAHd1d5mANk),
+  // Urwald-Wiese, Matschpfad und Glühwürmchen-Lichter per Skript (python3 werkzeuge/dschungel.py <canva-ordner>)
+  dschungel: { ordner: 'assets/events/dschungel/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
