@@ -2,7 +2,7 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { SYMBOLE, ANIMATION, boosterBild } from '../../design/aussehen.js';
 import { boosterFuer } from '../logik/booster.js'; // ab 0.75.0
-import { zahl, dauer, esc } from './format.js';
+import { zahl, dauer, esc, faktor, restZeit } from './format.js';
 import { updateTextTeilen } from '../logik/updatemeldung.js'; // ab 0.92.0: Update-Fenster
 
 // beiZu: wird aufgerufen, wenn die Meldung geschlossen wird.
@@ -153,4 +153,51 @@ export function tabMelden(ebene, beiWeiter) {
   // ab 0.54.0: ein schon offener Hinweis (Fehler, Speicher voll) darf diesen nicht verhindern – dieser Tab speichert ab jetzt nicht mehr
   if (ebene) for (const e of ebene.querySelectorAll('.fehler-meldung')) e.remove();
   fehlerMelden(ebene, beiWeiter, TEXTE.tab);
+}
+
+// ab 1.4.2 (Wunsch Lukas 15.12.2026): Fenster „Neuer Charakter – zeitlich begrenzt“ (TEXTE.charakterMeldung), genretypisch:
+// Band, große Karte auf Papier-Bühne, Plakette „NEU“, Seltenheit, Fähigkeit, Countdown, Knopf „Zum Shop“.
+// f = { charakter, endeMs } (js/logik/charaktermeldung.js), kartenHtml = fertige Karte. beiZu immer, beiShop nur beim Hauptknopf.
+export function charakterMelden(ebene, f, kartenHtml, beiZu = null, beiShop = null) {
+  const T = TEXTE.charakterMeldung;
+  const c = f.charakter;
+  ebene.querySelectorAll('.charakter-meldung').forEach((e) => e.remove());
+  const hg = document.createElement('div');
+  hg.className = 'hintergrund charakter-meldung';
+  const box = document.createElement('div');
+  box.className = 'meldung charakter-meldung' + (T.klasse ? ' ' + T.klasse : '');
+  const noch = () => {
+    const r = restZeit(f.endeMs - Date.now());
+    return r.tage > 0 ? T.nochTage(r.tage, r.stunden) : r.stunden > 0 ? T.nochStunden(r.stunden) : T.nochKurz;
+  };
+  const wert = c.alleGeschwindigkeit?.start;
+  box.innerHTML = `
+    <div class="cm-band"><span>${esc(T.band)}</span></div>
+    <div class="cm-buehne">
+      <svg class="cm-kringel" viewBox="0 0 200 200" aria-hidden="true">
+        <path class="cm-strich s1" d="M22 96 C10 40 70 8 112 16 C168 26 196 78 180 126 C164 176 96 196 52 172 C14 150 14 110 30 78"/>
+        <path class="cm-strich s2" d="M34 104 C26 58 74 28 110 32 C156 38 180 84 166 122 C152 162 98 178 62 158 C36 142 32 116 42 92"/>
+        <path class="cm-strich s3" d="M8 150 l14 -10 l-4 16 l16 -8 l-6 16"/>
+        <path class="cm-strich s4" d="M170 30 l10 -14 M184 44 l16 -6 M160 20 l2 -16"/>
+        <path class="cm-strich s5" d="M176 170 q8 -12 16 0 q-8 12 -16 0"/>
+      </svg>
+      <div class="cm-karte">${kartenHtml}<span class="cm-neu">${esc(T.neu)}</span></div>
+    </div>
+    <h2 class="cm-name">${esc(c.name)}</h2>
+    <div class="cm-selten selten-${esc(c.seltenheit || 'gewoehnlich')}">${esc(TEXTE.seltenheit?.[c.seltenheit] || '')}</div>
+    ${wert && T.faehigkeit ? `<div class="cm-faehigkeit">${SYMBOLE.tempo || ''}<span>${esc(T.faehigkeit(faktor(wert)))}</span></div>` : ''}
+    <div class="cm-uhr">${SYMBOLE.uhr || ''}<span class="cm-noch">${esc(noch())}</span></div>
+    <ul class="cm-punkte">${T.punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+    <button class="cm-knopf" data-cm-shop>${esc(T.knopf)}</button>
+    <button class="cm-spaeter" data-cm-zu>${esc(T.spaeter)}</button>`;
+  const takt = setInterval(() => {
+    const feld = box.querySelector('.cm-noch');
+    if (!box.isConnected || !feld) { clearInterval(takt); return; }
+    const text = noch();
+    if (feld.textContent !== text) feld.textContent = text;
+  }, 30000);
+  const zu = (shop) => { clearInterval(takt); hg.remove(); box.remove(); if (beiZu) beiZu(); if (shop && beiShop) beiShop(); };
+  box.querySelector('[data-cm-shop]').addEventListener('click', () => zu(true));
+  box.querySelector('[data-cm-zu]').addEventListener('click', () => zu(false));
+  ebene.append(hg, box);
 }

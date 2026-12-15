@@ -300,6 +300,15 @@
   --kritzel-weg: #ecebe4;
   --kritzel-violett: #8a63c9;
   --kritzel-kopf: #ebe7da;
+  /* ab 1.4.2: Fenster „Neuer Charakter – zeitlich begrenzt“ (design/elemente-17p-charaktermeldung.css), Buntstift-Farben */
+  --cm-karo: rgba(79, 143, 214, .2);
+  --cm-rot: #e2574c;
+  --cm-rot-dunkel: #b83d34;
+  --cm-gelb: #f6c93b;
+  --cm-blau: #4f8fd6;
+  --cm-gruen: #5aa860;
+  --cm-gruen-dunkel: #3f8246;
+  --cm-glanz: rgba(255, 255, 255, .55);
   /* Event-Lauf Dirt-Kirche (ab 0.90.0, Entwurf B): Holz-Paneele mit Pixelkante, dunkle Kontur wie die Bilder (werkzeuge/block/) */
   --block-kontur: #2b1d14;
   --block-holz: #c9925a;

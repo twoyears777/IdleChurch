@@ -123,6 +123,24 @@ export const TEXTE_NEUIGKEITEN = {
     ],
   },
 
+  // ab 1.4.2 (Wunsch Lukas 15.12.2026): Fenster „Neuer Charakter – zeitlich begrenzt“ (Limited-Banner wie in Gacha-/Idle-Games).
+  // Kommt nur, solange das Event des Charakters läuft, pro Gerät einmal (eigener Merker, unabhängig von neuigkeitenMeldung).
+  // id: null = keine Meldung. Texte Vorschlag Claude. f = Faktor der Fähigkeit auf Lv. 1 (aus js/inhalte/mitarbeiter/).
+  charakterMeldung: {
+    id: 'kalle-2026',
+    charakter: 'kalle',
+    klasse: 'cm-kritzel',
+    band: 'Zeitlich begrenzt',
+    neu: 'NEU',
+    faehigkeit: (f) => `Alle Ministries ×${f} schneller`,
+    nochTage: (tage, stunden) => `Noch ${tage} T ${stunden} Std`,
+    nochStunden: (stunden) => `Noch ${stunden} Std`,
+    nochKurz: 'Endet gleich',
+    punkte: ['Nur jetzt in allen Truhen', 'Top 3 im Event: Kalle-Karten obendrauf'],
+    knopf: 'Zum Shop',
+    spaeter: 'Später',
+  },
+
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,
   // aber jeden Charakter, sonst „Performance“ oder „Design“). Neueste Version zuerst.
   // ab 0.44.0 (Wunsch Lukas): jeder neue Eintrag bekommt zeit = Live-Datum und -Uhrzeit kurz („TT.MM.JJ, HH:MM“); ältere ohne.

@@ -1,0 +1,129 @@
+/* ab 1.4.2 (Wunsch Lukas 15.12.2026): Fenster „Neuer Charakter – zeitlich begrenzt“ (js/ansicht/meldung.js → charakterMelden).
+   Genretypisch wie ein Limited-Banner: Band über der Kante, große Karte auf einer Bühne, Plakette „NEU“, Seltenheit,
+   Fähigkeit, Countdown, großer Knopf. Look .cm-kritzel = Karopapier und Buntstift (Kritzel-Kalle).
+   Design-Leitlinien: keine Lichtstrahlen – stattdessen Buntstift-Kringel; Bewegung nur einmal beim Öffnen (kein Dauer-Glanz),
+   „Bewegung reduzieren“ schaltet alles ab. */
+.hintergrund.charakter-meldung { background: var(--update-abdunkeln); }
+
+.meldung.charakter-meldung {
+  width: min(88%, 350px); max-height: 92vh; display: flex; flex-direction: column; align-items: center;
+  padding: 34px 16px 14px; overflow: visible;
+  border: 4px solid var(--menue-kontur); border-radius: 24px;
+  box-shadow: 0 6px 0 var(--menue-kontur), 0 18px 40px var(--update-schatten);
+  animation: cm-auf .45s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+@keyframes cm-auf {
+  from { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* Band „Zeitlich begrenzt“ über der oberen Kante, mit eingeschlagenen Enden und einem Glanz-Durchlauf */
+.cm-band {
+  position: absolute; top: -20px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+  padding: 6px 22px 8px; white-space: nowrap; overflow: hidden;
+  background: linear-gradient(180deg, var(--cm-rot) 0, var(--cm-rot) 55%, var(--cm-rot-dunkel) 100%);
+  border: 3px solid var(--menue-kontur); border-radius: 10px; box-shadow: 0 4px 0 var(--menue-kontur);
+  animation: cm-band .5s .15s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+.cm-band span {
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 22px; line-height: 1; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--weiss); text-shadow: var(--umriss-dick), 0 3px 0 var(--menue-kontur);
+}
+.cm-band::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%;
+  background: linear-gradient(100deg, transparent, var(--cm-glanz), transparent); transform: skewX(-20deg);
+  animation: cm-glanz .9s .8s ease-out 1 both;
+}
+@keyframes cm-band {
+  from { transform: translateX(-50%) rotate(-2deg) scale(.2); opacity: 0; }
+  to { transform: translateX(-50%) rotate(-2deg) scale(1); opacity: 1; }
+}
+@keyframes cm-glanz { from { left: -40%; } to { left: 120%; } }
+
+/* Bühne: Karte in der Mitte, dahinter Buntstift-Kringel, die sich einmal malen */
+.cm-buehne { position: relative; width: 100%; flex: none; display: grid; place-items: center; padding: 10px 0 14px; }
+.cm-kringel { position: absolute; left: 50%; top: 50%; width: 270px; height: 270px; transform: translate(-50%, -50%); overflow: visible; }
+.cm-strich {
+  fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 600; stroke-dashoffset: 600; animation: cm-malen .9s ease-out both;
+}
+.cm-strich.s1 { stroke: var(--cm-gelb); stroke-width: 9; opacity: .75; animation-delay: .35s; }
+.cm-strich.s2 { stroke: var(--kritzel-violett); stroke-width: 4; opacity: .55; animation-delay: .55s; }
+.cm-strich.s3 { stroke: var(--cm-blau); animation-delay: .9s; }
+.cm-strich.s4 { stroke: var(--cm-rot); animation-delay: 1.05s; }
+.cm-strich.s5 { stroke: var(--cm-gruen); animation-delay: 1.2s; }
+@keyframes cm-malen { to { stroke-dashoffset: 0; } }
+
+.cm-karte { position: relative; animation: cm-karte .7s .25s cubic-bezier(.2, 1.3, .4, 1) both; }
+.cm-karte .tcg-karte { width: 340px; margin: 0; zoom: .46; transform: none; box-shadow: 4px 9px 0 var(--menue-kontur); }
+@keyframes cm-karte {
+  0% { opacity: 0; transform: scale(.3) rotate(-14deg); }
+  55% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+  78% { transform: scale(.97) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+.cm-neu {
+  position: absolute; top: -12px; right: -20px; min-width: 50px; padding: 6px 8px 7px; text-align: center;
+  font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 19px; line-height: 1; letter-spacing: 1px;
+  color: var(--weiss); text-shadow: var(--umriss-dick); background: var(--cm-rot);
+  border: 3px solid var(--menue-kontur); border-radius: 50% 46% 52% 44%; box-shadow: 0 3px 0 var(--menue-kontur);
+  transform: rotate(12deg); animation: cm-neu .4s .85s cubic-bezier(.2, 1.8, .4, 1) both;
+}
+@keyframes cm-neu { from { transform: rotate(12deg) scale(0); } to { transform: rotate(12deg) scale(1); } }
+
+.meldung.charakter-meldung .cm-name {
+  margin: 2px 0 4px; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 30px; line-height: 1.05;
+}
+.cm-selten {
+  margin-bottom: 8px; padding: 2px 12px 3px; border-radius: 99px; font-size: 13px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--weiss); background: var(--kritzel-violett); border: 2px solid var(--menue-kontur);
+}
+.cm-faehigkeit {
+  margin-bottom: 8px; padding: 5px 14px 6px; font-size: 16px; font-weight: 900; line-height: 1.2;
+  border: 2px solid var(--menue-kontur); border-radius: 12px; box-shadow: 2px 3px 0 var(--menue-kontur); transform: rotate(-1deg);
+}
+.cm-uhr {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 3px 14px 4px;
+  font-size: 15px; font-weight: 900; color: var(--weiss); background: var(--cm-rot);
+  border: 2px solid var(--menue-kontur); border-radius: 99px;
+}
+.cm-uhr img, .cm-uhr .symbol { width: 18px; height: 18px; }
+.cm-punkte { margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; font-weight: 800; line-height: 1.3; }
+.cm-punkte li { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 1px 0; }
+.cm-punkte li::before { content: ""; flex: none; width: 9px; height: 9px; border: 2px solid var(--menue-kontur); border-radius: 3px; transform: rotate(45deg); background: var(--cm-gelb); }
+.cm-punkte li:nth-child(2)::before { background: var(--cm-blau); }
+
+.meldung.charakter-meldung .cm-knopf {
+  width: 100%; padding: 11px 12px 13px; font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); font-size: 24px; line-height: 1; letter-spacing: .5px;
+  color: var(--weiss); text-shadow: var(--umriss-dick); background: linear-gradient(180deg, var(--cm-gruen) 0, var(--cm-gruen) 60%, var(--cm-gruen-dunkel) 100%);
+  border: 3px solid var(--menue-kontur); border-radius: 16px; box-shadow: 0 5px 0 var(--menue-kontur);
+}
+.meldung.charakter-meldung .cm-knopf:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--menue-kontur); }
+.meldung.charakter-meldung .cm-spaeter {
+  margin-top: 10px; padding: 4px 16px; font-family: var(--schrift, sans-serif); font-size: 14px; font-weight: 800; color: var(--kritzel-bleistift);
+  background: none; border: 0; box-shadow: none; text-decoration: underline;
+}
+
+/* Look „Kritzel“: Karopapier, Tinte, Schrift wie von Hand */
+.meldung.charakter-meldung.cm-kritzel {
+  color: var(--kritzel-tinte); background-color: var(--kritzel-papier);
+  background-image: linear-gradient(var(--cm-karo) 1px, transparent 1px), linear-gradient(90deg, var(--cm-karo) 1px, transparent 1px);
+  background-size: 18px 18px; background-position: 8px 6px;
+}
+.cm-kritzel .cm-name { color: var(--kritzel-tinte); }
+.cm-kritzel .cm-faehigkeit { background: var(--weiss); color: var(--kritzel-tinte); }
+.cm-kritzel :is(.cm-faehigkeit, .cm-punkte) { font-family: "Patrick Hand", var(--schrift, sans-serif); font-weight: 400; }
+.cm-kritzel .cm-faehigkeit { font-size: 20px; }
+.cm-kritzel .cm-punkte { font-size: 17px; }
+
+@media (max-height: 700px) {
+  .cm-buehne { padding: 6px 0 10px; }
+  .cm-kringel { width: 210px; height: 210px; }
+  .cm-karte .tcg-karte { zoom: .34; }
+  .meldung.charakter-meldung .cm-name { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meldung.charakter-meldung, .cm-band, .cm-band::after, .cm-karte, .cm-neu { animation: none; }
+  .cm-strich { animation: none; stroke-dashoffset: 0; }
+  .cm-karte { transform: rotate(-2deg); }
+}
