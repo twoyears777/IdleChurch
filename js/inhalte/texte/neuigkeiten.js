@@ -123,6 +123,24 @@ export const TEXTE_NEUIGKEITEN = {
     ],
   },
 
+  // ab 1.4.2 (Wunsch Lukas 15.12.2026): Fenster „Neuer Charakter – zeitlich begrenzt“ (Limited-Banner wie in Gacha-/Idle-Games).
+  // Kommt nur, solange das Event des Charakters läuft, pro Gerät einmal (eigener Merker, unabhängig von neuigkeitenMeldung).
+  // id: null = keine Meldung. Texte Vorschlag Claude. f = Faktor der Fähigkeit auf Lv. 1 (aus js/inhalte/mitarbeiter/).
+  charakterMeldung: {
+    id: 'kalle-2026',
+    charakter: 'kalle',
+    klasse: 'cm-kritzel',
+    band: 'Zeitlich begrenzt',
+    neu: 'NEU',
+    faehigkeit: (f) => `Alle Ministries ×${f} schneller`,
+    nochTage: (tage, stunden) => `Noch ${tage} T ${stunden} Std`,
+    nochStunden: (stunden) => `Noch ${stunden} Std`,
+    nochKurz: 'Endet gleich',
+    punkte: ['Nur jetzt in allen Truhen', 'Top 3 im Event: Kalle-Karten obendrauf'],
+    knopf: 'Zum Shop',
+    spaeter: 'Später',
+  },
+
   // Neuigkeiten in den Einstellungen (ab 0.21.0, Wunsch Lukas: kurz und knapp, nur sehr große Funktionen,
   // aber jeden Charakter, sonst „Performance“ oder „Design“). Neueste Version zuerst.
   // ab 0.44.0 (Wunsch Lukas): jeder neue Eintrag bekommt zeit = Live-Datum und -Uhrzeit kurz („TT.MM.JJ, HH:MM“); ältere ohne.
@@ -134,6 +152,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.4.2', zeit: '15.12.26, 22:49', punkte: ['Neues Fenster stellt zeitlich begrenzte Charaktere vor – gerade Kritzel-Kalle'] }, // Vorschlag Claude
       { version: '1.4.0', zeit: '15.12.26, 21:39', punkte: ['Neu auf „Neuer Durchlauf“: Speichere bis zu 5 eigene Vorlagen aus Ministries und Charakteren und lade sie beim nächsten Prestige mit einem Tipp'] }, // Vorschlag Claude
       { version: '1.3.0', zeit: '15.12.26, 21:15', punkte: ['Deine Charaktere machen die Ministries nicht mehr teurer – vor allem das 7. Ministry wird dadurch günstiger'] }, // Vorschlag Claude (Zeit vorab geschätzt)
       { version: '1.2.0', zeit: '14.12.26, 19:44', punkte: ['Neuer Pass „Die Jagd nach der Dreieinigkeit“ – startet, sobald dein alter Pass endet, mit stärkeren Belohnungen', 'Nicht abgeholte Belohnungen aus dem alten Pass bekommst du automatisch', 'Isaak gräbt mehr Brunnen', 'Offline gibt es jetzt bis zu 130 %', 'Fenster wirken beim Laden ruhiger'] }, // Vorschlag Claude

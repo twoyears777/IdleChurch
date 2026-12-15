@@ -22,6 +22,8 @@ import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOe
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
 import { vorlageSpeichern, vorlageUmbenennen, vorlageLoeschen } from './logik/vorlagen.js'; // ab 1.4.0
+import { charakterMeldungFaellig } from './logik/charaktermeldung.js'; // ab 1.4.2
+import { charakterKarteNur } from './ansicht/karten/kartendetail.js'; // ab 1.4.2
 import { truheFuer, truheKaufen, korbAbholen } from './logik/truhen.js';
 import { meilensteinAbholen } from './logik/meilensteine.js'; // ab 0.67.0
 import { kartenshopSichern, kartenshopKaufen, kartenshopRerollen } from './logik/kartenshop.js'; // Karten-Shop (ab 0.25.0)
@@ -44,7 +46,7 @@ import { kartenSumme } from './logik/karten.js';
 import { questSichern, questZaehlen, questPruefen, questTruheOeffnen } from './logik/quests.js';
 import { passSichern, passXp, passAbholen, passTempoFaktor, passBonusAbholen } from './logik/pass.js';
 import { loginSerieAbholen } from './logik/loginserie.js'; // ab 0.58.0
-import { offlineMelden, hinweisZeigen, neuigkeitenMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
+import { offlineMelden, hinweisZeigen, neuigkeitenMelden, charakterMelden, fehlerMelden, tabMelden, speicherVollMelden, persoenlicheMeldungZeigen } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
@@ -885,6 +887,21 @@ function neuigkeitenVersuchen() {
     N.top3 ? () => diamantTop3Laden().then((a) => (Array.isArray(a?.liste) ? a.liste : [])) : null)); // ab 0.40.1, nur nach Lukas' Freigabe
 }
 neuigkeitenVersuchen();
+// ab 1.4.2 (Wunsch Lukas): Fenster „Neuer Charakter – zeitlich begrenzt“ (TEXTE.charakterMeldung), nur solange sein Event läuft,
+// pro Gerät einmal. Wartet, bis die Welt steht und nichts anderes offen ist (Schalter-Stand vom Server kann später kommen →
+// dreieinigkeitSchritt prüft erneut).
+let charakterMeldungGeprueft = false;
+const charakterMeldungAb = Date.now() + ANIMATION.eventBelohnungNachStartMs * 2;
+function charakterMeldungVersuchen() {
+  const M = TEXTE.charakterMeldung;
+  if (charakterMeldungGeprueft || !M?.id || Date.now() < charakterMeldungAb || !schalterAn('neuigkeiten')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund')) return;
+  const f = charakterMeldungFaellig(M);
+  if (!f) return;
+  charakterMeldungGeprueft = true;
+  neuigkeitenPruefen(M.id, (merken) => charakterMelden(ebene, f, charakterKarteNur(f.charakter, zustand), merken, () => aktionen.shopOeffnen()),
+    'idlechurch_charaktermeldung_gesehen');
+}
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
 { // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis; ab 0.61.0 (Wunsch Lukas) Abgleich mit dem Konto ohne Hinweis
   const m = wolkeMeldungHolen();
@@ -901,6 +918,7 @@ function dreieinigkeitSchritt() {
   if (neu || erschaffen) { ansichten = weltBauen(inhalt, welt, aktive(), aktionen); anzeigen(); sichern(); }
   if (dreieinigkeitPruefen(zustand)) { sichern(); dreieinigkeitGeschafftZeigen(); }
   neuigkeitenVersuchen();
+  charakterMeldungVersuchen(); // ab 1.4.2
 }
 function dreieinigkeitGeschafftZeigen() {
   const T = TEXTE.dreieinigkeit;

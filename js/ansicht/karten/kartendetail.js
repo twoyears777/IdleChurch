@@ -509,6 +509,13 @@ export function charakterHtml(ma, zustand) {
     ${ausblick}`;
 }
 
+// ab 1.4.2: nur die Karte eines Charakters (ohne Blatt-Kopf, Kartenleiste, Ausblick) – für das Fenster „Neuer Charakter“
+export function charakterKarteNur(ma, zustand) {
+  const t = document.createElement('template');
+  t.innerHTML = charakterHtml(ma, zustand);
+  return t.content.querySelector('.tcg-karte')?.outerHTML || '';
+}
+
 // ab 0.38.0 (Charakter-Auswahl): Hinweis unter der Karte, wenn man den Charakter hat, er in diesem Durchlauf aber nicht mitspielt
 function nichtGewaehlt(zustand, ma) {
   if (!zustand.dauerhaft.mitarbeiter[ma.id] || charakterImLauf(zustand, ma.id)) return '';
