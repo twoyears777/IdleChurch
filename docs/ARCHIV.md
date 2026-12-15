@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.3.0 (live 15.12.2026 21:12, `1.3.0-2`)
+- **Charaktere ohne Einfluss auf die Kosten** (Wunsch Lukas 15.12.2026, Spieler beschweren sich über teures 7. Ministry) – gebaut `1.3.0-1`: Platzkosten nur noch nach der Ministry-Karte (`kostenStaerke` in `spiel.js`), laufende Durchläufe werden einmal neu gerechnet. Grund: „Empfohlen“ stellt das stärkste Ministry auf Platz 7, dessen Charakter-Stärke machte dort alles teurer. Live-Daten (ab 1.0, 14 Meldungen): Platz 7 nach Ø 11,6 h echt (Platz 6: 3,3 h).
+
 ## Aus 1.2.0 (live 14.12.2026 19:44, `1.2.0-3`)
 Lukas 14.12.2026 („Bau das alles strukturiert selbstständig“ = Go), gebaut auf Zweig `v1.2.0` (`1.2.0-1`):
 - **Offline höchstens 130 % statt 120 %** (Hirte, Schalter `gabenneu`): `REGELN.offlineAnteilMaxGabenNeu` 1,3.
