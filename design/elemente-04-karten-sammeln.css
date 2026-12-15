@@ -258,6 +258,9 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
   position: absolute; left: 50%; bottom: -6px; width: 150%; height: 70%; transform: translateX(-50%);
   border-radius: 50%; background: radial-gradient(closest-side, var(--selten-schein), transparent);
   animation: figur-schein 3s ease-in-out infinite; pointer-events: none; z-index: -1;
+  /* ab 1.3.2 (Hotfix, Video Lukas): iPhone-Safari ließ den Schein beim Scrollen von Bild zu Bild verschwinden (Mose) –
+     eigene feste Ebene (translateZ + will-change), damit er nicht bei jedem Anhalten/Weiterlaufen (.aus-sicht) neu gezeichnet wird */
+  transform: translateX(-50%) translateZ(0); will-change: opacity; -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
 @keyframes figur-schein { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
