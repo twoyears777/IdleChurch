@@ -152,6 +152,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.5.0', zeit: '15.12.26, 22:59', punkte: ['Hinter den Kulissen: Vorbereitungen für ein neues Event'] }, // Vorschlag Claude (verrät das Event nicht, Schalter nur Tester; Zeit vorab geschätzt)
       { version: '1.4.2', zeit: '15.12.26, 22:49', punkte: ['Neues Fenster stellt zeitlich begrenzte Charaktere vor – gerade Kritzel-Kalle'] }, // Vorschlag Claude
       { version: '1.4.0', zeit: '15.12.26, 21:39', punkte: ['Neu auf „Neuer Durchlauf“: Speichere bis zu 5 eigene Vorlagen aus Ministries und Charakteren und lade sie beim nächsten Prestige mit einem Tipp'] }, // Vorschlag Claude
       { version: '1.3.0', zeit: '15.12.26, 21:15', punkte: ['Deine Charaktere machen die Ministries nicht mehr teurer – vor allem das 7. Ministry wird dadurch günstiger'] }, // Vorschlag Claude (Zeit vorab geschätzt)
