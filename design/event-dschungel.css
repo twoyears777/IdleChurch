@@ -2,7 +2,42 @@
    html[data-event="dschungel"], auch für wiederholte Events mit dieser Vorlage. Farben: --dschungel-* in design/thema.css.
    Bilder: Canva 1.5.0 + python3 werkzeuge/dschungel.py. Vorschlag Claude. */
 html[data-event="dschungel"] { --wiese-farbe: var(--dschungel-gruen); }
-html[data-event="dschungel"] #welt { background: var(--dschungel-gruen); }
+html[data-event="dschungel"] #welt { background: var(--dschungel-dunkel); }
+
+/* ---------- ab 1.5.0 Nachtrag (Lukas: „mehr Wald als Wiese“): Urwald-Dichte ---------- */
+/* Urwaldboden mit Schattenflecken vom Blätterdach (dunkle, weiche Flecken über der Bodenkachel) */
+html[data-event="dschungel"] #welt-inhalt {
+  background:
+    radial-gradient(ellipse 60px 44px at 30% 40%, rgba(5, 25, 10, .38), transparent 70%) 0 0 / 230px 270px repeat,
+    radial-gradient(ellipse 80px 50px at 70% 75%, rgba(5, 25, 10, .32), transparent 70%) 0 0 / 310px 340px repeat,
+    radial-gradient(ellipse 46px 34px at 55% 20%, rgba(255, 240, 150, .10), transparent 70%) 0 0 / 260px 300px repeat,
+    var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+/* Dickicht links und rechts über die ganze Map (der Weg liegt in einer Schneise) */
+html[data-event="dschungel"] #welt-inhalt::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    var(--dschungel-dickicht) -14px 0 / 84px auto repeat-y,
+    var(--dschungel-dickicht-r) calc(100% + 14px) 40px / 84px auto repeat-y;
+}
+/* Blätterdach: hängt oben an der Kante unter dem Kopf, bleibt beim Scrollen stehen */
+html[data-event="dschungel"] #welt::before {
+  content: ""; display: block; position: sticky; top: 0; z-index: 3; height: 190px; margin-bottom: -190px; pointer-events: none;
+  background: var(--dschungel-blaetterdach) 0 0 / auto 190px repeat-x;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .3));
+}
+/* Sonnenstrahlen fallen schräg durchs Blätterdach und atmen langsam (über der Welt, unter Quests und Knöpfen) */
+html[data-event="dschungel"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: soft-light;
+  background:
+    linear-gradient(112deg, transparent 8%, rgba(255, 245, 190, .55) 13%, transparent 20%),
+    linear-gradient(112deg, transparent 38%, rgba(255, 245, 190, .4) 42%, transparent 47%),
+    linear-gradient(112deg, transparent 66%, rgba(255, 245, 190, .5) 72%, transparent 79%);
+  animation: dschungel-strahlen 9s ease-in-out infinite alternate;
+}
+@keyframes dschungel-strahlen { from { opacity: .45; } to { opacity: 1; } }
+/* Deko etwas satter/dunkler, damit sie im Schatten des Urwalds steht */
+html[data-event="dschungel"] .deko img.asset { filter: saturate(1.1) brightness(.95); }
 /* Kopf und Leiste: Bambus-Kante mit Blattgrün */
 html[data-event="dschungel"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--dschungel-bambus), 0 6px 0 var(--dschungel-dunkel); }
 html[data-event="dschungel"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--dschungel-bambus), 0 -6px 0 var(--dschungel-dunkel); }
@@ -37,4 +72,4 @@ html[data-event="dschungel"] .schneefall::after {
 @keyframes gluehwuermchen {
   0% { opacity: .15; translate: 0 0; } 30% { opacity: .9; } 55% { opacity: .3; } 80% { opacity: 1; } 100% { opacity: .4; translate: 14px -22px; }
 }
-@media (prefers-reduced-motion: reduce) { html[data-event="dschungel"] .schneefall::before, html[data-event="dschungel"] .schneefall::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html[data-event="dschungel"] .schneefall::before, html[data-event="dschungel"] .schneefall::after, html[data-event="dschungel"] body::after { animation: none; } }

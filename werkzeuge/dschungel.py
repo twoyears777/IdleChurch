@@ -71,8 +71,34 @@ def umfaerben(quelle, ziel, hell, dunkel, kontrast):
     out = np.array(dunkel) * (1 - g) + np.array(hell) * g
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(ziel, 'WEBP', quality=82)
 
-umfaerben('assets/welt/wiese.webp', f'{E}/welt/wiese.webp', [0.24, 0.55, 0.25], [0.08, 0.30, 0.14], 1.7)  # sattes Urwaldgrün
-umfaerben('assets/welt/weg.webp', f'{E}/welt/weg.webp', [0.62, 0.44, 0.27], [0.40, 0.26, 0.15], 1.5)     # Matschpfad
+# ab 1.5.0 Nachtrag (Lukas: „mehr Wald als Wiese“): Urwaldboden aus Canva (Seite 13) nahtlos gemacht – Grundfarbe flach
+# neu füllen, nur Motive behalten, die den Rand nicht berühren (assets/STIL.md); 768 × 768
+def boden(quelle, ziel, groesse=768):
+    from scipy import ndimage
+    im = Image.open(quelle).convert('RGB').resize((groesse, groesse), Image.LANCZOS)
+    a = np.asarray(im).astype(np.int16)
+    farben, anzahl = np.unique((a // 8).reshape(-1, 3), axis=0, return_counts=True)
+    grund = farben[anzahl.argmax()] * 8 + 4
+    motiv = np.abs(a - grund).sum(axis=2) > 36
+    lbl, n = ndimage.label(ndimage.binary_dilation(motiv, iterations=2))
+    rand = set(np.unique(np.concatenate([lbl[0], lbl[-1], lbl[:, 0], lbl[:, -1]]))) - {0}
+    behalten = (lbl > 0) & ~np.isin(lbl, list(rand))
+    out = np.where(behalten[..., None], a, grund)
+    # leere Streifen am Rand füllen: Motive aus der Mitte um eine halbe Kachel versetzt (np.roll = nahtlos über den Rand)
+    h = groesse // 2
+    band = np.zeros_like(behalten)
+    band[:60], band[-60:], band[:, :60], band[:, -60:] = True, True, True, True
+    belegt = ndimage.binary_dilation(behalten, iterations=6)
+    for i in set(np.unique(lbl[behalten])) - {0}:
+        m = np.roll(lbl == i, (h, h), axis=(0, 1))
+        if (m & band).any() and not (m & belegt).any():
+            out = np.where(m[..., None], np.roll(a, (h, h), axis=(0, 1)), out)
+            belegt |= ndimage.binary_dilation(m, iterations=6)
+    out = out.astype(np.uint8)
+    Image.fromarray(out).save(ziel, 'WEBP', quality=82)
+
+boden(s(13), f'{E}/welt/wiese.webp')
+umfaerben('assets/welt/weg.webp', f'{E}/welt/weg.webp', [0.52, 0.36, 0.21], [0.30, 0.19, 0.11], 1.6)     # Trampelpfad (Matsch)
 
 # Glühwürmchen-Lichterkette entlang der Dachkante (A/B abwechselnd, wie werkzeuge/lichterketten.py)
 FARBEN = [(255, 230, 90), (190, 255, 110), (255, 190, 70)]  # gelb, hellgrün, bernstein
@@ -108,4 +134,33 @@ for gid in ['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencaf
         glanz = glanz.filter(ImageFilter.GaussianBlur(11))
         glanz.alpha_composite(bild)
         glanz.save(f'{E}/lichter/{gid}-{"ab"[teil]}.webp', 'WEBP', quality=88)
+# Dickicht für die Map-Ränder (Canva Seite 14): senkrecht nahtlos kachelbar, Breite 240 px (im Spiel ca. 80 px breit)
+dick = motive(s(14), 1)[0]
+f = 240 / dick.width
+dick = dick.resize((240, round(dick.height * f)), Image.LANCZOS)
+T = round(dick.height * 0.62)
+kachel = Image.new('RGBA', (240, T), (0, 0, 0, 0))
+gespiegelt = dick.transpose(Image.FLIP_LEFT_RIGHT)
+for y in (-T // 2 - dick.height + T, -T // 2, T // 2):
+    kachel.paste(gespiegelt, (0, y), gespiegelt)
+for y in (-dick.height + T, 0, T):
+    kachel.paste(dick, (0, y), dick)
+kachel.save(f'{E}/welt/dickicht.webp', 'WEBP', quality=86)
+kachel.transpose(Image.FLIP_LEFT_RIGHT).save(f'{E}/welt/dickicht-r.webp', 'WEBP', quality=86)  # rechter Rand
+
+# Blätterdach oben (Canva Seite 15): waagerecht nahtlos kachelbar, Höhe 160 px (im Spiel ca. 60 px hoch)
+dach = motive(s(15), 1)[0]
+f = 160 / dach.height
+dach = dach.resize((round(dach.width * f), 160), Image.LANCZOS)
+B = round(dach.width * 0.8)
+streifen = Image.new('RGBA', (B, 160), (0, 0, 0, 0))
+for x in (-B, 0, B):
+    streifen.paste(dach, (x, 0), dach)
+streifen.save(f'{E}/welt/blaetterdach.webp', 'WEBP', quality=86)
+
+# mehr Deko (Canva Seite 16–18)
+for seite, namen in [(16, ['dschungel-bananenstaude', 'dschungel-bambus']), (17, ['dschungel-baumstamm', 'dschungel-monstera']),
+                     (18, ['dschungel-felsen', 'dschungel-pilze'])]:
+    for teil, name in zip(motive(s(seite), 2), namen):
+        deko(teil, name)
 print('fertig')

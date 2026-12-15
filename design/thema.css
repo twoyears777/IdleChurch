@@ -301,12 +301,15 @@
   --kritzel-violett: #8a63c9;
   --kritzel-kopf: #ebe7da;
   /* Event-Lauf Dschungel-Kirche (ab 1.5.0): Urwaldgrün, Bambus, Fackelschein (passend zu werkzeuge/dschungel.py) */
-  --dschungel-gruen: #2f7a3a;
+  --dschungel-gruen: #1f5a2a;
   --dschungel-dunkel: #1c4a24;
   --dschungel-blatt: #6fbf4a;
   --dschungel-bambus: #d9b45a;
   --dschungel-fackel: #ffb43c;
   --dschungel-gluehen: rgba(255, 236, 120, .9);
+  --dschungel-dickicht: url("../assets/events/dschungel/welt/dickicht.webp");
+  --dschungel-dickicht-r: url("../assets/events/dschungel/welt/dickicht-r.webp");
+  --dschungel-blaetterdach: url("../assets/events/dschungel/welt/blaetterdach.webp");
   /* Event-Lauf Dirt-Kirche (ab 0.90.0, Entwurf B): Holz-Paneele mit Pixelkante, dunkle Kontur wie die Bilder (werkzeuge/block/) */
   --block-kontur: #2b1d14;
   --block-holz: #c9925a;

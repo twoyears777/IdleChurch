@@ -12,7 +12,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 1.5.0
-- (noch keine)
+- 🔧 **Dschungel-Event „Dschungel-Kirche“** (Wunsch Lukas 15.12.2026: „nächstes Event dringend, altbewährter Stil, Dschungel, schöne Canva-Assets, Animationen, richtig Dschungel-Vibes“; Auswahl Lukas: 18.–20.12. 18 Uhr, Safari-Jeep, Name, Segen + epische Karten; Nachtrag Lukas „mehr Wald als Wiese“ → Urwaldboden, Dickicht-Ränder, Blätterdach, mehr Deko). Stand: gebaut auf `claude/eloquent-euler-8i1p55`, Tests grün. Beim Release: `werkzeuge/sql/supabase-1.5.0-schalter-dschungel.sql` + `supabase-1.5.0-dschungel.sql` vor dem Push einspielen, Schalter `event:dschungel-2026` bis spätestens 17.12. 18 Uhr auf „an“. Canva-Export-Design `DAHd1d5mANk`.
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Vorlagen beim Prestige ausprobieren** (1.4.0): beim nächsten Prestige Vorlage speichern, nach dem übernächsten laden; auf dem iPhone Tastatur/Namensfeld prüfen. Balancing-Zeile 1.4.0 (Grenzen 5 / 20 Zeichen) offen.
