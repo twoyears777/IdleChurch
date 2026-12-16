@@ -1862,7 +1862,7 @@
   "js/logik/zeiten.js": "e18107ddc080faad",
   "js/logik/zeitsegen.js": "7b22e1766c2faf15",
   "js/logik/zufall.js": "d1eeff58c72d886b",
-  "js/main.js": "989161ab35e9d4d6",
+  "js/main.js": "d361968d97fea763",
   "js/start.js": "f3709e6883f44c73",
   "js/system/altgeraet.js": "44539b53700b813e",
   "js/system/bildschirm.js": "e9a14f31e9338efd",
@@ -1886,7 +1886,7 @@
   "js/system/tester.js": "e828f3f7735aaa18",
   "js/system/update.js": "aa866daa34ce3f0d",
   "js/system/vorladen.js": "9f813b99aa4a47ec",
-  "js/system/wolke.js": "eb7df2a3031cd229",
+  "js/system/wolke.js": "c197f847f7f6bcd3",
   "manifest.json": "0dc3f6f3aab965f8"
  }
 }

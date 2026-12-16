@@ -44,7 +44,7 @@ function einrichten({ konto = { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 
   const protokoll = { uebernommen: [] };
   const w = wolkeEinrichten({
     stand: () => lokal,
-    uebernehmen: (s, gewaehlt, admin) => { protokoll.uebernommen.push(s); protokoll.admin = admin === true; },
+    uebernehmen: (s, gewaehlt, admin) => { protokoll.uebernommen.push(s); protokoll.admin = admin; },
     neuZeichnen: () => {},
   });
   return { w, protokoll };
@@ -520,7 +520,22 @@ test('1.5.4: Server antwortet gesperrt → Konto-Stand wird geholt, auch wenn de
     const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 300, gesichert: 0, frage: false, adminFertig: 250 } });
     await w.start(900); // lokal neuer → hochladen → gesperrt → Konto-Stand holen
     assert.deepEqual(protokoll.uebernommen, [wenig]);
-    assert.equal(protokoll.admin, true, 'als Admin-Stand übernommen');
+    assert.equal(protokoll.admin, 'admin', 'als Admin-Stand übernommen');
     assert.equal(speichernAufrufe(umg).length, 1, 'kein Dauer-Hochladen');
+  });
+});
+
+test('1.5.5: Server antwortet zu_schnell → Konto-Stand wird geholt (Art tempo), kein Dauer-Hochladen; ohne Admin-Eingriff', async () => {
+  const wenig = { lauf: { ministries: {} }, dauerhaft: { prestige: 1, segen: 5, karten: {}, mitarbeiter: {} }, zuletzt: 400 };
+  await mitUmgebung({
+    idlechurch_spielstand_laden: { spielstand: wenig, stand_zeit: 100, benutzername: 'Lukas', admin_zeit: null },
+    idlechurch_spielstand_speichern: { fehler: 'zu_schnell', stand_zeit: 100 },
+  }, async (umg) => {
+    const { w, protokoll } = einrichten();
+    await w.start(900);
+    assert.deepEqual(protokoll.uebernommen, [wenig]);
+    assert.equal(protokoll.admin, 'tempo');
+    assert.equal(kontoLaden().adminFertig, 0, 'kein Admin-Merker');
+    assert.equal(speichernAufrufe(umg).length, 1);
   });
 });
