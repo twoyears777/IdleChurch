@@ -77,7 +77,7 @@ test('Konto wird auf dem Gerät gemerkt, kaputtes verworfen', () => {
   const s = speicherAttrappe();
   assert.equal(kontoLaden(s), null);
   kontoSpeichern({ token: TOKEN, benutzername: 'Lukas', wolkeZeit: 5, gesichert: 6, frage: false }, s);
-  assert.deepEqual(kontoLaden(s), { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 5, gesichert: 6, gesendet: [], frage: false, adminZeit: 0 });
+  assert.deepEqual(kontoLaden(s), { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 5, gesichert: 6, gesendet: [], frage: false, adminFertig: 0 });
   kontoSpeichern(null, s);
   assert.equal(kontoLaden(s), null);
   assert.equal(kontoPruefen({ token: 'kurz' }), null);

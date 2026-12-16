@@ -89,8 +89,8 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   // Eingriff schon übernommen war (z. B. alte Kopie über „Spielstand retten“ wiederhergestellt).
   function adminStand(r, immer = false) {
     const a = Number(r?.admin_zeit) || 0;
-    if (!r?.spielstand || (!immer && (!a || a <= (konto.adminZeit || 0)))) return false;
-    konto.adminZeit = Math.max(a, konto.adminZeit || 0); konto.frage = false; konto.wolkeZeit = Number(r.stand_zeit) || 0; merken();
+    if (!r?.spielstand || (!immer && (!a || a <= (konto.adminFertig || 0)))) return false;
+    konto.adminFertig = Math.max(a, konto.adminFertig || 0); konto.frage = false; konto.wolkeZeit = Number(r.stand_zeit) || 0; merken();
     besitzerSpeichern(konto.benutzername);
     wolkeStand = null;
     wolkeUebernehmen(r.spielstand, true, '1', true);
@@ -144,7 +144,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   }
 
   // gewaehlt = Spieler hat den Stand aus dem Konto selbst ausgesucht (ab 0.52.1: Sicherung dann nicht zurückholen)
-  // ab 1.5.4: admin = Stand kommt von einem Admin-Eingriff (main.js blendet dann die Hilfsseite „Spielstand retten“ nicht ein)
+  // ab 1.5.4: admin = Stand kommt von einem Admin-Eingriff (main.js löscht dann die alten Kopien auf dem Gerät)
   function wolkeUebernehmen(s, gewaehlt = false, meldung = '1', admin = false) {
     pruefen = true; // nichts mehr hochladen, die Seite lädt gleich neu
     try { globalThis.sessionStorage?.setItem(MELDUNG, meldung); } catch { /* egal */ }

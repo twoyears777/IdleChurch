@@ -58,6 +58,15 @@ export function rettungGesehen(speicher = lokal()) {
   return schreiben(speicher, GESEHEN, bessereKopien(speicher).map(signatur));
 }
 
+// ab 1.5.4 (Wunsch Lukas 16.12.2026): Nach einem Admin-Eingriff alle Kopien auf dem Gerät löschen (Sicherungskopie, Kopie vor
+// der Übernahme, kaputter Stand, Stand vor der Rettung, Tagessicherungen), damit „Spielstand retten“ den alten Stand nicht
+// mehr anbietet. Der aktuelle Stand bleibt. Nach standUebernehmen aufrufen (das legt selbst Kopien an).
+export function kopienLoeschen(speicher = lokal()) {
+  if (!speicher) return false;
+  for (const k of [...KOPIEN, TAGE, GESEHEN]) { try { speicher.removeItem(k); } catch { /* egal */ } }
+  return true;
+}
+
 // Kopie wiederherstellen; der bisherige Stand wird nach idlechurch_rettung_vorher kopiert. → true, wenn geschrieben
 export function kopieWiederherstellen(kopie, speicher = lokal(), jetzt = Date.now()) {
   if (!speicher || !kopie || !obj(kopie.lauf) || !obj(kopie.dauerhaft)) return false;

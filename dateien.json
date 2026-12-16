@@ -1825,7 +1825,7 @@
   "js/logik/karren.js": "92fd1a15c6f5feab",
   "js/logik/karten.js": "80e2d5694b314003",
   "js/logik/kartenshop.js": "2dbd9b3f39894b28",
-  "js/logik/konto.js": "856f63f0d0cd006e",
+  "js/logik/konto.js": "075f37006ea2aff5",
   "js/logik/koop.js": "e619b1abeb6ea507",
   "js/logik/koopbelohnung.js": "432bff9504e78a5c",
   "js/logik/koopwoche.js": "0a55329c477dc38d",
@@ -1841,7 +1841,7 @@
   "js/logik/profilkarte.js": "c7dc0f1f894b360a",
   "js/logik/pruefungen.js": "274085c8339d11b7",
   "js/logik/quests.js": "5d70339259b41c8a",
-  "js/logik/rettung.js": "17e26c9ee92976b7",
+  "js/logik/rettung.js": "600b58d3570faf7e",
   "js/logik/ruth.js": "2734d9c19156fa84",
   "js/logik/sammlung.js": "5ee9201c5311676f",
   "js/logik/schalter.js": "c7588d80346cff75",
@@ -1862,7 +1862,7 @@
   "js/logik/zeiten.js": "e18107ddc080faad",
   "js/logik/zeitsegen.js": "7b22e1766c2faf15",
   "js/logik/zufall.js": "d1eeff58c72d886b",
-  "js/main.js": "5d0b960d07d94f49",
+  "js/main.js": "989161ab35e9d4d6",
   "js/start.js": "f3709e6883f44c73",
   "js/system/altgeraet.js": "44539b53700b813e",
   "js/system/bildschirm.js": "e9a14f31e9338efd",
@@ -1886,7 +1886,7 @@
   "js/system/tester.js": "e828f3f7735aaa18",
   "js/system/update.js": "aa866daa34ce3f0d",
   "js/system/vorladen.js": "9f813b99aa4a47ec",
-  "js/system/wolke.js": "fe3a7378c77d6d15",
+  "js/system/wolke.js": "eb7df2a3031cd229",
   "manifest.json": "0dc3f6f3aab965f8"
  }
 }

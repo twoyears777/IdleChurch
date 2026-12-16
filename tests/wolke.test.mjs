@@ -484,7 +484,7 @@ test('1.5.3: Admin hat den Stand gesetzt → Gerät übernimmt ohne Frage, auch 
     await w.start(900); // lokal neuer und mehr Prestige (3 > 1) – trotzdem gewinnt der Admin-Stand
     assert.deepEqual(protokoll.uebernommen, [wenig]);
     assert.equal(w.ansicht.frage, null, 'keine Auswahl');
-    assert.equal(kontoLaden().adminZeit, 250);
+    assert.equal(kontoLaden().adminFertig, 250);
     assert.equal(kontoLaden().wolkeZeit, 300);
     assert.equal(speichernAufrufe(umg).length, 0);
   });
@@ -492,7 +492,7 @@ test('1.5.3: Admin hat den Stand gesetzt → Gerät übernimmt ohne Frage, auch 
     idlechurch_spielstand_laden: { spielstand: wenig, stand_zeit: 300, benutzername: 'Lukas', admin_zeit: 250 },
     idlechurch_spielstand_speichern: { ok: true, stand_zeit: 2000 },
   }, async (umg) => {
-    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 300, gesichert: 0, frage: false, adminZeit: 250 } });
+    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 300, gesichert: 0, frage: false, adminFertig: 250 } });
     await w.start(900);
     assert.equal(protokoll.uebernommen.length, 0, 'derselbe Eingriff wird nicht nochmal übernommen');
     assert.equal(speichernAufrufe(umg).length, 1, 'normal weiter hochladen');
@@ -517,7 +517,7 @@ test('1.5.4: Server antwortet gesperrt → Konto-Stand wird geholt, auch wenn de
     idlechurch_spielstand_laden: { spielstand: wenig, stand_zeit: 300, benutzername: 'Lukas', admin_zeit: 250 },
     idlechurch_spielstand_speichern: { fehler: 'gesperrt', stand_zeit: 300 },
   }, async (umg) => {
-    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 300, gesichert: 0, frage: false, adminZeit: 250 } });
+    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 300, gesichert: 0, frage: false, adminFertig: 250 } });
     await w.start(900); // lokal neuer → hochladen → gesperrt → Konto-Stand holen
     assert.deepEqual(protokoll.uebernommen, [wenig]);
     assert.equal(protokoll.admin, true, 'als Admin-Stand übernommen');

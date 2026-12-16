@@ -46,3 +46,18 @@ test('Rettung: wiederherstellen schreibt Stand, hebt den alten auf, danach nicht
   assert.equal(rettungNoetig(sp), false);
   assert.equal(kopieWiederherstellen({ lauf: null, dauerhaft: d(9) }, sp), false);
 });
+
+test('1.5.4: kopienLoeschen entfernt alle Kopien, der aktuelle Stand bleibt, Hilfsseite kommt nicht mehr', async () => {
+  const { kopienLoeschen } = await import('../js/logik/rettung.js');
+  const alt = { lauf: { ministries: {} }, dauerhaft: { prestige: 28 }, zuletzt: 5 };
+  const s = speicher({
+    idlechurch_dauerhaft: { prestige: 17 }, idlechurch_lauf: { ministries: {} }, idlechurch_zuletzt: 9,
+    idlechurch_sicherung: alt, idlechurch_vor_wolke: alt,
+    idlechurch_tage: [{ tag: '2026-12-16', ...alt }],
+  });
+  assert.equal(rettungNoetig(s), true);
+  assert.equal(kopienLoeschen(s), true);
+  assert.equal(rettungNoetig(s), false);
+  assert.deepEqual(standKopien(s).map((k) => k.key), ['idlechurch_dauerhaft']);
+  assert.equal(JSON.parse(s.getItem('idlechurch_dauerhaft')).prestige, 17);
+});
