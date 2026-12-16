@@ -138,6 +138,8 @@ export function kontoPruefen(roh) {
     // ab 0.69.0: Zeiten eigener Hochlade-Versuche ohne Antwort (siehe abgleich)
     gesendet: Array.isArray(roh.gesendet) ? roh.gesendet.filter((t) => Number.isFinite(t) && t > 0).slice(-GESENDET_MAX) : [],
     frage: roh.frage === true,
+    // ab 1.5.3: Zeit des letzten Admin-Eingriffs, den dieses Gerät schon übernommen hat (siehe wolke.js adminStand)
+    adminZeit: Number(roh.adminZeit) > 0 ? Number(roh.adminZeit) : 0,
   };
 }
 

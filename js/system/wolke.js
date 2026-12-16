@@ -81,6 +81,19 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
     }
   }
 
+  // ab 1.5.3 (Wunsch Lukas): Hat ein Admin den Stand im Konto gesetzt (Server schickt admin_zeit), übernimmt das Gerät ihn
+  // ohne Auswahlfenster – einmal je Eingriff. gewaehlt = true, damit der alte Geräte-Stand nicht zurückgeholt wird.
+  // → true, wenn übernommen wird (Seite lädt neu)
+  function adminStand(r) {
+    const a = Number(r?.admin_zeit) || 0;
+    if (!a || a <= (konto.adminZeit || 0) || !r.spielstand) return false;
+    konto.adminZeit = a; konto.frage = false; konto.wolkeZeit = Number(r.stand_zeit) || 0; merken();
+    besitzerSpeichern(konto.benutzername);
+    wolkeStand = null;
+    wolkeUebernehmen(r.spielstand, true);
+    return true;
+  }
+
   // Erster Login auf diesem Gerät (oder Frage noch offen)
   async function nachLogin() {
     pruefen = true;
@@ -89,6 +102,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       const r = await server.spielstandLaden(konto.token);
       if (r?.fehler === 'sitzung') return lokalAbmelden('sitzung');
       if (!r || r.fehler) return zeigen({ status: 'fehler' });
+      if (adminStand(r)) { uebernimmt = true; return; }
       const wolke = r.spielstand;
       const zeit = Number(r.stand_zeit) || 0;
       const was = beimLogin(stand(), wolke, standFremd(konto.benutzername)); // ab 0.52.1: fremder Stand → Konto nehmen
@@ -141,6 +155,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (r?.fehler === 'sitzung') { pruefen = false; return lokalAbmelden('sitzung'); }
       if (!r || r.fehler) return;
       if (r.benutzername && r.benutzername !== konto.benutzername) { konto.benutzername = r.benutzername; merken(); }
+      if (adminStand(r)) { uebernimmt = true; return; }
       const wolkeZeit = r.spielstand ? Number(r.stand_zeit) || 0 : 0;
       if (wolkeZeit > konto.wolkeZeit && eigenerStand(wolkeZeit, konto.gesendet)) { konto.wolkeZeit = wolkeZeit; merken(); } // ab 0.69.0: eigener Stand
       const was = abgleich({ wolkeZeit, bekanntZeit: konto.wolkeZeit, lokalZeit, gesendet: konto.gesendet });

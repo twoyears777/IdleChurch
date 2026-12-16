@@ -472,3 +472,41 @@ test('Wolke: Sicherungen – unbekannte Sicherung, Zurück und Sitzung abgelaufe
     assert.equal(w.angemeldet(), false);
   });
 });
+
+// ---------- 1.5.3: Admin-Eingriff ----------
+test('1.5.3: Admin hat den Stand gesetzt → Gerät übernimmt ohne Frage, auch bei weniger Prestige; nur einmal je Eingriff', async () => {
+  const wenig = { lauf: { ministries: {} }, dauerhaft: { prestige: 1, segen: 5, karten: {}, mitarbeiter: {} }, zuletzt: 400 };
+  await mitUmgebung({
+    idlechurch_spielstand_laden: { spielstand: wenig, stand_zeit: 300, benutzername: 'Lukas', admin_zeit: 250 },
+    idlechurch_spielstand_speichern: { ok: true, stand_zeit: 2000 },
+  }, async (umg) => {
+    const { w, protokoll } = einrichten();
+    await w.start(900); // lokal neuer und mehr Prestige (3 > 1) – trotzdem gewinnt der Admin-Stand
+    assert.deepEqual(protokoll.uebernommen, [wenig]);
+    assert.equal(w.ansicht.frage, null, 'keine Auswahl');
+    assert.equal(kontoLaden().adminZeit, 250);
+    assert.equal(kontoLaden().wolkeZeit, 300);
+    assert.equal(speichernAufrufe(umg).length, 0);
+  });
+  await mitUmgebung({
+    idlechurch_spielstand_laden: { spielstand: wenig, stand_zeit: 300, benutzername: 'Lukas', admin_zeit: 250 },
+    idlechurch_spielstand_speichern: { ok: true, stand_zeit: 2000 },
+  }, async (umg) => {
+    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 300, gesichert: 0, frage: false, adminZeit: 250 } });
+    await w.start(900);
+    assert.equal(protokoll.uebernommen.length, 0, 'derselbe Eingriff wird nicht nochmal übernommen');
+    assert.equal(speichernAufrufe(umg).length, 1, 'normal weiter hochladen');
+  });
+});
+
+test('1.5.3: offene Frage + Admin-Eingriff → Frage weg, Admin-Stand übernommen', async () => {
+  await mitUmgebung({
+    idlechurch_spielstand_laden: { spielstand: STAND_ALT, stand_zeit: 300, benutzername: 'Lukas', admin_zeit: 250 },
+  }, async (umg) => {
+    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 100, gesichert: 0, frage: true } });
+    await w.start(900);
+    assert.deepEqual(protokoll.uebernommen, [STAND_ALT]);
+    assert.equal(kontoLaden().frage, false);
+    assert.equal(speichernAufrufe(umg).length, 0);
+  });
+});
