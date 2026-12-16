@@ -12,7 +12,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 1.6.0
-- (noch keine)
+- **Ministry-Level auf Stufen-Kosten, Charaktere nur noch auf Stufen** (Wunsch Lukas 16.12.2026: „Erhöhe dringend den Einfluss von der Ministrystufe auf die Ausbaukosten … unabhängig vom Platzmodifikator, Verdopplung oder so“; Auswahl Lukas: Charaktere „Nur Stufen“, Karten-Level „Erst simulieren“). Gebaut auf `v1.6.0`: Bauen und AUTO kosten nur noch Platz-Preis × Ministry-Karte (Seltenheit, `bauFaktor()` in `js/logik/plaetze.js`); Charaktere (gedämpft, 1.5.1) und neu das Ministry-Karten-Level (`kartenLevelKostenFaktor()` in `js/logik/formeln.js`, `REGELN.kostenKartenLevelVerdopplung`, Stufen ×2 alle n Level) wirken nur auf `lauf.kosten` = Stufen-Preise. Wert n noch **offen** (steht auf 0 = aus), Simulation mit `KARTEN_LEVEL=n npm run sim:prestige`. Kein neuer Spielstand-Wert; laufende Durchläufe: Bauen/AUTO sofort günstiger, Karten-Level erst ab dem nächsten Prestige. Tests in `tests/prestige.test.mjs`. Zahlen in `BALANCING-PRUEFEN.md` (offen).
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Aus der Vollprüfung 16.12.2026 – braucht Lukas' Entscheidung (nicht in 1.5.2):**

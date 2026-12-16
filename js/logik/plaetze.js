@@ -6,6 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 import { paulusBauFaktor } from './paulus.js';
+import { kostenFaktor, kartenBoni } from './formeln.js';
 import { kostenWirkung } from './pruefungen.js'; // ab 0.35.0: Prüfung „Teurer bauen“, Gabe des Kirchenchors
 import { schoepfungAktiv, schoepfungFaktor, jahweLevel, schoepfungPlatzWie } from './jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
 
@@ -46,10 +47,13 @@ export function autoSchwierigkeitZiehen(anzahl, zufall = Math.random) {
 // Ministry auf einem Platz (nr ab 1): Werte des Platzes kommen dazu.
 // kosten (ab 0.19.0): Kostenfaktor des Platzes in diesem Durchlauf (lauf.kosten), gilt für Bauen, Stufen und AUTO.
 // bau (ab 0.32.0, Paulus „Mission“): eigener Faktor nur auf den Baupreis (freischaltKosten), 1 = kein Rabatt.
+// kostenBau (ab 1.6.0, Wunsch Lukas 16.12.2026: Charaktere/Karten-Level nur auf Stufen-Kosten): eigener Kostenfaktor für
+// Bauen und AUTO; ohne Angabe = kosten (Koop, Tests).
 // tabelle (ab 0.96.0): eigene Platz-Werte (Koop-Karte 2, js/inhalte/koop.js), sonst PLAETZE
-export function aufPlatz(ministry, nr, kosten = 1, bau = 1, tabelle = PLAETZE) {
+export function aufPlatz(ministry, nr, kosten = 1, bau = 1, tabelle = PLAETZE, kostenBau = kosten) {
   const p = tabelle[nr - 1];
   const k = kosten > 0 && Number.isFinite(kosten) ? kosten : 1;
+  const kb = kostenBau > 0 && Number.isFinite(kostenBau) ? kostenBau : k;
   const b = bau > 0 && bau <= 1 ? bau : 1;
   // ab 0.20.0 (Wunsch Lukas): Start-Dauer ×DAUER_FAKTOR; einzelne Ministries haben eigene Faktoren
   // (startDauerFaktor ersetzt DAUER_FAKTOR, startSpendenFaktor hebt die Spenden pro Durchlauf an)
@@ -57,7 +61,15 @@ export function aufPlatz(ministry, nr, kosten = 1, bau = 1, tabelle = PLAETZE) {
   const ertrag = p.basisErtrag * (ministry.startSpendenFaktor ?? 1);
   return { ...ministry, ...p, durchlaufSek: dauer, basisErtrag: ertrag, nr, kosten: k,
     // ab 0.24.1: freischaltFaktor (Event-Ministries) macht nur das Bauen teurer; im normalen Spiel immer 1
-    freischaltKosten: p.freischaltKosten * k * (ministry.freischaltFaktor ?? 1) * b, basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * k };
+    freischaltKosten: p.freischaltKosten * kb * (ministry.freischaltFaktor ?? 1) * b, basisKosten: p.basisKosten * k, automatisierenKosten: p.automatisierenKosten * kb };
+}
+
+// ab 1.6.0 (Wunsch Lukas 16.12.2026, Auswahl „Nur Stufen“): Bauen und AUTO kosten nur noch nach der Ministry-Karte
+// (Seltenheit), Charaktere und Karten-Level wirken nur auf die Stufen. lauf.kosten (= Stufen-Faktor) ist immer ≥ dem
+// Karten-Faktor; ist er 1 (erster Durchlauf, Event-Lauf), bleibt auch Bauen bei 1. Kein neuer Wert im Spielstand.
+export function bauFaktor(ministry, stufenKosten) {
+  const kb = kartenBoni(ministry);
+  return Math.min(stufenKosten > 0 ? stufenKosten : 1, kostenFaktor(kb.ertrag * kb.geschwindigkeit));
 }
 
 // Kostenfaktor des allerersten Durchlaufs (ab 0.33.0): REGELN.ersterLaufKostenFaktor, solange noch kein Prestige gemacht wurde.
@@ -86,11 +98,12 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? aufPlatz(m, i + 1, (kosten[i] > 0 ? kosten[i] : 1) * erst * pg, bau) : null;
+    const k = kosten[i] > 0 ? kosten[i] : 1;
+    return m ? aufPlatz(m, i + 1, k * erst * pg, bau, PLAETZE, bauFaktor(m, k) * erst * pg) : null;
   }).filter(Boolean);
   const sm = schoepfung && ministries.find((x) => x.id === schoepfung);
   if (sm) {
-    const wie = aufPlatz(sm, schoepfungPlatzWie(), sKosten * erst * pg, bau);
+    const wie = aufPlatz(sm, schoepfungPlatzWie(), sKosten * erst * pg, bau, PLAETZE, bauFaktor(sm, sKosten) * erst * pg);
     liste.push({ ...wie, nr: liste.length + 1, basisErtrag: wie.basisErtrag * sFaktor, schoepfung: true });
   }
   merker = { schluessel, quelle: ministries, liste };

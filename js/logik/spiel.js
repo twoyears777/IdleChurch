@@ -8,7 +8,7 @@ import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/st
 // ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
 import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor, kartenLevelKostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
 import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
@@ -466,7 +466,8 @@ export function kostenStaerkeMitCharakteren(zustand, ministry) {
 export function kostenFaktoren(zustand, ministries) {
   return (zustand.lauf.plaetze || []).map((id) => {
     const m = ministries.find((x) => x.id === id);
-    return m ? kostenFaktor(kostenStaerkeMitCharakteren(zustand, m)) : 1;
+    // ab 1.6.0: × Karten-Level (kartenLevelKostenFaktor); das ist der Stufen-Faktor, Bauen/AUTO siehe plaetze.js → bauFaktor
+    return m ? kostenFaktor(kostenStaerkeMitCharakteren(zustand, m)) * kartenLevelKostenFaktor(zustand.dauerhaft.karten[m.id]?.level || 1) : 1;
   });
 }
 
@@ -475,7 +476,8 @@ export function kostenFaktoren(zustand, ministries) {
 // billigste und stärkste Platz. Durchläufe, in denen es schon erschaffen ist, behalten Faktor 1 (kein Wert gespeichert).
 export function schoepfungKostenSetzen(zustand, ministries) {
   const m = ministries.find((x) => x.id === zustand.lauf.schoepfung);
-  zustand.lauf.schoepfungKosten = m && (zustand.dauerhaft.prestige || 0) > 0 ? kostenFaktor(kostenStaerkeMitCharakteren(zustand, m)) : 1;
+  zustand.lauf.schoepfungKosten = m && (zustand.dauerhaft.prestige || 0) > 0
+    ? kostenFaktor(kostenStaerkeMitCharakteren(zustand, m)) * kartenLevelKostenFaktor(zustand.dauerhaft.karten[m.id]?.level || 1) : 1; // ab 1.6.0 mit Karten-Level
   return zustand.lauf.schoepfungKosten;
 }
 

@@ -130,6 +130,9 @@ export const REGELN = {
   // ab 1.5.1 (Hotfix): Charaktere zählen gedämpft in die Platzkosten – ihr Anteil an der Kartenstärke hoch diese Zahl
   // (0 = gar nicht, wie 1.3.0; 1 = voll, wie vor 1.3.0). Vorschlag Claude, siehe docs/BALANCING-PRUEFEN.md.
   kostenCharakterHochzahl: 0.75,
+  // ab 1.6.0 (Wunsch Lukas 16.12.2026): Ministry-Karten-Level verteuert die Stufen (nicht Bauen/AUTO): Kosten ×2 alle
+  // so viele Level (stufenlos, Lv. 1 = ×1). 0 = aus. Wert noch offen – Varianten mit KARTEN_LEVEL=… npm run sim:prestige.
+  kostenKartenLevelVerdopplung: 0,
   // ab 0.33.0 (Wunsch Lukas: erstes Prestige nach wenigen Stunden): im allerersten Durchlauf (noch kein Prestige)
   // kosten Bauen, Stufen und AUTO nur diesen Anteil. 1 = kein Rabatt. Wert aus der Simulation (npm run sim:prestige).
   // 0,05: Viel-Spieler 17 h → ca. 8,6 h (rund 90 min aktiv), Wenig-Spieler 2,4 Tage → 20 h; echte Spieler sind bisher schneller als die Sim.
