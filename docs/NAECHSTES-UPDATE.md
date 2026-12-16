@@ -12,7 +12,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 ## Wünsche für 1.6.0
-- (noch keine)
+- **Tempo-Sperre für alle** (Wunsch Lukas 16.12.2026, nach dem Fall mit 10 Prestiges in 90 min): Der Server soll Spielstände mit zu schnell gestiegenem Prestige erkennen – nicht nur in der Rangliste bremsen. Stand: Plan liegt bei Lukas (Vorschlag Claude: erst melden, dann sperren; Grenze 2 Prestige je Stunde + 2 Puffer), noch kein Go. Achtung: Die Antwort `gesperrt` löscht in der App (1.5.4) die Geräte-Kopien – für eine Sperre für alle braucht es eine eigene Antwort ohne Löschen.
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Aus der Vollprüfung 16.12.2026 – braucht Lukas' Entscheidung (nicht in 1.5.2):**
