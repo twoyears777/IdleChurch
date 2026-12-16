@@ -81,7 +81,7 @@ begin
     and coalesce(public.idlechurch_zahl(p_spielstand #> '{dauerhaft,prestige}'), 0)
       > greatest(v_admin, coalesce(public.idlechurch_zahl(v_alt_stand #> '{dauerhaft,prestige}'), 0)) + 2
         + least(4, 2 * greatest(extract(epoch from now() - coalesce(v_alt_akt, now())) / 3600, 0)) then
-    return json_build_object('fehler', 'konflikt', 'stand_zeit', v_alt);
+    return json_build_object('fehler', 'gesperrt', 'stand_zeit', v_alt); -- ab 1.5.4 (Migration idlechurch_1_5_4_admin_gesperrt): eigene Antwort statt 'konflikt'
   end if;
   if v_alt_stand is not null and jsonb_typeof(v_alt_stand) = 'object' then
     v_grund := case

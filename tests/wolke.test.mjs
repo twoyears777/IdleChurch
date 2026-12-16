@@ -44,7 +44,7 @@ function einrichten({ konto = { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 
   const protokoll = { uebernommen: [] };
   const w = wolkeEinrichten({
     stand: () => lokal,
-    uebernehmen: (s) => protokoll.uebernommen.push(s),
+    uebernehmen: (s, gewaehlt, admin) => { protokoll.uebernommen.push(s); protokoll.admin = admin === true; },
     neuZeichnen: () => {},
   });
   return { w, protokoll };
@@ -508,5 +508,19 @@ test('1.5.3: offene Frage + Admin-Eingriff → Frage weg, Admin-Stand übernomme
     assert.deepEqual(protokoll.uebernommen, [STAND_ALT]);
     assert.equal(kontoLaden().frage, false);
     assert.equal(speichernAufrufe(umg).length, 0);
+  });
+});
+
+test('1.5.4: Server antwortet gesperrt → Konto-Stand wird geholt, auch wenn der Eingriff schon übernommen war', async () => {
+  const wenig = { lauf: { ministries: {} }, dauerhaft: { prestige: 1, segen: 5, karten: {}, mitarbeiter: {} }, zuletzt: 400 };
+  await mitUmgebung({
+    idlechurch_spielstand_laden: { spielstand: wenig, stand_zeit: 300, benutzername: 'Lukas', admin_zeit: 250 },
+    idlechurch_spielstand_speichern: { fehler: 'gesperrt', stand_zeit: 300 },
+  }, async (umg) => {
+    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 300, gesichert: 0, frage: false, adminZeit: 250 } });
+    await w.start(900); // lokal neuer → hochladen → gesperrt → Konto-Stand holen
+    assert.deepEqual(protokoll.uebernommen, [wenig]);
+    assert.equal(protokoll.admin, true, 'als Admin-Stand übernommen');
+    assert.equal(speichernAufrufe(umg).length, 1, 'kein Dauer-Hochladen');
   });
 });
