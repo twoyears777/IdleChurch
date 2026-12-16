@@ -106,7 +106,9 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const b = neu(); b.lauf.ministries.bibel.automatisch = true;
     zeitVergeht(a, aktiveMinistries(a), 3600);
     const r = nachholen(b, aktiveMinistries(b), 1, 1 + 3600e3);
-    assert.ok(Math.abs(r.verdient - a.lauf.spenden * offlineAnteil(b)) < 1e-6); // ab 0.35.0: Anteil mit Gabe der Bibelstunde
+    // ab 0.35.0: Anteil mit Gabe der Bibelstunde; ab 1.5.2: die ersten offlineAnteilAbSek Sekunden zählen voll
+    const anteil = (REGELN.offlineAnteilAbSek + (3600 - REGELN.offlineAnteilAbSek) * offlineAnteil(b)) / 3600;
+    assert.ok(Math.abs(r.verdient - a.lauf.spenden * anteil) < 1e-6);
   });
 
   test('Gabriel bringt Segen nach Zeit wie David (stärker)', () => {

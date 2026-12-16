@@ -39,7 +39,12 @@ export function spaeterZufall(zustand) {
 // Zufallsfunktion für die nächste Aktion; jeder Aufruf zählt den Zähler im Spielstand weiter.
 export function spielZufall(zustand) {
   const d = zustand.dauerhaft;
-  if (!Number.isInteger(d.zufallSaat) || d.zufallSaat < 0) d.zufallSaat = saatAusStand(d);
+  if (!Number.isInteger(d.zufallSaat) || d.zufallSaat < 0) {
+    // ab 1.5.2: ein ganz neuer Spielstand (kein Prestige, keine Karten) bekommt eine zufällige Saat – vorher starteten alle
+    // neuen Spieler mit derselben Saat und zogen dieselben ersten Karten.
+    const neu = !(Number(d.prestige) > 0) && !Object.keys(d.mitarbeiter || {}).length;
+    d.zufallSaat = neu ? Math.floor(Math.random() * 0x100000000) : saatAusStand(d);
+  }
   d.zufallZaehler = Math.max(0, Math.floor(Number(d.zufallZaehler) || 0)) + 1;
   return folge(d.zufallSaat ^ Math.imul(d.zufallZaehler, 0x9E3779B1));
 }

@@ -70,8 +70,9 @@ export function aktiverPass(zustand, jetzt) {
     const pass = passFuer(id);
     const s = paesse[id];
     if (!pass || !s) return null;
-    if (jetzt >= s.start && jetzt < passEnde(pass, s)) return { pass, stand: s };
-    if (jetzt < s.start) return null;
+    // ab 1.5.2: ein abgeschlossener Pass (fertig) lebt nicht wieder auf, wenn die Uhr zurückgestellt wird
+    if (!s.fertig && jetzt >= s.start && jetzt < passEnde(pass, s)) return { pass, stand: s };
+    if (!s.fertig && jetzt < s.start) return null;
     id = pass.folgt;
   }
   return null;
@@ -239,7 +240,8 @@ export function belohnungAuszahlen(zustand, b, jetzt, zufall = Math.random) {
     const truhe = TRUHEN.find((t) => t.id === b.truhe);
     if (truhe) {
       r.truhe = truhe.id;
-      r.karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0));
+      // ab 1.5.2: Inhalt wie gekauft, also auch mit der Episch-Chance der Truhe (fehlte); weiter ohne Legendär und ohne Garantie
+      r.karten = kartenGeben(zustand, truhenKarten(zustand, truhe.karten, truhe.selteneChance || 0, zufall, truhe.sehrSelteneChance || 0, truhe.ultraSelteneChance || 0, truhe.epischeChance || 0));
       if (zufall() < truhe.spendenChance) {
         r.spenden = ertragGesamtProSekunde(zustand, aktiveMinistries(zustand)) * truhe.spendenMinuten * 60;
         r.spenden = spendenGutschreiben(zustand, r.spenden);

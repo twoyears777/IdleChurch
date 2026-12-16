@@ -108,8 +108,10 @@ export function charakterNeuImLauf(zustand, id) {
 }
 
 // Alte oder kaputte Werte aus dem Speicher: null bleibt null, sonst nur bekannte, verschiedene ids (höchstens Anzahl)
+// ab 1.5.2: feste Liste vom Laden (mit Charakteren hinter einem Schalter) – sonst wirft ein kurz ausgeschalteter oder noch
+// nicht geladener Schalter Jahwe/Geist beim Lesen des Spielstands aus dem Durchlauf.
+const FESTE_IDS = ALLE_CHARAKTERE.map((c) => c.id);
 export function charaktereLesen(roh) {
   if (!Array.isArray(roh)) return null;
-  const ids = ALLE_CHARAKTERE.map((c) => c.id);
-  return [...new Set(roh.filter((id) => ids.includes(id)))].slice(0, auswahlAnzahl());
+  return [...new Set(roh.filter((id) => FESTE_IDS.includes(id)))].slice(0, auswahlAnzahl());
 }

@@ -2,6 +2,7 @@
 // Spielt den Event-Lauf mit der echten Spiellogik (ohne Schlitten, Quests, Kalender = vorsichtig gerechnet).
 // Aufruf: node werkzeuge/event-simulation.mjs [Kostenfaktoren als JSON-Liste, sonst aus der Event-Datei]
 // ab 0.50.0: anderes Event per Umgebung, z. B. EVENT=rave-2026 node werkzeuge/event-simulation.mjs (Tage aus start/ende)
+import './live-schalter.mjs'; // ab 1.5.2: zuerst – Schalter wie auf dem Server
 import { TEXTE } from '../js/inhalte/texte.js';
 import { eventFuer } from '../js/inhalte/events/index.js';
 import { eventMinistries, neuerEventStand, eventQuestsSichern, eventQuestTruheOeffnen, schlittenEinsammeln } from '../js/logik/eventlauf.js';

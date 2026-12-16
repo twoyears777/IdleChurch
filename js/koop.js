@@ -33,7 +33,8 @@ import {
   koopRahmenBauen, koopRahmenAktualisieren, koopBauKnoepfe, koopInfoOeffnen, koopAufgebenOeffnen, koopEndeOeffnen,
   koopRanglisteOeffnen, koopFensterAktualisieren, koopFensterArt, koopSchliessen, koopChatOeffnen, koopChatFeld, koopFensterDaten, koopBlaseZeigen, koopBlaseWeg,
 } from './ansicht/koop.js';
-import { fehlerMelden, hinweisZeigen } from './ansicht/meldung.js';
+import { fehlerMelden, hinweisZeigen, tabMelden } from './ansicht/meldung.js';
+import { tabWache } from './system/tabs.js'; // ab 1.5.2
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js';
@@ -65,6 +66,10 @@ let ansichten = null;
 let rahmen = null;
 let offline = false;
 let beendet = false;
+// ab 1.5.2: Koop-Seite meldet sich wie Hauptspiel und Event bei den anderen Tabs. Öffnet danach ein neuerer Tab, hört dieser
+// auf (keine Belohnung mehr in den Spielstand schreiben, den der andere Tab im Speicher hat).
+let tabWeg = false;
+tabWache(() => { tabWeg = true; beendet = true; kanal?.beenden(); kanal = null; tabMelden(ebene, () => location.reload()); });
 // Chat (ab 0.91.0)
 const chat = { status: 'fertig', nachrichten: [], unterwegs: [], meldung: '', laeuft: false, nochmal: false, gelesen: 0 };
 
@@ -336,7 +341,7 @@ function anzeigen() {
 function zeitenSichern() { if (server) koopZeitenSpeichern(server.id, zustand.dauerhaft.zeitSegen); }
 let bonusLaeuft = false;
 function bonusEinsammeln(ma, art) {
-  if (!server || server.status !== 'laufend' || bonusLaeuft) return;
+  if (!server || server.status !== 'laufend' || bonusLaeuft || tabWeg) return;
   const jetzt = Date.now();
   if (!zeitSegenBereit(zustand, ma, jetzt)) return;
   const wert = zeitSegenWert(ma, aktivesLevel(zustand, ma.id));

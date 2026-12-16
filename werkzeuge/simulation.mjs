@@ -1,6 +1,7 @@
 // Balancing-Simulation: wie lange dauert es bis zu jedem Platz und bis zum ersten Prestige?
 // Spielt mit der echten Spiellogik zwei Spieler-Typen durch (ohne Karten-Level).
 // Aufruf: npm run sim   (optional: eigene Platz-Werte als JSON-Liste, wie in js/inhalte/plaetze.js)
+import './live-schalter.mjs'; // ab 1.5.2: zuerst – Schalter wie auf dem Server
 import { MINISTRIES as ALLE } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { aktiveMinistries, autoSchwierigkeitZiehen } from '../js/logik/plaetze.js';

@@ -154,7 +154,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
     const l = alt[lauf.schoepfung] || {};
     lauf.ministries[lauf.schoepfung] = { stufe: zahl(l.stufe), fortschritt: zahl(l.fortschritt), automatisch: l.automatisch === true };
     if (Number.isFinite(l.autoBasis) && l.autoBasis > 0) lauf.ministries[lauf.schoepfung].autoBasis = l.autoBasis;
-  } else delete lauf.schoepfung;
+    if (!(Number.isFinite(lauf.schoepfungKosten) && lauf.schoepfungKosten >= 1)) delete lauf.schoepfungKosten; // ab 1.5.2; fehlt = Faktor 1
+  } else { delete lauf.schoepfung; delete lauf.schoepfungKosten; }
   for (const m of ministries) {
     const gebaut = (lauf.ministries[m.id]?.stufe || 0) > 0;
     const k = istObjekt(dauerhaft.karten[m.id]) ? dauerhaft.karten[m.id] : leerDauer.karten[m.id];
@@ -226,7 +227,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   // ab 0.35.0: Prüfungen des Durchlaufs und Zustand der Seite „Neuer Durchlauf“; alte Spielstände = keine Prüfungen, Seite zu
   lauf.pruefungen = pruefungenPruefen(lauf.pruefungen);
   { const a = istObjekt(lauf.auswahl) ? lauf.auswahl : {};
-    lauf.auswahl = { offen: a.offen === true, gewuerfelt: Math.floor(zahl(a.gewuerfelt)), gestrichen: Math.floor(zahl(a.gestrichen)) }; }
+    lauf.auswahl = { offen: a.offen === true, gewuerfelt: Math.floor(zahl(a.gewuerfelt)), gestrichen: Math.floor(zahl(a.gestrichen)) };
+    if (zahl(a.gefallen) >= 1) lauf.auswahl.gefallen = Math.floor(zahl(a.gefallen)); } // ab 1.5.2: Josuas gefallene Mauern überleben das Neuladen
   // ab 0.38.0: gewählte Charaktere des Durchlaufs; alte Spielstände = null (alle spielen mit bis zum nächsten Prestige)
   lauf.charaktere = charaktereLesen(lauf.charaktere);
   lauf.version = VERSION;
@@ -350,12 +352,14 @@ export function speichern(zustand, jetztEcht, speicher = lokal()) {
   const ok = paarSchreiben(speicher, zustand) && schreiben(speicher, SCHLUESSEL.zuletzt, jetzt);
   zustand.zuletzt = jetzt;
   const zuletztGesichert = letzteSicherung.get(speicher) ?? -Infinity;
-  if (ok && speicher && Math.abs(jetzt - zuletztGesichert) >= REGELN.sicherungAlleSek * 1000) {
+  // ab 1.5.2: Takt und Kalendertag nach der echten Uhr. Vorher blieb `jetzt` nach „Uhr vor und wieder zurück“ auf dem
+  // Zukunfts-Stempel stehen – bis die Zeit ihn einholte, gab es keine neue Sicherungskopie.
+  if (ok && speicher && Math.abs(jetztEcht - zuletztGesichert) >= REGELN.sicherungAlleSek * 1000) {
     if (schreiben(speicher, SCHLUESSEL.sicherung, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: jetzt })) {
-      letzteSicherung.set(speicher, jetzt);
+      letzteSicherung.set(speicher, jetztEcht);
     }
   }
-  if (ok && speicher) tagesSicherung(speicher, zustand, jetzt);
+  if (ok && speicher) tagesSicherung(speicher, zustand, jetztEcht);
   return !!ok;
 }
 

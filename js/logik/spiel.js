@@ -274,7 +274,9 @@ export function nachholen(zustand, ministries, zuletzt, jetzt, opt = {}) {
   const sek = Math.min(Math.max(0, (jetzt - zuletzt) / 1000), max);
   if (sek < 1) return { verdient: 0, sek };
   // ab 0.24.0: nur der Offline-Anteil (Standard 50 %, Hirte mehr); ab 0.55.0 erst ab REGELN.offlineAnteilAbSek (10 s), kürzer = voll
-  const anteil = opt.anteil ?? (sek < (REGELN.offlineAnteilAbSek ?? 0) ? 1 : offlineAnteil(zustand));
+  // ab 1.5.2: die ersten Sekunden zählen immer voll, erst der Rest mit dem Anteil (vorher: 9 s brachten mehr als 10 s)
+  const ab = REGELN.offlineAnteilAbSek ?? 0;
+  const anteil = opt.anteil ?? (sek <= ab ? 1 : (ab + (sek - ab) * offlineAnteil(zustand)) / sek);
   let { verdient } = zeitVergeht(zustand, ministries, sek, 1, anteil);
   // ab 0.46.0: Offline-Ertrag mit 67-Aufrundung (schnapszahl.js)
   if (verdient > 0) {
@@ -466,6 +468,15 @@ export function kostenFaktoren(zustand, ministries) {
     const m = ministries.find((x) => x.id === id);
     return m ? kostenFaktor(kostenStaerkeMitCharakteren(zustand, m)) : 1;
   });
+}
+
+// ab 1.5.2 (Prüfung 16.12.2026, Vorschlag Claude): Jahwes erschaffenes Ministry bekommt beim Erschaffen denselben Kostenfaktor
+// wie ein Platz (Karte × gedämpfte Charaktere). Vorher kostete es immer den Grundpreis – mit starken Karten war es der
+// billigste und stärkste Platz. Durchläufe, in denen es schon erschaffen ist, behalten Faktor 1 (kein Wert gespeichert).
+export function schoepfungKostenSetzen(zustand, ministries) {
+  const m = ministries.find((x) => x.id === zustand.lauf.schoepfung);
+  zustand.lauf.schoepfungKosten = m && (zustand.dauerhaft.prestige || 0) > 0 ? kostenFaktor(kostenStaerkeMitCharakteren(zustand, m)) : 1;
+  return zustand.lauf.schoepfungKosten;
 }
 
 // ---------- Prestige ----------

@@ -83,7 +83,9 @@ let verlaufAktiv = false;
 let popIgnorieren = false;
 
 function verlaufMerken() {
-  if (verlaufAktiv) return;
+  // ab 1.5.2: läuft gerade ein history.back() (popIgnorieren), nicht pushen – der neue Eintrag würde sofort wieder verlassen
+  // und das nächste Schließen ginge eine Seite zu weit zurück (im Browser-Tab: Spiel weg). Der Eintrag kommt im popstate.
+  if (verlaufAktiv || popIgnorieren) return;
   try { history.pushState({ idlechurchFenster: true }, ''); verlaufAktiv = true; } catch { /* z. B. in Tests */ }
 }
 
@@ -98,7 +100,11 @@ function verlaufZurueck() {
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
-    if (popIgnorieren) { popIgnorieren = false; return; }
+    if (popIgnorieren) {
+      popIgnorieren = false;
+      if (Z.offen) verlaufMerken(); // ab 1.5.2: inzwischen ist wieder ein Fenster offen → Eintrag jetzt anlegen
+      return;
+    }
     if (!verlaufAktiv) return;
     verlaufAktiv = false;
     entfernen();

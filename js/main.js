@@ -8,13 +8,14 @@ import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
   meldungZeigen, spendenProSekunde, prestige, kannPrestige, auswahlOffen, auswahlBestaetigen, pruefungNeuWuerfeln, pruefungStreichen, pruefungMauern, // ab 0.35.0; Mauern ab 0.88.1
   kostenNachrechnen, autoPreiseFestschreiben,
+  schoepfungKostenSetzen, // ab 1.5.2
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer, verfuegbareMinistries } from './logik/plaetze.js';
 import { schalterCharaktereAnwenden, dreieinigkeitPruefen, dreieinigkeitGeschafft } from './logik/dreieinigkeit.js'; // ab 1.0.0
 import { DREIEINIGKEIT } from './inhalte/dreieinigkeit.js';
 import { ladebild, ladebildSetzen } from './system/ladebild.js'; // ab 1.0.0: Ladebildschirm-Belohnung
 import { schoepfungPruefen } from './logik/jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
-import { pfingstfeuerStarten, flammeAntippen, pfingstTempo } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
+import { pfingstfeuerStarten, flammeAntippen, pfingstTempo, feuerZuruecksetzen } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
@@ -276,6 +277,7 @@ const aktionen = {
   prestigeAusfuehren() {
     const r = prestige(zustand, MINISTRIES, spielZufall(zustand)); // ab 0.58.2: fester Zufall pro Spielstand
     if (!r) return;
+    feuerZuruecksetzen(); // ab 1.5.2: Pfingstfeuer gehört zum alten Durchlauf
     prestigeZeitSenden(); // ab 0.23.0: Zeiten fürs Balancing, unsichtbar
     const nr = zustand.dauerhaft.prestige;
     gespraech.moment('prestige', TEXTE.gespraech.ereignis.prestige(nr), TEXTE.gespraech.anlass.prestige(nr)); // ab 0.73.0 (Blase nach „Neuer Durchlauf“)
@@ -792,11 +794,14 @@ function testerPruefen() {
 }
 
 let eventBelohnungDaten = null;
+const eventOhnePlatz = new Set(); // ab 1.5.2: in dieser Sitzung schon geprüft, kein Platz in der Rangliste
 function eventBelohnungPruefen_() {
-  const e = EVENTS.find((x) => belohnungZeit(x) && !belohnungAbgeholt(zustand, x)); // ab 0.50.0: mehrere Events
-  if (!e || !wolke.angemeldet() || belohnungAbgeholt(zustand, e) || eventBelohnungDaten) return;
+  // ab 0.50.0: mehrere Events; ab 1.5.2: ein Event ohne Platz blockiert die Belohnung der anderen nicht mehr
+  const e = EVENTS.find((x) => belohnungZeit(x) && !belohnungAbgeholt(zustand, x) && !eventOhnePlatz.has(x.id));
+  if (!e || !wolke.angemeldet() || eventBelohnungDaten) return;
   eventBelohnungPruefen(wolke.token(), e.id).then((r) => {
     const staffel = staffelFuer(e, r?.platz);
+    if (r && !r.fehler && !staffel) { eventOhnePlatz.add(e.id); eventBelohnungPruefen_(); return; } // kein Platz: gleich das nächste Event prüfen
     if (!staffel || eventBelohnungDaten) return;
     if (r.abgeholt) { zustand.dauerhaft.eventBelohnungen[e.id] = true; sichern(); return; } // auf einem anderen Gerät abgeholt
     eventBelohnungDaten = { event: e, platz: r.platz, staffel, status: 'bereit' };
@@ -914,7 +919,8 @@ function charakterMeldungVersuchen() {
 // sein Ministry (nach Karten-Erhalt, Prestige, Auswahl, Schalter); alle drei Legendären → Belohnung des Mini-Events.
 function dreieinigkeitSchritt() {
   const neu = schalterCharaktereAnwenden();
-  const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spielZufall(zustand), MINISTRIES);
+  const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spaeterZufall(zustand), MINISTRIES);
+  if (erschaffen) schoepfungKostenSetzen(zustand, MINISTRIES); // ab 1.5.2: Kostenfaktor wie ein Platz
   if (neu || erschaffen) { ansichten = weltBauen(inhalt, welt, aktive(), aktionen); anzeigen(); sichern(); }
   if (dreieinigkeitPruefen(zustand)) { sichern(); dreieinigkeitGeschafftZeigen(); }
   neuigkeitenVersuchen();

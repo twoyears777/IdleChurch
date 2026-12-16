@@ -81,7 +81,8 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   // ab 1.0.0 (Jahwe): erschaffenes Ministry als zusätzlicher Platz über den 7 Plätzen (nur im normalen Spiel)
   const schoepfung = ministries === MINISTRIES && schoepfungAktiv(zustand) ? zustand.lauf.schoepfung : null;
   const sFaktor = schoepfung ? schoepfungFaktor(jahweLevel(zustand)) : 0;
-  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst + '#' + pg + '#' + schoepfung + '#' + sFaktor;
+  const sKosten = schoepfung && zustand.lauf.schoepfungKosten > 0 ? zustand.lauf.schoepfungKosten : 1; // ab 1.5.2, siehe spiel.js → schoepfungKostenSetzen
+  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst + '#' + pg + '#' + schoepfung + '#' + sFaktor + '#' + sKosten;
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
@@ -89,7 +90,7 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   }).filter(Boolean);
   const sm = schoepfung && ministries.find((x) => x.id === schoepfung);
   if (sm) {
-    const wie = aufPlatz(sm, schoepfungPlatzWie(), erst * pg, bau);
+    const wie = aufPlatz(sm, schoepfungPlatzWie(), sKosten * erst * pg, bau);
     liste.push({ ...wie, nr: liste.length + 1, basisErtrag: wie.basisErtrag * sFaktor, schoepfung: true });
   }
   merker = { schluessel, quelle: ministries, liste };

@@ -17,6 +17,7 @@
 //         npm run sim:prestige -- 80 5    (80 Prestiges, 5 Durchgänge)
 //         npm run sim:prestige -- 60 3 0.85   (andere Hochzahl ausprobieren)
 //         npm run sim:prestige -- 40 3 0 silber   (0 = Hochzahl aus regeln.js; Silbertruhen statt Eisentruhen kaufen)
+import './live-schalter.mjs'; // ab 1.5.2: zuerst – Schalter wie auf dem Server
 import { MINISTRIES as ALLE } from '../js/inhalte/ministries/index.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { TRUHEN } from '../js/inhalte/truhen.js';

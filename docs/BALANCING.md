@@ -16,6 +16,7 @@ Alle Spielwerte stehen in `js/inhalte/` (feste Regel: Logik rechnet nur damit, e
 - `npm run balancing -- export [--json datei] [--tsv]` – alle Zahlen mit Pfad und Erklärung.
 - `npm run balancing -- apply aenderungen.json [--probe]` – ändert genau die genannten Zahlen in den Inhalts-Dateien (Rest bleibt byteidentisch, Prüfung nach dem Schreiben). `--probe` = nur prüfen.
 - `npm run sim` (ein Durchlauf, Spielertypen „viel“/„wenig“), `npm run sim:prestige` (viele Prestiges; ab 0.23.1 mit Quests, Pass-XP pro Quelle/Tag, Pass-Stufe nach Tag, Takt = aktive Sekunden pro Kauf und längste Lücke ohne Kauf; ab 0.33.0 Segen-Haushalt je Quelle/Tag mit Pfarrer, Erfolgen, Mose, Paulus, Ruth; 4. Angabe = gekaufte Truhe, z. B. `npm run sim:prestige -- 40 3 0 silber`). Nicht simuliert: Karten-Shop, Trades, Event.
+- **Ab 1.5.2:** alle Simulationen rechnen mit den Schaltern, die auf dem Server an sind (`werkzeuge/live-schalter.mjs`: `charakterlevel30`, `gabenneu`, `dreieinigkeit`, `passbonus`, `multiplayer`; Stand 16.12.2026). Ältere Zahlen in dieser Datei sind mit den Voreinstellungen (alles Neue aus) gerechnet; nachrechnen mit `SCHALTER=aus npm run sim:prestige`. Legt Lukas einen Schalter um, die Liste dort nachziehen.
 
 ## Stand 0.33.0 (02.12.2026, gebaut, Go Lukas)
 - `kostenStaerkeHochzahl` 1 (vorher 0,9): Viel-Spieler ab Prestige 6 ca. 23–24 h, ab 31 ca. 29–31 h (aus der Simulation).

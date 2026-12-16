@@ -3,6 +3,7 @@
 // Aufruf: npm run sim:koop                 Übersicht Karte 2 (Spielertypen, siehe TYPEN)
 //         KARTE=1 npm run sim:koop         alte Karte
 //         CHAR=<id>:<level>,… SCHRITT=<s> npm run sim:koop   ein Lauf mit diesen Charakteren, Meilensteine
+import './live-schalter.mjs'; // ab 1.5.2: zuerst – Schalter wie auf dem Server
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { KOOP } from '../js/inhalte/koop.js';
