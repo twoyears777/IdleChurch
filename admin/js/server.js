@@ -77,3 +77,7 @@ export const adminSchalterPlan = (aktion, daten = {}) => eigeneRpc('idlechurch_a
 // laden → { notizen: [{ art, schluessel, text, geaendert }] }; speichern (leerer Text = löschen) → { ok } | { fehler }
 export const adminNotizenLaden = () => eigeneRpc('idlechurch_admin_notizen_laden', {});
 export const adminNotizSpeichern = (art, schluessel, text) => eigeneRpc('idlechurch_admin_notiz_speichern', { p_art: art, p_schluessel: schluessel, p_text: text });
+
+// ab 1.9.0: Spielsitzungen + angemeldete Geräte eines Kontos (RPC idlechurch_admin_spielsitzungen)
+// → { sitzungen: [{ start, ende, geraet }], geraete: [{ nr, erstellt, zuletzt }] }
+export const adminSpielsitzungen = (konto) => eigeneRpc('idlechurch_admin_spielsitzungen', { p_konto: konto });
