@@ -38,6 +38,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 12. **Economy & Balancing hat einen eigenen Chat.** Zahlen (Kosten, Erträge, Multiplikatoren, Formeln, Drop-Raten, Timer, Belohnungen – v. a. `js/inhalte/*` außer `texte.js`, `js/logik/formeln.js`) dürfen andere Chats im Rahmen eines Updates ändern, müssen **jede** solche Änderung aber in `docs/BALANCING-PRUEFEN.md` eintragen (Status „offen“). Der Balancing-Chat prüft und hakt ab.
 
 13. **Update-Meldungen:** Updates laufen versteckt (ab 0.89.0: gelten ab dem nächsten Öffnen, kein Neuladen im Spiel, keine Meldung „Spiel aktualisiert“). Das große Fenster „Neuigkeiten“ (`TEXTE.neuigkeitenMeldung` in `js/inhalte/texte/neuigkeiten.js`, neue `id` + Stichpunkte) kommt **nur, wenn Lukas es sagt**. Sind genug neue Funktionen zusammen, Lukas eine Neuigkeiten-Meldung vorschlagen.
+14. **Changelog-Texte (Wunsch Lukas 17.12.2026, ausnahmslos):** JEDEN Neuigkeiten-/Changelog-Eintrag (`versionen` in `js/inhalte/texte/neuigkeiten.js`, auch bei Hotfixes und „Vorschlag Claude“) vorher Lukas wörtlich zeigen und fragen, ob er passt. Ohne sein Okay kein Eintrag, kein Release mit Eintrag.
 
 ## Nutzung sparen (wichtig)
 - Diese Datei bleibt kurz. Docs nur bei Bedarf und nur den nötigen Abschnitt lesen (Grep statt ganze Datei; v. a. `design/elemente-*.css` (ehemals `elemente.css`, nach Abschnitt suchen), `js/ansicht/karten.js`, `js/inhalte/texte.js` sind groß).
