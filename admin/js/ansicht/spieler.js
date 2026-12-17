@@ -145,11 +145,11 @@ function spezialBereich(ziel, s, spezial, schalter) {
 // ab 1.9.0: Spielsitzungen (Server: neue Sitzung nach 15 Min. Pause, 30 je Konto) + angemeldete Geräte
 function sitzungenBereich(daten) {
   const titel = h('h2', {}, 'Spielsitzungen');
-  if (!daten || daten.fehler) return h('section', { class: 'karte' }, titel, leer('Konnte nicht geladen werden.'));
+  if (!daten || daten.fehler) return h('section', { class: 'karte fest' }, titel, leer('Konnte nicht geladen werden.'));
   const { zeilen, summeMin } = sitzungenAufbereiten(daten.sitzungen);
   const geraete = Array.isArray(daten.geraete) ? daten.geraete : [];
   const dauer = (min) => (min < 1 ? '< 1 Min.' : dauerText(min));
-  return h('section', { class: 'karte' }, titel,
+  return h('section', { class: 'karte fest' }, titel,
     h('p', { class: 'leise klein' }, `Neue Sitzung nach ${SITZUNG_PAUSE_MIN} Min. Pause, die letzten 30. Ende = letzter Kontakt mit dem Server (ca. jede Minute beim Spielen). Gerät = Nummer aus der Liste unten, „–“ = inzwischen abgemeldet. Erfasst ab 1.9.0.`),
     zeilen.length ? h('table', { class: 'tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Start'), h('th', {}, 'Bis'), h('th', { class: 'zahl' }, 'Dauer'), h('th', { class: 'zahl' }, 'Gerät'))),
@@ -206,9 +206,9 @@ export async function spielerDetailZeigen(ziel, id) {
         gesperrt ? sperre : null,
         h('button', { class: 'knopf klein', onclick: () => gehe('meldungen', { konten: [{ id: s.id, name: s.name }] }) }, 'Meldung / Geschenk schicken'))),
     spezialBereich(ziel, s, spezial, Array.isArray(schalter) ? schalter : []),
-    h('div', { class: 'raster zwei' }, spielstandBereich(ziel, s), sicherungenBereich(ziel, s)),
+    h('div', { class: 'raster zwei gleich' }, spielstandBereich(ziel, s), sicherungenBereich(ziel, s)),
     sitzungenBereich(sitzungen),
-    h('div', { class: 'raster drei' },
+    h('div', { class: 'raster drei gleich' },
       h('section', { class: 'karte' }, h('h2', {}, 'Event-Sterne'),
         s.events.length ? h('ul', { class: 'liste' }, ...s.events.map((e) => {
           const k = h('button', { class: 'knopf-link klein gefahr' }, 'löschen');
