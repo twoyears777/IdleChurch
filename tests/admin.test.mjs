@@ -150,3 +150,44 @@ test('1.0.0: Notizen im Admin-Panel – Filter + SQL prüft die Sitzung, Tabelle
   assert.match(sql, /revoke all on table public\.idlechurch_admin_notizen from anon, authenticated/);
   assert.doesNotMatch(sql, /grant (select|insert|update|delete|all) on table/i);
 });
+
+// ---------- Versionsverlauf (17.12.2026) ----------
+import { versionenVerlauf, dauerText } from '../admin/js/logik.js';
+
+test('Versionsverlauf: Doku-Pushes und Hotfix-Nummern zählen zur selben Version, live seit = erstes Deployment', () => {
+  const dep = [ // neueste zuerst, wie GitHub
+    { sha: 'e', created_at: '2026-12-17T06:43:37Z' }, // 1.7.0-2 (Doku)
+    { sha: 'd', created_at: '2026-12-17T06:40:47Z' }, // 1.7.0-1
+    { sha: 'c', created_at: '2026-12-17T06:25:09Z' }, // 1.6.2-1 Doku
+    { sha: 'b', created_at: '2026-12-17T06:23:00Z' }, // 1.6.2-1
+    { sha: 'a', created_at: '2026-12-17T06:06:00Z' }, // 1.6.1-1
+    { sha: 'x', created_at: '2026-12-17T06:00:00Z' }, // unbekannt → übersprungen
+  ];
+  const v = { e: '1.7.0-2', d: '1.7.0-1', c: '1.6.2-1', b: '1.6.2-1', a: '1.6.1-1' };
+  const r = versionenVerlauf(dep, v, Date.parse('2026-12-17T08:50:47Z'));
+  assert.deepEqual(r.map((x) => x.version), ['1.7.0', '1.6.2', '1.6.1']);
+  assert.equal(r[0].stand, '1.7.0-2'); assert.equal(r[0].live, true); assert.equal(r[0].bis, null);
+  assert.equal(r[0].seit, '2026-12-17T06:40:47.000Z'); assert.equal(r[0].dauerMin, 130);
+  assert.equal(r[1].seit, '2026-12-17T06:23:00.000Z'); assert.equal(r[1].bis, '2026-12-17T06:40:47.000Z'); assert.equal(r[1].dauerMin, 18);
+  assert.equal(r[2].unsicher, true); assert.equal(r[0].unsicher, false);
+});
+
+test('Versionsverlauf: Anzahl, leere/kaputte Eingaben', () => {
+  const dep = [{ sha: 'c', created_at: '2026-12-03T00:00:00Z' }, { sha: 'b', created_at: '2026-12-02T00:00:00Z' }, { sha: 'a', created_at: '2026-12-01T00:00:00Z' }];
+  const r = versionenVerlauf(dep, { a: '1.0.0-1', b: '1.1.0-1', c: '1.2.0-1' }, Date.parse('2026-12-04T00:00:00Z'), 2);
+  assert.deepEqual(r.map((x) => x.version), ['1.2.0', '1.1.0']);
+  assert.equal(r[1].unsicher, false); // 1.0.0 davor ist bekannt
+  assert.deepEqual(versionenVerlauf(null, null), []);
+  assert.deepEqual(versionenVerlauf([{ sha: 'a', created_at: 'kaputt' }, { created_at: '2026-12-01T00:00:00Z' }], { a: '1.0.0' }), []);
+  assert.deepEqual(versionenVerlauf([{ sha: 'a', created_at: '2026-12-01T00:00:00Z' }], { a: 'test' }), []);
+  // Rückkehr zu einer alten Version (Rollback) = neuer Eintrag
+  const rb = versionenVerlauf([{ sha: 'c', created_at: '2026-12-03T00:00:00Z' }, { sha: 'b', created_at: '2026-12-02T00:00:00Z' }, { sha: 'a', created_at: '2026-12-01T00:00:00Z' }],
+    { a: '1.0.0-1', b: '1.1.0-1', c: '1.0.0-2' }, Date.parse('2026-12-04T00:00:00Z'));
+  assert.deepEqual(rb.map((x) => x.version), ['1.0.0', '1.1.0', '1.0.0']);
+});
+
+test('dauerText', () => {
+  assert.equal(dauerText(0), '0 Min.'); assert.equal(dauerText(18), '18 Min.'); assert.equal(dauerText(60), '1 Std.');
+  assert.equal(dauerText(130), '2 Std. 10 Min.'); assert.equal(dauerText(60 * 50), '2 Tage 2 Std.'); assert.equal(dauerText(60 * 48), '2 Tage');
+  assert.equal(dauerText(-5), '0 Min.'); assert.equal(dauerText('x'), '0 Min.');
+});

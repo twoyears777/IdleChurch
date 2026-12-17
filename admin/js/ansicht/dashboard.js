@@ -1,7 +1,8 @@
 // ADMIN – Übersicht: Kennzahlen, KI-Kosten, Sitzungen je Tag, Versionen, Top 10, neues Feedback, Spiel teilen (ab 0.84.0).
 import { admin, adminTeilen } from '../server.js';
 import { h, leeren, kopf, laedt, leer } from './dom.js';
-import { zahl, datum, tageAuffuellen } from '../logik.js';
+import { zahl, datum, tageAuffuellen, dauerText } from '../logik.js';
+import { versionenLaden, aktuelleVersion } from '../github.js';
 
 const KI_GRENZE = 2; // $ pro Tag (Server: idlechurch_ki_budget, ab 0.73.0)
 
@@ -65,6 +66,24 @@ function teilenKarte(t) {
       h('tbody', {}, ...tage.map((tag) => h('tr', {}, h('td', {}, tag), ...TEILEN_ARTEN.map(([art]) => h('td', { class: 'zahl' }, zahl(wert(tag, art)))))))) : leer('Noch nichts geteilt.'));
 }
 
+// ab 17.12.2026 (Wunsch Lukas): welche Version ist live, seit wann, und die beiden davor (GitHub-Pages-Deployments).
+// Nur eine kleine Infozeile unter der Überschrift (Lukas: „nur klein irgendwo als Info“); Zeiten ausführlich im Tooltip.
+const kurzZeit = (iso) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(Date.parse(iso));
+function versionZeile() {
+  const zeile = h('p', { class: 'leise klein versionzeile' }, 'Version: lädt …');
+  versionenLaden().then((liste) => {
+    const [jetzt, ...davor] = liste;
+    if (!jetzt) throw new Error('leer');
+    leeren(zeile, 'Live: ', h('strong', {}, jetzt.version), ` (${jetzt.stand}) seit ${kurzZeit(jetzt.seit)} · ${dauerText(jetzt.dauerMin)}${jetzt.unsicher ? '+' : ''}`,
+      davor.length ? ` · davor ${davor.map((v) => `${v.version} (${dauerText(v.dauerMin)})`).join(', ')}` : '');
+    zeile.title = liste.map((v) => `${v.version} (${v.stand}): ${datum(v.seit)} bis ${v.bis ? datum(v.bis) : 'jetzt'}`).join('\n')
+      + '\nQuelle: GitHub-Pages-Deployments (live = erstes Deployment mit dieser Version)';
+  }).catch(() => aktuelleVersion().then((v) => v, () => null).then((v) => {
+    leeren(zeile, 'Live: ', h('strong', {}, v || '–'), ' · Verlauf gerade nicht abrufbar');
+  }));
+  return zeile;
+}
+
 export async function dashboardZeigen(ziel) {
   leeren(ziel, kopf('Übersicht'), laedt());
   const teilenAnfrage = adminTeilen().catch((f) => { if (f?.message === 'sitzung') throw f; return null; });
@@ -77,6 +96,7 @@ export async function dashboardZeigen(ziel) {
 
   leeren(ziel,
     kopf('Übersicht', h('button', { class: 'knopf zweit klein', onclick: () => dashboardZeigen(ziel) }, 'Neu laden')),
+    versionZeile(),
     h('div', { class: 'kacheln' },
       kachel('Konten', d.konten), kachel('heute aktiv', d.aktiv_heute), kachel('aktiv (7 Tage)', d.aktiv_7), kachel('neu (7 Tage)', d.neu_7),
       kachel('Feedback offen', d.feedback_offen, '#/feedback', d.feedback_offen ? 'hervor' : ''),

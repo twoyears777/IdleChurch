@@ -14,9 +14,6 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI` (angelegt 17.12.2026). Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ` (live 07:40).
 
 ## Wünsche für 1.8.0
-- (noch keine)
-
-## Wünsche für 1.8.0
 - **Balancing komplett prüfen + Kontrolle/Struktur** (Wunsch Lukas 17.12.2026: „gefühlt gar keine Kontrolle mehr“, Karten und Kartenlevel im Blick; Plan Phase 1–5 Vorschlag Claude, Go Lukas).
 
 ## Gebaut, noch nicht live: 1.8.0 (Zweig `v1.8.0`, `1.8.0-1`; als 1.7.0 begonnen, 1.7.0 = Mond kam parallel)
@@ -27,6 +24,9 @@ Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI`.
 - **Prestige-Sim:** dritter Spielertyp „profi“ (Epische/Silber aus Ranglisten, Gold/Silber, Jesus/Jahwe/Geist), Kartenlevel nach Tag 7/14/30/60, JSON-Ausgabe (`SIM_JSON`).
 - **Nutzungsdaten:** Event-Ranglisten- und Koop-Belohnungen eigene Quellen (`eventrangliste`, `koop`, `koopwoche`) statt „sonstiges“ (21 % der Segen) – `js/main.js`, `js/koopmenue.js`. Spieler merken nichts.
 - Offen: nach einer Woche 1.6.0-Daten (ab 24.12.) Live gegen Sim erneut („Werte live checken“); Entscheidung Lukas zu den 5 Rückfragen.
+
+## Gebaut, noch nicht live: Admin-Panel Versionskarte (Zweig `admin-versionen`, ohne Versionsnummer – Spieler bekommen kein Update)
+- Übersicht zeigt als kleine Infozeile unter der Überschrift die live Version, seit wann und wie lange, und die zwei davor (Wunsch Lukas 17.12.2026). Quelle: GitHub-Pages-Deployments + `version.json` je Stand; ohne GitHub nur die aktuelle Version. Tests in `tests/admin.test.mjs`, im Browser geprüft (1280/390 px, Fehlerfall).
 
 
 ## Offen (Test-/Beobachtungspunkte)

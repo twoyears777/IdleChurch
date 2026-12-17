@@ -43,6 +43,7 @@ h3 { font-size: 18px; }
 code, .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
 .leise { color: var(--leise); }
 .klein { font-size: 13px; }
+.versionzeile { margin: -4px 0 12px; } /* Versions-Infozeile unter der Übersicht-Überschrift (17.12.2026) */
 .zahl { text-align: right; font-variant-numeric: tabular-nums; }
 .umbrechen { word-break: break-all; white-space: pre-wrap; }
 [hidden] { display: none !important; }
