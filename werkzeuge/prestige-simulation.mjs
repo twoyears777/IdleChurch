@@ -39,6 +39,21 @@ import { mannaEinsammeln } from '../js/logik/mose.js';
 import { paulusLosschicken, paulusAbholen } from '../js/logik/paulus.js';
 import { ruthSammeln, ruthAbholen } from '../js/logik/ruth.js';
 import { tempoStarten, tempoFaktor } from '../js/logik/tempo.js';
+import { epischeKarte, kartenGeben } from '../js/logik/karten.js';
+import { truheGeschenkt } from '../js/logik/truhen.js';
+import { jesusWunder } from '../js/logik/jesus.js';
+import { schoepfungPruefen } from '../js/logik/jahwe.js';
+import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, pfingstTempo, feuerZuruecksetzen } from '../js/logik/geist.js';
+// ab 1.7.0 (Balancing-Prüfung, Go Lukas 17.12.2026): dritter Spielertyp „profi“ = Viel-Spieler, der zusätzlich jede Woche
+// Epische und Silbertruhen aus Events/Koop-Ranglisten bekommt (live: 8–12 Teilnehmer je Event, Top 3 bekommen 6 Epische),
+// Gold-/Silbertruhen statt Eisen kauft (Gold zuerst, solange eine übrige Epische da ist) und Jesus (Wunder sobald bereit),
+// Jahwe (Erschaffen zu Beginn jedes Durchlaufs) und den Geist (Pfingstfeuer, jede Flamme angetippt) nutzt.
+// Mengen = Annahme Claude, änderbar: PROFI_EPISCH=4 PROFI_SILBER=2 npm run sim:prestige
+const PROFI_EPISCH = Number(process.env.PROFI_EPISCH ?? 4);
+const PROFI_SILBER = Number(process.env.PROFI_SILBER ?? 2);
+const NUR = process.env.NUR || ''; // z. B. NUR=profi
+// ab 1.7.0: SIM_JSON=datei schreibt die Kennzahlen zusätzlich als JSON (für npm run balancing:check)
+const JSON_AUS = {};
 
 const MIT_TEMPO = process.env.OHNE_TEMPO !== '1';
 
@@ -66,7 +81,7 @@ function kartenStandSim(d) {
   return { mMittel: mittel(ml), mMax: Math.max(0, ...ml), mAnz: ml.length, cMittel: mittel(cl.map((c) => c.lv)), cMax: Math.max(0, ...cl.map((c) => c.lv)), cAnz: cl.length, je };
 }
 
-function spielen(plan, seed) {
+function spielen(plan, seed, profi = false) {
   const zufall = rng(seed);
   Math.random = zufall; // ab 0.60.0: auch Spielcode ohne zufall-Parameter (z. B. plaetze.js) nutzt den Startwert → Läufe wiederholbar
   const d = neuDauerhaft(ALLE);
@@ -91,9 +106,17 @@ function spielen(plan, seed) {
   const xp = (q, n = 1) => { quellen[q] = (quellen[q] || 0) + passXp(z, q, n, BASIS + t * 1000); };
   passSichern(z, BASIS);
   questSichern(z, zufall);
+  const GOLD = TRUHEN.find((x) => x.id === 'gold'), SILBER = TRUHEN.find((x) => x.id === 'silber');
+  const extra = { wunder: 0, feuer: 0, schoepfung: 0, gold: 0, silber: 0 };
+  const erschaffen = () => { if (profi && schoepfungPruefen(z, verfuegbareMinistries(ALLE, z.dauerhaft), zufall, ALLE)) { extra.schoepfung++; M = aktiveMinistries(z); } };
+  feuerZuruecksetzen();
   function quests() {
     questPruefen(z);
     for (let i = 0; i < 3; i++) if (questFertig(z, i)) { const r = seg('quests', () => questTruheOeffnen(z, i, zufall)); if (r) zaehle(r.karten); xp('questTruhe'); questPruefen(z); }
+  }
+  function epischeAbgebbarSim() {
+    const ids = Object.entries(z.dauerhaft.mitarbeiter).filter(([id, m]) => SELTEN_VON[id] === 'episch' && Math.floor(m.anzahl || 0) >= 1).map(([id]) => id);
+    return ids[0] || null;
   }
   function nebenbei() {
     const jetzt = BASIS + t * 1000;
@@ -114,8 +137,13 @@ function spielen(plan, seed) {
         for (const c of CHARAKTERE) if (seg('kartenlevel', () => S.mitarbeiterAufsteigen(z, c.id))) { weiter = true; xp('karteVerbessert'); questZaehlen(z, 'charakterLevel'); }
       }
     };
+    if (profi) { // Gold vor dem Leveln (sonst ist keine Epische übrig), dann Silber; Eisen nie
+      let epi;
+      while (kannTruheKaufen(z, GOLD) && (epi = epischeAbgebbarSim())) { zaehle(seg('truhen', () => truheKaufen(z, GOLD, zufall, null, epi)).karten); extra.gold++; xp('truhe'); questZaehlen(z, 'truhen'); }
+    }
     leveln();
-    while (kannTruheKaufen(z, EISEN)) { zaehle(seg('truhen', () => truheKaufen(z, EISEN, zufall)).karten); xp('truhe'); questZaehlen(z, 'truhen'); }
+    if (profi) while (kannTruheKaufen(z, SILBER)) { zaehle(seg('truhen', () => truheKaufen(z, SILBER, zufall)).karten); extra.silber++; xp('truhe'); questZaehlen(z, 'truhen'); }
+    while (!profi && kannTruheKaufen(z, EISEN)) { zaehle(seg('truhen', () => truheKaufen(z, EISEN, zufall)).karten); xp('truhe'); questZaehlen(z, 'truhen'); }
     leveln();
     quests();
     for (const e of ALLE_ERFOLGE) seg('erfolge', () => erfolgEinsammeln(z, e.id));
@@ -150,6 +178,12 @@ function spielen(plan, seed) {
   for (let tag = 0; tag < 2000 && laeufe.length < ANZAHL; tag++) {
     if (tag <= pass.dauerTage) passTage.push(passFortschritt(pass, z.dauerhaft.paesse[pass.id]).stufe);
     if (KARTEN_TAGE.includes(tag)) kartenTage[tag] = kartenStandSim(z.dauerhaft);
+    if (profi && tag > 0 && tag % 7 === 0) { // Wochen-Extras aus Event-/Koop-Ranglisten
+      const liste = []; for (let i = 0; i < PROFI_EPISCH; i++) { const id = epischeKarte(z, zufall); if (id) liste.push({ art: 'charakter', id }); }
+      zaehle(kartenGeben(z, liste));
+      for (let i = 0; i < PROFI_SILBER; i++) zaehle(truheGeschenkt(z, 'silber', zufall)?.karten);
+    }
+    if (tag === 0) erschaffen();
     for (const [beginn, dauer] of plan) {
       const ziel = tag * 86400 + beginn;
       if (ziel > t) { S.nachholen(z, M, 1, 1 + (ziel - t) * 1000); t = ziel; }
@@ -157,7 +191,12 @@ function spielen(plan, seed) {
       for (let s = 0; s < dauer && laeufe.length < ANZAHL; s += 0.5) {
         const jetzt = BASIS + t * 1000;
         if (MIT_TEMPO && tempoStarten(z, jetzt)) questZaehlen(z, 'tempo');
-        S.zeitVergeht(z, M, 0.5, MIT_TEMPO ? tempoFaktor(z, jetzt) : 1); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
+        if (profi) {
+          if (jesusWunder(z, M, jetzt)) extra.wunder++;
+          if (geistStatus(z, jetzt).phase === 'bereit' && pfingstfeuerStarten(z, M, jetzt, zufall)) extra.feuer++;
+          const f = flamme(jetzt); if (f && f.bis - jetzt <= 500) flammeAntippen(z, M, f.id, jetzt, zufall);
+        }
+        S.zeitVergeht(z, M, 0.5, MIT_TEMPO ? tempoFaktor(z, jetzt) : 1, 1, profi ? pfingstTempo(jetzt) : null); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
         for (const m of M) { const b = S.einsammeln(z, m); if (b > 0 && !z.lauf.ministries[m.id].automatisch) ruthSammeln(z, b, BASIS + t * 1000); }
         if (s % 60 === 0 && s > 0) questZaehlen(z, 'voegel');
         if (s % 30 === 0) { quests(); pfarrer(); }
@@ -166,6 +205,7 @@ function spielen(plan, seed) {
           if (S.auswahlOffen(z)) S.auswahlBestaetigen(z, ALLE, S.auswahlEmpfehlung(z, ALLE)); // 0.35.0: Spieler nimmt „Empfohlen“
           laeufe.push({ sek: t - start, karten, takt: aktiv / Math.max(1, kaeufe), maxLuecke });
           start = t; karten = 0; kaeufe = 0; aktiv = 0; luecke = 0; maxLuecke = 0; M = aktiveMinistries(z);
+          feuerZuruecksetzen(); erschaffen();
           questSichern(z, zufall);
           nebenbei();
         }
@@ -175,7 +215,7 @@ function spielen(plan, seed) {
   }
   while (passTage.length <= pass.dauerTage) passTage.push(passFortschritt(pass, z.dauerhaft.paesse[pass.id]).stufe);
   kartenTage.ende = kartenStandSim(z.dauerhaft);
-  return { laeufe, passTage, quellen, segenEin, segenAus, tage: t / 86400, karten: z.dauerhaft, kartenTage };
+  return { laeufe, passTage, quellen, segenEin, segenAus, tage: t / 86400, karten: z.dauerhaft, kartenTage, extra };
 }
 
 const zeit = (s) => s < 3600 ? `${Math.round(s / 60)} min` : s < 86400 ? `${(s / 3600).toFixed(1)} h` : `${(s / 86400).toFixed(1)} Tage`;
@@ -184,10 +224,10 @@ const wenig = [[8 * 3600, 300], [13 * 3600, 300], [20 * 3600, 300]];
 const pass = passFuer(AKTUELLER_PASS);
 const bloecke = [[1, 1], [2, 5], [6, 10], [11, 20], [21, 30], [31, 45], [46, 60], [61, 80], [81, 100], [101, 150]].filter(([a]) => a <= ANZAHL);
 console.log(`Hochzahl ${REGELN.kostenStaerkeHochzahl}, ${ANZAHL} Prestiges, ${DURCHGAENGE} Durchgänge`);
-for (const [name, plan] of [['viel', viel], ['wenig', wenig]]) {
-  const ergebnisse = Array.from({ length: DURCHGAENGE }, (_, i) => spielen(plan, i + 1));
+for (const [name, plan, profi] of [['viel', viel], ['wenig', wenig], ['profi', viel, true]].filter(([n]) => !NUR || NUR.split(',').includes(n))) {
+  const ergebnisse = Array.from({ length: DURCHGAENGE }, (_, i) => spielen(plan, i + 1, profi));
   const alle = ergebnisse.map((e) => e.laeufe);
-  console.log(name);
+  console.log(name + (profi ? ` (+${PROFI_EPISCH} Epische, +${PROFI_SILBER} Silbertruhen je Woche; Gold/Silber statt Eisen; Jesus/Jahwe/Geist)` : ''));
   for (const [von, bis] of bloecke) {
     const w = alle.flatMap((l) => l.slice(von - 1, bis)); if (!w.length) continue;
     const takt = w.reduce((a, x) => a + x.takt, 0) / w.length, luecke = w.reduce((a, x) => a + x.maxLuecke, 0) / w.length;
@@ -208,9 +248,17 @@ for (const [name, plan] of [['viel', viel], ['wenig', wenig]]) {
   console.log(`  Segen pro Tag: ${summe(aus)} ausgegeben (${zeile(aus)}) – gekauft wird: ${EISEN.id}`);
   console.log(`  Pass-XP pro Tag: ${Object.entries(q).map(([k, v]) => `${k} ${Math.round(v)}`).join(' | ')}`);
   console.log(`  Pass-Stufe nach Tag: ${[1, 3, 5, 7, 10, 12, 14].map((tg) => `${tg}: ${passTag(tg)}`).join(' | ')}`);
+  const J = JSON_AUS[name] = { bloecke: {}, tage: 0, segenEin: summe(ein), segenAus: summe(aus), passTag: {}, karten: {} };
+  J.tage = tage.reduce((a, b) => a + b) / tage.length;
+  for (const tg of [7, 10, 12, 14]) J.passTag[tg] = Number(passTag(tg));
+  for (const [von, bis] of bloecke) { const w = alle.flatMap((l) => l.slice(von - 1, bis)); if (w.length) J.bloecke[`${von}-${bis}`] = w.reduce((a, x) => a + x.sek, 0) / w.length / 3600; }
   const kt = (tg) => { const st = ergebnisse.map((e) => e.kartenTage[tg]).filter(Boolean); if (!st.length) return null;
     const m = (f) => (st.reduce((a, x) => a + x[f], 0) / st.length);
     const je = {}; for (const x of st) for (const [k, v] of Object.entries(x.je)) je[k] = (je[k] || 0) + v / st.length;
+    J.karten[tg] = { ministry: m('mMittel'), charakter: m('cMittel'), episch: je.episch || 0, legendaer: je.legendaer || 0 };
     return `${tg === 'ende' ? 'Ende' : 'Tag ' + tg}: Ministry Ø Lv. ${m('mMittel').toFixed(1)} (max ${m('mMax').toFixed(0)}, ${m('mAnz').toFixed(0)} frei), Charaktere Ø Lv. ${m('cMittel').toFixed(1)} (max ${m('cMax').toFixed(0)}, ${m('cAnz').toFixed(0)} Stück: ${Object.entries(je).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')})`; };
   for (const tg of [...KARTEN_TAGE, 'ende']) { const z = kt(tg); if (z) console.log(`  Karten ${z}`); }
+  if (profi) { const x = {}; for (const e of ergebnisse) for (const [k, v] of Object.entries(e.extra)) x[k] = (x[k] || 0) + v / ergebnisse.length;
+    console.log(`  Profi gesamt: ${Object.entries(x).map(([k, v]) => `${k} ${Math.round(v)}`).join(' | ')}`); }
 }
+if (process.env.SIM_JSON) { const fs = await import('node:fs'); fs.writeFileSync(process.env.SIM_JSON, JSON.stringify(JSON_AUS, null, 1)); }

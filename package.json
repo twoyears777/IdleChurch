@@ -11,6 +11,7 @@
     "sim:koop": "node werkzeuge/koop-simulation.mjs",
     "sim:prestige": "node werkzeuge/prestige-simulation.mjs",
     "balancing": "node werkzeuge/balancing.mjs",
+    "balancing:check": "node werkzeuge/balancing-check.mjs",
     "karten-liste": "node werkzeuge/karten-liste.mjs",
     "lint": "eslint ."
   },

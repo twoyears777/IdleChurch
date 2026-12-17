@@ -20,6 +20,8 @@ const ABFRAGE_MS = 60000; // im Hauptspiel: Stand für den roten Punkt höchsten
 // optionen = { ebene, zustand: () => Zustand, token: () => Token|null, angemeldet: () => bool, sichern, zufall: () => fn,
 //              belohnungZeigen(r), wechseln(), fensterOffen() → bool, wocheZeigen(b) (ab 0.97.0) }
 export function koopMenueEinrichten(o) {
+  // ab 1.7.0 (Balancing-Prüfung): Belohnungen in den Nutzungsdaten als eigene Quelle buchen (ohne o.messen: einfach ausführen)
+  const messen = (quelle, fn) => (typeof o.messen === 'function' ? o.messen(quelle, fn) : fn());
   const d = {
     status: 'laedt', geladen: false, partie: null, warten: null, jetzt: 0, empfangen: 0,
     wahl: [], auswahl: [], meldung: '', sendet: false,
@@ -110,7 +112,7 @@ export function koopMenueEinrichten(o) {
       koopBelohnungHolen(o.token(), p.id).then((r) => {
         d.sendet = false;
         if (r?.ok && !koopBelohnt(o.zustand(), p.id)) {
-          const b = koopBelohnen(o.zustand(), p.id, o.zufall());
+          const b = messen('koop', () => koopBelohnen(o.zustand(), p.id, o.zufall()));
           if (b) { o.sichern(); koopSchliessen(); o.belohnungZeigen(b); }
         } else if (r?.fehler) d.meldung = fehlerText(r.fehler);
         laden();
@@ -134,7 +136,7 @@ export function koopMenueEinrichten(o) {
         const art = wocheAntwort(o.zustand(), w.woche, a);
         if (art === 'markieren') { wocheMarkieren(o.zustand(), w.woche); o.sichern(); }
         if (art === 'geben') {
-          const b = wocheBelohnen(o.zustand(), w.woche, Number(a?.platz) || w.platz, o.zufall());
+          const b = messen('koopwoche', () => wocheBelohnen(o.zustand(), w.woche, Number(a?.platz) || w.platz, o.zufall()));
           if (b) { o.sichern(); o.wocheZeigen(b); }
         }
         if (art !== 'fehler' && offen.length > 1) wocheGeprueft = false; // nächste Woche beim nächsten Anzeigen
