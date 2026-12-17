@@ -689,6 +689,9 @@
   "icons/icon-180.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
+  "icons/neu-180.png",
+  "icons/neu-192.png",
+  "icons/neu-512.png",
   "index.html",
   "js/ansicht/abgleich.js",
   "js/ansicht/dom.js",
@@ -949,6 +952,7 @@
   "js/system/vorladen.js",
   "js/system/wolke.js",
   "js/umzug.js",
+  "manifest-neu.json",
   "manifest.json"
  ],
  "pruef": {
@@ -1641,7 +1645,10 @@
   "icons/icon-180.png": "aa76a8a8139beee3",
   "icons/icon-192.png": "bf3cccf7ac55be1e",
   "icons/icon-512.png": "6baa47caa197b358",
-  "index.html": "4dba5d0484e63169",
+  "icons/neu-180.png": "4d37a8cc8f9c1e8c",
+  "icons/neu-192.png": "d9c850a9180c5599",
+  "icons/neu-512.png": "ae9e41073ce532fc",
+  "index.html": "8f21219b48ab7329",
   "js/ansicht/abgleich.js": "f15b12ad01ad0ef6",
   "js/ansicht/dom.js": "828629bcde3cb3cc",
   "js/ansicht/event.js": "2d9a3b8e5147ee94",
@@ -1803,7 +1810,7 @@
   "js/inhalte/texte/umzug.js": "4e9d1d70009cb225",
   "js/inhalte/trades.js": "f750be8b016a67ad",
   "js/inhalte/truhen.js": "c98c245179187db1",
-  "js/inhalte/umzug.js": "5028b64d0d9dfa11",
+  "js/inhalte/umzug.js": "5d71132b9c44691a",
   "js/inhalte/voegel.js": "38211eaa81e4508f",
   "js/koop.js": "1e12f477476c30ac",
   "js/koopmenue.js": "75984fb10b03aea4",
@@ -1900,7 +1907,8 @@
   "js/system/update.js": "aa866daa34ce3f0d",
   "js/system/vorladen.js": "9f813b99aa4a47ec",
   "js/system/wolke.js": "c197f847f7f6bcd3",
-  "js/umzug.js": "699debd01eabcbd7",
+  "js/umzug.js": "067f4562959a36e9",
+  "manifest-neu.json": "1d78403684ec5620",
   "manifest.json": "0dc3f6f3aab965f8"
  }
 }

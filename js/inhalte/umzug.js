@@ -12,5 +12,10 @@ export const UMZUG = {
   ohneWennZuGross: ['idlechurch_tage', 'idlechurch_kaputt', 'idlechurch_rettung_vorher', 'idlechurch_vor_wolke', 'idlechurch_sicherung'],
   nichtMitnehmen: ['idlechurch_umzug_alt', 'idlechurch_umzug_neu', 'idlechurch_laden'], // eigene Merker, Ladebildschirm
   spaeterStunden: 12, // „Später“ auf der alten Adresse: so lange nicht mehr fragen (Vorschlag Claude)
+  // Neues App-Symbol (ab 1.9.0, Canva, Abendhimmel): nur auf der neuen Adresse, damit man altes und neues Symbol unterscheidet
+  manifestNeu: 'manifest-neu.json',
+  symbolApple: 'icons/neu-180.png',
+  symbolKlein: 'icons/neu-192.png',
+  symbolAlt: 'icons/icon-180.png',
   statusWartenMs: 4000, // Nachfrage „schon abgeholt?“ beim Start der alten Seite höchstens so lange abwarten
 };

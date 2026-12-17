@@ -138,3 +138,16 @@ test('Umzug: alle Texte und Anleitungen da', () => {
   for (const k of ['titel', 'grund', 'knopfJetzt', 'bereitTitel', 'installierenTitel', 'geschafftTitel', 'willkommenTitel', 'installierenCode', 'installiertText']) assert.ok(typeof t[k] === 'string' && t[k], k);
   assert.equal(t.schritte.length, 3);
 });
+
+test('Umzug: neues App-Symbol nur über manifest-neu.json, CSP erlaubt das Tausch-Manifest', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { UMZUG } = await import('../js/inhalte/umzug.js');
+  const wurzel = new URL('..', import.meta.url).pathname;
+  const alt = JSON.parse(readFileSync(wurzel + 'manifest.json', 'utf8'));
+  const neu = JSON.parse(readFileSync(wurzel + UMZUG.manifestNeu, 'utf8'));
+  assert.ok(alt.icons.every((i) => i.src.startsWith('icons/icon-')), 'alte Adresse behält das alte Symbol');
+  assert.ok(neu.icons.every((i) => i.src.startsWith('icons/neu-') && existsSync(wurzel + i.src)));
+  assert.equal(neu.start_url, alt.start_url);
+  for (const s of [UMZUG.symbolApple, UMZUG.symbolKlein, UMZUG.symbolAlt]) assert.ok(existsSync(wurzel + s), s);
+  assert.match(readFileSync(wurzel + 'index.html', 'utf8'), /manifest-src 'self' data:/);
+});

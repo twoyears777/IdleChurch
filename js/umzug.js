@@ -21,7 +21,7 @@ import * as sys from './system/umzug.js';
 import { umzugSeite, umzugSchliessen } from './ansicht/umzug.js';
 import { sitzung, lokal } from './logik/ablage.js';
 
-const SYMBOL = 'icons/icon-180.png';
+let SYMBOL = UMZUG.symbolAlt; // Seiten-Symbol; auf der neuen Adresse das neue (symboleSetzen)
 const BROWSER_SITZUNG = 'idlechurch_umzug_browser'; // sessionStorage: „Erst mal im Browser spielen“ gilt bis zum Schließen
 const T = () => TEXTE.umzug;
 const homebildschirm = () => !!(globalThis.navigator?.standalone || globalThis.matchMedia?.('(display-mode: standalone)')?.matches);
@@ -42,6 +42,7 @@ function kopierKnopf(text, wert) {
 export async function umzugVorStart(ladeEnde = () => {}) {
   const art = hostArt(location.hostname);
   if (!art) return true;
+  if (art === 'neu') symboleSetzen();
   const zeigen = (seite) => { ladeEnde(); return umzugSeite(seite); };
   return art === 'neu' ? neuStart(zeigen) : altStart(zeigen);
 }
@@ -280,7 +281,16 @@ async function manifestTauschen(code) {
   try {
     const link = document.querySelector('link[rel="manifest"]');
     if (!link) return;
-    const roh = await (await fetch(link.href)).json();
+    const roh = await (await fetch(UMZUG.manifestNeu)).json();
     link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestMitCode(roh, code)));
   } catch { /* Standard-Manifest bleibt */ }
+}
+
+// Neue Adresse: neues App-Symbol (Apple-Symbol, Favicon, Manifest), die alte Adresse behält das alte (gleiche Dateien aus main)
+function symboleSetzen() {
+  SYMBOL = UMZUG.symbolApple;
+  const setzen = (rel, href) => { const l = document.querySelector(`link[rel="${rel}"]`); if (l) l.setAttribute('href', href); };
+  setzen('apple-touch-icon', UMZUG.symbolApple);
+  setzen('icon', UMZUG.symbolKlein);
+  setzen('manifest', UMZUG.manifestNeu);
 }

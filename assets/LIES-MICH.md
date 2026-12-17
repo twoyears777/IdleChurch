@@ -19,6 +19,7 @@ Welche Datei an welchen Platz gehört, steht in `design/assets.js`.
 | Leiste: Shop | `ui/leiste-shop.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
 | Leiste: Erfolge | `ui/leiste-erfolge.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
 | Leiste: Einstellungen | `ui/leiste-einstellungen.webp` ✅ | 192 × 192, WebP mit Transparenz (ab 0.14.0 Canva, Menü-Stil) |
+| App-Symbol idlechurch.de (ab 1.9.0) | `icons/neu-180.png`, `neu-192.png`, `neu-512.png` ✅ | PNG ohne Transparenz, Kirche im Abendhimmel (Canva, Export-Design Seite 63); nur auf der neuen Adresse, alte Adresse behält `icons/icon-*.png` |
 | Symbol: Segen (ab 0.10.0-5) | `ui/segen.webp` ✅ | 512 × 512, WebP mit Transparenz (Tropfen mit Funkel, Canva, ab 0.20.0 Menü-Icon-Stil); fehlt die Datei, erscheint ✨ |
 | Symbol: Spenden (ab 0.11.0-2) | `ui/spenden.webp` ✅ | 512 × 512, WebP mit Transparenz (Münze mit Kreuz, Canva; ab 0.18.1 im Stil des Tempo-Knopfs: flaches Gold, dicke dunkelbraune Kontur); fehlt die Datei, erscheint 🪙 |
 | Symbol: Pass „Die gute Rase“ (ab 0.23.0) | `ui/pass.webp` ✅ | 256 × 256, WebP mit Transparenz (Ticket mit Schleife, Canva, Menü-Icon-Stil); fehlt die Datei, erscheint 🎟️ |
