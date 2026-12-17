@@ -152,7 +152,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '1.8.1', zeit: '17.12.26, 09:30', punkte: ['Die Datenschutzerklärung sagt jetzt auch, welche Spielzeiten wir speichern, damit wir dir bei Problemen mit deinem Konto helfen können'] }, // Vorschlag Claude (Spielsitzungen im Admin-Panel, Zeit nach dem Deployment angepasst)
+      { version: '1.8.1', zeit: '17.12.26, 09:31', punkte: ['Die Datenschutzerklärung sagt jetzt auch, welche Spielzeiten wir speichern, damit wir dir bei Problemen mit deinem Konto helfen können'] }, // Vorschlag Claude (Spielsitzungen im Admin-Panel, Zeit nach dem Deployment angepasst)
       { version: '1.8.0', zeit: '17.12.26, 08:26', punkte: ['Hinter den Kulissen: bessere Werkzeuge, damit das Spiel ausgewogen bleibt'] }, // Vorschlag Claude (nur Balancing-Werkzeuge, Spieler merken nichts)
       { version: '1.7.0', zeit: '17.12.26, 07:40', punkte: ['Der Mond klebt nachts nicht mehr am Bildschirm – er steht jetzt am Himmel über deiner Kirche und wandert beim Scrollen mit'] }, // Vorschlag Claude (Feedback #23; Zeit = Pages-Deployment)
       { version: '1.6.0', zeit: '17.12.26, 06:07', punkte: ['Bauen und AUTO werden durch deine Charaktere nicht mehr teurer', 'Höhere Ministry-Karten machen die Stufen ihres Ministrys etwas teurer (+3 % je Level)'] }, // Vorschlag Claude (Zeit = Pages-Deployment)
