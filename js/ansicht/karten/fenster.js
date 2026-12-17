@@ -68,10 +68,12 @@ function weltAnhalten(an) {
   document.body.classList.toggle('fenster-auf', an);
   if (an) {
     if (angehalten.length) return;
-    angehalten = (document.getAnimations?.() || []).filter((a) => a.playState === 'running' && a.effect?.target?.classList?.contains('vogel'));
+    // ab 1.6.2: auch die Passanten (laufen seit dem Hotfix als Web-Animation; vorher hielt sie das CSS oben an)
+    angehalten = (document.getAnimations?.() || []).filter((a) => a.playState === 'running' && (a.effect?.target?.classList?.contains('vogel') || a.id === 'passant-laufen'));
     for (const a of angehalten) a.pause();
   } else {
-    for (const a of angehalten) if (a.playState === 'paused' && a.effect?.target?.isConnected) a.play();
+    // (ein Passant, der inzwischen im Stau vor dem Karren steht, bleibt stehen)
+    for (const a of angehalten) if (a.playState === 'paused' && a.effect?.target?.isConnected && !a.effect.target.classList.contains('steht')) a.play();
     angehalten = [];
   }
 }
