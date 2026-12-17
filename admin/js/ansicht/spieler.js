@@ -1,7 +1,7 @@
 // ADMIN – Spieler: Suche, Profil, Tester/Rangliste/Abzeichen/Sperre, Wolken-Sicherungen, Spielstand bearbeiten, Konto löschen.
 // Personenbezogene Daten nur hier im Panel (Regel 9), nie in Docs/Repo.
 import { admin, adminSpezial, adminSpielsitzungen } from '../server.js';
-import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
+import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke, gekuerzt } from './dom.js';
 import { datum, seit, zahl, GRUND, spielstandPruefen, standMitWerten, fehlerText, STUFEN, sitzungenAufbereiten, bisText, dauerText, SITZUNG_PAUSE_MIN } from '../logik.js';
 import { gehe } from '../haupt.js';
 
@@ -82,7 +82,7 @@ function spielstandBereich(ziel, s) {
 function sicherungenBereich(ziel, s) {
   if (!s.sicherungen.length) return h('section', { class: 'karte' }, h('h2', {}, 'Wolken-Sicherungen'), leer('Keine Sicherungen.'));
   return h('section', { class: 'karte' }, h('h2', {}, `Wolken-Sicherungen (${s.sicherungen.length})`),
-    h('table', { class: 'tabelle' },
+    gekuerzt(h('table', { class: 'tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Zeit'), h('th', {}, 'Grund'), h('th', { class: 'zahl' }, 'Prestige'), h('th', { class: 'zahl' }, 'Segen'), h('th', {}, ''))),
       h('tbody', {}, ...s.sicherungen.map((x) => {
         const holen = h('button', { class: 'knopf klein zweit' }, 'Zurückholen');
@@ -98,7 +98,7 @@ function sicherungenBereich(ziel, s) {
         }));
         return h('tr', {}, h('td', {}, datum(x.erstellt)), h('td', { class: 'klein' }, GRUND[x.grund] || x.grund),
           h('td', { class: 'zahl' }, zahl(x.prestige)), h('td', { class: 'zahl' }, zahl(x.segen)), h('td', { class: 'zeile' }, ansehen, holen));
-      }))));
+      })))));
 }
 
 // ab 0.87.0 (Wunsch Lukas 10.12.2026): Spezial-Tester – Rolle zuweisen und einzelne Schalter freigeben (z. B. Multiplayer).
@@ -145,25 +145,25 @@ function spezialBereich(ziel, s, spezial, schalter) {
 // ab 1.9.0: Spielsitzungen (Server: neue Sitzung nach 15 Min. Pause, 30 je Konto) + angemeldete Geräte
 function sitzungenBereich(daten) {
   const titel = h('h2', {}, 'Spielsitzungen');
-  if (!daten || daten.fehler) return h('section', { class: 'karte fest' }, titel, leer('Konnte nicht geladen werden.'));
+  if (!daten || daten.fehler) return h('section', { class: 'karte' }, titel, leer('Konnte nicht geladen werden.'));
   const { zeilen, summeMin } = sitzungenAufbereiten(daten.sitzungen);
   const geraete = Array.isArray(daten.geraete) ? daten.geraete : [];
   const dauer = (min) => (min < 1 ? '< 1 Min.' : dauerText(min));
-  return h('section', { class: 'karte fest' }, titel,
+  return h('section', { class: 'karte' }, titel,
     h('p', { class: 'leise klein' }, `Neue Sitzung nach ${SITZUNG_PAUSE_MIN} Min. Pause, die letzten 30. Ende = letzter Kontakt mit dem Server (ca. jede Minute beim Spielen). Gerät = Nummer aus der Liste unten, „–“ = inzwischen abgemeldet. Erfasst ab 1.9.0.`),
-    zeilen.length ? h('table', { class: 'tabelle' },
+    zeilen.length ? gekuerzt(h('table', { class: 'tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Start'), h('th', {}, 'Bis'), h('th', { class: 'zahl' }, 'Dauer'), h('th', { class: 'zahl' }, 'Gerät'))),
       h('tbody', {}, ...zeilen.map((z) => h('tr', {},
         h('td', {}, datum(z.start)),
         h('td', {}, z.laeuft ? marke('läuft', 'tester') : bisText(z.start, z.ende)),
         h('td', { class: 'zahl eng' }, dauer(z.dauerMin)),
-        h('td', { class: 'leise zahl' }, z.geraet))))) : leer('Noch keine erfasst.'),
+        h('td', { class: 'leise zahl' }, z.geraet)))))) : leer('Noch keine erfasst.'),
     zeilen.length ? h('p', { class: 'leise klein' }, `${zeilen.length} Sitzungen · zusammen ${dauer(summeMin)}`) : null,
     h('h3', {}, 'Angemeldete Geräte'),
-    geraete.length ? h('table', { class: 'tabelle' },
+    geraete.length ? gekuerzt(h('table', { class: 'tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Gerät'), h('th', {}, 'Angemeldet seit'), h('th', {}, 'Zuletzt aktiv'))),
       h('tbody', {}, ...geraete.map((g) => h('tr', {},
-        h('td', { class: 'eng' }, `Gerät ${g.nr}`), h('td', {}, datum(g.erstellt)), h('td', { title: datum(g.zuletzt) }, seit(g.zuletzt)))))) : leer('Keins.'));
+        h('td', { class: 'eng' }, `Gerät ${g.nr}`), h('td', {}, datum(g.erstellt)), h('td', { title: datum(g.zuletzt) }, seit(g.zuletzt))))))) : leer('Keins.'));
 }
 
 export async function spielerDetailZeigen(ziel, id) {
@@ -210,19 +210,19 @@ export async function spielerDetailZeigen(ziel, id) {
     sitzungenBereich(sitzungen),
     h('div', { class: 'raster drei gleich' },
       h('section', { class: 'karte' }, h('h2', {}, 'Event-Sterne'),
-        s.events.length ? h('ul', { class: 'liste' }, ...s.events.map((e) => {
+        s.events.length ? gekuerzt(h('ul', { class: 'liste' }, ...s.events.map((e) => {
           const k = h('button', { class: 'knopf-link klein gefahr' }, 'löschen');
           k.addEventListener('click', aktion(k, async () => {
             if (!await bestaetigen({ titel: 'Event-Sterne löschen?', text: `${s.name} · ${e.event}: ${zahl(e.sterne)} Sterne`, knopf: 'Löschen', gefahr: true })) return;
             await ausfuehren(ziel, id, 'event_sterne_loeschen', { event: e.event }, 'Sterne gelöscht');
           }));
           return h('li', {}, h('span', {}, e.event), h('span', { class: 'zahl' }, `${zahl(Math.floor(e.sterne))} ★`), k);
-        })) : leer('Keine.')),
+        }))) : leer('Keine.')),
       h('section', { class: 'karte' }, h('h2', {}, 'Feedback'),
-        s.feedback.length ? h('ul', { class: 'liste' }, ...s.feedback.map((f) => h('li', { class: 'block' }, marke(f.art === 'bug' ? 'Bug' : 'Wunsch', f.art), ' ',
-          h('span', { class: 'leise klein' }, datum(f.erstellt)), f.erledigt ? ' ✓' : '', h('p', { class: 'auszug' }, f.text)))) : leer('Keins.')),
+        s.feedback.length ? gekuerzt(h('ul', { class: 'liste' }, ...s.feedback.map((f) => h('li', { class: 'block' }, marke(f.art === 'bug' ? 'Bug' : 'Wunsch', f.art), ' ',
+          h('span', { class: 'leise klein' }, datum(f.erstellt)), f.erledigt ? ' ✓' : '', h('p', { class: 'auszug' }, f.text))))) : leer('Keins.')),
       h('section', { class: 'karte' }, h('h2', {}, 'Meldungen'),
-        s.meldungen.length ? h('ul', { class: 'liste' }, ...s.meldungen.map((m) => h('li', {}, h('span', {}, m.titel),
-          h('span', { class: 'leise klein' }, m.gesehen ? (m.antwort ? `Antwort: ${m.antwort}` : 'gesehen') : 'ungelesen')))) : leer('Keine.'))),
+        s.meldungen.length ? gekuerzt(h('ul', { class: 'liste' }, ...s.meldungen.map((m) => h('li', {}, h('span', {}, m.titel),
+          h('span', { class: 'leise klein' }, m.gesehen ? (m.antwort ? `Antwort: ${m.antwort}` : 'gesehen') : 'ungelesen'))))) : leer('Keine.'))),
     s.admin ? null : h('section', { class: 'karte gefahrenzone' }, h('h2', {}, 'Gefahrenzone'), h('p', { class: 'leise' }, 'Konto mit allen Daten löschen.'), loeschen));
 }

@@ -77,3 +77,20 @@ export const marke = (text, art = '') => h('span', { class: `marke ${art}` }, te
 export const kopf = (titel, ...rechts) => h('header', { class: 'seitenkopf' }, h('h1', {}, titel), h('div', { class: 'zeile' }, ...rechts));
 export const laedt = () => h('p', { class: 'leise laedt' }, 'Lädt …');
 export const leer = (text) => h('p', { class: 'leer' }, text);
+
+// ab 1.9.0 (Wunsch Lukas 17.12.2026): statt Scrollen in der Karte nur die ersten n Einträge, darunter „Alle X zeigen“.
+// el = Tabelle (kürzt die Zeilen des tbody) oder Liste (ul/ol). Bei ≤ n Einträgen kommt el unverändert zurück.
+export function gekuerzt(el, n = 10) {
+  const eintraege = [...(el.tBodies?.[0] || el).children];
+  if (eintraege.length <= n) return el;
+  const rest = eintraege.slice(n);
+  const knopf = h('button', { class: 'knopf-link klein mehr', type: 'button', 'aria-expanded': 'false' });
+  const setzen = (offen) => {
+    for (const e of rest) e.hidden = !offen;
+    knopf.textContent = offen ? 'Weniger zeigen' : `Alle ${eintraege.length} zeigen`;
+    knopf.setAttribute('aria-expanded', String(offen));
+  };
+  knopf.addEventListener('click', () => setzen(knopf.getAttribute('aria-expanded') !== 'true'));
+  setzen(false);
+  return h('div', {}, el, knopf);
+}

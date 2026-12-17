@@ -87,13 +87,13 @@ code, .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 
 .raster.zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .raster.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .raster.eng { gap: 10px; }
-/* ab 1.8.2 (Wunsch Lukas): Spieler-Detail – Karten einer Reihe gleich hoch, lange Listen scrollen in der Karte, Spaltenköpfe bleiben stehen */
+/* ab 1.8.2 (Wunsch Lukas): Spieler-Detail – Karten einer Reihe gleich hoch.
+   ab 1.9.0 (Wunsch Lukas 17.12.2026): kein Scrollen mehr in den Karten (man blieb darin hängen) – nur die Seite scrollt,
+   lange Listen kürzt gekuerzt() in dom.js auf 10 Einträge + „Alle X zeigen“. */
 .raster.gleich { align-items: stretch; }
-.raster.gleich > .karte, .karte.fest { max-height: 440px; overflow-y: auto; overscroll-behavior: contain; }
 .raster.gleich > .karte { margin-bottom: 0; }
 .raster.gleich { margin-bottom: 16px; }
-.raster.gleich .tabelle, .karte.fest .tabelle { overflow: visible; }
-.raster.gleich .tabelle th, .karte.fest .tabelle th { position: sticky; top: -18px; background: var(--weiss); z-index: 1; }
+.knopf-link.mehr { margin-top: 6px; }
 .meldung-raster { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); }
 .klebend { position: sticky; top: 16px; }
 .stapel { display: grid; gap: 0; }
