@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.6.2 (live 17.12.2026 07:23, `1.6.2-1`, Hotfix)
+- ✅ **Passanten/Pfarrer blinken** (Video Lukas 17.12.2026, Feedback #21/#22 eines Spielers auf iPhone, Safari 27.3; bei Lukas mit 27.2.1 nicht): Figuren auf der Wegkurve wurden bei jedem zweiten, dritten Bild nicht gezeichnet. Der Hotfix 1.3.2 (Schein hinter Mose & Co.) war die falsche Stelle. Jetzt laufen Passanten als Web-Animation `passant-laufen` mit `transform` über die Wegpunkte (`js/ansicht/szenen.js`, `PASSANTEN.einblenden` in `design/szenen.js`), Fenster-Pause über `weltAnhalten` (`js/ansicht/karten/fenster.js`, Wartende im Stau bleiben stehen). Geprüft im Browser (390 px): Tempo, Weg, Ein-/Ausblenden, Pause bei offenem Fenster. Auf Safari 27.3 erst nach Rückmeldung des Spielers bestätigt. Kein Neuigkeiten-Eintrag, kein Release-Plan-Doc.
+
 ## Aus 1.6.1 (live 17.12.2026 07:06, `1.6.1-1`, Hotfix)
 - ✅ **Nacht-Lichterketten am Marktplatz** (Wunsch Lukas 16.12.2026: „Die Lichterketten sehen komisch aus und sind überm Timer“; Auswahl Lukas: Ketten an die Stände, Plätze Vorschlag Claude): die freie untere Kette quer über den Platz ist weg (lag über den Uhren, z. B. Paulus' Reise-Schild und Gabriel). Dafür kurze Ketten an den Dachkanten: roter Stand → Fahnenmast, grüner Stand hinten, Brotstand. Nur `design/marktplatz.js` (`MARKTPLATZ.nacht.ketten`). Geprüft im Browser bei 360/390/440 px mit allen Charakteren: kein Lämpchen auf einer Uhr oder einem Level-Schild (bei 360 px streift nur der Schein). Kein Neuigkeiten-Eintrag, kein Release-Plan-Doc.
 
