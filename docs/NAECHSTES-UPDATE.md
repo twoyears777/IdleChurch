@@ -11,6 +11,8 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Ideen für später (geparkt, ohne Version – erst auf Lukas' Zuruf)
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
+Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ`.
+
 ## Wünsche für 1.7.0
 - (noch keine)
 
