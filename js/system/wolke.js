@@ -71,6 +71,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (r?.ok) { fehlschlaege = 0; naechsterVersuch = 0; konto.wolkeZeit = Number(r.stand_zeit) || zeit; konto.gesichert = zeit; konto.gesendet = []; merken(); zeigen({ status: 'ok' }); }
       else if (r?.fehler === 'konflikt') { geaendert = true; laeuft = null; await abgleichen(lokalBasis); }
       else if (r?.fehler === 'gesperrt') { laeuft = null; await gesperrtHolen(); } // ab 1.5.4
+      else if (r?.fehler === 'zu_schnell') { laeuft = null; await gesperrtHolen('tempo'); } // ab 1.5.5
       else if (r?.fehler === 'sitzung') lokalAbmelden('sitzung');
       else { geaendert = true; fehlschlag(); zeigen({ status: 'fehler' }); } // ab 0.40.3: unbekannte Antwort → beim nächsten Mal erneut hochladen
     } catch {
@@ -87,25 +88,26 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   // → true, wenn übernommen wird (Seite lädt neu)
   // ab 1.5.4: immer = der Server hat das Hochladen abgelehnt ('gesperrt') → Konto-Stand auch dann holen, wenn dieser
   // Eingriff schon übernommen war (z. B. alte Kopie über „Spielstand retten“ wiederhergestellt).
-  function adminStand(r, immer = false) {
+  function adminStand(r, immer = false, art = 'admin') {
     const a = Number(r?.admin_zeit) || 0;
     if (!r?.spielstand || (!immer && (!a || a <= (konto.adminFertig || 0)))) return false;
     konto.adminFertig = Math.max(a, konto.adminFertig || 0); konto.frage = false; konto.wolkeZeit = Number(r.stand_zeit) || 0; merken();
     besitzerSpeichern(konto.benutzername);
     wolkeStand = null;
-    wolkeUebernehmen(r.spielstand, true, '1', true);
+    wolkeUebernehmen(r.spielstand, true, '1', art);
     return true;
   }
 
   // ab 1.5.4: Server lehnt den Stand dieses Geräts ab (Admin-Sperre) → Stand aus dem Konto holen
-  async function gesperrtHolen() {
+  // ab 1.5.5: art 'tempo' = Tempo-Sperre für alle (Prestige zu schnell gestiegen) – Kopien auf dem Gerät bleiben
+  async function gesperrtHolen(art = 'admin') {
     if (pruefen) return;
     pruefen = true;
     let uebernimmt = false;
     try {
       const r = await server.spielstandLaden(konto.token);
       if (r?.fehler === 'sitzung') { pruefen = false; return lokalAbmelden('sitzung'); }
-      if (adminStand(r, true)) { uebernimmt = true; return; }
+      if (adminStand(r, true, art)) { uebernimmt = true; return; }
       geaendert = true; fehlschlag(); zeigen({ status: 'fehler' });
     } catch {
       geaendert = true; fehlschlag(); zeigen({ status: 'offline' });
@@ -144,7 +146,8 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   }
 
   // gewaehlt = Spieler hat den Stand aus dem Konto selbst ausgesucht (ab 0.52.1: Sicherung dann nicht zurückholen)
-  // ab 1.5.4: admin = Stand kommt von einem Admin-Eingriff (main.js löscht dann die alten Kopien auf dem Gerät)
+  // ab 1.5.4: admin = 'admin' → Stand kommt von einem Admin-Eingriff (main.js löscht dann die alten Kopien auf dem Gerät);
+  // ab 1.5.5: 'tempo' → Tempo-Sperre (Kopien bleiben, werden aber nicht von selbst zur Rettung angeboten)
   function wolkeUebernehmen(s, gewaehlt = false, meldung = '1', admin = false) {
     pruefen = true; // nichts mehr hochladen, die Seite lädt gleich neu
     try { globalThis.sessionStorage?.setItem(MELDUNG, meldung); } catch { /* egal */ }

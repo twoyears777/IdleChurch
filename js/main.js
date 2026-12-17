@@ -3,7 +3,7 @@ import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
 import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { TEXTE } from './inhalte/texte.js';
-import { kopienLoeschen } from './logik/rettung.js';
+import { kopienLoeschen, rettungGesehen } from './logik/rettung.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen, vorWolkeZurueckholen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
@@ -135,7 +135,8 @@ const wolke = wolkeEinrichten({
   uebernehmen(stand, gewaehlt = false, admin = false) {
     uebernimmt = true;
     if (standUebernehmen(stand, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt }, undefined, gewaehlt)) {
-      if (admin) kopienLoeschen(); // ab 1.5.4 (Wunsch Lukas): nach einem Admin-Eingriff die alten Kopien auf dem Gerät löschen
+      if (admin === 'admin') kopienLoeschen(); // ab 1.5.4 (Wunsch Lukas): nach einem Admin-Eingriff die alten Kopien auf dem Gerät löschen
+      else if (admin === 'tempo') rettungGesehen(); // ab 1.5.5: Tempo-Sperre – Kopien bleiben, die Hilfsseite kommt nicht von selbst
       location.reload(); return true;
     }
     uebernimmt = false;
