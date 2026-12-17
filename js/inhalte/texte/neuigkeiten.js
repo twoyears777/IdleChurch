@@ -152,6 +152,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.9.0', zeit: '17.12.26, 20:00', punkte: ['Vorbereitung Umzug auf idlechurch.de'] }, // Text Vorschlag Claude, Okay Lukas 17.12.2026 (Zeit = Pages-Deployment)
       { version: '1.8.0', zeit: '17.12.26, 08:26', punkte: ['Vorbereitung Account-Umzug auf neue Page'] }, // Text Lukas 17.12.2026 (vorher Vorschlag Claude) (nur Balancing-Werkzeuge, Spieler merken nichts)
       { version: '1.7.0', zeit: '17.12.26, 07:40', punkte: ['Der Mond klebt nachts nicht mehr am Bildschirm – er steht jetzt am Himmel über deiner Kirche und wandert beim Scrollen mit'] }, // Vorschlag Claude (Feedback #23; Zeit = Pages-Deployment)
       { version: '1.6.0', zeit: '17.12.26, 06:07', punkte: ['Höhere Kartenlevel machen die Stufen ihres Ministrys teurer (+3 % je Level)'] }, // Text Vorschlag Claude, Okay Lukas 17.12.2026 (Zeit = Pages-Deployment)
