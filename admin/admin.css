@@ -45,6 +45,7 @@ code, .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 
 .klein { font-size: 13px; }
 .versionzeile { margin: -4px 0 12px; } /* Versions-Infozeile unter der Übersicht-Überschrift (17.12.2026) */
 .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.eng { white-space: nowrap; } /* ab 1.9.0: Spielsitzungen (Dauer, Gerät) */
 .umbrechen { word-break: break-all; white-space: pre-wrap; }
 [hidden] { display: none !important; }
 
@@ -86,6 +87,13 @@ code, .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 
 .raster.zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .raster.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .raster.eng { gap: 10px; }
+/* ab 1.8.2 (Wunsch Lukas): Spieler-Detail – Karten einer Reihe gleich hoch, lange Listen scrollen in der Karte, Spaltenköpfe bleiben stehen */
+.raster.gleich { align-items: stretch; }
+.raster.gleich > .karte, .karte.fest { max-height: 440px; overflow-y: auto; overscroll-behavior: contain; }
+.raster.gleich > .karte { margin-bottom: 0; }
+.raster.gleich { margin-bottom: 16px; }
+.raster.gleich .tabelle, .karte.fest .tabelle { overflow: visible; }
+.raster.gleich .tabelle th, .karte.fest .tabelle th { position: sticky; top: -18px; background: var(--weiss); z-index: 1; }
 .meldung-raster { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); }
 .klebend { position: sticky; top: 16px; }
 .stapel { display: grid; gap: 0; }

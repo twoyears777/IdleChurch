@@ -15,7 +15,7 @@ const IMPRESSUM_LINK = { link: { text: 'Impressum von Manna Games (manna-games.d
 export const TEXTE_RECHTLICHES = {
   seitenTitel: 'Idle Church – Rechtliches',
   titel: 'Rechtliches',
-  stand: 'Stand: 14.12.2026', // beim Release auf das Live-Datum setzen
+  stand: 'Stand: 17.12.2026', // beim Release auf das Live-Datum setzen
   zurueck: 'Zurück zum Spiel',
   inhalt: 'Inhalt',
   nachOben: 'Nach oben',
@@ -64,6 +64,7 @@ export const TEXTE_RECHTLICHES = {
         { h: '6. Konto (freiwillig)' },
         { p: 'Wenn du ein Konto anlegst, speichern wir: deinen Benutzernamen, dein Passwort (nur als verschlüsselter Prüfwert – wir können dein Passwort nicht lesen), Sitzungsschlüssel für das Einloggen, deinen Spielstand, automatische Sicherungen deines Spielstands und die Zeitpunkte von Anmeldung und Speichern.' },
         { p: 'Zweck: deinen Spielstand sichern, ihn auf andere Geräte mitnehmen, frühere Spielstände zurückholen und dich an Rangliste und Events teilnehmen lassen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Spiels, das du nutzen willst).' },
+        { p: 'Außerdem speichern wir für deine letzten 30 Spielsitzungen, wann sie begonnen und geendet haben und auf welchem deiner eingeloggten Geräte du gespielt hast (nur als laufende Nummer, ohne Gerätedaten). Eine neue Sitzung beginnt, wenn du mindestens 15 Minuten nicht gespielt hast. Zweck: Hilfe bei Problemen mit deinem Konto oder Spielstand und das Erkennen von Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Ältere Sitzungen werden automatisch gelöscht, alle spätestens mit deinem Konto.' }, // ab 1.9.0, Vorschlag Claude (supabase-1.9.0-spielsitzungen.sql)
         { p: 'Automatische Sicherungen werden nach höchstens 30 Tagen gelöscht. Dein Konto mit Spielstand bleibt gespeichert, bis du die Löschung verlangst. Schreib dafür eine E-Mail mit deinem Benutzernamen; wir löschen dann dein Konto und alle zugehörigen Daten (Spielstand, Sicherungen, Ranglisten-Einträge, Feedback, Nachrichten).' },
 
         { h: '7. Was andere Spieler sehen' },

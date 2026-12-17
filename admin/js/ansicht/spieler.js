@@ -1,8 +1,8 @@
 // ADMIN – Spieler: Suche, Profil, Tester/Rangliste/Abzeichen/Sperre, Wolken-Sicherungen, Spielstand bearbeiten, Konto löschen.
 // Personenbezogene Daten nur hier im Panel (Regel 9), nie in Docs/Repo.
-import { admin, adminSpezial } from '../server.js';
+import { admin, adminSpezial, adminSpielsitzungen } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, seit, zahl, GRUND, spielstandPruefen, standMitWerten, fehlerText, STUFEN } from '../logik.js';
+import { datum, seit, zahl, GRUND, spielstandPruefen, standMitWerten, fehlerText, STUFEN, sitzungenAufbereiten, bisText, dauerText, SITZUNG_PAUSE_MIN } from '../logik.js';
 import { gehe } from '../haupt.js';
 
 let suche = '';
@@ -142,9 +142,34 @@ function spezialBereich(ziel, s, spezial, schalter) {
     h('table', { class: 'tabelle' }, h('thead', {}, h('tr', {}, h('th', {}, 'Freigegeben'), h('th', {}, 'Schalter steht auf'))), h('tbody', {}, ...zeilen)));
 }
 
+// ab 1.9.0: Spielsitzungen (Server: neue Sitzung nach 15 Min. Pause, 30 je Konto) + angemeldete Geräte
+function sitzungenBereich(daten) {
+  const titel = h('h2', {}, 'Spielsitzungen');
+  if (!daten || daten.fehler) return h('section', { class: 'karte fest' }, titel, leer('Konnte nicht geladen werden.'));
+  const { zeilen, summeMin } = sitzungenAufbereiten(daten.sitzungen);
+  const geraete = Array.isArray(daten.geraete) ? daten.geraete : [];
+  const dauer = (min) => (min < 1 ? '< 1 Min.' : dauerText(min));
+  return h('section', { class: 'karte fest' }, titel,
+    h('p', { class: 'leise klein' }, `Neue Sitzung nach ${SITZUNG_PAUSE_MIN} Min. Pause, die letzten 30. Ende = letzter Kontakt mit dem Server (ca. jede Minute beim Spielen). Gerät = Nummer aus der Liste unten, „–“ = inzwischen abgemeldet. Erfasst ab 1.9.0.`),
+    zeilen.length ? h('table', { class: 'tabelle' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Start'), h('th', {}, 'Bis'), h('th', { class: 'zahl' }, 'Dauer'), h('th', { class: 'zahl' }, 'Gerät'))),
+      h('tbody', {}, ...zeilen.map((z) => h('tr', {},
+        h('td', {}, datum(z.start)),
+        h('td', {}, z.laeuft ? marke('läuft', 'tester') : bisText(z.start, z.ende)),
+        h('td', { class: 'zahl eng' }, dauer(z.dauerMin)),
+        h('td', { class: 'leise zahl' }, z.geraet))))) : leer('Noch keine erfasst.'),
+    zeilen.length ? h('p', { class: 'leise klein' }, `${zeilen.length} Sitzungen · zusammen ${dauer(summeMin)}`) : null,
+    h('h3', {}, 'Angemeldete Geräte'),
+    geraete.length ? h('table', { class: 'tabelle' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Gerät'), h('th', {}, 'Angemeldet seit'), h('th', {}, 'Zuletzt aktiv'))),
+      h('tbody', {}, ...geraete.map((g) => h('tr', {},
+        h('td', { class: 'eng' }, `Gerät ${g.nr}`), h('td', {}, datum(g.erstellt)), h('td', { title: datum(g.zuletzt) }, seit(g.zuletzt)))))) : leer('Keins.'));
+}
+
 export async function spielerDetailZeigen(ziel, id) {
   leeren(ziel, kopf('Spieler'), laedt());
-  const [s, spezialListe, schalter] = await Promise.all([admin('spieler', { konto: id }), adminSpezial('liste'), admin('schalter')]);
+  const [s, spezialListe, schalter, sitzungen] = await Promise.all([admin('spieler', { konto: id }), adminSpezial('liste'), admin('schalter'),
+    adminSpielsitzungen(id).catch((e) => { if (e?.message === 'sitzung') throw e; return null; })]);
   if (!s || s.fehler) { leeren(ziel, kopf('Spieler'), leer(fehlerText(s?.fehler || 'nicht_gefunden'))); return; }
   const spezial = Array.isArray(spezialListe) ? spezialListe.find((x) => x.id === id) || null : null; // ab 0.87.0
   const gesperrt = (s.gesperrt_bis && Date.parse(s.gesperrt_bis) > Date.now()) || s.sperren_geraete > 0;
@@ -181,8 +206,9 @@ export async function spielerDetailZeigen(ziel, id) {
         gesperrt ? sperre : null,
         h('button', { class: 'knopf klein', onclick: () => gehe('meldungen', { konten: [{ id: s.id, name: s.name }] }) }, 'Meldung / Geschenk schicken'))),
     spezialBereich(ziel, s, spezial, Array.isArray(schalter) ? schalter : []),
-    h('div', { class: 'raster zwei' }, spielstandBereich(ziel, s), sicherungenBereich(ziel, s)),
-    h('div', { class: 'raster drei' },
+    h('div', { class: 'raster zwei gleich' }, spielstandBereich(ziel, s), sicherungenBereich(ziel, s)),
+    sitzungenBereich(sitzungen),
+    h('div', { class: 'raster drei gleich' },
       h('section', { class: 'karte' }, h('h2', {}, 'Event-Sterne'),
         s.events.length ? h('ul', { class: 'liste' }, ...s.events.map((e) => {
           const k = h('button', { class: 'knopf-link klein gefahr' }, 'löschen');

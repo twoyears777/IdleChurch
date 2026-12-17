@@ -349,3 +349,25 @@ export function dauerText(min) {
   const tage = Math.floor(std / 24), rStd = std % 24;
   return rStd ? `${tage} Tage ${rStd} Std.` : `${tage} Tage`;
 }
+
+// ab 1.9.0: Spielsitzungen fürs Spieler-Detail. Eine Sitzung gilt als „läuft“, solange die neue-Sitzung-Pause
+// (15 Min., Server idlechurch_konto_von) noch nicht um ist. → { zeilen: [{ start, ende, dauerMin, geraet, laeuft }], summeMin }
+export const SITZUNG_PAUSE_MIN = 15;
+export function sitzungenAufbereiten(liste, jetzt = Date.now()) {
+  const zeilen = (Array.isArray(liste) ? liste : []).map((s) => {
+    const a = Date.parse(s?.start), e = Date.parse(s?.ende);
+    if (!Number.isFinite(a) || !Number.isFinite(e)) return null;
+    return { start: s.start, ende: s.ende, dauerMin: Math.max(0, (e - a) / 60000),
+      geraet: Number.isInteger(s.geraet) ? String(s.geraet) : '–', laeuft: jetzt - e < SITZUNG_PAUSE_MIN * 60000 };
+  }).filter(Boolean).sort((x, y) => Date.parse(y.ende) - Date.parse(x.ende));
+  return { zeilen, summeMin: zeilen.reduce((n, z) => n + z.dauerMin, 0) };
+}
+
+// Ende einer Sitzung: nur Uhrzeit, wenn am selben Berliner Tag wie der Start, sonst Datum + Uhrzeit
+export function bisText(start, ende) {
+  const a = Date.parse(start), e = Date.parse(ende);
+  if (!Number.isFinite(e)) return '–';
+  const tag = (ms) => new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, day: '2-digit', month: '2-digit', year: 'numeric' }).format(ms);
+  if (Number.isFinite(a) && tag(a) === tag(e)) return new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, hour: '2-digit', minute: '2-digit' }).format(e);
+  return datum(ende);
+}
