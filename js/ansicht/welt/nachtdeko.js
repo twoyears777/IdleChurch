@@ -36,6 +36,12 @@ export function nachtDekoBauen(nacht, dekoListe, breite, hoehe) {
     g.style.setProperty('--verz', (-z() * 12).toFixed(1) + 's');
     ebene.appendChild(g);
   }
+  // 2 Mond: ab 1.7.0 (Wunsch Spieler #23: „klebt hässlich auf dem Bildschirm“) in der Welt oben am Himmel, scrollt mit
+  const m = el('span', 'nd-mond', MOND_SVG);
+  m.style.left = Math.round(N.mond.x * breite) + 'px';
+  m.style.top = N.mond.oben + 'px';
+  m.style.width = N.mond.groesse + 'px';
+  ebene.appendChild(m);
   // 6 Häuschen: Fensterlicht + Rauch
   const haus = finde(N.haus.bild);
   if (haus) {
@@ -60,13 +66,8 @@ export function nachtDekoBauen(nacht, dekoListe, breite, hoehe) {
   }
 }
 
-// 2 Mond + 3 Sternschnuppen in der festen Himmels-Schicht (#tageszeit)
+// 3 Sternschnuppen in der festen Himmels-Schicht (#tageszeit); der Mond liegt ab 1.7.0 in der Welt (s. o.)
 export function himmelBauen(schicht) {
-  const m = el('span', 'nd-mond', MOND_SVG);
-  m.style.left = (N.mond.x * 100) + '%';
-  m.style.top = N.mond.oben + 'px';
-  m.style.width = N.mond.groesse + 'px';
-  schicht.appendChild(m);
   for (const s of N.sternschnuppen) {
     const e = el('span', 'nd-schnuppe');
     e.style.left = (s.x * 100) + '%';

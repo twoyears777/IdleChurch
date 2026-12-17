@@ -67,15 +67,17 @@ function brotSpielen(markt) {
 // Ab und zu läuft eine Person die ganze Straße hinunter, vom oberen Kartenrand bis ganz unten (ab 0.29.0, Wunsch
 // Lukas; vorher nur ein Stück im sichtbaren Bereich), mehrere gleichzeitig. Dazu der Pfarrer: Wann er losgehen darf
 // und was das Antippen bringt, entscheidet die Logik (aktionen.pfarrerFaellig/pfarrerLos/pfarrerAntippen aus main.js);
-// ohne diese Aktionen (z. B. Event-Lauf) kommt kein Pfarrer. Die Strecke folgt der Wegkurve (CSS offset-path);
-// ohne diese Fähigkeit gibt es keine Passanten.
+// ohne diese Aktionen (z. B. Event-Lauf) kommt kein Pfarrer. Die Strecke folgt der Wegkurve.
+// ab 1.6.2 (Hotfix, Video Lukas): Laufen als Web-Animation mit transform (Punkte der Wegkurve als Keyframes) statt
+// CSS offset-path – iPhone-Safari 27.3 ließ Figuren auf offset-path bei jedem zweiten, dritten Bild weg (Blinken).
+// ohne Web-Animations gibt es keine Passanten.
 let passantZeitgeber = null;
 let pfarrerZeitgeber = null;
 export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen = null, vorn = ebene) {
   clearTimeout(passantZeitgeber);
   clearTimeout(pfarrerZeitgeber);
   stauLeeren(); // neue Welt: der Stau wird beim nächsten Aktualisieren neu gesetzt
-  if (aus || bewegungAus() || !globalThis.CSS?.supports?.('offset-path', "path('M 0 0 L 1 1')")) return;
+  if (aus || bewegungAus() || typeof globalThis.Element?.prototype?.animate !== 'function') return;
   const P = PASSANTEN;
   const versuchen = () => {
     if (!ebene.isConnected) return;
@@ -139,13 +141,23 @@ function passantLosschicken(ebene, wegX, endeY, id) {
   for (let y = start; y < ende; y += P.schritt) punkte.push(`${(wegX(y) + P.spur).toFixed(1)} ${y.toFixed(1)}`);
   punkte.push(`${(wegX(ende) + P.spur).toFixed(1)} ${ende.toFixed(1)}`);
   const p = el('div', 'passant', `<span class="passant-figur">${SZENEN_BILD.passant(id)}</span>`);
-  p.style.offsetPath = `path('M ${punkte.join(' L ')}')`;
   p._strecke = streckeMessen(punkte); // für den Stau vor dem Karren (ab 0.31.0)
-  p.style.setProperty('--lauf', ((ende - start) / P.tempo).toFixed(1) + 's');
   p.style.setProperty('--wippen', P.wippenSek + 's');
   p.style.setProperty('--passant-hoehe', String(P.hoehe));
-  p.addEventListener('animationend', (e) => { if (e.target === p) { p.remove(); stau.wartende = stau.wartende.filter((w) => w !== p); } });
   ebene.appendChild(p);
+  // ab 1.6.2: Füße (Mitte unten) auf dem Punkt, gleiches Tempo überall (Keyframe-Abstand nach Weglänge),
+  // Ein-/Ausblenden auf den ersten/letzten P.einblenden der Strecke (wie vorher in CSS)
+  const L = p._strecke.laenge || 1;
+  const keyframes = p._strecke.liste.map(({ x, y, s }) => {
+    const anteil = s / L;
+    return {
+      offset: anteil,
+      transform: `translate(${x}px, ${y}px) translate(-50%, -100%)`,
+      opacity: Math.max(0, Math.min(1, anteil / P.einblenden, (1 - anteil) / P.einblenden)),
+    };
+  });
+  const lauf = p.animate(keyframes, { id: 'passant-laufen', duration: ((ende - start) / P.tempo) * 1000, easing: 'linear', fill: 'forwards' });
+  lauf.addEventListener('finish', () => { p.remove(); stau.wartende = stau.wartende.filter((w) => w !== p); });
   if (stau.y !== null) anstellen(p);
   return p;
 }
@@ -159,10 +171,10 @@ const stau = { y: null, wartende: [], blaseGezeigt: false };
 function streckeMessen(punkte) {
   const pkt = punkte.map((t) => t.split(' ').map(Number));
   let s = 0;
-  const liste = [{ y: pkt[0][1], s: 0 }];
+  const liste = [{ x: pkt[0][0], y: pkt[0][1], s: 0 }];
   for (let i = 1; i < pkt.length; i++) {
     s += Math.hypot(pkt[i][0] - pkt[i - 1][0], pkt[i][1] - pkt[i - 1][1]);
-    liste.push({ y: pkt[i][1], s });
+    liste.push({ x: pkt[i][0], y: pkt[i][1], s });
   }
   return { liste, laenge: s };
 }
@@ -176,7 +188,7 @@ function streckeBis(strecke, y) {
   return strecke.laenge;
 }
 
-const laufAnimation = (p) => p.getAnimations?.().find((a) => a.animationName === 'passant-laufen');
+const laufAnimation = (p) => p.getAnimations?.().find((a) => a.id === 'passant-laufen'); // ab 1.6.2 Web-Animation
 
 function anstellen(p) {
   const a = laufAnimation(p);

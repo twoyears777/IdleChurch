@@ -106,6 +106,7 @@ export const PASSANTEN = {
   spur: 8,            // px neben der Wegmitte (er geht leicht versetzt)
   hoehe: 0.8,         // Höhe als Anteil von --figur-hoehe (Nebenfiguren etwas kleiner als die Charaktere)
   wippenSek: 0.5,     // ein Schritt
+  einblenden: 0.015,  // Anteil der Strecke für Ein-/Ausblenden am Anfang/Ende (ab 0.29.0 in CSS, ab 1.6.2 hier; gleicher Wert)
   pfarrerPruefenSek: 5, // so oft schaut die Ansicht, ob der Pfarrer losgehen darf
   // ab 0.31.0 (Wunsch Lukas): Stau vor dem Bibel-Karren – Werte Vorschlag Claude
   stauVorKarren: 34,    // so viel Weg (px) bleibt der Erste vor der Karren-Stelle stehen
