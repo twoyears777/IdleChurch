@@ -15,7 +15,7 @@ Quelle der Bänder und genaue Pfade: `werkzeuge/balancing-ziele.mjs`. Stand 1.8.
 | Kennzahl | Ziel | Band | Quelle |
 |---|---|---|---|
 | Viel: erstes Prestige | wenige Stunden | 2–10 h | Wunsch Lukas 01.12. |
-| Viel: Prestige 11–40 | ca. 24 h, auf Dauer nicht schneller | 18–30 h | Wunsch Lukas 01.12. (Band Vorschlag Claude) |
+| Viel: Prestige 11–40 | 20–26 h, auf Dauer nicht schneller | 20–26 h | Wunsch Lukas 17.12.2026 (vorher ca. 24 h, Band 18–30 h) |
 | Wenig: Prestige 11–40 | 2–4 Tage | 48–96 h | Vorschlag Claude |
 | Profi: Prestige 11–40 | höchstens doppelt so schnell wie das Ziel | 12–30 h (11–20: bis 40 h) | Vorschlag Claude |
 | Viel: Pass Stufe 25 | nach ca. 12 Tagen | Tag 10 < 25, Tag 12 ≥ 24 | Wunsch Lukas |
@@ -80,6 +80,7 @@ Echte Spieler sind nur 0,2–1 h je Prestige aktiv (Offline bis 130 % trägt sie
 ## 7. Offen / beobachten
 - Rückfragen in `BALANCING-PRUEFEN.md` (5, alle zum Episch-Haushalt und zur Koop-Messung).
 - Stephanus ×11,5, Kain 31 Segen/h (Abschnitt 4), Offline-Deckel 130 % (Live-Tempo).
+- Mit dem Band 20–26 h (17.12.2026) ist der Stand 1.8.0 bei Viel P. 21–30 knapp ROT (26,4 h, Sim rechnet ohne Epische). Entscheidung mit den 1.6.0-Live-Daten (ca. 15–20 Meldungen); Hebel dann `kostenKartenLevelProLevel` (`KARTEN_LEVEL=… npm run sim:prestige`).
 - Nicht simuliert: Karten-Shop, Trades (live je 1–2 %, unkritisch), Event-Maps (eigene `event-simulation.mjs`), Kartenlevel echter Spieler (nur aus Spielständen = Kontodaten, Regel 9: nur gesammelt und nur nach Go Lukas).
 
 ## 8. Wo stehen die Werte? Werkzeuge

@@ -5,9 +5,9 @@
 export const ZIELE = [
   // Prestige-Dauer in Stunden
   { pfad: 'viel.bloecke.1-1', min: 2, max: 10, was: 'Viel: erstes Prestige (h)', quelle: 'Wunsch Lukas: nach wenigen Stunden' },
-  { pfad: 'viel.bloecke.11-20', min: 18, max: 30, was: 'Viel: Prestige 11–20 (h)', quelle: 'Wunsch Lukas: ca. 24 h (±25 % Vorschlag Claude)' },
-  { pfad: 'viel.bloecke.21-30', min: 18, max: 30, was: 'Viel: Prestige 21–30 (h)', quelle: 'Wunsch Lukas: ca. 24 h, nicht schneller werden' },
-  { pfad: 'viel.bloecke.31-45', min: 18, max: 30, was: 'Viel: Prestige 31–40 (h)', quelle: 'Wunsch Lukas: ca. 24 h, nicht schneller werden' },
+  { pfad: 'viel.bloecke.11-20', min: 20, max: 26, was: 'Viel: Prestige 11–20 (h)', quelle: 'Wunsch Lukas 17.12.2026: 20–26 h' },
+  { pfad: 'viel.bloecke.21-30', min: 20, max: 26, was: 'Viel: Prestige 21–30 (h)', quelle: 'Wunsch Lukas 17.12.2026: 20–26 h' },
+  { pfad: 'viel.bloecke.31-45', min: 20, max: 26, was: 'Viel: Prestige 31–40 (h)', quelle: 'Wunsch Lukas 17.12.2026: 20–26 h' },
   { pfad: 'wenig.bloecke.11-20', min: 48, max: 96, was: 'Wenig: Prestige 11–20 (h)', quelle: 'Vorschlag Claude: 2–4 Tage' },
   { pfad: 'wenig.bloecke.31-45', min: 48, max: 96, was: 'Wenig: Prestige 31–40 (h)', quelle: 'Vorschlag Claude: 2–4 Tage' },
   { pfad: 'profi.bloecke.11-20', min: 12, max: 40, was: 'Profi: Prestige 11–20 (h)', quelle: 'Vorschlag Claude: höchstens doppelt so schnell wie das Ziel (spart auf Silber → anfangs langsamer)' },
