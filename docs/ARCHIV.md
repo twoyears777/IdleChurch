@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.6.1 (live 17.12.2026 07:06, `1.6.1-1`, Hotfix)
+- ✅ **Nacht-Lichterketten am Marktplatz** (Wunsch Lukas 16.12.2026: „Die Lichterketten sehen komisch aus und sind überm Timer“; Auswahl Lukas: Ketten an die Stände, Plätze Vorschlag Claude): die freie untere Kette quer über den Platz ist weg (lag über den Uhren, z. B. Paulus' Reise-Schild und Gabriel). Dafür kurze Ketten an den Dachkanten: roter Stand → Fahnenmast, grüner Stand hinten, Brotstand. Nur `design/marktplatz.js` (`MARKTPLATZ.nacht.ketten`). Geprüft im Browser bei 360/390/440 px mit allen Charakteren: kein Lämpchen auf einer Uhr oder einem Level-Schild (bei 360 px streift nur der Schein). Kein Neuigkeiten-Eintrag, kein Release-Plan-Doc.
+
 ## Aus 1.6.0 (live 17.12.2026 06:07, `1.6.0-3`)
 - **Ministry-Level auf Stufen-Kosten, Charaktere nur noch auf Stufen** (Wunsch Lukas 16.12.2026: „Erhöhe dringend den Einfluss von der Ministrystufe auf die Ausbaukosten … unabhängig vom Platzmodifikator, Verdopplung oder so“; Auswahl Lukas: Charaktere „Nur Stufen“, Karten-Level „Erst simulieren“). Gebaut auf `v1.6.0`: Bauen und AUTO kosten nur noch Platz-Preis × Ministry-Karte (Seltenheit, `bauFaktor()` in `js/logik/plaetze.js`); Charaktere (gedämpft, 1.5.1) und neu das Ministry-Karten-Level (`kartenLevelKostenFaktor()` in `js/logik/formeln.js`, `REGELN.kostenKartenLevelProLevel` 0,03 = +3 % je Level linear, Wert Lukas 17.12.2026) wirken nur auf `lauf.kosten` = Stufen-Preise. Sim: Viel-Spieler P. 11–45 ca. 1 Tag (heute 17–20 h), `1.6.0-2`. Kein neuer Spielstand-Wert; laufende Durchläufe: Bauen/AUTO sofort günstiger, Karten-Level erst ab dem nächsten Prestige. Tests in `tests/prestige.test.mjs`. Zahlen in `BALANCING-PRUEFEN.md` (offen).
 
