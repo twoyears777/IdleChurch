@@ -16,6 +16,17 @@ Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ`.
 ## Wünsche für 1.7.0
 - **Mond scrollt mit** (Feedback #23 wendelin, 16.12.2026: „Mond klebt bei Nacht hässlich auf Bildschirm, nicht wegbewegbar“; Lösung A, Go Lukas 17.12.): Mond liegt nicht mehr in der festen Himmels-Schicht `#tageszeit`, sondern in der Nacht-Ebene der Welt oben im freien Streifen (`design/nachtdeko.js` `mond: x 0.47, oben 100`), scrollt mit. Sternschnuppen bleiben fest. Gebaut auf `v1.7.0` (`1.7.0-1`).
 
+## Wünsche für 1.8.0
+- **Balancing komplett prüfen + Kontrolle/Struktur** (Wunsch Lukas 17.12.2026: „gefühlt gar keine Kontrolle mehr“, Karten und Kartenlevel im Blick; Plan Phase 1–5 Vorschlag Claude, Go Lukas).
+
+## Gebaut, noch nicht live: 1.8.0 (Zweig `v1.8.0`, `1.8.0-1`; als 1.7.0 begonnen, 1.7.0 = Mond kam parallel)
+- **Balancing-Prüfung:** alle 82 offenen Zeilen in `docs/BALANCING-PRUEFEN.md` geprüft (77 ok, 5 Rückfragen zum Episch-Haushalt/Koop-Messung, siehe `docs/BALANCING.md` Abschnitt 5/7). Keine Spielzahl geändert.
+- **`docs/BALANCING.md` neu:** Kontroll-Schleife, Zielbänder, Leitwährung Segen (Wechselkurse, „Viel-Tage“), Leistungs-Budget je Seltenheit, Karten & Kartenlevel, Quellen/Senken live + Sim, Live gegen Sim.
+- **`npm run balancing:check`** (neu): Prestige-Sim viel/wenig/profi gegen 17 Zielbänder (`werkzeuge/balancing-ziele.mjs`), Stand je Version in `docs/balancing-stand/`, Unterschied zur Vorversion; im Release-Ablauf (CLAUDE.md, ARBEITSWEISE, Skill `werte-checken`). Test `tests/balancing-check.test.mjs`.
+- **Prestige-Sim:** dritter Spielertyp „profi“ (Epische/Silber aus Ranglisten, Gold/Silber, Jesus/Jahwe/Geist), Kartenlevel nach Tag 7/14/30/60, JSON-Ausgabe (`SIM_JSON`).
+- **Nutzungsdaten:** Event-Ranglisten- und Koop-Belohnungen eigene Quellen (`eventrangliste`, `koop`, `koopwoche`) statt „sonstiges“ (21 % der Segen) – `js/main.js`, `js/koopmenue.js`. Spieler merken nichts.
+- Offen: nach einer Woche 1.6.0-Daten (ab 24.12.) Live gegen Sim erneut („Werte live checken“); Entscheidung Lukas zu den 5 Rückfragen.
+
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Aus der Vollprüfung 16.12.2026 – braucht Lukas' Entscheidung (nicht in 1.5.2):**

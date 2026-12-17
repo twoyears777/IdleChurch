@@ -1,4 +1,4 @@
-// Tests für die Balancing-Leitplanken (ab 1.7.0): Zielbänder gültig, Prüfung erkennt drinnen/draußen/fehlend.
+// Tests für die Balancing-Leitplanken (ab 1.8.0): Zielbänder gültig, Prüfung erkennt drinnen/draußen/fehlend.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ZIELE } from '../werkzeuge/balancing-ziele.mjs';

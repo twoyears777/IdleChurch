@@ -20,7 +20,7 @@ const ABFRAGE_MS = 60000; // im Hauptspiel: Stand für den roten Punkt höchsten
 // optionen = { ebene, zustand: () => Zustand, token: () => Token|null, angemeldet: () => bool, sichern, zufall: () => fn,
 //              belohnungZeigen(r), wechseln(), fensterOffen() → bool, wocheZeigen(b) (ab 0.97.0) }
 export function koopMenueEinrichten(o) {
-  // ab 1.7.0 (Balancing-Prüfung): Belohnungen in den Nutzungsdaten als eigene Quelle buchen (ohne o.messen: einfach ausführen)
+  // ab 1.8.0 (Balancing-Prüfung): Belohnungen in den Nutzungsdaten als eigene Quelle buchen (ohne o.messen: einfach ausführen)
   const messen = (quelle, fn) => (typeof o.messen === 'function' ? o.messen(quelle, fn) : fn());
   const d = {
     status: 'laedt', geladen: false, partie: null, warten: null, jetzt: 0, empfangen: 0,

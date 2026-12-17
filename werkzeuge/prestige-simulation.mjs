@@ -44,7 +44,7 @@ import { truheGeschenkt } from '../js/logik/truhen.js';
 import { jesusWunder } from '../js/logik/jesus.js';
 import { schoepfungPruefen } from '../js/logik/jahwe.js';
 import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, pfingstTempo, feuerZuruecksetzen } from '../js/logik/geist.js';
-// ab 1.7.0 (Balancing-Prüfung, Go Lukas 17.12.2026): dritter Spielertyp „profi“ = Viel-Spieler, der zusätzlich jede Woche
+// ab 1.8.0 (Balancing-Prüfung, Go Lukas 17.12.2026): dritter Spielertyp „profi“ = Viel-Spieler, der zusätzlich jede Woche
 // Epische und Silbertruhen aus Events/Koop-Ranglisten bekommt (live: 8–12 Teilnehmer je Event, Top 3 bekommen 6 Epische),
 // Gold-/Silbertruhen statt Eisen kauft (Gold zuerst, solange eine übrige Epische da ist) und Jesus (Wunder sobald bereit),
 // Jahwe (Erschaffen zu Beginn jedes Durchlaufs) und den Geist (Pfingstfeuer, jede Flamme angetippt) nutzt.
@@ -52,7 +52,7 @@ import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, pfingstTempo,
 const PROFI_EPISCH = Number(process.env.PROFI_EPISCH ?? 4);
 const PROFI_SILBER = Number(process.env.PROFI_SILBER ?? 2);
 const NUR = process.env.NUR || ''; // z. B. NUR=profi
-// ab 1.7.0: SIM_JSON=datei schreibt die Kennzahlen zusätzlich als JSON (für npm run balancing:check)
+// ab 1.8.0: SIM_JSON=datei schreibt die Kennzahlen zusätzlich als JSON (für npm run balancing:check)
 const JSON_AUS = {};
 
 const MIT_TEMPO = process.env.OHNE_TEMPO !== '1';
@@ -69,7 +69,7 @@ function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; l
 const CHARAKTERE = [...MITARBEITER, ...BESONDERE];
 const EISEN = TRUHEN.find((t) => t.id === TRUHE_ID) || TRUHEN.find((t) => t.id === 'eisen'); // die Truhe, die gekauft wird
 
-// ab 1.7.0 (Balancing-Prüfung, Vorschlag Claude): Kartenlevel im Blick – Ø/höchstes Level der Ministry-Karten (freigeschaltet)
+// ab 1.8.0 (Balancing-Prüfung, Vorschlag Claude): Kartenlevel im Blick – Ø/höchstes Level der Ministry-Karten (freigeschaltet)
 // und der Charakter-Karten (im Besitz), dazu Anzahl Charaktere je Seltenheit.
 const KARTEN_TAGE = [7, 14, 30, 60];
 const SELTEN_VON = Object.fromEntries(CHARAKTERE.map((c) => [c.id, c.seltenheit || 'gewoehnlich']));
@@ -174,7 +174,7 @@ function spielen(plan, seed, profi = false) {
     return false;
   }
   const pass = passFuer(AKTUELLER_PASS);
-  const kartenTage = {}; // ab 1.7.0 (Balancing-Prüfung): Kartenlevel nach Tag
+  const kartenTage = {}; // ab 1.8.0 (Balancing-Prüfung): Kartenlevel nach Tag
   for (let tag = 0; tag < 2000 && laeufe.length < ANZAHL; tag++) {
     if (tag <= pass.dauerTage) passTage.push(passFortschritt(pass, z.dauerhaft.paesse[pass.id]).stufe);
     if (KARTEN_TAGE.includes(tag)) kartenTage[tag] = kartenStandSim(z.dauerhaft);

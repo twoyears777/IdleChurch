@@ -17,7 +17,8 @@ Status (nur diese): leer, `Geprüft`, `Rückfrage`, `Übernommen`, `Abgelehnt`.
 3. Wirkung rechnen, ohne den Arbeitszweig zu verändern: `git worktree add <scratchpad>/bal HEAD`, dort `node werkzeuge/balancing.mjs apply <json>`, dann `npm run sim` und `npm run sim:prestige` jeweils vorher (Hauptordner) und nachher (worktree) laufen lassen (`| tail -15`). Danach `git worktree remove --force <scratchpad>/bal`.
 4. In D kurz die Wirkung (nur geänderte Kennzahlen, z. B. „viel: Prestige 1,1 → 0,9 Tage; wenig: P4 5,0 → 4,2 h“ (aus der Simulation)) plus Einschätzung (Vorschlag Claude). In E `Geprüft`; bei Unsinn/Tippfehler `Rückfrage` + Frage in D. Gesammelt in einem Schritt schreiben.
 5. Zusätzlich offene Zeilen in `docs/BALANCING-PRUEFEN.md` (Code-Änderungen anderer Chats, Regel 12) genauso prüfen (Simulation vorher/nachher per `git show`), Ergebnis in Spalte „Prüfung“, Status `geprüft`/`Rückfrage`.
-6. Zeile ins Protokoll (Datum, Tab, Was, alt → neu, Status). Chat: 3 Zeilen (geprüft / Wirkung kurz / Rückfragen). Warten.
+6. Vor „übernehmen“: `npm run balancing:check -- --schnell` im worktree (ROT = in D nennen). Bei B. nach dem Übernehmen der volle `npm run balancing:check` (speichert den Stand).
+7. Zeile ins Protokoll (Datum, Tab, Was, alt → neu, Status). Chat: 3 Zeilen (geprüft / Wirkung kurz / Rückfragen). Warten.
 
 ## B. „übernehmen“ (nach Lukas' Go)
 1. Laufenden Update-Zweig `vX.Y.Z` nehmen (sonst von `main` anlegen, CLAUDE.md), `npm run balancing -- apply <json>` mit allen `Geprüft`-Zeilen, `npm test`, `npm run sim`.

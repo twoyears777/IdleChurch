@@ -1,4 +1,4 @@
-// WERKZEUG (ab 1.7.0, Balancing-Prüfung, Go Lukas 17.12.2026): Leitplanken fürs Balancing.
+// WERKZEUG (ab 1.8.0, Balancing-Prüfung, Go Lukas 17.12.2026): Leitplanken fürs Balancing.
 // Rechnet die Prestige-Simulation (viel/wenig/profi, Live-Schalter), prüft jede Kennzahl gegen ihr Zielband
 // (werkzeuge/balancing-ziele.mjs), speichert den Stand je Version in docs/balancing-stand/<version>.json und zeigt,
 // was sich gegenüber dem letzten gespeicherten Stand geändert hat. Liegt etwas außerhalb des Bands: Ausgang 1 (rot).

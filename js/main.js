@@ -363,7 +363,7 @@ const aktionen = {
         const art = belohnungAntwort(zustand, d.event, r);
         if (art === 'fehler') { d.status = 'fehler'; return; }
         if (art === 'markieren') { belohnungNurMarkieren(zustand, d.event); eventSchliessen(); eventBelohnungDaten = null; anzeigen(); sichern(); return; }
-        // ab 1.7.0 (Balancing-Prüfung): kommt nach der Server-Antwort, also außerhalb der gemessenen Aktion → eigene Quelle
+        // ab 1.8.0 (Balancing-Prüfung): kommt nach der Server-Antwort, also außerhalb der gemessenen Aktion → eigene Quelle
         const g = nutzung.messen('eventrangliste', () => belohnungGeben(zustand, d.event, d.staffel, Math.random, d.platz)); // Platz zählt für den Erfolg „Events in den Top 10“ (ab 0.33.0)
         eventSchliessen(); eventBelohnungDaten = null;
         if (g) {
@@ -826,7 +826,7 @@ let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 const koop = koopMenueEinrichten({
   ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern,
   zufall: () => spielZufall(zustand),
-  messen: (quelle, fn) => nutzung.messen(quelle, fn), // ab 1.7.0 (Balancing-Prüfung): Koop-Belohnungen eigene Quelle statt „sonstiges“
+  messen: (quelle, fn) => nutzung.messen(quelle, fn), // ab 1.8.0 (Balancing-Prüfung): Koop-Belohnungen eigene Quelle statt „sonstiges“
   belohnungZeigen(b) { // 1 Pack + Segen (js/logik/koopbelohnung.js): erst das Pack aufreißen, dann das Belohnungsfenster
     anzeigen();
     boosterShowZeigen(zustand, b, (ganz) => {
