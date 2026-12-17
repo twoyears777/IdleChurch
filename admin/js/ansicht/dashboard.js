@@ -66,25 +66,22 @@ function teilenKarte(t) {
       h('tbody', {}, ...tage.map((tag) => h('tr', {}, h('td', {}, tag), ...TEILEN_ARTEN.map(([art]) => h('td', { class: 'zahl' }, zahl(wert(tag, art)))))))) : leer('Noch nichts geteilt.'));
 }
 
-// ab 17.12.2026 (Wunsch Lukas): welche Version ist live, seit wann, und die beiden davor (GitHub-Pages-Deployments)
-function versionKarte() {
-  const karte = h('div', { class: 'karte' }, h('h2', {}, 'Version live'), h('p', { class: 'leise' }, 'lädt …'));
-  const zeile = (v) => h('li', {}, h('strong', {}, v.version), ` (${v.stand}) · ${datum(v.seit)}`,
-    v.bis ? ` bis ${datum(v.bis)} · ${dauerText(v.dauerMin)}` : '', v.unsicher ? h('span', { class: 'leise' }, ' (Beginn evtl. früher)') : '');
+// ab 17.12.2026 (Wunsch Lukas): welche Version ist live, seit wann, und die beiden davor (GitHub-Pages-Deployments).
+// Nur eine kleine Infozeile unter der Überschrift (Lukas: „nur klein irgendwo als Info“); Zeiten ausführlich im Tooltip.
+const kurzZeit = (iso) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(Date.parse(iso));
+function versionZeile() {
+  const zeile = h('p', { class: 'leise klein versionzeile' }, 'Version: lädt …');
   versionenLaden().then((liste) => {
     const [jetzt, ...davor] = liste;
     if (!jetzt) throw new Error('leer');
-    leeren(karte, h('h2', {}, 'Version live'),
-      h('p', {}, h('span', { class: 'kachel-wert' }, jetzt.version), ` (${jetzt.stand})`),
-      h('p', {}, `seit ${datum(jetzt.seit)} · ${dauerText(jetzt.dauerMin)}${jetzt.unsicher ? ' (mindestens)' : ''}`),
-      davor.length ? h('div', {}, h('p', { class: 'leise klein' }, 'Davor:'), h('ul', { class: 'liste' }, ...davor.map(zeile))) : '',
-      h('p', { class: 'leise klein' }, 'Quelle: GitHub-Pages-Deployments (live = erstes Deployment mit dieser Version).'));
+    leeren(zeile, 'Live: ', h('strong', {}, jetzt.version), ` (${jetzt.stand}) seit ${kurzZeit(jetzt.seit)} · ${dauerText(jetzt.dauerMin)}${jetzt.unsicher ? '+' : ''}`,
+      davor.length ? ` · davor ${davor.map((v) => `${v.version} (${dauerText(v.dauerMin)})`).join(', ')}` : '');
+    zeile.title = liste.map((v) => `${v.version} (${v.stand}): ${datum(v.seit)} bis ${v.bis ? datum(v.bis) : 'jetzt'}`).join('\n')
+      + '\nQuelle: GitHub-Pages-Deployments (live = erstes Deployment mit dieser Version)';
   }).catch(() => aktuelleVersion().then((v) => v, () => null).then((v) => {
-    leeren(karte, h('h2', {}, 'Version live'),
-      h('p', {}, h('span', { class: 'kachel-wert' }, v || '–')),
-      h('p', { class: 'leise klein' }, 'Verlauf gerade nicht abrufbar (GitHub nicht erreichbar) – später „Neu laden“.'));
+    leeren(zeile, 'Live: ', h('strong', {}, v || '–'), ' · Verlauf gerade nicht abrufbar');
   }));
-  return karte;
+  return zeile;
 }
 
 export async function dashboardZeigen(ziel) {
@@ -99,12 +96,12 @@ export async function dashboardZeigen(ziel) {
 
   leeren(ziel,
     kopf('Übersicht', h('button', { class: 'knopf zweit klein', onclick: () => dashboardZeigen(ziel) }, 'Neu laden')),
+    versionZeile(),
     h('div', { class: 'kacheln' },
       kachel('Konten', d.konten), kachel('heute aktiv', d.aktiv_heute), kachel('aktiv (7 Tage)', d.aktiv_7), kachel('neu (7 Tage)', d.neu_7),
       kachel('Feedback offen', d.feedback_offen, '#/feedback', d.feedback_offen ? 'hervor' : ''),
       kachel('Meldungen ungelesen', d.meldungen_offen, '#/meldungen'),
       kachel('neue Schalter', d.schalter_neu, '#/schalter', d.schalter_neu ? 'hervor' : '')),
-    versionKarte(),
     h('div', { class: 'raster zwei' },
       h('div', { class: 'karte' },
         h('h2', {}, 'Sitzungen je Tag (letzte 14 Tage)'),
