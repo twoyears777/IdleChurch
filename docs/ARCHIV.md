@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.7.0 (live 17.12.2026 07:40, `1.7.0-2`)
+- ✅ **Mond scrollt mit** (Feedback #23 wendelin, 16.12.2026: „Mond klebt bei Nacht hässlich auf Bildschirm, nicht wegbewegbar“; Lösung A, Go Lukas 17.12.): Mond liegt nicht mehr in der festen Himmels-Schicht `#tageszeit`, sondern in der Nacht-Ebene der Welt oben im freien Streifen (`design/nachtdeko.js` `mond: x 0.47, oben 100`), scrollt mit. Sternschnuppen bleiben fest. Live 17.12.2026 07:40 (Commit `d7326f8`), `1.7.0-2` korrigiert nur die Neuigkeiten-Uhrzeit.
+
 ## Aus 1.6.2 (live 17.12.2026 07:23, `1.6.2-1`, Hotfix)
 - ✅ **Passanten/Pfarrer blinken** (Video Lukas 17.12.2026, Feedback #21/#22 eines Spielers auf iPhone, Safari 27.3; bei Lukas mit 27.2.1 nicht): Figuren auf der Wegkurve wurden bei jedem zweiten, dritten Bild nicht gezeichnet. Der Hotfix 1.3.2 (Schein hinter Mose & Co.) war die falsche Stelle. Jetzt laufen Passanten als Web-Animation `passant-laufen` mit `transform` über die Wegpunkte (`js/ansicht/szenen.js`, `PASSANTEN.einblenden` in `design/szenen.js`), Fenster-Pause über `weltAnhalten` (`js/ansicht/karten/fenster.js`, Wartende im Stau bleiben stehen). Geprüft im Browser (390 px): Tempo, Weg, Ein-/Ausblenden, Pause bei offenem Fenster. Auf Safari 27.3 erst nach Rückmeldung des Spielers bestätigt. Kein Neuigkeiten-Eintrag, kein Release-Plan-Doc.
 
