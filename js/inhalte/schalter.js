@@ -25,6 +25,8 @@ export const SCHALTER = {
     eventzeiten: false, // Event-Zeiten aus dem Admin-Panel übernehmen (ab 0.81.0, js/logik/eventzeiten.js)
     dreieinigkeit: false, // Jahwe, Heiliger Geist, Mini-Event Dreieinigkeit, Neuigkeiten 1.0, Nachtvögel auf Event-Maps (ab 1.0.0) – erst 'tester', dann 'an'
     serverevents: false, // Events + Belohnungen aus dem Admin-Kalender (ab 0.92.0, js/logik/serverevents.js) – erst 'tester', dann 'an'
+    umzug: false, // Fenster „Idle Church zieht um“ auf der alten Adresse (ab 1.9.0, js/umzug.js) – erst 'tester', dann 'an'
+    umzugpflicht: false, // alte Adresse zeigt nur noch den Umzug (ab 1.9.0) – erst nach der Testphase 'an'
   },
   eventVoreinstellung: true,
   neuHolenMin: 1, // Abruf beim Start, jede Minute (Lukas) und beim Zurückkommen in die App

@@ -10,7 +10,7 @@ import { SCHALTER } from '../js/inhalte/schalter.js';
 
 test('Link trägt das Kennzeichen und wird erkannt', () => {
   const link = teilenLink();
-  assert.equal(link, 'https://twoyears777.github.io/IdleChurch/?von=teilen');
+  assert.equal(link, 'https://idlechurch.de/?von=teilen'); // ab 1.8.0
   assert.equal(istTeilenLink(new URL(link).search), true);
   assert.equal(istTeilenLink(''), false);
   assert.equal(istTeilenLink('?von=anders'), false);

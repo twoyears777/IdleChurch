@@ -3,7 +3,7 @@
 // oder durch Öffnen des Links (Kamera-App → Browser). Jeder Code einmal je Spielstand, nur bis `bis`.
 // Logik: js/logik/codes.js. Texte: TEXTE.codes.
 export const CODES = {
-  link: 'https://twoyears777.github.io/IdleChurch/',
+  link: 'https://idlechurch.de/', // ab 1.8.0: neue Adresse (vorher https://twoyears777.github.io/IdleChurch/)
   parameter: 'code',
   liste: [
     // Jugendkreis 11.12.2026: 100 Segen, gilt bis Mitternacht (Wunsch Lukas)

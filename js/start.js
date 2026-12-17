@@ -51,6 +51,13 @@ async function starten() {
     else if (modus && modus !== 'koop') localStorage.removeItem(MODUS); // ab 0.88.0: 'koop' prüft der Block unten
   } catch { event = null; }
 
+  // ab 1.9.0 (Wunsch Lukas): Umzug auf idlechurch.de (js/umzug.js) – vor dem Spiel, nur auf der alten bzw. neuen Adresse.
+  // Gibt false zurück, solange die Umzugs-Seite offen bleibt; jeder Fehler → Spiel startet normal.
+  try {
+    const { umzugVorStart } = await import('./umzug.js');
+    if (!(await umzugVorStart(ladeEnde))) { globalThis.__idlechurchGestartet = true; return; }
+  } catch { /* Spiel normal starten */ }
+
   // ab 0.88.0 (Koop-Multiplayer): idlechurch_modus = 'koop' → Koop-Kirche (js/koop.js), nur solange der Schalter an ist
   if (localStorage.getItem(MODUS) === 'koop') {
     let koop = false;
