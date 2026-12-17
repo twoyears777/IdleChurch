@@ -72,7 +72,7 @@ export const MARKTPLATZ = {
   nacht: {
     ketten: [
       { x1: 0.27, y1: 0.05, x2: 0.73, y2: 0.06, durchhang: 0.04, anzahl: 11 },
-      // ab 1.5.6 (Wunsch Lukas: „Die Lichterketten sehen komisch aus und sind überm Timer“, Auswahl Lukas: Ketten an die Stände;
+      // ab 1.6.1 (Wunsch Lukas: „Die Lichterketten sehen komisch aus und sind überm Timer“, Auswahl Lukas: Ketten an die Stände;
       // Plätze Vorschlag Claude): statt der freien Kette quer über den Platz kurze Ketten an den Dachkanten der Stände.
       // Die Nacht-Ebene liegt über allem – deshalb nur dort, wo keine Uhr und kein Level-Schild sitzt (geprüft bei 360/390/440 px).
       { x1: 0.20, y1: 0.028, x2: 0.27, y2: 0.045, durchhang: 0.01, anzahl: 2 },    // roter Stand (rechte Dachkante) → Fahnenmast

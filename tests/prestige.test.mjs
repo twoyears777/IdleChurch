@@ -6,11 +6,12 @@ import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { ergaenzen, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';
 import { autoPreis, autoPreiseFestschreiben, automatisieren, bauen, ertragGesamtProSekunde, kannAutomatisieren, karteAufsteigen, kartenStaerke, kostenFaktoren, kostenStaerke, kostenStaerkeMitCharakteren, prestige, prestigeChanceFaktor, stufenKaufen } from '../js/logik/spiel.js';
-import { kostenFaktor, preis } from '../js/logik/formeln.js';
-import { aktiveMinistries, autoSchwierigkeitZiehen, ersterLaufFaktor } from '../js/logik/plaetze.js';
+import { kostenFaktor, preis, kartenLevelKostenFaktor } from '../js/logik/formeln.js';
+import { aktiveMinistries, autoSchwierigkeitZiehen, ersterLaufFaktor, bauFaktor } from '../js/logik/plaetze.js';
 import { mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { neueZeiten, zeitAktiv, zeitenAbschliessen, zeitenPruefen, zeitenStarten } from '../js/logik/zeiten.js';
 import { saeen } from './hilfen.mjs';
+import { paulusBauFaktor } from '../js/logik/paulus.js';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 // ===== aus neu019.test.mjs =====
@@ -25,7 +26,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     return z;
   };
   const prestigeBereit = (z) => { z.lauf.ministries[z.lauf.plaetze[z.lauf.plaetze.length - 1]].stufe = REGELN.prestigeAbStufe; };
-  const nah = (a, b) => Math.abs(a - b) / b < 1e-9;
+  const nah = (a, b) => (a === b) || Math.abs(a - b) / b < 1e-9;
 
   test('Regel: Hochzahl (ab 0.33.0: 1); Kostenfaktor = Stärke^Hochzahl, nie unter 1', () => {
     assert.equal(REGELN.kostenStaerkeHochzahl, 1);
@@ -63,11 +64,15 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const M = aktiveMinistries(z);
     M.forEach((m, i) => {
       // ab 1.5.1: Ministry-Karte voll, Charaktere gedämpft (REGELN.kostenCharakterHochzahl)
-      const k = kostenFaktor(kostenStaerkeMitCharakteren(z, MINISTRIES.find((x) => x.id === m.id)));
+      // ab 1.6.0: × Karten-Level (Lv. 5) auf die Stufen
+      const k = kostenFaktor(kostenStaerkeMitCharakteren(z, MINISTRIES.find((x) => x.id === m.id))) * kartenLevelKostenFaktor(5);
       assert.ok(k >= 1);
       assert.ok(nah(z.lauf.kosten[i], k));
       assert.ok(nah(m.basisKosten, PLAETZE[i].basisKosten * k));
-      assert.ok(nah(m.automatisierenKosten, PLAETZE[i].automatisierenKosten * k));
+      // ab 1.6.0: Bauen und AUTO nur nach der Ministry-Karte (Seltenheit), Charaktere nur auf die Stufen
+      const kb = Math.min(k, kostenFaktor(kostenStaerke(MINISTRIES.find((x) => x.id === m.id))));
+      assert.ok(nah(m.automatisierenKosten, PLAETZE[i].automatisierenKosten * kb));
+      assert.ok(nah(m.freischaltKosten, PLAETZE[i].freischaltKosten * kb * paulusBauFaktor(z) * (m.freischaltFaktor ?? 1)));
       assert.ok(nah(preis(m, 1, 1), PLAETZE[i].basisKosten * k * PLAETZE[i].kostenFaktor));
     });
     assert.deepEqual(kostenFaktoren(z, MINISTRIES), z.lauf.kosten);
@@ -89,6 +94,42 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       if (voll > karte * 1.01) { teurer++; assert.ok(k > karte && k < voll); }
     }
     assert.ok(teurer > 0);
+  });
+
+  test('ab 1.6.0: Karten-Level verteuert nur die Stufen (+kostenKartenLevelProLevel je Level, linear)', () => {
+    const alt = REGELN.kostenKartenLevelProLevel;
+    try {
+      assert.equal(alt, 0.03, 'Wert Lukas 17.12.2026');
+      REGELN.kostenKartenLevelProLevel = 0;
+      assert.equal(kartenLevelKostenFaktor(30), 1, '0 = aus');
+      REGELN.kostenKartenLevelProLevel = 0.03;
+      assert.equal(kartenLevelKostenFaktor(1), 1);
+      assert.equal(kartenLevelKostenFaktor(undefined), 1);
+      assert.ok(nah(kartenLevelKostenFaktor(10), 1.27));
+      assert.ok(nah(kartenLevelKostenFaktor(30), 1.87));
+      REGELN.kostenKartenLevelProLevel = 0.3; // Rechnung im Test unten: Lv. 11 → ×4
+      const z = neu();
+      for (const m of MINISTRIES) { z.dauerhaft.karten[m.id].frei = true; z.dauerhaft.karten[m.id].level = 11; }
+      prestigeBereit(z);
+      prestige(z, MINISTRIES);
+      const M = aktiveMinistries(z);
+      M.forEach((m, i) => {
+        const ohne = kostenFaktor(kostenStaerkeMitCharakteren(z, MINISTRIES.find((x) => x.id === m.id)));
+        assert.ok(nah(z.lauf.kosten[i], ohne * 4), 'Stufen ×4 bei Lv. 11');
+        const kb = kostenFaktor(kostenStaerke(MINISTRIES.find((x) => x.id === m.id)));
+        assert.ok(nah(m.freischaltKosten, PLAETZE[i].freischaltKosten * kb * paulusBauFaktor(z) * (m.freischaltFaktor ?? 1)), 'Bauen unverändert');
+        assert.ok(nah(m.automatisierenKosten, PLAETZE[i].automatisierenKosten * kb), 'AUTO unverändert');
+      });
+    } finally { REGELN.kostenKartenLevelProLevel = alt; }
+  });
+
+  test('ab 1.6.0: erster Durchlauf und Event-Lauf (Kosten 1) bauen weiter ohne Aufschlag', () => {
+    const z = neu();
+    const M = aktiveMinistries(z);
+    M.forEach((m, i) => assert.ok(nah(m.automatisierenKosten, PLAETZE[i].automatisierenKosten * ersterLaufFaktor(z))));
+    assert.equal(bauFaktor(MINISTRIES[0], 1), 1);
+    assert.equal(bauFaktor(MINISTRIES[0], undefined), 1);
+    assert.ok(bauFaktor(MINISTRIES[0], 50) <= 1.1 + 1e-9);
   });
 
   test('Kostenfaktor bleibt den ganzen Durchlauf fest, auch nach einem Level-up', () => {
@@ -115,13 +156,17 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.deepEqual(z.lauf.kosten, [1, 1, 1, 1, 2, 1, 1]);
   });
 
-  test('Bauen und Stufen kosten den skalierten Preis', () => {
+  test('Stufen kosten den skalierten Preis, Bauen nur nach der Ministry-Karte (ab 1.6.0)', () => {
     const z = neu();
     z.dauerhaft.prestige = 1; // ab 0.33.0: ohne den Rabatt des allerersten Durchlaufs
     z.lauf.kosten = [10, 10, 1, 1, 1, 1, 1];
     const M = aktiveMinistries(z);
-    z.lauf.spenden = PLAETZE[1].freischaltKosten * 10 - 1;
-    assert.equal(bauen(z, M[1]), false, 'reicht nicht für den 10-fachen Baupreis');
+    const kb = kostenFaktor(kostenStaerke(M[1])); // 1 oder 1,1 (Seltenheit), nicht 10
+    assert.ok(kb >= 1 && kb < 2);
+    assert.ok(nah(M[1].freischaltKosten, PLAETZE[1].freischaltKosten * kb));
+    assert.ok(nah(M[0].automatisierenKosten, PLAETZE[0].automatisierenKosten * kostenFaktor(kostenStaerke(M[0]))));
+    z.lauf.spenden = M[1].freischaltKosten - 1;
+    assert.equal(bauen(z, M[1]), false, 'reicht nicht für den Baupreis');
     z.lauf.spenden += 1;
     assert.equal(bauen(z, M[1]), true);
     assert.equal(z.lauf.spenden, 0);
