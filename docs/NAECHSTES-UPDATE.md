@@ -14,6 +14,9 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 ## Wünsche für 1.6.0
 - (noch keine)
 
+## Gebaut, noch nicht live: 1.5.6 (Hotfix, Zweig `claude/vigilant-euler-ls8y8o`, `1.5.6-1`)
+- **Nacht-Lichterketten am Marktplatz** (Wunsch Lukas 16.12.2026: „Die Lichterketten sehen komisch aus und sind überm Timer“; Auswahl Lukas: Ketten an die Stände, Plätze Vorschlag Claude): die freie untere Kette quer über den Platz ist weg (lag über den Uhren, z. B. Paulus' Reise-Schild und Gabriel). Dafür kurze Ketten an den Dachkanten: roter Stand → Fahnenmast, grüner Stand hinten, Brotstand. Nur `design/marktplatz.js` (`MARKTPLATZ.nacht.ketten`). Geprüft im Browser bei 360/390/440 px mit allen Charakteren: kein Lämpchen auf einer Uhr oder einem Level-Schild (bei 360 px streift nur der Schein). Kein Neuigkeiten-Eintrag, kein Release-Plan-Doc.
+
 ## Offen (Test-/Beobachtungspunkte)
 - **Aus der Vollprüfung 16.12.2026 – braucht Lukas' Entscheidung (nicht in 1.5.2):**
   - „Empfohlen“ wählt für das Tempo schlecht (aus der Simulation: beste Auswahl ca. 3,5× schneller als „Empfohlen“; Top-Konto-Nachbau 8,7 h vs. 2,2 h Dauerspielen). Klüger machen = alle werden schneller → erst Zielzeit festlegen.
