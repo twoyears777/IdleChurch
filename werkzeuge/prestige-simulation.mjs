@@ -54,6 +54,18 @@ function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; l
 const CHARAKTERE = [...MITARBEITER, ...BESONDERE];
 const EISEN = TRUHEN.find((t) => t.id === TRUHE_ID) || TRUHEN.find((t) => t.id === 'eisen'); // die Truhe, die gekauft wird
 
+// ab 1.7.0 (Balancing-Prüfung, Vorschlag Claude): Kartenlevel im Blick – Ø/höchstes Level der Ministry-Karten (freigeschaltet)
+// und der Charakter-Karten (im Besitz), dazu Anzahl Charaktere je Seltenheit.
+const KARTEN_TAGE = [7, 14, 30, 60];
+const SELTEN_VON = Object.fromEntries(CHARAKTERE.map((c) => [c.id, c.seltenheit || 'gewoehnlich']));
+function kartenStandSim(d) {
+  const ml = Object.values(d.karten).filter((k) => k.frei).map((k) => k.level || 1);
+  const cl = Object.entries(d.mitarbeiter).map(([id, m]) => ({ id, lv: m.level || 1 }));
+  const je = {}; for (const c of cl) je[SELTEN_VON[c.id]] = (je[SELTEN_VON[c.id]] || 0) + 1;
+  const mittel = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  return { mMittel: mittel(ml), mMax: Math.max(0, ...ml), mAnz: ml.length, cMittel: mittel(cl.map((c) => c.lv)), cMax: Math.max(0, ...cl.map((c) => c.lv)), cAnz: cl.length, je };
+}
+
 function spielen(plan, seed) {
   const zufall = rng(seed);
   Math.random = zufall; // ab 0.60.0: auch Spielcode ohne zufall-Parameter (z. B. plaetze.js) nutzt den Startwert → Läufe wiederholbar
@@ -134,8 +146,10 @@ function spielen(plan, seed) {
     return false;
   }
   const pass = passFuer(AKTUELLER_PASS);
+  const kartenTage = {}; // ab 1.7.0 (Balancing-Prüfung): Kartenlevel nach Tag
   for (let tag = 0; tag < 2000 && laeufe.length < ANZAHL; tag++) {
     if (tag <= pass.dauerTage) passTage.push(passFortschritt(pass, z.dauerhaft.paesse[pass.id]).stufe);
+    if (KARTEN_TAGE.includes(tag)) kartenTage[tag] = kartenStandSim(z.dauerhaft);
     for (const [beginn, dauer] of plan) {
       const ziel = tag * 86400 + beginn;
       if (ziel > t) { S.nachholen(z, M, 1, 1 + (ziel - t) * 1000); t = ziel; }
@@ -160,7 +174,8 @@ function spielen(plan, seed) {
     }
   }
   while (passTage.length <= pass.dauerTage) passTage.push(passFortschritt(pass, z.dauerhaft.paesse[pass.id]).stufe);
-  return { laeufe, passTage, quellen, segenEin, segenAus, tage: t / 86400, karten: z.dauerhaft };
+  kartenTage.ende = kartenStandSim(z.dauerhaft);
+  return { laeufe, passTage, quellen, segenEin, segenAus, tage: t / 86400, karten: z.dauerhaft, kartenTage };
 }
 
 const zeit = (s) => s < 3600 ? `${Math.round(s / 60)} min` : s < 86400 ? `${(s / 3600).toFixed(1)} h` : `${(s / 86400).toFixed(1)} Tage`;
@@ -193,4 +208,9 @@ for (const [name, plan] of [['viel', viel], ['wenig', wenig]]) {
   console.log(`  Segen pro Tag: ${summe(aus)} ausgegeben (${zeile(aus)}) – gekauft wird: ${EISEN.id}`);
   console.log(`  Pass-XP pro Tag: ${Object.entries(q).map(([k, v]) => `${k} ${Math.round(v)}`).join(' | ')}`);
   console.log(`  Pass-Stufe nach Tag: ${[1, 3, 5, 7, 10, 12, 14].map((tg) => `${tg}: ${passTag(tg)}`).join(' | ')}`);
+  const kt = (tg) => { const st = ergebnisse.map((e) => e.kartenTage[tg]).filter(Boolean); if (!st.length) return null;
+    const m = (f) => (st.reduce((a, x) => a + x[f], 0) / st.length);
+    const je = {}; for (const x of st) for (const [k, v] of Object.entries(x.je)) je[k] = (je[k] || 0) + v / st.length;
+    return `${tg === 'ende' ? 'Ende' : 'Tag ' + tg}: Ministry Ø Lv. ${m('mMittel').toFixed(1)} (max ${m('mMax').toFixed(0)}, ${m('mAnz').toFixed(0)} frei), Charaktere Ø Lv. ${m('cMittel').toFixed(1)} (max ${m('cMax').toFixed(0)}, ${m('cAnz').toFixed(0)} Stück: ${Object.entries(je).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')})`; };
+  for (const tg of [...KARTEN_TAGE, 'ende']) { const z = kt(tg); if (z) console.log(`  Karten ${z}`); }
 }
