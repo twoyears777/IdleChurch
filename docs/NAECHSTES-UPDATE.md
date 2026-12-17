@@ -14,7 +14,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ`.
 
 ## Wünsche für 1.7.0
-- (noch keine)
+- **Mond scrollt mit** (Feedback #23 wendelin, 16.12.2026: „Mond klebt bei Nacht hässlich auf Bildschirm, nicht wegbewegbar“; Lösung A, Go Lukas 17.12.): Mond liegt nicht mehr in der festen Himmels-Schicht `#tageszeit`, sondern in der Nacht-Ebene der Welt oben im freien Streifen (`design/nachtdeko.js` `mond: x 0.47, oben 100`), scrollt mit. Sternschnuppen bleiben fest. Gebaut auf `v1.7.0` (`1.7.0-1`).
 
 
 ## Offen (Test-/Beobachtungspunkte)

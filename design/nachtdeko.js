@@ -6,7 +6,8 @@ const R = '#3a2a1e'; // Kontur wie die Spielwelt
 const S = `stroke="${R}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
 
 // 1 Glühwürmchen: so viele, verteilt über die ganze Welt (fester Zufall, damit sie nicht bei jedem Aufbau springen)
-// 2 Mond: in der festen Himmels-Schicht (#tageszeit), x als Anteil der Breite, oben in px, Größe in px
+// 2 Mond: ab 1.7.0 in der Nacht-Ebene der Welt (scrollt mit; vorher fest in #tageszeit), x als Anteil der Weltbreite,
+//   oben in px ab Weltanfang (im freien Streifen M.obenFrei), Größe in px
 // 3 Sternschnuppen: Startpunkt (Anteile der Schicht), Versatz in s; alle laufen im gleichen langen Takt (CSS)
 // (4 Lagerfeuer und 5 Teelichter waren in der Vorschau 0.97.0-2, Lukas: nicht rein)
 // 6 Haus: Fensterlicht + Rauch am Deko-Häuschen (Bild aus werkzeuge/nachtlichter.py; Rauch-Stelle wie design/deko.js)
@@ -14,7 +15,7 @@ const S = `stroke="${R}" stroke-width="2.2" stroke-linejoin="round" stroke-linec
 // 8 Katze: schläft auf der Bank (x/y = Stelle im Bank-Bild als Anteil, breite in px)
 export const NACHT_DEKO = {
   gluehwuermchen: { anzahl: 26, saat: 11 },
-  mond: { x: 0.6, oben: 92, groesse: 40 },
+  mond: { x: 0.47, oben: 100, groesse: 40 },
   sternschnuppen: [{ x: 0.2, y: 0.2, verz: 6 }, { x: 0.5, y: 0.3, verz: 29 }],
   haus: { bild: 'haus.webp', nacht: 'haus-nacht.webp', rauch: { x: 0.69, y: 0.05 } },
   nebel: [0.16, 0.38, 0.6, 0.83],
