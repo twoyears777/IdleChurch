@@ -16,6 +16,9 @@ Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI` (angelegt 17.
 ## Wünsche für 1.8.0
 - (noch keine)
 
+## Gebaut, noch nicht live: Admin-Panel Versionskarte (Zweig `admin-versionen`, ohne Versionsnummer – Spieler bekommen kein Update)
+- Übersicht zeigt die live Version, seit wann und wie lange, und die zwei davor (Wunsch Lukas 17.12.2026). Quelle: GitHub-Pages-Deployments + `version.json` je Stand; ohne GitHub nur die aktuelle Version. Tests in `tests/admin.test.mjs`, im Browser geprüft (1280/390 px, Fehlerfall).
+
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Aus der Vollprüfung 16.12.2026 – braucht Lukas' Entscheidung (nicht in 1.5.2):**

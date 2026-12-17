@@ -316,3 +316,36 @@ export function kartenFiltern(karten, { suche = '', seltenheit = '', art = '' } 
     && (!s || [k.name, k.id, k.gehoertZu, k.faehigkeit, k.beschreibung].some((t) => String(t || '').toLowerCase().includes(s))));
 }
 export const NOTIZ_MAX = 5000;
+
+// ---------- Versionsverlauf (Wunsch Lukas 17.12.2026: Übersicht zeigt, welche Version live ist, wie lange schon und die davor) ----------
+// deployments = GitHub-Pages-Deployments, neueste zuerst [{ sha, created_at }]; versionJeSha = { sha: '1.7.0-2' } (version.json je Stand).
+// Zusammengefasst nach Hauptversion X.Y.Z (Hotfix-Nummer -n zählt mit dazu); „seit“ = erstes Deployment mit dieser Version.
+// unsicher = die älteste Version beginnt schon vor der geladenen Liste (dann „seit spätestens“). Rückgabe: neueste zuerst.
+export function versionenVerlauf(deployments, versionJeSha, jetzt = Date.now(), anzahl = 3) {
+  const liste = (Array.isArray(deployments) ? deployments : [])
+    .map((d) => ({ sha: d?.sha, ms: Date.parse(d?.created_at), stand: versionJeSha?.[d?.sha] }))
+    .filter((d) => typeof d.stand === 'string' && /^\d+\.\d+\.\d+/.test(d.stand) && Number.isFinite(d.ms))
+    .sort((a, b) => a.ms - b.ms);
+  const gruppen = [];
+  for (const d of liste) {
+    const haupt = d.stand.match(/^\d+\.\d+\.\d+/)[0];
+    const letzte = gruppen.at(-1);
+    if (letzte && letzte.version === haupt) { letzte.stand = d.stand; continue; }
+    gruppen.push({ version: haupt, stand: d.stand, seitMs: d.ms });
+  }
+  return gruppen.map((g, i) => {
+    const bisMs = gruppen[i + 1]?.seitMs ?? null;
+    return { version: g.version, stand: g.stand, seit: new Date(g.seitMs).toISOString(), bis: bisMs ? new Date(bisMs).toISOString() : null,
+      dauerMin: Math.max(0, Math.round(((bisMs ?? jetzt) - g.seitMs) / 60000)), live: !bisMs, unsicher: i === 0 };
+  }).reverse().slice(0, anzahl);
+}
+
+// Dauer in Minuten → „20 Min.“, „2 Std. 10 Min.“, „3 Tage 4 Std.“
+export function dauerText(min) {
+  const m = Math.max(0, Math.round(Number(min) || 0));
+  if (m < 60) return `${m} Min.`;
+  const std = Math.floor(m / 60), rest = m % 60;
+  if (std < 48) return rest ? `${std} Std. ${rest} Min.` : `${std} Std.`;
+  const tage = Math.floor(std / 24), rStd = std % 24;
+  return rStd ? `${tage} Tage ${rStd} Std.` : `${tage} Tage`;
+}

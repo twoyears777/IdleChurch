@@ -1,7 +1,8 @@
 // ADMIN – Übersicht: Kennzahlen, KI-Kosten, Sitzungen je Tag, Versionen, Top 10, neues Feedback, Spiel teilen (ab 0.84.0).
 import { admin, adminTeilen } from '../server.js';
 import { h, leeren, kopf, laedt, leer } from './dom.js';
-import { zahl, datum, tageAuffuellen } from '../logik.js';
+import { zahl, datum, tageAuffuellen, dauerText } from '../logik.js';
+import { versionenLaden, aktuelleVersion } from '../github.js';
 
 const KI_GRENZE = 2; // $ pro Tag (Server: idlechurch_ki_budget, ab 0.73.0)
 
@@ -65,6 +66,27 @@ function teilenKarte(t) {
       h('tbody', {}, ...tage.map((tag) => h('tr', {}, h('td', {}, tag), ...TEILEN_ARTEN.map(([art]) => h('td', { class: 'zahl' }, zahl(wert(tag, art)))))))) : leer('Noch nichts geteilt.'));
 }
 
+// ab 17.12.2026 (Wunsch Lukas): welche Version ist live, seit wann, und die beiden davor (GitHub-Pages-Deployments)
+function versionKarte() {
+  const karte = h('div', { class: 'karte' }, h('h2', {}, 'Version live'), h('p', { class: 'leise' }, 'lädt …'));
+  const zeile = (v) => h('li', {}, h('strong', {}, v.version), ` (${v.stand}) · ${datum(v.seit)}`,
+    v.bis ? ` bis ${datum(v.bis)} · ${dauerText(v.dauerMin)}` : '', v.unsicher ? h('span', { class: 'leise' }, ' (Beginn evtl. früher)') : '');
+  versionenLaden().then((liste) => {
+    const [jetzt, ...davor] = liste;
+    if (!jetzt) throw new Error('leer');
+    leeren(karte, h('h2', {}, 'Version live'),
+      h('p', {}, h('span', { class: 'kachel-wert' }, jetzt.version), ` (${jetzt.stand})`),
+      h('p', {}, `seit ${datum(jetzt.seit)} · ${dauerText(jetzt.dauerMin)}${jetzt.unsicher ? ' (mindestens)' : ''}`),
+      davor.length ? h('div', {}, h('p', { class: 'leise klein' }, 'Davor:'), h('ul', { class: 'liste' }, ...davor.map(zeile))) : '',
+      h('p', { class: 'leise klein' }, 'Quelle: GitHub-Pages-Deployments (live = erstes Deployment mit dieser Version).'));
+  }).catch(() => aktuelleVersion().then((v) => v, () => null).then((v) => {
+    leeren(karte, h('h2', {}, 'Version live'),
+      h('p', {}, h('span', { class: 'kachel-wert' }, v || '–')),
+      h('p', { class: 'leise klein' }, 'Verlauf gerade nicht abrufbar (GitHub nicht erreichbar) – später „Neu laden“.'));
+  }));
+  return karte;
+}
+
 export async function dashboardZeigen(ziel) {
   leeren(ziel, kopf('Übersicht'), laedt());
   const teilenAnfrage = adminTeilen().catch((f) => { if (f?.message === 'sitzung') throw f; return null; });
@@ -82,6 +104,7 @@ export async function dashboardZeigen(ziel) {
       kachel('Feedback offen', d.feedback_offen, '#/feedback', d.feedback_offen ? 'hervor' : ''),
       kachel('Meldungen ungelesen', d.meldungen_offen, '#/meldungen'),
       kachel('neue Schalter', d.schalter_neu, '#/schalter', d.schalter_neu ? 'hervor' : '')),
+    versionKarte(),
     h('div', { class: 'raster zwei' },
       h('div', { class: 'karte' },
         h('h2', {}, 'Sitzungen je Tag (letzte 14 Tage)'),
