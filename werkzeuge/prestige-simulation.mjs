@@ -47,7 +47,7 @@ const TRUHE_ID = process.argv[5] || 'eisen';
 if (HOCHZAHL) REGELN.kostenStaerkeHochzahl = HOCHZAHL;
 // CHARAKTER_HOCHZAHL=0.5 npm run sim:prestige probiert eine andere Dämpfung der Charaktere in den Platzkosten (ab 1.5.1).
 if (process.env.CHARAKTER_HOCHZAHL) REGELN.kostenCharakterHochzahl = Number(process.env.CHARAKTER_HOCHZAHL);
-if (process.env.KARTEN_LEVEL) REGELN.kostenKartenLevelVerdopplung = Number(process.env.KARTEN_LEVEL); // ab 1.6.0: KARTEN_LEVEL=5 = Stufen ×2 alle 5 Karten-Level
+if (process.env.KARTEN_LEVEL) REGELN.kostenKartenLevelProLevel = Number(process.env.KARTEN_LEVEL); // ab 1.6.0: KARTEN_LEVEL=0.03 = Stufen +3 % je Karten-Level
 if (process.env.ERSTER_LAUF) REGELN.ersterLaufKostenFaktor = Number(process.env.ERSTER_LAUF); // zum Ausprobieren: ERSTER_LAUF=0.1 npm run sim:prestige
 
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

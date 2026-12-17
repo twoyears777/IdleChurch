@@ -170,12 +170,12 @@ export function kostenFaktor(staerke) {
 }
 
 // ---------- Karten-Level auf Stufen-Kosten (ab 1.6.0, Wunsch Lukas 16.12.2026) ----------
-// Stufen-Kosten verdoppeln sich alle REGELN.kostenKartenLevelVerdopplung Karten-Level (Lv. 1 = ×1, stufenlos).
-// 0 = aus. Wirkt nur auf Stufen, nicht aufs Bauen/AUTO (plaetze.js → bauFaktor).
+// Stufen-Kosten × (1 + REGELN.kostenKartenLevelProLevel × (Level − 1)), linear; Lv. 1 = ×1, 0 = aus.
+// Wirkt nur auf Stufen, nicht aufs Bauen/AUTO (plaetze.js → bauFaktor).
 export function kartenLevelKostenFaktor(level) {
-  const n = REGELN.kostenKartenLevelVerdopplung;
-  if (!(n > 0) || !(level > 1)) return 1;
-  return Math.pow(2, (Math.floor(level) - 1) / n);
+  const p = REGELN.kostenKartenLevelProLevel;
+  if (!(p > 0) || !(level > 1)) return 1;
+  return 1 + p * (Math.floor(level) - 1);
 }
 
 // ---------- Baukosten-Rabatt (ab 0.32.0, Paulus „Mission“) ----------
