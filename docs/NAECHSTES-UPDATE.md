@@ -14,6 +14,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 Release-Plan 1.9.0: `1fJ7UODLE8n7WaPsdVWcuybq3VYVIL7fRIo3-fG1IL4w` (angelegt 17.12.2026). Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI` (live 08:26). Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ` (live 07:40).
 
 ## Wünsche für 1.9.0
+- ✅ **Admin: Spielsitzungen je Spieler** (Wunsch Lukas 17.12.2026, 15 Min. Pause) – vorgezogen als **1.8.1** live (Zweig `v1.8.1`, ohne Umzug/App-Symbol); SQL `werkzeuge/sql/supabase-1.9.0-spielsitzungen.sql` Teil 1 + 2 angewendet, erfasst ab 17.12.2026.
 - **Umzug auf idlechurch.de** (Wunsch Lukas 17.12.2026, aus dem Release-Plan; stand zuerst im Plan 1.8.0, 1.8.0 war da schon das Balancing-Update): beide Adressen erst parallel, Fenster „Idle Church zieht um“ mit „Jetzt umziehen“ (Spielstand per Einmal-Code mitnehmen, neue Seite zeigt „Zum Home-Bildschirm“), Notlösung Code zum Abtippen, hinter Schalter „umzug“ erst für Tester; nach ca. 7 Tagen alte Adresse nur noch Umzugs-Seite. Teilen-Link und QR-Codes auf idlechurch.de.
 - **Neues App-Symbol** (Wunsch Lukas 17.12.2026): damit man altes und neues Symbol auf dem Homebildschirm unterscheidet.
 

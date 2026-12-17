@@ -191,3 +191,41 @@ test('dauerText', () => {
   assert.equal(dauerText(130), '2 Std. 10 Min.'); assert.equal(dauerText(60 * 50), '2 Tage 2 Std.'); assert.equal(dauerText(60 * 48), '2 Tage');
   assert.equal(dauerText(-5), '0 Min.'); assert.equal(dauerText('x'), '0 Min.');
 });
+
+// ---------- Spielsitzungen (1.9.0) ----------
+import { sitzungenAufbereiten, SITZUNG_PAUSE_MIN } from '../admin/js/logik.js';
+import * as logikSitzung from '../admin/js/logik.js';
+
+test('Spielsitzungen: Dauer, Gerät, läuft, Summe, Sortierung, kaputte Einträge', () => {
+  const jetzt = Date.parse('2026-12-17T12:00:00Z');
+  const r = sitzungenAufbereiten([
+    { start: '2026-12-16T10:00:00Z', ende: '2026-12-16T10:45:00Z', geraet: null },
+    { start: '2026-12-17T11:30:00Z', ende: '2026-12-17T11:50:00Z', geraet: 2 },
+    { start: 'kaputt', ende: '2026-12-17T11:50:00Z', geraet: 1 },
+    null,
+  ], jetzt);
+  assert.equal(r.zeilen.length, 2);
+  assert.equal(r.zeilen[0].geraet, '2'); assert.equal(r.zeilen[0].dauerMin, 20); assert.equal(r.zeilen[0].laeuft, true);
+  assert.equal(r.zeilen[1].geraet, '–'); assert.equal(r.zeilen[1].laeuft, false);
+  assert.equal(r.summeMin, 65);
+  // genau an der Grenze ist die Sitzung vorbei
+  const g = sitzungenAufbereiten([{ start: '2026-12-17T11:00:00Z', ende: new Date(jetzt - SITZUNG_PAUSE_MIN * 60000).toISOString(), geraet: 1 }], jetzt);
+  assert.equal(g.zeilen[0].laeuft, false);
+  assert.deepEqual(sitzungenAufbereiten(undefined), { zeilen: [], summeMin: 0 });
+});
+
+test('SQL 1.9.0 Spielsitzungen: 15 Min., 30 Stück, Tabelle gesperrt, Login-Fehler abgefangen', () => {
+  const sql = readFileSync(new URL('../werkzeuge/sql/supabase-1.9.0-spielsitzungen.sql', import.meta.url), 'utf8');
+  assert.match(sql, new RegExp(`interval '${SITZUNG_PAUSE_MIN} minutes'`));
+  assert.match(sql, /offset 30\)/);
+  assert.match(sql, /revoke all on public\.idlechurch_spielsitzungen from anon, authenticated/);
+  assert.match(sql, /exception when others then null/);
+  assert.match(sql, /idlechurch_admin_konto\(p_token\) is null then return json_build_object\('fehler', 'sitzung'\)/);
+});
+
+test('Spielsitzungen: bisText – gleicher Tag nur Uhrzeit (Berliner Zeit), sonst Datum', () => {
+  const { bisText } = logikSitzung;
+  assert.equal(bisText('2026-12-17T08:00:00Z', '2026-12-17T09:30:00Z'), '10:30');
+  assert.equal(bisText('2026-12-16T22:30:00Z', '2026-12-16T23:30:00Z'), '17.12.26, 00:30'); // Mitternacht Berlin
+  assert.equal(bisText('2026-12-17T08:00:00Z', 'kaputt'), '–');
+});
