@@ -14,7 +14,8 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI` (angelegt 17.12.2026). Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ` (live 07:40).
 
 ## Wünsche für 1.8.0
-- (noch keine)
+- **Umzug auf idlechurch.de** (Lukas besitzt die Domain seit 17.12.2026; Ablauf besprochen 17.12., Plan wartet auf Go): beide Adressen laufen erst parallel (idlechurch.de z. B. über Cloudflare Pages aus `main`, alte GitHub-Adresse NIE per Pages-Einstellung umleiten). Fenster „Idle Church zieht um“ mit „Jetzt umziehen“/„Später“ hinter Admin-Schalter `umzug` (erst tester, Lukas testet Gerät für Gerät, auch Android). „Jetzt umziehen“: Spielstand mit Einmal-Code auf den Server, idlechurch.de mit Code im Link öffnen, Stand + Login übernehmen, Anleitung „Zum Home-Bildschirm“; Notlösung Code zum Abtippen; altes Symbol zeigt danach nur noch Hinweis. Nach X Tagen (Vorschlag Claude 7) wird die alte Adresse zur reinen Umzugs-Seite. Teilen-Link/QR-Codes (`js/inhalte/teilen.js`, `js/inhalte/codes.js`) auf idlechurch.de. Stand 17.12.: nur 14 Konten haben ihren Spielstand auf dem Server, Nicht-Eingeloggte nur lokal.
+- **Neues App-Symbol** (Wunsch Lukas 17.12.2026: „das app symbol brauch dann ein cooles update um die zu unterscheiden“): neues Symbol für idlechurch.de, damit man altes und neues Symbol auf dem Homebildschirm unterscheidet. Variante offen.
 
 
 ## Offen (Test-/Beobachtungspunkte)
