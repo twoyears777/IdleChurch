@@ -28,11 +28,13 @@ export function wert(daten, pfad) {
   return w;
 }
 
-export function pruefen(daten, ziele = ZIELE) {
+// fehlendErlaubt (--schnell): Kennzahlen, die der kurze Lauf nicht erreicht (z. B. Prestige 31–40), zählen nicht als ROT
+export function pruefen(daten, ziele = ZIELE, fehlendErlaubt = false) {
   return ziele.map((z) => {
     const w = wert(daten, z.pfad);
-    const ok = typeof w === 'number' && Number.isFinite(w) && w >= z.min && w <= z.max;
-    return { ...z, wert: w, ok, fehlt: typeof w !== 'number' };
+    const fehlt = typeof w !== 'number';
+    const ok = (fehlt && fehlendErlaubt) || (!fehlt && Number.isFinite(w) && w >= z.min && w <= z.max);
+    return { ...z, wert: w, ok, fehlt };
   });
 }
 
@@ -56,13 +58,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const daten = JSON.parse(fs.readFileSync(tmp, 'utf8'));
   fs.rmSync(tmp, { force: true });
   const datei = `${version}.json`;
-  const vorher = letzterStand(datei);
-  const ergebnis = pruefen(daten);
+  // Vergleich: letzter Stand einer anderen Version; ohne Speichern darf es auch der Stand dieser Version sein
+  const vorher = letzterStand(speichern ? datei : null) || null;
+  const ergebnis = pruefen(daten, ZIELE, schnell);
   console.log(`\n${'Kennzahl'.padEnd(42)} ${'Wert'.padStart(7)}  ${'Band'.padEnd(11)} ${vorher ? `vorher (${vorher.datei.replace('.json', '')})` : ''}`);
   for (const e of ergebnis) {
     const alt = vorher ? wert(vorher.daten, e.pfad) : undefined;
     const diff = typeof alt === 'number' && typeof e.wert === 'number' && alt !== 0 ? ` ${zahl(alt)} (${e.wert >= alt ? '+' : ''}${Math.round((e.wert / alt - 1) * 100)} %)` : '';
-    console.log(`${e.ok ? 'ok  ' : 'ROT '}${e.was.padEnd(38)} ${String(zahl(e.wert)).padStart(7)}  ${`${e.min}–${e.max}`.padEnd(11)}${diff}`);
+    const marke = e.fehlt && e.ok ? '–   ' : e.ok ? 'ok  ' : 'ROT ';
+    console.log(`${marke}${e.was.padEnd(38)} ${String(e.fehlt && e.ok ? 'n. ger.' : zahl(e.wert)).padStart(7)}  ${`${e.min}–${e.max}`.padEnd(11)}${diff}`);
   }
   const rot = ergebnis.filter((e) => !e.ok);
   if (speichern) {
@@ -70,6 +74,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     fs.writeFileSync(path.join(ORDNER, datei), JSON.stringify({ version, datum: new Date().toISOString().slice(0, 10), anzahl, durchgaenge, ...daten }, null, 1));
     console.log(`\nGespeichert: docs/balancing-stand/${datei}`);
   }
+  if (schnell) console.log('\nSchnell-Lauf: weniger Prestiges/Durchgänge, „n. ger.“ = nicht gerechnet; vor dem Release den vollen Check laufen lassen.');
   console.log(rot.length ? `\n${rot.length} Kennzahl(en) außerhalb des Zielbands – bitte prüfen (Quelle je Band in werkzeuge/balancing-ziele.mjs).` : '\nAlles im Zielband.');
   process.exitCode = rot.length ? 1 : 0;
 }

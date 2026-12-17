@@ -20,6 +20,7 @@ Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ`.
 - **Balancing komplett prüfen + Kontrolle/Struktur** (Wunsch Lukas 17.12.2026: „gefühlt gar keine Kontrolle mehr“, Karten und Kartenlevel im Blick; Plan Phase 1–5 Vorschlag Claude, Go Lukas).
 
 ## Gebaut, noch nicht live: 1.8.0 (Zweig `v1.8.0`, `1.8.0-1`; als 1.7.0 begonnen, 1.7.0 = Mond kam parallel)
+Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI`.
 - **Balancing-Prüfung:** alle 82 offenen Zeilen in `docs/BALANCING-PRUEFEN.md` geprüft (77 ok, 5 Rückfragen zum Episch-Haushalt/Koop-Messung, siehe `docs/BALANCING.md` Abschnitt 5/7). Keine Spielzahl geändert.
 - **`docs/BALANCING.md` neu:** Kontroll-Schleife, Zielbänder, Leitwährung Segen (Wechselkurse, „Viel-Tage“), Leistungs-Budget je Seltenheit, Karten & Kartenlevel, Quellen/Senken live + Sim, Live gegen Sim.
 - **`npm run balancing:check`** (neu): Prestige-Sim viel/wenig/profi gegen 17 Zielbänder (`werkzeuge/balancing-ziele.mjs`), Stand je Version in `docs/balancing-stand/`, Unterschied zur Vorversion; im Release-Ablauf (CLAUDE.md, ARBEITSWEISE, Skill `werte-checken`). Test `tests/balancing-check.test.mjs`.

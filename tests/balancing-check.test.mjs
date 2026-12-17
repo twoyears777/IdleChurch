@@ -30,3 +30,10 @@ test('pruefen: im Band ok, außerhalb rot, fehlende Zahl rot', () => {
   assert.equal(f.ok, false); assert.equal(f.fehlt, true);
   assert.equal(pruefen({ viel: { segenEin: NaN } }, ziele)[0].ok, false);
 });
+
+test('pruefen: im Schnell-Lauf zählen fehlende Kennzahlen nicht als ROT, falsche schon', () => {
+  const ziele = [{ pfad: 'viel.bloecke.31-45', min: 18, max: 30, was: 'a', quelle: 'b' }];
+  assert.equal(pruefen({ viel: { bloecke: {} } }, ziele, true)[0].ok, true);
+  assert.equal(pruefen({ viel: { bloecke: {} } }, ziele, false)[0].ok, false);
+  assert.equal(pruefen({ viel: { bloecke: { '31-45': 40 } } }, ziele, true)[0].ok, false);
+});
