@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.6.0 (live 17.12.2026 06:07, `1.6.0-3`)
+- **Ministry-Level auf Stufen-Kosten, Charaktere nur noch auf Stufen** (Wunsch Lukas 16.12.2026: „Erhöhe dringend den Einfluss von der Ministrystufe auf die Ausbaukosten … unabhängig vom Platzmodifikator, Verdopplung oder so“; Auswahl Lukas: Charaktere „Nur Stufen“, Karten-Level „Erst simulieren“). Gebaut auf `v1.6.0`: Bauen und AUTO kosten nur noch Platz-Preis × Ministry-Karte (Seltenheit, `bauFaktor()` in `js/logik/plaetze.js`); Charaktere (gedämpft, 1.5.1) und neu das Ministry-Karten-Level (`kartenLevelKostenFaktor()` in `js/logik/formeln.js`, `REGELN.kostenKartenLevelProLevel` 0,03 = +3 % je Level linear, Wert Lukas 17.12.2026) wirken nur auf `lauf.kosten` = Stufen-Preise. Sim: Viel-Spieler P. 11–45 ca. 1 Tag (heute 17–20 h), `1.6.0-2`. Kein neuer Spielstand-Wert; laufende Durchläufe: Bauen/AUTO sofort günstiger, Karten-Level erst ab dem nächsten Prestige. Tests in `tests/prestige.test.mjs`. Zahlen in `BALANCING-PRUEFEN.md` (offen).
+
 ## Aus 1.5.0 (live 15.12.2026 22:56, `1.5.0-1`)
 - ✅ **Dschungel-Kirche** (Wunsch Lukas 15.12.2026): Kurz-Event 18.–20.12. 18 Uhr, Safari-Jeep, Bananen, Segen + epische Karten 3/2/1; Schalter `event:dschungel-2026` = tester. Details `docs/EVENTS.md`, Release-Plan 1.5.0.
 

@@ -152,7 +152,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '1.6.0', zeit: '17.12.26, 06:08', punkte: ['Bauen und AUTO werden durch deine Charaktere nicht mehr teurer', 'Höhere Ministry-Karten machen die Stufen ihres Ministrys etwas teurer (+3 % je Level)'] }, // Vorschlag Claude (Zeit vorab geschätzt)
+      { version: '1.6.0', zeit: '17.12.26, 06:07', punkte: ['Bauen und AUTO werden durch deine Charaktere nicht mehr teurer', 'Höhere Ministry-Karten machen die Stufen ihres Ministrys etwas teurer (+3 % je Level)'] }, // Vorschlag Claude (Zeit = Pages-Deployment)
       { version: '1.5.2', zeit: '16.12.26, 08:27', punkte: ['Großer Check: viele kleine Fehler behoben', 'Josuas gefallene Mauern bleiben nach dem Neuladen', 'Event-Belohnungen kommen jetzt zuverlässig an', 'Kurze Pausen: die ersten 10 Sekunden zählen immer voll', 'Jahwes erschaffenes Ministry kostet jetzt wie ein normaler Platz', 'Spielstand-Sicherung und Koop stabiler'] }, // Vorschlag Claude, Go Lukas 16.12.2026 (nachgetragen mit 1.5.2-2)
       { version: '1.5.0', zeit: '15.12.26, 22:56', punkte: ['Hinter den Kulissen: Vorbereitungen für ein neues Event'] }, // Vorschlag Claude (verrät das Event nicht, Schalter nur Tester)
       { version: '1.4.2', zeit: '15.12.26, 22:49', punkte: ['Neues Fenster stellt zeitlich begrenzte Charaktere vor – gerade Kritzel-Kalle'] }, // Vorschlag Claude
