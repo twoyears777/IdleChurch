@@ -36,3 +36,18 @@ test('alte Spielstände ohne codes', () => {
   const d = {}; codesErgaenzen(d); assert.deepEqual(d.codes, []);
   const e = { codes: ['jugendkreis', 7, null] }; codesErgaenzen(e); assert.deepEqual(e.codes, ['jugendkreis']);
 });
+
+test('Runden (ab 1.9.1): derselbe Code am 18.12. nochmal, je Runde einmal', () => {
+  const z = neu();
+  assert.deepEqual(codeEinloesen(z, 'jugendkreis', vor), { ok: true, segen: 100 });
+  const zwischen = Date.parse('2026-12-15T12:00:00+01:00');
+  assert.deepEqual(codeEinloesen(z, 'jugendkreis', zwischen), { fehler: 'schon' });
+  const freitag = Date.parse('2026-12-18T19:00:00+01:00');
+  assert.deepEqual(codeEinloesen(z, 'jugendkreis', freitag), { ok: true, segen: 100 });
+  assert.deepEqual(codeEinloesen(z, 'jugendkreis', freitag), { fehler: 'schon' });
+  assert.deepEqual(z.dauerhaft.codes, ['jugendkreis', 'jugendkreis@2026-12-18']);
+  assert.equal(z.dauerhaft.segen, 205);
+  const neuling = neu();
+  assert.deepEqual(codeEinloesen(neuling, 'jugendkreis', freitag), { ok: true, segen: 100 });
+  assert.deepEqual(codeEinloesen(neu(), 'jugendkreis', Date.parse('2026-12-19T00:00:01+01:00')), { fehler: 'abgelaufen' });
+});

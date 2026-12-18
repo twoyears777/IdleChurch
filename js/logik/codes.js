@@ -26,15 +26,22 @@ export function ohneCode(suche) {
 }
 
 // Einlösen. Rückgabe { ok: true, segen } oder { fehler: 'unbekannt' | 'abgelaufen' | 'schon' }
+// Ab 1.9.1 (Wunsch Lukas 18.12.2026): ein Code kann mehrere Runden haben (mehrere Einträge mit derselben id,
+// je mit `runde`, `von`, `bis`). Gilt die Runde gerade, wird `id@runde` gemerkt – derselbe QR-Code lässt sich so
+// je Runde einmal einlösen. Einträge ohne `runde` merken nur die id (wie vor 1.9.1).
 export function codeEinloesen(zustand, id, jetzt) {
-  const c = CODES.liste.find((x) => x.id === id);
-  if (!c) return { fehler: 'unbekannt' };
+  const alle = CODES.liste.filter((x) => x.id === id);
+  if (!alle.length) return { fehler: 'unbekannt' };
+  const gilt = (x) => !(x.von && jetzt < Date.parse(x.von)) && !(x.bis && !(jetzt < Date.parse(x.bis)));
+  const c = alle.find(gilt);
+  const schluessel = (x) => (x.runde ? `${x.id}@${x.runde}` : x.id);
   const d = zustand.dauerhaft;
-  if ((d.codes || []).includes(c.id)) return { fehler: 'schon' };
-  if (c.bis && !(jetzt < Date.parse(c.bis))) return { fehler: 'abgelaufen' };
+  const gemerkt = d.codes || [];
+  if (!c) return { fehler: alle.some((x) => gemerkt.includes(schluessel(x))) ? 'schon' : 'abgelaufen' };
+  if (gemerkt.includes(schluessel(c))) return { fehler: 'schon' };
   const segen = Math.max(0, Math.floor(Number(c.segen) || 0));
   d.segen = (Number(d.segen) || 0) + segen;
-  d.codes = [...(d.codes || []), c.id].slice(-CODES.gemerktMax);
+  d.codes = [...gemerkt, schluessel(c)].slice(-CODES.gemerktMax);
   return { ok: true, segen };
 }
 
