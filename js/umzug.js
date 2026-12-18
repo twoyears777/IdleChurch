@@ -15,7 +15,7 @@ import { UMZUG } from './inhalte/umzug.js';
 import { TEXTE } from './inhalte/texte.js';
 import {
   hostArt, codeAusAdresse, codeAnzeigen, codeGueltig, codeSauber, neuerLink, plattform, altBildschirm, neuBildschirm,
-  standInfo, importEntscheiden, manifestMitCode,
+  standInfo, importEntscheiden, manifestMitCode, ausAppLink, dankFaellig,
 } from './logik/umzug.js';
 import * as sys from './system/umzug.js';
 import { umzugSeite, umzugSchliessen } from './ansicht/umzug.js';
@@ -23,9 +23,16 @@ import { sitzung, lokal } from './logik/ablage.js';
 
 let SYMBOL = UMZUG.symbolAlt; // Seiten-Symbol; auf der neuen Adresse das neue (symboleSetzen)
 const BROWSER_SITZUNG = 'idlechurch_umzug_browser'; // sessionStorage: „Erst mal im Browser spielen“ gilt bis zum Schließen
+const FENSTER_SITZUNG = 'idlechurch_umzug_fenster'; // sessionStorage (ab 1.9.2): Seite läuft im Fenster über der alten App
 const T = () => TEXTE.umzug;
 const homebildschirm = () => !!(globalThis.navigator?.standalone || globalThis.matchMedia?.('(display-mode: standalone)')?.matches);
 const neuLaden = () => { location.replace(location.href); return new Promise(() => {}); };
+// Schritte je nach Gerät (ab 1.9.2): 'ios-app' | 'ios' | 'android-app' | 'android' | 'computer'
+function geraet() {
+  const p = plattform(navigator.userAgent, navigator.maxTouchPoints);
+  const basis = p.startsWith('ios') ? 'ios' : p;
+  return basis !== 'computer' && homebildschirm() ? `${basis}-app` : basis;
+}
 
 async function kopieren(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* alter Weg */ }
@@ -53,18 +60,34 @@ async function altStart(zeigen) {
   const pflicht = schalterAn('umzugpflicht');
   if (!pflicht && !schalterAn('umzug')) return true;
   const m = sys.altMerker();
-  if (m?.code && !m.abgeholt) await sys.abgeholtPruefen(UMZUG.statusWartenMs);
-  const start = altBildschirm(sys.altMerker(), Date.now(), pflicht);
+  if (m?.code && !m.angekommen) await sys.abgeholtPruefen(UMZUG.statusWartenMs);
+  let hatStand = false;
+  try { hatStand = !!lokal()?.getItem('idlechurch_dauerhaft'); } catch { hatStand = false; }
+  const start = altBildschirm(sys.altMerker(), Date.now(), pflicht, hatStand);
   if (!start) return true;
+  // ab 1.9.2: nichts mitzunehmen (neuer Spieler, gelöschter Speicher) → im Browser direkt weiter, in der App ein Hinweis
+  if (start === 'leer' && !homebildschirm()) { location.replace(neuerLink(null, location.search)); return new Promise(() => {}); }
 
   return new Promise((fertig) => {
+    const g = geraet();
+    const ausApp = g.endsWith('-app');
+    const link = (code) => neuerLink(code, location.search, UMZUG, ausApp);
+    const computer = g === 'computer';
     let pruefung = null;
+    let stand = start; // was gerade gezeigt wird: 'bereit' | 'fast' | 'umgezogen' | …
     const pruefenStopp = () => {
       if (pruefung) { clearInterval(pruefung); document.removeEventListener('visibilitychange', pruefenJetzt); pruefung = null; }
     };
+    const pruefenStart = () => {
+      pruefenStopp();
+      pruefung = setInterval(pruefenJetzt, 5000);
+      document.addEventListener('visibilitychange', pruefenJetzt);
+    };
     async function pruefenJetzt() {
       if (document.hidden) return;
-      if (await sys.abgeholtPruefen(UMZUG.statusWartenMs)) { pruefenStopp(); umgezogen(); }
+      const a = await sys.abgeholtPruefen(UMZUG.statusWartenMs);
+      if (!a) return;
+      if (a.angekommen) { pruefenStopp(); umgezogen(); } else if (a.abgeholt && stand !== 'fast') fast();
     }
     const weiterspielen = () => {
       pruefenStopp();
@@ -73,22 +96,32 @@ async function altStart(zeigen) {
       fertig(true);
     };
     const t = T();
+    const spaeter = !pflicht && { text: t.knopfSpaeter, art: 'leise', aktion: weiterspielen };
+    // genaue Schritte + Code (Schritt 2 und „fast geschafft“)
+    const weg = (code, fertigBis) => [
+      { art: 'liste', punkte: t.so[g], fertig: fertigBis },
+      { art: 'wichtig', text: computer ? t.wichtigComputer : t.wichtig },
+      { art: 'code', titel: t.codeTitel, code: codeAnzeigen(code), text: t.codeText, knopf: kopierKnopf(t.knopfKopieren, codeAnzeigen(code)) },
+    ];
 
     function ankuendigung() {
+      stand = 'ankuendigung';
       zeigen({
         symbol: SYMBOL, titel: t.titel,
         teile: [
           { art: 'gross', text: t.einleitung },
           { art: 'text', text: t.grund },
           { art: 'liste', titel: t.schritteTitel, punkte: t.schritte },
+          { art: 'gut', text: t.dankHinweis(UMZUG.dankSegen) },
           { art: 'leise', text: t.dauer },
         ],
-        knoepfe: [{ text: t.knopfJetzt, aktion: packen }, !pflicht && { text: t.knopfSpaeter, art: 'leise', aktion: weiterspielen }],
+        knoepfe: [{ text: t.knopfJetzt, aktion: packen }, spaeter],
       });
     }
 
     async function packen() {
       pruefenStopp();
+      stand = 'packen';
       zeigen({ symbol: SYMBOL, schritt: t.schritt(1), titel: t.titel, teile: [{ art: 'laden', text: t.packen }] });
       try {
         bereit(await sys.ablegen());
@@ -101,41 +134,63 @@ async function altStart(zeigen) {
     }
 
     function bereit(code) {
-      const link = neuerLink(code, location.search);
+      stand = 'bereit';
       zeigen({
         symbol: SYMBOL, schritt: t.schritt(2), titel: t.bereitTitel,
-        teile: [
-          { art: 'liste', punkte: t.schritte, fertig: 1 },
-          { art: 'text', text: t.bereitText },
-          { art: 'code', titel: t.codeTitel, code: codeAnzeigen(code), text: t.codeText, knopf: kopierKnopf(t.knopfKopieren, codeAnzeigen(code)) },
-          { art: 'leise', text: t.bereitWarten },
-        ],
-        knoepfe: [{ text: t.knopfOeffnen, href: link }, !pflicht && { text: t.knopfSpaeter, art: 'leise', aktion: weiterspielen }],
+        teile: [{ art: 'text', text: t.bereitText }, ...weg(code, 0), { art: 'leise', text: t.bereitWarten }],
+        knoepfe: [{ text: t.knopfOeffnen, href: link(code) }, spaeter],
       });
-      pruefenStopp();
-      pruefung = setInterval(pruefenJetzt, 5000);
-      document.addEventListener('visibilitychange', pruefenJetzt);
+      pruefenStart();
+    }
+
+    // Stand abgeholt, aber noch nicht in der neuen App (z. B. nur im Fenster über der alten App geöffnet)
+    function fast() {
+      stand = 'fast';
+      const code = sys.altMerker()?.code;
+      zeigen({
+        symbol: SYMBOL, schritt: t.schritt(3), titel: t.fastTitel,
+        teile: [{ art: 'gut', text: t.fastText }, ...weg(code, 0), { art: 'leise', text: t.fastWarten }],
+        knoepfe: [
+          { text: t.knopfOeffnen, href: link(code) },
+          { text: t.knopfNeuEinpacken, art: 'neben', aktion: packen },
+          spaeter,
+        ],
+      });
+      pruefenStart();
     }
 
     function umgezogen() {
-      const code = sys.altMerker()?.code;
+      stand = 'umgezogen';
+      pruefenStopp();
       zeigen({
         symbol: SYMBOL, titel: t.umgezogenTitel,
         teile: [
           { art: 'gut', text: t.umgezogenText },
-          { art: 'liste', titel: t.loeschenTitel, punkte: t.loeschen },
-          { art: 'leise', text: t.loeschenHinweis },
+          !computer && { art: 'liste', titel: t.loeschenTitel, punkte: t.loeschen },
+          !computer && { art: 'leise', text: t.loeschenHinweis },
           !pflicht && { art: 'leise', text: t.hierWeiterHinweis },
         ].filter(Boolean),
         knoepfe: [
-          { text: t.knopfZuNeu, href: neuerLink(code, location.search) },
-          { text: t.knopfNochmalUmziehen, art: 'neben', aktion: packen },
+          { text: t.knopfZuNeu, href: neuerLink(null, location.search) },
           !pflicht && { text: t.knopfHierWeiter, art: 'leise', aktion: weiterspielen },
         ],
       });
     }
 
-    if (start === 'umgezogen') umgezogen(); else ankuendigung();
+    // Kein Spielstand hier (nur in der Homebildschirm-App, im Browser geht es direkt weiter)
+    function leer() {
+      stand = 'leer';
+      zeigen({
+        symbol: SYMBOL, titel: t.leerTitel,
+        teile: [{ art: 'text', text: t.leerText }, { art: 'liste', punkte: t.so[g] }, { art: 'wichtig', text: t.wichtig }, { art: 'leise', text: t.leerKonto }],
+        knoepfe: [{ text: t.knopfOeffnen, href: link(null) }, spaeter],
+      });
+    }
+
+    if (start === 'umgezogen') umgezogen();
+    else if (start === 'fast') fast();
+    else if (start === 'leer') leer();
+    else ankuendigung();
   });
 }
 
@@ -144,6 +199,14 @@ function neuStart(zeigen) {
   const code = codeAusAdresse(location.search, location.hash);
   const m = sys.neuMerker();
   const app = homebildschirm();
+  // ab 1.9.2: ?aus=app → Seite läuft im Fenster über der alten App. Merken (nur dieses Fenster) und aus der Adresse nehmen,
+  // damit „In Safari/Chrome öffnen“ die normale Adresse (mit Code) mitnimmt.
+  if (ausAppLink(location.search)) {
+    try { sitzung()?.setItem(FENSTER_SITZUNG, '1'); } catch { /* egal */ }
+    try { history.replaceState(history.state, '', neuerLink(code, location.search).replace(UMZUG.neueAdresse, location.pathname) + location.hash); } catch { /* egal */ }
+  }
+  // In der neuen App (bzw. am Computer fertig) angekommen → alte Seite darf „geschafft“ sagen; offline: beim nächsten Start nochmal
+  if (m?.code && m.importiert && !m.gemeldet && (app || m.fertig)) melden(m.code);
   if (code && !(m?.code === code && m.importiert)) return holen(zeigen, code, false);
   const b = neuBildschirm(m, app);
   if (b === 'geschafft') return geschafft(zeigen);
@@ -152,8 +215,13 @@ function neuStart(zeigen) {
   if (b === 'installieren' && !imBrowser) return installieren(zeigen, m.code);
   let hatStand = false;
   try { hatStand = !!lokal()?.getItem('idlechurch_dauerhaft'); } catch { hatStand = false; }
-  if (!code && app && !hatStand && !m) return willkommen(zeigen);
+  // ab 1.9.2 auch im Browser: wer ohne Code und ohne Spielstand kommt, kann seinen Code eingeben oder neu anfangen
+  if (!code && !hatStand && !m) return willkommen(zeigen);
   return true;
+}
+
+function melden(code) {
+  sys.angekommenMelden(code).then((ok) => { if (ok) sys.neuMerkerErgaenzen({ gemeldet: true }); });
 }
 
 // Stand mit Code holen und einspielen; ausWillkommen: Fehler zurück zur Code-Eingabe
@@ -199,21 +267,26 @@ function installieren(zeigen, code) {
   const t = T();
   manifestTauschen(code);
   const p = plattform(navigator.userAgent, navigator.maxTouchPoints);
+  let imFenster = false;
+  try { imFenster = sitzung()?.getItem(FENSTER_SITZUNG) === '1'; } catch { imFenster = false; }
+  const fensterText = imFenster && (p.startsWith('ios') ? t.fenster.ios : p === 'android' ? t.fenster.android : '');
   return new Promise((fertig) => {
     const imBrowser = () => {
       try { sitzung()?.setItem(BROWSER_SITZUNG, '1'); } catch { /* egal */ }
       umzugSchliessen();
       fertig(true);
     };
-    const computerFertig = () => { sys.neuMerkerErgaenzen({ fertig: true }); umzugSchliessen(); fertig(true); };
+    const computerFertig = () => { sys.neuMerkerErgaenzen({ fertig: true }); melden(code); umzugSchliessen(); fertig(true); };
     let installiert = false;
     const seite = () => zeigen({
       symbol: SYMBOL, schritt: t.schritt(3), titel: t.installierenTitel,
       teile: [
         { art: 'liste', punkte: TEXTE.umzug.schritte, fertig: 2 },
         installiert ? { art: 'gut', text: t.installiertText } : { art: 'text', text: t.installierenText },
+        fensterText && !installiert && { art: 'wichtig', text: fensterText },
         { art: 'liste', punkte: t.anleitung[p] },
-        p === 'ios-safari' && { art: 'leise', text: t.iosKeinSafari },
+        p === 'ios-safari' && !fensterText && { art: 'leise', text: t.iosKeinSafari },
+        p !== 'computer' && { art: 'wichtig', text: t.installierenWichtig },
         p !== 'computer' && { art: 'code', titel: t.codeTitel, code: codeAnzeigen(code), text: t.installierenCode, knopf: kopierKnopf(t.knopfKopieren, codeAnzeigen(code)) },
       ].filter(Boolean),
       knoepfe: [
@@ -231,9 +304,15 @@ function installieren(zeigen, code) {
 // In der neuen Homebildschirm-App angekommen
 function geschafft(zeigen) {
   const t = T();
+  const m = sys.neuMerker();
+  if (m?.code && !m.gemeldet) melden(m.code);
+  let dauerhaft = null;
+  try { dauerhaft = JSON.parse(lokal()?.getItem('idlechurch_dauerhaft') || 'null'); } catch { dauerhaft = null; }
+  const dank = dankFaellig(m, dauerhaft);
   return new Promise((fertig) => zeigen({
     symbol: SYMBOL, titel: t.geschafftTitel,
-    teile: [{ art: 'gut', text: t.geschafftText }, { art: 'liste', titel: t.loeschenTitel, punkte: t.loeschen }, { art: 'leise', text: t.loeschenHinweis }],
+    teile: [{ art: 'gut', text: t.geschafftText }, dank && { art: 'gut', text: t.geschafftDank(dank) },
+      { art: 'liste', titel: t.loeschenTitel, punkte: t.loeschen }, { art: 'leise', text: t.loeschenHinweis }].filter(Boolean),
     knoepfe: [{ text: t.knopfLos, aktion: () => { sys.neuMerkerErgaenzen({ fertig: true }); umzugSchliessen(); fertig(true); } }],
   }));
 }

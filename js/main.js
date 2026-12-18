@@ -74,6 +74,8 @@ import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teile
 import { scannen } from './system/scanner.js'; // ab 0.93.0: QR-Code scannen
 import { scannerZeigen } from './ansicht/scanner.js';
 import { codeAusText, codeAusSuche, ohneCode, codeEinloesen } from './logik/codes.js';
+import { hostArt, dankFaellig } from './logik/umzug.js';
+import { neuMerker as umzugNeuMerker, neuMerkerErgaenzen as umzugNeuMerkerErgaenzen } from './system/umzug.js';
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
 import { schalterAn, freigabenSetzen } from './logik/schalter.js'; // freigabenSetzen ab 0.87.0: Spezial-Tester
 import { koopMenueEinrichten, KOOP_MODUS } from './koopmenue.js'; // ab 0.88.0: Koop-Multiplayer
@@ -711,6 +713,23 @@ try {
     setTimeout(versuchen, ANIMATION.codeNachStartMs);
   }
 } catch { /* Code darf das Spiel nie stören */ }
+// ab 1.9.2 (Wunsch Lukas 18.12.2026): Dankeschön-Segen nach dem Umzug auf idlechurch.de (einmal pro Spielstand)
+try {
+  if (hostArt(location.hostname) === 'neu') {
+    setTimeout(() => {
+      try {
+        const segen = dankFaellig(umzugNeuMerker(), zustand.dauerhaft);
+        if (!segen) return;
+        zustand.dauerhaft.segen = (Number(zustand.dauerhaft.segen) || 0) + segen;
+        zustand.dauerhaft.umzugDank = true;
+        umzugNeuMerkerErgaenzen({ dank: true });
+        sichern();
+        belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.umzug.dankTitel, truhe: null, karten: [], spenden: 0, segen });
+        anzeigen();
+      } catch { /* Dankeschön darf das Spiel nie stören */ }
+    }, ANIMATION.codeNachStartMs);
+  }
+} catch { /* egal */ }
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
 tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt

@@ -85,10 +85,13 @@ export function importEntscheiden(hier, mit) {
 }
 
 // Link zur neuen Adresse mit Code; andere Parameter der alten Adresse (z. B. ?code= vom QR-Aushang, ?von=teilen) bleiben dran
-export function neuerLink(code, suche = '', u = UMZUG) {
+// ausApp: Link kommt aus der alten Homebildschirm-App (ab 1.9.2) → ?aus=app, damit die neue Seite das Fenster erklärt
+export function neuerLink(code, suche = '', u = UMZUG, ausApp = false) {
   const p = new URLSearchParams(String(suche || '').replace(/^\?/, ''));
   p.delete(u.parameter);
+  p.delete(u.fensterParameter);
   if (code) p.set(u.parameter, codeSauber(code));
+  if (ausApp) p.set(u.fensterParameter, 'app');
   const s = p.toString();
   return u.neueAdresse + (s ? '?' + s : '');
 }
@@ -112,11 +115,27 @@ export function plattform(ua = '', beruehrpunkte = 0) {
   return 'computer';
 }
 
-// Alte Adresse: was zeigen? merker = { code, abgeholt, spaeterBis } | null; pflicht = Schalter 'umzugpflicht'
-// → 'umgezogen' | 'ankuendigung' | null (nichts, „Später“ läuft noch)
-export function altBildschirm(merker, jetzt = Date.now(), pflicht = false) {
+// Alte Adresse: was zeigen? merker = { code, abgeholt, angekommen, spaeterBis } | null; pflicht = Schalter 'umzugpflicht';
+// hatStand = auf diesem Gerät gibt es einen Spielstand. ab 1.9.2: „umgezogen“ erst, wenn die neue App (bzw. der Computer)
+// den Stand wirklich hat (angekommen) – nur abgeholt (z. B. im Fenster über der alten App) heißt „fast“.
+// → 'umgezogen' | 'fast' | 'ankuendigung' | 'leer' | null (nichts, „Später“ läuft noch)
+export function altBildschirm(merker, jetzt = Date.now(), pflicht = false, hatStand = true) {
   if (!pflicht && zahl(merker?.spaeterBis) > jetzt) return null;
-  return merker?.abgeholt ? 'umgezogen' : 'ankuendigung';
+  if (merker?.angekommen) return 'umgezogen';
+  if (merker?.abgeholt) return 'fast';
+  return hatStand ? 'ankuendigung' : 'leer';
+}
+
+// Ist ?aus=app in der Adresse? (Link aus der alten Homebildschirm-App, ab 1.9.2)
+export function ausAppLink(suche = '', u = UMZUG) {
+  return new URLSearchParams(String(suche || '').replace(/^\?/, '')).get(u.fensterParameter) === 'app';
+}
+
+// Dankeschön-Segen fürs Umziehen (ab 1.9.2): nur auf der neuen Adresse, nach einem Import, einmal pro Spielstand
+// (Merker im Spielstand + im Umzugs-Merker, damit ein erneutes Einspielen nicht nochmal zahlt) → Segen | 0
+export function dankFaellig(merker, dauerhaft, u = UMZUG) {
+  if (!merker?.importiert || merker.neu || merker.dank || !obj(dauerhaft) || dauerhaft.umzugDank) return 0;
+  return Math.max(0, Math.floor(zahl(u.dankSegen)));
 }
 
 // Neue Adresse nach dem Import: merker = { code, importiert, fertig } | null → 'geschafft' | 'installieren' | null

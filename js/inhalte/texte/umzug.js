@@ -17,6 +17,7 @@ export const TEXTE_UMZUG = {
       'Du legst das neue Symbol auf deinen Home-Bildschirm. Fertig!',
     ],
     dauer: 'Dauert etwa 2 Minuten. Es geht nichts verloren – auch nicht, wenn du zwischendurch abbrichst.',
+    dankHinweis: (n) => `Als Dankeschön bekommst du in der neuen App ${n} Segen.`,
     knopfJetzt: 'Jetzt umziehen',
     knopfSpaeter: 'Später',
 
@@ -28,7 +29,34 @@ export const TEXTE_UMZUG = {
 
     // Alte Adresse: Schritt 2 (öffnen)
     bereitTitel: 'Ab auf idlechurch.de',
-    bereitText: 'Dein Spielstand ist eingepackt. Tipp auf den Knopf – idlechurch.de öffnet sich und dein Spielstand ist sofort da.',
+    bereitText: 'Dein Spielstand ist eingepackt. So geht es weiter:',
+    // ab 1.9.2: genaue Schritte je nach Gerät ([teilen] = Teilen-Symbol, [safari] = Safari-Symbol)
+    so: {
+      'ios-app': [
+        'Tipp unten auf „idlechurch.de öffnen“.',
+        'idlechurch.de öffnet sich in einem Fenster über dieser App. Tipp dort unten rechts auf das Safari-Symbol [safari].',
+        'In Safari: Teilen-Symbol [teilen] → „Zum Home-Bildschirm“ → „Hinzufügen“. Wir zeigen es dir dort nochmal.',
+      ],
+      ios: [
+        'Tipp unten auf „idlechurch.de öffnen“ – es öffnet sich ein neuer Tab.',
+        'Dort: Teilen-Symbol [teilen] → „Zum Home-Bildschirm“ → „Hinzufügen“. Wir zeigen es dir dort nochmal.',
+      ],
+      'android-app': [
+        'Tipp unten auf „idlechurch.de öffnen“.',
+        'Öffnet es sich in einem Fenster über dieser App? Dann tipp dort oben rechts auf ⋮ → „In Chrome öffnen“.',
+        'In Chrome: ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Wir zeigen es dir dort nochmal.',
+      ],
+      android: [
+        'Tipp unten auf „idlechurch.de öffnen“ – es öffnet sich ein neuer Tab.',
+        'Dort: ⋮ oben rechts → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Wir zeigen es dir dort nochmal.',
+      ],
+      computer: [
+        'Tipp unten auf „idlechurch.de öffnen“ – es öffnet sich ein neuer Tab.',
+        'Dort ist dein Spielstand sofort da. Ab jetzt spielst du dort weiter.',
+      ],
+    },
+    wichtig: 'Wichtig: Der Umzug ist erst fertig, wenn das neue Symbol auf deinem Home-Bildschirm ist. Lösch dieses alte Symbol erst, wenn die neue App mit deinem Spielstand startet.',
+    wichtigComputer: 'Wichtig: Spiel danach nur noch auf idlechurch.de weiter – am besten mit Lesezeichen.',
     knopfOeffnen: 'idlechurch.de öffnen',
     codeTitel: 'Dein Umzugs-Code',
     codeText: 'Öffnet sich nichts? Dann öffne Safari (bzw. deinen Browser), geh auf idlechurch.de und gib dort diesen Code ein.',
@@ -36,9 +64,20 @@ export const TEXTE_UMZUG = {
     kopiert: 'Kopiert!',
     bereitWarten: 'Sobald dein Spielstand angekommen ist, merken wir das hier automatisch.',
 
+    // Alte Adresse: abgeholt, aber noch nicht in der neuen App (ab 1.9.2)
+    fastTitel: 'Fast geschafft!',
+    fastText: 'Dein Spielstand ist auf idlechurch.de angekommen. Jetzt fehlt nur noch das neue Symbol auf deinem Home-Bildschirm:',
+    fastWarten: 'Sobald die neue App deinen Spielstand hat, merken wir das hier automatisch.',
+    knopfNeuEinpacken: 'Neuesten Stand nochmal einpacken',
+
+    // Alte Adresse: hier gibt es keinen Spielstand (ab 1.9.2)
+    leerTitel: 'Idle Church wohnt jetzt auf idlechurch.de',
+    leerText: 'Hier gibt es keinen Spielstand zum Mitnehmen – du kannst direkt auf idlechurch.de loslegen.',
+    leerKonto: 'Du hattest ein Konto? Dann log dich auf idlechurch.de in den Einstellungen ein.',
+
     // Alte Adresse: angekommen
     umgezogenTitel: 'Umzug geschafft!',
-    umgezogenText: 'Dein Spielstand ist auf idlechurch.de angekommen. Ab jetzt spielst du dort weiter.',
+    umgezogenText: 'Dein Spielstand ist in der neuen App angekommen. Ab jetzt spielst du dort weiter.',
     loeschenTitel: 'Zum Schluss: dieses alte Symbol löschen',
     loeschen: [
       'Geh auf deinen Home-Bildschirm.',
@@ -49,7 +88,7 @@ export const TEXTE_UMZUG = {
     knopfZuNeu: 'Zu idlechurch.de',
     knopfNochmalUmziehen: 'Neuesten Stand nochmal mitnehmen',
     knopfHierWeiter: 'Doch hier weiterspielen',
-    hierWeiterHinweis: 'Was du hier weiterspielst, kommt nicht von selbst mit – du kannst aber jederzeit nochmal umziehen.',
+    hierWeiterHinweis: 'Was du hier weiterspielst, kommt nicht mehr mit – dein Spielstand ist schon umgezogen.',
 
     // Neue Adresse: Spielstand holen
     holen: 'Dein Spielstand kommt an …',
@@ -66,6 +105,12 @@ export const TEXTE_UMZUG = {
     // Neue Adresse: Schritt 3 (Home-Bildschirm)
     installierenTitel: 'Aufs Home-Bildschirm',
     installierenText: 'Dein Spielstand ist da! Leg jetzt das neue Symbol auf deinen Home-Bildschirm – dann startet Idle Church wie gewohnt als App.',
+    // ab 1.9.2: Seite ist im Fenster über der alten App offen (Link aus der alten Homebildschirm-App)
+    fenster: {
+      ios: 'Du bist noch im Fenster über der alten App – hier geht „Zum Home-Bildschirm“ nicht. Tipp zuerst unten rechts auf das Safari-Symbol [safari]. In Safari siehst du diese Seite wieder.',
+      android: 'Du bist noch im Fenster über der alten App. Tipp zuerst oben rechts auf ⋮ → „In Chrome öffnen“. In Chrome siehst du diese Seite wieder.',
+    },
+    installierenWichtig: 'Wichtig: Erst mit dem neuen Symbol ist der Umzug fertig. Lösch das alte Symbol erst, wenn die neue App mit deinem Spielstand startet.',
     anleitung: {
       'ios-safari': [
         'Tipp unten auf das Teilen-Symbol [teilen]. Bei neueren iPhones steckt es hinter „•••“.',
@@ -87,7 +132,7 @@ export const TEXTE_UMZUG = {
         'Tipp: Setz dir ein Lesezeichen auf idlechurch.de.',
       ],
     },
-    installierenCode: 'Startet die neue App ohne deinen Spielstand? Dann gib dort diesen Code ein.',
+    installierenCode: 'Zur Sicherheit: Tipp jetzt auf „Code kopieren“. Startet die neue App ohne deinen Spielstand, tipp dort auf „Einfügen“.',
     installiertText: 'Installiert! Öffne Idle Church jetzt über das neue Symbol auf deinem Startbildschirm.',
     iosKeinSafari: 'Kein Teilen-Symbol zu sehen? Dann tipp auf „In Safari öffnen“ (das Kompass-Symbol).',
     knopfInstallieren: 'App installieren',
@@ -98,11 +143,13 @@ export const TEXTE_UMZUG = {
     // Neue Adresse: in der neuen App angekommen
     geschafftTitel: 'Willkommen im neuen Zuhause!',
     geschafftText: 'Alles ist umgezogen. Lösch jetzt noch das alte Idle-Church-Symbol, damit du nicht aus Versehen dort weiterspielst.',
+    geschafftDank: (n) => `Als Dankeschön bekommst du gleich ${n} Segen!`,
+    dankTitel: 'Danke fürs Umziehen!',
     knopfLos: 'Los geht\'s',
 
     // Neue Adresse: leere App (z. B. Code kam nicht mit)
     willkommenTitel: 'Willkommen bei Idle Church!',
-    willkommenText: 'Hast du schon auf der alten Adresse gespielt? Dann gib hier deinen Umzugs-Code ein – die alte App zeigt ihn dir unter „Jetzt umziehen“.',
+    willkommenText: 'Hast du schon auf der alten Adresse gespielt? Dann gib hier deinen Umzugs-Code ein. Hast du ihn eben kopiert, tipp einfach auf „Einfügen“. Sonst zeigt ihn dir die alte App unter „Jetzt umziehen“.',
     eingabePlatzhalter: 'XXXX-XXXX',
     knopfEinfuegen: 'Einfügen',
     knopfCodeLos: 'Spielstand holen',

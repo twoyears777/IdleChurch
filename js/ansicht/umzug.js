@@ -5,6 +5,18 @@
 // Teilen-Symbol von Safari (Viereck mit Pfeil nach oben), als Hilfe in der Anleitung
 export const TEILEN_SVG = '<svg class="uz-teilen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5.5A1.5 1.5 0 0 0 4 11.5v8A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18.5 10H17"/></svg>';
 
+// Safari-Symbol (Kompass), als Hilfe für „In Safari öffnen“ (ab 1.9.2)
+export const SAFARI_SVG = '<svg class="uz-teilen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
+const SYMBOLE = { teilen: TEILEN_SVG, safari: SAFARI_SVG };
+
+// Text mit Platzhaltern [teilen] / [safari] → Knoten (nur diese festen SVGs, sonst nur Text)
+function mitSymbolen(e, text) {
+  String(text).split(/\[(teilen|safari)\]/).forEach((s, j) => {
+    if (j % 2) e.insertAdjacentHTML('beforeend', SYMBOLE[s]); else e.appendChild(document.createTextNode(s));
+  });
+  return e;
+}
+
 function el(tag, klasse, text) {
   const e = document.createElement(tag);
   if (klasse) e.className = klasse;
@@ -29,7 +41,7 @@ export function umzugSchliessen() {
 }
 
 // seite = { schritt, titel, symbol (Bild-Pfad), teile: [...], knoepfe: [...] }
-// Teile: { art: 'text' | 'gross' | 'leise' | 'fehler' | 'gut', text } | { art: 'liste', punkte, fertig (Anzahl erledigt), titel, html }
+// Teile: { art: 'text' | 'gross' | 'leise' | 'fehler' | 'gut' | 'wichtig', text } | { art: 'liste', punkte, fertig (Anzahl erledigt), titel, html }
 //        | { art: 'code', titel, code, text } | { art: 'eingabe', platzhalter, wert, knopf, beiKnopf, beiEingabe }
 //        | { art: 'laden', text } | { art: 'karte', teile }
 // Knöpfe: { text, aktion, art: 'haupt' | 'neben' | 'leise', href, deaktiviert }
@@ -64,6 +76,7 @@ function teil(t) {
     case 'leise': return el('p', 'uz-leise', t.text);
     case 'fehler': { const e = el('p', 'uz-fehler', t.text); e.setAttribute('role', 'alert'); return e; }
     case 'gut': return el('p', 'uz-gut', t.text);
+    case 'wichtig': { const e = mitSymbolen(el('p', 'uz-wichtig'), t.text); e.setAttribute('role', 'note'); return e; }
     case 'laden': {
       const box = el('div', 'uz-laden');
       box.appendChild(el('div', 'uz-kreis'));
@@ -76,11 +89,7 @@ function teil(t) {
       const ol = el('ol', 'uz-liste');
       t.punkte.forEach((p, i) => {
         const li = el('li', i < (t.fertig || 0) ? 'uz-fertig' : '');
-        const span = el('span');
-        // Platzhalter [teilen] → Teilen-Symbol (nur dieses feste SVG, sonst nur Text)
-        const stuecke = String(p).split('[teilen]');
-        stuecke.forEach((s, j) => { if (j) span.insertAdjacentHTML('beforeend', TEILEN_SVG); span.appendChild(document.createTextNode(s)); });
-        li.appendChild(span);
+        li.appendChild(mitSymbolen(el('span'), p));
         ol.appendChild(li);
       });
       box.appendChild(ol);

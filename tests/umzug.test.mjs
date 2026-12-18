@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   hostArt, codeSauber, codeGueltig, codeAnzeigen, paketBauen, paketLesen, standInfo, importEntscheiden, neuerLink,
-  codeAusAdresse, plattform, altBildschirm, neuBildschirm, manifestMitCode,
+  codeAusAdresse, plattform, altBildschirm, neuBildschirm, manifestMitCode, ausAppLink, dankFaellig,
 } from '../js/logik/umzug.js';
 import { UMZUG } from '../js/inhalte/umzug.js';
 import { TEXTE } from '../js/inhalte/texte.js';
@@ -93,8 +93,25 @@ test('Umzug: welcher Bildschirm auf der alten Adresse', () => {
   assert.equal(altBildschirm({ spaeterBis: 100 }, 50), null, 'Später läuft noch');
   assert.equal(altBildschirm({ spaeterBis: 100 }, 50, true), 'ankuendigung', 'Pflicht: kein Später');
   assert.equal(altBildschirm({ spaeterBis: 100 }, 150), 'ankuendigung');
-  assert.equal(altBildschirm({ abgeholt: true }, 0), 'umgezogen');
-  assert.equal(altBildschirm({ abgeholt: true, spaeterBis: 100 }, 50), null, 'hier weiterspielen gewählt');
+  assert.equal(altBildschirm({ abgeholt: true }, 0), 'fast', 'nur abgeholt (z. B. Fenster über der App) ist noch nicht geschafft');
+  assert.equal(altBildschirm({ abgeholt: true, angekommen: true }, 0), 'umgezogen');
+  assert.equal(altBildschirm({ abgeholt: true, angekommen: true, spaeterBis: 100 }, 50), null, 'hier weiterspielen gewählt');
+  assert.equal(altBildschirm(null, 0, false, false), 'leer', 'nichts mitzunehmen');
+  assert.equal(altBildschirm({ code: 'X', abgeholt: true }, 0, false, false), 'fast', 'Merker zählt vor leerem Speicher');
+});
+
+test('Umzug 1.9.2: Link aus der alten App (?aus=app) und Dankeschön', () => {
+  assert.equal(neuerLink('k7mp42qx', '?aus=app', UMZUG, true), 'https://idlechurch.de/?umzug=K7MP42QX&aus=app');
+  assert.equal(neuerLink('k7mp42qx', '?aus=app&code=x'), 'https://idlechurch.de/?code=x&umzug=K7MP42QX', 'aus=app fällt sonst weg');
+  assert.equal(ausAppLink('?umzug=K7MP42QX&aus=app'), true);
+  assert.equal(ausAppLink('?umzug=K7MP42QX'), false);
+  assert.equal(dankFaellig({ importiert: 1 }, { segen: 3 }), UMZUG.dankSegen);
+  assert.equal(UMZUG.dankSegen, 50);
+  assert.equal(dankFaellig(null, { segen: 3 }), 0, 'ohne Import kein Dank');
+  assert.equal(dankFaellig({ importiert: 1, neu: true }, {}), 0);
+  assert.equal(dankFaellig({ importiert: 1, dank: true }, {}), 0, 'Gerät hatte den Dank schon');
+  assert.equal(dankFaellig({ importiert: 1 }, { umzugDank: true }), 0, 'Spielstand hatte den Dank schon');
+  assert.equal(dankFaellig({ importiert: 1 }, null), 0);
 });
 
 test('Umzug: welcher Bildschirm auf der neuen Adresse', () => {
@@ -150,4 +167,22 @@ test('Umzug: neues App-Symbol nur über manifest-neu.json, CSP erlaubt das Tausc
   assert.equal(neu.start_url, alt.start_url);
   for (const s of [UMZUG.symbolApple, UMZUG.symbolKlein, UMZUG.symbolAlt]) assert.ok(existsSync(wurzel + s), s);
   assert.match(readFileSync(wurzel + 'index.html', 'utf8'), /manifest-src 'self' data:/);
+});
+
+test('Umzug 1.9.2: Einspielen behält den Dank-Merker des Geräts', async () => {
+  const { einspielen } = await import('../js/system/umzug.js');
+  const sp = new Speicher({ idlechurch_umzug_neu: JSON.stringify({ code: 'AAAAAAAA', importiert: 1, dank: true }) });
+  assert.ok(einspielen({ idlechurch_dauerhaft: '{"segen":1}' }, 'BBBBBBBB', 5, sp));
+  const m = JSON.parse(sp.getItem('idlechurch_umzug_neu'));
+  assert.equal(m.code, 'BBBBBBBB');
+  assert.equal(m.dank, true);
+});
+
+test('Umzug 1.9.2: Schritte für jedes Gerät, Texte da', () => {
+  const t = TEXTE.umzug;
+  for (const g of ['ios-app', 'ios', 'android-app', 'android', 'computer']) assert.ok(t.so[g]?.length >= 2, g);
+  for (const k of ['wichtig', 'wichtigComputer', 'fastTitel', 'fastText', 'fastWarten', 'knopfNeuEinpacken', 'leerTitel', 'leerText', 'leerKonto', 'installierenWichtig', 'dankTitel']) assert.ok(t[k], k);
+  assert.ok(t.fenster.ios.includes('[safari]') && t.fenster.android);
+  assert.match(t.dankHinweis(50), /50 Segen/);
+  assert.match(t.geschafftDank(50), /50 Segen/);
 });

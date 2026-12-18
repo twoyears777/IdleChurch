@@ -17,5 +17,7 @@ export const UMZUG = {
   symbolApple: 'icons/neu-180.png',
   symbolKlein: 'icons/neu-192.png',
   symbolAlt: 'icons/icon-180.png',
+  fensterParameter: 'aus', // ?aus=app: Link kam aus der alten Homebildschirm-App (öffnet im Fenster über der App, ab 1.9.2)
+  dankSegen: 50, // ab 1.9.2 (Wunsch Lukas 18.12.2026): Dankeschön für den Umzug, einmal pro Spielstand
   statusWartenMs: 4000, // Nachfrage „schon abgeholt?“ beim Start der alten Seite höchstens so lange abwarten
 };

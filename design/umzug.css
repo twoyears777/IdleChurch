@@ -45,6 +45,8 @@
 #umzug button[disabled] { opacity: .5; }
 #umzug .uz-fehler { background: var(--pruefung, #f3d2c8); color: var(--pruefung-text, #a8402f); border-radius: 12px; padding: 10px 12px; font-weight: 800; }
 #umzug .uz-gut { background: var(--gabe, #dcebcf); color: var(--gabe-text, #3f6b2e); border-radius: 12px; padding: 10px 12px; font-weight: 800; }
+#umzug .uz-wichtig { background: #ffe7a8; color: var(--rand, #3a2a1e); border: 2px solid #e0a526; border-radius: 12px; padding: 10px 12px; font-weight: 800; }
+#umzug .uz-wichtig .uz-teilen { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin: 0 .15em; }
 #umzug .uz-eingabe { display: flex; gap: 8px; }
 #umzug .uz-eingabe input {
   flex: 1; min-width: 0; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 24px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
