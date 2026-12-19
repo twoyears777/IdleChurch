@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.11.0 (live 19.12.2026 19:42, `1.11.0-1`)
+Release-Plan 1.11.0: `11xilx_7OUSg_VxvsoixkgI5M4tbwAw7WTe3t52ls_18`.
+- ✅ **Neues 48h-Event „Atlantis“** (Wunsch Lukas 19.12.2026; Thema Unterwasser Vorschlag Claude, Name/Start Heiligabend/„Fische statt Vögel“ Lukas): `atlantis-2026`, 24.12. 18:00 – 26.12. 18:00, Schalter `event:atlantis-2026` (tester), Werte wie Goldrausch, `keineVoegel`, Deko-Arten `schwimmen`/`schweben`, Canva `DAHeMtq29dA` + `werkzeuge/atlantis.py`. SQL `supabase-1.11.0-atlantis.sql` + `supabase-1.11.0-schalter-atlantis.sql` angewendet.
+
 ## Aus 1.9.0 (live 17.12.2026 23:18, `1.9.0-9`)
 Release-Plan 1.9.0: `1fJ7UODLE8n7WaPsdVWcuybq3VYVIL7fRIo3-fG1IL4w`. Neue Adresse idlechurch.de über Cloudflare Pages (aus `main`, www → Root per Redirect-Regel mit Query), eingerichtet 17.12.2026.
 - ✅ **Admin: Spielsitzungen je Spieler** (Wunsch Lukas 17.12.2026, 15 Min. Pause) – vorgezogen als **1.8.1** live (Zweig `v1.8.1`, ohne Umzug/App-Symbol); SQL `werkzeuge/sql/supabase-1.9.0-spielsitzungen.sql` Teil 1 + 2 angewendet, erfasst ab 17.12.2026.
