@@ -67,6 +67,8 @@ export function istKurzEvent(event) {
 export function verfuegbareArten(jetzt = Date.now(), arten = VOEGEL.arten, eventKarte = null, serverMs = null) {
   const zeit = tageszeit(serverMs);
   if (eventKarte) {
+    // ab 1.11.0 (Atlantis, Lukas 19.12.2026: „Fische statt Vögel“): Event mit keineVoegel → unter Wasser fliegt nichts
+    if (eventKarte.keineVoegel) return [];
     const party = istKurzEvent(eventKarte) && schalterAn('partyvoegel') ? arten.filter((a) => a.kurzEvent) : [];
     // ab 1.0.0 (Wunsch Lukas, Schalter 'dreieinigkeit'): Nacht-/Dämmerungsvögel zu ihrer Zeit auch auf den Event-Maps, dort
     // VOEGEL.eventZeitFaktor-mal so häufig (Gewicht ×Faktor)

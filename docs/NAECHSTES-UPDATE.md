@@ -14,7 +14,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 Release-Plan 1.11.0: `11xilx_7OUSg_VxvsoixkgI5M4tbwAw7WTe3t52ls_18` (angelegt 19.12.2026). Release-Plan 1.10.0: `1LkmTtUBYE3wAxflE8dn0LszX9rrXVxRlHhXBnQ95e0U` (live 19.12. 18:06). Release-Plan 1.9.0: `1fJ7UODLE8n7WaPsdVWcuybq3VYVIL7fRIo3-fG1IL4w` (live 23:18). Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI` (live 08:26). Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ` (live 07:40).
 
 ## Wünsche für 1.11.0
-- (noch keine)
+- **Neues 48h-Event „Atlantis“** (Wunsch Lukas 19.12.2026: „nächstes 48h Event wie Western, 24 h nach Ende“; Thema Unterwasser Vorschlag Claude, Name „Atlantis“, Start Heiligabend und „Fische statt Vögel“ Lukas): `atlantis-2026`, 24.12. 18:00 – 26.12. 18:00, Ankündigung sofort (Schalter `event:atlantis-2026`, Voreinstellung aus, SQL auf „tester“). 6 Ministries (Muschel-Kapelle, Korallen-Bühne, Tauchbasis, Schiffswrack, Austern-Café, Jonas Wal), U-Boot, Perlen, Werte 1:1 Goldrausch (BALANCING-PRUEFEN offen). Keine Vögel auf der Map (`keineVoegel`), stattdessen Deko-Fische (`schwimmen`), Qualle (`schweben`), Luftblasen, Lichtflecken. Bilder Canva-Design `DAHeMtq29dA` + `werkzeuge/atlantis.py`. **Gebaut auf `v1.11.0`.**
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Balancing nach 1.6.0/1.8.0** (aus der Prüfung 17.12.2026): bei ca. 15–20 Prestige-Meldungen ab 1.6.0 (ca. 20.–22.12.) Live gegen Sim (Skill „Werte live checken“, neue Quellen `eventrangliste`/`koop`/`koopwoche` ansehen). Zielband Viel 20–26 h (Wunsch Lukas); Stand 1.8.0 Sim P. 21–30 knapp ROT (26,4 h). Hebel nur nach Go: `kostenKartenLevelProLevel`. Offen: Entscheidung Lukas zum Episch-Haushalt (5 Rückfragen in `docs/BALANCING-PRUEFEN.md`).

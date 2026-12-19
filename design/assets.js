@@ -45,6 +45,10 @@ export const EVENT_BILDER = {
   // staubige Straße und Laternen-Lichter per Skript (python3 werkzeuge/goldrausch.py <canva-ordner>)
   goldrausch: { ordner: 'assets/events/goldrausch/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
+  // Atlantis (ab 1.11.0): Gebäude, U-Boot, Perle, Knopf, Banner und Sandboden aus Canva (Export-Design Atlantis 1.11.0),
+  // Sandweg und Leuchtperlen-Lichter per Skript (python3 werkzeuge/atlantis.py <canva-ordner>)
+  atlantis: { ordner: 'assets/events/atlantis/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.

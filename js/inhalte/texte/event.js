@@ -7,6 +7,7 @@ import eisdisco2026 from './events/eisdisco-2026.js';
 import kritzel2026 from './events/kritzel-2026.js'; // ab 0.83.0
 import dschungel2026 from './events/dschungel-2026.js'; // ab 1.5.0
 import goldrausch2026 from './events/goldrausch-2026.js'; // ab 1.10.0
+import atlantis2026 from './events/atlantis-2026.js'; // ab 1.11.0
 import block2026 from './events/block-2026.js'; // ab 0.90.0 (Dirt-Kirche)
 
 export const TEXTE_EVENT = {
@@ -181,5 +182,6 @@ export const TEXTE_EVENT = {
     'block-2026': block2026,
     'dschungel-2026': dschungel2026,
     'goldrausch-2026': goldrausch2026,
+    'atlantis-2026': atlantis2026,
   },
 };

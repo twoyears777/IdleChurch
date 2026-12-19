@@ -342,5 +342,22 @@ html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::be
   100% { transform: translateX(0) translateY(0) rotate(0); }
 }
 .deko[style*="right"].deko-rollen { --roll: -60px; }
+/* ab 1.11.0 neue Deko-Arten (design/deko.js → DEKO_GANZ, Atlantis; Lukas 19.12.2026: „Fische statt Vögel“):
+   „schwimmen“: Fisch/Schildkröte schwimmt ein Stück, wendet und schwimmt zurück, dabei leicht auf und ab (Bild schaut nach rechts;
+   rechts platziert schwimmt es zuerst nach links). „schweben“: Qualle treibt langsam auf und ab. */
+.deko-schwimmen { --schwimm: 120px; --blick: 1; animation: deko-schwimmen 16s ease-in-out infinite; animation-delay: var(--deko-verz, 0s); }
+.deko[style*="right"].deko-schwimmen { --schwimm: -120px; --blick: -1; }
+@keyframes deko-schwimmen {
+  0% { transform: translate(0, 0) scaleX(var(--blick)); }
+  22% { transform: translate(calc(var(--schwimm) * .5), -8px) scaleX(var(--blick)); }
+  45% { transform: translate(var(--schwimm), 0) scaleX(var(--blick)); }
+  50% { transform: translate(var(--schwimm), 0) scaleX(calc(var(--blick) * -1)); }
+  72% { transform: translate(calc(var(--schwimm) * .5), 8px) scaleX(calc(var(--blick) * -1)); }
+  95% { transform: translate(0, 0) scaleX(calc(var(--blick) * -1)); }
+  100% { transform: translate(0, 0) scaleX(var(--blick)); }
+}
+.deko-schweben > img.asset { animation-name: deko-schweben; animation-duration: 5s; animation-timing-function: ease-in-out; animation-direction: alternate; }
+@keyframes deko-schweben { from { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-10px) scale(.96, 1.04); } to { transform: translateY(-16px) scale(1, 1); } }
+@media (prefers-reduced-motion: reduce) { .deko-schwimmen { animation: none; } }
 .deko[style*="right"].deko-ziehen { --zug: -60px; }
 @media (prefers-reduced-motion: reduce) { .deko-ziehen { animation: none; } }

@@ -1,0 +1,54 @@
+/* Event-Look „atlantis“ (Atlantis, ab 1.11.0, Wunsch Lukas 19.12.2026: Unterwasser-Event). Gilt über
+   html[data-event="atlantis"], auch für wiederholte Events mit dieser Vorlage. Farben: --atlantis-* in design/thema.css.
+   Bilder: Canva 1.11.0 + python3 werkzeuge/atlantis.py. Vorschlag Claude. */
+html[data-event="atlantis"] { --wiese-farbe: var(--atlantis-sand); }
+html[data-event="atlantis"] #welt { background: var(--atlantis-sand); }
+/* Meeresgrund mit hellen Sandflecken und türkisen Schatten über der Bodenkachel */
+html[data-event="atlantis"] #welt-inhalt {
+  background:
+    linear-gradient(to bottom, rgba(30, 150, 185, .22), rgba(20, 110, 160, .30)) fixed,
+    radial-gradient(ellipse 80px 44px at 30% 40%, rgba(40, 150, 170, .14), transparent 70%) 0 0 / 260px 290px repeat,
+    radial-gradient(ellipse 90px 46px at 70% 75%, rgba(255, 250, 230, .25), transparent 70%) 0 0 / 330px 350px repeat,
+    var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+/* Unter Wasser: blaugrüner Schleier, Lichtflecken (Kaustik) wandern langsam (über der Welt, unter Quests und Knöpfen) */
+html[data-event="atlantis"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: soft-light;
+  background:
+    radial-gradient(ellipse 120% 50% at 50% -10%, rgba(200, 250, 255, .8), transparent 70%),
+    linear-gradient(to bottom, rgba(40, 170, 200, .6), rgba(20, 90, 140, .7));
+}
+html[data-event="atlantis"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: overlay; opacity: .5;
+  background:
+    radial-gradient(ellipse 60px 22px at 20% 30%, rgba(255, 255, 255, .7), transparent 70%) 0 0 / 180px 160px,
+    radial-gradient(ellipse 50px 18px at 70% 60%, rgba(255, 255, 255, .6), transparent 70%) 0 0 / 220px 190px;
+  animation: atlantis-licht 12s ease-in-out infinite alternate;
+}
+@keyframes atlantis-licht { from { background-position: 0 0, 0 0; opacity: .35; } to { background-position: 60px 30px, -50px 20px; opacity: .6; } }
+/* Kopf und Leiste: Türkis mit Perlenkante */
+html[data-event="atlantis"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--atlantis-perle), 0 6px 0 var(--atlantis-tuerkis); }
+html[data-event="atlantis"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--atlantis-perle), 0 -6px 0 var(--atlantis-tuerkis); }
+/* Gebäude mit türkisem Leuchten, Leuchtperlen (.lichter) blinken langsam */
+html[data-event="atlantis"] .gebaeude-platz { position: relative; }
+html[data-event="atlantis"] .gebaeude[data-event] img.asset.gebaeude-svg,
+html[data-event="atlantis"] .gebaeude[data-event] > svg { filter: drop-shadow(0 0 6px rgba(90, 230, 240, .45)); }
+html[data-event="atlantis"] .gebaeude .lichter .lichter-a { animation-duration: 3.2s; }
+html[data-event="atlantis"] .gebaeude .lichter .lichter-b { animation-duration: 3.2s; animation-delay: -1.6s; }
+html[data-event="atlantis"] .ev-uhr { background: var(--atlantis-tief); color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 10px var(--atlantis-tuerkis); }
+
+/* Luftblasen statt Schnee: Ring mit Glanzpunkt, steigen von unten nach oben und wackeln seitlich */
+html[data-event="atlantis"] .schneefall i {
+  width: calc(var(--groesse) * 1px); height: calc(var(--groesse) * 1px); border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .95) 0 18%, transparent 24%);
+  border: 1.5px solid var(--farbe, var(--atlantis-blase)); box-shadow: none; opacity: .8; animation-name: atlantis-blasen;
+}
+@keyframes atlantis-blasen {
+  from { transform: translate(0, 108vh); }
+  25% { transform: translate(calc(var(--wehen) * 1px), 80vh); }
+  50% { transform: translate(calc(var(--wehen) * -1px), 53vh); }
+  75% { transform: translate(calc(var(--wehen) * 1px), 26vh); }
+  to { transform: translate(0, -12px); }
+}
+
+@media (prefers-reduced-motion: reduce) { html[data-event="atlantis"] body::before { animation: none; } }

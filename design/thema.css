@@ -316,6 +316,12 @@
   --goldrausch-gold: #ffd24a;
   --goldrausch-staub: #e8c48a;
   --goldrausch-funkeln: rgba(255, 240, 160, .95);
+  /* Event-Lauf Atlantis (ab 1.11.0): heller Meeressand, Türkis, Tiefblau, Perlweiß (passend zu werkzeuge/atlantis.py) */
+  --atlantis-sand: #e8d3a6;
+  --atlantis-tuerkis: #2bb6c4;
+  --atlantis-tief: #135a7a;
+  --atlantis-perle: #f4f0ff;
+  --atlantis-blase: rgba(225, 250, 255, .75);
   /* ab 1.4.2: Fenster „Neuer Charakter – zeitlich begrenzt“ (design/elemente-17p-charaktermeldung.css), Buntstift-Farben */
   --cm-karo: rgba(79, 143, 214, .2);
   --cm-rot: #e2574c;
