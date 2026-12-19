@@ -41,6 +41,10 @@ export const EVENT_BILDER = {
   // Urwald-Wiese, Matschpfad und Glühwürmchen-Lichter per Skript (python3 werkzeuge/dschungel.py <canva-ordner>)
   dschungel: { ordner: 'assets/events/dschungel/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
+  // Goldrausch (ab 1.10.0): Gebäude, Postkutsche, Goldnugget, Knopf, Banner und Wüstenboden aus Canva (Export-Design DAHeMDHRH_0),
+  // staubige Straße und Laternen-Lichter per Skript (python3 werkzeuge/goldrausch.py <canva-ordner>)
+  goldrausch: { ordner: 'assets/events/goldrausch/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.

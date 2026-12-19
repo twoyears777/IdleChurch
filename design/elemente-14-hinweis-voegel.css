@@ -328,5 +328,19 @@ html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::be
 @keyframes deko-wechseln { 0% { transform: translateX(0); } 50% { transform: translateX(-50%); } }
 .deko-ziehen { animation: deko-ziehen 40s ease-in-out infinite alternate; animation-delay: var(--deko-verz, 0s); }
 @keyframes deko-ziehen { 0% { transform: translateX(0); } 100% { transform: translateX(var(--zug, 60px)); } }
+/* ab 1.10.0 neue Deko-Art „rollen“ (design/deko.js → DEKO_GANZ, Goldrausch): Steppenläufer rollt hüpfend ein Stück und zurück */
+.deko-rollen > img.asset { transform-origin: 50% 50%; animation-name: deko-rollen; animation-duration: 9s; animation-timing-function: ease-in-out; }
+@keyframes deko-rollen {
+  0% { transform: translateX(0) translateY(0) rotate(0); }
+  12% { transform: translateX(calc(var(--roll, 60px) * .25)) translateY(-6px) rotate(90deg); }
+  25% { transform: translateX(calc(var(--roll, 60px) * .5)) translateY(0) rotate(180deg); }
+  37% { transform: translateX(calc(var(--roll, 60px) * .75)) translateY(-5px) rotate(270deg); }
+  50% { transform: translateX(var(--roll, 60px)) translateY(0) rotate(360deg); }
+  62% { transform: translateX(calc(var(--roll, 60px) * .75)) translateY(-6px) rotate(270deg); }
+  75% { transform: translateX(calc(var(--roll, 60px) * .5)) translateY(0) rotate(180deg); }
+  87% { transform: translateX(calc(var(--roll, 60px) * .25)) translateY(-5px) rotate(90deg); }
+  100% { transform: translateX(0) translateY(0) rotate(0); }
+}
+.deko[style*="right"].deko-rollen { --roll: -60px; }
 .deko[style*="right"].deko-ziehen { --zug: -60px; }
 @media (prefers-reduced-motion: reduce) { .deko-ziehen { animation: none; } }

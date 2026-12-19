@@ -9,6 +9,7 @@ import rave from './eventwelt/rave.js';
 import eisdisco from './eventwelt/eisdisco.js';
 import kritzel from './eventwelt/kritzel.js'; // ab 0.83.0
 import dschungel from './eventwelt/dschungel.js'; // ab 1.5.0
+import goldrausch from './eventwelt/goldrausch.js'; // ab 1.10.0
 import block from './eventwelt/block.js'; // ab 0.90.0 (Dirt-Kirche)
 
 const RAND = '#3a2a1e';
@@ -43,7 +44,7 @@ const SCHNEEMANN_ERSATZ = `<svg viewBox="0 0 60 80" aria-hidden="true">
 
 // ab 0.66.0 (Wunsch Lukas: Events sammeln und später wieder abspielen): je Bilder-Ordner eine Datei in design/eventwelt/.
 // Ein wiederholtes Event (js/inhalte/events/*.js → vorlage) nimmt automatisch die Welt seines Bilder-Ordners.
-export const EVENT_WELT = { weihnachten, rave, eisdisco, kritzel, block, dschungel };
+export const EVENT_WELT = { weihnachten, rave, eisdisco, kritzel, block, dschungel, goldrausch };
 
 const ERSATZ = { krippe: KRIPPE_ERSATZ, laterne: LATERNE_ERSATZ, schneemann: SCHNEEMANN_ERSATZ, weihnachtsbaum: WEIHNACHTSBAUM_ERSATZ };
 export function eventDekoBild(name) {

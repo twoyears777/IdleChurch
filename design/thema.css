@@ -310,6 +310,12 @@
   --dschungel-dickicht: url("../assets/events/dschungel/welt/dickicht.webp");
   --dschungel-dickicht-r: url("../assets/events/dschungel/welt/dickicht-r.webp");
   --dschungel-blaetterdach: url("../assets/events/dschungel/welt/blaetterdach.webp");
+  /* Event-Lauf Goldrausch (ab 1.10.0): Wüstensand, Holz, Gold (passend zu werkzeuge/goldrausch.py) */
+  --goldrausch-sand: #e9b866;
+  --goldrausch-holz: #7a4a26;
+  --goldrausch-gold: #ffd24a;
+  --goldrausch-staub: #e8c48a;
+  --goldrausch-funkeln: rgba(255, 240, 160, .95);
   /* ab 1.4.2: Fenster „Neuer Charakter – zeitlich begrenzt“ (design/elemente-17p-charaktermeldung.css), Buntstift-Farben */
   --cm-karo: rgba(79, 143, 214, .2);
   --cm-rot: #e2574c;
