@@ -33,7 +33,7 @@
 
 ## Jüngerschaftsschule (ab 1.12.0, Wunsch Lukas 20.12.2026; Schalter `juengerschule`, erst Tester)
 - Episches Ministry, levelt nicht über Karten/Segen, sondern über gelöste **Jünger-Rätsel** (Prinzip wie Queens/Star Battle): in jede Zeile, Spalte und Farbe genau ein Jünger, Jünger berühren sich nicht (auch nicht schräg). Kein Game over, Kreuze zum Markieren, jedes Rätsel eindeutig und ohne Raten lösbar.
-- Erstes gelöstes Rätsel schaltet frei (Lv. 1), Lv. 1→2 = 3 Rätsel, je Level +1 (Lv. 30 = 494 gesamt). Brett 5×5, ab Lv. 6 6×6, ab Lv. 13 7×7, ab Lv. 22 8×8 (≈ 1–3 min). Unbegrenzt spielbar.
+- Erstes gelöstes Rätsel schaltet frei (Lv. 1), Lv. 1→2 = 3 Rätsel, je Level +1 (Lv. 30 = 494 gesamt). Brett 5×5, ab Lv. 4 6×6, ab Lv. 9 7×7, ab Lv. 15 8×8, ab Lv. 22 9×9 (ab 1.12.2, Wunsch Lukas „ruhig größer“, dann „nur bis 9“; vorher bis 8×8). Unbegrenzt spielbar.
 - Gabe „Menschenfischer“: Spenden aller Ministries ×1,5 (Lv. 1) bis ×2,38 (Lv. 30), wenn im Lauf gebaut. `ministrySeltenFaktor.episch` 1,3.
 - Nicht im Changelog erwähnen (Wunsch Lukas).
 

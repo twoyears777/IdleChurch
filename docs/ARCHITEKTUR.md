@@ -145,6 +145,7 @@ Kern (`js/logik/spiel.js`, `formeln.js`, `plaetze.js`):
 ## [Jüngerschaftsschule / Jünger-Rätsel] (ab 1.12.0, Schalter `juengerschule`)
 - Episches Ministry `js/inhalte/ministries/juengerschule.js` (`nurRaetsel: true`, `schalter`): nicht in Truhen, Trades, `sammelbareKarten`, `kartenGeben`; Level/frei kommen nur aus `dauerhaft.raetsel = { geloest, saat, felder }`.
 - Logik `js/logik/raetsel.js`: Level aus gelösten Rätseln (`levelAusGeloest`, Zahlen in `js/inhalte/raetsel.js`), Generator `raetselErzeugen(n, saat)` (Seed mulberry32, gewichtetes Bereichswachstum, nur Rätsel, die `logischLoesen` ohne Raten löst → eindeutig), `feldTippen`/`raetselPruefen`/`raetselAbschliessen`; `raetselErgaenzen` in `speicher.js → ergaenzen()` gleicht `karten.juengerschule` ab.
+- Ab 1.12.2: Bretter bis 9×9 (`RAETSEL.groessen`), 9 Bereichsfarben `--rt-b0…b8`; gespeicherter Feld-Stand bis `RAETSEL_MAX_FELDER` (= größtes n²); `logischLoesen` rechnet Blockier-Mengen vor und nutzt beim Schubfach-Schluss Bitmasken (gleiche Ergebnisse, ca. 6× schneller).
 - Ministry mit `schalter` aus: nicht in Sammlung, `verfuegbareMinistries`, `aktiveGaben`. Gabe `juengerschaft` (Spenden aller Ministries) in `spendenWirkung`.
 - Ansicht `js/ansicht/karten/raetsel.js` (Fenster-Art `raetsel`, Knopf in der Sammlung, Zeile auf der Karte), Texte `TEXTE.raetsel` (`js/inhalte/texte/raetsel.js`), CSS `design/elemente-17q-raetsel.css` (Farben `--rt-*` in thema.css), Test `tests/raetsel.test.mjs`. Server-Schalter: `werkzeuge/sql/supabase-1.12.0-schalter-juengerschule.sql`.
 
