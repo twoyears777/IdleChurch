@@ -142,6 +142,12 @@ Kern (`js/logik/spiel.js`, `formeln.js`, `plaetze.js`):
 ## [Übersicht „Dein Durchlauf“] (ab 0.97.0, Schalter `uebersicht`)
 - Tipp auf die Spenden oben → `spendenHtml` (`js/ansicht/karten/spenden.js`) gibt mit Schalter `uebersichtHtml` (`js/ansicht/karten/uebersicht.js`) zurück: Reiter Durchlauf | Boni | Offline (Klick `data-uebersicht-reiter`, Zustand im Modul). Logik `js/logik/uebersicht.js` (`durchlaufInfo`, `spendenBoni`, `tempoBoni`, `ministryBoni`, `offlineInfo`) nutzt die Quellen-Exporte aus `spiel.js` (`alleFaktorQuellen`, `alleGeschwindigkeitQuellen`, `offlineBonusQuellen` – `alleFaktor`/`offlineAnteil`/`geschwindigkeitBonusFaktor` rechnen darüber). Texte `TEXTE.uebersicht`, CSS `design/elemente-17l-uebersicht.css`, Test `tests/uebersicht.test.mjs`.
 
+## [Jüngerschaftsschule / Jünger-Rätsel] (ab 1.12.0, Schalter `juengerschule`)
+- Episches Ministry `js/inhalte/ministries/juengerschule.js` (`nurRaetsel: true`, `schalter`): nicht in Truhen, Trades, `sammelbareKarten`, `kartenGeben`; Level/frei kommen nur aus `dauerhaft.raetsel = { geloest, saat, felder }`.
+- Logik `js/logik/raetsel.js`: Level aus gelösten Rätseln (`levelAusGeloest`, Zahlen in `js/inhalte/raetsel.js`), Generator `raetselErzeugen(n, saat)` (Seed mulberry32, gewichtetes Bereichswachstum, nur Rätsel, die `logischLoesen` ohne Raten löst → eindeutig), `feldTippen`/`raetselPruefen`/`raetselAbschliessen`; `raetselErgaenzen` in `speicher.js → ergaenzen()` gleicht `karten.juengerschule` ab.
+- Ministry mit `schalter` aus: nicht in Sammlung, `verfuegbareMinistries`, `aktiveGaben`. Gabe `juengerschaft` (Spenden aller Ministries) in `spendenWirkung`.
+- Ansicht `js/ansicht/karten/raetsel.js` (Fenster-Art `raetsel`, Knopf in der Sammlung, Zeile auf der Karte), Texte `TEXTE.raetsel` (`js/inhalte/texte/raetsel.js`), CSS `design/elemente-17q-raetsel.css` (Farben `--rt-*` in thema.css), Test `tests/raetsel.test.mjs`. Server-Schalter: `werkzeuge/sql/supabase-1.12.0-schalter-juengerschule.sql`.
+
 ## [Events]
 Vorlage für künftige Events ist das Weihnachts-Event „Stern über Bethlehem“ (seit 0.24.0).
 - Ein Event = eine Datei `js/inhalte/events/<id>.js` (Zeitraum, Ministries mit `bildVon`, Quests, Schlitten, Kalender, Charaktere, Truhe, Belohnungen, Staffeln), eingetragen in `events/index.js`; Texte `TEXTE.events[<id>]`; Bilder `assets/events/<bilder>/` (+ `EVENT_BILDER`); Deko/Symbole `design/eventwelt.js`; Server-Zeile in `idlechurch_events`. Neues Event: Datei kopieren, Texte-Block kopieren, Bilder; der Code bleibt.

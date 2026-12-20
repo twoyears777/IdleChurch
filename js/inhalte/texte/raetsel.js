@@ -1,5 +1,5 @@
 // INHALT: Texte der Jüngerschaftsschule und der Jünger-Rätsel (ab 1.12.0, Wunsch Lukas 20.12.2026).
-// Alle Texte Vorschlag Claude – Lukas gibt sie frei bzw. ändert sie.
+// Alle Texte Vorschlag Claude, von Lukas freigegeben 20.12.2026 („Texte passen“).
 export const TEXTE_RAETSEL = {
   raetsel: {
     titel: 'Jünger-Rätsel',
