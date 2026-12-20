@@ -236,7 +236,8 @@ export function raetselErzeugen(n, saat) {
 export function raetselErgaenzen(dauerhaft) {
   const r = dauerhaft.raetsel && typeof dauerhaft.raetsel === 'object' ? dauerhaft.raetsel : {};
   const geloest = Math.max(0, Math.floor(Number(r.geloest) || 0));
-  const saat = Number.isFinite(r.saat) && r.saat >= 0 ? Math.floor(r.saat) >>> 0 : neueSaat();
+  // Erstes Rätsel: feste Saat (für alle gleich, zieht keinen Zufall – sonst verschiebt sich der Zufall der Simulation)
+  const saat = Number.isFinite(r.saat) && r.saat >= 0 ? Math.floor(r.saat) >>> 0 : RAETSEL.ersteSaat;
   const felder = typeof r.felder === 'string' && /^[012]*$/.test(r.felder) && r.felder.length <= 64 ? r.felder : '';
   dauerhaft.raetsel = { geloest, saat, felder };
   karteAbgleichen(dauerhaft);

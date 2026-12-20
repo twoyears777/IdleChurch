@@ -16,5 +16,5 @@ export const RAETSEL = {
   erstesLevel: 3,
   proLevel: 1,
   // Versuche des Erzeugers, bis ein ohne Raten lösbares Rätsel gefunden ist (danach: einfachstes gültiges)
-  versuche: 400,
+  versuche: 400, ersteSaat: 1,
 };
