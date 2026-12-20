@@ -1,6 +1,7 @@
 // ANSICHT: Große Karten-Fenster: Ministry-Karte und Charakter-Karte mit Level-Zeile.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { charakterImLauf } from '../../logik/charakterauswahl.js'; // ab 0.38.0
+import { schalterAn } from '../../logik/schalter.js';
 import { TEXTE } from '../../inhalte/texte.js';
 import { REGELN } from '../../inhalte/regeln.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
@@ -32,6 +33,8 @@ import { raetselFortschrittHtml } from './raetsel.js'; // ab 1.12.0
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { gabeText } from './prestige.js';
 import { tcgKarte } from './minikarten.js';
+// ab 1.12.0: Ministries hinter einem ausgeschalteten Schalter zählen nicht mit (sonst verrät „Nr. X / 14“ die Jüngerschaftsschule)
+const sichtbareMinistries = () => MINISTRIES.filter((x) => !x.schalter || schalterAn(x.schalter));
 
 export function ministryKarteOeffnen(ebene, ministry, zustand, aktionen) {
   fenster(ebene, 'ministry', ministry, aussehenFuer(ministry.id).dach, aktionen);
@@ -148,7 +151,7 @@ export function ministryHtml(m, zustand) {
   const karte = tcgKarte({
     art: TEXTE.tcg.ministry, klasse: 'tcg-ministry', name: m.name, level: kLevel,
     bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, lookDatei)) : gebaeudeSvg(a, true, lookDatei), typ, effekte,
-    nr: MINISTRIES.findIndex((x) => x.id === m.id) + 1, gesamt: MINISTRIES.length, seltenheit: m.seltenheit,
+    nr: sichtbareMinistries().findIndex((x) => x.id === m.id) + 1, gesamt: sichtbareMinistries().length, seltenheit: m.seltenheit,
     rahmenArt: 'ministry',
     fullart: m.seltenheit === 'episch' ? kartenFullart(m.id, 'episch', 'ministry') : '', // ab 1.12.0 (Jüngerschaftsschule)
   });
