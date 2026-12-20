@@ -3,7 +3,7 @@
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
 ## Aus 1.11.1 (live 20.12.2026 15:02, `1.11.1-1`, Hotfix)
-- ✅ **Gebäude verschwinden nach dem Drehen** (Feedback #24, Video Lukas 20.12.2026): `breiteBeobachten` misst die Layout-Breite statt `innerWidth` (iOS meldete sie verspätet), ResizeObserver + orientationchange + zweimal Nachmessen. Neuigkeiten-Eintrag auf Wunsch Lukas.
+- ✅ **Gebäude verschwinden nach dem Drehen** (Feedback #24, Video Lukas 20.12.2026): `breiteBeobachten` misst die Layout-Breite statt `innerWidth` (iOS meldete sie verspätet), ResizeObserver + orientationchange + zweimal Nachmessen. Neuigkeiten-Eintrag auf Wunsch Lukas. `1.11.1-3`: Sicherheitsnetz, jede Sekunde Welt-Breite gegen Bau-Breite (`data-breite`, Toleranz 24 px).
 
 ## Aus 1.11.0 (live 19.12.2026 19:42, `1.11.0-1`)
 Release-Plan 1.11.0: `11xilx_7OUSg_VxvsoixkgI5M4tbwAw7WTe3t52ls_18`.
