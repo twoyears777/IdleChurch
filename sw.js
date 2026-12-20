@@ -12,6 +12,11 @@
 //    Sie wird dann nicht bei jedem Start erneut angefragt.
 // Ab 0.36.0: Unveränderte Dateien (gleiche Prüfsumme in dateien.json → „pruef“) werden beim Update aus dem alten Speicher
 //   kopiert statt neu geladen.
+// Ab 1.12.2 (Abstürze beim Update auf dem iPhone, Lukas 20.12.2026): kein Speicher pro Version mehr. Alle Dateien liegen
+//   in EINEM Inhalts-Speicher „idlechurch-inhalt“ unter ihrer Prüfsumme; je Version gibt es nur eine kleine Liste
+//   „Datei → Ort“ im Meta-Speicher. Ein Update lädt nur die geänderten Dateien und kopiert nichts mehr (vorher bei jedem
+//   Update alle ~1000 Dateien). Abgebrochene Versuche behalten ihren Fortschritt. Alte Speicher „idlechurch-<version>“
+//   bleiben beim Umstieg liegen, solange eine Liste noch auf unveränderte Dateien darin zeigt.
 // Die Seite (js/system/update.js) fragt beim Start und beim Zurückholen der App nach einem Update.
 // Ab 0.35.2 (Aufräum-Analyse, Bugs B1/B2, S7):
 //  - Bei jedem Öffnen der App (navigate) sucht der Service Worker selbst im Hintergrund nach einem Update. So kommt ein
@@ -26,7 +31,8 @@
 //   Ausnahme: gibt es noch gar keine Version (erste Installation), gilt die geladene sofort.
 
 const PRAEFIX = 'idlechurch-';
-const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt
+const META = 'idlechurch-meta';      // merkt sich, welche Version gerade gilt (und ab 1.12.2 die Liste je Version)
+const INHALT = 'idlechurch-inhalt';  // ab 1.12.2: alle Dateien, abgelegt unter ihrer Prüfsumme (von allen Versionen geteilt)
 const FEHLT = 'x-idlechurch-fehlt';   // Kennzeichen für gemerkte fehlende Dateien
 const NAVIGATE_WARTEN_MS = 10000;      // ab 0.35.2: Update-Suche beim Öffnen erst nach 10 s (Seite lädt zuerst fertig)
 const STRENG_VERSUCHE = 3;             // ab 0.54.0: so oft wird Code mit falscher Prüfsumme abgelehnt, danach wie bisher genommen
@@ -60,45 +66,117 @@ async function bereiteVersion() {
   return eintrag ? eintrag.text() : null;
 }
 
-// ab 0.89.0: beim Öffnen der App auf die vorbereitete Version umschalten (vor der Antwort auf die Seite).
-// Fehlt ihr Speicher (z. B. vom System gelöscht), wird die Markierung verworfen und die alte Version bleibt.
-async function umschalten() {
-  try {
-    const bereit = await bereiteVersion();
-    if (!bereit) return;
-    const meta = await caches.open(META);
-    if (bereit !== await aktuelleVersion() && (await caches.keys()).includes(PRAEFIX + bereit)) await versionMerken(bereit);
-    await meta.delete('bereit');
-    const aktuell = await aktuelleVersion();
-    for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== PRAEFIX + aktuell) await caches.delete(n);
-  } catch { /* alte Version bleibt */ }
-}
+// ---------- ab 1.12.2: gemeinsamer Inhalts-Speicher + Liste je Version ----------
+// Liste einer Version (im Meta-Speicher unter „liste-<version>“): { e: { pfadname: ort } }. ort sagt, wo die Datei liegt:
+//   'p=<prüfsumme>'            im Inhalts-Speicher, geprüft (wird von jeder Version mit gleicher Prüfsumme mitbenutzt)
+//   'v=<version>'              im Inhalts-Speicher, ungeprüft (keine oder falsche Prüfsumme) – gilt nur für diese Version
+//   'alt=<version>;<prüfsumme>' noch im alten Speicher „idlechurch-<version>“ (von einem Service Worker vor 1.12.2)
+//   null                       Bild fehlt (404 gemerkt)
+const listen = new Map(); // version → { e, alt: Set der gebrauchten alten Speicher }
+const listenName = (version) => 'liste-' + encodeURIComponent(version);
+const pfadname = (datei) => new URL(pfad(datei)).pathname;
+const inhaltName = (name, ort) => self.location.origin + name + '?' + ort;
 
-// ab 0.36.0: Prüfsummen. dateien.json enthält zusätzlich „pruef“ { pfad: Kurz-Hash }. Der Service Worker merkt sich die
-// Prüfsummen der geladenen Version im Meta-Speicher. Bei einem Update werden Dateien mit gleicher Prüfsumme aus dem
-// alten Speicher kopiert statt neu geladen (spart Datenvolumen). Fehlt irgendetwas, wird normal geladen.
-async function altePruefsummen() {
+async function listeLesen(version) {
+  if (!version) return null;
+  if (listen.has(version)) return listen.get(version);
   try {
-    const alt = (await bereiteVersion()) || await aktuelleVersion(); // ab 0.89.0: vorbereitete Version zuerst
-    if (!alt) return null;
-    const eintrag = await (await caches.open(META)).match('pruef');
+    const eintrag = await (await caches.open(META)).match(listenName(version));
     if (!eintrag) return null;
     const daten = JSON.parse(await eintrag.text());
-    if (!daten || daten.version !== alt || !daten.pruef || typeof daten.pruef !== 'object') return null;
-    return { speicher: await caches.open(PRAEFIX + alt), pruef: daten.pruef };
+    if (!daten || !daten.e || typeof daten.e !== 'object') return null;
+    const liste = { e: daten.e };
+    listen.set(version, liste);
+    return liste;
   } catch {
     return null;
   }
 }
 
-// Gleiche Prüfsumme und echte Datei im alten Speicher? Dann diese Antwort, sonst null.
-async function ausAltemSpeicher(alt, neuePruef, datei) {
-  if (!alt || !neuePruef || typeof neuePruef[datei] !== 'string' || alt.pruef[datei] !== neuePruef[datei]) return null;
+async function listeSchreiben(version, e) {
+  listen.set(version, { e });
+  await (await caches.open(META)).put(listenName(version), new Response(JSON.stringify({ version, e })));
+}
+
+// Datei, die nicht in der Liste stand (oder im Speicher fehlte), nachtragen – wie früher das Nachspeichern je Version
+async function listeErgaenzen(version, name, ort) {
   try {
-    const alte = await alt.speicher.match(pfad(datei));
-    if (alte && alte.ok && !alte.headers.get(FEHLT)) return alte;
-  } catch { /* weiter mit normalem Laden */ }
-  return null;
+    const liste = await listeLesen(version);
+    if (!liste) return;
+    liste.e[name] = ort;
+    await listeSchreiben(version, liste.e);
+  } catch { /* nur nicht gemerkt */ }
+}
+
+// alter Speicher eines Eintrags 'alt=<version>;<prüfsumme>' (sonst null)
+const altVon = (ort) => (typeof ort === 'string' && ort.startsWith('alt=') ? ort.slice(4, ort.lastIndexOf(';')) : null);
+const pruefVon = (ort) => (typeof ort !== 'string' ? null : ort.startsWith('p=') ? ort.slice(2) : ort.startsWith('alt=') ? ort.slice(ort.lastIndexOf(';') + 1) : null);
+
+// Ist diese Version vollständig da (neue Liste oder alter Speicher)?
+async function versionDa(version) {
+  if (!version) return false;
+  return !!(await listeLesen(version)) || (await caches.keys()).includes(PRAEFIX + version);
+}
+
+// Räumt auf: alte Speicher und Listen, die weder zur laufenden noch zur vorbereiteten Version gehören.
+// inhaltAuch: auch nicht mehr gebrauchte Dateien im Inhalts-Speicher löschen. Nur direkt nach dem Laden einer Version
+// oder nach dem Umschalten – sonst ginge der Fortschritt eines abgebrochenen Ladens verloren.
+async function aufraeumen(inhaltAuch) {
+  const behalten = [await aktuelleVersion(), await bereiteVersion()].filter(Boolean);
+  const alteSpeicher = new Set(behalten.map((v) => PRAEFIX + v));
+  const gebraucht = new Set();
+  for (const v of behalten) {
+    const liste = await listeLesen(v);
+    if (!liste) continue;
+    for (const [name, ort] of Object.entries(liste.e)) {
+      if (!ort) continue;
+      const alt = altVon(ort);
+      if (alt) alteSpeicher.add(PRAEFIX + alt); else gebraucht.add(inhaltName(name, ort));
+    }
+  }
+  for (const n of await caches.keys()) if (eigenerSpeicher(n) && !alteSpeicher.has(n)) await caches.delete(n);
+  const meta = await caches.open(META);
+  const listenBehalten = new Set(behalten.map((v) => new URL(listenName(v), self.registration.scope).pathname));
+  for (const k of await meta.keys()) {
+    const name = new URL(k.url).pathname;
+    if (/\/liste-[^/]*$/.test(name) && !listenBehalten.has(name)) await meta.delete(k);
+  }
+  for (const v of [...listen.keys()]) if (!behalten.includes(v)) listen.delete(v);
+  if (!inhaltAuch) return;
+  const inhalt = await caches.open(INHALT);
+  for (const k of await inhalt.keys()) if (!gebraucht.has(k.url)) await inhalt.delete(k);
+}
+
+// ab 0.89.0: beim Öffnen der App auf die vorbereitete Version umschalten (vor der Antwort auf die Seite).
+// Fehlt sie (z. B. vom System gelöscht), wird die Markierung verworfen und die alte Version bleibt.
+async function umschalten() {
+  try {
+    const bereit = await bereiteVersion();
+    if (!bereit) return;
+    const meta = await caches.open(META);
+    if (bereit !== await aktuelleVersion() && await versionDa(bereit)) await versionMerken(bereit);
+    await meta.delete('bereit');
+    await aufraeumen(!laeuft); // läuft gerade ein Laden, bleiben dessen Dateien liegen
+  } catch { /* alte Version bleibt */ }
+}
+
+// ab 0.36.0: Prüfsummen. dateien.json enthält zusätzlich „pruef“ { pfad: Kurz-Hash }.
+// Ab 1.12.2 liegen Dateien unter ihrer Prüfsumme im Inhalts-Speicher – eine unveränderte Datei ist beim Update einfach
+// schon da (kein Kopieren mehr). Nur für den Umstieg: Prüfsummen, die ein Service Worker vor 1.12.2 für seinen alten
+// Speicher „idlechurch-<version>“ gemerkt hat (Meta „pruef“). Solche Dateien bleiben dort liegen (Eintrag 'alt=…').
+async function altePruefsummen() {
+  try {
+    const alt = (await bereiteVersion()) || await aktuelleVersion(); // ab 0.89.0: vorbereitete Version zuerst
+    if (!alt || !(await caches.keys()).includes(PRAEFIX + alt)) return null;
+    const eintrag = await (await caches.open(META)).match('pruef');
+    if (!eintrag) return null;
+    const daten = JSON.parse(await eintrag.text());
+    if (!daten || daten.version !== alt || !daten.pruef || typeof daten.pruef !== 'object') return null;
+    const da = new Set((await (await caches.open(PRAEFIX + alt)).keys()).map((k) => k.url));
+    return { version: alt, pruef: daten.pruef, da };
+  } catch {
+    return null;
+  }
 }
 
 // ab 0.40.3: arbeitet die Liste mit höchstens „anzahl“ Aufgaben gleichzeitig ab; der erste Fehler bricht ab (wie Promise.all)
@@ -111,59 +189,66 @@ async function gleichzeitig(liste, anzahl, aufgabe) {
   await Promise.all(Array.from({ length: Math.min(anzahl, liste.length) }, arbeiter));
 }
 
-// Lädt alle Dateien einer Version in ihren Speicher. Erst wenn alles da ist, gilt die Version.
+// Lädt alle Dateien einer Version. Erst wenn alles da ist, gilt die Version (ihre Liste wird geschrieben).
+// Ab 1.12.2 (Abstürze beim Update, Lukas 20.12.2026): nichts wird mehr umkopiert. Vorher wanderten bei jedem Update alle
+// ~1000 Dateien (22 MB) in einen neuen Speicher – auf dem iPhone riss das die laufende App mit (Whitescreen, Neustart).
 async function versionLaden(version) {
-  const name = PRAEFIX + version;
-  const speicher = await caches.open(name);
+  const inhalt = await caches.open(INHALT);
   const liste = await (await fetch(pfad('dateien.json') + '?v=' + encodeURIComponent(version), { cache: 'no-store' })).json();
   // ab 0.69.0 (Sicherheits-Check Claude): nur Dateien der eigenen Seite in den Speicher, nie fremde Adressen
   const dateien = ['./', ...liste.dateien].filter((d) => typeof d === 'string' && new URL(pfad(d)).origin === self.location.origin);
   const neuePruef = liste.pruef && typeof liste.pruef === 'object' ? liste.pruef : null;
-  const alt = neuePruef ? await altePruefsummen() : null;
-  const gut = {}; // Prüfsummen der Dateien, die wirklich da sind (nicht „fehlt“)
+  const da = new Set((await inhalt.keys()).map((k) => k.url)); // ein Abruf statt einer Nachfrage je Datei
+  const vorher = neuePruef ? await listeLesen((await bereiteVersion()) || await aktuelleVersion()) : null;
+  const alt = neuePruef && !vorher ? await altePruefsummen() : null;
+  const eigen = 'v=' + version;
+  const e = {};
   const versuch = await versuchZaehlen(version);
   await gleichzeitig(dateien, PARALLEL, async (datei) => {
     const url = pfad(datei);
-    // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch geladen wurden, nicht noch mal laden.
-    // Code immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
-    if (fehlenErlaubt(datei) && await speicher.match(url)) return; // ungeprüft → beim nächsten Update neu laden
-    const alte = await ausAltemSpeicher(alt, neuePruef, datei);
-    if (alte) {
-      await speicher.put(url, alte);
-      gut[datei] = neuePruef[datei];
-      return;
+    const name = pfadname(datei);
+    const soll = neuePruef && typeof neuePruef[datei] === 'string' ? neuePruef[datei] : null;
+    if (soll) {
+      // schon im Inhalts-Speicher (aus einer früheren Version oder einem abgebrochenen Versuch) → fertig
+      if (da.has(inhaltName(name, 'p=' + soll))) { e[name] = 'p=' + soll; return; }
+      // liegt unverändert noch in einem alten Speicher → dort lassen
+      const ortVorher = vorher && vorher.e[name];
+      if (altVon(ortVorher) && pruefVon(ortVorher) === soll) { e[name] = ortVorher; return; }
+      if (alt && alt.pruef[datei] === soll && alt.da.has(url)) { e[name] = 'alt=' + alt.version + ';' + soll; return; }
     }
+    // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch ungeprüft geladen wurden, nicht noch mal laden.
+    // Code ohne passende Prüfsumme immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
+    if (fehlenErlaubt(datei) && da.has(inhaltName(name, eigen))) { e[name] = eigen; return; }
     let antwort = await fetch(url, { cache: 'reload' });
-    if (antwort.status === 404 && fehlenErlaubt(datei)) {
-      await speicher.put(url, new Response('', { headers: { [FEHLT]: '1' } }));
-      return;
-    }
+    if (antwort.status === 404 && fehlenErlaubt(datei)) { e[name] = null; return; }
     if (!antwort.ok) throw new Error(`${datei}: ${antwort.status}`);
-    // ab 0.36.0 (Review): nur als „gut“ merken, wenn der Inhalt wirklich zur Prüfsumme passt. Liefert das CDN kurz nach
+    // ab 0.36.0 (Review): nur unter der Prüfsumme ablegen, wenn der Inhalt wirklich passt. Liefert das CDN kurz nach
     // dem Veröffentlichen noch die alte Datei, einmal am Zwischenspeicher vorbei neu laden; passt es dann immer noch
-    // nicht, wird die Datei genommen, aber nicht gemerkt (→ beim nächsten Update wieder geladen statt weiterkopiert).
-    const soll = neuePruef && neuePruef[datei];
-    if (soll && await pruefsumme(antwort) !== soll) {
+    // nicht, wird die Datei nur für diese Version genommen (→ beim nächsten Update wieder geladen statt mitbenutzt).
+    let ist = soll ? await pruefsumme(antwort) : null;
+    if (soll && ist !== soll) {
       const nochmal = await fetch(url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(version), { cache: 'reload' }).catch(() => null);
-      if (nochmal && nochmal.ok) antwort = nochmal;
+      if (nochmal && nochmal.ok) { antwort = nochmal; ist = await pruefsumme(antwort); }
     }
-    const ist = soll ? await pruefsumme(antwort) : null;
     const passt = soll && ist === soll;
     // ab 0.54.0 (Stabilitäts-Update): Code mit falscher Prüfsumme (CDN liefert kurz nach dem Veröffentlichen noch die alte
     // Datei) wird nicht mehr sofort genommen – sonst liefen alte und neue Dateien gemischt, bis zur nächsten Version.
     // Die alte Version bleibt, der nächste Versuch (Öffnen der App, alle 5 min) lädt neu. Erst ab dem
     // STRENG_VERSUCHE+1-ten Versuch gilt wieder die alte, nachsichtige Regel (damit ein Update nie für immer hängt).
     if (soll && ist && !passt && !fehlenErlaubt(datei) && versuch <= STRENG_VERSUCHE) throw new Error(`${datei}: Prüfsumme passt nicht`);
-    await speicher.put(url, antwort);
-    if (passt) gut[datei] = soll;
+    const ort = passt ? 'p=' + soll : eigen;
+    await inhalt.put(inhaltName(name, ort), antwort);
+    e[name] = ort;
   });
+  await listeSchreiben(version, e);
   // ab 0.89.0: gibt es schon eine Version, nur als „bereit“ merken (umgeschaltet wird beim nächsten Öffnen)
   const aktuell = await aktuelleVersion();
+  const bereitVorher = await bereiteVersion();
   if (aktuell) await (await caches.open(META)).put('bereit', new Response(version));
   else await versionMerken(version);
-  await (await caches.open(META)).put('pruef', new Response(JSON.stringify({ version, pruef: gut })));
+  if (bereitVorher && bereitVorher !== version) listen.delete(bereitVorher);
   // alte Versionen aufräumen (ab 0.35.2 nur eigene Speicher; ab 0.89.0 bleibt die laufende Version bis zum Umschalten)
-  for (const n of await caches.keys()) if (eigenerSpeicher(n) && n !== name && n !== PRAEFIX + aktuell) await caches.delete(n);
+  await aufraeumen(true);
 }
 
 // ab 0.54.0: der wievielte Versuch, diese Version zu laden? (im Meta-Speicher; neue Version → wieder 1)
@@ -195,7 +280,7 @@ function fehlenErlaubt(datei) {
 
 // ab 0.35.2: nur eigene Speicher anfassen (META bleibt immer)
 function eigenerSpeicher(n) {
-  return n.startsWith(PRAEFIX) && n !== META;
+  return n.startsWith(PRAEFIX) && n !== META && n !== INHALT;
 }
 
 // Neue Version im Netz? Dann vollständig laden. Gibt true zurück, wenn eine neue Version bereitliegt (ab 0.89.0:
@@ -210,7 +295,7 @@ function aktualisieren() {
         if (bereit) await (await caches.open(META)).delete('bereit'); // ab 0.89.0: Version zurückgenommen → nicht umschalten
         return false;
       }
-      if (neu === bereit && (await caches.keys()).includes(PRAEFIX + bereit)) return true; // ab 0.89.0: liegt schon bereit
+      if (neu === bereit && await versionDa(bereit)) return true; // ab 0.89.0: liegt schon bereit
       await versionLaden(neu);
       return true;
     })().finally(() => { laeuft = null; });
@@ -227,12 +312,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     // Speicher aus 0.6.0 und früher („idlechurch-v1“, erst Netz) wird nicht mehr gebraucht
-    const aktuell = await aktuelleVersion();
-    const bereit = await bereiteVersion(); // ab 0.89.0: vorbereitete Version nicht löschen
-    for (const n of await caches.keys()) {
-      if (!eigenerSpeicher(n)) continue; // ab 0.35.2: fremde Speicher derselben Adresse nicht löschen
-      if ((!aktuell || n !== PRAEFIX + aktuell) && (!bereit || n !== PRAEFIX + bereit)) await caches.delete(n);
-    }
+    await aufraeumen(false).catch(() => {}); // ab 1.12.2: Inhalts-Speicher bleibt (ein Laden kann gerade laufen)
     await self.clients.claim();
   })());
 });
@@ -271,7 +351,40 @@ self.addEventListener('fetch', (e) => {
 
 async function antworten(anfrage, url) {
   const version = await aktuelleVersion();
-  const speicher = version ? await caches.open(PRAEFIX + version) : null;
+  const liste = await listeLesen(version);
+  if (!liste) return antwortenAlt(anfrage, url, version); // Version noch von einem Service Worker vor 1.12.2
+  const name = anfrage.mode === 'navigate' ? pfadname('./') : url.pathname;
+  const ort = liste.e[name];
+  if (ort === null) return new Response('', { status: 404, statusText: 'Not Found' });
+  if (ort) {
+    try {
+      const alt = altVon(ort);
+      const gespeichert = alt
+        ? await (await caches.open(PRAEFIX + alt)).match(self.location.origin + name)
+        : await (await caches.open(INHALT)).match(inhaltName(name, ort));
+      if (gespeichert && !gespeichert.headers.get(FEHLT)) return gespeichert;
+    } catch { /* weiter mit dem Netz */ }
+  }
+  try {
+    const antwort = await fetch(anfrage);
+    // ab 0.22.1: nur normale Antworten der eigenen Seite speichern (keine Umleitungen/fremden Inhalte)
+    if (antwort.ok && antwort.type === 'basic' && !antwort.redirected) {
+      const eigen = 'v=' + version;
+      await (await caches.open(INHALT)).put(inhaltName(name, eigen), antwort.clone());
+      await listeErgaenzen(version, name, eigen);
+    // ab 0.40.3: nur fehlende Bilder merken – ein 404 bei Code (z. B. kurz nach dem Veröffentlichen) nicht bis zur nächsten Version festhalten
+    } else if (antwort.status === 404 && fehlenErlaubt(name.slice(new URL(self.registration.scope).pathname.length))) {
+      await listeErgaenzen(version, name, null);
+    }
+    return antwort;
+  } catch {
+    return Response.error();
+  }
+}
+
+// Bis zum ersten Update nach 1.12.2: die laufende Version liegt noch im alten Speicher „idlechurch-<version>“
+async function antwortenAlt(anfrage, url, version) {
+  const speicher = version && (await caches.keys()).includes(PRAEFIX + version) ? await caches.open(PRAEFIX + version) : null;
   const schluessel = anfrage.mode === 'navigate' ? pfad('./') : url.origin + url.pathname;
   if (speicher) {
     const gespeichert = await speicher.match(schluessel);

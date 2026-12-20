@@ -38,6 +38,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       async match(k) { const r = m.get(schluessel(k)); return r ? r.clone() : undefined; },
       async put(k, r) { m.set(schluessel(k), r.clone()); },
       async delete(k) { return m.delete(schluessel(k)); },
+      async keys() { return [...m.keys()].map((url) => ({ url })); }, // ab 1.12.2
     });
     return {
       speicher,
@@ -52,14 +53,17 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   function swStarten(server, caches = cacheSpeicher()) {
     const zaehler = {};
     const handler = {};
-    const fetch = async (url) => {
+    const fetch = async (ziel) => {
+      const url = typeof ziel === 'string' ? ziel : ziel.url; // ab 1.12.2: auch Anfragen der Seite (fetch-Handler)
       const pfad = new URL(url).pathname.replace('/IdleChurch/', '').replace(/^$/, './') || './';
       zaehler[pfad] = (zaehler[pfad] || 0) + 1;
       let inhalt = server[pfad];
       if (typeof inhalt === 'function') inhalt = inhalt(url); // ab 0.36.0: Antwort je Abruf (z. B. veraltetes CDN)
       if (inhalt === undefined) return new Response('', { status: 404 });
       if (typeof inhalt === 'number') return new Response('', { status: inhalt });
-      return new Response(inhalt, { status: 200 });
+      const antwort = new Response(inhalt, { status: 200 });
+      Object.defineProperty(antwort, 'type', { value: 'basic' }); // ab 1.12.2: wie eine echte Antwort der eigenen Seite
+      return antwort;
     };
     const self = {
       registration: { scope: BASIS },
@@ -88,7 +92,21 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     };
     const version = async () => { const e = await (await caches.open('idlechurch-meta')).match('aktuell'); return e ? e.text() : null; };
     const bereit = async () => { const e = await (await caches.open('idlechurch-meta')).match('bereit'); return e ? e.text() : null; };
-    return { caches, zaehler, aktualisieren, navigieren, version, bereit, wartezeiten };
+    // ab 1.12.2: Datei so holen, wie die Seite sie bekommt (über den fetch-Handler des Service Workers) → Response
+    const holen = async (pfad) => {
+      let antwort = null;
+      handler.fetch({ request: { method: 'GET', url: BASIS + pfad, mode: 'no-cors' }, respondWith: (p) => { antwort = p; }, waitUntil() {} });
+      return antwort;
+    };
+    const text = async (pfad) => (await holen(pfad)).text();
+    // ab 1.12.2: Liste einer Version (Datei → Ort), Schlüssel ohne den Ordner der Seite
+    const liste = async (v) => {
+      const e = await (await caches.open('idlechurch-meta')).match('liste-' + encodeURIComponent(v));
+      if (!e) return null;
+      return Object.fromEntries(Object.entries(JSON.parse(await e.text()).e).map(([k, o]) => [k.replace('/IdleChurch/', '') || './', o]));
+    };
+    const inhalt = () => [...(caches.speicher.get('idlechurch-inhalt') || new Map()).keys()].map((u) => u.replace(BASIS, '')).sort();
+    return { caches, zaehler, aktualisieren, navigieren, version, bereit, wartezeiten, holen, text, liste, inhalt };
   }
 
   const dateien = (liste) => JSON.stringify({ dateien: liste });
@@ -99,9 +117,9 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     });
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     assert.equal(await sw.version(), '2');
-    const c = await sw.caches.open('idlechurch-2');
-    const bild = await c.match(BASIS + 'assets/fehlt.webp');
-    assert.equal(bild.headers.get('x-idlechurch-fehlt'), '1');
+    assert.equal((await sw.liste('2'))['assets/fehlt.webp'], null, 'als „fehlt“ gemerkt');
+    assert.equal((await sw.holen('assets/fehlt.webp')).status, 404);
+    assert.equal(sw.zaehler['assets/fehlt.webp'], 1, 'nicht erneut im Netz gefragt');
   });
 
   test('0.35.2 B2: fehlender Code → alte Version bleibt; beim nächsten Versuch nur noch die fehlende Datei laden', async () => {
@@ -115,6 +133,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.deepEqual(await sw.aktualisieren(), { neu: false, fehler: true });
     assert.equal(await sw.version(), '1', 'alte Version gilt weiter');
     assert.ok(caches.speicher.has('idlechurch-1'), 'alter Speicher bleibt');
+    assert.equal(await sw.liste('2'), null, 'keine Liste, solange etwas fehlt');
     server['js/b.js'] = 'b'; // Datei ist jetzt da
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     assert.equal(await sw.version(), '1', 'ab 0.89.0: nur vorbereitet');
@@ -176,12 +195,16 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(sw.zaehler['assets/x.webp'], 1, 'unverändertes Bild → nicht neu geladen');
     assert.equal(sw.zaehler['js/b.js'], 2, 'geändert → neu geladen');
     assert.equal(sw.zaehler['./'], 2, './ hat keine Prüfsumme → immer geladen');
-    assert.ok(caches.speicher.has('idlechurch-1'), 'ab 0.89.0: laufende Version bleibt bis zum Öffnen');
+    assert.equal(await sw.text('js/b.js'), 'b1', 'ab 0.89.0: laufende Version bleibt bis zum Öffnen');
+    assert.ok(sw.inhalt().includes('js/b.js?p=' + H('b1')) && sw.inhalt().includes('js/b.js?p=' + H('b2')), 'beide Fassungen liegen bereit');
     await sw.navigieren();
-    const c = await caches.open('idlechurch-2');
-    assert.equal(await (await c.match(BASIS + 'js/a.js')).text(), 'a1');
-    assert.equal(await (await c.match(BASIS + 'js/b.js')).text(), 'b2');
-    assert.ok(!caches.speicher.has('idlechurch-1'), 'alter Speicher danach gelöscht');
+    assert.equal(await sw.text('js/a.js'), 'a1');
+    assert.equal(await sw.text('js/b.js'), 'b2');
+    assert.ok(!sw.inhalt().includes('js/b.js?p=' + H('b1')), 'alte Fassung danach gelöscht');
+    assert.equal(await sw.liste('1'), null, 'alte Liste danach gelöscht');
+    // ab 1.12.2: kein Speicher pro Version mehr, unveränderte Dateien liegen genau einmal im Inhalts-Speicher
+    assert.deepEqual([...caches.speicher.keys()].sort(), ['idlechurch-inhalt', 'idlechurch-meta']);
+    assert.deepEqual(sw.inhalt(), ['?v=2', 'assets/x.webp?p=' + H('x1'), 'js/a.js?p=' + H('a1'), 'js/b.js?p=' + H('b2')]);
   });
 
   test('0.36.0 Prüfsummen: alter Speicher/alte Prüfsummen fehlen → alles normal laden', async () => {
@@ -196,7 +219,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const sw = swStarten(server, caches);
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     assert.equal(sw.zaehler['js/a.js'], 1);
-    assert.equal(await (await (await caches.open('idlechurch-2')).match(BASIS + 'js/a.js')).text(), 'a');
+    await sw.navigieren();
+    assert.equal(await sw.text('js/a.js'), 'a');
     // Prüfsummen von Version 1 vorhanden, aber der Speicher selbst ist leer → ebenfalls laden
     const caches2 = cacheSpeicher();
     const meta = await caches2.open('idlechurch-meta');
@@ -225,8 +249,9 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     await (await caches.open('idlechurch-meta')).put('pruef', new Response(JSON.stringify({ version: '3', pruef: { 'assets/x.webp': H('x') } })));
     server['version.json'] = '{"version":"4"}';
     await sw.aktualisieren();
-    assert.equal(sw.zaehler['assets/x.webp'], 2, '„fehlt“-Eintrag wird nicht übernommen, Bild neu angefragt');
-    assert.equal(await (await (await caches.open('idlechurch-4')).match(BASIS + 'assets/x.webp')).text(), 'x');
+    assert.equal(sw.zaehler['assets/x.webp'], 1, 'gleiche Prüfsumme liegt schon im Inhalts-Speicher → nicht neu geladen');
+    await sw.navigieren();
+    assert.equal(await sw.text('assets/x.webp'), 'x');
   });
 
   test('0.36.0 Prüfsummen (Review): veraltete Datei vom CDN wird nicht als „gut“ gemerkt, einmal am Zwischenspeicher vorbei', async () => {
@@ -242,9 +267,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const sw = swStarten(server, caches);
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     assert.equal(abrufe.length, 2, 'falsche Prüfsumme → einmal mit ?v= nachladen');
-    assert.equal(await (await (await caches.open('idlechurch-2')).match(BASIS + 'js/a.js')).text(), 'neu');
-    let gemerkt = JSON.parse(await (await (await caches.open('idlechurch-meta')).match('pruef')).text());
-    assert.equal(gemerkt.pruef['js/a.js'], H('neu'), 'nach erfolgreichem Nachladen gemerkt');
+    assert.equal(await sw.text('js/a.js'), 'neu');
+    assert.equal((await sw.liste('2'))['js/a.js'], 'p=' + H('neu'), 'nach erfolgreichem Nachladen unter der Prüfsumme abgelegt');
     // CDN liefert auch mit ?v= noch alt → ab 0.54.0 dreimal abgelehnt (alte Version bleibt, kein Gemisch) …
     cdnAlt = true;
     server['version.json'] = '{"version":"3"}';
@@ -255,14 +279,155 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     }
     // … danach genommen, aber nicht gemerkt (ein Update darf nie für immer hängen)
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
-    gemerkt = JSON.parse(await (await (await caches.open('idlechurch-meta')).match('pruef')).text());
-    assert.equal(gemerkt.pruef['js/a.js'], undefined, 'passt nicht → nicht gemerkt, beim nächsten Update wieder laden');
+    assert.equal((await sw.liste('3'))['js/a.js'], 'v=3', 'passt nicht → nur für diese Version, beim nächsten Update wieder laden');
   });
 
   test('0.36.0 Prüfsummen: dateien.json ohne „pruef“ (altes Format) funktioniert wie vorher', async () => {
     const sw = swStarten({ 'version.json': '{"version":"2"}', 'dateien.json': dateien(['js/a.js']), './': '<html>', 'js/a.js': 'a' });
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     assert.equal(sw.zaehler['js/a.js'], 1);
+  });
+
+  // ---------- 1.12.2: gemeinsamer Inhalts-Speicher (Abstürze beim Update auf dem iPhone, Lukas 20.12.2026) ----------
+  test('1.12.2: Update kopiert nichts – nur geänderte Dateien werden geschrieben', async () => {
+    const namen = Array.from({ length: 40 }, (_, i) => `assets/b${i}.webp`);
+    const pruef = Object.fromEntries(namen.map((n) => [n, H(n)]));
+    const server = { 'version.json': '{"version":"1"}', './': '<html>', 'js/a.js': 'a1', 'dateien.json': mitPruef(['js/a.js', ...namen], { ...pruef, 'js/a.js': H('a1') }) };
+    for (const n of namen) server[n] = n;
+    const caches = cacheSpeicher();
+    const sw = swStarten(server, caches);
+    await sw.aktualisieren();
+    // Schreibzugriffe auf den Inhalts-Speicher beim zweiten Update zählen
+    const m = caches.speicher.get('idlechurch-inhalt');
+    let geschrieben = 0;
+    const setzen = m.set.bind(m);
+    m.set = (k, v) => { geschrieben++; return setzen(k, v); };
+    Object.assign(server, { 'version.json': '{"version":"2"}', 'js/a.js': 'a2', 'dateien.json': mitPruef(['js/a.js', ...namen], { ...pruef, 'js/a.js': H('a2') }) });
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(geschrieben, 2, 'nur ./ und die geänderte Datei');
+    assert.equal(sw.zaehler['assets/b7.webp'], 1);
+    await sw.navigieren();
+    assert.equal(await sw.text('js/a.js'), 'a2');
+    assert.equal(await sw.text('assets/b7.webp'), 'assets/b7.webp');
+  });
+
+  test('1.12.2: abgebrochenes Laden behält den Fortschritt (auch Code mit passender Prüfsumme)', async () => {
+    const server = {
+      'version.json': '{"version":"2"}', './': '<html>', 'js/a.js': 'a', 'js/b.js': 500, 'assets/x.webp': 'x',
+      'dateien.json': mitPruef(['js/a.js', 'assets/x.webp', 'js/b.js'], { 'js/a.js': H('a'), 'js/b.js': H('b'), 'assets/x.webp': H('x') }),
+    };
+    const caches = cacheSpeicher();
+    await (await caches.open('idlechurch-meta')).put('aktuell', new Response('1'));
+    const sw = swStarten(server, caches);
+    assert.equal((await sw.aktualisieren()).neu, false);
+    await sw.navigieren(); // App neu geöffnet (z. B. nach einem Absturz): Fortschritt darf nicht aufgeräumt werden
+    assert.ok(sw.inhalt().includes('js/a.js?p=' + H('a')), 'schon geladene Datei bleibt liegen');
+    server['js/b.js'] = 'b';
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(sw.zaehler['js/a.js'], 1, 'geprüfter Code nicht noch einmal geladen');
+    assert.equal(sw.zaehler['assets/x.webp'], 1);
+    assert.equal(sw.zaehler['js/b.js'], 3, 'zwei Fehlversuche (Nachricht, Öffnen der App), dann geladen');
+  });
+
+  // Gerät mit Speicher eines Service Workers vor 1.12.2: „idlechurch-1“ + gemerkte Prüfsummen
+  async function altesGeraet() {
+    const caches = cacheSpeicher();
+    const meta = await caches.open('idlechurch-meta');
+    await meta.put('aktuell', new Response('1'));
+    await meta.put('pruef', new Response(JSON.stringify({ version: '1', pruef: { 'js/a.js': H('a1'), 'js/b.js': H('b1'), 'assets/x.webp': H('x1') } })));
+    const alt = await caches.open('idlechurch-1');
+    await alt.put(BASIS, new Response('<html1>'));
+    await alt.put(BASIS + 'js/a.js', new Response('a1'));
+    await alt.put(BASIS + 'js/b.js', new Response('b1'));
+    await alt.put(BASIS + 'assets/x.webp', new Response('x1'));
+    return caches;
+  }
+  const alle = ['js/a.js', 'js/b.js', 'assets/x.webp'];
+
+  test('1.12.2 Umstieg: laufende Version kommt weiter aus dem alten Speicher', async () => {
+    const caches = await altesGeraet();
+    const sw = swStarten({ 'version.json': '{"version":"1"}' }, caches);
+    assert.deepEqual(await sw.aktualisieren(), { neu: false });
+    assert.equal(await sw.text('js/a.js'), 'a1');
+    assert.equal(await (await sw.navigieren().then(() => sw.holen(''))).text(), '<html1>');
+    assert.equal(sw.zaehler['js/a.js'], undefined, 'kein Netzabruf');
+    assert.ok(caches.speicher.has('idlechurch-1'));
+  });
+
+  test('1.12.2 Umstieg: unveränderte Dateien bleiben im alten Speicher liegen (kein Kopieren, kein Netz)', async () => {
+    const caches = await altesGeraet();
+    const server = {
+      'version.json': '{"version":"2"}', './': '<html2>', 'js/a.js': 'a1', 'js/b.js': 'b2', 'assets/x.webp': 'x1',
+      'dateien.json': mitPruef(alle, { 'js/a.js': H('a1'), 'js/b.js': H('b2'), 'assets/x.webp': H('x1') }),
+    };
+    const sw = swStarten(server, caches);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal(sw.zaehler['js/a.js'], undefined);
+    assert.equal(sw.zaehler['assets/x.webp'], undefined);
+    assert.equal(sw.zaehler['js/b.js'], 1);
+    assert.deepEqual(sw.inhalt(), ['?v=2', 'js/b.js?p=' + H('b2')], 'nur das Geänderte wurde geschrieben');
+    assert.equal((await sw.liste('2'))['js/a.js'], 'alt=1;' + H('a1'));
+    assert.equal(await sw.text('js/b.js'), 'b1', 'bis zum Öffnen gilt die alte Version');
+    await sw.navigieren();
+    assert.equal(await sw.version(), '2');
+    assert.equal(await sw.text('js/a.js'), 'a1');
+    assert.equal(await sw.text('js/b.js'), 'b2');
+    assert.equal(await sw.text('assets/x.webp'), 'x1');
+    assert.ok(caches.speicher.has('idlechurch-1'), 'alter Speicher bleibt, solange die Liste darauf zeigt');
+    // Version 3: a.js ändert sich, x.webp bleibt im alten Speicher
+    Object.assign(server, { 'version.json': '{"version":"3"}', 'js/a.js': 'a3', 'dateien.json': mitPruef(alle, { 'js/a.js': H('a3'), 'js/b.js': H('b2'), 'assets/x.webp': H('x1') }) });
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    await sw.navigieren();
+    assert.equal(await sw.text('js/a.js'), 'a3');
+    assert.equal(await sw.text('assets/x.webp'), 'x1');
+    assert.equal(sw.zaehler['assets/x.webp'], undefined);
+    assert.equal(sw.zaehler['js/b.js'], 1, 'liegt schon unter seiner Prüfsumme');
+    assert.ok(caches.speicher.has('idlechurch-1'));
+    // Version 4: auch x.webp ändert sich → nichts zeigt mehr auf den alten Speicher → gelöscht
+    Object.assign(server, { 'version.json': '{"version":"4"}', 'assets/x.webp': 'x4', 'dateien.json': mitPruef(alle, { 'js/a.js': H('a3'), 'js/b.js': H('b2'), 'assets/x.webp': H('x4') }) });
+    await sw.aktualisieren();
+    await sw.navigieren();
+    assert.equal(await sw.text('assets/x.webp'), 'x4');
+    assert.ok(!caches.speicher.has('idlechurch-1'), 'alter Speicher gelöscht');
+  });
+
+  test('1.12.2 Umstieg: Datei fehlt im alten Speicher oder ist dort nur „fehlt“ → aus dem Netz, dann gemerkt', async () => {
+    const caches = await altesGeraet();
+    await (await caches.open('idlechurch-1')).put(BASIS + 'assets/x.webp', new Response('', { headers: { 'x-idlechurch-fehlt': '1' } }));
+    await (await caches.open('idlechurch-1')).delete(BASIS + 'js/a.js');
+    const server = {
+      'version.json': '{"version":"2"}', './': '<html2>', 'js/a.js': 'a1', 'js/b.js': 'b1', 'assets/x.webp': 'x1',
+      'dateien.json': mitPruef(alle, { 'js/a.js': H('a1'), 'js/b.js': H('b1'), 'assets/x.webp': H('x1') }),
+    };
+    const sw = swStarten(server, caches);
+    await sw.aktualisieren();
+    assert.equal(sw.zaehler['js/a.js'], 1, 'fehlt im alten Speicher → gleich geladen');
+    await sw.navigieren();
+    assert.equal(await sw.text('assets/x.webp'), 'x1', '„fehlt“-Marker wird nicht ausgeliefert');
+    assert.equal(await sw.text('assets/x.webp'), 'x1');
+    assert.equal(sw.zaehler['assets/x.webp'], 1, 'nach dem ersten Abruf gemerkt');
+    assert.equal(await sw.text('js/b.js'), 'b1');
+    assert.equal(sw.zaehler['js/b.js'], undefined);
+  });
+
+  test('1.12.2: Datei außerhalb der Liste wird nachgetragen; Version zurückgenommen → vorbereitete wird verworfen', async () => {
+    const server = { 'version.json': '{"version":"1"}', './': '<html>', 'js/a.js': 'a', 'js/extra.js': 'e', 'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': H('a') }) };
+    const sw = swStarten(server);
+    await sw.aktualisieren();
+    assert.equal(await sw.text('js/extra.js'), 'e');
+    assert.equal(await sw.text('js/extra.js'), 'e');
+    assert.equal(sw.zaehler['js/extra.js'], 1);
+    assert.equal((await sw.holen('assets/nix.webp')).status, 404);
+    assert.equal((await sw.holen('assets/nix.webp')).status, 404);
+    assert.equal(sw.zaehler['assets/nix.webp'], 1, 'fehlendes Bild gemerkt');
+    Object.assign(server, { 'version.json': '{"version":"2"}', 'js/a.js': 'a2', 'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': H('a2') }) });
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    server['version.json'] = '{"version":"1"}';
+    assert.deepEqual(await sw.aktualisieren(), { neu: false });
+    assert.equal(await sw.bereit(), null);
+    await sw.navigieren();
+    assert.equal(await sw.version(), '1');
+    assert.equal(await sw.text('js/a.js'), 'a');
   });
 
   // ---------- js/system/update.js mit nachgebautem Browser ----------
