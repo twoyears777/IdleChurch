@@ -39,6 +39,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   const hoehe = Math.max(welt.clientHeight, ministries.length * platz + M.obenFrei + unten + dorf);
   container.innerHTML = '';
   container.style.height = hoehe + 'px';
+  container.dataset.breite = String(breite); // ab 1.11.1-3: js/system/schleife.js baut neu, wenn die Welt später anders breit ist
 
   const punkte = ministries.map((m, i) => {
     const links = i % 2 === 0;

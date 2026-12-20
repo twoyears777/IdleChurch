@@ -36,11 +36,20 @@ export function drossel(abstandMs) {
 // ab 1.11.1 (Bug-Feedback #24 + Video Lukas): iOS meldet window.innerWidth beim Drehen teils noch mit der alten Breite –
 // die Welt blieb dann fürs Querformat gebaut, die rechte Gebäude-Spalte lag im Hochformat außerhalb des Bildes.
 // Jetzt zählt die echte Seitenbreite (Layout), beobachtet per ResizeObserver, resize und orientationchange,
-// und kurz nach jeder Meldung wird noch zweimal nachgemessen.
+// und kurz nach jeder Meldung wird noch zweimal nachgemessen. Ab 1.11.1-3 zusätzlich jede Sekunde:
+// Breite der Welt (#welt-inhalt) gegen die Breite beim Bauen (data-breite aus js/ansicht/welt/aufbau.js).
 export function breiteBeobachten(beiNeuerBreite) {
   const breite = () => document.documentElement.clientWidth || window.innerWidth;
   let breiteVorher = breite();
   const pruefen = () => {
+    // ab 1.11.1-3 (Lukas: Bug noch da): auch ohne Meldung von iOS – ist die Welt anders breit als beim Bauen, neu bauen
+    const c = document.getElementById('welt-inhalt');
+    const ist = c ? c.clientWidth : 0;
+    if (ist && c.dataset.breite && Math.abs(Number(c.dataset.breite) - ist) > 24) { // Toleranz: Scrollleiste am PC (≤ 17 px) baut nicht dauernd neu
+      breiteVorher = breite();
+      beiNeuerBreite();
+      return;
+    }
     const jetzt = breite();
     if (jetzt === breiteVorher) return;
     breiteVorher = jetzt;
@@ -50,6 +59,7 @@ export function breiteBeobachten(beiNeuerBreite) {
   window.addEventListener('resize', bald);
   window.addEventListener('orientationchange', bald);
   if (globalThis.ResizeObserver) new ResizeObserver(pruefen).observe(document.documentElement);
+  setInterval(pruefen, 1000); // Sicherheitsnetz, kostet nur ein Messen pro Sekunde
 }
 
 // B14: Scroll-Stelle (als Anteil) beim Neubau der Welt behalten
