@@ -140,7 +140,7 @@ export function logischLoesen(n, bereiche) {
   const erledigt = (e) => e.some((i) => juenger[i]);
   let schritte = 0;
 
-  // ab 1.12.2: je Feld einmal vorrechnen, was ein Jünger dort blockiert (vorher bei jedem Aufruf neu – bei 10×10 zu langsam)
+  // ab 1.12.3: je Feld einmal vorrechnen, was ein Jünger dort blockiert (vorher bei jedem Aufruf neu – bei 10×10 zu langsam)
   const blockSets = [];
   for (let i = 0; i < N; i++) {
     const weg = new Set();
@@ -168,7 +168,7 @@ export function logischLoesen(n, bereiche) {
     const offeneBereiche = [...Array(n).keys()].filter((b) => !erledigt(einheiten[2 * n + b]));
     for (const achse of [reihe, spalte]) {
       const m = offeneBereiche.length;
-      // ab 1.12.2: Bitmasken statt Mengen (gleiche Reihenfolge, gleiches Ergebnis, viel schneller ab 9×9)
+      // ab 1.12.3: Bitmasken statt Mengen (gleiche Reihenfolge, gleiches Ergebnis, viel schneller ab 9×9)
       const bitsB = offeneBereiche.map((b) => { let x = 0; for (const i of einheiten[2 * n + b]) if (kand[i]) x |= 1 << achse(i); return x; });
       const odB = new Array(1 << m).fill(0);
       for (let maske = 1; maske < (1 << m) && !neu; maske++) {
@@ -249,7 +249,7 @@ export function raetselErzeugen(n, saat) {
 }
 
 // ---------- Spielstand ----------
-// ab 1.12.2: so lang darf der gespeicherte Feld-Stand sein (größtes Brett n×n; vorher fest 64 = 8×8)
+// ab 1.12.3: so lang darf der gespeicherte Feld-Stand sein (größtes Brett n×n; vorher fest 64 = 8×8)
 const RAETSEL_MAX_FELDER = Math.max(...RAETSEL.groessen.map((g) => g.n)) ** 2;
 export function raetselErgaenzen(dauerhaft) {
   const r = dauerhaft.raetsel && typeof dauerhaft.raetsel === 'object' ? dauerhaft.raetsel : {};

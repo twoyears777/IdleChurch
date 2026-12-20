@@ -4,7 +4,7 @@
 // Rundenzeit-Ziel ≤ ca. 3 Min. (Richtwerte Queens-Seiten: 6×6 ~1–1,5 Min., 7×7 ~2 Min., 8×8 ~3 Min. für Einsteiger).
 export const RAETSEL = {
   // Feldgröße nach Ministry-Level: ab welchem Level welche Größe.
-  // ab 1.12.2 (Wunsch Lukas „ruhig größer werden“, dann „nur bis 9“; Stufen Vorschlag Claude): bis 9×9
+  // ab 1.12.3 (Wunsch Lukas „ruhig größer werden“, dann „nur bis 9“; Stufen Vorschlag Claude): bis 9×9
   // (LinkedIn Queens 7×7–11×11). Vorher: 5×5 / 6×6 ab 6 / 7×7 ab 13 / 8×8 ab 22.
   groessen: [
     { abLevel: 1, n: 5 },

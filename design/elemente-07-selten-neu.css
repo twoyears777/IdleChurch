@@ -87,7 +87,7 @@
   color: var(--episch-unterlage-text);
 }
 .selten-episch.mit-rahmen .tcg-level, .selten-episch.mit-rahmen .tcg-faehigkeit, .selten-legendaer.mit-rahmen .tcg-level, .selten-legendaer.mit-rahmen .tcg-faehigkeit { color: var(--episch-gold); }
-/* 1.12.2 (Hotfix, Wunsch Lukas „Schrift Lesbarkeit“): Gabe in der Mitte der epischen Ministry-Karte hell auf dunkler Unterlage */
+/* 1.12.3 (Hotfix, Wunsch Lukas „Schrift Lesbarkeit“): Gabe in der Mitte der epischen Ministry-Karte hell auf dunkler Unterlage */
 :is(.selten-episch, .selten-legendaer).mit-rahmen :is(.gabe-wirkung, .gabe-status) { color: var(--episch-unterlage-text); }
 :is(.selten-episch, .selten-legendaer).mit-rahmen .gabe-name { color: var(--episch-gold); }
 :is(.selten-episch, .selten-legendaer).mit-rahmen .gabe-status.dabei { color: var(--episch-gabe-aktiv); }

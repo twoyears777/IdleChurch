@@ -49,7 +49,7 @@ test('Rätsel je Level: Lv.2 braucht 3, dann +1; Lv.30 = 31, zusammen 494', () =
   assert.equal(levelAusGeloest(raetselBisLevel(30) + 999), 30);
 });
 
-test('Brettgröße (ab 1.12.2): 5×5, 6×6 ab 4, 7×7 ab 9, 8×8 ab 15, 9×9 ab 22', () => {
+test('Brettgröße (ab 1.12.3): 5×5, 6×6 ab 4, 7×7 ab 9, 8×8 ab 15, 9×9 ab 22', () => {
   assert.deepEqual([0, 1, 3, 4, 8, 9, 14, 15, 21, 22, 30].map(groesseFuer), [5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9]);
 });
 
@@ -137,7 +137,7 @@ test('Gabe wirkt nur mit Schalter und gebautem Ministry: Spenden ×1,5 auf Lv.1'
   schalterSetzen({});
 });
 
-test('Speichern (ab 1.12.2): Feld-Stand eines 9×9-Bretts bleibt erhalten', () => {
+test('Speichern (ab 1.12.3): Feld-Stand eines 9×9-Bretts bleibt erhalten', () => {
   const d = { raetsel: { geloest: raetselBisLevel(22), saat: 5, felder: '0'.repeat(80) + '2' }, karten: {} };
   raetselErgaenzen(d);
   assert.equal(d.raetsel.felder.length, 81);
