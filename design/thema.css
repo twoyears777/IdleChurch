@@ -440,6 +440,7 @@
   /* ab 1.12.0: Jünger-Rätsel der Jüngerschaftsschule (design/elemente-17q-raetsel.css) – 8 Bereichsfarben, pastell */
   --rt-b0: #f6c9a8; --rt-b1: #bfe0b0; --rt-b2: #b9d4f0; --rt-b3: #f3e3a2;
   --rt-b4: #dcc6ee; --rt-b5: #f2b8c6; --rt-b6: #b4e4dc; --rt-b7: #e6d2b8;
+  --rt-b8: #c9d98f; /* ab 1.12.2: Farbe für 9×9 */
   --rt-linie: #3a2314;
   --rt-gitter: rgba(58, 35, 20, .22);
   --rt-kreuz: rgba(58, 35, 20, .55);
