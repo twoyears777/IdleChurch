@@ -33,13 +33,23 @@ export function drossel(abstandMs) {
 }
 
 // Nur echte Breitenänderungen (Drehen) – iOS meldet beim Scrollen auch Höhenänderungen (Leiste)
+// ab 1.11.1 (Bug-Feedback #24 + Video Lukas): iOS meldet window.innerWidth beim Drehen teils noch mit der alten Breite –
+// die Welt blieb dann fürs Querformat gebaut, die rechte Gebäude-Spalte lag im Hochformat außerhalb des Bildes.
+// Jetzt zählt die echte Seitenbreite (Layout), beobachtet per ResizeObserver, resize und orientationchange,
+// und kurz nach jeder Meldung wird noch zweimal nachgemessen.
 export function breiteBeobachten(beiNeuerBreite) {
-  let breiteVorher = window.innerWidth;
-  window.addEventListener('resize', () => {
-    if (window.innerWidth === breiteVorher) return;
-    breiteVorher = window.innerWidth;
+  const breite = () => document.documentElement.clientWidth || window.innerWidth;
+  let breiteVorher = breite();
+  const pruefen = () => {
+    const jetzt = breite();
+    if (jetzt === breiteVorher) return;
+    breiteVorher = jetzt;
     beiNeuerBreite();
-  });
+  };
+  const bald = () => { pruefen(); setTimeout(pruefen, 150); setTimeout(pruefen, 600); };
+  window.addEventListener('resize', bald);
+  window.addEventListener('orientationchange', bald);
+  if (globalThis.ResizeObserver) new ResizeObserver(pruefen).observe(document.documentElement);
 }
 
 // B14: Scroll-Stelle (als Anteil) beim Neubau der Welt behalten
