@@ -152,6 +152,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.11.1', zeit: '20.12.26, 15:02', punkte: ['Gebäude verschwinden nach dem Drehen des Handys nicht mehr'] }, // Hotfix, Text Vorschlag Claude, Okay Lukas 20.12.2026 (Wunsch: mit Eintrag) (Zeit = Pages-Deployment)
       { version: '1.11.0', zeit: '19.12.26, 19:42', punkte: ['Vorbereitung Event'] }, // Text Vorschlag Claude (wie 1.10.0, kein Spoiler), Okay Lukas 19.12.2026 (Zeit = Pages-Deployment)
       { version: '1.10.0', zeit: '19.12.26, 18:06', punkte: ['Vorbereitung Event'] }, // Text Lukas 19.12.2026 (kein Spoiler) (Zeit = Pages-Deployment)
       { version: '1.9.0', zeit: '17.12.26, 23:18', punkte: ['Vorbereitung Umzug auf idlechurch.de'] }, // Text Vorschlag Claude, Okay Lukas 17.12.2026 (Zeit = Pages-Deployment)
