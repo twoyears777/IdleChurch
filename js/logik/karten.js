@@ -9,7 +9,8 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { imTopf } from './events.js';
 import { schalterAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'
-import './gabenneu.js'; // ab 0.88.1: Schalter „gabenneu“ (neue Gaben-Werte der Charaktere)
+import './gabenneu.js';
+import { raetselStand } from './raetsel.js'; // ab 1.12.0 // ab 0.88.1: Schalter „gabenneu“ (neue Gaben-Werte der Charaktere)
 
 // art: 'ministry' (Eintrag in dauerhaft.karten) oder 'charakter' (Eintrag in dauerhaft.mitarbeiter)
 function eintrag(zustand, art, id) {
@@ -58,6 +59,12 @@ export function levelSegenKosten(art, level, seltenheit = 'gewoehnlich') {
 export function kartenStand(zustand, art, id) {
   const e = eintrag(zustand, art, id);
   if (!e) return null;
+  // ab 1.12.0: Jüngerschaftsschule – Level aus gelösten Rätseln, kein Aufsteigen per Knopf
+  if (art === 'ministry' && MINISTRIES.find((m) => m.id === id)?.nurRaetsel) {
+    const r = raetselStand(zustand);
+    return { level: e.level || 1, anzahl: r.imLevel, noetig: r.noetig, hoechstes: r.hoechstes, voll: false, segen: 0, bezahlbar: true,
+      bereit: false, anteil: r.anteil, raetsel: true };
+  }
   const level = e.level || 1;
   const anzahl = e.anzahl || 0;
   const noetig = level >= hoechstesLevel(art, id) ? null : kartenFuerLevel(level, seltenheitVon(art, id), art);
@@ -94,7 +101,8 @@ export function mitKartenAufsteigen(zustand, art, id) {
 // Karten, die man gerade bekommen kann: freigeschaltete Ministry-Karten und vorhandene Charaktere
 export function sammelbareKarten(zustand) {
   const liste = [];
-  for (const m of MINISTRIES) if (zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
+  // ab 1.12.0: Ministries, die nur über Rätsel leveln (nurRaetsel), gibt es nie als Karte
+  for (const m of MINISTRIES) if (!m.nurRaetsel && zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
   // ab 0.24.0: Event-Charaktere (Hirte) nur, solange ihr Event läuft (imTopf)
   for (const ma of GEWOEHNLICHE_CHARAKTERE) if (zustand.dauerhaft.mitarbeiter[ma.id] && imTopf(ma)) liste.push({ art: 'charakter', id: ma.id });
   return liste;
@@ -125,7 +133,7 @@ export function zufallsKarten(zustand, n, zufall = Math.random) {
 export function karteDerStufe(stufe) { // ab 0.25.0 exportiert (Karten-Shop)
   return [
     ...BESONDERE.filter((b) => b.seltenheit === stufe && imTopf(b)).map((b) => ({ art: 'charakter', id: b.id })), // ab 0.24.0 Event-Charaktere nur im Event
-    ...MINISTRIES.filter((m) => m.seltenheit === stufe).map((m) => ({ art: 'ministry', id: m.id })),
+    ...MINISTRIES.filter((m) => m.seltenheit === stufe && !m.nurRaetsel).map((m) => ({ art: 'ministry', id: m.id })), // ab 1.12.0 ohne nurRaetsel
   ];
 }
 
@@ -241,6 +249,7 @@ export function selteneKartenAusAllen(zustand, n, zufall = Math.random, stufe = 
 export function kartenGeben(zustand, karten, { freischalten = false } = {}) {
   const summe = new Map();
   for (const k of karten) {
+    if (k.art === 'ministry' && MINISTRIES.find((m) => m.id === k.id)?.nurRaetsel) continue; // ab 1.12.0: nur über Rätsel
     let e = eintrag(zustand, k.art, k.id);
     let neu = false;
     // ab 0.16.0 schaltet jede Charakter-Karte frei (man startet nur mit einem Mitarbeiter)

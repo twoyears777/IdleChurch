@@ -436,6 +436,16 @@
   /* ab 0.52.4: geschenktes Abzeichen auf der Profil-Karte (z. B. „67“) */
   --abzeichen-glanz: #fff7c2;
   --abzeichen-schein: rgba(242, 193, 78, .7);
+  /* ab 1.12.0: Jünger-Rätsel der Jüngerschaftsschule (design/elemente-17q-raetsel.css) – 8 Bereichsfarben, pastell */
+  --rt-b0: #f6c9a8; --rt-b1: #bfe0b0; --rt-b2: #b9d4f0; --rt-b3: #f3e3a2;
+  --rt-b4: #dcc6ee; --rt-b5: #f2b8c6; --rt-b6: #b4e4dc; --rt-b7: #e6d2b8;
+  --rt-linie: #3a2314;
+  --rt-gitter: rgba(58, 35, 20, .22);
+  --rt-kreuz: rgba(58, 35, 20, .55);
+  --rt-konflikt: #e0533d;
+  --rt-konflikt-hg: rgba(224, 83, 61, .35);
+  --rt-geschafft: #5fd1a0;
+  --rt-balken: #b88cdc;
 }
 
 /* ab 0.63.0: Vogelkunde-Buch (design/elemente-17d-vogelbuch.css) – Papier, Tinte, Einband */

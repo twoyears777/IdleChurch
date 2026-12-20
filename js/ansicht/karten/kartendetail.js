@@ -28,6 +28,7 @@ import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf } from '../../logik/josua
 import { gabeFuer, gabeStaerke, gabeAktiv } from '../../logik/pruefungen.js';
 import { zahl, faktor, esc, prozent } from '../format.js';
 import { blattKopf, eventAbzeichen, tabelle } from './hilfen.js';
+import { raetselFortschrittHtml } from './raetsel.js'; // ab 1.12.0
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { gabeText } from './prestige.js';
 import { tcgKarte } from './minikarten.js';
@@ -100,6 +101,15 @@ function levelZeile(naechstesLevel, bringt, stand) {
     <p class="karten-woher">${esc(stand.voll && !stand.bezahlbar ? L.segenFehlt(stand.segen) : bringt.woher || L.kartenWoher)}</p>`;
 }
 
+// ab 1.12.0: Zeile „Nächstes Level“ der Jüngerschaftsschule – was das Level bringt + Knopf zu den Rätseln
+function raetselZeile(bringt, stand) {
+  const R = TEXTE.raetsel;
+  return `<div class="zeile">${bringt?.symbol ? `<span class="z-symbol">${bringt.symbol}</span>` : ''}
+    <div class="z-text"><b>${esc(stand?.hoechstes ? R.hoechstes : bringt?.text || '')}</b></div>
+    <button class="segen-knopf aufsteigen-knopf" data-raetsel-oeffnen>${esc(R.loesen)}</button></div>
+    <p class="karten-woher">${esc(R.kartenWoher)}</p>`;
+}
+
 export function ministryHtml(m, zustand) {
   const T = TEXTE.karte;
   const imLauf = !!zustand.lauf.ministries[m.id] && m.nr;
@@ -113,7 +123,8 @@ export function ministryHtml(m, zustand) {
   const naechstesKL = gabe ? { text: P.gabeNaechstes(P.gabeKurz(gabe, gabeStaerke(gabe, kLevel)), P.gabeKurz(gabe, gabeStaerke(gabe, kLevel + 1))),
     symbol: PRUEFUNG_SYMBOLE[gabe.art] || SYMBOLE.level } : null;
   const stand = kartenStand(zustand, 'ministry', m.id);
-  const levelHtml = levelZeile(kLevel + 1, naechstesKL, stand);
+  // ab 1.12.0: Jüngerschaftsschule levelt über Rätsel – statt Aufsteigen-Knopf der Weg zu den Rätseln
+  const levelHtml = m.nurRaetsel ? raetselZeile(naechstesKL, stand) : levelZeile(kLevel + 1, naechstesKL, stand);
 
   const a = aussehenFuer(m.id);
   // ab 0.43.0 (Wunsch Lukas): mitten auf der Karte nur noch die Gabe – Name und was sie bringt, dazu ob sie gerade wirkt.
@@ -139,12 +150,14 @@ export function ministryHtml(m, zustand) {
     bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, lookDatei)) : gebaeudeSvg(a, true, lookDatei), typ, effekte,
     nr: MINISTRIES.findIndex((x) => x.id === m.id) + 1, gesamt: MINISTRIES.length, seltenheit: m.seltenheit,
     rahmenArt: 'ministry',
+    fullart: m.seltenheit === 'episch' ? kartenFullart(m.id, 'episch', 'ministry') : '', // ab 1.12.0 (Jüngerschaftsschule)
   });
+  const bildHinweis = karte.includes('mit-fullart') ? `<p class="fullart-hinweis">${esc(TEXTE.tcg.fullartHinweis)}</p>` : '';
 
   return `${blattKopf(T.schliessen)}
-    ${karte}
+    ${karte}${bildHinweis}
     ${imLauf ? '' : `<p class="zeit-segen-stand nicht-gewaehlt">${esc(T.nichtImLauf)}</p>`}
-    ${kartenLeiste(stand)}
+    ${m.nurRaetsel ? raetselFortschrittHtml(zustand) : kartenLeiste(stand)}
     <h3 class="abschnitt">${esc(TEXTE.level.naechstes)}</h3>${levelHtml}`;
 }
 

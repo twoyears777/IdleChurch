@@ -76,4 +76,7 @@ export const GABEN = {
   blasorchester: { art: 'tempo', start: 1.25, proLevel: 0.02, sprung: 0.05 },
   jungschar: { art: 'prestigeKarten', start: 5, proLevel: 0.15, sprung: 0.5 },
   kirchencafe: { art: 'bonusSegen', start: 1, proLevel: 0.05, sprung: 0.5 },
+  // ab 1.12.0 (Wunsch Lukas „neue Gabe“, Zahlen Vorschlag Claude): Spenden aller Ministries, Lv. 1 ×1,5 → Lv. 30 ×2,38
+  // (Orgel Lv. 30 ×1,69). Eigene art, wirkt zusätzlich zu 'spenden'. Nur mit Schalter 'juengerschule'.
+  juengerschule: { art: 'juengerschaft', start: 1.5, proLevel: 0.02, sprung: 0.1 },
 };

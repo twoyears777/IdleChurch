@@ -184,7 +184,7 @@ export const REGELN = {
   seltenheiten: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch', 'legendaer'],
   // Seltene Ministry-Karten (ab 0.16.0, Lukas: +10 %): Ertrag und Geschwindigkeit der Karte ×Faktor,
   // und jedes Karten-Level noch einmal ×Faktor (bessere Skalierung).
-  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1, ultraSelten: 1.1, episch: 1.1, legendaer: 1.1 }, // ultraSelten ab 0.20.0, episch ab 0.32.0 (Annahme Claude, noch keine Ministry-Karte)
+  ministrySeltenFaktor: { gewoehnlich: 1, selten: 1.1, sehrSelten: 1.1, ultraSelten: 1.1, episch: 1.3, legendaer: 1.1 }, // ultraSelten ab 0.20.0, episch ab 0.32.0; ab 1.12.0 episch 1,3 (Jüngerschaftsschule, Vorschlag Claude, Go Lukas)
 
   // Bibel-Karren (ab 0.15.0, Wunsch Lukas 29.11.2026): erscheint so viele Sekunden nach dem letzten Einsammeln
   // auf dem Weg (Countdown unsichtbar) und bringt beim Antippen so viel Segen.

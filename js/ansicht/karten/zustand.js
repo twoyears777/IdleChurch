@@ -13,4 +13,5 @@ export const Z = {
   // Woher die nächste Karte geöffnet wird (für den Zurück-Knopf). Wird nur gesetzt,
   // wenn man aus einem offenen Fenster heraus eine andere Karte öffnet.
   verlaufFuerNaechstes: [],
+  raetselFertig: null, // ab 1.12.0: gelöstes Jünger-Rätsel { raetsel, ergebnis }, bis „Nächstes Rätsel“
 };

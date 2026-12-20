@@ -194,6 +194,7 @@ export const TEXTE_FORTSCHRITT = {
       tempo: `Tempo-Knopf hält ${prozentBetrag(s)} länger`,
       prestigeKarten: `Beim Prestige +${komma(s)} Karten`,
       bonusSegen: `Jeder Bonus +${komma(s)} Segen`,
+      juengerschaft: `Spenden aller Ministries ${prozentPlus(s)}`, // ab 1.12.0 (Vorschlag Claude)
     })[g?.art] || '',
     // ab 0.43.0 (Wunsch Lukas: „Name der Gabe“ auf der Ministry-Karte) – Namen Vorschlag Claude, ab 0.44.0 Lukas' Namen aus dem Karten-Doc
     gabeNamen: {
@@ -210,6 +211,7 @@ export const TEXTE_FORTSCHRITT = {
       blasorchester: 'Langer Atem',
       jungschar: 'Schatzsuche',
       kirchencafe: 'Ständerling',
+      juengerschule: 'Menschenfischer', // ab 1.12.0 (Vorschlag Claude)
     },
     gabeHinweis: 'Wirkt, solange das Ministry im Durchlauf gebaut ist.',
     // ab 0.35.1: kurze Form für die Tabelle der Ministry-Karte und „Nächstes Level bringt“
@@ -227,6 +229,7 @@ export const TEXTE_FORTSCHRITT = {
       tempo: `Tempo-Knopf ${prozentPlus(s)}`,
       prestigeKarten: `Prestige +${komma(s)} Karten`,
       bonusSegen: `Bonus +${komma(s)} Segen`,
+      juengerschaft: `Spenden ${prozentPlus(s)}`, // ab 1.12.0
     })[g?.art] || '',
     gabeNaechstes: (vorher, nachher) => `Gabe: ${vorher} → ${nachher}`,
     gabeAktiv: 'Wirkt gerade',

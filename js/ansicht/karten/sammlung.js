@@ -12,6 +12,9 @@ import { ansichtLaden, ansichtSpeichern, SORTIERUNGEN, charakterAufFeld, albumSt
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { albumKachel, albumKopf, albumReiter, gruppeKopf } from './album.js';
 import { Z } from './zustand.js';
+import { schalterAn } from '../../logik/schalter.js'; // ab 1.12.0
+import { raetselAn } from '../../logik/raetsel.js'; // ab 1.12.0
+import { raetselBannerHtml } from './raetsel.js'; // ab 1.12.0
 
 // bereich (ab 0.21.0, Wunsch Lukas): 'ministry' = nur Ministry-Karten, 'charakter' = nur Charakter-Karten, sonst beide
 // ab 0.37.0: ohne Bereich öffnet der Reiter Ministries
@@ -55,7 +58,8 @@ function bereitKnopf(ansicht, bereit) {
 // Alle Karten eines Bereichs als Album-Einträge (gefundene und fehlende)
 function eintraegeFuer(zustand, bereich) {
   if (bereich === 'ministry') {
-    return MINISTRIES.map((m, i) => {
+    // ab 1.12.0: Ministries hinter einem Schalter (Jüngerschaftsschule) nur mit Schalter
+    return MINISTRIES.filter((m) => !m.schalter || schalterAn(m.schalter)).map((m, i) => {
       const frei = ministryKarteFrei(zustand, m.id);
       return { art: 'ministry', id: m.id, name: m.name, nr: i + 1, seltenheit: m.seltenheit || 'gewoehnlich', frei,
         level: zustand.dauerhaft.karten[m.id]?.level || 1, bereit: frei && karteVerbesserbar(zustand, m) };
@@ -109,6 +113,7 @@ export function sammlungHtml(zustand) {
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${albumReiter(bereich, zaehler)}
+    ${bereich === 'ministry' && raetselAn() ? raetselBannerHtml(zustand) : ''}
     ${albumKopf(zustand, stand)}
     ${bereitKnopf(a, stand.bereit)}
     ${sortierLeiste(a)}

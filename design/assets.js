@@ -154,6 +154,8 @@ export const ASSETS = eventUmleiten({
   mitarbeiterWelt: (id) => `assets/mitarbeiter/welt/${id}.webp`,
   // Full-Art epischer Karten (ab 0.32.0): Bild über die ganze Karte, 756 × 1285 wie der Kartenrahmen (design/elemente.css → .selten-episch)
   mitarbeiterFullart: (id) => `assets/mitarbeiter/${id}-fullart.webp`,
+  ministryFullart: (id) => `assets/ministries/${id}/fullart.webp`, // ab 1.12.0: epische Ministry-Karte (Jüngerschaftsschule)
+  raetselJuenger: 'assets/ui/juenger.webp', // ab 1.12.0: Spielfigur im Jünger-Rätsel (256 × 256)
   // ab 0.53.0: Effekt-Ebenen der legendären Karte (Canva, transparent; Bewegung in elemente-07b-legendaer.css)
   legendaer: { kranz: 'assets/karten/legendaer-kranz.webp', staub: 'assets/karten/legendaer-staub.webp', holo: 'assets/karten/legendaer-holo.webp' },
   // Vorläufige Bilder (ab 0.20.0): Solange die eigenen Canva-Bilder der neuen Charaktere fehlen

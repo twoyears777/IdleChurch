@@ -316,7 +316,7 @@ export function bauen(zustand, ministry) {
   l.stufe = 1;
   l.fortschritt = 0;
   l.autoBasis = autoBasisLive(zustand, ministry); // ab 0.48.0 (Wunsch Lukas, Variante B): AUTO-Preis beim Bauen festschreiben
-  zustand.dauerhaft.karten[ministry.id].frei = true;
+  if (!ministry.nurRaetsel) zustand.dauerhaft.karten[ministry.id].frei = true; // ab 1.12.0: Jüngerschaftsschule nur über Rätsel
   // ab 0.16.0 kein Mitarbeiter mehr mit dem Bauen (Lukas): den muss man als Karte ziehen
   return true;
 }

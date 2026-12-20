@@ -28,6 +28,7 @@ export const SCHALTER = {
     dreieinigkeit: false, // Jahwe, Heiliger Geist, Mini-Event Dreieinigkeit, Neuigkeiten 1.0, Nachtvögel auf Event-Maps (ab 1.0.0) – erst 'tester', dann 'an'
     serverevents: false, // Events + Belohnungen aus dem Admin-Kalender (ab 0.92.0, js/logik/serverevents.js) – erst 'tester', dann 'an'
     umzug: false, // Fenster „Idle Church zieht um“ auf der alten Adresse (ab 1.9.0, js/umzug.js) – erst 'tester', dann 'an'
+    juengerschule: false, // Jüngerschaftsschule + Jünger-Rätsel (ab 1.12.0) – erst 'tester', dann 'an'
     umzugpflicht: false, // alte Adresse zeigt nur noch den Umzug (ab 1.9.0) – erst nach der Testphase 'an'
   },
   eventVoreinstellung: true,

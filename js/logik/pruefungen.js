@@ -5,6 +5,8 @@
 // Im Event-Lauf gibt es weder Prüfungen noch Gaben (andere Ministry-ids, kein lauf.pruefungen).
 // Kein HTML, keine Texte, keine Farben. Importiert nur Inhalte (keine Kreis-Importe mit spiel.js).
 import { PRUEFUNGEN, PRUEFUNGEN_ANZAHL, GABEN } from '../inhalte/pruefungen.js';
+import { MINISTRIES } from '../inhalte/ministries/index.js';
+import { schalterAn } from './schalter.js';
 
 export function pruefungFuer(id) {
   return PRUEFUNGEN.find((p) => p.id === id) || null;
@@ -66,6 +68,8 @@ export function aktiveGaben(zustand) {
   for (const id of lauf?.plaetze || []) {
     const gabe = gabeFuer(id);
     if (!gabe || !((lauf.ministries?.[id]?.stufe || 0) > 0)) continue;
+    const m = MINISTRIES.find((x) => x.id === id); // ab 1.12.0: Ministry hinter einem Schalter (Jüngerschaftsschule)
+    if (m?.schalter && !schalterAn(m.schalter)) continue;
     liste.push({ id, gabe, staerke: gabeStaerke(gabe, zustand.dauerhaft?.karten?.[id]?.level) });
   }
   return liste;
@@ -91,7 +95,8 @@ function summe(zustand, gabeArt) {
 }
 
 // ---------- Faktoren für die anderen Logik-Dateien (1 = nichts ändert sich) ----------
-export const spendenWirkung = (z) => produkt(z, 'spenden', 'spenden');
+// ab 1.12.0: dazu die Gabe der Jüngerschaftsschule (art 'juengerschaft', Spenden aller Ministries)
+export const spendenWirkung = (z) => produkt(z, 'spenden', 'spenden') * produkt(z, null, 'juengerschaft');
 // Geschwindigkeit: Gaben schneller, Prüfung „dauer“ teilt (Dauer ×1,5 = Geschwindigkeit ÷1,5)
 export function geschwindigkeitWirkung(z) {
   let f = produkt(z, null, 'geschwindigkeit');

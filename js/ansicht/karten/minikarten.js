@@ -43,6 +43,7 @@ export function ministryMini(zustand, m, extra = {}) {
     daten: `data-karte-ministry="${esc(m.id)}"`, art: 'ministry-karte', farbe: a.dach,
     bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, ministryLookStufe(k.level || 1)?.datei ?? null)) : a.symbol,
     name: m.name, level: k.level || 1, seltenheit: m.seltenheit, rahmenArt: 'ministry',
+    fullart: m.seltenheit === 'episch' ? kartenFullart(m.id, 'episch', 'ministry') : '', // ab 1.12.0 (Jüngerschaftsschule)
     stand: kartenStand(zustand, 'ministry', m.id), ...extra,
   });
 }

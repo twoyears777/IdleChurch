@@ -13,6 +13,7 @@ import { TEXTE_GESPRAECH } from './texte/gespraech.js'; // ab 0.73.0: Sprechende
 import { TEXTE_KOOP } from './texte/koop.js'; // ab 0.88.0: Koop-Multiplayer
 import { TEXTE_DREIEINIGKEIT } from './texte/dreieinigkeit.js'; // ab 1.0.0
 import { TEXTE_UMZUG } from './texte/umzug.js'; // ab 1.8.0: Umzug auf idlechurch.de
+import { TEXTE_RAETSEL } from './texte/raetsel.js'; // ab 1.12.0: Jünger-Rätsel
 
 export const TEXTE = {
   ...TEXTE_SPIEL,
@@ -27,4 +28,5 @@ export const TEXTE = {
   ...TEXTE_KOOP,
   ...TEXTE_DREIEINIGKEIT,
   ...TEXTE_UMZUG,
+  ...TEXTE_RAETSEL,
 };

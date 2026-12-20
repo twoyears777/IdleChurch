@@ -136,7 +136,7 @@ export const SELTENHEIT_AUSSEHEN = {
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
   charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch', 'legendaer'], // legendaer ab 0.53.0 // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0; episch ab 0.32.0 (Full-Art)
-  ministry: ['gewoehnlich', 'selten'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens)
+  ministry: ['gewoehnlich', 'selten', 'episch'], // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens); ab 1.12.0 episch (Kopie des epischen)
 };
 // ab 0.83.0 (Wunsch Lukas: Kritzel-Kalles Karte selbst gezeichnet, auch im normalen Spiel): eigener Rahmen je Charakter-id
 // (assets/karten/eigen-<name>.webp, Felder wie beim Bild-Rahmen; Schrift über .rahmen-<name> in design/event-kritzel.css)
@@ -176,13 +176,13 @@ export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
 // Ab 0.53.0 (legendär, Wunsch Lukas „deutlich mehr als Episch“): zusätzliche Effekt-Ebenen aus Canva über dem Bild –
 // Ornament-Kranz (dreht sich), Goldstaub (steigt auf), Holo-Folie (wandert mit dem Kippen). Bewegung nur per CSS
 // (elemente-07b-legendaer.css). Fehlt ein Effekt-Bild, zeichnet CSS einen schlichten Ersatz.
-export function kartenFullart(id, stufe = 'episch') {
+export function kartenFullart(id, stufe = 'episch', art = 'charakter') { // art 'ministry' ab 1.12.0
   const L = ASSETS.legendaer;
   const ERSATZ = '<i class="lg-ersatz"></i>';
   const extra = stufe === 'legendaer'
     ? `<span class="lg-kranz">${bild(L.kranz, ERSATZ)}</span><span class="lg-staub">${bild(L.staub, ERSATZ)}</span><span class="lg-holo">${bild(L.holo, ERSATZ)}</span>`
     : '';
-  return `<span class="tcg-fullart${stufe === 'legendaer' ? ' lg-fullart' : ''}" aria-hidden="true">${bild(ASSETS.mitarbeiterFullart(id), '')}${extra}</span>`;
+  return `<span class="tcg-fullart${stufe === 'legendaer' ? ' lg-fullart' : ''}" aria-hidden="true">${bild(art === 'ministry' ? ASSETS.ministryFullart(id) : ASSETS.mitarbeiterFullart(id), '')}${extra}</span>`;
 }
 
 export function seltenheitAussehen(stufe) {
@@ -307,6 +307,7 @@ export const PRUEFUNG_SYMBOLE = {
   tempo: bild(ASSETS.symbole.tempoKnopf, '⏩', 'quest-bild'),
   prestigeKarten: bild(ASSETS.symbole.karte, '🃏', 'quest-bild'),
   bonusSegen: bild(ASSETS.symbole.segen, '✨', 'quest-bild'),
+  juengerschaft: bild(ASSETS.symbole.spenden, '🪙', 'quest-bild'), // ab 1.12.0
 };
 export const QUEST_TRUHE_BILD = 'holz'; // Bild der Quest-Truhe (assets/truhen/holz.webp)
 
@@ -368,6 +369,7 @@ export const SYMBOLE = {
   zurueck: '‹',
   schliessen: zeichen('M6 6 L18 18 M18 6 L6 18', true), // Knopf oben rechts in Fenstern
   weiter: '›',     // Pfeil am Ministry-Schild der Charakter-Karte
+  juenger: '🧑',   // ab 1.12.0: Ersatz, falls assets/ui/juenger.webp fehlt (Jünger-Rätsel)
   unendlich: '∞',  // Zahl zu groß zum Anzeigen
   sortierenAuf: zeichen('M12 5 L20 18 H4 Z'), // Sortier-Knopf in der Kartenübersicht (ab 0.10.0-8)
   sortierenAb: zeichen('M4 6 H20 L12 19 Z'),

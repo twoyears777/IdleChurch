@@ -62,7 +62,7 @@ export function uebrigeKarten(zustand, k) {
 }
 
 const ALLE = () => [
-  ...MINISTRIES.map((m) => ({ art: 'ministry', id: m.id })),
+  ...MINISTRIES.filter((m) => !m.nurRaetsel).map((m) => ({ art: 'ministry', id: m.id })), // ab 1.12.0 ohne Rätsel-Ministry
   ...ALLE_CHARAKTERE.map((c) => ({ art: 'charakter', id: c.id })),
 ];
 

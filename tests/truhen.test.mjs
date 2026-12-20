@@ -430,7 +430,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(TEXTE.seltenheit.episch, 'Episch');
     assert.ok(SELTENHEIT_AUSSEHEN.episch);
     assert.ok(KARTEN_RAHMEN.charakter.includes('episch'));
-    assert.equal(REGELN.ministrySeltenFaktor.episch, 1.1);
+    assert.equal(REGELN.ministrySeltenFaktor.episch, 1.3); // ab 1.12.0 (Jüngerschaftsschule)
     assert.ok(EPISCHE.includes('mose'));
   });
 

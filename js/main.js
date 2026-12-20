@@ -20,6 +20,8 @@ import { pfingstfeuerStarten, flammeAntippen, pfingstTempo, feuerZuruecksetzen }
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
+import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/karten/raetsel.js'; // ab 1.12.0
+import { raetselAn, feldTippen, raetselLeeren, aktuellesRaetsel, raetselPruefen, raetselAbschliessen } from './logik/raetsel.js'; // ab 1.12.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
@@ -422,6 +424,19 @@ const aktionen = {
       .finally(() => kartenAktualisieren(zustand));
   },
   // ab 0.82.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten
+  // ab 1.12.0 (Wunsch Lukas 20.12.2026): Jünger-Rätsel der Jüngerschaftsschule (Schalter 'juengerschule')
+  raetselOeffnen() { if (raetselAn()) raetselOeffnen(ebene, zustand, aktionen); },
+  raetselFeld(i) {
+    if (!raetselAn() || !feldTippen(zustand, i)) return;
+    const r = aktuellesRaetsel(zustand);
+    if (raetselPruefen(r).geloest) {
+      const ergebnis = raetselAbschliessen(zustand);
+      if (ergebnis) { raetselFertigZeigen(r, ergebnis); spielen('faehigkeit'); }
+    }
+    kartenAktualisieren(zustand); sichern();
+  },
+  raetselLeeren() { raetselLeeren(zustand); kartenAktualisieren(zustand); sichern(); },
+  raetselWeiter() { raetselWeiter(); kartenAktualisieren(zustand); },
   profilGestaltenOeffnen() {
     if (!schalterAn('profilkarte')) return;
     profilGestaltenOeffnen(ebene, zustand, aktionen, { gespielt: gespielteEvents(zustand.dauerhaft, eventStaendeLesen()) });
