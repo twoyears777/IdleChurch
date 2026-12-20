@@ -205,6 +205,7 @@
   --episch-schimmer: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.0) 38%, rgba(255,245,200,.55) 46%, rgba(170,255,240,.45) 52%, rgba(255,255,255,0) 60%, transparent 70%);
   --episch-unterlage: rgba(14, 24, 44, .72);
   --episch-unterlage-text: #fff7e0;
+  --episch-gabe-aktiv: #a6e88f; /* ab 1.12.2: „Wirkt gerade“ auf epischen Ministry-Karten */
   --episch-schein: rgba(70, 230, 210, .85);
   --menue-zahl: #ffd86b;            /* Zahl im Kontostand */
   /* ab 0.32.0: Bestätigungsfenster vor dem Truhenkauf – Tafel (Ersatz, solange assets/ui/truhe-bestaetigung.webp fehlt)
