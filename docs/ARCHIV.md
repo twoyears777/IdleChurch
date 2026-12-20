@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.12.2 (live 20.12.2026 20:10, `1.12.2-1`, Hotfix)
+- ✅ **Whitescreen + Neustart mitten im Spiel** (Meldung Lukas 20.12.2026, iPhone): Abstürze lagen jeweils 20–170 s nach dem App-Start, genau wenn der Service Worker eine neue Version vorbereitete (Konto-Daten: harte Abbrüche nur rund um die Releases 1.12.0-1 und 1.12.0-2). Ursache (Annahme Claude, auf iOS nicht nachstellbar): bei jedem Update wurden alle ~1046 Dateien (22 MB) in einen neuen Speicher kopiert. Jetzt ein Inhalts-Speicher nach Prüfsumme + Liste je Version (`sw.js`, `docs/ARCHITEKTUR.md`); ein Update schreibt nur noch geänderte Dateien (Browser-Test: 2 statt 1047). Das Update auf 1.12.2 selbst lief noch über den alten Weg – ob es hilft, zeigt erst das nächste Release.
+
 ## Aus 1.12.1 (live 20.12.2026 19:52, `1.12.1-1`, Hotfix)
 - ✅ **Rätsel-Zeilen springen** (Wunsch Lukas 20.12.2026): Brett mit festen Zeilen/Spalten, Jünger eingepasst; gemessen 390 px vorher 36–94 px, jetzt 70,5 px.
 
