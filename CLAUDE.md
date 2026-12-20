@@ -1,7 +1,7 @@
 # Idle Church – Regeln für Claude Code
 
 Idle-/Tycoon-Game (moderne Kirche), Web-App fürs iPhone (Hochformat, Homebildschirm-App). Entwickler: Lukas.
-Live: https://twoyears777.github.io/IdleChurch/ (GitHub Pages aus `main`, Ordner `/`). Stand: 1.12.0 live (20.12.2026, Jüngerschaftsschule hinter Schalter `juengerschule`), nächste Version 1.13.0. Neue Adresse **https://idlechurch.de** (Cloudflare Pages aus `main`, Konto Lukas); alte GitHub-Adresse läuft parallel, Umzug per Schalter `umzug`/`umzugpflicht`.
+Live: https://twoyears777.github.io/IdleChurch/ (GitHub Pages aus `main`, Ordner `/`). Stand: 1.12.1 live (20.12.2026, Hotfix Rätsel-Zeilen; 1.12.0 Jüngerschaftsschule hinter Schalter `juengerschule`), nächste Version 1.13.0. Neue Adresse **https://idlechurch.de** (Cloudflare Pages aus `main`, Konto Lukas); alte GitHub-Adresse läuft parallel, Umzug per Schalter `umzug`/`umzugpflicht`.
 Alles auf Deutsch. Antworten kurz und kompakt.
 
 ## Wo was steht (nur lesen, wenn die Aufgabe es braucht)
