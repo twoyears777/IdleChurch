@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.12.1 (live 20.12.2026 19:52, `1.12.1-1`, Hotfix)
+- ✅ **Rätsel-Zeilen springen** (Wunsch Lukas 20.12.2026): Brett mit festen Zeilen/Spalten, Jünger eingepasst; gemessen 390 px vorher 36–94 px, jetzt 70,5 px.
+
 ## Aus 1.12.0 (live 20.12.2026 19:41, `1.12.0-2`)
 - **Jüngerschaftsschule** (Wunsch Lukas 20.12.2026, Go; Idee nach dem Rätsel-Prinzip von „Meowdoku“/„Queens“/„Star Battle“, eigene Umsetzung): neues **episches** Ministry, stärker als alle bisherigen. Levelt **nicht** über Karten/Segen, sondern über gelöste **Jünger-Rätsel**: je Zeile, Spalte und Farbbereich genau ein Jünger, Jünger berühren sich nicht (auch nicht schräg). Rätsel unbegrenzt erzeugt, nur ohne Raten lösbar (Logik-Prüfer), Markier-Kreuze, kein Game Over. Feldgröße nach Level: Lv. 1–5 5×5, ab Lv. 6 6×6, ab Lv. 13 7×7, ab Lv. 22 8×8 (Rundenzeit-Ziel ≤ ca. 3 Min., Richtwerte Queens-Seiten: 6×6 ~1–1,5 Min., 7×7 ~2 Min., 8×8 ~3 Min. für Einsteiger). Leveln (Lukas: A): Lv. 2 = 3 Rätsel, je Level +1 (Lv. 30 = 31, gesamt ~490). Freischalten (Lukas: B): mit dem ersten gelösten Rätsel. Neue Gabe (Vorschlag Claude, Go Lukas): Spenden aller Ministries ×1,5 + 0,02/Lv. + 0,1 je 10 Lv. (Lv. 30 ×2,38; Orgel Lv. 30 ×1,69); `ministrySeltenFaktor.episch` 1,1 → 1,3. Hinter Schalter `juengerschule` (Voreinstellung aus, dann tester → an). Grafiken aus Canva (nur diese 4): Gebäude, Hintergrund, Jünger-Figur, Full-Art-Karte.
 
