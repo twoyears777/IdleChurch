@@ -73,6 +73,7 @@ import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste
 import { profilAufbereiten } from './logik/spielerprofil.js';
 import { gespielteEvents, hintergrundWaehlen, karteUmschalten, vogelWaehlen } from './logik/profilkarte.js'; // ab 0.82.0
 import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67.0: Top 3 der Diamant-Kaufversuche für die Neuigkeiten
+import { absturzEinrichten } from './system/absturz.js'; // ab 1.17.0: Absturz-Melder
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
@@ -744,6 +745,8 @@ const aktionen = {
 };
 // ab 0.25.0 (Auftrag Lukas): jede Aktion wird für die anonymen Nutzungsdaten gemessen (Quellen/Senken der Währungen)
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
+// ab 1.17.0 (Performance-/Stabilitäts-Update, Go Lukas): Abstürze, Fehler und Hänger anonym melden (nur mit Nutzungsdaten an)
+const absturz = absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: offeneArt, darf: nutzung.an });
 const teilen = teilenEinrichten({ nutzungAn: nutzung.an }); // ab 0.84.0: Spiel teilen (anonym gezählt)
 // ab 0.93.0 (Wunsch Lukas): Bonus-Code einlösen – aus dem Scanner oder aus dem Link (?code=…, Kamera-App → Browser)
 function codeVerarbeiten(id) {
@@ -1082,7 +1085,10 @@ function schritt(jetzt) {
   const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs), 1, pfingstTempo(jetztMs)); // ab 0.23.0 × Pass-Tempo; ab 1.0.0 Pfingstfeuer je Ministry
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
-  if (anzeigeFaellig(jetzt) && (!offeneArt() || anzeigeFensterFaellig(jetzt))) anzeigen();
+  // ab 1.17.0 (Stabilitäts-Update C11): ein Fehler beim Zeichnen hält Rechnen, Schritte und Speichern nicht mehr auf –
+  // er wird erst am Ende weitergereicht (bildSchleife zählt ihn, Absturz-Melder meldet ihn)
+  let anzeigeFehler = null;
+  if (anzeigeFaellig(jetzt) && (!offeneArt() || anzeigeFensterFaellig(jetzt))) { try { anzeigen(); } catch (f) { anzeigeFehler = f; } }
 
   seitKarte += dt;
   if (seitKarte > 0.25) {
@@ -1105,12 +1111,14 @@ function schritt(jetzt) {
   }
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
+  if (anzeigeFehler) throw anzeigeFehler;
 }
 // ab 0.36.0 (B11): hängt das Spiel dauerhaft, Hinweis mit „Neu laden“ (vorher nur eine Zeile in der Konsole)
 bildSchleife(schritt, {
   hinweisAb: REGELN.fehlerHinweisAbBildern,
   beiHaenger: () => fehlerMelden(ebene, () => { sichern(); location.reload(); }),
   beiFehler: (jetzt) => { letzte = jetzt; },
+  melden: (fehler) => absturz.melden(fehler, 'schleife'), // ab 1.17.0
 });
 
 // ---------- App weg / wieder da ----------

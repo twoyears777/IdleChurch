@@ -7,7 +7,8 @@
 // ab 1.13.0 (Stabilitäts-Check): zusätzlich zählen Fehler in einem Zeitfenster. Ein Schritt, der nur alle 0,25 s läuft
 // und jedes Mal scheitert, setzte „in Folge“ mit jedem guten Bild dazwischen zurück – der Hinweis kam dann nie.
 const FEHLER_FENSTER_MS = 20000;
-export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () => {} }) {
+// ab 1.17.0: melden(fehler) geht an den Absturz-Melder (js/system/absturz.js, zählt gleiche Fehler nur einmal)
+export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () => {}, melden = () => {} }) {
   let fehlerGemeldet = false;
   let fehlerInFolge = 0;
   let hinweisDa = false;
@@ -20,6 +21,7 @@ export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () =>
     } catch (fehler) {
       beiFehler(jetzt);
       if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
+      try { melden(fehler); } catch { /* nie stören */ }
       zeiten.push(jetzt);
       if (zeiten.length > hinweisAb) zeiten = zeiten.slice(-hinweisAb);
       const imFenster = zeiten.length >= hinweisAb && jetzt - zeiten[0] <= FEHLER_FENSTER_MS;

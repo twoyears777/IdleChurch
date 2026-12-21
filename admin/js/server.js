@@ -81,3 +81,5 @@ export const adminNotizSpeichern = (art, schluessel, text) => eigeneRpc('idlechu
 // ab 1.9.0: Spielsitzungen + angemeldete Geräte eines Kontos (RPC idlechurch_admin_spielsitzungen)
 // → { sitzungen: [{ start, ende, geraet }], geraete: [{ nr, erstellt, zuletzt }] }
 export const adminSpielsitzungen = (konto) => eigeneRpc('idlechurch_admin_spielsitzungen', { p_konto: konto });
+// ab 1.17.0: Fehler & Abstürze (RPC idlechurch_admin_fehler) → { liste, tage, versionen }
+export const adminFehler = (tage) => eigeneRpc('idlechurch_admin_fehler', { p_tage: tage });

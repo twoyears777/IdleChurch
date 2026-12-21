@@ -1,0 +1,140 @@
+// ARCHITEKTUR: Absturz-Melder (ab 1.17.0, Performance-/Stabilitäts-Update, Go Lukas „9 ja unbedingt“).
+// Regeln: js/logik/absturz.js. Meldet anonym (ohne Konto/Geräte-ID) per RPC idlechurch_fehler_melden
+// (werkzeuge/sql/supabase-1.17.0-fehler.sql), nur wenn „Nutzungsdaten“ an sind. Auswertung: Admin-Panel, Reiter „Fehler“.
+//  - absturz: Lebenszeichen (localStorage idlechurch_lebt) vom letzten Mal stand noch auf „sichtbar“ → hart beendet
+//  - fehler:  window error / unhandledrejection (nur eigene Dateien) + Fehler, die main.js beim Zeichnen abfängt
+//  - haenger: der Takt kam bei sichtbarer App ≥ 8 s zu spät (Hauptthread blockiert)
+// Ungesendetes bleibt im Puffer (localStorage idlechurch_fehlerpuffer, max. 10) und geht beim nächsten Start raus.
+
+import {
+  verlaufMerken, verlaufText, lebtAuswerten, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
+  PRO_SITZUNG_MAX,
+} from '../logik/absturz.js';
+import { rufen } from './rangliste.js';
+import { geraetInfo } from './geraet.js';
+
+const LEBT = 'idlechurch_lebt';
+const PUFFER = 'idlechurch_fehlerpuffer';
+const TAKT_MS = 2000;
+
+function lesen(schluessel, ersatz) {
+  try { const t = localStorage.getItem(schluessel); return t ? JSON.parse(t) : ersatz; } catch { return ersatz; }
+}
+function schreiben(schluessel, wert) {
+  try { localStorage.setItem(schluessel, JSON.stringify(wert)); } catch { /* voll/privat: egal */ }
+}
+
+// Speicher (nur Chromium kennt performance.memory; Safari nicht) – nur als Hinweis im Bericht
+function speicherMb() {
+  const m = globalThis.performance?.memory;
+  return m?.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : 0;
+}
+
+// aktionen = Aktionen aus main.js (werden für den Verlauf eingepackt), version = () => Version,
+// ansicht = () => offenes Fenster, darf = () => Nutzungsdaten an?
+export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
+  const start = Date.now();
+  const verlauf = [];
+  const gesehen = new Map();
+  let gemeldet = 0;
+  let puffer = lesen(PUFFER, []);
+  if (!Array.isArray(puffer)) puffer = [];
+  let sendet = false;
+
+  const ver = () => version() || '0.0.0';
+  const ans = () => { try { return ansicht() || 'welt'; } catch { return ''; } };
+
+  // 1) Absturz vom letzten Mal?
+  const alt = lesen(LEBT, null);
+  const absturz = lebtAuswerten(alt, Date.now());
+  if (absturz) puffer = pufferRein(puffer, { ...absturz, version: absturz.version || ver(), geraet: geraetInfo() });
+  schreiben(PUFFER, puffer);
+
+  // 2) Lebenszeichen
+  function lebt(sichtbar) {
+    schreiben(LEBT, { version: ver(), start, zuletzt: Date.now(), sichtbar, ansicht: ans(), verlauf: verlaufText(verlauf), speicher: speicherMb() });
+  }
+
+  async function senden(schliessen) {
+    if (sendet || !puffer.length) return;
+    if (!darf()) { puffer = []; schreiben(PUFFER, puffer); return; } // Nutzungsdaten aus → nichts aufheben
+    sendet = true;
+    try {
+      for (const e of puffer.slice()) {
+        try { await rufen('idlechurch_fehler_melden', rpcDaten(e), { keepalive: schliessen }); } catch (f) {
+          if (!(f?.status >= 400 && f.status < 500 && f.status !== 429)) break; // Netz/Server: später
+        }
+        puffer = puffer.filter((p) => p !== e);
+        schreiben(PUFFER, puffer);
+      }
+    } catch { /* nie stören */ } finally { sendet = false; }
+  }
+
+  let sendenUhr = 0;
+  function aufnehmen(e) {
+    if (!e || !darf()) return;
+    const s = fehlerSchluessel(e);
+    if (gesehen.has(s)) { gesehen.set(s, gesehen.get(s) + 1); return; }
+    if (e.art === 'fehler' && ++gemeldet > PRO_SITZUNG_MAX) return;
+    gesehen.set(s, 1);
+    puffer = pufferRein(puffer, { ...e, version: ver(), geraet: geraetInfo(), ansicht: ans(), verlauf: verlaufText(verlauf), laufzeit_sek: Math.round((Date.now() - start) / 1000) });
+    schreiben(PUFFER, puffer);
+    clearTimeout(sendenUhr);
+    sendenUhr = setTimeout(() => senden(false), 3000); // mehrere Fehler kurz hintereinander gesammelt senden
+  }
+
+  // Laufzeitfehler
+  const herkunft = location.origin;
+  window.addEventListener('error', (ev) => {
+    try { aufnehmen(fehlerEintrag(ev.error || ev.message, { quelle: ev.filename || '', herkunft })); } catch { /* nie stören */ }
+  });
+  window.addEventListener('unhandledrejection', (ev) => {
+    try {
+      const g = ev.reason;
+      if (g?.name === 'AbortError') return; // abgebrochene Netzanfragen (Zeitlimit) sind kein Fehler
+      aufnehmen(fehlerEintrag(g instanceof Error ? g : `Promise: ${String(g).slice(0, 300)}`, { herkunft }));
+    } catch { /* nie stören */ }
+  });
+
+  // Verlauf der letzten Aktionen
+  for (const [name, fn] of Object.entries(aktionen)) {
+    if (typeof fn !== 'function' || /(Sichtbar|An)$/.test(name)) continue; // reine Abfragen (laufen dauernd) nicht
+    aktionen[name] = (...a) => { verlaufMerken(verlauf, name); return fn(...a); };
+  }
+
+  // Takt: Lebenszeichen + Hänger-Erkennung (nur sichtbar; nach Hintergrund neu ansetzen)
+  let soll = 0;
+  let uhr = 0;
+  let haengerGemeldet = false;
+  function takt() {
+    const jetzt = Date.now();
+    const h = soll ? haengerMs(soll, jetzt) : 0;
+    if (h && !haengerGemeldet && !document.hidden) {
+      haengerGemeldet = true;
+      aufnehmen({ art: 'haenger', meldung: `${Math.round(h / 100) / 10} s blockiert` });
+    }
+    lebt(true);
+    soll = jetzt + TAKT_MS;
+  }
+  function an() { if (!uhr) { soll = 0; takt(); uhr = setInterval(takt, TAKT_MS); } }
+  function aus() { clearInterval(uhr); uhr = 0; soll = 0; lebt(false); }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { aus(); senden(true); } else an();
+  });
+  window.addEventListener('pagehide', () => { aus(); senden(true); });
+  window.addEventListener('pageshow', () => { if (!document.hidden) an(); });
+  if (!document.hidden) an(); else lebt(false);
+  setTimeout(() => senden(false), 8000); // Puffer von früher (z. B. der Absturz) nachsenden
+
+  return {
+    // Fehler, den main.js selbst abfängt (z. B. beim Zeichnen), quelle = wo
+    melden(fehler, wo) {
+      try {
+        const e = fehlerEintrag(fehler, { herkunft });
+        if (e && wo) e.meldung = `[${wo}] ${e.meldung}`.slice(0, 400);
+        aufnehmen(e);
+      } catch { /* nie stören */ }
+    },
+  };
+}
