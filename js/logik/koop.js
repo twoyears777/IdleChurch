@@ -15,7 +15,7 @@ import { ertragSek } from './spiel.js';
 import { boniBis, maxAnzahl, preis } from './formeln.js';
 
 export const KOOP_PLAETZE = PLAETZE.length;
-export const KOOP_STATUS = ['eingeladen', 'laufend', 'gewonnen', 'aufgegeben', 'abgelehnt', 'zurueckgezogen'];
+const KOOP_STATUS = ['eingeladen', 'laufend', 'gewonnen', 'aufgegeben', 'abgelehnt', 'zurueckgezogen'];
 
 // 7 Ministries für eine neue Partie (schickt der Einladende): ab 0.96.0 auf Karte 2 fest (KOOP_KARTE2.ministries),
 // sonst zufällig aus den Start-Ministries (wie im allerersten Durchlauf)
@@ -107,7 +107,7 @@ export function koopMinistries(partie) {
 }
 
 // Alle 4 Charaktere (meine 2 + die 2 des Partners); bringen beide denselben mit, zählt das höhere Level
-export function koopCharaktere(partie) {
+function koopCharaktere(partie) {
   const level = {};
   for (const c of [...partie.charaktereIch, ...partie.charakterePartner]) level[c.id] = Math.max(level[c.id] || 0, c.level);
   return level;

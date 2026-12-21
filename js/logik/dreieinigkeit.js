@@ -23,7 +23,7 @@ export function schalterCharaktereAnwenden() {
   return geaendert;
 }
 
-export const dreieinigkeitAn = () => schalterAn('dreieinigkeit');
+const dreieinigkeitAn = () => schalterAn('dreieinigkeit');
 
 // Mini-Event läuft: Schalter an und vor dem Ende
 export function dreieinigkeitLaeuft(jetzt = Date.now()) {

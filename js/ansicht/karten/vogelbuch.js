@@ -30,7 +30,7 @@ function seiteAus(n) {
 }
 
 // Blättern (richtung ±1) oder zu einer Seite springen; danach neu zeichnen und die Seite „umblättern“ lassen
-export function buchGehe(ziel, neuZeichnen) {
+function buchGehe(ziel, neuZeichnen) {
   const alt = seiteAus(Z.buchSeite);
   const neu = seiteAus(ziel);
   if (neu === alt) return;

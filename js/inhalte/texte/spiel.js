@@ -206,8 +206,6 @@ export const TEXTE_SPIEL = {
     geistBereit: (name) => `${name} antippen: Pfingstfeuer entzünden`,
     geistAbklingen: (name, sek) => `${name}: nächstes Pfingstfeuer in ${uhrText(sek)}`,
     flamme: (nr, max) => `Flamme antippen, bevor sie erlischt (${nr} von ${max})`,
-    flammePfeilOben: 'Nach oben: dort brennt das Pfingstfeuer',
-    flammePfeilUnten: 'Nach unten: dort brennt das Pfingstfeuer',
     schoepfungSchild: 'Von Jahwe erschaffen', // ab 1.0.0: Vorlese-Hilfe am leuchtenden Platz (Vorschlag Claude)
     // Paulus auf dem Marktplatz (ab 0.32.0): Bestätigung vor der Missionsreise (Vorschlag Claude), Schild mit Restzeit, Vorlese-Hilfen
     paulusFrage: (stunden) => `Auf Missionsreise schicken? (${dauerText(stunden * 60)}, kein Baukosten-Bonus solange)`,

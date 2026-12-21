@@ -57,4 +57,3 @@
 #umzug .uz-kreis { width: 46px; height: 46px; border-radius: 50%; border: 5px solid var(--balken-hg, #eadfc8); border-top-color: var(--holz, #a8683f); animation: uz-drehen .9s linear infinite; }
 @keyframes uz-drehen { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #umzug .uz-kreis { animation-duration: 3s; } }
-#umzug .uz-wahl { display: flex; flex-direction: column; gap: 10px; }

@@ -276,9 +276,9 @@
    Kontur (-webkit-text-stroke) wird dann ÜBER die weiße Schrift gemalt und frisst sie auf. js/system/bildschirm.js setzt
    dort .ohne-paint-order; dann Kontur aus text-shadow statt text-stroke. iPhone/iPad sind nicht betroffen. */
 .ohne-paint-order * { -webkit-text-stroke-width: 0 !important; }
-.ohne-paint-order :is(.shop-titel, .shop-name, .shop-knopf, .karte-titel, .schild-text, .shop-mehr, .prestige-text,
+.ohne-paint-order :is(.shop-titel, .shop-name, .shop-knopf, .karte-titel, .schild-text, .shop-mehr,
   .prestige-knopf, .lh-text) { text-shadow: var(--umriss-dick); }
-.ohne-paint-order :is(.shop-chip, .shop-chance-text, .abschnitt, .karte-unter, .karten-woher, .sort-titel, .kopf-titel,
+.ohne-paint-order :is(.shop-chip, .shop-chance-text, .abschnitt, .karte-unter, .karten-woher, .kopf-titel,
   .klapp-pfeil, .sk-karten b, .segen-knopf, .erfolg-knopf.bereit, .quest-titel, .quest-stand, .gratis-abzeichen b, .ks-leer) { text-shadow: var(--umriss-duenn); }
 
 /* ===== ab 0.22.0: Ministry-Look (Wunsch Lukas: sichtbarer Fortschritt der Ministries) =====

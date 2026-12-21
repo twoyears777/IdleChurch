@@ -213,11 +213,6 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
   display: flex; flex-direction: column; padding: 2px 8px;
   background: var(--tcg-feld); border: 2px solid var(--rand); border-radius: var(--krumm);
 }
-.tcg-effekt {
-  display: flex; align-items: center; gap: 8px; padding: 6px 2px; width: 100%;
-  border: 0; border-bottom: 2px dashed var(--rand); background: none; text-align: left; font: inherit; color: inherit;
-}
-.tcg-effekt:last-child { border-bottom: 0; }
 
 .tcg-fuss {
   display: flex; justify-content: space-between; align-items: center;
@@ -320,7 +315,6 @@ img.asset { display: inline-block; height: 1.15em; width: auto; vertical-align: 
 
 /* Ministry-Karte mit Rahmen: mehr Effekte als die Charakter-Karte, daher dichter und einzeilig */
 .mit-rahmen.tcg-ministry .tcg-effekte { padding: calc(.6 * var(--cqw, 1cqw)) calc(4.5 * var(--cqw, 1cqw)); overflow: hidden; }
-.mit-rahmen.tcg-ministry .tcg-effekt { padding: calc(.45 * var(--cqw, 1cqw)) 0; gap: calc(2 * var(--cqw, 1cqw)); border-bottom-width: calc(.4 * var(--cqw, 1cqw)); line-height: 1.15; }
 /* ab 0.43.0 (Wunsch Lukas): Ministry-Karte zeigt in der Mitte nur die Gabe – Symbol, Name (Titel-Schrift), Wirkung, Status */
 .gabe-mitte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; padding: 6px 4px; }
 .gabe-symbol { font-size: 22px; line-height: 1; }

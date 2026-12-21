@@ -41,8 +41,6 @@ export const TEXTE_KOOP = {
     zurueckgezogen: (name) => `${name} hat die Einladung zurückgezogen.`,
     ok: 'OK',
     rangliste: 'Koop-Rangliste',
-    siege: 'Siege',
-    ranglisteLeer: 'Noch keine Koop-Siege – seid die Ersten!',
     // ab 0.96.0: Karte 2, Zeitmessung, Bestzeiten (Wunsch Lukas 12.12.2026; Texte Vorschlag Claude)
     zeit: 'Zeit',
     team: (a, b) => `${a} & ${b}`,

@@ -5,7 +5,7 @@
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { schalterAn } from './schalter.js';
 
-export const GABEN_NEU = 'gabenneu';
+const GABEN_NEU = 'gabenneu';
 export const gabenNeuAn = () => schalterAn(GABEN_NEU);
 
 for (const c of ALLE_CHARAKTERE) {

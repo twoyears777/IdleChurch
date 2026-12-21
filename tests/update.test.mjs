@@ -8,21 +8,6 @@ import { createHash } from 'node:crypto';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
-// ===== aus neu026-update-meldung.test.mjs =====
-{
-  // Tests für 0.26.0: Update-Meldung mit Neuigkeiten. Ausführen: npm test
-
-  test('Neuigkeiten: Stichpunkte je Version, ohne Hotfix-Zähler', () => {
-    assert.equal(TEXTE.update.punkteFuer('0.26.0-3').length, 3);
-    assert.deepEqual(TEXTE.update.punkteFuer('0.26.0'), TEXTE.update.neuigkeiten['0.26.0']);
-  });
-
-  test('Neuigkeiten: unbekannte Version → leer', () => {
-    assert.deepEqual(TEXTE.update.punkteFuer('0.0.1'), []);
-    assert.deepEqual(TEXTE.update.punkteFuer(null), []);
-  });
-}
-
 // ===== aus neu0352-update.test.mjs =====
 {
   // Tests 0.35.2 (Aufräum-Analyse, Bugs B1/B2/B4, S7): Service Worker und Update-Mechanik mit nachgebautem Browser.
@@ -569,7 +554,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
     const ev = readFileSync(new URL('../js/event.js', import.meta.url), 'utf8');
     assert.ok(!/updateMelden/.test(main) && !/updateMelden/.test(ev));
-    assert.equal(TEXTE.update.titel, undefined);
+    assert.equal(TEXTE.update, undefined); // ab 1.13.0: alter Archiv-Block entfernt
   });
 
   test('0.35.2 B4: Fehler/Zeitablauf des Service Workers zählt nicht als neue Version', async () => {
