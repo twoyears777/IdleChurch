@@ -207,8 +207,7 @@
 .neu-strahlen {
   position: absolute; left: 50%; top: 42%; width: 240%; aspect-ratio: 1; z-index: -1; pointer-events: none;
   transform: translate(-50%, -50%); border-radius: 50%;
-  background: repeating-conic-gradient(var(--neu-strahl) 0deg 10deg, transparent 10deg 30deg);
-  -webkit-mask: radial-gradient(closest-side, var(--maske) 35%, transparent 100%); mask: radial-gradient(closest-side, var(--maske) 35%, transparent 100%);
+  background: var(--strahlen-neu) center / 100% 100% no-repeat; /* ab 1.20.1: Bild statt conic-gradient + Maske */
   opacity: 0; animation: neu-strahlen-rein .5s ease-out forwards, neu-drehen 9s linear infinite;
   animation-delay: calc(.45s + var(--i, 0) * .15s), 0s;
 }
@@ -230,8 +229,7 @@
 .toast-neu .toast-symbol::before {
   content: ''; position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; z-index: -1; border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(var(--neu-strahl) 0deg 10deg, transparent 10deg 30deg);
-  -webkit-mask: radial-gradient(closest-side, var(--maske) 30%, transparent 100%); mask: radial-gradient(closest-side, var(--maske) 30%, transparent 100%);
+  background: var(--strahlen-neu) center / 100% 100% no-repeat;
   animation: neu-drehen 9s linear infinite;
 }
 .toast-neu .toast-text b { font-family: var(--schrift-titel); }

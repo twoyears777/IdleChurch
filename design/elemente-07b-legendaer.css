@@ -89,9 +89,9 @@
 .figur-besonders.legendaer .figur-schein { background: radial-gradient(closest-side, var(--legendaer-schein), transparent); }
 
 /* Truhen-Show: eigener Hintergrund, größerer Auftritt, Ausruf in Gold */
-.licht-legendaer { --ts-farbe: var(--tcg-selten-legendaer); }
+.licht-legendaer { --ts-farbe: var(--tcg-selten-legendaer); --ts-strahlen: var(--strahlen-legendaer); }
 .truhen-show.ts-legendaer { background: var(--ts-grund-legendaer); }
-.ts-offen.st-5 { --ts-farbe: var(--tcg-selten-legendaer); }
+.ts-offen.st-5 { --ts-farbe: var(--tcg-selten-legendaer); --ts-strahlen: var(--strahlen-legendaer); }
 .ts-offen.st-5 .ts-karte { animation: lg-auftritt 1.6s cubic-bezier(.2, .9, .3, 1.15) both, nkg-schweben 3.2s ease-in-out 1.7s infinite alternate; }
 @keyframes lg-auftritt {
   0% { transform: perspective(700px) rotateY(-540deg) scale(.2); filter: brightness(4); }

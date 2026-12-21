@@ -191,8 +191,7 @@
 .level-hoch { position: fixed; z-index: 45; width: 0; height: 0; pointer-events: none; }
 .level-hoch .lh-strahlen {
   position: absolute; left: 0; top: 0; width: calc(var(--breite) * 2); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(var(--neu-strahl) 0deg 10deg, transparent 10deg 30deg);
-  -webkit-mask: radial-gradient(closest-side, var(--maske) 30%, transparent 100%); mask: radial-gradient(closest-side, var(--maske) 30%, transparent 100%);
+  background: var(--strahlen-neu) center / 100% 100% no-repeat; /* ab 1.20.1: Bild statt conic-gradient + Maske */
   opacity: 0; animation: lh-strahlen var(--dauer) ease-out forwards;
 }
 @keyframes lh-strahlen {
@@ -240,9 +239,9 @@
   animation: pa-hg var(--dauer) ease-in-out forwards; }
 @keyframes pa-hg { 0% { background: rgba(30, 18, 8, 0); } 25% { background: rgba(30, 18, 8, .7); } 40%, 52% { background: var(--neu-banner); } 100% { background: rgba(255, 210, 74, 0); } }
 .prestige-anim > * { position: absolute; left: 50%; top: 46%; }
-.pa-strahlen { width: 190vmax; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(var(--neu-strahl) 0deg 9deg, transparent 9deg 24deg);
-  -webkit-mask: radial-gradient(closest-side, var(--maske) 12%, transparent 62%); mask: radial-gradient(closest-side, var(--maske) 12%, transparent 62%);
+/* ab 1.20.1: Bild statt conic-gradient + Maske; 118vmax statt 190vmax (außerhalb von 62 % war die Fläche ohnehin durchsichtig) */
+.pa-strahlen { width: 118vmax; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--strahlen-prestige) center / 100% 100% no-repeat;
   opacity: 0; animation: pa-strahlen var(--dauer) ease-out forwards; }
 @keyframes pa-strahlen { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(0deg); } 20% { opacity: 1; } 55% { opacity: .9; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(120deg); } }
 .pa-schein { width: 120vmin; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);

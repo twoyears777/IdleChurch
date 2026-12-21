@@ -84,11 +84,13 @@ export function levelHochZeigen(level) {
     <b class="lh-text">${esc(TEXTE.level.levelHoch(level))}</b>`;
   document.body.appendChild(f);
   if (karte.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // ab 1.20.1 (Hotfix iPhone-Abstürze): nur noch hüpfen – der Helligkeits-Filter auf der ganzen Karte (samt Schimmer-/Misch-Ebenen)
+    // musste bei jedem Bild neu gerechnet werden; das Aufleuchten übernimmt der Schein dahinter (.lh-schein)
     karte.animate([
-      { transform: 'scale(1)', filter: 'brightness(1)' },
-      { transform: 'scale(1.07)', filter: 'brightness(1.45)', offset: 0.25 },
-      { transform: 'scale(.98)', filter: 'brightness(1.1)', offset: 0.5 },
-      { transform: 'scale(1)', filter: 'brightness(1)' },
+      { transform: 'scale(1)' },
+      { transform: 'scale(1.07)', offset: 0.25 },
+      { transform: 'scale(.98)', offset: 0.5 },
+      { transform: 'scale(1)' },
     ], { duration: 900, easing: 'ease-out' });
   }
   setTimeout(() => f.remove(), ANIMATION.levelHochMs);

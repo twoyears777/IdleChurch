@@ -116,3 +116,17 @@ test('1.18.0: Absturz-Melder misst die Last höchstens alle 2 s; Server-Geschenk
   assert.match(lies('js/system/serverzeit.js'), /new AbortController\(\)/);
   assert.match(lies('js/system/konto.js'), /keepalive, warten: SPIELSTAND_WARTEN_MS/);
 });
+
+// ab 1.20.1 (Hotfix iPhone-Abstürze, Verdacht Claude): drehende Strahlen nicht mehr aus repeating-conic-gradient + Maske,
+// sondern als fertiges Bild (--strahlen-* in thema.css). Einzige Ausnahme: der Ersatz-Kranz, solange das Canva-Bild fehlt.
+test('Strahlen: kein repeating-conic-gradient mehr (außer Ersatz-Kranz), Bilder passen zu den Farben', () => {
+  const alles = css.join('\n');
+  const treffer = [...alles.matchAll(/([^{}]+)\{[^{}]*repeating-conic-gradient[^{}]*\}/g)].map((m) => m[1].trim());
+  assert.deepEqual(treffer, ['.lg-kranz .lg-ersatz']);
+  const farbe = (name) => alles.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))[1].toLowerCase();
+  const bild = (name) => alles.match(new RegExp(`--strahlen-${name}:\\s*url\\("([^"]+)"\\)`))[1].toLowerCase();
+  for (const [b, f] of [['gewoehnlich', 'ts-licht-gewoehnlich'], ['selten', 'tcg-selten-selten'], ['sehrSelten', 'tcg-selten-sehrSelten'],
+    ['ultraSelten', 'tcg-selten-ultraSelten'], ['episch', 'tcg-selten-episch'], ['legendaer', 'tcg-selten-legendaer']]) {
+    assert.ok(bild(b).includes(farbe(f).replace('#', '%23')), `--strahlen-${b} hat nicht die Farbe --${f}`);
+  }
+});
