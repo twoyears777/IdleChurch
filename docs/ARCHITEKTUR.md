@@ -130,7 +130,7 @@ Kern (`js/logik/spiel.js`, `formeln.js`, `plaetze.js`):
 - Zwei Konten spielen eine gemeinsame Koop-Kirche (7 Start-Ministries, gemeinsames Konto, Sieg = Platz 7 auf Stufe 10). Nur 1 Partie gleichzeitig, danach 1 h Pause.
 - **Server führt das Buch** (`werkzeuge/sql/supabase-0.88.0-koop.sql`, Tabelle `idlechurch_koop`, RPCs `idlechurch_koop_*`): Kontostand = `spenden + rate × Sekunden seit stand_zeit`, Preise rechnet der Server selbst (Werte-Block `KOOP_WERTE_START…ENDE` = PLAETZE × `kostenFaktor`, Test `tests/koop.test.mjs` prüft Gleichheit). Einzige Zahl vom Handy: `faktoren` (Spenden/s je Platz auf Stufe 1 mit allen 4 Charakteren), einmal beim Annehmen, gedeckelt.
 - Neues Ministry: beide müssen `bauen` tippen (`bau_a`/`bau_b`), Stufen kaufen jeder allein. Server baut nur im Moment eines Tipps; reichte das Konto beim zweiten nicht, darf man im Zustand „beide“ erneut tippen (`koopBauenErlaubt`, Hotfix 0.95.1). Alle Koop-Ministries laufen automatisch.
-- Dateien: Werte `js/inhalte/koop.js`, Logik `js/logik/koop.js` + `js/logik/koopbelohnung.js` (Segen/Pack, `dauerhaft.koopBelohnt`), Server `js/system/koop.js`, Ansicht `js/ansicht/koop.js`, Menü im Hauptspiel `js/koopmenue.js` (Knopf links, Punkt, Abfrage 60 s), Koop-Kirche `js/koop.js` (Abgleich 15 s, speichert nichts lokal), Texte `js/inhalte/texte/koop.js`, CSS `design/elemente-17i-koop.css`.
+- Dateien: Werte `js/inhalte/koop.js`, Logik `js/logik/koop.js` + `js/logik/koopbelohnung.js` (Segen/Pack, `dauerhaft.koopBelohnt`; ab 1.13.0 `dauerhaft.koopBelohntVersuch` = Abhol-Versuch vor der Server-Antwort, `versuchePruefen` in `js/koopmenue.js` holt verlorene Antworten nach), Server `js/system/koop.js`, Ansicht `js/ansicht/koop.js`, Menü im Hauptspiel `js/koopmenue.js` (Knopf links, Punkt, Abfrage 60 s), Koop-Kirche `js/koop.js` (Abgleich 15 s, speichert nichts lokal), Texte `js/inhalte/texte/koop.js`, CSS `design/elemente-17i-koop.css`.
 - Einstieg wie Event-Lauf: `localStorage idlechurch_modus = 'koop'` → `js/start.js` lädt `js/koop.js` (nur mit Schalter, sonst Modus weg).
 - Rangliste (ab 0.89.1): als Tab „Koop“ in der normalen Rangliste (`ranglisteHtml` in `js/ansicht/karten/rangliste.js`, Liste `koopListeHtml` aus `js/ansicht/koop.js`, Aktion `ranglisteReiter` in `main.js`, Klick `data-rangliste-reiter`), nur mit Schalter. Im Koop-Menü kein Rangliste-Knopf mehr; in der Koop-Kirche bleibt er (Leiste).
 - Sim: `npm run sim:koop` (ab 0.96.0 Karte 2 + Spielertypen, kluger Spieler; `KARTE=1` alte Karte, `CHAR=…`/`SCHRITT=…` Einzellauf).
@@ -176,3 +176,9 @@ Vorlage für künftige Events ist das Weihnachts-Event „Stern über Bethlehem�
 - Alte Spielstände in `speicher.js` → `ergaenzen()` weiter lesbar halten.
 - GitHub-Einstellungen (Pages, Zweige löschen) macht Lukas selbst; sie sind über die API aus der Sitzung gesperrt.
 - Neue Datei oder Umbenennung: `npm run dateien`; sichtbare Änderung: `npm run geraete`; jede geänderte Zahl: Zeile in `docs/BALANCING-PRUEFEN.md`.
+
+## Stabilitäts-Check 1.13.0 (kurz)
+- `js/system/schleife.js`: `nacheinander` (unabhängige Schritte der 0,25-s-Gruppe in `main.js`, ein Fehler hält die anderen nicht auf), `bildSchleife` meldet auch 30 Fehler in 20 s.
+- `sw.js`: `versuchLesen`/`versuchMerken` (nur echte Prüfsummen-Fehler zählen), `./` wird gegen die Prüfsumme von `index.html` geprüft, Speicherfehler → Netz.
+- Belohnungen: `belohnungVersuchMerken`/`wocheVersuchMerken`/`koopVersuchMerken` geben zurück, ob es den Versuch schon vorher gab; nur dann wird „abgeholt/schon“ gutgeschrieben.
+- `js/ansicht/dom.js`: `ariaSetzen` (aria-label nur bei Änderung schreiben).

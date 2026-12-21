@@ -2,6 +2,15 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.13.0 (live 21.12.2026 07:01, `1.13.0-1`)
+- ✅ **Stabilitätsprüfung + Aufräumen** (Wunsch Lukas 20.12.2026, Go „Alles bauen“ 21.12.2026; gebaut `1.13.0-1`; 4 Prüfungen mit Sonnet-Subagents, Funde von Claude nachgeprüft, +10 Tests in `tests/stabil113.test.mjs`/`tests/update.test.mjs`). Kein Balancing, kein Changelog-Eintrag.
+  - Koop: Start ohne Netz → zurück ins Hauptspiel (vorher nur „Neu laden“, Spiel gesperrt). Bonus Segen/Karten zeigt nichts mehr an, wenn das Speichern scheitert.
+  - Service Worker (`sw.js`): Speicherfehler → Antwort aus dem Netz statt weißer Seite; Startseite `./` wird gegen die Prüfsumme von `index.html` geprüft; `versuchLesen`/`versuchMerken` zählen nur echte Prüfsummen-Fehler (vorher jeder Ladeversuch).
+  - Belohnungen: Event-Rangliste und Koop-Woche – nur ein Versuch von **früher** macht aus „abgeholt“ ein „geben“ (`…VersuchMerken` gibt das zurück; vorher bekam ein zweites Gerät alles doppelt). Koop-Sieg: neuer Merker `dauerhaft.koopBelohntVersuch` (`js/logik/koopbelohnung.js`), verlorene Antwort wird beim nächsten Start nachgeholt (`versuchePruefen` in `js/koopmenue.js`).
+  - Spielschleife: `nacheinander` (`js/system/schleife.js`) – ein kaputter 0,25-s-Schritt hält die anderen nicht mehr auf; `bildSchleife` meldet auch Fehler, die nur ab und zu auftreten (30 Fehler in 20 s).
+  - Kleinkram: `start.js` ohne Speicher-Zugriff, Hochladen bei Uhr in der Zukunft fällig (`syncFaellig`), leere Schalter-Antwort wird ignoriert, Kamera aus wenn jsQR nicht lädt, Event-Stände erst nach dem Hauptstand übernehmen, Umzug-Rollback räumt halbe Einträge weg, Serverzeit mit Zeitgrenze, Wischen schließt nur das eigene Blatt, `ariaSetzen` (keine 30 gleichen DOM-Schreiber/s).
+  - Aufgeräumt: Ordner `undefined/` (7 Screenshots, seit 1.9.0 mit live) und `g9-360-brett.png` gelöscht; `TEXTE.update` (Archiv 0.26–0.39) + 5 unbenutzte Texte raus; 7 unbenutzte CSS-Klassen raus; 16 unnötige `export` entfernt. Bewusst geblieben: Funktionen, die nur Tests/Simulation nutzen (z. B. `vogelArt`, `seitenWert`, `koopGewonnen`).
+
 ## Aus 1.12.3 (live 20.12.2026 20:28, `1.12.3-1`, Hotfix)
 - ✅ **Gabe-Text auf epischen/legendären Ministry-Karten lesbar** (Wunsch Lukas „Schrift lesbarkeit“): Name gold, Wirkung/Status hell auf dunkler Unterlage (`elemente-07-selten-neu.css`, `--episch-gabe-aktiv`).
 - ✅ **Jünger-Rätsel bis 9×9** (Wunsch Lukas „ruhig größer“, dann „nur bis 9“): 6×6 ab Lv.4, 7×7 ab 9, 8×8 ab 15, 9×9 ab 22; Löser mit Bitmasken (9×9 Ø 0,07 s, 0/200 Notfall-Rätsel); Speicher bis 81 Felder (`RAETSEL_MAX_FELDER`); Farbe `--rt-b8`. Kein Neuigkeiten-Eintrag.
