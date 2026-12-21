@@ -205,6 +205,14 @@ function neuStart(zeigen) {
     try { sitzung()?.setItem(FENSTER_SITZUNG, '1'); } catch { /* egal */ }
     try { history.replaceState(history.state, '', neuerLink(code, location.search).replace(UMZUG.neueAdresse, location.pathname) + location.hash); } catch { /* egal */ }
   }
+  // ab 1.20.7 (iPhone-Abstürze, Messung Lukas 21.12.2026: die über den Umzug angelegte Homebildschirm-App stürzt ständig ab,
+  // eine normal angelegte nicht): Die Umzugs-App startet immer mit ?umzug=CODE. Ist der Stand schon eingespielt, den Code aus
+  // der Adresse nehmen – die App läuft dann auf derselben Adresse wie eine normal angelegte. data-startlink nur für die
+  // Absturz-Meldung (js/system/absturz.js, vorübergehend).
+  if (code && m?.code === code && m.importiert) {
+    try { document.documentElement.dataset.startlink = 'umzug'; } catch { /* egal */ }
+    try { history.replaceState(history.state, '', neuerLink(null, location.search).replace(UMZUG.neueAdresse, location.pathname) + location.hash); } catch { /* egal */ }
+  }
   // In der neuen App (bzw. am Computer fertig) angekommen → alte Seite darf „geschafft“ sagen; offline: beim nächsten Start nochmal
   if (m?.code && m.importiert && !m.gemeldet && (app || m.fertig)) melden(m.code);
   if (code && !(m?.code === code && m.importiert)) return holen(zeigen, code, false);

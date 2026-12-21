@@ -51,6 +51,8 @@ function info() {
 async function speicherInfo(melden) {
   const teile = [];
   const raus = () => melden(teile.join(' · '));
+  // ab 1.20.7: mit welchem Startlink läuft die App? (Umzugs-App startet mit ?umzug=CODE, js/umzug.js nimmt ihn heraus)
+  try { teile.push(`Start ${document.documentElement.dataset.startlink || 'normal'}${location.search ? '+Zusatz' : ''}`); } catch { /* egal */ }
   try {
     const sw = navigator.serviceWorker;
     let t = `SW ${sw?.controller ? 'ja' : 'nein'}`;
