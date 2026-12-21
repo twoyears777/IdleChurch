@@ -88,6 +88,7 @@ export const TEXTE_RECHTLICHES = {
 
         { h: '12. Anonyme Nutzungsdaten' },
         { p: 'Damit wir das Spiel besser ausbalancieren können, sammelt das Spiel – solange der Schalter „Nutzungsdaten teilen“ in den Einstellungen an ist – anonyme Summen: z. B. wie viel Spenden, Segen und Karten wofür eingenommen und ausgegeben wurden, wann zum ersten Mal etwas gebaut wurde, wie lange eine Spielsitzung dauert, eine grobe Prestige-Stufe und wie oft das Spiel geteilt wurde. Diese Daten werden kurz auf deinem Gerät zwischengespeichert und etwa alle 15 Minuten gesendet. Sie enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID; wir können sie keiner Person zuordnen.' },
+        { p: 'Ist der Schalter an, meldet das Spiel außerdem technische Fehler und Abstürze: Art und Text des Fehlers, Spielversion, die zuletzt genutzten Spielbereiche sowie Bildschirmgröße, Sprache und Browser-Kennung. Auch diese Meldungen enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID und werden nach 30 Tagen gelöscht.' }, // ab 1.17.0 (Absturz-Melder, Okay Lukas 21.12.2026)
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem fairen, gut ausbalancierten Spiel). Du kannst die Übermittlung jederzeit mit dem Schalter „Nutzungsdaten teilen“ ausschalten; dann wird nichts mehr gesammelt und der Zwischenspeicher gelöscht.' },
 
         { h: '13. Spiel teilen' },
