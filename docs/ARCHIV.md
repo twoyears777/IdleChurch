@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.14.0 (live 21.12.2026 07:34, `1.14.0-1`)
+- ✅ **Jünger-Rätsel: Schwierigkeit steigt mit dem Level** (Wunsch Lukas 21.12.2026: „sollen auch mal richtig schwierig werden, aber lösbar“, Go Lukas): Messung vorher – nur die Brettgröße wuchs, ca. jedes zweite Rätsel brauchte auf jeder Größe nur einfache Schlüsse. Jetzt Stufen 0–4 (`RAETSEL.stufen`, ab Lv.4/9/15/22), Löser zählt die Schlüsse und kann „zwei Schritte voraus“ (nur Stufe 4), Erzeuger baut Bretter um statt wegzuwerfen. Immer eindeutig ohne Raten lösbar. Spielstand `raetsel.stufe` (alt = 0 = gleiches Brett). Nächstes Rätsel wird schon während „Geschafft“ erzeugt. Tests in `tests/raetsel.test.mjs`. Kein Neuigkeiten-Eintrag geplant (Lukas fragen).
+- ~~Jünger-Rangliste statt Koop-Tab~~ (Vorschlag Claude 21.12.2026, Lukas: „lassen wir mal weg“).
+
 ## Aus 1.13.0 (live 21.12.2026 07:01, `1.13.0-1`)
 - ✅ **Stabilitätsprüfung + Aufräumen** (Wunsch Lukas 20.12.2026, Go „Alles bauen“ 21.12.2026; gebaut `1.13.0-1`; 4 Prüfungen mit Sonnet-Subagents, Funde von Claude nachgeprüft, +10 Tests in `tests/stabil113.test.mjs`/`tests/update.test.mjs`). Kein Balancing, kein Changelog-Eintrag.
   - Koop: Start ohne Netz → zurück ins Hauptspiel (vorher nur „Neu laden“, Spiel gesperrt). Bonus Segen/Karten zeigt nichts mehr an, wenn das Speichern scheitert.

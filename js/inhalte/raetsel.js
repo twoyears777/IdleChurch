@@ -18,6 +18,20 @@ export const RAETSEL = {
   freischaltenAb: 1,
   erstesLevel: 3,
   proLevel: 1,
+  // Schwierigkeitsstufen nach Level (ab 1.14.0, Wunsch Lukas 21.12.2026 „sollen auch mal richtig schwierig werden,
+  // aber lösbar“; Stufen Vorschlag Claude, Go Lukas). Ein Rätsel muss mindestens so viele „harte“ Schlüsse brauchen:
+  // schubfach = Schubfach-, Vorausdenken- oder Tief-Schlüsse zusammen, voraus = Vorausdenken + Tief, tief = zwei Schritte
+  // voraus, harte = alle harten Schlüsse zusammen. tief: true = der Löser darf „zwei Schritte voraus“ (nur dann gibt es
+  // solche Rätsel). Stufe 0 = beliebig (genau wie vor 1.14.0). Immer ohne Raten lösbar.
+  stufen: [
+    { abLevel: 1 },
+    { abLevel: 4, schubfach: 1 },
+    { abLevel: 9, schubfach: 2, voraus: 1 },
+    { abLevel: 15, voraus: 2, harte: 4 },
+    { abLevel: 22, tief: 1, harte: 5, mitTief: true },
+  ],
   // Versuche des Erzeugers, bis ein ohne Raten lösbares Rätsel gefunden ist (danach: einfachstes gültiges)
   versuche: 400, ersteSaat: 1,
+  // ab 1.14.0 (Stufe ≥ 1): Bretter umbauen statt wegwerfen – Schritte je Runde, Runden höchstens
+  umbauSchritte: 400, umbauRunden: 3,
 };
