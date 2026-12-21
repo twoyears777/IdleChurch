@@ -61,18 +61,18 @@
   box-shadow: inset 0 0 0 calc(2.2 * var(--cqw, 1cqw)) var(--episch-rand), inset 0 0 0 calc(3 * var(--cqw, 1cqw)) var(--episch-gold);
 }
 .tcg-fullart img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 1.15.2 (Hotfix Feedback #25, iPhone-Absturz bei epischen Karten, Vorschlag Claude): Schimmer ohne mix-blend-mode und per
+   transform statt background-position – läuft auf der Grafikkarte, ohne die Karte in jedem Bild neu zu zeichnen. */
 .tcg-fullart::after {
-  content: ''; position: absolute; inset: 0; mix-blend-mode: screen;
-  background: var(--episch-schimmer); background-size: 300% 100%; animation: episch-schimmer 5s ease-in-out infinite;
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 300%; opacity: .8;
+  background: var(--episch-schimmer); animation: episch-schimmer 5s ease-in-out infinite;
 }
-@keyframes episch-schimmer { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
+@keyframes episch-schimmer { 0% { transform: translateX(-66.667%); } 60%, 100% { transform: translateX(0); } }
 .selten-episch.mit-rahmen::before, .selten-legendaer.mit-rahmen::before { z-index: 1; }
 .selten-episch.mit-rahmen .tcg-innen, .selten-legendaer.mit-rahmen .tcg-innen { z-index: 2; color: var(--episch-unterlage-text); }
-.tcg-karte.selten-episch, .tcg-karte.selten-legendaer { filter: drop-shadow(0 0 12px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); animation: episch-leuchten 3.2s ease-in-out infinite; }
-@keyframes episch-leuchten {
-  0%, 100% { filter: drop-shadow(0 0 8px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
-  50% { filter: drop-shadow(0 0 18px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
-}
+/* 1.15.2 (Hotfix Feedback #25): Leuchten fest statt pulsierend – ein animierter drop-shadow zeichnet die ganze Karte in jedem
+   Bild neu (auf älteren iPhones zu viel Grafikspeicher, Safari beendet den Tab). Vorher: episch-leuchten 8 ↔ 18 px, 3,2 s. */
+.tcg-karte.selten-episch, .tcg-karte.selten-legendaer { filter: drop-shadow(0 0 12px var(--episch-schein)) drop-shadow(3px 6px 0 var(--rand)); }
 .sammel-karte.selten-episch, .sammel-karte.selten-legendaer { box-shadow: 0 0 12px var(--episch-schein); }
 /* Bildfenster: mit Full-Art leer (die Figur ist im großen Bild), ohne Full-Art zeigt es die Figur */
 .selten-episch.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-episch .sk-bild, .selten-legendaer.mit-rahmen .tcg-bild, .tcg-mini.mit-rahmen.selten-legendaer .sk-bild { background: none; }
@@ -121,7 +121,7 @@
 .tcg-karte.mit-fullart.bild-frei > .tcg-fullart { box-shadow: none; }
 .fullart-hinweis { margin: 6px 0 0; text-align: center; font-size: 12px; color: var(--menue-text); opacity: .75; }
 @media (prefers-reduced-motion: reduce) {
-  .tcg-fullart::after, .tcg-karte.selten-episch, .tcg-karte.selten-legendaer { animation: none; }
+  .tcg-fullart::after { animation: none; }
   .tcg-karte.mit-fullart .tcg-kopf, .tcg-karte.mit-fullart .tcg-abzeichen, .tcg-karte.mit-fullart .tcg-typ, .tcg-karte.mit-fullart .tcg-effekte, .tcg-karte.mit-fullart .tcg-fuss,
   .tcg-karte.mit-fullart::before, .tcg-karte.mit-fullart::after, .tcg-karte.mit-fullart > .tcg-fullart { transition: none; }
 }
