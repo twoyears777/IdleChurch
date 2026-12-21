@@ -58,8 +58,9 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       clients: { claim: async () => {} },
     };
     const wartezeiten = []; // setTimeout im SW: Wartezeit merken, im Test sofort ausführen
-    const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error, crypto: globalThis.crypto,
-      setTimeout: (fn, ms) => { wartezeiten.push(ms); return setTimeout(fn, 0); } });
+    const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error, crypto: globalThis.crypto, AbortController,
+      // ab 1.17.0: Zeitlimit der Downloads (NETZ_LIMIT_MS) läuft im Test nie ab
+      setTimeout: (fn, ms) => { if (ms === 30000) return 0; wartezeiten.push(ms); return setTimeout(fn, 0); }, clearTimeout: () => {} });
     vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), kontext);
     const aktualisieren = () => new Promise((fertig) => {
       handler.message({ data: { art: 'aktualisieren' }, ports: [{ postMessage: (m) => fertig(JSON.parse(JSON.stringify(m))) }], waitUntil() {} });

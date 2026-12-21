@@ -41,8 +41,17 @@ const PARALLEL = 8;                    // ab 0.40.3: höchstens so viele Downloa
 
 const pfad = (datei) => new URL(datei, self.registration.scope).href;
 
+// ab 1.17.0 (Stabilitäts-Update C11): Downloads fürs Update mit Zeitlimit – eine hängende Verbindung (Funkloch) hielt das
+// Update sonst unbegrenzt fest. Anfragen der laufenden Seite (antworten) bleiben ohne Limit (der Browser bricht selbst ab).
+const NETZ_LIMIT_MS = 30000;
+async function netz(url, optionen) {
+  const abbruch = new AbortController();
+  const uhr = setTimeout(() => abbruch.abort(), NETZ_LIMIT_MS);
+  try { return await fetch(url, { ...optionen, signal: abbruch.signal }); } finally { clearTimeout(uhr); }
+}
+
 async function netzVersion() {
-  const antwort = await fetch(pfad('version.json') + '?t=' + Date.now(), { cache: 'no-store' });
+  const antwort = await netz(pfad('version.json') + '?t=' + Date.now(), { cache: 'no-store' });
   if (!antwort.ok) throw new Error('version.json fehlt');
   const daten = await antwort.json();
   if (typeof daten.version !== 'string') throw new Error('version.json ohne Version');
@@ -194,7 +203,7 @@ async function gleichzeitig(liste, anzahl, aufgabe) {
 // ~1000 Dateien (22 MB) in einen neuen Speicher – auf dem iPhone riss das die laufende App mit (Whitescreen, Neustart).
 async function versionLaden(version) {
   const inhalt = await caches.open(INHALT);
-  const liste = await (await fetch(pfad('dateien.json') + '?v=' + encodeURIComponent(version), { cache: 'no-store' })).json();
+  const liste = await (await netz(pfad('dateien.json') + '?v=' + encodeURIComponent(version), { cache: 'no-store' })).json();
   // ab 0.69.0 (Sicherheits-Check Claude): nur Dateien der eigenen Seite in den Speicher, nie fremde Adressen
   const dateien = ['./', ...liste.dateien].filter((d) => typeof d === 'string' && new URL(pfad(d)).origin === self.location.origin);
   const neuePruef = liste.pruef && typeof liste.pruef === 'object' ? liste.pruef : null;
@@ -222,7 +231,7 @@ async function versionLaden(version) {
     // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch ungeprüft geladen wurden, nicht noch mal laden.
     // Code ohne passende Prüfsumme immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
     if (fehlenErlaubt(datei) && da.has(inhaltName(name, eigen))) { e[name] = eigen; return; }
-    let antwort = await fetch(url, { cache: 'reload' });
+    let antwort = await netz(url, { cache: 'reload' });
     if (antwort.status === 404 && fehlenErlaubt(datei)) { e[name] = null; return; }
     if (!antwort.ok) throw new Error(`${datei}: ${antwort.status}`);
     // ab 0.36.0 (Review): nur unter der Prüfsumme ablegen, wenn der Inhalt wirklich passt. Liefert das CDN kurz nach
@@ -230,7 +239,7 @@ async function versionLaden(version) {
     // nicht, wird die Datei nur für diese Version genommen (→ beim nächsten Update wieder geladen statt mitbenutzt).
     let ist = soll ? await pruefsumme(antwort) : null;
     if (soll && ist !== soll) {
-      const nochmal = await fetch(url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(version), { cache: 'reload' }).catch(() => null);
+      const nochmal = await netz(url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(version), { cache: 'reload' }).catch(() => null);
       if (nochmal && nochmal.ok) { antwort = nochmal; ist = await pruefsumme(antwort); }
     }
     const passt = soll && ist === soll;

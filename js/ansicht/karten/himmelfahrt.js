@@ -119,7 +119,7 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiEreignis) {
   daten.phase = 'lauf';
   kartenAktualisieren(zustand);
   const buehne = Z.offen?.blatt.querySelector('[data-hf-buehne]');
-  if (!buehne) return;
+  if (!buehne) { daten.phase = 'start'; return; } // ab 1.17.0: sonst ließe sich kein neuer Lauf mehr starten
   const T = TEXTE.himmelfahrt;
   const lauf = laufStarten(saat);
   const figur = buehne.querySelector('[data-hf-figur]');
@@ -200,12 +200,15 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiEreignis) {
   const hoerer = [['touchstart', fingerAuf, { capture: true, passive: true }], ['touchmove', fingerZieht, { capture: true, passive: false }],
     ['touchend', fingerWeg, { capture: true, passive: false }], ['touchcancel', () => { finger = null; }, { capture: true }],
     ['click', klick, { capture: true }], ['keydown', taste, undefined]];
+  // ab 1.17.0 (Stabilitäts-Update C10): im Hintergrund kein Finger mehr „unterwegs“, und die Zeit läuft danach ohne Sprung weiter
+  const weg = () => { if (document.hidden) { finger = null; vorher = null; } };
+  hoerer.push(['visibilitychange', weg, undefined]);
   for (const [art, f, o] of hoerer) document.addEventListener(art, f, o);
   const aufraeumen = () => { for (const [art, f, o] of hoerer) document.removeEventListener(art, f, o); };
 
   const naechstesBild = (jetzt) => {
     if (!buehne.isConnected) { aufraeumen(); return; }
-    const dt = vorher === null ? 0 : (jetzt - vorher) / 1000;
+    const dt = vorher === null ? 0 : Math.min((jetzt - vorher) / 1000, 0.1); // ab 1.17.0: höchstens 0,1 s pro Bild (nach Hängern/Hintergrund kein Sprung)
     vorher = jetzt;
     const r = laufSchritt(lauf, dt);
     if (r.treffer || r.gesammelt.length) beiEreignis?.(r);
