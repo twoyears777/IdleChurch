@@ -30,6 +30,7 @@ export const SCHALTER = {
     umzug: false, // Fenster „Idle Church zieht um“ auf der alten Adresse (ab 1.9.0, js/umzug.js) – erst 'tester', dann 'an'
     juengerschule: false, // Jüngerschaftsschule + Jünger-Rätsel (ab 1.12.0) – erst 'tester', dann 'an'
     himmelfahrt: false, // Minispiel Himmelfahrt (ab 1.15.0) – erst 'tester', dann 'an'
+    werben: false, // Freunde einladen (ab 1.19.0) – erst 'tester', dann 'an'
     umzugpflicht: false, // alte Adresse zeigt nur noch den Umzug (ab 1.9.0) – erst nach der Testphase 'an'
   },
   eventVoreinstellung: true,

@@ -24,8 +24,8 @@ export function einstellungenHtml(daten) {
     ${zurueckKnopf()}
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.einstellungen} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
-    ${kontoHtml(daten.konto)}
-    ${teilenHtml(daten.teilen)}
+    ${kontoHtml(daten.konto, daten.werben)}
+    ${daten.werben?.an ? werbenKnopfHtml() : teilenHtml(daten.teilen)}
     ${daten.qrcode ? scannenKnopfHtml() : ''}
     ${klangHtml(daten.klangAn)}
     ${gespraechHtml(daten.gespraechAn)}
@@ -48,6 +48,11 @@ function teilenHtml(an) {
   if (!an) return '';
   const T = TEXTE.einstellungen;
   return `<button type="button" class="segen-knopf breit-knopf teilen-knopf" data-spiel-teilen>${SYMBOLE.teilen} ${esc(T.teilen)}</button>`;
+}
+
+// Knopf „Freunde einladen“ (ab 1.19.0, Wunsch Lukas): steht mit Schalter 'werben' an der Stelle von „Spiel teilen“
+function werbenKnopfHtml() {
+  return `<button type="button" class="segen-knopf breit-knopf teilen-knopf" data-werben-oeffnen>${SYMBOLE.teilen} ${esc(TEXTE.werben.knopf)}</button>`;
 }
 
 // Schalter „Musik“ und „Sounds“ (ab 0.59.0, Wunsch Lukas): Standard aus. an = () => ({ musik, sounds }) aus js/system/klang.js
@@ -86,7 +91,8 @@ export function kontoWerte(el) {
 
 // Konto (ab 0.21.0, Wunsch Lukas): einloggen per Benutzername + Passwort (E-Mail-Code ab 0.36.0 entfernt), danach Sync-Status.
 // k = { angemeldet, benutzername, gesichert, status, frage, schritt, meldung, laedt, name }
-function kontoHtml(k) {
+// werben (ab 1.19.0) = { an, name } – mit Schalter 'werben': freiwilliges Feld „Eingeladen von“ (name = aus dem Link)
+function kontoHtml(k, werben = null) {
   if (!k) return '';
   const T = TEXTE.konto;
   const aus = k.laedt ? ' disabled' : '';
@@ -127,6 +133,7 @@ function kontoHtml(k) {
     inhalt = `<form class="konto-form" data-konto="anmelden">
       <label><span class="konto-label">${esc(T.benutzername)}</span>${feld('name', 'text', k.name, T.benutzernamePlatzhalter, `autocomplete="username" maxlength="${NAME_MAX}"`)}</label>
       <label><span class="konto-label">${esc(T.passwort)}</span>${feld('passwort', 'password', '', T.passwortPlatzhalter, 'autocomplete="current-password" enterkeyhint="go"')}</label>
+      ${werben?.an ? `<label><span class="konto-label">${esc(TEXTE.werben.feld)}</span>${feld('werber', 'text', werben.name || '', TEXTE.werben.eintragenPlatzhalter, `autocomplete="off" maxlength="${NAME_MAX}"`)}</label>` : ''}
       <div class="konto-knoepfe">${zurueck}${knopf('registrieren', T.registrieren)}${knopf('anmelden', T.einloggen)}</div></form>`;
   } else {
     inhalt = `<span class="konto-text konto-einladung">${esc(T.einladung)}</span>

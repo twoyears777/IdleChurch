@@ -15,6 +15,7 @@ import { TEXTE_DREIEINIGKEIT } from './texte/dreieinigkeit.js'; // ab 1.0.0
 import { TEXTE_UMZUG } from './texte/umzug.js'; // ab 1.8.0: Umzug auf idlechurch.de
 import { TEXTE_RAETSEL } from './texte/raetsel.js'; // ab 1.12.0: Jünger-Rätsel
 import { TEXTE_HIMMELFAHRT } from './texte/himmelfahrt.js'; // ab 1.15.0: Minispiel Himmelfahrt
+import { TEXTE_WERBEN } from './texte/werben.js'; // ab 1.19.0: Freunde einladen
 
 export const TEXTE = {
   ...TEXTE_SPIEL,
@@ -31,4 +32,5 @@ export const TEXTE = {
   ...TEXTE_UMZUG,
   ...TEXTE_RAETSEL,
   ...TEXTE_HIMMELFAHRT,
+  ...TEXTE_WERBEN,
 };

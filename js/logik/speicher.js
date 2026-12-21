@@ -17,6 +17,7 @@ import { himmelfahrtErgaenzen } from './himmelfahrt.js'; // ab 1.15.0
 import { kartenshopErgaenzen } from './kartenshop.js';
 import { geschenkeErgaenzen } from './geschenk.js'; // ab 0.62.1
 import { codesErgaenzen } from './codes.js'; // ab 0.93.0
+import { werbenErgaenzen } from './werben.js'; // ab 1.19.0
 import { koopBelohntErgaenzen } from './koopbelohnung.js'; // ab 0.88.0
 import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
 import { profilKartePruefen, leereProfilKarte } from './profilkarte.js'; // ab 0.82.0
@@ -219,6 +220,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   geschenkeErgaenzen(dauerhaft); // Geschenke per Meldung (ab 0.62.1); alte Spielstände = noch keine
   codesErgaenzen(dauerhaft); // Bonus-Codes per QR (ab 0.93.0); alte Spielstände = noch keine
+  werbenErgaenzen(dauerhaft); // Freunde einladen (ab 1.19.0); alte Spielstände = nicht eingeladen
   // ab 0.97.0: abgeholte Koop-Wochen ('JJJJ-MM-TT', js/logik/koopwoche.js); alte Spielstände = noch keine
   for (const f of ['koopWochen', 'koopWochenVersuch']) {
     dauerhaft[f] = (Array.isArray(dauerhaft[f]) ? dauerhaft[f] : []).filter((w) => typeof w === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w)).slice(-20);

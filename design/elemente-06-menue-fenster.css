@@ -233,3 +233,17 @@
 .sk-abzeichen img.asset { width: 18px; height: 18px; display: block; }
 .sf-symbol img.asset { width: 32px; height: 32px; }
 
+
+/* Freunde einladen (ab 1.19.0, Wunsch Lukas): beide Seiten gleich groß nebeneinander, darunter Name + Freundesliste */
+.zeile.werben-text { display: block; font-size: 14px; font-weight: 700; color: var(--leise); }
+.werben-seiten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.werben-seite { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: var(--linie-duenn) solid var(--rand);
+  border-radius: var(--rund); background: var(--weiss); font-size: 14px; font-weight: 800; min-width: 0; }
+.werben-seite b { font-size: 15px; font-weight: var(--gewicht); }
+.werben-seite span { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.werben-seite img.asset, .werben-seite svg, .werben-segen img.asset { width: 22px; height: 22px; flex: 0 0 auto; }
+.werben-name .z-text b, .werben-freund .z-text b { overflow-wrap: anywhere; }
+.werben-name .z-text span { display: block; font-size: 13px; font-weight: 700; color: var(--leise); }
+.werben-segen { display: flex; align-items: center; gap: 4px; font-weight: var(--gewicht); white-space: nowrap; }
+.blatt[data-art="werben"] > .breit-knopf, .blatt[data-art="werben"] > .werben-form { margin-bottom: 8px; }
+.blatt[data-art="werben"] > .werben-form { background: var(--weiss); border: var(--linie-duenn) solid var(--rand); border-radius: var(--rund); padding: 10px; }

@@ -7,6 +7,7 @@ import { sortierungWaehlen, kategorieUmschalten, filterUmschalten, gruppeUmschal
 import { erfolgDetailHtml, erfolgeHtml } from './erfolge.js';
 import { vogelbuchHtml, buchKlick, buchWischen } from './vogelbuch.js'; // ab 0.63.0: Vogelkunde-Buch
 import { profilHtml, ranglisteHtml } from './rangliste.js';
+import { werbenHtml } from './werben.js'; // ab 1.19.0: Freunde einladen
 import { profilGestaltenHtml, profilGestaltenKlick } from './profilkarte.js'; // ab 0.82.0
 import { raetselHtml } from './raetsel.js'; // ab 1.12.0
 import { himmelfahrtHtml } from './himmelfahrt.js'; // ab 1.15.0
@@ -203,6 +204,10 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (e.target.closest('[data-ladebild-schalter]')) return aktionen.ladebildUmschalten?.(); // ab 1.0.0
     if (e.target.closest('[data-gespraech-schalter]')) return aktionen.gespraechUmschalten(); // Sprechende Charaktere (ab 0.73.0)
     if (e.target.closest('[data-spiel-teilen]')) return aktionen.spielTeilen(); // Spiel teilen (ab 0.84.0)
+    if (e.target.closest('[data-werben-oeffnen]')) return aktionen.werbenOeffnen(); // Freunde einladen (ab 1.19.0)
+    if (e.target.closest('[data-werben-teilen]')) return aktionen.werbenTeilen();
+    const wa = e.target.closest('[data-werben-abholen]');
+    if (wa && !wa.disabled) return aktionen.werbenAbholen();
     if (e.target.closest('[data-qr-scannen]')) return aktionen.qrScannen(); // QR-Code scannen (ab 0.93.0)
     if (e.target.closest('[data-musik-schalter]')) return aktionen.musikUmschalten(); // Musik (ab 0.59.0)
     if (e.target.closest('[data-sounds-schalter]')) return aktionen.soundsUmschalten(); // Sounds (ab 0.59.0)
@@ -233,6 +238,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   // Konto (ab 0.21.0): Eingabetaste im Formular = Hauptaktion (data-konto). Ersetzt das Spitzname-Feld von 0.12.0.
   blatt.addEventListener('submit', (e) => {
     if (art === 'auswahl' && vorlageAbschicken(e, aktionen)) return; // ab 1.4.0: Name einer Vorlage
+    const wf = e.target.closest('[data-werben-eintragen]'); // ab 1.19.0: „Wer hat dich eingeladen?“
+    if (wf) { e.preventDefault(); document.activeElement?.blur?.(); return aktionen.werbenEintragen(kontoWerte(wf).werber); }
     const form = e.target.closest('[data-konto]');
     if (!form) return;
     e.preventDefault();
@@ -272,6 +279,7 @@ export function kartenAktualisieren(zustand) {
           : Z.offen.art === 'profil' ? profilHtml(Z.offen.daten)
           : Z.offen.art === 'profilgestalten' ? profilGestaltenHtml(zustand, Z.offen.daten)
           : Z.offen.art === 'einstellungen' ? einstellungenHtml(Z.offen.daten)
+          : Z.offen.art === 'werben' ? werbenHtml(Z.offen.daten) // ab 1.19.0
           : Z.offen.art === 'auswahl' ? auswahlHtml(zustand)
           : Z.offen.art === 'raetsel' ? raetselHtml(zustand) // ab 1.12.0
           : Z.offen.art === 'himmelfahrt' ? himmelfahrtHtml(zustand, Z.offen.daten) // ab 1.15.0

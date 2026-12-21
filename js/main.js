@@ -79,6 +79,9 @@ import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
+import { werbenEinrichten } from './system/werben.js'; // ab 1.19.0: Freunde einladen
+import { eingetragen as werbenEingetragen, abholenGutschreiben, karteFaellig, karteGeben, karteGemerkt } from './logik/werben.js';
+import { werbenOeffnen } from './ansicht/karten/werben.js';
 import { scannen } from './system/scanner.js'; // ab 0.93.0: QR-Code scannen
 import { scannerZeigen } from './ansicht/scanner.js';
 import { codeAusText, codeAusSuche, ohneCode, codeEinloesen } from './logik/codes.js';
@@ -175,7 +178,8 @@ const wolke = wolkeEinrichten({
   },
   neuZeichnen: () => kartenAktualisieren(zustand),
   spitzname: profilLaden().spitzname,
-  beiRegistriert: () => teilen.kontoErstellt(), // ab 0.84.0: neues Konto nach geteiltem Link zählen
+  // ab 0.84.0: neues Konto nach geteiltem Link zählen; ab 1.19.0: Feld „Eingeladen von“ beim Server eintragen
+  beiRegistriert: (w, token) => { teilen.kontoErstellt(); werbenNachRegistrieren(w?.werber, token); },
 });
 
 // ab 0.23.0: Echtzeit und aktive Zeit seit dem letzten Prestige an Supabase (Balancing). Fehler werden still geschluckt.
@@ -507,7 +511,43 @@ const aktionen = {
     sichern();
     kartenAktualisieren(zustand);
   },
-  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an, ladeDreiAn: dreieinigkeitGeschafft(zustand) ? () => ladebild() === DREIEINIGKEIT.ladebildschirm : null, teilen: schalterAn('teilen'), qrcode: schalterAn('qrcode') }); },
+  einstellungenOeffnen() { einstellungenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, version: aktuelleVersion(), nutzungAn: nutzung.an, klangAn: klang.an, gespraechAn: gespraech.an, ladeDreiAn: dreieinigkeitGeschafft(zustand) ? () => ladebild() === DREIEINIGKEIT.ladebildschirm : null, teilen: schalterAn('teilen'), qrcode: schalterAn('qrcode'), werben: { an: schalterAn('werben'), name: werben.gemerkt() } }); },
+  // ab 1.19.0 (Wunsch Lukas): Freunde einladen – Fenster, Link teilen, Segen abholen, Werber nachtragen
+  werbenOeffnen() {
+    if (!schalterAn('werben')) return;
+    werben.ansicht.meldung = null; werben.ansicht.vorschlag = werben.gemerkt();
+    werbenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, werben: werben.ansicht });
+    werben.laden().then(() => { kartenAktualisieren(zustand); werbenKartePruefen(); });
+  },
+  werbenTeilen() {
+    const T = TEXTE.einstellungen;
+    werben.teilen(wolke.ansicht.benutzername, T.teilenText, (ok) => hinweisZeigen(ebene, SYMBOLE.teilen, ok ? T.teilenKopiert : T.teilenGehtNicht, ok ? T.teilenKopiertText : T.teilenGehtNichtText, null));
+  },
+  werbenAbholen() {
+    const a = werben.ansicht;
+    if (a.arbeitet) return;
+    a.arbeitet = true; a.meldung = null;
+    werben.abholen().then((r) => {
+      a.arbeitet = false;
+      if (!r?.ok) { a.meldung = r?.fehler || 'fehler'; kartenAktualisieren(zustand); return; }
+      if (!(r.prestiges > 0)) { werben.laden().then(() => kartenAktualisieren(zustand)); return; }
+      const segen = abholenGutschreiben(zustand, r.prestiges);
+      sichernJetzt(); anzeigen(); // der Server hat es schon als abgeholt gemerkt
+      werben.laden();
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.werben.abgeholtTitel, truhe: null, karten: [], spenden: 0, segen });
+    });
+  },
+  werbenEintragen(name) {
+    const a = werben.ansicht;
+    const n = String(name ?? '').trim();
+    if (a.arbeitet || !n) return;
+    a.arbeitet = true; a.meldung = null; a.vorschlag = n;
+    werben.eintragen(n, zustand.dauerhaft.prestige).then((r) => {
+      a.arbeitet = false;
+      if (!r?.ok) { a.meldung = r?.fehler || 'fehler'; kartenAktualisieren(zustand); return; }
+      werbenWillkommen(r.werber || n);
+    });
+  },
   // ab 0.84.0 (Wunsch Lukas): Spiel teilen – Teilen-Menü, sonst Link kopieren (Hinweis)
   spielTeilen() {
     const T = TEXTE.einstellungen;
@@ -763,6 +803,43 @@ const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 const absturz = absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: offeneArt, darf: nutzung.an });
 setTimeout(() => { if (raetselAn()) raetselVorbereiten(zustand); }, 4000); // ab 1.17.0 (B5): erstes Rätsel vorab im Web Worker
 const teilen = teilenEinrichten({ nutzungAn: nutzung.an }); // ab 0.84.0: Spiel teilen (anonym gezählt)
+// ab 1.19.0 (Wunsch Lukas): Freunde einladen. Der Server lässt jede Belohnung nur einmal zu, das Spiel schreibt sie gut.
+const werben = werbenEinrichten({ an: () => schalterAn('werben'), token: () => (wolke.angemeldet() ? wolke.token() : null) });
+// Freund: Werber ist eingetragen → Startbonus sofort speichern, dann das Belohnungsfenster
+function werbenWillkommen(werber) {
+  werben.vergessen();
+  const segen = werbenEingetragen(zustand, werber);
+  if (!segen) return;
+  sichernJetzt(); anzeigen();
+  werben.laden();
+  belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.werben.willkommenTitel, truhe: null, karten: [], spenden: 0, segen });
+}
+// gleich nach dem Konto-Erstellen (js/system/wolke.js → beiRegistriert): Name aus dem Feld „Eingeladen von“
+function werbenNachRegistrieren(name, token) {
+  const n = String(name ?? '').trim();
+  if (!n || !token || !schalterAn('werben')) return;
+  werben.eintragen(n, zustand.dauerhaft.prestige, token).then((r) => {
+    if (r?.ok) return werbenWillkommen(r.werber || n);
+    const T = TEXTE.werben; // Name passt nicht o. Ä.: leiser Hinweis, nachtragen geht im Fenster
+    hinweisZeigen(ebene, SYMBOLE.teilen, T.nichtEingetragenTitel, T.nichtEingetragenText, null);
+  });
+}
+// Freund: epische Karte nach 10 Prestiges (beim Start und beim Öffnen des Fensters; der Server prüft und merkt es)
+let werbenKarteLaeuft = false;
+function werbenKartePruefen() {
+  if (werbenKarteLaeuft || !schalterAn('werben') || !wolke.angemeldet() || !karteFaellig(zustand)) return;
+  werbenKarteLaeuft = true;
+  werben.karte().then((r) => {
+    werbenKarteLaeuft = false;
+    if (r?.schon) { karteGemerkt(zustand); sichern(); return; }
+    if (!r?.ok) return; // zu früh (Stand noch nicht im Konto) oder offline: beim nächsten Mal
+    const karten = karteGeben(zustand, spielZufall(zustand));
+    sichernJetzt(); anzeigen();
+    if (werben.ansicht.stand?.von) werben.ansicht.stand.von.karte = true;
+    if (karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.werben.karteTitel, truhe: null, karten, spenden: 0 });
+  });
+}
+setTimeout(werbenKartePruefen, ANIMATION.werbenKarteNachStartMs);
 // ab 0.93.0 (Wunsch Lukas): Bonus-Code einlösen – aus dem Scanner oder aus dem Link (?code=…, Kamera-App → Browser)
 function codeVerarbeiten(id) {
   const T = TEXTE.codes;

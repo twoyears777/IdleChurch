@@ -231,7 +231,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (!passwortPruefen(w.passwort).ok) return zeigen({ meldung: 'passwort_kurz' });
       return mitNetz(async () => {
         const r = await server.registrieren(n.name, w.passwort);
-        if (r?.token && beiRegistriert) { try { beiRegistriert(); } catch { /* egal */ } } // ab 0.84.0: Spiel teilen zählen
+        if (r?.token && beiRegistriert) { try { beiRegistriert(w, r.token); } catch { /* egal */ } } // ab 0.84.0: Spiel teilen zählen; ab 1.19.0 mit Formular-Werten (Feld „Eingeladen von“) und Token
         await eingeloggt(r);
       });
     },
