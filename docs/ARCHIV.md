@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.20.6 (Hotfix, live 21.12.2026 19:29, `1.20.6-1`, Commit `729f3be`)
+- ✅ **Diagnose-Bericht über den lokalen Speicher (Go Lukas „Ja“):** Schalter `diagbericht` (`js/inhalte/schalter.js`, Server `werkzeuge/sql/supabase-1.20.6-schalter-diagbericht.sql`): `js/system/absturz.js` meldet 6 s nach dem Start einmal eine Zeile „Diagnose-Bericht“ (Last-/Speicher-Hinweis in `meldung`, Namen/Größen der localStorage-Einträge in `stapel`, Werte nur bei kleinen Einstellungen). Vorübergehend. 955 Tests, Lint, Chromium-Probe.
+
 ## Aus 1.20.5 (Hotfix, live 21.12.2026 18:52, `1.20.5-1`, Commit `81d8d29`)
 - ✅ **Service Worker löst den alten Speicher ab (Go Lukas „ja“):** `sw.js` – `versionLaden` lässt nichts mehr im alten Speicher `idlechurch-<version>` (keine `alt=`-Einträge), `hatAltes` + `aktualisieren` laden betroffene Versionen einmal frisch (auch ohne neue Version), `aufraeumen` löscht den alten Speicher. Anlass: #31 (alte Verknüpfung: 1047 Dateien im alten Speicher, frisch 0). Tests `tests/update.test.mjs` („1.20.5: …“, 3 neu, 2 ersetzt), 955 Tests, Lint, frische Installation in Chromium geprüft. Wirkung auf dem iPhone: `docs/NAECHSTES-UPDATE.md` → Offen.
 
