@@ -4,6 +4,8 @@ import { adminFehler } from '../server.js';
 import { h, leeren, kopf, laedt, leer, marke } from './dom.js';
 import { datum } from '../logik.js';
 
+const OHNE_FOKUS = 'ohne Fokus'; // ab 1.20.0: Marke aus js/logik/absturz.js – App hatte zuletzt keinen Fokus mehr
+const weg = (e) => e.art === 'absturz' && String(e.meldung || '').startsWith(OHNE_FOKUS);
 const ARTEN = { absturz: ['Absturz', 'bug'], fehler: ['Fehler', 'tester'], haenger: ['Hänger', ''] };
 let tage = 7;
 
@@ -31,8 +33,9 @@ export async function fehlerZeigen(ziel) {
     ...[1, 7, 30].map((t) => h('option', { value: t, selected: t === tage }, t === 1 ? 'letzter Tag' : `letzte ${t} Tage`)));
   const summe = (art) => (r?.versionen || []).filter((v) => v.art === art).reduce((s, v) => s + v.anzahl, 0);
   leeren(ziel, kopf('Fehler & Abstürze', wahl, h('button', { class: 'knopf zweit klein', onclick: () => fehlerZeigen(ziel) }, 'Neu laden')),
-    h('p', { class: 'leise klein' }, 'Anonym aus dem Spiel (nur mit Nutzungsdaten an). Absturz = App wurde hart beendet, während sie offen war (iOS: Speicher voll / Whitescreen), gemeldet beim nächsten Start. Hänger = Spiel stand ≥ 8 s still. Einträge werden nach 30 Tagen gelöscht.'),
-    h('p', {}, ...Object.entries(ARTEN).map(([art, [name, farbe]]) => marke(`${name}: ${summe(art)}`, farbe)), ' '),
+    h('p', { class: 'leise klein' }, 'Anonym aus dem Spiel (nur mit Nutzungsdaten an). Absturz = App wurde hart beendet, während sie offen war (iOS: Speicher voll / Whitescreen), gemeldet beim nächsten Start. Hänger = Spiel stand ≥ 8 s still. „evtl. weggewischt“ = die App hatte zuletzt keinen Fokus mehr (App-Umschalter), wurde also vielleicht nur geschlossen. Einträge werden nach 30 Tagen gelöscht.'),
+    h('p', {}, ...Object.entries(ARTEN).map(([art, [name, farbe]]) => marke(`${name}: ${summe(art)}`, farbe)), ' ',
+      liste.some(weg) ? marke(`davon evtl. weggewischt: ${liste.filter(weg).reduce((n, e) => n + (e.anzahl || 1), 0)}`, '') : null),
     (r?.versionen || []).length ? h('table', { class: 'tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Version'), ...Object.values(ARTEN).map(([n]) => h('th', {}, n)))),
       h('tbody', {}, ...[...new Set(r.versionen.map((v) => v.version))].map((ver) => h('tr', {}, h('td', {}, ver),
@@ -41,7 +44,7 @@ export async function fehlerZeigen(ziel) {
       h('thead', {}, h('tr', {}, h('th', {}, 'Anzahl'), h('th', {}, 'Art'), h('th', {}, 'Meldung'), h('th', {}, 'Versionen'), h('th', {}, 'Wo'), h('th', {}, 'Zuletzt'), h('th', {}, 'Details'))),
       h('tbody', {}, ...gruppieren(liste).map((g) => h('tr', {},
         h('td', {}, String(g.summe)), h('td', {}, marke(ARTEN[g.art]?.[0] || g.art, ARTEN[g.art]?.[1] || '')),
-        h('td', { class: 'klein' }, g.meldung || '–'), h('td', { class: 'klein' }, [...g.versionen].join(', ')),
+        h('td', { class: 'klein' }, g.meldung || '–', weg(g) ? h('div', {}, marke('evtl. weggewischt', '')) : null), h('td', { class: 'klein' }, [...g.versionen].join(', ')),
         h('td', { class: 'klein' }, [...g.ansichten].join(', ') || '–'), h('td', { class: 'leise klein' }, datum(g.zeit)),
         h('td', { class: 'klein' }, h('details', {}, h('summary', {}, 'ansehen'), ...g.beispiele.map((e) => h('div', { class: 'umbrechen' },
           h('p', { class: 'leise' }, `${datum(e.zeit)} · ${e.version} · nach ${e.laufzeit_sek} s · ${e.geraet}`),

@@ -10,6 +10,9 @@ export const PRO_SITZUNG_MAX = 5;   // Laufzeitfehler pro Sitzung höchstens
 export const ALT_MAX_MS = 7 * 24 * 3600 * 1000; // ältere Lebenszeichen ignorieren
 export const HAENGER_MS = 8000;     // Takt so viel zu spät (sichtbar) → Hänger
 
+export const OHNE_FOKUS = 'ohne Fokus'; // Marke vorn in der Absturz-Meldung (ab 1.20.0)
+export function ohneFokus(meldung) { return String(meldung || '').startsWith(OHNE_FOKUS); }
+
 // Aktion in den Verlauf: gleiche hintereinander zusammenfassen („kaufen×20“)
 export function verlaufMerken(verlauf, name) {
   const letzt = verlauf[verlauf.length - 1];
@@ -25,12 +28,15 @@ export function verlaufText(verlauf) {
 export function lebtAuswerten(alt, jetzt) {
   if (!alt || alt.sichtbar !== true || typeof alt.zuletzt !== 'number') return null;
   if (jetzt - alt.zuletzt > ALT_MAX_MS || alt.zuletzt > jetzt + 60000) return null;
+  // ab 1.20.0: hatte die App zuletzt keinen Fokus mehr (App-Umschalter, Mitteilungszentrale …), wurde sie evtl. nur
+  // weggewischt statt abzustürzen → Hinweis vorn in der Meldung (Admin-Reiter zeigt „evtl. weggewischt“)
+  const last = String(alt.info || (alt.speicher ? `Speicher ${alt.speicher} MB` : '')); // info ab 1.17.1
   return {
     art: 'absturz',
     version: String(alt.version || ''),
     ansicht: String(alt.ansicht || ''),
     verlauf: String(alt.verlauf || ''),
-    meldung: String(alt.info || (alt.speicher ? `Speicher ${alt.speicher} MB` : '')).slice(0, 400), // info ab 1.17.1
+    meldung: (alt.fokus === false ? [OHNE_FOKUS, last].filter(Boolean).join(' · ') : last).slice(0, 400),
     laufzeit_sek: Math.max(0, Math.round(((alt.zuletzt || 0) - (alt.start || alt.zuletzt || 0)) / 1000)),
   };
 }

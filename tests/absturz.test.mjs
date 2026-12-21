@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  verlaufMerken, verlaufText, lebtAuswerten, lastInfo, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
+  verlaufMerken, verlaufText, lebtAuswerten, ohneFokus, lastInfo, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
   VERLAUF_MAX, PUFFER_MAX, ALT_MAX_MS,
 } from '../js/logik/absturz.js';
 
@@ -33,6 +33,16 @@ test('Lebenszeichen ab 1.17.1: Last-Hinweis landet in der Meldung (alte „speic
   assert.match(lastInfo({ knoten: 1, bilder: 0, jsMb: 7 }), /JS 7 MB$/);
   assert.equal(lebtAuswerten({ sichtbar: true, zuletzt: jetzt, info: 'Knoten 5' }, jetzt).meldung, 'Knoten 5');
   assert.equal(lebtAuswerten({ sichtbar: true, zuletzt: jetzt, speicher: 80 }, jetzt).meldung, 'Speicher 80 MB');
+});
+
+test('Lebenszeichen ab 1.20.0: ohne Fokus → Marke „ohne Fokus“ vorn (evtl. nur weggewischt)', () => {
+  const jetzt = Date.now();
+  const m = lebtAuswerten({ sichtbar: true, fokus: false, zuletzt: jetzt, info: 'Knoten 5' }, jetzt).meldung;
+  assert.equal(m, 'ohne Fokus · Knoten 5');
+  assert.ok(ohneFokus(m));
+  assert.equal(lebtAuswerten({ sichtbar: true, fokus: false, zuletzt: jetzt }, jetzt).meldung, 'ohne Fokus');
+  assert.equal(lebtAuswerten({ sichtbar: true, fokus: true, zuletzt: jetzt, info: 'Knoten 5' }, jetzt).meldung, 'Knoten 5');
+  assert.ok(!ohneFokus('Knoten 5'));
 });
 
 test('Fehler: fremde Skripte und „Script error.“ zählen nicht, Adresse wird gekürzt', () => {

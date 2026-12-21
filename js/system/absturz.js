@@ -74,8 +74,11 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
     if (jetzt - infoZeit >= INFO_ABSTAND_MS || jetzt < infoZeit) { infoZeit = jetzt; infoText = info(); }
     return infoText;
   }
+  // ab 1.20.0: Fokus mitschreiben – im App-Umschalter ist die App noch „sichtbar“, hat aber keinen Fokus mehr.
+  // Wird sie dort weggewischt, kommt oft kein „versteckt“ mehr → sähe sonst wie ein Absturz aus.
+  function fokus() { try { return document.hasFocus(); } catch { return true; } }
   function lebt(sichtbar) {
-    schreiben(LEBT, { version: ver(), start, zuletzt: Date.now(), sichtbar, ansicht: ans(), verlauf: verlaufText(verlauf), info: infoGemerkt() });
+    schreiben(LEBT, { version: ver(), start, zuletzt: Date.now(), sichtbar, fokus: fokus(), ansicht: ans(), verlauf: verlaufText(verlauf), info: infoGemerkt() });
   }
   // ab 1.17.1: nach jeder Aktion gleich (gebündelt) schreiben, nicht erst im 2-s-Takt – sonst fehlt im Bericht die letzte Aktion
   let gleichUhr = 0;
@@ -154,6 +157,9 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   });
   window.addEventListener('pagehide', () => { aus(); senden(true); });
   window.addEventListener('pageshow', () => { if (!document.hidden) an(); });
+  // ab 1.20.0: Fokuswechsel sofort festhalten (nicht erst im 2-s-Takt)
+  window.addEventListener('blur', () => { if (!document.hidden) lebt(true); });
+  window.addEventListener('focus', () => { if (!document.hidden) lebt(true); });
   if (!document.hidden) an(); else lebt(false);
   setTimeout(() => senden(false), 8000); // Puffer von früher (z. B. der Absturz) nachsenden
 
