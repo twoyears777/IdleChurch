@@ -180,3 +180,26 @@ test('Himmelfahrt: Bestwert wird nur nach oben überschrieben, Läufe zählen', 
   assert.deepEqual(laufAbschliessen(zustand, b), { hoehe: 120, best: 300, neuerBest: false });
   assert.deepEqual(zustand.dauerhaft.himmelfahrt, { best: 300, laeufe: 2 });
 });
+
+// ab 1.16.0: Segen-Preise der Rangliste (Hinweis im Fenster bis zur Stichzeit; Auszahlung auf dem Server)
+test('Himmelfahrt: Preise laufen bis 31.12.2026 18 Uhr, Staffel lückenlos und absteigend', async () => {
+  const { belohnungStand } = await import('../js/logik/himmelfahrt.js');
+  const bis = Date.parse('2026-12-31T17:00:00Z');
+  assert.equal(belohnungStand(bis - 1).bis, bis);
+  assert.equal(belohnungStand(bis), null);
+  assert.equal(belohnungStand(bis - 1, { belohnung: null }), null);
+  const p = H.belohnung.plaetze;
+  assert.deepEqual(p.slice(0, 3).map((s) => s.segen), [867, 667, 567]);
+  p.forEach((s, i) => {
+    assert.equal(s.von, i ? p[i - 1].bis + 1 : 1);
+    assert.ok(s.bis >= s.von && (!i || s.segen < p[i - 1].segen));
+  });
+  assert.equal(p.at(-1).bis, 10);
+});
+
+test('Himmelfahrt: SQL-Auszahlung nennt dieselben Beträge wie das Spiel', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sql = readFileSync(new URL('../werkzeuge/sql/supabase-1.16.0-himmelfahrt-preise.sql', import.meta.url), 'utf8');
+  const fall = sql.slice(sql.indexOf('case when platz = 1'), sql.indexOf('as segen'));
+  assert.deepEqual([...fall.matchAll(/then (\d+)|else (\d+)/g)].map((m) => Number(m[1] || m[2])), H.belohnung.plaetze.map((s) => s.segen));
+});

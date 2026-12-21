@@ -156,7 +156,6 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (art === 'raetsel' && e.target.closest('[data-raetsel-weiter]')) return aktionen.raetselWeiter();
     if (e.target.closest('[data-raetsel-oeffnen]')) return weiterOeffnen(aktionen.raetselOeffnen);
     // ab 1.15.0: Minispiel Himmelfahrt
-    if (e.target.closest('[data-himmelfahrt-oeffnen]')) return weiterOeffnen(aktionen.himmelfahrtOeffnen);
     if (art === 'himmelfahrt' && e.target.closest('[data-hf-start]')) return aktionen.himmelfahrtStart();
     if (art === 'himmelfahrt' && e.target.closest('[data-hf-uebersicht]')) return aktionen.himmelfahrtUebersicht();
     if (art === 'profilgestalten' && profilGestaltenKlick(e, aktionen)) return; // ab 0.82.0: Profil-Karte gestalten

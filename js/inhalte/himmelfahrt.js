@@ -1,5 +1,5 @@
 // INHALT: Werte des Minispiels „Himmelfahrt“ (ab 1.15.0, Wunsch Lukas 21.12.2026). Logik: js/logik/himmelfahrt.js.
-// Man steuert Jesus auf drei Spuren nach oben und weicht aus. Punktestand = Höhe in Metern. Keine Belohnungen.
+// Man steuert Jesus auf drei Spuren nach oben und weicht aus. Punktestand = Höhe in Metern. Belohnung nur einmalig über die Rangliste (belohnung).
 // Alle Zahlen Vorschlag Claude (noch nicht von Lukas gespielt) – Prüfen: docs/BALANCING-PRUEFEN.md.
 // Maße des Spielfelds: 1 = ganze Feldhöhe, y = 0 oben, y = 1 unten.
 export const HIMMELFAHRT = {
@@ -51,4 +51,17 @@ export const HIMMELFAHRT = {
     { id: 'all', ab: 2000 },
   ],
   ranglisteAnzahl: 20,   // Online-Rangliste: so viele Plätze + eigener
+  // ab 1.16.0 (Wunsch Lukas 21.12.2026): einmalige Segen-Preise für die Rangliste. Platz 1–3 von Lukas, 4–10 Vorschlag Claude
+  // (Go Lukas). Ausgezahlt wird auf dem Server als Geschenk-Meldung (werkzeuge/sql/supabase-1.16.0-himmelfahrt-preise.sql,
+  // dort stehen dieselben Zahlen); hier nur für den Hinweis im Fenster, der bis „bis“ zu sehen ist.
+  belohnung: {
+    bis: '2026-12-31T18:00:00+01:00',
+    plaetze: [
+      { von: 1, bis: 1, segen: 867 },
+      { von: 2, bis: 2, segen: 667 },
+      { von: 3, bis: 3, segen: 567 },
+      { von: 4, bis: 5, segen: 467 },
+      { von: 6, bis: 10, segen: 367 },
+    ],
+  },
 };

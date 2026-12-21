@@ -68,18 +68,28 @@
 @keyframes hf-blinken { from { opacity: 1; } to { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .hf-deko, .hf-figur.schon, .hf-ding.gut, .hf-engel { animation: none; } .hf-engel.auf { top: 30%; } .hf-engel.ab { top: 70%; } .hf-figur { transition: none; } }
 
-/* ---------- Knopf in der Sammlung ---------- */
-.himmelfahrt-banner {
-  display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 2px; padding: 8px 12px; text-align: left; cursor: pointer;
-  border: 3px solid var(--menue-kontur); border-radius: 14px; color: var(--menue-text);
-  background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten)); box-shadow: 0 4px 0 var(--menue-kontur);
+/* ---------- Knopf auf der Startseite (ab 1.16.0, Wunsch Lukas): Platz des Koop-Knopfs, links unter der Login-Serie ---------- */
+.himmelfahrt-knopf {
+  position: fixed; z-index: 9; left: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.himmelfahrt-banner:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
-.himmelfahrt-banner .hb-bild { flex: none; width: 54px; display: flex; }
-.himmelfahrt-banner .hb-bild svg { width: 100%; height: auto; }
-.himmelfahrt-banner .hb-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.himmelfahrt-banner .hb-text b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 19px;
+.himmelfahrt-knopf[hidden] { display: none; }
+/* Koop an: einen Platz tiefer */
+.himmelfahrt-knopf.tiefer { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 12px + var(--pass-groesse) * 3); }
+.himmelfahrt-knopf-bild {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 100%;
+  border: 3px solid var(--menue-kontur); border-radius: 50%; background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten));
+  box-shadow: 0 3px 0 var(--menue-kontur); transition: transform .1s;
+}
+.himmelfahrt-knopf-bild svg { display: block; width: 78%; height: auto; }
+.himmelfahrt-knopf:active .himmelfahrt-knopf-bild { transform: scale(.92); }
+
+/* ---------- Segen-Preise der Rangliste (ab 1.16.0) ---------- */
+.hf-preise { margin: 2px 0 8px; padding: 8px 10px; border: 3px solid var(--menue-kontur); border-radius: 12px; text-align: center;
+  color: var(--menue-text); background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten)); }
+.hf-preise b { display: block; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 15px; line-height: 1.2;
   -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
-.himmelfahrt-banner .hb-text small { font-size: 12px; line-height: 1.2; font-weight: var(--gewicht);
+.hf-preise p { margin: 4px 0 0; font-size: 12px; line-height: 1.35; font-weight: var(--gewicht);
   -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
-.himmelfahrt-banner .pfeil { flex: none; font-size: 20px; }
