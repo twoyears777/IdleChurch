@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.20.7 (Hotfix, live 21.12.2026 19:47, `1.20.7-1`, Commit `217a064`)
+- ✅ **Umzugs-Code aus der Adresse (Go Lukas „Sí“):** `js/umzug.js` → `neuStart`: steht `?umzug=CODE` in der Adresse und ist der Stand schon eingespielt, nimmt `history.replaceState` den Code heraus (`data-startlink="umzug"` am `html` für die Meldung). `js/system/absturz.js`: Speicher-Hinweis beginnt mit „Start umzug/normal“. Vorübergehende Diagnose bleibt drin. 955 Tests, Lint. Auf dem iPhone nicht vorab testbar (nur `idlechurch.de`).
+
 ## Aus 1.20.6 (Hotfix, live 21.12.2026 19:29, `1.20.6-1`, Commit `729f3be`)
 - ✅ **Diagnose-Bericht über den lokalen Speicher (Go Lukas „Ja“):** Schalter `diagbericht` (`js/inhalte/schalter.js`, Server `werkzeuge/sql/supabase-1.20.6-schalter-diagbericht.sql`): `js/system/absturz.js` meldet 6 s nach dem Start einmal eine Zeile „Diagnose-Bericht“ (Last-/Speicher-Hinweis in `meldung`, Namen/Größen der localStorage-Einträge in `stapel`, Werte nur bei kleinen Einstellungen). Vorübergehend. 955 Tests, Lint, Chromium-Probe.
 
