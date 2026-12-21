@@ -7,7 +7,7 @@ import { TEXTE } from '../../inhalte/texte.js';
 import { HIMMELFAHRT } from '../../inhalte/himmelfahrt.js';
 import { SYMBOLE } from '../../../design/aussehen.js';
 import { ASSETS, bild } from '../../../design/assets.js';
-import { HIMMELFAHRT_BILDER, HIMMELFAHRT_WOLKE } from '../../../design/himmelfahrt.js';
+import { HIMMELFAHRT_BILDER, HIMMELFAHRT_WOLKE, HIMMELFAHRT_LEITER, HIMMELFAHRT_ENGEL } from '../../../design/himmelfahrt.js';
 import { esc } from '../format.js';
 import { himmelfahrtStand, laufStarten, laufSchritt, spurWechseln, punkte, zoneFuer } from '../../logik/himmelfahrt.js';
 import { blattKopf } from './hilfen.js';
@@ -96,8 +96,9 @@ const prozent = (anteil) => `${(anteil * 100).toFixed(2)}%`;
 const spurMitte = (spur) => (spur + 0.5) / HIMMELFAHRT.spuren;
 
 // Startet den Lauf im offenen Fenster. fertig(lauf) wird einmal gerufen, wenn die Leben aufgebraucht sind.
+// beiEreignis({ treffer, gesammelt }) meldet Treffer und Eingesammeltes (für Töne).
 // Wird das Fenster geschlossen, hört die Schleife von selbst auf (der Lauf verfällt).
-export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiTreffer) {
+export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiEreignis) {
   daten.phase = 'lauf';
   kartenAktualisieren(zustand);
   const buehne = Z.offen?.blatt.querySelector('[data-hf-buehne]');
@@ -122,8 +123,11 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiTreffer) {
       let el = dinge.get(h.nr);
       if (!el) {
         el = document.createElement('div');
-        el.className = 'hf-ding';
-        el.innerHTML = HIMMELFAHRT_BILDER[h.art] || '';
+        el.className = `hf-ding${h.gut ? ' gut' : ''}${h.halb ? ' leiter' : ''}`;
+        if (h.halb) {
+          el.innerHTML = `${HIMMELFAHRT_LEITER}<span class="hf-engel auf">${HIMMELFAHRT_ENGEL}</span><span class="hf-engel ab">${HIMMELFAHRT_ENGEL}</span>`;
+          el.style.height = prozent(2 * h.halb);
+        } else el.innerHTML = HIMMELFAHRT_BILDER[h.art] || '';
         el.style.left = prozent(spurMitte(h.spur));
         buehne.append(el);
         dinge.set(h.nr, el);
@@ -162,7 +166,7 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiTreffer) {
     const dt = vorher === null ? 0 : (jetzt - vorher) / 1000;
     vorher = jetzt;
     const r = laufSchritt(lauf, dt);
-    if (r.treffer) beiTreffer?.();
+    if (r.treffer || r.gesammelt.length) beiEreignis?.(r);
     zeichnen();
     if (r.vorbei) { document.removeEventListener('keydown', taste); fertig(lauf); return; }
     requestAnimationFrame(naechstesBild);

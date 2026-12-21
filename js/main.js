@@ -457,7 +457,7 @@ const aktionen = {
       // erst melden, dann lesen – so steht der neue Wert schon in der Liste
       const melden = wolke.angemeldet() && daten.ergebnis.hoehe > 0 ? himmelfahrtMelden(wolke.token(), daten.ergebnis.hoehe) : Promise.resolve();
       melden.then(() => himmelfahrtRanglisteLaden(daten));
-    });
+    }, (r) => { if (r.gesammelt.length) spielen('einsammeln'); });
   },
   himmelfahrtUebersicht() {
     if (!himmelfahrtDaten || himmelfahrtDaten.phase === 'lauf') return;

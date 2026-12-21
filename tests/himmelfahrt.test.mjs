@@ -65,13 +65,20 @@ test('Himmelfahrt: in jeder Welle bleibt eine Spur frei, Arten erst ab ihrer Hö
       for (const h of l.hindernisse) {
         if (!wellen.has(h.nr)) {
           wellen.set(h.nr, h);
-          const ab = H.arten.find((a) => a.id === h.art).ab;
-          assert.ok(l.hoehe >= ab, `${h.art} schon bei ${l.hoehe} m`);
+          const a = [...H.arten, H.leiter].find((x) => x.id === h.art);
+          if (a) {
+            assert.ok(l.hoehe >= a.ab, `${h.art} schon bei ${l.hoehe} m`);
+            if (a.bis !== undefined) assert.ok(l.hoehe < a.bis + 5, `${h.art} noch bei ${l.hoehe} m`);
+          } else assert.equal(h.gut, true, `unbekannte Art ${h.art}`);
         }
       }
       // Hindernisse auf gleicher Höhe = eine Welle
       const jeY = new Map();
-      for (const h of l.hindernisse) jeY.set(h.y.toFixed(6), (jeY.get(h.y.toFixed(6)) || 0) + 1);
+      for (const h of l.hindernisse.filter((x) => !x.gut)) jeY.set(h.y.toFixed(6), (jeY.get(h.y.toFixed(6)) || 0) + 1);
+      // neben der Leiter ist nie etwas anderes im Weg
+      for (const lt of l.hindernisse.filter((x) => x.halb)) {
+        for (const h of l.hindernisse) if (h !== lt && !h.gut) assert.ok(Math.abs(h.y - lt.y) > lt.halb, 'Hindernis neben der Leiter');
+      }
       for (const n of jeY.values()) assert.ok(n < H.spuren, 'alle Spuren belegt');
     }
     assert.ok(l.hoehe > H.doppelAb);
@@ -102,10 +109,10 @@ test('Himmelfahrt: wer ausweicht, kommt weit (jede Welle ist schaffbar)', () => 
   const l = laufStarten(99);
   for (let i = 0; i < 60 * 180 && !l.vorbei; i++) {
     // nächstes Hindernis über der Figur anschauen und in eine freie Spur gehen
-    const vor = l.hindernisse.filter((h) => h.y < H.figurY + H.trefferHalb).sort((a, b) => b.y - a.y);
+    const vor = l.hindernisse.filter((h) => !h.gut && h.y - h.halb < H.figurY + H.trefferHalb).sort((a, b) => (b.y + b.halb) - (a.y + a.halb));
     if (vor.length) {
-      const y = vor[0].y;
-      const belegt = new Set(vor.filter((h) => Math.abs(h.y - y) < 1e-6).map((h) => h.spur));
+      const y = vor[0].y + vor[0].halb;
+      const belegt = new Set(vor.filter((h) => Math.abs(h.y + h.halb - y) < 1e-6).map((h) => h.spur));
       if (belegt.has(l.spur)) {
         const ziel = [0, 1, 2].filter((s) => !belegt.has(s)).sort((a, b) => Math.abs(a - l.spur) - Math.abs(b - l.spur))[0];
         while (l.spur !== ziel) spurWechseln(l, Math.sign(ziel - l.spur));
@@ -116,6 +123,46 @@ test('Himmelfahrt: wer ausweicht, kommt weit (jede Welle ist schaffbar)', () => 
   assert.equal(l.vorbei, false);
   assert.equal(l.leben, H.leben);
   assert.ok(punkte(l) > 2500, `nur ${punkte(l)} m`);
+});
+
+test('Himmelfahrt: Taube gibt einen Treffer zurück (nie mehr als am Anfang), Feuerzunge gibt Bonus-Meter', () => {
+  const S = H.sammeln;
+  const mit = (art, leben) => {
+    const l = laufStarten(1);
+    l.leben = leben; l.bisWelle = 99;
+    l.hindernisse.push({ nr: 1, spur: l.spur, y: H.figurY - 0.01, art, halb: 0, gut: true });
+    const r = laufSchritt(l, 1 / 60);
+    return { l, r };
+  };
+  const t = mit(S.taube.id, 1);
+  assert.deepEqual(t.r.gesammelt, [S.taube.id]);
+  assert.equal(t.l.leben, 2);
+  assert.equal(t.r.treffer, 0);
+  assert.equal(mit(S.taube.id, H.leben).l.leben, H.leben);
+  const f = mit(S.feuer.id, H.leben);
+  assert.equal(f.l.bonus, S.feuer.bonusMeter);
+  assert.equal(punkte(f.l), Math.floor(f.l.hoehe + S.feuer.bonusMeter));
+  assert.equal(f.l.hindernisse.length, 0);
+  // in der anderen Spur wird nichts eingesammelt
+  const l = laufStarten(1); l.bisWelle = 99;
+  l.hindernisse.push({ nr: 1, spur: 0, y: H.figurY, art: S.feuer.id, halb: 0, gut: true });
+  assert.deepEqual(laufSchritt(l, 1 / 60).gesammelt, []);
+});
+
+test('Himmelfahrt: die Leiter trifft über ihre ganze Länge, bleibt stehen und kommt nur in ihrem Höhenbereich', () => {
+  const l = laufStarten(1); l.bisWelle = 99;
+  l.hindernisse.push({ nr: 1, spur: l.spur, y: H.figurY - H.leiter.halb, art: H.leiter.id, halb: H.leiter.halb, gut: false });
+  const r = laufSchritt(l, 1 / 60);
+  assert.equal(r.treffer, 1);
+  assert.equal(l.hindernisse.length, 1);
+  assert.ok(H.schonSek * H.tempoStart * H.bremsFaktor > 0, 'Schonzeit vorhanden');
+  // es kommen wirklich Leitern, Tauben und Feuerzungen vor
+  const gesehen = new Set();
+  for (const saat of [1, 2, 3]) {
+    const x = laufStarten(saat); x.leben = H.leben - 1; // ein Treffer fehlt → auch Tauben kommen
+    for (let i = 0; i < 60 * 300; i++) { laufSchritt(x, 1 / 60); x.leben = H.leben - 1; for (const h of x.hindernisse) gesehen.add(h.art); }
+  }
+  for (const art of [H.leiter.id, H.sammeln.taube.id, H.sammeln.feuer.id, ...H.arten.map((a) => a.id)]) assert.ok(gesehen.has(art), `${art} kam nie`);
 });
 
 test('Himmelfahrt: lange Pause zählt nur begrenzt, große Schritte springen nicht durch die Figur', () => {

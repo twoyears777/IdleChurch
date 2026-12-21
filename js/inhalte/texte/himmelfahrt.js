@@ -4,7 +4,7 @@ export const TEXTE_HIMMELFAHRT = {
   himmelfahrt: {
     titel: 'Himmelfahrt',
     schliessen: 'Schließen',
-    regel: 'Flieg so hoch du kannst und weich allem aus, was dir entgegenkommt.',
+    regel: 'Flieg so hoch du kannst und weich allem aus, was dir entgegenkommt. Taube und Feuerzunge darfst du einsammeln.',
     bedienung: 'Links oder rechts tippen wechselt die Spur.',
     start: 'Los geht’s',
     nochmal: 'Nochmal',

@@ -43,13 +43,14 @@ export function laufStarten(saat) {
     leben: H.leben,
     schon: 0,          // Sekunden Schonzeit nach einem Treffer
     bisWelle: H.abstandStart, // Feldhöhen bis zur nächsten Welle
-    hindernisse: [],   // { nr, spur, y, art }
+    bonus: 0,          // Bonus-Meter aus eingesammelten Feuerzungen
+    hindernisse: [],   // { nr, spur, y, art, halb (halbe Länge, 0 = normal), gut (true = einsammeln) }
     naechsteNr: 1,
     vorbei: false,
   };
 }
 
-export const punkte = (lauf) => Math.floor(lauf.hoehe);
+export const punkte = (lauf) => Math.floor(lauf.hoehe + lauf.bonus);
 
 // richtung −1 = links, +1 = rechts; am Rand passiert nichts
 export function spurWechseln(lauf, richtung) {
@@ -60,51 +61,72 @@ export function spurWechseln(lauf, richtung) {
   return true;
 }
 
-// Neue Welle: eine oder zwei belegte Spuren – eine Spur bleibt immer frei.
+const inBereich = (a, hoehe) => hoehe >= a.ab && (a.bis === undefined || hoehe < a.bis);
+
+// Neue Welle: eine oder zwei belegte Spuren – eine Spur bleibt immer frei. Manchmal liegt in einer freien Spur
+// etwas zum Einsammeln. Manchmal kommt statt der Welle die Himmelsleiter (allein, lang).
+// → zusätzlicher Abstand bis zur nächsten Welle (Länge der Leiter, sonst 0)
 function welle(lauf) {
   const frei = Array.from({ length: H.spuren }, (_, i) => i);
-  const anzahl = zufall(lauf) < doppelAnteil(lauf.hoehe) ? Math.min(2, H.spuren - 1) : 1;
-  const arten = H.arten.filter((a) => lauf.hoehe >= a.ab);
-  for (let i = 0; i < anzahl; i++) {
-    const spur = frei.splice(Math.floor(zufall(lauf) * frei.length), 1)[0];
-    const art = arten[Math.floor(zufall(lauf) * arten.length)].id;
-    lauf.hindernisse.push({ nr: lauf.naechsteNr++, spur, y: H.startY, art });
+  const neu = (spur, art, mehr = {}) => lauf.hindernisse.push({ nr: lauf.naechsteNr++, spur, y: H.startY, art, halb: 0, gut: false, ...mehr });
+  const ziehen = () => frei.splice(Math.floor(zufall(lauf) * frei.length), 1)[0];
+  if (inBereich(H.leiter, lauf.hoehe) && zufall(lauf) < H.leiter.anteil) {
+    neu(ziehen(), H.leiter.id, { halb: H.leiter.halb, y: H.startY - H.leiter.halb });
+    return 2 * H.leiter.halb;
   }
+  const anzahl = zufall(lauf) < doppelAnteil(lauf.hoehe) ? Math.min(2, H.spuren - 1) : 1;
+  const arten = H.arten.filter((a) => inBereich(a, lauf.hoehe));
+  for (let i = 0; i < anzahl; i++) neu(ziehen(), arten[Math.floor(zufall(lauf) * arten.length)].id);
+  const S = H.sammeln;
+  if (lauf.hoehe >= S.ab && zufall(lauf) < S.anteil) {
+    // Taube nur, wenn ein Treffer fehlt – sonst Feuerzunge
+    const taube = lauf.leben < H.leben && zufall(lauf) < 0.5;
+    neu(ziehen(), taube ? S.taube.id : S.feuer.id, { gut: true });
+  }
+  return 0;
 }
 
-function teilSchritt(lauf, dt) {
+const beiFigur = (h, spur) => h.spur === spur && Math.abs(h.y - H.figurY) <= H.trefferHalb + h.halb;
+
+function teilSchritt(lauf, dt, ereignis) {
   const tempo = tempoFuer(lauf.hoehe) * (lauf.schon > 0 ? H.bremsFaktor : 1);
   const weg = tempo * dt; // Feldhöhen
   lauf.hoehe += weg * H.meterProFeld;
   lauf.schon = Math.max(0, lauf.schon - dt);
   for (const h of lauf.hindernisse) h.y += weg;
-  lauf.hindernisse = lauf.hindernisse.filter((h) => h.y < H.endeY);
+  lauf.hindernisse = lauf.hindernisse.filter((h) => h.y - h.halb < H.endeY);
   lauf.bisWelle -= weg;
-  if (lauf.bisWelle <= 0) { welle(lauf); lauf.bisWelle += abstandFuer(lauf.hoehe); }
-  let treffer = false;
+  if (lauf.bisWelle <= 0) lauf.bisWelle += abstandFuer(lauf.hoehe) + welle(lauf);
+  // Einsammeln geht immer, auch in der Schonzeit
+  for (const g of lauf.hindernisse.filter((x) => x.gut && beiFigur(x, lauf.spur))) {
+    lauf.hindernisse = lauf.hindernisse.filter((x) => x !== g);
+    if (g.art === H.sammeln.taube.id) lauf.leben = Math.min(H.leben, lauf.leben + H.sammeln.taube.leben);
+    else lauf.bonus += H.sammeln.feuer.bonusMeter;
+    ereignis.gesammelt.push(g.art);
+  }
   if (lauf.schon <= 0) {
-    const h = lauf.hindernisse.find((x) => x.spur === lauf.spur && Math.abs(x.y - H.figurY) <= H.trefferHalb);
+    const h = lauf.hindernisse.find((x) => !x.gut && beiFigur(x, lauf.spur));
     if (h) {
-      treffer = true;
-      lauf.hindernisse = lauf.hindernisse.filter((x) => x !== h);
+      ereignis.treffer += 1;
+      // normale Hindernisse verschwinden; die Leiter bleibt stehen (die Schonzeit reicht, um auszuweichen)
+      if (!h.halb) lauf.hindernisse = lauf.hindernisse.filter((x) => x !== h);
       lauf.leben -= 1;
       lauf.schon = H.schonSek;
       if (lauf.leben <= 0) lauf.vorbei = true;
     }
   }
-  return treffer;
 }
 
-// Lauf um dtSek weiterrechnen → { treffer (Anzahl in diesem Schritt), vorbei }
+// Lauf um dtSek weiterrechnen → { treffer (Anzahl in diesem Schritt), gesammelt (Arten), vorbei }
 export function laufSchritt(lauf, dtSek) {
   let rest = Math.min(Math.max(0, Number(dtSek) || 0), H.pauseMaxSek);
-  let treffer = 0;
+  const ereignis = { treffer: 0, gesammelt: [] };
   while (rest > 0 && !lauf.vorbei) {
     const dt = Math.min(rest, H.schrittMaxSek);
-    if (teilSchritt(lauf, dt)) treffer += 1;
+    teilSchritt(lauf, dt, ereignis);
     rest -= dt;
   }
-  return { treffer, vorbei: lauf.vorbei };
+  return { ...ereignis, vorbei: lauf.vorbei };
 }
 
 // Lauf zu Ende: Bestwert merken → { hoehe, best, neuerBest }
