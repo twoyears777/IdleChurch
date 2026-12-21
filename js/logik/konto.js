@@ -104,7 +104,10 @@ export function gesendetMerken(gesendet, zeit) {
 // Hochladen fällig? Nur bei Änderungen und höchstens alle SYNC_ALLE_MS (sofort = Hintergrund/Abmelden)
 export function syncFaellig({ geaendert, jetzt, zuletzt, sofort = false }) {
   if (!geaendert) return false;
-  return sofort || jetzt - (Number(zuletzt) || 0) >= SYNC_ALLE_MS;
+  const z = Number(zuletzt) || 0;
+  // ab 1.13.0 (Stabilitäts-Check): letzte Zeit liegt in der Zukunft (Geräteuhr wurde zurückgestellt) → fällig, statt bis
+  // zum Einholen der Uhr gar nicht mehr hochzuladen
+  return sofort || z > jetzt || jetzt - z >= SYNC_ALLE_MS;
 }
 
 export function minutenSeit(jetzt, zeit) {

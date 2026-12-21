@@ -1,7 +1,7 @@
 // ARCHITEKTUR: Start und Spielschleife. Verbindet Logik, Inhalte und Ansicht.
 import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
-import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
+import { bildSchleife, nacheinander, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { TEXTE } from './inhalte/texte.js';
 import { kopienLoeschen, rettungGesehen } from './logik/rettung.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen, vorWolkeZurueckholen } from './logik/speicher.js';
@@ -361,10 +361,10 @@ const aktionen = {
     const d = eventBelohnungDaten;
     if (!d || d.status === 'laedt') return;
     d.status = 'laedt';
-    belohnungVersuchMerken(zustand, d.event); sichern(); // ab 0.35.2: vor dem Abholen merken (siehe eventlauf.js)
+    const versucht = belohnungVersuchMerken(zustand, d.event); sichern(); // ab 0.35.2: vor dem Abholen merken (siehe eventlauf.js)
     eventBelohnungAbholen(wolke.token(), d.event.id)
       .then((r) => {
-        const art = belohnungAntwort(zustand, d.event, r);
+        const art = belohnungAntwort(zustand, d.event, r, versucht); // ab 1.13.0: nur ein Versuch von früher zählt
         if (art === 'fehler') { d.status = 'fehler'; return; }
         if (art === 'markieren') { belohnungNurMarkieren(zustand, d.event); eventSchliessen(); eventBelohnungDaten = null; anzeigen(); sichern(); return; }
         // ab 1.8.0 (Balancing-Prüfung): kommt nach der Server-Antwort, also außerhalb der gemessenen Aktion → eigene Quelle
@@ -1041,16 +1041,21 @@ function schritt(jetzt) {
   seitKarte += dt;
   if (seitKarte > 0.25) {
     seitKarte = 0;
-    dreieinigkeitSchritt(); // ab 1.0.0
-    if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
-    if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
-    if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
-    if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); // Trades (ab 0.32.0): planen, anbieten, verfallen
-    if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
-    if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } // ab 0.32.0: Mose spricht nach dem Manna
-    gespraech.schritt(); // ab 0.73.0: Sprechende Charaktere
-    kartenAktualisieren(zustand); erfolgePruefen();
-    if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0
+    // ab 1.13.0 (Stabilitäts-Check): jeder Schritt für sich – wirft einer, laufen die anderen weiter (vorher blieben
+    // alle Schritte danach für immer aus, z. B. Erfolge und „Neuer Durchlauf“, ohne jede Meldung)
+    nacheinander([
+      () => dreieinigkeitSchritt(), // ab 1.0.0
+      () => { if (zeitSegenPruefen(zustand, Date.now())) sichern(); }, // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
+      () => { if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } }, // Pass abgelaufen → Symbol weg (ab 0.23.0)
+      () => { if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); }, // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
+      () => { if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); }, // Trades (ab 0.32.0): planen, anbieten, verfallen
+      () => { if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); }, // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
+      () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
+      () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
+      () => kartenAktualisieren(zustand),
+      () => erfolgePruefen(),
+      () => { if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); }, // ab 0.24.0
+    ]);
   }
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }

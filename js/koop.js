@@ -258,7 +258,9 @@ function abgleichen() {
     serverSetzen(p);
   }).catch(() => {
     offline = true;
-    if (!partie) fehlerMelden(ebene, () => location.reload(), { ...TEXTE.fehler, text: T.fehler });
+    // ab 1.13.0 (Stabilitäts-Check): ohne Netz beim Start zurück ins Hauptspiel statt „Neu laden“ – vorher war das Spiel
+    // gesperrt, bis das Netz wieder da war (kein Offline-Ertrag). Die Partie bleibt auf dem Server.
+    if (!partie) zurueckZumSpiel();
   }).finally(() => {
     abgleichLaeuft = false;
     if (abgleichNochmal) { abgleichNochmal = false; abgleichen(); }
@@ -363,13 +365,14 @@ function bonusEinsammeln(ma, art) {
   let n = 0;
   try {
     const roh = hauptStandRoh();
-    hauptDauerhaftAendern((d) => {
+    const geschrieben = hauptDauerhaftAendern((d) => {
       if (art === 'segen') { n = Math.max(0, Math.floor(wert.segen || 0)); d.segen = (Number(d.segen) || 0) + n; return n > 0; }
       const z = { lauf: roh.lauf && typeof roh.lauf === 'object' ? roh.lauf : {}, dauerhaft: d };
       const gezogen = ma.kartenSeltenheit ? selteneKartenAusAllen(z, wert.karten, Math.random, ma.kartenSeltenheit) : zufallsKartenAusAllen(z, wert.karten);
       n = kartenGeben(z, gezogen, { freischalten: true }).reduce((a, k) => a + (k.anzahl || 1), 0);
       return n > 0;
     });
+    if (!geschrieben) n = 0; // ab 1.13.0 (Stabilitäts-Check): Speichern gescheitert → nichts als bekommen anzeigen
   } catch { n = 0; }
   if (!n) return hinweis(T.fehler);
   zustand.dauerhaft.zeitSegen[ma.id] = jetzt; zeitenSichern();

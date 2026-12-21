@@ -283,8 +283,12 @@ export function belohnungAbgeholt(haupt, event) {
 // ab 0.35.2 (Review): Vor dem Abholen merken, dass dieses Gerät es versucht. Meldet der Server danach „schon abgeholt“,
 // wird nur gutgeschrieben, wenn es einen solchen Versuch gab (Antwort ging verloren). Sonst wurde die Belohnung auf einem
 // anderen Gerät/Spielstand abgeholt und wird hier nur als abgeholt markiert (vorher: doppelt gutgeschrieben).
+// Rückgabe (ab 1.13.0): gab es schon VOR diesem Aufruf einen Versuch? (für belohnungAntwort – der gerade gesetzte Merker
+// zählt nicht, sonst bekäme ein zweites Gerät die Belohnung trotz „abgeholt“ noch einmal)
 export function belohnungVersuchMerken(haupt, event) {
+  const vorher = belohnungVersucht(haupt, event);
   haupt.dauerhaft.eventBelohnungVersuch = { ...(haupt.dauerhaft.eventBelohnungVersuch || {}), [event.id]: true };
+  return vorher;
 }
 function belohnungVersucht(haupt, event) {
   return haupt.dauerhaft.eventBelohnungVersuch?.[event.id] === true;
@@ -293,9 +297,9 @@ export function belohnungNurMarkieren(haupt, event) {
   haupt.dauerhaft.eventBelohnungen = { ...(haupt.dauerhaft.eventBelohnungen || {}), [event.id]: true };
 }
 // Antwort des Servers auswerten: 'geben' (gutschreiben), 'markieren' (nur als abgeholt merken) oder 'fehler'
-export function belohnungAntwort(haupt, event, antwort) {
+export function belohnungAntwort(haupt, event, antwort, versucht = belohnungVersucht(haupt, event)) {
   if (antwort?.ok) return 'geben';
-  if (antwort?.fehler === 'abgeholt') return belohnungVersucht(haupt, event) ? 'geben' : 'markieren';
+  if (antwort?.fehler === 'abgeholt') return versucht ? 'geben' : 'markieren';
   return 'fehler';
 }
 // Staffel gutschreiben: Segen, ultra seltene Karten (zufällig), je Karten für jeden Event-Charakter. Rückgabe { segen, karten }

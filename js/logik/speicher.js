@@ -416,8 +416,6 @@ export function meldungHolen(speicher = sitzung()) {
 // ab 0.52.1: gewaehlt = Spieler hat den Konto-Stand selbst ausgesucht → Kopie gilt als geprüft (nicht zurückholen)
 export function standUebernehmen(stand, alt, speicher = lokal(), gewaehlt = false) {
   if (!istObjekt(stand) || !istObjekt(stand.dauerhaft) || !istObjekt(stand.lauf)) return false;
-  // ab 0.24.0: Event-Spielstände aus dem Konto mit übernehmen (nur bekannte Events, nur Objekte)
-  if (istObjekt(stand.events)) for (const e of EVENTS) if (istObjekt(stand.events[e.id])) schreiben(speicher, EVENT_PRAEFIX + e.id, stand.events[e.id]);
   if (alt && istObjekt(alt.dauerhaft)) {
     const kopie = { lauf: alt.lauf, dauerhaft: alt.dauerhaft, zuletzt: alt.zuletzt || null, geprueft: gewaehlt === true };
     // ab 0.52.1 (Hotfix, Meldung Till67): eine ungeprüfte Kopie mit mehr Prestige nicht durch eine schlechtere ersetzen
@@ -433,8 +431,11 @@ export function standUebernehmen(stand, alt, speicher = lokal(), gewaehlt = fals
       voegelDatum: voegelDatumVereinigen(stand.dauerhaft.voegelDatum, alt.dauerhaft.voegelDatum) } : stand.dauerhaft;
   // ab 0.69.0 (Stabilitäts-Check Claude): Lauf + Dauerhaft paarweise (scheitert eins, bleibt der alte Lauf) – vorher konnte
   // bei vollem Speicher ein neuer Lauf neben dem alten Dauerhaft-Teil liegen
-  return paarSchreiben(speicher, { lauf: stand.lauf, dauerhaft })
-    && schreiben(speicher, SCHLUESSEL.zuletzt, Number(stand.zuletzt) || Date.now());
+  if (!paarSchreiben(speicher, { lauf: stand.lauf, dauerhaft })) return false;
+  // ab 0.24.0: Event-Spielstände aus dem Konto mit übernehmen (nur bekannte Events, nur Objekte)
+  // ab 1.13.0 (Stabilitäts-Check): erst nach dem Hauptstand – scheitert der, bleiben auch die Event-Stände, wie sie waren
+  if (istObjekt(stand.events)) for (const e of EVENTS) if (istObjekt(stand.events[e.id])) schreiben(speicher, EVENT_PRAEFIX + e.id, stand.events[e.id]);
+  return !!schreiben(speicher, SCHLUESSEL.zuletzt, Number(stand.zuletzt) || Date.now());
 }
 
 const prestigeZahl = (d) => (Number.isFinite(Number(d?.prestige)) ? Number(d.prestige) : 0);

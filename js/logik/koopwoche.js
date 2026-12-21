@@ -28,14 +28,19 @@ const liste = (d, feld) => (Array.isArray(d[feld]) ? d[feld] : []);
 export function wocheAbgeholt(zustand, woche) {
   return liste(zustand.dauerhaft, 'koopWochen').includes(woche);
 }
+// Rückgabe (ab 1.13.0): gab es schon VOR diesem Aufruf einen Versuch? Nur dann darf „abgeholt“ als eigene, verlorene
+// Antwort gelten – sonst zählte der gerade gesetzte Merker mit und ein zweites Gerät bekam die Belohnung doppelt.
 export function wocheVersuchMerken(zustand, woche) {
   const d = zustand.dauerhaft;
-  if (!liste(d, 'koopWochenVersuch').includes(woche)) d.koopWochenVersuch = [...liste(d, 'koopWochenVersuch'), woche].slice(-MAX_GEMERKT);
+  const vorher = liste(d, 'koopWochenVersuch').includes(woche);
+  if (!vorher) d.koopWochenVersuch = [...liste(d, 'koopWochenVersuch'), woche].slice(-MAX_GEMERKT);
+  return vorher;
 }
 // Server-Antwort aufs Abholen: 'geben' | 'markieren' (woanders schon abgeholt) | 'fehler'
-export function wocheAntwort(zustand, woche, antwort) {
+// versucht = Rückgabe von wocheVersuchMerken (Versuch aus einem früheren Anlauf)
+export function wocheAntwort(zustand, woche, antwort, versucht = liste(zustand.dauerhaft, 'koopWochenVersuch').includes(woche)) {
   if (antwort?.ok) return 'geben';
-  if (antwort?.fehler === 'abgeholt') return liste(zustand.dauerhaft, 'koopWochenVersuch').includes(woche) ? 'geben' : 'markieren';
+  if (antwort?.fehler === 'abgeholt') return versucht ? 'geben' : 'markieren';
   return 'fehler';
 }
 export function wocheMarkieren(zustand, woche) {

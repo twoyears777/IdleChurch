@@ -19,7 +19,9 @@ async function holen() {
   laeuft = (async () => {
     try {
       const start = performance.now();
-      const antwort = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+      // ab 1.13.0 (Stabilitäts-Check): mit Zeitgrenze – eine hängende Anfrage blockierte sonst alle weiteren
+      const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+      const antwort = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store', signal });
       const ende = performance.now();
       const server = Date.parse(antwort.headers.get('date') || '');
       if (!antwort.ok || !Number.isFinite(server)) return;

@@ -4,9 +4,14 @@
 // Die nächste Runde wird zuerst angemeldet: Geht in einem Bild etwas schief, läuft das Spiel trotzdem weiter.
 // Der Fehler steht einmal in der Konsole; nach `hinweisAb` Fehlern in Folge kommt einmal `beiHaenger()` (B11).
 // beiFehler(jetzt) räumt im Aufrufer auf (z. B. Zeitstempel nachziehen).
+// ab 1.13.0 (Stabilitäts-Check): zusätzlich zählen Fehler in einem Zeitfenster. Ein Schritt, der nur alle 0,25 s läuft
+// und jedes Mal scheitert, setzte „in Folge“ mit jedem guten Bild dazwischen zurück – der Hinweis kam dann nie.
+const FEHLER_FENSTER_MS = 20000;
 export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () => {} }) {
   let fehlerGemeldet = false;
   let fehlerInFolge = 0;
+  let hinweisDa = false;
+  let zeiten = [];
   function bild(jetzt) {
     requestAnimationFrame(bild);
     try {
@@ -15,10 +20,23 @@ export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () =>
     } catch (fehler) {
       beiFehler(jetzt);
       if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
-      if (++fehlerInFolge === hinweisAb) beiHaenger();
+      zeiten.push(jetzt);
+      if (zeiten.length > hinweisAb) zeiten = zeiten.slice(-hinweisAb);
+      const imFenster = zeiten.length >= hinweisAb && jetzt - zeiten[0] <= FEHLER_FENSTER_MS;
+      if ((++fehlerInFolge === hinweisAb || imFenster) && !hinweisDa) { hinweisDa = true; beiHaenger(); }
     }
   }
   requestAnimationFrame(bild);
+}
+
+// ab 1.13.0 (Stabilitäts-Check): mehrere unabhängige Schritte nacheinander – scheitert einer, laufen die übrigen trotzdem.
+// Der erste Fehler wird danach weitergereicht (bildSchleife zählt ihn und meldet einen Dauerfehler).
+export function nacheinander(schritte) {
+  let erster = null;
+  for (const s of schritte) {
+    try { s(); } catch (fehler) { if (!erster) erster = fehler; }
+  }
+  if (erster) throw erster;
 }
 
 // L3: Anzeige höchstens alle `abstandMs` neu zeichnen (die Spiel-Rechnung läuft weiter jedes Bild).

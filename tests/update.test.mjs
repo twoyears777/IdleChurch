@@ -288,6 +288,42 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(sw.zaehler['js/a.js'], 1);
   });
 
+  // ---------- 1.13.0 (Stabilitäts-Check) ----------
+  test('1.13.0: Startseite „./“ wird gegen die Prüfsumme von index.html geprüft (kein Gemisch alte Seite + neuer Code)', async () => {
+    const server = {
+      'version.json': '{"version":"2"}', './': 'alt', 'index.html': 'neu', 'js/a.js': 'a',
+      'dateien.json': mitPruef(['index.html', 'js/a.js'], { 'index.html': H('neu'), 'js/a.js': H('a') }),
+    };
+    const sw = swStarten(server);
+    assert.equal((await sw.aktualisieren()).neu, false, 'veraltete Startseite vom CDN → Version noch nicht nehmen');
+    server['./'] = 'neu';
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal((await sw.liste('2'))['./'], 'p=' + H('neu'));
+  });
+
+  test('1.13.0: Netzabbrüche zählen nicht als Prüfsummen-Versuch (Schutz läuft nicht nach 3 Funklöchern aus)', async () => {
+    let antwort = 500;
+    const server = {
+      'version.json': '{"version":"2"}', './': '<html>', 'js/a.js': () => antwort,
+      'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': H('neu') }),
+    };
+    const sw = swStarten(server);
+    for (let i = 0; i < 4; i++) assert.equal((await sw.aktualisieren()).neu, false, 'Serverfehler');
+    antwort = 'alt'; // CDN liefert noch die alte Datei
+    for (let i = 0; i < 3; i++) assert.equal((await sw.aktualisieren()).neu, false, `falsche Prüfsumme, Versuch ${i + 1}: abgelehnt`);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true }, 'erst nach drei echten Prüfsummen-Fehlern nachsichtig');
+  });
+
+  test('1.13.0: Speicherfehler im Service Worker → Datei kommt aus dem Netz statt gar nicht', async () => {
+    const caches = cacheSpeicher();
+    const sw = swStarten({ 'version.json': '{"version":"1"}', 'dateien.json': dateien(['js/a.js']), './': '<html>', 'js/a.js': 'a' }, caches);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    caches.open = async () => { throw new Error('Speicher weg'); };
+    caches.keys = async () => { throw new Error('Speicher weg'); };
+    assert.equal(await sw.text('js/a.js'), 'a');
+    await sw.navigieren(); // darf nicht scheitern
+  });
+
   // ---------- 1.12.2: gemeinsamer Inhalts-Speicher (Abstürze beim Update auf dem iPhone, Lukas 20.12.2026) ----------
   test('1.12.2: Update kopiert nichts – nur geänderte Dateien werden geschrieben', async () => {
     const namen = Array.from({ length: 40 }, (_, i) => `assets/b${i}.webp`);

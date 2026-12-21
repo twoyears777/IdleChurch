@@ -203,11 +203,14 @@ async function versionLaden(version) {
   const alt = neuePruef && !vorher ? await altePruefsummen() : null;
   const eigen = 'v=' + version;
   const e = {};
-  const versuch = await versuchZaehlen(version);
+  const versuch = await versuchLesen(version);
   await gleichzeitig(dateien, PARALLEL, async (datei) => {
     const url = pfad(datei);
     const name = pfadname(datei);
-    const soll = neuePruef && typeof neuePruef[datei] === 'string' ? neuePruef[datei] : null;
+    // ab 1.13.0 (Stabilitäts-Check): die Startseite „./“ ist dieselbe Datei wie index.html → gleiche Prüfsumme. Vorher
+    // wurde sie ungeprüft genommen (alte Seite mit neuem Code, wenn das CDN kurz nach dem Veröffentlichen hinterherhing).
+    const pruefName = datei === './' ? 'index.html' : datei;
+    const soll = neuePruef && typeof neuePruef[pruefName] === 'string' ? neuePruef[pruefName] : null;
     if (soll) {
       // schon im Inhalts-Speicher (aus einer früheren Version oder einem abgebrochenen Versuch) → fertig
       if (da.has(inhaltName(name, 'p=' + soll))) { e[name] = 'p=' + soll; return; }
@@ -235,7 +238,12 @@ async function versionLaden(version) {
     // Datei) wird nicht mehr sofort genommen – sonst liefen alte und neue Dateien gemischt, bis zur nächsten Version.
     // Die alte Version bleibt, der nächste Versuch (Öffnen der App, alle 5 min) lädt neu. Erst ab dem
     // STRENG_VERSUCHE+1-ten Versuch gilt wieder die alte, nachsichtige Regel (damit ein Update nie für immer hängt).
-    if (soll && ist && !passt && !fehlenErlaubt(datei) && versuch <= STRENG_VERSUCHE) throw new Error(`${datei}: Prüfsumme passt nicht`);
+    // ab 1.13.0: gezählt werden nur Versuche, die wirklich an einer Prüfsumme gescheitert sind (vorher jeder Ladeversuch,
+    // auch Netzabbrüche – der Schutz war dann nach 3 Funklöchern weg).
+    if (soll && ist && !passt && !fehlenErlaubt(datei) && versuch <= STRENG_VERSUCHE) {
+      await versuchMerken(version, versuch);
+      throw new Error(`${datei}: Prüfsumme passt nicht`);
+    }
     const ort = passt ? 'p=' + soll : eigen;
     await inhalt.put(inhaltName(name, ort), antwort);
     e[name] = ort;
@@ -252,17 +260,18 @@ async function versionLaden(version) {
 }
 
 // ab 0.54.0: der wievielte Versuch, diese Version zu laden? (im Meta-Speicher; neue Version → wieder 1)
-async function versuchZaehlen(version) {
+// ab 1.13.0: zählt nur an einer Prüfsumme gescheiterte Versuche (versuchMerken), nicht jeden Ladeversuch.
+async function versuchLesen(version) {
   try {
-    const meta = await caches.open(META);
-    const eintrag = await meta.match('versuch');
+    const eintrag = await (await caches.open(META)).match('versuch');
     const alt = eintrag ? JSON.parse(await eintrag.text()) : null;
-    const n = alt && alt.version === version && Number.isFinite(alt.n) ? alt.n + 1 : 1;
-    await meta.put('versuch', new Response(JSON.stringify({ version, n })));
-    return n;
+    return alt && alt.version === version && Number.isFinite(alt.n) ? alt.n + 1 : 1;
   } catch {
     return STRENG_VERSUCHE + 1; // Zähler geht nicht → nachsichtig wie bisher
   }
+}
+async function versuchMerken(version, n) {
+  try { await (await caches.open(META)).put('versuch', new Response(JSON.stringify({ version, n }))); } catch { /* egal */ }
 }
 
 // Erste 16 Hex-Zeichen von SHA-256 (wie werkzeuge/dateiliste.mjs); ohne crypto.subtle → null (dann nie „gut“)
@@ -341,7 +350,7 @@ self.addEventListener('fetch', (e) => {
   // ab 0.59.1: Musik (musik/) direkt aus dem Netz – Audio lädt in Teilen (Range/206), das kann der Speicher nicht
   if (url.pathname.startsWith(new URL('musik/', self.registration.scope).pathname)) return;
   // ab 0.89.0: beim Öffnen der App zuerst auf eine vorbereitete Version umschalten
-  e.respondWith(anfrage.mode === 'navigate' ? umschalten().then(() => antworten(anfrage, url)) : antworten(anfrage, url));
+  e.respondWith(anfrage.mode === 'navigate' ? umschalten().catch(() => {}).then(() => antworten(anfrage, url)) : antworten(anfrage, url));
   // ab 0.35.2: beim Öffnen der App selbst nach einem Update suchen (auch wenn die Seite danach abstürzt).
   // Erst nach NAVIGATE_WARTEN_MS, damit die Seite ihre Dateien sicher noch aus der alten Version bekommt.
   if (anfrage.mode === 'navigate') {
@@ -350,8 +359,11 @@ self.addEventListener('fetch', (e) => {
 });
 
 async function antworten(anfrage, url) {
-  const version = await aktuelleVersion();
-  const liste = await listeLesen(version);
+  // ab 1.13.0 (Stabilitäts-Check): wirft der Speicher (iOS räumt ihn ab, Speicherfehler), direkt ins Netz statt die
+  // Anfrage scheitern zu lassen – sonst bliebe die Seite weiß, bis die App neu installiert wird.
+  let version = null;
+  let liste = null;
+  try { version = await aktuelleVersion(); liste = await listeLesen(version); } catch { return fetch(anfrage).catch(() => Response.error()); }
   if (!liste) return antwortenAlt(anfrage, url, version); // Version noch von einem Service Worker vor 1.12.2
   const name = anfrage.mode === 'navigate' ? pfadname('./') : url.pathname;
   const ort = liste.e[name];
@@ -368,14 +380,16 @@ async function antworten(anfrage, url) {
   try {
     const antwort = await fetch(anfrage);
     // ab 0.22.1: nur normale Antworten der eigenen Seite speichern (keine Umleitungen/fremden Inhalte)
-    if (antwort.ok && antwort.type === 'basic' && !antwort.redirected) {
-      const eigen = 'v=' + version;
-      await (await caches.open(INHALT)).put(inhaltName(name, eigen), antwort.clone());
-      await listeErgaenzen(version, name, eigen);
-    // ab 0.40.3: nur fehlende Bilder merken – ein 404 bei Code (z. B. kurz nach dem Veröffentlichen) nicht bis zur nächsten Version festhalten
-    } else if (antwort.status === 404 && fehlenErlaubt(name.slice(new URL(self.registration.scope).pathname.length))) {
-      await listeErgaenzen(version, name, null);
-    }
+    try { // ab 1.13.0: Merken darf scheitern, die Antwort aus dem Netz kommt trotzdem an
+      if (antwort.ok && antwort.type === 'basic' && !antwort.redirected) {
+        const eigen = 'v=' + version;
+        await (await caches.open(INHALT)).put(inhaltName(name, eigen), antwort.clone());
+        await listeErgaenzen(version, name, eigen);
+      // ab 0.40.3: nur fehlende Bilder merken – ein 404 bei Code (z. B. kurz nach dem Veröffentlichen) nicht bis zur nächsten Version festhalten
+      } else if (antwort.status === 404 && fehlenErlaubt(name.slice(new URL(self.registration.scope).pathname.length))) {
+        await listeErgaenzen(version, name, null);
+      }
+    } catch { /* nicht gemerkt */ }
     return antwort;
   } catch {
     return Response.error();
@@ -384,26 +398,29 @@ async function antworten(anfrage, url) {
 
 // Bis zum ersten Update nach 1.12.2: die laufende Version liegt noch im alten Speicher „idlechurch-<version>“
 async function antwortenAlt(anfrage, url, version) {
-  const speicher = version && (await caches.keys()).includes(PRAEFIX + version) ? await caches.open(PRAEFIX + version) : null;
   const schluessel = anfrage.mode === 'navigate' ? pfad('./') : url.origin + url.pathname;
-  if (speicher) {
-    const gespeichert = await speicher.match(schluessel);
+  let speicher = null;
+  try { // ab 1.13.0 (Stabilitäts-Check): Speicherfehler → weiter mit dem Netz
+    speicher = version && (await caches.keys()).includes(PRAEFIX + version) ? await caches.open(PRAEFIX + version) : null;
+    const gespeichert = speicher ? await speicher.match(schluessel) : null;
     if (gespeichert) {
       if (gespeichert.headers.get(FEHLT)) return new Response('', { status: 404, statusText: 'Not Found' });
       return gespeichert;
     }
-  }
+  } catch { speicher = null; }
   try {
     const antwort = await fetch(anfrage);
     if (speicher) {
-      // ab 0.22.1: nur normale Antworten der eigenen Seite speichern (keine Umleitungen/fremden Inhalte)
-      if (antwort.ok && antwort.type === 'basic' && !antwort.redirected) await speicher.put(schluessel, antwort.clone());
-      // ab 0.40.3: nur fehlende Bilder merken – ein 404 bei Code (z. B. kurz nach dem Veröffentlichen) nicht bis zur nächsten Version festhalten
-      else if (antwort.status === 404 && fehlenErlaubt(url.pathname.slice(new URL(self.registration.scope).pathname.length))) await speicher.put(schluessel, new Response('', { headers: { [FEHLT]: '1' } }));
+      try {
+        // ab 0.22.1: nur normale Antworten der eigenen Seite speichern (keine Umleitungen/fremden Inhalte)
+        if (antwort.ok && antwort.type === 'basic' && !antwort.redirected) await speicher.put(schluessel, antwort.clone());
+        // ab 0.40.3: nur fehlende Bilder merken – ein 404 bei Code (z. B. kurz nach dem Veröffentlichen) nicht bis zur nächsten Version festhalten
+        else if (antwort.status === 404 && fehlenErlaubt(url.pathname.slice(new URL(self.registration.scope).pathname.length))) await speicher.put(schluessel, new Response('', { headers: { [FEHLT]: '1' } }));
+      } catch { /* nicht gemerkt */ }
     }
     return antwort;
   } catch {
-    if (anfrage.mode === 'navigate' && speicher) return (await speicher.match(pfad('./'))) || Response.error();
+    try { if (anfrage.mode === 'navigate' && speicher) return (await speicher.match(pfad('./'))) || Response.error(); } catch { /* unten */ }
     return Response.error();
   }
 }

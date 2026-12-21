@@ -28,10 +28,11 @@ export function scannen(video, beiText, beiFehler) {
   if (!navigator.mediaDevices?.getUserMedia) { setTimeout(() => fehler(new Error('keine Kamera')), 0); return stopp; }
   const leinwand = document.createElement('canvas');
   const ctx = leinwand.getContext('2d', { willReadFrequently: true });
-  Promise.all([
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }),
-    jsqrLaden(),
-  ]).then(([s, jsQR]) => {
+  // ab 1.13.0 (Stabilitäts-Check): Kamera für sich merken – lädt jsQR nicht, lief die Kamera sonst weiter (niemand
+  // kannte den Strom, grüner Punkt bis zum Neuladen)
+  const kamera = navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+  kamera.then((s) => { strom = s; if (aus) s.getTracks().forEach((t) => t.stop()); }).catch(() => {});
+  Promise.all([kamera, jsqrLaden()]).then(([s, jsQR]) => {
     strom = s;
     if (aus) { stopp(); return; }
     video.srcObject = s;
