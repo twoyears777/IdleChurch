@@ -132,11 +132,12 @@ async function versionDa(version) {
 // oder nach dem Umschalten – sonst ginge der Fortschritt eines abgebrochenen Ladens verloren.
 async function aufraeumen(inhaltAuch) {
   const behalten = [await aktuelleVersion(), await bereiteVersion()].filter(Boolean);
-  const alteSpeicher = new Set(behalten.map((v) => PRAEFIX + v));
+  const alteSpeicher = new Set();
   const gebraucht = new Set();
   for (const v of behalten) {
     const liste = await listeLesen(v);
-    if (!liste) continue;
+    // ab 1.20.5: der eigene alte Speicher „idlechurch-<version>“ bleibt nur, solange die Version noch keine Liste hat
+    if (!liste) { alteSpeicher.add(PRAEFIX + v); continue; }
     for (const [name, ort] of Object.entries(liste.e)) {
       if (!ort) continue;
       const alt = altVon(ort);
@@ -173,21 +174,6 @@ async function umschalten() {
 // Ab 1.12.2 liegen Dateien unter ihrer Prüfsumme im Inhalts-Speicher – eine unveränderte Datei ist beim Update einfach
 // schon da (kein Kopieren mehr). Nur für den Umstieg: Prüfsummen, die ein Service Worker vor 1.12.2 für seinen alten
 // Speicher „idlechurch-<version>“ gemerkt hat (Meta „pruef“). Solche Dateien bleiben dort liegen (Eintrag 'alt=…').
-async function altePruefsummen() {
-  try {
-    const alt = (await bereiteVersion()) || await aktuelleVersion(); // ab 0.89.0: vorbereitete Version zuerst
-    if (!alt || !(await caches.keys()).includes(PRAEFIX + alt)) return null;
-    const eintrag = await (await caches.open(META)).match('pruef');
-    if (!eintrag) return null;
-    const daten = JSON.parse(await eintrag.text());
-    if (!daten || daten.version !== alt || !daten.pruef || typeof daten.pruef !== 'object') return null;
-    const da = new Set((await (await caches.open(PRAEFIX + alt)).keys()).map((k) => k.url));
-    return { version: alt, pruef: daten.pruef, da };
-  } catch {
-    return null;
-  }
-}
-
 // ab 0.40.3: arbeitet die Liste mit höchstens „anzahl“ Aufgaben gleichzeitig ab; der erste Fehler bricht ab (wie Promise.all)
 async function gleichzeitig(liste, anzahl, aufgabe) {
   let i = 0;
@@ -208,8 +194,6 @@ async function versionLaden(version) {
   const dateien = ['./', ...liste.dateien].filter((d) => typeof d === 'string' && new URL(pfad(d)).origin === self.location.origin);
   const neuePruef = liste.pruef && typeof liste.pruef === 'object' ? liste.pruef : null;
   const da = new Set((await inhalt.keys()).map((k) => k.url)); // ein Abruf statt einer Nachfrage je Datei
-  const vorher = neuePruef ? await listeLesen((await bereiteVersion()) || await aktuelleVersion()) : null;
-  const alt = neuePruef && !vorher ? await altePruefsummen() : null;
   const eigen = 'v=' + version;
   const e = {};
   const versuch = await versuchLesen(version);
@@ -223,10 +207,7 @@ async function versionLaden(version) {
     if (soll) {
       // schon im Inhalts-Speicher (aus einer früheren Version oder einem abgebrochenen Versuch) → fertig
       if (da.has(inhaltName(name, 'p=' + soll))) { e[name] = 'p=' + soll; return; }
-      // liegt unverändert noch in einem alten Speicher → dort lassen
-      const ortVorher = vorher && vorher.e[name];
-      if (altVon(ortVorher) && pruefVon(ortVorher) === soll) { e[name] = ortVorher; return; }
-      if (alt && alt.pruef[datei] === soll && alt.da.has(url)) { e[name] = 'alt=' + alt.version + ';' + soll; return; }
+      // ab 1.20.5: nichts bleibt mehr in einem alten Speicher „idlechurch-<version>“ (siehe hatAltes) – einmal frisch aus dem Netz
     }
     // ab 0.35.2: Bilder, die schon bei einem früheren (abgebrochenen) Versuch ungeprüft geladen wurden, nicht noch mal laden.
     // Code ohne passende Prüfsumme immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
@@ -291,6 +272,18 @@ async function pruefsumme(antwort) {
   } catch { return null; }
 }
 
+// ab 1.20.5 (iPhone-Abstürze, Messung Lukas 21.12.2026: alte Homebildschirm-App mit 1047 Dateien im alten Speicher stürzt beim
+// Karten-Öffnen ab, frisch angelegte App und Safari-Tab nicht): Zeigt die Liste einer Version noch auf einen alten Speicher
+// „idlechurch-<version>“ (Einträge „alt=…“, Umstieg 1.12.2) oder gibt es gar keine Liste (Service Worker vor 1.12.2), wird
+// die Version einmal komplett frisch aus dem Netz in den Inhalts-Speicher geladen. Danach räumt aufraeumen() den alten weg.
+async function hatAltes(version) {
+  try {
+    const liste = await listeLesen(version);
+    if (!liste) return (await caches.keys()).includes(PRAEFIX + version);
+    return Object.values(liste.e).some((ort) => !!altVon(ort));
+  } catch { return false; }
+}
+
 // ab 0.35.2: Bilder dürfen fehlen (Platzhalter), Code nicht
 function fehlenErlaubt(datei) {
   return /^(assets|icons)\//.test(datei);
@@ -311,9 +304,11 @@ function aktualisieren() {
       const bereit = await bereiteVersion();
       if (neu === await aktuelleVersion()) {
         if (bereit) await (await caches.open(META)).delete('bereit'); // ab 0.89.0: Version zurückgenommen → nicht umschalten
+        // ab 1.20.5: hängt die laufende Version noch an einem alten Speicher, alles einmal frisch laden (gilt ab dem nächsten Öffnen)
+        if (await hatAltes(neu)) { await versionLaden(neu).catch(() => {}); }
         return false;
       }
-      if (neu === bereit && await versionDa(bereit)) return true; // ab 0.89.0: liegt schon bereit
+      if (neu === bereit && await versionDa(bereit) && !(await hatAltes(bereit))) return true; // ab 0.89.0: liegt schon bereit
       await versionLaden(neu);
       return true;
     })().finally(() => { laeuft = null; });
