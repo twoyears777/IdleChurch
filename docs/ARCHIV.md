@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.20.3 (Hotfix, live 21.12.2026 18:22, `1.20.3-1`, Commit `584a2f0`)
+- ✅ **Diagnose Runde 2 (Go Lukas „ja mach“):** Schalter `diagmelder`/`diagwelt`/`diagruhe` (kein Treffer: #22–#24) samt Server-Zeilen entfernt. Neu `diagstill` (Animationen/Übergänge aus), `diagstarr` (kein laufender Fenster-Abgleich), `diagbilder` (keine Bilder in Fenstern): `js/inhalte/schalter.js`, `js/ansicht/diagnose.js`, `design/elemente-15-animationen.css` (Abschnitt „Diagnose“), `js/main.js`, `js/system/absturz.js` (aktive Schalter im Last-Hinweis); Server `werkzeuge/sql/supabase-1.20.3-schalter-diagnose.sql` (eingespielt). Für Spieler ändert sich nichts. Geprüft: 954 Tests, Lint, Chromium-Probe mit allen drei Schaltern (kein Fehler, Fenster bedienbar). Stand der Diagnose: `docs/NAECHSTES-UPDATE.md` → Offen.
+
 ## Aus 1.20.2 (Hotfix, live 21.12.2026 18:02, `1.20.2-1`, Commit `bfe4923`)
 - ✅ **Diagnose-Schalter für die iPhone-Abstürze (Go Lukas):** `diagmelder`, `diagwelt`, `diagruhe` in `js/inhalte/schalter.js` (Voreinstellung aus), abgefragt in `js/system/absturz.js`, `js/ansicht/welt/sicht.js`, `js/ansicht/dom.js`; Server-Zeilen `werkzeuge/sql/supabase-1.20.2-schalter-diagnose.sql` (eingespielt, alle `aus`). Für Spieler ändert sich nichts. Geprüft: 954 Tests, Lint, `npm run leistung` grün. Stand der Diagnose: `docs/NAECHSTES-UPDATE.md` → Offen.
 
