@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.15.3 (Hotfix, live 21.12.2026 09:35, `1.15.3-1`)
+- ✅ **Trade-Blase weicht dem Bibel-Karren aus** (Feedback #26, Android 412 px: Karren lag hinter der Trade-Sprechblase und war erst nach dem Ablehnen antippbar). Die Blase sucht sich schon einen freien Platz (ab 0.42.0), der Karren fehlte in der Ausweich-Liste: `blaseLegen` in `js/ansicht/trade.js` prüft jetzt auch `.karren:not([hidden])`. Im Browser bei 412 px geprüft. Keine Migration.
+
 ## Aus 1.15.2 (Hotfix, live 21.12.2026 09:19, `1.15.2-1`)
 - ✅ **Epische Karten sparsamer** (Feedback #25, Video an Lukas: Safari-Tab stürzt auf einem iPhone 390×844 beim Kartendetail der Jüngerschaftsschule und im Minispiel ab, „A problem repeatedly occurred“; bei Lukas nicht nachstellbar). Verdacht Grafikspeicher (Vorschlag Claude): `episch-leuchten` (animierter drop-shadow) entfernt → festes Leuchten; `episch-schimmer` per transform statt background-position, ohne mix-blend-mode (`design/elemente-07-selten-neu.css`); epische Ministry-Karte baut das versteckte Gebäude-/Hintergrundbild nicht mehr ein (`kartendetail.js`, `minikarten.js`). Welt-Pause bei offenem Fenster gab es schon (ab 0.56.0). Ob der Absturz weg ist, muss die Spielerin bestätigen. Keine Migration.
 
