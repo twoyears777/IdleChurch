@@ -2,6 +2,19 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.18.0 (live 21.12.2026 15:36, `1.18.0-1`, Commit `b54ecb5`)
+- **Stabilitäts-/Performance-Runde** (Auftrag Lukas 21.12.2026: „check nochmal alles auf Stabilität, Performance, auch Edge-Cases und optimiere wo möglich“) – ✅ live. 4 Prüfungen mit Sonnet-Subagents (Logik-Kern, Logik-Rest, System/Service Worker, Ansicht), jeder Fund von Claude nachgeprüft; Welt-Ebenen selbst gemessen. Kern-Logik: Fuzzing ohne Absturz, kein Fund.
+  - **Nacht:** Nacht-Ebene blieb unter jedem Vollfenster gezeichnet (Menü Charaktere nachts 138 → 78 MB, Messung). Katze/Rauch der Nacht-Deko animierten auch tagsüber unsichtbar (Katze = 60 Layout-Durchläufe/s); jetzt nur bei Nacht und nur im Bild (`sicht.js` beobachtet `.nd-katze/.nd-haus/.nd-gluehwurm`).
+  - **Event-Lauf:** Event-Fenster (Kalender, Info, Rangliste) halten die Welt an und verstecken sie wie im Hauptspiel (Atlantis, Info offen: 164 → 88 MB, laufende Animationen 52 → 0, Messung).
+  - **Welt ruht bei offenem Fenster** (`weltRuht()` in `js/ansicht/dom.js`): keine neuen Flug-Zahlen (vorher ≈ 14 Elemente/s, die Hälfte außerhalb des Bildes), Passanten, Pfarrer, Vögel, Paulus-Blase; Sprechblase verschwindet beim Öffnen.
+  - **Kleine Bilder** (`assets/vorschau/`) auch für Mini-Karten (Shop, Belohnung, Trades, Rangliste/Profil) und die Prestige-Auswahl (Bilder im Fenster ≈ 100 → 29 MB entpackt, Messung). Belohnung zeigt sie 6 % größer als die Datei – im Screenshot scharf.
+  - **Absturz-Melder:** Last-Hinweis (alle Bilder/Elemente zählen) höchstens alle 2 s statt bei jeder Aktion (bis 20×/s).
+  - **Sofort speichern** (`sichernJetzt`) bei Booster-Pack, Geschenk aus persönlicher Meldung, Event-Geschenken, Umzugs-Dank – die 1-s-Drossel aus 1.17.0 konnte sie bei einem Absturz verlieren, der Server hielt sie schon für abgeholt.
+  - **Netz:** Spielstand laden/speichern/Sicherung zurückholen 20 s statt 8 s Zeitgrenze (schwaches Netz: Wolke wurde nie aktuell); Server-Zeit mit Zeitgrenze auch auf iOS < 16.
+  - Kleines: QR-Scanner wertet alle 120 ms aus statt 60×/s; Event-Quests mit Infinity/NaN fliegen raus; Welt behält die Scroll-Stelle, wenn Jahwe sein Ministry erschafft/der Schalter umschaltet; Kalender-Format einmal angelegt.
+  - `npm run leistung`: neue Zeilen „Welt (Nacht)“ (225 MB, Grenze 270 – Vorschlag Claude) und „Menü Charaktere (Nacht)“. +5 Tests (943).
+  - Kein Neuigkeiten-Eintrag (rein technisch, Okay Lukas beim Release). Keine Migration, keine Spielzahl geändert.
+
 ## Aus 1.17.3 (live 21.12.2026 14:16, `1.17.3-1`, Commit `094a91e`)
 Auftrag Lukas 21.12.2026: „Geh auf Basis des bisherigen weiter auf Suche. Verbesser Stabilität und Performance.“ Messungen Claude (Chromium 390×844, dpr 3).
 - ✅ **Fensterwechsel ohne Welt:** `fenster()` blendete bei jedem Wechsel Fenster → Fenster (Sammlung → Karte → zurück) die ganze Welt für 260 ms wieder ein und ließ ihre Animationen anlaufen. Jetzt bleibt sie angehalten und versteckt (`entfernen(wechsel)`, `weltAnhalten(an, wechsel)` in `js/ansicht/karten/fenster.js`; `unterFensterVerbergen(blatt, wechsel)` in `js/ansicht/welt/sicht.js`). Grafikspeicher beim Blättern: Spitze 178 → 92 MB, Mittel 121 → 77 MB; Browser-Speicher nach 40 Karten 1068 → 981 MB.
