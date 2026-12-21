@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.15.2 (Hotfix, live 21.12.2026 09:19, `1.15.2-1`)
+- ✅ **Epische Karten sparsamer** (Feedback #25, Video an Lukas: Safari-Tab stürzt auf einem iPhone 390×844 beim Kartendetail der Jüngerschaftsschule und im Minispiel ab, „A problem repeatedly occurred“; bei Lukas nicht nachstellbar). Verdacht Grafikspeicher (Vorschlag Claude): `episch-leuchten` (animierter drop-shadow) entfernt → festes Leuchten; `episch-schimmer` per transform statt background-position, ohne mix-blend-mode (`design/elemente-07-selten-neu.css`); epische Ministry-Karte baut das versteckte Gebäude-/Hintergrundbild nicht mehr ein (`kartendetail.js`, `minikarten.js`). Welt-Pause bei offenem Fenster gab es schon (ab 0.56.0). Ob der Absturz weg ist, muss die Spielerin bestätigen. Keine Migration.
+
 ## Aus 1.15.1 (Hotfix, live 21.12.2026 08:29, `1.15.1-1`)
 - ✅ **Himmelfahrt: Bedienung auf dem ganzen Bildschirm** (Meldung Lukas 21.12.2026: „manchmal geht wischen nicht, das muss immer über den ganzen Bildschirm gehen“): Bisher ging nur Tippen im Spielfeld. Jetzt wischen (links/rechts, auch mehrere Spuren in einem Zug) und tippen überall; während des Laufs scrollt das Fenster nicht, lässt sich nicht wegziehen und schließt nicht durch einen Tipper daneben (nur Schließen/Zurück). Text „bedienung“ angepasst (Vorschlag Claude). Keine Migration.
 
