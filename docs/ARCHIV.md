@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.20.1 (Hotfix, live 21.12.2026 17:48, `1.20.1-1`, Commit `5c08bd5`)
+- ✅ **Hotfix iPhone-Abstürze, Anlass:** Lukas stürzte selbst ab (#12 Karten-Detail nach „aufsteigen“, #13 Shop bei Goldtruhe; iPhone 17 Pro Max, Safari 27.2, Bilder nur 53–64 MB – kein Speicherproblem). Verdacht Claude (nicht bewiesen): drehende Strahlen aus `repeating-conic-gradient` + Maske und animierte Filter.
+- ✅ **Änderung (Go Lukas „Bau“):** Strahlen an fünf Stellen (Level-Up, „Neue Karte“, Hinweis oben, Prestige, Truhen-Show) als fertiges SVG-Bild `--strahlen-*` in `design/thema.css`; Prestige-Strahlen 118 statt 190vmax; Level-Up ohne Helligkeits-Filter auf der Karte; Truhe ohne 40-/30-px-Schatten in der Animation; Wächter in `tests/leistung.test.mjs`.
+- Geprüft: 954 Tests, Lint, `npm run leistung` grün, Alt/Neu-Vergleich der Strahlen im Browser. Nicht auf dem iPhone getestet. Die Abstürze im Fenster „Neuer Durchlauf“ (#14/#15) erklärt der Hotfix nicht – siehe `docs/NAECHSTES-UPDATE.md` → Offen.
+
 ## Aus 1.20.0 (live 21.12.2026 17:24, `1.20.0-1`, Commit `7a0ce75`)
 - **Absturz-Melder genauer (Go Lukas 21.12.2026 „ja beides bauen“) – ✅ live:**
   - Server (schon live, `werkzeuge/sql/supabase-1.20.0-fehler-doppelt.sql`): derselbe Absturz (gleiche Version, Gerät, Ansicht, Verlauf, Last, Laufzeit) wird innerhalb von 24 h nicht doppelt angelegt. Anlass: #10/#11 unter 1.18.0 waren derselbe Absturz (Meldung blieb im Puffer, weil die Antwort nicht mehr ankam). #11 gelöscht.
