@@ -2,6 +2,14 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.17.3 (live 21.12.2026 14:16, `1.17.3-1`, Commit `094a91e`)
+Auftrag Lukas 21.12.2026: „Geh auf Basis des bisherigen weiter auf Suche. Verbesser Stabilität und Performance.“ Messungen Claude (Chromium 390×844, dpr 3).
+- ✅ **Fensterwechsel ohne Welt:** `fenster()` blendete bei jedem Wechsel Fenster → Fenster (Sammlung → Karte → zurück) die ganze Welt für 260 ms wieder ein und ließ ihre Animationen anlaufen. Jetzt bleibt sie angehalten und versteckt (`entfernen(wechsel)`, `weltAnhalten(an, wechsel)` in `js/ansicht/karten/fenster.js`; `unterFensterVerbergen(blatt, wechsel)` in `js/ansicht/welt/sicht.js`). Grafikspeicher beim Blättern: Spitze 178 → 92 MB, Mittel 121 → 77 MB; Browser-Speicher nach 40 Karten 1068 → 981 MB.
+- ✅ **Tageszeit-Schicht tagsüber aus:** `#tageszeit` lag unsichtbar (opacity 0) über dem ganzen Bild, ≈ 8–10 MB in jeder Ansicht; jetzt `visibility: hidden` bis `html[data-tageszeit]` (`design/elemente-17g-tageszeit.css`). Ein-/Ausblenden bei Dämmerung/Nacht geprüft.
+- ✅ **Absturz-Melder:** „Bilder (MB)“ zählt jede Datei nur einmal (vorher z. B. das Spenden-Symbol 39× → 39 MB zu viel).
+- ✅ **`npm run leistung`:** neue Zeile „Wechsel Sammlung ↔ Karte“ (alle 60 ms gemessen, Grenze 140 MB, Vorschlag Claude; gemessen 84 MB).
+- ✅ **Geprüft, kein Befund:** kein Leck (120× Menü auf/zu: JS-Speicher 6–7 MB, Knoten/Listener gleich; der Seiten-Prozess wächst um ≈ 175 MB und bleibt dann stehen = Zwischenspeicher des Browsers). UI-Icons sind kein Problem (dieselbe Datei wird nur einmal entpackt – die „56–75 MB“ aus der Notiz zu 1.17.2 waren ein Zählfehler). JS braucht im Leerlauf nur 2,8 % CPU.
+
 ## Aus 1.17.2 (live 21.12.2026 13:08, `1.17.2-1`, Commit `e09aac0`)
 - ✅ **Hotfix iPhone-Abstürze, Anlass:** 4 Absturz-Berichte (alle 1.17.0, 2 iPhones): immer in der ersten Minute (22–61 s), immer nach der Sammlung, Fenster verschieden (Login-Serie, Himmelfahrt, Sammlung, Shop) → nicht die Himmelfahrt. Messung Claude (Chromium 390×844, dpr 3): kein Leck, aber schnelles Wechseln Sammlung ↔ Karten treibt den Browser-Speicher in 25 s von 686 auf 1130 MB.
 - ✅ **Änderung (Go Lukas):** Kacheln der Sammlung laden kleine Kopien (`assets/vorschau/…`, 85 Dateien, 1,3 MB; `werkzeuge/vorschau.py`, `npm run vorschau`, `bildKlein`/`vorschauPfad` in `design/assets.js`, Test `tests/vorschau.test.mjs`). Nachher: Bilder im Charakter-Menü 194 → 120 MB, Wechsel-Lauf nach 25 s 922 MB, Spitze im langen Lauf 1344 → 1075 MB. Keine Spielzahl, keine Migration, kein Neuigkeiten-Eintrag.
