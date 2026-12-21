@@ -9,19 +9,21 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren). Abschnitt „Ideen für später“ beim Umstellen **nicht** leeren.
 
 ## Ideen für später (geparkt, ohne Version – erst auf Lukas' Zuruf)
+- **Koop-Multiplayer geparkt** (Wunsch Lukas 21.12.2026: „wird nicht angenommen“): Schalter `multiplayer` am 21.12.2026 in Supabase auf „aus“ (vorher „an“ seit 12.12.), Code bleibt drin. Stand bis dahin: 9 Partien insgesamt, Wochenrangliste 14.–20.12. nur 1 Team (jk711 + twoyears, Preise abgeholt), keine offene Partie. Bei Gelegenheit gemeinsam überlegen, was fehlt; wieder an = Schalter im Admin-Panel.
 - **Fake-Werbevideo** (Idee Lukas 11.12.2026, Anstoß Vorschlag Claude „Parodie auf Handyspiel-Maschen“): Lukas dreht selbst ein kurzes Video im Stil typischer Handyspiel-Werbung, das im Spiel als „Werbung“ läuft – als Witz, ohne Belohnungsvorteil, selten einsetzen. Hintergrund: Tester spielen Idle Church, weil es keine Werbung/kein Pay-to-win hat; der Diamanttruhen-Witz (0.61.0) kam sehr gut an. Lukas: „noch nicht“.
 
 Release-Plan 1.14.0: `1tzGel40ZXamvALDOwHCCaCFjhhGavgJub15ULUIVILg` (angelegt 21.12.2026). Release-Plan 1.13.0: `19OAfrEyNA8G_aie8j5Vp7_l4_UDQmNvyiKOUqrcP0Ow` (live 21.12. 07:01). Release-Plan 1.12.0: `1b3PBw3oB_9DMrrGsGGQ1BS35I3ppC5FwLH0q9-OSB1o` (live 20.12. 19:41). Release-Plan 1.11.0: `11xilx_7OUSg_VxvsoixkgI5M4tbwAw7WTe3t52ls_18` (live 19.12. 19:42). Release-Plan 1.10.0: `1LkmTtUBYE3wAxflE8dn0LszX9rrXVxRlHhXBnQ95e0U` (live 19.12. 18:06). Release-Plan 1.9.0: `1fJ7UODLE8n7WaPsdVWcuybq3VYVIL7fRIo3-fG1IL4w` (live 23:18). Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI` (live 08:26). Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ` (live 07:40).
 
 ## Wünsche für 1.14.0
-- (noch keine)
+- **Jünger-Rätsel: Schwierigkeit steigt mit dem Level** (Wunsch Lukas 21.12.2026: „sollen auch mal richtig schwierig werden, aber lösbar“, Go Lukas): Messung vorher – nur die Brettgröße wuchs, ca. jedes zweite Rätsel brauchte auf jeder Größe nur einfache Schlüsse. Jetzt Stufen 0–4 (`RAETSEL.stufen`, ab Lv.4/9/15/22), Löser zählt die Schlüsse und kann „zwei Schritte voraus“ (nur Stufe 4), Erzeuger baut Bretter um statt wegzuwerfen. Immer eindeutig ohne Raten lösbar. Spielstand `raetsel.stufe` (alt = 0 = gleiches Brett). Nächstes Rätsel wird schon während „Geschafft“ erzeugt. Tests in `tests/raetsel.test.mjs`. Kein Neuigkeiten-Eintrag geplant (Lukas fragen).
+- ~~Jünger-Rangliste statt Koop-Tab~~ (Vorschlag Claude 21.12.2026, Lukas: „lassen wir mal weg“).
 
 ## Offen (Test-/Beobachtungspunkte)
 - **Aus der Stabilitätsprüfung 1.13.0 (live 21.12.2026) – nicht gebaut, braucht Lukas' Entscheidung:**
   - Geräteuhr stand in der Zukunft und wurde zurückgestellt → `zustand.zuletzt` bleibt in der Zukunft, der Wolken-Abgleich lädt dann immer hoch und kann einen neueren Stand vom anderen Gerät überschreiben. Frage: welcher Stand soll gewinnen?
   - Booster-Pack aus einer Meldung geht verloren, wenn die Server-Antwort verloren geht (Server markiert „gesehen“, die Meldung kommt nicht wieder) – braucht einen gemerkten Versuch samt Pack oder eine Server-Änderung.
   - Event-Sterne der letzten bis zu 60 s vor Ranglisten-Ende werden nicht gemeldet (Server-Sperre 20 s).
-  - „+1“ gedrückt halten speichert bis zu 20× pro Sekunde; Rätsel-Erzeugung 8×8/9×9 läuft im Hauptthread (kurzer Hänger möglich).
+  - „+1“ gedrückt halten speichert bis zu 20× pro Sekunde; Rätsel-Erzeugung 8×8/9×9 läuft im Hauptthread (kurzer Hänger möglich; ab 1.14.0 Stufe 4 bis ≈ 0,7 s Server-CPU – nach dem Lösen schon während „Geschafft“, beim ersten Öffnen nach App-Start aber direkt; ggf. Web Worker).
   - Koop-Live-Kanal erkennt halb-tote Verbindungen nicht (Abgleich dann alle 15 s statt 2 s).
   - idlechurch.de ohne `404.html`: Cloudflare liefert für fehlende Pfade die Startseite mit 200 (fehlende Platzhalter-Bilder werden nie als „fehlt“ gemerkt).
   - Rettungsseite erscheint nach einer selbst gewählten Übernahme des Konto-Stands; kaputter Roh-Spielstand wird nicht aufgehoben; Umzug mit gleichem Code spielt einen neueren Stand nicht nochmal ein.

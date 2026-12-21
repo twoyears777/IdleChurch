@@ -2,7 +2,8 @@
 // Ein Rätsel: n × n Felder in n Farbbereiche geteilt. In jeder Zeile, Spalte und jedem Bereich steht genau ein Jünger,
 // Jünger berühren sich nicht (auch nicht schräg). Der Erzeuger baut nur Rätsel, die der Logik-Löser unten OHNE Raten
 // schafft (damit gibt es auch genau eine Lösung). Das Ministry levelt über die Zahl gelöster Rätsel.
-// Spielstand: dauerhaft.raetsel = { geloest, saat, felder } (felder: Text aus '0' leer, '1' Kreuz, '2' Jünger).
+// Spielstand: dauerhaft.raetsel = { geloest, saat, felder, stufe } (felder: Text aus '0' leer, '1' Kreuz, '2' Jünger;
+// stufe ab 1.14.0 = Schwierigkeitsstufe des aktuellen Rätsels, fehlt bei alten Ständen = 0 → gleiches Brett wie vorher).
 // Kein HTML, keine Texte, keine Farben. Werte in js/inhalte/raetsel.js.
 import { RAETSEL } from '../inhalte/raetsel.js';
 import { REGELN } from '../inhalte/regeln.js';
@@ -127,8 +128,11 @@ const bitZahl = (x) => { let k = 0; while (x) { x &= x - 1; k++; } return k; };
 // ---------- Logik-Löser (nur sichere Schlüsse, kein Raten) ----------
 // Gibt { geloest, schritte, jünger } zurück. Schlüsse: (1) gesetzte Jünger streichen Zeile/Spalte/Bereich/Nachbarn,
 // (2) nur noch ein Feld in Zeile/Spalte/Bereich, (3) k Bereiche passen nur in k Zeilen/Spalten (und umgekehrt),
-// (4) ein Feld fällt weg, wenn ein Jünger dort eine andere Zeile/Spalte/einen Bereich ganz blockieren würde.
-export function logischLoesen(n, bereiche) {
+// (4) ein Feld fällt weg, wenn ein Jünger dort eine andere Zeile/Spalte/einen Bereich ganz blockieren würde,
+// (5) nur mit tief (ab 1.14.0, Schwierigkeitsstufen): ein Feld fällt weg, wenn ein Jünger dort über eine Kette
+//     „nur noch ein Feld frei“ zu einem Widerspruch führt (zwei Schritte voraus).
+// zaehler = wie oft welcher Schluss nötig war (einzeln, schubfach, voraus, tief) → Schwierigkeit.
+export function logischLoesen(n, bereiche, tief = false) {
   const N = n * n;
   const kand = new Array(N).fill(true);
   const juenger = new Array(N).fill(false);
@@ -139,6 +143,7 @@ export function logischLoesen(n, bereiche) {
   for (let b = 0; b < n; b++) einheiten.push([...Array(N).keys()].filter((i) => bereiche[i] === b));
   const erledigt = (e) => e.some((i) => juenger[i]);
   let schritte = 0;
+  const zaehler = { einzeln: 0, schubfach: 0, voraus: 0, tief: 0 };
 
   // ab 1.12.3: je Feld einmal vorrechnen, was ein Jünger dort blockiert (vorher bei jedem Aufruf neu – bei 10×10 zu langsam)
   const blockSets = [];
@@ -160,8 +165,8 @@ export function logischLoesen(n, bereiche) {
     for (const e of einheiten) {
       if (erledigt(e)) continue;
       const k = e.filter((i) => kand[i]);
-      if (k.length === 0) return { geloest: false, schritte, juenger };
-      if (k.length === 1) { setzen(k[0]); neu = true; schritte++; }
+      if (k.length === 0) return { geloest: false, schritte, juenger, zaehler };
+      if (k.length === 1) { setzen(k[0]); neu = true; schritte++; zaehler.einzeln++; }
     }
     if (neu) continue;
     // (3) Schubfach: Bereiche ↔ Zeilen/Spalten
@@ -206,30 +211,127 @@ export function logischLoesen(n, bereiche) {
       }
       if (neu) break;
     }
-    if (neu) { schritte++; continue; }
+    if (neu) { schritte++; zaehler.schubfach++; continue; }
     // (4) Ein Schritt vorausdenken
     for (let i = 0; i < N && !neu; i++) {
       if (!kand[i]) continue;
       const weg = blockiert(i);
       for (const e of einheiten) {
         if (e.includes(i) || erledigt(e)) continue;
-        if (e.every((j) => !kand[j] || weg.has(j))) { kand[i] = false; neu = true; schritte++; break; }
+        if (e.every((j) => !kand[j] || weg.has(j))) { kand[i] = false; neu = true; schritte++; zaehler.voraus++; break; }
+      }
+    }
+    // (5) Zwei Schritte voraus: Jünger probeweise setzen, „nur noch ein Feld“ weiterziehen, Widerspruch → Feld weg
+    if (!neu && tief) {
+      for (let i = 0; i < N && !neu; i++) {
+        if (!kand[i]) continue;
+        const k2 = kand.slice(), j2 = juenger.slice();
+        const setzen2 = (x) => { j2[x] = true; k2[x] = false; for (const y of blockiert(x)) k2[y] = false; };
+        setzen2(i);
+        let widerspruch = false;
+        for (let weiter = true; weiter && !widerspruch;) {
+          weiter = false;
+          for (const e of einheiten) {
+            if (e.some((x) => j2[x])) continue;
+            const k = e.filter((x) => k2[x]);
+            if (k.length === 0) { widerspruch = true; break; }
+            if (k.length === 1) { setzen2(k[0]); weiter = true; }
+          }
+        }
+        if (widerspruch) { kand[i] = false; neu = true; schritte++; zaehler.tief++; }
       }
     }
     if (!neu) break;
   }
   const anzahl = juenger.filter(Boolean).length;
-  return { geloest: anzahl === n, schritte, juenger };
+  return { geloest: anzahl === n, schritte, juenger, zaehler, offen: kand.filter(Boolean).length };
+}
+
+// Schwierigkeitsstufe (ab 1.14.0) zu einem Level: Index in RAETSEL.stufen (0 = beliebig, wie vor 1.14.0)
+export function stufeFuer(level) {
+  let st = 0;
+  RAETSEL.stufen.forEach((x, i) => { if (Math.max(1, level) >= x.abLevel) st = i; });
+  return st;
+}
+// Reicht ein Lösungsweg (zaehler) für die Anforderungen einer Stufe?
+export function stufeErfuellt(zaehler, st) {
+  const a = RAETSEL.stufen[st] || {};
+  const harte = zaehler.schubfach + zaehler.voraus + zaehler.tief;
+  return harte >= (a.schubfach || 0)
+    && zaehler.voraus + zaehler.tief >= (a.voraus || 0)
+    && zaehler.tief >= (a.tief || 0)
+    && harte >= (a.harte || 0);
+}
+// Wertung, falls kein Versuch die Stufe schafft: das schwierigste gefundene Rätsel nehmen
+const haerte = (z) => z.schubfach + 2 * z.voraus + 4 * z.tief;
+
+// Ab 1.14.0 (Stufe ≥ 1): Brett umbauen statt wegwerfen. Lösung bleibt fest, ein Randfeld wechselt in einen
+// Nachbarbereich (Bereiche bleiben zusammenhängend); behalten, wenn das Brett nicht schlechter wird. Wertung:
+// ungelöst = wie weit der Löser kommt, gelöst = 1000 + Härte. Fertig, sobald gelöst und die Stufe erfüllt ist.
+function zusammenhaengend(n, bereiche, b, ohne) {
+  const felder = [];
+  for (let i = 0; i < n * n; i++) if (bereiche[i] === b && i !== ohne) felder.push(i);
+  if (!felder.length) return false;
+  const drin = new Set(felder), gesehen = new Set([felder[0]]), stapel = [felder[0]];
+  while (stapel.length) {
+    const i = stapel.pop(), r = Math.floor(i / n), c = i % n;
+    for (const j of [r > 0 ? i - n : -1, r < n - 1 ? i + n : -1, c > 0 ? i - 1 : -1, c < n - 1 ? i + 1 : -1]) {
+      if (j >= 0 && drin.has(j) && !gesehen.has(j)) { gesehen.add(j); stapel.push(j); }
+    }
+  }
+  return gesehen.size === felder.length;
+}
+function umbauen(n, st, zufall) {
+  const tief = !!RAETSEL.stufen[st].mitTief;
+  const spalten = loesungZiehen(n, zufall);
+  if (!spalten) return null;
+  const loesung = spalten.map((c, r) => r * n + c);
+  const fest = new Set(loesung);
+  let bereiche = bereicheWachsen(n, spalten, zufall);
+  const werten = (b) => {
+    const l = logischLoesen(n, b, tief);
+    const ok = l.geloest && loesung.every((i) => l.juenger[i]);
+    return { l, ok, wert: ok ? 1000 + haerte(l.zaehler) : n * n - l.offen };
+  };
+  let jetzt = werten(bereiche), bestes = null;
+  for (let schritt = 0; schritt < RAETSEL.umbauSchritte; schritt++) {
+    if (jetzt.ok) {
+      const kandidat = { n, bereiche, loesung, stufe: st, zaehler: jetzt.l.zaehler };
+      if (stufeErfuellt(jetzt.l.zaehler, st)) return kandidat;
+      if (!bestes || haerte(kandidat.zaehler) > haerte(bestes.zaehler)) bestes = kandidat;
+    }
+    const i = Math.floor(zufall() * n * n);
+    if (fest.has(i)) continue;
+    const r = Math.floor(i / n), c = i % n;
+    const nb = [r > 0 ? i - n : -1, r < n - 1 ? i + n : -1, c > 0 ? i - 1 : -1, c < n - 1 ? i + 1 : -1]
+      .filter((j) => j >= 0 && bereiche[j] !== bereiche[i]);
+    if (!nb.length) continue;
+    const ziel = bereiche[nb[Math.floor(zufall() * nb.length)]];
+    if (!zusammenhaengend(n, bereiche, bereiche[i], i)) continue;
+    const neu = bereiche.slice();
+    neu[i] = ziel;
+    const w = werten(neu);
+    if (w.wert >= jetzt.wert) { bereiche = neu; jetzt = w; }
+  }
+  return bestes;
 }
 
 // Rätsel zu einer Saat (immer gleich). Sucht so lange, bis der Logik-Löser es schafft.
+// stufe (ab 1.14.0): verlangt einen Mindest-Anspruch (RAETSEL.stufen); 0 = genau wie vor 1.14.0 (alte Spielstände).
 const zwischenspeicher = new Map();
-export function raetselErzeugen(n, saat) {
-  const schluessel = `${n}:${saat >>> 0}`;
+export function raetselErzeugen(n, saat, stufe = 0) {
+  const st = Number.isInteger(stufe) && stufe > 0 && stufe < RAETSEL.stufen.length ? stufe : 0;
+  const schluessel = `${n}:${saat >>> 0}:${st}`;
   if (zwischenspeicher.has(schluessel)) return zwischenspeicher.get(schluessel);
   const zufall = folge(saat);
-  let ergebnis = null;
-  for (let v = 0; v < RAETSEL.versuche && !ergebnis; v++) {
+  let ergebnis = null, bestes = null;
+  for (let v = 0; st && v < RAETSEL.umbauRunden && !ergebnis; v++) {
+    const k = umbauen(n, st, zufall);
+    if (k && stufeErfuellt(k.zaehler, st)) ergebnis = k;
+    else if (k && (!bestes || haerte(k.zaehler) > haerte(bestes.zaehler))) bestes = k;
+  }
+  // Stufe 0 – oder Umbau fand gar nichts: wie vor 1.14.0 ziehen, bis der Löser ein Brett schafft
+  for (let v = 0; !bestes && v < RAETSEL.versuche && !ergebnis; v++) {
     const spalten = loesungZiehen(n, zufall);
     if (!spalten) continue;
     const bereiche = bereicheWachsen(n, spalten, zufall);
@@ -237,11 +339,12 @@ export function raetselErzeugen(n, saat) {
     if (!l.geloest) continue;
     const loesung = spalten.map((c, r) => r * n + c);
     if (!loesung.every((i) => l.juenger[i])) continue;
-    ergebnis = { n, bereiche, loesung };
+    ergebnis = { n, bereiche, loesung, stufe: 0, zaehler: l.zaehler };
   }
+  if (!ergebnis) ergebnis = bestes;
   if (!ergebnis) { // Notfall (kommt praktisch nicht vor): Bereiche = Zeilen, eindeutig, trivial
     const spalten = loesungZiehen(n, zufall) || [...Array(n).keys()];
-    ergebnis = { n, bereiche: [...Array(n * n).keys()].map((i) => Math.floor(i / n)), loesung: spalten.map((c, r) => r * n + c) };
+    ergebnis = { n, bereiche: [...Array(n * n).keys()].map((i) => Math.floor(i / n)), loesung: spalten.map((c, r) => r * n + c), stufe: st };
   }
   if (zwischenspeicher.size > 20) zwischenspeicher.clear();
   zwischenspeicher.set(schluessel, ergebnis);
@@ -257,7 +360,8 @@ export function raetselErgaenzen(dauerhaft) {
   // Erstes Rätsel: feste Saat (für alle gleich, zieht keinen Zufall – sonst verschiebt sich der Zufall der Simulation)
   const saat = Number.isFinite(r.saat) && r.saat >= 0 ? Math.floor(r.saat) >>> 0 : RAETSEL.ersteSaat;
   const felder = typeof r.felder === 'string' && /^[012]*$/.test(r.felder) && r.felder.length <= RAETSEL_MAX_FELDER ? r.felder : '';
-  dauerhaft.raetsel = { geloest, saat, felder };
+  const stufe = Number.isInteger(r.stufe) && r.stufe > 0 && r.stufe < RAETSEL.stufen.length ? r.stufe : 0;
+  dauerhaft.raetsel = { geloest, saat, felder, stufe };
   karteAbgleichen(dauerhaft);
 }
 
@@ -276,7 +380,7 @@ export function aktuellesRaetsel(zustand) {
   const d = zustand.dauerhaft;
   if (!d.raetsel) raetselErgaenzen(d);
   const n = groesseFuer(levelAusGeloest(d.raetsel.geloest));
-  const r = raetselErzeugen(n, d.raetsel.saat);
+  const r = raetselErzeugen(n, d.raetsel.saat, d.raetsel.stufe || 0);
   let felder = d.raetsel.felder;
   if (felder.length !== n * n) { felder = '0'.repeat(n * n); d.raetsel.felder = felder; }
   return { ...r, felder: felder.split('').map(Number) };
@@ -321,5 +425,6 @@ export function raetselAbschliessen(zustand, zufall = Math.random) {
   d.raetsel.felder = '';
   karteAbgleichen(d);
   const level = levelAusGeloest(d.raetsel.geloest);
+  d.raetsel.stufe = stufeFuer(level); // ab 1.14.0: nächstes Rätsel nach der Stufe des neuen Levels
   return { level, vorher, neuesLevel: level > vorher, freigeschaltet: vorher === 0 && level > 0 };
 }

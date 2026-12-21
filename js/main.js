@@ -431,7 +431,11 @@ const aktionen = {
     const r = aktuellesRaetsel(zustand);
     if (raetselPruefen(r).geloest) {
       const ergebnis = raetselAbschliessen(zustand);
-      if (ergebnis) { raetselFertigZeigen(r, ergebnis); spielen('faehigkeit'); }
+      if (ergebnis) {
+        raetselFertigZeigen(r, ergebnis); spielen('faehigkeit');
+        // ab 1.14.0: nächstes (schwereres) Rätsel schon während „Geschafft“ erzeugen, nicht erst beim Tipp auf Weiter
+        setTimeout(() => { try { aktuellesRaetsel(zustand); } catch { /* wird beim Öffnen nochmal versucht */ } }, 600);
+      }
     }
     kartenAktualisieren(zustand); sichern();
   },
