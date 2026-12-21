@@ -448,6 +448,13 @@
   --rt-konflikt-hg: rgba(224, 83, 61, .35);
   --rt-geschafft: #5fd1a0;
   --rt-balken: #b88cdc;
+  /* ab 1.15.0: Minispiel „Himmelfahrt“ (design/elemente-17r-himmelfahrt.css) – Himmel je Höhe, Vorschlag Claude */
+  --hf-himmel-oben: #6fb8ee; --hf-himmel-unten: #cfeafb;
+  --hf-hoch-oben: #2f5fa8; --hf-hoch-unten: #8fc3ee;
+  --hf-all-oben: #0d1230; --hf-all-unten: #2b3a78;
+  --hf-spur: rgba(255, 255, 255, .22);
+  --hf-leben: #e2574c; --hf-leben-leer: rgba(58, 35, 20, .35);
+  --hf-treffer: rgba(226, 87, 76, .45);
 }
 
 /* ab 0.63.0: Vogelkunde-Buch (design/elemente-17d-vogelbuch.css) – Papier, Tinte, Einband */

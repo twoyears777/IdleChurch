@@ -21,6 +21,10 @@ import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from 
 import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/karten/raetsel.js'; // ab 1.12.0
+import { himmelfahrtOeffnen, himmelfahrtLaufen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
+import { himmelfahrtAn, laufAbschliessen } from './logik/himmelfahrt.js'; // ab 1.15.0
+import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
+import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
 import { raetselAn, feldTippen, raetselLeeren, aktuellesRaetsel, raetselPruefen, raetselAbschliessen } from './logik/raetsel.js'; // ab 1.12.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
@@ -117,6 +121,14 @@ kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
 globalThis.__idlechurchGestartet = true; // ab 0.40.3: ab hier kein Hinweis „Gerät zu alt“ mehr (js/system/altgeraet.js)
 
 let ranglisteDaten = null; // Daten des Rangliste-Fensters (ab 0.89.1: für die Tabs)
+let himmelfahrtDaten = null; // ab 1.15.0: Daten des Himmelfahrt-Fensters ({ phase, ergebnis, rangliste, angemeldet })
+function himmelfahrtRanglisteLaden(daten) {
+  daten.rangliste.status = 'laedt';
+  himmelfahrtRanglisteLesen(wolke.token(), HIMMELFAHRT.ranglisteAnzahl)
+    .then((liste) => { daten.rangliste = { status: 'fertig', liste }; })
+    .catch(() => { daten.rangliste = { status: 'fehler', liste: [] }; })
+    .finally(() => { if (daten === himmelfahrtDaten) kartenAktualisieren(zustand); });
+}
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → hier nichts mehr speichern, Hinweis zeigen
@@ -426,6 +438,32 @@ const aktionen = {
   // ab 0.82.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten
   // ab 1.12.0 (Wunsch Lukas 20.12.2026): Jünger-Rätsel der Jüngerschaftsschule (Schalter 'juengerschule')
   raetselOeffnen() { if (raetselAn()) raetselOeffnen(ebene, zustand, aktionen); },
+  // ab 1.15.0 (Wunsch Lukas 21.12.2026): Minispiel Himmelfahrt (Schalter 'himmelfahrt'), Bestwert lokal + Online-Rangliste
+  himmelfahrtOeffnen() {
+    if (!himmelfahrtAn()) return;
+    himmelfahrtDaten = { phase: 'start', ergebnis: null, rangliste: { status: 'laedt', liste: [] }, angemeldet: wolke.angemeldet() };
+    himmelfahrtOeffnen(ebene, zustand, aktionen, himmelfahrtDaten);
+    himmelfahrtRanglisteLaden(himmelfahrtDaten);
+  },
+  himmelfahrtStart() {
+    const daten = himmelfahrtDaten;
+    if (!himmelfahrtAn() || !daten || daten.phase === 'lauf') return;
+    himmelfahrtLaufen(zustand, daten, Math.floor(Math.random() * 2 ** 32), (lauf) => {
+      daten.ergebnis = laufAbschliessen(zustand, lauf);
+      daten.phase = 'ende';
+      spielen('faehigkeit');
+      sichern();
+      kartenAktualisieren(zustand);
+      // erst melden, dann lesen – so steht der neue Wert schon in der Liste
+      const melden = wolke.angemeldet() && daten.ergebnis.hoehe > 0 ? himmelfahrtMelden(wolke.token(), daten.ergebnis.hoehe) : Promise.resolve();
+      melden.then(() => himmelfahrtRanglisteLaden(daten));
+    });
+  },
+  himmelfahrtUebersicht() {
+    if (!himmelfahrtDaten || himmelfahrtDaten.phase === 'lauf') return;
+    himmelfahrtDaten.phase = 'start';
+    kartenAktualisieren(zustand);
+  },
   raetselFeld(i) {
     if (!raetselAn() || !feldTippen(zustand, i)) return;
     const r = aktuellesRaetsel(zustand);

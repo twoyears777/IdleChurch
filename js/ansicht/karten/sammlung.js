@@ -15,6 +15,8 @@ import { Z } from './zustand.js';
 import { schalterAn } from '../../logik/schalter.js'; // ab 1.12.0
 import { raetselAn } from '../../logik/raetsel.js'; // ab 1.12.0
 import { raetselBannerHtml } from './raetsel.js'; // ab 1.12.0
+import { himmelfahrtAn } from '../../logik/himmelfahrt.js'; // ab 1.15.0
+import { himmelfahrtBannerHtml } from './himmelfahrt.js'; // ab 1.15.0
 
 // bereich (ab 0.21.0, Wunsch Lukas): 'ministry' = nur Ministry-Karten, 'charakter' = nur Charakter-Karten, sonst beide
 // ab 0.37.0: ohne Bereich öffnet der Reiter Ministries
@@ -114,6 +116,7 @@ export function sammlungHtml(zustand) {
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${albumReiter(bereich, zaehler)}
     ${bereich === 'ministry' && raetselAn() ? raetselBannerHtml(zustand) : ''}
+    ${bereich === 'charakter' && himmelfahrtAn() ? himmelfahrtBannerHtml() : ''}
     ${albumKopf(zustand, stand)}
     ${bereitKnopf(a, stand.bereit)}
     ${sortierLeiste(a)}

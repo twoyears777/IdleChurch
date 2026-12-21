@@ -1,0 +1,75 @@
+/* ab 1.15.0 (Wunsch Lukas 21.12.2026): Minispiel „Himmelfahrt“ – Aufbau: js/ansicht/karten/himmelfahrt.js,
+   Bilder: design/himmelfahrt.js, Farben: thema.css (--hf-*). Figur ruhig und würdevoll, kein Lichtstrahl, kein Glitzer. */
+
+.hf-regel, .hf-bedienung, .hf-best, .hf-ende p {
+  margin: 6px 0; font-size: 14px; line-height: 1.3; text-align: center;
+  color: var(--menue-text); font-weight: var(--gewicht); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.hf-bedienung { font-size: 12px; }
+.hf-best { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 18px; }
+.hf-knoepfe { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px 0; }
+.hf-unterknopf { padding: 5px 14px; border-radius: 12px; border: 2px solid var(--menue-kontur); background: var(--menue-aus);
+  color: var(--menue-text); font-family: "Lilita One", sans-serif; font-size: 15px; cursor: pointer; }
+.hf-ende { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px 0; text-align: center; }
+.hf-ende b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 24px; color: var(--menue-text);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hf-ende .hf-neu { font-size: 16px; }
+.hf-rang-titel { margin: 14px 0 6px; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 18px; text-align: center;
+  color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hf-rang .rang-zeile { cursor: default; }
+
+/* ---------- Spielfeld ---------- */
+.hf-buehne {
+  position: relative; width: min(92vw, 360px); height: min(62vh, 520px); margin: 8px auto; overflow: hidden;
+  border: 3px solid var(--menue-kontur); border-radius: 14px; box-shadow: 0 4px 0 var(--menue-kontur);
+  background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten));
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer;
+}
+.hf-buehne[data-zone="hoch"] { background: linear-gradient(var(--hf-hoch-oben), var(--hf-hoch-unten)); }
+.hf-buehne[data-zone="all"] { background: linear-gradient(var(--hf-all-oben), var(--hf-all-unten)); }
+/* Spuren: zwei feine Trennlinien */
+.hf-buehne::before, .hf-buehne::after { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--hf-spur); pointer-events: none; }
+.hf-buehne::before { left: 33.333%; } .hf-buehne::after { left: 66.666%; }
+
+/* Wolken im Hintergrund ziehen nach unten (Gefühl von Aufstieg) */
+.hf-deko { position: absolute; left: var(--x); top: -20%; width: 30%; opacity: .3; pointer-events: none;
+  animation: hf-ziehen var(--dauer) linear infinite; animation-delay: var(--start); }
+.hf-deko.d0 { --x: 6%; --dauer: 9s; --start: 0s; } .hf-deko.d1 { --x: 58%; --dauer: 12s; --start: -5s; } .hf-deko.d2 { --x: 30%; --dauer: 15s; --start: -9s; }
+.hf-deko svg { display: block; width: 100%; height: auto; }
+.hf-buehne[data-zone="all"] .hf-deko { opacity: .12; }
+
+.hf-ding, .hf-figur { position: absolute; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.hf-ding svg { display: block; width: 100%; height: 100%; }
+.hf-figur { width: 32%; aspect-ratio: auto; transition: left .12s ease-out; z-index: 2; }
+.hf-figur img.asset { display: block; width: 72%; height: auto; margin: 0 auto -14%; position: relative; z-index: 1; }
+.hf-figur .hf-wolke svg { display: block; width: 100%; height: auto; }
+.hf-figur.schon { animation: hf-blinken .2s steps(2) infinite; }
+.hf-buehne.treffer { box-shadow: 0 4px 0 var(--menue-kontur), inset 0 0 0 6px var(--hf-treffer); }
+
+/* Anzeige oben: Höhe links, Leben rechts */
+.hf-anzeige { position: absolute; inset: 6px 8px auto; display: flex; justify-content: space-between; align-items: center; z-index: 3; pointer-events: none; }
+.hf-hoehe { font-family: "Lilita One", sans-serif; font-size: 22px; color: var(--menue-text);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hf-leben { display: flex; gap: 5px; }
+.hf-leben i { width: 14px; height: 14px; border-radius: 50%; background: var(--hf-leben); border: 2px solid var(--menue-kontur); }
+.hf-leben i.leer { background: var(--hf-leben-leer); }
+
+@keyframes hf-ziehen { from { transform: translateY(0); } to { transform: translateY(700%); } }
+@keyframes hf-blinken { from { opacity: 1; } to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .hf-deko, .hf-figur.schon { animation: none; } .hf-figur { transition: none; } }
+
+/* ---------- Knopf in der Sammlung ---------- */
+.himmelfahrt-banner {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 2px; padding: 8px 12px; text-align: left; cursor: pointer;
+  border: 3px solid var(--menue-kontur); border-radius: 14px; color: var(--menue-text);
+  background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten)); box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.himmelfahrt-banner:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+.himmelfahrt-banner .hb-bild { flex: none; width: 54px; display: flex; }
+.himmelfahrt-banner .hb-bild svg { width: 100%; height: auto; }
+.himmelfahrt-banner .hb-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.himmelfahrt-banner .hb-text b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 19px;
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.himmelfahrt-banner .hb-text small { font-size: 12px; line-height: 1.2; font-weight: var(--gewicht);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.himmelfahrt-banner .pfeil { flex: none; font-size: 20px; }

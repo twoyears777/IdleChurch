@@ -9,6 +9,7 @@ import { vogelbuchHtml, buchKlick, buchWischen } from './vogelbuch.js'; // ab 0.
 import { profilHtml, ranglisteHtml } from './rangliste.js';
 import { profilGestaltenHtml, profilGestaltenKlick } from './profilkarte.js'; // ab 0.82.0
 import { raetselHtml } from './raetsel.js'; // ab 1.12.0
+import { himmelfahrtHtml } from './himmelfahrt.js'; // ab 1.15.0
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
 import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick, vorlageAbschicken } from './prestige.js';
 import { spendenHtml } from './spenden.js';
@@ -154,6 +155,10 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (art === 'raetsel' && e.target.closest('[data-raetsel-leeren]')) return aktionen.raetselLeeren();
     if (art === 'raetsel' && e.target.closest('[data-raetsel-weiter]')) return aktionen.raetselWeiter();
     if (e.target.closest('[data-raetsel-oeffnen]')) return weiterOeffnen(aktionen.raetselOeffnen);
+    // ab 1.15.0: Minispiel Himmelfahrt
+    if (e.target.closest('[data-himmelfahrt-oeffnen]')) return weiterOeffnen(aktionen.himmelfahrtOeffnen);
+    if (art === 'himmelfahrt' && e.target.closest('[data-hf-start]')) return aktionen.himmelfahrtStart();
+    if (art === 'himmelfahrt' && e.target.closest('[data-hf-uebersicht]')) return aktionen.himmelfahrtUebersicht();
     if (art === 'profilgestalten' && profilGestaltenKlick(e, aktionen)) return; // ab 0.82.0: Profil-Karte gestalten
     if (art === 'prestige' && prestigeKlick(e)) return; // ab 0.40.0: „Aktueller Bonus“ auf-/zuklappen
     const ms = e.target.closest('[data-meilenstein]'); // ab 0.67.0: verpasste Meilenstein-Truhe abholen
@@ -262,6 +267,7 @@ export function kartenAktualisieren(zustand) {
           : Z.offen.art === 'einstellungen' ? einstellungenHtml(Z.offen.daten)
           : Z.offen.art === 'auswahl' ? auswahlHtml(zustand)
           : Z.offen.art === 'raetsel' ? raetselHtml(zustand) // ab 1.12.0
+          : Z.offen.art === 'himmelfahrt' ? himmelfahrtHtml(zustand, Z.offen.daten) // ab 1.15.0
           : sammlungHtml(zustand);
   if (html !== Z.offen.html) {
     Z.offen.html = html;
