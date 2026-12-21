@@ -91,8 +91,9 @@ export const TEXTE_RECHTLICHES = {
         { p: 'Ist der Schalter an, meldet das Spiel außerdem technische Fehler und Abstürze: Art und Text des Fehlers, Spielversion, die zuletzt genutzten Spielbereiche sowie Bildschirmgröße, Sprache und Browser-Kennung. Auch diese Meldungen enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID und werden nach 30 Tagen gelöscht.' }, // ab 1.17.0 (Absturz-Melder, Okay Lukas 21.12.2026)
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem fairen, gut ausbalancierten Spiel). Du kannst die Übermittlung jederzeit mit dem Schalter „Nutzungsdaten teilen“ ausschalten; dann wird nichts mehr gesammelt und der Zwischenspeicher gelöscht.' },
 
-        { h: '13. Spiel teilen' },
+        { h: '13. Spiel teilen und Freunde einladen' }, // ab 1.19.0 (Freunde einladen, Okay Lukas 21.12.2026)
         { p: 'Wenn du „Spiel teilen“ antippst, öffnet sich das Teilen-Menü deines Geräts oder der Link wird kopiert. Was du teilst und mit wem, bekommen wir nicht mit. Ist „Nutzungsdaten teilen“ an, zählt der Server nur, wie oft pro Tag geteilt wurde.' },
+        { p: 'Freunde einladen: Trägst du beim Konto-Erstellen ein, wer dich eingeladen hat, speichern wir die Verbindung zwischen deinem Konto und dem Konto dieser Person. Die Person sieht deinen Benutzernamen und wie viele deiner ersten 10 Prestiges du erreicht hast. Das Feld ist freiwillig.' }, // ab 1.19.0 (Okay Lukas 21.12.2026)
 
         { h: '14. Deine Rechte' },
         { p: 'Du hast das Recht auf Auskunft über deine gespeicherten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeite, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dafür einfach eine E-Mail.' },

@@ -1,5 +1,5 @@
 // INHALT: Texte – Freunde einladen (ab 1.19.0, Wunsch Lukas 21.12.2026). Teil von TEXTE (js/inhalte/texte.js).
-// Alles Vorschlag Claude (noch ohne Okay von Lukas), außer wo es dabeisteht. Zahlen kommen aus js/inhalte/werben.js.
+// Vorschlag Claude, Okay Lukas 21.12.2026 („Texte passen“). Zahlen kommen aus js/inhalte/werben.js.
 export const TEXTE_WERBEN = {
   werben: {
     knopf: 'Freunde einladen', // Knopf in den Einstellungen (ersetzt „Spiel teilen“, wenn der Schalter 'werben' an ist)
