@@ -73,3 +73,46 @@ test('Intervalle schlafen im Hintergrund', () => {
   }
   assert.match(datei('js/system/wolke.js'), /setInterval\(\(\) => \{\n\s+if \(document\.hidden\) return;/);
 });
+
+// ---------- ab 1.18.0 (Stabilitäts-/Performance-Runde, Auftrag Lukas 21.12.2026) ----------
+const lies = (pfad) => readFileSync(new URL('../' + pfad, import.meta.url), 'utf8');
+const ohneKommentar = (pfad) => lies(pfad).replace(/\/\*[\s\S]*?\*\//g, '');
+
+test('1.18.0: Nacht-Ebene ist unter Vollfenstern aus; Nacht-Deko animiert nur, wenn sie zu sehen ist', () => {
+  assert.match(ohneKommentar('design/elemente-15-animationen.css'), /body\.fenster-auf\.welt-verdeckt:not\(\.fenster-zieht\) #welt \.nacht-ebene \{ visibility: hidden; \}/);
+  const nd = ohneKommentar('design/elemente-17m-nachtdeko.css');
+  for (const regel of nd.split('}')) {
+    if (!/animation:\s*(nd-atmen|nd-zzz|deko-rauch)/.test(regel)) continue;
+    assert.match(regel, /html:not\(\[data-event\]\)\[data-tageszeit/, 'Nacht-Deko läuft nur bei Nacht/Dämmerung: ' + regel.trim().slice(0, 80));
+  }
+  assert.match(lies('js/ansicht/welt/sicht.js'), /\.nacht-ebene > \.nd-katze/); // außerhalb des Bildes angehalten
+});
+
+test('1.18.0: Welt ruht bei offenem Fenster – keine neuen Flug-Zahlen, Passanten, Vögel; Event-Fenster halten die Welt an', () => {
+  assert.match(lies('js/ansicht/welt/fluege.js'), /classList\.contains\('aus-sicht'\) && !weltRuht\(\)/);
+  assert.equal((lies('js/ansicht/szenen.js').match(/!weltRuht\(\)/g) || []).length, 2);
+  assert.match(lies('js/ansicht/welt/voegel.js'), /if \(!weltRuht\(\)\) vogelLosschicken/);
+  const ev = lies('js/ansicht/event.js');
+  assert.match(ev, /classList\.toggle\('fenster-auf', an\)/);
+  assert.match(ev, /unterFensterVerbergen\(blatt\)/);
+});
+
+test('1.18.0: kleine Karten (Shop, Belohnung, Trades, Prestige-Auswahl) laden die kleinen Bilder', () => {
+  const mini = lies('js/ansicht/karten/minikarten.js');
+  assert.match(mini, /kartenBildMinistry\(m\.id, gebaeudeSvg\([^\n]*, true\), true\)/);
+  assert.match(mini, /kartenBildCharakter\(ma\.id, ma\.ministry, stufe, true\)/);
+  const aufrufe = lies('js/ansicht/karten/prestige.js').match(/kartenBildCharakter\([^\n]*?\)\}/g) || [];
+  assert.equal(aufrufe.length, 3);
+  for (const a of aufrufe) assert.match(a, /, true\)\}$/, a);
+});
+
+test('1.18.0: Absturz-Melder misst die Last höchstens alle 2 s; Server-Geschenke werden sofort gespeichert', () => {
+  const ab = lies('js/system/absturz.js');
+  assert.match(ab, /info: infoGemerkt\(\)/);
+  assert.doesNotMatch(ab, /info: info\(\)/);
+  const main = lies('js/main.js');
+  assert.match(main, /if \(g\) sichernJetzt\(\);/); // persönliche Meldung: erst speichern, dann „gesehen“
+  assert.match(main, /sichernJetzt\(\); anzeigen\(\); \/\/ ab 1\.18\.0/); // Booster-Pack
+  assert.match(lies('js/system/serverzeit.js'), /new AbortController\(\)/);
+  assert.match(lies('js/system/konto.js'), /keepalive, warten: SPIELSTAND_WARTEN_MS/);
+});

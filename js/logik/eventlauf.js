@@ -197,7 +197,7 @@ export function eventQuestsSichern(stand, event, ministries) {
   const arten = event.quests.map((q) => q.art);
   const belegt = [];
   let liste = (Array.isArray(stand.lauf.quests) ? stand.lauf.quests : [])
-    .filter((q) => q && arten.includes(q.art) && q.ziel > 0 && q.stand >= 0 && !belegt.includes(q.art) && belegt.push(q.art))
+    .filter((q) => q && arten.includes(q.art) && Number.isFinite(q.ziel) && Number.isFinite(q.stand) && q.ziel > 0 && q.stand >= 0 && !belegt.includes(q.art) && belegt.push(q.art))
     .slice(0, QUESTS_GLEICHZEITIG);
   const neu = liste.length < QUESTS_GLEICHZEITIG;
   while (liste.length < QUESTS_GLEICHZEITIG) { const q = eventQuestZiehen(stand, event, ministries, liste.map((x) => x.art)); if (!q) break; liste.push(q); }
@@ -217,8 +217,10 @@ export function eventQuestTruheOeffnen(stand, event, ministries, i) {
 // ---------- Adventskalender ----------
 // Tag im Monat nach deutscher Zeit (Europe/Berlin, nicht die Zeitzone des Geräts) – 0, wenn nicht im Kalender-Monat.
 // Ab 0.36.0 (Aufräum-Analyse B13) Kommentar/Doku vereinheitlicht: vorher stand hier „Gerätezeit“.
+let kalenderFormat = null; // ab 1.18.0: einmal anlegen (das Anlegen ist teuer, die Ansicht fragt je Türchen)
 export function kalenderTag(event, jetzt = Date.now()) {
-  const teile = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' }).formatToParts(new Date(jetzt));
+  kalenderFormat = kalenderFormat || new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' });
+  const teile = kalenderFormat.formatToParts(new Date(jetzt));
   const tag = Number(teile.find((t) => t.type === 'day')?.value);
   const monat = Number(teile.find((t) => t.type === 'month')?.value);
   return event.kalender && monat === event.kalender.monat ? tag : 0; // ab 0.50.0: Events ohne Kalender (Rave Night)

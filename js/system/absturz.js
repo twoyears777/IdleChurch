@@ -17,6 +17,7 @@ const LEBT = 'idlechurch_lebt';
 const PUFFER = 'idlechurch_fehlerpuffer';
 const TAKT_MS = 2000;
 
+const INFO_ABSTAND_MS = 1900; // knapp unter dem 2-s-Takt, damit jeder Takt neu misst
 function lesen(schluessel, ersatz) {
   try { const t = localStorage.getItem(schluessel); return t ? JSON.parse(t) : ersatz; } catch { return ersatz; }
 }
@@ -64,8 +65,17 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   schreiben(PUFFER, puffer);
 
   // 2) Lebenszeichen
+  // ab 1.18.0 (Stabilität/Performance): Der Last-Hinweis (geht durch alle Bilder und zählt alle Elemente) wird höchstens alle
+  // 2 s neu ermittelt – vorher bei jeder Aktion, beim Halten von „Kaufen“ also bis zu 20× je Sekunde. Der Takt (2 s) hält ihn frisch.
+  let infoZeit = 0;
+  let infoText = '';
+  function infoGemerkt() {
+    const jetzt = Date.now();
+    if (jetzt - infoZeit >= INFO_ABSTAND_MS || jetzt < infoZeit) { infoZeit = jetzt; infoText = info(); }
+    return infoText;
+  }
   function lebt(sichtbar) {
-    schreiben(LEBT, { version: ver(), start, zuletzt: Date.now(), sichtbar, ansicht: ans(), verlauf: verlaufText(verlauf), info: info() });
+    schreiben(LEBT, { version: ver(), start, zuletzt: Date.now(), sichtbar, ansicht: ans(), verlauf: verlaufText(verlauf), info: infoGemerkt() });
   }
   // ab 1.17.1: nach jeder Aktion gleich (gebündelt) schreiben, nicht erst im 2-s-Takt – sonst fehlt im Bericht die letzte Aktion
   let gleichUhr = 0;

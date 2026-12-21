@@ -19,7 +19,9 @@ export function sichtbarkeitBeobachten(welt, container) {
   beobachter = new IntersectionObserver((eintraege) => {
     for (const e of eintraege) e.target.classList.toggle('aus-sicht', !e.isIntersecting);
   }, { root: welt, rootMargin: `${ANIMATION.ausSichtRandPx}px 0%` });
-  for (const e of container.querySelectorAll(':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich, :scope > .leben > .falter')) beobachter.observe(e);
+  // ab 1.18.0 (Stabilität/Performance, Messung Claude): auch die animierte Nacht-Deko (Katze, Häuschen-Rauch, Glühwürmchen) –
+  // die Katze (SVG) kostet sonst die ganze Nacht 60 Layout-Durchläufe je Sekunde, auch wenn sie weit außerhalb des Bildes liegt
+  for (const e of container.querySelectorAll(':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich, :scope > .leben > .falter, :scope > .nacht-ebene > .nd-katze, :scope > .nacht-ebene > .nd-haus, :scope > .nacht-ebene > .nd-gluehwurm')) beobachter.observe(e);
   // ab 0.40.3 (Performance-Check): auch die Schmetterlinge – sie flattern ortsfest (±90 px), je 4 Endlos-Animationen
   // ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude: Welt-Grafikspeicher ≈ −40 %): Was mehr als eine Bildschirmhöhe außerhalb liegt,
   // bekommt .weit-weg (visibility: hidden, elemente-15-animationen.css). Der Abstand ist groß genug, dass beim schnellen Wischen nichts leer aufblitzt.

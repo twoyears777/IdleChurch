@@ -11,7 +11,7 @@ import { mannaBereit } from '../../logik/mose.js';
 import { MOSE_DORF } from '../../../design/dorfrand.js';
 import { ASSETS, bild } from '../../../design/assets.js';
 import { zahl, setzen, esc, faktor } from '../format.js';
-import { el, schalten, ariaSetzen } from '../dom.js';
+import { el, schalten, ariaSetzen, weltRuht } from '../dom.js';
 import { T, dekoLeben } from './hilfen.js';
 
 // Paulus auf dem Marktplatz (ab 0.32.0, Wunsch Lukas): da → Antippen öffnet eine kleine Frage (Ja/Nein, kein versehentliches
@@ -80,7 +80,7 @@ function paulusBlasePlanen(p) {
   const B = PAULUS_BLASE;
   paulusZeitgeber = setTimeout(() => {
     if (!p.platz.isConnected) return;
-    if (!document.hidden && p.phase === 'da' && !p.platz.hidden && p.frage.hidden && !p.blase) {
+    if (!weltRuht() && p.phase === 'da' && !p.platz.hidden && p.frage.hidden && !p.blase) {
       const b = el('span', 'paulus-blase');
       setzen(b, T.paulusBlase);
       b.style.width = B.breite + 'px';

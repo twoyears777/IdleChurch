@@ -382,3 +382,18 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(abgeholtR(haupt, ev), true);
   });
 }
+
+// ab 1.18.0 (Stabilitätsrunde): kaputte Zahlen in gespeicherten Event-Quests fliegen raus (wie im Hauptspiel)
+test('1.18.0: Event-Quest mit Infinity/NaN als Ziel oder Stand wird ersetzt', async () => {
+  const { EVENTS } = await import('../js/inhalte/events/index.js');
+  const ev = EVENTS.find((e) => e.quests?.length);
+  const ministries = eventMinistries(ev);
+  const s = neuerEventStand(ev, ministries);
+  eventQuestsSichern(s, ev, ministries);
+  const art = s.lauf.quests[0].art;
+  s.lauf.quests[0].ziel = Infinity;
+  if (s.lauf.quests[1]) s.lauf.quests[1].stand = NaN;
+  eventQuestsSichern(s, ev, ministries);
+  for (const q of s.lauf.quests) assert.ok(Number.isFinite(q.ziel) && Number.isFinite(q.stand), `${q.art}: ${q.ziel}/${q.stand}`);
+  assert.ok(art);
+});

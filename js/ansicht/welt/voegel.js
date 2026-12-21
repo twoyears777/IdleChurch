@@ -6,7 +6,7 @@ import { vogelWaehlen, truppGroesse, vogelPauseMs, verfuegbareArten } from '../.
 import { serverJetzt } from '../../system/serverzeit.js'; // ab 0.78.0: Nacht-/Dämmerungsvögel
 import { ASSETS } from '../../../design/assets.js';
 import { esc } from '../format.js';
-import { el } from '../dom.js';
+import { el, weltRuht } from '../dom.js';
 
 // ---------- Vögel (ab 0.33.0, Vogel-Update, Wunsch Lukas) ----------
 // Einzelne echte Vogelarten (Stare als kleiner Trupp) fliegen in unregelmäßigen Abständen über den sichtbaren Teil der Welt.
@@ -26,7 +26,7 @@ export function voegelPlanen(welt, ebene, breite, aktionen, erster = false, even
     if (!ebene.isConnected) return;
     // ab 0.54.0: erst die nächste Runde planen – wirft das Losschicken, flogen vorher bis zum Neuaufbau keine Vögel mehr
     voegelPlanen(welt, ebene, breite, aktionen, false, eventKarte);
-    if (!document.hidden) vogelLosschicken(welt, ebene, breite, aktionen, eventKarte);
+    if (!weltRuht()) vogelLosschicken(welt, ebene, breite, aktionen, eventKarte);
   }, vogelPauseMs(erster));
 }
 

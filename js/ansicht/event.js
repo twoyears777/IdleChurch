@@ -14,6 +14,7 @@ import { ASSETS, bild } from '../../design/assets.js';
 import { zahl, setzen, esc, prozent, restZeit } from './format.js';
 import { htmlAbgleichen } from './abgleich.js';
 import { schalten } from './dom.js'; // ab 0.60.0
+import { unterFensterVerbergen, unterFensterZeigen } from './welt/sicht.js'; // ab 1.18.0
 
 const T = (event) => eventTexte(event); // ab 0.66.0: mit Zeiten, auch für wiederholte Events
 
@@ -167,6 +168,15 @@ export function eventFensterArt() { return offen?.art || null; }
 export function eventSchliessen() {
   if (!offen) return;
   offen.hg.remove(); offen.blatt.remove(); offen = null;
+  weltRuhe(false);
+}
+// ab 1.18.0 (Stabilität/Performance, wie im Hauptspiel seit 0.56.0/1.16.1/1.17.1): Solange ein Event-Fenster (Kalender, Info,
+// Rangliste) offen ist, steht die Event-Welt still (body.fenster-auf, elemente-15-animationen.css) und was unter dem Fenster
+// liegt, wird nicht gezeichnet (sicht.js). Vorher liefen Welt, Schnee und Schleier unter dem Fenster voll weiter.
+function weltRuhe(an, blatt) {
+  if (typeof document === 'undefined') return;
+  document.body.classList.toggle('fenster-auf', an);
+  if (an) unterFensterVerbergen(blatt); else unterFensterZeigen();
 }
 function fenster(ebene, art, daten, aktionen) {
   eventSchliessen();
@@ -185,6 +195,7 @@ function fenster(ebene, art, daten, aktionen) {
   });
   ebene.append(hg, blatt);
   offen = { art, daten, hg, blatt, html: '' };
+  weltRuhe(true, blatt);
 }
 // Fenster-Kopf im Menü-Stil (Holzleiste, Titel mit Kontur); mitBanner = Event-Banner hinter dem Titel
 function kopfHtml(symbol, titel, mitBanner = false) {

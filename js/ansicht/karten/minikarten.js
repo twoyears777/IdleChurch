@@ -42,7 +42,7 @@ export function ministryMini(zustand, m, extra = {}) {
   return miniKarte({
     daten: `data-karte-ministry="${esc(m.id)}"`, art: 'ministry-karte', farbe: a.dach,
     // 1.15.2 (Hotfix Feedback #25): epische Karte zeigt das Full-Art – verstecktes Gebäude-/Hintergrundbild weglassen (Speicher)
-    bildHtml: m.seltenheit === 'episch' ? '' : mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, ministryLookStufe(k.level || 1)?.datei ?? null)) : a.symbol,
+    bildHtml: m.seltenheit === 'episch' ? '' : mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, ministryLookStufe(k.level || 1)?.datei ?? null, true), true) : a.symbol, // ab 1.18.0: kleine Kopien (assets/vorschau/)
     name: m.name, level: k.level || 1, seltenheit: m.seltenheit, rahmenArt: 'ministry',
     fullart: m.seltenheit === 'episch' ? kartenFullart(m.id, 'episch', 'ministry') : '', // ab 1.12.0 (Jüngerschaftsschule)
     stand: kartenStand(zustand, 'ministry', m.id), ...extra,
@@ -54,7 +54,7 @@ export function charakterMini(zustand, ma, extra = {}) {
   const stufe = ma.seltenheit || 'gewoehnlich';
   return miniKarte({
     daten: `data-karte-charakter="${esc(ma.id)}"`, art: 'charakter', farbe: a.farbe,
-    bildHtml: kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry, stufe) : a.bild,
+    bildHtml: kartenRahmen('charakter', stufe) ? kartenBildCharakter(ma.id, ma.ministry, stufe, true) : a.bild, // ab 1.18.0: kleine Kopien (assets/vorschau/)
     name: ma.name, level: zustand.dauerhaft.mitarbeiter[ma.id]?.level || 1, seltenheit: ma.seltenheit, rahmenArt: 'charakter', id: ma.id,
     fullart: stufe === 'episch' || stufe === 'legendaer' ? kartenFullart(ma.id, stufe) : '', // ab 0.32.0, legendaer ab 0.53.0
     stand: kartenStand(zustand, 'charakter', ma.id), ...extra,

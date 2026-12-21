@@ -17,11 +17,14 @@ export function serverJetzt() {
 async function holen() {
   if (laeuft) return laeuft;
   laeuft = (async () => {
+    let uhr = 0;
     try {
       const start = performance.now();
       // ab 1.13.0 (Stabilitäts-Check): mit Zeitgrenze – eine hängende Anfrage blockierte sonst alle weiteren
-      const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
-      const antwort = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store', signal });
+      // ab 1.18.0: Zeitgrenze per AbortController – AbortSignal.timeout gibt es erst ab iOS 16, ältere Geräte hatten keine Grenze
+      const abbruch = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      uhr = abbruch ? setTimeout(() => abbruch.abort(), 8000) : 0;
+      const antwort = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store', signal: abbruch?.signal });
       const ende = performance.now();
       const server = Date.parse(antwort.headers.get('date') || '');
       if (!antwort.ok || !Number.isFinite(server)) return;
@@ -30,6 +33,7 @@ async function holen() {
     } catch {
       // offline: bisherige Zeit bleibt (falls sichtbar geblieben), sonst null
     } finally {
+      clearTimeout(uhr);
       laeuft = null;
     }
   })();

@@ -2,7 +2,7 @@
 // Aussehen, Zeiten und Größen stehen in design/szenen.js, die Bewegung in design/elemente.css („Szenen“).
 import { BROT, PASSANTEN, SZENEN_BILD } from '../../design/szenen.js';
 import { TEXTE } from '../inhalte/texte.js';
-import { el } from './dom.js';
+import { el, weltRuht } from './dom.js';
 
 const bewegungAus = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const zufall = (a, b) => a + Math.random() * (b - a);
@@ -81,7 +81,7 @@ export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen 
   const P = PASSANTEN;
   const versuchen = () => {
     if (!ebene.isConnected) return;
-    if (!document.hidden && ebene.querySelectorAll('.passant:not(.passant-pfarrer)').length < P.maxGleichzeitig) {
+    if (!weltRuht() && ebene.querySelectorAll('.passant:not(.passant-pfarrer)').length < P.maxGleichzeitig) {
       // ab 0.42.0 (Feedback Lukas): nicht übereinander – ist der Anfang der Straße besetzt, kurz warten und neu versuchen
       if (!startFrei(ebene, vorn)) { passantZeitgeber = setTimeout(versuchen, P.startWartenSek * 1000); return; }
       // ab 0.54.0: wirft das Losschicken, kommen trotzdem weiter Passanten (vorher blieb der Zeitgeber stehen)
@@ -96,7 +96,7 @@ export function passantenPlanen(welt, ebene, wegX, endeY, aus = false, aktionen 
   const pfarrerPruefen = () => {
     pfarrerZeitgeber = setTimeout(() => {
       if (!vorn.isConnected) return;
-      if (!document.hidden && !vorn.querySelector('.passant-pfarrer') && startFrei(ebene, vorn) && aktionen.pfarrerFaellig()) {
+      if (!weltRuht() && !vorn.querySelector('.passant-pfarrer') && startFrei(ebene, vorn) && aktionen.pfarrerFaellig()) {
         const p = passantLosschicken(vorn, wegX, endeY, P.pfarrer);
         if (p) {
           aktionen.pfarrerLos();

@@ -244,7 +244,7 @@ function charaktereHtml(zustand) {
     const fehlt = c.ministry && !plan.includes(c.ministry) ? MINISTRIES.find((m) => m.id === c.ministry)?.name : '';
     return `<button class="zeile auswahl-zeile auswahl-charakter${dabei ? ' gewaehlt' : ''}${voll ? ' voll' : ''}${fehlt ? ' ruht' : ''}"
         data-auswahl-charakter="${esc(id)}" role="checkbox" aria-checked="${dabei}">
-      <span class="ac-bild pr-figur selten-${esc(stufe)}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, stufe)}</span>
+      <span class="ac-bild pr-figur selten-${esc(stufe)}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, stufe, true)}</span>
       <div class="z-text"><b>${esc(c.name)} <small>${esc(TEXTE.sammlung.level(level))}</small></b>
         ${TEXTE.faehigkeiten?.[id] ? `<span>${esc(TEXTE.faehigkeiten[id])}</span>` : ''}${charakterWirkung(zustand, c)}
         ${fehlt ? `<span class="ac-ruht">${esc(T.charakterRuht(fehlt))}</span>` : ''}</div>
@@ -416,7 +416,7 @@ function bonusMalusHtml(zustand) {
       + teil(T.charaktereTitel, chars.map((id) => {
         const c = charakterFuer(id);
         const ruht = c.ministry && !plan.includes(c.ministry);
-        const bild = `<span class="pr-figur bm-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich')}</span>`;
+        const bild = `<span class="pr-figur bm-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich', true)}</span>`;
         // ab 0.40.2 (Wunsch Lukas): wie bei den Gaben steht da, was der Charakter bringt (Werte wie auf seiner Karte)
         return eintrag(bild, c.name, TEXTE.faehigkeiten?.[id] || '', charakterWirkung(zustand, c), ruht ? ' aus' : '');
       }).join(''));
@@ -459,7 +459,7 @@ function durchlaufHtml(zustand) {
     const ruht = c.ministry && !plan.includes(c.ministry); // zuständiges Ministry ist nicht dabei
     const faehigkeit = [TEXTE.faehigkeiten?.[id], fuer].filter(Boolean).join(' · ');
     return `<div class="pr-zeile${ruht ? ' aus' : ''}">
-      <span class="pr-bild pr-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich')}</span>
+      <span class="pr-bild pr-figur selten-${esc(c.seltenheit || 'gewoehnlich')}" style="--farbe:${mitarbeiterAussehen(id).farbe}">${kartenBildCharakter(id, c.ministry, c.seltenheit || 'gewoehnlich', true)}</span>
       <div class="pr-text"><b>${esc(c.name)} <small>${esc(TEXTE.sammlung.level(level))}</small></b><span>${esc(faehigkeit)}</span></div></div>`;
   }).join('');
   const teil = (titel, inhalt) => (inhalt ? `<div class="pr-unter">${esc(titel)}</div><div class="pr-liste">${inhalt}</div>` : '');

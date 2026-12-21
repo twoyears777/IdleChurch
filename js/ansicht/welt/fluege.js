@@ -2,7 +2,7 @@
 
 import { ANIMATION } from '../../../design/aussehen.js';
 import { zahl } from '../format.js';
-import { el } from '../dom.js';
+import { el, weltRuht } from '../dom.js';
 
 // Bibel-Karren eingesammelt (ab 0.20.0, Wunsch Lukas): eine Kopie hüpft kurz, fährt weich nach rechts weg und blendet aus,
 // während der echte Karren sofort ausgeblendet wird. Der Segen fliegt separat zur Anzeige (segenZumKonto).
@@ -46,6 +46,8 @@ export function auszahlungFliegen(ansichten, id, betrag, jetzt) {
   a.flugSumme = (a.flugSumme || 0) + betrag;
   if (jetzt - (a.flugZuletzt ?? -Infinity) < ANIMATION.flugAbstandMs) return;
   a.flugZuletzt = jetzt;
-  fliegen(ansichten, id, '+' + zahl(a.flugSumme));
+  // ab 1.18.0 (Messung Claude: ≈ 14 neue Elemente je Sekunde, die Hälfte davon außerhalb des Bildes, auch unter offenen Fenstern):
+  // keine Zahl, wenn der Block nicht im Bild ist (.aus-sicht, sicht.js) oder die Welt ruht
+  if (!a.box.classList.contains('aus-sicht') && !weltRuht()) fliegen(ansichten, id, '+' + zahl(a.flugSumme));
   a.flugSumme = 0;
 }

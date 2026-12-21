@@ -25,6 +25,9 @@ body.fenster-auf:not(.fenster-zieht) #welt .unter-fenster { visibility: hidden; 
 body.fenster-auf:not(.fenster-zieht) #welt .aus-sicht { visibility: hidden; }
 /* ab 1.17.1 (Hotfix iPhone-Abstürze, Messung Claude: Kartenmenü 193 → 122 MB): Fenster bis unter die Quest-Leiste → ganze Welt aus (sicht.js) */
 body.fenster-auf.welt-verdeckt:not(.fenster-zieht) #welt { visibility: hidden; }
+/* ab 1.18.0 (Messung: Menü nachts 138 → 78 MB): Die Nacht-Ebene stellt sich bei html[data-tageszeit] selbst auf visible
+   (elemente-17g-tageszeit.css) und blieb darum als weltgroße Ebene unter jedem Menü gezeichnet. */
+body.fenster-auf.welt-verdeckt:not(.fenster-zieht) #welt .nacht-ebene { visibility: hidden; }
 
 /* ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude): Jeder Misch-Effekt (mix-blend-mode) braucht eine eigene, kleine Mischgruppe.
    Ohne isolation mischt der Browser mit allem dahinter bis zum nächsten Stapelkontext – im Album/in Kartenlisten ergab das

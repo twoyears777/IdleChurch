@@ -798,7 +798,7 @@ try {
         zustand.dauerhaft.segen = (Number(zustand.dauerhaft.segen) || 0) + segen;
         zustand.dauerhaft.umzugDank = true;
         umzugNeuMerkerErgaenzen({ dank: true });
-        sichern();
+        sichernJetzt(); // ab 1.18.0: sofort – der Merker ist schon gesetzt, die Drossel (1 s) könnte den Segen sonst bei einem Absturz verlieren
         belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.umzug.dankTitel, truhe: null, karten: [], spenden: 0, segen });
         anzeigen();
       } catch { /* Dankeschön darf das Spiel nie stören */ }
@@ -824,7 +824,7 @@ function eventGeschenkePruefen() {
     if (eventStandLoeschbar(e, Date.now(), REGELN.eventStandBehaltenTage)) eventLoeschen(e.id);
     else if (g) eventStandRohSpeichern(e.id, roh);
     if (g) {
-      sichern();
+      sichernJetzt(); // ab 1.18.0: sofort – der Event-Stand ist schon ohne die Geschenke gespeichert
       belohnungOeffnen(ebene, zustand, aktionen, { titel: eventTexte(e).geschenkeAusEvent, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
       neueKartenZeigen(zustand, g.karten, ANIMATION.neueKarteNachBelohnungMs);
     }
@@ -852,7 +852,7 @@ function persoenlicheMeldungPruefen() {
           if (!e?.ok) return;
           const b = boosterOeffnen(zustand, m, spielZufall(zustand));
           if (!b) return;
-          sichern(); anzeigen();
+          sichernJetzt(); anzeigen(); // ab 1.18.0: sofort – der Server hat das Pack schon als eingelöst gemerkt
           boosterShowZeigen(zustand, b, (ganz) => {
             belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.booster.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, nachShow: true });
             if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
@@ -873,7 +873,7 @@ function persoenlicheMeldungPruefen() {
       persoenlicheMeldungOffen = false;
       // ab 0.62.1: Segen/Karten aus der Meldung gutschreiben, erst speichern, dann beim Server als gesehen markieren
       const g = geschenkGeben(zustand, m);
-      if (g) sichern();
+      if (g) sichernJetzt(); // ab 1.18.0: wirklich erst speichern (sichern() wartet seit 1.17.0 bis zu 1 s)
       if (g && (g.segen > 0 || g.karten.length)) { // ab 1.1.0: nur Abklingzeit zurückgesetzt → kein Belohnungsfenster
         anzeigen();
         belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.persoenlicheMeldung.geschenkTitel, truhe: null, karten: g.karten, spenden: 0, segen: g.segen });
@@ -1025,7 +1025,9 @@ function dreieinigkeitSchritt() {
   const neu = schalterCharaktereAnwenden();
   const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spaeterZufall(zustand), MINISTRIES);
   if (erschaffen) schoepfungKostenSetzen(zustand, MINISTRIES); // ab 1.5.2: Kostenfaktor wie ein Platz
-  if (neu || erschaffen) { ansichten = weltBauen(inhalt, welt, aktive(), aktionen); anzeigen(); sichern(); }
+  // ab 1.18.0: Scroll-Stelle behalten (wie beim Drehen) – vorher sprang die Welt nach unten, wenn der Schalter umschaltete
+  // oder Jahwe sein Ministry erschuf
+  if (neu || erschaffen) { scrollAnteilBehalten(welt, () => { ansichten = weltBauen(inhalt, welt, aktive(), aktionen); }); anzeigen(); sichern(); }
   if (dreieinigkeitPruefen(zustand)) { sichern(); dreieinigkeitGeschafftZeigen(); }
   neuigkeitenVersuchen();
   charakterMeldungVersuchen(); // ab 1.4.2

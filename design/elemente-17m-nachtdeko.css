@@ -42,8 +42,10 @@ html:not([data-event])[data-tageszeit="nacht"] .nd-schnuppe { animation: nd-schn
 .nd-haus img { filter: drop-shadow(0 0 2px var(--nl-fenster-schein)) drop-shadow(0 0 7px var(--nl-fenster-glimmen)); }
 html:not([data-event])[data-tageszeit] .nd-haus { opacity: 1; }
 .nd-rauch { width: 0; height: 0; }
-.nd-rauch i { position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--nd-rauch); opacity: 0;
-  animation: deko-rauch 4.5s ease-out infinite; animation-delay: calc(var(--nr) * 1.5s); }
+/* ab 1.18.0 (Stabilität/Performance, Messung Claude): Rauch und Katze liefen auch tagsüber unsichtbar weiter – die Katze (SVG)
+   kostete dabei 60 Layout-Durchläufe je Sekunde. Animiert wird nur noch, wenn die Nacht-Deko zu sehen ist. */
+.nd-rauch i { position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--nd-rauch); opacity: 0; }
+html:not([data-event])[data-tageszeit] .nd-rauch i { animation: deko-rauch 4.5s ease-out infinite; animation-delay: calc(var(--nr) * 1.5s); }
 
 /* 7 Bodennebel: nur in der Dämmerung, zieht langsam */
 .nd-nebel { left: -40%; width: 180%; height: 150px; transform: translateY(-50%);
@@ -53,9 +55,11 @@ html:not([data-event])[data-tageszeit="daemmerung"] .nd-nebel { opacity: 1; anim
 
 /* 8 Katze schläft auf der Bank (nur nachts) */
 html:not([data-event])[data-tageszeit="nacht"] .nd-katze { opacity: 1; }
-.nd-katze-atmen { transform-box: fill-box; transform-origin: 50% 100%; animation: nd-atmen 3.6s ease-in-out infinite; }
-.nd-zzz path { animation: nd-zzz 3.6s ease-out infinite; }
-.nd-zzz path + path { animation-delay: 1.8s; }
+.nd-katze-atmen { transform-box: fill-box; transform-origin: 50% 100%; }
+.nd-zzz path { opacity: 0; }
+html:not([data-event])[data-tageszeit="nacht"] .nd-katze-atmen { animation: nd-atmen 3.6s ease-in-out infinite; }
+html:not([data-event])[data-tageszeit="nacht"] .nd-zzz path { animation: nd-zzz 3.6s ease-out infinite; }
+html:not([data-event])[data-tageszeit="nacht"] .nd-zzz path + path { animation-delay: 1.8s; }
 @keyframes nd-atmen { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.06); } }
 @keyframes nd-zzz { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 

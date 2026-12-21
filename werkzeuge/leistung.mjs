@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const GRENZEN = {
   weltMb: 230, // Grafikspeicher Welt im Leerlauf
+  nachtMb: 270, // ab 1.18.0: Welt bei Nacht (gemessen 225 MB; Vorschlag Claude, mit Luft wie bei der Welt am Tag)
   menueMb: 160, // jedes Menü (ab 1.17.1: Welt hinter Vollfenstern aus, vorher 280)
   karteMb: 260, // große legendäre Karte (Jesus); ab 1.17.1, vorher 330
   wechselMb: 140, // ab 1.17.3: Spitze beim Blättern Sammlung ↔ Karte (Welt bleibt versteckt; gemessen 92 MB, vorher 178 MB)
@@ -112,6 +113,17 @@ for (const [name, sel] of MENUES) {
   await messen('Menü ' + name, GRENZEN.menueMb);
   await schliessen(); await seite.waitForTimeout(700);
 }
+// ab 1.18.0: dieselbe Welt bei Nacht (Dunkelheit, Fensterlichter, Lichterketten, Nacht-Deko liegen als eigene Ebene über der Welt)
+await seite.evaluate(() => { document.documentElement.classList.add('tz-sofort'); document.documentElement.dataset.tageszeit = 'nacht'; });
+await seite.waitForTimeout(1500);
+await messen('Welt (Nacht)', GRENZEN.nachtMb);
+// die Nacht-Ebene muss unter einem Vollfenster aus sein (vor 1.18.0: 138 MB statt 78 MB)
+await klicken('[data-leiste="charaktere"]'); await seite.waitForTimeout(1200);
+await messen('Menü Charaktere (Nacht)', GRENZEN.menueMb);
+await schliessen(); await seite.waitForTimeout(700);
+await seite.evaluate(() => { delete document.documentElement.dataset.tageszeit; });
+await seite.waitForTimeout(1500);
+await seite.evaluate(() => document.documentElement.classList.remove('tz-sofort'));
 await klicken('[data-leiste="charaktere"]'); await seite.waitForTimeout(1200);
 if (await seite.locator('[data-karte-charakter="jesus"]').count()) {
   await klicken('[data-karte-charakter="jesus"]'); await seite.waitForTimeout(2000);
@@ -147,8 +159,8 @@ const listener = Math.round(nach.JSEventListeners - vor.JSEventListeners);
 await browser.close(); server.close();
 
 console.log(`\nLeistungs-Check (390×844, dpr 3${DROSSEL > 1 ? `, CPU ${DROSSEL}× gedrosselt` : ''})\n`);
-console.log('Ansicht'.padEnd(26), 'Grafik'.padStart(8), 'Grenze'.padStart(8), 'Ebenen'.padStart(7), 'CPU'.padStart(6), 'Anim.'.padStart(6));
-for (const z of ergebnisse) console.log(`${z.ok ? '✓' : '✗'} ${z.name.padEnd(24)}`, `${z.mb} MB`.padStart(8), `${z.grenze} MB`.padStart(8), String(z.ebenen).padStart(7), (z.cpu === null ? '–' : `${z.cpu}%`).padStart(6), String(z.anim).padStart(6));
+console.log('Ansicht'.padEnd(28), 'Grafik'.padStart(8), 'Grenze'.padStart(8), 'Ebenen'.padStart(7), 'CPU'.padStart(6), 'Anim.'.padStart(6));
+for (const z of ergebnisse) console.log(`${z.ok ? '✓' : '✗'} ${z.name.padEnd(26)}`, `${z.mb} MB`.padStart(8), `${z.grenze} MB`.padStart(8), String(z.ebenen).padStart(7), (z.cpu === null ? '–' : `${z.cpu}%`).padStart(6), String(z.anim).padStart(6));
 const probleme = ergebnisse.filter((z) => !z.ok).map((z) => `${z.name}: ${z.mb} MB > ${z.grenze} MB`);
 if (knoten > GRENZEN.knotenLeck) probleme.push(`Leck: ${knoten} Knoten mehr nach 15× auf/zu`);
 if (listener > GRENZEN.listenerLeck) probleme.push(`Leck: ${listener} Listener mehr nach 15× auf/zu`);
