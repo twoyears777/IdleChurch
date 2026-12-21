@@ -101,7 +101,7 @@ function zipfelSetzen(q, lage, links, bh) {
 
 const ueberlappt = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-// ab 1.15.2 (Feedback #26): auch dem Bibel-Karren ausweichen – die Blase lag über ihm, er war nicht antippbar
+// ab 1.15.3 (Feedback #26): auch dem Bibel-Karren ausweichen – die Blase lag über ihm, er war nicht antippbar
 function blaseLegen(t, q) {
   const knoepfe = [...(t.ebene.parentElement?.querySelectorAll('.kauf-knopf, .schild, .stufe-zeile, .ring, .ertrag-pille, .karren:not([hidden])') || [])]
     .map((k) => k.getBoundingClientRect()).filter((r) => r.width && r.height);
