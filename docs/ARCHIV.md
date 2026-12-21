@@ -2,6 +2,13 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.16.0 (live 21.12.2026 10:46, `1.16.0-1`, Commit `0933d3e`)
+- ✅ **Himmelfahrt: Icon auf der Startseite + Segen-Preise (Wunsch Lukas 21.12.2026):**
+  - Icon (Wolke im runden Himmel-Knopf, Motiv Vorschlag Claude, Auswahl Lukas) dort, wo der Koop-Knopf saß (links unter der Login-Serie); ist Koop wieder an, rutscht es einen Platz tiefer. Banner in der Sammlung (Reiter Charaktere) entfernt (Auswahl Lukas). `himmelfahrtKnopfBauen`/`-Zeigen` in `js/ansicht/karten/himmelfahrt.js`, CSS `design/elemente-17r-himmelfahrt.css`.
+  - Einmalige Preise am 31.12.2026, 18:00 Uhr: Platz 1 867, 2 667, 3 567 Segen (Lukas), Platz 4–5 467, 6–10 367 (Vorschlag Claude, Auswahl Lukas „bis Platz 10“). Gleichstand = gleicher Betrag. Rangliste bleibt danach stehen, keine weiteren Preise (Auswahl Lukas). Hinweis im Fenster über der Rangliste bis zur Stichzeit (`HIMMELFAHRT.belohnung`, `belohnungStand`), Texte Vorschlag Claude mit Go Lukas.
+  - Auszahlung auf dem Server als Geschenk-Meldung per pg_cron: `werkzeuge/sql/supabase-1.16.0-himmelfahrt-preise.sql` (Migration `idlechurch_1_16_0_himmelfahrt_preise`) – vor dem Push eingespielt, Probelauf ok. Nach dem 31.12.: `select cron.unschedule('himmelfahrt-preise');` und `belohnung` im Code kann raus.
+  - Neuigkeiten-Eintrag (Text Vorschlag Claude, Okay Lukas 21.12.2026).
+
 ## Aus 1.15.3 (Hotfix, live 21.12.2026 09:35, `1.15.3-1`)
 - ✅ **Trade-Blase weicht dem Bibel-Karren aus** (Feedback #26, Android 412 px: Karren lag hinter der Trade-Sprechblase und war erst nach dem Ablehnen antippbar). Die Blase sucht sich schon einen freien Platz (ab 0.42.0), der Karren fehlte in der Ausweich-Liste: `blaseLegen` in `js/ansicht/trade.js` prüft jetzt auch `.karren:not([hidden])`. Im Browser bei 412 px geprüft. Keine Migration.
 
