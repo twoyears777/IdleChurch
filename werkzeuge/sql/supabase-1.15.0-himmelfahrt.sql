@@ -30,7 +30,7 @@ grant execute on function public.idlechurch_himmelfahrt_melden(text, integer) to
 -- Rangliste lesen: die besten N und der eigene Platz (ohne Kennungen anderer); ausgeschlossene Konten fehlen.
 create or replace function public.idlechurch_himmelfahrt_rangliste(p_token text, p_anzahl integer)
  returns table(platz bigint, spitzname text, hoehe integer, ich boolean)
- language sql stable security definer set search_path to ''
+ language sql volatile security definer set search_path to ''
 as $function$
   with ich as (select public.idlechurch_konto_von(p_token) as id),
   liste as (

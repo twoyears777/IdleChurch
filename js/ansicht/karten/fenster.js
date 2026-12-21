@@ -23,7 +23,7 @@ import { belohnungHtml, karteGrossZeigen } from './belohnung.js';
 import { Z } from './zustand.js';
 import { ziehenZumSchliessen } from './ziehen.js';
 import { spielen } from '../../system/klang.js'; // Sounds (ab 0.59.2)
-import { unterFensterVerbergen, unterFensterZeigen } from '../welt/sicht.js'; // ab 1.16.0 (Performance-Update)
+import { unterFensterVerbergen, unterFensterZeigen } from '../welt/sicht.js'; // ab 1.16.1 (Hotfix iPhone-Abstürze)
 
 function weiterOeffnen(aktion, ...werte) {
   Z.verlaufFuerNaechstes = [...Z.offen.verlauf, { art: Z.offen.art, daten: Z.offen.daten }];
@@ -69,7 +69,7 @@ let angehalten = [];
 function weltAnhalten(an) {
   if (typeof document === 'undefined') return;
   document.body.classList.toggle('fenster-auf', an);
-  if (an) unterFensterVerbergen(Z.offen?.blatt); else unterFensterZeigen(); // ab 1.16.0
+  if (an) unterFensterVerbergen(Z.offen?.blatt); else unterFensterZeigen(); // ab 1.16.1
   if (an) {
     if (angehalten.length) return;
     // ab 1.6.2: auch die Passanten (laufen seit dem Hotfix als Web-Animation; vorher hielt sie das CSS oben an)
@@ -158,7 +158,6 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (art === 'raetsel' && e.target.closest('[data-raetsel-weiter]')) return aktionen.raetselWeiter();
     if (e.target.closest('[data-raetsel-oeffnen]')) return weiterOeffnen(aktionen.raetselOeffnen);
     // ab 1.15.0: Minispiel Himmelfahrt
-    if (e.target.closest('[data-himmelfahrt-oeffnen]')) return weiterOeffnen(aktionen.himmelfahrtOeffnen);
     if (art === 'himmelfahrt' && e.target.closest('[data-hf-start]')) return aktionen.himmelfahrtStart();
     if (art === 'himmelfahrt' && e.target.closest('[data-hf-uebersicht]')) return aktionen.himmelfahrtUebersicht();
     if (art === 'profilgestalten' && profilGestaltenKlick(e, aktionen)) return; // ab 0.82.0: Profil-Karte gestalten

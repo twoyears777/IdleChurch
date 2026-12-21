@@ -60,7 +60,7 @@ html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; a
   position: absolute; inset: 0; z-index: 125; pointer-events: none; overflow: hidden;
   background-color: transparent; opacity: 0;
   transition: opacity var(--tz-uebergang) ease, background-color var(--tz-uebergang) ease;
-  /* ab 1.16.0 (Performance-Update, Messung Claude): tagsüber gar nicht zeichnen – sonst hält der Browser eine weltgroße
+  /* ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude): tagsüber gar nicht zeichnen – sonst hält der Browser eine weltgroße
      unsichtbare Grafik-Ebene (≈ 35 MB). visibility wechselt erst nach dem Ausblenden (Übergang bleibt gleich). */
   visibility: hidden;
   transition: opacity var(--tz-uebergang) ease, background-color var(--tz-uebergang) ease, visibility 0s linear var(--tz-uebergang);

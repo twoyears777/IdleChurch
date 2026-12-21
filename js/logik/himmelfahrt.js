@@ -8,6 +8,12 @@ const H = HIMMELFAHRT;
 
 export const himmelfahrtAn = () => schalterAn('himmelfahrt');
 
+// ab 1.16.0: Segen-Preise der Rangliste, solange sie laufen (danach null). Ausgezahlt wird auf dem Server.
+export function belohnungStand(jetzt, h = H) {
+  const b = h.belohnung, bis = b ? Date.parse(b.bis) : NaN;
+  return b && Number.isFinite(bis) && jetzt < bis ? { bis, plaetze: b.plaetze } : null;
+}
+
 // Alte Spielstände: noch kein Bestwert
 export function himmelfahrtErgaenzen(dauerhaft) {
   const h = dauerhaft.himmelfahrt && typeof dauerhaft.himmelfahrt === 'object' ? dauerhaft.himmelfahrt : {};

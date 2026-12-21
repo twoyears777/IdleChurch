@@ -1,15 +1,14 @@
 // ANSICHT: Minispiel „Himmelfahrt“ (ab 1.15.0, Wunsch Lukas 21.12.2026). Logik: js/logik/himmelfahrt.js.
-// Öffnet aus der Sammlung (Reiter Charaktere), nur mit Schalter 'himmelfahrt'. Drei Seiten im selben Fenster:
+// Öffnet über den Knopf auf der Startseite (ab 1.16.0, vorher Banner in der Sammlung), nur mit Schalter 'himmelfahrt'. Drei Seiten im selben Fenster:
 // 'start' (Bestwert, Rangliste), 'lauf' (Spielfeld), 'ende' (Ergebnis, Rangliste).
 // Während des Laufs bleibt das HTML gleich; Figur und Hindernisse bewegt die Schleife hier direkt.
 // Keine eigenen Texte (TEXTE.himmelfahrt), Farben (design/elemente-17r-himmelfahrt.css) oder Spielwerte.
 import { TEXTE } from '../../inhalte/texte.js';
 import { HIMMELFAHRT } from '../../inhalte/himmelfahrt.js';
-import { SYMBOLE } from '../../../design/aussehen.js';
 import { ASSETS, bild } from '../../../design/assets.js';
 import { HIMMELFAHRT_BILDER, HIMMELFAHRT_WOLKE, HIMMELFAHRT_LEITER, HIMMELFAHRT_ENGEL, HIMMELFAHRT_BEDIENUNG } from '../../../design/himmelfahrt.js';
 import { esc } from '../format.js';
-import { himmelfahrtStand, laufStarten, laufSchritt, spurWechseln, punkte, zoneFuer } from '../../logik/himmelfahrt.js';
+import { himmelfahrtStand, laufStarten, laufSchritt, spurWechseln, punkte, zoneFuer, belohnungStand } from '../../logik/himmelfahrt.js';
 import { blattKopf } from './hilfen.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
@@ -23,11 +22,29 @@ export function himmelfahrtOeffnen(ebene, zustand, aktionen, daten) {
   kartenAktualisieren(zustand);
 }
 
-// Knopf in der Sammlung (Reiter Charaktere)
-export function himmelfahrtBannerHtml() {
-  const T = TEXTE.himmelfahrt;
-  return `<button class="himmelfahrt-banner" data-himmelfahrt-oeffnen><span class="hb-bild">${HIMMELFAHRT_WOLKE}</span>
-    <span class="hb-text"><b>${esc(T.knopf)}</b><small>${esc(T.knopfInfo)}</small></span><span class="pfeil">${SYMBOLE.weiter}</span></button>`;
+// ab 1.16.0 (Wunsch Lukas 21.12.2026): Knopf auf der Startseite, dort wo der Koop-Knopf saß (links unter der Login-Serie).
+// Ist Koop an und zu sehen, rutscht er einen Platz tiefer (tiefer = true).
+export function himmelfahrtKnopfBauen(beiTippen) {
+  const k = document.createElement('button');
+  k.className = 'himmelfahrt-knopf';
+  k.hidden = true;
+  k.innerHTML = `<span class="himmelfahrt-knopf-bild">${HIMMELFAHRT_WOLKE}</span>`;
+  k.setAttribute('aria-label', TEXTE.himmelfahrt.titel);
+  k.addEventListener('click', beiTippen);
+  document.body.appendChild(k);
+  return k;
+}
+export function himmelfahrtKnopfZeigen(k, sichtbar, tiefer) {
+  if (k.hidden === sichtbar) k.hidden = !sichtbar;
+  if (k.classList.contains('tiefer') !== !!tiefer) k.classList.toggle('tiefer', !!tiefer);
+}
+
+// ab 1.16.0 (Wunsch Lukas 21.12.2026): Hinweis auf die Segen-Preise der Rangliste, solange sie laufen
+function belohnungHtml(jetzt) {
+  const T = TEXTE.himmelfahrt, b = belohnungStand(jetzt);
+  if (!b) return '';
+  return `<div class="hf-preise"><b>${esc(T.preise)}</b>
+    <p>${b.plaetze.map((s) => esc(T.preisZeile(s.von, s.bis, s.segen))).join(esc(T.preisTrenner))}</p></div>`;
 }
 
 function ranglisteHtml(daten) {
@@ -50,7 +67,7 @@ function ranglisteHtml(daten) {
       }).join('')}</ol>`;
   }
   return `<h3 class="hf-rang-titel">${esc(T.rangliste)}</h3>
-    ${daten.angemeldet ? '' : `<p class="hf-bedienung">${esc(T.ohneKonto)}</p>`}${inhalt}`;
+    ${belohnungHtml(Date.now())}${daten.angemeldet ? '' : `<p class="hf-bedienung">${esc(T.ohneKonto)}</p>`}${inhalt}`;
 }
 
 function buehneHtml() {

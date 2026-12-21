@@ -28,8 +28,9 @@ export const TEXTE_HIMMELFAHRT = {
     fehler: 'Rangliste gerade nicht erreichbar.',
     leer: 'Noch niemand in der Rangliste.',
     ohneKonto: 'Melde dich in den Einstellungen an, um in der Rangliste zu stehen.',
-    // Knopf in der Sammlung (Reiter Charaktere)
-    knopf: 'Himmelfahrt',
-    knopfInfo: 'Minispiel: Wie hoch kommst du?',
+    // ab 1.16.0: Segen-Preise der Rangliste (Texte Vorschlag Claude, Go Lukas 21.12.2026; Werte: HIMMELFAHRT.belohnung)
+    preise: 'Bis 31.12., 18 Uhr: Die besten 10 bekommen Segen.',
+    preisZeile: (von, bis, segen) => `Platz ${von === bis ? von : `${von}–${bis}`}: ${segen}`,
+    preisTrenner: ' · ',
   },
 };

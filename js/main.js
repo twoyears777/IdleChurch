@@ -21,7 +21,7 @@ import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from 
 import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/karten/raetsel.js'; // ab 1.12.0
-import { himmelfahrtOeffnen, himmelfahrtLaufen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
+import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfahrtKnopfZeigen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
 import { himmelfahrtAn, laufAbschliessen } from './logik/himmelfahrt.js'; // ab 1.15.0
 import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
 import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
@@ -898,6 +898,9 @@ questSichern(zustand); // ab 0.19.0 Quests (ab 0.19.3 immer drei)
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
+// ab 1.16.0 (Wunsch Lukas): Himmelfahrt-Knopf auf der Startseite (Platz des Koop-Knopfs)
+const himmelfahrtKnopf = himmelfahrtKnopfBauen(() => aktionen.himmelfahrtOeffnen());
+
 // ---------- Koop-Multiplayer (ab 0.88.0, Wunsch Lukas): Knopf, Fenster, Wechsel in die Koop-Kirche, Sieg-Belohnung ----------
 const koop = koopMenueEinrichten({
   ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern,
@@ -1021,6 +1024,7 @@ function anzeigen() {
   rahmenAktualisieren(rahmen, zustand, proSek);
   weltAktualisieren(ansichten, zustand, aktive());
   koop.aktualisieren(); // ab 0.88.0
+  himmelfahrtKnopfZeigen(himmelfahrtKnopf, himmelfahrtAn(), schalterAn('multiplayer') && wolke.angemeldet()); // ab 1.16.0
 }
 
 // ---------- Erfolge: Hinweis, sobald eine neue Stufe geschafft ist ----------

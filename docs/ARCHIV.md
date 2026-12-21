@@ -2,6 +2,24 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.16.1 (Hotfix, live 21.12.2026 11:20, `1.16.1-1`, Commit `5fe9291`)
+- ✅ **iPhone-Abstürze (Grafikspeicher), Teil 1 des Performance-Updates** (Wunsch Lukas 21.12.2026, Go Lukas; Lukas hat den Absturz „Auf idlechurch.de ist wiederholt ein Problem aufgetreten“ auf dem iPhone 17 Pro Max nachgestellt: frisch öffnen, schnell Ministry-/Charakterkarten anschauen). Messung Claude (Chromium, dpr 3, später Spielstand), Ablauf nachgestellt: Grafik-Ebenen-Spitze ≈ 500 → ≈ 225 MB.
+  - Misch-Effekte isoliert (`isolation: isolate` auf `.ak-bild`, `.tcg-bild`, `.sk-bild`, legendäre Karte; `design/elemente-15-animationen.css`): der Glanz auf seltenen Album-Kacheln machte je Kachel eine bildschirmgroße Ebene (≈ 200 MB). Aussehen per Pixel-Vergleich unverändert.
+  - Welt-Teile weit außerhalb (`.weit-weg`, mehr als eine Bildschirmhöhe) und ganz unter einem offenen Fenster (`.unter-fenster`, nach dem Hochfahren; beim Runterziehen sofort wieder da über `body.fenster-zieht`) werden nicht gezeichnet (`js/ansicht/welt/sicht.js`, `fenster.js`).
+  - Vorladen entpackt nur noch die 12 Kartenrahmen; der Rest wird ohne Service Worker nur heruntergeladen, mit Service Worker gar nicht (liegt dort schon); Pause bei offenem Fenster/Hintergrund (`js/system/vorladen.js`). Vorher ≈ 200 MB Bilder in den ersten Sekunden.
+  - `.nacht-ebene` tagsüber `visibility: hidden` (weltgroße unsichtbare Ebene ≈ 35 MB).
+  - Keine Migration, kein Neuigkeiten-Eintrag. Ob es bei Lukas und der Spielerin (Feedback #25) weg ist, steht aus.
+
+## Aus 1.16.0 (live 21.12.2026 10:46, `1.16.0-1`, Commit `0933d3e`)
+- ✅ **Himmelfahrt: Icon auf der Startseite + Segen-Preise (Wunsch Lukas 21.12.2026):**
+  - Icon (Wolke im runden Himmel-Knopf, Motiv Vorschlag Claude, Auswahl Lukas) dort, wo der Koop-Knopf saß (links unter der Login-Serie); ist Koop wieder an, rutscht es einen Platz tiefer. Banner in der Sammlung (Reiter Charaktere) entfernt (Auswahl Lukas). `himmelfahrtKnopfBauen`/`-Zeigen` in `js/ansicht/karten/himmelfahrt.js`, CSS `design/elemente-17r-himmelfahrt.css`.
+  - Einmalige Preise am 31.12.2026, 18:00 Uhr: Platz 1 867, 2 667, 3 567 Segen (Lukas), Platz 4–5 467, 6–10 367 (Vorschlag Claude, Auswahl Lukas „bis Platz 10“). Gleichstand = gleicher Betrag. Rangliste bleibt danach stehen, keine weiteren Preise (Auswahl Lukas). Hinweis im Fenster über der Rangliste bis zur Stichzeit (`HIMMELFAHRT.belohnung`, `belohnungStand`), Texte Vorschlag Claude mit Go Lukas.
+  - Auszahlung auf dem Server als Geschenk-Meldung per pg_cron: `werkzeuge/sql/supabase-1.16.0-himmelfahrt-preise.sql` (Migration `idlechurch_1_16_0_himmelfahrt_preise`) – vor dem Push eingespielt, Probelauf ok. Nach dem 31.12.: `select cron.unschedule('himmelfahrt-preise');` und `belohnung` im Code kann raus.
+  - Neuigkeiten-Eintrag (Text Vorschlag Claude, Okay Lukas 21.12.2026).
+
+## Aus 1.15.3 (Hotfix, live 21.12.2026 09:35, `1.15.3-1`)
+- ✅ **Trade-Blase weicht dem Bibel-Karren aus** (Feedback #26, Android 412 px: Karren lag hinter der Trade-Sprechblase und war erst nach dem Ablehnen antippbar). Die Blase sucht sich schon einen freien Platz (ab 0.42.0), der Karren fehlte in der Ausweich-Liste: `blaseLegen` in `js/ansicht/trade.js` prüft jetzt auch `.karren:not([hidden])`. Im Browser bei 412 px geprüft. Keine Migration.
+
 ## Aus 1.15.2 (Hotfix, live 21.12.2026 09:19, `1.15.2-1`)
 - ✅ **Epische Karten sparsamer** (Feedback #25, Video an Lukas: Safari-Tab stürzt auf einem iPhone 390×844 beim Kartendetail der Jüngerschaftsschule und im Minispiel ab, „A problem repeatedly occurred“; bei Lukas nicht nachstellbar). Verdacht Grafikspeicher (Vorschlag Claude): `episch-leuchten` (animierter drop-shadow) entfernt → festes Leuchten; `episch-schimmer` per transform statt background-position, ohne mix-blend-mode (`design/elemente-07-selten-neu.css`); epische Ministry-Karte baut das versteckte Gebäude-/Hintergrundbild nicht mehr ein (`kartendetail.js`, `minikarten.js`). Welt-Pause bei offenem Fenster gab es schon (ab 0.56.0). Ob der Absturz weg ist, muss die Spielerin bestätigen. Keine Migration.
 

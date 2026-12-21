@@ -5,9 +5,9 @@
 import { ANIMATION } from '../../../design/aussehen.js';
 
 let beobachter = null; // ein Beobachter für die ganze App; beim Neubau der Welt wird er neu gestellt
-let fernBeobachter = null; // ab 1.16.0: Teile weit außerhalb (.weit-weg) werden gar nicht gezeichnet
+let fernBeobachter = null; // ab 1.16.1: Teile weit außerhalb (.weit-weg) werden gar nicht gezeichnet
 
-// ab 1.16.0 (Performance-Update, Go Lukas): Diese Teile der Welt sind ortsfest und dürfen versteckt werden
+// ab 1.16.1 (Hotfix iPhone-Abstürze, Go Lukas): Diese Teile der Welt sind ortsfest und dürfen versteckt werden
 const ORTSFEST = ':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich, :scope > .cb-platz';
 
 // Beobachtet die ortsfesten Teile der Welt (Ministry-Blöcke, Deko, Marktplatz/Event-Bereich, Figuren im Dorfrand).
@@ -21,7 +21,7 @@ export function sichtbarkeitBeobachten(welt, container) {
   }, { root: welt, rootMargin: `${ANIMATION.ausSichtRandPx}px 0%` });
   for (const e of container.querySelectorAll(':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich, :scope > .leben > .falter')) beobachter.observe(e);
   // ab 0.40.3 (Performance-Check): auch die Schmetterlinge – sie flattern ortsfest (±90 px), je 4 Endlos-Animationen
-  // ab 1.16.0 (Performance-Update, Messung Claude: Welt-Grafikspeicher ≈ −40 %): Was mehr als eine Bildschirmhöhe außerhalb liegt,
+  // ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude: Welt-Grafikspeicher ≈ −40 %): Was mehr als eine Bildschirmhöhe außerhalb liegt,
   // bekommt .weit-weg (visibility: hidden, elemente-15-animationen.css). Der Abstand ist groß genug, dass beim schnellen Wischen nichts leer aufblitzt.
   fernBeobachter?.disconnect();
   fernBeobachter = new IntersectionObserver((eintraege) => {
@@ -30,7 +30,7 @@ export function sichtbarkeitBeobachten(welt, container) {
   for (const e of container.querySelectorAll(ORTSFEST)) fernBeobachter.observe(e);
 }
 
-// ab 1.16.0 (Performance-Update, Go Lukas; Messung Claude: offenes Kartenmenü ≈ 500 → ≈ 300 MB Grafikspeicher):
+// ab 1.16.1 (Hotfix iPhone-Abstürze, Go Lukas; Messung Claude: offenes Kartenmenü ≈ 500 → ≈ 300 MB Grafikspeicher):
 // Welt-Teile, die ganz unter einem offenen Fenster (.blatt) liegen, bekommen .unter-fenster und werden nicht gezeichnet.
 // Der Streifen über dem Fenster bleibt sichtbar. Beim Herunterziehen des Fensters (.zieht/.raus, ziehen.js) sind sie sofort wieder da (body.fenster-zieht).
 let unterFenster = null; // { blatt, beobachter, klassen, uhr }
