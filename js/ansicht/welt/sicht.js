@@ -5,6 +5,10 @@
 import { ANIMATION } from '../../../design/aussehen.js';
 
 let beobachter = null; // ein Beobachter für die ganze App; beim Neubau der Welt wird er neu gestellt
+let fernBeobachter = null; // ab 1.16.0: Teile weit außerhalb (.weit-weg) werden gar nicht gezeichnet
+
+// ab 1.16.0 (Performance-Update, Go Lukas): Diese Teile der Welt sind ortsfest und dürfen versteckt werden
+const ORTSFEST = ':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich, :scope > .cb-platz';
 
 // Beobachtet die ortsfesten Teile der Welt (Ministry-Blöcke, Deko, Marktplatz/Event-Bereich, Figuren im Dorfrand).
 // Bewegte Ebenen (Wolken, Passanten, Vögel) bleiben außen vor: Sie laufen quer durchs Bild und würden angehalten nie wieder sichtbar.
@@ -17,4 +21,43 @@ export function sichtbarkeitBeobachten(welt, container) {
   }, { root: welt, rootMargin: `${ANIMATION.ausSichtRandPx}px 0%` });
   for (const e of container.querySelectorAll(':scope > .ministry, :scope > .deko, :scope > .dorf-platz, :scope > .charakter-bereich, :scope > .leben > .falter')) beobachter.observe(e);
   // ab 0.40.3 (Performance-Check): auch die Schmetterlinge – sie flattern ortsfest (±90 px), je 4 Endlos-Animationen
+  // ab 1.16.0 (Performance-Update, Messung Claude: Welt-Grafikspeicher ≈ −40 %): Was mehr als eine Bildschirmhöhe außerhalb liegt,
+  // bekommt .weit-weg (visibility: hidden, elemente-15-animationen.css). Der Abstand ist groß genug, dass beim schnellen Wischen nichts leer aufblitzt.
+  fernBeobachter?.disconnect();
+  fernBeobachter = new IntersectionObserver((eintraege) => {
+    for (const e of eintraege) e.target.classList.toggle('weit-weg', !e.isIntersecting);
+  }, { root: welt, rootMargin: `${ANIMATION.weitWegRand} 0%` });
+  for (const e of container.querySelectorAll(ORTSFEST)) fernBeobachter.observe(e);
+}
+
+// ab 1.16.0 (Performance-Update, Go Lukas; Messung Claude: offenes Kartenmenü ≈ 500 → ≈ 300 MB Grafikspeicher):
+// Welt-Teile, die ganz unter einem offenen Fenster (.blatt) liegen, bekommen .unter-fenster und werden nicht gezeichnet.
+// Der Streifen über dem Fenster bleibt sichtbar. Beim Herunterziehen des Fensters sind sie sofort wieder da (CSS mit :has).
+let unterFenster = null; // { blatt, beobachter, uhr }
+export function unterFensterVerbergen(blatt) {
+  unterFensterZeigen();
+  const inhalt = typeof document !== 'undefined' && document.getElementById('welt-inhalt');
+  if (!inhalt || !blatt) return;
+  const pruefen = () => {
+    const eltern = blatt.offsetParent;
+    if (!blatt.isConnected || !eltern) return;
+    const oben = eltern.getBoundingClientRect().top + blatt.offsetTop; // ohne die Einfahr-Verschiebung (transform)
+    for (const e of inhalt.querySelectorAll(ORTSFEST)) {
+      const r = e.getBoundingClientRect();
+      e.classList.toggle('unter-fenster', r.height > 0 && r.top >= oben);
+    }
+  };
+  const u = { blatt, beobachter: null, uhr: 0 };
+  u.uhr = setTimeout(() => {
+    pruefen();
+    if (globalThis.ResizeObserver) { u.beobachter = new ResizeObserver(pruefen); u.beobachter.observe(blatt); }
+  }, ANIMATION.unterFensterNachMs);
+  unterFenster = u;
+}
+export function unterFensterZeigen() {
+  if (!unterFenster) return;
+  clearTimeout(unterFenster.uhr);
+  unterFenster.beobachter?.disconnect();
+  unterFenster = null;
+  for (const e of document.querySelectorAll('#welt-inhalt .unter-fenster')) e.classList.remove('unter-fenster');
 }

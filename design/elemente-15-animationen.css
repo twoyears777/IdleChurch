@@ -8,3 +8,9 @@
 /* ab 0.56.0 (Stabilitäts-Wunsch 5, Go Lukas): Solange ein Fenster offen ist (js/ansicht/karten/fenster.js setzt body.fenster-auf),
    steht die Welt darunter still. Spart Akku und hält das Fenster flüssig. Die Fenster selbst liegen außerhalb von #welt. */
 .fenster-auf #welt *, .fenster-auf #welt *::before, .fenster-auf #welt *::after { animation-play-state: paused !important; }
+
+/* ab 1.16.0 (Performance-Update, Go Lukas): Welt-Teile weit außerhalb des Bildes (.weit-weg) und ganz unter einem offenen Fenster
+   (.unter-fenster) werden nicht gezeichnet – spart Grafikspeicher (iPhone-Abstürze). js/ansicht/welt/sicht.js setzt die Klassen.
+   Beim Herunterziehen des Fensters (.zieht/.raus) sind die Teile unter dem Fenster sofort wieder da. Ohne :has gilt die zweite Regel nicht. */
+#welt .weit-weg { visibility: hidden; }
+body.fenster-auf:not(:has(.blatt.zieht, .blatt.raus)) #welt .unter-fenster { visibility: hidden; }
