@@ -2,12 +2,10 @@
 // ab 1.18.0 (Stabilität/Performance): Die Welt ruht, wenn die App im Hintergrund ist oder ein Fenster offen ist
 // (body.fenster-auf, js/ansicht/karten/fenster.js – die Welt-Animationen stehen dann still). Neue Passanten, Vögel,
 // Blasen und fliegende Zahlen starten in der Zeit nicht: unter dem Fenster sieht sie niemand, sie kosten nur Speicher.
-import { schalterAn } from '../logik/schalter.js'; // ab 1.20.2: Diagnose-Schalter 'diagruhe'
 
 export function weltRuht() {
   if (typeof document === 'undefined' || document.hidden) return true;
-  // ab 1.20.2 (Diagnose iPhone-Abstürze): mit Schalter 'diagruhe' ruht die Welt bei offenem Fenster nicht (wie vor 1.18.0)
-  return document.body.classList.contains('fenster-auf') && !schalterAn('diagruhe');
+  return document.body.classList.contains('fenster-auf');
 }
 
 export function el(tag, klasse, html) {

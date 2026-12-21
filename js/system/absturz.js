@@ -12,7 +12,7 @@ import {
 } from '../logik/absturz.js';
 import { rufen } from './rangliste.js';
 import { geraetInfo } from './geraet.js';
-import { schalterAn } from '../logik/schalter.js'; // ab 1.20.2: Diagnose-Schalter 'diagmelder'
+import { schalterAn } from '../logik/schalter.js'; // ab 1.20.3: aktive Diagnose-Schalter stehen im Last-Hinweis (vorübergehend)
 
 const LEBT = 'idlechurch_lebt';
 const PUFFER = 'idlechurch_fehlerpuffer';
@@ -71,10 +71,11 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   let infoZeit = 0;
   let infoText = '';
   function infoGemerkt() {
-    if (schalterAn('diagmelder')) return 'Diagnose: ohne Last-Hinweis'; // ab 1.20.2: nicht durch alle Bilder/Elemente gehen
     const jetzt = Date.now();
     if (jetzt - infoZeit >= INFO_ABSTAND_MS || jetzt < infoZeit) { infoZeit = jetzt; infoText = info(); }
-    return infoText;
+    // ab 1.20.3 (vorübergehend): aktive Diagnose-Schalter voranstellen, damit das Protokoll zeigt, womit getestet wurde
+    const diag = ['diagstill', 'diagstarr', 'diagbilder'].filter((n) => schalterAn(n)).join('+');
+    return diag ? `${diag} · ${infoText}` : infoText;
   }
   // ab 1.20.0: Fokus mitschreiben – im App-Umschalter ist die App noch „sichtbar“, hat aber keinen Fokus mehr.
   // Wird sie dort weggewischt, kommt oft kein „versteckt“ mehr → sähe sonst wie ein Absturz aus.
@@ -85,7 +86,7 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   // ab 1.17.1: nach jeder Aktion gleich (gebündelt) schreiben, nicht erst im 2-s-Takt – sonst fehlt im Bericht die letzte Aktion
   let gleichUhr = 0;
   function lebtGleich() {
-    if (gleichUhr || document.hidden || schalterAn('diagmelder')) return; // ab 1.20.2: Diagnose – nur noch der 2-s-Takt schreibt
+    if (gleichUhr || document.hidden) return;
     gleichUhr = setTimeout(() => { gleichUhr = 0; if (!document.hidden) lebt(true); }, 50);
   }
 

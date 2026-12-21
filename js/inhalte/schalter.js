@@ -31,11 +31,11 @@ export const SCHALTER = {
     juengerschule: false, // Jüngerschaftsschule + Jünger-Rätsel (ab 1.12.0) – erst 'tester', dann 'an'
     himmelfahrt: false, // Minispiel Himmelfahrt (ab 1.15.0) – erst 'tester', dann 'an'
     werben: false, // Freunde einladen (ab 1.19.0) – erst 'tester', dann 'an'
-    // ab 1.20.2 (Go Lukas 21.12.2026): Diagnose-Schalter für die iPhone-Abstürze bei offenem Fenster. 'an'/'tester' schaltet je eine
-    // Stabilitäts-Änderung vom 21.12. wieder ab, um die Ursache einzugrenzen. Im Normalfall 'aus'. Fliegen raus, sobald die Ursache klar ist.
-    diagmelder: false, // Absturz-Melder ohne Last-Hinweis (geht nicht mehr durch alle Bilder) und ohne Sofort-Schreiben nach jeder Aktion
-    diagwelt: false, // Welt bleibt hinter offenen Fenstern gezeichnet (kein .unter-fenster / body.welt-verdeckt, js/ansicht/welt/sicht.js)
-    diagruhe: false, // Welt ruht nicht bei offenem Fenster (weltRuht() wie vor 1.18.0: nur im Hintergrund)
+    // ab 1.20.3 (Go Lukas 21.12.2026): grobe Diagnose-Schalter für die iPhone-Abstürze bei offenem Fenster (die drei aus 1.20.2 –
+    // diagmelder, diagwelt, diagruhe – halfen nicht und sind wieder raus). Im Normalfall 'aus'. Fliegen raus, sobald die Ursache klar ist.
+    diagstill: false, // alle CSS-Animationen und Übergänge aus (body.diag-still, js/ansicht/diagnose.js)
+    diagstarr: false, // offene Fenster werden nicht mehr laufend (4×/s) neu abgeglichen, nur noch nach Aktionen (js/main.js)
+    diagbilder: false, // keine Bilder in Fenstern (#ebene: img versteckt, keine Hintergrundbilder; body.diag-bilder)
     umzugpflicht: false, // alte Adresse zeigt nur noch den Umzug (ab 1.9.0) – erst nach der Testphase 'an'
   },
   eventVoreinstellung: true,

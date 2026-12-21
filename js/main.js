@@ -79,6 +79,7 @@ import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
+import { diagnoseEinrichten } from './ansicht/diagnose.js'; // ab 1.20.3 (vorübergehend)
 import { werbenEinrichten } from './system/werben.js'; // ab 1.19.0: Freunde einladen
 import { eingetragen as werbenEingetragen, abholenGutschreiben, karteFaellig, karteGeben, karteGemerkt } from './logik/werben.js';
 import { werbenOeffnen } from './ansicht/karten/werben.js';
@@ -884,6 +885,7 @@ try {
 } catch { /* egal */ }
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
+diagnoseEinrichten(); // ab 1.20.3: Diagnose-Schalter diagstill/diagbilder (vorübergehend)
 tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
 // ab 0.73.0 (Wunsch Lukas): Sprechende Charaktere – nur eingeloggt, Schalter in den Einstellungen
 const gespraech = gespraechEinrichten({ zustand: () => zustand, aktive, token: () => wolke.token(), fensterOffen: () => !!offeneArt() });
@@ -1199,7 +1201,7 @@ function schritt(jetzt) {
       () => { if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); }, // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
       () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
       () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
-      () => kartenAktualisieren(zustand),
+      () => { if (!schalterAn('diagstarr')) kartenAktualisieren(zustand); }, // ab 1.20.3: Diagnose-Schalter (Fenster nur noch nach Aktionen neu)
       () => { if (++erfolgeTakt % 4 === 0) erfolgePruefen(); }, // ab 1.17.0 (Performance-Update B7): 1× pro Sekunde reicht
       () => { if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); }, // ab 0.24.0
     ]);
