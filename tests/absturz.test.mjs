@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  verlaufMerken, verlaufText, lebtAuswerten, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
+  verlaufMerken, verlaufText, lebtAuswerten, lastInfo, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
   VERLAUF_MAX, PUFFER_MAX, ALT_MAX_MS,
 } from '../js/logik/absturz.js';
 
@@ -25,6 +25,14 @@ test('Lebenszeichen: nur „sichtbar“ zählt als Absturz', () => {
   assert.equal(a.art, 'absturz');
   assert.equal(a.ansicht, 'album');
   assert.equal(a.laufzeit_sek, 30);
+});
+
+test('Lebenszeichen ab 1.17.1: Last-Hinweis landet in der Meldung (alte „speicher“ bleibt lesbar)', () => {
+  const jetzt = Date.now();
+  assert.equal(lastInfo({ knoten: 1742, bilder: 104, bildPixel: 13107200 }), 'Knoten 1742 · Bilder 104 (50 MB)');
+  assert.match(lastInfo({ knoten: 1, bilder: 0, jsMb: 7 }), /JS 7 MB$/);
+  assert.equal(lebtAuswerten({ sichtbar: true, zuletzt: jetzt, info: 'Knoten 5' }, jetzt).meldung, 'Knoten 5');
+  assert.equal(lebtAuswerten({ sichtbar: true, zuletzt: jetzt, speicher: 80 }, jetzt).meldung, 'Speicher 80 MB');
 });
 
 test('Fehler: fremde Skripte und „Script error.“ zählen nicht, Adresse wird gekürzt', () => {

@@ -46,6 +46,11 @@ export function unterFensterVerbergen(blatt) {
       const r = e.getBoundingClientRect();
       e.classList.toggle('unter-fenster', r.height > 0 && r.top >= oben);
     }
+    // ab 1.17.1 (Hotfix iPhone-Abstürze, Messung Claude: offenes Kartenmenü 193 → 122 MB Grafikspeicher): Reicht das Fenster
+    // bis unter die Quest-Leiste, sieht man von der Welt nichts mehr → die ganze Welt (samt Wiese über die volle Scrollhöhe) nicht zeichnen.
+    const quests = document.querySelector('.quests');
+    const unten = quests ? quests.getBoundingClientRect().bottom : document.getElementById('welt')?.getBoundingClientRect().top ?? 0;
+    document.body.classList.toggle('welt-verdeckt', oben <= unten + ANIMATION.weltVerdecktPx);
   };
   const u = { blatt, beobachter: null, klassen: null, uhr: 0 };
   if (globalThis.MutationObserver) {
@@ -64,6 +69,6 @@ export function unterFensterZeigen() {
   unterFenster.beobachter?.disconnect();
   unterFenster.klassen?.disconnect();
   unterFenster = null;
-  document.body.classList.remove('fenster-zieht');
+  document.body.classList.remove('fenster-zieht', 'welt-verdeckt');
   for (const e of document.querySelectorAll('#welt-inhalt .unter-fenster')) e.classList.remove('unter-fenster');
 }

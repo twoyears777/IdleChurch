@@ -30,9 +30,17 @@ export function lebtAuswerten(alt, jetzt) {
     version: String(alt.version || ''),
     ansicht: String(alt.ansicht || ''),
     verlauf: String(alt.verlauf || ''),
-    meldung: alt.speicher ? `Speicher ${alt.speicher} MB` : '',
+    meldung: String(alt.info || (alt.speicher ? `Speicher ${alt.speicher} MB` : '')).slice(0, 400), // info ab 1.17.1
     laufzeit_sek: Math.max(0, Math.round(((alt.zuletzt || 0) - (alt.start || alt.zuletzt || 0)) / 1000)),
   };
+}
+
+// ab 1.17.1 (Hotfix iPhone-Abstürze): Last-Hinweis fürs Lebenszeichen – Safari kennt keinen Speicherwert, daher zählen wir selbst:
+// Elemente im Dokument, Bilder (davon entpackt geschätzt: Breite × Höhe × 4 Byte), JS-Speicher nur wo bekannt (Chromium)
+export function lastInfo({ knoten = 0, bilder = 0, bildPixel = 0, jsMb = 0 } = {}) {
+  const teile = [`Knoten ${knoten}`, `Bilder ${bilder} (${Math.round((bildPixel * 4) / 1048576)} MB)`];
+  if (jsMb) teile.push(`JS ${jsMb} MB`);
+  return teile.join(' · ');
 }
 
 // Fehler-Ereignis → Meldung oder null (fremde Skripte, „Script error.“ und Erweiterungen zählen nicht)

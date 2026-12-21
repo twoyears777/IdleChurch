@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const GRENZEN = {
   weltMb: 230, // Grafikspeicher Welt im Leerlauf
-  menueMb: 280, // jedes Menü
-  karteMb: 330, // große legendäre Karte (Jesus)
+  menueMb: 160, // jedes Menü (ab 1.17.1: Welt hinter Vollfenstern aus, vorher 280)
+  karteMb: 260, // große legendäre Karte (Jesus); ab 1.17.1, vorher 330
   knotenLeck: 60, // Knoten mehr nach 15× auf/zu
   listenerLeck: 10,
   weltCpu: 60, // % CPU im Leerlauf (ohne Drosselung)

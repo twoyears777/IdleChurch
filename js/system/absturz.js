@@ -7,7 +7,7 @@
 // Ungesendetes bleibt im Puffer (localStorage idlechurch_fehlerpuffer, max. 10) und geht beim nächsten Start raus.
 
 import {
-  verlaufMerken, verlaufText, lebtAuswerten, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
+  verlaufMerken, verlaufText, lebtAuswerten, lastInfo, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
   PRO_SITZUNG_MAX,
 } from '../logik/absturz.js';
 import { rufen } from './rangliste.js';
@@ -24,10 +24,16 @@ function schreiben(schluessel, wert) {
   try { localStorage.setItem(schluessel, JSON.stringify(wert)); } catch { /* voll/privat: egal */ }
 }
 
-// Speicher (nur Chromium kennt performance.memory; Safari nicht) – nur als Hinweis im Bericht
-function speicherMb() {
-  const m = globalThis.performance?.memory;
-  return m?.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : 0;
+// Last-Hinweis im Bericht (ab 1.17.1): Elemente, Bilder + geschätzt entpackt; JS-Speicher kennt nur Chromium
+function info() {
+  try {
+    const m = globalThis.performance?.memory;
+    let bildPixel = 0;
+    const bilder = document.images;
+    for (let i = 0; i < bilder.length; i++) bildPixel += (bilder[i].naturalWidth || 0) * (bilder[i].naturalHeight || 0);
+    return lastInfo({ knoten: document.getElementsByTagName('*').length, bilder: bilder.length, bildPixel,
+      jsMb: m?.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : 0 });
+  } catch { return ''; }
 }
 
 // aktionen = Aktionen aus main.js (werden für den Verlauf eingepackt), version = () => Version,
@@ -41,7 +47,8 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   if (!Array.isArray(puffer)) puffer = [];
   let sendet = false;
 
-  const ver = () => version() || '0.0.0';
+  // ab 1.17.1: Version erst beim Senden einsetzen – direkt nach dem Start ist sie oft noch unbekannt (sonst „0.0.0“)
+  const ver = () => version() || '';
   const ans = () => { try { return ansicht() || 'welt'; } catch { return ''; } };
 
   // 1) Absturz vom letzten Mal?
@@ -52,7 +59,13 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
 
   // 2) Lebenszeichen
   function lebt(sichtbar) {
-    schreiben(LEBT, { version: ver(), start, zuletzt: Date.now(), sichtbar, ansicht: ans(), verlauf: verlaufText(verlauf), speicher: speicherMb() });
+    schreiben(LEBT, { version: ver(), start, zuletzt: Date.now(), sichtbar, ansicht: ans(), verlauf: verlaufText(verlauf), info: info() });
+  }
+  // ab 1.17.1: nach jeder Aktion gleich (gebündelt) schreiben, nicht erst im 2-s-Takt – sonst fehlt im Bericht die letzte Aktion
+  let gleichUhr = 0;
+  function lebtGleich() {
+    if (gleichUhr || document.hidden) return;
+    gleichUhr = setTimeout(() => { gleichUhr = 0; if (!document.hidden) lebt(true); }, 50);
   }
 
   async function senden(schliessen) {
@@ -61,7 +74,7 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
     sendet = true;
     try {
       for (const e of puffer.slice()) {
-        try { await rufen('idlechurch_fehler_melden', rpcDaten(e), { keepalive: schliessen }); } catch (f) {
+        try { await rufen('idlechurch_fehler_melden', rpcDaten({ ...e, version: e.version || ver() || '0.0.0' }), { keepalive: schliessen }); } catch (f) {
           if (!(f?.status >= 400 && f.status < 500 && f.status !== 429)) break; // Netz/Server: später
         }
         puffer = puffer.filter((p) => p !== e);
@@ -99,7 +112,8 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   // Verlauf der letzten Aktionen
   for (const [name, fn] of Object.entries(aktionen)) {
     if (typeof fn !== 'function' || /(Sichtbar|An)$/.test(name)) continue; // reine Abfragen (laufen dauernd) nicht
-    aktionen[name] = (...a) => { verlaufMerken(verlauf, name); return fn(...a); };
+    const abfrage = /Faellig$/.test(name); // laufen im Takt mit, kein Grund zum Sofort-Schreiben
+    aktionen[name] = (...a) => { verlaufMerken(verlauf, name); if (!abfrage) lebtGleich(); return fn(...a); };
   }
 
   // Takt: Lebenszeichen + Hänger-Erkennung (nur sichtbar; nach Hintergrund neu ansetzen)

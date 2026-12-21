@@ -53,7 +53,7 @@ test('teure Animationen (filter/Schatten/Hintergrund/Größe) nur die bekannten'
 test('Unter offenem Fenster: Welt, Schnee, Nacht und Event-Schleier stehen still, Unsichtbares wird nicht gezeichnet', () => {
   const s = readFileSync(new URL('elemente-15-animationen.css', DESIGN), 'utf8');
   for (const teil of ['.fenster-auf #welt *', '.fenster-auf .schneefall', '.fenster-auf #tageszeit', 'body.fenster-auf::before',
-    '#welt .weit-weg { visibility: hidden; }', 'body.fenster-auf:not(.fenster-zieht) #welt .unter-fenster', 'body.fenster-auf:not(.fenster-zieht) #welt .aus-sicht']) {
+    '#welt .weit-weg { visibility: hidden; }', 'body.fenster-auf:not(.fenster-zieht) #welt .unter-fenster', 'body.fenster-auf:not(.fenster-zieht) #welt .aus-sicht', 'body.fenster-auf.welt-verdeckt:not(.fenster-zieht) #welt']) {
     assert.ok(s.includes(teil), teil);
   }
 });
