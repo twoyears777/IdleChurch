@@ -3,6 +3,7 @@
 // design/elemente-15-animationen.css hält darin alle CSS-Endlos-Animationen an (animation-play-state: paused).
 // Web-Animations (die Vögel) und die Passanten-Ebenen sind davon nicht betroffen (nicht beobachtet).
 import { ANIMATION } from '../../../design/aussehen.js';
+import { schalterAn } from '../../logik/schalter.js'; // ab 1.20.2: Diagnose-Schalter 'diagwelt'
 
 let beobachter = null; // ein Beobachter für die ganze App; beim Neubau der Welt wird er neu gestellt
 let fernBeobachter = null; // ab 1.16.1: Teile weit außerhalb (.weit-weg) werden gar nicht gezeichnet
@@ -45,6 +46,12 @@ export function unterFensterVerbergen(blatt, wechsel = false) {
   const pruefen = () => {
     const eltern = blatt.offsetParent;
     if (!blatt.isConnected || !eltern) return;
+    // ab 1.20.2 (Diagnose iPhone-Abstürze): mit Schalter 'diagwelt' bleibt die Welt hinter dem Fenster gezeichnet
+    if (schalterAn('diagwelt')) {
+      document.body.classList.remove('welt-verdeckt');
+      for (const e of inhalt.querySelectorAll('.unter-fenster')) e.classList.remove('unter-fenster');
+      return;
+    }
     const oben = eltern.getBoundingClientRect().top + blatt.offsetTop; // ohne die Einfahr-Verschiebung (transform)
     for (const e of inhalt.querySelectorAll(ORTSFEST)) {
       const r = e.getBoundingClientRect();

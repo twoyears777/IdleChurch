@@ -12,6 +12,7 @@ import {
 } from '../logik/absturz.js';
 import { rufen } from './rangliste.js';
 import { geraetInfo } from './geraet.js';
+import { schalterAn } from '../logik/schalter.js'; // ab 1.20.2: Diagnose-Schalter 'diagmelder'
 
 const LEBT = 'idlechurch_lebt';
 const PUFFER = 'idlechurch_fehlerpuffer';
@@ -70,6 +71,7 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   let infoZeit = 0;
   let infoText = '';
   function infoGemerkt() {
+    if (schalterAn('diagmelder')) return 'Diagnose: ohne Last-Hinweis'; // ab 1.20.2: nicht durch alle Bilder/Elemente gehen
     const jetzt = Date.now();
     if (jetzt - infoZeit >= INFO_ABSTAND_MS || jetzt < infoZeit) { infoZeit = jetzt; infoText = info(); }
     return infoText;
@@ -83,7 +85,7 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   // ab 1.17.1: nach jeder Aktion gleich (gebündelt) schreiben, nicht erst im 2-s-Takt – sonst fehlt im Bericht die letzte Aktion
   let gleichUhr = 0;
   function lebtGleich() {
-    if (gleichUhr || document.hidden) return;
+    if (gleichUhr || document.hidden || schalterAn('diagmelder')) return; // ab 1.20.2: Diagnose – nur noch der 2-s-Takt schreibt
     gleichUhr = setTimeout(() => { gleichUhr = 0; if (!document.hidden) lebt(true); }, 50);
   }
 
