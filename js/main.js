@@ -74,6 +74,7 @@ import { profilAufbereiten } from './logik/spielerprofil.js';
 import { gespielteEvents, hintergrundWaehlen, karteUmschalten, vogelWaehlen } from './logik/profilkarte.js'; // ab 0.82.0
 import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67.0: Top 3 der Diamant-Kaufversuche für die Neuigkeiten
 import { absturzEinrichten } from './system/absturz.js'; // ab 1.17.0: Absturz-Melder
+import { raetselVorbereiten } from './system/raetselhelfer.js'; // ab 1.17.0: Rätsel im Web Worker
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
@@ -486,7 +487,7 @@ const aktionen = {
       if (ergebnis) {
         raetselFertigZeigen(r, ergebnis); spielen('faehigkeit');
         // ab 1.14.0: nächstes (schwereres) Rätsel schon während „Geschafft“ erzeugen, nicht erst beim Tipp auf Weiter
-        setTimeout(() => { try { aktuellesRaetsel(zustand); } catch { /* wird beim Öffnen nochmal versucht */ } }, 600);
+        raetselVorbereiten(zustand); // ab 1.17.0 (B5): im Web Worker, ruckelt nicht mehr
       }
     }
     kartenAktualisieren(zustand); sichern();
@@ -760,6 +761,7 @@ const aktionen = {
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 // ab 1.17.0 (Performance-/Stabilitäts-Update, Go Lukas): Abstürze, Fehler und Hänger anonym melden (nur mit Nutzungsdaten an)
 const absturz = absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: offeneArt, darf: nutzung.an });
+setTimeout(() => { if (raetselAn()) raetselVorbereiten(zustand); }, 4000); // ab 1.17.0 (B5): erstes Rätsel vorab im Web Worker
 const teilen = teilenEinrichten({ nutzungAn: nutzung.an }); // ab 0.84.0: Spiel teilen (anonym gezählt)
 // ab 0.93.0 (Wunsch Lukas): Bonus-Code einlösen – aus dem Scanner oder aus dem Link (?code=…, Kamera-App → Browser)
 function codeVerarbeiten(id) {

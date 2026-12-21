@@ -321,7 +321,7 @@ function umbauen(n, st, zufall) {
 const zwischenspeicher = new Map();
 export function raetselErzeugen(n, saat, stufe = 0) {
   const st = Number.isInteger(stufe) && stufe > 0 && stufe < RAETSEL.stufen.length ? stufe : 0;
-  const schluessel = `${n}:${saat >>> 0}:${st}`;
+  const schluessel = schluesselFuer({ n, saat, stufe: st });
   if (zwischenspeicher.has(schluessel)) return zwischenspeicher.get(schluessel);
   const zufall = folge(saat);
   let ergebnis = null, bestes = null;
@@ -373,6 +373,21 @@ function karteAbgleichen(dauerhaft) {
   k.level = Math.max(1, level);
   k.frei = level > 0;
   k.anzahl = 0;
+}
+
+// ab 1.17.0 (Performance-Update B5): Werte des aktuellen Rätsels, ohne es zu erzeugen – ein Web Worker
+// (js/system/raetselhelfer.js) rechnet es vorab, raetselMerken legt das Ergebnis hier in den Zwischenspeicher.
+export function raetselWerte(zustand) {
+  const d = zustand.dauerhaft;
+  if (!d.raetsel) raetselErgaenzen(d);
+  return { n: groesseFuer(levelAusGeloest(d.raetsel.geloest)), saat: d.raetsel.saat >>> 0, stufe: d.raetsel.stufe || 0 };
+}
+const schluesselFuer = ({ n, saat, stufe }) => `${n}:${saat >>> 0}:${Number.isInteger(stufe) && stufe > 0 && stufe < RAETSEL.stufen.length ? stufe : 0}`;
+export const raetselBereit = (w) => zwischenspeicher.has(schluesselFuer(w));
+export function raetselMerken(w, ergebnis) {
+  if (!ergebnis || ergebnis.n !== w.n || !Array.isArray(ergebnis.bereiche) || ergebnis.bereiche.length !== w.n * w.n) return;
+  if (zwischenspeicher.size > 20) zwischenspeicher.clear();
+  zwischenspeicher.set(schluesselFuer(w), ergebnis);
 }
 
 // Das aktuelle Rätsel (Größe nach dem Level) und die Felder des Spielers

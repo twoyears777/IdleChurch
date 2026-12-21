@@ -63,3 +63,17 @@ test('main.js richtet den Absturz-Melder ein und die Schleife meldet Fehler', ()
   assert.match(main, /absturzEinrichten\(\{ aktionen/);
   assert.match(main, /melden: \(fehler\) => absturz\.melden/);
 });
+
+// ab 1.17.0 (B5): Rätsel kommt aus dem Web Worker in den Zwischenspeicher
+test('Rätsel: Ergebnis aus dem Worker wird gemerkt, falsches verworfen', async () => {
+  const { raetselWerte, raetselBereit, raetselMerken, raetselErzeugen } = await import('../js/logik/raetsel.js');
+  const z = { dauerhaft: { karten: {}, raetsel: { geloest: 0, saat: 4242, felder: '', stufe: 0 } } };
+  const w = raetselWerte(z);
+  assert.equal(raetselBereit(w), false);
+  raetselMerken(w, { n: w.n + 1, bereiche: [] });
+  assert.equal(raetselBereit(w), false);
+  const echt = raetselErzeugen(w.n, w.saat, w.stufe);
+  assert.equal(raetselBereit(w), true);
+  raetselMerken(w, JSON.parse(JSON.stringify(echt)));
+  assert.equal(raetselBereit(w), true);
+});
