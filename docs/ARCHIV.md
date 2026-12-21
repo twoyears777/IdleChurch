@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.20.2 (Hotfix, live 21.12.2026 18:02, `1.20.2-1`, Commit `bfe4923`)
+- ✅ **Diagnose-Schalter für die iPhone-Abstürze (Go Lukas):** `diagmelder`, `diagwelt`, `diagruhe` in `js/inhalte/schalter.js` (Voreinstellung aus), abgefragt in `js/system/absturz.js`, `js/ansicht/welt/sicht.js`, `js/ansicht/dom.js`; Server-Zeilen `werkzeuge/sql/supabase-1.20.2-schalter-diagnose.sql` (eingespielt, alle `aus`). Für Spieler ändert sich nichts. Geprüft: 954 Tests, Lint, `npm run leistung` grün. Stand der Diagnose: `docs/NAECHSTES-UPDATE.md` → Offen.
+
 ## Aus 1.20.1 (Hotfix, live 21.12.2026 17:48, `1.20.1-1`, Commit `5c08bd5`)
 - ✅ **Hotfix iPhone-Abstürze, Anlass:** Lukas stürzte selbst ab (#12 Karten-Detail nach „aufsteigen“, #13 Shop bei Goldtruhe; iPhone 17 Pro Max, Safari 27.2, Bilder nur 53–64 MB – kein Speicherproblem). Verdacht Claude (nicht bewiesen): drehende Strahlen aus `repeating-conic-gradient` + Maske und animierte Filter.
 - ✅ **Änderung (Go Lukas „Bau“):** Strahlen an fünf Stellen (Level-Up, „Neue Karte“, Hinweis oben, Prestige, Truhen-Show) als fertiges SVG-Bild `--strahlen-*` in `design/thema.css`; Prestige-Strahlen 118 statt 190vmax; Level-Up ohne Helligkeits-Filter auf der Karte; Truhe ohne 40-/30-px-Schatten in der Animation; Wächter in `tests/leistung.test.mjs`.
