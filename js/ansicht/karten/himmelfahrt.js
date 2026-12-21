@@ -7,7 +7,7 @@ import { TEXTE } from '../../inhalte/texte.js';
 import { HIMMELFAHRT } from '../../inhalte/himmelfahrt.js';
 import { SYMBOLE } from '../../../design/aussehen.js';
 import { ASSETS, bild } from '../../../design/assets.js';
-import { HIMMELFAHRT_BILDER, HIMMELFAHRT_WOLKE, HIMMELFAHRT_LEITER, HIMMELFAHRT_ENGEL } from '../../../design/himmelfahrt.js';
+import { HIMMELFAHRT_BILDER, HIMMELFAHRT_WOLKE, HIMMELFAHRT_LEITER, HIMMELFAHRT_ENGEL, HIMMELFAHRT_BEDIENUNG } from '../../../design/himmelfahrt.js';
 import { esc } from '../format.js';
 import { himmelfahrtStand, laufStarten, laufSchritt, spurWechseln, punkte, zoneFuer } from '../../logik/himmelfahrt.js';
 import { blattKopf } from './hilfen.js';
@@ -146,29 +146,54 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiEreignis) {
   };
 
   const wechseln = (richtung) => { if (spurWechseln(lauf, richtung)) zeichnen(); };
-  // Tippen: linke Hälfte = links, rechte Hälfte = rechts
-  buehne.addEventListener('pointerdown', (e) => {
-    const r = buehne.getBoundingClientRect();
-    wechseln(e.clientX - r.left < r.width / 2 ? -1 : 1);
-    e.preventDefault();
-  });
-  // Das Fenster soll sich beim Spielen nicht nach unten wegziehen lassen
-  buehne.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+  // Bedienung auf dem ganzen Bildschirm (Wunsch Lukas 21.12.2026, 1.15.1): wischen nach links/rechts wechselt die Spur
+  // (auch mehrmals in einem Zug), tippen ohne Wischen wechselt zur getippten Seite. Nur Schließen/Zurück bleiben Knöpfe.
+  // Die Hörer hängen am Dokument (Einfang-Phase), damit das Fenster beim Spielen weder scrollt noch sich wegziehen
+  // oder durch einen Tipper daneben schließen lässt.
+  const knopf = (ziel) => !!ziel.closest?.('.schliessen, [data-zurueck]');
+  const seite = (x) => (x < document.documentElement.clientWidth / 2 ? -1 : 1);
+  let finger = null; // { x, gewischt }
+  const fingerAuf = (e) => {
+    if (knopf(e.target) || e.touches.length !== 1) { finger = null; return; }
+    finger = { x: e.touches[0].clientX, gewischt: false };
+    e.stopPropagation();
+  };
+  const fingerZieht = (e) => {
+    if (!finger) return;
+    e.preventDefault(); e.stopPropagation();
+    const dx = e.touches[0].clientX - finger.x;
+    if (Math.abs(dx) >= (finger.gewischt ? HIMMELFAHRT_BEDIENUNG.weiterPixel : HIMMELFAHRT_BEDIENUNG.wischPixel)) { wechseln(Math.sign(dx)); finger = { x: e.touches[0].clientX, gewischt: true }; }
+  };
+  const fingerWeg = (e) => {
+    if (!finger) return;
+    const f = finger; finger = null;
+    e.preventDefault(); e.stopPropagation(); // kein nachträglicher Klick (der würde neben dem Fenster schließen)
+    if (!f.gewischt) wechseln(seite(f.x));
+  };
+  // Maus (Computer): Klick links/rechts
+  const klick = (e) => {
+    if (knopf(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    wechseln(seite(e.clientX));
+  };
   const taste = (e) => {
-    if (!buehne.isConnected) { document.removeEventListener('keydown', taste); return; }
     if (e.key === 'ArrowLeft') wechseln(-1);
     else if (e.key === 'ArrowRight') wechseln(1);
   };
-  document.addEventListener('keydown', taste);
+  const hoerer = [['touchstart', fingerAuf, { capture: true, passive: true }], ['touchmove', fingerZieht, { capture: true, passive: false }],
+    ['touchend', fingerWeg, { capture: true, passive: false }], ['touchcancel', () => { finger = null; }, { capture: true }],
+    ['click', klick, { capture: true }], ['keydown', taste, undefined]];
+  for (const [art, f, o] of hoerer) document.addEventListener(art, f, o);
+  const aufraeumen = () => { for (const [art, f, o] of hoerer) document.removeEventListener(art, f, o); };
 
   const naechstesBild = (jetzt) => {
-    if (!buehne.isConnected) { document.removeEventListener('keydown', taste); return; }
+    if (!buehne.isConnected) { aufraeumen(); return; }
     const dt = vorher === null ? 0 : (jetzt - vorher) / 1000;
     vorher = jetzt;
     const r = laufSchritt(lauf, dt);
     if (r.treffer || r.gesammelt.length) beiEreignis?.(r);
     zeichnen();
-    if (r.vorbei) { document.removeEventListener('keydown', taste); fertig(lauf); return; }
+    if (r.vorbei) { aufraeumen(); fertig(lauf); return; }
     requestAnimationFrame(naechstesBild);
   };
   zeichnen();

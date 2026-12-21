@@ -61,3 +61,7 @@ export const HIMMELFAHRT_ENGEL = svg(`<path d="M24 26C12 14 6 16 2 22c4 10 12 14
 // Wolke unter der Figur und im Hintergrund
 export const HIMMELFAHRT_WOLKE = `<svg viewBox="0 0 96 40" aria-hidden="true">
   <path d="M14 34c-7 0-11-4-11-9s4-9 10-9c1-7 7-12 15-12 6 0 11 3 14 7 3-3 7-4 11-4 8 0 14 5 15 12 6 0 11 3 11 8s-4 7-10 7z" fill="#ffffff" ${K}/></svg>`;
+
+// Bedienung (ab 1.15.1): so weit muss der Finger seitlich wandern, damit es als Wischen zählt (CSS-Pixel)
+// weiterPixel: so weit muss er im selben Zug weiterwandern, damit es noch eine Spur weitergeht (kein Doppelsprung aus Versehen)
+export const HIMMELFAHRT_BEDIENUNG = { wischPixel: 22, weiterPixel: 90 };

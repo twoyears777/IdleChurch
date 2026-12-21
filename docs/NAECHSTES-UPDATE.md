@@ -14,6 +14,9 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 Release-Plan 1.16.0: `1Rl0MJj6FP7CBrAa37zoMxi2AuDSjJ750icMKG4qswGg` (angelegt 21.12.2026). Release-Plan 1.15.0: `1ko5n9gxjYYs_MBo8UqclN5dbv39gCgNVH76CIlSYlVM` (live 21.12. 08:16). Release-Plan 1.14.0: `1tzGel40ZXamvALDOwHCCaCFjhhGavgJub15ULUIVILg` (live 21.12. 07:34). Release-Plan 1.13.0: `19OAfrEyNA8G_aie8j5Vp7_l4_UDQmNvyiKOUqrcP0Ow` (live 21.12. 07:01). Release-Plan 1.12.0: `1b3PBw3oB_9DMrrGsGGQ1BS35I3ppC5FwLH0q9-OSB1o` (live 20.12. 19:41). Release-Plan 1.11.0: `11xilx_7OUSg_VxvsoixkgI5M4tbwAw7WTe3t52ls_18` (live 19.12. 19:42). Release-Plan 1.10.0: `1LkmTtUBYE3wAxflE8dn0LszX9rrXVxRlHhXBnQ95e0U` (live 19.12. 18:06). Release-Plan 1.9.0: `1fJ7UODLE8n7WaPsdVWcuybq3VYVIL7fRIo3-fG1IL4w` (live 23:18). Release-Plan 1.8.0: `1R46kxBLeYnMufmZ2JmPRUr1tsMHTuzjmIzgnydiMGcI` (live 08:26). Release-Plan 1.7.0: `1CiilkmsykZmcVt90qi6Cz1yDQjGdzK4QfEnVSp2uluQ` (live 07:40).
 
+## Hotfix 1.15.1 (gebaut 21.12.2026 auf `claude/vigilant-euler-ls8y8o`, noch nicht live – wartet auf Lukas' „live“)
+- **Himmelfahrt: Bedienung auf dem ganzen Bildschirm** (Meldung Lukas 21.12.2026: „manchmal geht wischen nicht, das muss immer über den ganzen Bildschirm gehen“): Bisher ging nur Tippen im Spielfeld. Jetzt wischen (links/rechts, auch mehrere Spuren in einem Zug) und tippen überall; während des Laufs scrollt das Fenster nicht, lässt sich nicht wegziehen und schließt nicht durch einen Tipper daneben (nur Schließen/Zurück). Text „bedienung“ angepasst (Vorschlag Claude). Keine Migration.
+
 ## Wünsche für 1.16.0
 - (noch keine)
 
