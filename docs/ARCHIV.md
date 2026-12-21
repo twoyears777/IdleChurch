@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.17.2 (live 21.12.2026 13:08, `1.17.2-1`, Commit `e09aac0`)
+- ✅ **Hotfix iPhone-Abstürze, Anlass:** 4 Absturz-Berichte (alle 1.17.0, 2 iPhones): immer in der ersten Minute (22–61 s), immer nach der Sammlung, Fenster verschieden (Login-Serie, Himmelfahrt, Sammlung, Shop) → nicht die Himmelfahrt. Messung Claude (Chromium 390×844, dpr 3): kein Leck, aber schnelles Wechseln Sammlung ↔ Karten treibt den Browser-Speicher in 25 s von 686 auf 1130 MB.
+- ✅ **Änderung (Go Lukas):** Kacheln der Sammlung laden kleine Kopien (`assets/vorschau/…`, 85 Dateien, 1,3 MB; `werkzeuge/vorschau.py`, `npm run vorschau`, `bildKlein`/`vorschauPfad` in `design/assets.js`, Test `tests/vorschau.test.mjs`). Nachher: Bilder im Charakter-Menü 194 → 120 MB, Wechsel-Lauf nach 25 s 922 MB, Spitze im langen Lauf 1344 → 1075 MB. Keine Spielzahl, keine Migration, kein Neuigkeiten-Eintrag.
+
 ## Aus 1.17.1 (live 21.12.2026 12:34, `1.17.1-1`, Commit `b4b1238`)
 - ✅ **Hotfix iPhone-Abstürze (Melder + Video Lukas, „Direkt Hotfix bauen“):** `js/ansicht/welt/sicht.js` setzt `body.welt-verdeckt`, wenn das Fenster bis unter die Quest-Leiste reicht → `#welt` `visibility: hidden` (`elemente-15-animationen.css`, Abstand `ANIMATION.weltVerdecktPx`). Messung Claude: Charaktere 140 → 82, Ministries 126 → 67, Shop 142 → 84, Erfolge 133 → 75, Jesus 248 → 190, Himmelfahrt 167 → 98 MB. Absturz-Melder: Lebenszeichen 50 ms nach jeder Aktion, `info` = Knoten/Bilder/geschätzt entpackt (`lastInfo`), Version erst beim Senden. `npm run leistung`: Menü-Grenze 160, Karte 260 MB.
 
