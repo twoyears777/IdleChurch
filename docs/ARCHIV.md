@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.15.1 (Hotfix, live 21.12.2026 08:29, `1.15.1-1`)
+- ✅ **Himmelfahrt: Bedienung auf dem ganzen Bildschirm** (Meldung Lukas 21.12.2026: „manchmal geht wischen nicht, das muss immer über den ganzen Bildschirm gehen“): Bisher ging nur Tippen im Spielfeld. Jetzt wischen (links/rechts, auch mehrere Spuren in einem Zug) und tippen überall; während des Laufs scrollt das Fenster nicht, lässt sich nicht wegziehen und schließt nicht durch einen Tipper daneben (nur Schließen/Zurück). Text „bedienung“ angepasst (Vorschlag Claude). Keine Migration.
+
 ## Aus 1.15.0 (live 21.12.2026 08:16, `1.15.0-1`)
 - ✅ **Himmelfahrt-Minispiel** (Wunsch Lukas 21.12.2026, Go Lukas „Mit Online-Rangliste“, live „hinter schalter“): Man steuert Jesus auf drei Spuren nach oben, Höhe in Metern = Punktestand, drei Treffer, ein Treffer bremst nur. Figur = Bild der Jesus-Karte, ruhig, ohne Gag (Design-Leitlinien: Lukas hat das Minispiel trotz „keine Witze über Jesus“ freigegeben; der Witz kommt nur von dem, was entgegenkommt). Hindernisse biblisch nach Höhe (Wunsch Lukas „was fliegt in der Bibel“): Wachteln, Manna, Rabe, Heuschrecken, Schleuderstein / Tuch, Schriftrolle, Feuerwagen, Himmelsleiter mit Engeln / Stern, Hesekiels Räder. Taube (+1 Treffer) und Feuerzunge (+50 m) zum Einsammeln (Lukas: „einsammeln ist gut“). Hananias und Saphira ausdrücklich nicht (Lukas). Bestwert dauerhaft, Online-Rangliste Top 20 (Migrationen `idlechurch_1_15_0_himmelfahrt`, `idlechurch_1_15_0_schalter_himmelfahrt`). Keine Belohnungen. Schalter `himmelfahrt` = tester, kein Neuigkeiten-Eintrag. Kein Nachbau eines bestehenden Spiels.
 
