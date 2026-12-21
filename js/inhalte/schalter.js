@@ -36,6 +36,7 @@ export const SCHALTER = {
     diagstill: false, // alle CSS-Animationen und Übergänge aus (body.diag-still, js/ansicht/diagnose.js)
     diagstarr: false, // offene Fenster werden nicht mehr laufend (4×/s) neu abgeglichen, nur noch nach Aktionen (js/main.js)
     diagbilder: false, // keine Bilder in Fenstern (#ebene: img versteckt, keine Hintergrundbilder; body.diag-bilder)
+    diagbericht: false, // ab 1.20.6: App meldet beim Start einmal ihren lokalen Speicher (Namen/Größen, js/system/absturz.js)
     umzugpflicht: false, // alte Adresse zeigt nur noch den Umzug (ab 1.9.0) – erst nach der Testphase 'an'
   },
   eventVoreinstellung: true,
