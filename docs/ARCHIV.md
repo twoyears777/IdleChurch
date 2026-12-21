@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.20.4 (Hotfix, live 21.12.2026 18:43, `1.20.4-1`, Commit `ad101ed`)
+- ✅ **Absturz-Meldung mit Zustand des Offline-Speichers (Go Lukas „ja“ / „Stabil, 1.20.4 live“):** `speicherInfo` in `js/system/absturz.js` misst 2 s nach dem Start einmal: Service Worker aktiv/lädt/wartet, localStorage (KB, Einträge), belegter Platz/Kontingent, Anzahl Speicher und Dateien (`idlechurch-inhalt`, `idlechurch-meta`, sonstige) – wird an den Last-Hinweis gehängt. Nur Zahlen. Vorübergehend. Geprüft: 954 Tests, Lint, Chromium mit Service Worker (frisch: „Cache 2 (meta 2, inhalt 1148)“, 24 MB).
+
 ## Aus 1.20.3 (Hotfix, live 21.12.2026 18:22, `1.20.3-1`, Commit `584a2f0`)
 - ✅ **Diagnose Runde 2 (Go Lukas „ja mach“):** Schalter `diagmelder`/`diagwelt`/`diagruhe` (kein Treffer: #22–#24) samt Server-Zeilen entfernt. Neu `diagstill` (Animationen/Übergänge aus), `diagstarr` (kein laufender Fenster-Abgleich), `diagbilder` (keine Bilder in Fenstern): `js/inhalte/schalter.js`, `js/ansicht/diagnose.js`, `design/elemente-15-animationen.css` (Abschnitt „Diagnose“), `js/main.js`, `js/system/absturz.js` (aktive Schalter im Last-Hinweis); Server `werkzeuge/sql/supabase-1.20.3-schalter-diagnose.sql` (eingespielt). Für Spieler ändert sich nichts. Geprüft: 954 Tests, Lint, Chromium-Probe mit allen drei Schaltern (kein Fehler, Fenster bedienbar). Stand der Diagnose: `docs/NAECHSTES-UPDATE.md` → Offen.
 
