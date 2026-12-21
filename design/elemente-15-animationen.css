@@ -8,3 +8,16 @@
 /* ab 0.56.0 (Stabilitäts-Wunsch 5, Go Lukas): Solange ein Fenster offen ist (js/ansicht/karten/fenster.js setzt body.fenster-auf),
    steht die Welt darunter still. Spart Akku und hält das Fenster flüssig. Die Fenster selbst liegen außerhalb von #welt. */
 .fenster-auf #welt *, .fenster-auf #welt *::before, .fenster-auf #welt *::after { animation-play-state: paused !important; }
+
+/* ab 1.16.1 (Hotfix iPhone-Abstürze, Go Lukas): Welt-Teile weit außerhalb des Bildes (.weit-weg) und ganz unter einem offenen Fenster
+   (.unter-fenster) werden nicht gezeichnet – spart Grafikspeicher (iPhone-Abstürze). js/ansicht/welt/sicht.js setzt die Klassen.
+   Beim Herunterziehen des Fensters (body.fenster-zieht, gesetzt in sicht.js) sind die Teile unter dem Fenster sofort wieder da. */
+#welt .weit-weg { visibility: hidden; }
+body.fenster-auf:not(.fenster-zieht) #welt .unter-fenster { visibility: hidden; }
+
+/* ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude): Jeder Misch-Effekt (mix-blend-mode) braucht eine eigene, kleine Mischgruppe.
+   Ohne isolation mischt der Browser mit allem dahinter bis zum nächsten Stapelkontext – im Album/in Kartenlisten ergab das
+   je Kachel eine bildschirmgroße Grafik-Ebene (Charaktere-Übersicht ≈ 200 MB). Aussehen unverändert: die Effekte liegen über
+   undurchsichtigen Bildern und mischen nur mit denen. Nicht hier: Rave-Laser (.deko-strahl) und Event-Schleier – die mischen
+   gewollt mit der Welt dahinter. Neue mix-blend-mode-Regeln über Bildern: Eltern hier eintragen. */
+.ak-bild, .tcg-bild, .sk-bild, .tcg-karte.selten-legendaer { isolation: isolate; }

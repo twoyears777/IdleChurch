@@ -60,6 +60,10 @@ html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; a
   position: absolute; inset: 0; z-index: 125; pointer-events: none; overflow: hidden;
   background-color: transparent; opacity: 0;
   transition: opacity var(--tz-uebergang) ease, background-color var(--tz-uebergang) ease;
+  /* ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude): tagsüber gar nicht zeichnen – sonst hält der Browser eine weltgroße
+     unsichtbare Grafik-Ebene (≈ 35 MB). visibility wechselt erst nach dem Ausblenden (Übergang bleibt gleich). */
+  visibility: hidden;
+  transition: opacity var(--tz-uebergang) ease, background-color var(--tz-uebergang) ease, visibility 0s linear var(--tz-uebergang);
 }
 .nacht-ebene > * { position: absolute; }
 .nacht-fenster { opacity: 0; transition: opacity var(--nl-an) ease calc(var(--nr, 0) * var(--nl-abstand-fenster)); }
@@ -82,7 +86,7 @@ html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; a
   background: radial-gradient(closest-side, var(--nl-brunnen), transparent);
   opacity: 0; transition: opacity var(--nl-an) ease 1.5s;
 }
-html:not([data-event])[data-tageszeit] .nacht-ebene { opacity: 1; }
+html:not([data-event])[data-tageszeit] .nacht-ebene { opacity: 1; visibility: visible; transition-delay: 0s; }
 html:not([data-event])[data-tageszeit="nacht"] .nacht-ebene { background-color: var(--tz-nacht); }
 html:not([data-event])[data-tageszeit] .nacht-fenster,
 html:not([data-event])[data-tageszeit] .nl-lampe,
