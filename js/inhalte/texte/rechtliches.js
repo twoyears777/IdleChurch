@@ -15,7 +15,7 @@ const IMPRESSUM_LINK = { link: { text: 'Impressum von Manna Games (manna-games.d
 export const TEXTE_RECHTLICHES = {
   seitenTitel: 'Idle Church – Rechtliches',
   titel: 'Rechtliches',
-  stand: 'Stand: 17.12.2026', // beim Release auf das Live-Datum setzen
+  stand: 'Stand: 21.12.2026', // beim Release auf das Live-Datum setzen
   zurueck: 'Zurück zum Spiel',
   inhalt: 'Inhalt',
   nachOben: 'Nach oben',
