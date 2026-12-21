@@ -150,7 +150,8 @@ export function ministryHtml(m, zustand) {
   const typ = typTeile.join(' · ');
   const karte = tcgKarte({
     art: TEXTE.tcg.ministry, klasse: 'tcg-ministry', name: m.name, level: kLevel,
-    bildHtml: mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, lookDatei)) : gebaeudeSvg(a, true, lookDatei), typ, effekte,
+    // 1.15.2 (Hotfix Feedback #25, Vorschlag Claude): epische Karte zeigt das Full-Art – das versteckte Gebäude-/Hintergrundbild nicht mehr einbauen (Speicher)
+    bildHtml: m.seltenheit === 'episch' ? '' : mitRahmen ? kartenBildMinistry(m.id, gebaeudeSvg(a, true, lookDatei)) : gebaeudeSvg(a, true, lookDatei), typ, effekte,
     nr: sichtbareMinistries().findIndex((x) => x.id === m.id) + 1, gesamt: sichtbareMinistries().length, seltenheit: m.seltenheit,
     rahmenArt: 'ministry',
     fullart: m.seltenheit === 'episch' ? kartenFullart(m.id, 'episch', 'ministry') : '', // ab 1.12.0 (Jüngerschaftsschule)
