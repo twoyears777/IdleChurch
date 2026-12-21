@@ -53,23 +53,26 @@ export function schliessen() {
   verlaufZurueck();
 }
 
-function entfernen() {
+// wechsel (ab 1.17.3, Stabilität): gleich danach öffnet das nächste Fenster → die Welt bleibt angehalten und versteckt.
+// Vorher wurde sie bei jedem Wechsel (Sammlung → Karte → Sammlung) für 260 ms komplett eingeblendet und neu gezeichnet
+// (Messung Claude: 178–214 MB Grafikspeicher im Moment des Wechsels statt 82 MB).
+function entfernen(wechsel = false) {
   truheFrageSchliessen(); // ab 0.32.0
   if (!Z.offen) return;
   Z.offen.hg.remove();
   Z.offen.blatt.remove();
   Z.offen = null;
-  weltAnhalten(false);
+  if (!wechsel) weltAnhalten(false);
 }
 
 // ab 0.56.0 (Stabilitäts-Wunsch 5, Go Lukas): Solange ein Fenster offen ist, stehen die Animationen der Welt darunter still
 // (CSS: body.fenster-auf, elemente-15-animationen.css). Fliegende Vögel (Web-Animationen) werden angehalten und danach
 // weitergeflogen – nur die, die hier angehalten wurden (ein angetippter Vogel bleibt stehen).
 let angehalten = [];
-function weltAnhalten(an) {
+function weltAnhalten(an, wechsel = false) {
   if (typeof document === 'undefined') return;
   document.body.classList.toggle('fenster-auf', an);
-  if (an) unterFensterVerbergen(Z.offen?.blatt); else unterFensterZeigen(); // ab 1.16.1
+  if (an) unterFensterVerbergen(Z.offen?.blatt, wechsel); else unterFensterZeigen(); // ab 1.16.1; wechsel ab 1.17.3
   if (an) {
     if (angehalten.length) return;
     // ab 1.6.2: auch die Passanten (laufen seit dem Hotfix als Web-Animation; vorher hielt sie das CSS oben an)
@@ -121,7 +124,8 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   const verlauf = Z.verlaufFuerNaechstes;
   Z.verlaufFuerNaechstes = [];
   spielen('fensterAuf');
-  entfernen();
+  const wechsel = !!Z.offen; // ab 1.17.3: Fenster → Fenster, die Welt bleibt versteckt
+  entfernen(wechsel);
   verlaufMerken();
   const hg = document.createElement('div');
   hg.className = 'hintergrund';
@@ -236,7 +240,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   ebene.append(hg, blatt);
   if (art !== 'auswahl') ziehenZumSchliessen(blatt, hg, schliessen); // ab 0.42.0 (Feedback Lukas): nach unten ziehen schließt
   Z.offen = { art, daten, verlauf, hg, blatt, html: '' };
-  weltAnhalten(true);
+  weltAnhalten(true, wechsel);
 }
 
 function fremdesBuchOeffnen(ebene, aktionen, profil) {

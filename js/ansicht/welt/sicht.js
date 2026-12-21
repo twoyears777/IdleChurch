@@ -34,8 +34,10 @@ export function sichtbarkeitBeobachten(welt, container) {
 // Welt-Teile, die ganz unter einem offenen Fenster (.blatt) liegen, bekommen .unter-fenster und werden nicht gezeichnet.
 // Der Streifen über dem Fenster bleibt sichtbar. Beim Herunterziehen des Fensters (.zieht/.raus, ziehen.js) sind sie sofort wieder da (body.fenster-zieht).
 let unterFenster = null; // { blatt, beobachter, klassen, uhr }
-export function unterFensterVerbergen(blatt) {
-  unterFensterZeigen();
+// wechsel (ab 1.17.3): Das Fenster löst ein anderes ab → was versteckt ist, bleibt versteckt, bis für das neue Fenster
+// neu geprüft ist (ist es kleiner, kommt die Welt dann wieder). So wird die Welt beim Blättern durch Fenster nicht jedes Mal neu gezeichnet.
+export function unterFensterVerbergen(blatt, wechsel = false) {
+  if (wechsel) beobachtenBeenden(); else unterFensterZeigen();
   const inhalt = typeof document !== 'undefined' && document.getElementById('welt-inhalt');
   if (!inhalt || !blatt) return;
   const pruefen = () => {
@@ -63,12 +65,18 @@ export function unterFensterVerbergen(blatt) {
   }, ANIMATION.unterFensterNachMs);
   unterFenster = u;
 }
-export function unterFensterZeigen() {
-  if (!unterFenster) return;
+function beobachtenBeenden() {
+  if (!unterFenster) return false;
   clearTimeout(unterFenster.uhr);
   unterFenster.beobachter?.disconnect();
   unterFenster.klassen?.disconnect();
   unterFenster = null;
-  document.body.classList.remove('fenster-zieht', 'welt-verdeckt');
+  document.body.classList.remove('fenster-zieht');
+  return true;
+}
+export function unterFensterZeigen() {
+  beobachtenBeenden();
+  if (typeof document === 'undefined') return;
+  document.body.classList.remove('welt-verdeckt');
   for (const e of document.querySelectorAll('#welt-inhalt .unter-fenster')) e.classList.remove('unter-fenster');
 }

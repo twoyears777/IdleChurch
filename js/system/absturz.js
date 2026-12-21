@@ -30,7 +30,13 @@ function info() {
     const m = globalThis.performance?.memory;
     let bildPixel = 0;
     const bilder = document.images;
-    for (let i = 0; i < bilder.length; i++) bildPixel += (bilder[i].naturalWidth || 0) * (bilder[i].naturalHeight || 0);
+    const gezaehlt = new Set(); // ab 1.17.3: dieselbe Datei wird nur einmal entpackt (z. B. das Spenden-Symbol hängt 39× in der Welt)
+    for (let i = 0; i < bilder.length; i++) {
+      const q = bilder[i].currentSrc || bilder[i].src;
+      if (gezaehlt.has(q)) continue;
+      gezaehlt.add(q);
+      bildPixel += (bilder[i].naturalWidth || 0) * (bilder[i].naturalHeight || 0);
+    }
     return lastInfo({ knoten: document.getElementsByTagName('*').length, bilder: bilder.length, bildPixel,
       jsMb: m?.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : 0 });
   } catch { return ''; }

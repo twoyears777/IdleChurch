@@ -23,7 +23,10 @@
 #tageszeit {
   position: fixed; left: 0; right: 0; z-index: 8; pointer-events: none;
   top: calc(var(--oben) + var(--kopf-hoehe)); bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten));
-  opacity: 0; transition: opacity var(--tz-uebergang) ease;
+  opacity: 0; transition: opacity var(--tz-uebergang) ease, visibility 0s linear var(--tz-uebergang);
+  /* ab 1.17.3 (Stabilität, Messung Claude: ≈ 10 MB Grafikspeicher in jeder Ansicht): tagsüber gar nicht zeichnen –
+     vorher lag die Schicht unsichtbar (opacity 0) über dem ganzen Bild. Sichtbar erst mit html[data-tageszeit] (wie .nacht-ebene). */
+  visibility: hidden;
 }
 #tageszeit::before, #tageszeit::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity var(--tz-uebergang) ease; }
 /* Dämmerung: Abendrot, oben kräftiger */
@@ -45,7 +48,7 @@
     radial-gradient(2px 2px at 14% 80%, var(--tz-stern), transparent 70%),
     radial-gradient(2.6px 2.6px at 55% 75%, var(--tz-stern), transparent 70%);
 }
-html:not([data-event])[data-tageszeit] #tageszeit { opacity: 1; }
+html:not([data-event])[data-tageszeit] #tageszeit { opacity: 1; visibility: visible; transition-delay: 0s; }
 html:not([data-event])[data-tageszeit="daemmerung"] #tageszeit::before { opacity: 1; }
 html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; animation: tz-funkeln 5s ease-in-out infinite alternate; }
 @keyframes tz-funkeln { from { filter: brightness(1); } to { filter: brightness(.55); } }

@@ -15,6 +15,7 @@ const GRENZEN = {
   weltMb: 230, // Grafikspeicher Welt im Leerlauf
   menueMb: 160, // jedes Menü (ab 1.17.1: Welt hinter Vollfenstern aus, vorher 280)
   karteMb: 260, // große legendäre Karte (Jesus); ab 1.17.1, vorher 330
+  wechselMb: 140, // ab 1.17.3: Spitze beim Blättern Sammlung ↔ Karte (Welt bleibt versteckt; gemessen 92 MB, vorher 178 MB)
   knotenLeck: 60, // Knoten mehr nach 15× auf/zu
   listenerLeck: 10,
   weltCpu: 60, // % CPU im Leerlauf (ohne Drosselung)
@@ -118,6 +119,21 @@ if (await seite.locator('[data-karte-charakter="jesus"]').count()) {
 }
 await schliessen(); await seite.waitForTimeout(500); await schliessen(); await seite.waitForTimeout(800);
 
+// ab 1.17.3: Blättern Sammlung ↔ Karte ↔ Sammlung, alle 60 ms gemessen. Die Absturz-Berichte zu 1.17.0 kamen genau hier
+// (erste Minute, schnelles Wechseln); die Messungen oben sehen das nicht, weil sie jedes Menü in Ruhe messen.
+await klicken('[data-leiste="charaktere"]'); await seite.waitForTimeout(1200);
+{
+  const jetztMb = () => Math.round(ebenen.filter((l) => l.drawsContent).reduce((s, l) => s + l.width * l.height, 0) * 9 * 4 / 1e6);
+  let spitze = 0;
+  const proben = async () => { for (let i = 0; i < 8; i++) { await seite.waitForTimeout(60); spitze = Math.max(spitze, jetztMb()); } };
+  for (let r = 0; r < 6; r++) {
+    await seite.evaluate((i) => document.querySelectorAll('[data-karte-charakter]')[i]?.click(), r); await proben();
+    await seite.evaluate(() => document.querySelector('[data-zurueck]')?.click()); await proben();
+  }
+  ergebnisse.push({ name: 'Wechsel Sammlung ↔ Karte', mb: spitze, grenze: GRENZEN.wechselMb, ebenen: '–', cpu: null, anim: '–', ok: spitze <= GRENZEN.wechselMb });
+}
+await schliessen(); await seite.waitForTimeout(800);
+
 // Lecks: 15× Charaktere auf/zu
 await cdp.send('HeapProfiler.collectGarbage');
 const vor = await metriken();
@@ -132,7 +148,7 @@ await browser.close(); server.close();
 
 console.log(`\nLeistungs-Check (390×844, dpr 3${DROSSEL > 1 ? `, CPU ${DROSSEL}× gedrosselt` : ''})\n`);
 console.log('Ansicht'.padEnd(26), 'Grafik'.padStart(8), 'Grenze'.padStart(8), 'Ebenen'.padStart(7), 'CPU'.padStart(6), 'Anim.'.padStart(6));
-for (const z of ergebnisse) console.log(`${z.ok ? '✓' : '✗'} ${z.name.padEnd(24)}`, `${z.mb} MB`.padStart(8), `${z.grenze} MB`.padStart(8), String(z.ebenen).padStart(7), `${z.cpu}%`.padStart(6), String(z.anim).padStart(6));
+for (const z of ergebnisse) console.log(`${z.ok ? '✓' : '✗'} ${z.name.padEnd(24)}`, `${z.mb} MB`.padStart(8), `${z.grenze} MB`.padStart(8), String(z.ebenen).padStart(7), (z.cpu === null ? '–' : `${z.cpu}%`).padStart(6), String(z.anim).padStart(6));
 const probleme = ergebnisse.filter((z) => !z.ok).map((z) => `${z.name}: ${z.mb} MB > ${z.grenze} MB`);
 if (knoten > GRENZEN.knotenLeck) probleme.push(`Leck: ${knoten} Knoten mehr nach 15× auf/zu`);
 if (listener > GRENZEN.listenerLeck) probleme.push(`Leck: ${listener} Listener mehr nach 15× auf/zu`);
