@@ -122,6 +122,8 @@ function bereicheWachsen(n, spalten, zufall) {
   return bereiche;
 }
 
+const bitZahl = (x) => { let k = 0; while (x) { x &= x - 1; k++; } return k; };
+
 // ---------- Logik-Löser (nur sichere Schlüsse, kein Raten) ----------
 // Gibt { geloest, schritte, jünger } zurück. Schlüsse: (1) gesetzte Jünger streichen Zeile/Spalte/Bereich/Nachbarn,
 // (2) nur noch ein Feld in Zeile/Spalte/Bereich, (3) k Bereiche passen nur in k Zeilen/Spalten (und umgekehrt),
@@ -138,12 +140,15 @@ export function logischLoesen(n, bereiche) {
   const erledigt = (e) => e.some((i) => juenger[i]);
   let schritte = 0;
 
-  const blockiert = (i) => {
+  // ab 1.12.3: je Feld einmal vorrechnen, was ein Jünger dort blockiert (vorher bei jedem Aufruf neu – bei 10×10 zu langsam)
+  const blockSets = [];
+  for (let i = 0; i < N; i++) {
     const weg = new Set();
     for (let j = 0; j < N; j++) if (j !== i && (reihe(j) === reihe(i) || spalte(j) === spalte(i) || bereiche[j] === bereiche[i])) weg.add(j);
     for (const j of nachbarn8(n, i)) weg.add(j);
-    return weg;
-  };
+    blockSets.push(weg);
+  }
+  const blockiert = (i) => blockSets[i];
   const setzen = (i) => {
     juenger[i] = true; kand[i] = false;
     for (const j of blockiert(i)) kand[j] = false;
@@ -163,9 +168,15 @@ export function logischLoesen(n, bereiche) {
     const offeneBereiche = [...Array(n).keys()].filter((b) => !erledigt(einheiten[2 * n + b]));
     for (const achse of [reihe, spalte]) {
       const m = offeneBereiche.length;
+      // ab 1.12.3: Bitmasken statt Mengen (gleiche Reihenfolge, gleiches Ergebnis, viel schneller ab 9×9)
+      const bitsB = offeneBereiche.map((b) => { let x = 0; for (const i of einheiten[2 * n + b]) if (kand[i]) x |= 1 << achse(i); return x; });
+      const odB = new Array(1 << m).fill(0);
       for (let maske = 1; maske < (1 << m) && !neu; maske++) {
+        const tief = maske & -maske;
+        odB[maske] = odB[maske ^ tief] | bitsB[31 - Math.clz32(tief)];
+        const anzahl = bitZahl(maske);
+        if (anzahl >= m || bitZahl(odB[maske]) !== anzahl) continue;
         const gruppe = offeneBereiche.filter((_, x) => maske & (1 << x));
-        if (gruppe.length >= m) continue;
         const linien = new Set();
         for (const b of gruppe) for (const i of einheiten[2 * n + b]) if (kand[i]) linien.add(achse(i));
         if (linien.size === gruppe.length) {
@@ -177,9 +188,14 @@ export function logischLoesen(n, bereiche) {
       // umgekehrt: k Linien, deren Felder nur in k Bereichen liegen
       const offeneLinien = [...Array(n).keys()].filter((l) => !einheiten[(achse === reihe ? 0 : n) + l].some((i) => juenger[i]));
       const ml = offeneLinien.length;
+      const bitsL = offeneLinien.map((l) => { let x = 0; for (const i of einheiten[(achse === reihe ? 0 : n) + l]) if (kand[i]) x |= 1 << bereiche[i]; return x; });
+      const odL = new Array(1 << ml).fill(0);
       for (let maske = 1; maske < (1 << ml) && !neu; maske++) {
+        const tief = maske & -maske;
+        odL[maske] = odL[maske ^ tief] | bitsL[31 - Math.clz32(tief)];
+        const anzahl = bitZahl(maske);
+        if (anzahl >= ml || bitZahl(odL[maske]) !== anzahl) continue;
         const gruppe = offeneLinien.filter((_, x) => maske & (1 << x));
-        if (gruppe.length >= ml) continue;
         const bs = new Set();
         for (const l of gruppe) for (const i of einheiten[(achse === reihe ? 0 : n) + l]) if (kand[i]) bs.add(bereiche[i]);
         if (bs.size === gruppe.length) {
@@ -233,12 +249,14 @@ export function raetselErzeugen(n, saat) {
 }
 
 // ---------- Spielstand ----------
+// ab 1.12.3: so lang darf der gespeicherte Feld-Stand sein (größtes Brett n×n; vorher fest 64 = 8×8)
+const RAETSEL_MAX_FELDER = Math.max(...RAETSEL.groessen.map((g) => g.n)) ** 2;
 export function raetselErgaenzen(dauerhaft) {
   const r = dauerhaft.raetsel && typeof dauerhaft.raetsel === 'object' ? dauerhaft.raetsel : {};
   const geloest = Math.max(0, Math.floor(Number(r.geloest) || 0));
   // Erstes Rätsel: feste Saat (für alle gleich, zieht keinen Zufall – sonst verschiebt sich der Zufall der Simulation)
   const saat = Number.isFinite(r.saat) && r.saat >= 0 ? Math.floor(r.saat) >>> 0 : RAETSEL.ersteSaat;
-  const felder = typeof r.felder === 'string' && /^[012]*$/.test(r.felder) && r.felder.length <= 64 ? r.felder : '';
+  const felder = typeof r.felder === 'string' && /^[012]*$/.test(r.felder) && r.felder.length <= RAETSEL_MAX_FELDER ? r.felder : '';
   dauerhaft.raetsel = { geloest, saat, felder };
   karteAbgleichen(dauerhaft);
 }

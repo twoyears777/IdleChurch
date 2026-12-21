@@ -10,7 +10,7 @@ import { aktiveGaben, spendenWirkung } from '../js/logik/pruefungen.js';
 import { sammelbareKarten, kartenStand } from '../js/logik/karten.js';
 import {
   raetselFuerLevel, raetselBisLevel, levelAusGeloest, groesseFuer, raetselStand, logischLoesen, raetselErzeugen,
-  aktuellesRaetsel, feldTippen, raetselLeeren, raetselPruefen, raetselAbschliessen,
+  aktuellesRaetsel, feldTippen, raetselLeeren, raetselPruefen, raetselAbschliessen, raetselErgaenzen,
 } from '../js/logik/raetsel.js';
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
@@ -49,12 +49,12 @@ test('Rätsel je Level: Lv.2 braucht 3, dann +1; Lv.30 = 31, zusammen 494', () =
   assert.equal(levelAusGeloest(raetselBisLevel(30) + 999), 30);
 });
 
-test('Brettgröße: 5×5 bis Lv.5, 6×6 ab 6, 7×7 ab 13, 8×8 ab 22', () => {
-  assert.deepEqual([0, 1, 5, 6, 12, 13, 21, 22, 30].map(groesseFuer), [5, 5, 5, 6, 6, 7, 7, 8, 8]);
+test('Brettgröße (ab 1.12.3): 5×5, 6×6 ab 4, 7×7 ab 9, 8×8 ab 15, 9×9 ab 22', () => {
+  assert.deepEqual([0, 1, 3, 4, 8, 9, 14, 15, 21, 22, 30].map(groesseFuer), [5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9]);
 });
 
 test('Erzeugte Rätsel: genau eine Lösung, ohne Raten lösbar, gleiche Saat = gleiches Rätsel', () => {
-  for (const n of [5, 6, 7, 8]) {
+  for (const n of [5, 6, 7, 8, 9]) {
     for (let saat = 1; saat <= 12; saat++) {
       const r = raetselErzeugen(n, saat * 7919);
       assert.equal(r.bereiche.length, n * n);
@@ -135,4 +135,11 @@ test('Gabe wirkt nur mit Schalter und gebautem Ministry: Spenden ×1,5 auf Lv.1'
   z.dauerhaft.karten.juengerschule.level = 30;
   assert.ok(Math.abs(spendenWirkung(z) - 2.38) < 1e-9);
   schalterSetzen({});
+});
+
+test('Speichern (ab 1.12.3): Feld-Stand eines 9×9-Bretts bleibt erhalten', () => {
+  const d = { raetsel: { geloest: raetselBisLevel(22), saat: 5, felder: '0'.repeat(80) + '2' }, karten: {} };
+  raetselErgaenzen(d);
+  assert.equal(d.raetsel.felder.length, 81);
+  assert.equal(groesseFuer(levelAusGeloest(d.raetsel.geloest)), 9);
 });

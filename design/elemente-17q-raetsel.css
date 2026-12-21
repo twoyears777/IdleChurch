@@ -40,6 +40,7 @@
 .rt-zelle:disabled { cursor: default; }
 .rb-0 { background: var(--rt-b0); } .rb-1 { background: var(--rt-b1); } .rb-2 { background: var(--rt-b2); } .rb-3 { background: var(--rt-b3); }
 .rb-4 { background: var(--rt-b4); } .rb-5 { background: var(--rt-b5); } .rb-6 { background: var(--rt-b6); } .rb-7 { background: var(--rt-b7); }
+.rb-8 { background: var(--rt-b8); }
 
 .rt-kreuz { position: relative; width: 36%; aspect-ratio: 1; }
 .rt-kreuz::before, .rt-kreuz::after { content: ""; position: absolute; left: 50%; top: 0; width: 3px; height: 100%; margin-left: -1.5px;

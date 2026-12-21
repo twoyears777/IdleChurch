@@ -205,6 +205,7 @@
   --episch-schimmer: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.0) 38%, rgba(255,245,200,.55) 46%, rgba(170,255,240,.45) 52%, rgba(255,255,255,0) 60%, transparent 70%);
   --episch-unterlage: rgba(14, 24, 44, .72);
   --episch-unterlage-text: #fff7e0;
+  --episch-gabe-aktiv: #a6e88f; /* ab 1.12.3: „Wirkt gerade“ auf epischen Ministry-Karten */
   --episch-schein: rgba(70, 230, 210, .85);
   --menue-zahl: #ffd86b;            /* Zahl im Kontostand */
   /* ab 0.32.0: Bestätigungsfenster vor dem Truhenkauf – Tafel (Ersatz, solange assets/ui/truhe-bestaetigung.webp fehlt)
@@ -439,6 +440,7 @@
   /* ab 1.12.0: Jünger-Rätsel der Jüngerschaftsschule (design/elemente-17q-raetsel.css) – 8 Bereichsfarben, pastell */
   --rt-b0: #f6c9a8; --rt-b1: #bfe0b0; --rt-b2: #b9d4f0; --rt-b3: #f3e3a2;
   --rt-b4: #dcc6ee; --rt-b5: #f2b8c6; --rt-b6: #b4e4dc; --rt-b7: #e6d2b8;
+  --rt-b8: #c9d98f; /* ab 1.12.3: Farbe für 9×9 */
   --rt-linie: #3a2314;
   --rt-gitter: rgba(58, 35, 20, .22);
   --rt-kreuz: rgba(58, 35, 20, .55);

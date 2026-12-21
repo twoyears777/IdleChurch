@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.12.3 (live 20.12.2026 20:28, `1.12.3-1`, Hotfix)
+- ✅ **Gabe-Text auf epischen/legendären Ministry-Karten lesbar** (Wunsch Lukas „Schrift lesbarkeit“): Name gold, Wirkung/Status hell auf dunkler Unterlage (`elemente-07-selten-neu.css`, `--episch-gabe-aktiv`).
+- ✅ **Jünger-Rätsel bis 9×9** (Wunsch Lukas „ruhig größer“, dann „nur bis 9“): 6×6 ab Lv.4, 7×7 ab 9, 8×8 ab 15, 9×9 ab 22; Löser mit Bitmasken (9×9 Ø 0,07 s, 0/200 Notfall-Rätsel); Speicher bis 81 Felder (`RAETSEL_MAX_FELDER`); Farbe `--rt-b8`. Kein Neuigkeiten-Eintrag.
+
 ## Aus 1.12.2 (live 20.12.2026 20:10, `1.12.2-1`, Hotfix)
 - ✅ **Whitescreen + Neustart mitten im Spiel** (Meldung Lukas 20.12.2026, iPhone): Abstürze lagen jeweils 20–170 s nach dem App-Start, genau wenn der Service Worker eine neue Version vorbereitete (Konto-Daten: harte Abbrüche nur rund um die Releases 1.12.0-1 und 1.12.0-2). Ursache (Annahme Claude, auf iOS nicht nachstellbar): bei jedem Update wurden alle ~1046 Dateien (22 MB) in einen neuen Speicher kopiert. Jetzt ein Inhalts-Speicher nach Prüfsumme + Liste je Version (`sw.js`, `docs/ARCHITEKTUR.md`); ein Update schreibt nur noch geänderte Dateien (Browser-Test: 2 statt 1047). Das Update auf 1.12.2 selbst lief noch über den alten Weg – ob es hilft, zeigt erst das nächste Release.
 
