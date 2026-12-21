@@ -11,6 +11,6 @@
 
 /* ab 1.16.0 (Performance-Update, Go Lukas): Welt-Teile weit außerhalb des Bildes (.weit-weg) und ganz unter einem offenen Fenster
    (.unter-fenster) werden nicht gezeichnet – spart Grafikspeicher (iPhone-Abstürze). js/ansicht/welt/sicht.js setzt die Klassen.
-   Beim Herunterziehen des Fensters (.zieht/.raus) sind die Teile unter dem Fenster sofort wieder da. Ohne :has gilt die zweite Regel nicht. */
+   Beim Herunterziehen des Fensters (body.fenster-zieht, gesetzt in sicht.js) sind die Teile unter dem Fenster sofort wieder da. */
 #welt .weit-weg { visibility: hidden; }
-body.fenster-auf:not(:has(.blatt.zieht, .blatt.raus)) #welt .unter-fenster { visibility: hidden; }
+body.fenster-auf:not(.fenster-zieht) #welt .unter-fenster { visibility: hidden; }

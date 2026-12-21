@@ -32,8 +32,8 @@ export function sichtbarkeitBeobachten(welt, container) {
 
 // ab 1.16.0 (Performance-Update, Go Lukas; Messung Claude: offenes Kartenmenü ≈ 500 → ≈ 300 MB Grafikspeicher):
 // Welt-Teile, die ganz unter einem offenen Fenster (.blatt) liegen, bekommen .unter-fenster und werden nicht gezeichnet.
-// Der Streifen über dem Fenster bleibt sichtbar. Beim Herunterziehen des Fensters sind sie sofort wieder da (CSS mit :has).
-let unterFenster = null; // { blatt, beobachter, uhr }
+// Der Streifen über dem Fenster bleibt sichtbar. Beim Herunterziehen des Fensters (.zieht/.raus, ziehen.js) sind sie sofort wieder da (body.fenster-zieht).
+let unterFenster = null; // { blatt, beobachter, klassen, uhr }
 export function unterFensterVerbergen(blatt) {
   unterFensterZeigen();
   const inhalt = typeof document !== 'undefined' && document.getElementById('welt-inhalt');
@@ -47,7 +47,11 @@ export function unterFensterVerbergen(blatt) {
       e.classList.toggle('unter-fenster', r.height > 0 && r.top >= oben);
     }
   };
-  const u = { blatt, beobachter: null, uhr: 0 };
+  const u = { blatt, beobachter: null, klassen: null, uhr: 0 };
+  if (globalThis.MutationObserver) {
+    u.klassen = new MutationObserver(() => document.body.classList.toggle('fenster-zieht', blatt.classList.contains('zieht') || blatt.classList.contains('raus')));
+    u.klassen.observe(blatt, { attributes: true, attributeFilter: ['class'] });
+  }
   u.uhr = setTimeout(() => {
     pruefen();
     if (globalThis.ResizeObserver) { u.beobachter = new ResizeObserver(pruefen); u.beobachter.observe(blatt); }
@@ -58,6 +62,8 @@ export function unterFensterZeigen() {
   if (!unterFenster) return;
   clearTimeout(unterFenster.uhr);
   unterFenster.beobachter?.disconnect();
+  unterFenster.klassen?.disconnect();
   unterFenster = null;
+  document.body.classList.remove('fenster-zieht');
   for (const e of document.querySelectorAll('#welt-inhalt .unter-fenster')) e.classList.remove('unter-fenster');
 }
