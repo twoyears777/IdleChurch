@@ -6,7 +6,7 @@ import { UMZUG } from '../inhalte/umzug.js';
 const obj = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
 const zahl = (w) => (Number.isFinite(Number(w)) ? Number(w) : 0);
 const PRAEFIX = 'idlechurch_';
-export const PAKET_VERSION = 1;
+const PAKET_VERSION = 1;
 
 // 'alt' | 'neu' | null (z. B. localhost, Tests)
 export function hostArt(host, u = UMZUG) {

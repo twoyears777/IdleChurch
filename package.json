@@ -13,6 +13,7 @@
     "balancing": "node werkzeuge/balancing.mjs",
     "balancing:check": "node werkzeuge/balancing-check.mjs",
     "karten-liste": "node werkzeuge/karten-liste.mjs",
+    "leistung": "node werkzeuge/leistung.mjs",
     "lint": "eslint ."
   },
   "devDependencies": {

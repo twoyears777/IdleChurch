@@ -1,108 +1,7 @@
 // INHALT: Texte – Update-Meldung und Neuigkeiten (bei jedem Update oben eine Version ergänzen).
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
 
-// Stichpunkte 0.38.0 (Vorschlag Claude), auch für 0.39.0 gezeigt
-const NEU_0380 = [
-  'Wähle nach dem Prestige 5 Charaktere für deinen Durchlauf',
-  'Prestige-Bonus: Jede Stufe über 10 im letzten Ministry bringt mehr Segen und Karten',
-  'MAX-Knopf zeigt jetzt Stufen und Preis',
-  'Album: Seltenheiten zuklappen, nicht gefundene Karten ausblenden',
-];
-
 export const TEXTE_NEUIGKEITEN = {
-  // ab 0.40.1 (Wunsch Lukas): Nach einem Update nur noch ein kleiner Hinweis oben, verschwindet von selbst.
-  update: {
-    // ab 0.89.0: Hinweis „Spiel aktualisiert“ (titel/text) entfernt (Wunsch Lukas)
-    // Bis 0.40.0 gab es pro Version ein Fenster mit Stichpunkten (nur noch als Archiv, wird nicht mehr gezeigt).
-    // ab 0.26.0: Stichpunkte pro Version (Schlüssel = Version ohne „-n“). Vorschlag Claude, Lukas passt an.
-    neuigkeiten: {
-      '0.39.0': NEU_0380,
-      '0.38.0': NEU_0380,
-      '0.37.0': [ // Vorschlag Claude
-        'Neues Sammelalbum: alle Karten auf einen Blick, nach Seltenheit sortiert',
-        'Fehlende Karten siehst du als Schatten – kannst du alle finden?',
-        'Goldener Knopf zeigt sofort, welche Karten aufsteigen können',
-      ],
-      '0.36.1': [ // Vorschlag Claude
-        'Profil in der Rangliste: Die besten Karten sind jetzt nach Seltenheit sortiert',
-      ],
-      '0.36.0': [ // Vorschlag Claude (gesammelter Hinweis für das ganze Aufräum-Update, Wunsch Lukas)
-        'Großes Aufräumen: viele kleine Fehler behoben, das Spiel läuft stabiler und spart Akku',
-        'Mehr Schutz für Konto und Rangliste',
-        'Updates laden nur noch, was sich geändert hat',
-      ],
-      '0.35.2': [ // Vorschlag Claude (Hotfix aus der Aufräum-Analyse)
-        'Updates kommen jetzt zuverlässiger an',
-        'Dein Adventskalender bleibt erhalten, auch wenn die Uhr am Handy falsch steht',
-        'Die Belohnung der Event-Rangliste kannst du bis 31.12. abholen',
-      ],
-      '0.35.1': [ // Vorschlag Claude; enthält 0.35.0 mit (war nachts nur kurz live, die meisten springen von 0.34.0 hierher)
-        'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
-        'Jedes Ministry hat eine eigene Gabe – ein Level-Up verbessert jetzt die Gabe statt Spenden und Tempo (Extra-Sprung bei Level 10, 20, 30)',
-        'Ab dem 3. Neuanfang gibt es Prüfungen wie „Spenden halbiert“ – wähle die passenden Ministries dagegen',
-        'Josua würfelt jetzt Prüfungen neu',
-        'Der Pfarrer gibt 5 statt 10 Segen',
-      ],
-      '0.35.0': [ // Vorschlag Claude
-        'Nach jedem Neuanfang wählst du deine Ministries und ihre Plätze selbst',
-        'Jedes Ministry hat jetzt eine eigene Gabe, z. B. mehr Spenden oder günstigeres Bauen',
-        'Ab dem 3. Neuanfang gibt es Prüfungen wie „Spenden halbiert“ – wähle die passenden Ministries dagegen',
-        'Josua würfelt jetzt Prüfungen neu',
-        'Der Pfarrer gibt 5 statt 10 Segen',
-      ],
-      '0.34.0': [ // Vorschlag Claude
-        'Rangliste: Tipp einen Spieler an und sieh dir sein Profil mit den besten Karten an',
-        'Deine Spenden stehen oben jetzt viel größer, die Spenden pro Sekunde direkt daneben',
-      ],
-      '0.33.0': [ // Vorschlag Claude
-        'Vogel-Update: 12 Vogelarten zum Antippen und Entdecken',
-        'Erfolge: viel mehr Stufen, neue Erfolge und Karten als Belohnung',
-        'Karten-Shop neu würfeln und ein Pfeil zu allem, was du abholen kannst',
-      ],
-      '0.32.0': [ // Vorschlag Claude
-        'Neue Seltenheit Episch: Mose und Paulus als Full-Art-Karten',
-        'Neue Charaktere: Salomo, Ruth und Josua',
-        'Trades: Der Opa auf der Bank und das Kind mit dem Drachen tauschen mit dir',
-      ],
-      '0.31.0': [ // Vorschlag Claude
-        'Passanten stauen sich vor dem Bibel-Karren',
-        'Bessere Darstellung auf Android-Handys',
-      ],
-      '0.30.1': [ // Hotfix: wie 0.30.0 (ohne Feldwege), damit auch Spieler, die 0.30.0 übersprungen haben, die Punkte sehen
-        'Ganz oben wartet jetzt ein kleines Dorf mit Teich, Pavillon und Picknickplatz',
-        'Zäune und Hecken in der Landschaft',
-      ],
-      '0.30.0': [ // Vorschlag Claude
-        'Ganz oben wartet jetzt ein kleines Dorf mit Teich, Pavillon und Picknickplatz',
-        'Zäune und Hecken in der Landschaft',
-      ],
-      '0.29.0': [ // Vorschlag Claude
-        'Passanten laufen jetzt die ganze Straße entlang',
-        'Fünf neue Passanten aus der Gemeinde',
-        'Der Pfarrer kommt alle 5 Minuten vorbei – antippen bringt 10 Segen',
-      ],
-      '0.28.0': [ // Vorschlag Claude
-        'Zwischen den Ministries ist jetzt mehr los',
-        'Neue Nachbarn: Gärtnerin, Opa auf der Bank, Kind mit Drachen',
-        'Die Bäcker-Szene kommt jetzt auch ohne AUTO',
-      ],
-      '0.27.0': [ // Vorschlag Claude (B2 im Update-Auftrag war leer)
-        'Auf dem Marktplatz ist jetzt mehr los',
-        'Wer länger weg war, wird vom Bäcker begrüßt',
-        'Die Straße schlängelt sich bis ganz nach unten',
-      ],
-      '0.26.0': [
-        'Die Straße schlängelt sich jetzt schön durch die Welt',
-        'Der Pass hat ein neues Aussehen',
-        'Ultra-seltene Karten haben einen eigenen Rahmen',
-      ],
-    },
-    // Stichpunkte für eine Version (ohne Hotfix-Zähler); leer, wenn es keine gibt.
-    punkteFuer(version) {
-      return (this.neuigkeiten[String(version || '').replace(/-\d+$/, '')]) || [];
-    },
-  },
-
   // ab 0.40.1 (Wunsch Lukas): großes Fenster „Neuigkeiten“ NUR nach Lukas' Freigabe. Zum Rausbringen: id neu setzen
   // (z. B. '2026-12-05') und punkte eintragen – jedes Gerät zeigt sie genau einmal. id: null = keine Meldung.
   neuigkeitenMeldung: {
@@ -152,6 +51,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.16.0', zeit: '21.12.26, 10:46', punkte: ['Himmelfahrt: Neues Minispiel – tippe auf die Wolke links auf der Startseite', 'Rangliste mit Preisen: Die besten 10 bekommen am 31.12. um 18 Uhr Segen (Platz 1: 867)'] }, // Text Vorschlag Claude, Okay Lukas 21.12.2026 (Zeit = Pages-Deployment)
       { version: '1.11.1', zeit: '20.12.26, 15:02', punkte: ['Gebäude verschwinden nach dem Drehen des Handys nicht mehr'] }, // Hotfix, Text Vorschlag Claude, Okay Lukas 20.12.2026 (Wunsch: mit Eintrag) (Zeit = Pages-Deployment)
       { version: '1.11.0', zeit: '19.12.26, 19:42', punkte: ['Vorbereitung Event'] }, // Text Vorschlag Claude (wie 1.10.0, kein Spoiler), Okay Lukas 19.12.2026 (Zeit = Pages-Deployment)
       { version: '1.10.0', zeit: '19.12.26, 18:06', punkte: ['Vorbereitung Event'] }, // Text Lukas 19.12.2026 (kein Spoiler) (Zeit = Pages-Deployment)

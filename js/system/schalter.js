@@ -42,6 +42,10 @@ async function holen(beiAenderung) {
   try {
     const roh = await rufen('idlechurch_schalter_lesen', {});
     const vorher = JSON.stringify(gemerktLaden() || {});
+    // ab 1.13.0 (Stabilitäts-Check): leere oder kaputte Antwort (Anmelde-Seite im WLAN, Proxy) ist kein Stand – vorher
+    // fielen dann alle Schalter auf die Voreinstellung zurück und das wurde auch noch gemerkt.
+    const leer = !roh || typeof roh !== 'object' || Array.isArray(roh) || (Object.keys(roh).length === 0 && vorher !== '{}');
+    if (leer) return;
     const zeitenVorher = zeitenAnwenden();
     const zeitenRohVorher = localStorage.getItem(ZEITEN);
     const kalenderRohVorher = localStorage.getItem(KALENDER);

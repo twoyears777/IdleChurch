@@ -79,7 +79,7 @@
   box-shadow: 0 3px 0 var(--menue-kontur); font-family: var(--schrift-titel);
 }
 .tuer .tuer-nr { font-size: 22px; line-height: 1; }
-.tuer .tuer-heute, .tuer .tuer-preis { font-size: 11px; display: flex; align-items: center; gap: 2px; }
+.tuer .tuer-preis { font-size: 11px; display: flex; align-items: center; gap: 2px; }
 .tuer .tuer-preis img.asset, .tuer .tuer-inhalt img.asset { width: 16px; height: 16px; }
 .tuer .tuer-inhalt { width: 26px; height: 26px; font-size: 20px; }
 .tuer .tuer-inhalt img.asset { width: 26px; height: 26px; }
@@ -179,9 +179,6 @@ html[data-event] #kopf .waehrung.sterne { flex: 1; }
 .event-blatt .rangliste-kopf, .event-blatt .rangliste-hinweis { color: var(--menue-text); }
 /* ab 0.25.0-2 (Bugfix Lukas): Event-Fenster hat weiße Schrift, die Ranglisten-Zeilen sind weiß → dunkle Schrift wie im Hauptspiel */
 .event-blatt .zeile { color: var(--rand); }
-.ev-gruppe { position: relative; display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--menue-kontur); }
-.ev-gruppe-zahl { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 1px 6px; border-radius: 999px;
-  background: var(--menue-preis); color: var(--menue-kontur); font: var(--gewicht-titel) 11px/1.2 var(--schrift-titel); border: 2px solid var(--menue-kontur); }
 
 /* ab 0.98.2 (Wunsch Lukas): zufällige Karten als verdeckte Karte mit „?“ und Text daneben */
 .ev-zufall { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 9px; background: var(--menue-kontur); }

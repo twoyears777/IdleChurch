@@ -34,6 +34,8 @@
 ## Jüngerschaftsschule (ab 1.12.0, Wunsch Lukas 20.12.2026; Schalter `juengerschule`, erst Tester)
 - Episches Ministry, levelt nicht über Karten/Segen, sondern über gelöste **Jünger-Rätsel** (Prinzip wie Queens/Star Battle): in jede Zeile, Spalte und Farbe genau ein Jünger, Jünger berühren sich nicht (auch nicht schräg). Kein Game over, Kreuze zum Markieren, jedes Rätsel eindeutig und ohne Raten lösbar.
 - Erstes gelöstes Rätsel schaltet frei (Lv. 1), Lv. 1→2 = 3 Rätsel, je Level +1 (Lv. 30 = 494 gesamt). Brett 5×5, ab Lv. 4 6×6, ab Lv. 9 7×7, ab Lv. 15 8×8, ab Lv. 22 9×9 (ab 1.12.3, Wunsch Lukas „ruhig größer“, dann „nur bis 9“; vorher bis 8×8). Unbegrenzt spielbar.
+- Ab 1.14.0 steigt auch die Schwierigkeit (Wunsch Lukas „sollen auch mal richtig schwierig werden, aber lösbar“): Lv. 1–3 beliebig, ab Lv. 4 / 9 / 15 / 22 braucht jedes Rätsel mehr harte Schlüsse (Schubfach, Vorausdenken), ab Lv. 22 „zwei Schritte voraus“. Immer eindeutig ohne Raten lösbar.
+- **Minispiel Himmelfahrt** (ab 1.15.0, Schalter `himmelfahrt`, Sammlung → Charaktere): drei Spuren, links/rechts tippen, Höhe = Punktestand, drei Treffer. Biblische Hindernisse nach Höhe, Himmelsleiter als langes Hindernis, Taube (+1 Treffer) und Feuerzunge (+50 m) zum Einsammeln. Bestwert + Online-Rangliste, keine Belohnungen, kein Einfluss auf das Hauptspiel. Werte: `js/inhalte/himmelfahrt.js`.
 - Gabe „Menschenfischer“: Spenden aller Ministries ×1,5 (Lv. 1) bis ×2,38 (Lv. 30), wenn im Lauf gebaut. `ministrySeltenFaktor.episch` 1,3.
 - Nicht im Changelog erwähnen (Wunsch Lukas).
 

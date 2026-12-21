@@ -142,7 +142,7 @@ export const STUFEN = [
   { id: 'aus', text: 'Aus' },
 ];
 
-export const FEHLER = {
+const FEHLER = {
   falsch: 'Name oder Passwort falsch (oder kein Admin).',
   gesperrt: 'Zu viele Versuche – bitte später nochmal.',
   notbremse: 'Notbremse aktiv: Schalter „admin“ steht auf aus.',
@@ -248,7 +248,7 @@ export function neueEventId(vorlageId, startIso, vorhanden = []) {
 
 // Neues Event aus einer Vorlage (Code-Event, camelCase-Zeiten): gleiche Dauer und Rangliste-Länge, Belohnung abholbar
 // bis 7 Tage nach dem Ende (Vorschlag Claude), Belohnungen wie die Vorlage. → Daten für 'anlegen'
-export const BELOHNUNG_TAGE = 7;
+const BELOHNUNG_TAGE = 7;
 export function eventAusVorlage(v, startIso, vorhanden = []) {
   const start = ms(startIso);
   const dauer = ms(v.ende) - ms(v.start);

@@ -35,11 +35,11 @@
 }
 
 /* Schrift direkt auf den Planken: weiß mit dunkler Kontur */
-.blatt > .abschnitt, .blatt > .karte-unter, .blatt > .prestige-text, .blatt > .karten-woher,
-.blatt .sort-titel, .blatt .sammlung-kopf .kopf-titel, .blatt .klapp-pfeil, .blatt .sk-karten b, .blatt .tcg-mini .sk-fuss {
+.blatt > .abschnitt, .blatt > .karte-unter, .blatt > .karten-woher,
+.blatt .sammlung-kopf .kopf-titel, .blatt .klapp-pfeil, .blatt .sk-karten b, .blatt .tcg-mini .sk-fuss {
   color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
 }
-.blatt > .abschnitt, .blatt .sammlung-kopf .kopf-titel, .blatt > .karte-unter, .blatt .sort-titel {
+.blatt > .abschnitt, .blatt .sammlung-kopf .kopf-titel, .blatt > .karte-unter {
   font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel);
 }
 .blatt > .abschnitt, .blatt .sammlung-kopf .kopf-titel { font-size: 20px; }

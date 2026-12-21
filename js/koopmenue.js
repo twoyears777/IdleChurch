@@ -8,7 +8,7 @@ import {
   partiePruefen, koopPlaetzeZiehen, koopCharakterWahl, koopCharaktereSenden, koopCharakterUmschalten, koopZustand,
   koopMinistries, koopFaktoren,
 } from './logik/koop.js';
-import { koopBelohnen, koopBelohnt } from './logik/koopbelohnung.js';
+import { koopBelohnen, koopBelohnt, koopVersuchMerken, koopBelohnungAntwort, koopVersuchOffen, koopVersuchLoeschen } from './logik/koopbelohnung.js';
 import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen, koopGesehen, koopChatGelesen,
   koopWochenpreiseLesen, koopWochenpreisAbholen } from './system/koop.js';
 import { wochenPreisePruefen, wocheAbgeholt, wocheVersuchMerken, wocheAntwort, wocheBelohnen, wocheMarkieren } from './logik/koopwoche.js';
@@ -109,15 +109,35 @@ export function koopMenueEinrichten(o) {
     if (art === 'ok') { d.partie = null; return laden(); }
     if (art === 'abholen' && p.status === 'gewonnen') {
       d.sendet = true; neuZeichnen();
+      const versucht = koopVersuchMerken(o.zustand(), p.id); o.sichern(); // ab 1.13.0: vor dem Abholen merken (koopbelohnung.js)
       koopBelohnungHolen(o.token(), p.id).then((r) => {
         d.sendet = false;
-        if (r?.ok && !koopBelohnt(o.zustand(), p.id)) {
+        if (koopBelohnungAntwort(r, versucht) === 'geben' && !koopBelohnt(o.zustand(), p.id)) {
           const b = messen('koop', () => koopBelohnen(o.zustand(), p.id, o.zufall()));
           if (b) { o.sichern(); koopSchliessen(); o.belohnungZeigen(b); }
         } else if (r?.fehler) d.meldung = fehlerText(r.fehler);
         laden();
       }).catch(() => { d.sendet = false; d.meldung = T.fehler; neuZeichnen(); });
     }
+  }
+
+  // ab 1.13.0 (Stabilitäts-Check): Sieg-Belohnung, deren Server-Antwort verloren ging (Versuch gemerkt, nichts bekommen).
+  // Die Partie ist dann auf dem Server schon „gesehen“ und taucht nicht mehr auf → einmal je Start von selbst nachholen.
+  let versuchGeprueft = false;
+  function versuchePruefen() {
+    versuchGeprueft = true;
+    const id = koopVersuchOffen(o.zustand())[0];
+    if (!id) return;
+    koopBelohnungHolen(o.token(), id).then((r) => {
+      if (koopBelohnungAntwort(r, true) !== 'geben') {
+        if (r?.fehler === 'partie' || r?.fehler === 'status') { koopVersuchLoeschen(o.zustand(), id); o.sichern(); } // Partie gibt es nicht (mehr)
+        return;
+      }
+      const b = messen('koop', () => koopBelohnen(o.zustand(), id, o.zufall()));
+      if (!b) return;
+      o.sichern();
+      if (!o.fensterOffen() && !koopFensterArt()) o.belohnungZeigen(b);
+    }).catch(() => { /* kein Netz: beim nächsten Start */ });
   }
 
   // ab 0.97.0 (Wunsch Lukas): Koop-Wochenbelohnung – nach Sonntag 24 Uhr beim nächsten Öffnen, eine Woche nach der anderen
@@ -131,9 +151,9 @@ export function koopMenueEinrichten(o) {
       const offen = wochenPreisePruefen(r).filter((w) => !wocheAbgeholt(z, w.woche));
       const w = offen[0];
       if (!w) return;
-      wocheVersuchMerken(z, w.woche); o.sichern();
+      const versucht = wocheVersuchMerken(z, w.woche); o.sichern();
       return koopWochenpreisAbholen(token, w.woche).then((a) => {
-        const art = wocheAntwort(o.zustand(), w.woche, a);
+        const art = wocheAntwort(o.zustand(), w.woche, a, versucht); // ab 1.13.0: nur ein Versuch von früher zählt
         if (art === 'markieren') { wocheMarkieren(o.zustand(), w.woche); o.sichern(); }
         if (art === 'geben') {
           const b = messen('koopwoche', () => wocheBelohnen(o.zustand(), w.woche, Number(a?.platz) || w.platz, o.zufall()));
@@ -151,8 +171,9 @@ export function koopMenueEinrichten(o) {
       koopKnopfZeigen(knopf, an, an && punkt());
       if (an && !laeuft && Date.now() - zuletzt > ABFRAGE_MS) laden();
       if (an && !wocheGeprueft && !o.fensterOffen() && !koopFensterArt()) wochePruefen();
+      if (an && !versuchGeprueft && !o.fensterOffen() && !koopFensterArt()) versuchePruefen();
       if (koopFensterArt()) neuZeichnen();
     },
-    pruefen() { zuletzt = 0; wocheGeprueft = false; },
+    pruefen() { zuletzt = 0; wocheGeprueft = false; versuchGeprueft = false; },
   };
 }

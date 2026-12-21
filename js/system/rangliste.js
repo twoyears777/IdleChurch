@@ -87,3 +87,13 @@ export function meldungAntworten(token, id, antwort) {
 export function persoenlicheMeldungGesehen(token, id) {
   return rufen('idlechurch_meldung_gesehen', { p_token: token, p_id: id }, { keepalive: true }).catch(() => null);
 }
+
+// ab 1.15.0 (Minispiel Himmelfahrt, Wunsch Lukas 21.12.2026): eigene Höhe melden (nur eingeloggt, Server behält den höchsten Wert)
+// und Rangliste lesen → [{ platz, spitzname, hoehe, ich }]. Server: werkzeuge/sql/supabase-1.15.0-himmelfahrt.sql.
+export function himmelfahrtMelden(token, hoehe) {
+  return rufen('idlechurch_himmelfahrt_melden', { p_token: token, p_hoehe: hoehe }, { keepalive: true }).catch(() => null);
+}
+export async function himmelfahrtRanglisteLesen(token, anzahl) {
+  const liste = await rufen('idlechurch_himmelfahrt_rangliste', { p_token: token || null, p_anzahl: anzahl });
+  return Array.isArray(liste) ? liste : [];
+}

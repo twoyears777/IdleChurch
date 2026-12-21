@@ -62,7 +62,8 @@ export function ziehenZumSchliessen(blatt, hg, schliessen) {
       blatt.classList.add('federt', 'raus');
       blatt.style.transform = 'translateY(100%)';
       hg.style.opacity = '0';
-      setTimeout(schliessen, ZIEHEN.rausMs);
+      // ab 1.13.0 (Stabilitäts-Check): nur schließen, wenn dieses Blatt noch offen ist (sonst träfe es ein neues Fenster)
+      setTimeout(() => { if (blatt.isConnected) schliessen(); }, ZIEHEN.rausMs);
     } else zuruecksetzen(true);
   };
   blatt.addEventListener('touchend', ende);

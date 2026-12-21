@@ -13,7 +13,7 @@ import { profilKartePruefen } from './profilkarte.js'; // ab 0.82.0
 
 // ab 0.52.4 (Wunsch Lukas 06.12.2026): Schmuck-Abzeichen auf der Profil-Karte, das Lukas einzelnen Konten schenkt
 // (Server-Spalte idlechurch_konten.abzeichen). Nur bekannte Abzeichen werden gezeigt.
-export const PROFIL_ABZEICHEN = ['67'];
+const PROFIL_ABZEICHEN = ['67'];
 export const PROFIL_BESTE_KARTEN = 3; // so viele Karten zeigt die Profil-Karte (Wunsch Lukas: „top 3“)
 
 const ganz = (x) => { const n = Math.floor(Number(x)); return Number.isFinite(n) && n > 0 ? n : 0; };

@@ -29,7 +29,7 @@ function gabe(id, level) {
   try { const g = gabeFuer(id); return g ? TEXTE.pruefungen.gabe(g, gabeStaerke(g, level)) : ''; } catch { return ''; }
 }
 
-export function karteiKarten() {
+function karteiKarten() {
   const max = REGELN.mitarbeiterMaxLevel;
   return [
     ...MINISTRIES.map((m) => ({

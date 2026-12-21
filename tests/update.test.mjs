@@ -8,21 +8,6 @@ import { createHash } from 'node:crypto';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
-// ===== aus neu026-update-meldung.test.mjs =====
-{
-  // Tests für 0.26.0: Update-Meldung mit Neuigkeiten. Ausführen: npm test
-
-  test('Neuigkeiten: Stichpunkte je Version, ohne Hotfix-Zähler', () => {
-    assert.equal(TEXTE.update.punkteFuer('0.26.0-3').length, 3);
-    assert.deepEqual(TEXTE.update.punkteFuer('0.26.0'), TEXTE.update.neuigkeiten['0.26.0']);
-  });
-
-  test('Neuigkeiten: unbekannte Version → leer', () => {
-    assert.deepEqual(TEXTE.update.punkteFuer('0.0.1'), []);
-    assert.deepEqual(TEXTE.update.punkteFuer(null), []);
-  });
-}
-
 // ===== aus neu0352-update.test.mjs =====
 {
   // Tests 0.35.2 (Aufräum-Analyse, Bugs B1/B2/B4, S7): Service Worker und Update-Mechanik mit nachgebautem Browser.
@@ -73,8 +58,9 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
       clients: { claim: async () => {} },
     };
     const wartezeiten = []; // setTimeout im SW: Wartezeit merken, im Test sofort ausführen
-    const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error, crypto: globalThis.crypto,
-      setTimeout: (fn, ms) => { wartezeiten.push(ms); return setTimeout(fn, 0); } });
+    const kontext = vm.createContext({ self, caches, fetch, Response, URL, Date, Promise, Error, crypto: globalThis.crypto, AbortController,
+      // ab 1.17.0: Zeitlimit der Downloads (NETZ_LIMIT_MS) läuft im Test nie ab
+      setTimeout: (fn, ms) => { if (ms === 30000) return 0; wartezeiten.push(ms); return setTimeout(fn, 0); }, clearTimeout: () => {} });
     vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), kontext);
     const aktualisieren = () => new Promise((fertig) => {
       handler.message({ data: { art: 'aktualisieren' }, ports: [{ postMessage: (m) => fertig(JSON.parse(JSON.stringify(m))) }], waitUntil() {} });
@@ -286,6 +272,42 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const sw = swStarten({ 'version.json': '{"version":"2"}', 'dateien.json': dateien(['js/a.js']), './': '<html>', 'js/a.js': 'a' });
     assert.deepEqual(await sw.aktualisieren(), { neu: true });
     assert.equal(sw.zaehler['js/a.js'], 1);
+  });
+
+  // ---------- 1.13.0 (Stabilitäts-Check) ----------
+  test('1.13.0: Startseite „./“ wird gegen die Prüfsumme von index.html geprüft (kein Gemisch alte Seite + neuer Code)', async () => {
+    const server = {
+      'version.json': '{"version":"2"}', './': 'alt', 'index.html': 'neu', 'js/a.js': 'a',
+      'dateien.json': mitPruef(['index.html', 'js/a.js'], { 'index.html': H('neu'), 'js/a.js': H('a') }),
+    };
+    const sw = swStarten(server);
+    assert.equal((await sw.aktualisieren()).neu, false, 'veraltete Startseite vom CDN → Version noch nicht nehmen');
+    server['./'] = 'neu';
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    assert.equal((await sw.liste('2'))['./'], 'p=' + H('neu'));
+  });
+
+  test('1.13.0: Netzabbrüche zählen nicht als Prüfsummen-Versuch (Schutz läuft nicht nach 3 Funklöchern aus)', async () => {
+    let antwort = 500;
+    const server = {
+      'version.json': '{"version":"2"}', './': '<html>', 'js/a.js': () => antwort,
+      'dateien.json': mitPruef(['js/a.js'], { 'js/a.js': H('neu') }),
+    };
+    const sw = swStarten(server);
+    for (let i = 0; i < 4; i++) assert.equal((await sw.aktualisieren()).neu, false, 'Serverfehler');
+    antwort = 'alt'; // CDN liefert noch die alte Datei
+    for (let i = 0; i < 3; i++) assert.equal((await sw.aktualisieren()).neu, false, `falsche Prüfsumme, Versuch ${i + 1}: abgelehnt`);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true }, 'erst nach drei echten Prüfsummen-Fehlern nachsichtig');
+  });
+
+  test('1.13.0: Speicherfehler im Service Worker → Datei kommt aus dem Netz statt gar nicht', async () => {
+    const caches = cacheSpeicher();
+    const sw = swStarten({ 'version.json': '{"version":"1"}', 'dateien.json': dateien(['js/a.js']), './': '<html>', 'js/a.js': 'a' }, caches);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true });
+    caches.open = async () => { throw new Error('Speicher weg'); };
+    caches.keys = async () => { throw new Error('Speicher weg'); };
+    assert.equal(await sw.text('js/a.js'), 'a');
+    await sw.navigieren(); // darf nicht scheitern
   });
 
   // ---------- 1.12.2: gemeinsamer Inhalts-Speicher (Abstürze beim Update auf dem iPhone, Lukas 20.12.2026) ----------
@@ -533,7 +555,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
     const ev = readFileSync(new URL('../js/event.js', import.meta.url), 'utf8');
     assert.ok(!/updateMelden/.test(main) && !/updateMelden/.test(ev));
-    assert.equal(TEXTE.update.titel, undefined);
+    assert.equal(TEXTE.update, undefined); // ab 1.13.0: alter Archiv-Block entfernt
   });
 
   test('0.35.2 B4: Fehler/Zeitablauf des Service Workers zählt nicht als neue Version', async () => {

@@ -406,7 +406,11 @@ export const ANIMATION = {
   tageszeitNachholenMs: 3000, // ab 0.80.0: nach Start/Zurückkommen kommt die Server-Zeit kurz später → dann noch einmal prüfen
   anzeigeAbstandFensterMs: 250, // ab 0.40.3 (Performance-Check, Vorschlag Claude): bei offenem Fenster liegt die Welt verdeckt – nur 4× pro Sekunde
   hinweisPunkteAbstandMs: 250, // ab 0.40.3: rote Punkte an der Leiste (Erfolge/Level/Shop) höchstens 4× pro Sekunde neu berechnen
+  sichernAbstandMs: 1000, // ab 1.17.0 (Performance-Update B6, Vorschlag Claude): Spielstand höchstens 1× pro Sekunde schreiben
   anzeigeAbstandMs: 33, // ab 0.36.0 (L3, Vorschlag Claude): Anzeige höchstens ~30× pro Sekunde neu zeichnen (Ringe bleiben flüssig)
+  weitWegRand: '100%', // ab 1.16.1 (Hotfix iPhone-Abstürze, Go Lukas): Welt-Teile mehr als eine Bildschirmhöhe außerhalb werden gar nicht gezeichnet (spart Grafikspeicher)
+  unterFensterNachMs: 260, // ab 1.16.1: erst wenn das Fenster ganz hochgefahren ist, werden die verdeckten Welt-Teile ausgeblendet
+  weltVerdecktPx: 8, // ab 1.17.1 (Hotfix iPhone-Abstürze): Fenster-Oberkante höchstens so weit unter der Quest-Leiste → ganze Welt ausblenden
   ausSichtRandPx: 200, // ab 0.36.0 (L1, Vorschlag Claude): so weit über/unter der sichtbaren Welt laufen CSS-Animationen noch (js/ansicht/welt/sicht.js)
   tradeMeldungMs: 2600,
   kontoHinweisNachStartMs: 800, // ab 0.42.0 (weißes Feld beim Start): „Spielstand geladen“ erst nach dem Aufbau der Welt

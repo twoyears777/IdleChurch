@@ -66,7 +66,7 @@ export function nutzungEinrichten(zustand, aktionen, version) {
     else if (!sitzungStart) sitzungStart = Date.now();
   });
   window.addEventListener('pagehide', weg);
-  setInterval(() => packen(false), ALLE_MS);
+  setInterval(() => { if (!document.hidden) packen(false); }, ALLE_MS); // ab 1.17.0: im Hintergrund packt weg()
   setTimeout(() => senden(false), 10000); // Puffer von früher nachsenden
 
   return {

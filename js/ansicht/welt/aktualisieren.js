@@ -21,7 +21,7 @@ import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen, geistZeig
 import { hinweisAktualisieren } from './hinweis.js';
 import { feuerZeigen } from './pfingstfeuer.js'; // ab 1.0.0
 import { alleDreiDa } from '../../logik/dreieinigkeit.js'; // ab 1.0.0: Lichtsäule über den dreien
-import { schalten } from '../dom.js'; // ab 0.60.0
+import { schalten, ariaSetzen } from '../dom.js'; // ab 0.60.0
 import { nachtFensterBild, nachtAusrichten } from './nacht.js'; // ab 0.96.0
 
 export function weltAktualisieren(ansichten, zustand, ministries) {
@@ -64,21 +64,21 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
         // Isaak (ab 0.57.0): Bonus des nächsten Brunnens
         const p = faktor(brunnenProzent(zustand, e.level, b.ma));
         setzen(b.zahl, T.brunnenBereit(p));
-        b.blase.setAttribute('aria-label', T.brunnenEinsammeln(b.ma.name));
+        ariaSetzen(b.blase, T.brunnenEinsammeln(b.ma.name));
       } else if (b.ma.zeitDienst) {
         // Jakob (ab 0.57.0): Segen der wartenden Belohnung
         const bel = jakobBelohnung(zustand, e.level, b.ma);
         setzen(b.zahl, T.zeitSegenBereit(bel.segen));
-        b.blase.setAttribute('aria-label', T.dienstEinsammeln(b.ma.name, bel.rahel ? TEXTE.charakter.dienstRahelName : TEXTE.charakter.dienstLeaName));
+        ariaSetzen(b.blase, T.dienstEinsammeln(b.ma.name, bel.rahel ? TEXTE.charakter.dienstRahelName : TEXTE.charakter.dienstLeaName));
       } else if (b.ma.zeitSpenden) {
         // Timotheus (ab 0.18.0): Betrag nach dem aktuellen Ertrag der automatisierten Ministries
         const betrag = zahl(zeitSpendenBetrag(zustand, b.ma, ministries));
         setzen(b.zahl, T.zeitSegenBereit(betrag));
-        b.blase.setAttribute('aria-label', T.zeitSpendenEinsammeln(b.ma.name, betrag));
+        ariaSetzen(b.blase, T.zeitSpendenEinsammeln(b.ma.name, betrag));
       } else {
         const n = w.segen ?? w.karten;
         setzen(b.zahl, T.zeitSegenBereit(n));
-        b.blase.setAttribute('aria-label', w.segen ? T.zeitSegenEinsammeln(b.ma.name, n) : T.zeitKartenEinsammeln(b.ma.name, n));
+        ariaSetzen(b.blase, w.segen ? T.zeitSegenEinsammeln(b.ma.name, n) : T.zeitKartenEinsammeln(b.ma.name, n));
       }
     } else setzen(b.uhrZeit, T.zeitSegenUhr(rest));
   }

@@ -9,7 +9,7 @@ import { schalterSetzen } from '../js/logik/schalter.js';
 import { aktiveGaben, spendenWirkung } from '../js/logik/pruefungen.js';
 import { sammelbareKarten, kartenStand } from '../js/logik/karten.js';
 import {
-  raetselFuerLevel, raetselBisLevel, levelAusGeloest, groesseFuer, raetselStand, logischLoesen, raetselErzeugen,
+  stufeFuer, stufeErfuellt, raetselFuerLevel, raetselBisLevel, levelAusGeloest, groesseFuer, raetselStand, logischLoesen, raetselErzeugen,
   aktuellesRaetsel, feldTippen, raetselLeeren, raetselPruefen, raetselAbschliessen, raetselErgaenzen,
 } from '../js/logik/raetsel.js';
 
@@ -114,7 +114,7 @@ test('Speichern/Laden behält den Rätsel-Stand, kaputte Werte werden repariert'
   z.dauerhaft.raetsel = { geloest: 10, saat: 77, felder: '0120' };
   const roh = JSON.parse(JSON.stringify(z));
   ergaenzen(roh.lauf, roh.dauerhaft, MINISTRIES);
-  assert.deepEqual(roh.dauerhaft.raetsel, { geloest: 10, saat: 77, felder: '0120' });
+  assert.deepEqual(roh.dauerhaft.raetsel, { geloest: 10, saat: 77, felder: '0120', stufe: 0 });
   assert.equal(roh.dauerhaft.karten.juengerschule.level, levelAusGeloest(10));
   roh.dauerhaft.raetsel = { geloest: -5, saat: 'x', felder: 'abc' };
   ergaenzen(roh.lauf, roh.dauerhaft, MINISTRIES);
@@ -142,4 +142,60 @@ test('Speichern (ab 1.12.3): Feld-Stand eines 9×9-Bretts bleibt erhalten', () =
   raetselErgaenzen(d);
   assert.equal(d.raetsel.felder.length, 81);
   assert.equal(groesseFuer(levelAusGeloest(d.raetsel.geloest)), 9);
+});
+
+// ab 1.14.0: Schwierigkeitsstufen
+test('Stufen: Level → Stufe, alte Stände (ohne stufe) behalten ihr Brett', () => {
+  assert.equal(stufeFuer(0), 0); assert.equal(stufeFuer(3), 0); assert.equal(stufeFuer(4), 1);
+  assert.equal(stufeFuer(9), 2); assert.equal(stufeFuer(15), 3); assert.equal(stufeFuer(22), 4); assert.equal(stufeFuer(30), 4);
+  // Stufe 0 = genau der Erzeuger von vorher (gleiche Saat → gleiches Brett wie ohne Stufe)
+  assert.deepEqual(raetselErzeugen(7, 999, 0).bereiche, raetselErzeugen(7, 999).bereiche);
+  const z = neu();
+  z.dauerhaft.raetsel = { geloest: 60, saat: 31337, felder: '' };
+  const roh = JSON.parse(JSON.stringify(z));
+  ergaenzen(roh.lauf, roh.dauerhaft, MINISTRIES);
+  assert.equal(roh.dauerhaft.raetsel.stufe, 0);
+  assert.deepEqual(aktuellesRaetsel(roh).bereiche, raetselErzeugen(7, 31337, 0).bereiche);
+});
+
+test('Stufen: Rätsel sind eindeutig ohne Raten lösbar und erfüllen meist die Stufe', () => {
+  for (const [n, st] of [[6, 1], [7, 2], [8, 3]]) {
+    let erfuellt = 0;
+    for (let saat = 1; saat <= 8; saat++) {
+      const r = raetselErzeugen(n, saat * 7919, st);
+      assert.equal(r.stufe, st);
+      const l = logischLoesen(n, r.bereiche, st === 4);
+      assert.ok(l.geloest, `${n}×${n} Stufe ${st} Saat ${saat}: lösbar`);
+      assert.ok(r.loesung.every((i) => l.juenger[i]), 'Löser findet genau die Lösung');
+      const p = raetselPruefen({ ...r, felder: r.loesung.reduce((f, i) => { f[i] = 2; return f; }, new Array(n * n).fill(0)) });
+      assert.ok(p.geloest);
+      if (stufeErfuellt(r.zaehler, st)) erfuellt++;
+    }
+    assert.ok(erfuellt >= 6, `${n}×${n} Stufe ${st}: ${erfuellt}/8 erfüllt`);
+  }
+});
+
+test('Stufe 4 (9×9): mit „zwei Schritte voraus“ lösbar und härter als Stufe 0', () => {
+  let haerter = 0;
+  for (let saat = 1; saat <= 3; saat++) {
+    const r = raetselErzeugen(9, saat * 104729, 4);
+    const l = logischLoesen(9, r.bereiche, true);
+    assert.ok(l.geloest && r.loesung.every((i) => l.juenger[i]));
+    const a = raetselErzeugen(9, saat * 104729, 0).zaehler;
+    const h = (z) => z.schubfach + 2 * z.voraus + 4 * z.tief;
+    if (h(r.zaehler) > h(a)) haerter++;
+  }
+  assert.ok(haerter >= 2);
+});
+
+test('Gelöst → nächstes Rätsel bekommt die Stufe des neuen Levels', () => {
+  const z = neu();
+  z.dauerhaft.raetsel = { geloest: 12, saat: 5, felder: '', stufe: 0 }; // 13 gelöst = Lv. 4
+  raetselErgaenzen(z.dauerhaft);
+  const r = aktuellesRaetsel(z);
+  r.loesung.forEach((i) => feldTippen(z, i, 2));
+  const e = raetselAbschliessen(z, () => 0.5);
+  assert.equal(e.level, 4);
+  assert.equal(z.dauerhaft.raetsel.stufe, 1);
+  assert.equal(aktuellesRaetsel(z).stufe, 1);
 });

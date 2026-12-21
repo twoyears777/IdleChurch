@@ -1,7 +1,7 @@
 // ARCHITEKTUR: Start und Spielschleife. Verbindet Logik, Inhalte und Ansicht.
 import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
-import { bildSchleife, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
+import { bildSchleife, nacheinander, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { TEXTE } from './inhalte/texte.js';
 import { kopienLoeschen, rettungGesehen } from './logik/rettung.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen, vorWolkeZurueckholen } from './logik/speicher.js';
@@ -21,6 +21,10 @@ import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from 
 import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/karten/raetsel.js'; // ab 1.12.0
+import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfahrtKnopfZeigen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
+import { himmelfahrtAn, laufAbschliessen } from './logik/himmelfahrt.js'; // ab 1.15.0
+import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
+import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
 import { raetselAn, feldTippen, raetselLeeren, aktuellesRaetsel, raetselPruefen, raetselAbschliessen } from './logik/raetsel.js'; // ab 1.12.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
@@ -69,6 +73,8 @@ import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste
 import { profilAufbereiten } from './logik/spielerprofil.js';
 import { gespielteEvents, hintergrundWaehlen, karteUmschalten, vogelWaehlen } from './logik/profilkarte.js'; // ab 0.82.0
 import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67.0: Top 3 der Diamant-Kaufversuche für die Neuigkeiten
+import { absturzEinrichten } from './system/absturz.js'; // ab 1.17.0: Absturz-Melder
+import { raetselVorbereiten } from './system/raetselhelfer.js'; // ab 1.17.0: Rätsel im Web Worker
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
@@ -117,17 +123,38 @@ kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
 globalThis.__idlechurchGestartet = true; // ab 0.40.3: ab hier kein Hinweis „Gerät zu alt“ mehr (js/system/altgeraet.js)
 
 let ranglisteDaten = null; // Daten des Rangliste-Fensters (ab 0.89.1: für die Tabs)
+let himmelfahrtDaten = null; // ab 1.15.0: Daten des Himmelfahrt-Fensters ({ phase, ergebnis, rangliste, angemeldet })
+function himmelfahrtRanglisteLaden(daten) {
+  daten.rangliste.status = 'laedt';
+  himmelfahrtRanglisteLesen(wolke.token(), HIMMELFAHRT.ranglisteAnzahl)
+    .then((liste) => { daten.rangliste = { status: 'fertig', liste }; })
+    .catch(() => { daten.rangliste = { status: 'fehler', liste: [] }; })
+    .finally(() => { if (daten === himmelfahrtDaten) kartenAktualisieren(zustand); });
+}
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → hier nichts mehr speichern, Hinweis zeigen
 let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
 tabWache(() => { uebernimmt = true; tabPausiert = true; wolke.pausieren(); tabMelden(ebene, () => location.reload()); });
 let speichernFehlschlaege = 0; // ab 0.40.3 (Stabilitäts-Check): vorher wurde ein Scheitern still übergangen
-function sichern() {
+function sichernJetzt() {
+  clearTimeout(sichernUhr); sichernUhr = 0;
   if (uebernimmt) return;
+  sichernZuletzt = performance.now();
   if (speichern(zustand, Date.now())) speichernFehlschlaege = 0;
   else if (++speichernFehlschlaege === REGELN.speicherVollHinweisAb) speicherVollMelden(ebene);
   wolke.geaendert(); // ab 0.21.0: höchstens alle 60 s ins Konto
+}
+// ab 1.17.0 (Performance-Update B6): höchstens 1× pro ANIMATION.sichernAbstandMs schreiben. Der erste Aufruf schreibt sofort,
+// weitere kurz danach (z. B. Gedrückt-halten-Kaufen, bis 20×/s) werden zu einem Schreiben am Ende zusammengefasst.
+// Beim Weggehen (visibilitychange/pagehide – auch vor jedem Neuladen/Seitenwechsel) wird sofort geschrieben.
+let sichernUhr = 0;
+let sichernZuletzt = -Infinity;
+function sichern() {
+  if (uebernimmt) return;
+  const warten = sichernZuletzt + ANIMATION.sichernAbstandMs - performance.now();
+  if (warten <= 0) sichernJetzt();
+  else if (!sichernUhr) sichernUhr = setTimeout(sichernJetzt, warten);
 }
 
 // ---------- Konto und Rangliste (ab 0.21.0, Wunsch Lukas) ----------
@@ -351,7 +378,7 @@ const aktionen = {
     if (bald) { const B = eventTexte(bald).bald; persoenlicheMeldungZeigen(ebene, { titel: B.titel, text: B.text, knopf: B.knopf }); return; }
     const e = laufendesEvent(id);
     if (!e) return;
-    sichern(); wolke.hintergrund();
+    sichernJetzt(); wolke.hintergrund(); // ab 1.17.0: sofort (danach speichert nichts mehr)
     try { localStorage.setItem('idlechurch_modus', e.id); } catch { return; }
     uebernimmt = true; // nichts mehr speichern, Seite lädt neu
     location.reload();
@@ -361,10 +388,10 @@ const aktionen = {
     const d = eventBelohnungDaten;
     if (!d || d.status === 'laedt') return;
     d.status = 'laedt';
-    belohnungVersuchMerken(zustand, d.event); sichern(); // ab 0.35.2: vor dem Abholen merken (siehe eventlauf.js)
+    const versucht = belohnungVersuchMerken(zustand, d.event); sichernJetzt(); // ab 0.35.2: vor dem Abholen merken (siehe eventlauf.js)
     eventBelohnungAbholen(wolke.token(), d.event.id)
       .then((r) => {
-        const art = belohnungAntwort(zustand, d.event, r);
+        const art = belohnungAntwort(zustand, d.event, r, versucht); // ab 1.13.0: nur ein Versuch von früher zählt
         if (art === 'fehler') { d.status = 'fehler'; return; }
         if (art === 'markieren') { belohnungNurMarkieren(zustand, d.event); eventSchliessen(); eventBelohnungDaten = null; anzeigen(); sichern(); return; }
         // ab 1.8.0 (Balancing-Prüfung): kommt nach der Server-Antwort, also außerhalb der gemessenen Aktion → eigene Quelle
@@ -426,12 +453,42 @@ const aktionen = {
   // ab 0.82.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten
   // ab 1.12.0 (Wunsch Lukas 20.12.2026): Jünger-Rätsel der Jüngerschaftsschule (Schalter 'juengerschule')
   raetselOeffnen() { if (raetselAn()) raetselOeffnen(ebene, zustand, aktionen); },
+  // ab 1.15.0 (Wunsch Lukas 21.12.2026): Minispiel Himmelfahrt (Schalter 'himmelfahrt'), Bestwert lokal + Online-Rangliste
+  himmelfahrtOeffnen() {
+    if (!himmelfahrtAn()) return;
+    himmelfahrtDaten = { phase: 'start', ergebnis: null, rangliste: { status: 'laedt', liste: [] }, angemeldet: wolke.angemeldet() };
+    himmelfahrtOeffnen(ebene, zustand, aktionen, himmelfahrtDaten);
+    himmelfahrtRanglisteLaden(himmelfahrtDaten);
+  },
+  himmelfahrtStart() {
+    const daten = himmelfahrtDaten;
+    if (!himmelfahrtAn() || !daten || daten.phase === 'lauf') return;
+    himmelfahrtLaufen(zustand, daten, Math.floor(Math.random() * 2 ** 32), (lauf) => {
+      daten.ergebnis = laufAbschliessen(zustand, lauf);
+      daten.phase = 'ende';
+      spielen('faehigkeit');
+      sichern();
+      kartenAktualisieren(zustand);
+      // erst melden, dann lesen – so steht der neue Wert schon in der Liste
+      const melden = wolke.angemeldet() && daten.ergebnis.hoehe > 0 ? himmelfahrtMelden(wolke.token(), daten.ergebnis.hoehe) : Promise.resolve();
+      melden.then(() => himmelfahrtRanglisteLaden(daten));
+    }, (r) => { if (r.gesammelt.length) spielen('einsammeln'); });
+  },
+  himmelfahrtUebersicht() {
+    if (!himmelfahrtDaten || himmelfahrtDaten.phase === 'lauf') return;
+    himmelfahrtDaten.phase = 'start';
+    kartenAktualisieren(zustand);
+  },
   raetselFeld(i) {
     if (!raetselAn() || !feldTippen(zustand, i)) return;
     const r = aktuellesRaetsel(zustand);
     if (raetselPruefen(r).geloest) {
       const ergebnis = raetselAbschliessen(zustand);
-      if (ergebnis) { raetselFertigZeigen(r, ergebnis); spielen('faehigkeit'); }
+      if (ergebnis) {
+        raetselFertigZeigen(r, ergebnis); spielen('faehigkeit');
+        // ab 1.14.0: nächstes (schwereres) Rätsel schon während „Geschafft“ erzeugen, nicht erst beim Tipp auf Weiter
+        raetselVorbereiten(zustand); // ab 1.17.0 (B5): im Web Worker, ruckelt nicht mehr
+      }
     }
     kartenAktualisieren(zustand); sichern();
   },
@@ -702,6 +759,9 @@ const aktionen = {
 };
 // ab 0.25.0 (Auftrag Lukas): jede Aktion wird für die anonymen Nutzungsdaten gemessen (Quellen/Senken der Währungen)
 const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
+// ab 1.17.0 (Performance-/Stabilitäts-Update, Go Lukas): Abstürze, Fehler und Hänger anonym melden (nur mit Nutzungsdaten an)
+const absturz = absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: offeneArt, darf: nutzung.an });
+setTimeout(() => { if (raetselAn()) raetselVorbereiten(zustand); }, 4000); // ab 1.17.0 (B5): erstes Rätsel vorab im Web Worker
 const teilen = teilenEinrichten({ nutzungAn: nutzung.an }); // ab 0.84.0: Spiel teilen (anonym gezählt)
 // ab 0.93.0 (Wunsch Lukas): Bonus-Code einlösen – aus dem Scanner oder aus dem Link (?code=…, Kamera-App → Browser)
 function codeVerarbeiten(id) {
@@ -856,9 +916,12 @@ questSichern(zustand); // ab 0.19.0 Quests (ab 0.19.3 immer drei)
 const rahmen = rahmenBauen(document.getElementById('kopf'), document.getElementById('leiste'), aktionen);
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
+// ab 1.16.0 (Wunsch Lukas): Himmelfahrt-Knopf auf der Startseite (Platz des Koop-Knopfs)
+const himmelfahrtKnopf = himmelfahrtKnopfBauen(() => aktionen.himmelfahrtOeffnen());
+
 // ---------- Koop-Multiplayer (ab 0.88.0, Wunsch Lukas): Knopf, Fenster, Wechsel in die Koop-Kirche, Sieg-Belohnung ----------
 const koop = koopMenueEinrichten({
-  ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern,
+  ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern: sichernJetzt, // ab 1.17.0: sofort (vor dem Abholen gemerkt)
   zufall: () => spielZufall(zustand),
   messen: (quelle, fn) => nutzung.messen(quelle, fn), // ab 1.8.0 (Balancing-Prüfung): Koop-Belohnungen eigene Quelle statt „sonstiges“
   belohnungZeigen(b) { // 1 Pack + Segen (js/logik/koopbelohnung.js): erst das Pack aufreißen, dann das Belohnungsfenster
@@ -876,7 +939,7 @@ const koop = koopMenueEinrichten({
     neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
   },
   wechseln() {
-    sichern(); wolke.hintergrund();
+    sichernJetzt(); wolke.hintergrund(); // ab 1.17.0: sofort (danach speichert nichts mehr)
     try { localStorage.setItem('idlechurch_modus', KOOP_MODUS); } catch { return; }
     uebernimmt = true; // nichts mehr speichern, Seite lädt neu (wie beim Event)
     location.reload();
@@ -979,6 +1042,7 @@ function anzeigen() {
   rahmenAktualisieren(rahmen, zustand, proSek);
   weltAktualisieren(ansichten, zustand, aktive());
   koop.aktualisieren(); // ab 0.88.0
+  himmelfahrtKnopfZeigen(himmelfahrtKnopf, himmelfahrtAn(), schalterAn('multiplayer') && wolke.angemeldet()); // ab 1.16.0
 }
 
 // ---------- Erfolge: Hinweis, sobald eine neue Stufe geschafft ist ----------
@@ -1015,6 +1079,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 let letzte = performance.now();
 let seitKarte = 0;
 let seitSpeichern = 0;
+let erfolgeTakt = 0;
 
 let moseBlaseWartet = false; // ab 0.32.0: Sprechblase von Mose, sobald das Belohnungsfenster zu ist
 const anzeigeFaellig = drossel(ANIMATION.anzeigeAbstandMs); // ab 0.36.0 (L3)
@@ -1036,36 +1101,46 @@ function schritt(jetzt) {
   const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs), 1, pfingstTempo(jetztMs)); // ab 0.23.0 × Pass-Tempo; ab 1.0.0 Pfingstfeuer je Ministry
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
-  if (anzeigeFaellig(jetzt) && (!offeneArt() || anzeigeFensterFaellig(jetzt))) anzeigen();
+  // ab 1.17.0 (Stabilitäts-Update C11): ein Fehler beim Zeichnen hält Rechnen, Schritte und Speichern nicht mehr auf –
+  // er wird erst am Ende weitergereicht (bildSchleife zählt ihn, Absturz-Melder meldet ihn)
+  let anzeigeFehler = null;
+  if (anzeigeFaellig(jetzt) && (!offeneArt() || anzeigeFensterFaellig(jetzt))) { try { anzeigen(); } catch (f) { anzeigeFehler = f; } }
 
   seitKarte += dt;
   if (seitKarte > 0.25) {
     seitKarte = 0;
-    dreieinigkeitSchritt(); // ab 1.0.0
-    if (zeitSegenPruefen(zustand, Date.now())) sichern(); // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
-    if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } // Pass abgelaufen → Symbol weg (ab 0.23.0)
-    if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
-    if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); // Trades (ab 0.32.0): planen, anbieten, verfallen
-    if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
-    if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } // ab 0.32.0: Mose spricht nach dem Manna
-    gespraech.schritt(); // ab 0.73.0: Sprechende Charaktere
-    kartenAktualisieren(zustand); erfolgePruefen();
-    if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); // ab 0.24.0
+    // ab 1.13.0 (Stabilitäts-Check): jeder Schritt für sich – wirft einer, laufen die anderen weiter (vorher blieben
+    // alle Schritte danach für immer aus, z. B. Erfolge und „Neuer Durchlauf“, ohne jede Meldung)
+    nacheinander([
+      () => dreieinigkeitSchritt(), // ab 1.0.0
+      () => { if (zeitSegenPruefen(zustand, Date.now())) sichern(); }, // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
+      () => { if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } }, // Pass abgelaufen → Symbol weg (ab 0.23.0)
+      () => { if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); }, // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
+      () => { if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); }, // Trades (ab 0.32.0): planen, anbieten, verfallen
+      () => { if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); }, // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
+      () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
+      () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
+      () => kartenAktualisieren(zustand),
+      () => { if (++erfolgeTakt % 4 === 0) erfolgePruefen(); }, // ab 1.17.0 (Performance-Update B7): 1× pro Sekunde reicht
+      () => { if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); }, // ab 0.24.0
+    ]);
   }
   seitSpeichern += dt;
   if (seitSpeichern > REGELN.speichernAlleSek) { seitSpeichern = 0; sichern(); }
+  if (anzeigeFehler) throw anzeigeFehler;
 }
 // ab 0.36.0 (B11): hängt das Spiel dauerhaft, Hinweis mit „Neu laden“ (vorher nur eine Zeile in der Konsole)
 bildSchleife(schritt, {
   hinweisAb: REGELN.fehlerHinweisAbBildern,
-  beiHaenger: () => fehlerMelden(ebene, () => { sichern(); location.reload(); }),
+  beiHaenger: () => fehlerMelden(ebene, () => { sichernJetzt(); location.reload(); }),
   beiFehler: (jetzt) => { letzte = jetzt; },
+  melden: (fehler) => absturz.melden(fehler, 'schleife'), // ab 1.17.0
 });
 
 // ---------- App weg / wieder da ----------
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    sichern();
+    sichernJetzt();
     wolke.hintergrund(); // ab 0.21.0: sofort ins Konto
   } else {
     wolke.vordergrund(zustand.zuletzt); // vor zurueck(), das neu speichert
@@ -1077,12 +1152,12 @@ document.addEventListener('visibilitychange', () => {
     koop.pruefen(); // ab 0.88.0: Koop-Stand beim nächsten Anzeigen neu holen
   }
 });
-window.addEventListener('pagehide', sichern);
+window.addEventListener('pagehide', sichernJetzt);
 
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
 // ab 0.89.0 (Wunsch Lukas): keine Meldung „Spiel aktualisiert“ mehr, Updates gelten ab dem nächsten Öffnen
-updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
+updatesEinrichten(() => { sichernJetzt(); meldungMerken(offeneMeldung); },
   () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6), ab 0.89.0 beim Weggehen geprüft: nicht neu laden, wenn ein Fenster offen war (Fehler-Hinweis zählt nicht)
 
 // ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)

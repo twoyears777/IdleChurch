@@ -17,7 +17,7 @@ import { schalterAn } from './schalter.js'; // ab 0.80.0: Bonusstufen hinter Sch
 const TAG_MS = 24 * 60 * 60 * 1000;
 
 // Ende eines Passes (ms): start + dauerTage, ab 1.3.1 höchstens pass.endeFest (festes Ende für alle Spieler)
-export function passEnde(pass, s) {
+function passEnde(pass, s) {
   const ende = s.start + pass.dauerTage * TAG_MS;
   return Number.isFinite(pass.endeFest) ? Math.min(ende, pass.endeFest) : ende;
 }

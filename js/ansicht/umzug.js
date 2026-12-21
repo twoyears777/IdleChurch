@@ -3,10 +3,10 @@
 // hier nur Aufbau. Keine Regeln, kein Netz.
 
 // Teilen-Symbol von Safari (Viereck mit Pfeil nach oben), als Hilfe in der Anleitung
-export const TEILEN_SVG = '<svg class="uz-teilen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5.5A1.5 1.5 0 0 0 4 11.5v8A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18.5 10H17"/></svg>';
+const TEILEN_SVG = '<svg class="uz-teilen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5.5A1.5 1.5 0 0 0 4 11.5v8A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18.5 10H17"/></svg>';
 
 // Safari-Symbol (Kompass), als Hilfe für „In Safari öffnen“ (ab 1.9.2)
-export const SAFARI_SVG = '<svg class="uz-teilen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
+const SAFARI_SVG = '<svg class="uz-teilen" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
 const SYMBOLE = { teilen: TEILEN_SVG, safari: SAFARI_SVG };
 
 // Text mit Platzhaltern [teilen] / [safari] → Knoten (nur diese festen SVGs, sonst nur Text)

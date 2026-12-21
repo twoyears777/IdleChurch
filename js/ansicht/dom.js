@@ -12,3 +12,8 @@ export function el(tag, klasse, html) {
 export function schalten(e, name, an) {
   if (e && e[name] !== !!an) e[name] = !!an;
 }
+
+// ab 1.13.0 (Stabilitäts-Check): aria-label nur schreiben, wenn sich der Text ändert (sonst bis zu 30 DOM-Änderungen/s je Figur)
+export function ariaSetzen(e, text) {
+  if (e && e.getAttribute('aria-label') !== text) e.setAttribute('aria-label', text);
+}

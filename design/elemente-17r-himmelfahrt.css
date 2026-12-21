@@ -1,0 +1,95 @@
+/* ab 1.15.0 (Wunsch Lukas 21.12.2026): Minispiel „Himmelfahrt“ – Aufbau: js/ansicht/karten/himmelfahrt.js,
+   Bilder: design/himmelfahrt.js, Farben: thema.css (--hf-*). Figur ruhig und würdevoll, kein Lichtstrahl, kein Glitzer. */
+
+.hf-regel, .hf-bedienung, .hf-best, .hf-ende p {
+  margin: 6px 0; font-size: 14px; line-height: 1.3; text-align: center;
+  color: var(--menue-text); font-weight: var(--gewicht); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.hf-bedienung { font-size: 12px; }
+.hf-best { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 18px; }
+.hf-knoepfe { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px 0; }
+.hf-unterknopf { padding: 5px 14px; border-radius: 12px; border: 2px solid var(--menue-kontur); background: var(--menue-aus);
+  color: var(--menue-text); font-family: "Lilita One", sans-serif; font-size: 15px; cursor: pointer; }
+.hf-ende { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px 0; text-align: center; }
+.hf-ende b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 24px; color: var(--menue-text);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hf-ende .hf-neu { font-size: 16px; }
+.hf-rang-titel { margin: 14px 0 6px; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 18px; text-align: center;
+  color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hf-rang .rang-zeile { cursor: default; }
+
+/* ---------- Spielfeld ---------- */
+.hf-buehne {
+  position: relative; width: min(92vw, 360px); height: min(62vh, 520px); margin: 8px auto; overflow: hidden;
+  border: 3px solid var(--menue-kontur); border-radius: 14px; box-shadow: 0 4px 0 var(--menue-kontur);
+  background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten));
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer;
+}
+.hf-buehne[data-zone="hoch"] { background: linear-gradient(var(--hf-hoch-oben), var(--hf-hoch-unten)); }
+.hf-buehne[data-zone="all"] { background: linear-gradient(var(--hf-all-oben), var(--hf-all-unten)); }
+/* Spuren: zwei feine Trennlinien */
+.hf-buehne::before, .hf-buehne::after { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--hf-spur); pointer-events: none; }
+.hf-buehne::before { left: 33.333%; } .hf-buehne::after { left: 66.666%; }
+
+/* Wolken im Hintergrund ziehen nach unten (Gefühl von Aufstieg) */
+.hf-deko { position: absolute; left: var(--x); top: -20%; width: 30%; opacity: .3; pointer-events: none;
+  animation: hf-ziehen var(--dauer) linear infinite; animation-delay: var(--start); }
+.hf-deko.d0 { --x: 6%; --dauer: 9s; --start: 0s; } .hf-deko.d1 { --x: 58%; --dauer: 12s; --start: -5s; } .hf-deko.d2 { --x: 30%; --dauer: 15s; --start: -9s; }
+.hf-deko svg { display: block; width: 100%; height: auto; }
+.hf-buehne[data-zone="all"] .hf-deko { opacity: .12; }
+
+.hf-ding, .hf-figur { position: absolute; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.hf-ding svg { display: block; width: 100%; height: 100%; }
+/* zum Einsammeln: schwebt leicht, damit man es von den Hindernissen unterscheidet */
+.hf-ding.gut { width: 20%; animation: hf-schweben 1s ease-in-out infinite alternate; }
+/* Himmelsleiter: so lang wie das Hindernis (Höhe setzt die Ansicht), Engel steigen auf und ab */
+.hf-ding.leiter { width: 22%; aspect-ratio: auto; }
+.hf-engel { position: absolute; left: 50%; width: 78%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.hf-engel.auf { animation: hf-engel-auf 3.2s linear infinite; }
+.hf-engel.ab { animation: hf-engel-ab 3.2s linear infinite; }
+.hf-figur { width: 32%; aspect-ratio: auto; transition: left .12s ease-out; z-index: 2; }
+.hf-figur img.asset { display: block; width: 72%; height: auto; margin: 0 auto -14%; position: relative; z-index: 1; }
+.hf-figur .hf-wolke svg { display: block; width: 100%; height: auto; }
+.hf-figur.schon { animation: hf-blinken .2s steps(2) infinite; }
+.hf-buehne.treffer { box-shadow: 0 4px 0 var(--menue-kontur), inset 0 0 0 6px var(--hf-treffer); }
+
+/* Anzeige oben: Höhe links, Leben rechts */
+.hf-anzeige { position: absolute; inset: 6px 8px auto; display: flex; justify-content: space-between; align-items: center; z-index: 3; pointer-events: none; }
+.hf-hoehe { font-family: "Lilita One", sans-serif; font-size: 22px; color: var(--menue-text);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hf-leben { display: flex; gap: 5px; }
+.hf-leben i { width: 14px; height: 14px; border-radius: 50%; background: var(--hf-leben); border: 2px solid var(--menue-kontur); }
+.hf-leben i.leer { background: var(--hf-leben-leer); }
+
+@keyframes hf-ziehen { from { transform: translateY(0); } to { transform: translateY(700%); } }
+@keyframes hf-schweben { from { margin-top: -1.5%; } to { margin-top: 1.5%; } }
+@keyframes hf-engel-auf { from { top: 92%; } to { top: 8%; } }
+@keyframes hf-engel-ab { from { top: 20%; } to { top: 80%; } }
+@keyframes hf-blinken { from { opacity: 1; } to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .hf-deko, .hf-figur.schon, .hf-ding.gut, .hf-engel { animation: none; } .hf-engel.auf { top: 30%; } .hf-engel.ab { top: 70%; } .hf-figur { transition: none; } }
+
+/* ---------- Knopf auf der Startseite (ab 1.16.0, Wunsch Lukas): Platz des Koop-Knopfs, links unter der Login-Serie ---------- */
+.himmelfahrt-knopf {
+  position: fixed; z-index: 9; left: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.himmelfahrt-knopf[hidden] { display: none; }
+/* Koop an: einen Platz tiefer */
+.himmelfahrt-knopf.tiefer { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 12px + var(--pass-groesse) * 3); }
+.himmelfahrt-knopf-bild {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 100%;
+  border: 3px solid var(--menue-kontur); border-radius: 50%; background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten));
+  box-shadow: 0 3px 0 var(--menue-kontur); transition: transform .1s;
+}
+.himmelfahrt-knopf-bild svg { display: block; width: 78%; height: auto; }
+.himmelfahrt-knopf:active .himmelfahrt-knopf-bild { transform: scale(.92); }
+
+/* ---------- Segen-Preise der Rangliste (ab 1.16.0) ---------- */
+.hf-preise { margin: 2px 0 8px; padding: 8px 10px; border: 3px solid var(--menue-kontur); border-radius: 12px; text-align: center;
+  color: var(--menue-text); background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten)); }
+.hf-preise b { display: block; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 15px; line-height: 1.2;
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hf-preise p { margin: 4px 0 0; font-size: 12px; line-height: 1.35; font-weight: var(--gewicht);
+  -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }

@@ -8,3 +8,27 @@
 /* ab 0.56.0 (Stabilitäts-Wunsch 5, Go Lukas): Solange ein Fenster offen ist (js/ansicht/karten/fenster.js setzt body.fenster-auf),
    steht die Welt darunter still. Spart Akku und hält das Fenster flüssig. Die Fenster selbst liegen außerhalb von #welt. */
 .fenster-auf #welt *, .fenster-auf #welt *::before, .fenster-auf #welt *::after { animation-play-state: paused !important; }
+/* ab 1.17.0 (Performance-Update A4, Go Lukas): auch was außerhalb von #welt über der Welt liegt – Schnee/Event-Teilchen
+   (.schneefall, js/ansicht/event.js), Sternenfunkeln der Nacht (#tageszeit) und die Event-Schleier am body (Atlantis-Licht,
+   Dschungel, Goldrausch). Sieht man nur oben neben dem Fenster; steht still wie die Welt. */
+.fenster-auf .schneefall, .fenster-auf .schneefall *, .fenster-auf .schneefall::before, .fenster-auf .schneefall::after,
+.fenster-auf #tageszeit, .fenster-auf #tageszeit *, .fenster-auf #tageszeit::before, .fenster-auf #tageszeit::after,
+body.fenster-auf::before, body.fenster-auf::after { animation-play-state: paused !important; }
+
+/* ab 1.16.1 (Hotfix iPhone-Abstürze, Go Lukas): Welt-Teile weit außerhalb des Bildes (.weit-weg) und ganz unter einem offenen Fenster
+   (.unter-fenster) werden nicht gezeichnet – spart Grafikspeicher (iPhone-Abstürze). js/ansicht/welt/sicht.js setzt die Klassen.
+   Beim Herunterziehen des Fensters (body.fenster-zieht, gesetzt in sicht.js) sind die Teile unter dem Fenster sofort wieder da. */
+#welt .weit-weg { visibility: hidden; }
+body.fenster-auf:not(.fenster-zieht) #welt .unter-fenster { visibility: hidden; }
+/* ab 1.17.0 (Performance-Update, Messung Claude: große Deko knapp außerhalb des Bildes ≈ 36 MB): .aus-sicht liegt außerhalb des
+   sichtbaren Bereichs; solange ein Fenster offen ist, scrollt die Welt nicht – also auch nicht zeichnen. */
+body.fenster-auf:not(.fenster-zieht) #welt .aus-sicht { visibility: hidden; }
+/* ab 1.17.1 (Hotfix iPhone-Abstürze, Messung Claude: Kartenmenü 193 → 122 MB): Fenster bis unter die Quest-Leiste → ganze Welt aus (sicht.js) */
+body.fenster-auf.welt-verdeckt:not(.fenster-zieht) #welt { visibility: hidden; }
+
+/* ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude): Jeder Misch-Effekt (mix-blend-mode) braucht eine eigene, kleine Mischgruppe.
+   Ohne isolation mischt der Browser mit allem dahinter bis zum nächsten Stapelkontext – im Album/in Kartenlisten ergab das
+   je Kachel eine bildschirmgroße Grafik-Ebene (Charaktere-Übersicht ≈ 200 MB). Aussehen unverändert: die Effekte liegen über
+   undurchsichtigen Bildern und mischen nur mit denen. Nicht hier: Rave-Laser (.deko-strahl) und Event-Schleier – die mischen
+   gewollt mit der Welt dahinter. Neue mix-blend-mode-Regeln über Bildern: Eltern hier eintragen (Wächter: tests/leistung.test.mjs, Messung: npm run leistung). */
+.ak-bild, .tcg-bild, .sk-bild, .tcg-karte.selten-legendaer { isolation: isolate; }

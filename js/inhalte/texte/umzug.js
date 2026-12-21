@@ -86,7 +86,6 @@ export const TEXTE_UMZUG = {
     ],
     loeschenHinweis: 'Das neue Symbol hat ein anderes Bild – so erwischst du sicher das alte.',
     knopfZuNeu: 'Zu idlechurch.de',
-    knopfNochmalUmziehen: 'Neuesten Stand nochmal mitnehmen',
     knopfHierWeiter: 'Doch hier weiterspielen',
     hierWeiterHinweis: 'Was du hier weiterspielst, kommt nicht mehr mit – dein Spielstand ist schon umgezogen.',
 

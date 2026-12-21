@@ -4,9 +4,15 @@
 // Die nächste Runde wird zuerst angemeldet: Geht in einem Bild etwas schief, läuft das Spiel trotzdem weiter.
 // Der Fehler steht einmal in der Konsole; nach `hinweisAb` Fehlern in Folge kommt einmal `beiHaenger()` (B11).
 // beiFehler(jetzt) räumt im Aufrufer auf (z. B. Zeitstempel nachziehen).
-export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () => {} }) {
+// ab 1.13.0 (Stabilitäts-Check): zusätzlich zählen Fehler in einem Zeitfenster. Ein Schritt, der nur alle 0,25 s läuft
+// und jedes Mal scheitert, setzte „in Folge“ mit jedem guten Bild dazwischen zurück – der Hinweis kam dann nie.
+const FEHLER_FENSTER_MS = 20000;
+// ab 1.17.0: melden(fehler) geht an den Absturz-Melder (js/system/absturz.js, zählt gleiche Fehler nur einmal)
+export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () => {}, melden = () => {} }) {
   let fehlerGemeldet = false;
   let fehlerInFolge = 0;
+  let hinweisDa = false;
+  let zeiten = [];
   function bild(jetzt) {
     requestAnimationFrame(bild);
     try {
@@ -15,10 +21,24 @@ export function bildSchleife(schritt, { hinweisAb, beiHaenger, beiFehler = () =>
     } catch (fehler) {
       beiFehler(jetzt);
       if (!fehlerGemeldet) { fehlerGemeldet = true; console.error(fehler); }
-      if (++fehlerInFolge === hinweisAb) beiHaenger();
+      try { melden(fehler); } catch { /* nie stören */ }
+      zeiten.push(jetzt);
+      if (zeiten.length > hinweisAb) zeiten = zeiten.slice(-hinweisAb);
+      const imFenster = zeiten.length >= hinweisAb && jetzt - zeiten[0] <= FEHLER_FENSTER_MS;
+      if ((++fehlerInFolge === hinweisAb || imFenster) && !hinweisDa) { hinweisDa = true; beiHaenger(); }
     }
   }
   requestAnimationFrame(bild);
+}
+
+// ab 1.13.0 (Stabilitäts-Check): mehrere unabhängige Schritte nacheinander – scheitert einer, laufen die übrigen trotzdem.
+// Der erste Fehler wird danach weitergereicht (bildSchleife zählt ihn und meldet einen Dauerfehler).
+export function nacheinander(schritte) {
+  let erster = null;
+  for (const s of schritte) {
+    try { s(); } catch (fehler) { if (!erster) erster = fehler; }
+  }
+  if (erster) throw erster;
 }
 
 // L3: Anzeige höchstens alle `abstandMs` neu zeichnen (die Spiel-Rechnung läuft weiter jedes Bild).
@@ -59,7 +79,7 @@ export function breiteBeobachten(beiNeuerBreite) {
   window.addEventListener('resize', bald);
   window.addEventListener('orientationchange', bald);
   if (globalThis.ResizeObserver) new ResizeObserver(pruefen).observe(document.documentElement);
-  setInterval(pruefen, 1000); // Sicherheitsnetz, kostet nur ein Messen pro Sekunde
+  setInterval(() => { if (!document.hidden) pruefen(); }, 1000); // Sicherheitsnetz, kostet nur ein Messen pro Sekunde (ab 1.17.0 nicht im Hintergrund)
 }
 
 // B14: Scroll-Stelle (als Anteil) beim Neubau der Welt behalten

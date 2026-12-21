@@ -17,7 +17,7 @@ export function vogelArt(id) {
 }
 
 // ab 0.78.0: Stunde (0–23) in deutscher Zeit zu einem Zeitpunkt (ms) – unabhängig von der Zeitzone des Handys
-export function stundeIn(ms, zeitzone = VOEGEL.zeitzone) {
+function stundeIn(ms, zeitzone = VOEGEL.zeitzone) {
   try {
     const teile = new Intl.DateTimeFormat('de-DE', { timeZone: zeitzone, hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ms));
     const h = Number(teile.find((t) => t.type === 'hour')?.value); // nur die Zahl (format() hängt „Uhr“ an)

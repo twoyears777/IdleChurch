@@ -12,7 +12,7 @@ import { charakterStufen } from './formeln.js';
 let feuer = null; // { id, bis, nr, max }
 
 const geistDa = () => BESONDERE.includes(GEIST);
-export function geistLevel(zustand) {
+function geistLevel(zustand) {
   return geistDa() ? aktivesLevel(zustand, GEIST.id) : 0;
 }
 

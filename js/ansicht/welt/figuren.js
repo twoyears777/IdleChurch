@@ -11,7 +11,7 @@ import { mannaBereit } from '../../logik/mose.js';
 import { MOSE_DORF } from '../../../design/dorfrand.js';
 import { ASSETS, bild } from '../../../design/assets.js';
 import { zahl, setzen, esc, faktor } from '../format.js';
-import { el, schalten } from '../dom.js';
+import { el, schalten, ariaSetzen } from '../dom.js';
 import { T, dekoLeben } from './hilfen.js';
 
 // Paulus auf dem Marktplatz (ab 0.32.0, Wunsch Lukas): da → Antippen öffnet eine kleine Frage (Ja/Nein, kein versehentliches
@@ -103,12 +103,12 @@ export function paulusZeigen(b, zustand, jetzt) {
     p.phase = st.phase;
     b.platz.dataset.phase = st.phase;
     if (st.phase !== 'da') { p.frage.hidden = true; blaseWeg(p); paulusVorn(p); }
-    if (st.phase === 'da') b.figur.setAttribute('aria-label', T.paulusDa(b.ma.name));
-    if (st.phase === 'zurueck') { b.figur.setAttribute('aria-label', T.paulusZurueck(b.ma.name)); p.hinweis.setAttribute('aria-label', T.paulusZurueck(b.ma.name)); }
+    if (st.phase === 'da') ariaSetzen(b.figur, T.paulusDa(b.ma.name));
+    if (st.phase === 'zurueck') { ariaSetzen(b.figur, T.paulusZurueck(b.ma.name)); ariaSetzen(p.hinweis, T.paulusZurueck(b.ma.name)); }
   }
   if (st.phase === 'unterwegs') {
     setzen(p.zeit, T.paulusUhr(st.rest));
-    p.schild.setAttribute('aria-label', T.paulusUnterwegs(b.ma.name, st.rest));
+    ariaSetzen(p.schild, T.paulusUnterwegs(b.ma.name, st.rest));
   }
 }
 
@@ -134,7 +134,7 @@ export function moseBauen(ma, platz, aktionen) {
   manna.style.setProperty('--manna-breite', P.manna.breite + 'px');
   manna.style.left = `calc(50% + ${P.manna.dx}px)`;
   manna.style.bottom = (-P.manna.unten) + 'px';
-  manna.setAttribute('aria-label', T.mannaEinsammeln(ma.name));
+  ariaSetzen(manna, T.mannaEinsammeln(ma.name));
   schalten(manna, 'hidden', true);
   manna.addEventListener('click', () => aktionen.mannaEinsammeln(manna));
   platz.prepend(busch);
@@ -192,14 +192,14 @@ export function ruthZeigen(b, zustand, jetzt) {
     r.vorrat = st.vorrat;
     const betrag = zahl(st.vorrat);
     setzen(r.zahl, T.ruthVorrat(betrag));
-    r.schild.setAttribute('aria-label', T.ruthAbholen(b.ma.name, betrag));
-    b.figur.setAttribute('aria-label', T.ruthAbholen(b.ma.name, betrag));
-  } else if (st.phase === 'sammelt' && !voll) b.figur.setAttribute('aria-label', T.ruthSammelt(b.ma.name));
+    ariaSetzen(r.schild, T.ruthAbholen(b.ma.name, betrag));
+    ariaSetzen(b.figur, T.ruthAbholen(b.ma.name, betrag));
+  } else if (st.phase === 'sammelt' && !voll) ariaSetzen(b.figur, T.ruthSammelt(b.ma.name));
   if (st.phase === 'abklingen') {
     r.vorrat = null;
     setzen(r.zeit, T.ruthUhr(st.rest));
     b.platz.style.setProperty('--eva-anteil', String(Math.round(st.anteil * 1000) / 1000));
-    b.figur.setAttribute('aria-label', T.ruthAbklingen(b.ma.name, st.rest));
+    ariaSetzen(b.figur, T.ruthAbklingen(b.ma.name, st.rest));
   }
 }
 
@@ -214,9 +214,9 @@ export function evaZeigen(b, zustand, jetzt) {
     setzen(b.eva.zeit, T.evaUhr(st.rest));
     // aktiv: Ring läuft leer; Abklingen: Ring füllt sich
     b.platz.style.setProperty('--eva-anteil', String(Math.round((st.phase === 'aktiv' ? 1 - st.anteil : st.anteil) * 1000) / 1000));
-    b.figur.setAttribute('aria-label', st.phase === 'aktiv' ? T.evaAktiv(b.ma.name, st.rest) : T.evaAbklingen(b.ma.name, st.rest));
+    ariaSetzen(b.figur, st.phase === 'aktiv' ? T.evaAktiv(b.ma.name, st.rest) : T.evaAbklingen(b.ma.name, st.rest));
   } else if (st.phase === 'bereit') {
-    b.figur.setAttribute('aria-label', T.evaBereit(b.ma.name, faktor(evaWerte(zustand.dauerhaft.mitarbeiter[b.ma.id]?.level || 1, b.ma).faktor)));
+    ariaSetzen(b.figur, T.evaBereit(b.ma.name, faktor(evaWerte(zustand.dauerhaft.mitarbeiter[b.ma.id]?.level || 1, b.ma).faktor)));
   }
 }
 
@@ -230,9 +230,9 @@ export function jesusZeigen(b, zustand, jetzt) {
   if (st.phase === 'abklingen') {
     setzen(b.jesus.zeit, T.evaUhr(st.rest));
     b.platz.style.setProperty('--eva-anteil', String(Math.round(st.anteil * 1000) / 1000));
-    b.figur.setAttribute('aria-label', T.jesusAbklingen(b.ma.name, st.rest));
+    ariaSetzen(b.figur, T.jesusAbklingen(b.ma.name, st.rest));
   } else if (st.phase === 'bereit') {
-    b.figur.setAttribute('aria-label', T.jesusBereit(b.ma.name, jesusWerte(jesusLevel(zustand) || 1).wunderSek / 60));
+    ariaSetzen(b.figur, T.jesusBereit(b.ma.name, jesusWerte(jesusLevel(zustand) || 1).wunderSek / 60));
   }
 }
 
@@ -246,8 +246,8 @@ export function geistZeigen(b, zustand, jetzt) {
   if (st.phase === 'abklingen') {
     setzen(b.geist.zeit, T.evaUhr(st.rest));
     b.platz.style.setProperty('--eva-anteil', String(Math.round(st.anteil * 1000) / 1000));
-    b.figur.setAttribute('aria-label', T.geistAbklingen(b.ma.name, st.rest));
+    ariaSetzen(b.figur, T.geistAbklingen(b.ma.name, st.rest));
   } else if (st.phase === 'bereit') {
-    b.figur.setAttribute('aria-label', T.geistBereit(b.ma.name));
+    ariaSetzen(b.figur, T.geistBereit(b.ma.name));
   }
 }

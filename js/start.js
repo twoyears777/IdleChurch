@@ -59,7 +59,10 @@ async function starten() {
   } catch { /* Spiel normal starten */ }
 
   // ab 0.88.0 (Koop-Multiplayer): idlechurch_modus = 'koop' → Koop-Kirche (js/koop.js), nur solange der Schalter an ist
-  if (localStorage.getItem(MODUS) === 'koop') {
+  // ab 1.13.0 (Stabilitäts-Check): Speicher gesperrt (z. B. privater Modus) → kein Absturz beim Start, Spiel läuft ohne Speicher
+  let modusKoop = false;
+  try { modusKoop = localStorage.getItem(MODUS) === 'koop'; } catch { modusKoop = false; }
+  if (modusKoop) {
     let koop = false;
     try { koop = (await import('./logik/schalter.js')).schalterAn('multiplayer'); } catch { koop = false; }
     if (koop) {
@@ -67,7 +70,7 @@ async function starten() {
       ladenBeenden().catch(ladeEnde);
       return;
     }
-    localStorage.removeItem(MODUS);
+    try { localStorage.removeItem(MODUS); } catch { /* egal */ }
   }
   if (event) {
     globalThis.__idlechurchEventId = event.id; // ab 0.50.0: welches Event (js/event.js)
