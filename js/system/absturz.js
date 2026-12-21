@@ -44,6 +44,50 @@ function info() {
   } catch { return ''; }
 }
 
+// ab 1.20.4 (Diagnose iPhone-Abstürze, Go Lukas 21.12.2026 – vorübergehend): Zustand des Offline-Speichers der App als kurzer Text.
+// Hintergrund: im Safari-Tab und in einer frisch angelegten Homebildschirm-App kein Absturz, in der alten ständig.
+// Nur Zahlen (Anzahl Speicher/Dateien, belegter Platz), nichts Persönliches. Jeder Teil einzeln abgesichert.
+// → z. B. „SW ja · Cache 2 (inhalt 1154, meta 6) · 48/2048 MB · LS 310 KB“; melden(text) wird auch mit Zwischenständen gerufen.
+async function speicherInfo(melden) {
+  const teile = [];
+  const raus = () => melden(teile.join(' · '));
+  try {
+    const sw = navigator.serviceWorker;
+    let t = `SW ${sw?.controller ? 'ja' : 'nein'}`;
+    const reg = sw ? await sw.getRegistration() : null;
+    if (reg?.installing) t += '+lädt';
+    if (reg?.waiting) t += '+wartet';
+    teile.push(t);
+  } catch { teile.push('SW ?'); }
+  raus();
+  try {
+    let kb = 0;
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); kb += k.length + (localStorage.getItem(k) || '').length; }
+    teile.push(`LS ${Math.round(kb / 1024)} KB (${localStorage.length})`);
+  } catch { teile.push('LS ?'); }
+  try {
+    const e = await navigator.storage?.estimate?.();
+    if (e) teile.push(`${Math.round((e.usage || 0) / 1048576)}/${Math.round((e.quota || 0) / 1048576)} MB`);
+  } catch { teile.push('Platz ?'); }
+  raus();
+  try {
+    teile.push('Cache misst');
+    raus();
+    const namen = await caches.keys();
+    const zahlen = [];
+    let alt = 0; let altDateien = 0;
+    for (const n of namen) {
+      const anzahl = (await (await caches.open(n)).keys()).length;
+      if (n === 'idlechurch-inhalt') zahlen.push(`inhalt ${anzahl}`);
+      else if (n === 'idlechurch-meta') zahlen.push(`meta ${anzahl}`);
+      else { alt++; altDateien += anzahl; }
+    }
+    if (alt) zahlen.push(`sonst ${alt}×, ${altDateien} Dateien`);
+    teile[teile.length - 1] = `Cache ${namen.length} (${zahlen.join(', ')})`;
+  } catch { teile[teile.length - 1] = 'Cache ?'; }
+  raus();
+}
+
 // aktionen = Aktionen aus main.js (werden für den Verlauf eingepackt), version = () => Version,
 // ansicht = () => offenes Fenster, darf = () => Nutzungsdaten an?
 export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
@@ -68,6 +112,8 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   // 2) Lebenszeichen
   // ab 1.18.0 (Stabilität/Performance): Der Last-Hinweis (geht durch alle Bilder und zählt alle Elemente) wird höchstens alle
   // 2 s neu ermittelt – vorher bei jeder Aktion, beim Halten von „Kaufen“ also bis zu 20× je Sekunde. Der Takt (2 s) hält ihn frisch.
+  let speicherText = '';
+  setTimeout(() => { speicherInfo((t) => { speicherText = t; }).catch(() => {}); }, 2000);
   let infoZeit = 0;
   let infoText = '';
   function infoGemerkt() {
@@ -75,7 +121,8 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
     if (jetzt - infoZeit >= INFO_ABSTAND_MS || jetzt < infoZeit) { infoZeit = jetzt; infoText = info(); }
     // ab 1.20.3 (vorübergehend): aktive Diagnose-Schalter voranstellen, damit das Protokoll zeigt, womit getestet wurde
     const diag = ['diagstill', 'diagstarr', 'diagbilder'].filter((n) => schalterAn(n)).join('+');
-    return diag ? `${diag} · ${infoText}` : infoText;
+    // ab 1.20.4 (vorübergehend): Zustand des Offline-Speichers anhängen (speicherInfo, einmal 2 s nach dem Start gemessen)
+    return [diag, infoText, speicherText].filter(Boolean).join(' · ');
   }
   // ab 1.20.0: Fokus mitschreiben – im App-Umschalter ist die App noch „sichtbar“, hat aber keinen Fokus mehr.
   // Wird sie dort weggewischt, kommt oft kein „versteckt“ mehr → sähe sonst wie ein Absturz aus.
