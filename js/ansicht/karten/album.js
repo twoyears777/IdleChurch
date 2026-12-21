@@ -16,9 +16,9 @@ function kachelBild(zustand, e) {
   if (e.art === 'ministry') {
     const a = aussehenFuer(e.id);
     const look = ministryLookStufe(e.frei ? e.level : 1)?.datei ?? null;
-    return kartenBildMinistry(e.id, gebaeudeSvg(a, true, look));
+    return kartenBildMinistry(e.id, gebaeudeSvg(a, true, look, true), true); // ab 1.17.2: kleine Kopien (Hotfix iPhone-Abstürze)
   }
-  return kartenBildCharakter(e.id, e.ministry, e.seltenheit || 'gewoehnlich');
+  return kartenBildCharakter(e.id, e.ministry, e.seltenheit || 'gewoehnlich', true);
 }
 
 function kachelFarbe(e) {

@@ -287,6 +287,20 @@ export function bild(pfad, platzhalter, klasse = '') {
     + ` data-ersatz="${attr(platzhalter)}">`;
 }
 
+// ab 1.17.2 (Hotfix iPhone-Abstürze, Go Lukas; Messung Claude: Charakter-Menü ≈ 72 MB entpackte Kartenbilder für 72-px-Kacheln):
+// Kleine Kopien der Kartenbilder für die Kacheln der Sammlung (assets/vorschau/…, erzeugt von werkzeuge/vorschau.py, npm run vorschau).
+// Nur diese Bildarten haben eine Vorschau: Ministry-Hintergrund und -Gebäude, Charakter-Figur (ohne Full-Art), Karten-Hintergrund.
+const VORSCHAU_MUSTER = /^assets\/(ministries\/[^/]+\/(hintergrund|gebaeude[^/]*)|mitarbeiter\/(?![^/]*-fullart)[^/]+|karten\/hintergrund-[^/]+)\.webp$/;
+export function vorschauPfad(pfad) {
+  return VORSCHAU_MUSTER.test(pfad || '') ? pfad.replace(/^assets\//, 'assets/vorschau/') : null;
+}
+// Wie bild(), aber mit der kleinen Kopie; fehlt sie, kommt das volle Bild, fehlt auch das, der Platzhalter
+export function bildKlein(pfad, platzhalter, klasse = '') {
+  const voll = bild(pfad, platzhalter, klasse);
+  const klein = vorschauPfad(pfad);
+  return klein && pfad && !FEHLEND.has(pfad) ? bild(klein, voll, klasse) : voll;
+}
+
 // ab 0.22.1 (Sicherheits-Check): statt onerror="…" im HTML (verbietet die Content-Security-Policy)
 // fängt ein einziger Zuhörer Ladefehler aller Bilder mit Platzhalter ab (Fehler-Ereignisse steigen nicht auf,
 // deshalb in der Einfang-Phase).

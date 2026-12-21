@@ -80,6 +80,9 @@ Canva-Bild: Media-ID `MAHcOxLqbow` (1264 × 1264), fürs Spiel nahtlos gemacht u
 Im Bildfenster jeder Karte liegen zwei Ebenen übereinander: hinten `ministries/<id>/hintergrund.webp`, vorne das Gebäude (Ministry-Karte) bzw. die Figur `mitarbeiter/<id>.webp` (Charakter-Karte, vor dem Hintergrund ihres Ministrys). Jede Ebene lässt sich einzeln ersetzen.
 Canva: Seiten „Karten-Hintergründe 0.6.0“ (8 × 1000 × 800 nebeneinander) und „Charaktere 0.6.0“ (8 × 800 × 1000, transparent) im Design „Idle Church – Ministry-Gebäude (Export)“. Reihenfolge: bibel, orgel, jugendkreis, senioren, lobpreis, kinderkirche, kirchenchor, jugendgottesdienst bzw. hanna, johann, jonas, gerda, mia, lena, martha, tim.
 
+## Vorschaubilder der Sammlung (ab 1.17.2)
+Die Kacheln der Karten-Sammlung laden kleine Kopien aus `assets/vorschau/…` (Ministry-Hintergrund und -Gebäude × 0,4, Charakter-Figur × 0,5, Karten-Hintergrund × 0,4), die Kartenansicht weiter die vollen Bilder. Die Kopien nie von Hand anlegen: nach neuen oder geänderten Kartenbildern `npm run vorschau`, danach `npm run dateien`. `npm test` meldet fehlende oder veraltete Kopien. Grund: iPhone-Abstürze (Charakter-Menü ≈ 72 MB entpackte Kartenbilder für 72-px-Kacheln, Messung Claude 21.12.2026).
+
 ## Ministry-Gebäude (ab 0.5.0)
 Alle 8 Gebäude kommen aus Canva. Ab 0.11.0-3 im flachen Cartoon-Stil der Spielwelt (eine Generierung für alle 8, Bild `MAHcSF8MXjU`, Design `DAHcSLGx664`, Reihenfolge bibel, orgel, jugendkreis, senioren / lobpreis, kinderkirche, kirchenchor, jugendgottesdienst); vorher Aquarell mit feiner Tusche.
 Arbeits-Design zum Exportieren: „Idle Church – Ministry-Gebäude (Export)“, eine Seite pro Ministry (1040 × 1040, transparent).

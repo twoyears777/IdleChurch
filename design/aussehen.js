@@ -1,6 +1,6 @@
 // DESIGN: wie die Dinge aussehen, die per JavaScript gezeichnet werden.
 // Bilder (Assets) kommen über design/assets.js – fehlt ein Bild, gilt der Platzhalter hier.
-import { ASSETS, bild } from './assets.js';
+import { ASSETS, bild, bildKlein } from './assets.js';
 // Farben, Symbole, Abstände der Karte. Alles Optische, das nicht ins CSS passt.
 
 // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
@@ -87,9 +87,10 @@ const MITARBEITER_FARBEN = {
   kalle: { bild: '✏️', farbe: '#8a63c9', kartenHintergrund: ASSETS.kartenHintergrundEigen('kalle') },
 };
 // Figur mit vorläufigem Bild (ab 0.20.0, ASSETS.mitarbeiterVorlaeufig): erst das eigene Bild, dann das geliehene, dann der Platzhalter
-function figurBild(pfad, id, ersatz, klasse) {
+function figurBild(pfad, id, ersatz, klasse, klein = false) { // klein ab 1.17.2: kleine Kopie für die Sammlung (bildKlein)
   const vorl = ASSETS.mitarbeiterVorlaeufig[id];
-  return bild(pfad(id), vorl ? bild(pfad(vorl), ersatz, klasse) : ersatz, klasse);
+  const b = klein ? bildKlein : bild;
+  return b(pfad(id), vorl ? b(pfad(vorl), ersatz, klasse) : ersatz, klasse);
 }
 const MITARBEITER_AUSSEHEN = Object.fromEntries(Object.entries(MITARBEITER_FARBEN).map(([id, a]) => [id, {
   ...a, bild: figurBild(ASSETS.mitarbeiter, id, a.bild),
@@ -155,19 +156,20 @@ export function kartenRahmenErsatz(art, stufe) {
 // Hinten der Hintergrund des Ministrys (assets/ministries/<id>/hintergrund.webp),
 // vorne das Gebäude (Ministry-Karte) bzw. die Figur (Charakter-Karte, steht vor dem Hintergrund ihres Ministrys).
 // Fehlt ein Bild, bleibt die Ebene leer bzw. es gilt der Platzhalter.
-function ebenen(hintergrundPfad, vorneHtml, art) {
-  return `<span class="karten-bild kb-${art}">${bild(hintergrundPfad, '', 'kb-hintergrund')}`
+function ebenen(hintergrundPfad, vorneHtml, art, klein = false) {
+  return `<span class="karten-bild kb-${art}">${(klein ? bildKlein : bild)(hintergrundPfad, '', 'kb-hintergrund')}`
     + `<span class="kb-vorne">${vorneHtml}</span></span>`;
 }
-export function kartenBildMinistry(id, gebaeudeHtml) {
-  return ebenen(ASSETS.ministry(id).hintergrund, gebaeudeHtml, 'ministry');
+// klein (ab 1.17.2): kleine Kopien für die Kacheln der Sammlung (assets/vorschau/…), sonst die vollen Bilder
+export function kartenBildMinistry(id, gebaeudeHtml, klein = false) {
+  return ebenen(ASSETS.ministry(id).hintergrund, gebaeudeHtml, 'ministry', klein);
 }
 // Ohne Ministry (seltene Charaktere wie Maria) liegt der Hintergrund ihrer Seltenheit dahinter.
-export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich') {
+export function kartenBildCharakter(id, ministryId, stufe = 'gewoehnlich', klein = false) {
   ministryId = ministryId || MITARBEITER_FARBEN[id]?.hintergrund || null; // ab 0.18.0
   const a = MITARBEITER_FARBEN[id] || STANDARD_MITARBEITER;
   return ebenen(a.kartenHintergrund || (ministryId ? ASSETS.ministry(ministryId).hintergrund : ASSETS.kartenHintergrund(stufe)), // ab 0.83.0 eigener (Kalle)
-    figurBild(ASSETS.mitarbeiter, id, `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur'), 'charakter');
+    figurBild(ASSETS.mitarbeiter, id, `<span class="kb-emoji">${a.bild}</span>`, 'kb-figur', klein), 'charakter', klein);
 }
 
 // Full-Art (ab 0.32.0, epische Karten): Bild über die ganze Karte (assets/mitarbeiter/<id>-fullart.webp), liegt hinter

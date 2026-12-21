@@ -1,7 +1,7 @@
 // DESIGN: Zeichnung eines Ministry-Gebäudes (SVG), handgezeichneter Stil.
 // Zum Umgestalten nur diese Datei und design/aussehen.js ändern.
 import { ZEICHEN_FARBEN as F } from './aussehen.js';
-import { bild, ASSETS } from './assets.js';
+import { bild, bildKlein, ASSETS } from './assets.js';
 
 // Filter für leicht krumme Linien (wie mit der Hand gezeichnet)
 const KRAKELIG = `<filter id="krakelig" x="-10%" y="-20%" width="120%" height="140%">
@@ -10,13 +10,14 @@ const KRAKELIG = `<filter id="krakelig" x="-10%" y="-20%" width="120%" height="1
 
 // Liegt ein Gebäude-Bild in assets/ministries/<id>/gebaeude.webp, wird es statt der Zeichnung gezeigt.
 // Ab 0.22.0 mit look (Datei-Name der Look-Stufe, z. B. 'gebaeude-10'): zuerst das Look-Bild, fehlt es gebaeude.webp, dann die Zeichnung.
-export function gebaeudeSvg(aussehen, gebaut = true, look = null) {
+export function gebaeudeSvg(aussehen, gebaut = true, look = null, klein = false) { // klein ab 1.17.2: kleine Kopie (Sammlung)
   const zeichnung = gebaeudeZeichnung(aussehen, gebaut);
   if (!aussehen.gebaeudeBild) return zeichnung;
-  const normal = bild(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg');
+  const b = klein ? bildKlein : bild;
+  const normal = b(aussehen.gebaeudeBild, zeichnung, 'gebaeude-svg');
   // ab 0.83.0: ungebaut im Kritzel-Event als Bleistift-Skizze (statt entsättigt), fehlt sie: das normale Bild
   if (!gebaut && aussehen.gebaeudeSkizze) return bild(aussehen.gebaeudeSkizze, normal, 'gebaeude-svg gebaeude-skizze');
-  return look && gebaut && aussehen.gebaeudeLook ? bild(aussehen.gebaeudeLook(look), normal, 'gebaeude-svg gebaeude-look') : normal;
+  return look && gebaut && aussehen.gebaeudeLook ? b(aussehen.gebaeudeLook(look), normal, 'gebaeude-svg gebaeude-look') : normal;
 }
 
 // Misst den durchsichtigen Rand oben im Gebäudebild und setzt ihn als --leer-oben (Anteil der Bildbreite)
