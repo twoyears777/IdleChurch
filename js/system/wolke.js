@@ -286,6 +286,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
 
   // alle 10 s nachsehen, ob Hochladen fällig ist
   setInterval(() => {
+    if (document.hidden) return; // ab 1.17.0 (Performance-Update B8): im Hintergrund lädt hintergrund() hoch
     if (konto && Date.now() >= naechsterVersuch && syncFaellig({ geaendert, jetzt: Date.now(), zuletzt: konto.gesichert })) hochladen();
   }, 10000);
 

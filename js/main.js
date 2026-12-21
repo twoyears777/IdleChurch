@@ -136,11 +136,24 @@ let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts m
 let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
 tabWache(() => { uebernimmt = true; tabPausiert = true; wolke.pausieren(); tabMelden(ebene, () => location.reload()); });
 let speichernFehlschlaege = 0; // ab 0.40.3 (Stabilitäts-Check): vorher wurde ein Scheitern still übergangen
-function sichern() {
+function sichernJetzt() {
+  clearTimeout(sichernUhr); sichernUhr = 0;
   if (uebernimmt) return;
+  sichernZuletzt = performance.now();
   if (speichern(zustand, Date.now())) speichernFehlschlaege = 0;
   else if (++speichernFehlschlaege === REGELN.speicherVollHinweisAb) speicherVollMelden(ebene);
   wolke.geaendert(); // ab 0.21.0: höchstens alle 60 s ins Konto
+}
+// ab 1.17.0 (Performance-Update B6): höchstens 1× pro ANIMATION.sichernAbstandMs schreiben. Der erste Aufruf schreibt sofort,
+// weitere kurz danach (z. B. Gedrückt-halten-Kaufen, bis 20×/s) werden zu einem Schreiben am Ende zusammengefasst.
+// Beim Weggehen (visibilitychange/pagehide – auch vor jedem Neuladen/Seitenwechsel) wird sofort geschrieben.
+let sichernUhr = 0;
+let sichernZuletzt = -Infinity;
+function sichern() {
+  if (uebernimmt) return;
+  const warten = sichernZuletzt + ANIMATION.sichernAbstandMs - performance.now();
+  if (warten <= 0) sichernJetzt();
+  else if (!sichernUhr) sichernUhr = setTimeout(sichernJetzt, warten);
 }
 
 // ---------- Konto und Rangliste (ab 0.21.0, Wunsch Lukas) ----------
@@ -364,7 +377,7 @@ const aktionen = {
     if (bald) { const B = eventTexte(bald).bald; persoenlicheMeldungZeigen(ebene, { titel: B.titel, text: B.text, knopf: B.knopf }); return; }
     const e = laufendesEvent(id);
     if (!e) return;
-    sichern(); wolke.hintergrund();
+    sichernJetzt(); wolke.hintergrund(); // ab 1.17.0: sofort (danach speichert nichts mehr)
     try { localStorage.setItem('idlechurch_modus', e.id); } catch { return; }
     uebernimmt = true; // nichts mehr speichern, Seite lädt neu
     location.reload();
@@ -374,7 +387,7 @@ const aktionen = {
     const d = eventBelohnungDaten;
     if (!d || d.status === 'laedt') return;
     d.status = 'laedt';
-    const versucht = belohnungVersuchMerken(zustand, d.event); sichern(); // ab 0.35.2: vor dem Abholen merken (siehe eventlauf.js)
+    const versucht = belohnungVersuchMerken(zustand, d.event); sichernJetzt(); // ab 0.35.2: vor dem Abholen merken (siehe eventlauf.js)
     eventBelohnungAbholen(wolke.token(), d.event.id)
       .then((r) => {
         const art = belohnungAntwort(zustand, d.event, r, versucht); // ab 1.13.0: nur ein Versuch von früher zählt
@@ -906,7 +919,7 @@ const himmelfahrtKnopf = himmelfahrtKnopfBauen(() => aktionen.himmelfahrtOeffnen
 
 // ---------- Koop-Multiplayer (ab 0.88.0, Wunsch Lukas): Knopf, Fenster, Wechsel in die Koop-Kirche, Sieg-Belohnung ----------
 const koop = koopMenueEinrichten({
-  ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern,
+  ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern: sichernJetzt, // ab 1.17.0: sofort (vor dem Abholen gemerkt)
   zufall: () => spielZufall(zustand),
   messen: (quelle, fn) => nutzung.messen(quelle, fn), // ab 1.8.0 (Balancing-Prüfung): Koop-Belohnungen eigene Quelle statt „sonstiges“
   belohnungZeigen(b) { // 1 Pack + Segen (js/logik/koopbelohnung.js): erst das Pack aufreißen, dann das Belohnungsfenster
@@ -924,7 +937,7 @@ const koop = koopMenueEinrichten({
     neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
   },
   wechseln() {
-    sichern(); wolke.hintergrund();
+    sichernJetzt(); wolke.hintergrund(); // ab 1.17.0: sofort (danach speichert nichts mehr)
     try { localStorage.setItem('idlechurch_modus', KOOP_MODUS); } catch { return; }
     uebernimmt = true; // nichts mehr speichern, Seite lädt neu (wie beim Event)
     location.reload();
@@ -1064,6 +1077,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 let letzte = performance.now();
 let seitKarte = 0;
 let seitSpeichern = 0;
+let erfolgeTakt = 0;
 
 let moseBlaseWartet = false; // ab 0.32.0: Sprechblase von Mose, sobald das Belohnungsfenster zu ist
 const anzeigeFaellig = drossel(ANIMATION.anzeigeAbstandMs); // ab 0.36.0 (L3)
@@ -1105,7 +1119,7 @@ function schritt(jetzt) {
       () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
       () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
       () => kartenAktualisieren(zustand),
-      () => erfolgePruefen(),
+      () => { if (++erfolgeTakt % 4 === 0) erfolgePruefen(); }, // ab 1.17.0 (Performance-Update B7): 1× pro Sekunde reicht
       () => { if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); }, // ab 0.24.0
     ]);
   }
@@ -1116,7 +1130,7 @@ function schritt(jetzt) {
 // ab 0.36.0 (B11): hängt das Spiel dauerhaft, Hinweis mit „Neu laden“ (vorher nur eine Zeile in der Konsole)
 bildSchleife(schritt, {
   hinweisAb: REGELN.fehlerHinweisAbBildern,
-  beiHaenger: () => fehlerMelden(ebene, () => { sichern(); location.reload(); }),
+  beiHaenger: () => fehlerMelden(ebene, () => { sichernJetzt(); location.reload(); }),
   beiFehler: (jetzt) => { letzte = jetzt; },
   melden: (fehler) => absturz.melden(fehler, 'schleife'), // ab 1.17.0
 });
@@ -1124,7 +1138,7 @@ bildSchleife(schritt, {
 // ---------- App weg / wieder da ----------
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    sichern();
+    sichernJetzt();
     wolke.hintergrund(); // ab 0.21.0: sofort ins Konto
   } else {
     wolke.vordergrund(zustand.zuletzt); // vor zurueck(), das neu speichert
@@ -1136,12 +1150,12 @@ document.addEventListener('visibilitychange', () => {
     koop.pruefen(); // ab 0.88.0: Koop-Stand beim nächsten Anzeigen neu holen
   }
 });
-window.addEventListener('pagehide', sichern);
+window.addEventListener('pagehide', sichernJetzt);
 
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
 // ab 0.89.0 (Wunsch Lukas): keine Meldung „Spiel aktualisiert“ mehr, Updates gelten ab dem nächsten Öffnen
-updatesEinrichten(() => { sichern(); meldungMerken(offeneMeldung); },
+updatesEinrichten(() => { sichernJetzt(); meldungMerken(offeneMeldung); },
   () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6), ab 0.89.0 beim Weggehen geprüft: nicht neu laden, wenn ein Fenster offen war (Fehler-Hinweis zählt nicht)
 
 // ab 0.36.0 (Aufräum-Analyse B14): Scroll-Stelle behalten (vorher sprang die Welt nach dem Drehen ganz nach unten)

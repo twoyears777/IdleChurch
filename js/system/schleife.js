@@ -79,7 +79,7 @@ export function breiteBeobachten(beiNeuerBreite) {
   window.addEventListener('resize', bald);
   window.addEventListener('orientationchange', bald);
   if (globalThis.ResizeObserver) new ResizeObserver(pruefen).observe(document.documentElement);
-  setInterval(pruefen, 1000); // Sicherheitsnetz, kostet nur ein Messen pro Sekunde
+  setInterval(() => { if (!document.hidden) pruefen(); }, 1000); // Sicherheitsnetz, kostet nur ein Messen pro Sekunde (ab 1.17.0 nicht im Hintergrund)
 }
 
 // B14: Scroll-Stelle (als Anteil) beim Neubau der Welt behalten

@@ -33,6 +33,6 @@ export function tageszeitEinrichten() {
   setzen(true);
   // Server-Zeit kommt kurz nach dem Start bzw. nach dem Zurückkommen → bald noch einmal prüfen
   setTimeout(setzen, ANIMATION.tageszeitNachholenMs);
-  setInterval(setzen, ANIMATION.tageszeitPruefenMs);
+  setInterval(() => { if (!document.hidden) setzen(); }, ANIMATION.tageszeitPruefenMs); // ab 1.17.0 nicht im Hintergrund (beim Zurückkommen setzen(true))
   document.addEventListener('visibilitychange', () => { setzen(true); if (!document.hidden) setTimeout(setzen, ANIMATION.tageszeitNachholenMs); });
 }
