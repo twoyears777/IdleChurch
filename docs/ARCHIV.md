@@ -2,6 +2,14 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.16.1 (Hotfix, live 21.12.2026 11:20, `1.16.1-1`, Commit `5fe9291`)
+- ✅ **iPhone-Abstürze (Grafikspeicher), Teil 1 des Performance-Updates** (Wunsch Lukas 21.12.2026, Go Lukas; Lukas hat den Absturz „Auf idlechurch.de ist wiederholt ein Problem aufgetreten“ auf dem iPhone 17 Pro Max nachgestellt: frisch öffnen, schnell Ministry-/Charakterkarten anschauen). Messung Claude (Chromium, dpr 3, später Spielstand), Ablauf nachgestellt: Grafik-Ebenen-Spitze ≈ 500 → ≈ 225 MB.
+  - Misch-Effekte isoliert (`isolation: isolate` auf `.ak-bild`, `.tcg-bild`, `.sk-bild`, legendäre Karte; `design/elemente-15-animationen.css`): der Glanz auf seltenen Album-Kacheln machte je Kachel eine bildschirmgroße Ebene (≈ 200 MB). Aussehen per Pixel-Vergleich unverändert.
+  - Welt-Teile weit außerhalb (`.weit-weg`, mehr als eine Bildschirmhöhe) und ganz unter einem offenen Fenster (`.unter-fenster`, nach dem Hochfahren; beim Runterziehen sofort wieder da über `body.fenster-zieht`) werden nicht gezeichnet (`js/ansicht/welt/sicht.js`, `fenster.js`).
+  - Vorladen entpackt nur noch die 12 Kartenrahmen; der Rest wird ohne Service Worker nur heruntergeladen, mit Service Worker gar nicht (liegt dort schon); Pause bei offenem Fenster/Hintergrund (`js/system/vorladen.js`). Vorher ≈ 200 MB Bilder in den ersten Sekunden.
+  - `.nacht-ebene` tagsüber `visibility: hidden` (weltgroße unsichtbare Ebene ≈ 35 MB).
+  - Keine Migration, kein Neuigkeiten-Eintrag. Ob es bei Lukas und der Spielerin (Feedback #25) weg ist, steht aus.
+
 ## Aus 1.16.0 (live 21.12.2026 10:46, `1.16.0-1`, Commit `0933d3e`)
 - ✅ **Himmelfahrt: Icon auf der Startseite + Segen-Preise (Wunsch Lukas 21.12.2026):**
   - Icon (Wolke im runden Himmel-Knopf, Motiv Vorschlag Claude, Auswahl Lukas) dort, wo der Koop-Knopf saß (links unter der Login-Serie); ist Koop wieder an, rutscht es einen Platz tiefer. Banner in der Sammlung (Reiter Charaktere) entfernt (Auswahl Lukas). `himmelfahrtKnopfBauen`/`-Zeigen` in `js/ansicht/karten/himmelfahrt.js`, CSS `design/elemente-17r-himmelfahrt.css`.
