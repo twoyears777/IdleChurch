@@ -83,7 +83,7 @@ function levelZeile(naechstesLevel, bringt, stand) {
   if (bringt.manna) teile.push(L.manna(bringt.manna.segen, bringt.manna.spendenMinuten, bringt.manna.karten)); // ab 0.32.0, Mose
   if (bringt.jesus) teile.push(L.jesus(bringt.jesus.wunderSek / 60, bringt.jesus.abklingSek / 60)); // ab 0.53.0, Jesus
   if (bringt.jahwe) teile.push(L.jahwe(faktor(bringt.jahwe))); // ab 1.0.0, Jahwe
-  if (bringt.geist) teile.push(L.geist(bringt.geist.spruenge, bringt.geist.abklingSek / 60)); // ab 1.0.0, Heiliger Geist
+  if (bringt.geist) teile.push(L.geist(bringt.geist.ertragSek, bringt.geist.treffer, bringt.geist.abklingSek / 60)); // ab 1.0.0, Heiliger Geist
   if (bringt.eva) teile.push(L.eva(bringt.eva.dauerSek / 60, faktor(bringt.eva.faktor))); // ab 0.21.0, Eva
   if (bringt.paulus) teile.push(L.paulus(prozent(bringt.paulus.rabatt), bringt.paulus.reiseSek / 60, bringt.paulus.segen)); // ab 0.32.0, Paulus
   if (bringt.ohne) teile.push(L.ohne(bringt.ohne.name, faktor(bringt.ohne.faktor))); // ab 0.21.0, Stephanus
@@ -351,11 +351,12 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     const sm = sid ? MINISTRIES.find((m) => m.id === sid) : null;
     if (sm) extra += `<p class="zeit-segen-stand bereit">${esc(T.jahweIstDa(sm.name))}</p>`;
   } else if (ma.pfingstfeuer) {
-    // Pfingstfeuer (ab 1.0.0, Heiliger Geist): Tempo, Flammen in Folge und Abklingzeit je Level, darunter der Stand
+    // Pfingstfeuer (ab 1.0.0, Heiliger Geist): Ertrag je Treffer, höchste Trefferzahl, Verkürzung und Abklingzeit je Level, darunter der Stand
     const w = geistWerte(level, ma);
     zeilen = ([
-      [T.geistTempo, esc('×' + faktor(w.tempo))],
-      [T.geistSpruenge, esc(String(w.spruenge))],
+      [T.geistErtrag, esc(T.geistErtragWert(w.ertragSek))],
+      [T.geistTreffer, esc(String(w.treffer))],
+      [T.geistKuerzer, esc(T.geistKuerzerWert((w.kuerzer * 100).toFixed(1).replace('.', ',').replace(',0', '')))],
       [T.geistAbklingzeit, esc(T.evaDauerWert(w.abklingSek / 60))],
     ]);
     typ = `<b class="alle-schild">${esc(T.geistBringer)}</b>`;

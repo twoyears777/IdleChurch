@@ -428,6 +428,9 @@ export const ANIMATION = {
   // Fliegende Zahlen (+Spenden) pro Ministry höchstens so oft; schnellere Auszahlungen werden zusammengezählt
   flugAbstandMs: 450,
   // Wie lange etwas zu sehen ist (in ms). Passt zu den Animationen in design/elemente.css.
+  flammeFahrtMs: 260,        // Pfingstfeuer (ab 1.23.0): Kamerafahrt zur nächsten Flamme höchstens so lang …
+  flammeFahrtAnteil: 0.15,   // … und höchstens dieser Anteil der Brenndauer
+  flammeNachMs: 500,         // so lange fängt die erloschene Flamme noch zu späte Tipps ab
   flugMs: 1300,              // „+123“ über dem Gebäude (Animation „fliegen“)
   hinweisAusblendenMs: 2600, // Hinweis oben („Erfolg erreicht!“) fängt an zu verschwinden …
   hinweisWegMs: 3100,        // … und ist dann weg

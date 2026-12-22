@@ -16,7 +16,7 @@ import { schalterCharaktereAnwenden, dreieinigkeitPruefen, dreieinigkeitGeschaff
 import { DREIEINIGKEIT } from './inhalte/dreieinigkeit.js';
 import { ladebild, ladebildSetzen } from './system/ladebild.js'; // ab 1.0.0: Ladebildschirm-Belohnung
 import { schoepfungPruefen } from './logik/jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
-import { pfingstfeuerStarten, flammeAntippen, pfingstTempo, feuerZuruecksetzen } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
+import { pfingstfeuerStarten, flammeAntippen, feuerZuruecksetzen } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
@@ -276,13 +276,16 @@ const aktionen = {
     flammeHinscrollen(ansichten, f.id);
     anzeigen(); sichern();
   },
-  // Brennende Flamme antippen: springt weiter (Kette), am Ende der Kette erlischt sie
+  // Brennende Flamme antippen (ab 1.23.0): Treffer → Ertrag sofort, Flamme springt weiter; Kette voll → erlischt sie
   flammeAntippen(id) {
-    const f = flammeAntippen(zustand, aktive(), id, Date.now(), Math.random);
-    if (!f) return;
+    const r = flammeAntippen(zustand, aktive(), id, Date.now(), Math.random);
+    if (!r) return;
     spielen('einsammeln');
-    if (f !== 'ende') { fliegen(ansichten, f.id, TEXTE.flug.flammeSprung(f.nr, f.max)); flammeHinscrollen(ansichten, f.id); }
+    const wo = r.flamme?.id ?? id; // Betrag dort zeigen, wohin die Kamera fährt
+    fliegen(ansichten, wo, TEXTE.flug.flammeTreffer(zahl(r.betrag)));
+    if (r.flamme) flammeHinscrollen(ansichten, wo, r.flamme.bis - Date.now());
     anzeigen();
+    if (!r.flamme) sichern();
   },
   // Paulus (ab 0.32.0, Wunsch Lukas): nach der Bestätigung in der Spielwelt auf Missionsreise schicken
   paulusLosschicken() {
@@ -1223,7 +1226,7 @@ function schritt(jetzt) {
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
   // ab 0.17.0 mit Tempo-Knopf; ab 0.21.0 × Evas Tempo (Annahme Claude: beide multiplizieren sich)
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs), 1, pfingstTempo(jetztMs)); // ab 0.23.0 × Pass-Tempo; ab 1.0.0 Pfingstfeuer je Ministry
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
   // ab 1.17.0 (Stabilitäts-Update C11): ein Fehler beim Zeichnen hält Rechnen, Schritte und Speichern nicht mehr auf –

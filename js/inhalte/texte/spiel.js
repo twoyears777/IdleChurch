@@ -234,7 +234,7 @@ export const TEXTE_SPIEL = {
     tempo: `TEMPO ×${TEMPO_X}!`, // ab 0.17.0, über jedem gebauten Ministry beim Antippen des Tempo-Knopfs
     wunder: (minuten) => `+${dauerText(minuten)}`, // ab 0.53.0 (Vorschlag Claude), über jedem gebauten Ministry beim Wunder von Jesus
     pfingstfeuer: 'Pfingstfeuer!', // ab 1.0.0 (Vorschlag Claude), über dem Ministry, auf dem die erste Flamme brennt
-    flammeSprung: (nr, max) => `${nr}/${max}`, // ab 1.0.0 (Vorschlag Claude): Flamme ist weitergesprungen
+    flammeTreffer: (betrag) => `+${betrag}`, // ab 1.23.0 (Vorschlag Claude): Flamme getroffen
     eva: (x) => `EVA ×${x}!`, // ab 0.21.0 (Vorschlag Claude), über jedem gebauten Ministry beim Antippen von Eva
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
@@ -272,7 +272,7 @@ export const TEXTE_SPIEL = {
     eva: (minuten, x) => `Tempo ×${x} für ${dauerText(minuten)}`, // ab 0.21.0, Eva
     jesus: (minuten, abklingMinuten) => `Wunder ${dauerText(minuten)} · alle ${dauerText(abklingMinuten)}`, // ab 0.53.0, Jesus
     jahwe: (x) => `Erschaffenes Ministry ×${x}`, // ab 1.0.0, Jahwe (Vorschlag Claude)
-    geist: (spruenge, abklingMinuten) => `${spruenge} Flammen in Folge · alle ${dauerText(abklingMinuten)}`, // ab 1.0.0, Heiliger Geist
+    geist: (ertragSek, treffer, abklingMinuten) => `${ertragSek} s Ertrag je Treffer · bis zu ${treffer} Treffer · alle ${dauerText(abklingMinuten)}`, // ab 1.23.0, Heiliger Geist (Vorschlag Claude)
     paulus: (prozent, minuten, segen) => `Baukosten −${prozent} % · Missionsreise ${dauerText(minuten)}${segen ? ` · ${segen[0]}–${segen[1]} Segen` : ''}`, // ab 0.32.0, Paulus; Segen ab 0.86.0 (Vorschlag Claude)
     ohne: (name, x) => `Spenden aller Ministries ×${x} ohne ${name}`, // ab 0.21.0, Stephanus
     salomo: (prozent) => `Spenden aller Ministries +${prozent} % je verschiedener Karte`, // ab 0.32.0, Salomo

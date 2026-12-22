@@ -227,8 +227,7 @@ export function bereit(zustand, ministry) {
 //  - automatisiert: sammelt selbst ein, der nächste Durchlauf startet sofort
 // tempo = Faktor des Tempo-Knopfs (ab 0.17.0): die Zeit läuft für alle Ministries so viel schneller. Offline immer 1.
 // anteil (ab 0.24.0): Anteil des Ertrags, der gutgeschrieben wird (nur beim Nachholen < 1, Offline-Belohnung).
-// extra (ab 1.0.0, Pfingstfeuer): { [ministryId]: Faktor } zusätzlich zum Tempo, nur in der Spielschleife
-export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1, extra = null) {
+export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   let verdient = 0;
   const ausgezahlt = [];
   for (const m of ministries) {
@@ -236,7 +235,7 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1, ext
     if (!l || l.stufe <= 0) continue;
     const d = dauer(zustand, m);
     if (!(d > 0) || !(sek > 0)) continue; // Schutz: ohne gültige Dauer/Zeit läuft nichts (kein NaN im Spielstand)
-    l.fortschritt += sek * (tempo > 0 ? tempo : 1) * (extra?.[m.id] > 0 ? extra[m.id] : 1);
+    l.fortschritt += sek * (tempo > 0 ? tempo : 1);
     if (!l.automatisch) {
       if (l.fortschritt > d) l.fortschritt = d;
       continue;

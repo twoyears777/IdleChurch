@@ -43,7 +43,7 @@ import { epischeKarte, kartenGeben } from '../js/logik/karten.js';
 import { truheGeschenkt } from '../js/logik/truhen.js';
 import { jesusWunder } from '../js/logik/jesus.js';
 import { schoepfungPruefen } from '../js/logik/jahwe.js';
-import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, pfingstTempo, feuerZuruecksetzen } from '../js/logik/geist.js';
+import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, feuerZuruecksetzen } from '../js/logik/geist.js';
 // ab 1.8.0 (Balancing-Prüfung, Go Lukas 17.12.2026): dritter Spielertyp „profi“ = Viel-Spieler, der zusätzlich jede Woche
 // Epische und Silbertruhen aus Events/Koop-Ranglisten bekommt (live: 8–12 Teilnehmer je Event, Top 3 bekommen 6 Epische),
 // Gold-/Silbertruhen statt Eisen kauft (Gold zuerst, solange eine übrige Epische da ist) und Jesus (Wunder sobald bereit),
@@ -64,6 +64,22 @@ if (HOCHZAHL) REGELN.kostenStaerkeHochzahl = HOCHZAHL;
 if (process.env.CHARAKTER_HOCHZAHL) REGELN.kostenCharakterHochzahl = Number(process.env.CHARAKTER_HOCHZAHL);
 if (process.env.KARTEN_LEVEL) REGELN.kostenKartenLevelProLevel = Number(process.env.KARTEN_LEVEL); // ab 1.6.0: KARTEN_LEVEL=0.03 = Stufen +3 % je Karten-Level
 if (process.env.ERSTER_LAUF) REGELN.ersterLaufKostenFaktor = Number(process.env.ERSTER_LAUF); // zum Ausprobieren: ERSTER_LAUF=0.1 npm run sim:prestige
+
+// Pfingstfeuer (ab 1.23.0): ganze Kette auf einmal. Reaktion samt Kamerafahrt = Lognormal um GEIST_REAKTION Sekunden
+// (Annahme Claude: schneller Spieler 0,8 s, normal 1,2 s, langsam 1,8 s). Rückgabe: Treffer
+const GEIST_REAKTION = Number(process.env.GEIST_REAKTION ?? 0.8);
+function feuerKette(z, M, jetzt, zufall) {
+  let t = jetzt, treffer = 0, f = flamme(t);
+  while (f) {
+    const g = Math.sqrt(-2 * Math.log(1 - zufall())) * Math.cos(2 * Math.PI * zufall());
+    t += GEIST_REAKTION * 1000 * Math.exp(0.25 * g);
+    const r = flammeAntippen(z, M, f.id, t, zufall);
+    if (!r) break;
+    treffer++; f = r.flamme;
+  }
+  feuerZuruecksetzen();
+  return treffer;
+}
 
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const CHARAKTERE = [...MITARBEITER, ...BESONDERE];
@@ -193,10 +209,9 @@ function spielen(plan, seed, profi = false) {
         if (MIT_TEMPO && tempoStarten(z, jetzt)) questZaehlen(z, 'tempo');
         if (profi) {
           if (jesusWunder(z, M, jetzt)) extra.wunder++;
-          if (geistStatus(z, jetzt).phase === 'bereit' && pfingstfeuerStarten(z, M, jetzt, zufall)) extra.feuer++;
-          const f = flamme(jetzt); if (f && f.bis - jetzt <= 500) flammeAntippen(z, M, f.id, jetzt, zufall);
+          if (geistStatus(z, jetzt).phase === 'bereit' && (feuerZuruecksetzen(), pfingstfeuerStarten(z, M, jetzt, zufall))) { extra.feuer++; extra.treffer = (extra.treffer || 0) + feuerKette(z, M, jetzt, zufall); }
         }
-        S.zeitVergeht(z, M, 0.5, MIT_TEMPO ? tempoFaktor(z, jetzt) : 1, 1, profi ? pfingstTempo(jetzt) : null); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
+        S.zeitVergeht(z, M, 0.5, MIT_TEMPO ? tempoFaktor(z, jetzt) : 1); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
         for (const m of M) { const b = S.einsammeln(z, m); if (b > 0 && !z.lauf.ministries[m.id].automatisch) ruthSammeln(z, b, BASIS + t * 1000); }
         if (s % 60 === 0 && s > 0) questZaehlen(z, 'voegel');
         if (s % 30 === 0) { quests(); pfarrer(); }

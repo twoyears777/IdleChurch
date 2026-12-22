@@ -12,10 +12,10 @@ import { ergaenzen, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logi
 import { schalterSetzen } from '../js/logik/schalter.js';
 import { imTopf } from '../js/logik/events.js';
 import { aktiveMinistries, verfuegbareMinistries } from '../js/logik/plaetze.js';
-import { prestigeFortschritt, zeitVergeht } from '../js/logik/spiel.js';
+import { prestigeFortschritt, dauer, ertrag } from '../js/logik/spiel.js';
 import { legendaereKarte } from '../js/logik/karten.js';
 import { schoepfungPruefen, schoepfungAktiv, schoepfungFaktor, jahweLevel } from '../js/logik/jahwe.js';
-import { geistStatus, geistWerte, pfingstfeuerStarten, flammeAntippen, pfingstTempo, feuerZuruecksetzen } from '../js/logik/geist.js';
+import { geistStatus, geistWerte, pfingstfeuerStarten, flammeAntippen, flammeMs, feuerZuruecksetzen } from '../js/logik/geist.js';
 import {
   schalterCharaktereAnwenden, dreieinigkeitPruefen, dreieinigkeitStand, fehlendeLegendaere, alleDreiDa, dreieinigkeitGeschafft,
 } from '../js/logik/dreieinigkeit.js';
@@ -81,7 +81,7 @@ test('Jahwe: erschafft ein 8. Ministry außerhalb der Plätze, zählt nicht für
   aus();
 });
 
-test('Heiliger Geist: Flamme ×Tempo, Kette mit Sprüngen, dann Abklingzeit', () => {
+test('Heiliger Geist: Kette mit immer kürzeren Flammen, Treffer bringen Ertrag, dann Abklingzeit', () => {
   an(); feuerZuruecksetzen();
   const z = neu();
   const ms = aktiveMinistries(z);
@@ -89,37 +89,65 @@ test('Heiliger Geist: Flamme ×Tempo, Kette mit Sprüngen, dann Abklingzeit', ()
   assert.equal(geistStatus(z, 0).phase, 'fehlt');
   z.dauerhaft.mitarbeiter.geist = { level: 1, anzahl: 0 };
   const w = geistWerte(1);
-  assert.ok(geistWerte(30).spruenge > w.spruenge && geistWerte(30).abklingSek < w.abklingSek);
-  const t = 1e6;
+  let t = 1e6;
   let f = pfingstfeuerStarten(z, ms, t, () => 0);
-  assert.ok(f && f.nr === 1);
+  assert.ok(f && f.nr === 1 && f.max === w.treffer);
   assert.equal(geistStatus(z, t).phase, 'brennt');
-  assert.deepEqual(pfingstTempo(t), { [f.id]: w.tempo });
   assert.equal(flammeAntippen(z, ms, 'falsch', t, () => 0), null);
-  for (let i = 2; i <= w.spruenge; i++) {
-    const vorher = f.id;
-    f = flammeAntippen(z, ms, f.id, t + 1000, () => 0);
+  for (let i = 2; i <= w.treffer; i++) {
+    const vorher = f, spenden = z.lauf.spenden, dauerVorher = f.bis - t;
+    t += 10;
+    const r = flammeAntippen(z, ms, f.id, t, () => 0);
+    f = r.flamme;
     assert.equal(f.nr, i);
-    assert.notEqual(f.id, vorher);
+    assert.notEqual(f.id, vorher.id);
+    assert.ok(f.bis - t < dauerVorher, 'jede Flamme brennt kürzer');
+    assert.ok(r.betrag > 0 && z.lauf.spenden > spenden);
   }
-  assert.equal(flammeAntippen(z, ms, f.id, t + 2000, () => 0), 'ende');
-  assert.deepEqual(pfingstTempo(t + 2000), {});
+  const letzte = flammeAntippen(z, ms, f.id, t + 10, () => 0);
+  assert.ok(letzte.betrag > 0 && letzte.flamme === null, 'auch der letzte Treffer zahlt, dann Schluss');
   assert.equal(geistStatus(z, t + 3000).phase, 'abklingen');
   assert.equal(pfingstfeuerStarten(z, ms, t + 3000, () => 0), null);
-  assert.equal(geistStatus(z, t + w.abklingSek * 1000 + 1).phase, 'bereit');
-  // erloschen ohne Antippen: Kette vorbei
-  f = pfingstfeuerStarten(z, ms, t + w.abklingSek * 1000 + 1, () => 0);
+  // erloschen ohne Antippen: Kette vorbei, kein Ertrag
+  t += w.abklingSek * 1000 + 1;
+  assert.equal(geistStatus(z, t).phase, 'bereit');
+  f = pfingstfeuerStarten(z, ms, t, () => 0);
+  const spenden = z.lauf.spenden;
   assert.equal(flammeAntippen(z, ms, f.id, f.bis + 1, () => 0), null);
+  assert.equal(z.lauf.spenden, spenden);
   aus();
 });
 
-test('zeitVergeht: Pfingstfeuer beschleunigt nur das brennende Ministry', () => {
+test('Heiliger Geist: Werte je Level (Lv. 1/10/30) steigen gleichmäßig', () => {
+  assert.deepEqual([1, 10, 30].map((l) => geistWerte(l).treffer), [25, 40, 60]);
+  assert.deepEqual([1, 10, 30].map((l) => geistWerte(l).ertragSek), [60, 78, 118]);
+  assert.deepEqual([1, 10, 30].map((l) => geistWerte(l).abklingSek / 3600), [8, 5.75, 4.75]);
+  for (let l = 2; l <= 30; l++) {
+    const a = geistWerte(l - 1), b = geistWerte(l);
+    assert.ok(b.treffer >= a.treffer && b.kuerzer < a.kuerzer && b.ertragSek > a.ertragSek && b.abklingSek < a.abklingSek);
+    assert.ok(flammeMs(b, 10) > flammeMs(a, 10));
+  }
+});
+
+test('Heiliger Geist: nicht automatisierte Ministries zählen bei jedem Treffer voll, ihr Fortschritt bleibt', () => {
+  an(); feuerZuruecksetzen();
   const z = neu();
   const ms = aktiveMinistries(z);
-  for (const m of ms.slice(0, 2)) z.lauf.ministries[m.id].stufe = 1;
-  const [a, b] = ms;
-  zeitVergeht(z, ms, 0.1, 1, 1, { [a.id]: 5 });
-  assert.ok(z.lauf.ministries[a.id].fortschritt > z.lauf.ministries[b.id].fortschritt * 4.9);
+  const m = ms[0];
+  z.lauf.ministries[m.id].stufe = 1;
+  z.lauf.ministries[m.id].automatisch = false;
+  z.dauerhaft.mitarbeiter.geist = { level: 1, anzahl: 0 };
+  const soll = (ertrag(z, m) / dauer(z, m)) * geistWerte(1).ertragSek;
+  const fortschritt = z.lauf.ministries[m.id].fortschritt;
+  let f = pfingstfeuerStarten(z, ms, 1e6, () => 0);
+  for (let i = 0; i < 3; i++) {
+    const r = flammeAntippen(z, ms, f.id, 1e6 + i, () => 0);
+    assert.ok(r.betrag >= soll && r.betrag <= soll * 1.5, `${r.betrag} statt ${soll}`); // ≥ wegen 67-Aufrundung
+    assert.equal(r.flamme.id, m.id, 'nur ein Ministry gebaut: Flamme bleibt dort');
+    f = r.flamme;
+  }
+  assert.equal(z.lauf.ministries[m.id].fortschritt, fortschritt);
+  aus();
 });
 
 test('Mini-Event: alle drei → Belohnung (Profil-Hintergrund), sichere Legendäre = eine fehlende', () => {
