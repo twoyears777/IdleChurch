@@ -2221,7 +2221,7 @@
   "js/logik/karren.js": "92fd1a15c6f5feab",
   "js/logik/karten.js": "dd35d07ba38ba25c",
   "js/logik/kartenshop.js": "2dbd9b3f39894b28",
-  "js/logik/konto.js": "5bd5e20083a69f48",
+  "js/logik/konto.js": "b4157ba02516faf8",
   "js/logik/koop.js": "f2dbd46a1d85936b",
   "js/logik/koopbelohnung.js": "0a60321e58c29a79",
   "js/logik/koopwoche.js": "bd77450129bec700",
@@ -2290,7 +2290,7 @@
   "js/system/update.js": "7e7d2329ab315ecf",
   "js/system/vorladen.js": "3a9e5d7c87e30a75",
   "js/system/werben.js": "d8c61ed19ec00233",
-  "js/system/wolke.js": "6084cad7adf0fe94",
+  "js/system/wolke.js": "05d95d1eb20ee35a",
   "js/umzug.js": "fd879c9946a7d1db",
   "manifest-neu.json": "1d78403684ec5620",
   "manifest.json": "0dc3f6f3aab965f8"

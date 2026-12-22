@@ -6,7 +6,7 @@
 // `ansicht` ist das Objekt, das der Konto-Bereich der Einstellungen anzeigt (nur Codes, keine Texte).
 import * as server from './konto.js';
 import {
-  kontoLaden, kontoSpeichern, beimLogin, abgleich, eigenerStand, gesendetMerken, syncFaellig, standZusammenfassung,
+  kontoLaden, kontoSpeichern, beimLogin, abgleich, konfliktFragen, eigenerStand, gesendetMerken, syncFaellig, standZusammenfassung,
   benutzernamePruefen, passwortPruefen, benutzernameVorschlag, prestigeVon, besitzerSpeichern, standFremd,
 } from '../logik/konto.js';
 import { sitzung, merken as ablegen, vergessen } from '../logik/ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
@@ -14,7 +14,7 @@ import { anMelder } from './absturz.js';
 
 const MELDUNG = 'idlechurch_wolke_geladen'; // sessionStorage: Hinweis nach dem Übernehmen (übers Neuladen)
 const KEEPALIVE_MAX = 60000; // fetch mit keepalive darf höchstens 64 kB schicken
-const REGELN_WOLKE = { backoffStartMs: 10000, backoffMaxMs: 5 * 60000 }; // ab 0.69.0: Wartezeit nach Fehlschlägen (technisch, kein Balancing)
+const REGELN_WOLKE = { backoffStartMs: 10000, backoffMaxMs: 5 * 60000, konfliktFragenAbMs: 5 * 60000 }; // ab 0.69.0: Wartezeit nach Fehlschlägen (technisch, kein Balancing)
 
 // true = neuerer Stand aus dem Konto übernommen; ab 0.56.0 'zurueck' = Sicherung zurückgeholt; false = nichts
 export function wolkeMeldungHolen(speicher = sitzung()) {
@@ -70,7 +70,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       const r = await laeuft;
       if (!konto || konto.token !== token) return;
       if (r?.ok) { fehlschlaege = 0; naechsterVersuch = 0; konto.wolkeZeit = Number(r.stand_zeit) || zeit; konto.gesichert = zeit; konto.gesendet = []; merken(); zeigen({ status: 'ok' }); }
-      else if (r?.fehler === 'konflikt') { geaendert = true; laeuft = null; await abgleichen(lokalBasis); }
+      else if (r?.fehler === 'konflikt') { geaendert = true; laeuft = null; await abgleichen(lokalBasis, true); }
       else if (r?.fehler === 'gesperrt') { laeuft = null; await gesperrtHolen(); } // ab 1.5.4
       else if (r?.fehler === 'zu_schnell') { laeuft = null; await gesperrtHolen('tempo'); } // ab 1.5.5
       else if (r?.fehler === 'sitzung') lokalAbmelden('sitzung');
@@ -169,7 +169,8 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   }
 
   // Start / Zurückkommen: Stand im Konto prüfen
-  async function abgleichen(lokalZeit) {
+  // ausKonflikt: Aufruf nach einem abgelehnten Hochladen (siehe konfliktFragen)
+  async function abgleichen(lokalZeit, ausKonflikt = false) {
     if (!konto || pausiert) return;
     if (konto.frage) return nachLogin();
     if (pruefen) return;
@@ -185,6 +186,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (wolkeZeit > konto.wolkeZeit && eigenerStand(wolkeZeit, konto.gesendet)) { konto.wolkeZeit = wolkeZeit; merken(); } // ab 0.69.0: eigener Stand
       const was = abgleich({ wolkeZeit, bekanntZeit: konto.wolkeZeit, lokalZeit, gesendet: konto.gesendet });
       if (was === 'uebernehmen' && prestigeVon(r.spielstand) < prestigeVon(stand())) return fragen(r.spielstand, wolkeZeit);
+      if (was === 'uebernehmen' && ausKonflikt && konfliktFragen(Math.max(konto.gesichert || 0, lokalBasis), Date.now(), REGELN_WOLKE.konfliktFragenAbMs)) return fragen(r.spielstand, wolkeZeit);
       if (was === 'uebernehmen') {
         konto.wolkeZeit = wolkeZeit; merken();
         uebernimmt = true;

@@ -89,6 +89,13 @@ export function abgleich({ wolkeZeit, bekanntZeit, lokalZeit, gesendet = [] }) {
   return l > w ? 'hochladen' : 'uebernehmen'; // anderes Gerät hat inzwischen gespeichert
 }
 
+// Konflikt beim Hochladen (ein anderes Gerät hat inzwischen gespeichert): Hat dieses Gerät lange keinen Kontakt zum Konto
+// gehabt (z. B. Stunden offline gespielt), steht viel ungesicherter Fortschritt auf dem Spiel → fragen statt still den
+// Konto-Stand zu übernehmen. Kurz nach dem letzten Kontakt bleibt es beim stillen Übernehmen (zwei Geräte gleichzeitig offen).
+export function konfliktFragen(letzterKontakt, jetzt, abMs) {
+  return (Number(jetzt) || 0) - (Number(letzterKontakt) || 0) > abMs;
+}
+
 // ab 0.69.0: Steht im Konto ein Stand, den dieses Gerät selbst geschickt hat (Antwort nie angekommen)?
 export function eigenerStand(wolkeZeit, gesendet) {
   const w = Number(wolkeZeit) || 0;

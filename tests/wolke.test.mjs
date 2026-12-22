@@ -150,7 +150,7 @@ test('Wolke: Konflikt beim Hochladen → erneuter Abgleich, Wolke gewinnt wenn s
     },
     idlechurch_spielstand_speichern: { fehler: 'konflikt' },
   }, async (umg) => {
-    const { w, protokoll } = einrichten();
+    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 100, gesichert: Date.now(), frage: false } });
     await w.start(50);
     w.geaendert();
     w.hintergrund(); // Hochladen (nicht erzwungen) → Konflikt → Abgleich mit lokalBasis 50 → Wolke 900 > 100 → übernehmen
@@ -161,6 +161,26 @@ test('Wolke: Konflikt beim Hochladen → erneuter Abgleich, Wolke gewinnt wenn s
     assert.equal(s[0].keepalive, true, 'Hintergrund: kleiner Stand mit keepalive');
     assert.equal(protokoll.uebernommen.length, 1);
     assert.equal(kontoLaden().wolkeZeit, 900);
+  });
+});
+
+test('Wolke: Konflikt nach langer Zeit ohne Kontakt zum Konto → fragen statt still übernehmen', async () => {
+  let laden = 0;
+  await mitUmgebung({
+    idlechurch_spielstand_laden: () => {
+      laden++;
+      return { spielstand: STAND_WOLKE, stand_zeit: laden === 1 ? 100 : 900, benutzername: 'Lukas' };
+    },
+    idlechurch_spielstand_speichern: { fehler: 'konflikt' },
+  }, async () => {
+    const { w, protokoll } = einrichten({ konto: { token: TOKEN, benutzername: 'Lukas', wolkeZeit: 100, gesichert: Date.now() - 2 * 3600000, frage: false } });
+    await w.start(50);
+    w.geaendert();
+    w.hintergrund();
+    await warten(); await warten();
+    assert.equal(protokoll.uebernommen.length, 0, 'nichts still übernommen');
+    assert.equal(w.ansicht.status, 'frage');
+    assert.equal(kontoLaden().frage, true);
   });
 });
 
