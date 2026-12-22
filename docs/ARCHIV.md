@@ -2,6 +2,14 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.22.0 (live 22.12.2026 18:38, `1.22.0-1`, Commit `b01968a`)
+- **Sicherheits-/Ordnungs-Check (Wunsch Lukas 22.12.2026: „Sicherheitscheck, nebenbei Bugs, Logikfehler und vor allem Chaos im Code … aufräumen, Ordnung“; Go „Pakete 1 bis 4 bauen“). Live 22.12.2026, 18:38:**
+- ✅ **Paket 1 Sicherheit:** Umzug fragt nach, bevor ein Paket mit Konto übernommen wird (`importEntscheiden` → `'bestaetigen'`, neue Texte `TEXTE.umzug.bestaetigen*`/`standKonto`/`knopfJa`/`knopfNein` = Vorschlag Claude, Okay Lukas 22.12.2026 „Texte passen“). Server-Datei `werkzeuge/sql/supabase-1.22.0-sicherheit.sql` (**erst beim Release einspielen**): Umzug neue Codes höchstens 20/h je IP und 60/min gesamt, Paket nur 24 h nach Ankunft abholbar und danach geleert; Himmelfahrt-Höhe höchstens 20 000 m; ehrliche Antwort `zu_frueh` bei der 20-Sekunden-Bremse (Sterne, Höhe); `idlechurch_diamant_*` und alte Varianten von `feedback_senden`/`prestige_zeit_melden` gelöscht; Diagnose-Schalter-Zeilen gelöscht.
+- ✅ **Paket 2 Bugs:** Freunde einladen und Booster-Pack aus Meldungen gehen bei verlorener Server-Antwort nicht mehr verloren (Versuch-Merker); Event-Sterne und Himmelfahrt-Höhe gelten erst nach dem Ja des Servers als gemeldet (Nachsenden); Übernahme im Event-Lauf wie im Hauptspiel (`kopienNachUebernahme`); Rettungsseite drängt sich nach eigener Wahl nicht mehr auf; Wiederherstellen schreibt paarweise.
+- ✅ **Paket 3 Altlasten:** Diamant-Top3, zehn tote Funktionen/Konstanten, Diagnose-Schalter `diagstill`/`diagstarr`/`diagbilder`/`diagbericht` samt `js/ansicht/diagnose.js` entfernt (`speicherInfo` und Startlink in der Absturz-Meldung bleiben, solange die iPhone-Ursache offen ist).
+- ✅ **Paket 4 „egal“:** Helfer `merken`/`vergessen`/`gemerkt` in `js/logik/ablage.js` statt leerer `catch { /* egal */ }`; Netz-`catch` melden Programmierfehler an den Absturz-Melder.
+- ✅ **Zwei-Geräte-Bug (Go Lukas 22.12.2026 „bau den zwei geräte bug mit rein“):** Konflikt beim Hochladen und länger als 5 min kein Kontakt zum Konto (`konfliktFragen`, `REGELN_WOLKE.konfliktFragenAbMs`, Vorschlag Claude) → vorhandene Frage „Welcher Spielstand?“ statt stiller Übernahme.
+
 ## Aus 1.20.7 (Hotfix, live 21.12.2026 19:47, `1.20.7-1`, Commit `217a064`)
 - ✅ **Umzugs-Code aus der Adresse (Go Lukas „Sí“):** `js/umzug.js` → `neuStart`: steht `?umzug=CODE` in der Adresse und ist der Stand schon eingespielt, nimmt `history.replaceState` den Code heraus (`data-startlink="umzug"` am `html` für die Meldung). `js/system/absturz.js`: Speicher-Hinweis beginnt mit „Start umzug/normal“. Vorübergehende Diagnose bleibt drin. 955 Tests, Lint. Auf dem iPhone nicht vorab testbar (nur `idlechurch.de`).
 
