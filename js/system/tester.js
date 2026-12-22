@@ -3,15 +3,14 @@
 // Die Antwort wird gemerkt (localStorage idlechurch_tester = '1'), damit js/start.js schon beim nächsten Start
 // – auch offline – richtig entscheidet. Ausgeloggt = kein Tester. Netzfehler ändern nichts.
 import { rufen } from './rangliste.js';
+import { merken, schreiben, vergessen } from '../logik/ablage.js';
 
 const TESTER_SCHLUESSEL = 'idlechurch_tester';
 const FREIGABEN_SCHLUESSEL = 'idlechurch_freigaben'; // ab 0.87.0: Spezial-Tester – freigegebene Schalter (JSON-Liste)
 
 export function testerMerken(an, speicher = globalThis.localStorage) {
-  try {
-    if (an) speicher?.setItem(TESTER_SCHLUESSEL, '1');
-    else speicher?.removeItem(TESTER_SCHLUESSEL);
-  } catch { /* egal */ }
+  if (an) merken(TESTER_SCHLUESSEL, '1', speicher);
+  else vergessen(TESTER_SCHLUESSEL, speicher);
 }
 
 // ab 0.87.0: Freigaben für Spezial-Tester (Liste von Schalter-Namen) merken, damit sie schon beim Start gelten
@@ -23,10 +22,8 @@ export function freigabenGemerkt(speicher = globalThis.localStorage) {
 }
 
 export function freigabenMerken(liste, speicher = globalThis.localStorage) {
-  try {
-    if (Array.isArray(liste) && liste.length) speicher?.setItem(FREIGABEN_SCHLUESSEL, JSON.stringify(liste));
-    else speicher?.removeItem(FREIGABEN_SCHLUESSEL);
-  } catch { /* egal */ }
+  if (Array.isArray(liste) && liste.length) schreiben(speicher, FREIGABEN_SCHLUESSEL, liste);
+  else vergessen(FREIGABEN_SCHLUESSEL, speicher);
 }
 
 // → { tester, freigaben } (Antwort des Servers) oder null (keine verwertbare Antwort). Ohne Token: nichts.

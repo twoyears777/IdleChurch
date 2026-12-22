@@ -104,7 +104,7 @@ export function einspielen(eintraege, code, jetzt = Date.now(), speicher = lokal
   } catch {
     // Schreiben ging schief: alten Stand zurück, damit nichts verloren geht
     // ab 1.13.0 (Stabilitäts-Check): erst halb eingespielte neue Einträge entfernen (sonst bliebe ein halber Stand liegen)
-    try { for (const k of Object.keys(speicherEintraege(speicher))) if (!(k in vorher)) speicher.removeItem(k); } catch { /* egal */ }
+    try { for (const k of Object.keys(speicherEintraege(speicher))) if (!(k in vorher)) speicher.removeItem(k); } catch { /* Speicher nicht lesbar: trotzdem unten den alten Stand zurückschreiben */ }
     try { for (const [k, w] of Object.entries(vorher)) speicher.setItem(k, w); } catch { /* nichts mehr zu machen */ }
     return false;
   }

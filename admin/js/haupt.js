@@ -84,7 +84,7 @@ export async function zaehlerHolen() {
       const n = Number(d?.[el.dataset.zahl]) || 0;
       el.textContent = n; el.hidden = n === 0;
     }
-  } catch { /* egal */ }
+  } catch { /* Zähler sind nur Beiwerk: bei Netz-/Sitzungsfehler bleiben die Zahlen im Menü stehen */ }
 }
 
 async function seiteZeigen() {

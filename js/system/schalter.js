@@ -8,6 +8,7 @@ import { freigabenGemerkt } from './tester.js'; // ab 0.87.0: Spezial-Tester
 import { eventZeitenSetzen } from '../logik/eventzeiten.js';
 import { serverEventsSetzen } from '../logik/serverevents.js'; // ab 0.92.0: Event-Kalender im Admin-Panel
 import { SCHALTER } from '../inhalte/schalter.js';
+import { lokal, schreiben } from '../logik/ablage.js';
 
 const GEMERKT = 'idlechurch_schalter';
 const ZEITEN = 'idlechurch_eventzeiten'; // ab 0.81.0: Event-Zeiten aus dem Admin-Panel (RPC idlechurch_eventzeiten_lesen)
@@ -50,7 +51,7 @@ async function holen(beiAenderung) {
     const zeitenRohVorher = localStorage.getItem(ZEITEN);
     const kalenderRohVorher = localStorage.getItem(KALENDER);
     const neu = schalterSetzen(roh);
-    try { localStorage.setItem(GEMERKT, JSON.stringify(neu)); } catch { /* egal */ }
+    schreiben(lokal(), GEMERKT, neu);
     await zeitenHolen();
     const zeitenNeu = zeitenAnwenden() !== zeitenVorher || localStorage.getItem(ZEITEN) !== zeitenRohVorher
       || localStorage.getItem(KALENDER) !== kalenderRohVorher;

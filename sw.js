@@ -260,7 +260,7 @@ async function versuchLesen(version) {
   }
 }
 async function versuchMerken(version, n) {
-  try { await (await caches.open(META)).put('versuch', new Response(JSON.stringify({ version, n }))); } catch { /* egal */ }
+  try { await (await caches.open(META)).put('versuch', new Response(JSON.stringify({ version, n }))); } catch { /* Meta-Speicher voll/gesperrt: Versuch wird nicht mitgezählt, das Laden läuft weiter */ }
 }
 
 // Erste 16 Hex-Zeichen von SHA-256 (wie werkzeuge/dateiliste.mjs); ohne crypto.subtle → null (dann nie „gut“)

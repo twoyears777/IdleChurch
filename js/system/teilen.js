@@ -6,6 +6,8 @@ import { TEXTE } from '../inhalte/texte.js';
 import {
   teilenStandPruefen, teilenLink, linkGeoeffnet, kontoErstellt, verschickt, gemeldet, ohneKennzeichen, istTeilenLink,
 } from '../logik/teilen.js';
+import { lokal, schreiben } from '../logik/ablage.js';
+import { anMelder } from './absturz.js';
 
 const GEMERKT = 'idlechurch_teilen';
 
@@ -13,7 +15,7 @@ function laden() {
   try { return teilenStandPruefen(JSON.parse(localStorage.getItem(GEMERKT) || 'null')); } catch { return teilenStandPruefen(null); }
 }
 function speichern(s) {
-  try { localStorage.setItem(GEMERKT, JSON.stringify(s)); } catch { /* egal */ }
+  schreiben(lokal(), GEMERKT, s);
 }
 
 // nutzungAn = () => true/false (Schalter „Nutzungsdaten teilen“)
@@ -68,7 +70,7 @@ export function teilenEinrichten({ nutzungAn }) {
     },
     // neues Konto registriert (js/system/wolke.js → beiRegistriert)
     kontoErstellt() {
-      try { if (darf()) aendern(kontoErstellt(stand)); } catch { /* egal */ }
+      try { if (darf()) aendern(kontoErstellt(stand)); } catch (f) { anMelder(f, 'teilen'); }
     },
   };
 }

@@ -12,7 +12,7 @@
   if (!huelle) return;
   var T = window.IDLECHURCH_LADEN || { titel: '', laedt: '', tippTitel: '', tipps: [] };
   // ab 1.0.0: gewählter Ladebildschirm (Belohnung Dreieinigkeit, js/system/ladebild.js)
-  try { var bild = localStorage.getItem('idlechurch_laden'); if (bild === 'dreieinigkeit') huelle.className += ' laden-dreieinigkeit'; } catch (e) { /* egal */ }
+  try { var bild = localStorage.getItem('idlechurch_laden'); if (bild === 'dreieinigkeit') huelle.className += ' laden-dreieinigkeit'; } catch (e) { /* Speicher gesperrt: Standard-Ladebild */ }
   function feld(klasse, text) {
     var e = document.createElement('div');
     e.className = klasse;

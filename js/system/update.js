@@ -15,6 +15,7 @@
 //   (Start, Zurückholen, alle 5 min) lässt den Service Worker die neue Version nur vorbereiten; sie gilt ab dem nächsten
 //   Öffnen der App (Ladebildschirm). Zusätzlich: War die App mindestens HINTERGRUND_NEULADEN_MS weg und liegt ein Update
 //   bereit, startet sie beim Zurückholen neu (fühlt sich an wie neu öffnen). Ausnahme notfallUpdate(): sofort neu laden.
+import { merken } from '../logik/ablage.js';
 
 const VERSIONS_DATEI = 'version.json';
 // Ab 0.19.3: Läuft die App lange im Vordergrund, wird zusätzlich alle PRUEF_ABSTAND_MS nach einem Update gefragt.
@@ -145,8 +146,8 @@ export function neuigkeitenPruefen(id, zeigen, schluessel = NEUIGKEITEN_GESEHEN)
   let gesehen = null;
   try { gesehen = localStorage.getItem(schluessel); } catch { return; }
   if (gesehen === id) return;
-  const merken = () => { try { localStorage.setItem(schluessel, id); } catch { /* egal */ } };
-  if (hatteSpielstand) zeigen(merken); else merken();
+  const abhaken = () => merken(schluessel, id);
+  if (hatteSpielstand) zeigen(abhaken); else abhaken();
 }
 
 export async function updatesEinrichten(vorNeuladen, freigabe = null) {

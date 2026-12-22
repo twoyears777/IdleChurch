@@ -38,6 +38,7 @@ import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.98.3: Server-Stand auch im Event jede Minute neu
 import { klangEinrichten, spielen } from './system/klang.js'; // ab 0.59.0: Musik/Sounds wie im Spiel (Schalter in den Einstellungen des Spiels)
+import { vergessen } from './logik/ablage.js';
 
 export const MODUS = 'idlechurch_modus';
 const event = laufendesEvent(globalThis.__idlechurchEventId); // ab 0.50.0: das betretene Event (js/start.js)
@@ -100,7 +101,7 @@ function zurueckZumSpiel() {
   if (beendet) return;
   beendet = true;
   sichern(); melden(true); wolke.hintergrund();
-  try { localStorage.removeItem(MODUS); } catch { /* egal */ }
+  vergessen(MODUS);
   location.reload();
 }
 

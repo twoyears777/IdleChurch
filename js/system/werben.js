@@ -3,6 +3,7 @@
 // Logik: js/logik/werben.js. Hier wird nichts gutgeschrieben – das macht js/main.js mit der Logik.
 import { rufen } from './rangliste.js';
 import { werberAusSuche, ohneWerber, werbenLink, standPruefen } from '../logik/werben.js';
+import { merken, vergessen } from '../logik/ablage.js';
 
 const GEMERKT = 'idlechurch_werber';
 
@@ -17,7 +18,7 @@ export function werbenEinrichten({ an, token }) {
   try {
     const w = werberAusSuche(location.search);
     if (w) {
-      try { localStorage.setItem(GEMERKT, w); } catch { /* egal */ }
+      merken(GEMERKT, w);
       history.replaceState(history.state, '', location.pathname + ohneWerber(location.search) + location.hash);
     }
   } catch { /* darf das Spiel nie stören */ }
@@ -40,7 +41,7 @@ export function werbenEinrichten({ an, token }) {
     ansicht,
     an,
     gemerkt: gemerktLesen, // Name aus dem Link (für das Feld beim Konto-Erstellen)
-    vergessen() { try { localStorage.removeItem(GEMERKT); } catch { /* egal */ } },
+    vergessen() { vergessen(GEMERKT); },
     laden,
     // → { ok, werber } | { fehler } (Netz weg: { fehler: 'offline' })
     async eintragen(werber, prestige, t = token()) {

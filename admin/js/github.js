@@ -2,6 +2,7 @@
 // version.json je Stand. Gleiche Quelle wie die Live-Uhrzeit beim Release (docs/ARBEITSWEISE.md). Eine API-Anfrage je Öffnen
 // (GitHub erlaubt 60/h ohne Login); version.json je Commit ändert sich nie → im Browser gemerkt.
 import { versionenVerlauf } from './logik.js';
+import { lokal, schreiben } from '../../js/logik/ablage.js';
 
 const REPO = 'twoyears777/IdleChurch';
 const MERKEN = 'idlechurch_admin_versionen'; // { sha: '1.7.0-2' }
@@ -14,7 +15,7 @@ function mitZeit(url) {
 }
 
 function gemerkt() { try { return JSON.parse(localStorage.getItem(MERKEN) || '{}') || {}; } catch { return {}; } }
-function merken(m) { try { localStorage.setItem(MERKEN, JSON.stringify(m)); } catch { /* egal */ } }
+function merken(m) { schreiben(lokal(), MERKEN, m); }
 
 // Aktuelle Version direkt von der Seite (das Panel liegt auf derselben Pages-Seite) – klappt auch ohne GitHub
 export async function aktuelleVersion() {

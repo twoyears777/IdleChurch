@@ -23,7 +23,7 @@ export function scannen(video, beiText, beiFehler) {
     aus = true;
     cancelAnimationFrame(bild);
     strom?.getTracks().forEach((t) => t.stop());
-    try { video.srcObject = null; } catch { /* egal */ }
+    try { video.srcObject = null; } catch { /* alte Browser: Kamera ist oben schon gestoppt */ }
   };
   const fehler = (f) => { if (aus) return; stopp(); beiFehler(f); };
   if (!navigator.mediaDevices?.getUserMedia) { setTimeout(() => fehler(new Error('keine Kamera')), 0); return stopp; }

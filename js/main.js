@@ -73,7 +73,7 @@ import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste
 import { profilAufbereiten } from './logik/spielerprofil.js';
 import { gespielteEvents, hintergrundWaehlen, karteUmschalten, vogelWaehlen } from './logik/profilkarte.js'; // ab 0.82.0
 import { feedbackSenden } from './system/konto.js';
-import { absturzEinrichten } from './system/absturz.js'; // ab 1.17.0: Absturz-Melder
+import { absturzEinrichten, anMelder, netzOderMelden } from './system/absturz.js'; // ab 1.17.0: Absturz-Melder
 import { raetselVorbereiten } from './system/raetselhelfer.js'; // ab 1.17.0: Rätsel im Web Worker
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
@@ -134,7 +134,7 @@ function himmelfahrtRanglisteLaden(daten) {
   daten.rangliste.status = 'laedt';
   himmelfahrtRanglisteLesen(wolke.token(), HIMMELFAHRT.ranglisteAnzahl)
     .then((liste) => { daten.rangliste = { status: 'fertig', liste }; })
-    .catch(() => { daten.rangliste = { status: 'fehler', liste: [] }; })
+    .catch(netzOderMelden('himmelfahrt', () => { daten.rangliste = { status: 'fehler', liste: [] }; }))
     .finally(() => { if (daten === himmelfahrtDaten) kartenAktualisieren(zustand); });
 }
 // noch nicht bestätigte Höhe an die Rangliste senden (nach einem Lauf, beim Öffnen des Fensters und beim Start)
@@ -198,7 +198,7 @@ function prestigeZeitSenden() {
     const version = aktuelleVersion();
     if (!z || !version) return;
     prestigeZeitMelden(z.nummer, z.echtzeitH, z.aktivH, version);
-  } catch { /* egal */ }
+  } catch (f) { anMelder(f, 'prestigezeit'); }
 }
 zeitenStarten(zustand.dauerhaft, Date.now());
 
@@ -415,7 +415,7 @@ const aktionen = {
         }
         anzeigen(); sichern();
       })
-      .catch(() => { d.status = 'fehler'; });
+      .catch(netzOderMelden('eventrangliste', () => { d.status = 'fehler'; }));
   },
   ranglisteOeffnen() {
     const daten = { status: 'laedt', liste: [], hatName: wolke.angemeldet() }; // hatName = eingeloggt (ab 0.21.0)
@@ -425,7 +425,7 @@ const aktionen = {
     ranglisteOeffnen(ebene, zustand, aktionen, daten);
     lesenKonten(wolke.token(), REGELN.ranglisteAnzahl)
       .then((liste) => { daten.status = 'fertig'; daten.liste = liste; })
-      .catch(() => { daten.status = 'fehler'; })
+      .catch(netzOderMelden('rangliste', () => { daten.status = 'fehler'; }))
       .finally(() => kartenAktualisieren(zustand));
   },
   ranglisteReiter(reiter) { // ab 0.89.1: Tabs Prestige | Koop
@@ -446,7 +446,7 @@ const aktionen = {
       const lesen = art === 'woche' ? koopWocheLesen : koopRanglisteLesen;
       lesen(wolke.token(), KOOP.ranglisteAnzahl)
         .then((r) => { k[art] = art === 'woche' ? { status: 'fertig', ...r } : { status: 'fertig', liste: r }; })
-        .catch(() => { k[art] = { status: 'fehler', liste: [] }; })
+        .catch(netzOderMelden('koopliste', () => { k[art] = { status: 'fehler', liste: [] }; }))
         .finally(() => kartenAktualisieren(zustand));
     }
     kartenAktualisieren(zustand);
@@ -459,7 +459,7 @@ const aktionen = {
     const eigen = daten.ich ? { eigeneKarte: zustand.dauerhaft.profilKarte, eigeneVoegel: zustand.dauerhaft.voegel } : {};
     profilLesen(name)
       .then((roh) => { daten.profil = profilAufbereiten(roh, { gestaltet, ...eigen }); daten.status = daten.profil ? 'fertig' : 'fehler'; })
-      .catch(() => { daten.status = 'fehler'; })
+      .catch(netzOderMelden('profil', () => { daten.status = 'fehler'; }))
       .finally(() => kartenAktualisieren(zustand));
   },
   // ab 0.82.0 (Wunsch Lukas 10.12.2026): eigene Profil-Karte gestalten
@@ -777,7 +777,7 @@ const aktionen = {
         if (r?.ok) { if (offeneArt() === 'feedback') schliessen(); hinweisZeigen(ebene, SYMBOLE.feedback, TEXTE.feedback.danke, '', null); }
         else daten.status = r?.fehler === 'zu_oft' ? 'zu_oft' : 'fehler';
       })
-      .catch(() => { daten.status = 'fehler'; })
+      .catch(netzOderMelden('feedback', () => { daten.status = 'fehler'; }))
       .finally(() => kartenAktualisieren(zustand));
   },
   // Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas): Symbol rechts unter den Quests öffnet das Fenster
@@ -925,10 +925,10 @@ try {
         sichernJetzt(); // ab 1.18.0: sofort – der Merker ist schon gesetzt, die Drossel (1 s) könnte den Segen sonst bei einem Absturz verlieren
         belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.umzug.dankTitel, truhe: null, karten: [], spenden: 0, segen });
         anzeigen();
-      } catch { /* Dankeschön darf das Spiel nie stören */ }
+      } catch (f) { anMelder(f, 'umzugdank'); } // Dankeschön darf das Spiel nie stören
     }, ANIMATION.codeNachStartMs);
   }
-} catch { /* egal */ }
+} catch (f) { anMelder(f, 'umzugdank'); }
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
 tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
@@ -968,7 +968,7 @@ function boosterEinloesen(token, m) {
       belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.booster.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, nachShow: true });
       if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
     });
-  }).catch(() => { persoenlicheMeldungOffen = false; });
+  }).catch(netzOderMelden('booster', () => { persoenlicheMeldungOffen = false; }));
 }
 // Rangliste-Belohnung: nach der Auswertung bis zum Event-Ende, nur eingeloggt; der Server liefert den Platz
 // ab 0.40.4 (Wunsch Lukas): Meldung vom Server an diesen Spieler (nur eingeloggt), höchstens eine gleichzeitig
@@ -1005,7 +1005,7 @@ function persoenlicheMeldungPruefen() {
       } else if (g) anzeigen();
       persoenlicheMeldungGesehen(token, m.id);
     });
-  }).catch(() => { persoenlicheMeldungOffen = false; });
+  }).catch(netzOderMelden('meldung', () => { persoenlicheMeldungOffen = false; }));
 }
 
 // ab 0.47.0 (Wunsch Lukas): Ist dieses Konto Tester? (Event schon ab testStart.) Antwort merken für den nächsten Start.
@@ -1015,7 +1015,7 @@ function testerPruefen() {
     if (r === null) return; // keine verwertbare Antwort: alles lassen
     testerMerken(r.tester); testerSetzen(r.tester);
     freigabenMerken(r.freigaben); freigabenSetzen(r.freigaben); // ab 0.87.0: Spezial-Tester (gilt ab dem nächsten Neuzeichnen)
-  }).catch(() => null);
+  }).catch(netzOderMelden('tester'));
 }
 
 let eventBelohnungDaten = null;
@@ -1032,7 +1032,7 @@ function eventBelohnungPruefen_() {
     eventBelohnungDaten = { event: e, platz: r.platz, staffel, status: 'bereit' };
     eventBelohnungOeffnen(ebene, aktionen, eventBelohnungDaten);
     eventFensterAktualisieren(zustand, e, []);
-  }).catch(() => null);
+  }).catch(netzOderMelden('eventbelohnung'));
 }
 
 zeitSegenPruefen(zustand, Date.now()); // ab 0.9.0-6

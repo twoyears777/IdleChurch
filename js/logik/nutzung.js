@@ -6,7 +6,7 @@
 // Gemessen wird als Unterschied des Stands vor/nach einer Aktion (nutzungMessen). Was dazwischen ohne Aktion passiert
 // (Einkommen der Spielschleife, verspätete Belohnungen), wird beim nächsten Abgleich als „einkommen“/„sonstiges“ gebucht.
 // Kein HTML, keine Texte.
-import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { lokal, schreiben } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = 'idlechurch_nutzung';
 const WAEHRUNGEN = ['spenden', 'segen', 'karten'];
@@ -70,7 +70,7 @@ export function nutzungLaden(speicher = lokal()) {
 // Nur die dauerhaften Teile (bezug/gebaut/tiefe sind nur im Speicher)
 export function nutzungSpeichern(n, speicher = lokal()) {
   const { an, summen, meilensteine, sitzungen, puffer } = n;
-  try { speicher?.setItem(SCHLUESSEL, JSON.stringify(an ? { an, summen, meilensteine, sitzungen, puffer } : { an })); } catch { /* egal */ }
+  schreiben(speicher, SCHLUESSEL, an ? { an, summen, meilensteine, sitzungen, puffer } : { an });
 }
 
 // Aktueller Stand der Währungen. Karten = gesammelte Karten + freigeschaltete Ministry-Karten + Charaktere.

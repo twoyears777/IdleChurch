@@ -9,7 +9,8 @@ import {
   kontoLaden, kontoSpeichern, beimLogin, abgleich, eigenerStand, gesendetMerken, syncFaellig, standZusammenfassung,
   benutzernamePruefen, passwortPruefen, benutzernameVorschlag, prestigeVon, besitzerSpeichern, standFremd,
 } from '../logik/konto.js';
-import { sitzung } from '../logik/ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { sitzung, merken as ablegen, vergessen } from '../logik/ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { anMelder } from './absturz.js';
 
 const MELDUNG = 'idlechurch_wolke_geladen'; // sessionStorage: Hinweis nach dem Übernehmen (übers Neuladen)
 const KEEPALIVE_MAX = 60000; // fetch mit keepalive darf höchstens 64 kB schicken
@@ -150,11 +151,11 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
   // ab 1.5.5: 'tempo' → Tempo-Sperre (Kopien bleiben, werden aber nicht von selbst zur Rettung angeboten)
   function wolkeUebernehmen(s, gewaehlt = false, meldung = '1', admin = false) {
     pruefen = true; // nichts mehr hochladen, die Seite lädt gleich neu
-    try { globalThis.sessionStorage?.setItem(MELDUNG, meldung); } catch { /* egal */ }
+    ablegen(MELDUNG, meldung, sitzung());
     // ab 0.69.0: Schreiben gescheitert (Speicher voll) → Sync nicht für immer sperren
     if (uebernehmen(s, gewaehlt, admin) === false) {
       pruefen = false;
-      try { globalThis.sessionStorage?.removeItem(MELDUNG); } catch { /* egal */ }
+      vergessen(MELDUNG, sitzung());
       zeigen({ status: 'fehler' });
     }
   }
@@ -231,7 +232,7 @@ export function wolkeEinrichten({ stand, uebernehmen, neuZeichnen, spitzname = '
       if (!passwortPruefen(w.passwort).ok) return zeigen({ meldung: 'passwort_kurz' });
       return mitNetz(async () => {
         const r = await server.registrieren(n.name, w.passwort);
-        if (r?.token && beiRegistriert) { try { beiRegistriert(w, r.token); } catch { /* egal */ } } // ab 0.84.0: Spiel teilen zählen; ab 1.19.0 mit Formular-Werten (Feld „Eingeladen von“) und Token
+        if (r?.token && beiRegistriert) { try { beiRegistriert(w, r.token); } catch (f) { anMelder(f, 'registriert'); } } // ab 0.84.0: Spiel teilen zählen; ab 1.19.0 mit Formular-Werten (Feld „Eingeladen von“) und Token
         await eingeloggt(r);
       });
     },

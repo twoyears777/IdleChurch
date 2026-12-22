@@ -19,7 +19,7 @@ import {
 } from './logik/umzug.js';
 import * as sys from './system/umzug.js';
 import { umzugSeite, umzugSchliessen } from './ansicht/umzug.js';
-import { sitzung, lokal } from './logik/ablage.js';
+import { sitzung, lokal, merken } from './logik/ablage.js';
 
 let SYMBOL = UMZUG.symbolAlt; // Seiten-Symbol; auf der neuen Adresse das neue (symboleSetzen)
 const BROWSER_SITZUNG = 'idlechurch_umzug_browser'; // sessionStorage: „Erst mal im Browser spielen“ gilt bis zum Schließen
@@ -202,16 +202,16 @@ function neuStart(zeigen) {
   // ab 1.9.2: ?aus=app → Seite läuft im Fenster über der alten App. Merken (nur dieses Fenster) und aus der Adresse nehmen,
   // damit „In Safari/Chrome öffnen“ die normale Adresse (mit Code) mitnimmt.
   if (ausAppLink(location.search)) {
-    try { sitzung()?.setItem(FENSTER_SITZUNG, '1'); } catch { /* egal */ }
-    try { history.replaceState(history.state, '', neuerLink(code, location.search).replace(UMZUG.neueAdresse, location.pathname) + location.hash); } catch { /* egal */ }
+    merken(FENSTER_SITZUNG, '1', sitzung());
+    try { history.replaceState(history.state, '', neuerLink(code, location.search).replace(UMZUG.neueAdresse, location.pathname) + location.hash); } catch { /* Adresse nicht änderbar: Startlink bleibt stehen, die App läuft trotzdem */ }
   }
   // ab 1.20.7 (iPhone-Abstürze, Messung Lukas 21.12.2026: die über den Umzug angelegte Homebildschirm-App stürzt ständig ab,
   // eine normal angelegte nicht): Die Umzugs-App startet immer mit ?umzug=CODE. Ist der Stand schon eingespielt, den Code aus
   // der Adresse nehmen – die App läuft dann auf derselben Adresse wie eine normal angelegte. data-startlink nur für die
   // Absturz-Meldung (js/system/absturz.js, vorübergehend).
   if (code && m?.code === code && m.importiert) {
-    try { document.documentElement.dataset.startlink = 'umzug'; } catch { /* egal */ }
-    try { history.replaceState(history.state, '', neuerLink(null, location.search).replace(UMZUG.neueAdresse, location.pathname) + location.hash); } catch { /* egal */ }
+    try { document.documentElement.dataset.startlink = 'umzug'; } catch { /* nur Diagnose-Hinweis für die Absturz-Meldung */ }
+    try { history.replaceState(history.state, '', neuerLink(null, location.search).replace(UMZUG.neueAdresse, location.pathname) + location.hash); } catch { /* Adresse nicht änderbar: Startlink bleibt stehen, die App läuft trotzdem */ }
   }
   // In der neuen App (bzw. am Computer fertig) angekommen → alte Seite darf „geschafft“ sagen; offline: beim nächsten Start nochmal
   if (m?.code && m.importiert && !m.gemeldet && (app || m.fertig)) melden(m.code);
@@ -254,14 +254,14 @@ async function holen(zeigen, code, ausWillkommen) {
   }
   const hier = standInfo(sys.speicherEintraege());
   const mit = standInfo(paket.eintraege);
-  const merken = () => { sys.neuMerkerSetzen({ code, importiert: Date.now(), fertig: false }); return neuLaden(); };
+  const nurMerken = () => { sys.neuMerkerSetzen({ code, importiert: Date.now(), fertig: false }); return neuLaden(); };
   const einspielen = () => {
     if (sys.einspielen(paket.eintraege, code)) return neuLaden();
     return willkommen(zeigen, t.holenKaputt, codeAnzeigen(code));
   };
   const wahl = importEntscheiden(hier, mit);
   if (wahl === 'uebernehmen') return einspielen();
-  if (wahl === 'gleich') return merken();
+  if (wahl === 'gleich') return nurMerken();
   if (wahl === 'bestaetigen') {
     return new Promise((fertig) => zeigen({
       symbol: SYMBOL, titel: t.bestaetigenTitel,
@@ -273,7 +273,7 @@ async function holen(zeigen, code, ausWillkommen) {
     symbol: SYMBOL, titel: t.fragenTitel,
     teile: [{ art: 'text', text: t.fragenText }, { art: 'karte', teile: [{ art: 'gross', text: t.standMit(mit.prestige) }] },
       { art: 'karte', teile: [{ art: 'gross', text: t.standHier(hier.prestige) }] }],
-    knoepfe: [{ text: t.knopfMit, aktion: () => einspielen().then(fertig) }, { text: t.knopfHier, art: 'neben', aktion: () => merken() }],
+    knoepfe: [{ text: t.knopfMit, aktion: () => einspielen().then(fertig) }, { text: t.knopfHier, art: 'neben', aktion: () => nurMerken() }],
   }));
 }
 
@@ -287,7 +287,7 @@ function installieren(zeigen, code) {
   const fensterText = imFenster && (p.startsWith('ios') ? t.fenster.ios : p === 'android' ? t.fenster.android : '');
   return new Promise((fertig) => {
     const imBrowser = () => {
-      try { sitzung()?.setItem(BROWSER_SITZUNG, '1'); } catch { /* egal */ }
+      merken(BROWSER_SITZUNG, '1', sitzung());
       umzugSchliessen();
       fertig(true);
     };

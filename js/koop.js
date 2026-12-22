@@ -39,6 +39,7 @@ import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js';
 import { klangEinrichten, spielen } from './system/klang.js';
+import { vergessen } from './logik/ablage.js';
 
 const MODUS = 'idlechurch_modus';
 const welt = document.getElementById('welt');
@@ -76,7 +77,7 @@ const chat = { status: 'fertig', nachrichten: [], unterwegs: [], meldung: '', la
 function zurueckZumSpiel() {
   if (beendet) return;
   beendet = true;
-  try { localStorage.removeItem(MODUS); } catch { /* egal */ }
+  vergessen(MODUS);
   kanal?.beenden();
   location.reload();
 }

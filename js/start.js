@@ -66,18 +66,18 @@ async function starten() {
     let koop = false;
     try { koop = (await import('./logik/schalter.js')).schalterAn('multiplayer'); } catch { koop = false; }
     if (koop) {
-      try { await import('./koop.js'); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* egal */ } throw fehler; }
+      try { await import('./koop.js'); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* Speicher gesperrt: dann steht auch kein Modus drin, der Start geht weiter */ } throw fehler; }
       ladenBeenden().catch(ladeEnde);
       return;
     }
-    try { localStorage.removeItem(MODUS); } catch { /* egal */ }
+    try { localStorage.removeItem(MODUS); } catch { /* Speicher gesperrt: dann steht auch kein Modus drin, der Start geht weiter */ }
   }
   if (event) {
     globalThis.__idlechurchEventId = event.id; // ab 0.50.0: welches Event (js/event.js)
     globalThis.__idlechurchEventBilder = event.bilder; // Event-Bilder (design/assets.js → EVENT), nur im Event-Lauf
     // ab 0.69.0 (Code-Check Claude): stürzt der Event-Lauf beim Start ab, den Schalter löschen – sonst landet jeder
     // weitere Start wieder im Absturz, bis das Event vorbei ist. Nach „Neu laden“ kommt das Hauptspiel.
-    try { await import('./event.js'); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* egal */ } throw fehler; }
+    try { await import('./event.js'); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* Speicher gesperrt: dann steht auch kein Modus drin, der Start geht weiter */ } throw fehler; }
   } else {
     await import('./main.js');
   }

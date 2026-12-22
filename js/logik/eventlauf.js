@@ -16,7 +16,7 @@ import { ERFOLGE } from '../inhalte/erfolge.js';
 import { aktiveMinistries } from './plaetze.js';
 import { PLAETZE } from '../inhalte/plaetze.js';
 import { nichtNegativ } from './werte.js';
-import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { lokal, schreiben, vergessen } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 import { inTestphase } from './events.js'; // ab 0.47.0: Test-Stand der Tester
 
@@ -128,8 +128,8 @@ export function eventSpeichern(event, stand, speicher = lokal(), jetzt = Date.no
 }
 // Nach dem Event: Stand löschen (übrige Sterne verfallen, Lukas). Offene Geschenke fürs Spiel vorher übernehmen.
 export function eventLoeschen(id, speicher = lokal()) {
-  try { speicher?.removeItem(SPEICHER_PRAEFIX + id); } catch { /* egal */ }
-  try { speicher?.removeItem(KOPIE_PRAEFIX + id); } catch { /* egal */ }
+  vergessen(SPEICHER_PRAEFIX + id, speicher);
+  vergessen(KOPIE_PRAEFIX + id, speicher);
 }
 
 // ---------- Gesammelte Sterne (Rangliste) ----------
@@ -337,5 +337,5 @@ export function eventStandRoh(id, speicher = lokal()) {
   try { return JSON.parse(speicher?.getItem(SPEICHER_PRAEFIX + id) || 'null'); } catch { return null; }
 }
 export function eventStandRohSpeichern(id, stand, speicher = lokal()) {
-  try { speicher?.setItem(SPEICHER_PRAEFIX + id, JSON.stringify(stand)); } catch { /* egal */ }
+  schreiben(speicher, SPEICHER_PRAEFIX + id, stand);
 }

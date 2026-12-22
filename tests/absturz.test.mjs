@@ -6,6 +6,8 @@ import {
   verlaufMerken, verlaufText, lebtAuswerten, lastInfo, fehlerEintrag, fehlerSchluessel, pufferRein, rpcDaten, haengerMs,
   VERLAUF_MAX, PUFFER_MAX, ALT_MAX_MS,
 } from '../js/logik/absturz.js';
+import { netzOderMelden } from '../js/system/absturz.js';
+import { rufen } from '../js/system/rangliste.js';
 
 test('Verlauf fasst gleiche Aktionen zusammen und bleibt kurz', () => {
   const v = [];
@@ -92,4 +94,26 @@ test('Rätsel: Ergebnis aus dem Worker wird gemerkt, falsches verworfen', async 
   assert.equal(raetselBereit(w), true);
   raetselMerken(w, JSON.parse(JSON.stringify(echt)));
   assert.equal(raetselBereit(w), true);
+});
+
+test('netzOderMelden: Netzfehler aus rufen() bleiben still, Programmierfehler gehen an den Melder', async () => {
+  const gemeldet = [];
+  let danach = 0;
+  const faenger = netzOderMelden('ort', () => { danach++; }, (f, wo) => gemeldet.push([f.name, wo]));
+  const echt = globalThis.fetch;
+  try {
+    const faelle = [
+      async () => { throw new TypeError('Failed to fetch'); },
+      async () => ({ ok: false, status: 503 }),
+      async () => ({ ok: true, text: async () => '<html>' }),
+    ];
+    for (const fall of faelle) {
+      globalThis.fetch = fall;
+      await rufen('x', {}).then(() => assert.fail('muss werfen'), faenger);
+    }
+  } finally { globalThis.fetch = echt; }
+  assert.deepEqual(gemeldet, []);
+  await Promise.resolve().then(() => null.x).catch(faenger);
+  assert.deepEqual(gemeldet, [['TypeError', 'ort']]);
+  assert.equal(danach, 4);
 });

@@ -5,6 +5,7 @@
 import { rufen, PROJEKT } from './rangliste.js';
 import { gespraechErgaenzen } from '../logik/gespraech.js';
 import { GESPRAECH } from '../inhalte/gespraech.js';
+import { merken } from '../logik/ablage.js';
 
 const SPEICHER = 'idlechurch_gespraech';
 const SCHALTER = 'idlechurch_gespraech_an';
@@ -23,7 +24,7 @@ export function gespraechAn() {
 }
 
 export function gespraechSchalten(an) {
-  try { globalThis.localStorage.setItem(SCHALTER, an ? '1' : '0'); } catch { /* egal */ }
+  merken(SCHALTER, an ? '1' : '0');
 }
 
 // → { sprueche } | { fehler } | null (Netzfehler)

@@ -13,6 +13,7 @@ import { koopLesen, koopEinladen, koopAnnehmen, koopAufgeben, koopBelohnungHolen
   koopWochenpreiseLesen, koopWochenpreisAbholen } from './system/koop.js';
 import { wochenPreisePruefen, wocheAbgeholt, wocheVersuchMerken, wocheAntwort, wocheBelohnen, wocheMarkieren } from './logik/koopwoche.js';
 import { koopKnopfBauen, koopKnopfZeigen, koopFensterOeffnen, koopFensterAktualisieren, koopFensterArt, koopSchliessen, koopName } from './ansicht/koop.js';
+import { netzOderMelden } from './system/absturz.js';
 
 export const KOOP_MODUS = 'koop';
 const ABFRAGE_MS = 60000; // im Hauptspiel: Stand für den roten Punkt höchstens jede Minute (Vorschlag Claude)
@@ -47,7 +48,7 @@ export function koopMenueEinrichten(o) {
     if (!aktiv() || laeuft) return Promise.resolve();
     laeuft = true; zuletzt = Date.now();
     if (!d.geladen) d.status = 'laedt';
-    return koopLesen(o.token()).then(antwortSetzen).catch(() => { d.status = 'fehler'; })
+    return koopLesen(o.token()).then(antwortSetzen).catch(netzOderMelden('koop', () => { d.status = 'fehler'; }))
       .finally(() => { laeuft = false; neuZeichnen(); });
   }
 
@@ -80,7 +81,7 @@ export function koopMenueEinrichten(o) {
   }
   function senden(versprechen) {
     d.sendet = true; d.meldung = ''; neuZeichnen();
-    versprechen.then(nachAktion).catch(() => { d.sendet = false; d.meldung = T.fehler; neuZeichnen(); });
+    versprechen.then(nachAktion).catch(netzOderMelden('koopaktion', () => { d.sendet = false; d.meldung = T.fehler; neuZeichnen(); }));
   }
 
   function aktion(art, wert, el) {
@@ -117,7 +118,7 @@ export function koopMenueEinrichten(o) {
           if (b) { o.sichern(); koopSchliessen(); o.belohnungZeigen(b); }
         } else if (r?.fehler) d.meldung = fehlerText(r.fehler);
         laden();
-      }).catch(() => { d.sendet = false; d.meldung = T.fehler; neuZeichnen(); });
+      }).catch(netzOderMelden('koopabholen', () => { d.sendet = false; d.meldung = T.fehler; neuZeichnen(); }));
     }
   }
 
@@ -137,7 +138,7 @@ export function koopMenueEinrichten(o) {
       if (!b) return;
       o.sichern();
       if (!o.fensterOffen() && !koopFensterArt()) o.belohnungZeigen(b);
-    }).catch(() => { /* kein Netz: beim nächsten Start */ });
+    }).catch(netzOderMelden('koopnachholen')); // kein Netz: beim nächsten Start
   }
 
   // ab 0.97.0 (Wunsch Lukas): Koop-Wochenbelohnung – nach Sonntag 24 Uhr beim nächsten Öffnen, eine Woche nach der anderen
@@ -161,7 +162,7 @@ export function koopMenueEinrichten(o) {
         }
         if (art !== 'fehler' && offen.length > 1) wocheGeprueft = false; // nächste Woche beim nächsten Anzeigen
       });
-    }).catch(() => { /* keine Verbindung: beim nächsten pruefen() nochmal */ });
+    }).catch(netzOderMelden('koopwoche')); // keine Verbindung: beim nächsten pruefen() nochmal
   }
 
   const knopf = koopKnopfBauen(oeffnen);

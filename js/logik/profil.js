@@ -4,7 +4,7 @@
 // Kein HTML, keine Texte, keine Farben.
 
 import { REGELN } from '../inhalte/regeln.js';
-import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { lokal, schreiben } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = 'idlechurch_profil';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -51,7 +51,7 @@ export function profilLaden(speicher = lokal()) {
 }
 
 export function profilSpeichern(profil, speicher = lokal()) {
-  try { speicher?.setItem(SCHLUESSEL, JSON.stringify(profil)); } catch { /* voll oder gesperrt: egal */ }
+  schreiben(speicher, SCHLUESSEL, profil);
 }
 
 // Leerzeichen zusammenfassen, Steuerzeichen raus. Ergebnis: { ok, name, fehler: 'kurz' | 'lang' | null }

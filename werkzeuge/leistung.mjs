@@ -96,7 +96,7 @@ async function messen(name, grenze, ms = 3000) {
     const gruppen = {};
     for (const l of zeichnend) {
       let k = '?';
-      try { k = (await cdp.send('LayerTree.compositingReasons', { layerId: l.layerId })).compositingReasonIds.slice(0, 2).join(','); } catch { /* egal */ }
+      try { k = (await cdp.send('LayerTree.compositingReasons', { layerId: l.layerId })).compositingReasonIds.slice(0, 2).join(','); } catch { /* Ebene inzwischen weg: Grund bleibt „?“ */ }
       gruppen[k] = (gruppen[k] || 0) + l.width * l.height * 36 / 1e6;
     }
     console.log(`  ${name}:`, Object.entries(gruppen).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k, v]) => `${k} ${Math.round(v)} MB`).join(' · '));

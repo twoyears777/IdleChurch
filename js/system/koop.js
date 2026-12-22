@@ -3,6 +3,7 @@
 // Netzfehler werfen (der Aufrufer zeigt „Keine Verbindung“).
 import { rufen } from './rangliste.js';
 import { koopBestzeitenPruefen, koopWochePruefen } from '../logik/koop.js';
+import { lokal, schreiben } from '../logik/ablage.js';
 
 export const koopLesen = (token) => rufen('idlechurch_koop_lesen', { p_token: token });
 export const koopEinladen = (token, name, plaetze, charaktere) =>
@@ -34,7 +35,7 @@ export function koopChatGelesen(partieId) {
   try { const g = JSON.parse(localStorage.getItem(CHAT_GELESEN) || 'null'); return g?.partie === partieId ? Number(g.id) || 0 : 0; } catch { return 0; }
 }
 export function koopChatGelesenSetzen(partieId, id) {
-  try { localStorage.setItem(CHAT_GELESEN, JSON.stringify({ partie: partieId, id })); } catch { /* egal */ }
+  schreiben(lokal(), CHAT_GELESEN, { partie: partieId, id });
 }
 // ab 0.91.0 (Wunsch Lukas): Charaktere auf der Koop-Karte – Timotheus bringt Spenden aufs gemeinsame Konto
 export const koopBonus = (token, id, minuten) => rufen('idlechurch_koop_bonus', { p_token: token, p_id: id, p_minuten: minuten });
@@ -48,5 +49,5 @@ export function koopZeitenLaden(partieId) {
   } catch { return {}; }
 }
 export function koopZeitenSpeichern(partieId, zeiten) {
-  try { localStorage.setItem(ZEITEN, JSON.stringify({ partie: partieId, zeiten })); } catch { /* egal */ }
+  schreiben(lokal(), ZEITEN, { partie: partieId, zeiten });
 }

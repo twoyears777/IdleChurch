@@ -28,6 +28,10 @@ export async function rufen(funktion, daten, { keepalive = false, adresse = SERV
     if (!antwort.ok) { const f = new Error(funktion + ': ' + antwort.status); f.status = antwort.status; throw f; }
     const text = await antwort.text();
     return text ? JSON.parse(text) : null;
+  } catch (fehler) {
+    // alles hier ist Netz/Server (offline, Zeitlimit, HTTP-Status, kaputte Antwort) → für netzOderMelden() markieren
+    if (fehler && typeof fehler === 'object') fehler.netz = true;
+    throw fehler;
   } finally {
     clearTimeout(uhr);
   }

@@ -61,7 +61,7 @@ export function koopKanalStarten(o) {
 
   function schliessen(wieder) {
     clearInterval(herz); herz = null;
-    if (ws) { const w = ws; ws = null; w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch { /* egal */ } }
+    if (ws) { const w = ws; ws = null; w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch { /* Verbindung schon zu oder kaputt: wird ohnehin verworfen */ } }
     seiten.clear(); melden(); status(false);
     if (wieder) spaeter();
   }

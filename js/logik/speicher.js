@@ -27,7 +27,7 @@ import { TRUHEN } from '../inhalte/truhen.js';
 import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
 import { EVENTS } from '../inhalte/events/index.js';
 import { nichtNegativ, alteIdsUmschreiben } from './werte.js';
-import { lokal, sitzung, schreiben, paarSchreiben, STAND } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { lokal, sitzung, schreiben, paarSchreiben, STAND, vergessen } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 import { ALTE_IDS } from '../inhalte/ministries/index.js'; // ab 0.44.0: umbenannte Ministries
 
 const SCHLUESSEL = {
@@ -370,7 +370,7 @@ export function meldungMerken(meldung, speicher = sitzung()) {
 export function meldungHolen(speicher = sitzung()) {
   if (!speicher) return null;
   const m = lesen(speicher, SCHLUESSEL.meldung);
-  try { speicher.removeItem(SCHLUESSEL.meldung); } catch { /* egal */ }
+  vergessen(SCHLUESSEL.meldung, speicher);
   if (!m || !(zahl(m.verdient) > 0)) return null;
   return { verdient: m.verdient, sek: zahl(m.sek) };
 }

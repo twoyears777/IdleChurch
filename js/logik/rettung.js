@@ -1,7 +1,7 @@
 // LOGIK: Spielstand-Kopien auf dem Gerät (ab 0.52.3, Wunsch Lukas 06.12.2026, Meldung Till67).
 // Liegt auf dem Gerät eine Kopie mit mehr Prestige als der aktuelle Stand (Prestige sinkt im Spiel nie), zeigt js/start.js
 // vor dem Spielstart die Hilfsseite „Spielstand retten“ (rettung/). Kein HTML, keine Texte, keine Farben.
-import { lokal, schreiben, paarSchreiben, STAND } from './ablage.js';
+import { lokal, schreiben, paarSchreiben, STAND, vergessen } from './ablage.js';
 
 const AKTUELL = STAND.dauerhaft;
 const LAUF = STAND.lauf;
@@ -62,7 +62,7 @@ export function rettungGesehen(speicher = lokal()) {
 // mehr anbietet. Der aktuelle Stand bleibt. Nach standUebernehmen aufrufen (das legt selbst Kopien an).
 export function kopienLoeschen(speicher = lokal()) {
   if (!speicher) return false;
-  for (const k of [...KOPIEN, TAGE, GESEHEN]) { try { speicher.removeItem(k); } catch { /* egal */ } }
+  for (const k of [...KOPIEN, TAGE, GESEHEN]) vergessen(k, speicher);
   return true;
 }
 

@@ -1,7 +1,7 @@
 // LOGIK: Konto und Spielstand in der Wolke (ab 0.21.0, Wunsch Lukas).
 // Login per E-Mail-Code oder Benutzername + Passwort. Das Sitzungs-Token liegt auf dem Gerät
 // (localStorage idlechurch_konto), getrennt vom Spielstand. Kein HTML, keine Texte, keine Farben.
-import { lokal } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { lokal, merken, schreiben, vergessen } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 
 const SCHLUESSEL = 'idlechurch_konto';
 
@@ -121,7 +121,7 @@ export function besitzerLaden(speicher = lokal()) {
   try { return nameSchluessel(speicher?.getItem(BESITZER)); } catch { return ''; }
 }
 export function besitzerSpeichern(name, speicher = lokal()) {
-  try { if (nameSchluessel(name)) speicher?.setItem(BESITZER, nameSchluessel(name)); } catch { /* egal */ }
+  if (nameSchluessel(name)) merken(BESITZER, nameSchluessel(name), speicher);
 }
 // Gehört der Stand auf dem Gerät einem anderen Konto? (unbekannt = nein, wie bisher)
 export function standFremd(benutzername, speicher = lokal()) {
@@ -152,8 +152,6 @@ export function kontoLaden(speicher = lokal()) {
 }
 
 export function kontoSpeichern(konto, speicher = lokal()) {
-  try {
-    if (konto) speicher?.setItem(SCHLUESSEL, JSON.stringify(konto));
-    else speicher?.removeItem(SCHLUESSEL);
-  } catch { /* voll oder gesperrt: egal */ }
+  if (konto) schreiben(speicher, SCHLUESSEL, konto);
+  else vergessen(SCHLUESSEL, speicher);
 }

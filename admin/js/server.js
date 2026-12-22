@@ -1,6 +1,7 @@
 // ADMIN – Server: Login und die eine Admin-Funktion idlechurch_admin(token, aktion, daten).
 // Das Token liegt nur im Tab (sessionStorage) – Tab zu = abgemeldet. Der Server prüft jede Anfrage selbst.
 import { rufen } from '../../js/system/rangliste.js';
+import { sitzung as sitzungsSpeicher, schreiben, vergessen } from '../../js/logik/ablage.js';
 
 const MERKEN = 'idlechurch_admin';
 const WARTEN = 20000;
@@ -14,7 +15,8 @@ export function ablaufMelden(fn) { beiAblauf = fn; }
 
 function merken(s) {
   sitzung = s;
-  try { if (s) sessionStorage.setItem(MERKEN, JSON.stringify(s)); else sessionStorage.removeItem(MERKEN); } catch { /* egal */ }
+  if (s) schreiben(sitzungsSpeicher(), MERKEN, s);
+  else vergessen(MERKEN, sitzungsSpeicher());
 }
 
 export async function anmelden(name, passwort) {
@@ -26,7 +28,7 @@ export async function anmelden(name, passwort) {
 export async function abmelden() {
   const token = sitzung?.token;
   merken(null);
-  if (token) { try { await rufen('idlechurch_admin_abmelden', { p_token: token }); } catch { /* egal */ } }
+  if (token) { try { await rufen('idlechurch_admin_abmelden', { p_token: token }); } catch { /* kein Netz: hier ist schon abgemeldet, das Token läuft serverseitig ab */ } }
 }
 
 // Liefert die Antwort des Servers; bei abgelaufener Sitzung wird lokal abgemeldet (Fehler 'sitzung')

@@ -12,6 +12,7 @@ import {
 } from '../logik/absturz.js';
 import { rufen } from './rangliste.js';
 import { geraetInfo } from './geraet.js';
+import { lokal, schreiben as jsonSchreiben } from '../logik/ablage.js';
 
 const LEBT = 'idlechurch_lebt';
 const PUFFER = 'idlechurch_fehlerpuffer';
@@ -22,7 +23,7 @@ function lesen(schluessel, ersatz) {
   try { const t = localStorage.getItem(schluessel); return t ? JSON.parse(t) : ersatz; } catch { return ersatz; }
 }
 function schreiben(schluessel, wert) {
-  try { localStorage.setItem(schluessel, JSON.stringify(wert)); } catch { /* voll/privat: egal */ }
+  jsonSchreiben(lokal(), schluessel, wert); // voll/gesperrt: Meldung geht dann nur in dieser Sitzung raus
 }
 
 // Last-Hinweis im Bericht (ab 1.17.1): Elemente, Bilder + geschätzt entpackt; JS-Speicher kennt nur Chromium
@@ -51,7 +52,7 @@ async function speicherInfo(melden) {
   const teile = [];
   const raus = () => melden(teile.join(' · '));
   // ab 1.20.7: mit welchem Startlink läuft die App? (Umzugs-App startet mit ?umzug=CODE, js/umzug.js nimmt ihn heraus)
-  try { teile.push(`Start ${document.documentElement.dataset.startlink || 'normal'}${location.search ? '+Zusatz' : ''}`); } catch { /* egal */ }
+  try { teile.push(`Start ${document.documentElement.dataset.startlink || 'normal'}${location.search ? '+Zusatz' : ''}`); } catch { /* ohne Dokument/Adresse: Bericht geht ohne Startlink raus */ }
   try {
     const sw = navigator.serviceWorker;
     let t = `SW ${sw?.controller ? 'ja' : 'nein'}`;
@@ -98,6 +99,20 @@ async function speicherInfo(melden) {
     teile[teile.length - 1] = `Cache ${namen.length} (${zahlen.join(', ')})`;
   } catch { teile[teile.length - 1] = 'Cache ?'; }
   raus();
+}
+
+// Der eingerichtete Melder dieser Seite – damit auch Module ohne Zugriff auf main.js/event.js Fehler abgeben können
+let aktiv = null;
+export function anMelder(fehler, wo) { aktiv?.melden(fehler, wo); }
+
+// Für .catch hinter Server-Anfragen: Netz-/Serverfehler (von rufen() mit netz=true markiert, js/system/rangliste.js)
+// bleiben still; alles andere ist ein Programmierfehler in der .then-Kette und geht an den Melder.
+// danach = was der catch wie bisher tun soll (z. B. Status „fehler“ setzen).
+export function netzOderMelden(wo, danach, melder = anMelder) {
+  return (fehler) => {
+    if (!fehler?.netz) melder(fehler, wo);
+    return danach?.();
+  };
 }
 
 // aktionen = Aktionen aus main.js (werden für den Verlauf eingepackt), version = () => Version,
@@ -223,7 +238,7 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   if (!document.hidden) an(); else lebt(false);
   setTimeout(() => senden(false), 8000); // Puffer von früher (z. B. der Absturz) nachsenden
 
-  return {
+  aktiv = {
     // Fehler, den main.js selbst abfängt (z. B. beim Zeichnen), quelle = wo
     melden(fehler, wo) {
       try {
@@ -233,4 +248,5 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
       } catch { /* nie stören */ }
     },
   };
+  return aktiv;
 }
