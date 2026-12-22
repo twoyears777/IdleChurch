@@ -2181,7 +2181,7 @@
   "js/inhalte/texte/rechtliches.js": "fcaaf8bafe941b22",
   "js/inhalte/texte/shop.js": "64e9dfe0e16b995f",
   "js/inhalte/texte/spiel.js": "68cee7f29a834501",
-  "js/inhalte/texte/umzug.js": "90d50152770b541f",
+  "js/inhalte/texte/umzug.js": "f722ce38cda170fa",
   "js/inhalte/texte/werben.js": "dafd348605d3421f",
   "js/inhalte/trades.js": "f750be8b016a67ad",
   "js/inhalte/truhen.js": "c98c245179187db1",
@@ -2252,7 +2252,7 @@
   "js/logik/trades.js": "4fc43e3362670ac6",
   "js/logik/truhen.js": "7adadbc5b92bd577",
   "js/logik/uebersicht.js": "4e37fd0bbe18e65e",
-  "js/logik/umzug.js": "8fafbdbef4800c25",
+  "js/logik/umzug.js": "e40caf1971f74908",
   "js/logik/updatemeldung.js": "9e0817682c5cb87a",
   "js/logik/voegel.js": "4948ba2b6aff0f12",
   "js/logik/vorlagen.js": "197f1bd990a62abd",
@@ -2291,7 +2291,7 @@
   "js/system/vorladen.js": "3a9e5d7c87e30a75",
   "js/system/werben.js": "e89a27d4132c09d2",
   "js/system/wolke.js": "268715f5ad052f95",
-  "js/umzug.js": "d6c6e8e939de3ab8",
+  "js/umzug.js": "5b37f5e4370737a5",
   "manifest-neu.json": "1d78403684ec5620",
   "manifest.json": "0dc3f6f3aab965f8"
  }
