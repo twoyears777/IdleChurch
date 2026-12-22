@@ -25,7 +25,7 @@ const TEUER_BEKANNT = ['abzeichen-glanz', 'album-schein', 'atlantis-licht', 'bs-
   'deko-blinken', 'drei-leuchten', 'hf-engel-ab', 'hf-engel-auf', 'karten-leuchten', 'lg-auftritt', 'lg-ausruf', 'lg-glanz', 'lg-holo-hg',
   'lg-leuchten', 'lg-steigen-hg', 'licht-auf', 'lichter-a', 'look-glanz', 'lr-leuchten', 'lr-leuchten-klein', 'lr-nur-leuchten',
   'lr-regenbogen-lauf', 'nkg-herein', 'pd-band', 'pk-hg-drei', 'quest-fertig-puls', 'selten-holo', 'tempo-puls', 'ts-aufheizen',
-  'ts-aufplatzen', 'ts-dreht', 'ts-herein', 'ts-karte-auf', 'ts-karte-gross', 'ts-spannung', 'tz-funkeln', 'ultra-figur', 'ultra-lava'];
+  'ts-aufplatzen', 'ts-dreht', 'ts-herein', 'ts-karte-auf', 'ts-karte-gross', 'ts-spannung', 'ultra-figur', 'ultra-lava'];
 
 test('mix-blend-mode nur an bekannten Stellen (Eltern isoliert)', () => {
   const gefunden = [];

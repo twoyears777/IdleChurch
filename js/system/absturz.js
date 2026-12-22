@@ -79,8 +79,19 @@ async function speicherInfo(melden) {
     const zahlen = [];
     let alt = 0; let altDateien = 0;
     for (const n of namen) {
-      const anzahl = (await (await caches.open(n)).keys()).length;
-      if (n === 'idlechurch-inhalt') zahlen.push(`inhalt ${anzahl}`);
+      const eintraege = await (await caches.open(n)).keys();
+      const anzahl = eintraege.length;
+      // ab 1.21.0 (Diagnose, vorübergehend): Aufteilung des Inhalts-Speichers – p = geprüft (unter Prüfsumme), v = ungeprüft
+      // je Version (aus dem Netz nachgeladen). Anlass: auf einem iPhone wächst „inhalt“ auf > 4000 statt ≈ 1150 Einträge.
+      if (n === 'idlechurch-inhalt') {
+        let p = 0; const versionen = new Map();
+        for (const k of eintraege) {
+          const ort = k.url.slice(k.url.lastIndexOf('?') + 1);
+          if (ort.startsWith('p=')) p++; else versionen.set(ort, (versionen.get(ort) || 0) + 1);
+        }
+        const v = [...versionen].map(([ort, zahl]) => `${ort.replace(/^v=/, '')}: ${zahl}`).slice(-4).join(', ');
+        zahlen.push(`inhalt ${anzahl} (p ${p}${versionen.size ? `, v ${versionen.size}× – ${v}` : ''})`);
+      }
       else if (n === 'idlechurch-meta') zahlen.push(`meta ${anzahl}`);
       else { alt++; altDateien += anzahl; }
     }

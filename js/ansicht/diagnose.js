@@ -9,5 +9,5 @@ export function diagnoseEinrichten() {
     document.body.classList.toggle('diag-bilder', schalterAn('diagbilder'));
   };
   setzen();
-  setInterval(setzen, 1000);
+  setInterval(() => { if (!document.hidden) setzen(); }, 1000); // ab 1.21.0: im Hintergrund nichts tun
 }

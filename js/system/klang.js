@@ -40,7 +40,8 @@ function kontext() {
   if (ctx) return ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
-  ctx = new AC();
+  // ab 1.21.0 (Stabilitäts-Check): Anlegen kann scheitern (iOS-Grenze für Audio-Kontexte) → still bleiben statt bei jedem Tippen zu werfen
+  try { ctx = new AC(); } catch { ctx = null; return null; }
   soundsAusgang = ctx.createGain();
   soundsAusgang.gain.value = SOUNDS_ALLGEMEIN.lautstaerke;
   soundsAusgang.connect(ctx.destination);
@@ -82,19 +83,31 @@ function aufwecken() {
 // Sound (2) – ein „nebenbei“-Sound wartet kurz und entfällt, wenn gleichzeitig ein wichtigerer angefragt wurde.
 const puffer = {};
 let laedt = null;
+const LADE_LIMIT_MS = 15000; // ab 1.21.0: Zeitgrenze je Sound-Datei (Technik)
+const LADE_VERSUCHE = 3; // ab 1.21.0: so oft werden einzelne fehlende Sounds nachgeladen
+let ladeVersuche = 0;
 const angefragt = [0, 0, 0];
 
 function laden() {
   if (laedt || !kontext()) return laedt;
-  laedt = Promise.all(SOUND_DATEIEN.map(async (pfad) => {
+  // ab 1.21.0 (Stabilitäts-Check): Zeitgrenze je Datei (ohne Netz hing das Laden sonst für immer), schon geladene Sounds nicht
+  // noch einmal holen, und fehlt danach noch ein Teil, beim nächsten Tippen neu versuchen (höchstens LADE_VERSUCHE mal).
+  laedt = Promise.all(SOUND_DATEIEN.filter((pfad) => !puffer[pfad]).map(async (pfad) => {
+    const abbruch = new AbortController();
+    const uhr = setTimeout(() => abbruch.abort(), LADE_LIMIT_MS);
     try {
-      const daten = await (await fetch(pfad)).arrayBuffer();
+      const antwort = await fetch(pfad, { signal: abbruch.signal });
+      if (!antwort.ok) return;
+      const daten = await antwort.arrayBuffer();
       puffer[pfad] = await new Promise((ok, fehler) => {
         const p = ctx.decodeAudioData(daten, ok, fehler);
         if (p && p.then) p.then(ok, fehler);
       });
-    } catch { /* fehlt: dieser Sound bleibt still */ }
-  })).then(() => { if (!Object.keys(puffer).length) laedt = null; }); // ab 0.60.0: alles fehlgeschlagen (kurz offline) → beim nächsten Tippen neu
+    } catch { /* fehlt: dieser Sound bleibt still */ } finally { clearTimeout(uhr); }
+  })).then(() => {
+    if (!Object.keys(puffer).length) laedt = null; // alles fehlgeschlagen (kurz offline) → beim nächsten Tippen neu, wie bisher
+    else if (SOUND_DATEIEN.some((pfad) => !puffer[pfad]) && ++ladeVersuche < LADE_VERSUCHE) laedt = null; // nur ein Teil da
+  }); // ab 0.60.0: fehlgeschlagen (kurz offline) → beim nächsten Tippen neu
   return laedt;
 }
 

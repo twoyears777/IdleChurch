@@ -119,7 +119,6 @@ async function listeErgaenzen(version, name, ort) {
 
 // alter Speicher eines Eintrags 'alt=<version>;<prüfsumme>' (sonst null)
 const altVon = (ort) => (typeof ort === 'string' && ort.startsWith('alt=') ? ort.slice(4, ort.lastIndexOf(';')) : null);
-const pruefVon = (ort) => (typeof ort !== 'string' ? null : ort.startsWith('p=') ? ort.slice(2) : ort.startsWith('alt=') ? ort.slice(ort.lastIndexOf(';') + 1) : null);
 
 // Ist diese Version vollständig da (neue Liste oder alter Speicher)?
 async function versionDa(version) {

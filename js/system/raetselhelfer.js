@@ -3,6 +3,7 @@
 // Kein Worker möglich (alte Browser ohne Modul-Worker) oder Fehler: wie vorher im Hauptthread, kurz verzögert.
 import { raetselWerte, raetselBereit, raetselMerken, aktuellesRaetsel } from '../logik/raetsel.js';
 
+const WORKER_LIMIT_MS = 15000; // ab 1.21.0: so lange darf der Worker rechnen (Technik, kein Balancing)
 let laeuft = null; // Schlüssel der Anfrage, die gerade rechnet
 
 function imHauptthread(zustand) {
@@ -21,11 +22,15 @@ export function raetselVorbereiten(zustand) {
     werk = new Worker(new URL('./raetselwerk.js', import.meta.url), { type: 'module' });
   } catch { imHauptthread(zustand); return; }
   laeuft = schluessel;
-  const fertig = () => { laeuft = null; werk.terminate(); }; // Worker gleich wieder beenden (Speicher)
+  // ab 1.21.0 (Stabilitäts-Check): Zeitgrenze – antwortet der Worker nicht, wird er beendet (sonst blieb er für immer liegen)
+  let uhr = 0;
+  let erledigt = false;
+  const fertig = () => { if (erledigt) return false; erledigt = true; clearTimeout(uhr); laeuft = null; werk.terminate(); return true; }; // Worker gleich wieder beenden (Speicher)
+  uhr = setTimeout(() => { if (fertig()) imHauptthread(zustand); }, WORKER_LIMIT_MS);
   werk.onmessage = (e) => {
-    fertig();
+    if (!fertig()) return;
     if (e.data?.ergebnis) raetselMerken(w, e.data.ergebnis); else imHauptthread(zustand);
   };
-  werk.onerror = () => { fertig(); imHauptthread(zustand); };
+  werk.onerror = () => { if (fertig()) imHauptthread(zustand); };
   werk.postMessage(w);
 }

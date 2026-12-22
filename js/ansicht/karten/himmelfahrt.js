@@ -130,6 +130,7 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiEreignis) {
   let vorher = null;
 
   figur.style.top = prozent(HIMMELFAHRT.figurY);
+  let lebenGezeigt = null;
   const zeichnen = () => {
     figur.style.left = prozent(spurMitte(lauf.spur));
     figur.classList.toggle('schon', lauf.schon > 0);
@@ -158,8 +159,11 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiEreignis) {
       hoeheFeld.textContent = T.hoehe(meter(p));
       buehne.dataset.zone = zoneFuer(lauf.hoehe);
     }
-    lebenFelder.forEach((f, i) => f.classList.toggle('leer', i >= lauf.leben));
-    buehne.setAttribute('aria-description', T.lebenLabel(lauf.leben));
+    if (lauf.leben !== lebenGezeigt) { // ab 1.21.0: nur bei Änderung schreiben (vorher jedes Bild)
+      lebenGezeigt = lauf.leben;
+      lebenFelder.forEach((f, i) => f.classList.toggle('leer', i >= lauf.leben));
+      buehne.setAttribute('aria-description', T.lebenLabel(lauf.leben));
+    }
   };
 
   const wechseln = (richtung) => { if (spurWechseln(lauf, richtung)) zeichnen(); };
@@ -210,9 +214,14 @@ export function himmelfahrtLaufen(zustand, daten, saat, fertig, beiEreignis) {
     if (!buehne.isConnected) { aufraeumen(); return; }
     const dt = vorher === null ? 0 : Math.min((jetzt - vorher) / 1000, 0.1); // ab 1.17.0: höchstens 0,1 s pro Bild (nach Hängern/Hintergrund kein Sprung)
     vorher = jetzt;
-    const r = laufSchritt(lauf, dt);
-    if (r.treffer || r.gesammelt.length) beiEreignis?.(r);
-    zeichnen();
+    let r;
+    // ab 1.21.0 (Stabilitäts-Check): Fehler in einem Bild → Hörer abhängen. Sonst blieben sie am Dokument und schluckten
+    // jedes Tippen im ganzen Spiel, bis die App neu startet. Der Fehler geht weiter an den Absturz-Melder.
+    try {
+      r = laufSchritt(lauf, dt);
+      if (r.treffer || r.gesammelt.length) beiEreignis?.(r);
+      zeichnen();
+    } catch (fehler) { aufraeumen(); throw fehler; }
     if (r.vorbei) { aufraeumen(); fertig(lauf); return; }
     requestAnimationFrame(naechstesBild);
   };

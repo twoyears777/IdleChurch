@@ -30,7 +30,9 @@ import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
 import { zahl } from './ansicht/format.js';
 import { eventSterneMelden, eventRanglisteLesen } from './system/rangliste.js';
-import { updatesEinrichten } from './system/update.js';
+import { updatesEinrichten, aktuelleVersion } from './system/update.js';
+import { absturzEinrichten } from './system/absturz.js'; // ab 1.21.0: Absturz-Melder auch im Event-Lauf
+import { nutzungLaden } from './logik/nutzung.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: Ersatz für ältere Browser
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.98.3: Server-Stand auch im Event jede Minute neu
@@ -232,7 +234,15 @@ function schritt(jetzt) {
     if (!eventLaeuft(event, jetztMs)) zurueckZumSpiel();
   }
 }
+// ab 1.21.0 (Stabilitäts-Check, Go Lukas): Abstürze, Fehler und Hänger auch im Event-Lauf anonym melden (vorher nur im
+// Hauptspiel – ein Absturz im Event hinterließ keine Spur). Nur mit „Nutzungsdaten teilen“, wie im Spiel.
+const absturz = absturzEinrichten({
+  aktionen, version: aktuelleVersion,
+  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}`,
+  darf: () => nutzungLaden().an,
+});
 bildSchleife(schritt, { // ab 0.36.0 (B11)
+  melden: (fehler) => absturz.melden(fehler, 'event'), // ab 1.21.0
   hinweisAb: REGELN.fehlerHinweisAbBildern,
   beiHaenger: () => fehlerMelden(ebene, () => { sichern(); location.reload(); }),
   beiFehler: (jetzt) => { letzte = jetzt; },

@@ -50,6 +50,8 @@ export function sprechblaseZeigen(id, text) {
   b.style.setProperty('--blase-ms', GESPRAECH.sichtbarMs + 'ms');
   e.appendChild(b);
   const ende = performance.now() + GESPRAECH.sichtbarMs;
+  let gesetztLinks = '';
+  let gesetztOben = '';
   const folgen = () => {
     if (!b.isConnected) return;
     if (performance.now() > ende || !figur.isConnected) { b.remove(); return; }
@@ -58,8 +60,11 @@ export function sprechblaseZeigen(id, text) {
     const halb = b.offsetWidth / 2;
     const mitte = r.left + r.width / 2;
     const x = Math.min(Math.max(mitte, GESPRAECH.rand + halb), breite - GESPRAECH.rand - halb);
-    b.style.left = Math.round(x) + 'px';
-    b.style.top = Math.round(r.top) + 'px';
+    // ab 1.21.0 (Leistungs-Check): nur bei Änderung schreiben – steht die Welt still, wird das Layout nicht mehr jedes Bild neu fällig
+    const links = Math.round(x) + 'px';
+    const oben = Math.round(r.top) + 'px';
+    if (links !== gesetztLinks) { gesetztLinks = links; b.style.left = links; }
+    if (oben !== gesetztOben) { gesetztOben = oben; b.style.top = oben; }
     requestAnimationFrame(folgen);
   };
   folgen();

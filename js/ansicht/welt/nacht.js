@@ -7,7 +7,7 @@
 import { MARKTPLATZ, lichterketteSvg } from '../../../design/marktplatz.js';
 import { KARTE_MASSE as M, ANIMATION } from '../../../design/aussehen.js';
 import { bild } from '../../../design/assets.js';
-import { el } from '../dom.js';
+import { el, weltRuht } from '../dom.js';
 
 // Ebene über der ganzen Welt: Dunkelheit, Fensterlichter (je Ministry), Marktplatz-Lichter. Gibt { ebene, fenster } zurück.
 export function nachtBauen(container, breite, marktHoehe, mitMarkt) {
@@ -60,15 +60,21 @@ export function nachtAusrichten(nacht, sofort = false) {
   if (!nacht || !document.documentElement.dataset.tageszeit) return;
   const jetzt = Date.now();
   if (!sofort && jetzt - nacht.gemessen < ANIMATION.nachtAusrichtenMs) return;
+  // ab 1.21.0 (Leistungs-Check): bei offenem Fenster/im Hintergrund steht die Welt still (und ist meist versteckt) → nicht messen;
+  // nacht.gemessen bleibt alt, also wird direkt nach dem Schließen wieder ausgerichtet
+  if (!sofort && weltRuht()) return;
   nacht.gemessen = jetzt;
   const basis = nacht.ebene.getBoundingClientRect();
+  // ab 1.21.0: erst alle Maße lesen, dann alle schreiben (vorher je Fensterlicht lesen + schreiben = bis zu 27 Layouts hintereinander)
+  const masse = [];
   for (const f of nacht.fenster.values()) {
     if (!f.bild) continue;
     const img = f.a.gebaeude.querySelector('img.gebaeude-svg');
     if (!img) continue;
     const r = img.getBoundingClientRect();
-    if (!r.width) continue;
-    const s = f.el.style;
+    if (r.width) masse.push([f.el.style, r]);
+  }
+  for (const [s, r] of masse) {
     s.left = Math.round(r.left - basis.left) + 'px';
     s.top = Math.round(r.top - basis.top) + 'px';
     s.width = Math.round(r.width) + 'px';

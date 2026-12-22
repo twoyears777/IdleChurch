@@ -51,7 +51,8 @@
 html:not([data-event])[data-tageszeit] #tageszeit { opacity: 1; visibility: visible; transition-delay: 0s; }
 html:not([data-event])[data-tageszeit="daemmerung"] #tageszeit::before { opacity: 1; }
 html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; animation: tz-funkeln 5s ease-in-out infinite alternate; }
-@keyframes tz-funkeln { from { filter: brightness(1); } to { filter: brightness(.55); } }
+/* ab 1.21.0 (Leistungs-Check): Funkeln über die Deckkraft statt über einen Helligkeits-Filter (der wurde jedes Bild neu gerechnet) */
+@keyframes tz-funkeln { from { opacity: 1; } to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { #tageszeit::after { animation: none !important; } }
 
 /* ---------- ab 0.96.0 (Wunsch Lukas: Lichter nachts) ----------

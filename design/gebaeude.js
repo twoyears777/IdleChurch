@@ -53,6 +53,7 @@ function leerObenMessen(img) {
       for (let x = 0; x < b; x++) if (daten[(zeile * b + x) * 4 + 3] > LEER_SCHWELLE) break suche;
     }
     wert = zeile < h ? zeile / b : 0;
+    c.width = c.height = 0; // ab 1.21.0 (Leistungs-Check): Grafikspeicher sofort freigeben (iOS hält Canvas sonst bis zur Speicherbereinigung, ≈ 1 MB je Gebäude)
   } catch { wert = 0; }
   leerCache.set(img.src, wert);
   return wert;

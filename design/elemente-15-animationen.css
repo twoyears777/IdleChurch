@@ -28,6 +28,12 @@ body.fenster-auf.welt-verdeckt:not(.fenster-zieht) #welt { visibility: hidden; }
 /* ab 1.18.0 (Messung: Menü nachts 138 → 78 MB): Die Nacht-Ebene stellt sich bei html[data-tageszeit] selbst auf visible
    (elemente-17g-tageszeit.css) und blieb darum als weltgroße Ebene unter jedem Menü gezeichnet. */
 body.fenster-auf.welt-verdeckt:not(.fenster-zieht) #welt .nacht-ebene { visibility: hidden; }
+/* ab 1.21.0 (Stabilitäts-Check, Rechnung Claude: je bildschirmgroße Ebene ≈ 12 MB, Laser in Rave/Eisdisco ≈ 46 MB): Der
+   Event-Schleier (body::before/::after, mix-blend-mode) und Schnee/Staub/Laser (.schneefall) liegen über der Welt, aber außerhalb
+   von #welt – sie waren unter Vollfenstern nur angehalten, nicht versteckt. Die Welt darunter ist dann ohnehin aus. */
+body.fenster-auf.welt-verdeckt:not(.fenster-zieht)::before,
+body.fenster-auf.welt-verdeckt:not(.fenster-zieht)::after,
+body.fenster-auf.welt-verdeckt:not(.fenster-zieht) .schneefall { visibility: hidden; }
 
 /* ab 1.16.1 (Hotfix iPhone-Abstürze, Messung Claude): Jeder Misch-Effekt (mix-blend-mode) braucht eine eigene, kleine Mischgruppe.
    Ohne isolation mischt der Browser mit allem dahinter bis zum nächsten Stapelkontext – im Album/in Kartenlisten ergab das

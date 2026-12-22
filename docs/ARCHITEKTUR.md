@@ -198,3 +198,8 @@ Vorlage für künftige Events ist das Weihnachts-Event „Stern über Bethlehem�
 - ab 1.17.2: Kacheln der Sammlung (`js/ansicht/karten/album.js`) laden kleine Kopien der Kartenbilder: `bildKlein`/`vorschauPfad` (`design/assets.js`, Muster `VORSCHAU_MUSTER`) → `assets/vorschau/…`, Option `klein` in `kartenBildMinistry`/`kartenBildCharakter` (`design/aussehen.js`) und `gebaeudeSvg` (`design/gebaeude.js`); fehlt die Kopie, kommt das volle Bild. Erzeugen: `npm run vorschau` (`werkzeuge/vorschau.py`, Prüfsummen in `werkzeuge/vorschau-stand.json`), Test `tests/vorschau.test.mjs`.
 - ab 1.17.3: Wechsel Fenster → Fenster lässt die Welt angehalten und versteckt (`fenster()` → `entfernen(wechsel)`/`weltAnhalten(an, wechsel)`; `unterFensterVerbergen(blatt, wechsel)` behält `.unter-fenster`/`welt-verdeckt`, bis für das neue Fenster neu geprüft ist). `#tageszeit` ist ohne `html[data-tageszeit]` `visibility: hidden`. `npm run leistung` misst zusätzlich den Wechsel Sammlung ↔ Karte.
 
+## Stabilitäts-/Performance-Check 1.21.0 (kurz)
+- Absturz-Melder läuft auch im Event-Lauf (`js/event.js`): `absturzEinrichten` mit `darf: () => nutzungLaden().an`, Ansicht `event:<bilder>[/<fenster>]`, `bildSchleife`-Fehler als `[event]`. Hauptspiel und Event teilen `idlechurch_lebt` (Wechsel = Neuladen, meldet sauber ab).
+- `404.html` im Wurzelordner: Cloudflare Pages liefert sonst für jeden fehlenden Pfad die Startseite mit 200 (kein „fehlt“-Merken im Service Worker). Steht nicht in `dateien.json`.
+- Unter Vollfenstern (`body.fenster-auf.welt-verdeckt`) sind auch `body::before/::after` (Event-Schleier) und `.schneefall` versteckt (`design/elemente-15-animationen.css`).
+- Wächter: `tests/check-1210.test.mjs`.
