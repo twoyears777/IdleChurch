@@ -64,6 +64,35 @@ begin
   insert into public.idlechurch_himmelfahrt (konto_id, hoehe) values (v_konto, p_hoehe)
     on conflict (konto_id) do update set hoehe = greatest(public.idlechurch_himmelfahrt.hoehe, excluded.hoehe), aktualisiert = now()
     where public.idlechurch_himmelfahrt.aktualisiert < now() - interval '20 seconds';
+  -- ab 1.22.0: von der 20-Sekunden-Bremse verworfen → ehrlich sagen, das Spiel sendet später nach
+  if not found then return json_build_object('fehler', 'zu_frueh'); end if;
+  return json_build_object('ok', true);
+end $function$;
+
+-- Event-Sterne: gleiche ehrliche Antwort bei der 20-Sekunden-Bremse (sonst unverändert)
+create or replace function public.idlechurch_event_sterne_melden(p_token text, p_event text, p_sterne double precision)
+returns json language plpgsql security definer set search_path to '' as $function$
+declare v_konto uuid := public.idlechurch_konto_von(p_token); e public.idlechurch_events; r public.idlechurch_event_rangliste;
+  v_h double precision; v_grenze double precision; v_sterne double precision;
+begin
+  if v_konto is null then return json_build_object('fehler', 'sitzung'); end if;
+  select * into e from public.idlechurch_events where id = p_event;
+  if e.id is null then return json_build_object('fehler', 'event'); end if;
+  if e.start is not null and now() < e.start then return json_build_object('fehler', 'nochnicht'); end if;
+  if now() >= e.rangliste_ende then return json_build_object('fehler', 'vorbei'); end if;
+  if p_sterne is null or p_sterne < 0 or p_sterne = 'Infinity'::double precision or p_sterne <> p_sterne then return json_build_object('fehler', 'wert'); end if;
+  select * into r from public.idlechurch_event_rangliste where event_id = p_event and konto_id = v_konto;
+  v_h := greatest(extract(epoch from now() - coalesce(e.start, e.rangliste_ende - interval '30 days')) / 3600, 0);
+  v_grenze := least(coalesce(e.sterne_basis, 1e10) * power(v_h + 1, coalesce(e.sterne_hoch, 3)), 1e300);
+  if r.konto_id is not null then
+    v_grenze := least(v_grenze, greatest(r.sterne, 1e8) * power(10::double precision,
+      least(1 + 0.25 * greatest(extract(epoch from now() - r.aktualisiert) / 3600, 0), 300)));
+  end if;
+  v_sterne := least(p_sterne, v_grenze);
+  insert into public.idlechurch_event_rangliste (event_id, konto_id, sterne) values (p_event, v_konto, v_sterne)
+    on conflict (event_id, konto_id) do update set sterne = greatest(public.idlechurch_event_rangliste.sterne, excluded.sterne), aktualisiert = now()
+    where public.idlechurch_event_rangliste.aktualisiert < now() - interval '20 seconds';
+  if not found then return json_build_object('fehler', 'zu_frueh'); end if;
   return json_build_object('ok', true);
 end $function$;
 

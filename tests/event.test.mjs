@@ -397,3 +397,15 @@ test('1.18.0: Event-Quest mit Infinity/NaN als Ziel oder Stand wird ersetzt', as
   for (const q of s.lauf.quests) assert.ok(Number.isFinite(q.ziel) && Number.isFinite(q.stand), `${q.art}: ${q.ziel}/${q.stand}`);
   assert.ok(art);
 });
+
+test('Event-Sterne gelten erst nach dem Ja des Servers als gemeldet', async () => {
+  const { sterneMeldenAntwort } = await import('../js/logik/eventlauf.js');
+  const stand = { event: { gesammelt: 900, gemeldet: 100 } };
+  sterneMeldenAntwort(stand, 500, null);
+  sterneMeldenAntwort(stand, 500, { fehler: 'sitzung' });
+  assert.equal(stand.event.gemeldet, 100);
+  sterneMeldenAntwort(stand, 500, { ok: true });
+  assert.equal(stand.event.gemeldet, 500);
+  sterneMeldenAntwort(stand, 300, { ok: true });
+  assert.equal(stand.event.gemeldet, 500, 'späte Antwort setzt nicht zurück');
+});

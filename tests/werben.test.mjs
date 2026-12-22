@@ -5,8 +5,10 @@ import { readFileSync } from 'node:fs';
 import { WERBEN } from '../js/inhalte/werben.js';
 import {
   werberAusSuche, ohneWerber, werbenLink, standPruefen, offenePrestiges, segenFuer, segenJeFreund,
-  abholenGutschreiben, eingetragen, karteFaellig, karteGeben, karteGemerkt, werbenErgaenzen,
+  abholenGutschreiben, eingetragen, karteFaellig, karteGeben, karteGemerkt, werbenErgaenzen, karteVersuchMerken, karteAntwort,
+  eintragVersuchMerken, eintragAbgelehnt, eintragNachholen, abholVersuchMerken, abholNachholen, werbenVersuchOffen,
 } from '../js/logik/werben.js';
+import { werbenEinrichten } from '../js/system/werben.js';
 import { istTeilenLink } from '../js/logik/teilen.js';
 import { neuerLauf, neuDauerhaft } from '../js/logik/speicher.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
@@ -119,4 +121,96 @@ test('Schalter werben ist ohne Server aus; Texte sind da', () => {
   for (const k of ['unbekannt', 'selbst', 'schon', 'zu_alt', 'offline', 'sitzung', 'fehler']) assert.ok(T.meldungen[k]);
   assert.ok(T.abholen('90').includes('90'));
   assert.ok(T.duGesamt('300').includes('300'));
+});
+
+// ---------- Server-Antwort geht verloren: Belohnung wird nachgeholt, aber nie doppelt ----------
+const OFFLINE = { fehler: 'offline' };
+const serverStand = (roh) => standPruefen(roh);
+
+test('Karte: „schon“ gibt sie nur nach einem eigenen offenen Versuch, auch nach Speichern/Laden', () => {
+  const z = neuerZustand();
+  eingetragen(z, 'lukas');
+  z.dauerhaft.prestige = 10;
+  let versucht = karteVersuchMerken(z);
+  assert.equal(versucht, false);
+  assert.equal(karteAntwort(z, { schon: true }, versucht), 'markieren', 'anderes Gerät hat sie bekommen');
+  assert.equal(karteAntwort(z, OFFLINE, versucht), 'nichts');
+  z.dauerhaft = JSON.parse(JSON.stringify(z.dauerhaft));
+  werbenErgaenzen(z.dauerhaft);
+  versucht = karteVersuchMerken(z);
+  assert.equal(versucht, true);
+  assert.equal(karteAntwort(z, { schon: true }, versucht), 'geben');
+  assert.equal(karteGeben(z, () => 0).length, 1);
+  assert.equal(karteFaellig(z), false);
+  assert.equal('versuch' in z.dauerhaft.werben, false);
+});
+
+test('Karte: klare Absage (zu früh) schließt den Versuch, abgelaufene Sitzung nur ohne früheren Versuch', () => {
+  const z = neuerZustand();
+  eingetragen(z, 'lukas');
+  assert.equal(karteAntwort(z, { fehler: 'zu_frueh' }, karteVersuchMerken(z)), 'nichts');
+  assert.equal(karteVersuchMerken(z), false);
+  karteAntwort(z, { fehler: 'sitzung' }, true);
+  assert.equal(karteVersuchMerken(z), true);
+});
+
+test('Eintragen: Antwort verloren → 100 Segen und Werber kommen über den Server-Stand nach, genau einmal', () => {
+  const z = neuerZustand();
+  const vorher = z.dauerhaft.segen;
+  const da = serverStand({ freunde: [], von: { name: 'lukas', prestige: 0 } });
+  assert.equal(eintragNachholen(z, da, 'neu'), '', 'ohne eigenen Versuch gibt es nichts');
+  const versucht = eintragVersuchMerken(z, 'neu');
+  eintragAbgelehnt(z, OFFLINE, versucht);
+  z.dauerhaft.prestige = 2;
+  werbenErgaenzen(z.dauerhaft);
+  assert.equal(werbenVersuchOffen(z), true);
+  assert.equal(eintragNachholen(z, da, 'Neu'), 'lukas');
+  assert.equal(eingetragen(z, 'lukas'), 100);
+  assert.equal(z.dauerhaft.werben.basis, 0, 'zählt ab dem ersten Versuch');
+  assert.equal(eintragNachholen(z, da, 'neu'), '');
+  assert.equal(z.dauerhaft.segen, vorher + 100);
+  assert.equal(werbenVersuchOffen(z), false);
+});
+
+test('Eintragen: falscher Name oder anderes Konto lässt keinen Versuch offen', () => {
+  const z = neuerZustand();
+  eintragAbgelehnt(z, { fehler: 'unbekannt' }, eintragVersuchMerken(z, 'neu'));
+  assert.equal(werbenVersuchOffen(z), false);
+  eintragAbgelehnt(z, { fehler: 'schon' }, eintragVersuchMerken(z, 'neu'));
+  assert.equal(werbenVersuchOffen(z), false);
+  eintragVersuchMerken(z, 'neu');
+  assert.equal(eintragNachholen(z, serverStand({ von: { name: 'lukas' } }), 'anders'), '');
+  assert.equal(werbenVersuchOffen(z), false);
+});
+
+test('Abholen: Antwort verloren → der Server-Stand zeigt, was fehlt (ohne Server-Änderung, nie doppelt)', () => {
+  const z = neuerZustand();
+  const vorher = z.dauerhaft.segen;
+  const stand = (a, b) => serverStand({ freunde: [{ name: 'anna', prestige: 5, abgeholt: a }, { name: 'ben', prestige: 3, abgeholt: b }] });
+  abholVersuchMerken(z, stand(2, 0), 'lukas');
+  werbenErgaenzen(z.dauerhaft);
+  assert.equal(abholNachholen(z, stand(2, 0), 'lukas'), 0, 'kam nie an: Versuch bleibt offen');
+  assert.equal(werbenVersuchOffen(z), true);
+  assert.equal(abholNachholen(z, stand(5, 3), 'lukas'), 180);
+  assert.equal(abholNachholen(z, stand(5, 3), 'lukas'), 0);
+  assert.equal(z.dauerhaft.segen, vorher + 180);
+  abholVersuchMerken(z, stand(0, 0), 'lukas');
+  assert.equal(abholenGutschreiben(z, 8), 240, 'normale Antwort schließt den Versuch');
+  assert.equal(abholNachholen(z, stand(5, 3), 'lukas'), 0);
+  abholVersuchMerken(z, stand(0, 0), 'lukas');
+  assert.equal(abholNachholen(z, stand(5, 3), 'anders'), 0, 'anderes Konto');
+  assert.equal(werbenVersuchOffen(z), false);
+});
+
+test('Server-Stand: laden() gibt bei Netzfehler null zurück, nicht den alten Stand', async () => {
+  const alt = globalThis.fetch;
+  let online = true;
+  globalThis.fetch = async () => { if (!online) throw new TypeError('offline'); return { ok: true, text: async () => '{"freunde":[]}' }; };
+  try {
+    const w = werbenEinrichten({ an: () => true, token: () => 't' });
+    assert.deepEqual((await w.laden()).freunde, []);
+    online = false;
+    assert.equal(await w.laden(), null);
+    assert.ok(w.ansicht.stand, 'das Fenster behält den alten Stand');
+  } finally { globalThis.fetch = alt; }
 });

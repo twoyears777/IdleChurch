@@ -282,6 +282,11 @@ export function eventGeschenkeUebernehmen(haupt, stand) {
 export function belohnungAbgeholt(haupt, event) {
   return haupt.dauerhaft.eventBelohnungen?.[event.id] === true;
 }
+// Antwort auf das Melden der Sterne: erst nach dem Ja des Servers gilt der Wert als gemeldet, sonst wird er nachgesendet
+export function sterneMeldenAntwort(stand, wert, antwort) {
+  if (antwort?.ok) stand.event.gemeldet = Math.max(stand.event.gemeldet, wert);
+}
+
 // ab 0.35.2 (Review): Vor dem Abholen merken, dass dieses Gerät es versucht. Meldet der Server danach „schon abgeholt“,
 // wird nur gutgeschrieben, wenn es einen solchen Versuch gab (Antwort ging verloren). Sonst wurde die Belohnung auf einem
 // anderen Gerät/Spielstand abgeholt und wird hier nur als abgeholt markiert (vorher: doppelt gutgeschrieben).

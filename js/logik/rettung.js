@@ -1,21 +1,20 @@
 // LOGIK: Spielstand-Kopien auf dem Gerät (ab 0.52.3, Wunsch Lukas 06.12.2026, Meldung Till67).
 // Liegt auf dem Gerät eine Kopie mit mehr Prestige als der aktuelle Stand (Prestige sinkt im Spiel nie), zeigt js/start.js
 // vor dem Spielstart die Hilfsseite „Spielstand retten“ (rettung/). Kein HTML, keine Texte, keine Farben.
-import { lokal } from './ablage.js';
+import { lokal, schreiben, paarSchreiben, STAND } from './ablage.js';
 
-const AKTUELL = 'idlechurch_dauerhaft';
-const LAUF = 'idlechurch_lauf';
+const AKTUELL = STAND.dauerhaft;
+const LAUF = STAND.lauf;
 const ZULETZT = 'idlechurch_zuletzt';
 const VORHER = 'idlechurch_rettung_vorher';  // Stand vor der letzten Rettung
 const VOR_WOLKE = 'idlechurch_vor_wolke';
 const GESEHEN = 'idlechurch_rettung_gesehen'; // Kopien, die der Spieler schon gesehen und nicht gewollt hat
 export const TAGE = 'idlechurch_tage'; // ab 0.54.0: Tagessicherungen (speicher.js → tagesSicherung); key = idlechurch_tage#JJJJ-MM-TT
-const KOPIEN = ['idlechurch_sicherung', VOR_WOLKE, 'idlechurch_kaputt', VORHER];
+const KOPIEN = ['idlechurch_sicherung', VOR_WOLKE, STAND.kaputt, VORHER];
 
 const obj = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
 const zahl = (w) => (Number.isFinite(Number(w)) ? Number(w) : 0);
 function lesen(speicher, k) { try { return JSON.parse(speicher?.getItem(k) || 'null'); } catch { return null; } }
-function schreiben(speicher, k, w) { try { speicher.setItem(k, JSON.stringify(w)); return true; } catch { return false; } }
 export const prestige = (stand) => Math.floor(zahl(stand?.dauerhaft?.prestige));
 const signatur = (k) => `${k.key}:${prestige(k)}:${k.zuletzt}`;
 
@@ -67,13 +66,21 @@ export function kopienLoeschen(speicher = lokal()) {
   return true;
 }
 
+// Nach dem Übernehmen eines Konto-Stands (main.js und event.js). Admin-Eingriff: Kopien weg. Selbst gewählt oder
+// Tempo-Sperre: Kopien bleiben, die Hilfsseite kommt für sie aber nicht von selbst. Sonst: nichts.
+export function kopienNachUebernahme(gewaehlt, admin, speicher = lokal()) {
+  if (admin === 'admin') kopienLoeschen(speicher);
+  else if (gewaehlt) rettungGesehen(speicher);
+}
+
 // Kopie wiederherstellen; der bisherige Stand wird nach idlechurch_rettung_vorher kopiert. → true, wenn geschrieben
 export function kopieWiederherstellen(kopie, speicher = lokal(), jetzt = Date.now()) {
   if (!speicher || !kopie || !obj(kopie.lauf) || !obj(kopie.dauerhaft)) return false;
-  const d = lesen(speicher, AKTUELL);
-  if (obj(d)) schreiben(speicher, VORHER, { lauf: lesen(speicher, LAUF), dauerhaft: d, zuletzt: Math.floor(zahl(lesen(speicher, ZULETZT))) });
-  const ok = schreiben(speicher, LAUF, kopie.lauf) && schreiben(speicher, AKTUELL, kopie.dauerhaft)
-    && schreiben(speicher, ZULETZT, jetzt); // neuer als das Konto → wird hochgeladen
+  const vorher = { lauf: lesen(speicher, LAUF), dauerhaft: lesen(speicher, AKTUELL), zuletzt: Math.floor(zahl(lesen(speicher, ZULETZT))) };
+  // Lauf + Dauerhaft nur zusammen; klappt es nicht (Speicher voll), bleiben Stand und Kopien, wie sie sind
+  if (!paarSchreiben(speicher, kopie)) return false;
+  if (obj(vorher.dauerhaft)) schreiben(speicher, VORHER, vorher);
+  const ok = schreiben(speicher, ZULETZT, jetzt); // neuer als das Konto → wird hochgeladen
   const v = lesen(speicher, VOR_WOLKE); // nicht automatisch zurücktauschen (speicher.js → vorWolkeZurueckholen)
   if (ok && obj(v)) schreiben(speicher, VOR_WOLKE, { ...v, geprueft: true });
   return ok;

@@ -6,7 +6,7 @@ import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { BOOSTER } from '../js/inhalte/booster.js';
 import { charakterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logik/speicher.js';
-import { hatBooster, boosterOeffnen, boosterFuer } from '../js/logik/booster.js';
+import { hatBooster, boosterOeffnen, boosterFuer, boosterVersuchMerken, boosterVersuchOffen, boosterAntwort } from '../js/logik/booster.js';
 import { geschenkErhalten } from '../js/logik/geschenk.js';
 
 const FEST = MINISTRIES.slice(0, PLAETZE.length).map((m) => m.id);
@@ -62,4 +62,31 @@ test('Simulation: etwa 5 % der Packs haben eine epische Karte', () => {
   }
   const anteil = mit / N;
   assert.ok(anteil > 0.03 && anteil < 0.07, `Anteil ${anteil}`);
+});
+
+test('Einlösen: Antwort verloren → Pack kommt beim nächsten Mal genau einmal; „schon“ ohne eigenen Versuch gibt nichts', () => {
+  const z = neu();
+  assert.equal(boosterAntwort(z, { schon: true }, boosterVersuchMerken(z, M)), false);
+  assert.equal(boosterVersuchOffen(z), null, 'anderes Gerät hatte es');
+  assert.equal(boosterVersuchMerken(z, M), false); // Antwort bleibt aus
+  z.dauerhaft = JSON.parse(JSON.stringify(z.dauerhaft));
+  ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+  const offen = boosterVersuchOffen(z);
+  assert.deepEqual(offen, { id: 42, booster: 'danke' });
+  const versucht = boosterVersuchMerken(z, offen);
+  assert.equal(boosterAntwort(z, { fehler: 'sitzung' }, versucht), false);
+  assert.ok(boosterVersuchOffen(z), 'abgelaufene Sitzung: Versuch bleibt offen');
+  assert.equal(boosterAntwort(z, { schon: true }, versucht), true);
+  assert.equal(boosterOeffnen(z, offen, zufallVon(7)).gezogen.length, 5);
+  assert.equal(boosterVersuchOffen(z), null);
+  assert.equal(boosterOeffnen(z, offen, zufallVon(7)), null);
+});
+
+test('Einlösen: kaputter Merker im Spielstand fällt weg', () => {
+  for (const kaputt of [5, 'x', {}, { id: 1, booster: 'gibtsnicht' }, { id: 'x', booster: 'danke' }]) {
+    const z = neu();
+    z.dauerhaft.boosterVersuch = kaputt;
+    ergaenzen(z.lauf, z.dauerhaft, MINISTRIES);
+    assert.equal('boosterVersuch' in z.dauerhaft, false);
+  }
 });

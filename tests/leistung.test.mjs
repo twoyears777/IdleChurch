@@ -112,7 +112,7 @@ test('1.18.0: Absturz-Melder misst die Last höchstens alle 2 s; Server-Geschenk
   assert.doesNotMatch(ab, /info: info\(\)/);
   const main = lies('js/main.js');
   assert.match(main, /if \(g\) sichernJetzt\(\);/); // persönliche Meldung: erst speichern, dann „gesehen“
-  assert.match(main, /sichernJetzt\(\); anzeigen\(\); \/\/ ab 1\.18\.0/); // Booster-Pack
+  assert.match(main, /boosterOeffnen\(zustand, m, [^\n]*\n[^\n]*\n\s+sichernJetzt\(\); anzeigen\(\);/); // Booster-Pack
   assert.match(lies('js/system/serverzeit.js'), /new AbortController\(\)/);
   assert.match(lies('js/system/konto.js'), /keepalive, warten: SPIELSTAND_WARTEN_MS/);
 });

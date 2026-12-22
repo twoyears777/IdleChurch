@@ -15,6 +15,7 @@ import { loginSerieErgaenzen } from './loginserie.js'; // ab 0.58.0
 import { raetselErgaenzen } from './raetsel.js'; // ab 1.12.0
 import { himmelfahrtErgaenzen } from './himmelfahrt.js'; // ab 1.15.0
 import { kartenshopErgaenzen } from './kartenshop.js';
+import { boosterErgaenzen } from './booster.js';
 import { geschenkeErgaenzen } from './geschenk.js'; // ab 0.62.1
 import { codesErgaenzen } from './codes.js'; // ab 0.93.0
 import { werbenErgaenzen } from './werben.js'; // ab 1.19.0
@@ -26,19 +27,17 @@ import { TRUHEN } from '../inhalte/truhen.js';
 import { pruefungenPruefen } from './pruefungen.js'; // ab 0.35.0
 import { EVENTS } from '../inhalte/events/index.js';
 import { nichtNegativ, alteIdsUmschreiben } from './werte.js';
-import { lokal, sitzung } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
+import { lokal, sitzung, schreiben, paarSchreiben, STAND } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 import { ALTE_IDS } from '../inhalte/ministries/index.js'; // ab 0.44.0: umbenannte Ministries
 
 const SCHLUESSEL = {
-  lauf: 'idlechurch_lauf',
-  dauerhaft: 'idlechurch_dauerhaft',
+  ...STAND, // lauf, dauerhaft, kaputt (ab 0.22.1: Spielstand, der beim Laden abgestürzt wäre, zum Retten aufgehoben)
   zuletzt: 'idlechurch_zuletzt',
   meldung: 'idlechurch_meldung', // nur kurz, übers Neuladen bei einem Update
   sicherung: 'idlechurch_sicherung', // Sicherungskopie des letzten guten Spielstands (ab 0.7.0)
   // ab 0.21.0: Stand dieses Geräts, bevor er durch den Stand aus dem Konto ersetzt wurde. Eigener Schlüssel,
   // weil idlechurch_sicherung beim ersten Speichern nach dem Neuladen überschrieben würde (Annahme Claude).
   vorWolke: 'idlechurch_vor_wolke',
-  kaputt: 'idlechurch_kaputt', // ab 0.22.1: Spielstand, der beim Laden abgestürzt wäre (zum Retten aufgehoben)
   tage: 'idlechurch_tage', // ab 0.54.0: Tagessicherungen [{ tag, lauf, dauerhaft, zuletzt }], älteste zuerst
 };
 
@@ -219,6 +218,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   himmelfahrtErgaenzen(dauerhaft); // ab 1.15.0: Minispiel Himmelfahrt; alte Stände = noch kein Bestwert
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner
   geschenkeErgaenzen(dauerhaft); // Geschenke per Meldung (ab 0.62.1); alte Spielstände = noch keine
+  boosterErgaenzen(dauerhaft); // offenes Einlösen eines Booster-Packs; meist keins
   codesErgaenzen(dauerhaft); // Bonus-Codes per QR (ab 0.93.0); alte Spielstände = noch keine
   werbenErgaenzen(dauerhaft); // Freunde einladen (ab 1.19.0); alte Spielstände = nicht eingeladen
   // ab 0.97.0: abgeholte Koop-Wochen ('JJJJ-MM-TT', js/logik/koopwoche.js); alte Spielstände = noch keine
@@ -255,16 +255,6 @@ function lesen(speicher, schluessel) {
 }
 
 const istObjekt = (w) => !!w && typeof w === 'object' && !Array.isArray(w);
-
-// true = geschrieben, false = Speicher voll oder gesperrt (Spiel läuft trotzdem weiter)
-function schreiben(speicher, schluessel, wert) {
-  try {
-    speicher.setItem(schluessel, JSON.stringify(wert));
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 // Ab 0.16.0 (Lukas): Wer neu anfängt, hat nur den Mitarbeiter des Ministrys auf Platz 1.
 export function startMitarbeiter(lauf, dauerhaft) {
@@ -318,35 +308,6 @@ export function laden(ministries, speicher = lokal()) {
   if (neuesSpiel) lauf.autoSchwierigkeit = autoSchwierigkeitZiehen(lauf.plaetze.length); // ab 0.23.0: neues Spiel zieht wie ein Prestige
   if (neuesSpiel) startMitarbeiter(lauf, dauerhaft);
   return { lauf, dauerhaft, zuletzt, wiederhergestellt };
-}
-
-// Ab 0.40.3 (Stabilitäts-Check): Lauf und Dauerhaft gehören zusammen. Vorher wurden beide immer geschrieben – klappte nur
-// einer (Speicher voll), lag z. B. ein neuer Lauf nach Prestige neben einem alten Daueranteil. Jetzt: erst Lauf, dann
-// Dauerhaft; scheitert Dauerhaft, kommt der alte Lauf zurück (er passte vorher, also passt er wieder) – das alte Paar bleibt.
-// Klappt nicht einmal das, wird der Lauf entfernt, dann nimmt laden() das Paar aus der Sicherung.
-// Bei vollem Speicher wird einmal Platz geschaffen (aufgehobener kaputter Stand) und erneut versucht.
-function paarSchreiben(speicher, zustand) {
-  const versuch = () => {
-    let alt = null;
-    try { alt = speicher.getItem(SCHLUESSEL.lauf); } catch { return false; }
-    if (!schreiben(speicher, SCHLUESSEL.lauf, zustand.lauf)) return false;
-    if (schreiben(speicher, SCHLUESSEL.dauerhaft, zustand.dauerhaft)) return true;
-    try {
-      if (alt === null) speicher.removeItem(SCHLUESSEL.lauf);
-      else speicher.setItem(SCHLUESSEL.lauf, alt);
-    } catch {
-      try { speicher.removeItem(SCHLUESSEL.lauf); } catch { /* gesperrt */ }
-    }
-    return false;
-  };
-  if (versuch()) return true;
-  try {
-    if (!speicher || speicher.getItem(SCHLUESSEL.kaputt) === null) return false;
-    speicher.removeItem(SCHLUESSEL.kaputt);
-  } catch {
-    return false;
-  }
-  return versuch();
 }
 
 // Sicherungskopie höchstens alle REGELN.sicherungAlleSek (und beim ersten Speichern nach dem Start)
@@ -459,11 +420,11 @@ export function vorWolkeZurueckholen(speicher = lokal()) {
   }
   const lauf = lesen(speicher, SCHLUESSEL.lauf);
   const zuletzt = Number(lesen(speicher, SCHLUESSEL.zuletzt)) || 0;
+  // Lauf + Dauerhaft nur zusammen; klappt es nicht (Speicher voll), bleiben Stand und Kopie, wie sie sind
+  if (!paarSchreiben(speicher, k)) return false;
   if (istObjekt(jetzt)) schreiben(speicher, SCHLUESSEL.vorWolke, { lauf, dauerhaft: jetzt, zuletzt: zuletzt || null, geprueft: true });
   else schreiben(speicher, SCHLUESSEL.vorWolke, { ...k, geprueft: true });
-  const ok = schreiben(speicher, SCHLUESSEL.lauf, k.lauf) & schreiben(speicher, SCHLUESSEL.dauerhaft, k.dauerhaft)
-    & schreiben(speicher, SCHLUESSEL.zuletzt, Math.max(zuletzt, Number(k.zuletzt) || 0) || Date.now()); // nie rückwärts (B5)
-  return !!ok;
+  return schreiben(speicher, SCHLUESSEL.zuletzt, Math.max(zuletzt, Number(k.zuletzt) || 0) || Date.now()); // nie rückwärts (B5)
 }
 
 // ---------- Events (ab 0.24.0, Wunsch Lukas: Event-Spielstand MUSS ins Konto) ----------

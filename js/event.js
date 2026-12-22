@@ -10,13 +10,14 @@ import { ANIMATION } from '../design/aussehen.js';
 import { laufendesEvent, eventLaeuft, ranglisteOffen, inTestphase } from './logik/events.js';
 import {
   eventMinistries, eventLaden, eventSpeichern, eventLoeschen, sterneGezaehlt, schlittenDa, schlittenEinsammeln,
-  eventQuestsSichern, eventQuestTruheOeffnen, tuerOeffnen, SPEICHER_PRAEFIX,
+  eventQuestsSichern, eventQuestTruheOeffnen, tuerOeffnen, sterneMeldenAntwort, SPEICHER_PRAEFIX,
 } from './logik/eventlauf.js';
 import { zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, meldungZeigen, spendenProSekunde } from './logik/spiel.js';
 import { aktiveMinistries } from './logik/plaetze.js';
 import { questZaehlen, questPruefen } from './logik/quests.js';
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kontoLaden } from './logik/konto.js';
+import { kopienNachUebernahme } from './logik/rettung.js';
 import { standUebernehmen, eventStaendeLesen, hauptStandRoh, hauptDauerhaftAendern } from './logik/speicher.js';
 import { vogelEntdecken, entdeckteVoegel, VOGEL_ANZAHL } from './logik/voegel.js'; // ab 0.72.0: Party-Vögel
 import { wolkeEinrichten } from './system/wolke.js';
@@ -73,9 +74,9 @@ const lokalZeit = () => Math.max(Number(hauptStandRoh().zuletzt) || 0, Number(st
 const lokalZeitStart = lokalZeit();
 const wolke = wolkeEinrichten({
   stand: gesamtStand,
-  uebernehmen(s) {
+  uebernehmen(s, gewaehlt = false, admin = false) {
     uebernimmt = true;
-    if (standUebernehmen(s, hauptStandRoh())) { location.reload(); return true; }
+    if (standUebernehmen(s, hauptStandRoh(), undefined, gewaehlt)) { kopienNachUebernahme(gewaehlt, admin); location.reload(); return true; }
     uebernimmt = false;
     return false; // ab 0.69.0: wolke.js gibt dann das Hochladen wieder frei
   },
@@ -90,8 +91,8 @@ function melden(sofort = false) {
   if (!t || !ranglisteOffen(event) || stand.event.gesammelt <= stand.event.gemeldet) return;
   if (!sofort && Date.now() - gemeldetUm < REGELN.eventMeldenAlleSek * 1000) return;
   gemeldetUm = Date.now();
-  stand.event.gemeldet = stand.event.gesammelt;
-  eventSterneMelden(t, event.id, Math.floor(stand.event.gesammelt));
+  const wert = stand.event.gesammelt;
+  eventSterneMelden(t, event.id, Math.floor(wert)).then((r) => sterneMeldenAntwort(stand, wert, r));
 }
 
 let beendet = false; // ab 0.54.0: nur einmal (sonst lief das bis zum Neuladen bei jedem Bild: Speichern, Melden, Hochladen)

@@ -22,16 +22,18 @@ export function werbenEinrichten({ an, token }) {
     }
   } catch { /* darf das Spiel nie stören */ }
 
+  // → frischer Stand oder null (nicht eingeloggt, kein Netz); ansicht.stand behält dann den alten
   async function laden() {
     const t = token();
     if (!t) { ansicht.stand = null; return null; }
     ansicht.laedt = true; ansicht.fehler = false;
+    let neu = null;
     try {
       const r = await rufen('idlechurch_werben_stand', { p_token: t });
       if (!r || r.fehler) throw new Error('fehler');
-      ansicht.stand = standPruefen(r);
+      neu = ansicht.stand = standPruefen(r);
     } catch { ansicht.fehler = true; } finally { ansicht.laedt = false; }
-    return ansicht.stand;
+    return neu;
   }
 
   return {

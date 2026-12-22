@@ -203,3 +203,23 @@ test('Himmelfahrt: SQL-Auszahlung nennt dieselben Beträge wie das Spiel', async
   const fall = sql.slice(sql.indexOf('case when platz = 1'), sql.indexOf('as segen'));
   assert.deepEqual([...fall.matchAll(/then (\d+)|else (\d+)/g)].map((m) => Number(m[1] || m[2])), H.belohnung.plaetze.map((s) => s.segen));
 });
+
+test('Himmelfahrt: Höhe bleibt ohne Antwort zum Nachsenden offen, abgelehnte Werte nicht', async () => {
+  const { hoeheVormerken, hoeheOffen, hoeheAntwort } = await import('../js/logik/himmelfahrt.js');
+  const z = { dauerhaft: {} };
+  hoeheVormerken(z, 300);
+  hoeheAntwort(z, 300, null);
+  hoeheAntwort(z, 300, { fehler: 'sitzung' });
+  himmelfahrtErgaenzen(z.dauerhaft);
+  assert.equal(hoeheOffen(z), 300);
+  hoeheVormerken(z, 120);
+  assert.equal(hoeheOffen(z), 300, 'die beste offene Höhe zählt');
+  hoeheVormerken(z, 500);
+  hoeheAntwort(z, 300, { ok: true });
+  assert.equal(hoeheOffen(z), 500, 'während des Sendens kam eine bessere dazu');
+  hoeheAntwort(z, 500, { ok: true });
+  assert.equal(hoeheOffen(z), 0);
+  hoeheVormerken(z, 25000);
+  hoeheAntwort(z, 25000, { fehler: 'wert' });
+  assert.deepEqual(z.dauerhaft.himmelfahrt, { best: 0, laeufe: 0 });
+});

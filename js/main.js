@@ -3,7 +3,7 @@ import { MINISTRIES } from './inhalte/ministries/index.js';
 import { REGELN } from './inhalte/regeln.js';
 import { bildSchleife, nacheinander, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { TEXTE } from './inhalte/texte.js';
-import { kopienLoeschen, rettungGesehen } from './logik/rettung.js';
+import { kopienNachUebernahme } from './logik/rettung.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen, vorWolkeZurueckholen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
@@ -22,7 +22,7 @@ import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFli
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/karten/raetsel.js'; // ab 1.12.0
 import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfahrtKnopfZeigen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
-import { himmelfahrtAn, laufAbschliessen } from './logik/himmelfahrt.js'; // ab 1.15.0
+import { himmelfahrtAn, laufAbschliessen, hoeheVormerken, hoeheOffen, hoeheAntwort } from './logik/himmelfahrt.js'; // ab 1.15.0
 import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
 import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
 import { raetselAn, feldTippen, raetselLeeren, aktuellesRaetsel, raetselPruefen, raetselAbschliessen } from './logik/raetsel.js'; // ab 1.12.0
@@ -80,7 +80,10 @@ import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
 import { werbenEinrichten } from './system/werben.js'; // ab 1.19.0: Freunde einladen
-import { eingetragen as werbenEingetragen, abholenGutschreiben, karteFaellig, karteGeben, karteGemerkt } from './logik/werben.js';
+import {
+  eingetragen as werbenEingetragen, eintragVersuchMerken, eintragAbgelehnt, eintragNachholen, abholVersuchMerken, abholNachholen,
+  abholenGutschreiben, werbenVersuchOffen, karteFaellig, karteVersuchMerken, karteAntwort, karteGeben, karteGemerkt,
+} from './logik/werben.js';
 import { werbenOeffnen } from './ansicht/karten/werben.js';
 import { scannen } from './system/scanner.js'; // ab 0.93.0: QR-Code scannen
 import { scannerZeigen } from './ansicht/scanner.js';
@@ -102,7 +105,7 @@ import { testerAbfragen, testerMerken, freigabenMerken } from './system/tester.j
 import { eventStandRoh, eventStandRohSpeichern, eventGeschenkeUebernehmen, eventLoeschen, belohnungAbgeholt, belohnungGeben, belohnungVersuchMerken, belohnungNurMarkieren, belohnungAntwort } from './logik/eventlauf.js';
 import { eventBelohnungPruefen, eventBelohnungAbholen, persoenlicheMeldungHolen, persoenlicheMeldungGesehen, meldungEinloesen, meldungAntworten } from './system/rangliste.js';
 import { hatGeschenk, geschenkErhalten, geschenkGeben } from './logik/geschenk.js'; // ab 0.62.1: Geschenke per Meldung
-import { hatBooster, boosterOeffnen } from './logik/booster.js'; // ab 0.75.0: Booster-Pack per Meldung
+import { hatBooster, boosterOeffnen, boosterVersuchMerken, boosterVersuchOffen, boosterAntwort } from './logik/booster.js'; // ab 0.75.0: Booster-Pack per Meldung
 import { eventBelohnungOeffnen, eventFensterAktualisieren, eventFensterArt, eventSchliessen } from './ansicht/event.js';
 import { eventTexte } from './ansicht/eventtexte.js'; // ab 0.66.0: Event-Texte mit Zeiten (auch wiederholte Events)
 import { spielZufall, spaeterZufall } from './logik/zufall.js'; // ab 0.58.2, spaeterZufall ab 0.69.0
@@ -133,6 +136,12 @@ function himmelfahrtRanglisteLaden(daten) {
     .then((liste) => { daten.rangliste = { status: 'fertig', liste }; })
     .catch(() => { daten.rangliste = { status: 'fehler', liste: [] }; })
     .finally(() => { if (daten === himmelfahrtDaten) kartenAktualisieren(zustand); });
+}
+// noch nicht bestätigte Höhe an die Rangliste senden (nach einem Lauf, beim Öffnen des Fensters und beim Start)
+function himmelfahrtSenden() {
+  const hoehe = hoeheOffen(zustand);
+  if (!hoehe || !wolke.angemeldet()) return Promise.resolve();
+  return himmelfahrtMelden(wolke.token(), hoehe).then((r) => { hoeheAntwort(zustand, hoehe, r); sichern(); });
 }
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
@@ -169,8 +178,7 @@ const wolke = wolkeEinrichten({
   uebernehmen(stand, gewaehlt = false, admin = false) {
     uebernimmt = true;
     if (standUebernehmen(stand, { lauf: zustand.lauf, dauerhaft: zustand.dauerhaft, zuletzt: zustand.zuletzt }, undefined, gewaehlt)) {
-      if (admin === 'admin') kopienLoeschen(); // ab 1.5.4 (Wunsch Lukas): nach einem Admin-Eingriff die alten Kopien auf dem Gerät löschen
-      else if (admin === 'tempo') rettungGesehen(); // ab 1.5.5: Tempo-Sperre – Kopien bleiben, die Hilfsseite kommt nicht von selbst
+      kopienNachUebernahme(gewaehlt, admin);
       location.reload(); return true;
     }
     uebernimmt = false;
@@ -179,7 +187,7 @@ const wolke = wolkeEinrichten({
   neuZeichnen: () => kartenAktualisieren(zustand),
   spitzname: profilLaden().spitzname,
   // ab 0.84.0: neues Konto nach geteiltem Link zählen; ab 1.19.0: Feld „Eingeladen von“ beim Server eintragen
-  beiRegistriert: (w, token) => { teilen.kontoErstellt(); werbenNachRegistrieren(w?.werber, token); },
+  beiRegistriert: (w, token) => { teilen.kontoErstellt(); werbenNachRegistrieren(w?.werber, token, w?.name); },
 });
 
 // ab 0.23.0: Echtzeit und aktive Zeit seit dem letzten Prestige an Supabase (Balancing). Fehler werden still geschluckt.
@@ -462,7 +470,8 @@ const aktionen = {
     if (!himmelfahrtAn()) return;
     himmelfahrtDaten = { phase: 'start', ergebnis: null, rangliste: { status: 'laedt', liste: [] }, angemeldet: wolke.angemeldet() };
     himmelfahrtOeffnen(ebene, zustand, aktionen, himmelfahrtDaten);
-    himmelfahrtRanglisteLaden(himmelfahrtDaten);
+    const daten = himmelfahrtDaten;
+    himmelfahrtSenden().then(() => himmelfahrtRanglisteLaden(daten));
   },
   himmelfahrtStart() {
     const daten = himmelfahrtDaten;
@@ -471,11 +480,11 @@ const aktionen = {
       daten.ergebnis = laufAbschliessen(zustand, lauf);
       daten.phase = 'ende';
       spielen('faehigkeit');
+      if (wolke.angemeldet()) hoeheVormerken(zustand, daten.ergebnis.hoehe);
       sichern();
       kartenAktualisieren(zustand);
       // erst melden, dann lesen – so steht der neue Wert schon in der Liste
-      const melden = wolke.angemeldet() && daten.ergebnis.hoehe > 0 ? himmelfahrtMelden(wolke.token(), daten.ergebnis.hoehe) : Promise.resolve();
-      melden.then(() => himmelfahrtRanglisteLaden(daten));
+      himmelfahrtSenden().then(() => himmelfahrtRanglisteLaden(daten));
     }, (r) => { if (r.gesammelt.length) spielen('einsammeln'); });
   },
   himmelfahrtUebersicht() {
@@ -517,7 +526,7 @@ const aktionen = {
     if (!schalterAn('werben')) return;
     werben.ansicht.meldung = null; werben.ansicht.vorschlag = werben.gemerkt();
     werbenOeffnen(ebene, zustand, aktionen, { konto: wolke.ansicht, werben: werben.ansicht });
-    werben.laden().then(() => { kartenAktualisieren(zustand); werbenKartePruefen(); });
+    werben.laden().then((stand) => { kartenAktualisieren(zustand); werbenNachholen(stand); werbenKartePruefen(); });
   },
   werbenTeilen() {
     const T = TEXTE.einstellungen;
@@ -527,14 +536,23 @@ const aktionen = {
     const a = werben.ansicht;
     if (a.arbeitet) return;
     a.arbeitet = true; a.meldung = null;
-    werben.abholen().then((r) => {
+    const konto = wolke.ansicht.benutzername;
+    let segen = 0;
+    // erst den frischen Stand holen: daran erkennt das Spiel später, ob eine Antwort verloren ging
+    werben.laden().then((stand) => {
+      if (!stand) return { fehler: 'offline' };
+      segen = abholNachholen(zustand, stand, konto);
+      abholVersuchMerken(zustand, stand, konto);
+      sichernJetzt();
+      return werben.abholen();
+    }).then((r) => {
       a.arbeitet = false;
-      if (!r?.ok) { a.meldung = r?.fehler || 'fehler'; kartenAktualisieren(zustand); return; }
-      if (!(r.prestiges > 0)) { werben.laden().then(() => kartenAktualisieren(zustand)); return; }
-      const segen = abholenGutschreiben(zustand, r.prestiges);
+      if (r?.ok) segen += abholenGutschreiben(zustand, r.prestiges);
+      else a.meldung = r?.fehler || 'fehler';
       sichernJetzt(); anzeigen(); // der Server hat es schon als abgeholt gemerkt
-      werben.laden();
-      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.werben.abgeholtTitel, truhe: null, karten: [], spenden: 0, segen });
+      if (r?.ok) werben.laden().then(() => kartenAktualisieren(zustand));
+      if (segen > 0) werbenSegenZeigen(segen);
+      else kartenAktualisieren(zustand);
     });
   },
   werbenEintragen(name) {
@@ -542,9 +560,16 @@ const aktionen = {
     const n = String(name ?? '').trim();
     if (a.arbeitet || !n) return;
     a.arbeitet = true; a.meldung = null; a.vorschlag = n;
+    const versucht = eintragVersuchMerken(zustand, wolke.ansicht.benutzername);
+    sichernJetzt();
     werben.eintragen(n, zustand.dauerhaft.prestige).then((r) => {
       a.arbeitet = false;
-      if (!r?.ok) { a.meldung = r?.fehler || 'fehler'; kartenAktualisieren(zustand); return; }
+      if (!r?.ok) {
+        eintragAbgelehnt(zustand, r, versucht); sichern();
+        a.meldung = r?.fehler || 'fehler'; kartenAktualisieren(zustand);
+        if (r?.fehler === 'schon') werben.laden().then(werbenNachholen);
+        return;
+      }
       werbenWillkommen(r.werber || n);
     });
   },
@@ -814,12 +839,27 @@ function werbenWillkommen(werber) {
   werben.laden();
   belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.werben.willkommenTitel, truhe: null, karten: [], spenden: 0, segen });
 }
+function werbenSegenZeigen(segen) {
+  belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.werben.abgeholtTitel, truhe: null, karten: [], spenden: 0, segen });
+}
+// Belohnungen nachholen, deren Server-Antwort verloren ging. stand = frisch geladen (werben.laden) oder null
+function werbenNachholen(stand) {
+  if (!stand || werben.ansicht.arbeitet) return;
+  const konto = wolke.ansicht.benutzername;
+  const werber = eintragNachholen(zustand, stand, konto);
+  if (werber) werbenWillkommen(werber);
+  const segen = abholNachholen(zustand, stand, konto);
+  if (segen > 0) { sichernJetzt(); anzeigen(); werbenSegenZeigen(segen); }
+}
 // gleich nach dem Konto-Erstellen (js/system/wolke.js → beiRegistriert): Name aus dem Feld „Eingeladen von“
-function werbenNachRegistrieren(name, token) {
+function werbenNachRegistrieren(name, token, konto) {
   const n = String(name ?? '').trim();
   if (!n || !token || !schalterAn('werben')) return;
+  const versucht = eintragVersuchMerken(zustand, konto);
+  sichernJetzt();
   werben.eintragen(n, zustand.dauerhaft.prestige, token).then((r) => {
     if (r?.ok) return werbenWillkommen(r.werber || n);
+    eintragAbgelehnt(zustand, r, versucht); sichern();
     const T = TEXTE.werben; // Name passt nicht o. Ä.: leiser Hinweis, nachtragen geht im Fenster
     hinweisZeigen(ebene, SYMBOLE.teilen, T.nichtEingetragenTitel, T.nichtEingetragenText, null);
   });
@@ -829,17 +869,24 @@ let werbenKarteLaeuft = false;
 function werbenKartePruefen() {
   if (werbenKarteLaeuft || !schalterAn('werben') || !wolke.angemeldet() || !karteFaellig(zustand)) return;
   werbenKarteLaeuft = true;
+  const versucht = karteVersuchMerken(zustand);
+  sichernJetzt();
   werben.karte().then((r) => {
     werbenKarteLaeuft = false;
-    if (r?.schon) { karteGemerkt(zustand); sichern(); return; }
-    if (!r?.ok) return; // zu früh (Stand noch nicht im Konto) oder offline: beim nächsten Mal
+    const art = karteAntwort(zustand, r, versucht);
+    if (art === 'markieren') karteGemerkt(zustand);
+    if (art !== 'geben') { sichern(); return; } // zu früh (Stand noch nicht im Konto) oder offline: beim nächsten Mal
     const karten = karteGeben(zustand, spielZufall(zustand));
     sichernJetzt(); anzeigen();
     if (werben.ansicht.stand?.von) werben.ansicht.stand.von.karte = true;
     if (karten.length) belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.werben.karteTitel, truhe: null, karten, spenden: 0 });
   });
 }
-setTimeout(werbenKartePruefen, ANIMATION.werbenKarteNachStartMs);
+setTimeout(() => {
+  werbenKartePruefen();
+  if (werbenVersuchOffen(zustand) && schalterAn('werben')) werben.laden().then(werbenNachholen);
+  if (himmelfahrtAn()) himmelfahrtSenden();
+}, ANIMATION.werbenKarteNachStartMs);
 // ab 0.93.0 (Wunsch Lukas): Bonus-Code einlösen – aus dem Scanner oder aus dem Link (?code=…, Kamera-App → Browser)
 function codeVerarbeiten(id) {
   const T = TEXTE.codes;
@@ -907,6 +954,22 @@ function eventGeschenkePruefen() {
     }
   }
 }
+// Booster-Pack beim Server einlösen (je Konto nur einmal), dann Karten ziehen + speichern, aufreißen (Show), Belohnung.
+// Der Versuch wird vorher gemerkt: Bleibt die Antwort aus, holt persoenlicheMeldungPruefen das Pack beim nächsten Mal nach.
+function boosterEinloesen(token, m) {
+  const versucht = boosterVersuchMerken(zustand, m);
+  sichernJetzt();
+  meldungEinloesen(token, m.id).then((e) => {
+    persoenlicheMeldungOffen = false;
+    const b = boosterAntwort(zustand, e, versucht) ? boosterOeffnen(zustand, m, spielZufall(zustand)) : null;
+    if (!b) { sichern(); return; }
+    sichernJetzt(); anzeigen(); // sofort – der Server hat das Pack schon als eingelöst gemerkt
+    boosterShowZeigen(zustand, b, (ganz) => {
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.booster.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, nachShow: true });
+      if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
+    });
+  }).catch(() => { persoenlicheMeldungOffen = false; });
+}
 // Rangliste-Belohnung: nach der Auswertung bis zum Event-Ende, nur eingeloggt; der Server liefert den Platz
 // ab 0.40.4 (Wunsch Lukas): Meldung vom Server an diesen Spieler (nur eingeloggt), höchstens eine gleichzeitig
 let persoenlicheMeldungOffen = false;
@@ -914,30 +977,15 @@ function persoenlicheMeldungPruefen() {
   if (persoenlicheMeldungOffen || !wolke.angemeldet()) return;
   persoenlicheMeldungOffen = true;
   const token = wolke.token();
+  const pack = boosterVersuchOffen(zustand);
+  if (pack) { boosterEinloesen(token, pack); return; }
   persoenlicheMeldungHolen(token).then((m) => {
     if (!m || m.fehler || m.keine || !m.id || !m.titel || !m.text) { persoenlicheMeldungOffen = false; return; }
     if (m.art === 'update') m.version = aktuelleVersion(); // ab 0.92.0: Versions-Plakette im Update-Fenster
     // ab 0.62.1: Geschenk schon bekommen (das „gesehen“ kam nicht beim Server an) – nur noch als gesehen markieren
     if ((hatGeschenk(m) || hatBooster(m)) && geschenkErhalten(zustand, m.id)) { persoenlicheMeldungOffen = false; persoenlicheMeldungGesehen(token, m.id); return; }
-    // ab 0.75.0 (Wunsch Lukas): Meldung mit Booster-Pack – Karten ziehen + speichern, dann aufreißen (Show), dann Belohnung
-    if (hatBooster(m)) {
-      // Nur 1× je Konto (Wunsch Lukas): erst beim Server einlösen (nur ein Gerät bekommt ok), dann aufreißen.
-      // Kein Netz/Fehler: nichts geben, die Meldung kommt beim nächsten Start wieder.
-      persoenlicheMeldungZeigen(ebene, m, () => {
-        meldungEinloesen(token, m.id).then((e) => {
-          persoenlicheMeldungOffen = false;
-          if (!e?.ok) return;
-          const b = boosterOeffnen(zustand, m, spielZufall(zustand));
-          if (!b) return;
-          sichernJetzt(); anzeigen(); // ab 1.18.0: sofort – der Server hat das Pack schon als eingelöst gemerkt
-          boosterShowZeigen(zustand, b, (ganz) => {
-            belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.booster.belohnungTitel, truhe: null, karten: b.karten, spenden: 0, nachShow: true });
-            if (!ganz) neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
-          });
-        }).catch(() => { persoenlicheMeldungOffen = false; });
-      });
-      return;
-    }
+    // ab 0.75.0 (Wunsch Lukas): Meldung mit Booster-Pack
+    if (hatBooster(m)) { persoenlicheMeldungZeigen(ebene, m, () => boosterEinloesen(token, m)); return; }
     // ab 0.76.0 (Wunsch Lukas): Ja/Nein-Frage – Antwort an den Server (setzt dort auch „gesehen“)
     if (m.frage === true) {
       persoenlicheMeldungZeigen(ebene, m, (antwort) => {

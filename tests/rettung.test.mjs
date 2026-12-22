@@ -1,7 +1,9 @@
 // Tests für js/logik/rettung.js (ab 0.52.3): Spielstand-Kopien auf dem Gerät, Hilfsseite vor dem Spielstart.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { standKopien, bessereKopien, rettungNoetig, rettungGesehen, kopieWiederherstellen } from '../js/logik/rettung.js';
+import { readFileSync } from 'node:fs';
+import { standKopien, bessereKopien, rettungNoetig, rettungGesehen, kopieWiederherstellen, kopienNachUebernahme } from '../js/logik/rettung.js';
+import { standUebernehmen, vorWolkeZurueckholen } from '../js/logik/speicher.js';
 
 function speicher(start = {}) {
   const daten = {};
@@ -60,4 +62,36 @@ test('1.5.4: kopienLoeschen entfernt alle Kopien, der aktuelle Stand bleibt, Hil
   assert.equal(rettungNoetig(s), false);
   assert.deepEqual(standKopien(s).map((k) => k.key), ['idlechurch_dauerhaft']);
   assert.equal(JSON.parse(s.getItem('idlechurch_dauerhaft')).prestige, 17);
+});
+
+test('Nach dem Übernehmen: selbst gewählt/Tempo-Sperre → Kopien bleiben ohne Nachfrage; Admin → weg; sonst wie bisher', () => {
+  const nachher = (gewaehlt, admin) => {
+    const s = speicher(aktuell(28));
+    assert.equal(standUebernehmen(kopie(17), kopie(28), s, gewaehlt), true);
+    kopienNachUebernahme(gewaehlt, admin, s);
+    return { fragt: rettungNoetig(s), kopien: standKopien(s).length - 1, zurueck: vorWolkeZurueckholen(s) };
+  };
+  assert.deepEqual(nachher(true, false), { fragt: false, kopien: 2, zurueck: false });
+  assert.deepEqual(nachher(true, 'tempo'), { fragt: false, kopien: 2, zurueck: false });
+  assert.deepEqual(nachher(true, 'admin'), { fragt: false, kopien: 0, zurueck: false });
+  assert.deepEqual(nachher(false, false), { fragt: true, kopien: 2, zurueck: true });
+});
+
+test('Der Event-Lauf reicht Wahl und Admin-Eingriff beim Übernehmen weiter wie das Spiel', () => {
+  for (const datei of ['main', 'event']) {
+    const s = readFileSync(new URL(`../js/${datei}.js`, import.meta.url), 'utf8');
+    assert.match(s, /uebernehmen\(\w+, gewaehlt = false, admin = false\)[\s\S]{0,200}, undefined, gewaehlt\)\) \{\s+kopienNachUebernahme\(gewaehlt, admin\);/);
+  }
+});
+
+test('Speicher voll: Wiederherstellen schreibt Lauf und Dauerhaft nur zusammen, Stand und Kopie bleiben', () => {
+  const start = { ...aktuell(1), idlechurch_vor_wolke: kopie(9, 5, { ministries: {}, neu: true }) };
+  for (const tun of [(s) => kopieWiederherstellen(bessereKopien(s)[0], s), (s) => vorWolkeZurueckholen(s)]) {
+    const s = speicher(start);
+    const vorher = { ...s.daten };
+    const setItem = s.setItem;
+    s.setItem = (k, v) => { if (k === 'idlechurch_dauerhaft') throw new Error('voll'); setItem(k, v); };
+    assert.equal(tun(s), false);
+    assert.deepEqual(s.daten, vorher);
+  }
 });

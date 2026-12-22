@@ -1,5 +1,6 @@
 // LOGIK: Minispiel „Himmelfahrt“ (ab 1.15.0, Wunsch Lukas 21.12.2026). Werte: js/inhalte/himmelfahrt.js.
-// Ein Lauf ist ein einfaches Objekt (nicht gespeichert); dauerhaft bleibt nur dauerhaft.himmelfahrt = { best, laeufe }.
+// Ein Lauf ist ein einfaches Objekt (nicht gespeichert); dauerhaft bleibt nur dauerhaft.himmelfahrt = { best, laeufe, offen? }
+// (offen = Höhe, die der Server noch nicht bestätigt hat).
 // Kein HTML, keine Texte, keine Farben. Zufall kommt aus der Saat des Laufs (gleiche Saat = gleicher Lauf, testbar).
 import { HIMMELFAHRT } from '../inhalte/himmelfahrt.js';
 import { schalterAn } from './schalter.js';
@@ -18,7 +19,7 @@ export function belohnungStand(jetzt, h = H) {
 export function himmelfahrtErgaenzen(dauerhaft) {
   const h = dauerhaft.himmelfahrt && typeof dauerhaft.himmelfahrt === 'object' ? dauerhaft.himmelfahrt : {};
   const ganz = (w) => (Number.isFinite(Number(w)) && Number(w) > 0 ? Math.floor(Number(w)) : 0);
-  dauerhaft.himmelfahrt = { best: ganz(h.best), laeufe: ganz(h.laeufe) };
+  dauerhaft.himmelfahrt = { best: ganz(h.best), laeufe: ganz(h.laeufe), ...(ganz(h.offen) ? { offen: ganz(h.offen) } : {}) };
 }
 
 export function himmelfahrtStand(zustand) {
@@ -143,4 +144,17 @@ export function laufAbschliessen(zustand, lauf) {
   if (neuerBest) stand.best = hoehe;
   stand.laeufe += 1;
   return { hoehe, best: stand.best, neuerBest };
+}
+
+// ---------- Höhe an die Rangliste melden ----------
+// Vor dem Senden vormerken, erst nach der Antwort streichen – ohne Netz wird beim nächsten Mal nachgesendet.
+export function hoeheVormerken(zustand, hoehe) {
+  const stand = himmelfahrtStand(zustand);
+  if (hoehe > (stand.offen || 0)) stand.offen = hoehe;
+}
+export const hoeheOffen = (zustand) => himmelfahrtStand(zustand).offen || 0;
+// 'wert' = der Server lehnt genau diese Höhe ab → nicht noch einmal senden
+export function hoeheAntwort(zustand, hoehe, antwort) {
+  const stand = himmelfahrtStand(zustand);
+  if ((antwort?.ok || antwort?.fehler === 'wert') && stand.offen <= hoehe) delete stand.offen;
 }
