@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.23.0 (live 22.12.2026 20:59, `1.23.0-2`, Commit `0441251`)
+- ✅ **Heiliger Geist: Pfingstfeuer als Trefferkette (Idee aus Feedback #27, Go Lukas 22.12.2026 „Setz um was du empfiehlst“). Live 22.12.2026, 20:59:** Flamme antippen = sofort Ertrag aller gebauten Ministries (60 s, +2 s je Level), sie springt weiter und brennt jedes Mal kürzer (Start 6 s); höchstens 25/40/60 Treffer (Lv. 1/10/30), Abklingzeit unverändert, ×10-Tempo entfällt. Kürzere Kamerafahrt, größere Tippfläche, zu späte Tipps öffnen kein Ministry. Kartentexte und Neuigkeiten-Eintrag = Vorschlag Claude, Okay Lukas 22.12.2026. Balancing: Zeile in `BALANCING-PRUEFEN.md` (offen).
+
 ## Aus 1.22.0 (live 22.12.2026 18:38, `1.22.0-1`, Commit `b01968a`)
 - **Sicherheits-/Ordnungs-Check (Wunsch Lukas 22.12.2026: „Sicherheitscheck, nebenbei Bugs, Logikfehler und vor allem Chaos im Code … aufräumen, Ordnung“; Go „Pakete 1 bis 4 bauen“). Live 22.12.2026, 18:38:**
 - ✅ **Paket 1 Sicherheit:** Umzug fragt nach, bevor ein Paket mit Konto übernommen wird (`importEntscheiden` → `'bestaetigen'`, neue Texte `TEXTE.umzug.bestaetigen*`/`standKonto`/`knopfJa`/`knopfNein` = Vorschlag Claude, Okay Lukas 22.12.2026 „Texte passen“). Server-Datei `werkzeuge/sql/supabase-1.22.0-sicherheit.sql` (**erst beim Release einspielen**): Umzug neue Codes höchstens 20/h je IP und 60/min gesamt, Paket nur 24 h nach Ankunft abholbar und danach geleert; Himmelfahrt-Höhe höchstens 20 000 m; ehrliche Antwort `zu_frueh` bei der 20-Sekunden-Bremse (Sterne, Höhe); `idlechurch_diamant_*` und alte Varianten von `feedback_senden`/`prestige_zeit_melden` gelöscht; Diagnose-Schalter-Zeilen gelöscht.
