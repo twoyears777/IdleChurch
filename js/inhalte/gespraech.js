@@ -27,7 +27,6 @@ export const GESPRAECH = {
 
 // Anlässe aus dem Paket (eine Anfrage pro Tag) und große Momente (eigene Anfrage, höchstens 5 pro Tag – Server, ab 0.89.0; vorher 10)
 export const PAKET_ANLAESSE = ['bonus', 'level', 'auto', 'tempo', 'vernachlaessigt', 'prestigeNah', 'plaudern'];
-export const MOMENTE = ['truhe', 'prestige', 'rueckkehr', 'wunder'];
 
 // Rollen je Charakter-id (Name kommt aus js/inhalte/mitarbeiter/*.js). Ab 0.98.0 Steckbrief mit Sprechweise
 // („spricht: …“), damit nicht alle Figuren gleich klingen (Wunsch Lukas 12.12.2026, Texte Vorschlag Claude).

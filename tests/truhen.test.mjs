@@ -8,7 +8,7 @@ import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { KOLLEKTEN_KORB, TRUHEN } from '../js/inhalte/truhen.js';
 import { ergaenzen, laden, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';
 import { epischeKarte, hoechstesLevel, karteDerStufe, kartenFuerLevel, kartenGeben, kartenStand, mitKartenAufsteigen, sammelbareKarten, selteneKarte, selteneKartenAusAllen, truhenKarten } from '../js/logik/karten.js';
-import { ZEIT_KARTEN_CHARAKTERE, zeitKartenAbholen, zeitSegenWert } from '../js/logik/zeitsegen.js';
+import { zeitKartenAbholen, zeitSegenWert } from '../js/logik/zeitsegen.js';
 import { karrenDa, karrenEinsammeln, karrenRest } from '../js/logik/karren.js';
 import { dauer, ertragSek, gesamtFaktor, geschwindigkeitBonusFaktor, geschwindigkeitGesamt, kartenStaerke, ministryBonusFaktor, prestige } from '../js/logik/spiel.js';
 import { TEXTE } from '../js/inhalte/texte.js';
@@ -69,7 +69,7 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.ok(REGELN.seltenheiten.includes('sehrSelten'));
     assert.equal(abraham.seltenheit, 'sehrSelten');
     assert.ok(BESONDERE.includes(abraham));
-    assert.ok(ZEIT_KARTEN_CHARAKTERE.includes(abraham));
+    assert.ok(abraham.zeitKarten);
     assert.deepEqual(zeitSegenWert(abraham, 1), { karten: 1, sek: 12 * 3600 });
     assert.deepEqual(zeitSegenWert(abraham, 10), { karten: 2, sek: 8 * 3600 });
     for (let lv = 2; lv <= 10; lv++) {

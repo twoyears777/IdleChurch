@@ -77,9 +77,11 @@ export function standInfo(eintraege) {
   };
 }
 
-// Neue Seite: mitgebrachter Stand vs. Stand auf diesem Gerät → 'uebernehmen' | 'fragen' | 'gleich'
+// Neue Seite: mitgebrachter Stand vs. Stand auf diesem Gerät → 'uebernehmen' | 'bestaetigen' | 'fragen' | 'gleich'
+// 'bestaetigen': Das Paket bringt eine Konto-Anmeldung mit – nie ungefragt übernehmen, sonst könnte ein fremder Link
+// jemanden unbemerkt in ein fremdes Konto setzen.
 export function importEntscheiden(hier, mit) {
-  if (!hier.da) return 'uebernehmen';
+  if (!hier.da) return mit.konto ? 'bestaetigen' : 'uebernehmen';
   if (hier.prestige === mit.prestige && hier.zuletzt === mit.zuletzt) return 'gleich';
   return 'fragen';
 }

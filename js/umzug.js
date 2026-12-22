@@ -262,6 +262,13 @@ async function holen(zeigen, code, ausWillkommen) {
   const wahl = importEntscheiden(hier, mit);
   if (wahl === 'uebernehmen') return einspielen();
   if (wahl === 'gleich') return merken();
+  if (wahl === 'bestaetigen') {
+    return new Promise((fertig) => zeigen({
+      symbol: SYMBOL, titel: t.bestaetigenTitel,
+      teile: [{ art: 'text', text: t.bestaetigenText }, { art: 'karte', teile: [{ art: 'gross', text: t.standKonto(mit.konto, mit.prestige) }] }],
+      knoepfe: [{ text: t.knopfJa, aktion: () => einspielen().then(fertig) }, { text: t.knopfNein, art: 'neben', aktion: () => willkommen(zeigen).then(fertig) }],
+    }));
+  }
   return new Promise((fertig) => zeigen({
     symbol: SYMBOL, titel: t.fragenTitel,
     teile: [{ art: 'text', text: t.fragenText }, { art: 'karte', teile: [{ art: 'gross', text: t.standMit(mit.prestige) }] },

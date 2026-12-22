@@ -64,7 +64,8 @@ test('Umzug: kaputte Pakete werden abgelehnt', () => {
 test('Umzug: Stand vergleichen', () => {
   const mit = standInfo({ idlechurch_dauerhaft: '{"prestige":7}', idlechurch_zuletzt: '100', idlechurch_konto: '{"benutzername":"max"}' });
   assert.deepEqual(mit, { da: true, prestige: 7, zuletzt: 100, konto: 'max' });
-  assert.equal(importEntscheiden(standInfo({}), mit), 'uebernehmen');
+  assert.equal(importEntscheiden(standInfo({}), mit), 'bestaetigen', 'mit Konto nie ungefragt');
+  assert.equal(importEntscheiden(standInfo({}), { ...mit, konto: null }), 'uebernehmen');
   assert.equal(importEntscheiden(mit, mit), 'gleich');
   assert.equal(importEntscheiden(standInfo({ idlechurch_dauerhaft: '{"prestige":0}' }), mit), 'fragen');
 });

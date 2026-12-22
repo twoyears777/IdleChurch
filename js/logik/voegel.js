@@ -12,10 +12,6 @@ const IDS = new Set(VOEGEL.arten.map((a) => a.id));
 
 export const VOGEL_ANZAHL = VOEGEL.arten.length;
 
-export function vogelArt(id) {
-  return VOEGEL.arten.find((a) => a.id === id) || null;
-}
-
 // ab 0.78.0: Stunde (0–23) in deutscher Zeit zu einem Zeitpunkt (ms) – unabhängig von der Zeitzone des Handys
 function stundeIn(ms, zeitzone = VOEGEL.zeitzone) {
   try {

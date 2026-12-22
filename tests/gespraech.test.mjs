@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GESPRAECH, ROLLEN, PAKET_ANLAESSE, MOMENTE } from '../js/inhalte/gespraech.js';
+import { GESPRAECH, ROLLEN, PAKET_ANLAESSE } from '../js/inhalte/gespraech.js';
+const MOMENTE = ['truhe', 'prestige', 'rueckkehr', 'wunder']; // große Momente (eigene Anfrage)
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { REGELN } from '../js/inhalte/regeln.js';

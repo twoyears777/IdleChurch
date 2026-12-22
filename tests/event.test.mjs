@@ -9,7 +9,7 @@ import { charakterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { ergaenzen, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';
 import { alleFaktor, bauen, nachholen, offlineAnteil, stufenKaufen, zeitVergeht } from '../js/logik/spiel.js';
 import { aktiveMinistries } from '../js/logik/plaetze.js';
-import { aktuellesEvent, belohnungZeit, eventLaeuft, eventStandLoeschbar, eventTruhe, imTopf, ranglisteOffen, staffelFuer, zeitMs } from '../js/logik/events.js';
+import { belohnungZeit, eventLaeuft, eventStandLoeschbar, eventTruhe, imTopf, laufendeEvents, ranglisteOffen, staffelFuer, zeitMs } from '../js/logik/events.js';
 import { eventTruhenKarten, shopTruhen } from '../js/logik/truhen.js';
 import { belohnungAbgeholt as abgeholtR, belohnungAntwort, belohnungNurMarkieren, belohnungVersuchMerken, eventGeschenkeUebernehmen, eventLaden, eventMinistries, eventQuestTruheOeffnen, eventQuestsSichern, eventSpeichern, eventStandPruefen, kalenderBereit, kalenderTag, nachholenPreis, neuerEventStand, schlittenDa, schlittenEinsammeln, sterneGutschreiben, tuerOeffnen, tuerZustand } from '../js/logik/eventlauf.js';
 import { questPruefen, questZaehlen } from '../js/logik/quests.js';
@@ -48,8 +48,8 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
   test('Event läuft nur im Zeitraum; danach weder Event noch Truhe', () => {
     assert.equal(eventLaeuft(E, IM_EVENT), true);
-    assert.equal(aktuellesEvent(IM_EVENT), E);
-    assert.equal(aktuellesEvent(NACH_EVENT), null);
+    assert.equal(laufendeEvents(IM_EVENT)[0], E);
+    assert.deepEqual(laufendeEvents(NACH_EVENT), []);
     assert.equal(eventLaeuft(E, zeitMs('2026-12-25T17:59:59+01:00')), true);
     assert.equal(eventLaeuft(E, zeitMs('2026-12-25T18:00:00+01:00')), false);
     assert.equal(eventTruhe(IM_EVENT)?.id, 'weihnachten');

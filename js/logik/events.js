@@ -34,10 +34,6 @@ export function inTestphase(event, jetzt = Date.now(), alsTester = tester) {
   return eventLaeuft(event, jetzt, alsTester) && !eventLaeuft(event, jetzt, false);
 }
 
-// Das laufende Event oder null (das erste passende); für Tester auch in der Testphase
-export function aktuellesEvent(jetzt = Date.now(), events = EVENTS) {
-  return events.find((e) => eventLaeuft(e, jetzt)) || null;
-}
 // ab 0.50.0 (Wunsch Lukas: Rave Night parallel zu Weihnachten): alle laufenden Events (je ein Event-Knopf)
 export function laufendeEvents(jetzt = Date.now(), events = EVENTS) {
   return events.filter((e) => eventLaeuft(e, jetzt));

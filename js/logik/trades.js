@@ -84,15 +84,6 @@ export function einkommenProSek(zustand) {
   return Number.isFinite(e) && e > 0 ? e : 0;
 }
 
-// Wert einer Seite in Segen (zum Prüfen der Fairness): Karten nach kartenwert, Spenden-Sekunden über spendenSekProSegen
-export function seitenWert(seite, t = TRADES) {
-  if (!seite) return 0;
-  if (seite.karte) return (kartenwert(seite.karte, t) || 0) * seite.karte.anzahl;
-  if (seite.segen) return seite.segen;
-  if (seite.spendenSek) return seite.spendenSek / t.spendenSekProSegen;
-  return 0;
-}
-
 // ---------- Planung ----------
 function tradeZustand(dauerhaft) {
   if (!istObjekt(dauerhaft.trade)) dauerhaft.trade = { naechster: 0, angebot: null };

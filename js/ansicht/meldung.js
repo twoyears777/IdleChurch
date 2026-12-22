@@ -28,8 +28,7 @@ export function offlineMelden(ebene, verdient, sek, beiZu) {
 // ab 0.89.0 (Wunsch Lukas): updateMelden („Spiel aktualisiert“) entfernt
 
 // ab 0.40.1: Fenster „Neuigkeiten“ (nur nach Lukas' Freigabe, siehe TEXTE.neuigkeitenMeldung); bleibt bis OK
-// ab 0.67.0 (Wunsch Lukas): top3Laden (optional) liefert ein Promise mit [{ name, anzahl }] – Liste erscheint erst, wenn sie da ist
-export function neuigkeitenMelden(ebene, beiOk = null, top3Laden = null) {
+export function neuigkeitenMelden(ebene, beiOk = null) {
   const T = TEXTE.neuigkeitenMeldung;
   ebene.querySelectorAll('.update-meldung').forEach((e) => e.remove());
   const hg = document.createElement('div');
@@ -40,22 +39,10 @@ export function neuigkeitenMelden(ebene, beiOk = null, top3Laden = null) {
     <h2>${esc(T.titel)}</h2>
     ${T.einleitung ? `<p class="update-einleitung">${esc(T.einleitung)}</p>` : ''}
     ${T.punkte.length ? `<ul class="update-liste">${T.punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-    <div class="update-top3" hidden></div>
     <button>${esc(T.knopf)}</button>`;
   const zu = () => { hg.remove(); box.remove(); if (beiOk) beiOk(); };
   box.querySelector('button').addEventListener('click', zu);
   ebene.append(hg, box);
-  if (top3Laden && T.top3) {
-    top3Laden().then((liste) => {
-      const feld = box.querySelector('.update-top3');
-      if (!feld || !liste.length) return;
-      feld.innerHTML = `<b class="update-top3-titel">${esc(T.top3.titel)}</b>
-        <ol class="update-top3-liste">${liste.slice(0, 3).map((e, i) => `<li><span class="update-top3-platz">${esc(T.top3.platz(i + 1))}</span>
-          <span class="update-top3-name">${esc(e.name)}</span><span class="update-top3-zahl">${esc(T.top3.anzahl(e.anzahl))}</span></li>`).join('')}</ol>
-        ${T.top3.hinweis ? `<p class="update-top3-hinweis">${esc(T.top3.hinweis)}</p>` : ''}`;
-      feld.hidden = false;
-    }).catch(() => {});
-  }
 }
 
 // Kurzer Hinweis oben (z. B. „Erfolg erreicht!“), verschwindet von selbst. Antippen öffnet beiTippen.

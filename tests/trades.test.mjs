@@ -11,7 +11,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { kartenStand } from '../js/logik/karten.js';
 import {
   tradePruefen, tradeVerschieben, tradeAngebot, tradeStand, tradeAnnehmen, tradeAblehnen, tradeErzeugen,
-  uebrigeKarten, seitenWert, kartenwert, einkommenProSek, tradeErgaenzen, abgebbareKarten,
+  uebrigeKarten, kartenwert, einkommenProSek, tradeErgaenzen, abgebbareKarten,
 } from '../js/logik/trades.js';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
@@ -38,6 +38,13 @@ function zufallMit(start) {
     x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
     return ((x ^ (x >>> 14)) >>> 0) / 2 ** 32;
   };
+}
+
+// Wert einer Seite in Segen (zum Prüfen der Fairness): Karten nach kartenwert, Spenden-Sekunden über spendenSekProSegen
+function seitenWert(seite) {
+  if (seite.karte) return (kartenwert(seite.karte) || 0) * seite.karte.anzahl;
+  if (seite.segen) return seite.segen;
+  return seite.spendenSek ? seite.spendenSek / TRADES.spendenSekProSegen : 0;
 }
 
 test('Trades: Werte (Wunsch Lukas / Vorschlag Claude)', () => {

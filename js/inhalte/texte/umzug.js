@@ -100,6 +100,11 @@ export const TEXTE_UMZUG = {
     standHier: (p) => `Stand auf diesem Gerät · Prestige ${p}`,
     knopfMit: 'Mitgebrachten nehmen',
     knopfHier: 'Diesen hier behalten',
+    bestaetigenTitel: 'Ist das dein Spielstand?',
+    bestaetigenText: 'Mit diesem Link kommt ein Spielstand samt Konto mit. Übernimm ihn nur, wenn es dein eigener ist.',
+    standKonto: (name, p) => `Konto ${name} · Prestige ${p}`,
+    knopfJa: 'Ja, das ist meiner',
+    knopfNein: 'Nein, nicht übernehmen',
 
     // Neue Adresse: Schritt 3 (Home-Bildschirm)
     installierenTitel: 'Aufs Home-Bildschirm',

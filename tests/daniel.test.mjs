@@ -8,7 +8,7 @@ import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logik/speicher.js';
 import { sammelbareKarten, kartenGeben, gewoehnlicheKarten, zufallsKartenAusAllen, kartenSumme, selteneKarte } from '../js/logik/karten.js';
 import {
-  ZEIT_SEGEN_CHARAKTERE, ZEIT_KARTEN_CHARAKTERE, zeitSegenWert, zeitSegenPruefen, zeitSegenRest, zeitSegenAbholen, zeitKartenAbholen,
+  ZEIT_SEGEN_CHARAKTERE, zeitSegenWert, zeitSegenPruefen, zeitSegenRest, zeitSegenAbholen, zeitKartenAbholen,
 } from '../js/logik/zeitsegen.js';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
@@ -31,7 +31,7 @@ test('Daniel: seltene Karte ohne Ministry, im Charakter-Bereich, nicht aus norma
   assert.ok(BESONDERE.includes(daniel));
   assert.ok(!MITARBEITER.includes(daniel));
   assert.ok(ZEIT_SEGEN_CHARAKTERE.includes(daniel));
-  assert.ok(ZEIT_KARTEN_CHARAKTERE.includes(daniel)); // ab 0.15.0 auch Abraham
+  assert.ok(daniel.zeitKarten); // ab 0.15.0 auch Abraham
   const z = neu();
   assert.ok(!sammelbareKarten(z).some((k) => k.id === 'daniel'));
   // kommt als seltene Karte aus Truhen

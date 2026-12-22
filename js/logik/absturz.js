@@ -11,7 +11,6 @@ export const ALT_MAX_MS = 7 * 24 * 3600 * 1000; // ältere Lebenszeichen ignorie
 export const HAENGER_MS = 8000;     // Takt so viel zu spät (sichtbar) → Hänger
 
 export const OHNE_FOKUS = 'ohne Fokus'; // Marke vorn in der Absturz-Meldung (ab 1.20.0)
-export function ohneFokus(meldung) { return String(meldung || '').startsWith(OHNE_FOKUS); }
 
 // Aktion in den Verlauf: gleiche hintereinander zusammenfassen („kaufen×20“)
 export function verlaufMerken(verlauf, name) {

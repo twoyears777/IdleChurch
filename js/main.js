@@ -72,14 +72,13 @@ import { zeitenStarten, zeitAktiv, zeitenAbschliessen } from './logik/zeiten.js'
 import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
 import { profilAufbereiten } from './logik/spielerprofil.js';
 import { gespielteEvents, hintergrundWaehlen, karteUmschalten, vogelWaehlen } from './logik/profilkarte.js'; // ab 0.82.0
-import { feedbackSenden, diamantTop3Laden } from './system/konto.js'; // ab 0.67.0: Top 3 der Diamant-Kaufversuche für die Neuigkeiten
+import { feedbackSenden } from './system/konto.js';
 import { absturzEinrichten } from './system/absturz.js'; // ab 1.17.0: Absturz-Melder
 import { raetselVorbereiten } from './system/raetselhelfer.js'; // ab 1.17.0: Rätsel im Web Worker
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
 import { wolkeEinrichten, wolkeMeldungHolen } from './system/wolke.js';
 import { nutzungEinrichten } from './system/nutzung.js'; // Nutzungsdaten (ab 0.25.0)
 import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teilen
-import { diagnoseEinrichten } from './ansicht/diagnose.js'; // ab 1.20.3 (vorübergehend)
 import { werbenEinrichten } from './system/werben.js'; // ab 1.19.0: Freunde einladen
 import { eingetragen as werbenEingetragen, abholenGutschreiben, karteFaellig, karteGeben, karteGemerkt } from './logik/werben.js';
 import { werbenOeffnen } from './ansicht/karten/werben.js';
@@ -885,7 +884,6 @@ try {
 } catch { /* egal */ }
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
-diagnoseEinrichten(); // ab 1.20.3: Diagnose-Schalter diagstill/diagbilder (vorübergehend)
 tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
 // ab 0.73.0 (Wunsch Lukas): Sprechende Charaktere – nur eingeloggt, Schalter in den Einstellungen
 const gespraech = gespraechEinrichten({ zustand: () => zustand, aktive, token: () => wolke.token(), fensterOffen: () => !!offeneArt() });
@@ -1064,15 +1062,13 @@ nutzung.messen('event', eventGeschenkePruefen); // ab 0.24.0; gemessen ab 0.25.0
 setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0, nach dem Abgleich mit dem Konto
 setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4
 setTimeout(testerPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.47.0
-// ab 0.67.0 (Wunsch Lukas): Meldungen mit top3 zeigen die Top 3 der Diamant-Kaufversuche, live vom Server (Namen nicht im Repo)
 // ab 1.0.0: Meldung mit schalter erst, wenn dieser Schalter an ist (Tester-Stand kommt später → dreieinigkeitSchritt prüft erneut)
 let neuigkeitenGeprueft = false;
 function neuigkeitenVersuchen() {
   const N = TEXTE.neuigkeitenMeldung;
   if (neuigkeitenGeprueft || !schalterAn('neuigkeiten') || (N.schalter && !schalterAn(N.schalter))) return;
   neuigkeitenGeprueft = true;
-  neuigkeitenPruefen(N.id, (merken) => neuigkeitenMelden(ebene, merken,
-    N.top3 ? () => diamantTop3Laden().then((a) => (Array.isArray(a?.liste) ? a.liste : [])) : null)); // ab 0.40.1, nur nach Lukas' Freigabe
+  neuigkeitenPruefen(N.id, (merken) => neuigkeitenMelden(ebene, merken)); // ab 0.40.1, nur nach Lukas' Freigabe
 }
 neuigkeitenVersuchen();
 // ab 1.4.2 (Wunsch Lukas): Fenster „Neuer Charakter – zeitlich begrenzt“ (TEXTE.charakterMeldung), nur solange sein Event läuft,
@@ -1201,7 +1197,7 @@ function schritt(jetzt) {
       () => { if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); }, // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
       () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
       () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
-      () => { if (!schalterAn('diagstarr')) kartenAktualisieren(zustand); }, // ab 1.20.3: Diagnose-Schalter (Fenster nur noch nach Aktionen neu)
+      () => kartenAktualisieren(zustand),
       () => { if (++erfolgeTakt % 4 === 0) erfolgePruefen(); }, // ab 1.17.0 (Performance-Update B7): 1× pro Sekunde reicht
       () => { if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); }, // ab 0.24.0
     ]);

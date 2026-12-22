@@ -7,10 +7,6 @@ import { rufen } from './rangliste.js';
 const TESTER_SCHLUESSEL = 'idlechurch_tester';
 const FREIGABEN_SCHLUESSEL = 'idlechurch_freigaben'; // ab 0.87.0: Spezial-Tester – freigegebene Schalter (JSON-Liste)
 
-export function testerGemerkt(speicher = globalThis.localStorage) {
-  try { return speicher?.getItem(TESTER_SCHLUESSEL) === '1'; } catch { return false; }
-}
-
 export function testerMerken(an, speicher = globalThis.localStorage) {
   try {
     if (an) speicher?.setItem(TESTER_SCHLUESSEL, '1');
@@ -40,10 +36,4 @@ export async function testerAbfragen(token, aufruf = rufen) {
   const r = await aufruf('idlechurch_tester_pruefen', { p_token: token });
   if (!r || r.fehler || typeof r.tester !== 'boolean') return null;
   return { tester: r.tester, freigaben: Array.isArray(r.freigaben) ? r.freigaben.filter((n) => typeof n === 'string') : [] };
-}
-
-// → true/false (Antwort des Servers) oder null (keine verwertbare Antwort: Fehler, abgelaufene Sitzung)
-export async function testerFragen(token, aufruf = rufen) {
-  const r = await testerAbfragen(token, aufruf);
-  return r ? r.tester : null;
 }

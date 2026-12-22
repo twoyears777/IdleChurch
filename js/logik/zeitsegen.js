@@ -26,7 +26,6 @@ export function zeitListe(ma) {
 
 // Alle Charaktere mit Belohnung nach Zeit (stehen im Charakter-Bereich): David, Daniel …
 export const ZEIT_SEGEN_CHARAKTERE = BESONDERE.filter((c) => zeitListe(c));
-export const ZEIT_KARTEN_CHARAKTERE = ZEIT_SEGEN_CHARAKTERE.filter((c) => c.zeitKarten);
 
 // Werte eines Levels: { segen, sek } bzw. { karten, sek }. Level außerhalb der Liste: erstes bzw. letztes Level.
 export function zeitSegenWert(ma, level) {

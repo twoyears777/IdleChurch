@@ -2,7 +2,8 @@
 // Josua neu (Prüfungen würfeln/streichen), alte Spielstände. Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MINISTRIES, START_MINISTRIES } from '../js/inhalte/ministries/index.js';
+import { MINISTRIES } from '../js/inhalte/ministries/index.js';
+const START_MINISTRIES = MINISTRIES.filter((m) => m.start !== false);
 import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { PRUEFUNGEN, PRUEFUNGEN_ANZAHL, GABEN } from '../js/inhalte/pruefungen.js';

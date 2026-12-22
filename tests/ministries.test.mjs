@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGELN } from '../js/inhalte/regeln.js';
-import { MINISTRIES, START_MINISTRIES } from '../js/inhalte/ministries/index.js';
+import { MINISTRIES } from '../js/inhalte/ministries/index.js';
+const START_MINISTRIES = MINISTRIES.filter((m) => m.start !== false);
 import { charakterFuer, mitarbeiterFuer } from '../js/inhalte/mitarbeiter/index.js';
 import { aktiveMinistries, verfuegbareMinistries } from '../js/logik/plaetze.js';
 import { ergaenzen, laden, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';

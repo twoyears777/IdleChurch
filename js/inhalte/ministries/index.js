@@ -38,4 +38,3 @@ export const MINISTRIES = [bibel, orgel, jugendkreis, senioren, lobpreis, kinder
 export const ALTE_IDS = { maennerchor: 'kirchencafe' };
 
 // Ab 0.16.0: Ministries ohne `start: false` sind von Anfang an dabei (genau 7), die anderen erst mit ihrer Karte.
-export const START_MINISTRIES = MINISTRIES.filter((m) => m.start !== false);

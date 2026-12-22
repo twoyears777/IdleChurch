@@ -1,7 +1,7 @@
 // Rangliste und Spitzname (ab 0.12.0). Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { neuesProfil, profilPruefen, profilLaden, profilSpeichern, spitznamePruefen, meldenNoetig } from '../js/logik/profil.js';
+import { neuesProfil, profilPruefen, profilLaden, profilSpeichern, spitznamePruefen } from '../js/logik/profil.js';
 import { REGELN } from '../js/inhalte/regeln.js';
 import { saeen } from './hilfen.mjs';
 saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
@@ -42,14 +42,4 @@ test('Profil wird gemerkt', () => {
   profilSpeichern(p, s);
   assert.equal(profilLaden(s).kennung, p.kennung);
   assert.equal(profilLaden(s).spitzname, 'Lukas');
-});
-
-test('Melden nur mit Spitznamen und wenn sich Prestige geändert hat', () => {
-  const p = neuesProfil();
-  assert.equal(meldenNoetig(p, 2), false);
-  p.spitzname = 'Lukas';
-  assert.equal(meldenNoetig(p, 2), true);
-  p.gemeldet = 2;
-  assert.equal(meldenNoetig(p, 2), false);
-  assert.equal(meldenNoetig(p, 3), true);
 });

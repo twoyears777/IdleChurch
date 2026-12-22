@@ -7,7 +7,7 @@ import { TEXTE } from '../js/inhalte/texte.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, standUebernehmen, hauptDauerhaftAendern } from '../js/logik/speicher.js';
 import {
   vogelWaehlen, truppGroesse, vogelPauseMs, voegelPruefen, voegelVereinigen, vogelEntdecken, entdeckteVoegel,
-  istEntdeckt, vogelArt, VOGEL_ANZAHL, verfuegbareArten, vogelFliegtGerade, istEventVogel, vogelKapitel, buchReihenfolge,
+  istEntdeckt, VOGEL_ANZAHL, verfuegbareArten, vogelFliegtGerade, istEventVogel, vogelKapitel, buchReihenfolge,
   vogelSeltenheit, tageszeit, weltTageszeit, entdecktAm, voegelDatumPruefen, voegelDatumVereinigen, istKurzEvent,
 } from '../js/logik/voegel.js';
 import { VOGEL_FLUG } from '../design/voegel.js';
@@ -17,6 +17,7 @@ import { eventFuer } from '../js/inhalte/events/index.js';
 import { zeitMs } from '../js/logik/events.js';
 import { saeen } from './hilfen.mjs';
 import { schalterSetzen } from '../js/logik/schalter.js';
+const vogelArt = (id) => VOEGEL.arten.find((a) => a.id === id) || null;
 const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
 
 const IDS = ['amsel', 'rotkehlchen', 'kohlmeise', 'blaumeise', 'spatz', 'buchfink', 'star', 'elster', 'eichelhaeher', 'buntspecht', 'rauchschwalbe', 'weissstorch',

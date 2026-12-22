@@ -8,7 +8,7 @@ import { PLAETZE } from '../js/inhalte/plaetze.js';
 import { ERFOLGE } from '../js/inhalte/erfolge.js';
 import { ergaenzen, laden, neuDauerhaft, neuerLauf, startMitarbeiter } from '../js/logik/speicher.js';
 import { gewoehnlicheKarten, kartenGeben, nochZiehbareKarten, selteneKarte } from '../js/logik/karten.js';
-import { ZEIT_KARTEN_CHARAKTERE, zeitSegenPruefen, zeitSegenRest, zeitSpendenAbholen, zeitSpendenBetrag } from '../js/logik/zeitsegen.js';
+import { zeitSegenPruefen, zeitSegenRest, zeitSpendenAbholen, zeitSpendenBetrag } from '../js/logik/zeitsegen.js';
 import { alleFaktor, alleOhneAktiv, bauen, ertrag, ministryBonusFaktor, nachholen, prestige, sammlungFaktor, sammlungProzent, spendenProSekunde, stufenKaufen, verschiedeneKarten, zeitVergeht } from '../js/logik/spiel.js';
 import { mitarbeiterBoni } from '../js/logik/formeln.js';
 import { aktiveMinistries, aufPlatz } from '../js/logik/plaetze.js';
@@ -57,7 +57,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     const ziehbar = nochZiehbareKarten(z).map((k) => k.id);
     assert.ok(ziehbar.includes('timotheus') && ziehbar.includes('zachaeus'));
     assert.ok(gewoehnlicheKarten().some((k) => k.id === 'timotheus'));
-    assert.ok(!ZEIT_KARTEN_CHARAKTERE.includes(timotheus), 'Timotheus bringt keine Karten');
+    assert.ok(!timotheus.zeitKarten, 'Timotheus bringt keine Karten');
     kartenGeben(z, [{ art: 'charakter', id: 'timotheus' }], { freischalten: false });
     assert.equal(z.dauerhaft.mitarbeiter.timotheus.level, 1);
   });

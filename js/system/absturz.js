@@ -12,7 +12,6 @@ import {
 } from '../logik/absturz.js';
 import { rufen } from './rangliste.js';
 import { geraetInfo } from './geraet.js';
-import { schalterAn } from '../logik/schalter.js'; // ab 1.20.3: aktive Diagnose-Schalter stehen im Last-Hinweis (vorübergehend)
 
 const LEBT = 'idlechurch_lebt';
 const PUFFER = 'idlechurch_fehlerpuffer';
@@ -101,22 +100,6 @@ async function speicherInfo(melden) {
   raus();
 }
 
-// ab 1.20.6 (Diagnose, vorübergehend, Schalter 'diagbericht'): was liegt lokal in dieser App? Namen und Größen aller
-// localStorage-Einträge; den Wert nur bei kleinen Einstellungen ohne Personenbezug (WERTE_ZEIGEN). Kein Spielstand, kein Konto.
-const WERTE_ZEIGEN = ['klang', 'gespraech_an', 'ansicht', 'laden', 'modus', 'tester', 'kaputt', 'neuigkeiten_gesehen', 'rettung_gesehen'];
-function lokalBericht() {
-  const zeilen = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      const w = localStorage.getItem(k) || '';
-      const kurz = k.replace(/^idlechurch_/, '');
-      zeilen.push(WERTE_ZEIGEN.includes(kurz) && w.length <= 80 ? `${kurz}=${w}` : `${kurz}:${w.length}`);
-    }
-  } catch { zeilen.push('?'); }
-  return zeilen.sort().join(' | ');
-}
-
 // aktionen = Aktionen aus main.js (werden für den Verlauf eingepackt), version = () => Version,
 // ansicht = () => offenes Fenster, darf = () => Nutzungsdaten an?
 export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
@@ -148,10 +131,8 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   function infoGemerkt() {
     const jetzt = Date.now();
     if (jetzt - infoZeit >= INFO_ABSTAND_MS || jetzt < infoZeit) { infoZeit = jetzt; infoText = info(); }
-    // ab 1.20.3 (vorübergehend): aktive Diagnose-Schalter voranstellen, damit das Protokoll zeigt, womit getestet wurde
-    const diag = ['diagstill', 'diagstarr', 'diagbilder'].filter((n) => schalterAn(n)).join('+');
     // ab 1.20.4 (vorübergehend): Zustand des Offline-Speichers anhängen (speicherInfo, einmal 2 s nach dem Start gemessen)
-    return [diag, infoText, speicherText].filter(Boolean).join(' · ');
+    return [infoText, speicherText].filter(Boolean).join(' · ');
   }
   // ab 1.20.0: Fokus mitschreiben – im App-Umschalter ist die App noch „sichtbar“, hat aber keinen Fokus mehr.
   // Wird sie dort weggewischt, kommt oft kein „versteckt“ mehr → sähe sonst wie ein Absturz aus.
@@ -240,14 +221,6 @@ export function absturzEinrichten({ aktionen, version, ansicht, darf }) {
   window.addEventListener('blur', () => { if (!document.hidden) lebt(true); });
   window.addEventListener('focus', () => { if (!document.hidden) lebt(true); });
   if (!document.hidden) an(); else lebt(false);
-  // ab 1.20.6 (vorübergehend): mit Schalter 'diagbericht' meldet die App 6 s nach dem Start einmal ihren lokalen Zustand
-  // (Vergleich alte/neue Homebildschirm-App von Lukas). Läuft über den normalen Weg (nur mit „Nutzungsdaten teilen“).
-  setTimeout(() => {
-    try {
-      if (!schalterAn('diagbericht')) return;
-      aufnehmen({ art: 'fehler', meldung: `Diagnose-Bericht · ${infoGemerkt()}`.slice(0, 400), quelle: 'diagbericht', stapel: lokalBericht().slice(0, 1500) });
-    } catch { /* nie stören */ }
-  }, 6000);
   setTimeout(() => senden(false), 8000); // Puffer von früher (z. B. der Absturz) nachsenden
 
   return {

@@ -41,13 +41,3 @@ body.fenster-auf.welt-verdeckt:not(.fenster-zieht) .schneefall { visibility: hid
    undurchsichtigen Bildern und mischen nur mit denen. Nicht hier: Rave-Laser (.deko-strahl) und Event-Schleier – die mischen
    gewollt mit der Welt dahinter. Neue mix-blend-mode-Regeln über Bildern: Eltern hier eintragen (Wächter: tests/leistung.test.mjs, Messung: npm run leistung). */
 .ak-bild, .tcg-bild, .sk-bild, .tcg-karte.selten-legendaer { isolation: isolate; }
-
-/* Diagnose (ab 1.20.3, vorübergehend – iPhone-Abstürze eingrenzen; Klassen aus js/ansicht/diagnose.js, Schalter diagstill/diagbilder).
-   diag-still: Animationen/Übergänge laufen in 1 ms genau einmal durch (Ende-Ereignisse kommen weiter, nichts bleibt hängen).
-   diag-bilder: in Fenstern (#ebene) keine Bilder und keine Hintergrundbilder. */
-body.diag-still *, body.diag-still *::before, body.diag-still *::after {
-  animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
-  transition-duration: 1ms !important; transition-delay: 0s !important;
-}
-body.diag-bilder #ebene img { visibility: hidden !important; content-visibility: hidden; }
-body.diag-bilder #ebene *, body.diag-bilder #ebene *::before, body.diag-bilder #ebene *::after { background-image: none !important; -webkit-mask-image: none !important; mask-image: none !important; }

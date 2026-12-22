@@ -63,8 +63,3 @@ export function spitznamePruefen(text) {
   if (laenge > REGELN.spitznameMax) return { ok: false, name, fehler: 'lang' };
   return { ok: true, name, fehler: null };
 }
-
-// Muss der aktuelle Stand an die Rangliste? Nur mit Spitznamen und wenn sich Prestige geändert hat.
-export function meldenNoetig(profil, prestige) {
-  return !!profil.spitzname && profil.gemeldet !== prestige;
-}
