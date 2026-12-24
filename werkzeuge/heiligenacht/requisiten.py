@@ -30,16 +30,16 @@ def paket(name, farben):
         rendern(os.path.join(ziel, f'{teil.name}_{name}.png'))
 
 
-def auftritt(name, liste, breite=4.0, hoehe=2.1):
-    neu(900, int(900 * hoehe / breite), ((0, -14, 3.4), (0, 0, hoehe * .46), 36 * 14.2 / max(breite, hoehe)))
+def auftritt(name, liste, breite=4.0, hoehe=2.1, mitte=None):
+    neu(900, int(900 * hoehe / breite), ((0, -14, 3.4), (0, 0, mitte or hoehe * .46), 36 * 14.2 / max(breite, hoehe)))
     for f, x, y, d, s in liste:
         f().setzen(x, y, 0, d, s)
     rendern(os.path.join(ziel, f'auftritt_{name}.png'))
 
 
 AUFTRITTE = {
-    'familie': lambda: auftritt('familie', [(M.maria, -1.0, .2, 20, 1), (M.josef, 1.05, .25, -16, 1), (M.kind, 0, -.45, 0, 1)], 3.7, 2.5),
-    'hirten': lambda: auftritt('hirten', [(M.hirte, -.95, .3, 14, 1), (M.hirtenkind, .1, .1, 0, .94), (lambda: M.schaf('a', muetze=True, saat=3), 1.05, -.2, -18, 1.05), (lambda: M.schaf('b'), -.45, -1.0, 18, .9)], 3.8, 2.75),
+    'familie': lambda: auftritt('familie', [(M.maria, -1.0, .2, 20, 1), (M.josef, 1.05, .25, -16, 1), (M.kind, 0, -.45, 0, 1)], 3.7, 2.8, 1.02),
+    'hirten': lambda: auftritt('hirten', [(M.hirte, -.95, .3, 14, 1), (M.hirtenkind, .1, .1, 0, .94), (lambda: M.schaf('a', muetze=True, saat=3), 1.05, -.2, -18, 1.05), (lambda: M.schaf('b'), -.45, -1.0, 18, .9)], 3.8, 3.1, 1.02),
     'tiere': lambda: auftritt('tiere', [(M.ochse, -.72, 0, 16, 1), (M.esel, .78, 0, -16, 1)], 3.4, 2.15),
     'weiser1': lambda: auftritt('weiser1', [(lambda: M.koenig(1), 0, 0, 0, 1)], 2.3, 2.75),
     'weiser2': lambda: auftritt('weiser2', [(lambda: M.koenig(2), 0, 0, 0, 1)], 2.3, 2.75),

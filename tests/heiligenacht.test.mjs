@@ -9,10 +9,11 @@ import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../js/logi
 import { schalterSetzen } from '../js/logik/schalter.js';
 import { gespielteEvents, hintergrundFrei } from '../js/logik/profilkarte.js';
 import { HEILIGENACHT_SZENE } from '../design/heiligenacht.js';
+import { sterneAlle, rittStarten } from '../js/logik/sternritt.js';
 import { ASSETS } from '../design/assets.js';
 import {
-  heiligenachtErgaenzen, heiligenachtLaeuft, geschenkeStand, weiseStand, geschenkAuspacken, weisenBegruessen, sternDazu,
-  figurenDa, krippeKomplett, heiligenachtOffen, begruessungFaellig, begruesst, STERNE_ALLE, FIGUREN_ALLE,
+  heiligenachtErgaenzen, heiligenachtLaeuft, geschenkeStand, weiseStand, geschenkAuspacken, rittGeschafft, truheDazu,
+  figurenDa, krippeKomplett, heiligenachtOffen, begruessungFaellig, begruesst, TRUHEN_ALLE, FIGUREN_ALLE,
 } from '../js/logik/heiligenacht.js';
 
 const am = (tag, std = 12) => Date.parse(`2026-12-${tag}T${String(std).padStart(2, '0')}:00:00+01:00`);
@@ -36,10 +37,10 @@ test('Heilige Nacht: läuft nur mit Schalter und vom 24.12., 0 Uhr, bis 26.12., 
 test('Heilige Nacht: alte und kaputte Spielstände', () => {
   const d = {};
   heiligenachtErgaenzen(d);
-  assert.deepEqual(d.heiligenacht, { geschenke: [], sterne: 0, weise: [], begruesst: false });
-  const k = { heiligenacht: { geschenke: ['tag1', 'quatsch', 'tag1'], sterne: 999, weise: 'x', begruesst: 1 } };
+  assert.deepEqual(d.heiligenacht, { geschenke: [], truhen: 0, weise: [], ritt: {}, begruesst: false });
+  const k = { heiligenacht: { geschenke: ['tag1', 'quatsch', 'tag1'], truhen: 999, weise: 'x', ritt: { weiser1: 1e9, weiser2: 'x', quatsch: 3 }, begruesst: 1 } };
   heiligenachtErgaenzen(k);
-  assert.deepEqual(k.heiligenacht, { geschenke: ['tag1'], sterne: STERNE_ALLE, weise: [], begruesst: false });
+  assert.deepEqual(k.heiligenacht, { geschenke: ['tag1'], truhen: TRUHEN_ALLE, weise: [], ritt: { weiser1: sterneAlle('weiser1') }, begruesst: false });
   assert.deepEqual(spiel().dauerhaft.heiligenacht.geschenke, []);
 });
 
@@ -56,29 +57,45 @@ test('Heilige Nacht: jedes Geschenk ab seinem Tag, genau einmal; Verpasstes blei
   assert.deepEqual(geschenkeStand(spiel(), am(26)).map((g) => g.zustand), ['bereit', 'bereit', 'bereit']);
 });
 
-test('Heilige Nacht: Quest-Truhen bringen die Weisen, jeder wird einmal begrüßt', () => {
+const ritt = (z, id, sterne = 5, jetzt = am(24), geschafft = true) => rittGeschafft(z, { ...rittStarten(id), sterne, geschafft }, jetzt);
+
+test('Heilige Nacht: Etappe 1 ist sofort offen, Quest-Truhen öffnen die nächsten', () => {
   const z = spiel();
-  const angekommen = [];
-  for (let i = 0; i < STERNE_ALLE + 3; i++) { const w = sternDazu(z, am(24)); if (w) angekommen.push([i + 1, w]); }
-  assert.deepEqual(angekommen, H.weise.map((w) => [w.sterne, w.id]));
-  assert.equal(z.dauerhaft.heiligenacht.sterne, STERNE_ALLE);
+  assert.deepEqual(weiseStand(z).map((w) => [w.zustand, w.fehlen]), [['bereit', 0], ['unterwegs', 3], ['unterwegs', 6]]);
+  const auf = [];
+  for (let i = 0; i < TRUHEN_ALLE + 3; i++) { const w = truheDazu(z, am(24)); if (w) auf.push([i + 1, w]); }
+  assert.deepEqual(auf, H.weise.filter((w) => w.truhen).map((w) => [w.truhen, w.id]));
+  assert.equal(z.dauerhaft.heiligenacht.truhen, TRUHEN_ALLE);
   assert.ok(weiseStand(z).every((w) => w.zustand === 'bereit'));
-  assert.ok(weisenBegruessen(z, 'weiser1', am(24)));
-  assert.equal(weisenBegruessen(z, 'weiser1', am(24)), null);
-  assert.equal(weisenBegruessen(spiel(), 'weiser1', am(24)), null, 'noch unterwegs');
-  assert.equal(sternDazu(spiel(), Date.parse(H.ende)), null, 'nach dem Ende keine Sterne');
+  assert.equal(truheDazu(spiel(), Date.parse(H.ende)), null, 'nach dem Ende zählt nichts mehr');
+});
+
+test('Heilige Nacht: Etappe geschafft → Weiser kommt genau einmal an, Bestwert bleibt', () => {
+  const z = spiel();
+  assert.equal(ritt(z, 'weiser2'), null, 'Etappe noch zu');
+  assert.equal(ritt(z, 'weiser1', 5, am(24), false), null, 'nicht geschafft');
+  assert.equal(ritt(z, 'weiser1').neu, true);
+  for (let i = 0; i < 3; i++) truheDazu(z, am(24));
+  const vorher = z.dauerhaft.segen, r = ritt(z, 'weiser2');
+  assert.ok(r.segen >= 10);
+  assert.equal(z.dauerhaft.segen, vorher + r.segen);
+  const nochmal = ritt(z, 'weiser2', sterneAlle('weiser2'));
+  assert.deepEqual([nochmal.neu, nochmal.segen, nochmal.wertung], [false, 0, 3]);
+  ritt(z, 'weiser2', 1);
+  assert.equal(z.dauerhaft.heiligenacht.ritt.weiser2, sterneAlle('weiser2'));
+  assert.deepEqual(z.dauerhaft.heiligenacht.weise, ['weiser1', 'weiser2']);
 });
 
 test('Heilige Nacht: erst die ganze Krippe schaltet den Profil-Hintergrund frei', () => {
   const z = spiel();
   const frei = () => hintergrundFrei('heiligenacht', gespielteEvents(z.dauerhaft));
-  for (let i = 0; i < STERNE_ALLE; i++) sternDazu(z, am(26));
+  for (let i = 0; i < TRUHEN_ALLE; i++) truheDazu(z, am(26));
   assert.equal(heiligenachtOffen(z, am(26)), 6);
   for (const g of H.geschenke) geschenkAuspacken(z, g.id, am(26));
-  weisenBegruessen(z, 'weiser1', am(26)); weisenBegruessen(z, 'weiser2', am(26));
+  ritt(z, 'weiser1', 5, am(26)); ritt(z, 'weiser2', 5, am(26));
   assert.equal(krippeKomplett(z), false);
   assert.equal(frei(), false);
-  assert.equal(weisenBegruessen(z, 'weiser3', am(26)).komplett, true);
+  assert.equal(ritt(z, 'weiser3', 5, am(26)).komplett, true);
   assert.equal(figurenDa(z).length, FIGUREN_ALLE);
   assert.equal(frei(), true);
   assert.equal(heiligenachtOffen(z, am(26)), 0);

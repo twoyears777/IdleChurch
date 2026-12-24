@@ -1,5 +1,5 @@
 // Browser-Prüfung „Die Heilige Nacht“: spielt die Aktion durch (Uhr auf Weihnachten gestellt) und macht Bilder.
-// Aufruf: node werkzeuge/heiligenacht/ansehen.mjs <zielordner> [breite=390] [höhe=844]
+// Aufruf: node werkzeuge/heiligenacht/ansehen.mjs <zielordner> [breite=390] [höhe=844] [voll]   (voll = alle Weisen schon da → Krippe komplett)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { MINISTRIES } from '../../js/inhalte/ministries/index.js';
 import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../../js/logik/speicher.js';
 
-const [ziel, breite = 390, hoehe = 844] = process.argv.slice(2);
+const [ziel, breite = 390, hoehe = 844, voll] = process.argv.slice(2);
 const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const { chromium } = createRequire(import.meta.url)('playwright');
 const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
@@ -21,7 +21,7 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const z = { lauf: neuerLauf(MINISTRIES, MINISTRIES.filter((m) => m.start !== false).map((m) => m.id)), dauerhaft: neuDauerhaft(MINISTRIES) };
 ergaenzen(z.lauf, z.dauerhaft, MINISTRIES); startMitarbeiter(z.lauf, z.dauerhaft);
 z.lauf.quests = [{ art: 'stufen', ziel: 1, stand: 1, basisSegen: 0, basisSpenden: 0 }];
-z.dauerhaft.heiligenacht = { geschenke: [], sterne: 8, weise: [], begruesst: false };
+z.dauerhaft.heiligenacht = { geschenke: [], truhen: voll ? 6 : 2, weise: voll ? ['weiser1', 'weiser2', 'weiser3'] : ['weiser1'], ritt: { weiser1: 60, weiser2: 80, weiser3: 95 }, begruesst: false };
 const jetzt = Date.parse('2026-12-26T12:00:00+01:00');
 const speicher = { idlechurch_lauf: JSON.stringify(z.lauf), idlechurch_dauerhaft: JSON.stringify(z.dauerhaft), idlechurch_zuletzt: String(jetzt),
   idlechurch_version_gesehen: '9.9.9', idlechurch_schalter: JSON.stringify({ heiligenacht: true, himmelfahrt: true, neuigkeiten: false }) };
@@ -53,14 +53,15 @@ try {
     await s.waitForSelector('[data-hn-weiter]'); await s.waitForTimeout(1300); await bild('7-' + g);
     await tipp('[data-hn-weiter]'); await s.waitForTimeout(300);
   }
-  for (const w of ['weiser1', 'weiser2']) { await tipp(`[data-hn-weiser="${w}"]`); await s.waitForTimeout(1300); await bild('8-' + w); await tipp('[data-hn-weiter]'); await s.waitForTimeout(300); }
-  await tipp(`${FENSTER} .schliessen`); await s.waitForTimeout(700); await bild('9-start');
-  // fertige Quest öffnen → 9. Stern → Hinweis „Ein Weiser ist angekommen“
-  await tipp('.quest.fertig, [data-quest="0"], .quest'); await s.waitForTimeout(700); await bild('10-hinweis');
-  await tipp('.toast'); await s.waitForTimeout(900);
-  await tipp('[data-hn-weiser="weiser3"]'); await s.waitForTimeout(1200); await tipp('[data-hn-weiter]'); await s.waitForTimeout(1900); await bild('11-komplett');
-  await s.locator(FENSTER).evaluate((e) => { e.scrollTop = 1e5; }); await s.waitForTimeout(300); await bild('12-unten');
-  await tipp('[data-hn-gruss]'); await s.waitForSelector('.hn-karte:not(.leer)', { timeout: 15000 }); await s.waitForTimeout(300); await bild('13-gruss');
+  if (voll) {
+    await s.waitForTimeout(1500); await bild('11-komplett');
+    await s.locator(FENSTER).evaluate((e) => { e.scrollTop = 1e5; }); await s.waitForTimeout(300); await bild('12-unten');
+    await tipp('[data-hn-gruss]'); await s.waitForSelector('.hn-karte:not(.leer)', { timeout: 15000 }); await s.waitForTimeout(300); await bild('13-gruss');
+  }
+  else {
+    await tipp(`${FENSTER} .schliessen`); await s.waitForTimeout(700); await bild('9-start');
+    await tipp('.quest'); await s.waitForTimeout(900); await bild('10-hinweis'); // fertige Quest → 3. Truhe → Hinweis „Neue Etappe offen“
+  }
   const quer = await s.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   if (quer) fehler.push('Überlauf zur Seite');
   const stand = await s.evaluate(() => { const d = JSON.parse(localStorage.getItem('idlechurch_dauerhaft')); return { hn: d.heiligenacht, eb: d.eventBelohnungen, segen: d.segen }; });

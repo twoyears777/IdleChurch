@@ -84,3 +84,6 @@
 @media (max-width: 360px) {
   .pk-karten, .pk-voegel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ab 1.24.0: Profil-Hintergrund „Heilige Nacht“ (Belohnung für die ganze Krippe) */
+[data-hg="heiligenacht"] { background: linear-gradient(rgba(15, 18, 56, .30), rgba(15, 18, 56, .10)), url("../assets/heiligenacht/profil.webp") center / cover; }

@@ -64,3 +64,8 @@
 - **Karten je Pass (Lukas: „merke dir welche wir hatten“):**
   - Pass 1 `rase1` (0.23.0): Eva (Ultra Selten) Stufe 1 ×1 und Stufe 17 ×5, David (Selten) Stufe 7 ×5, Ester (Sehr Selten) Stufe 12 ×5, Abraham (Sehr Selten) Stufe 20 ×5, Elia (Ultra Selten) Stufe 25 ×6.
   - Pass 2 `rase2` „Die Jagd nach der Dreieinigkeit“ (1.2.0, startet je Spieler direkt nach rase1; rase1 schreibt Nicht-Abgeholtes beim Wechsel gut; Belohnungen stärker, eigener bunter Look): Salomo (Ultra Selten) Stufe 1 ×1 und Stufe 17 ×5, Gideon (Selten) Stufe 7 ×5, Ruth (Sehr Selten) Stufe 12 ×5, Stephanus (Sehr Selten) Stufe 20 ×5, Isaak (Episch) Stufe 21 ×1, Goldtruhe gratis Stufe 24, Josua (Ultra Selten) Stufe 25 ×6.
+
+## Die Heilige Nacht (ab 1.24.0, Wunsch Lukas 24.12.2026; Schalter `heiligenacht`, erst Tester; 24.–26.12.)
+- Eigene Krippe mit 12 Figuren. Je Tag ein Geschenk (30/20/20 Segen, Verpasstes bleibt offen), drei Weise über das Minispiel „Dem Stern nach“ (Etappe 1 sofort, 2 und 3 nach 3 bzw. 6 Quest-Truhen; 30 min Spenden, 10, 10 Segen je einmal). Ganze Krippe = Profil-Hintergrund „Heilige Nacht“.
+- Minispiel: tippen = springen, zweimal = höher, auf der Sternschnuppe halten = steigen. 3 Leben, nach einem Fehlversuch eins mehr. 1–3 Sterne Wertung, beliebig oft wiederholbar ohne weitere Belohnung.
+- Weihnachtsgruß: die Krippe als Bild teilen, ohne Belohnung.

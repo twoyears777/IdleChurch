@@ -96,19 +96,21 @@
 .hn-weg-kopf { display: flex; align-items: center; justify-content: space-between; }
 .hn-weg p, .hn-preis, .hn-gruss p { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 800; color: var(--hn-text-leise); }
 .hn-preis { text-align: center; }
+.hn-weg .hn-breit { margin-top: 9px; }
 .hn-pfad { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 9px 0 8px; }
-.hn-pfad::before { content: ''; position: absolute; left: 4px; right: 20px; top: 50%; height: 0; border-top: 4px dotted var(--hn-feld-licht); transform: translateY(-50%); }
-.hn-punkt { position: relative; width: 19px; height: 19px; background: var(--hn-nacht-unten); clip-path: polygon(50% 0, 63% 34%, 100% 38%, 72% 62%, 81% 98%, 50% 78%, 19% 98%, 28% 62%, 0 38%, 37% 34%); }
+.hn-pfad::before { content: ''; position: absolute; left: 30px; right: 30px; top: 29px; height: 0; border-top: 4px dotted var(--hn-feld-licht); transform: translateY(-50%); }
+.hn-punkt { position: relative; width: 19px; height: 19px; margin-bottom: 18px; background: var(--hn-nacht-unten); clip-path: polygon(50% 0, 63% 34%, 100% 38%, 72% 62%, 81% 98%, 50% 78%, 19% 98%, 28% 62%, 0 38%, 37% 34%); }
 .hn-punkt.an { background: var(--hn-gold); }
-.hn-weiser {
-  position: relative; flex: none; width: 48px; height: 48px; padding: 0; overflow: hidden; border: 3px solid var(--menue-kontur); border-radius: 50%; background: var(--hn-nacht-unten);
-  -webkit-tap-highlight-color: transparent;
-}
-.hn-weiser img.asset { object-fit: cover; object-position: 50% 0; transform: scale(1.12) translateY(5%); }
-.hn-weiser.unterwegs { background: var(--hn-nacht-oben); }
+.hn-weiser { position: relative; flex: none; width: 62px; padding: 0; border: 0; background: none; color: var(--hn-text-leise); -webkit-tap-highlight-color: transparent; }
+.hn-weiser-bild { display: block; width: 58px; height: 58px; margin: 0 auto 4px; box-sizing: border-box; overflow: hidden; border: 3px solid var(--menue-kontur); border-radius: 50%; background: var(--hn-nacht-unten); box-shadow: 0 3px 0 var(--menue-kontur); }
+.hn-weiser-bild img.asset { object-fit: cover; object-position: 50% 0; transform: scale(1.12) translateY(5%); }
+.hn-weiser small { display: block; font: 400 12px/1.2 var(--schrift-titel); white-space: nowrap; }
+.hn-weiser.unterwegs .hn-weiser-bild { background: var(--hn-nacht-oben); }
 .hn-weiser.unterwegs img.asset { opacity: .38; }
-.hn-weiser.da { background: var(--hn-gruen); }
-.hn-weiser.bereit { background: var(--hn-gold); animation: hn-huepfen 1s ease-in-out infinite; }
+.hn-weiser.da .hn-weiser-bild { background: var(--hn-gruen); }
+.hn-weiser.bereit { color: var(--hn-gold); }
+.hn-weiser.bereit .hn-weiser-bild { background: var(--hn-gold); animation: hn-huepfen 1s ease-in-out infinite; }
+.hn-weiser:active:not(:disabled) .hn-weiser-bild { transform: scale(.93); }
 @keyframes hn-huepfen { 50% { transform: translateY(-5px) scale(1.07); } }
 .blatt .hn-breit { align-self: stretch; width: 100%; padding: 11px 14px 9px; font-size: 19px; }
 
@@ -144,7 +146,7 @@
 .hn-ansage small { font-size: 16px; line-height: 1.35; font-weight: 800; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
 
 .hn-auftritt { position: relative; z-index: 3; display: block; width: min(86vw, 370px); animation: hn-auftritt .7s cubic-bezier(.25, 1.4, .5, 1) backwards; transform-origin: 50% 100%; }
-.hn-auftritt.einzeln { width: min(56vw, 240px); }
+.hn-auftritt.einzeln { width: min(52vw, 21vh, 200px); }
 .hn-auftritt img.asset { height: auto; }
 @keyframes hn-auftritt { 0% { opacity: 0; transform: translateY(30%) scale(.3); } 55% { opacity: 1; transform: translateY(-5%) scale(1.06, 1.1); } 78% { transform: scale(1.05, .94); } 100% { transform: none; } }
 .auftritt .hn-ansage { animation: hn-rein .35s .4s ease-out backwards; }
@@ -166,6 +168,41 @@
 .hn-konfetti i:nth-child(3n + 1) { background: var(--hn-gruen); }
 @keyframes hn-konfetti { 0% { transform: rotate(var(--w)) translateX(0); } 60% { opacity: 1; } 100% { transform: rotate(var(--w)) translateX(var(--weit)) rotate(260deg); opacity: 0; } }
 
+/* Wertung 1–3 Sterne */
+.hn-wertung { display: inline-flex; justify-content: center; gap: 1px; }
+.hn-wertung i { width: 17px; height: 17px; background: var(--hn-nacht-oben); clip-path: polygon(50% 0, 63% 34%, 100% 38%, 72% 62%, 81% 98%, 50% 78%, 19% 98%, 28% 62%, 0 38%, 37% 34%); }
+.hn-wertung i:nth-child(2) { margin-top: -3px; }
+.hn-wertung i.an { background: var(--hn-gold); }
+.hn-ritt-stand { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hn-ritt-stand .hn-wertung { gap: 6px; filter: drop-shadow(0 3px 0 var(--menue-kontur)); }
+.hn-ritt-stand .hn-wertung i { width: 46px; height: 46px; animation: hn-stempel .4s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.hn-ritt-stand .hn-wertung i:nth-child(1) { animation-delay: .5s; } .hn-ritt-stand .hn-wertung i:nth-child(2) { margin-top: -10px; animation-delay: .75s; } .hn-ritt-stand .hn-wertung i:nth-child(3) { animation-delay: 1s; }
+@keyframes hn-stempel { from { opacity: 0; transform: scale(2.4) rotate(-40deg); } }
+.hn-ritt-stand small { font: 400 16px/1.2 var(--schrift-titel); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.rast .hn-breit { position: relative; z-index: 3; max-width: 340px; align-self: center; }
+.hn-buehne .hn-zurueck { position: relative; z-index: 3; margin-top: -8px; }
+
+/* ---------- Minispiel „Dem Stern nach“ (Zeichnung auf dem Canvas: design/sternritt.js) ---------- */
+.sr-buehne { position: relative; height: calc(92vh - 4px); height: calc(92dvh - 4px); overflow: hidden; background: var(--hn-nacht-oben); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.sr-buehne canvas { display: block; width: 100%; height: 100%; }
+.sr-anzeige { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 14px; pointer-events: none; }
+.sr-leben { display: flex; gap: 3px; }
+.sr-leben i { width: 25px; height: 23px; filter: drop-shadow(0 2px 0 var(--menue-kontur)); }
+.sr-leben i::before { content: ''; display: block; width: 100%; height: 100%; background: var(--hf-leben); clip-path: polygon(50% 100%, 6% 54%, 0 30%, 9% 8%, 29% 0, 50% 17%, 71% 0, 91% 8%, 100% 30%, 94% 54%); }
+.sr-leben i.leer::before { background: var(--hn-nacht); }
+.sr-sterne { display: flex; align-items: center; gap: 4px; }
+.sr-sterne img.asset { width: 30px; height: 30px; }
+.sr-sterne b { min-width: 24px; font: 400 25px/1 var(--schrift-titel); color: var(--menue-text); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.sr-sterne.puls { animation: sr-puls .22s ease-out; }
+@keyframes sr-puls { 40% { transform: scale(1.22); } }
+.sr-weg { position: absolute; top: 64px; left: 26px; right: 26px; height: 12px; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--hn-nacht); pointer-events: none; }
+.sr-weg i { display: block; width: 100%; height: 100%; border-radius: 999px; background: linear-gradient(var(--hn-gold), var(--hn-gold-dunkel)); transform: scaleX(0); transform-origin: 0 50%; }
+.sr-weg span { position: absolute; top: 50%; left: 0; width: 32px; height: 32px; margin: -19px 0 0 -19px; overflow: hidden; border: 3px solid var(--menue-kontur); border-radius: 50%; background: var(--hn-gold); }
+.sr-weg img.asset { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.sr-hinweis { position: absolute; left: 10px; right: 10px; top: 36%; text-align: center; white-space: pre-line; pointer-events: none; font: 400 25px/1.35 var(--schrift-titel); color: var(--menue-text);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; transition: opacity .2s; animation: hn-atmen 1.4s ease-in-out infinite; }
+.sr-hinweis.weg { opacity: 0; }
+
 /* ---------- Weihnachtsgruß ---------- */
 .hn-gruss { padding-top: 64px; align-items: center; text-align: center; }
 .hn-gruss h3 { margin: 0; font-size: 22px; }
@@ -176,12 +213,10 @@
 .hn-gruss .hn-breit { margin-top: 8px; max-width: 340px; align-self: center; }
 .hn-zurueck { padding: 8px 14px; border: 0; background: none; color: var(--hn-text-leise); font: 400 16px/1.2 var(--schrift-titel); text-decoration: underline; text-underline-offset: 3px; }
 
-/* Profil-Hintergrund „Heilige Nacht“ (Belohnung für die ganze Krippe) */
-[data-hg="heiligenacht"] { background: linear-gradient(rgba(15, 18, 56, .30), rgba(15, 18, 56, .10)), url("../assets/heiligenacht/profil.webp") center / cover; }
-
-@media (max-height: 740px) { .hn-szene { aspect-ratio: 1 / .92; } .hn-buehne { gap: 12px; } .hn-auftritt { width: min(76vw, 300px); } }
+@media (max-height: 740px) { .hn-ritt-stand .hn-wertung i { width: 34px; height: 34px; } .hn-szene { aspect-ratio: 1 / .92; } .hn-buehne { gap: 12px; } .hn-auftritt { width: min(76vw, 300px); } }
 @media (prefers-reduced-motion: reduce) {
-  .hn-stern, .hn-schnee i, .hn-figur.neu, .hn-geschenk.bereit .hn-paket-klein, .hn-weiser.bereit, .hn-paket, .hn-auftritt, .hn-knopf-zahl { animation: none !important; }
+  .hn-stern, .hn-schnee i, .hn-figur.neu, .hn-geschenk.bereit .hn-paket-klein, .hn-weiser.bereit .hn-weiser-bild, .hn-paket, .hn-auftritt, .hn-knopf-zahl { animation: none !important; }
   .hn-schnee i { top: var(--o); }
   .hn-konfetti { display: none; }
+  .hn-ritt-stand .hn-wertung i, .sr-sterne.puls, .sr-hinweis { animation: none !important; }
 }

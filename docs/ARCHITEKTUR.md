@@ -205,7 +205,8 @@ Vorlage für künftige Events ist das Weihnachts-Event „Stern über Bethlehem�
 - Wächter: `tests/check-1210.test.mjs`.
 
 ## Die Heilige Nacht (ab 1.24.0, Schalter `heiligenacht`, 24.–26.12.2026)
-- Stand `dauerhaft.heiligenacht = { geschenke, sterne, weise, begruesst }`; Logik `js/logik/heiligenacht.js`, Werte `js/inhalte/heiligenacht.js`, Texte `js/inhalte/texte/heiligenacht.js`.
-- Fenster `js/ansicht/karten/heiligenacht.js` (Seiten krippe/geschenk/auftritt/gruss, Klicks über `heiligenachtKlick`), Ablauf in `js/main.js` (`heiligenacht*`-Aktionen); öffnet sich einmal von selbst. Gutschrift und Speichern passieren vor der Animation.
+- Stand `dauerhaft.heiligenacht = { geschenke, truhen, weise, ritt, begruesst }`; Logik `js/logik/heiligenacht.js`, Werte `js/inhalte/heiligenacht.js`, Texte `js/inhalte/texte/heiligenacht.js`.
+- Fenster `js/ansicht/karten/heiligenacht.js` (Seiten krippe/geschenk/auftritt/ritt/rast/gruss, Klicks über `heiligenachtKlick`), Ablauf in `js/main.js` (`heiligenacht*`-Aktionen); öffnet sich einmal von selbst. Gutschrift und Speichern passieren vor der Animation.
+- Minispiel „Dem Stern nach“: Werte `js/inhalte/sternritt.js`, Logik `js/logik/sternritt.js` (feste Saat je Etappe, Rechenschritt 1/120 s, die hinteren Kamele laufen über `spurHoehe` die Spur des ersten nach), Ansicht `js/ansicht/karten/sternritt.js` (Canvas, höchstens 2 Punkte je Pixel, Grafikspeicher wird am Ende freigegeben), Maße/Farben `design/sternritt.js`. `tests/sternritt.test.mjs` spielt jede Etappe mit einem Bot durch (ohne Treffer, auch ±0,07 s daneben).
 - Weihnachtsgruß `js/system/gruss.js`: malt die Ebenen auf das sichtbare Canvas (CSP erlaubt keine `blob:`-Bilder), dann Teilen-Menü; ohne Teilen-Menü Download.
-- Bilder: `werkzeuge/heiligenacht/` (Blender als Python-Paket `bpy`): `szene.py` + `requisiten.py` rendern, `export.py` macht daraus `assets/heiligenacht/*.webp` und `design/heiligenacht.js`, `ansehen.mjs` spielt die Aktion im Browser durch.
+- Bilder: `werkzeuge/heiligenacht/` (Blender als Python-Paket `bpy`): `szene.py`, `requisiten.py` und `karawane.py` (Kamele, Hindernisse) rendern, `export.py` macht daraus `assets/heiligenacht/*.webp` und `design/heiligenacht.js`, `ansehen.mjs` spielt die Aktion im Browser durch.

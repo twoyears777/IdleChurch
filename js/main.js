@@ -25,7 +25,8 @@ import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfah
 import { himmelfahrtAn, laufAbschliessen, hoeheVormerken, hoeheOffen, hoeheAntwort } from './logik/himmelfahrt.js'; // ab 1.15.0
 import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
 import { heiligenachtOeffnen, heiligenachtKnopfBauen, heiligenachtKnopfZeigen, grussLeinwand } from './ansicht/karten/heiligenacht.js'; // ab 1.24.0
-import { heiligenachtLaeuft, heiligenachtOffen, geschenkAuspacken, weisenBegruessen, sternDazu, figurenDa, begruessungFaellig, begruesst } from './logik/heiligenacht.js'; // ab 1.24.0
+import { heiligenachtLaeuft, heiligenachtOffen, geschenkAuspacken, rittGeschafft, truheDazu, figurenDa, begruessungFaellig, begruesst } from './logik/heiligenacht.js'; // ab 1.24.0
+import { sternrittLaufen } from './ansicht/karten/sternritt.js'; // ab 1.24.0: Minispiel „Dem Stern nach“
 import { HEILIGENACHT } from './inhalte/heiligenacht.js'; // ab 1.24.0
 import { karteMalen, karteTeilen } from './system/gruss.js'; // ab 1.24.0
 import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
@@ -500,13 +501,22 @@ const aktionen = {
     kartenAktualisieren(zustand);
     setTimeout(() => { if (d === heiligenachtDaten && d.offen) { d.offen = false; d.phase = 'auftritt'; kartenAktualisieren(zustand); anzeigen(); } }, ANIMATION.geschenkSpringtMs);
   },
+  // Weg der Weisen: Etappe im Minispiel reiten. versuche = Fehlversuche am Stück (geben Trost-Leben)
   heiligenachtWeiser(id) {
-    const r = weisenBegruessen(zustand, id);
-    if (!r) return;
-    sichernJetzt();
-    spielen('levelHoch');
-    Object.assign(heiligenachtDaten, { phase: 'auftritt', id, ergebnis: r });
-    kartenAktualisieren(zustand); anzeigen();
+    const d = heiligenachtDaten;
+    if (d.phase === 'ritt') return;
+    Object.assign(d, { phase: 'ritt', versuche: d.id === id ? d.versuche || 0 : 0, id, neu: [] });
+    sternrittLaufen(zustand, d, {
+      ton: spielen,
+      fehlt: () => { d.phase = 'krippe'; kartenAktualisieren(zustand); hinweisZeigen(ebene, SYMBOLE.offline, TEXTE.heiligenacht.ritt.fehlt, TEXTE.heiligenacht.ritt.fehltText, null); },
+      fertig: (lauf) => {
+        const r = rittGeschafft(zustand, lauf);
+        if (r) { sichernJetzt(); Object.assign(d, { phase: 'auftritt', ergebnis: r, versuche: 0 }); }
+        else if (lauf.geschafft) d.phase = 'krippe'; // Aktion währenddessen zu Ende gegangen
+        else Object.assign(d, { phase: 'rast', versuche: (d.versuche || 0) + 1 });
+        kartenAktualisieren(zustand); anzeigen();
+      },
+    });
   },
   heiligenachtWeiter() {
     const d = heiligenachtDaten;
@@ -823,7 +833,7 @@ const aktionen = {
       return;
     }
     passXp(zustand, 'questTruhe'); // Pass-XP (ab 0.23.0)
-    const weiser = sternDazu(zustand); // ab 1.24.0: Weg der Weisen
+    const weiser = truheDazu(zustand); // ab 1.24.0: Weg der Weisen
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
     if (weiser) hinweisZeigen(ebene, bild(ASSETS.heiligenacht(weiser + '-klein'), ''), TEXTE.heiligenacht.hinweisDa, TEXTE.heiligenacht.hinweisDaText, () => aktionen.heiligenachtOeffnen());

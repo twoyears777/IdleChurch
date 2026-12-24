@@ -66,6 +66,16 @@ export const SOUNDS = {
   // --- Welt ---
   blaettern: { abstandMs: 120, lagen: [{ d: ['bookFlip1', 'bookFlip3'], v: 0.45, r: 1.1 }] }, // ab 0.63.0: Vogelkunde-Buch
   vogel: { lagen: [{ d: 'pluck-1', v: 0.4, r: 1.5 }, { d: 'pluck-2', t: 0.1, v: 0.35, r: 1.8 }] },
+  // --- Minispiel „Dem Stern nach“ (ab 1.24.0): Sterne in Folge klingen immer höher ---
+  rittStern1: { lagen: [{ d: 'glass-5', v: 0.34, r: 1 }] },
+  rittStern2: { lagen: [{ d: 'glass-5', v: 0.34, r: 1.12 }] },
+  rittStern3: { lagen: [{ d: 'glass-5', v: 0.34, r: 1.26 }] },
+  rittStern4: { lagen: [{ d: 'glass-5', v: 0.34, r: 1.5 }] },
+  rittStern5: { lagen: [{ d: 'glass-5', v: 0.34, r: 1.68 }] },
+  rittGanz: { lagen: [{ d: 'glass-1', t: 0.05, v: 0.32, r: 1.5 }, { d: 'glass-1', t: 0.13, v: 0.34, r: 2 }] },
+  rittSprung: { abstandMs: 60, lagen: [{ d: 'pluck-1', v: 0.3, r: 0.9 }] },
+  rittTreffer: { lagen: [{ d: 'chop', v: 0.55, r: 0.8 }, { d: 'drop-2', t: 0.04, v: 0.4, r: 0.6 }] },
+  rittFlug: { lagen: [{ d: 'maximize-6', v: 0.45 }, { d: 'glass-6', t: 0.05, v: 0.4 }, { d: 'glass-6', t: 0.16, v: 0.4, r: 1.26 }, { d: 'glass-6', t: 0.27, v: 0.4, r: 1.5 }] },
   trade: { lagen: [{ d: 'card-slide-1', v: 0.55 }, { d: stapel, t: 0.2, v: 0.45 }] },
 };
 
