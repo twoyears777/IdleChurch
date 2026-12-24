@@ -466,6 +466,12 @@
   --hf-spur: rgba(255, 255, 255, .22);
   --hf-leben: #e2574c; --hf-leben-leer: rgba(58, 35, 20, .35);
   --hf-treffer: rgba(226, 87, 76, .45);
+  /* ab 1.24.0: „Die Heilige Nacht“ (design/elemente-17s-heiligenacht.css) – Nachtblau und Laternengold wie in der Szene */
+  --hn-nacht-oben: #171c52; --hn-nacht: #2b3488; --hn-nacht-unten: #4a58b8;
+  --hn-feld: rgba(16, 20, 66, .55); --hn-feld-rand: #0f1238; --hn-feld-licht: rgba(170, 186, 255, .28);
+  --hn-gold: #ffd35a; --hn-gold-dunkel: #e08a1e; --hn-text-leise: #cdd6ff;
+  --hn-schein: rgba(255, 196, 84, .75); --hn-schein-aus: rgba(255, 196, 84, 0);
+  --hn-rot: #e0322f; --hn-gruen: #2fae6b; --hn-schnee: #ffffff;
 }
 
 /* ab 0.63.0: Vogelkunde-Buch (design/elemente-17d-vogelbuch.css) – Papier, Tinte, Einband */

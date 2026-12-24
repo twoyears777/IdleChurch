@@ -402,6 +402,7 @@ export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.
   blaseZipfelRand: 30, blaseZipfelWinkel: 55, blaseZielOben: 0.12, blaseZielUnten: 0.6, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
 
 export const ANIMATION = {
+  geschenkSpringtMs: 900, // ab 1.24.0: Deckel fliegt weg, danach der Auftritt der Figuren (Die Heilige Nacht)
   updateKonfetti: 14, // ab 0.92.0: Konfetti-Stücke im Update-Fenster (einmal beim Öffnen)
   tageszeitPruefenMs: 60000, // ab 0.80.0: Tag-Nacht-Rhythmus der Welt jede Minute neu prüfen (js/ansicht/tageszeit.js)
   nachtAusrichtenMs: 2000, // ab 0.96.0: Fensterlichter nachts höchstens alle 2 s neu über die Gebäude legen (js/ansicht/welt/nacht.js)

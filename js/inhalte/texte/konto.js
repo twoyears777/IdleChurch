@@ -38,9 +38,9 @@ export const TEXTE_KONTO = {
     lieblingskarten: 'Lieblingskarten',
     gestalten: 'Karte gestalten',
     hintergrund: 'Hintergrund',
-    hintergruende: { '': 'Standard', pergament: 'Pergament', kirchenfenster: 'Kirchenfenster', sternennacht: 'Sternennacht', wiese: 'Wiese', eisdisco: 'Eisdisco', rave: 'Rave Night', dreieinigkeit: 'Dreieinigkeit' },
+    hintergruende: { '': 'Standard', pergament: 'Pergament', kirchenfenster: 'Kirchenfenster', sternennacht: 'Sternennacht', wiese: 'Wiese', eisdisco: 'Eisdisco', rave: 'Rave Night', dreieinigkeit: 'Dreieinigkeit', heiligenacht: 'Heilige Nacht' },
     gesperrt: (event) => `Beim Event „${event}“ mitspielen`,
-    gesperrtSonder: { dreieinigkeit: 'Vereine bis 31.12. alle drei' }, // ab 1.0.0 (Vorschlag Claude)
+    gesperrtSonder: { dreieinigkeit: 'Vereine bis 31.12. alle drei', heiligenacht: 'Krippe bis 26.12. füllen' }, // ab 1.0.0 (Vorschlag Claude)
     gesperrtLabel: (name, event) => `${name} – gesperrt. Beim Event „${event}“ mitspielen.`,
     lieblingskartenHinweis: (n) => `Tippe bis zu ${n} Karten an. Ohne Auswahl zeigt deine Karte die seltensten.`,
     keineEigenenKarten: 'Noch keine Karten gesammelt.',

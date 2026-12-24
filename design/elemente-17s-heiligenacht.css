@@ -1,0 +1,187 @@
+/* ab 1.24.0 (Wunsch Lukas 24.12.2026): Weihnachtsaktion „Die Heilige Nacht“ – Aufbau: js/ansicht/karten/heiligenacht.js,
+   Farben: thema.css (--hn-*), Bilder: assets/heiligenacht/ (gerendert mit werkzeuge/heiligenacht/).
+   Bewegt werden nur transform und opacity (iPhone-Speicher). Lichteffekte nur beim Auspacken (Design-Leitlinien). */
+
+/* ---------- Knopf auf der Startseite: links unter Himmelfahrt ---------- */
+.heiligenacht-knopf {
+  position: fixed; z-index: 9; left: var(--quest-abstand);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 16px + var(--pass-groesse) * 3);
+  width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent;
+}
+.himmelfahrt-knopf.tiefer ~ .heiligenacht-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 6 + 20px + var(--pass-groesse) * 4); }
+.heiligenacht-knopf[hidden] { display: none; }
+.hn-knopf-bild {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 100%; overflow: hidden;
+  border: 3px solid var(--menue-kontur); border-radius: 50%; background: linear-gradient(var(--hn-nacht-oben), var(--hn-nacht-unten));
+  box-shadow: 0 3px 0 var(--menue-kontur), inset 0 0 0 2px var(--hn-gold); transition: transform .1s;
+}
+.hn-knopf-bild img.asset { display: block; width: 86%; height: 86%; object-fit: contain; }
+.heiligenacht-knopf:active .hn-knopf-bild { transform: scale(.92); }
+.hn-knopf-zahl {
+  position: absolute; top: -4px; right: -4px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 5px; border-radius: 999px;
+  background: var(--hinweis); color: var(--menue-text); border: 2px solid var(--menue-kontur); font: 400 14px/20px var(--schrift-titel); text-align: center;
+  animation: pass-zahl-puls 1.6s ease-in-out infinite;
+}
+.hn-knopf-zahl[hidden] { display: none; }
+
+/* ---------- Fenster ---------- */
+.blatt[data-art="heiligenacht"] {
+  height: 92%; max-height: 92%; padding: 0; background: linear-gradient(var(--hn-nacht-oben), var(--hn-nacht) 45%, var(--hn-nacht-unten));
+  border-top: 4px solid var(--menue-kontur); color: var(--menue-text); overflow-x: hidden;
+}
+.hn-kopf { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; pointer-events: none; }
+.hn-kopf h2 {
+  margin: 0; font: 400 27px/1.1 var(--schrift-titel); color: var(--menue-text); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill;
+  filter: var(--titel-schatten);
+}
+.hn-kopf .schliessen { pointer-events: auto; }
+.hn-seite { min-height: 100%; }
+.hn-seite img.asset { display: block; width: 100%; height: 100%; }
+
+/* Szene: Ausschnitt der hohen Karte, unten weich in die Fensterfarbe */
+.hn-szene { position: relative; width: 100%; aspect-ratio: 1 / 1.02; overflow: hidden; }
+.hn-bild { position: absolute; left: 0; right: 0; top: -2%; aspect-ratio: 4 / 5; }
+.hn-szene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: linear-gradient(transparent, var(--hn-nacht)); pointer-events: none; }
+.hn-figur { position: absolute; transform-origin: 50% 96%; }
+.hn-figur.neu { animation: hn-hinstellen .62s cubic-bezier(.3, 1.3, .5, 1) backwards; animation-delay: calc(.25s + .22s * var(--i)); }
+@keyframes hn-hinstellen {
+  0% { opacity: 0; transform: translateY(-70%) scale(.9, 1.1); }
+  45% { opacity: 1; }
+  62% { transform: translateY(0) scale(1.14, .84); }
+  80% { transform: translateY(-5%) scale(.96, 1.05); }
+  100% { transform: none; }
+}
+.hn-stern { position: absolute; animation: hn-stern 3.4s ease-in-out infinite; }
+.hn-stern img.asset { object-fit: contain; }
+.hn-stern::before { content: ''; position: absolute; inset: -70%; border-radius: 50%; background: radial-gradient(closest-side, var(--hn-schein), var(--hn-schein-aus)); opacity: .55; }
+.hn-stern img { position: relative; }
+@keyframes hn-stern { 50% { transform: scale(1.09) rotate(3deg); } }
+
+.hn-schnee { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.hn-schnee i {
+  position: absolute; top: -4%; left: var(--l); width: var(--g); height: var(--g); border-radius: 50%;
+  background: var(--hn-schnee); opacity: .75; animation: hn-schnee var(--d) var(--w) linear infinite;
+}
+@keyframes hn-schnee { to { transform: translate(26px, 780px); } }
+
+/* ---------- Unter der Szene ---------- */
+.hn-unten { position: relative; z-index: 3; padding: 0 14px calc(var(--unten) + 20px); display: flex; flex-direction: column; gap: 12px; }
+.hn-stand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hn-stand b, .hn-weg-kopf b, .hn-gruss h3 { font: 400 18px/1.2 var(--schrift-titel); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hn-stand span, .hn-weg-kopf span {
+  flex: none; padding: 3px 10px; border: 2px solid var(--hn-feld-rand); border-radius: 999px; background: var(--hn-feld); color: var(--hn-gold); font: 400 14px/1.3 var(--schrift-titel);
+}
+.hn-geschenke { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.hn-geschenk {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 7px 4px 8px; border: 3px solid var(--hn-feld-rand); border-radius: 16px;
+  background: var(--hn-feld); box-shadow: 0 4px 0 var(--hn-feld-rand), inset 0 2px 0 var(--hn-feld-licht); color: var(--menue-text); -webkit-tap-highlight-color: transparent;
+}
+.hn-geschenk b { font: 400 15px/1.2 var(--schrift-titel); }
+.hn-geschenk small { font: var(--gewicht) 12px/1.2 var(--schrift, inherit); font-weight: 800; color: var(--hn-text-leise); }
+.hn-paket-klein { display: block; width: 62px; height: 62px; }
+.hn-paket-klein img.asset { object-fit: contain; }
+.hn-geschenk.zu .hn-paket-klein { opacity: .55; }
+.hn-geschenk.ausgepackt .hn-paket-klein { opacity: .35; }
+.hn-geschenk.bereit { background: linear-gradient(var(--hn-gold), var(--hn-gold-dunkel)); border-color: var(--menue-kontur); box-shadow: 0 4px 0 var(--menue-kontur), inset 0 3px 0 rgba(255, 255, 255, .5); }
+.hn-geschenk.bereit b { -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.hn-geschenk.bereit small {
+  padding: 3px 9px; border: 2px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-knopf); color: var(--menue-text); font: 400 13px/1.2 var(--schrift-titel);
+  -webkit-text-stroke: 2.5px var(--menue-kontur); paint-order: stroke fill;
+}
+.hn-geschenk.bereit .hn-paket-klein { animation: hn-wackeln 2.4s ease-in-out infinite; }
+.hn-geschenk:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--menue-kontur); }
+@keyframes hn-wackeln { 0%, 62%, 100% { transform: none; } 68% { transform: rotate(-8deg) scale(1.06); } 76% { transform: rotate(8deg) scale(1.08); } 84% { transform: rotate(-5deg) scale(1.05); } 92% { transform: rotate(3deg); } }
+
+.hn-weg { padding: 10px 12px 9px; border: 3px solid var(--hn-feld-rand); border-radius: 16px; background: var(--hn-feld); box-shadow: 0 4px 0 var(--hn-feld-rand), inset 0 2px 0 var(--hn-feld-licht); }
+.hn-weg-kopf { display: flex; align-items: center; justify-content: space-between; }
+.hn-weg p, .hn-preis, .hn-gruss p { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 800; color: var(--hn-text-leise); }
+.hn-preis { text-align: center; }
+.hn-pfad { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 9px 0 8px; }
+.hn-pfad::before { content: ''; position: absolute; left: 4px; right: 20px; top: 50%; height: 0; border-top: 4px dotted var(--hn-feld-licht); transform: translateY(-50%); }
+.hn-punkt { position: relative; width: 19px; height: 19px; background: var(--hn-nacht-unten); clip-path: polygon(50% 0, 63% 34%, 100% 38%, 72% 62%, 81% 98%, 50% 78%, 19% 98%, 28% 62%, 0 38%, 37% 34%); }
+.hn-punkt.an { background: var(--hn-gold); }
+.hn-weiser {
+  position: relative; flex: none; width: 48px; height: 48px; padding: 0; overflow: hidden; border: 3px solid var(--menue-kontur); border-radius: 50%; background: var(--hn-nacht-unten);
+  -webkit-tap-highlight-color: transparent;
+}
+.hn-weiser img.asset { object-fit: cover; object-position: 50% 0; transform: scale(1.12) translateY(5%); }
+.hn-weiser.unterwegs { background: var(--hn-nacht-oben); }
+.hn-weiser.unterwegs img.asset { opacity: .38; }
+.hn-weiser.da { background: var(--hn-gruen); }
+.hn-weiser.bereit { background: var(--hn-gold); animation: hn-huepfen 1s ease-in-out infinite; }
+@keyframes hn-huepfen { 50% { transform: translateY(-5px) scale(1.07); } }
+.blatt .hn-breit { align-self: stretch; width: 100%; padding: 11px 14px 9px; font-size: 19px; }
+
+/* ---------- Bühne: Paket auspacken, Auftritt ---------- */
+.hn-buehne {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; box-sizing: border-box; width: 100%; min-height: calc(92vh - 8px); min-height: calc(92dvh - 8px);
+  padding: 70px 20px calc(var(--unten) + 26px); border: 0; overflow: hidden; background: none; color: var(--menue-text); font: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.hn-schein { position: absolute; left: 50%; top: 42%; width: 150%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--hn-schein), var(--hn-schein-aus)); transform: translate(-50%, -50%) scale(.55); opacity: .35; transition: transform .35s, opacity .35s; pointer-events: none; }
+.tipp-1 .hn-schein { transform: translate(-50%, -50%) scale(.75); opacity: .55; }
+.tipp-2 .hn-schein { transform: translate(-50%, -50%) scale(.95); opacity: .8; }
+.springt .hn-schein, .auftritt .hn-schein { transform: translate(-50%, -50%) scale(1.15); opacity: .95; }
+.hn-paket { position: relative; display: block; width: min(66vw, 280px); aspect-ratio: var(--hn-paket-form, .95); z-index: 3; transform-origin: 50% 92%; animation: hn-atmen 2.2s ease-in-out infinite; }
+.hn-teil { position: absolute; inset: 0; }
+.hn-teil img.asset { object-fit: contain; }
+.hn-licht { position: absolute; left: 8%; right: 8%; top: 34%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, var(--hn-schnee), var(--hn-gold) 45%, var(--hn-schein-aus)); opacity: 0; }
+@keyframes hn-atmen { 50% { transform: scale(1.03, .975); } }
+.tipp-1.a .hn-paket { animation: hn-ruck-a .5s ease-out, hn-atmen 1.4s .5s ease-in-out infinite; }
+.tipp-2.b .hn-paket { animation: hn-ruck-b .62s ease-out, hn-zittern .16s .62s linear infinite; }
+.tipp-2 .hn-licht { opacity: .85; transition: opacity .2s; }
+.tipp-2 .deckel { transform: translateY(-3.5%) rotate(-1.5deg); }
+@keyframes hn-ruck-a { 0% { transform: scale(1.12, .84); } 25% { transform: translateY(-9%) rotate(-7deg) scale(.96, 1.06); } 50% { transform: translateY(0) rotate(6deg) scale(1.06, .95); } 75% { transform: rotate(-3deg); } 100% { transform: none; } }
+@keyframes hn-ruck-b { 0% { transform: scale(1.2, .76); } 22% { transform: translateY(-15%) rotate(10deg) scale(.94, 1.1); } 45% { transform: translateY(0) rotate(-9deg) scale(1.1, .9); } 70% { transform: rotate(6deg); } 100% { transform: none; } }
+@keyframes hn-zittern { 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }
+.springt .hn-paket { animation: hn-platzen .9s ease-out forwards; }
+.springt .deckel { animation: hn-deckel .9s cubic-bezier(.2, .7, .4, 1) forwards; }
+.springt .hn-licht { opacity: 1; animation: hn-licht .9s ease-out forwards; }
+@keyframes hn-platzen { 0% { transform: scale(1.22, .72); } 25% { transform: scale(.92, 1.14); } 55% { transform: none; } 100% { transform: scale(.9); } }
+@keyframes hn-deckel { 0% { transform: none; } 100% { transform: translate(46%, -190%) rotate(150deg); opacity: 0; } }
+@keyframes hn-licht { to { transform: scale(5); opacity: .9; } }
+.hn-ansage { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 6px; max-width: 330px; text-align: center; }
+.hn-ansage b { font: 400 30px/1.1 var(--schrift-titel); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; filter: var(--titel-schatten); }
+.hn-ansage small { font-size: 16px; line-height: 1.35; font-weight: 800; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+
+.hn-auftritt { position: relative; z-index: 3; display: block; width: min(86vw, 370px); animation: hn-auftritt .7s cubic-bezier(.25, 1.4, .5, 1) backwards; transform-origin: 50% 100%; }
+.hn-auftritt.einzeln { width: min(56vw, 240px); }
+.hn-auftritt img.asset { height: auto; }
+@keyframes hn-auftritt { 0% { opacity: 0; transform: translateY(30%) scale(.3); } 55% { opacity: 1; transform: translateY(-5%) scale(1.06, 1.1); } 78% { transform: scale(1.05, .94); } 100% { transform: none; } }
+.auftritt .hn-ansage { animation: hn-rein .35s .4s ease-out backwards; }
+.auftritt .hn-lohn { animation: hn-rein .35s .6s ease-out backwards; }
+.auftritt .hn-breit { position: relative; z-index: 3; max-width: 340px; align-self: center; animation: hn-rein .35s .8s ease-out backwards; }
+@keyframes hn-rein { from { opacity: 0; transform: translateY(16px); } }
+.hn-lohn { position: relative; z-index: 3; display: flex; gap: 10px; }
+.hn-lohn > span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--hn-feld-rand); color: var(--menue-zahl);
+  font: 400 22px/1.2 var(--schrift-titel); box-shadow: 0 4px 0 var(--menue-kontur);
+}
+.hn-lohn img.asset { display: inline-block; width: 26px; height: 26px; }
+.hn-konfetti { position: absolute; left: 50%; top: 40%; z-index: 2; pointer-events: none; }
+.hn-konfetti i {
+  position: absolute; width: 11px; height: 11px; border: 2px solid var(--menue-kontur); border-radius: 3px; background: var(--hn-gold);
+  animation: hn-konfetti 1.1s cubic-bezier(.15, .7, .4, 1) forwards;
+}
+.hn-konfetti i:nth-child(3n) { background: var(--hn-rot); border-radius: 50%; }
+.hn-konfetti i:nth-child(3n + 1) { background: var(--hn-gruen); }
+@keyframes hn-konfetti { 0% { transform: rotate(var(--w)) translateX(0); } 60% { opacity: 1; } 100% { transform: rotate(var(--w)) translateX(var(--weit)) rotate(260deg); opacity: 0; } }
+
+/* ---------- Weihnachtsgruß ---------- */
+.hn-gruss { padding-top: 64px; align-items: center; text-align: center; }
+.hn-gruss h3 { margin: 0; font-size: 22px; }
+.hn-karte { position: relative; width: min(70vw, 300px); transform: rotate(-2deg); border: 7px solid var(--hn-schnee); border-radius: 12px; outline: 3px solid var(--menue-kontur); box-shadow: 0 8px 0 var(--hn-feld-rand); }
+.hn-karte canvas { display: block; width: 100%; height: auto; border-radius: 5px; background: var(--hn-nacht); }
+.hn-karte span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; font-weight: 800; }
+.hn-karte:not(.leer) span { display: none; }
+.hn-gruss .hn-breit { margin-top: 8px; max-width: 340px; align-self: center; }
+.hn-zurueck { padding: 8px 14px; border: 0; background: none; color: var(--hn-text-leise); font: 400 16px/1.2 var(--schrift-titel); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Profil-Hintergrund „Heilige Nacht“ (Belohnung für die ganze Krippe) */
+[data-hg="heiligenacht"] { background: linear-gradient(rgba(15, 18, 56, .30), rgba(15, 18, 56, .10)), url("../assets/heiligenacht/profil.webp") center / cover; }
+
+@media (max-height: 740px) { .hn-szene { aspect-ratio: 1 / .92; } .hn-buehne { gap: 12px; } .hn-auftritt { width: min(76vw, 300px); } }
+@media (prefers-reduced-motion: reduce) {
+  .hn-stern, .hn-schnee i, .hn-figur.neu, .hn-geschenk.bereit .hn-paket-klein, .hn-weiser.bereit, .hn-paket, .hn-auftritt, .hn-knopf-zahl { animation: none !important; }
+  .hn-schnee i { top: var(--o); }
+  .hn-konfetti { display: none; }
+}

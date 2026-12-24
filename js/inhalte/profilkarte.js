@@ -11,6 +11,7 @@ export const PROFILKARTE = {
     { id: 'eisdisco', event: 'eisdisco-2026' },
     { id: 'rave', event: 'rave-2026' },
     { id: 'dreieinigkeit', event: 'dreieinigkeit-2026', schalter: 'dreieinigkeit' }, // ab 1.0.0: Mini-Event, alle drei Legendären bis 31.12.2026
+    { id: 'heiligenacht', event: 'heilige-nacht-2026', schalter: 'heiligenacht' }, // ab 1.24.0: Krippe komplett (24.–26.12.2026)
   ],
   karten: 3, // so viele Lieblingskarten (= PROFIL_BESTE_KARTEN, Wunsch Lukas „top 3“)
 };

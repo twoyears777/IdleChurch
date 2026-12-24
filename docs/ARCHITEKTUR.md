@@ -203,3 +203,9 @@ Vorlage für künftige Events ist das Weihnachts-Event „Stern über Bethlehem�
 - `404.html` im Wurzelordner: Cloudflare Pages liefert sonst für jeden fehlenden Pfad die Startseite mit 200 (kein „fehlt“-Merken im Service Worker). Steht nicht in `dateien.json`.
 - Unter Vollfenstern (`body.fenster-auf.welt-verdeckt`) sind auch `body::before/::after` (Event-Schleier) und `.schneefall` versteckt (`design/elemente-15-animationen.css`).
 - Wächter: `tests/check-1210.test.mjs`.
+
+## Die Heilige Nacht (ab 1.24.0, Schalter `heiligenacht`, 24.–26.12.2026)
+- Stand `dauerhaft.heiligenacht = { geschenke, sterne, weise, begruesst }`; Logik `js/logik/heiligenacht.js`, Werte `js/inhalte/heiligenacht.js`, Texte `js/inhalte/texte/heiligenacht.js`.
+- Fenster `js/ansicht/karten/heiligenacht.js` (Seiten krippe/geschenk/auftritt/gruss, Klicks über `heiligenachtKlick`), Ablauf in `js/main.js` (`heiligenacht*`-Aktionen); öffnet sich einmal von selbst. Gutschrift und Speichern passieren vor der Animation.
+- Weihnachtsgruß `js/system/gruss.js`: malt die Ebenen auf das sichtbare Canvas (CSP erlaubt keine `blob:`-Bilder), dann Teilen-Menü; ohne Teilen-Menü Download.
+- Bilder: `werkzeuge/heiligenacht/` (Blender als Python-Paket `bpy`): `szene.py` + `requisiten.py` rendern, `export.py` macht daraus `assets/heiligenacht/*.webp` und `design/heiligenacht.js`, `ansehen.mjs` spielt die Aktion im Browser durch.

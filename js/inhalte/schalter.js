@@ -31,6 +31,7 @@ export const SCHALTER = {
     juengerschule: false, // Jüngerschaftsschule + Jünger-Rätsel (ab 1.12.0) – erst 'tester', dann 'an'
     himmelfahrt: false, // Minispiel Himmelfahrt (ab 1.15.0) – erst 'tester', dann 'an'
     werben: false, // Freunde einladen (ab 1.19.0) – erst 'tester', dann 'an'
+    heiligenacht: false, // Weihnachtsaktion „Die Heilige Nacht“ (ab 1.24.0, 24.–26.12.) – erst 'tester', dann 'an'
     umzugpflicht: false, // alte Adresse zeigt nur noch den Umzug (ab 1.9.0) – erst nach der Testphase 'an'
   },
   eventVoreinstellung: true,

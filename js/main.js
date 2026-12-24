@@ -24,6 +24,10 @@ import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/ka
 import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfahrtKnopfZeigen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
 import { himmelfahrtAn, laufAbschliessen, hoeheVormerken, hoeheOffen, hoeheAntwort } from './logik/himmelfahrt.js'; // ab 1.15.0
 import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
+import { heiligenachtOeffnen, heiligenachtKnopfBauen, heiligenachtKnopfZeigen, grussLeinwand } from './ansicht/karten/heiligenacht.js'; // ab 1.24.0
+import { heiligenachtLaeuft, heiligenachtOffen, geschenkAuspacken, weisenBegruessen, sternDazu, figurenDa, begruessungFaellig, begruesst } from './logik/heiligenacht.js'; // ab 1.24.0
+import { HEILIGENACHT } from './inhalte/heiligenacht.js'; // ab 1.24.0
+import { karteMalen, karteTeilen } from './system/gruss.js'; // ab 1.24.0
 import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
 import { raetselAn, feldTippen, raetselLeeren, aktuellesRaetsel, raetselPruefen, raetselAbschliessen } from './logik/raetsel.js'; // ab 1.12.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
@@ -63,7 +67,7 @@ import { zahl, faktor } from './ansicht/format.js';
 import { updatesEinrichten, aktuelleVersion, neuigkeitenPruefen } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { bilderVorladen } from './system/vorladen.js';
-import { vorladePfade } from '../design/assets.js';
+import { vorladePfade, ASSETS, bild } from '../design/assets.js';
 import { eventDekoPfade } from '../design/eventwelt.js'; // ab 0.33.0: Winter-Deko der Event-Karte vorladen
 import { TRUHEN, KOLLEKTEN_KORB } from './inhalte/truhen.js';
 import { ALLE_CHARAKTERE } from './inhalte/mitarbeiter/index.js';
@@ -82,7 +86,7 @@ import { teilenEinrichten } from './system/teilen.js'; // ab 0.84.0: Spiel teile
 import { werbenEinrichten } from './system/werben.js'; // ab 1.19.0: Freunde einladen
 import {
   eingetragen as werbenEingetragen, eintragVersuchMerken, eintragAbgelehnt, eintragNachholen, abholVersuchMerken, abholNachholen,
-  abholenGutschreiben, werbenVersuchOffen, karteFaellig, karteVersuchMerken, karteAntwort, karteGeben, karteGemerkt,
+  abholenGutschreiben, werbenVersuchOffen, karteFaellig, karteVersuchMerken, karteAntwort, karteGeben, karteGemerkt, werbenLink,
 } from './logik/werben.js';
 import { werbenOeffnen } from './ansicht/karten/werben.js';
 import { scannen } from './system/scanner.js'; // ab 0.93.0: QR-Code scannen
@@ -129,6 +133,7 @@ kompatibilitaetEinrichten(); // ab 0.40.3: vor dem ersten Zeichnen
 globalThis.__idlechurchGestartet = true; // ab 0.40.3: ab hier kein Hinweis „Gerät zu alt“ mehr (js/system/altgeraet.js)
 
 let ranglisteDaten = null; // Daten des Rangliste-Fensters (ab 0.89.1: für die Tabs)
+let heiligenachtDaten = null; // ab 1.24.0: { phase: 'krippe' | 'geschenk' | 'auftritt' | 'gruss', … }
 let himmelfahrtDaten = null; // ab 1.15.0: Daten des Himmelfahrt-Fensters ({ phase, ergebnis, rangliste, angemeldet })
 function himmelfahrtRanglisteLaden(daten) {
   daten.rangliste.status = 'laedt';
@@ -469,6 +474,61 @@ const aktionen = {
   // ab 1.12.0 (Wunsch Lukas 20.12.2026): Jünger-Rätsel der Jüngerschaftsschule (Schalter 'juengerschule')
   raetselOeffnen() { if (raetselAn()) raetselOeffnen(ebene, zustand, aktionen); },
   // ab 1.15.0 (Wunsch Lukas 21.12.2026): Minispiel Himmelfahrt (Schalter 'himmelfahrt'), Bestwert lokal + Online-Rangliste
+  // ab 1.24.0 (Wunsch Lukas 24.12.2026): Weihnachtsaktion „Die Heilige Nacht“ (Schalter 'heiligenacht', 24.–26.12.)
+  heiligenachtOeffnen() {
+    if (!heiligenachtLaeuft()) return;
+    begruesst(zustand);
+    heiligenachtDaten = { phase: 'krippe', neu: [] };
+    heiligenachtOeffnen(ebene, zustand, aktionen, heiligenachtDaten);
+    sichern();
+  },
+  heiligenachtGeschenk(id) {
+    Object.assign(heiligenachtDaten, { phase: 'geschenk', id, tipps: 0, offen: false });
+    kartenAktualisieren(zustand);
+  },
+  // Paket antippen: beim letzten Mal wird sofort gutgeschrieben und gesichert, erst danach läuft die Animation
+  heiligenachtTippen() {
+    const d = heiligenachtDaten;
+    if (d.phase !== 'geschenk' || d.offen) return;
+    d.tipps += 1;
+    if (d.tipps < HEILIGENACHT.tippsBisOffen) { spielen('boosterReissen'); kartenAktualisieren(zustand); return; }
+    const r = geschenkAuspacken(zustand, d.id);
+    if (!r) { aktionen.heiligenachtWeiter(); return; }
+    sichernJetzt();
+    d.offen = true; d.ergebnis = r;
+    spielen('boosterEpisch');
+    kartenAktualisieren(zustand);
+    setTimeout(() => { if (d === heiligenachtDaten && d.offen) { d.offen = false; d.phase = 'auftritt'; kartenAktualisieren(zustand); anzeigen(); } }, ANIMATION.geschenkSpringtMs);
+  },
+  heiligenachtWeiser(id) {
+    const r = weisenBegruessen(zustand, id);
+    if (!r) return;
+    sichernJetzt();
+    spielen('levelHoch');
+    Object.assign(heiligenachtDaten, { phase: 'auftritt', id, ergebnis: r });
+    kartenAktualisieren(zustand); anzeigen();
+  },
+  heiligenachtWeiter() {
+    const d = heiligenachtDaten;
+    Object.assign(d, { phase: 'krippe', neu: d.phase === 'auftritt' ? d.ergebnis.figuren : [], datei: null, fehler: false });
+    if (d.neu.length) spielen('segen');
+    kartenAktualisieren(zustand);
+  },
+  heiligenachtGruss() {
+    const d = heiligenachtDaten, T = TEXTE.heiligenacht;
+    Object.assign(d, { phase: 'gruss', datei: null, fehler: false });
+    kartenAktualisieren(zustand);
+    karteMalen(grussLeinwand(), figurenDa(zustand), { gross: T.karteGross, klein: T.karteKlein })
+      .then((datei) => { d.datei = datei; }, () => { d.fehler = true; })
+      .finally(() => { if (d === heiligenachtDaten) kartenAktualisieren(zustand); });
+  },
+  // Der persönliche Einladungslink steckt im Gruß (Schalter 'werben'), sonst der normale Teilen-Link
+  heiligenachtSenden() {
+    const T = TEXTE.heiligenacht;
+    if (!heiligenachtDaten.datei) return;
+    karteTeilen(heiligenachtDaten.datei, T.grussNachricht(werbenLink(schalterAn('werben') && wolke.angemeldet() ? wolke.ansicht.benutzername : '')),
+      () => hinweisZeigen(ebene, SYMBOLE.teilen, T.grussGespeichert, T.grussGespeichertText, null));
+  },
   himmelfahrtOeffnen() {
     if (!himmelfahrtAn()) return;
     himmelfahrtDaten = { phase: 'start', ergebnis: null, rangliste: { status: 'laedt', liste: [] }, angemeldet: wolke.angemeldet() };
@@ -763,8 +823,10 @@ const aktionen = {
       return;
     }
     passXp(zustand, 'questTruhe'); // Pass-XP (ab 0.23.0)
+    const weiser = sternDazu(zustand); // ab 1.24.0: Weg der Weisen
     belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.quests.belohnung, truhe: 'holz', karten: r.karten, spenden: r.spenden, segen: r.segen });
     neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs); // ab 0.22.0
+    if (weiser) hinweisZeigen(ebene, bild(ASSETS.heiligenacht(weiser + '-klein'), ''), TEXTE.heiligenacht.hinweisDa, TEXTE.heiligenacht.hinweisDaText, () => aktionen.heiligenachtOeffnen());
     anzeigen(); sichern();
   },
   // Feedback-Button (ab 0.23.0, Wunsch Lukas): nur eingeloggt; Bug/Wunsch + kurzer Text → Supabase (idlechurch_feedback)
@@ -1047,6 +1109,8 @@ let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 // ab 1.16.0 (Wunsch Lukas): Himmelfahrt-Knopf auf der Startseite (Platz des Koop-Knopfs)
 const himmelfahrtKnopf = himmelfahrtKnopfBauen(() => aktionen.himmelfahrtOeffnen());
 
+const heiligenachtKnopf = heiligenachtKnopfBauen(() => aktionen.heiligenachtOeffnen()); // ab 1.24.0
+
 // ---------- Koop-Multiplayer (ab 0.88.0, Wunsch Lukas): Knopf, Fenster, Wechsel in die Koop-Kirche, Sieg-Belohnung ----------
 const koop = koopMenueEinrichten({
   ebene, zustand: () => zustand, token: () => wolke.token(), angemeldet: () => wolke.angemeldet(), sichern: sichernJetzt, // ab 1.17.0: sofort (vor dem Abholen gemerkt)
@@ -1137,6 +1201,12 @@ function charakterMeldungVersuchen() {
   neuigkeitenPruefen(M.id, (merken) => charakterMelden(ebene, f, charakterKarteNur(f.charakter, zustand), merken, () => aktionen.shopOeffnen()),
     'idlechurch_charaktermeldung_gesehen');
 }
+// ab 1.24.0: Die Heilige Nacht öffnet sich genau einmal von selbst (Geschenk an Heiligabend), wenn sonst nichts offen ist
+function heiligenachtVersuchen() {
+  if (Date.now() < charakterMeldungAb || !begruessungFaellig(zustand)) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund')) return;
+  aktionen.heiligenachtOeffnen();
+}
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
 { // ab 0.56.0: nach dem Zurückholen einer Sicherung eigener Hinweis; ab 0.61.0 (Wunsch Lukas) Abgleich mit dem Konto ohne Hinweis
   const m = wolkeMeldungHolen();
@@ -1157,6 +1227,7 @@ function dreieinigkeitSchritt() {
   if (dreieinigkeitPruefen(zustand)) { sichern(); dreieinigkeitGeschafftZeigen(); }
   neuigkeitenVersuchen();
   charakterMeldungVersuchen(); // ab 1.4.2
+  heiligenachtVersuchen(); // ab 1.24.0
 }
 function dreieinigkeitGeschafftZeigen() {
   const T = TEXTE.dreieinigkeit;
@@ -1170,6 +1241,7 @@ function anzeigen() {
   rahmenAktualisieren(rahmen, zustand, proSek);
   weltAktualisieren(ansichten, zustand, aktive());
   koop.aktualisieren(); // ab 0.88.0
+  heiligenachtKnopfZeigen(heiligenachtKnopf, heiligenachtLaeuft(), heiligenachtOffen(zustand)); // ab 1.24.0
   himmelfahrtKnopfZeigen(himmelfahrtKnopf, himmelfahrtAn(), schalterAn('multiplayer') && wolke.angemeldet()); // ab 1.16.0
 }
 
