@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.24.0 (live 24.12.2026 08:36, `1.24.0-1`, Commit `2aff575`)
+- **Weihnachtsaktion „Die Heilige Nacht“ (Wunsch Lukas 24.12.2026: „coole aktion … heiligabend-geschenk oder event mäßig von heute bis übermorgen“, Plan + Umsetzung an Claude übergeben):** gebaut hinter Schalter `heiligenacht` (Voreinstellung aus), **noch nicht live**.
+  - Eigene Krippe bei Nacht im Fenster, 24.12. 0 Uhr – 26.12. 24 Uhr, drei Geschenke (24./25./26., je 3× antippen, Verpasstes nachholbar), Weg der Weisen als Minispiel „Dem Stern nach“ (Wunsch Lukas 24.12.: „bau noch ein kleines minispiel für den weg der weisen“; 3 Etappen, Kamel-Karawane springt über Hindernisse, Flug auf der Sternschnuppe, 1–3 Sterne Wertung; Etappe 2/3 ab 3/6 Quest-Truhen), ganze Krippe = Profil-Hintergrund „Heilige Nacht“ (bleibt), Weihnachtsgruß (Krippe als Bild + Link, mit Schalter `werben` der persönliche Einladungslink; bewusst ohne Belohnung). Keine Rangliste, keine Karten. Alles Vorschlag Claude.
+  - Dateien: `js/inhalte/heiligenacht.js`, `js/inhalte/texte/heiligenacht.js`, `js/logik/heiligenacht.js`, `js/ansicht/karten/heiligenacht.js`, `js/system/gruss.js`, Minispiel `js/{inhalte,logik,ansicht/karten}/sternritt.js` + `design/sternritt.js`, `design/elemente-17s-heiligenacht.css`, `design/heiligenacht.js` (erzeugt), Bilder `assets/heiligenacht/`, 3D-Modelle `werkzeuge/heiligenacht/` (Blender per Skript), Server `werkzeuge/sql/supabase-1.24.0-schalter-heiligenacht.sql`.
+
 ## Aus 1.23.0 (live 22.12.2026 20:59, `1.23.0-2`, Commit `0441251`)
 - ✅ **Heiliger Geist: Pfingstfeuer als Trefferkette (Idee aus Feedback #27, Go Lukas 22.12.2026 „Setz um was du empfiehlst“). Live 22.12.2026, 20:59:** Flamme antippen = sofort Ertrag aller gebauten Ministries (60 s, +2 s je Level), sie springt weiter und brennt jedes Mal kürzer (Start 6 s); höchstens 25/40/60 Treffer (Lv. 1/10/30), Abklingzeit unverändert, ×10-Tempo entfällt. Kürzere Kamerafahrt, größere Tippfläche, zu späte Tipps öffnen kein Ministry. Kartentexte und Neuigkeiten-Eintrag = Vorschlag Claude, Okay Lukas 22.12.2026. Balancing: Zeile in `BALANCING-PRUEFEN.md` (offen).
 
