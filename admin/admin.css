@@ -318,7 +318,8 @@ details > summary { cursor: pointer; font-weight: 800; margin: 6px 0; }
 .fam-dschungel { background-color: #2f7a3a; } /* ab 1.5.0 */
 .fam-goldrausch { background-color: #c98a2e; } /* ab 1.10.0 */
 .fam-atlantis { background-color: #1f8fa8; } /* ab 1.11.0 */
-[class*="fam-"]:not(.fam-weihnachten):not(.fam-rave):not(.fam-eisdisco):not(.fam-kritzel):not(.fam-block):not(.fam-dschungel):not(.fam-goldrausch):not(.fam-atlantis):not([class*="fam-rand-"]) { background-color: var(--holz); }
+.fam-arche { background-color: #6b4428; } /* ab 1.25.0 */
+[class*="fam-"]:not(.fam-weihnachten):not(.fam-rave):not(.fam-eisdisco):not(.fam-kritzel):not(.fam-block):not(.fam-dschungel):not(.fam-goldrausch):not(.fam-atlantis):not(.fam-arche):not([class*="fam-rand-"]) { background-color: var(--holz); }
 .kal-details { margin-top: 14px; border-top: 6px solid var(--holz); }
 .fam-rand-weihnachten { border-top-color: #c0473a; }
 .fam-rand-rave { border-top-color: #7b4bc4; }
@@ -328,6 +329,7 @@ details > summary { cursor: pointer; font-weight: 800; margin: 6px 0; }
 .fam-rand-dschungel { border-top-color: #2f7a3a; }
 .fam-rand-goldrausch { border-top-color: #c98a2e; }
 .fam-rand-atlantis { border-top-color: #1f8fa8; }
+.fam-rand-arche { border-top-color: #6b4428; }
 
 .belohnungen { overflow-x: auto; margin-bottom: 10px; }
 .belohnung-tabelle td { vertical-align: middle; }
