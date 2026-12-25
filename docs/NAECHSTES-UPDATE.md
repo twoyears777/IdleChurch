@@ -10,6 +10,7 @@ Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei 
 
 ## Balancing hohe Prestiges (Lukas 25.12.2026, Ziel 16–26 h je nach Spielzeit) – 1.25.2 gebaut, NICHT live
 - Zweig `v1.25.2`: Kosten nach der Stärke der ganzen Aufstellung (`kostenAufstellung`), ersetzt die pauschale Bremse aus 1.25.1. Wartet auf „live“ von Lukas. Zahlen in `docs/BALANCING-PRUEFEN.md`.
+- Offen (gefunden 25.12.2026, noch kein Go): „Empfohlen“ stellt ein Ministry mit starkem eigenem Charakter (z. B. Elia) allein auf Platz 7 → Prestige dauert in der Simulation 68–117 h.
 
 ## Ideen für später (geparkt, ohne Version – erst auf Lukas' Zuruf)
 - **Koop-Multiplayer geparkt** (Wunsch Lukas 21.12.2026: „wird nicht angenommen“): Schalter `multiplayer` am 21.12.2026 in Supabase auf „aus“ (vorher „an“ seit 12.12.), Code bleibt drin. Stand bis dahin: 9 Partien insgesamt, Wochenrangliste 14.–20.12. nur 1 Team (jk711 + twoyears, Preise abgeholt), keine offene Partie. Bei Gelegenheit gemeinsam überlegen, was fehlt; wieder an = Schalter im Admin-Panel.
