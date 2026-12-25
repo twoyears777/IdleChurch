@@ -18,6 +18,7 @@ Release-Plan 1.26.0: `1xUGkIFr6_iv-4ImQXkTrW7dgKcZfiJOstd8PjgJJPvk` (angelegt 25
 - Noch keine neuen Wünsche.
 
 ## Offen (Test-/Beobachtungspunkte)
+- Wackeliger Test (gesehen 25.12.2026 auf GitHub, derselbe Commit einmal grün, einmal rot; lokal 20-mal grün): `tests/update.test.mjs` „1.12.2: abgebrochenes Laden behält den Fortschritt“ – „schon geladene Datei bleibt liegen“. Zu klären, ob nur der Test zu früh nachsieht oder `sw.js` beim Abbruch nicht auf laufende Downloads wartet.
 - **Nach 1.24.0 (Die Heilige Nacht, live 24.12.2026, 08:36; für alle an seit 08:42 durch Lukas):** Rückmeldung Lukas 25.12.: „Event läuft echt gut“. Endet von selbst am 26.12. um 24 Uhr, Schalter `heiligenacht` danach **an lassen**. Balancing-Chat prüft die Zeile in `BALANCING-PRUEFEN.md`; `npm run leistung` misst das Minispiel noch nicht mit.
 - **Nach 1.23.0 (Heiliger Geist: Trefferkette, live 22.12.2026, 20:59):** Tippgefühl auf dem iPhone (Lukas; nachstellbar über `flammeSek`/`kuerzer` in `js/inhalte/mitarbeiter/geist.js`); Balancing-Chat prüft die Zeile in `BALANCING-PRUEFEN.md`; Zusammenspiel mit Eva nicht simuliert; Feedback #27 auf erledigt setzen (nur mit Okay).
 - **Nach 1.22.0 (Sicherheits-/Ordnungs-Check, live 22.12.2026, 18:38):**
