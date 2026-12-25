@@ -1,8 +1,6 @@
 # Macht aus den Rohbildern (bilder.py) die Spielbilder: assets/events/arche/, assets/deko/arche-*.webp.
-# Boden und Weg werden hier gemalt (nahtlos). Aufruf: python export.py <rohordner> [name …]  (ohne Namen alles; „boden“ = Wiese + Weg)
-import math
+# Boden und Weg malt boden.py. Aufruf: python export.py <rohordner> [name …]  (ohne Namen alles; „ui“ = Ölzweig, Banner, Knopf)
 import os
-import random
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -122,7 +120,7 @@ def mitte(im, g, rand=.96):
 # Lastelefant, Ölzweig, Knopf, Banner
 if soll('karren'):
     sichern(auf_boden(laden('karren'), (400, 311)), f'{E}/welt/karren.webp')
-if NUR and not {'ui', 'boden'} & set(NUR):
+if NUR and 'ui' not in NUR:
     sys.exit()
 sichern(mitte(laden('zweig'), 256), f'{E}/ui/stern.webp')
 sichern(mitte(laden('zweig'), 512), f'{E}/ui/spenden.webp')
@@ -135,58 +133,11 @@ ImageDraw.Draw(m).ellipse((24, 24, n - 24, n - 24), fill=255)
 knopf = Image.new('RGBA', (n, n), (0, 0, 0, 0))
 yy, xx = np.mgrid[0:n, 0:n]
 r, w = np.hypot(xx - n / 2, yy - n / 2), np.arctan2(yy - n / 2, xx - n / 2)
-glanz = (.62 + .38 * np.cos(w + 2.3)) * (1 - ((r - 462) / 52) ** 2 * .55).clip(.3, 1)
-ring = np.stack([glanz * c for c in (232, 172, 84)] + [np.where((r > 412) & (r < 508), 255, 0)], -1).clip(0, 255).astype('uint8')
+glanz = (.86 + .22 * np.cos(w + 2.3)) * (1 - ((r - 462) / 52) ** 2 * .55).clip(.3, 1)
+ring = np.stack([glanz * c for c in (255, 196, 64)] + [np.where((r > 412) & (r < 508), 255, 0)], -1).clip(0, 255).astype('uint8')
 knopf.paste(k, (0, 0), m)
 knopf = Image.alpha_composite(knopf, Image.fromarray(ring, 'RGBA'))
 d = ImageDraw.Draw(knopf)
 d.ellipse((4, 4, n - 4, n - 4), outline=(38, 22, 13, 255), width=16)
 d.ellipse((98, 98, n - 98, n - 98), outline=(38, 22, 13, 255), width=9)
 sichern(knopf.resize((256, 256), Image.LANCZOS), f'{E}/ui/event.webp')
-
-
-# Boden und Weg: Rauschen über FFT ist von selbst nahtlos, Halme werden über den Rand herum gemalt
-def rausch(g, fein, saat):
-    q = np.random.default_rng(saat)
-    f = np.hypot(*np.meshgrid(np.fft.fftfreq(g) * g, np.fft.fftfreq(g) * g))
-    a = np.real(np.fft.ifft2(np.fft.fft2(q.normal(size=(g, g))) * np.exp(-(f / fein) ** 2)))
-    return (a - a.mean()) / a.std()
-
-
-def misch(a, b, t):
-    return np.array(a) * (1 - t[..., None]) + np.array(b) * t[..., None]
-
-
-if NUR and 'boden' not in NUR:
-    sys.exit()
-G = 1536
-q = random.Random(4)
-grob, mittel = rausch(G, 5, 1), rausch(G, 28, 2)
-t = np.clip(.5 + .20 * grob + .13 * mittel, 0, 1)
-wiese = Image.fromarray((misch((62, 74, 36), (96, 108, 52), t) + rausch(G, 300, 3)[..., None] * 4).clip(0, 255).astype('uint8'))
-z = ImageDraw.Draw(wiese)
-for i in range(30000):
-    x, y = q.randrange(G), q.randrange(G)
-    s = float(t[y, x])
-    l, kx = q.uniform(14, 30), q.uniform(-9, 9)
-    h = q.uniform(-14, 26) + s * 30
-    c = (round(60 + h), round(72 + h * 1.02), round(33 + h * .5)) if q.random() < .86 else (round(116 + h * .7), round(108 + h * .6), round(58 + h * .3))
-    for ox in (-G, 0, G):
-        for oy in (-G, 0, G):
-            if -40 < x + ox < G + 40 and -40 < y + oy < G + 40:
-                z.line((x + ox, y + oy, x + ox + kx * .4, y + oy - l * .6, x + ox + kx, y + oy - l), fill=c, width=3 if i % 3 else 2)
-sichern(wiese.resize((768, 768), Image.LANCZOS), f'{E}/welt/wiese.webp', 78)
-t = np.clip(.5 + .16 * rausch(G, 9, 5) + .14 * rausch(G, 60, 6), 0, 1)
-weg = Image.fromarray((misch((112, 82, 54), (158, 122, 82), t) + rausch(G, 420, 7)[..., None] * 5).clip(0, 255).astype('uint8'))
-z = ImageDraw.Draw(weg)
-for i in range(420):
-    x, y, r = q.randrange(G), q.randrange(G), q.uniform(3, 13) * (1 if i % 6 else 1.5)
-    h = q.randrange(-18, 24)
-    for ox in (-G, 0, G):
-        for oy in (-G, 0, G):
-            a, b2 = x + ox, y + oy
-            if -30 < a < G + 30 and -30 < b2 < G + 30:
-                z.ellipse((a - r * 1.2, b2 - r * .6, a + r * 1.3, b2 + r), fill=(70, 50, 34))
-                z.ellipse((a - r * 1.2, b2 - r * .85, a + r * 1.2, b2 + r * .7), fill=(140 + h, 116 + h, 90 + h))
-                z.ellipse((a - r * .8, b2 - r * .7, a + r * .5, b2 + r * .05), fill=(166 + h, 142 + h, 112 + h))
-sichern(weg.resize((768, 768), Image.LANCZOS), f'{E}/welt/weg.webp', 80)

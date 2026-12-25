@@ -1,5 +1,5 @@
 // INHALT: Kurz-Event „Arche Noah“ (ab 1.25.0, Wunsch Lukas 25.12.2026: neues 48-h-Event ab 27.12., grafisch richtig schön, ohne Canva).
-// Thema und Look „Abend nach der Flut“: Go Lukas 25.12.2026. Texte: js/inhalte/texte/events/arche-2026.js,
+// Thema: Go Lukas 25.12.2026, wuchtiger Comic-Look (Lukas: „typisch supercell“). Texte: js/inhalte/texte/events/arche-2026.js,
 // Bilder: assets/events/arche/ + assets/deko/arche-*.webp (3D per Skript, werkzeuge/arche/).
 // Ministry-Namen und Zahlen Vorschlag Claude (Zahlen 1:1 wie atlantis-2026.js); prüft der Balancing-Chat
 // (docs/BALANCING-PRUEFEN.md). Schalter 'event:arche-2026' steht in js/inhalte/schalter.js auf AUS: Ankündigung erst,

@@ -1,6 +1,6 @@
 // DESIGN: Event-Welt „arche“ (Bilder-Ordner assets/events/arche/), Teil von design/eventwelt.js → EVENT_WELT.
 // Format der Felder: Kommentare in design/eventwelt/weihnachten.js (ab 0.66.0 je Bilder-Ordner eine Datei).
-// ab 1.25.0 (Wunsch Lukas 25.12.2026: Arche Noah, Look „Abend nach der Flut“): Tiere stehen paarweise zwischen den Gebäuden,
+// ab 1.25.0 (Wunsch Lukas 25.12.2026: Arche Noah, wuchtiger Comic-Look): Tiere stehen paarweise zwischen den Gebäuden,
 // Laternen am Weg, Tümpel als Restwasser, Ölbäume (3D per Skript, assets/deko/arche-*.webp). Plätze Vorschlag Claude.
 // Laternenbild hat links und rechts Platz für den Lichtfleck am Boden, darum breiter und weiter außen
 const laterne = (block, dy, seite, rand, verz, breite = 64) => ({ bild: seite === 'links' ? 'arche-laterne.webp' : 'arche-laterne-r.webp', block, dy: dy - 8, seite, rand: Math.max(0, rand - 18), breite, anim: { art: 'flackern', x: seite === 'links' ? 0.6 : 0.4, y: 0.4, verz } });
@@ -11,14 +11,13 @@ export default {
   deko: [
     // ganz oben: Ölbaum mit Taube, Zypressen
     { bild: 'arche-olivenbaum.webp', block: 5, dy: 50, seite: 'links', rand: 4, breite: 88 },
-    { bild: 'arche-taube.webp', block: 5, dy: 166, seite: 'links', rand: 40, breite: 32, anim: { art: 'wackeln', verz: -1 } },
+    { bild: 'arche-taube.webp', block: 5, dy: 150, seite: 'links', rand: 46, breite: 42, anim: { art: 'wackeln', verz: -1 } },
     laterne(5, 150, 'links', 88, 0),
-    { bild: 'arche-felsen.webp', block: 5, dy: 200, seite: 'links', rand: 4, breite: 50 },
+    { bild: 'arche-felsen.webp', block: 5, dy: 178, seite: 'links', rand: 4, breite: 44 },
     // Löwenpaar
     { bild: 'arche-loewe.webp', block: 4, dy: 78, seite: 'rechts', rand: 48, breite: 60, anim: { art: 'wackeln', verz: -2 } },
     { bild: 'arche-loewin.webp', block: 4, dy: 128, seite: 'rechts', rand: 6, breite: 54 },
     laterne(4, 60, 'rechts', 6, -1.1),
-    { bild: 'arche-felsen.webp', block: 4, dy: 190, seite: 'rechts', rand: 30, breite: 56 },
     // Zebrapaar unterm Ölbaum
     { bild: 'arche-zypresse.webp', block: 3, dy: 46, seite: 'links', rand: 6, breite: 27, anim: { art: 'schwingen', verz: -2 } },
     { bild: 'arche-zebra.webp', block: 3, dy: 76, seite: 'links', rand: 42, breite: 58, anim: { art: 'wackeln', verz: -3 } },
@@ -28,16 +27,15 @@ export default {
     { bild: 'arche-teich.webp', block: 2, dy: 66, seite: 'rechts', rand: 4, breite: 102 },
     { bild: 'arche-boot.webp', block: 2, dy: 130, seite: 'rechts', rand: 8, breite: 78 },
     laterne(2, 172, 'rechts', 10, -1.7),
-    { bild: 'arche-widder.webp', block: 2, dy: 188, seite: 'rechts', rand: 48, breite: 36, anim: { art: 'wackeln', verz: -4 } },
     // Giraffenpaar
     { bild: 'arche-giraffe.webp', block: 1, dy: 44, seite: 'links', rand: 8, breite: 52, anim: { art: 'schwingen', verz: 0 } },
     { bild: 'arche-giraffe2.webp', block: 1, dy: 62, seite: 'links', rand: 60, breite: 45, anim: { art: 'schwingen', verz: -3 } },
-    { bild: 'arche-holzstapel.webp', block: 1, dy: 176, seite: 'links', rand: 10, breite: 62 },
+    { bild: 'arche-holzstapel.webp', block: 1, dy: 146, seite: 'links', rand: 6, breite: 56 },
     laterne(1, 164, 'links', 78, -2.3),
     // Startansicht: Elefantenpaar, Noah mit Laterne, Feuer, Tümpel, Schafe
     { bild: 'arche-elefant.webp', block: 0, dy: 62, seite: 'rechts', rand: 30, breite: 82, anim: { art: 'wackeln', verz: -1.5 } },
     { bild: 'arche-elefantin.webp', block: 0, dy: 142, seite: 'rechts', rand: 6, breite: 66 },
-    { bild: 'arche-noah.webp', block: 0, dy: 214, seite: 'rechts', rand: 72, breite: 34, anim: { art: 'flackern', x: 0.12, y: 0.62, verz: -0.4 } },
+    { bild: 'arche-noah.webp', block: 0, dy: 212, seite: 'rechts', rand: 66, breite: 50, anim: { art: 'flackern', x: 0.12, y: 0.62, verz: -0.4 } },
     laterne(0, 226, 'rechts', 12, -0.9, 72),
     { bild: 'arche-olivenbaum.webp', block: 0, dy: 322, seite: 'rechts', rand: 4, breite: 96 },
     { bild: 'arche-schaf.webp', block: 0, dy: 432, seite: 'rechts', rand: 54, breite: 40, anim: { art: 'wackeln', verz: -2.6 } },

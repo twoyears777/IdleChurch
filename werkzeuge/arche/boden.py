@@ -1,4 +1,4 @@
-# Boden zur Comic-Probe: ruhige Wiese in großen Farbflächen mit wenigen Büscheln, glatter Sandweg. Aufruf: python comic_boden.py <zielordner>
+# Boden: ruhige Wiese in großen Farbflächen mit wenigen Büscheln, glatter Sandweg. Aufruf: python boden.py <zielordner>
 import os
 import random
 import sys

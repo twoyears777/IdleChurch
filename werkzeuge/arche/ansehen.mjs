@@ -1,5 +1,5 @@
 // Browser-Ansicht der Event-Map „Arche Noah“ (Uhr auf den 28.12.2026 gestellt, Schalter nur hier an).
-// Aufruf: node werkzeuge/arche/ansehen.mjs <zielordner> [breite=390] [höhe=844] [comic]   (comic = nur Deko zeigen, die es schon im Comic-Look gibt)
+// Aufruf: node werkzeuge/arche/ansehen.mjs <zielordner> [breite=390] [höhe=844]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -10,7 +10,7 @@ import { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } from '../../js/l
 import { eventFuer } from '../../js/inhalte/events/index.js';
 import { eventMinistries, neuerEventStand } from '../../js/logik/eventlauf.js';
 
-const [ziel, breite = 390, hoehe = 844, comic] = process.argv.slice(2);
+const [ziel, breite = 390, hoehe = 844] = process.argv.slice(2);
 const ID = 'arche-2026';
 const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -44,7 +44,6 @@ await s.goto(`http://127.0.0.1:${server.address().port}/index.html`);
 const bild = (n) => s.screenshot({ path: join(ziel, `arche-${breite}-${n}.png`) });
 try {
   await s.waitForSelector('html[data-event="arche"] .gebaeude img', { timeout: 25000 });
-  if (comic) await s.addStyleTag({ content: ['noah', 'taube', 'teich', 'boot', 'loewe', 'loewin', 'zebra', 'widder', 'schaf', 'vorraete', 'lagerfeuer'].map((n) => `[class*="deko"]:has(> img[src*="arche-${n}"])`).join(',') + '{display:none!important}' });
   await s.waitForTimeout(4000); await bild('1-start');
   const offen = await s.evaluate(() => [...document.querySelectorAll('.blatt, .fenster')].filter((e) => e.offsetParent).map((e) => e.className + ' ' + (e.dataset.art || '')));
   console.log('offene Fenster:', offen.join(' | ') || 'keine');

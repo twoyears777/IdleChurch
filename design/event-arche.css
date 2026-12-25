@@ -1,9 +1,9 @@
-/* Event-Look „arche“ (Arche Noah, ab 1.25.0, Look „Abend nach der Flut“: Go Lukas 25.12.2026). Gilt über
+/* Event-Look „arche“ (Arche Noah, ab 1.25.0, wuchtiger Comic-Look, Lukas 25.12.2026 „typisch supercell“). Gilt über
    html[data-event="arche"], auch für wiederholte Events mit dieser Vorlage. Farben: --arche-* in design/thema.css.
    Bilder: 3D per Skript (werkzeuge/arche/). Ohne mix-blend-mode und ohne teure Animationen (tests/leistung.test.mjs). */
 html[data-event="arche"] { --wiese-farbe: var(--arche-wiese); }
 html[data-event="arche"] #welt { background: var(--arche-wiese); }
-/* Abendwiese: dunkle Mulden und warme Lichtflecken über der Bodenkachel */
+/* Wiese: dunklere Mulden und warme Lichtflecken über der Bodenkachel */
 html[data-event="arche"] #welt-inhalt {
   background:
     radial-gradient(ellipse 110px 70px at 30% 40%, rgba(24, 70, 60, .22), transparent 70%) 0 0 / 290px 330px repeat,
