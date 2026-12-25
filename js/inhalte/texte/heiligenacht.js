@@ -22,7 +22,7 @@ export const TEXTE_HEILIGENACHT = {
     geschenkTitel: { heiligabend: 'Frohe Weihnachten!', tag1: 'Besuch vom Feld', tag2: 'Der Stall wird voll' },
     auftritt: {
       heiligabend: { titel: 'Maria, Josef und das Kind', text: 'Heute ist es so weit. Deine Krippe ist nicht mehr leer.' },
-      tag1: { titel: 'Hirten und Schafe', text: 'Sie sind direkt vom Feld gekommen. Der Kirchenkaffee ist auch dabei.' },
+      tag1: { titel: 'Hirten und Schafe', text: 'Sie haben alles stehen und liegen lassen. Nur die Schafe mussten mit.' },
       tag2: { titel: 'Ochs und Esel', text: 'Eigentlich ist das ihr Stall. Sie rücken gern zusammen.' },
       weiser1: { titel: 'Der erste Weise ist da', text: 'Er bringt Gold.' },
       weiser2: { titel: 'Der zweite Weise ist da', text: 'Er bringt Weihrauch.' },
