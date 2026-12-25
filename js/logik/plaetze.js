@@ -6,7 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 import { paulusBauFaktor } from './paulus.js';
-import { kostenFaktor, kartenBoni } from './formeln.js';
+import { kostenFaktor, kartenBoni, prestigeKostenFaktor } from './formeln.js';
 import { schalterAn } from './schalter.js'; // ab 1.12.0
 import { kostenWirkung } from './pruefungen.js'; // ab 0.35.0: Prüfung „Teurer bauen“, Gabe des Kirchenchors
 import { schoepfungAktiv, schoepfungFaktor, jahweLevel, schoepfungPlatzWie } from './jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
@@ -89,7 +89,8 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   const bau = paulusBauFaktor(zustand); // ab 0.32.0: Paulus-Rabatt aufs Bauen (gleicher Wert für Anzeige und Kauf)
   // ab 0.33.0 (Wunsch Lukas): im allerersten Durchlauf (noch kein Prestige) ist alles günstiger, damit das erste Prestige
   // nach wenigen Stunden kommt. Nur im normalen Spiel (nicht im Event-Lauf mit eigener Ministry-Liste).
-  const erst = ministries === MINISTRIES ? ersterLaufFaktor(zustand) : 1;
+  // ab 1.24.2: dazu der Faktor für hohe Prestiges (gilt sofort, auch im laufenden Durchlauf)
+  const erst = ministries === MINISTRIES ? ersterLaufFaktor(zustand) * prestigeKostenFaktor(zustand.dauerhaft?.prestige) : 1;
   // ab 0.35.0: Prüfungen/Gaben auf Bauen und Stufen (wirkt ab dem Bau des Kirchenchors, daher bei jedem Aufruf neu)
   const pg = ministries === MINISTRIES ? kostenWirkung(zustand) : 1;
   // ab 1.0.0 (Jahwe): erschaffenes Ministry als zusätzlicher Platz über den 7 Plätzen (nur im normalen Spiel)

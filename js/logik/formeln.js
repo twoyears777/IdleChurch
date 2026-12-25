@@ -178,6 +178,15 @@ export function kartenLevelKostenFaktor(level) {
   return 1 + p * (Math.floor(level) - 1);
 }
 
+// ---------- Prestige auf alle Kosten (ab 1.24.2, Wunsch Lukas 25.12.2026) ----------
+// Faktor auf Bauen, Stufen und AUTO nach der Zahl der Prestiges (REGELN.kostenPrestige), bis einschließlich „ab“ = 1.
+export function prestigeKostenFaktor(prestige) {
+  const k = REGELN.kostenPrestige;
+  const ueber = (Number(prestige) || 0) - (k?.ab ?? 0);
+  if (!k || !(ueber > 0)) return 1;
+  return Math.min(k.max, 1 + k.proPrestige * ueber);
+}
+
 // ---------- Baukosten-Rabatt (ab 0.32.0, Paulus „Mission“) ----------
 // Anteil, um den das Bauen neuer Plätze billiger wird: Start + proStufe × (Level − 1), höchstens max (0 = kein Rabatt).
 // mission = { baukostenRabatt, rabattProStufe, rabattMax } aus js/inhalte/mitarbeiter/paulus.js.
