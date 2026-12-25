@@ -13,10 +13,14 @@
 // pro Tag, live ca. 16 pro Spielstunde). Jetzt: Korb und Pfarrer zählen, der Spieler tippt ca. 1 Vogel pro Minute an
 // (Annahme Claude; es kommen ca. 70 pro Stunde) und drückt den Tempo-Knopf, sobald er bereit ist (echte Wirkung ×3).
 // OHNE_TEMPO=1 npm run sim:prestige rechnet ohne Tempo-Knopf (dann bleibt die Tempo-Quest liegen, wie vor 0.73.0).
+// Ab 1.25.2: fertiger Spieler mit eigener Aufstellung statt „Empfohlen“ (so fiel auf, dass hohe Prestiges in 2–3 h gingen):
+//   AUFSTELLUNG=datei.json SPIELER=name NUR=profi,profi-mittel npm run sim:prestige -- 5 1     (WAHL=empfohlen zum Vergleich)
+//   Datei: { "name": { "p": Prestige, "r": gelöste Rätsel, "ma": { id: Level }, "k": { id: Level }, "pl": [7 Ministries], "ch": [5 Charaktere] } }
 // Aufruf: npm run sim:prestige            (40 Prestiges, 3 Durchgänge mit unterschiedlichem Kartenglück)
 //         npm run sim:prestige -- 80 5    (80 Prestiges, 5 Durchgänge)
 //         npm run sim:prestige -- 60 3 0.85   (andere Hochzahl ausprobieren)
 //         npm run sim:prestige -- 40 3 0 silber   (0 = Hochzahl aus regeln.js; Silbertruhen statt Eisentruhen kaufen)
+import { readFileSync } from 'node:fs';
 import './live-schalter.mjs'; // ab 1.5.2: zuerst – Schalter wie auf dem Server
 import { MINISTRIES as ALLE } from '../js/inhalte/ministries/index.js';
 import { REGELN } from '../js/inhalte/regeln.js';
@@ -62,6 +66,7 @@ const TRUHE_ID = process.argv[5] || 'eisen';
 if (HOCHZAHL) REGELN.kostenStaerkeHochzahl = HOCHZAHL;
 // CHARAKTER_HOCHZAHL=0.5 npm run sim:prestige probiert eine andere Dämpfung der Charaktere in den Platzkosten (ab 1.5.1).
 if (process.env.CHARAKTER_HOCHZAHL) REGELN.kostenCharakterHochzahl = Number(process.env.CHARAKTER_HOCHZAHL);
+if (process.env.AUFSTELLUNG_KOSTEN) { const [frei, hochzahl, max] = process.env.AUFSTELLUNG_KOSTEN.split(',').map(Number); REGELN.kostenAufstellung = { frei, hochzahl, max }; } // ab 1.25.2: AUFSTELLUNG_KOSTEN=3,1,6 (3,0,1 = aus)
 if (process.env.KARTEN_LEVEL) REGELN.kostenKartenLevelProLevel = Number(process.env.KARTEN_LEVEL); // ab 1.6.0: KARTEN_LEVEL=0.03 = Stufen +3 % je Karten-Level
 if (process.env.ERSTER_LAUF) REGELN.ersterLaufKostenFaktor = Number(process.env.ERSTER_LAUF); // zum Ausprobieren: ERSTER_LAUF=0.1 npm run sim:prestige
 
@@ -83,6 +88,7 @@ function feuerKette(z, M, jetzt, zufall) {
 
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const CHARAKTERE = [...MITARBEITER, ...BESONDERE];
+const DECK = process.env.AUFSTELLUNG ? JSON.parse(readFileSync(process.env.AUFSTELLUNG, 'utf8'))[process.env.SPIELER] : null;
 const EISEN = TRUHEN.find((t) => t.id === TRUHE_ID) || TRUHEN.find((t) => t.id === 'eisen'); // die Truhe, die gekauft wird
 
 // ab 1.8.0 (Balancing-Prüfung, Vorschlag Claude): Kartenlevel im Blick – Ø/höchstes Level der Ministry-Karten (freigeschaltet)
@@ -104,6 +110,20 @@ function spielen(plan, seed, profi = false) {
   const z = { lauf: neuerLauf(verfuegbareMinistries(ALLE, d)), dauerhaft: d };
   ergaenzen(z.lauf, z.dauerhaft, ALLE);
   startMitarbeiter(z.lauf, z.dauerhaft);
+  // ab 1.25.2: fertiger Spieler mit eigener Aufstellung (AUFSTELLUNG=datei.json, SPIELER=name), siehe Kopf der Datei
+  const waehlen = () => (DECK?.pl && process.env.WAHL !== 'empfohlen'
+    ? S.auswahlBestaetigen(z, ALLE, DECK.pl, DECK.ch) : S.auswahlBestaetigen(z, ALLE, S.auswahlEmpfehlung(z, ALLE)));
+  if (DECK) {
+    d.prestige = DECK.p; d.kostenStand = 5;
+    for (const [id, level] of Object.entries(DECK.ma)) d.mitarbeiter[id] = { ...(d.mitarbeiter[id] || {}), level, anzahl: 0 };
+    for (const [id, level] of Object.entries(DECK.k)) d.karten[id] = { ...(d.karten[id] || {}), level, frei: true, anzahl: 0 };
+    d.raetsel = { geloest: DECK.r || 0 };
+    ergaenzen(z.lauf, d, ALLE);
+    z.lauf = neuerLauf(verfuegbareMinistries(ALLE, d)); ergaenzen(z.lauf, d, ALLE);
+    z.lauf.auswahl = { offen: true, gewuerfelt: 0, gestrichen: 0 };
+    if (!waehlen()) throw new Error('Aufstellung abgelehnt');
+    if (seed === 1) console.log(`Aufstellung ${z.lauf.plaetze.join(', ')} | ${z.lauf.charaktere.join(', ')} | Kosten ${z.lauf.kosten.map((x) => x.toFixed(1)).join(' ')} | Stärke ${S.aufstellungStaerke(z, ALLE).toFixed(1)} → × ${z.lauf.kostenAufstellung.toFixed(2)}`);
+  }
   let M = aktiveMinistries(z);
   const BASIS = Date.UTC(2026, 0, 1);
   let t = 0, start = 0, karten = 0;
@@ -217,8 +237,8 @@ function spielen(plan, seed, profi = false) {
         if (s % 30 === 0) { quests(); pfarrer(); }
         if (kaufen()) {
           zaehle(seg('prestige', () => S.prestige(z, ALLE, zufall)).karten); xp('prestige');
-          if (S.auswahlOffen(z)) S.auswahlBestaetigen(z, ALLE, S.auswahlEmpfehlung(z, ALLE)); // 0.35.0: Spieler nimmt „Empfohlen“
-          laeufe.push({ sek: t - start, karten, takt: aktiv / Math.max(1, kaeufe), maxLuecke });
+          if (S.auswahlOffen(z)) waehlen(); // 0.35.0: Spieler nimmt „Empfohlen“
+          if (DECK) console.log(`Lauf ${seed} ${((t - start) / 3600).toFixed(1)}`); laeufe.push({ sek: t - start, karten, takt: aktiv / Math.max(1, kaeufe), maxLuecke });
           start = t; karten = 0; kaeufe = 0; aktiv = 0; luecke = 0; maxLuecke = 0; M = aktiveMinistries(z);
           feuerZuruecksetzen(); erschaffen();
           questSichern(z, zufall);
@@ -235,12 +255,13 @@ function spielen(plan, seed, profi = false) {
 
 const zeit = (s) => s < 3600 ? `${Math.round(s / 60)} min` : s < 86400 ? `${(s / 3600).toFixed(1)} h` : `${(s / 86400).toFixed(1)} Tage`;
 const viel = Array.from({ length: 16 }, (_, h) => [(7 + h) * 3600, 600]);
+const mittel = [8, 11, 13, 16, 19, 22].map((h) => [h * 3600, 300]); // ab 1.25.2: 6 × 5 min, nur mit NUR=profi-mittel
 const wenig = [[8 * 3600, 300], [13 * 3600, 300], [20 * 3600, 300]];
 const pass = passFuer(AKTUELLER_PASS);
 const bloecke = [[1, 1], [2, 5], [6, 10], [11, 20], [21, 30], [31, 45], [46, 60], [61, 80], [81, 100], [101, 150]].filter(([a]) => a <= ANZAHL);
 console.log(`Hochzahl ${REGELN.kostenStaerkeHochzahl}, ${ANZAHL} Prestiges, ${DURCHGAENGE} Durchgänge`);
-for (const [name, plan, profi] of [['viel', viel], ['wenig', wenig], ['profi', viel, true]].filter(([n]) => !NUR || NUR.split(',').includes(n))) {
-  const ergebnisse = Array.from({ length: DURCHGAENGE }, (_, i) => spielen(plan, i + 1, profi));
+for (const [name, plan, profi] of [['viel', viel], ['wenig', wenig], ['profi', viel, true], ['profi-mittel', mittel, true]].filter(([n]) => (NUR ? NUR.split(',').includes(n) : n !== 'profi-mittel'))) {
+  const ergebnisse = Array.from({ length: DURCHGAENGE }, (_, i) => spielen(plan, i + 1 + Number(process.env.SEED || 0), profi));
   const alle = ergebnisse.map((e) => e.laeufe);
   console.log(name + (profi ? ` (+${PROFI_EPISCH} Epische, +${PROFI_SILBER} Silbertruhen je Woche; Gold/Silber statt Eisen; Jesus/Jahwe/Geist)` : ''));
   for (const [von, bis] of bloecke) {

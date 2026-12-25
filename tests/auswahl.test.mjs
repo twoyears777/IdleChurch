@@ -518,3 +518,37 @@ test('0.49.0: Sortierung auf „Neuer Durchlauf“ bleibt im Spielstand', () => 
   ergaenzen(kopie.lauf, kopie.dauerhaft, MINISTRIES);
   assert.deepEqual(kopie.dauerhaft.auswahlSortierung, { ministries: 'level', charaktere: 'standard' });
 });
+
+test('1.25.2: Kosten nach der Stärke der ganzen Aufstellung (Bauen, Stufen, AUTO; Deckel; fest; alte Durchläufe)', () => {
+  const k = REGELN.kostenAufstellung;
+  const nah = (a, b) => Math.abs(a - b) <= Math.abs(b) * 1e-9;
+  const mit = (prestige, level, charaktere) => {
+    const z = neu(); z.dauerhaft.prestige = prestige;
+    for (const id of charaktere) z.dauerhaft.mitarbeiter[id] = { level, anzahl: 0 };
+    z.lauf.charaktere = charaktere;
+    return z;
+  };
+  assert.equal(S.aufstellungKosten(mit(0, 10, ['ester', 'kalle', 'maria']), MINISTRIES), 1, 'erster Durchlauf');
+  assert.equal(S.aufstellungKosten(mit(5, 1, ['ester']), MINISTRIES), 1, 'schwache Aufstellung zahlt nichts extra');
+  const z = mit(5, 3, ['ester', 'kalle', 'maria']);
+  const staerke = S.aufstellungStaerke(z, MINISTRIES), f = S.aufstellungKosten(z, MINISTRIES);
+  assert.ok(staerke > k.frei && nah(f, Math.min(k.max, (staerke / k.frei) ** k.hochzahl)));
+  assert.equal(S.aufstellungKosten(mit(5, 30, ['ester', 'kalle', 'maria']), MINISTRIES), k.max, 'Deckel');
+  const vorher = aktiveMinistries(z).map((m) => [m.freischaltKosten, m.basisKosten, m.automatisierenKosten, m.basisErtrag]);
+  z.lauf.kostenAufstellung = f;
+  aktiveMinistries(z).forEach((m, i) => {
+    assert.ok(nah(m.freischaltKosten, vorher[i][0] * f) || vorher[i][0] === 0);
+    assert.ok(nah(m.basisKosten, vorher[i][1] * f) && nah(m.automatisierenKosten, vorher[i][2] * f));
+    assert.equal(m.basisErtrag, vorher[i][3], 'Ertrag bleibt');
+  });
+  for (const kaputt of ['x', -3, 0, null, undefined, Infinity]) { z.lauf.kostenAufstellung = kaputt; ergaenzen(z.lauf, z.dauerhaft, MINISTRIES); assert.equal(z.lauf.kostenAufstellung, 1); }
+  // laufende Durchläufe aus 1.25.1: über Prestige 30 sofort, darunter erst ab dem nächsten Prestige; Platzkosten bleiben
+  for (const [p, soll] of [[31, f], [30, 1]]) {
+    const a = mit(p, 3, ['ester', 'kalle', 'maria']); a.lauf.plaetze = [...z.lauf.plaetze]; a.lauf.kosten = a.lauf.plaetze.map(() => 7); a.dauerhaft.kostenStand = 4; a.lauf.kostenAufstellung = 1;
+    S.kostenNachrechnen(a, MINISTRIES);
+    assert.ok(nah(a.lauf.kostenAufstellung, p > 30 ? S.aufstellungKosten(a, MINISTRIES) : soll));
+    if (p > 30) assert.ok(a.lauf.kostenAufstellung > 1);
+    assert.ok(a.lauf.kosten.every((x) => x === 7));
+    assert.equal(S.kostenNachrechnen(a, MINISTRIES), false, 'nur einmal');
+  }
+});

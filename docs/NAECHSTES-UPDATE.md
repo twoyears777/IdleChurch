@@ -8,9 +8,8 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren). Abschnitt „Ideen für später“ beim Umstellen **nicht** leeren.
 
-## Balancing hohe Prestiges (Lukas 25.12.2026, Ziel 16–26 h je nach Spielzeit) – Plan noch offen
-- Live 1.25.1: pauschale Bremse `kostenPrestige`. `balancing:check` mit „Empfohlen“ bei Prestige 31–40 ROT: Viel 62 h, Wenig 120 h, Profi 50 h. Eilt: Platz 3 der Rangliste stand am 25.12. bei Prestige 26.
-- Ursache: starke Charaktere auf niedrigen Plätzen verdienen viel, Platz 7 bleibt billig (Kostenfaktor je Platz einzeln). Vorschlag Claude: Kosten nach der Stärke der ganzen Aufstellung, danach `kostenPrestige` senken oder entfernen. Simulation muss optimierte Aufstellungen und die Jüngerschaftsschule mitspielen.
+## Balancing hohe Prestiges (Lukas 25.12.2026, Ziel 16–26 h je nach Spielzeit) – 1.25.2 gebaut, NICHT live
+- Zweig `v1.25.2`: Kosten nach der Stärke der ganzen Aufstellung (`kostenAufstellung`), ersetzt die pauschale Bremse aus 1.25.1. Wartet auf „live“ von Lukas. Zahlen in `docs/BALANCING-PRUEFEN.md`.
 
 ## Ideen für später (geparkt, ohne Version – erst auf Lukas' Zuruf)
 - **Koop-Multiplayer geparkt** (Wunsch Lukas 21.12.2026: „wird nicht angenommen“): Schalter `multiplayer` am 21.12.2026 in Supabase auf „aus“ (vorher „an“ seit 12.12.), Code bleibt drin. Stand bis dahin: 9 Partien insgesamt, Wochenrangliste 14.–20.12. nur 1 Team (jk711 + twoyears, Preise abgeholt), keine offene Partie. Bei Gelegenheit gemeinsam überlegen, was fehlt; wieder an = Schalter im Admin-Panel.

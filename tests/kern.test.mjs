@@ -831,16 +831,3 @@ test('Karten leveln kostet Segen (ab 0.57.0): steigt mit dem Level, Charaktere j
   assert.equal(z.dauerhaft.segen, 0);
   assert.equal(kartenStand(z, 'charakter', 'hanna').segen, 2, 'Lv. 2 → 3 kostet 2');
 });
-
-test('Kosten steigen ab Prestige 30 (ab 1.25.1): Bauen, Stufen und AUTO, höchstens × max', () => {
-  const k = REGELN.kostenPrestige;
-  const bei = (prestige) => { const z = neu(); z.dauerhaft.prestige = prestige; return aktiveMinistries(z).map((m) => [m.freischaltKosten, m.basisKosten, m.automatisierenKosten, m.basisErtrag]); };
-  const grund = bei(k.ab);
-  assert.deepEqual(bei(1), grund, 'bis einschließlich 30 unverändert');
-  for (const [p, f] of [[k.ab + 1, 1 + k.proPrestige], [k.ab + 10, 1 + 10 * k.proPrestige], [500, k.max]]) {
-    bei(p).forEach((m, i) => {
-      for (const j of [0, 1, 2]) assert.ok(Math.abs(m[j] - grund[i][j] * f) <= grund[i][j] * 1e-9, `Prestige ${p}`);
-      assert.equal(m[3], grund[i][3], 'Ertrag bleibt');
-    });
-  }
-});

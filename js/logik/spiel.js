@@ -436,9 +436,15 @@ export function kostenNachrechnen(zustand, ministries) {
   const d = zustand.dauerhaft;
   // ab 1.3.0: Stand 3 = Charaktere zählen nicht mehr in die Kosten → laufende Durchläufe einmal neu rechnen
   // ab 1.5.1: Stand 4 = Charaktere zählen wieder, aber gedämpft (REGELN.kostenCharakterHochzahl) → einmal neu rechnen
-  if ((d.kostenStand || 0) >= 4) return false;
-  d.kostenStand = 4;
+  // ab 1.25.2: Stand 5 = Stärke der ganzen Aufstellung statt Aufschlag ab Prestige 30. Laufende Durchläufe über Prestige 30 bekommen
+  // den neuen Faktor sofort (sonst fiele ihr Aufschlag aus 1.25.1 ersatzlos weg), alle anderen erst ab dem nächsten Prestige.
+  const stand = d.kostenStand || 0;
+  if (stand >= 5) return false;
+  d.kostenStand = 5;
   if (!((d.prestige || 0) > 0) || !Array.isArray(zustand.lauf?.plaetze)) return false; // erster Durchlauf: Kosten sind 1
+  const hoch = d.prestige > 30;
+  if (hoch) zustand.lauf.kostenAufstellung = aufstellungKosten(zustand, ministries);
+  if (stand >= 4) return hoch;
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
   return true;
 }
@@ -460,6 +466,23 @@ export function kostenStaerkeMitCharakteren(zustand, ministry) {
   const gesamt = kartenStaerke(zustand, ministry);
   const charaktere = karte > 0 && Number.isFinite(gesamt) ? gesamt / karte : 1;
   return karte * Math.pow(Math.max(charaktere, 1), REGELN.kostenCharakterHochzahl);
+}
+
+// ab 1.25.2 (Wunsch Lukas 25.12.2026): Kostenfaktor nach der Stärke der ganzen Aufstellung (REGELN.kostenAufstellung).
+// Vorher zahlte jeder Platz nur für sich: starke Charaktere auf den unteren Plätzen verdienten viel, die oberen blieben billig,
+// und Bauen/AUTO kosteten immer gleich viel. Im allerersten Durchlauf 1.
+export function aufstellungStaerke(zustand, ministries) {
+  const logs = (zustand.lauf.plaetze || []).map((id) => ministries.find((x) => x.id === id)).filter(Boolean).map((m) => {
+    const anteil = kartenStaerke(zustand, m) / kostenStaerke(m);
+    return Number.isFinite(anteil) ? Math.log(Math.max(anteil, 1)) : 0;
+  });
+  return logs.length ? Math.exp(logs.reduce((a, b) => a + b, 0) / logs.length) : 1;
+}
+
+export function aufstellungKosten(zustand, ministries) {
+  const k = REGELN.kostenAufstellung;
+  if (!k || !((zustand.dauerhaft.prestige || 0) > 0)) return 1;
+  return Math.min(k.max || Infinity, Math.max(1, Math.pow(aufstellungStaerke(zustand, ministries) / k.frei, k.hochzahl)));
 }
 
 export function kostenFaktoren(zustand, ministries) {
@@ -546,12 +569,14 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
   // ab 0.19.0: Kosten pro Platz nach der Kartenstärke (nach den Prestige-Karten, damit sie schon zählen)
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries);
+  zustand.lauf.kostenAufstellung = aufstellungKosten(zustand, ministries);
   // ab 0.23.0: AUTO-Schwierigkeit pro Platz zufällig, aber ausgewogen (Platz 1 leicht)
   zustand.lauf.autoSchwierigkeit = autoSchwierigkeitZiehen(zustand.lauf.plaetze.length, zufall);
   zustand.lauf.pruefungen = pruefungen;
   zustand.lauf.auswahl = { offen: true, gewuerfelt: 0, gestrichen: 0 };
   zustand.lauf.charaktere = charakterEmpfehlung(zustand, ids); // ab 0.38.0: Vorschlag, auf der Seite „Neuer Durchlauf“ änderbar
   zustand.lauf.kosten = kostenFaktoren(zustand, ministries); // ab 0.38.0 nach der Charakter-Auswahl (ab 1.5.1 Charaktere gedämpft)
+  zustand.lauf.kostenAufstellung = aufstellungKosten(zustand, ministries);
   return { segen, nummer: zustand.dauerhaft.prestige, karten, pruefungen };
 }
 
@@ -602,6 +627,7 @@ export function auswahlBestaetigen(zustand, ministries, ids, charaktere = undefi
   });
   ergaenzen(lauf, zustand.dauerhaft, ministries);
   lauf.kosten = kostenFaktoren(zustand, ministries);
+  lauf.kostenAufstellung = aufstellungKosten(zustand, ministries);
   lauf.auswahl = { ...lauf.auswahl, offen: false };
   return true;
 }
