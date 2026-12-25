@@ -38,3 +38,143 @@ html[data-event="arche"] .schneefall i {
   75% { transform: translate(calc(var(--wehen) * .8px), 26vh); opacity: .3; }
   100% { transform: translate(0, 4vh); opacity: 0; }
 }
+
+/* ===== Quests zum Selberspielen (Wunsch Lukas 25.12.2026) ===== */
+html[data-event="arche"] .quest.spielbar { background: var(--arche-spielbar); }
+html[data-event="arche"] .quest.spielbar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event="arche"] .quest.spielbar .quest-symbol { animation: arche-lockt 2.2s ease-in-out infinite; }
+html[data-event="arche"] .quest.pause { opacity: 1; }
+html[data-event="arche"] .quest.pause .quest-truhe, html[data-event="arche"] .quest.pause .quest-symbol { opacity: .45; }
+html[data-event="arche"] .quest-symbol img.asset { width: 100%; height: 100%; }
+@keyframes arche-lockt { 0%, 60%, 100% { transform: scale(1) rotate(0); } 70% { transform: scale(1.18) rotate(-9deg); } 80% { transform: scale(1.18) rotate(9deg); } 90% { transform: scale(1.06) rotate(-4deg); } }
+/* Laternen: dunkel und antippbar, ein goldener Ring lockt */
+#welt [data-laterne].dunkel { pointer-events: auto; cursor: pointer; z-index: 6; }
+#welt [data-laterne].dunkel img { filter: brightness(.42) saturate(.5); }
+#welt [data-laterne].dunkel .deko-leben { visibility: hidden; }
+#welt [data-laterne].dunkel::before { content: ""; position: absolute; inset: -14px -10px; }
+#welt [data-laterne].dunkel::after {
+  content: ""; position: absolute; left: 50%; top: 42%; width: 46px; height: 46px; margin: -23px; border-radius: 50%;
+  border: 4px solid var(--arche-licht); animation: arche-ring 1.3s ease-out infinite;
+}
+@keyframes arche-ring { 0% { transform: scale(.4); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+#welt [data-laterne].zuendet img { animation: arche-huepf .5s ease-out; }
+@keyframes arche-huepf { 0% { transform: scale(1); } 30% { transform: scale(1.22, .86); } 60% { transform: scale(.9, 1.2) translateY(-8px); } 100% { transform: scale(1); } }
+#welt .karren.ruckelt img.asset { animation: arche-huepf .42s ease-out; }
+/* kurze Effekte über der Welt */
+.arche-zweig, .arche-text, .arche-kiste, .arche-paar, .arche-hinweis { position: fixed; z-index: 45; pointer-events: none; }
+.arche-zweig { width: 26px; height: 26px; margin: -13px; animation: arche-zweig .9s cubic-bezier(.2, .7, .5, 1) forwards; }
+.arche-zweig img.asset { width: 100%; height: 100%; display: block; }
+@keyframes arche-zweig {
+  0% { transform: scale(.3); opacity: 1; }
+  45% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--dreh) * .6)) scale(1.15); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.35), calc(var(--dy) + 90px)) rotate(var(--dreh)) scale(.7); opacity: 0; }
+}
+.arche-text {
+  transform: translate(-50%, -50%); white-space: nowrap; font: var(--gewicht-titel) 20px/1 var(--schrift-titel); color: var(--weiss);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; animation: arche-text 1.3s ease-out forwards;
+}
+.arche-text.kette { color: var(--arche-licht); font-size: 22px; }
+.arche-text.kette.k3 { font-size: 27px; } .arche-text.kette.k4 { font-size: 32px; } .arche-text.kette.k5 { font-size: 38px; }
+.arche-text.gross { font-size: 44px; color: var(--arche-gold); -webkit-text-stroke-width: 8px; }
+@keyframes arche-text {
+  0% { transform: translate(-50%, -30%) scale(.4); opacity: 0; } 18% { transform: translate(-50%, -60%) scale(1.25); opacity: 1; }
+  30%, 70% { transform: translate(-50%, -60%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -130%) scale(.95); opacity: 0; }
+}
+.arche-kiste { width: 38px; margin: -19px; animation: arche-kiste .62s ease-in forwards; }
+.arche-kiste img.asset { width: 100%; height: auto; display: block; }
+@keyframes arche-kiste {
+  0% { transform: translate(0, 0) scale(.7); } 35% { transform: translate(calc(var(--dx) * .5), -46px) rotate(120deg) scale(1.1); }
+  85% { transform: translate(var(--dx), 44px) rotate(350deg) scale(1.1); opacity: 1; } 100% { transform: translate(var(--dx), 44px) rotate(360deg) scale(1.6, .5); opacity: 0; }
+}
+.arche-paar { width: 64px; margin: -32px; animation: arche-paar .95s ease-in-out forwards; }
+.arche-paar img.asset { width: 100%; height: auto; display: block; }
+@keyframes arche-paar {
+  0% { transform: scale(.4); } 22% { transform: translate(calc(var(--dx) * .15), calc(var(--dy) * .1 + 60px)) scale(1.25); }
+  50% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .5 + 26px)) scale(1.1) rotate(-8deg); } 72% { transform: translate(calc(var(--dx) * .75), calc(var(--dy) * .75 + 44px)) scale(1) rotate(8deg); }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.35); }
+}
+.arche-hinweis {
+  width: 210px; padding: 8px 12px; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--weiss); color: var(--menue-kontur);
+  font-weight: var(--gewicht); font-size: 14px; line-height: 1.25; animation: arche-hinweis 2.6s ease-out forwards;
+}
+@keyframes arche-hinweis { 0% { transform: scale(.6); opacity: 0; } 8% { transform: scale(1.05); opacity: 1; } 12%, 88% { transform: scale(1); opacity: 1; } 100% { transform: scale(.96); opacity: 0; } }
+/* Stand „Tierpaare an Bord“: Arche mit Füllbalken, links unter den Quests */
+.arche-stand {
+  position: fixed; z-index: 9; left: var(--quest-abstand); top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2);
+  width: 68px; padding: 0; border: 0; background: none; font: inherit; -webkit-tap-highlight-color: transparent;
+}
+.arche-stand-bild { display: block; width: 60px; margin: 0 auto -9px; }
+.arche-stand-bild img.asset { width: 100%; height: auto; display: block; }
+.arche-stand-zahl {
+  position: relative; display: block; height: 22px; border: 3px solid var(--menue-kontur); border-radius: 11px; overflow: hidden; box-shadow: 0 3px 0 var(--menue-kontur);
+  background: linear-gradient(var(--quest-balken), var(--quest-balken)) left / calc(var(--anteil, 0) * 100%) 100% no-repeat var(--quest-balken-hg);
+  font: var(--gewicht-titel) 13px/17px var(--schrift-titel); color: var(--menue-text); text-align: center; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill;
+}
+.arche-stand.voll .arche-stand-zahl { background: var(--quest-balken-fertig); }
+.arche-stand.voll { animation: arche-lockt 1.5s ease-in-out infinite; }
+.arche-stand.puls .arche-stand-bild { animation: arche-huepf .5s ease-out; }
+/* Arche-Truhe */
+.arche-show {
+  position: absolute; inset: 0; z-index: 30; pointer-events: auto; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(circle at 50% 46%, var(--arche-holz), var(--arche-dunkel) 75%); color: var(--weiss); text-align: center;
+}
+.arche-show h2 { position: relative; margin: 0 0 70px; font: var(--gewicht-titel) 40px/1 var(--schrift-titel); color: var(--arche-gold); -webkit-text-stroke: 8px var(--menue-kontur); paint-order: stroke fill; }
+.arche-show-strahlen { position: absolute; left: 50%; top: 46%; width: 620px; height: 620px; margin: -310px; background: var(--strahlen-neu) center / 100% 100% no-repeat; opacity: .35; animation: arche-dreh 16s linear infinite; }
+.arche-show.auf .arche-show-strahlen { opacity: 1; }
+@keyframes arche-dreh { to { transform: rotate(360deg); } }
+.arche-show-truhe { position: relative; width: 250px; height: 230px; padding: 0; border: 0; background: none; animation: arche-faellt .6s ease-in, arche-wackelt 1.1s .7s ease-in-out infinite; }
+.arche-show-truhe img.asset { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.arche-show-truhe img.asset:last-child, .arche-show.auf .arche-show-truhe img.asset:first-child { visibility: hidden; }
+.arche-show.auf .arche-show-truhe img.asset:last-child { visibility: visible; }
+.arche-show.auf .arche-show-truhe { animation: arche-huepf .5s ease-out; }
+@keyframes arche-faellt { 0% { transform: translateY(-90vh); } 70% { transform: translateY(0) scale(1.15, .8); } 85% { transform: translateY(-14px) scale(.95, 1.08); } 100% { transform: none; } }
+@keyframes arche-wackelt { 0%, 50%, 100% { transform: rotate(0); } 60% { transform: rotate(-5deg) scale(1.04); } 70% { transform: rotate(5deg) scale(1.06); } 80% { transform: rotate(-4deg) scale(1.04); } 90% { transform: rotate(3deg); } }
+.arche-show-tipp { position: relative; margin: 0; font-weight: var(--gewicht); font-size: 17px; }
+.arche-show-betrag { position: relative; margin: 0; display: none; align-items: center; justify-content: center; gap: 8px; font: var(--gewicht-titel) 42px/1 var(--schrift-titel); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; }
+.arche-show-betrag img.asset { width: 54px; height: 54px; }
+.arche-show.auf .arche-show-betrag { display: flex; animation: arche-rein .5s ease-out; }
+.arche-show .segen-knopf { position: relative; color: var(--menue-kontur); visibility: hidden; padding: 10px 26px; font-size: 20px; }
+.arche-show.auf .segen-knopf { visibility: visible; animation: arche-rein .5s .5s ease-out backwards; }
+.arche-show.auf .arche-show-tipp { display: none; }
+@keyframes arche-rein { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+
+/* ===== Wimmelbild ===== */
+.wimmel { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: var(--arche-wiese); pointer-events: auto; user-select: none; -webkit-user-select: none; }
+.wimmel-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity .3s; }
+.wimmel.bereit .wimmel-bild { opacity: 1; }
+.wimmel-blasen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.wimmel-blase { position: absolute; left: 0; top: 0; }
+.wimmel-blase {
+  max-width: 190px; width: max-content; padding: 6px 11px; border: 3px solid var(--menue-kontur); border-radius: 15px; background: var(--weiss); color: var(--menue-kontur);
+  font: var(--gewicht) 14px/1.2 var(--schrift, inherit); text-align: center; animation: arche-blende .16s ease-out;
+}
+.wimmel-blase::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 11px; height: 11px; margin-left: -7px; background: inherit; border: solid var(--menue-kontur); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.wimmel-blase.ruf, .wimmel-blase.hilfe { font-family: var(--schrift-titel); font-size: 17px; background: var(--arche-gold); }
+@keyframes arche-blende { from { opacity: 0; } }
+.wimmel-kopf {
+  position: absolute; left: 0; right: 0; top: 0; padding: calc(var(--oben) + 8px) 12px 10px; text-align: center; pointer-events: none;
+  background: var(--arche-holz); border-bottom: var(--linie) solid var(--menue-kontur); box-shadow: 0 4px 0 var(--arche-licht), 0 7px 0 var(--menue-kontur);
+}
+.wimmel-kopf > b { display: block; margin-bottom: 12px; font: var(--gewicht-titel) 23px/1 var(--schrift-titel); color: var(--weiss); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; }
+.wimmel-suche { display: flex; justify-content: center; gap: 8px; }
+.wimmel-paar { position: relative; display: flex; width: 104px; padding: 4px 3px 3px; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--arche-karte); box-shadow: 0 3px 0 var(--menue-kontur); }
+.wimmel-paar canvas { width: 50%; height: auto; display: block; opacity: .42; transform: scale(.88); transition: opacity .2s, transform .3s cubic-bezier(.3, 2.2, .5, 1); }
+.wimmel-paar canvas.da { opacity: 1; transform: none; }
+.wimmel-paar.fertig { background: var(--gruen); animation: arche-rein .45s ease-out; }
+.wimmel-haken { display: none; position: absolute; right: -7px; top: -8px; width: 26px; height: 26px; border: 3px solid var(--menue-kontur); border-radius: 50%; background: var(--weiss); }
+.wimmel-haken::after { content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid var(--arche-haken); border-width: 0 4px 4px 0; transform: rotate(42deg); }
+.wimmel-paar.fertig .wimmel-haken { display: block; }
+.wimmel-kopf .schliessen { position: absolute; right: 6px; top: calc(var(--oben) + 1px); width: 34px; height: 34px; z-index: 2; pointer-events: auto; }
+.wimmel-fertig {
+  position: absolute; left: 50%; bottom: calc(var(--unten, 0px) + 48px); width: min(330px, 86%); transform: translateX(-50%); padding: 18px 18px 20px; text-align: center;
+  background: var(--arche-karte); color: var(--menue-kontur); border: var(--linie) solid var(--menue-kontur); border-radius: 22px; box-shadow: 0 6px 0 var(--menue-kontur); animation: arche-hoch .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+.wimmel-fertig[hidden] { display: none; }
+@keyframes arche-hoch { from { transform: translate(-50%, 130%); } }
+.wimmel-fertig h2 { margin: 0 0 4px; font: var(--gewicht-titel) 34px/1 var(--schrift-titel); color: var(--arche-gold); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; }
+.wimmel-fertig p { margin: 0 0 12px; font-weight: var(--gewicht); font-size: 15px; }
+.wimmel-fertig .segen-knopf { padding: 10px 34px; font-size: 20px; }
+@media (max-width: 359px) { .wimmel-paar { width: 92px; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-event="arche"] .quest.spielbar .quest-symbol, .arche-stand.voll, .arche-show-strahlen, .arche-show-truhe { animation: none; }
+}

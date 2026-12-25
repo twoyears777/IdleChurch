@@ -14,7 +14,8 @@ import {
 } from './logik/eventlauf.js';
 import { zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, meldungZeigen, spendenProSekunde } from './logik/spiel.js';
 import { aktiveMinistries } from './logik/plaetze.js';
-import { questZaehlen, questPruefen } from './logik/quests.js';
+import { questZaehlen, questPruefen, questFertig } from './logik/quests.js';
+import { questPause, gesuchteTiere, paarGefunden, laterneAnzuenden, kisteAbladen, paareAnBord, archeTruheOeffnen } from './logik/archequests.js'; // ab 1.25.0
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { kontoLaden } from './logik/konto.js';
 import { kopienNachUebernahme } from './logik/rettung.js';
@@ -26,6 +27,10 @@ import {
   eventRahmenBauen, eventRahmenAktualisieren, eventBereichBauen, schneeBauen, kalenderOeffnen, infoOeffnen,
   eventRanglisteOeffnen, geschenkOeffnen, geschenkZumKonto, eventFensterAktualisieren, eventFensterArt, tuerZeilen,
 } from './ansicht/event.js';
+import {
+  laternenEinrichten, laternenZeigen, laterneLeuchtet, zurLaterne, zumElefanten, kisteFaellt, archeStandBauen, archeStandZeigen, paarHuepft, kurzHinweis, archeTruheZeigen,
+} from './ansicht/archequests.js'; // ab 1.25.0
+import { wimmelbildOeffnen, wimmelbildOffen } from './ansicht/wimmelbild.js'; // ab 1.25.0
 import { offlineMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
@@ -140,17 +145,26 @@ const aktionen = {
   ministryOeffnen() { /* im Event-Lauf keine Karten (Lukas) */ },
   charakterOeffnen() {},
   karrenEinsammeln(von) { // Geschenke-Schlitten
+    if (event.elefantKisten) { // ab 1.25.0 (Arche Noah): erst Kiste für Kiste abladen, die letzte bringt die Ölzweige
+      if (!schlittenDa(stand, event, Date.now())) return;
+      const leer = kisteAbladen(stand, event);
+      questZaehlen(stand, 'schlitten');
+      kisteFaellt(von, leer); spielen(leer ? 'belohnung' : 'bauen');
+      if (!leer) { anzeigen(); sichern(); return; }
+    }
     const sterne = schlittenEinsammeln(stand, event, ministries, Date.now());
     if (!(sterne > 0)) return;
-    questZaehlen(stand, 'schlitten');
+    if (!event.elefantKisten) questZaehlen(stand, 'schlitten');
     karrenAbfahren(von);
     const erstes = aktive().find((m) => stand.lauf.ministries[m.id]?.stufe > 0);
     if (erstes) fliegen(ansichten, erstes.id, '+' + zahl(sterne));
     anzeigen(); sichern();
   },
   questTruheOeffnen(i) {
+    if (!questFertig(stand, i)) { questTippen(stand.lauf.quests?.[i]); return; } // ab 1.25.0: Quest zum Selberspielen starten
     const r = eventQuestTruheOeffnen(stand, event, ministries, i);
     if (!r) return;
+    if (event.archeTruhe) paarHuepft(rahmen.quests[i]?.knopf, archeStand); // ab 1.25.0
     geschenkZumKonto(rahmen, i, r.sterne); // Hotfix 0.26.1: Animation statt Fenster (Wunsch Lukas)
     anzeigen(); sichern();
   },
@@ -175,6 +189,32 @@ const aktionen = {
   },
   zurueck: zurueckZumSpiel,
 };
+
+// ---------- Quests zum Selberspielen (ab 1.25.0, Arche Noah, Wunsch Lukas) ----------
+function questTippen(q) {
+  if (!q || questPause(q)) return;
+  if (q.art === 'laternen') zurLaterne(welt, stand, event);
+  if (q.art === 'schlitten' && event.elefantKisten && !zumElefanten(welt, ansichten.karren)) kurzHinweis(rahmen.quests[stand.lauf.quests.indexOf(q)].knopf, E.elefantWeg);
+  if (q.art === 'paare') {
+    spielen('fensterAuf');
+    wimmelbildOeffnen(ebene, { texte: E.wimmel, alle: event.wimmelTiere, gesucht: gesuchteTiere(q, event), gefunden: [...q.gefunden], saat: q.saat }, {
+      klang: spielen, zu: anzeigen,
+      gefunden(tier) { if (paarGefunden(stand, event, tier)) { anzeigen(); sichern(); } },
+    }).catch((fehler) => absturz.melden(fehler, 'wimmelbild'));
+  }
+}
+function laterneTippen(nr, element) {
+  const r = laterneAnzuenden(stand, event, ministries, nr);
+  if (!r) return;
+  spielen('rittStern' + Math.min(5, r.kette)); if (r.fertig) spielen('rittGanz');
+  laterneLeuchtet(element, r.sterne, r.kette, E, r.fertig);
+  anzeigen(); sichern();
+  if (!r.fertig) zurLaterne(welt, stand, event); // gleich zur nächsten dunklen, damit die Kette hält
+}
+function archeStandTippen() {
+  const betrag = archeTruheOeffnen(stand, event, ministries);
+  if (betrag > 0) { archeTruheZeigen(ebene, E, betrag, spielen); anzeigen(); sichern(); } else kurzHinweis(archeStand, E.arche.fehlen(Math.max(1, event.archeTruhe.paare - paareAnBord(stand))));
+}
 function fensterZeichnen() { eventFensterAktualisieren(stand, event, ministries); }
 
 eventQuestsSichern(stand, event, ministries);
@@ -190,6 +230,8 @@ const weltOptionen = {
 };
 let ansichten = weltBauen(inhalt, welt, aktive(), aktionen, weltOptionen);
 schneeBauen(event);
+const archeStand = archeStandBauen(event, E, archeStandTippen); // ab 1.25.0
+if (event.laternen) laternenEinrichten(inhalt, laterneTippen);
 
 // ---------- Weggelegt: verpasste Zeit nachholen (wie im Spiel, Offline-Anteil gilt auch hier) ----------
 let tickZuletzt = 0;
@@ -211,6 +253,8 @@ function anzeigen() {
   questPruefen(stand);
   eventRahmenAktualisieren(rahmen, stand, proSek);
   weltAktualisieren(ansichten, stand, aktive());
+  archeStandZeigen(archeStand, stand, event, E); // ab 1.25.0
+  if (event.laternen) laternenZeigen(stand, event);
 }
 
 // ---------- Spielschleife ----------
@@ -240,7 +284,7 @@ function schritt(jetzt) {
 // Hauptspiel – ein Absturz im Event hinterließ keine Spur). Nur mit „Nutzungsdaten teilen“, wie im Spiel.
 const absturz = absturzEinrichten({
   aktionen, version: aktuelleVersion,
-  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}`,
+  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}${wimmelbildOffen() ? '/wimmelbild' : ''}`,
   darf: () => nutzungLaden().an,
 });
 bildSchleife(schritt, { // ab 0.36.0 (B11)

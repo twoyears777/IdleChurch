@@ -440,6 +440,7 @@ export const ANIMATION = {
   werbenKarteNachStartMs: 6000, // ab 1.19.0: Freunde einladen – epische Karte des Freundes kurz nach dem Start prüfen
   namensBlaseMs: 1500,       // Sprechblase mit dem Namen unter einem Symbol oben (ab 0.16.0)
   segenFlugNachBonusMs: 350, // Segen startet kurz nach „Bonus!“ …
+  archeZweigMs: 900, archeTextMs: 1300, archeKisteMs: 620, archePaarMs: 950, archeHinweisMs: 2600, // Arche-Quests (ab 1.25.0, js/ansicht/archequests.js)
   geschenkAufMs: 800,        // Event-Quest-Geschenk springt auf der Quest-Karte auf (Hotfix 0.26.1, Animation „geschenk-pop“) …
   geschenkFlugNachMs: 300,   // … die Sterne starten kurz danach und fliegen segenZumKontoMs lang zum Sterne-Zähler
   segenZumKontoMs: 900,      // … und fliegt so lange zum Segen-Konto oben (ab 0.9.0, Animation „zum-konto“)

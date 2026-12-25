@@ -339,6 +339,10 @@
   --arche-holz: #6b4428;
   --arche-dunkel: #2b1c14;
   --arche-licht: #ffb04a;
+  --arche-gold: #ffd23e;
+  --arche-karte: #ffefcf;
+  --arche-haken: #3a9a3c;
+  --arche-spielbar: #8a5630;
   --arche-gluehen: rgba(255, 214, 120, .9);
   /* ab 1.4.2: Fenster „Neuer Charakter – zeitlich begrenzt“ (design/elemente-17p-charaktermeldung.css), Buntstift-Farben */
   --cm-karo: rgba(79, 143, 214, .2);

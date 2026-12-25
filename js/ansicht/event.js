@@ -6,6 +6,7 @@ import { eventTexte } from './eventtexte.js';
 import { SYMBOLE, QUEST_SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { EVENT_WELT, EVENT_SYMBOLE, eventDekoBild } from '../../design/eventwelt.js';
 import { questFertig, questAnteil } from '../logik/quests.js';
+import { questPause } from '../logik/archequests.js'; // ab 1.25.0
 import { tempoStatus } from '../logik/tempo.js';
 import { tuerZustand, tuerInhalt, nachholenPreis, kalenderBereit } from '../logik/eventlauf.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
@@ -89,7 +90,11 @@ function countdownText(event, jetzt = Date.now()) {
   return vorStart ? C.bald(t) : C.laeuft(t);
 }
 
-const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, geschenke: () => QUEST_SYMBOLE.truhen };
+const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, geschenke: () => QUEST_SYMBOLE.truhen,
+  paare: () => bild(ASSETS.arche('quest-paare'), ''), laternen: () => bild(ASSETS.arche('quest-laterne'), '') }; // ab 1.25.0 (Arche Noah)
+const QUEST_ZUM_TIPPEN = ['paare', 'laternen']; // ab 1.25.0: antippen startet die Quest (js/event.js → questTippen); beim Elefanten nur mit Kisten
+
+const restUhr = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 
 export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
   const E = T(r.event);
@@ -107,10 +112,14 @@ export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
     }
     const fertig = questFertig(stand, i);
     el.knopf.classList.toggle('fertig', fertig);
-    schalten(el.knopf, 'disabled', !fertig);
+    const pause = questPause(q, jetzt); // ab 1.25.0: ruht kurz nach dem Abholen
+    const spielbar = !fertig && !pause && (QUEST_ZUM_TIPPEN.includes(q.art) || (q.art === 'schlitten' && !!r.event.elefantKisten));
+    schalten(el.knopf, 'disabled', !fertig && !spielbar);
+    el.knopf.classList.toggle('spielbar', spielbar);
+    el.knopf.classList.toggle('pause', pause > 0);
     const breite = prozent(questAnteil(stand, i), 1) + '%';
     if (el.fuellung.style.width !== breite) el.fuellung.style.width = breite;
-    const text = TEXTE.quests.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));
+    const text = pause ? E.quests.pause(restUhr(pause)) : TEXTE.quests.stand(zahl(Math.floor(q.stand)), zahl(q.ziel));
     setzen(el.stand, fertig ? TEXTE.quests.fertig : text);
     const label = fertig ? TEXTE.quests.oeffnen : `${E.quests.titel[q.art]} ${text}`;
     if (el.knopf.getAttribute('aria-label') !== label) el.knopf.setAttribute('aria-label', label);
