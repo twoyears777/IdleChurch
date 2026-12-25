@@ -832,7 +832,7 @@ test('Karten leveln kostet Segen (ab 0.57.0): steigt mit dem Level, Charaktere j
   assert.equal(kartenStand(z, 'charakter', 'hanna').segen, 2, 'Lv. 2 → 3 kostet 2');
 });
 
-test('Kosten steigen ab Prestige 30 (ab 1.24.2): Bauen, Stufen und AUTO, höchstens × max', () => {
+test('Kosten steigen ab Prestige 30 (ab 1.25.1): Bauen, Stufen und AUTO, höchstens × max', () => {
   const k = REGELN.kostenPrestige;
   const bei = (prestige) => { const z = neu(); z.dauerhaft.prestige = prestige; return aktiveMinistries(z).map((m) => [m.freischaltKosten, m.basisKosten, m.automatisierenKosten, m.basisErtrag]); };
   const grund = bei(k.ab);

@@ -4,6 +4,7 @@
 // und öffnet dieselbe Truhe noch einmal, kommt genau dasselbe heraus. Kein HTML, keine Texte, keine Farben.
 
 // Kleine, schnelle Zahlenfolge (mulberry32) → Funktion wie Math.random (0 ≤ x < 1)
+export function zufallAus(start) { return folge(start); } // ab 1.25.0: feste Folge aus einer Saat (Arche-Quests)
 function folge(start) {
   let a = start >>> 0;
   return () => {

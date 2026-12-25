@@ -108,6 +108,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     d.style.top = oben + 'px';
     d.style.width = k.breite + 'px';
     d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
+    if (k.laterne !== undefined) d.dataset.laterne = k.laterne; // ab 1.25.0: Quest „Laternen anzünden“ (Arche Noah)
     if (k.anim) dekoLeben(d, k.anim); // ab 0.28.0: kleine Bewegung (Rauch, Taube, Gießen, Drachen)
     dekoListe.push({ bild: k.bild, d, links, oben, breite: k.breite });
     if (k.trade) tradeOrte.push({ von: k.trade.von, x: links + k.breite * k.trade.x, oben, bild: d });

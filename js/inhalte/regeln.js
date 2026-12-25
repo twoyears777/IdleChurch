@@ -134,7 +134,7 @@ export const REGELN = {
   // Stufen (nicht Bauen/AUTO) linear: × (1 + Wert × (Level − 1)) → Lv. 10 ×1,27, Lv. 30 ×1,87. 0 = aus.
   // Andere Werte ausprobieren: KARTEN_LEVEL=0.05 npm run sim:prestige
   kostenKartenLevelProLevel: 0.03,
-  // ab 1.24.2 (Hotfix, Wunsch Lukas 25.12.2026: hohe Prestiges sollen 16–26 h dauern, „mit Kosten“): Bauen, Stufen und AUTO
+  // ab 1.25.1 (Hotfix, Wunsch Lukas 25.12.2026: hohe Prestiges sollen 16–26 h dauern, „mit Kosten“): Bauen, Stufen und AUTO
   // kosten ab Prestige ab × (1 + proPrestige × (Prestige − ab)), höchstens × max. Werte Vorschlag Claude, simuliert mit zwei
   // echten Aufstellungen (vorher tagsüber 2–3 h je Prestige).
   kostenPrestige: { ab: 30, proPrestige: 0.4, max: 5 },

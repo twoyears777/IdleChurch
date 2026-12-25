@@ -19,6 +19,7 @@ import { nichtNegativ } from './werte.js';
 import { lokal, schreiben, vergessen } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
 import { inTestphase } from './events.js'; // ab 0.47.0: Test-Stand der Tester
+import { questErgaenzen, paarAnBord } from './archequests.js'; // ab 1.25.0
 
 export const SPEICHER_PRAEFIX = EVENT_PRAEFIX; // gleicher Schlüssel wie in speicher.js (Konto-Sync)
 // Stand-Version: wird sie erhöht, startet jeder ältere Event-Stand neu (Lauf, Sterne, Quests, Schlitten).
@@ -154,7 +155,7 @@ function ertragProSek(stand, ministries) {
   return Number.isFinite(w) ? w : 0;
 }
 // Betrag „x Minuten des Event-Ertrags, mindestens min“
-function minutenBetrag(stand, ministries, minuten, min = 0) {
+export function minutenBetrag(stand, ministries, minuten, min = 0) {
   return Math.max(min, ertragProSek(stand, ministries) * minuten * 60);
 }
 
@@ -185,13 +186,14 @@ function questVorlage(stand, event, belegt, vermeiden) {
   stand.event.questNr = (nr + 1) % liste.length;
   return liste[nr];
 }
-function eventQuestZiehen(stand, event, ministries, belegt = [], vermeiden = null) {
+function eventQuestZiehen(stand, event, ministries, belegt = [], vermeiden = null, pause = false) {
   const v = questVorlage(stand, event, belegt, vermeiden);
   if (!v) return null;
   let ziel = v.ziel;
   if (v.minuten) ziel = schoeneZahl(Math.max(1, ertragProSek(stand, ministries)) * v.minuten * 60);
   else if (v.zielMin !== undefined) ziel = v.zielMin + Math.floor(Math.random() * (v.zielMax - v.zielMin + 1));
-  return { art: v.art, ziel, stand: 0, basisSegen: 0, basisSpenden: stand.lauf.spenden };
+  // ab 1.25.0: Quests zum Selberspielen (Arche Noah) mit Zusatzfeldern; pause = gerade abgeholt, diese Art ruht kurz
+  return questErgaenzen({ art: v.art, ziel, stand: 0, basisSegen: 0, basisSpenden: stand.lauf.spenden }, v, Date.now(), pause && v.art === vermeiden);
 }
 export function eventQuestsSichern(stand, event, ministries) {
   const arten = event.quests.map((q) => q.art);
@@ -199,6 +201,7 @@ export function eventQuestsSichern(stand, event, ministries) {
   let liste = (Array.isArray(stand.lauf.quests) ? stand.lauf.quests : [])
     .filter((q) => q && arten.includes(q.art) && Number.isFinite(q.ziel) && Number.isFinite(q.stand) && q.ziel > 0 && q.stand >= 0 && !belegt.includes(q.art) && belegt.push(q.art))
     .slice(0, QUESTS_GLEICHZEITIG);
+  for (const q of liste) questErgaenzen(q, event.quests.find((v) => v.art === q.art)); // ab 1.25.0
   const neu = liste.length < QUESTS_GLEICHZEITIG;
   while (liste.length < QUESTS_GLEICHZEITIG) { const q = eventQuestZiehen(stand, event, ministries, liste.map((x) => x.art)); if (!q) break; liste.push(q); }
   stand.lauf.quests = liste;
@@ -210,7 +213,8 @@ export function eventQuestTruheOeffnen(stand, event, ministries, i) {
   if (!q || q.stand < q.ziel) return null;
   const sterne = sterneGutschreiben(stand, minutenBetrag(stand, ministries, event.questTruhe.sterneMinuten, event.questTruhe.sterneMin));
   const liste = stand.lauf.quests;
-  liste[i] = eventQuestZiehen(stand, event, ministries, liste.filter((_, j) => j !== i).map((x) => x.art), q.art) || { ...q, stand: 0 };
+  liste[i] = eventQuestZiehen(stand, event, ministries, liste.filter((_, j) => j !== i).map((x) => x.art), q.art, true) || { ...q, stand: 0 };
+  paarAnBord(stand, event); // ab 1.25.0: Arche-Truhe (nur Events mit archeTruhe)
   return { sterne };
 }
 

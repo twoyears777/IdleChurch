@@ -51,6 +51,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.25.0', zeit: '25.12.26, 09:21', punkte: ['Vorbereitung Event'] }, // Text Vorschlag Claude (wie 1.10.0/1.11.0, kein Spoiler), Okay Lukas 25.12.2026 (Zeit = Pages-Deployment)
       { version: '1.23.0', zeit: '22.12.26, 20:59', punkte: ['Heiliger Geist ist stärker: Triff die Flamme, so oft du kannst – sie wird immer schneller'] }, // Text Vorschlag Claude, Okay Lukas 22.12.2026
       { version: '1.16.0', zeit: '21.12.26, 10:46', punkte: ['Himmelfahrt: Neues Minispiel – tippe auf die Wolke links auf der Startseite', 'Rangliste mit Preisen: Die besten 10 bekommen am 31.12. um 18 Uhr Segen (Platz 1: 867)'] }, // Text Vorschlag Claude, Okay Lukas 21.12.2026 (Zeit = Pages-Deployment)
       { version: '1.11.1', zeit: '20.12.26, 15:02', punkte: ['Gebäude verschwinden nach dem Drehen des Handys nicht mehr'] }, // Hotfix, Text Vorschlag Claude, Okay Lukas 20.12.2026 (Wunsch: mit Eintrag) (Zeit = Pages-Deployment)

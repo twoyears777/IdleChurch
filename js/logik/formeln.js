@@ -178,7 +178,7 @@ export function kartenLevelKostenFaktor(level) {
   return 1 + p * (Math.floor(level) - 1);
 }
 
-// ---------- Prestige auf alle Kosten (ab 1.24.2, Wunsch Lukas 25.12.2026) ----------
+// ---------- Prestige auf alle Kosten (ab 1.25.1, Wunsch Lukas 25.12.2026) ----------
 // Faktor auf Bauen, Stufen und AUTO nach der Zahl der Prestiges (REGELN.kostenPrestige), bis einschließlich „ab“ = 1.
 export function prestigeKostenFaktor(prestige) {
   const k = REGELN.kostenPrestige;

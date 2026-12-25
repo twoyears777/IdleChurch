@@ -1,0 +1,83 @@
+// INHALT: Texte des Events „arche-2026“ (Arche Noah, ab 1.25.0), Teil von TEXTE.events (js/inhalte/texte/event.js).
+// Platzhalter in {…} setzt das Spiel aus den Zeiten des Events ein (js/ansicht/eventtexte.js), z. B. {endeTag} → „29.12.“.
+// Alle Texte Vorschlag Claude (Thema Arche Noah: Go Lukas 25.12.2026).
+export default {
+  titel: 'Arche Noah',
+  abzeichen: 'Arche Noah {jahr}',
+  knopf: 'Arche Noah',
+  bald: { schild: '{startKurz} {startUhr}', titel: 'Arche Noah', text: 'Am {startWochentag}, {startTag} um {startUhr} Uhr legt die Arche an! 48 Stunden Tierpaare, Laternenlicht und Ölzweige – das Wasser geht zurück.', knopf: 'An Bord!' },
+  sterne: 'Ölzweige',
+  ministries: {
+    archekapelle: 'Arche-Kapelle', segelbuehne: 'Segel-Bühne', zimmermannslager: 'Zimmermanns-Lager',
+    logbuchkajuete: 'Logbuch-Kajüte', krippencafe: 'Futterkrippen-Café', tierpaarkreis: 'Tierpaar-Kreis',
+  },
+  leiste: { info: 'Event', rangliste: 'Rangliste' },
+  countdown: { laeuft: (t) => `Noch ${t}`, bald: (t) => `Start in ${t}`, knopf: (t) => `noch ${t}` },
+  zurueckSpiel: 'Zurück zum Spiel',
+  quests: {
+    titel: { paare: 'Rette die Tierpaare', schlitten: 'Entlade den Elefanten', laternen: 'Zünde die Laternen an' },
+    pause: (zeit) => `in ${zeit}`,
+    belohnung: 'Geschenk geöffnet!',
+  },
+  schlitten: 'Elefant entladen',
+  elefantWeg: 'Der Elefant holt gerade Nachschub.',
+  kette: (n) => `Kette ×${n}`,
+  laternenFertig: 'Alles hell!',
+  // Arche-Truhe: je abgeholter Quest geht ein Tierpaar an Bord
+  arche: { stand: (n, von) => `${n}/${von}`, auf: 'Öffnen!', knopf: 'Tierpaare an Bord', fehlen: (n) => (n === 1 ? 'Noch 1 Tierpaar bis zur Arche-Truhe!' : `Noch ${n} Tierpaare bis zur Arche-Truhe!`),
+    titel: 'Arche-Truhe', tippen: 'Tippen zum Öffnen', weiter: 'Halleluja!' },
+  // Wimmelbild „Rette die Tierpaare“
+  wimmel: {
+    titel: 'Finde die Paare!',
+    erstes: (ruf) => `${ruf} Wo ist mein Schatz?`,
+    zweites: 'Da bist du ja!',
+    fertigTitel: 'Alle an Bord!', fertigText: 'Drei Paare gerettet. Noah hakt sie auf der Liste ab.', fertigKnopf: 'Weiter',
+    tiere: { affe: 'Affen', pinguin: 'Pinguine', schildkroete: 'Schildkröten', fuchs: 'Füchse', hase: 'Hasen', schwein: 'Schweine', flamingo: 'Flamingos', panda: 'Pandas', krokodil: 'Krokodile', huhn: 'Hühner', elefant: 'Elefanten', giraffe: 'Giraffen', zebra: 'Zebras', loewe: 'Löwen', schaf: 'Schafe' },
+    rufe: { affe: 'Uh-uh-ah!', pinguin: 'Nöt nöt!', schildkroete: 'Moooment …', fuchs: 'Ring-ding-ding!', hase: 'Mümmel!', schwein: 'Oink!', flamingo: 'Krah-krah!', panda: 'Mampf.', krokodil: 'Schnapp!', huhn: 'Boook-bok!', elefant: 'Törööö!', giraffe: 'Hier oben!', zebra: 'Wiihiii!', loewe: 'Roaaar!', schaf: 'Mäh!' },
+    sprueche: {
+      leute: ['Schalom!', 'Hi!', 'Ganz schön nass gewesen.', 'Endlich Land!'],
+      noah: ['Zwei von jeder Sorte!', 'Hab ich die Einhörner vergessen?', '40 Tage. Mit denen.'],
+      winker: ['Huhu!', 'Hier drüben!', 'Ich bin kein Tier.'], jublerin: ['Zugabe!', 'Hallelujaaa!', 'Lauter!'],
+      traeger: ['Vorsicht, schwer!', 'Wo soll das hin?', 'Rücken … Rücken …'], traegerin: ['Vorsicht, schwer!', 'Da sind Kekse drin.', 'Wer hat das gepackt?'],
+      zimmermann: ['Hält. Meistens.', 'Goferholz, beste Ware!', 'Au! Daumen.'], fegerin: ['40 Tage Mist. Danke auch.', 'Wer war das schon wieder?', 'Schuhe abputzen!'],
+      esser: ['Mhhh!', 'Nur ein Apfel. Ganz harmlos.', 'Willst du auch?'], angler: ['Psst!', 'Hier war mal ein Berg.', 'Beißt nix.'], ruferin: ['Essen ist fertig!', 'Habt ihr den Hamster gesehen?', 'Haaallo?'],
+      laeufer: ['Keine Zeit!', 'Jogging tut gut nach der Arche.'], laeuferin: ['Bin spät dran!', 'Hab ich den Herd aus?'], kind1: ['Fang mich!', 'Du bist!'], kind2: ['Juhuuu!', 'Nochmal!'], kind3: ['Darf ich das Krokodil streicheln?', 'Guck mal!'],
+      schlaefer: ['Zzz …', 'Nur noch 40 Tage …', 'Wer schnarcht hier? Ich nicht.'],
+      truhe: ['Leer. Aber hübsch.'], truheauf: ['Leer. Aber hübsch.'], waesche: ['Endlich mal trocken!'], lagerfeuer: ['Heiß!'], boot: ['Mini-Arche!'], heuhaufen: ['Hier ist keine Nadel.'], pfadfinder: ['Allzeit bereit!'], kirchencafe: ['Frisches Brot!'], lobpreis: ['Bum-tschak!'], bibel: ['1. Mose 8.'],
+    },
+  },
+  geschenk: { titel: 'Geschenk!', text: (n) => `+${n} Ölzweige`, ok: 'Danke!' },
+  info: {
+    titel: 'Arche Noah',
+    absaetze: [
+      'Die Flut ist vorbei, die Arche liegt am Ufer. 48 Stunden lang baut die Gemeinde neu auf – sammle Ölzweige und bring alle an Land!',
+      'Für jede geschaffte Quest geht ein Tierpaar an Bord. Bei 6 Paaren springt die Arche-Truhe auf!',
+      'Ende: {ranglisteTag} {ranglisteUhr} | Belohnung nach Platzierung',
+    ],
+    belohnungenTitel: 'Belohnungen der Rangliste',
+    platz: (von, bis) => (bis === null ? 'Alle Teilnehmer' : von === bis ? `Platz ${von}` : `Platz ${von}–${bis}`),
+    segen: (n) => `${n} Segen`,
+    ultra: (n) => (n === 1 ? '1 zufällige ultra seltene Karte' : `${n} zufällige ultra seltene Karten`),
+    episch: (n) => (n === 1 ? '1 zufällige epische Karte' : `${n} zufällige epische Karten`),
+    karte: (n, name) => `${n}× ${name}`,
+    je: (n) => `je ${n} Karten`,
+    nurLogin: 'Für die Rangliste musst du eingeloggt sein.',
+    endetIn: (tage, std) => (tage > 0 ? `Rangliste endet in ${tage} T ${std} Std` : `Rangliste endet in ${std} Std`),
+    mal: (n) => `×${n}`,
+    oder: (n) => `${n}×`,
+    ende: 'Das Event endet am {endeTag} um {endeUhr} Uhr. Übrige Ölzweige verfallen. Die Belohnung kannst du bis {belohnungBisTag} abholen.',
+  },
+  rangliste: {
+    titel: 'Event-Rangliste',
+    sterne: 'Ölzweige',
+    vorbei: 'Die Rangliste ist ausgewertet.',
+  },
+  belohnung: {
+    titel: 'Deine Event-Belohnung',
+    text: (platz) => `Du bist auf Platz ${platz} gelandet!`,
+    abholen: 'Abholen',
+    abgeholt: 'Event-Belohnung abgeholt!',
+    fehler: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
+  },
+  geschenkeAusEvent: 'Geschenke aus der Arche',
+};

@@ -49,6 +49,9 @@ export const EVENT_BILDER = {
   // Sandweg und Leuchtperlen-Lichter per Skript (python3 werkzeuge/atlantis.py <canva-ordner>)
   atlantis: { ordner: 'assets/events/atlantis/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
+  // Arche Noah (ab 1.25.0): alles in 3D per Skript gerechnet (werkzeuge/arche/: bilder.py → export.py), kein Canva
+  arche: { ordner: 'assets/events/arche/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
@@ -149,6 +152,8 @@ export const ASSETS = eventUmleiten({
   // Pro Mitarbeiter (Schlüssel = id aus js/inhalte/mitarbeiter/*.js)
   // Figur des Charakters, freigestellt (transparent); steht auf der Karte vor dem Hintergrund seines Ministrys
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.webp`,
+  archeWimmel: (name) => `assets/events/arche/wimmel/${name}.webp`, // ab 1.25.0: Wimmelbild (Figuren-Bogen, Boden)
+  arche: (name) => `assets/events/arche/ui/${name}.webp`, // ab 1.25.0: Arche-Quests, gerendert mit werkzeuge/arche/
   heiligenacht: (name) => `assets/heiligenacht/${name}.webp`, // ab 1.24.0: gerendert mit werkzeuge/heiligenacht/
   // Figur des Charakters in der Spielwelt (ab 0.11.0-4), flacher Cartoon-Stil wie Wiese, Weg und Gebäude.
   // Fehlt die Datei, steht dort die gemalte Figur von der Karte.

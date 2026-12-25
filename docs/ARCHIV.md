@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.25.0 (live 25.12.2026 09:21, `1.25.0-1`, Commit `b6f2b9b`)
+- **Neues 48-h-Event ab 27.12.2026: Arche Noah** (Wunsch Lukas 25.12.2026, grafisch „richtig schön“, **ohne Canva**, Balancing und Ablauf wie die bisherigen 48-h-Events; Thema Go Lukas). 27.12. 18:00 – 29.12. 18:00, `arche-2026`. **Ganze Eventmap gebaut im wuchtigen Comic-Look** (Schalter `event:arche-2026` aus): Lukas zum ersten Look „Zu wenig typisch so supercell und so“, zur neuen Probe „Joa“. Bilder `werkzeuge/arche/` (`bilder.py`, `banner.py`, `boden.py`, `export.py`). Freigabe Lukas 25.12. („Ja passt, bereite das Release vor“). **Release vorbereitet** (`1.25.0-1`): Tests, Lint, `geraete`, `leistung` grün; Event-Map extra gemessen: 114 MB Grafik (Atlantis 128 MB). Offen bis „live“: Changelog-Text (Okay Lukas), SQL, Push auf `main`. Texte und Ministry-Namen Vorschlag Claude. **Beim Release:** `werkzeuge/sql/supabase-1.25.0-arche.sql` + `supabase-1.25.0-schalter-arche.sql` einspielen.
+  - **Arche-Quests mit mehr Spaß** (Wunsch Lukas 25.12.2026: „die quests mal testweise verbessern. Supercell feeling aber die sollen so spass machen“; Go Lukas: „Die quests sind gut. Aber wenn man so paare finden muss brauchen wir einen echten wimmelbild vibe. Schön auch animiert.“). **Gebaut 25.12.2026, wartet auf Lukas' Eindruck:** „Rette die Tierpaare“ = animiertes Wimmelbild (3 Paare suchen), „Entlade den Elefanten“ = 3 Tipps je Elefant, „Zünde die Laternen an“ = Kette auf der Map, je abgeholter Quest ein Tierpaar an Bord, bei 6 springt die Arche-Truhe auf. Texte/Sprüche und Zahlen Vorschlag Claude.
+
 ## Aus 1.24.1 (live 25.12.2026 08:38, `1.24.1-1`, Commit `bb9f230`)
 - **Hotfix Text „Hirten und Schafe“ in der Heiligen Nacht (Hinweis Lukas 25.12.2026: unverständlich):** neu „Sie haben alles stehen und liegen lassen. Nur die Schafe mussten mit.“ (Vorschlag Claude, Auswahl Lukas) in `js/inhalte/texte/heiligenacht.js`. Kein Neuigkeiten-Eintrag.
 
