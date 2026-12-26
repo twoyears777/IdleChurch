@@ -53,6 +53,7 @@ Episch (Isaak, Jakob, Mose, Paulus) und Legendär (Jesus, Jahwe, Geist) haben ei
 ## 5. Karten & Kartenlevel
 - Bedarf (`regeln.js`): Ministry Lv. 10 = 206 Karten, Lv. 30 ≈ 4.500; Charakter Lv. 10 = 206, Lv. 30 ≈ 2.250; Episch/Legendär Lv. 10 = 10, Lv. 20 = 30, Lv. 30 ≈ 60. Segen fürs Leveln: `kartenLevelSegen`.
 - Seit 1.6.0 verteuert jedes Ministry-Kartenlevel die Stufen um 3 % (`kostenKartenLevelProLevel`), Charaktere zählen gedämpft (`kostenCharakterHochzahl` 0,75) → stärkere Karten machen **nicht** automatisch schneller (gewollt, hält das 24-h-Ziel). Ausnahme: Zeit-Gaben (Jesus-Wunder, Geist-Treffer, Offline) wirken an den Kosten vorbei.
+- Seit 1.25.2 zusätzlich ein Faktor für die ganze Aufstellung (`kostenAufstellung`): Stärke = geometrisches Mittel der Charakter-Anteile aller Plätze, Faktor (Stärke / 6)^1,8, mindestens 1, höchstens 6. Normale Aufstellungen bleiben bei 1. Grund: starke Charaktere auf fast allen Plätzen machten Prestiges ab 30 viel zu schnell (Ziel Lukas: 16–26 h).
 - Verlauf aus der Sim 1.8.0 (Ø Level):
 | Spieler | Tag 7 | Tag 14 | Tag 30 | Ende (40 Prestiges) |
 |---|---|---|---|---|
