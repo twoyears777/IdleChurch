@@ -468,14 +468,17 @@ export function kostenStaerkeMitCharakteren(zustand, ministry) {
   return karte * Math.pow(Math.max(charaktere, 1), REGELN.kostenCharakterHochzahl);
 }
 
+// Charakter-Anteil eines Ministrys (Kartenstärke ohne die Ministry-Karte), mindestens 1
+function charakterAnteil(zustand, ministry) {
+  const anteil = kartenStaerke(zustand, ministry) / kostenStaerke(ministry);
+  return Number.isFinite(anteil) ? Math.max(anteil, 1) : 1;
+}
+
 // ab 1.25.2 (Wunsch Lukas 25.12.2026): Kostenfaktor nach der Stärke der ganzen Aufstellung (REGELN.kostenAufstellung).
 // Vorher zahlte jeder Platz nur für sich: starke Charaktere auf den unteren Plätzen verdienten viel, die oberen blieben billig,
 // und Bauen/AUTO kosteten immer gleich viel. Im allerersten Durchlauf 1.
 export function aufstellungStaerke(zustand, ministries) {
-  const logs = (zustand.lauf.plaetze || []).map((id) => ministries.find((x) => x.id === id)).filter(Boolean).map((m) => {
-    const anteil = kartenStaerke(zustand, m) / kostenStaerke(m);
-    return Number.isFinite(anteil) ? Math.log(Math.max(anteil, 1)) : 0;
-  });
+  const logs = (zustand.lauf.plaetze || []).map((id) => ministries.find((x) => x.id === id)).filter(Boolean).map((m) => Math.log(charakterAnteil(zustand, m)));
   return logs.length ? Math.exp(logs.reduce((a, b) => a + b, 0) / logs.length) : 1;
 }
 
@@ -564,7 +567,8 @@ export function prestige(zustand, ministries, zufall = Math.random) {
   const topfIds = topf.map((m) => m.id);
   const anzahl = anzahlPlaetze(topf);
   const pruefungen = pruefungenZiehen(topfIds, pruefungenAnzahl(zustand.dauerhaft.prestige), zufall);
-  const ids = empfohleneAuswahl(topfIds, anzahl, pruefungen, (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)));
+  const ids = empfohleneAuswahl(topfIds, anzahl, pruefungen, (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)),
+    (id) => charakterAnteil(zustand, topf.find((m) => m.id === id)));
   zustand.lauf = neuerLauf(topf, ids);
   ergaenzen(zustand.lauf, zustand.dauerhaft, ministries);
   // ab 0.19.0: Kosten pro Platz nach der Kartenstärke (nach den Prestige-Karten, damit sie schon zählen)
@@ -594,7 +598,8 @@ export function auswahlOffen(zustand) {
 export function auswahlEmpfehlung(zustand, ministries) {
   const topf = waehlbareMinistries(zustand, ministries);
   return empfohleneAuswahl(topf.map((m) => m.id), anzahlPlaetze(topf), pruefungenPruefen(zustand.lauf.pruefungen),
-    (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)));
+    (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)),
+    (id) => charakterAnteil(zustand, topf.find((m) => m.id === id)));
 }
 
 // ab 0.48.0 (Wunsch Lukas: Haken statt Tauschen): gewählte Ministries auf die Plätze verteilen – gleiche Regel wie „Empfohlen“
@@ -602,7 +607,8 @@ export function auswahlEmpfehlung(zustand, ministries) {
 export function auswahlOrdnen(zustand, ministries, ids) {
   const topf = waehlbareMinistries(zustand, ministries).filter((m) => (ids || []).includes(m.id));
   return empfohleneAuswahl(topf.map((m) => m.id), topf.length, pruefungenPruefen(zustand.lauf.pruefungen),
-    (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)));
+    (id) => kartenStaerke(zustand, topf.find((m) => m.id === id)),
+    (id) => charakterAnteil(zustand, topf.find((m) => m.id === id)));
 }
 
 // Auswahl bestätigen: ids = Platz 1, 2, … (genau so viele wie Plätze, alle wählbar, keine doppelten).

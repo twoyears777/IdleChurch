@@ -71,7 +71,8 @@ test('Daniel: Countdown, wartet ohne zu stapeln, bringt gewöhnliche Karten', ()
   assert.equal(kartenSumme(zeitKartenAbholen(z, daniel, t0 + 6 * STUNDE)), 4);
 });
 
-test('Daniel: zufällig aus allen gewöhnlichen Karten, schaltet neue Karten frei', () => {
+test('Daniel: zufällig aus allen gewöhnlichen Karten, schaltet neue Karten frei', (t) => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-20T10:00:00+01:00')); // im Weihnachts-Event (Hirte zählt mit), unabhängig vom Datum
   const alle = gewoehnlicheKarten();
   // ab 0.16.0 gibt es auch seltene Ministries – die zählen nicht dazu
   // ab 0.18.0 auch gewöhnliche Charaktere ohne Ministry (Timotheus, Zachäus); seltene bleiben draußen

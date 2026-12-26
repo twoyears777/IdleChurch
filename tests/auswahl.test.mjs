@@ -552,3 +552,19 @@ test('1.25.2: Kosten nach der Stärke der ganzen Aufstellung (Bauen, Stufen, AUT
     assert.equal(S.kostenNachrechnen(a, MINISTRIES), false, 'nur einmal');
   }
 });
+
+test('1.25.3: „Empfohlen“ stellt kein Ministry mit starkem eigenem Charakter auf den höchsten Platz', () => {
+  const staerke = { a: 3, b: 3.1, c: 3.3, d: 12 }, anteil = { a: 3, b: 3, c: 3, d: 12 };
+  const e = (an) => P.empfohleneAuswahl(['a', 'b', 'c', 'd'], 4, [], (id) => staerke[id], an);
+  assert.deepEqual(e((id) => anteil[id]), ['a', 'b', 'd', 'c'], 'stärkstes ohne Ausreißer nach oben, Ausreißer bleibt dabei');
+  assert.deepEqual(e(() => 5), ['a', 'b', 'c', 'd'], 'alle gleich: wie bisher');
+  assert.deepEqual(e((id) => ({ a: 3, b: 3, c: 3, d: 4 })[id]), ['a', 'b', 'c', 'd'], 'kleiner Unterschied: wie bisher');
+  // echter Spielstand: Elia bei den Pfadfindern, Empfohlen und Haken-Auswahl
+  const z = neu(); z.dauerhaft.prestige = 5; z.lauf.pruefungen = [];
+  for (const m of MINISTRIES) z.dauerhaft.karten[m.id].frei = true;
+  z.dauerhaft.mitarbeiter = { elia: { level: 2, anzahl: 0 } }; z.lauf.charaktere = ['elia'];
+  for (const ids of [S.auswahlEmpfehlung(z, MINISTRIES), S.auswahlOrdnen(z, MINISTRIES, ['pfadfinder', 'bibel', 'orgel', 'senioren', 'lobpreis', 'jungschar', 'kirchenchor'])]) {
+    assert.ok(ids.includes('pfadfinder'));
+    assert.notEqual(ids[ids.length - 1], 'pfadfinder');
+  }
+});
