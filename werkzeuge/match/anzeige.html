@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:L;src:url(../../design/schriften/lilita-one.woff)}
+*{box-sizing:border-box;margin:0}body{width:844px;height:390px;overflow:hidden;position:relative;font-family:L;color:#fff}
+#bg{position:absolute;inset:0;width:844px;height:390px}
+.sturm{position:absolute;inset:0;background:linear-gradient(90deg,transparent 82%,#b0452a55 92%,#8e2f1c88)}
+.t{-webkit-text-stroke:3px #3a2314;paint-order:stroke fill}
+.pill{position:absolute;background:#a8743f;border:3px solid #3a2314;border-radius:14px;box-shadow:0 3px 0 #3a2314,inset 0 2px 0 #c99560;height:34px;display:flex;align-items:center;gap:7px;padding:0 13px;font-size:17px}
+.f{position:absolute;transform:translate(-50%,-100%);text-align:center;font-size:12.5px;white-space:nowrap}
+.bar{width:58px;height:10px;border:2px solid #3a2314;border-radius:5px;background:#5a3a26;overflow:hidden;margin:1px auto 0}.bar i{display:block;height:100%;background:#ff5a45;box-shadow:inset 0 2px 0 #ffffff55}.ich .bar i{background:#3fdc8c}
+.am{display:flex;gap:2px;width:58px;margin:2px auto 0}.am b{flex:1;height:5px;border:1.5px solid #3a2314;border-radius:3px;background:#ffd24a}.am b.l{background:#6b5236}
+.st{position:absolute;border-radius:50%;}
+.z{position:absolute;color:#fff}
+.n{position:absolute;font-size:22px;color:#ffe25a}
+</style><img id=bg src="BILD"><div class=sturm></div>
+<div class="pill t" style="left:56px;top:12px"><svg width=18 height=18 viewBox="0 0 18 18"><circle cx=9 cy=6 r=4.2 fill=#fff stroke=#3a2314 stroke-width=2 /><path d="M2 17c0-5 3-7 7-7s7 2 7 7z" fill=#fff stroke=#3a2314 stroke-width=2 /></svg>Noch 6</div>
+<div class="pill t" style="right:56px;top:12px">K.o. 2</div>
+<div class="pill t" style="left:50%;top:12px;transform:translateX(-50%);background:#e0533d;box-shadow:0 3px 0 #3a2314,inset 0 2px 0 #ff8a70">Sandsturm kommt!</div>
+<div id=h></div>
+<div class=st style="left:62px;bottom:26px;width:112px;height:112px;background:#3a231433;border:3px solid #ffffff99"></div>
+<div class=st style="left:108px;bottom:62px;width:54px;height:54px;background:#ffffffd9;border:3px solid #3a2314;box-shadow:0 3px 0 #3a2314"></div>
+<div class=st style="right:62px;bottom:24px;width:96px;height:96px;background:#e0533d;border:4px solid #3a2314;box-shadow:0 5px 0 #3a2314,inset 0 4px 0 #ff8a70;display:grid;place-items:center"><svg width=46 height=46 viewBox="0 0 46 46"><circle cx=23 cy=23 r=13 fill=none stroke=#fff stroke-width=5 /><path d="M23 3v11M23 32v11M3 23h11M32 23h11" stroke=#fff stroke-width=5 stroke-linecap=round /></svg></div>
+<div class=st style="right:168px;bottom:22px;width:64px;height:64px;background:conic-gradient(#ffd24a 78%,#7a5434 0);border:4px solid #3a2314;box-shadow:0 4px 0 #3a2314"><div class=st style="inset:7px;background:#2f9fe0;border:3px solid #3a2314;display:grid;place-items:center"><svg width=28 height=22 viewBox="0 0 28 22"><path d="M2 20C2 8 10 2 17 3c6 1 8 6 5 9-2 2-6 1-6-2-4 3-2 10 10 10z" fill=#fff stroke=#3a2314 stroke-width=2 stroke-linejoin=round /></svg></div></div>
+<script>
+const hoch=location.hash=="#hoch",k=844/18,P=(x,y,z=0)=>[422+x*k,195-(y*.788+z*.6157)*k];let o='';
+const brot=`<svg width=15 height=11 viewBox="0 0 15 11" style="vertical-align:-1px"><ellipse cx=7.5 cy=6 rx=6.3 ry=4.2 fill=#f7bd58 stroke=#3a2314 stroke-width=1.8 /></svg>`;
+function f(x,y,n,p,m,ich,am){const[a,b]=P(x,y,2.62);o+=`<div class="f ${ich?'ich':''}" style="left:${a}px;top:${b}px"><span class=t>${n} ${brot}${m}</span><div class=bar><i style="width:${p}%"></i></div>${am!=null?`<div class=am>${[0,1,2].map(i=>`<b class="${i<am?'':'l'}"></b>`).join('')}</div>`:''}</div>`}
+f(-1.6,-.6,'Du',72,4,1,1);f(3.7,-1.3,'Bot Jakob',38,3);f(5.6,.9,'Bot Paulus',85,2);f(-5.3,.95,'Bot Isaak',100,1);
+let q=P(4.4,-1.0,1.7);o+=`<div class="n t" style="left:${q[0]+4}px;top:${q[1]-14}px;transform:rotate(8deg)">19</div>`;
+q=P(-4.05,-1.35,1.2);[[0,0,17],[13,-15,22],[29,-34,28]].forEach(([a,b,s])=>o+=`<div class="z t" style="left:${q[0]+a-20}px;top:${q[1]+b-26}px;font-size:${s}px">Z</div>`);
+h.innerHTML=o</script>
