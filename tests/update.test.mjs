@@ -566,7 +566,10 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
   test('0.89.0: Wechsel Hauptmap ↔ Event/Koop lädt die Seite neu (navigate → Service Worker schaltet auf bereites Update um)', () => {
     const lies = (d) => readFileSync(new URL(`../js/${d}`, import.meta.url), 'utf8');
     assert.match(lies('main.js'), /setItem\('idlechurch_modus', e\.id\);[\s\S]{0,120}location\.reload\(\)/);
-    assert.match(lies('main.js'), /setItem\('idlechurch_modus', KOOP_MODUS\);[\s\S]{0,120}location\.reload\(\)/);
+    // ab 1.26.0: Koop und Match-Spiel wechseln über dieselbe Funktion
+    assert.match(lies('main.js'), /function modusWechseln\(modus\) \{[\s\S]{0,200}setItem\('idlechurch_modus', modus\);[\s\S]{0,120}location\.reload\(\)/);
+    assert.match(lies('main.js'), /wechseln: \(\) => modusWechseln\(KOOP_MODUS\)/);
+    assert.match(lies('match.js'), /function zurKirche\(\) \{[\s\S]{0,200}location\.reload\(\)/);
     assert.match(lies('event.js'), /function zurueckZumSpiel\(\) \{[\s\S]{0,250}location\.reload\(\)/);
     assert.match(lies('koop.js'), /function zurueckZumSpiel\(\) \{[\s\S]{0,200}location\.reload\(\)/);
   });

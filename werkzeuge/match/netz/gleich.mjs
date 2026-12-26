@@ -1,6 +1,6 @@
 // Läuft in jeder JavaScript-Maschine: 60 Runden, Prüfsumme über alle Endstände + Regeln, die immer gelten müssen
 import { neu, schritt, bot, summe, NAMEN, TICK, kraftMax, FELD, FELSEN, W } from './kern.mjs';
-const RUNDEN = 60; let alles = '', dauer = [], platz = Array.from({ length: 8 }, () => 0), art = {}, fehler = [], ko0 = 0;
+const RUNDEN = 60; let alles = '', dauer = [], platz = Array.from({ length: 8 }, () => 0), art = {}, fehler = [];
 let sinus = 0; for (let i = 0; i < 20000; i++) { const x = i * 0.731; sinus = (sinus * 31 + Math.sin(x) * Math.exp(x % 5) + Math.pow(1.0001, x) + Math.hypot(x, 1.3) + Math.atan2(x, 3.7)) % 1e6; }
 const t0 = Date.now(); let ticks = 0;
 for (let s = 1; s <= RUNDEN; s++) {

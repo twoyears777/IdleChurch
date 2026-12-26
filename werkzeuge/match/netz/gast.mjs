@@ -1,5 +1,5 @@
 // Handy-Seite: rechnet die eigene Figur voraus, gleicht mit dem Server ab, zeigt Gegner leicht verzögert und Geschosse in der eigenen Zeit
-import { bewegen, ARTEN, TICK, RX, RY, W, FELSEN } from './kern.mjs';
+import { bewegen, ARTEN, TICK, RX, RY } from './kern.mjs';
 import { eingabePacken, bildLesen } from './post.mjs';
 const PUFFER_MAX = +(globalThis.process?.env?.PMAX || 4);
 export class Gast {

@@ -1,5 +1,6 @@
+/* global WebSocketPair -- gibt es nur im Cloudflare-Server */
 // Cloudflare-Teil: dünn. Ein Durable Object je Raum-Code, darin der Raum aus raum.mjs.
-import { Raum, R } from './raum.mjs'; import { TICK } from './kern.mjs';
+import { Raum } from './raum.mjs'; import { TICK } from './kern.mjs';
 const BUCHSTABEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ERLAUBT = ['https://idlechurch.de', 'https://www.idlechurch.de', 'https://twoyears777.github.io', 'http://localhost'];
 export default { async fetch(anfrage, env) {

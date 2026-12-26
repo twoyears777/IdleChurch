@@ -1,0 +1,20 @@
+# Packt die Einzelbilder aus bilder.py nach assets/match/ (WebP). Aufruf: python werkzeuge/match/packen.py <Arbeitsordner>
+import os, sys
+from PIL import Image, ImageEnhance
+von, nach = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'match')
+os.makedirs(nach, exist_ok=True)
+def sichern(b, name, q=86):
+    p = os.path.join(nach, name + '.webp'); b.save(p, 'WEBP', quality=q, method=6, alpha_quality=90); print(name, b.size, os.path.getsize(p) // 1024, 'KB')
+for f in ('mose', 'paulus'):
+    if not os.path.exists(f'{von}/{f}-schlaf.png'): continue
+    bogen = Image.new('RGBA', (8 * 224, 5 * 236))
+    for j in range(5):
+        for i in range(8): bogen.paste(Image.open(f'{von}/{f}-{j}-{i}.png').convert('RGBA'), (i * 224, j * 236))
+    sichern(bogen, f); sichern(Image.open(f'{von}/{f}-schlaf.png').convert('RGBA'), f + '-schlaf')
+for n in ('fels0', 'fels1', 'busch0', 'busch1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering'):
+    if os.path.exists(f'{von}/{n}.png'): sichern(Image.open(f'{von}/{n}.png').convert('RGBA'), n)
+if os.path.exists(f'{von}/welle-4.png'):
+    w = Image.new('RGBA', (5 * 260, 230))
+    for j in range(5): w.paste(Image.open(f'{von}/welle-{j}.png').convert('RGBA'), (j * 260, 0))
+    sichern(w, 'welle')
+if os.path.exists(f'{von}/boden.png'): sichern(ImageEnhance.Brightness(ImageEnhance.Color(Image.open(f'{von}/boden.png').convert('RGB')).enhance(.80)).enhance(1.05), 'boden', 80)  # ruhiger Sand, damit Manna und Figuren hervorstechen

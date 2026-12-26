@@ -17,6 +17,7 @@ import { TEXTE_RAETSEL } from './texte/raetsel.js'; // ab 1.12.0: Jünger-Rätse
 import { TEXTE_HIMMELFAHRT } from './texte/himmelfahrt.js'; // ab 1.15.0: Minispiel Himmelfahrt
 import { TEXTE_WERBEN } from './texte/werben.js'; // ab 1.19.0: Freunde einladen
 import { TEXTE_HEILIGENACHT } from './texte/heiligenacht.js'; // ab 1.24.0: Die Heilige Nacht
+import { TEXTE_MATCH } from './texte/match.js'; // ab 1.26.0: Match-Spiel in der Wüste
 
 export const TEXTE = {
   ...TEXTE_SPIEL,
@@ -35,4 +36,5 @@ export const TEXTE = {
   ...TEXTE_HIMMELFAHRT,
   ...TEXTE_WERBEN,
   ...TEXTE_HEILIGENACHT,
+  ...TEXTE_MATCH,
 };

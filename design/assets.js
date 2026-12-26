@@ -154,6 +154,7 @@ export const ASSETS = eventUmleiten({
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.webp`,
   archeWimmel: (name) => `assets/events/arche/wimmel/${name}.webp`, // ab 1.25.0: Wimmelbild (Figuren-Bogen, Boden)
   arche: (name) => `assets/events/arche/ui/${name}.webp`, // ab 1.25.0: Arche-Quests, gerendert mit werkzeuge/arche/
+  match: (name) => `assets/match/${name}.webp`, // ab 1.26.0: Match-Spiel, gerendert mit werkzeuge/match/bilder.py
   heiligenacht: (name) => `assets/heiligenacht/${name}.webp`, // ab 1.24.0: gerendert mit werkzeuge/heiligenacht/
   // Figur des Charakters in der Spielwelt (ab 0.11.0-4), flacher Cartoon-Stil wie Wiese, Weg und Gebäude.
   // Fehlt die Datei, steht dort die gemalte Figur von der Karte.

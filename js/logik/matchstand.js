@@ -1,0 +1,24 @@
+// LOGIK: Bilanz des Match-Spiels auf diesem Gerät (ab 1.26.0): Runden, Siege, zuletzt gewählte Figur und das Können der Bots.
+// Eigener Schlüssel, der Spielstand der Kirche bleibt unberührt (kein Einfluss auf Spenden, Karten oder Prestige).
+import { MATCH } from '../inhalte/match.js';
+import { botKoennenNach } from './match.js';
+import { merken, gemerkt } from './ablage.js';
+
+export const MATCH_SCHLUESSEL = 'idlechurch_match';
+const ganz = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+
+export function matchStandPruefen(roh) {
+  const s = roh && typeof roh === 'object' ? roh : {}, b = MATCH.bots, runden = ganz(s.runden);
+  return {
+    runden, siege: Math.min(runden, ganz(s.siege)),
+    koennen: Number.isFinite(s.koennen) ? Math.min(b.schwer, Math.max(b.leicht, s.koennen)) : b.start,
+    figur: typeof s.figur === 'string' && Object.keys(MATCH.figuren).includes(s.figur) ? s.figur : Object.keys(MATCH.figuren)[0],
+  };
+}
+export function matchStandLesen(speicher) {
+  try { return matchStandPruefen(JSON.parse(gemerkt(MATCH_SCHLUESSEL, speicher) || 'null')); } catch { return matchStandPruefen(null); }
+}
+export const matchStandSchreiben = (stand, speicher) => merken(MATCH_SCHLUESSEL, JSON.stringify(stand), speicher);
+
+// Runde vorbei: zählen und die Bots anpassen (Sieg = schwerer, Letzter = leichter)
+export const matchRundeZaehlen = (stand, platz) => ({ ...stand, runden: stand.runden + 1, siege: stand.siege + (platz === 1 ? 1 : 0), koennen: botKoennenNach(stand.koennen, platz) });

@@ -25,6 +25,7 @@ import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfah
 import { himmelfahrtAn, laufAbschliessen, hoeheVormerken, hoeheOffen, hoeheAntwort } from './logik/himmelfahrt.js'; // ab 1.15.0
 import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
 import { heiligenachtOeffnen, heiligenachtKnopfBauen, heiligenachtKnopfZeigen, grussLeinwand } from './ansicht/karten/heiligenacht.js'; // ab 1.24.0
+import { matchKnopfBauen, matchKnopfZeigen } from './ansicht/matchknopf.js'; // ab 1.26.0: Match-Spiel (Schalter 'match')
 import { heiligenachtLaeuft, heiligenachtOffen, geschenkAuspacken, rittGeschafft, truheDazu, figurenDa, begruessungFaellig, begruesst } from './logik/heiligenacht.js'; // ab 1.24.0
 import { sternrittLaufen } from './ansicht/karten/sternritt.js'; // ab 1.24.0: Minispiel „Dem Stern nach“
 import { HEILIGENACHT } from './inhalte/heiligenacht.js'; // ab 1.24.0
@@ -1120,6 +1121,7 @@ let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 const himmelfahrtKnopf = himmelfahrtKnopfBauen(() => aktionen.himmelfahrtOeffnen());
 
 const heiligenachtKnopf = heiligenachtKnopfBauen(() => aktionen.heiligenachtOeffnen()); // ab 1.24.0
+const matchKnopf = matchKnopfBauen(() => modusWechseln('match')); // ab 1.26.0: eigener Modus (js/match.js)
 
 // ---------- Koop-Multiplayer (ab 0.88.0, Wunsch Lukas): Knopf, Fenster, Wechsel in die Koop-Kirche, Sieg-Belohnung ----------
 const koop = koopMenueEinrichten({
@@ -1140,13 +1142,15 @@ const koop = koopMenueEinrichten({
       karten: b.karten, spenden: b.spenden, segen: b.segen });
     neueKartenZeigen(zustand, b.karten, ANIMATION.neueKarteNachBelohnungMs);
   },
-  wechseln() {
-    sichernJetzt(); wolke.hintergrund(); // ab 1.17.0: sofort (danach speichert nichts mehr)
-    try { localStorage.setItem('idlechurch_modus', KOOP_MODUS); } catch { return; }
-    uebernimmt = true; // nichts mehr speichern, Seite lädt neu (wie beim Event)
-    location.reload();
-  },
+  wechseln: () => modusWechseln(KOOP_MODUS),
 });
+// Koop-Kirche oder Match-Spiel (ab 1.26.0 gemeinsam): Stand sichern, Modus merken, Seite neu laden – js/start.js lädt dann den Modus
+function modusWechseln(modus) {
+  sichernJetzt(); wolke.hintergrund(); // ab 1.17.0: sofort (danach speichert nichts mehr)
+  try { localStorage.setItem('idlechurch_modus', modus); } catch { return; }
+  uebernimmt = true; // nichts mehr speichern, Seite lädt neu (wie beim Event)
+  location.reload();
+}
 
 // ---------- Weggelegt: verpasste Zeit nachholen ----------
 // offeneMeldung: die gerade angezeigte Meldung. Lädt die App wegen eines Updates neu,
@@ -1252,6 +1256,7 @@ function anzeigen() {
   weltAktualisieren(ansichten, zustand, aktive());
   koop.aktualisieren(); // ab 0.88.0
   heiligenachtKnopfZeigen(heiligenachtKnopf, heiligenachtLaeuft(), heiligenachtOffen(zustand)); // ab 1.24.0
+  matchKnopfZeigen(matchKnopf, schalterAn('match')); // ab 1.26.0
   himmelfahrtKnopfZeigen(himmelfahrtKnopf, himmelfahrtAn(), schalterAn('multiplayer') && wolke.angemeldet()); // ab 1.16.0
 }
 

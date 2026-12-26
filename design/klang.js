@@ -76,6 +76,17 @@ export const SOUNDS = {
   rittSprung: { abstandMs: 60, lagen: [{ d: 'pluck-1', v: 0.3, r: 0.9 }] },
   rittTreffer: { lagen: [{ d: 'chop', v: 0.55, r: 0.8 }, { d: 'drop-2', t: 0.04, v: 0.4, r: 0.6 }] },
   rittFlug: { lagen: [{ d: 'maximize-6', v: 0.45 }, { d: 'glass-6', t: 0.05, v: 0.4 }, { d: 'glass-6', t: 0.16, v: 0.4, r: 1.26 }, { d: 'glass-6', t: 0.27, v: 0.4, r: 1.5 }] },
+  // --- Match-Spiel (ab 1.26.0, Vorschlag Claude) ---
+  matchWelle: { abstandMs: 90, lagen: [{ d: 'drop-2', v: 0.5, r: 0.8 }, { d: 'drop-1', t: 0.04, v: 0.35, r: 0.6 }] },
+  matchHering: { abstandMs: 90, lagen: [{ d: 'pluck-2', v: 0.45, r: 1.2 }] },
+  matchTreffer: { abstandMs: 60, lagen: [{ d: 'chop', v: 0.5, r: 1.25 }] },
+  matchGetroffen: { abstandMs: 90, lagen: [{ d: 'chop', v: 0.5, r: 0.75 }] },
+  matchManna: { abstandMs: 60, lagen: [{ d: 'glass-5', v: 0.38, r: 1.5 }, { d: 'glass-5', t: 0.06, v: 0.3, r: 1.9 }] },
+  matchBereit: { lagen: [{ d: 'maximize-3', v: 0.4, r: 1.1 }] },
+  matchSpezial: { lagen: [{ d: 'maximize-6', v: 0.4 }, { d: 'drop-2', t: 0.05, v: 0.45, r: 0.6 }] },
+  matchKo: { abstandMs: 200, lagen: [{ d: 'bong-1', v: 0.45, r: 0.8 }] },
+  matchLos: { lagen: [{ d: 'bong-1', v: 0.5, r: 1.3 }] },
+  matchSieg: { lagen: [{ d: 'glass-1', v: 0.45, r: 0.75 }, { d: 'glass-1', t: 0.12, v: 0.45, r: 0.94 }, { d: 'glass-1', t: 0.24, v: 0.45, r: 1.12 }, { d: 'glass-1', t: 0.4, v: 0.55, r: 1.5 }, { d: 'maximize-6', t: 0.4, v: 0.3 }] },
   trade: { lagen: [{ d: 'card-slide-1', v: 0.55 }, { d: stapel, t: 0.2, v: 0.45 }] },
 };
 

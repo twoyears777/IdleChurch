@@ -7,7 +7,7 @@ const teil = process.argv[2];
 if (teil === 'runde') {
   const code = await neu(), g = []; for (let i = 0; i < 8; i++) { g.push(rein(code, { art: NAMEN[i % 4], name: 'S' + i, schluessel: ('fest' + i).padEnd(20, 'k') })); await warte(20); } await warte(200);
   ok('acht im Raum', g[0].lage?.sitze.length === 8); ok('neunter abgewiesen', await (async () => { const n = rein(code); await warte(150); return n.zu === 4005; })());
-  g.forEach((x, i) => { x.gast = new Gast(i, NAMEN.concat(NAMEN), (b) => { if (x.w.readyState === 1) x.w.send(b); }); }); g[0].w.send(JSON.stringify({ art: 'los' })); let vor = performance.now(), t0 = vor, trenn = false, spaet = null;
+  g.forEach((x, i) => { x.gast = new Gast(i, NAMEN.concat(NAMEN), (b) => { if (x.w.readyState === 1) x.w.send(b); }); }); g[0].w.send(JSON.stringify({ art: 'los' })); let vor = performance.now(), t0 = vor;
   const uhr = setInterval(() => { const j = performance.now(), dt = j - vor; vor = j; g.forEach((x) => x.gast.schritt(dt, (z, i) => bot(z, i, 0.6), j)); }, 16);
   await warte(12000); g[3].w.terminate(); await warte(2500); const wieder = rein(code, { schluessel: 'fest3'.padEnd(20, 'k') }); wieder.gast = g[3].gast; await warte(800); ok('nach Abbruch auf denselben Platz zurück', wieder.lage?.sitze[3].da === true && wieder.bilder > 5, 'Bilder ' + wieder.bilder); g[3].w = wieder.w; const alt = g[3]; alt.neu = wieder;
   const doppelt = rein(code, { schluessel: 'fest5'.padEnd(20, 'k') }); await warte(300); ok('zweites Gerät ersetzt das erste', g[5].zu === 4003 && doppelt.zu === null); doppelt.gast = g[5].gast; g[5].w = doppelt.w; const fremd = rein(code); await warte(200); ok('Fremder kommt nicht mitten rein', fremd.zu === 4004);

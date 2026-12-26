@@ -46,9 +46,10 @@ async function starten() {
     // ab 0.47.0: Tester-Konto (gemerkte Server-Antwort, js/system/tester.js) sieht Events schon ab testStart
     testerSetzen(localStorage.getItem('idlechurch_tester') === '1');
     const modus = localStorage.getItem(MODUS);
-    const laeuft = modus && modus !== 'koop' ? laufendesEvent(modus) : null; // ab 0.50.0: mehrere Events gleichzeitig möglich
+    const eigener = modus === 'koop' || modus === 'match'; // ab 1.26.0: auch das Match-Spiel ist ein eigener Modus
+    const laeuft = modus && !eigener ? laufendesEvent(modus) : null; // ab 0.50.0: mehrere Events gleichzeitig möglich
     if (laeuft) event = laeuft;
-    else if (modus && modus !== 'koop') localStorage.removeItem(MODUS); // ab 0.88.0: 'koop' prüft der Block unten
+    else if (modus && !eigener) localStorage.removeItem(MODUS); // ab 0.88.0: 'koop' (und 'match') prüft der Block unten
   } catch { event = null; }
 
   // ab 1.9.0 (Wunsch Lukas): Umzug auf idlechurch.de (js/umzug.js) – vor dem Spiel, nur auf der alten bzw. neuen Adresse.
@@ -60,13 +61,14 @@ async function starten() {
 
   // ab 0.88.0 (Koop-Multiplayer): idlechurch_modus = 'koop' → Koop-Kirche (js/koop.js), nur solange der Schalter an ist
   // ab 1.13.0 (Stabilitäts-Check): Speicher gesperrt (z. B. privater Modus) → kein Absturz beim Start, Spiel läuft ohne Speicher
-  let modusKoop = false;
-  try { modusKoop = localStorage.getItem(MODUS) === 'koop'; } catch { modusKoop = false; }
-  if (modusKoop) {
-    let koop = false;
-    try { koop = (await import('./logik/schalter.js')).schalterAn('multiplayer'); } catch { koop = false; }
-    if (koop) {
-      try { await import('./koop.js'); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* Speicher gesperrt: dann steht auch kein Modus drin, der Start geht weiter */ } throw fehler; }
+  // ab 1.26.0: 'match' → Match-Spiel in der Wüste (js/match.js), Schalter 'match' – gleicher Ablauf wie Koop
+  let modusEigen = null;
+  try { const m = localStorage.getItem(MODUS); modusEigen = m === 'koop' || m === 'match' ? m : null; } catch { modusEigen = null; }
+  if (modusEigen) {
+    let an = false;
+    try { an = (await import('./logik/schalter.js')).schalterAn(modusEigen === 'koop' ? 'multiplayer' : 'match'); } catch { an = false; }
+    if (an) {
+      try { await (modusEigen === 'koop' ? import('./koop.js') : import('./match.js')); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* Speicher gesperrt: dann steht auch kein Modus drin, der Start geht weiter */ } throw fehler; }
       ladenBeenden().catch(ladeEnde);
       return;
     }
