@@ -1,3 +1,5 @@
+> **Veraltet (26.12.2026):** Lukas will es einfacher: Manna sammeln, stärker werden, der Letzte gewinnt. Aktueller Plan: https://claude.ai/artifact/1dt4YuUgyTzSLfSLAQdqQU
+
 # Entwurf „Schäfchen klauen“ (Arbeitstitel) – Spielprinzip
 
 Stand 26.12.2026. Entwurf von Claude auf Wunsch von Lukas, **noch kein Go, nichts gebaut**. Alle Zahlen sind Startwerte (Vorschlag Claude) und ungetestet.
