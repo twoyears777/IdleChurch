@@ -518,3 +518,53 @@ test('0.49.0: Sortierung auf „Neuer Durchlauf“ bleibt im Spielstand', () => 
   ergaenzen(kopie.lauf, kopie.dauerhaft, MINISTRIES);
   assert.deepEqual(kopie.dauerhaft.auswahlSortierung, { ministries: 'level', charaktere: 'standard' });
 });
+
+test('1.25.2: Kosten nach der Stärke der ganzen Aufstellung (Bauen, Stufen, AUTO; Deckel; fest; alte Durchläufe)', () => {
+  const k = REGELN.kostenAufstellung;
+  const nah = (a, b) => Math.abs(a - b) <= Math.abs(b) * 1e-9;
+  const mit = (prestige, level, charaktere) => {
+    const z = neu(); z.dauerhaft.prestige = prestige;
+    for (const id of charaktere) z.dauerhaft.mitarbeiter[id] = { level, anzahl: 0 };
+    z.lauf.charaktere = charaktere;
+    return z;
+  };
+  assert.equal(S.aufstellungKosten(mit(0, 10, ['ester', 'kalle', 'maria']), MINISTRIES), 1, 'erster Durchlauf');
+  assert.equal(S.aufstellungKosten(mit(5, 1, ['ester']), MINISTRIES), 1, 'schwache Aufstellung zahlt nichts extra');
+  const z = mit(5, 3, ['ester', 'kalle', 'maria']);
+  const staerke = S.aufstellungStaerke(z, MINISTRIES), f = S.aufstellungKosten(z, MINISTRIES);
+  assert.ok(staerke > k.frei && nah(f, Math.min(k.max, (staerke / k.frei) ** k.hochzahl)));
+  assert.equal(S.aufstellungKosten(mit(5, 30, ['ester', 'kalle', 'maria']), MINISTRIES), k.max, 'Deckel');
+  const vorher = aktiveMinistries(z).map((m) => [m.freischaltKosten, m.basisKosten, m.automatisierenKosten, m.basisErtrag]);
+  z.lauf.kostenAufstellung = f;
+  aktiveMinistries(z).forEach((m, i) => {
+    assert.ok(nah(m.freischaltKosten, vorher[i][0] * f) || vorher[i][0] === 0);
+    assert.ok(nah(m.basisKosten, vorher[i][1] * f) && nah(m.automatisierenKosten, vorher[i][2] * f));
+    assert.equal(m.basisErtrag, vorher[i][3], 'Ertrag bleibt');
+  });
+  for (const kaputt of ['x', -3, 0, null, undefined, Infinity]) { z.lauf.kostenAufstellung = kaputt; ergaenzen(z.lauf, z.dauerhaft, MINISTRIES); assert.equal(z.lauf.kostenAufstellung, 1); }
+  // laufende Durchläufe aus 1.25.1: über Prestige 30 sofort, darunter erst ab dem nächsten Prestige; Platzkosten bleiben
+  for (const [p, soll] of [[31, f], [30, 1]]) {
+    const a = mit(p, 3, ['ester', 'kalle', 'maria']); a.lauf.plaetze = [...z.lauf.plaetze]; a.lauf.kosten = a.lauf.plaetze.map(() => 7); a.dauerhaft.kostenStand = 4; a.lauf.kostenAufstellung = 1;
+    S.kostenNachrechnen(a, MINISTRIES);
+    assert.ok(nah(a.lauf.kostenAufstellung, p > 30 ? S.aufstellungKosten(a, MINISTRIES) : soll));
+    if (p > 30) assert.ok(a.lauf.kostenAufstellung > 1);
+    assert.ok(a.lauf.kosten.every((x) => x === 7));
+    assert.equal(S.kostenNachrechnen(a, MINISTRIES), false, 'nur einmal');
+  }
+});
+
+test('1.25.3: „Empfohlen“ stellt kein Ministry mit starkem eigenem Charakter auf den höchsten Platz', () => {
+  const staerke = { a: 3, b: 3.1, c: 3.3, d: 12 }, anteil = { a: 3, b: 3, c: 3, d: 12 };
+  const e = (an) => P.empfohleneAuswahl(['a', 'b', 'c', 'd'], 4, [], (id) => staerke[id], an);
+  assert.deepEqual(e((id) => anteil[id]), ['a', 'b', 'd', 'c'], 'stärkstes ohne Ausreißer nach oben, Ausreißer bleibt dabei');
+  assert.deepEqual(e(() => 5), ['a', 'b', 'c', 'd'], 'alle gleich: wie bisher');
+  assert.deepEqual(e((id) => ({ a: 3, b: 3, c: 3, d: 4 })[id]), ['a', 'b', 'c', 'd'], 'kleiner Unterschied: wie bisher');
+  // echter Spielstand: Elia bei den Pfadfindern, Empfohlen und Haken-Auswahl
+  const z = neu(); z.dauerhaft.prestige = 5; z.lauf.pruefungen = [];
+  for (const m of MINISTRIES) z.dauerhaft.karten[m.id].frei = true;
+  z.dauerhaft.mitarbeiter = { elia: { level: 2, anzahl: 0 } }; z.lauf.charaktere = ['elia'];
+  for (const ids of [S.auswahlEmpfehlung(z, MINISTRIES), S.auswahlOrdnen(z, MINISTRIES, ['pfadfinder', 'bibel', 'orgel', 'senioren', 'lobpreis', 'jungschar', 'kirchenchor'])]) {
+    assert.ok(ids.includes('pfadfinder'));
+    assert.notEqual(ids[ids.length - 1], 'pfadfinder');
+  }
+});

@@ -62,9 +62,10 @@ test('Würfeln: 3 verschiedene Karten ab Selten, Seltenheit nach Chance, Anzahl 
   assert.deepEqual(a.felder.map((f) => f.rest), [1, 1, 3]);
 });
 
-test('Event-Charaktere (Josef, Gabriel) nur während des Events (imTopf wie bei Truhen)', () => {
+test('Event-Charaktere (Josef, Gabriel) nur während des Events (imTopf wie bei Truhen)', (t) => {
   const z = neu();
   const imEvent = new Date('2026-12-20T10:00:00+01:00').getTime();
+  t.mock.method(Date, 'now', () => imEvent); // die Ziehung fragt die aktuelle Zeit ab; der Test soll nicht vom Datum abhängen
   let gesehen = false;
   for (let n = 0; n < 400 && !gesehen; n++) {
     gesehen = kartenshopWuerfeln(z, imEvent, zufall).felder.some((f) => f.art === 'charakter' && charakterFuer(f.id).event);

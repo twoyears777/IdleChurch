@@ -130,6 +130,14 @@ export const REGELN = {
   // ab 1.5.1 (Hotfix): Charaktere zählen gedämpft in die Platzkosten – ihr Anteil an der Kartenstärke hoch diese Zahl
   // (0 = gar nicht, wie 1.3.0; 1 = voll, wie vor 1.3.0). Vorschlag Claude, siehe docs/BALANCING-PRUEFEN.md.
   kostenCharakterHochzahl: 0.75,
+  // ab 1.25.2 (Wunsch Lukas 25.12.2026: Prestiges sollen je nach Spielzeit 16–26 h dauern): Kosten nach der Stärke der ganzen
+  // Aufstellung. Stärke = Mittel (geometrisch) der Charakter-Anteile aller Plätze, egal auf welchem Platz sie stehen.
+  // Bauen, Stufen und AUTO × (Stärke / frei) ^ hochzahl, bis „frei“ = 1, höchstens × max
+  // (sonst wären noch stärkere Karten langsamer); fest für den Durchlauf. Werte Vorschlag Claude (Simulation).
+  kostenAufstellung: { frei: 6, hochzahl: 1.8, max: 6 },
+  // ab 1.25.3: „Empfohlen“ stellt auf den höchsten Platz kein Ministry, dessen Charaktere mehr als so oft stärker sind als beim
+  // schwächsten der Auswahl (js/logik/pruefungen.js → empfohleneAuswahl). Vorschlag Claude.
+  empfohlenObenAnteil: 1.5,
   // ab 1.6.0 (Wunsch Lukas 16./17.12.2026, „nur wenig“, Auswahl „+3 % je Level“): Ministry-Karten-Level verteuert die
   // Stufen (nicht Bauen/AUTO) linear: × (1 + Wert × (Level − 1)) → Lv. 10 ×1,27, Lv. 30 ×1,87. 0 = aus.
   // Andere Werte ausprobieren: KARTEN_LEVEL=0.05 npm run sim:prestige

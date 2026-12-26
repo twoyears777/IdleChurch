@@ -211,6 +211,9 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   // Durchlauf von vor 0.19.0), gilt 1 – der laufende Durchlauf wird nicht nachträglich teurer.
   const altKosten = Array.isArray(lauf.kosten) ? lauf.kosten : [];
   lauf.kosten = lauf.plaetze.map((_, i) => { const k = Number(altKosten[i]); return Number.isFinite(k) && k >= 1 ? k : 1; });
+  // ab 1.25.2: Kostenfaktor nach der Stärke der ganzen Aufstellung (spiel.js → aufstellungKosten); fehlt er, gilt 1
+  const team = Number(lauf.kostenAufstellung);
+  lauf.kostenAufstellung = Number.isFinite(team) && team >= 1 ? team : 1;
   // AUTO-Schwierigkeit pro Platz (ab 0.23.0, wird beim Prestige gezogen). Fehlt sie (alter Durchlauf), ist alles leicht.
   const altAuto = Array.isArray(lauf.autoSchwierigkeit) ? lauf.autoSchwierigkeit : [];
   lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.prototype.hasOwnProperty.call(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));

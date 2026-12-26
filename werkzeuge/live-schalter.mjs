@@ -5,7 +5,7 @@
 import { schalterSetzen } from '../js/logik/schalter.js';
 import { schalterCharaktereAnwenden } from '../js/logik/dreieinigkeit.js';
 
-export const LIVE_SCHALTER = { charakterlevel30: true, gabenneu: true, dreieinigkeit: true, passbonus: true, multiplayer: true };
+export const LIVE_SCHALTER = { charakterlevel30: true, gabenneu: true, dreieinigkeit: true, passbonus: true, multiplayer: true, juengerschule: true };
 if (process.env.SCHALTER !== 'aus') {
   schalterSetzen(LIVE_SCHALTER);
   schalterCharaktereAnwenden();

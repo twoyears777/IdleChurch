@@ -89,7 +89,8 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   const bau = paulusBauFaktor(zustand); // ab 0.32.0: Paulus-Rabatt aufs Bauen (gleicher Wert für Anzeige und Kauf)
   // ab 0.33.0 (Wunsch Lukas): im allerersten Durchlauf (noch kein Prestige) ist alles günstiger, damit das erste Prestige
   // nach wenigen Stunden kommt. Nur im normalen Spiel (nicht im Event-Lauf mit eigener Ministry-Liste).
-  const erst = ministries === MINISTRIES ? ersterLaufFaktor(zustand) : 1;
+  // ab 1.25.2: dazu der Faktor nach der Stärke der ganzen Aufstellung (spiel.js → aufstellungKosten, fest für den Durchlauf)
+  const erst = ministries === MINISTRIES ? ersterLaufFaktor(zustand) * (zustand.lauf.kostenAufstellung > 1 ? zustand.lauf.kostenAufstellung : 1) : 1;
   // ab 0.35.0: Prüfungen/Gaben auf Bauen und Stufen (wirkt ab dem Bau des Kirchenchors, daher bei jedem Aufruf neu)
   const pg = ministries === MINISTRIES ? kostenWirkung(zustand) : 1;
   // ab 1.0.0 (Jahwe): erschaffenes Ministry als zusätzlicher Platz über den 7 Plätzen (nur im normalen Spiel)

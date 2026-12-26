@@ -4,6 +4,7 @@
 // Hier nur Rechnen: die Faktoren, die spiel.js, quests.js, karren.js, pfarrer.js, tempo.js und zeitsegen.js anwenden.
 // Im Event-Lauf gibt es weder Prüfungen noch Gaben (andere Ministry-ids, kein lauf.pruefungen).
 // Kein HTML, keine Texte, keine Farben. Importiert nur Inhalte (keine Kreis-Importe mit spiel.js).
+import { REGELN } from '../inhalte/regeln.js';
 import { PRUEFUNGEN, PRUEFUNGEN_ANZAHL, GABEN } from '../inhalte/pruefungen.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { schalterAn } from './schalter.js';
@@ -157,7 +158,10 @@ export function auswahlPruefen(ids, topfIds, anzahl) {
 // Vorschlag „Empfohlen“: zuerst die Gegen-Ministries der Prüfungen (auf die ersten Plätze, damit ihre Gabe früh wirkt),
 // dann die stärksten übrigen Karten. Die übrigen stehen schwächste zuerst, die stärkste ganz oben (größter Platz-Bonus).
 // staerke(id) = Kartenstärke (spiel.js → kartenStaerke), topfIds in Sammlungs-Reihenfolge.
-export function empfohleneAuswahl(topfIds, anzahl, pruefungIds, staerke = () => 1) {
+// ab 1.25.3 (Fehler, Go Lukas 26.12.2026): anteil(id) = Charakter-Anteil an der Stärke. Ein Ministry mit starkem eigenem Charakter
+// (z. B. Elia bei den Pfadfindern) macht den teuersten Platz so teuer, dass ein Prestige Tage dauert → oben steht das stärkste
+// Ministry, dessen Anteil höchstens REGELN.empfohlenObenAnteil × so groß ist wie der kleinste der übrigen.
+export function empfohleneAuswahl(topfIds, anzahl, pruefungIds, staerke = () => 1, anteil = () => 1) {
   const topf = [...(topfIds || [])];
   const gegen = [];
   for (const id of pruefungIds || []) {
@@ -170,6 +174,12 @@ export function empfohleneAuswahl(topfIds, anzahl, pruefungIds, staerke = () => 
     .slice(0, Math.max(0, anzahl - gegen.length))
     .sort((a, b) => a.s - b.s || a.i - b.i)
     .map((e) => e.id);
+  if (rest.length > 1) {
+    const grenze = Math.min(...rest.map(anteil)) * REGELN.empfohlenObenAnteil;
+    let oben = rest.length - 1;
+    while (oben > 0 && anteil(rest[oben]) > grenze) oben--;
+    rest.push(...rest.splice(oben, 1));
+  }
   return [...gegen, ...rest];
 }
 
