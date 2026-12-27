@@ -26,7 +26,7 @@ import { klangEinrichten, spielen } from './system/klang.js';
 import { vergessen } from './logik/ablage.js';
 
 const MODUS = 'idlechurch_modus';
-const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'mauer0', 'mauer1', 'mauer2', 'turm0', 'turm1', 'turm2', 'truemmer0', 'truemmer1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'boden'];
+const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'halme0', 'halme1', 'mauer0', 'mauer1', 'mauer2', 'turm0', 'turm1', 'turm2', 'truemmer0', 'truemmer1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'boden'];
 const NETZE = ['mose', 'paulus', 'welle']; // 3D-Modelle
 const HILFE_RUNDEN = 2; // so viele Runden lang stehen die Bedien-Hinweise am Anfang da
 const T = TEXTE.match;

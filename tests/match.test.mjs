@@ -6,7 +6,7 @@ import { MATCH } from '../js/inhalte/match.js';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { SOUNDS } from '../design/klang.js';
-import {
+import { zielGegner, versteckt,
   matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, spezialOrte, sturmRadius, finale, raster, stoesst, freieBahn, schussWeite, posaunen, stadtOffen, wegNach, erreichbar, laufen, LEER, RX, RY,
 } from '../js/logik/match.js';
 import { matchStandPruefen, matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from '../js/logik/matchstand.js';
@@ -234,6 +234,17 @@ test('ein Bau auf jemandem neben einer Mauer drückt ihn nie in oder durch die M
     for (let i = 0; i < 20; i++) { z.manna = []; matchSchritt(z, [LEER, LEER]); assert.ok(!stoesst(z, p.x, p.y, 0.48), `${x}/${y} ${q}`); }
     assert.ok(drin[0] && !(p.x > 11.5 && p.x < 20.5 && p.y > 11.5 && p.y < 20.5), 'nicht in die Stadt geschoben');
   }
+});
+
+test('das Auge im Busch stimmt: versteckt heißt wirklich, dass dich keiner sieht', () => {
+  const z = duell(6, undefined, MATCH), p = z.p[0], q = z.p[1]; Object.assign(q, { x: 20, y: 8 });
+  Object.assign(p, { x: 13.9, y: 8 }); assert.equal(versteckt(z, 0), 0, 'einen Schritt vor dem Busch'); assert.ok(sieht(z, 1, 0));
+  Object.assign(p, { x: 14.1, y: 8 }); assert.equal(versteckt(z, 0), 1, 'die Kante des Felds zählt'); assert.ok(!sieht(z, 1, 0)); assert.equal(zielGegner(z, 1), -1);
+  Object.assign(q, { x: 14.1 + MATCH.busch.nah - 0.1 }); assert.equal(versteckt(z, 0), 2, 'zu nah'); Object.assign(q, { x: 20 });
+  matchSchritt(z, [{ ...LEER, feuer: 1, ziel: 128 }, LEER]); assert.equal(versteckt(z, 0), 2, 'ein Schuss verrät dich');
+  for (let i = 0; i < MATCH.busch.verraetSek * T + 2; i++) matchSchritt(z, [LEER, LEER]); assert.equal(versteckt(z, 0), 1);
+  p.platz = 2; assert.equal(versteckt(z, 0), 0);
+  for (const saat of [3, 4, 5]) runde(saat, 0.5, (r) => r.p.forEach((_, i) => { const v = versteckt(r, i); if (v === 1) r.p.forEach((o, j) => { if (j !== i && !o.platz) assert.ok(!sieht(r, j, i)); }); }));
 });
 
 test('im Busch sieht man dich nur aus der Nähe oder direkt nach einem Angriff', () => {

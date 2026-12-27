@@ -46,15 +46,28 @@ def fels(saat):
 
 
 def busch(k):
-    """Ein Feld Busch, rundum etwas größer als das Feld, damit mehrere zu einem Dickicht zusammenwachsen."""
-    g = Gruppe('busch'); r = random.Random(k)
-    for lage, (n, rad, z) in enumerate(((8, .43, .26), (4, .20, .46))):
-        for i in range(n):
-            a = 2 * math.pi * (i + .5 * lage) / n
-            g.dazu(kugel((rad * math.cos(a), rad * math.sin(a), z + r.uniform(-.04, .07)), (.29, .28, .29), 20), mat(r.choice(['#4f9a4a', '#5eac52', '#458c46']), .9), .030)
-    for i in range(3):
-        a = r.uniform(0, 6.28); d = r.uniform(.1, .5)
-        g.dazu(kugel((d * math.cos(a), d * math.sin(a) - .1, .74 - .35 * d), .055, 12), mat('#ffb23f', .5), .014)
+    """Ein Feld Hecke (1 x 1), füllt genau ihr Feld wie der Fels: Die Kante, die man sieht, ist die Kante, die zählt."""
+    g = Gruppe('busch'); r = random.Random(k); hoch = .78; teile = [quader((0, 0, hoch * .42), (.86, .86, hoch * .84), .14)]
+    rein = lambda v, d: max(d - .515, min(.515 - d, v))  # nichts ragt über das Feld hinaus
+    for x, y in ((-.3, .3), (.3, .3), (-.3, -.3), (.3, -.3), (0, .32), (-.32, 0), (.32, 0), (0, -.32), (0, 0)):  # Krone
+        d = r.uniform(.17, .29); x, y = rein(x + r.uniform(-.09, .09), d), rein(y + r.uniform(-.09, .09), d)
+        teile.append(kugel((x, y, hoch * r.uniform(.72, .92)), (d, d, d * .85), 16))
+    for i in range(12):  # Bauch
+        w, d = 2 * math.pi * (i + r.uniform(-.3, .3)) / 12, r.uniform(.14, .21); teile.append(kugel((rein(.5 * math.cos(w), d), rein(.5 * math.sin(w), d), r.uniform(.18, .48)), (d, d, d), 16))
+    g.dazu(T.verschmelzen(teile, .03, 2), mat(('#4b9648', '#52a04c')[k % 2], .9), .030)
+    for i in range(9): blatt(g, r.uniform(-.36, .36), r.uniform(-.38, .30), hoch * 1.02 + .10, r.uniform(0, 6.28), 1, '#83c763', .010)
+    return g
+
+
+def blatt(g, x, y, z, w, gross, farbe, kontur):
+    for q in (-.55, .55): g.dazu(kugel((x + .06 * gross * math.cos(w + q), y + .06 * gross * math.sin(w + q), z), (.075 * gross, .034 * gross, .022 * gross), 10, (0, 0, w + q)), mat(farbe, .8), kontur)
+
+
+def halme(k):
+    """Kleine Büschel auf einem Feld Busch, in dem gerade jemand zu sehen ist: Die Hecke klappt dann weg, die grüne Fläche darunter zeichnet das Spiel."""
+    g = Gruppe('halme'); r = random.Random(k)
+    for x, y in ((-.27, .22), (.24, .27), (.02, -.05), (-.25, -.28), (.29, -.22)):
+        for w in (.6, 1.57, 2.5): blatt(g, x + r.uniform(-.06, .06), y + r.uniform(-.06, .06), .06, w + r.uniform(-.3, .3), 1.05, '#9ed070', .014)
     return g
 
 
@@ -116,7 +129,7 @@ if TEIL in ('mose', 'paulus'):
 elif TEIL == 'dinge':
     # alles, was ein Feld groß ist: 114 Bildpunkte je Feld (fein 1.2), steht dicht an dicht
     for i in (0, 1): ding(f'fels{i}', 125, 155, .42, lambda: fels((3, 12)[i]).setzen(0, 0), fein=1.2)
-    for i in (0, 1): ding(f'busch{i}', 160, 160, .36, lambda: busch(i + 2).setzen(0, 0), fein=1.2)
+    for i in (0, 1): ding(f'busch{i}', 118, 150, .36, lambda: busch(i + 2).setzen(0, 0), fein=1.2); ding(f'halme{i}', 100, 84, .05, lambda: halme(i + 6).setzen(0, 0), fein=1.2)
     for i in (0, 1, 2):
         ding(f'mauer{i}', 118, 195, .70, lambda: mauer(i).setzen(0, 0), fein=1.2); ding(f'turm{i}', 145, 245, 1.05, lambda: mauer(i, True).setzen(0, 0), fein=1.2)
     for i in (0, 1): ding(f'truemmer{i}', 125, 100, .08, lambda: truemmer(i + 4).setzen(0, 0), fein=1.2)

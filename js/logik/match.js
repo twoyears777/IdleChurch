@@ -53,7 +53,7 @@ export const stadtOffen = (z) => posaunen(z) >= z.w.posaunen.anzahl;
 const haerte = (z) => (stadtOffen(z) ? FELS : STADT); // was bis zu diesem Wert reicht, steht im Weg
 const wand = (k, h, a, b) => { if (a < 0 || b < 0 || a >= k.n || b >= k.n) return true; const v = k.hart[b * k.n + a]; return v > 0 && v <= h; };
 const wandBei = (k, h, x, y) => wand(k, h, Math.floor(x), Math.floor(y));
-const imBusch = (z, x, y) => { const k = raster(z.w), a = Math.floor(x), b = Math.floor(y); return a >= 0 && b >= 0 && a < k.n && b < k.n && k.busch[b * k.n + a] === 1; };
+export const imBusch = (z, x, y) => { const k = raster(z.w), a = Math.floor(x), b = Math.floor(y); return a >= 0 && b >= 0 && a < k.n && b < k.n && k.busch[b * k.n + a] === 1; };
 // Ragt ein Kreis in eine Wand?
 export function stoesst(z, x, y, rad) {
   const k = raster(z.w), h = haerte(z);
@@ -155,6 +155,12 @@ export function sieht(z, i, j) {
   if (i === j || q.platz || p.platz) return true;
   if (!imBusch(z, q.x, q.y)) return true;
   return z.t - q.zuletzt < w.busch.verraetSek * w.takt || abstand2(p, q) < w.busch.nah * w.busch.nah;
+}
+
+// Steckt Figur i im Busch? 0 = nein, 1 = ja, keiner sieht sie, 2 = ja, aber jemand sieht sie gerade (für das Auge über dir)
+export function versteckt(z, i) {
+  const p = z.p[i]; if (p.platz || !imBusch(z, p.x, p.y)) return 0;
+  return z.p.some((q, j) => j !== i && !q.platz && sieht(z, j, i)) ? 2 : 1;
 }
 
 // Nächster sichtbarer Gegner in Reichweite, vor dem keine Wand steht: Auf den geht ein Antippen. → Nummer oder -1

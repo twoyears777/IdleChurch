@@ -38,6 +38,8 @@ const bilder = await s.evaluate(async () => {
   szene('zielen', { arten: ['paulus', 'mose'], orte: [[11, 12], [14, 12.4]], bilderJe: 6, zahl: 8, reihe: 4, schnitt: 460, eingabe: () => ({}), ziel: (n) => ({ richtung: (n * 2) & 255, spezial: false }) });
   szene('leben', { arten: ['mose', 'paulus'], orte: [[12, 12.6], [14.2, 11.6]], leben: [1, 3], bilderJe: 8, zahl: 8, reihe: 4, schnitt: 460, eingabe: (t, i) => (i ? { lauf: 4, richtung: 200 } : { lauf: 7, richtung: 20, feuer: t === 12 ? 2 : 0 }) });
   szene('wand', { arten: ['paulus', 'mose'], orte: [[13, 6.4], [13, 2.6]], echt: true, bilderJe: 10, zahl: 8, reihe: 4, schnitt: 460, eingabe: () => ({}), ziel: (n) => ({ richtung: (150 + n) & 255, spezial: false }) });
+  szene('kreisel', { arten: ['mose', 'paulus'], orte: mitte, bilderJe: 9, zahl: 16, eingabe: (t, i) => (i ? {} : { lauf: 7, richtung: (Math.floor(t / 4) * 118) & 255, feuer: t % 20 === 7 ? 2 : 0 }) });
+  szene('busch', { arten: ['mose', 'paulus'], orte: [[13.2, 8], [20, 2.5]], echt: true, bilderJe: 8, zahl: 16, reihe: 8, eingabe: (t, i) => (i ? {} : { lauf: t < 26 ? 5 : 0, richtung: 0, feuer: t === 34 ? 1 : 0, ziel: 0 }) });
   return aus;
 });
 for (const [n, d] of Object.entries(bilder)) fs.writeFileSync(`${S}film-${n}.png`, Buffer.from(d.split(',')[1], 'base64'));
