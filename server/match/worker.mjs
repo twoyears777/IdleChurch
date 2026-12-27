@@ -1,0 +1,70 @@
+// SERVER: Match-Multiplayer bei Cloudflare (ab 1.26.0). Ein Raum = ein „Durable Object“: ein kleiner Rechner, bei dem alle Verbindungen eines Codes ankommen.
+// Die Regeln und alles, was ein Raum tut, stehen in js/logik/matchraum.js. Hier ist nur die Leitung: WebSocket, Uhr, Merken, falls der Raum einschläft.
+// POST /neu → { code }, WebSocket /raum/CODE. Alles andere ist die Handy-Seite (seite/, gebaut von bauen.mjs).
+import { DurableObject } from 'cloudflare:workers';
+import { MatchRaum } from '../../js/logik/matchraum.js';
+import { MATCH_NETZ as N } from '../../js/inhalte/matchnetz.js';
+
+const HALLO_MS = 8000, MERK = 'raum';
+const zufall = (n) => crypto.getRandomValues(new Uint32Array(n));
+const neuerCode = () => [...zufall(N.codeLang)].map((v) => N.codeZeichen[v % N.codeZeichen.length]).join('');
+// Nur die eigene Seite darf mitspielen, keine fremde Webseite im Namen ihrer Besucher
+const vonHier = (request, url) => { try { return new URL(request.headers.get('Origin')).host === url.host; } catch { return false; } };
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/neu') {
+      if (request.method !== 'POST' || !vonHier(request, url)) return new Response(null, { status: 405 });
+      for (let k = 0; k < 5; k++) { const code = neuerCode(); if (await env.RAUM.get(env.RAUM.idFromName(code)).anlegen()) return Response.json({ code }, { headers: { 'Cache-Control': 'no-store' } }); }
+      return new Response(null, { status: 503 });
+    }
+    const code = url.pathname.match(/^\/raum\/([A-Z0-9]+)$/)?.[1];
+    if (code) {
+      if (request.headers.get('Upgrade') !== 'websocket') return new Response(null, { status: 426 });
+      if (!vonHier(request, url)) return new Response(null, { status: 403 });
+      if (code.length !== N.codeLang || [...code].some((z) => !N.codeZeichen.includes(z))) return new Response(null, { status: 404 });
+      return env.RAUM.get(env.RAUM.idFromName(code)).fetch(request);
+    }
+    return env.SEITE.fetch(request);
+  },
+};
+
+export class Raum extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.raum = null; this.uhr = null;
+    ctx.blockConcurrencyWhile(async () => { const m = await ctx.storage.get(MERK); if (m && Date.now() - m.seit < N.wartenMs) this.raum = MatchRaum.wecken(m, Date.now()); });
+  }
+  async anlegen() {
+    if (this.raum) return false;
+    this.raum = new MatchRaum(zufall(1)[0], Date.now()); await this.merken(); return true;
+  }
+  // Nur, solange gewartet wird. Der Wecker löscht alles wieder, auch wenn nie jemand kommt
+  async merken() { const text = JSON.stringify(this.raum.merken()); if (text === this.gemerkt) return; this.gemerkt = text; await this.ctx.storage.put(MERK, JSON.parse(text)); await this.ctx.storage.setAlarm(Date.now() + N.wartenMs + 60e3); }
+  async alarm() { if (this.raum?.sitze.some((s) => s.draht)) { await this.ctx.storage.setAlarm(Date.now() + 5 * 60e3); return; } this.raum = null; await this.ctx.storage.deleteAll(); }
+
+  fetch() {
+    const [handy, hier] = Object.values(new WebSocketPair()); hier.accept(); hier.binaryType = 'arraybuffer';
+    const draht = { senden: (m) => hier.send(m), zu: (code, grund) => { try { hier.close(code, grund); } catch { /* ist schon zu */ } } };
+    let sitz = null; const stumm = setTimeout(() => { if (!sitz) draht.zu(N.zu.stumm, 'stumm'); }, HALLO_MS);
+    if (!this.raum) draht.zu(N.zu.fehlt, 'fehlt');
+    hier.addEventListener('message', (e) => {
+      if (!this.raum) return;
+      const jetzt = Date.now(), daten = typeof e.data === 'string' ? e.data : new Uint8Array(e.data);
+      if (sitz) { if (sitz.draht === draht) { this.raum.nachricht(sitz, daten, jetzt); if (typeof daten === 'string') this.weiter(); } return; }
+      let hallo = null; try { if (typeof daten === 'string' && daten.length < 400) hallo = JSON.parse(daten); } catch { /* bleibt null */ }
+      sitz = this.raum.rein(hallo, draht, jetzt); clearTimeout(stumm); if (sitz) this.weiter();
+    });
+    const weg = () => { clearTimeout(stumm); if (sitz && this.raum) { this.raum.raus(sitz, draht, Date.now()); this.weiter(); } };
+    hier.addEventListener('close', weg); hier.addEventListener('error', weg);
+    return new Response(null, { status: 101, webSocket: handy });
+  }
+  // Die Uhr des Raums. Ist keiner da und läuft keine Runde, steht sie still: Dann kostet der Raum nichts, bis jemand wiederkommt
+  weiter() {
+    clearTimeout(this.uhr); this.uhr = null;
+    const r = this.raum, ms = r.takt(Date.now());
+    if (!ms) { this.raum = null; this.ctx.storage.deleteAll(); return; }
+    if (r.zustand === 'warten') this.merken();
+    if (r.zustand === 'laeuft' || r.sitze.some((s) => s.draht)) this.uhr = setTimeout(() => this.weiter(), ms);
+  }
+}

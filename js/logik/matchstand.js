@@ -3,8 +3,11 @@
 import { MATCH } from '../inhalte/match.js';
 import { botKoennenNach } from './match.js';
 import { merken, gemerkt } from './ablage.js';
+import { MATCH_NETZ } from '../inhalte/matchnetz.js';
 
 export const MATCH_SCHLUESSEL = 'idlechurch_match';
+// Name im Raum mit Freunden: Buchstaben, Zahlen und Leerzeichen, höchstens nameLang. Prüft Handy und Server gleich
+export const nameSauber = (s) => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, MATCH_NETZ.nameLang).trim();
 const ganz = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
 export function matchStandPruefen(roh) {
@@ -12,6 +15,7 @@ export function matchStandPruefen(roh) {
   return {
     runden, siege: Math.min(runden, ganz(s.siege)),
     koennen: Number.isFinite(s.koennen) ? Math.min(b.schwer, Math.max(b.leicht, s.koennen)) : b.start,
+    online: ganz(s.online), name: nameSauber(s.name), // Runden mit Freunden (zählen nicht in die Bilanz) und dein Name dabei
     offen: s.offen === true, // eine Runde läuft bzw. wurde mittendrin verlassen
     figur: typeof s.figur === 'string' && Object.keys(MATCH.figuren).includes(s.figur) ? s.figur : Object.keys(MATCH.figuren)[0],
   };

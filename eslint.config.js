@@ -8,7 +8,7 @@ const spielcode = ['js/**/*.js', 'design/**/*.js', 'sw.js', 'rettung/**/*.js']; 
 const unusedVars = (stufe) => [stufe, { args: 'after-used', caughtErrors: 'none' }];
 
 export default [
-  { ignores: ['node_modules/**', 'js/fremd/**', 'assets/**', 'icons/**', '.claude/**'] },
+  { ignores: ['node_modules/**', 'js/fremd/**', 'assets/**', 'icons/**', '.claude/**', 'server/match/seite/**', 'server/match/.wrangler/**'] },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
@@ -20,6 +20,8 @@ export default [
     files: ['tests/**/*.mjs', 'werkzeuge/**/*.mjs', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
+  // ab 1.26.0: Match-Server bei Cloudflare (Laufzeit wie ein Service Worker) und sein Bau-Skript (Node)
+  { files: ['server/**/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.serviceworker, WebSocketPair: 'readonly' } } },
   // ab 0.84.0: CommonJS-Werkzeuge (z. B. werkzeuge/kritzel/render.cjs, Playwright) – require/__dirname + document im Browser-Teil
   { files: ['werkzeuge/**/*.cjs'], languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } } },
   // Spielcode: vorerst nur warnen

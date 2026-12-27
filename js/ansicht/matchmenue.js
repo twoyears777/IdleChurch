@@ -20,7 +20,7 @@ export function matchBuehneBauen(eltern) {
       <div class="mt-oben"><button class="mt-pause" data-mt-pause aria-label="${esc(T.pauseLabel)}"><i></i><i></i></button>
         <span class="mt-uebrig" data-mt-uebrig></span>
         <span class="mt-posaunen" data-mt-posaunen role="img"></span></div>
-      <div class="mt-ansage" data-mt-ansage aria-live="polite"></div>
+      <div class="mt-ansage" data-mt-ansage aria-live="polite"></div><div class="mt-netz" data-mt-netz hidden></div><div class="mt-zuschauer" data-mt-zuschauer hidden></div>
       <div class="mt-stick links" data-mt-links><i></i></div><div class="mt-stick rechts" data-mt-rechts><i><span class="mt-zeichen" data-mt-angriff></span></i><svg class="mt-schuesse" viewBox="-60 -60 120 120" data-mt-schuesse aria-hidden="true"></svg></div>
       <div class="mt-spezial" data-mt-spezial aria-label="${esc(T.spezialLabel)}"><span class="mt-fuellung" data-mt-fuellung></span><span class="mt-zeichen" data-mt-spezialbild></span></div>
       <div class="mt-hilfe links" data-mt-hilfel hidden>${esc(T.hilfeLaufen)}</div><div class="mt-hilfe rechts" data-mt-hilfer hidden>${esc(T.hilfeZielen)}</div>
@@ -28,7 +28,7 @@ export function matchBuehneBauen(eltern) {
     <div class="mt-ebene" data-match-ebene></div>`;
   eltern.append(e);
   const teil = (n) => e.querySelector(`[data-mt-${n}]`);
-  return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: e.querySelector('[data-match-ebene]'), uebrig: teil('uebrig'), posaunen: teil('posaunen'), ansage: teil('ansage'),
+  return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: e.querySelector('[data-match-ebene]'), uebrig: teil('uebrig'), posaunen: teil('posaunen'), ansage: teil('ansage'), netz: teil('netz'), zuschauer: teil('zuschauer'),
     links: teil('links'), rechts: teil('rechts'), schuesse: teil('schuesse'), angriff: teil('angriff'), spezial: teil('spezial'), fuellung: teil('fuellung'), spezialbild: teil('spezialbild'), hilfeL: teil('hilfel'), hilfeR: teil('hilfer'), pause: teil('pause') };
 }
 
@@ -80,6 +80,7 @@ export function matchHudStart(b, art) {
   b.angriff.className = `mt-zeichen ${a}`; b.angriff.style.backgroundImage = `url(${A(a)})`;
   b.spezialbild.className = `mt-zeichen ${s}`; b.spezialbild.style.backgroundImage = `url(${A(s)})`;
   b.rechts.classList.toggle('isaak', art === 'isaak'); b.rechts.classList.remove('wackelt'); b.spezial.classList.remove('wackelt');
+  b.netz.hidden = b.zuschauer.hidden = true; b.hud.classList.remove('schaut');
   reihe.leeren(); b.knoepfe = null; b.hud.hidden = false; b.ebene.innerHTML = ''; b.ebene.classList.remove('an');
 }
 
@@ -95,6 +96,11 @@ function ansageZeigen(b) {
   if (a) { void b.ansage.offsetWidth; b.ansage.classList.add('da'); }
 }
 
+// Mit Freunden: kleines Schild bei schlechter Verbindung (netz) und wem man nach dem Ausscheiden zuschaut (wem). '' = nichts
+export function matchNetzZeigen(b, netz, wem) {
+  for (const [e, text] of [[b.netz, netz], [b.zuschauer, wem]]) { if (e.hidden !== !text) e.hidden = !text; if (text) setzen(e, text); }
+  if (b.hud.classList.contains('schaut') !== !!wem) b.hud.classList.toggle('schaut', !!wem);
+}
 // Jedes Bild: nur schreiben, was sich geändert hat
 export function matchHudZeigen(b, z, stand, hilfe, unterKnopf, wartet, gesperrt) { // wartet = getippte Schüsse, die gleich fliegen; gesperrt = 3, 2, 1 läuft noch
   const ich = z.p[0], w = z.w, voll = Math.min(1, ich.spezial / w.spezial.treffer);
@@ -126,36 +132,37 @@ export const spezialMitte = (b) => [b.spezial.offsetLeft + b.spezial.offsetWidth
 let tastatur = false; // zuletzt Tastatur statt Finger oder Maus? Nur dann bekommt ein Knopf den Fokus (sonst stünde am Handy ein Rahmen da)
 window.addEventListener('keydown', () => { tastatur = true; }, true);
 window.addEventListener('pointerdown', () => { tastatur = false; }, true);
-function zeigen(b, html, klasse, knoepfe, zuerst = '.mt-knopf') {
+export function menueZeigen(b, html, klasse, knoepfe, zuerst = '.mt-knopf') {
   b.ebene.className = `mt-ebene an ${klasse}`; b.ebene.innerHTML = html;
   if (tastatur) b.ebene.querySelector(zuerst)?.focus({ preventScroll: true }); // mit Tastatur geht es beim wichtigsten Knopf weiter
   for (const [name, tun] of Object.entries(knoepfe)) for (const k of b.ebene.querySelectorAll(`[data-${name}]`)) k.addEventListener('click', () => tun(k.dataset[name]));
 }
 
-export function matchHinweis(b, text, beiKirche, beiNochmal = null) {
+export function matchHinweis(b, text, beiKirche, beiNochmal = null, name = T.kirche) { // name = Text auf dem Knopf, wenn er einmal nicht zur Kirche führt
   b.hud.hidden = true;
-  zeigen(b, `<div class="mt-kasten"><h1>${esc(T.titel)}</h1><p>${esc(text)}</p>${beiKirche ? `<div class="mt-knoepfe">${beiNochmal ? `<button class="mt-knopf" data-nochmal>${esc(T.nochmal)}</button>` : ''}<button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div>` : ''}</div>`, 'hinweis', { kirche: beiKirche, nochmal: beiNochmal });
+  menueZeigen(b, `<div class="mt-kasten"><h1>${esc(T.titel)}</h1><p>${esc(text)}</p>${beiKirche ? `<div class="mt-knoepfe">${beiNochmal ? `<button class="mt-knopf" data-nochmal>${esc(T.nochmal)}</button>` : ''}<button class="mt-knopf leise" data-${name === T.kirche ? 'kirche' : 'anders'}>${esc(name)}</button></div>` : ''}</div>`, 'hinweis', { kirche: beiKirche, anders: beiKirche, nochmal: beiNochmal });
 }
 
-export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt }, { los, waehlen, kirche }) {
+export const figurKarten = (figuren, figur) => figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(id)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
+export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt }, { los, waehlen, kirche, freunde }) { // freunde = null: kein Server, kein Knopf
   b.hud.hidden = true;
-  const karten = figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(id)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
+  const karten = figurKarten(figuren, figur);
   const kann = [T.figuren[figur].angriff, T.figuren[figur].spezial].map((t, i) => { const [name, was] = t.split(': '); return `<span class="mt-kann ${figur}${i ? ' spezial' : ''}"><i><span class="mt-zeichen ${ZEICHEN[figur][i]}" style="background-image:url(${A(ZEICHEN[figur][i])})"></span></i><span><b>${esc(name)}</b>${esc(was)}</span></span>`; }).join('');
-  zeigen(b, `<div class="mt-start"><div class="mt-links"><span class="mt-test">${esc(T.test)}</span><h1>${esc(T.titel)}</h1><p>${esc(T.regel)}</p>
+  menueZeigen(b, `<div class="mt-start"><div class="mt-links"><span class="mt-test">${esc(T.test)}</span><h1>${esc(T.titel)}</h1><p>${esc(T.regel)}</p>
       <p class="mt-bilanz">${esc(T.gegner(bots))}<br>${esc(T.bilanz(stand.runden, stand.siege))}</p>
-      <div class="mt-knoepfe"><button class="mt-knopf" data-los>${esc(T.los)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>
-    <div class="mt-wahl"><div class="mt-karten">${karten}</div><div class="mt-koennen">${kann}</div></div></div>`, 'start', { los, waehlen, kirche }, gewechselt ? '.mt-karte.an' : '.mt-knopf');
+      <div class="mt-knoepfe"><button class="mt-knopf" data-los>${esc(T.los)}</button>${freunde ? `<button class="mt-knopf freunde" data-freunde>${esc(T.freunde.knopf)}</button>` : ''}<button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>
+    <div class="mt-wahl"><div class="mt-karten">${karten}</div><div class="mt-koennen">${kann}</div></div></div>`, 'start', { los, waehlen, kirche, freunde }, gewechselt ? '.mt-karte.an' : '.mt-knopf');
 }
 
 export function matchPauseZeigen(b, { weiter, kirche }) {
-  zeigen(b, `<div class="mt-kasten"><h1>${esc(T.pause)}</h1><div class="mt-knoepfe"><button class="mt-knopf" data-weiter>${esc(T.weiter)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>`, 'pause', { weiter, kirche });
+  menueZeigen(b, `<div class="mt-kasten"><h1>${esc(T.pause)}</h1><div class="mt-knoepfe"><button class="mt-knopf" data-weiter>${esc(T.weiter)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>`, 'pause', { weiter, kirche });
 }
 export const matchMenueZu = (b) => { b.ebene.className = 'mt-ebene'; b.ebene.innerHTML = ''; };
 
 export function matchEndeZeigen(b, { platz, von, ko, treffer, sek, stand }, { nochmal, waehlen, kirche }) {
   b.hud.hidden = true;
   const wert = (name, w) => `<span class="mt-wert"><b>${esc(String(w))}</b><span>${esc(name)}</span></span>`;
-  zeigen(b, `<div class="mt-kasten ende${platz === 1 ? ' sieg' : ''}"><h1>${esc(platz === 1 ? T.sieg : T.platz(platz, von))}</h1><p>${esc(T.trost[platz] || T.trost.sonst)}</p>
+  menueZeigen(b, `<div class="mt-kasten ende${platz === 1 ? ' sieg' : ''}"><h1>${esc(platz === 1 ? T.sieg : T.platz(platz, von))}</h1><p>${esc(T.trost[platz] || T.trost.sonst)}</p>
     <div class="mt-werte">${wert(T.werte.ko, ko)}${wert(T.werte.treffer, treffer)}${wert(T.werte.dauer, T.sekunden(sek))}</div>
     <p class="mt-bilanz">${esc(T.bilanz(stand.runden, stand.siege))}</p>
     <div class="mt-knoepfe"><button class="mt-knopf" data-nochmal>${esc(T.nochmal)}</button><button class="mt-knopf leise" data-waehlen>${esc(T.waehlen)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>`, 'ende', { nochmal, waehlen, kirche });

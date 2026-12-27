@@ -436,7 +436,7 @@ test('Bots werden nach Siegen schwerer, nach letzten Plätzen leichter – in Gr
 });
 
 test('Bilanz: kaputte und fremde Werte schaden nicht, Runden werden richtig gezählt', () => {
-  const leer = { runden: 0, siege: 0, koennen: MATCH.bots.start, figur: 'mose', offen: false };
+  const leer = { runden: 0, siege: 0, koennen: MATCH.bots.start, figur: 'mose', offen: false, online: 0, name: '' };
   for (const roh of [null, 3, 'x', [], {}, { runden: -1, siege: 'a', koennen: Infinity, figur: '__proto__' }]) assert.deepEqual(matchStandPruefen(roh), leer);
   assert.equal(matchStandPruefen({ runden: 2, siege: 9 }).siege, 2);
   const daten = {}, speicher = { getItem: (k) => daten[k] ?? null, setItem: (k, v) => { daten[k] = v; } };

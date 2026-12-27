@@ -1,5 +1,5 @@
 // INHALT: Texte des Match-Spiels in der Wüste (ab 1.26.0, Wunsch Lukas 26.12.2026). Alles Vorschlag Claude.
-// Okay Lukas 27.12.2026: finale, ko…, trost (ohne Platz 2), werte (ohne treffer). Noch nicht freigegeben: der Rest (regel neu seit Jericho: posaunen, mauerfall, stadt) und der Name „Wüstenrunde“ (steht nur hier: titel).
+// Okay Lukas 27.12.2026 (samt Name „Wüstenrunde“, steht nur hier: titel). Noch nicht gezeigt und freigegeben: alles unter „freunde“ (Multiplayer).
 export const TEXTE_MATCH = {
   match: {
     titel: 'Wüstenrunde',
@@ -49,5 +49,39 @@ export const TEXTE_MATCH = {
     sekunden: (s) => `${s} s`,
     spezialLabel: 'Spezialfähigkeit',
     pauseLabel: 'Pause',
+    // Mit Freunden (Go Lukas 27.12.2026)
+    freunde: {
+      knopf: 'Mit Freunden',
+      info: 'Bis zu 4 Leute. Auf freien Plätzen spielen Bots.',
+      name: 'Dein Name',
+      aendern: 'Ändern',
+      oeffnen: 'Raum öffnen',
+      code: 'Code eingeben',
+      zurueck: 'Zurück',
+      nameFrage: 'Wie heißt du?',
+      codeFrage: 'Welcher Code?',
+      fertig: 'Fertig',
+      loeschen: 'Löschen',
+      leer: 'Leerzeichen',
+      raum: 'Raum',
+      teilen: 'Link schicken',
+      teilenText: 'Spiel mit mir die Wüstenrunde!',
+      kopiert: 'Link kopiert!',
+      frei: 'Bot',
+      weg: 'gerade weg',
+      ms: (n) => `${n} ms`,
+      warten: (wer) => `${wer} startet die Runde.`,
+      verlassen: 'Verlassen',
+      zumRaum: 'Zum Raum',
+      verbindet: 'Verbinde …',
+      wiederVerbinden: 'Verbinde neu …',
+      langsam: 'Schlechtes Netz',
+      zuschauen: (wer) => `Du schaust ${wer} zu`,
+      laeuftWeiter: 'Die Runde läuft weiter!',
+      erledigt: (n) => (n ? `${n} erledigt` : ''),
+      gewinnt: (wer) => `${wer} gewinnt!`,
+      zu: { fehlt: 'Diesen Raum gibt es nicht mehr.', voll: 'Der Raum ist schon voll.', version: 'Es gibt eine neue Version. Lade die Seite neu.', ersetzt: 'Du spielst gerade in einem anderen Fenster.', ende: 'Der Raum ist zu.', netz: 'Keine Verbindung. Schau mal, ob du online bist.' },
+      neuLaden: 'Neu laden',
+    },
   },
 };

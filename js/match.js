@@ -1,17 +1,19 @@
 // ARCHITEKTUR: Match-Spiel in der Wüste (ab 1.26.0, Wunsch Lukas 26.12.2026) – eigener Modus wie die Koop-Kirche:
 // js/start.js lädt diese Datei statt js/main.js, solange localStorage idlechurch_modus = 'match' ist und der Schalter 'match' an ist.
 // Das Hauptspiel ist dabei nicht geladen (Speicher auf dem iPhone); der Spielstand der Kirche wird hier weder gelesen noch geschrieben.
-// Testversion: du gegen Bots, eine Karte, vier Figuren, keine Belohnung. Regeln: js/logik/match.js, Werte: js/inhalte/match.js.
+// Du gegen Bots, eine Karte, vier Figuren, keine Belohnung. Regeln: js/logik/match.js, Werte: js/inhalte/match.js.
+// Mit Freunden: js/matchfreunde.js (Raum) und js/logik/matchgast.js (liefert dieselbe Runde, nur gerechnet vom Server). Hier heißt das runde.gast.
 import { TEXTE } from './inhalte/texte.js';
 import { MATCH } from './inhalte/match.js';
 import { REGELN } from './inhalte/regeln.js';
 import { ASSETS } from '../design/assets.js';
 import { MATCH_BILD, MATCH_BEDIENUNG } from '../design/match.js';
 import { matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, richtungVon, sturmRadius, finale, voraus, LEER } from './logik/match.js';
+import { freundeEinrichten } from './matchfreunde.js';
 import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from './logik/matchstand.js';
 import { matchBildEinrichten } from './ansicht/match.js';
 import {
-  matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, spezialMitte,
+  matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, matchNetzZeigen, spezialMitte,
 } from './ansicht/matchmenue.js';
 import { steuerungEinrichten, winkelGlaetten } from './system/matchsteuerung.js';
 import { bildSchleife } from './system/schleife.js';
@@ -85,7 +87,7 @@ const zielWeite = (dx, dy) => Math.min(15, Math.max(1, Math.round((Math.sqrt(dx 
 // Loslassen = schießen. Jedes Tippen zählt, solange ein Schuss da ist: Kommt es in der kurzen Pause nach einem Angriff, fliegt er direkt danach. Sonst wackelt der Knopf.
 function schussNehmen(s) {
   const p = runde?.z.p[0];
-  if (!p || runde.pause || p.platz || runde.z.ende) return;
+  if (!p || (runde.pause && !runde.gast) || p.platz || runde.z.ende) return;
   const gleich = p.vorrat < MATCH.angriffe && (MATCH.ladenSek - p.laden / MATCH.takt) * 1000 < MATCH_BEDIENUNG.merkenMs; // der nächste ist so gut wie geladen
   const geht = !runde.anlauf && (s.spezial ? p.spezial >= MATCH.spezial.treffer : p.vorrat + (gleich ? 1 : 0) > schuesseWarten());
   if (geht) wartend.push({ spezial: s.spezial, tippen: s.tippen, ziel: s.tippen ? 0 : zielRichtung(s.dx, s.dy, 0), weit: s.tippen ? 0 : zielWeite(s.dx, s.dy) }); else matchWackeln(buehne, s.spezial);
@@ -98,17 +100,18 @@ function startZeigen(gewechselt = false) {
   matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1, gewechselt }, {
     los: () => { spielen('tipp'); rundeStarten(); },
     waehlen: (id) => { spielen('tipp'); stand = { ...stand, figur: id }; matchStandSchreiben(stand); startZeigen(true); },
-    kirche: zurKirche,
+    kirche: zurKirche, freunde: freunde && freunde.start,
   });
 }
 function pausieren() {
   if (!runde || runde.pause || runde.gezeigt) return;
+  if (runde.gast) { runde.pause = true; steuerung.leeren(); wartend = []; freunde.pause(() => { if (runde) runde.pause = false; }); return; } // mit Freunden hält nichts an, es ist nur das Menü offen
   runde.pause = true; steuerung.leeren(); wartend = [];
   matchPauseZeigen(buehne, { weiter: weiterspielen, kirche: zurKirche });
 }
 // Am Anfang und nach der Pause erst 3, 2, 1: So liegen die Daumen schon, bevor es losgeht
 function weiterspielen() {
-  if (!runde?.pause) return;
+  if (!runde?.pause || runde.gast) return;
   spielen('tipp'); matchMenueZu(buehne); steuerung.leeren(); document.activeElement?.blur?.(); // sonst löst die Leertaste den Pause-Knopf noch einmal aus
   runde.pause = false; runde.anlauf = 3 * MATCH_BILD.dauer.anlaufMs;
 }
@@ -120,12 +123,19 @@ function rundeStarten() {
   const z = matchNeu(Date.now() & 0x7fffffff, matchBesetzung(stand.figur));
   const namen = [...T.bots]; // jede Runde andere Bot-Namen
   for (let i = namen.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [namen[i], namen[j]] = [namen[j], namen[i]]; }
-  runde = { z, alt: merkenStand(z), koennen: matchBotKoennen(z, stand.koennen), rest: 0, schluss: 0, gezeigt: false, pause: false, anlauf: 3 * MATCH_BILD.dauer.anlaufMs, zeit: 0, bereit: false, los: false, sturm: false, finale: false, vor: null, namen: [T.du, ...namen] };
-  steuerung.leeren(); wartend = [];
-  malen.neu(z);
-  matchHudStart(buehne, stand.figur);
+  rundeAnfangen({ z, koennen: matchBotKoennen(z, stand.koennen), anlauf: 3 * MATCH_BILD.dauer.anlaufMs, namen: [T.du, ...namen] });
 }
-const merkenStand = (z) => ({ p: z.p.map((p) => ({ x: p.x, y: p.y })), g: new Map(z.g.map((g) => [g.id, { x: g.x, y: g.y }])) });
+function rundeAnfangen(was) {
+  runde = { gast: null, alt: merkenStand(was.z), rest: 0, schluss: 0, gezeigt: false, pause: false, zeit: 0, bereit: false, los: false, sturm: false, finale: false, vor: null, schau: 0, ...was };
+  steuerung.leeren(); wartend = [];
+  malen.neu(was.z);
+  matchHudStart(buehne, was.z.p[0].art);
+}
+const freunde = freundeEinrichten({
+  buehne, stand: () => stand, aendern: (teil) => { stand = { ...stand, ...teil }; matchStandSchreiben(stand); }, zurueck: () => startZeigen(),
+  rundeBeginnen: (gast, namen) => { document.activeElement?.blur?.(); rundeAnfangen({ z: gast.z, gast, anlauf: 1, namen }); }, rundeWeg: () => { runde = null; },
+});
+const merkenStand = (z) => ({ p: z.p.map((p) => ({ x: p.x, y: p.y, verdeckt: p.verdeckt })), g: new Map(z.g.map((g) => [g.id, { x: g.x, y: g.y }])) });
 
 function laufEingabe() {
   const l = steuerung.stand.lauf, e = { ...LEER };
@@ -157,20 +167,22 @@ function toene(z) {
     else if (e.art === 'spezial' && e.i === 0) spielen('matchSpezial');
     else if (e.art === 'posaune') {
       const faellt = e.n >= MATCH.posaunen.anzahl; spielen(faellt ? 'matchMauerfall' : 'matchPosaune');
-      if (faellt) matchAnsage('sturm', T.mauerfall, 'kampf', 1700); else if (e.n === 1 && stand.runden < HILFE_RUNDEN + 3) matchAnsage('hinweis', T.posaunen, 'posaune', 2400);
+      if (faellt) matchAnsage('sturm', T.mauerfall, 'kampf', 1700); else if (e.n === 1 && gespielt() < HILFE_RUNDEN + 3) matchAnsage('hinweis', T.posaunen, 'posaune', 2400);
     }
     else if (e.art === 'ko') {
+      if (e.i === 0) runde.von = e.von;
       spielen('matchKo'); const wer = runde.namen[e.i], von = runde.namen[e.von];
       if (e.i === 0) { if (z.p[0].platz > 1) matchAnsage('gefahr', e.von < 0 ? T.koDuSturm : T.koDu(von), 'sturm'); } else if (!z.ende) matchAnsage('ko', e.von === 0 ? T.koVonDir(wer) : e.von < 0 ? T.koSturm(wer) : T.ko(von, wer));
     }
   }
 }
 
+const gespielt = () => stand.runden + stand.online;
 function ansagen(z) {
-  const sek = z.t / MATCH.takt, p = z.p[0], neuling = stand.runden < HILFE_RUNDEN + 3;
+  const sek = z.t / MATCH.takt, p = z.p[0], neuling = gespielt() < HILFE_RUNDEN + 3;
   if (!runde.los) {
     runde.los = true; matchAnsage('sturm', T.kampf, 'kampf', 900); spielen('matchLos');
-    stand = matchRundeLaeuft(stand); matchStandSchreiben(stand); // ab jetzt zählt die Runde, auch wenn man mittendrin geht
+    stand = runde.gast ? { ...stand, online: stand.online + 1 } : matchRundeLaeuft(stand); matchStandSchreiben(stand); // ab jetzt zählt die Runde, auch wenn man mittendrin geht
   }
   if (!runde.sturm && sek >= MATCH.sturm.abSek) { runde.sturm = true; matchAnsage('sturm', T.sturm, 'sturm'); }
   if (p.platz) return;
@@ -212,27 +224,53 @@ function rundeWeiter(dt) {
   } else if (!ich.platz) runde.dabei = Math.round(z.t / MATCH.takt);
 }
 
+// Mit Freunden: Der Server rechnet, runde.gast macht daraus den Stand. Wer raus ist, schaut den anderen bis zum Schluss zu
+function rundeOnline(dt, dtEcht) {
+  const { z, gast } = runde;
+  runde.rest = gast.schritt(dtEcht * 1000, eingabe, performance.now(), () => { runde.alt = merkenStand(z); }, () => {
+    runde.alt.p.forEach((a, i) => { if (a.verdeckt && !z.p[i].verdeckt) { a.x = z.p[i].x; a.y = z.p[i].y; } }); // kommt aus dem Busch: steht gleich da, statt vom letzten Ort herzurutschen
+    toene(z);
+  });
+  runde.anlauf = Math.max(0, -gast.tick) / MATCH.takt * 1000;
+  if (runde.anlauf) return;
+  if (!z.ende) ansagen(z);
+  const ich = z.p[0];
+  if (ich.platz && !runde.raus) { runde.raus = true; steuerung.leeren(); wartend = []; if (ich.platz === 1) { malen.konfetti(); spielen('matchSieg'); } }
+  if (ich.platz > 1 && !z.ende && (!runde.schau || z.p[runde.schau].platz)) { // erst dem, der dich erledigt hat, dann irgendeinem, der noch lebt
+    runde.schauAb = runde.schauAb || z.t + MATCH.takt; const wer = runde.von > 0 && !z.p[runde.von].platz ? runde.von : z.p.findIndex((p, i) => i && !p.platz);
+    if (z.t >= runde.schauAb && wer > 0) { runde.schau = wer; runde.von = 0; }
+  }
+  const seit = freunde.ergebnisSeit, vorbei = z.ende || (seit !== null && performance.now() - seit > 3000);
+  if (vorbei && !runde.gezeigt) {
+    runde.schluss = runde.schluss || MATCH_BILD.dauer.endeNachMs / 1000; runde.schluss -= dt;
+    if (runde.schluss <= 0 && seit !== null) { runde.gezeigt = true; freunde.ende(); }
+  }
+}
+
 let letzte = performance.now(), pauseBild = 0;
 function schritt(jetzt) {
-  const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 0.1));
+  const dtEcht = Math.max(0, (jetzt - letzte) / 1000), dt = Math.min(dtEcht, 0.1);
   letzte = jetzt;
   if (!runde || !malen || document.hidden || beendet) return;
-  if (runde.anlauf) {
-    const zahl = Math.ceil(runde.anlauf / MATCH_BILD.dauer.anlaufMs);
-    matchAnsage('zahl', String(zahl), 'kampf', 200);
-    runde.anlauf = Math.max(0, runde.anlauf - dt * 1000);
-  } else if (!runde.pause) rundeWeiter(dt);
+  if (runde.gast) rundeOnline(dt, dtEcht);
   if (!runde) return;
-  const laeuft = !runde.pause && !runde.anlauf;
+  if (runde.anlauf) {
+    const zahl = Math.ceil(runde.anlauf / (runde.gast ? 1000 : MATCH_BILD.dauer.anlaufMs));
+    matchAnsage('zahl', String(zahl), 'kampf', 200);
+    if (!runde.gast) runde.anlauf = Math.max(0, runde.anlauf - dt * 1000);
+  } else if (!runde.pause && !runde.gast) rundeWeiter(dt);
+  if (!runde) return;
+  const laeuft = (!runde.pause || !!runde.gast) && !runde.anlauf;
   if (laeuft) runde.zeit += dt;
   const s = steuerung.stand.ziel, z = runde.z;
   const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: zielRichtung(s.dx, s.dy, dt), weit: zielWeite(s.dx, s.dy), spezial: s.spezial } : null;
   if (!ziel) zielWinkel = null;
   if (laeuft) runde.vor = z.p[0].platz || z.ende ? null : voraus(z, 0, laufEingabe()); // du reagierst sofort auf den Daumen, statt einen Rechenschritt (33 ms) später
-  if (runde.pause && jetzt < pauseBild) return; // Bild steht: viermal je Sekunde reicht (Akku)
+  if (runde.pause && !runde.gast && jetzt < pauseBild) return; // Bild steht: viermal je Sekunde reicht (Akku)
   pauseBild = jetzt + 250;
-  malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), laeuft ? dt : 0, runde.zeit, ziel, T.du, runde.vor);
-  if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, stand.runden < HILFE_RUNDEN && z.t < MATCH_BILD.dauer.hilfeMs / 1000 * MATCH.takt && !z.p[0].platz, malen.unterKnopf, schuesseWarten(), !!runde.anlauf);
+  malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), laeuft ? dt : 0, runde.zeit, ziel, runde.gast ? runde.namen : T.du, runde.vor, runde.schau);
+  if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, gespielt() < HILFE_RUNDEN + (runde.gast ? 1 : 0) && z.t < MATCH_BILD.dauer.hilfeMs / 1000 * MATCH.takt && !z.p[0].platz, malen.unterKnopf, schuesseWarten(), !!runde.anlauf);
+  if (runde.gast && !runde.gezeigt) matchNetzZeigen(buehne, freunde.netz, runde.schau ? T.freunde.zuschauen(runde.namen[runde.schau]) : '');
 }
 
 // ---------- Drumherum ----------
@@ -240,16 +278,17 @@ function messen() {
   const vorher = lage;
   lage = matchBuehneMessen(buehne);
   malen?.messen(lage.breite, lage.hoehe); pauseBild = 0;
-  if (lage.gedreht !== vorher.gedreht) { steuerung.leeren(); pausieren(); } // Handy gedreht: kurz anhalten statt blind weiterzulaufen
+  if (lage.gedreht !== vorher.gedreht) { steuerung.leeren(); if (!runde?.gast) pausieren(); } // Handy gedreht: kurz anhalten statt blind weiterzulaufen
   else if (Math.abs(lage.breite - vorher.breite) + Math.abs(lage.hoehe - vorher.hoehe) > 80) steuerung.leeren();
 }
 window.addEventListener('resize', messen);
 window.addEventListener('orientationchange', () => setTimeout(messen, 250));
-document.addEventListener('visibilitychange', () => { letzte = performance.now(); if (document.hidden) pausieren(); });
+document.addEventListener('visibilitychange', () => { letzte = performance.now(); if (runde?.gast) { steuerung.leeren(); freunde.wach(); } else if (document.hidden) pausieren(); });
 const aktionen = {};
-const absturz = absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: () => (runde ? 'match:runde' : 'match'), darf: () => nutzungLaden().an });
+const allein = 'allein' in document.documentElement.dataset; // eigene Testseite (server/match): ohne Kirche, ohne Meldungen an die Datenbank, ohne Update-Prüfung
+const absturz = allein ? { melden() {} } : absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: () => (runde ? 'match:runde' : 'match'), darf: () => nutzungLaden().an });
 bildschirmEinrichten();
-updatesEinrichten(() => {}, () => !runde);
+if (!allein) updatesEinrichten(() => {}, () => !runde);
 
 function bilderHolen() {
   matchHinweis(buehne, T.laedt, null);
@@ -259,8 +298,8 @@ function bilderHolen() {
   Promise.race([zuLang, Promise.all([Promise.all(BILDER.map(laden)), Promise.all(NETZE.map(netzLaden)), Promise.resolve(document.fonts?.load?.('20px "Lilita One"')).catch(() => null)])]).then(([bilder, netze]) => {
     fertig();
     if (beendet) return;
-    malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(bilder), Object.fromEntries(netze), ruhig, () => pausieren());
-    messen(); startZeigen();
+    malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(bilder), Object.fromEntries(netze), ruhig, () => { if (!runde?.gast) pausieren(); });
+    messen(); if (!freunde?.ausLink()) startZeigen();
     bildSchleife(schritt, { melden: (f) => absturz.melden(f, 'match'), hinweisAb: REGELN.fehlerHinweisAbBildern, beiHaenger: () => fehlerMelden(ebene, zurKirche), beiFehler: (jetzt) => { letzte = jetzt; } });
   }).catch((fehler) => { fertig(); console.error(fehler); matchHinweis(buehne, T.fehlt, zurKirche, () => { spielen('tipp'); bilderHolen(); }); });
 }

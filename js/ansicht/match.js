@@ -200,7 +200,7 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
   }
   // Leben über dem Kopf: ein Manna je Leben, verlorene bleiben als dunkle Lücke. Bei dir steht „Du“ darüber.
   function schild(z, i, du, zeit) {
-    const p = z.p[i], f = fig[i], m = B.leben, n = z.w.leben, mb = bilder.manna, breit = m.breit * E * 1.02, sy = Math.max(breit * (i ? 0.7 : 1.7), Y(f.y, m.hoch)), rand = 0.05 * E;
+    const p = z.p[i], f = fig[i], m = B.leben, n = z.w.leben, mb = bilder.manna, breit = m.breit * E * 1.02, sy = Math.max(breit * (i && typeof du === 'string' ? 0.7 : 1.7), Y(f.y, m.hoch)), rand = 0.05 * E;
     if (Y(f.y, 0.5) < 0) return; // steht über dem Bildrand: keine Leben ohne Figur
     for (let k = 0; k < n; k++) {
       const x = X(f.x + lebenOrt(k, n)), da = k < p.leben, letztes = da && p.leben === 1;
@@ -209,8 +209,9 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
       g.ring(x, sy, gr * 0.44, gr * 0.44, 0, 0, da ? F.lebenVoll : F.lebenLeer, 1); if (da) g.bild('manna', x, sy, gr * 0.84, gr * 0.84 * mb.height / mb.width);
     }
     munition(p, z.w, X(f.x), sy + breit * m.munition, breit * n, i, zeit);
-    if (i) return;
-    const a = B.auge, da = lauf.versteckt > 0, oben = sy - breit * 1.02; text(du, X(f.x - (da ? a.luft : 0)), oben, m.schrift, F.du);
+    const oben = sy - breit * 1.02;
+    if (i) { if (typeof du !== 'string') text(du[i], X(f.x), oben, m.name, F.schrift); return; }
+    const a = B.auge, da = lauf.versteckt > 0; text(typeof du === 'string' ? du : du[0], X(f.x - (da ? a.luft : 0)), oben, m.schrift, F.du);
     if (da) auge(X(f.x + a.neben), oben, a.gross * E * (1 + a.springt * lauf.augeNeu), lauf.versteckt > 1);
   }
   // Munition unter den Leben (Wunsch Lukas 27.12.2026: „auch bei gegnern wäre wichtig“): je Schuss ein Feld, das nächste füllt sich. Blau = lädt am Brunnen schneller
@@ -361,7 +362,8 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
 
   // z = Runde, alt = Stand davor (für weiche Übergänge), t = Anteil zwischen beiden 0…1, dt in s, ziel = null | { richtung, spezial }, du = Schild über dir,
   // vor = wo du nach dem nächsten Schritt stehst: Du wirst schon auf dem Weg dorthin gezeigt, die anderen auf dem Weg von alt nach z
-  function zeichnen(z, alt, t, dt, zeit, ziel, du, vor = null) {
+  // Mit Freunden: du = Namen aller (dann steht über jedem seiner), schau = wem die Kamera folgt (0 = dir)
+  function zeichnen(z, alt, t, dt, zeit, ziel, du, vor = null, schau = 0) {
     const ms = dt * 1000, w = z.w, sichtbar = z.p.map((p, i) => i === 0 || sieht(z, 0, i)), lebe = !z.p[0].platz && !z.ende;
     let wer = -1; // Gegner, den der Schuss gerade nimmt
     if (lebe && ziel && !ziel.spezial) { const s = schussZiel(z, 0, 1, ziel.richtung, ziel.weit); wer = s.wer; ziel.wirklich = s.ziel; ziel.weite = s.weite; } else if (lebe && !ziel) wer = zielGegner(z, 0);
@@ -378,7 +380,7 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     const ganz = Math.min(1, h / (2 * platz + k.platzLuft) / B.schraeg / E1, b / (2 * platz + 2) / E1);
     const auf = mal(1, ganz, da); kam.auf += (auf - kam.auf) * (kam.da ? 1 - Math.pow(1 - k.aufWeich, dt * 60) : 1); E = E1 * kam.auf;
     const hb = b / E / 2, ht = h / E / B.schraeg / 2, rand = B.kamera.rand, klemmen = (v, halb) => (2 * halb >= w.feld + 2 * rand ? w.feld / 2 : Math.min(w.feld + rand - halb, Math.max(halb - rand, v)));
-    const zx = mal(klemmen(fig[0].x, hb), z.sturm.x, da), zy = mal(klemmen(fig[0].y, ht), z.sturm.y - k.platzHoch, da), q = kam.da ? 1 - Math.pow(1 - B.kamera.weich, dt * 60) : 1;
+    const zx = mal(klemmen(fig[schau].x, hb), z.sturm.x, da), zy = mal(klemmen(fig[schau].y, ht), z.sturm.y - k.platzHoch, da), q = kam.da ? 1 - Math.pow(1 - B.kamera.weich, dt * 60) : 1;
     kam.x += (zx - kam.x) * q; kam.y += (zy - kam.y) * q; kam.da = true;
     ruck = Math.max(0, ruck - dt * 5);
 
