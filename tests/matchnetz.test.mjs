@@ -11,6 +11,7 @@ import { MatchRaum } from '../js/logik/matchraum.js';
 import { gastNeu } from '../js/logik/matchgast.js';
 import { nameSauber } from '../js/logik/matchstand.js';
 import { matchVersion, moduleVon } from '../werkzeuge/match/version.mjs';
+import { anschluss, zuOft } from '../server/match/bremse.mjs';
 
 const lies = (d) => readFileSync(new URL('../' + d, import.meta.url), 'utf8');
 const schluessel = (i) => ('spieler' + i).padEnd(20, 'x'), FIGUREN = Object.keys(MATCH.figuren);
@@ -208,4 +209,14 @@ test('Idle Church darf mit dem Spielserver reden, und die Seite für Eingeladene
   assert.match(lies('server/match/bauen.mjs'), /sb_publishable/); assert.match(TEXTE.match.freunde.teilenText('ABC234'), /ABC234/);
   for (const k of Object.keys(N.zu)) if (!['kaputt', 'zuViel', 'stumm'].includes(k)) assert.ok(TEXTE.match.freunde.zu[k], k);
   assert.ok(!lies('server/match/worker.mjs').includes('console.'), 'der Server schreibt nichts mit');
+});
+
+test('Bremse: ein Anschluss zählt als einer, auch mit immer neuen IPv6-Adressen, und ohne Bremse läuft das Spiel weiter', async () => {
+  assert.equal(anschluss('203.0.113.7'), '203.0.113.7'); assert.equal(anschluss('::ffff:203.0.113.7'), '203.0.113.7'); assert.equal(anschluss(null), 'unbekannt');
+  assert.equal(anschluss('2001:db8:1:2:aaaa::1'), anschluss('2001:0db8:0001:0002:ffff:1:2:3')); assert.notEqual(anschluss('2001:db8:1:2::1'), anschluss('2001:db8:1:3::1')); assert.equal(anschluss('2001:db8::1'), '2001:db8:0:0');
+  const anfrage = { headers: new Headers({ 'CF-Connecting-IP': '203.0.113.7' }) }; let schluessel = null;
+  assert.equal(await zuOft({ limit: async (o) => { schluessel = o.key; return { success: false }; } }, anfrage), true); assert.equal(schluessel, '203.0.113.7');
+  assert.equal(await zuOft({ limit: async () => ({ success: true }) }, anfrage), false); assert.equal(await zuOft(undefined, anfrage), false); assert.equal(await zuOft({ limit: async () => { throw new Error(); } }, anfrage), false);
+  const w = lies('server/match/wrangler.jsonc'), s = lies('server/match/worker.mjs'); for (const n of ['BREMSE_NEU', 'BREMSE_RAUM']) assert.ok(w.includes(`"name": "${n}"`) && s.includes('env.' + n), n);
+  assert.ok(TEXTE.match.freunde.zu.bremse);
 });

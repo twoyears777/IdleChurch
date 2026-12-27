@@ -9,6 +9,11 @@
   "observability": { "enabled": false }, // keine Protokolle: Namen und Adressen der Spieler werden nirgends aufgeschrieben
   "build": { "command": "node bauen.mjs" }, // stellt die Handy-Seite aus dem Spiel zusammen (seite/, nicht im Repo)
   "assets": { "directory": "./seite", "binding": "SEITE", "run_worker_first": ["/", "/neu", "/raum/*"] },
+  // Bremse je Anschluss und Minute (server/match/bremse.mjs). Großzügig: Im selben WLAN oder Handynetz hängen oft viele an einer Adresse. Verbinden zählt auch jeder neue Versuch im Funkloch (höchstens etwa 20 je Handy)
+  "ratelimits": [
+    { "name": "BREMSE_NEU", "namespace_id": "1201", "simple": { "limit": 10, "period": 60 } },
+    { "name": "BREMSE_RAUM", "namespace_id": "1202", "simple": { "limit": 120, "period": 60 } }
+  ],
   "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }]
 }

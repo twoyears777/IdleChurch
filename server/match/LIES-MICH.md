@@ -23,4 +23,5 @@ Abschalten: Schalter `match` auf „aus“ (Knopf weg). Ganz weg: im Worker unte
 ## Kosten und Daten
 - Der Raum rechnet nur, solange gespielt wird. Ist keiner mehr da, steht die Uhr still; nach spätestens 20 Minuten Warten ist er zu und alles gelöscht. Runden ohne Zuschauer enden nach 20 s.
 - Gemerkt werden nur Name, Figur, Platz-Schlüssel und das letzte Ergebnis, solange es den Raum gibt. Keine Protokolle (`observability` aus).
-- **Vor der Freigabe für alle:** Cloudflare in die Datenschutzerklärung, `/neu` gegen Dauerfeuer bremsen.
+- **Bremse** (`bremse.mjs`, Grenzen in `wrangler.jsonc`): je Anschluss 10 neue Räume und 120 Verbindungen in der Minute, darüber Antwort 429. Zählt Cloudflare je Rechenzentrum und nur ungefähr.
+- **Gratis-Tarif** (Stand 27.12.2026, aus Suchergebnissen, Cloudflares Seiten sind von hier gesperrt): 100.000 Anfragen und 13.000 GB-Sekunden am Tag, 20 Nachrichten vom Handy zählen als eine Anfrage. Ein Handy schickt in der Runde rund 15 Nachrichten je Sekunde, eine Runde zu viert kostet also etwa 230 Anfragen: gut 400 volle Runden am Tag. Danach geht „Mit Freunden“ bis 0 Uhr UTC nicht mehr, gegen Bots schon (rechnet das Handy selbst).

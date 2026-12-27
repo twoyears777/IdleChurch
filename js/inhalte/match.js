@@ -14,7 +14,7 @@ export const MATCH = {
   // Kartenlevel zählt nicht: Jede Runde startet jeder gleich.
   figuren: {
     // weite/breit = Reichweite und halbe Breite, flug = Felder je Sekunde, durch = trifft mehrere, schaden = so viele Leben kostet ein Treffer
-    mose: { weite: 4.8, breit: 0.7, tempo: 2.4, flug: 5.8, durch: true, schaden: 1, spezial: 'wasserwand' }, // breite Welle, trifft mehrere
+    mose: { weite: 4.8, breit: 0.62, tempo: 2.4, flug: 5.8, durch: true, schaden: 1, spezial: 'wasserwand' }, // breite Welle, trifft mehrere
     paulus: { weite: 5.6, breit: 0.32, tempo: 2.4, flug: 7.8, durch: false, schaden: 1, spezial: 'zelt' },    // schmal und weit
     jakob: { weite: 1.2, breit: 0.55, tempo: 2.7, flug: 9, durch: false, schaden: 2, nahkampf: true, spezial: 'griff' }, // Ringergriff: nur ganz nah, kostet dafür zwei Leben, und er ist etwas schneller
     // Krug im Bogen: fliegt über Felsen und trifft jeden im Kreis (Halbmesser breit), aber erst, wenn er landet. mindestens = so nah geht es, hilfeWeit = so weit rastet die Länge beim Zielen ein

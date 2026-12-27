@@ -55,7 +55,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
   const codeFragen = () => tastaturZeigen(buehne, { frage: 'code', text: '' }, { fertig: tipp(hinein), zurueck: tipp(() => start()) });
   async function oeffnen() {
     const dies = ++vorgang; matchHinweis(buehne, F.verbindet, tipp(abbrechen), null, F.zurueck);
-    try { const code = await netz.neuerRaum(); if (dies === vorgang) hinein(code); } catch (f) { console.warn(f); if (dies === vorgang) start(F.zu.netz); }
+    try { const code = await netz.neuerRaum(); if (dies === vorgang) hinein(code); } catch (f) { console.warn(f); if (dies === vorgang) start(F.zu[f.grund] || F.zu.netz); }
   }
   function hinein(code) { weg(); adresse(code); netz.verbinden(code, () => ({ name: stand().name, figur: stand().figur })); }
   function abbrechen() { vorgang++; netz.raus(); weg(); start(); }

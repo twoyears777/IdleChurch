@@ -88,7 +88,7 @@ export const TEXTE_MATCH = {
       laeuftWeiter: 'Die Runde läuft weiter!',
       erledigt: (n) => (n ? `${n} erledigt` : ''),
       gewinnt: (wer) => `${wer} gewinnt!`,
-      zu: { fehlt: 'Diesen Raum gibt es nicht mehr.', voll: 'Der Raum ist schon voll.', version: 'Es gibt eine neue Version. Lade die Seite neu.', ersetzt: 'Du spielst gerade in einem anderen Fenster.', ende: 'Der Raum ist zu.', netz: 'Keine Verbindung. Schau mal, ob du online bist.' },
+      zu: { fehlt: 'Diesen Raum gibt es nicht mehr.', voll: 'Der Raum ist schon voll.', version: 'Es gibt eine neue Version. Lade die Seite neu.', ersetzt: 'Du spielst gerade in einem anderen Fenster.', ende: 'Der Raum ist zu.', netz: 'Keine Verbindung. Schau mal, ob du online bist.', bremse: 'Zu viele Räume auf einmal. Warte eine Minute.' },
       neuLaden: 'Neu laden',
     },
   },

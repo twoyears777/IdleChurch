@@ -3,7 +3,7 @@
 import { MATCH } from '../inhalte/match.js';
 import { RX, RY, sieht, versteckt } from './match.js';
 
-export const VERSION = 129300697; // Handy und Server müssen gleich rechnen: Prüfsumme über alle gemeinsamen Dateien, schreibt „npm run dateien“ (werkzeuge/match/version.mjs)
+export const VERSION = 66220977; // Handy und Server müssen gleich rechnen: Prüfsumme über alle gemeinsamen Dateien, schreibt „npm run dateien“ (werkzeuge/match/version.mjs)
 const ARTEN = Object.keys(MATCH.figuren), BAUTEN = Object.keys(MATCH.spezial).filter((k) => typeof MATCH.spezial[k] === 'object');
 const NIE = 65535, F = 256;
 

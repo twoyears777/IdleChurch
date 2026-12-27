@@ -65,7 +65,7 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
   document.addEventListener('visibilitychange', wach); window.addEventListener('online', wach); window.addEventListener('pageshow', (e) => { if (e.persisted) wach(); });
 
   return {
-    async neuerRaum() { const a = await fetch(adresse + '/neu', { method: 'POST', signal: AbortSignal.timeout?.(8000) }); if (!a.ok) throw new Error('Server ' + a.status); const c = codeSauber((await a.json()).code); if (!c) throw new Error('Kein Code'); return c; },
+    async neuerRaum() { const a = await fetch(adresse + '/neu', { method: 'POST', signal: AbortSignal.timeout?.(8000) }); if (!a.ok) throw Object.assign(new Error('Server ' + a.status), { grund: a.status === 429 ? 'bremse' : 'netz' }); const c = codeSauber((await a.json()).code); if (!c) throw new Error('Kein Code'); return c; },
     verbinden(neuerCode, wer) { enden(); code = neuerCode; hallo = wer; uhr = setInterval(schlag, 500); beiStatus('verbindet'); auf(); }, // wer = () => ({ name, figur })
     senden(m) { if (ws?.readyState === 1) ws.send(m instanceof Uint8Array ? m : JSON.stringify(m)); },
     raus() { this.senden({ art: 'raus' }); enden(); },
