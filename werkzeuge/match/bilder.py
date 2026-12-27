@@ -40,8 +40,8 @@ def fels(saat):
             v.append((r * math.cos(w), r * math.sin(w), h * (z + (.05 * math.cos(w - saat) if z > .5 else 0))))
     f = [tuple(reversed(range(8))), tuple(24 + j for j in range(8))] + [(i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j) for i in range(3) for j in range(8)]
     ob = M._netz('fels', v, f); m = ob.modifiers.new('fase', 'BEVEL'); m.width, m.segments = .06, 3
-    g.dazu(ob, mat(('#c07a45', '#c9834c')[saat % 2], .9), .032, glatt=False)
-    T.block(g, (-.28 + .56 * (saat % 2), -.50, -.02), .16, .11, .24, saat + 4, '#e2a368', .70, .026)
+    g.dazu(ob, mat(('#86707f', '#917a86')[saat % 2], .9), .032, glatt=False)
+    T.block(g, (-.28 + .56 * (saat % 2), -.50, -.02), .16, .11, .24, saat + 4, '#b39aa2', .70, .026)
     return g
 
 
@@ -54,7 +54,7 @@ def busch(k):
         teile.append(kugel((x, y, hoch * r.uniform(.72, .92)), (d, d, d * .85), 16))
     for i in range(12):  # Bauch
         w, d = 2 * math.pi * (i + r.uniform(-.3, .3)) / 12, r.uniform(.14, .21); teile.append(kugel((rein(.5 * math.cos(w), d), rein(.5 * math.sin(w), d), r.uniform(.18, .48)), (d, d, d), 16))
-    g.dazu(T.verschmelzen(teile, .03, 2), mat(('#4b9648', '#52a04c')[k % 2], .9), .030)
+    g.dazu(T.verschmelzen(teile, .03, 2), mat(('#35803f', '#3b8a44')[k % 2], .9), .030)
     for i in range(9): blatt(g, r.uniform(-.36, .36), r.uniform(-.38, .30), hoch * 1.02 + .10, r.uniform(0, 6.28), 1, '#83c763', .010)
     return g
 
@@ -79,12 +79,12 @@ def mauer(stufe, turm=False):
         for k, (x, w) in enumerate(teile):
             if stufe == 2 and l == lagen - 1 and k == 0: continue  # ein Stein fehlt schon
             raus = (.05 if stufe == 2 and (l + k) % 3 == 0 else 0)
-            g.dazu(quader((x * b, -raus, (l + .5) * lh), (w * b, b, lh), .035, (0, 0, math.radians(q.uniform(-2, 2) * stufe))), mat(q.choice(['#d8bd8a', '#cbad78', '#e0c798']), .9), .022)
+            g.dazu(quader((x * b, -raus, (l + .5) * lh), (w * b, b, lh), .035, (0, 0, math.radians(q.uniform(-2, 2) * stufe))), mat(q.choice(['#ddd2bb', '#d2c5ab', '#e6dcc8']), .9), .022)
     oben = lagen * lh
     zinnen = [(-.36, -.36), (.36, -.36), (.36, .36), (-.36, .36)] if turm else [(0, 0)]
     for k, (x, y) in enumerate(zinnen):
         if stufe == 2 and k == 0: continue
-        g.dazu(quader((x * b, y * b, oben + .13), (.40, .40, .28) if turm else (.54, .54, .28), .04, (0, 0, math.radians(7 * stufe * (k % 2 * 2 - 1)))), mat('#e6cfa2', .9), .026)
+        g.dazu(quader((x * b, y * b, oben + .13), (.40, .40, .28) if turm else (.54, .54, .28), .04, (0, 0, math.radians(7 * stufe * (k % 2 * 2 - 1)))), mat('#eae1cd', .9), .026)
     v = -b / 2 - .03
     def riss(p, d=.030): g.dazu(rohr(p, [d * .5] + [d] * (len(p) - 2) + [d * .4], 6), mat('#4a2a16', 1), 0)
     if stufe >= 1:
@@ -102,7 +102,7 @@ def truemmer(k):
     g = Gruppe('truemmer'); q = random.Random(k)
     for i in range(6):
         x, y, s = q.uniform(-.42, .42), q.uniform(-.36, .36), q.uniform(.14, .27)
-        g.dazu(quader((x, y, s * .22), (s * 1.3, s, s * .6), .03, (q.uniform(-.2, .2), q.uniform(-.2, .2), q.uniform(0, 3))), mat(q.choice(['#d8bd8a', '#cbad78', '#bf9f68']), .9), .022)
+        g.dazu(quader((x, y, s * .22), (s * 1.3, s, s * .6), .03, (q.uniform(-.2, .2), q.uniform(-.2, .2), q.uniform(0, 3))), mat(q.choice(['#d0b17e', '#c6a672', '#bd9c68']), .9), .008)
     return g
 
 
@@ -151,7 +151,14 @@ def sturmwolke(k):
     for i in range(9):
         a = 2 * math.pi * i / 9; teile.append(kugel((.48 * math.cos(a), .42 * math.sin(a), .5 + q.uniform(-.1, .15)), q.uniform(.38, .5), 18))
     teile.append(kugel((0, 0, .75), .5, 18))
-    g = Gruppe('sturm'); g.dazu(T.verschmelzen(teile, .05, 5), mat(('#fff0cf', '#f4d9a8')[k % 2], 1, weich=.25), .028)
+    # dunkler Staub (das Hellste im Bild sollen Figuren und Schüsse sein), ohne harten schwarzen Rand und mit Wirbel: sonst sähe er aus wie Felsbrocken
+    g = Gruppe('sturm'); g.dazu(T.verschmelzen(teile, .05, 5), mat(('#c98a55', '#b87a48')[k % 2], 1, weich=.25), 0)
+    hin, hoch, mitte = Vector((0, -math.cos(E), math.sin(E))), Vector((0, math.sin(E), math.cos(E))), Vector((0, -.04, .58))
+    for rr, von, lang in ((.56, .5, 2.5), (.36, 2.9, 2.6), (.16, .2, 2.2)):  # drei Windschwünge, dick in der Mitte, an den Enden auslaufend
+        bahn = []
+        for i in range(15):
+            t = i / 14; a = (1 if k else -1) * (von + lang * t); q2 = rr * (1 - .16 * t); bahn.append(mitte + hin * (1.02 - .95 * q2 * q2) + Vector((1, 0, 0)) * q2 * math.cos(a) + hoch * q2 * math.sin(a) * .9)
+        g.dazu(rohr(bahn, [.004 + .036 * math.sin(math.pi * i / 14) for i in range(15)], 8), mat(('#e0b27c', '#d3a26c')[k % 2], 1), 0)
 
 
 if TEIL in ('mose', 'paulus', 'jakob', 'isaak'):

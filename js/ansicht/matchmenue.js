@@ -79,7 +79,7 @@ export function matchHudStart(b, art) {
   const [a, s] = ZEICHEN[art];
   b.angriff.className = `mt-zeichen ${a}`; b.angriff.style.backgroundImage = `url(${A(a)})`;
   b.spezialbild.className = `mt-zeichen ${s}`; b.spezialbild.style.backgroundImage = `url(${A(s)})`;
-  b.rechts.classList.toggle('isaak', art === 'isaak');
+  b.rechts.classList.toggle('isaak', art === 'isaak'); b.rechts.classList.remove('wackelt'); b.spezial.classList.remove('wackelt');
   reihe.leeren(); b.knoepfe = null; b.hud.hidden = false; b.ebene.innerHTML = ''; b.ebene.classList.remove('an');
 }
 

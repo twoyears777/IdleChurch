@@ -29,6 +29,9 @@ function zufall(z) {
 }
 
 export const LEER = Object.freeze({ lauf: 0, richtung: 0, feuer: 0, ziel: 0, weit: 0, spezial: 0 });
+// Eingaben von außen gelten nur in ihren Grenzen: Eine kaputte oder gemogelte Eingabe (Multiplayer) macht niemanden schneller und keine Zahl kaputt
+const klemme = (v, bis) => Math.min(bis, Math.max(0, v | 0));
+const sauber = (e) => (e ? { lauf: klemme(e.lauf, 7), richtung: e.richtung & 255, feuer: klemme(e.feuer, 2), ziel: e.ziel & 255, weit: klemme(e.weit, 15), spezial: klemme(e.spezial, 2) } : LEER);
 const abstand2 = (a, b) => (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
 
 // ---------- Karte: Raster aus Feldern (js/inhalte/match.js, karte) ----------
@@ -104,7 +107,7 @@ export function matchNeu(saat, arten, w = MATCH) {
     z.p.push({
       art, x, y, leben: w.leben, blick: richtungVon(z.sturm.x - x, z.sturm.y - y), lauf: 0,
       vx: 0, vy: 0, vorrat: w.angriffe, laden: 0, pause: 0, zuletzt: -999, schutz: 0, sturm: 0, imSturm: false, spezial: 0, ko: 0, treffer: 0, platz: 0,
-      haft: 0, sprung: 0, sprungQ: 0, kraft: false, // haft = festgehalten bis zu diesem Schritt, sprung = so viele Schritte springt er noch, kraft = steht am Brunnen
+      haft: 0, haftVon: -1, sprung: 0, sprungQ: 0, kraft: false, // haft = festgehalten bis zu diesem Schritt, haftVon = von wem, sprung = so viele Schritte springt er noch, kraft = steht am Brunnen
     });
   });
   for (const [x, y] of w.manna.stadt) z.manna.push({ id: z.naechste++, x, y, ab: 0, ox: null, oy: null });
@@ -134,21 +137,27 @@ function beuteWerfen(z, mx, my, aus) {
 }
 
 // Bewegung einer Figur (eigene Funktion: im Multiplayer rechnet das Handy damit voraus)
-export function laufen(p, e, z) {
-  const w = z.w, i = z.p.indexOf(p), halb = w.koerper, k = raster(w), h = haerte(z);
+export function laufen(p, e, z, i = z.p.indexOf(p)) {
+  const w = z.w, halb = w.koerper, k = raster(w), h = haerte(z);
   let x = p.x, y = p.y;
   if (p.haft > z.t) { /* Jakob hält ihn fest */ } else if (p.sprung) { const v = w.spezial.griff.tempo / w.takt; x += RX[p.sprungQ] * v; y += RY[p.sprungQ] * v; } else if (e.lauf) { const v = w.figuren[p.art].tempo / w.takt * (e.lauf / 7); x += RX[e.richtung] * v; y += RY[e.richtung] * v; }
+  const sx = x, sy = y;
   for (const b of z.bauten) {
     if (b.von === i && !w.spezial[b.art].flach) continue; // durch das eigene Zelt und die eigene Wasserwand kommt man, in den Brunnen fällt keiner
     const dx = x - b.x, dy = y - b.y, min = b.r + halb, d2 = dx * dx + dy * dy;
     if (d2 < min * min) { const d = Math.sqrt(d2); if (d) { x = b.x + dx / d * min; y = b.y + dy / d * min; } else x = b.x + min; }
   }
+  const mx = x - sx, my = y - sy, m2 = mx * mx + my * my; // steht ein Bau plötzlich auf jemandem, schiebt er ihn zügig hinaus, statt ihn zu versetzen
+  if (m2 > w.schub * w.schub) { const m = Math.sqrt(m2); x = sx + mx / m * w.schub; y = sy + my / m * w.schub; }
   // In kleinen Stücken zum Ziel: So schiebt auch ein Bau niemanden durch eine Mauer
   const dx = x - p.x, dy = y - p.y, n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) * 4));
   let ox = p.x, oy = p.y;
   for (let j = 0; j < n; j++) [ox, oy] = anWand(k, h, ox + dx / n, oy + dy / n, halb);
   p.x = r(ox); p.y = r(oy);
 }
+
+// Wo steht Figur i nach dem nächsten Schritt, wenn sie so weiterläuft? Ändert nichts am Stand. Die Anzeige zeigt dich damit ohne Verzögerung
+export function voraus(z, i, e) { const p = { ...z.p[i] }; laufen(p, e, z, i); return p; }
 
 // Sieht Figur i die Figur j? (Büsche; im Multiplayer schickt der Server Versteckte gar nicht erst mit)
 export function sieht(z, i, j) {
@@ -227,7 +236,7 @@ function greifen(z) {
     if (p.platz || !p.sprung) return;
     let wen = -1, best = nah * nah;
     z.p.forEach((q, j) => { if (j === i || q.platz || z.t < q.schutz) return; const d = abstand2(p, q); if (d < best) { best = d; wen = j; } });
-    if (wen >= 0) { const q = z.p[wen]; q.haft = z.t + Math.round(s.haltSek * w.takt); q.vx = q.vy = q.lauf = 0; p.sprung = 0; z.ereignisse.push({ art: 'griff', i: wen, von: i, x: q.x, y: q.y }); } else p.sprung = p.vx * p.vx + p.vy * p.vy < s.tempo * s.tempo / 4 ? 0 : p.sprung - 1; // an einer Wand ist Schluss
+    if (wen >= 0) { const q = z.p[wen]; q.haft = z.t + Math.round(s.haltSek * w.takt); q.haftVon = i; q.vx = q.vy = q.lauf = 0; p.sprung = 0; z.ereignisse.push({ art: 'griff', i: wen, von: i, x: q.x, y: q.y }); } else p.sprung = p.vx * p.vx + p.vy * p.vy < s.tempo * s.tempo / 4 ? 0 : p.sprung - 1; // an einer Wand ist Schluss
   });
 }
 // Steht Figur p an einem Brunnen? Dort laden ihre Schüsse schneller, egal wem er gehört
@@ -236,7 +245,7 @@ const amBrunnen = (z, p) => z.bauten.some((b) => b.art === 'brunnen' && abstand2
 // Ein Rechenschritt. eingaben[i] = { lauf 0…7, richtung, feuer 0 | 1 = genau zielen | 2 = antippen, ziel, weit 0…15, spezial 0 | 1 = genau | 2 = antippen }
 export function matchSchritt(z, eingaben) {
   if (z.ende) return;
-  const w = z.w, T = w.takt;
+  const w = z.w, T = w.takt; eingaben = z.p.map((_, i) => sauber(eingaben[i]));
   z.t++; z.ereignisse = [];
   const je = w.posaunen.alleSek * T, k = raster(w), h = haerte(z);
   if (z.t % je === 0 && z.t <= w.posaunen.anzahl * je) z.ereignisse.push({ art: 'posaune', n: z.t / je });
@@ -245,19 +254,20 @@ export function matchSchritt(z, eingaben) {
   // Erst laufen alle, dann schießen alle: sonst zielt, wer später dran ist, auf schon bewegte Gegner (kleiner Vorteil)
   z.p.forEach((p, i) => {
     if (p.platz) return;
-    const e = eingaben[i] || LEER, x0 = p.x, y0 = p.y;
+    const e = eingaben[i], x0 = p.x, y0 = p.y;
     laufen(p, e, z); p.vx = (p.x - x0) * T; p.vy = (p.y - y0) * T; p.lauf = p.haft > z.t ? 0 : p.sprung ? 7 : e.lauf;
     if (p.lauf) p.blick = p.sprung ? p.sprungQ : e.richtung;
   });
   greifen(z);
   z.p.forEach((p, i) => {
     if (p.platz) return;
-    const e = eingaben[i] || LEER;
+    const e = eingaben[i];
     if (p.pause) p.pause--;
     p.kraft = amBrunnen(z, p);
     if (p.vorrat < w.angriffe && (p.laden += p.kraft ? w.spezial.brunnen.laden : 1) >= w.ladenSek * T) { p.laden = 0; p.vorrat++; }
-    if (e.spezial && p.spezial >= w.spezial.treffer) {
-      const griff = w.figuren[p.art].spezial === 'griff', ziel = e.spezial === 1 ? e.ziel : w.figuren[p.art].spezial === 'brunnen' ? p.blick : zielen(z, i, p.blick, zielGegner(z, i, griff ? w.spezial.griff.abstand + 1.5 : 8), griff ? w.spezial.griff.tempo : undefined);
+    const griff = w.figuren[p.art].spezial === 'griff';
+    if (e.spezial && p.spezial >= w.spezial.treffer && !(griff && p.haft > z.t)) { // festgehalten kann Jakob nicht springen: Der Sprung bleibt ihm
+      const ziel = e.spezial === 1 ? e.ziel : w.figuren[p.art].spezial === 'brunnen' ? p.blick : zielen(z, i, p.blick, zielGegner(z, i, griff ? w.spezial.griff.abstand + 1.5 : 8), griff ? w.spezial.griff.tempo : undefined);
       if (!p.lauf) p.blick = ziel;
       p.zuletzt = z.t; spezialEinsetzen(z, i, ziel);
     }
@@ -284,11 +294,10 @@ export function matchSchritt(z, eingaben) {
       z.ereignisse.push({ art: 'abgefangen', x: g.x, y: g.y, was: b.art });
       return false;
     }
-    z.p.forEach((p, i) => {
-      if (p.platz || i === g.von || (g.traf & (1 << i)) || (g.traf && !a.durch)) return;
-      const min = a.breit + w.koerper;
-      if (nah2(p) < min * min) { g.traf |= 1 << i; treffer.push([i, g.von, a.schaden]); }
-    });
+    const min = a.breit + w.koerper, dran = [];
+    z.p.forEach((p, i) => { if (!p.platz && i !== g.von && !(g.traf & (1 << i)) && nah2(p) < min * min) dran.push([i, (p.x - ax) * (p.x - ax) + (p.y - ay) * (p.y - ay)]); });
+    if (!a.durch && dran.length > 1) dran.sort((p, q) => p[1] - q[1] || p[0] - q[0]); // trifft er nur einen, dann den vorderen und nicht die kleinere Nummer
+    for (const [i] of a.durch ? dran : dran.slice(0, 1)) { g.traf |= 1 << i; treffer.push([i, g.von, a.schaden]); }
     if (prallt) z.ereignisse.push({ art: 'prallt', x: g.x, y: g.y, figur: g.art });
     return !(prallt || g.weg >= g.weite - 1e-9 || (!a.durch && g.traf));
   });
@@ -297,13 +306,13 @@ export function matchSchritt(z, eingaben) {
     const p = z.p[i], an = z.p[wer];
     if (z.t < p.schutz) { z.ereignisse.push({ art: 'geschuetzt', i, von: wer, x: p.x, y: p.y }); continue; }
     const vorher = p.leben, fest = p.haft > z.t; lebenWeg(z, p, raus, schaden);
-    if (!fest) an.spezial = Math.min(w.spezial.treffer, an.spezial + schaden); // jedes genommene Leben lädt die Spezialfähigkeit. Festgehaltene nicht, sonst käme Jakob an einem Stück durch die ganze Runde
+    if (!fest || p.haftVon !== wer) an.spezial = Math.min(w.spezial.treffer, an.spezial + schaden); // jedes genommene Leben lädt die Spezialfähigkeit. Nur wen man selbst festhält, der zählt nicht, sonst käme Jakob an einem Stück durch die ganze Runde
     an.treffer++; von[i] = wer;
     z.ereignisse.push({ art: 'treffer', i, von: wer, leben: p.leben, weg: vorher - p.leben, x: p.x, y: p.y });
   }
   z.p.forEach((p, i) => {
     if (p.platz || raus.has(p)) return;
-    p.imSturm = abstand2(p, z.sturm) > sr * sr;
+    p.imSturm = sr <= 0 || abstand2(p, z.sturm) > sr * sr;
     if (!p.imSturm) { if (p.sturm) p.sturm--; } else if (++p.sturm >= w.sturm.jeSek * T) { p.sturm = 0; lebenWeg(z, p, raus); z.ereignisse.push({ art: 'weht', i, leben: p.leben, x: p.x, y: p.y }); }
   });
   erledigen(z, lebt, raus, von);
@@ -340,7 +349,7 @@ function erledigen(z, lebt, menge, von) {
   let platz = lebt.length;
   for (const p of raus) {
     const i = z.p.indexOf(p);
-    p.platz = platz--; p.lauf = p.sprung = 0; p.imSturm = p.kraft = false;
+    p.platz = platz--; p.lauf = p.sprung = 0; p.imSturm = p.kraft = false; for (const q of z.p) if (q.haft > z.t && q.haftVon === i) q.haft = 0; // wer ihn festhielt, ist weg: wieder frei
     z.ereignisse.push({ art: 'ko', i, von: von[i], x: p.x, y: p.y });
     // Beute: Wer jemanden erledigt, kann sich ein Leben holen. Am Rand fällt sie nach innen, sonst läge sie im Sturm.
     const dx = p.x - z.sturm.x, dy = p.y - z.sturm.y, d = Math.sqrt(dx * dx + dy * dy), drin = Math.min(1, Math.max(0, sturmRadius(z) - z.w.manna.streu) / (d || 1));
@@ -496,7 +505,7 @@ export function matchBot(z, i, koennen) {
 function neuesZiel(z, i, h, rund) {
   const w = z.w, p = z.p[i], wahl = zufall(z), spaet = posaunen(z) >= w.posaunen.anzahl - 2, { buesche } = raster(w);
   h.streifen = z.t + Math.round((3 + 4 * zufall(z)) * w.takt); h.zx = z.sturm.x; h.zy = z.sturm.y;
-  if (wahl < (spaet ? 0.25 : w.bots.jagd)) { let nah = Infinity; for (const q of z.p) { const d = Math.sqrt(abstand2(p, q)) * (0.6 + 0.8 * zufall(z)); if (q !== p && !q.platz && d < nah) { nah = d; h.zx = q.x; h.zy = q.y; } } } else { // Zufall: Die Nachbarecken sind gleich weit weg, sonst träfe es immer dieselbe Nummer
+  if (wahl < (spaet ? 0.25 : w.bots.jagd)) { let nah = Infinity; for (const [j, q] of z.p.entries()) { const d = Math.sqrt(abstand2(p, q)) * (0.6 + 0.8 * zufall(z)); if (q !== p && !q.platz && sieht(z, i, j) && d < nah) { nah = d; h.zx = q.x; h.zy = q.y; } } } else { // Zufall: Die Nachbarecken sind gleich weit weg, sonst träfe es immer dieselbe Nummer
     const ringsum = spaet || wahl > 0.8; let nah = Infinity;
     for (const [x, y] of buesche) { // Busch in der Nähe, mit etwas Zufall; ringsum = nur die vor der Stadt
       const o = { x, y }, zurMitte = abstand2(o, z.sturm), d = Math.sqrt(abstand2(p, o)) * (0.6 + 0.8 * zufall(z));

@@ -68,8 +68,8 @@ def hering(g, p, d, s=1.0):
     """Zelthering: Holzpflock mit Kerbe, Spitze in Richtung d."""
     p, d = Vector(p), Vector(d).normalized()
     a, b = p - d * .34 * s, p + d * .20 * s
-    g.dazu(rohr([a, p, b, b + d * .30 * s], [.085 * s, .08 * s, .07 * s, .010]), mat('#a8682f', .8), KONTUR)
-    g.dazu(rohr([a - d * .02, a + d * .05 * s], [.125 * s, .125 * s]), mat('#c98a4a', .8), KONTUR)
+    g.dazu(rohr([a, p, b, b + d * .30 * s], [.085 * s, .08 * s, .07 * s, .010]), mat('#8f5423', .8), KONTUR)
+    g.dazu(rohr([a - d * .02, a + d * .05 * s], [.125 * s, .125 * s]), mat('#5fae45', .8), KONTUR)
     g.dazu(rohr([a + d * .14 * s, a + d * .24 * s], [.105 * s, .105 * s]), mat('#fff0c8', .8), KONTUR * .7)
 
 
@@ -97,8 +97,8 @@ def isaak(pose='stehen'):
     koerper(g, '#fff3d6', '#16a3a0', None, breit=1.08, guertel='#7a4624')
     m = (0, -.02, 1.38)
     kopf(g, m, HAUT[1], '#a8a49c', '#d3d0c8', brauen='#8f8b82', r=.38)
-    tuch(g, m, .38, '#fff8e8', lang=.5, band='#16a3a0')
-    g.dazu(kugel((0, 0, m[2] + .41), (.22, .22, .065)), mat('#fff8e8', .8), 0)
+    tuch(g, m, .38, '#6fd8cc', lang=.5, band='#fff8e8')  # türkis: von oben sofort anders als Moses weißes Haar
+    g.dazu(kugel((0, 0, m[2] + .41), (.22, .22, .065)), mat('#6fd8cc', .8), 0)
     if pose == 'angriff':
         a = arm(g, (.29, -.02, .97), (.48, -.10, 1.30), (.24, -.18, 1.86), '#16a3a0', HAUT[1], .11)
         b = arm(g, (-.29, -.02, .97), (-.48, -.10, 1.30), (-.24, -.18, 1.86), '#16a3a0', HAUT[1], .11)
@@ -127,7 +127,7 @@ def kamm():
     return g
 
 
-def krug(g, p, s=1.0, f='#e0703c'):
+def krug(g, p, s=1.0, f='#e2502a'):
     x, y, z = p
     g.dazu(drehkoerper([(.12 * s, 0), (.24 * s, .12 * s), (.29 * s, .30 * s), (.20 * s, .50 * s), (.11 * s, .58 * s), (.16 * s, .68 * s)], p=p), mat(f, .6))
     g.dazu(ring((x, y, z + .30 * s), .288 * s, .024), mat('#ffe2a6', .6), 0)

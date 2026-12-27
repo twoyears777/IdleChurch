@@ -24,10 +24,13 @@ export const MATCH_BILD = {
   ding: { px: 95, feldPx: 114, fels: { hoch: 0.42 }, busch: { hoch: 0.36, rate: 16, flacher: 0.4 }, halme: { hoch: 0.05 }, mauer: { hoch: 0.70 }, turm: { hoch: 1.05 }, truemmer: { hoch: 0.08 }, palme: { hoch: 1.35, px: 71.25 }, zelt: { hoch: 0.5, radius: 1.12 }, saeule: { hoch: 0.65, radius: 0.60 },
     manna: { hoch: 0.16, gross: 0.85 }, sturm: { hoch: 0.5 }, hering: { hoch: 0, px: 190 }, krug: { px: 152 }, brunnen: { hoch: 0.28, radius: 0.62 } },
   palmen: [[-2.0, -1.5, 1.0, false], [33.9, -1.6, 1.05, true], [-2.1, 34.7, 1.05, true], [34.0, 34.6, 0.95, false]], // nur Zierde, außerhalb der Karte: x, y, Größe, gespiegelt
-  // Stadt in der Mitte: Risse ab der dritten und fünften Posaune, bei der letzten sinken die Mauern Stück für Stück zusammen
-  stadt: { rissAb: [3, 5], beben: 0.045, sinkSek: 0.42, welleSek: 0.5, wolken: 30, wolkeMs: 1100 },
+  // Stadt in der Mitte: Risse ab der dritten und fünften Posaune, bei der letzten sinken die Mauern Stück für Stück zusammen. truemmer = Deckkraft: Sie liegen flach, man läuft drüber
+  stadt: { rissAb: [3, 5], beben: 0.045, sinkSek: 0.42, welleSek: 0.5, wolken: 30, wolkeMs: 1100, truemmer: 0.6 },
   wegweiser: { weit: 0.37, gross: 0.44 }, // zeigt zur Stadt, solange sie nicht im Bild ist: Abstand von der Bildmitte (Anteil), Halbmesser
   flughoehe: 0.7,
+  blinken: 18,           // nach einem Treffer: 18 / 2π ≈ 2,9-mal je Sekunde. Mehr als 3 gelten als Risiko für Menschen mit Epilepsie (WCAG 2.3.1)
+  zielRand: { hell: 0.06, dunkel: 0.13 },          // Dicke in Feldern: heller Rand der Zielhilfe und die dunkle Kante darunter
+  gefahr: { streifen: 9, dick: 0.10, rand: 0.21 }, // Kreis, in dem gleich etwas einschlägt: rot-weiß gestreift mit dunklem Rand
   mannaHoehe: 6,         // so hoch fällt Manna vom Himmel
   platzen: { hoch: 1.1, bogen: 1.7 }, // Manna, das ein Erledigter fallen lässt: Starthöhe, Höhe des Bogens
   wolkenAbstand: 1.15, wolkenVorn: 0.45, wolkenVollAb: 4, wolkenDuenn: 0.15, // wolkenVorn: vorne etwas weiter draußen, sie ragen sonst ins Bild. Unter 4 Feldern Halbmesser werden die Sturmwolken durchsichtig, bis auf 15 %
@@ -38,10 +41,10 @@ export const MATCH_BILD = {
   dauer: { blitzMs: 130, angriffMs: 340, hinweisMs: 1500, endeNachMs: 1500, zerfallMs: 520, erledigtMs: 130, knallMs: 560, anlaufMs: 800, hilfeMs: 8000 }, // anlauf = je Zahl am Anfang und nach der Pause, hilfe = so lange stehen die Bedien-Hinweise da
   farben: {
     kontur: '#3a2314', strich: '#1a0d06', du: '#25e0a0', visier: '#ff3b30', schatten: 'rgba(92, 48, 18, .28)', leer: 'rgba(40, 22, 12, .45)', schrift: '#ffffff',
-    zielen: 'rgba(255, 255, 255, .34)', zielenRand: 'rgba(255, 255, 255, .75)', spezial: 'rgba(255, 214, 80, .38)', spezialRand: 'rgba(255, 226, 120, .9)',
+    zielen: 'rgba(255, 255, 255, .34)', zielenRand: '#ffffff', spezial: 'rgba(255, 214, 80, .38)', spezialRand: '#ffe278',
     sturm: 'rgba(190, 112, 58, .50)', sturmRand: 'rgba(122, 62, 28, .55)', fetzen: 'rgba(255, 222, 170, .55)', gefahr: '#ff4a3d', lebenVoll: '#fff6d2', lebenLeer: '#6b4a35',
     mannaZiel: 'rgba(255, 243, 196, .95)', staub: '#f3d3a0', wasser: ['#bff0ff', '#5ad0fa', '#ffffff'], holz: ['#c98a4a', '#a8683f', '#ffe9c4'], funke: ['#fff3b8', '#ffd23f'],
-    krug: ['#e0703c', '#ffe2a6'], schuss: '#ffffff', munitionLeer: '#6b4a35', fessel: '#ff6b4a', brunnen: 'rgba(70, 180, 240, .26)', brunnenRand: '#4cc4ff', brunnenLeer: 'rgba(58, 35, 20, .35)',
+    krug: ['#e2502a', '#ffe2a6'], schuss: '#ffffff', munitionLeer: '#6b4a35', fessel: '#ff6b4a', brunnen: 'rgba(70, 180, 240, .26)', brunnenRand: '#4cc4ff',
     konfetti: ['#ffd23f', '#e0322f', '#2fae6b', '#6bb6ff', '#ffffff'], grund: '#e2ac6b', pflaster: ['#d9b681', '#cfa973'], pflasterRand: 'rgba(110, 66, 30, .45)', busch: ['#7dbb57', '#74b04f'], buschRand: '#2f5f2c', putz: ['#e6cfa2', '#cbad78', '#f3d3a0'],
   },
 };

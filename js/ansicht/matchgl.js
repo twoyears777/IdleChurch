@@ -72,7 +72,7 @@ export function netzLesen(daten) {
 export function glEinrichten(leinwand, bilder, netze, beiVerlust = () => {}) {
   const gl = leinwand.getContext('webgl', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance' });
   if (!gl) throw new Error('WebGL fehlt');
-  const roh = new ArrayBuffer(Z.ecken * 20), zahlen = new Float32Array(roh), bytes = new Uint8Array(roh);
+  const roh = new ArrayBuffer(Z.ecken * 20), zahlen = new Float32Array(roh), bytes = new Uint8Array(roh), ganz = new Uint32Array(roh);
   let n = 0, blatt = null, verloren = false, schicht = 0, b = 1, h = 1; // n = Ecken im Schub, blatt = Bild, das gerade dran ist
   let P, N, puffer, blaetter, koerper; // Programme und Grafikspeicher, nach einem Verlust neu
   const orte = {}, worte = new Map(); let wortBlatt, wortStift, wx, wy;
@@ -127,27 +127,33 @@ export function glEinrichten(leinwand, bilder, netze, beiVerlust = () => {}) {
     for (let i = 0; i < 4; i++) if (i < 3) gl.enableVertexAttribArray(i); else gl.disableVertexAttribArray(i);
     gl.bindTexture(gl.TEXTURE_2D, blaetter[blatt]); gl.drawArrays(gl.TRIANGLES, 0, n); n = 0;
   }
-  let fr = 255, fg = 255, fb = 255, fa = 255;
-  function farbe(s, alpha = 1) { const f = farbeVon(s), a = f[3] * Math.max(0, Math.min(1, alpha)) * 255; fr = f[0] * a; fg = f[1] * a; fb = f[2] * a; fa = a; }
-  function ecke(x, y, u, v) { const i = n * 5, k = n * 20 + 16; zahlen[i] = x; zahlen[i + 1] = y; zahlen[i + 2] = u; zahlen[i + 3] = v; bytes[k] = fr; bytes[k + 1] = fg; bytes[k + 2] = fb; bytes[k + 3] = fa; n++; }
+  const fb = new Uint8Array(4).fill(255), fw = new Uint32Array(fb.buffer); // Farbe, die gerade dran ist: vier Bytes, auf einmal geschrieben
+  function farbe(s, alpha = 1) { const f = farbeVon(s), a = f[3] * Math.max(0, Math.min(1, alpha)) * 255; fb[0] = f[0] * a; fb[1] = f[1] * a; fb[2] = f[2] * a; fb[3] = a; }
+  function ecke(x, y, u, v) { const i = n * 5; zahlen[i] = x; zahlen[i + 1] = y; zahlen[i + 2] = u; zahlen[i + 3] = v; ganz[i + 4] = fw[0]; n++; }
+  const punkt = (x, y) => ecke(x, y, weissTeil, weissTeil); // einfarbig
   const platz = (mehr, name) => { if (n + mehr > Z.ecken || (blatt !== name && n)) schub(); blatt = name; };
   const glatt = () => (blatt === 'worte' ? 'worte' : 'dinge');
-  function dreieck(ax, ay, bx, by, cx, cy) { platz(3, glatt()); ecke(ax, ay, weissTeil, weissTeil); ecke(bx, by, weissTeil, weissTeil); ecke(cx, cy, weissTeil, weissTeil); }
+  function dreieck(ax, ay, bx, by, cx, cy) { platz(3, glatt()); punkt(ax, ay); punkt(bx, by); punkt(cx, cy); }
   const viereck = (ax, ay, bx, by, cx, cy, dx, dy) => { dreieck(ax, ay, bx, by, cx, cy); dreieck(ax, ay, cx, cy, dx, dy); };
 
   // Scheibe oder Ring (innen > 0), auch nur ein Stück davon; rx/ry = Halbmesser quer und hoch
   function ring(x, y, rx, ry, innenX, innenY, s, alpha = 1, von = 0, bis = Math.PI * 2) {
     farbe(s, alpha);
     const teile = Math.max(6, Math.min(96, Math.ceil(Math.sqrt(Math.max(rx, ry)) * 3.6 * (bis - von) / 6.28)));
-    let c = Math.cos(von), d = Math.sin(von);
+    let c = Math.cos(von), d = Math.sin(von); platz(teile * 6, glatt());
     for (let i = 1; i <= teile; i++) {
       const w = von + (bis - von) * i / teile, e = Math.cos(w), f = Math.sin(w);
-      if (innenX > 0) viereck(x + c * rx, y + d * ry, x + e * rx, y + f * ry, x + e * innenX, y + f * innenY, x + c * innenX, y + d * innenY); else dreieck(x, y, x + c * rx, y + d * ry, x + e * rx, y + f * ry);
+      const ax = x + c * rx, ay = y + d * ry, bx = x + e * rx, by = y + f * ry;
+      if (innenX > 0) { const cx = x + e * innenX, cy = y + f * innenY; punkt(ax, ay); punkt(bx, by); punkt(cx, cy); punkt(ax, ay); punkt(cx, cy); punkt(x + c * innenX, y + d * innenY); } else { punkt(x, y); punkt(ax, ay); punkt(bx, by); }
       c = e; d = f;
     }
   }
   // Vieleck, von punkte[0] aus gefächert (die Form muss von dort aus ganz zu sehen sein)
-  function vieleck(punkte, s, alpha = 1) { farbe(s, alpha); for (let i = 2; i < punkte.length; i++) dreieck(...punkte[0], ...punkte[i - 1], ...punkte[i]); }
+  function vieleck(punkte, s, alpha = 1) { // ohne „...“: Das legte je Bild Hunderte Kilobyte Müll an
+    farbe(s, alpha); const a = punkte[0]; for (let i = 2; i < punkte.length; i++) { const p = punkte[i - 1], q = punkte[i]; dreieck(a[0], a[1], p[0], p[1], q[0], q[1]); }
+  }
+  function flaeche(ax, ay, bx, by, cx, cy, dx, dy, s, alpha = 1) { farbe(s, alpha); viereck(ax, ay, bx, by, cx, cy, dx, dy); }
+  const rechteck = (x0, y0, x1, y1, s, alpha) => flaeche(x0, y0, x1, y0, x1, y1, x0, y1, s, alpha);
   // Linie; alphas = Deckkraft je Punkt (für ausblendende Streifen). An den Ecken auf Gehrung, sonst lägen durchsichtige Stücke doppelt.
   function zug(punkte, dick, s, zu = false, alphas = null) {
     const m = punkte.length, seite = punkte.map((p, i) => {
@@ -163,8 +169,8 @@ export function glEinrichten(leinwand, bilder, netze, beiVerlust = () => {}) {
   }
   // Bild: Mitte (x, y), Breite, Höhe; drehen um (x, y), oben = Abstand der Oberkante von (x, y)
   function bild(name, x, y, breit, hoch, { oben = -hoch / 2, drehen = 0, spiegeln = false, alpha = 1 } = {}) {
-    const [u0, v0, u1, v1] = orte[name], c = Math.cos(drehen), s = Math.sin(drehen), l = spiegeln ? breit / 2 : -breit / 2, r = -l, t = oben + hoch;
-    platz(6, name === 'boden' ? 'boden' : 'dinge'); fr = fg = fb = fa = 255 * Math.max(0, Math.min(1, alpha));
+    const ort = orte[name], u0 = ort[0], v0 = ort[1], u1 = ort[2], v1 = ort[3], c = Math.cos(drehen), s = Math.sin(drehen), l = spiegeln ? breit / 2 : -breit / 2, r = -l, t = oben + hoch;
+    platz(6, name === 'boden' ? 'boden' : 'dinge'); fb.fill(255 * Math.max(0, Math.min(1, alpha)));
     const e = (px, py, u, v) => ecke(x + px * c - py * s, y + px * s + py * c, u, v);
     e(l, oben, u0, v0); e(r, oben, u1, v0); e(r, t, u1, v1); e(l, oben, u0, v0); e(r, t, u1, v1); e(l, t, u0, v1);
   }
@@ -208,7 +214,7 @@ export function glEinrichten(leinwand, bilder, netze, beiVerlust = () => {}) {
   }
 
   return {
-    ring, vieleck, zug, bild, text, breiteVon, netz, schub,
+    ring, vieleck, flaeche, rechteck, zug, bild, text, breiteVon, netz, schub,
     messen(breite, hoehe) { b = Math.max(1, breite); h = Math.max(1, hoehe); if (leinwand.width !== b || leinwand.height !== h) { leinwand.width = b; leinwand.height = h; } },
     anfang(grund) { n = 0; blatt = null; schicht = 0; if (verloren) return; const f = farbeVon(grund); gl.viewport(0, 0, b, h); gl.depthRange(0, 1); gl.clearColor(f[0], f[1], f[2], 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); },
     fertig: () => schub(),

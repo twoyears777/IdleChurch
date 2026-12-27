@@ -7,7 +7,7 @@ import { TEXTE } from '../js/inhalte/texte.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { SOUNDS } from '../design/klang.js';
 import { zielGegner, versteckt,
-  matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, spezialOrte, sturmRadius, finale, raster, stoesst, freieBahn, schussWeite, posaunen, stadtOffen, wegNach, erreichbar, laufen, LEER, RX, RY,
+  matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, spezialOrte, sturmRadius, finale, raster, stoesst, freieBahn, schussWeite, posaunen, stadtOffen, wegNach, erreichbar, laufen, voraus, LEER, RX, RY,
 } from '../js/logik/match.js';
 import { matchStandPruefen, matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from '../js/logik/matchstand.js';
 import { ansagenReihe, RANG } from '../js/logik/matchansagen.js';
@@ -104,7 +104,7 @@ test('sieben Posaunen, dann fallen die Mauern: vorher kommt keiner hinein, kein 
 
 test('Felsen halten Schüsse auf, Antippen zielt nicht durch Wände, der Zielstreifen endet an der Wand', () => {
   const z = duell(4, ['paulus', 'mose'], MATCH); Object.assign(z.p[0], { x: 12.5, y: 2.5 }); Object.assign(z.p[1], { x: 12.5, y: 6.5 }); // dazwischen: Fels 12/4
-  assert.equal(zielen(z, 0, 99), 99); assert.ok(Math.abs(schussWeite(z, 0, 64) - 1.5) < 0.11); assert.equal(schussWeite(z, 0, 128), Math.min(MATCH.figuren.paulus.weite, schussWeite(z, 0, 128)));
+  assert.equal(zielen(z, 0, 99), 99); assert.ok(Math.abs(schussWeite(z, 0, 64) - 1.5) < 0.11); assert.ok(schussWeite(z, 0, 128) <= MATCH.figuren.paulus.weite);
   matchSchritt(z, [{ ...LEER, feuer: 1, ziel: 64 }, LEER]); let prallt = 0;
   for (let i = 0; i < 30; i++) { matchSchritt(z, [LEER, LEER]); prallt += z.ereignisse.filter((e) => e.art === 'prallt').length; }
   assert.equal(prallt, 1); assert.equal(z.p[1].leben, 3);
@@ -331,6 +331,66 @@ test('das Ende ist kein Mini-Kreis: Fast jede Runde ist vorbei, bevor der Sturm 
   assert.ok(spaet <= 4, `${spaet} von 200`);
 });
 
+test('du wirst ohne Verzögerung gezeigt: Vorausrechnen trifft genau den nächsten Schritt und ändert nichts am Stand', () => {
+  const z = matchNeu(11, matchBesetzung('mose')), e = (n) => ({ ...LEER, lauf: 7, richtung: (n * 5) & 255 });
+  for (let n = 0; n < 200 && !z.p[0].platz; n++) {
+    const vorher = matchSumme(z), v = voraus(z, 0, e(n)); assert.equal(matchSumme(z), vorher);
+    matchSchritt(z, z.p.map((_, i) => (i ? LEER : e(n)))); assert.deepEqual([v.x, v.y], [z.p[0].x, z.p[0].y]);
+  }
+});
+
+test('ein Bau auf jemandem schiebt ihn zügig hinaus, versetzt ihn aber nie ruckartig', () => {
+  for (let q = 0; q < 256; q += 8) for (const rad of [0.55, 0.95]) {
+    const z = duell(12), p = z.p[1]; z.bauten = [{ id: 1, art: 'wasserwand', von: 0, x: p.x + RX[q] * 0.1, y: p.y + RY[q] * 0.1, r: rad, seit: z.t, bis: z.t + 90, haelt: 0 }];
+    for (let i = 0; i < 10; i++) { const x = p.x, y = p.y; z.manna = []; matchSchritt(z, [LEER, LEER]); assert.ok(Math.hypot(p.x - x, p.y - y) <= MATCH.schub + 0.02, 'kein Sprung'); }
+    assert.ok(Math.hypot(p.x - z.bauten[0].x, p.y - z.bauten[0].y) >= rad + 0.4, 'nach 10 Schritten draußen');
+  }
+});
+
+test('Jakobs Griff: Fällt Jakob, ist der Gefangene frei; nur sein eigener Treffer lädt nicht; selbst festgehalten behält er den Sprung', () => {
+  const griff = () => { const z = zuDritt(duell(2, ['jakob', 'mose'])); z.p[1].haft = z.t + 20; z.p[1].haftVon = 0; return z; };
+  const weg = griff(); weg.p[0].leben = 1; weg.p[0].sturm = 9999; Object.assign(weg.p[0], { x: 0.6, y: 0.6 }); weg.t = MATCH.sturm.zuSek * T; weg.p[1].haft = weg.t + 20;
+  for (let i = 0; i < 3 && !weg.p[0].platz; i++) matchSchritt(weg, [LEER, LEER, LEER]);
+  assert.ok(weg.p[0].platz); assert.ok(weg.p[1].platz || weg.p[1].haft <= weg.t, 'wieder frei');
+  const fest = griff(); fest.p[0].haft = fest.t + 20; fest.p[0].haftVon = 1; fest.p[0].spezial = 2;
+  matchSchritt(fest, [{ ...LEER, spezial: 2 }, LEER, LEER]); assert.equal(fest.p[0].spezial, 2, 'Sprung nicht verschwendet'); assert.equal(fest.p[0].sprung, 0);
+  const fremd = duell(3, ['paulus', 'mose', 'jakob']); Object.assign(fremd.p[2], { x: 25, y: 7 }); fremd.p[1].haft = fremd.t + 40; fremd.p[1].haftVon = 2;
+  matchSchritt(fremd, [{ ...LEER, feuer: 2 }, LEER, LEER]); for (let i = 0; i < 15; i++) matchSchritt(fremd, [LEER, LEER, LEER]);
+  assert.equal(fremd.p[1].leben, 2); assert.equal(fremd.p[0].spezial, 1, 'wer von außen trifft, lädt normal');
+});
+
+test('trifft ein Schuss nur einen, dann den vorderen – egal wer welche Platznummer hat', () => {
+  for (const vorn of [1, 2]) {
+    const z = duell(1.6, ['jakob', 'mose', 'paulus']); const da = [0, 0.9, 1.3]; Object.assign(z.p[vorn], { x: 9 + da[1], y: 7 }); Object.assign(z.p[3 - vorn], { x: 9 + da[2], y: 7.2 });
+    matchSchritt(z, [{ ...LEER, feuer: 1, ziel: 0 }, LEER, LEER]); for (let i = 0; i < 8; i++) matchSchritt(z, [LEER, LEER, LEER]);
+    assert.ok(z.p[vorn].leben < 3, `vorn steht ${vorn}`); assert.equal(z.p[3 - vorn].leben, 3);
+  }
+});
+
+test('Manna direkt unter einem Brunnen lässt sich vom Rand aus holen', () => {
+  const z = duell(12), p = z.p[0]; p.leben = 2; const S = MATCH.spezial.brunnen;
+  z.bauten = [{ id: 1, art: 'brunnen', von: 1, x: p.x + 2, y: p.y, r: S.radius, seit: z.t, bis: z.t + 200, haelt: 0 }]; z.manna = [{ id: 1, x: p.x + 2, y: p.y, ab: 0, seit: z.t }];
+  for (let i = 0; i < 60 && p.leben < 3; i++) matchSchritt(z, [{ ...LEER, lauf: 7, richtung: 0 }, LEER]);
+  assert.equal(p.leben, 3);
+});
+
+test('kaputte Eingaben machen niemanden schneller und keine Zahl kaputt', () => {
+  const lauf = (e) => { const z = duell(12); for (let i = 0; i < 10; i++) { z.manna = []; matchSchritt(z, [e, LEER]); } return z; };
+  assert.equal(lauf({ ...LEER, lauf: 700 }).p[0].x, lauf({ ...LEER, lauf: 7 }).p[0].x);
+  for (const e of [{ ...LEER, feuer: 1, ziel: 999 }, { ...LEER, feuer: 1, ziel: -1 }, { lauf: NaN, richtung: 'x', feuer: 1, ziel: undefined, weit: -9, spezial: 0 }, {}, null]) {
+    const z = lauf(e); assert.ok([...z.p, ...z.g].every((x) => Number.isFinite(x.x) && Number.isFinite(x.y)), JSON.stringify(e));
+  }
+});
+
+test('Bots wissen nicht, wo jemand im Busch sitzt: Beim Streifen steuern sie nur Gegner an, die sie sehen', () => {
+  const quelle = lies('js/logik/match.js'), f = quelle.slice(quelle.indexOf('function neuesZiel')); assert.match(f.slice(0, 1500), /sieht\(z, i, j\)/);
+});
+
+test('ein Sieg zählt sofort, nicht erst mit dem Ende-Menü; wer gewinnt, wird nicht als „erledigt“ angesagt', () => {
+  const t = lies('js/match.js'), zaehlen = t.indexOf('matchRundeZaehlen(stand, ich.platz)'), menue = t.indexOf('runde.gezeigt = true');
+  assert.ok(zaehlen > 0 && zaehlen < menue); assert.equal(t.split('matchRundeZaehlen(').length, 2, 'genau einmal gezählt'); assert.match(t, /e\.i === 0\) \{ if \(z\.p\[0\]\.platz > 1\)/);
+});
+
 test('Richtungstabelle: gleichmäßig rund, 0 = rechts, 64 = unten', () => {
   assert.equal(RX[0], 1); assert.equal(RY[64], 1); assert.equal(RX[128], -1);
   for (let i = 0; i < 256; i++) { assert.ok(Math.abs(RX[i] * RX[i] + RY[i] * RY[i] - 1) < 1e-4); assert.equal(richtungVon(RX[i], RY[i]), i); }
@@ -338,7 +398,8 @@ test('Richtungstabelle: gleichmäßig rund, 0 = rechts, 64 = unten', () => {
 
 test('alle vier Figuren sind ungefähr gleich stark, und kein Platz ist im Vorteil', () => {
   const siege = {}, sitz = [0, 0, 0, 0]; const n = 500;
-  for (let s = 1; s <= n; s++) { const z = runde(s * 7919); const i = z.p.findIndex((p) => p.platz === 1); siege[z.p[i].art] = (siege[z.p[i].art] || 0) + 1; sitz[i]++; }
+  const arten = Object.keys(MATCH.figuren);
+  for (let s = 1; s <= n; s++) { const z = matchNeu(s * 7919, matchBesetzung(arten[s % 4])), k = matchBotKoennen(z, 0.5); while (!z.ende) matchSchritt(z, z.p.map((_, i) => matchBot(z, i, i ? k[i] : 0.5))); const i = z.p.findIndex((p) => p.platz === 1); siege[z.p[i].art] = (siege[z.p[i].art] || 0) + 1; sitz[i]++; }
   for (const a of Object.keys(MATCH.figuren)) assert.ok(siege[a] / n > 0.18 && siege[a] / n < 0.33, `${a}: ${siege[a]} von ${n}`);
   for (const x of sitz) assert.ok(x / n > 0.18 && x / n < 0.33, `Platz: ${sitz}`);
 });

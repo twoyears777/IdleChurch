@@ -9,15 +9,16 @@ export const MATCH = {
   feld: 32,            // Karte ist quadratisch (karte unten hat genau so viele Zeilen und Spalten)
   koerper: 0.5,        // halbe Breite einer Figur
   leben: 3,            // Lukas 27.12.2026: „maximal 3 leben“. Ein Treffer kostet eins
-  schutzSek: 1.6,      // so lange zählt nach einem Treffer kein zweiter: Zeit zum Abhauen statt in zwei Sekunden raus
+  schub: 0.3,          // so weit schiebt ein Bau jemanden höchstens je Rechenschritt zur Seite
+  schutzSek: 1.9,      // so lange zählt nach einem Treffer kein zweiter: Zeit zum Abhauen statt in zwei Sekunden raus
   // Kartenlevel zählt nicht: Jede Runde startet jeder gleich.
   figuren: {
     // weite/breit = Reichweite und halbe Breite, flug = Felder je Sekunde, durch = trifft mehrere, schaden = so viele Leben kostet ein Treffer
-    mose: { weite: 4.8, breit: 0.67, tempo: 2.4, flug: 5.2, durch: true, schaden: 1, spezial: 'wasserwand' }, // breite Welle, trifft mehrere
-    paulus: { weite: 5.6, breit: 0.24, tempo: 2.4, flug: 7.4, durch: false, schaden: 1, spezial: 'zelt' },    // schmal und weit
+    mose: { weite: 4.8, breit: 0.7, tempo: 2.4, flug: 5.8, durch: true, schaden: 1, spezial: 'wasserwand' }, // breite Welle, trifft mehrere
+    paulus: { weite: 5.6, breit: 0.32, tempo: 2.4, flug: 7.8, durch: false, schaden: 1, spezial: 'zelt' },    // schmal und weit
     jakob: { weite: 1.2, breit: 0.55, tempo: 2.7, flug: 9, durch: false, schaden: 2, nahkampf: true, spezial: 'griff' }, // Ringergriff: nur ganz nah, kostet dafür zwei Leben, und er ist etwas schneller
     // Krug im Bogen: fliegt über Felsen und trifft jeden im Kreis (Halbmesser breit), aber erst, wenn er landet. mindestens = so nah geht es, hilfeWeit = so weit rastet die Länge beim Zielen ein
-    isaak: { weite: 5.2, breit: 0.65, tempo: 2.4, flug: 5, durch: true, schaden: 1, bogen: true, mindestens: 1.2, hilfeWeit: 1.2, spezial: 'brunnen' },
+    isaak: { weite: 4.9, breit: 0.55, tempo: 2.4, flug: 6.2, durch: true, schaden: 1, bogen: true, mindestens: 1.2, hilfeWeit: 1.2, spezial: 'brunnen' },
   },
   angriffe: 3,         // Vorrat
   ladenSek: 3.2,       // je Angriff
@@ -28,7 +29,7 @@ export const MATCH = {
     beute: 1,                              // so viel lässt fallen, wer erledigt wird
     stadt: [[15, 16], [17, 16]],           // liegt von Anfang an in der Stadt: Alle wissen, wo es Leben gibt, und haben es gleich weit
     alleSek: 20, regenBis: 125, fallSek: 1.1, // nach dem Mauerfall kommt selten eins vom Himmel, immer genau in die Mitte und nur, wenn dort keins mehr liegt
-    greifen: 0.95, streu: 0.8, fliegtSek: 0.47, // greifen = so nah muss man heran, streu = so weit fliegt die Beute, fliegtSek = so lange
+    greifen: 1.1, streu: 0.8, fliegtSek: 0.47, // greifen = so nah muss man heran, streu = so weit fliegt die Beute, fliegtSek = so lange
     verwehtAb: 0.5,                        // so weit hinter dem Sturmrand weht liegendes Manna weg
   },
   posaunen: { anzahl: 7, alleSek: 6 },     // bei der letzten fällt die Stadtmauer
@@ -79,5 +80,5 @@ export const MATCH = {
   ],
   // Bots wachsen mit: können = 0…1. Nach jeder Runde rückt der Wert nach (Sieg = schwerer, Letzter = leichter).
   // Können steuert nur Zielen, Ausweichen und Reaktion (denkenSek + traegeSek × fehlendes Können), die Taktik ist für alle gleich. jagd = Anteil, mit dem sie von sich aus jemanden suchen, ruhe = so weit um den Wunschabstand herum umkreisen sie nur, traegheit = so sehr halten sie ihre Richtung, nah = Wunschabstand als Anteil der Reichweite, rueckzugSek = so lange nach dem Schutz bleiben sie nach einem Treffer noch auf Abstand
-  bots: { start: 0.3, leicht: 0.12, schwer: 0.95, jePlatz: [0.07, 0.02, -0.02, -0.06], streuung: 0.12, denkenSek: 0.07, traegeSek: 0.3, feuer: 0.6, daneben: 40, scheu: 1, jagd: 0.08, ruhe: 0.22, traegheit: 0.45, nah: 0.9, rueckzugSek: 4 },
+  bots: { start: 0.2, leicht: 0.12, schwer: 0.95, jePlatz: [0.07, 0.02, -0.02, -0.06], streuung: 0.12, denkenSek: 0.07, traegeSek: 0.3, feuer: 0.6, daneben: 40, scheu: 1, jagd: 0.1, ruhe: 0.22, traegheit: 0.45, nah: 0.9, rueckzugSek: 4 },
 };

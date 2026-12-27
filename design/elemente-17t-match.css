@@ -108,8 +108,8 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-knopf:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--menue-kontur); }
 .mt-wahl { flex: 0 1 470px; min-width: 0; }
 .mt-karten { display: flex; gap: 9px; }
-.mt-karte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 9px; border: 3px solid var(--menue-kontur); border-radius: 17px; background: var(--mt-karte); color: var(--menue-text); box-shadow: 0 4px 0 var(--menue-kontur); opacity: .78; transition: transform .12s; }
-.mt-karte.an { background: var(--mt-karte-an); opacity: 1; box-shadow: 0 4px 0 var(--menue-kontur), 0 0 0 4px var(--mt-spezial); transform: scale(1.04); }
+.mt-karte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 9px; border: 3px solid var(--menue-kontur); border-radius: 17px; background: var(--mt-karte); color: var(--menue-text); box-shadow: 0 4px 0 var(--menue-kontur); transition: transform .12s; }
+.mt-karte.an { background: var(--mt-karte-an); box-shadow: 0 4px 0 var(--menue-kontur), 0 0 0 4px var(--mt-spezial); transform: scale(1.04); }
 .mt-karte b { font-weight: 400; font-size: 21px; line-height: 1; -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; }
 .mt-figur { display: block; height: 100px; max-width: 100%; object-fit: contain; margin: 0 0 7px; }
 /* Was die gewählte Figur kann: Angriff und Spezial, mit denselben Zeichen wie auf den Knöpfen */
@@ -131,5 +131,11 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 @media (max-width: 379px), (max-height: 379px) {
   .mt-ebene h1 { font-size: 32px; } .mt-ebene p { font-size: 15px; } .mt-figur { height: 76px; } .mt-koennen { margin-top: 12px; padding: 8px 11px; gap: 6px; } .mt-kann { font-size: 13.5px; } .mt-kann > i { width: 38px; height: 38px; } .mt-kann .mt-zeichen { width: 26px; height: 26px; } .mt-knopf { min-height: 46px; font-size: 21px; } .mt-start { gap: 16px; }
   .mt-kasten.ende h1 { font-size: 38px; } .mt-kasten.sieg h1 { font-size: 52px; } .mt-karte b { font-size: 18px; }
+}
+/* ganz niedrig: iPhone SE quer mit Browserleiste, erstes iPhone SE. Alles muss ohne Scrollen passen, Knöpfe bleiben 44 hoch */
+@media (max-width: 345px), (max-height: 345px) {
+  .mt-ebene.an { padding: calc(6px + var(--mt-o)) calc(12px + var(--mt-r)) calc(6px + var(--mt-u)) calc(12px + var(--mt-l)); }
+  .mt-ebene h1 { font-size: 27px; } .mt-ebene p { font-size: 14px; line-height: 1.22; margin-top: 5px; } .mt-ebene .mt-bilanz { font-size: 13px; } .mt-knoepfe { margin-top: 9px; gap: 8px; } .mt-knopf { min-height: 44px; font-size: 19px; padding: 5px 16px 4px; } .mt-knopf.leise { font-size: 15px; padding: 5px 11px 4px; }
+  .mt-test { margin-bottom: 3px; padding: 1px 9px; } .mt-start { gap: 12px; } .mt-figur { height: 62px; margin-bottom: 4px; } .mt-karte { padding: 6px 3px 7px; } .mt-karte b { font-size: 16px; } .mt-koennen { margin-top: 10px; padding: 6px 9px; } .mt-kann { font-size: 13px; line-height: 1.15; } .mt-kann b { font-size: 15px; } .mt-links { flex-basis: 250px; }
 }
 @media (prefers-reduced-motion: reduce) { .mt-kasten.sieg h1, .mt-posaunen.blaest svg, .mt-stick.wackelt, .mt-spezial.wackelt { animation: none; } .mt-ansage, .mt-karte, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }

@@ -1,5 +1,5 @@
-// node stoerung.mjs [Name] – alles, was mitten in der Runde dazwischenkommen kann, gleichzeitig in mehreren Fenstern. Meldet OK oder FEHLER.
-/* global runde, toene, steuerungStand */
+// node stoerung.mjs [Name …] – alles, was mitten in der Runde dazwischenkommen kann, gleichzeitig in mehreren Fenstern. Meldet OK oder FEHLER.
+/* global runde, toene, steuerungStand, log */
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
 const require = createRequire('/usr/lib/node_modules/'); let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRequire('/')('playwright')); }
 const W = new URL('../../..', import.meta.url).pathname.replace(/\/$/, ''), S = (process.env.AUS || '/tmp/match-pruefen').replace(/\/?$/, '/'); fs.mkdirSync(S, { recursive: true });
@@ -73,7 +73,8 @@ const faelle = {
     sperren.an = false; await s.locator('[data-nochmal]').tap(); await s.waitForSelector('[data-los]'); pruefen('Bild fehlt: Hinweis, „Nochmal“ lädt nach', true); return s;
   },
   async grafikweg() { // iOS nimmt den Grafikspeicher weg und gibt ihn wieder
-    const s = await fenster(); await vor(s, 2); const punkte = () => s.evaluate(() => new Promise((ok) => requestAnimationFrame(() => { const c = document.querySelector('canvas'), k = document.createElement('canvas'); k.width = k.height = 40; const q = k.getContext('2d'); q.drawImage(c, 0, 0, 40, 40); ok(new Set(q.getImageData(0, 0, 40, 40).data).size); })));
+    const s = await fenster(); await vor(s, 2); // in der Pause wird nur viermal je Sekunde gezeichnet, auslesen geht nur im selben Bild: das beste aus 40 Bildern zählt
+    const punkte = () => s.evaluate(() => new Promise((ok) => { let n = 0, meist = 0; const los = () => { const c = document.querySelector('canvas'), k = document.createElement('canvas'); k.width = k.height = 40; const q = k.getContext('2d'); q.drawImage(c, 0, 0, 40, 40); meist = Math.max(meist, new Set(q.getImageData(0, 0, 40, 40).data).size); if (++n < 40) requestAnimationFrame(los); else ok(meist); }; requestAnimationFrame(los); }));
     await s.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl'); globalThis.weg = g.getExtension('WEBGL_lose_context'); globalThis.weg.loseContext(); }); await s.waitForTimeout(300); const p = (await lage(s)).pause;
     await s.evaluate(() => globalThis.weg.restoreContext()); await s.waitForTimeout(400); const n = await punkte(); await s.locator('[data-weiter]').tap(); await s.waitForTimeout(2200); await s.screenshot({ path: S + 'grafikweg.png' }); pruefen('Grafikspeicher weg: hält an, danach ist das Bild wieder da', p && n > 60 && !(await lage(s)).pause, `Farbwerte ${n}`); return s;
   },
@@ -86,8 +87,28 @@ const faelle = {
     const s = await fenster({ ruhig: true }); await vor(s, 9); await s.screenshot({ path: S + 'ruhig.png' }); pruefen('weniger Bewegung: läuft', true, `Übergänge ${await s.evaluate(() => getComputedStyle(document.querySelector('.mt-ansage')).transitionDuration)}`); return s;
   },
   async ausgeschieden() {
-    const s = await fenster(); await s.waitForSelector('[data-nochmal]', { timeout: 90000 }); await s.evaluate(() => { toene.length = 0; }); const a = await lage(s), schon = await s.evaluate(() => runde.z.ende);
+    const s = await fenster(); await vor(s, 0.5);
+    await s.evaluate(() => { const hin = setInterval(() => { const [p, q] = runde.z.p; if (p.platz || runde.z.ende) { clearInterval(hin); return; } p.leben = 1; p.schutz = 0; p.x = q.x + (q.x < 16 ? 2 : -2); p.y = q.y; }, 100); }); // mit einem Leben direkt vor einen Bot gestellt
+    await s.waitForSelector('[data-nochmal]', { timeout: 40000 }); await s.evaluate(() => { toene.length = 0; }); const a = await lage(s), schon = await s.evaluate(() => runde.z.ende);
     await s.waitForTimeout(6000); const t = await s.evaluate(() => toene), b = await lage(s); pruefen('nach dem Ausscheiden: still hinter dem Menü', !t.length && (schon || b.t > a.t) && await s.locator('.mt-hud').isHidden(), `Töne ${t.length}, läuft weiter ${b.t - a.t} Schritte`); return s;
+  },
+  async schnellweg() { // gewonnen und in den 1,5 s bis zum Menü über die Pause zur Kirche: Der Sieg bleibt
+    const s = await fenster(); await vor(s, 0.3); await s.evaluate(() => { runde.z.p.forEach((p, i) => { if (i) { p.leben = 1; p.platz = i + 1; } }); runde.z.p[1].platz = 0; runde.z.p[1].leben = 0; runde.z.p[0].platz = 1; runde.z.p[1].platz = 2; runde.z.ende = true; });
+    await s.waitForTimeout(250); const vorMenue = !(await s.locator('[data-nochmal]').count()), b = await s.evaluate(() => JSON.parse(localStorage.getItem('idlechurch_match'))); pruefen('Sieg zählt sofort, auch wenn man vor dem Ende-Menü geht', vorMenue && b.siege === 1 && b.runden === 1, JSON.stringify(b));
+    await s.waitForSelector('[data-nochmal]', { timeout: 8000 }); const c = await s.evaluate(() => JSON.parse(localStorage.getItem('idlechurch_match'))); pruefen('und nur einmal', c.runden === 1 && c.siege === 1); return s;
+  },
+  async pausefinger() { // Pause antippen, während der andere Daumen läuft: Das Handy schickt dann kein „click“
+    const s = await fenster(); await vor(s, 0.5); const [x, y] = await s.evaluate(() => { const r = document.querySelector('.mt-pause').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await s.evaluate(() => { globalThis.log = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(t, (e) => log.push(`${t} ${e.pointerId} ${e.target.className || e.target.tagName}`), true); });
+    await s.finger('touchStart', [120, 290, 1]); await s.finger('touchMove', [160, 290, 1]); await s.finger('touchStart', [160, 290, 1], [x, y, 2]); await s.waitForTimeout(60); await s.finger('touchEnd', [x, y, 2]); await s.waitForTimeout(150); const p = await lage(s); await s.finger('touchEnd'); await s.waitForTimeout(400);
+    pruefen('Pause mit dem zweiten Finger, während der Daumen läuft', p.pause && (await lage(s)).pause && await s.locator('[data-weiter]').count() === 1, await s.evaluate(() => log.join(', '))); return s;
+  },
+  async hingeladen() { // eine Datei antwortet nie: Nach ein paar Sekunden gibt es einen Rückweg
+    const s = await fenster({ los: false, vorher: () => { const echt = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { set(v) { if (!/fels0/.test(v)) echt.set.call(this, v); }, get() { return echt.get.call(this); } }); } });
+    const frueh = await s.locator('.mt-ebene [data-kirche]').count(); await s.waitForSelector('.mt-ebene [data-kirche]', { timeout: 9000 }); pruefen('Laden hängt: „Zur Kirche“ erscheint', !frueh); return s;
+  },
+  async leertaste() { // PC: Pause angeklickt, mit Esc weiter, dann schießt die Leertaste und öffnet nicht wieder die Pause
+    const s = await fenster(); await vor(s, 0.3); await s.locator('.mt-pause').click(); await s.waitForSelector('[data-weiter]'); await s.keyboard.press('Escape'); await s.waitForTimeout(3300); await s.keyboard.press(' '); await s.waitForTimeout(150); const a = await lage(s); pruefen('Leertaste nach der Pause öffnet sie nicht wieder', !a.pause && a.anlauf <= 0, JSON.stringify(a)); return s;
   },
   async tastatur() {
     const s = await fenster({ los: false }); await s.waitForSelector('[data-los]'); await s.keyboard.press('Tab'); await s.keyboard.press('ArrowDown'); await s.locator('[data-waehlen="paulus"]').focus(); await s.keyboard.press('Enter'); const f = await s.evaluate(() => document.activeElement.dataset.waehlen);
@@ -102,6 +123,6 @@ const faelle = {
     }
   },
 };
-const namen = process.argv[2] ? [process.argv[2]] : Object.keys(faelle);
+const namen = process.argv[2] ? process.argv.slice(2) : Object.keys(faelle);
 for (let i = 0; i < namen.length; i += 4) await Promise.all(namen.slice(i, i + 4).map(async (n) => { try { const s = await faelle[n](); if (s) { if (s.fehler.length) pruefen(n, false, s.fehler[0]); await s.context().close(); } } catch (e) { pruefen(n, false, e.message.split('\n')[0]); } }));
 await br.close(); srv.close();

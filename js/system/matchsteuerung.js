@@ -76,7 +76,7 @@ export function steuerungEinrichten(buehne, { gedreht, spezialMitte, spezialBere
   };
   const leeren = () => { finger.clear(); tasten.clear(); stand.lauf = null; stand.ziel = null; };
   const abbruch = (e) => weg(e, true);
-  const nichts = (e) => { if (!e.target.closest?.('button')) e.preventDefault(); }; // kein Zurückwischen, Zoomen oder Lupe während der Runde
+  const nichts = (e) => { if (!e.target.closest?.('button, [data-match-ebene]')) e.preventDefault(); }; // kein Zurückwischen, Zoomen oder Lupe während der Runde; Menüs dürfen scrollen, falls das Handy sehr klein ist
 
   buehne.addEventListener('pointerdown', auf);
   buehne.addEventListener('touchstart', nichts, { passive: false });
