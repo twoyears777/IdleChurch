@@ -84,7 +84,7 @@ export const SOUNDS = {
   matchManna: { abstandMs: 60, lagen: [{ d: 'glass-5', v: 0.38, r: 1.5 }, { d: 'glass-5', t: 0.06, v: 0.3, r: 1.9 }] },
   matchBereit: { lagen: [{ d: 'maximize-3', v: 0.4, r: 1.1 }] },
   matchSpezial: { lagen: [{ d: 'maximize-6', v: 0.4 }, { d: 'drop-2', t: 0.05, v: 0.45, r: 0.6 }] },
-  matchKo: { abstandMs: 200, lagen: [{ d: 'bong-1', v: 0.45, r: 0.8 }] },
+  matchKo: { abstandMs: 200, lagen: [{ d: 'chop', v: 0.6, r: 0.55 }, { d: 'drop-2', v: 0.5, r: 0.45 }, { d: 'maximize-6', t: 0.03, v: 0.3, r: 1.3 }] },
   matchLos: { lagen: [{ d: 'bong-1', v: 0.5, r: 1.3 }] },
   matchSieg: { lagen: [{ d: 'glass-1', v: 0.45, r: 0.75 }, { d: 'glass-1', t: 0.12, v: 0.45, r: 0.94 }, { d: 'glass-1', t: 0.24, v: 0.45, r: 1.12 }, { d: 'glass-1', t: 0.4, v: 0.55, r: 1.5 }, { d: 'maximize-6', t: 0.4, v: 0.3 }] },
   trade: { lagen: [{ d: 'card-slide-1', v: 0.55 }, { d: stapel, t: 0.2, v: 0.45 }] },

@@ -64,7 +64,7 @@ export function sturmRadius(z, t = z.t) {
   return sek < dichtAb ? platz : platz * Math.max(0, 1 - (sek - dichtAb) / dichtSek);
 }
 
-// Finale: Sind nur noch zwei wach, kommt kein Manna mehr nach und jeder Treffer zählt endgültig
+// Finale: Sind nur noch zwei übrig, kommt kein Manna mehr nach und jeder Treffer zählt endgültig
 export const finale = (z) => z.p.filter((p) => !p.platz).length <= 2;
 
 // ab = ab diesem Schritt kann man es nehmen. aus = Figur, aus der es herausplatzt (sonst fällt es vom Himmel bzw. liegt schon da)
@@ -204,7 +204,7 @@ export function matchSchritt(z, eingaben) {
     if (p.manna <= w.manna.faulAb) p.faul = 0;
     else if (++p.faul >= w.manna.faulSek * T) { p.faul = 0; verlieren(z, p, 1); if (!zuZweit) mannaWerfen(z, p.x, p.y, w.manna.faulStreu, z.t + Math.round(w.manna.fliegtSek * T), p); z.ereignisse.push({ art: 'faul', i, x: p.x, y: p.y }); }
   });
-  umkippen(z, lebt, raus, von);
+  erledigen(z, lebt, raus, von);
   mannaSchritt(z, sr);
   const uebrig = z.p.filter((p) => !p.platz);
   if (uebrig.length <= 1) { if (uebrig[0]) uebrig[0].platz = 1; z.ende = true; z.ereignisse.push({ art: 'ende' }); }
@@ -216,8 +216,8 @@ function verlieren(z, p, n) {
   if (!p.manna) p.schutz = z.t + Math.round(z.w.manna.schutzSek * z.w.takt);
 }
 
-// Kippen mehrere gleichzeitig um, zählen die K.o., dann das Los. Es gibt immer genau einen Sieger.
-function umkippen(z, lebt, menge, von) {
+// Fliegen mehrere gleichzeitig raus, zählen die K.o., dann das Los. Es gibt immer genau einen Sieger.
+function erledigen(z, lebt, menge, von) {
   const raus = lebt.filter((p) => menge.has(p));
   if (!raus.length) return;
   for (const p of raus) { const v = von[z.p.indexOf(p)]; if (v >= 0) z.p[v].ko++; }

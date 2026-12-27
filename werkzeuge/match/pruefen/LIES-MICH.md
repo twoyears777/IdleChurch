@@ -6,7 +6,7 @@ Stand 27.12.2026. Bilder landen in `/tmp/match-pruefen` (anders: `AUS=<Ordner>` 
 |---|---|
 | `node schau.mjs quer\|hoch\|se\|pad\|kirche` | spielt mit echten Berührungen eine Runde im Browser, macht Bilder, meldet Fehler |
 | `FIGUR=mose SAAT=5 node sieg.mjs quer` | ein guter Bot spielt für dich: Sieg-, Ende- und Pause-Bild, Rückweg zur Kirche |
-| `AB=38 SAAT=20 node finale.mjs quer` | springt ans Ende einer Runde (AB = Sekunde) und macht alle 1,5 s ein Bild, alle vier spielen Bots |
+| `AB=38 SAAT=20 node finale.mjs quer` | springt ans Ende einer Runde (AB = Sekunde) und macht alle 1,5 s ein Bild, alle vier spielen Bots; schreibt die Ansagen mit, `LUPE=6` zeigt den Knall beim Erledigen in Zeitlupe |
 | `node leist.mjs && node leist-lauf.mjs quer` | Bildzeiten bei 4-fach gebremstem Prozessor |
 | `node teuer.mjs quer` | welche Teile beim Zeichnen am meisten kosten |
 | `node finger.mjs && node finger-lauf.mjs quer` | laufen und schießen gleichzeitig |

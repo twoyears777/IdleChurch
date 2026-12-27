@@ -25,7 +25,7 @@ export const MATCH = {
     start: 4, boden: 5, alleSek: 6, regenBis: 45, fallSek: 1.1, greifen: 0.85, // boden = liegt am Anfang da, regenBis = so lange fällt neues vom Himmel
     jeTreffer: 1, anteil: 0.3,                       // so viel verliert man je Treffer: 1 + 30 %
     bleibt: 0.5,                                     // so viel davon liegt danach für alle da, der Rest zerfällt (im Finale zu zweit alles)
-    beute: 6, beuteStreu: 1.6,                       // wer umkippt, lässt so viel fallen: Besiegen macht groß
+    beute: 6, beuteStreu: 1.6,                       // wer erledigt wird, lässt so viel fallen: Besiegen macht groß
     streu: 2, zug: 0.6, fliegtSek: 0.47,             // wie weit es fliegt, wie weit zum Schützen hin, wie lange
     schutzSek: 1.5,                                  // unverwundbar, wenn das letzte Manna weg ist
     faulAb: 10, faulSek: 1.5, faulStreu: 2.6,        // darüber fällt alle 1,5 s eins herunter (gehortetes Manna verdirbt, 2. Mose 16,20)

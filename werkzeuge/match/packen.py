@@ -23,7 +23,7 @@ for f in ('mose', 'paulus'):
         plan[nr] = (b, [x, y, b.width, b.height, round(fx), round(fy)]); x += b.width + LUECKE; zeile = max(zeile, b.height)
     bogen = Image.new('RGBA', (BREIT, y + zeile))
     for b, o in plan: bogen.paste(b, (o[0], o[1]))
-    sichern(bogen, f); sichern(Image.open(f'{von}/{f}-schlaf.png').convert('RGBA'), f + '-schlaf')
+    sichern(bogen, f)
     tabelle[f] = (bogen.size, [o for _, o in plan])
 if len(tabelle) == 2:
     with open(os.path.join(nach, '..', '..', 'design', 'matchbogen.js'), 'w') as d:

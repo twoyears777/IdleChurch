@@ -17,7 +17,7 @@ def mose(pose='stehen'):
     fuesse(g)
     koerper(g, '#fbeecb', '#2456c4', GOLD, breit=1.12, guertel='#8a4a20')
     m = (0, -.02, 1.42)
-    kopf(g, m, HAUT[0], '#f2f0ea', '#fbf9f3', brauen='#d8d4c8', r=.40, zu=pose == 'schlaf')
+    kopf(g, m, HAUT[0], '#f2f0ea', '#fbf9f3', brauen='#d8d4c8', r=.40)
     g.dazu(kugel((0, -.01, m[2] + .395), (.24, .24, .085)), mat('#f2f0ea', .6), 0)
     # langes weißes Haar über die Schultern
     for q in (-1, 1):
@@ -30,7 +30,7 @@ def mose(pose='stehen'):
         g.dazu(rohr([o, o + Vector((0, -.10, .14)), o + Vector((.06, -.02, .30)), o + Vector((.14, .12, .24))], [.05, .055, .05, .04]), mat('#8a5a2f', .75))
     else:
         h = arm(g, (.30, -.02, .97), (.46, -.14, .74), (.52, -.34, .92), '#2456c4', HAUT[0], .12)
-        if pose != 'schlaf': stab(g, h.x, h.y - .01, 1.85)
+        stab(g, h.x, h.y - .01, 1.85)
     h = arm(g, (-.30, -.02, .97), (-.46, -.16, .72), (-.34, -.42, .74), '#2456c4', HAUT[0], .12)
     # Steintafeln
     for i, d in enumerate((-.10, .10)):
@@ -43,7 +43,7 @@ def paulus(pose='stehen'):
     fuesse(g)
     koerper(g, '#4f9a3c', '#f4e4bd', None, breit=1.08, guertel='#7a4624', offen=62)
     m = (0, -.02, 1.40)
-    kopf(g, m, HAUT[0], None, '#5a341f', brauen='#4a2a18', r=.40, zu=pose == 'schlaf')
+    kopf(g, m, HAUT[0], None, '#5a341f', brauen='#4a2a18', r=.40)
     # Haarkranz
     def kranz(u, v):
         az = 66 + 228 * u
@@ -59,8 +59,7 @@ def paulus(pose='stehen'):
         arm(g, (-.30, -.02, .97), (-.44, -.24, .84), (-.38, -.56, .90), '#4f9a3c', HAUT[0], .11)
     else:
         h = arm(g, (.30, -.02, .97), (.46, -.14, .74), (.50, -.36, .80), '#4f9a3c', HAUT[0], .11)
-        if pose != 'schlaf':
-            hering(g, (h.x, h.y - .06, h.z + .04), (.25, -.5, -1), 1.1)
+        hering(g, (h.x, h.y - .06, h.z + .04), (.25, -.5, -1), 1.1)
         arm(g, (-.30, -.02, .97), (-.44, -.16, .72), (-.34, -.40, .72), '#4f9a3c', HAUT[0], .11)
     return g
 

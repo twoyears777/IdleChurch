@@ -45,13 +45,6 @@ def figur(name):
                 g.leer.rotation_euler = (math.radians(4) * math.cos(a) + k * math.sin(a) * 0, k * math.cos(a), math.radians(d))
             if pose == 'angriff': g.leer.location = (.07 * math.sin(math.radians(d)), -.07 * math.cos(math.radians(d)), 0)
             rendern(f'{AUS}/{name}-{j}-{i}.png')
-    if sys.argv[3:] and 'schlaf' not in sys.argv[3:]: return
-    PX = 88
-    buehne(250, 190, .2)
-    PHASE = None
-    g = fn('schlaf')  # liegt auf der Seite
-    g.setzen(.75, -.1, .36, 0); g.leer.rotation_euler = (math.radians(-84), 0, math.radians(74))
-    rendern(f'{AUS}/{name}-schlaf.png')
 
 
 def ding(name, b, h, hoch, bau, proben=32, fein=1):

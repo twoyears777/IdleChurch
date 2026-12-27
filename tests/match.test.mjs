@@ -102,7 +102,7 @@ test('Finale: zu zweit ist jeder Treffer endgültig, und es kommt kein Manna meh
   assert.ok(z.p[1].manna < 6 && z.p[0].manna === 5);
 });
 
-test('wer umkippt, lässt Beute fallen, auch am Rand des Sturms immer drinnen', () => {
+test('wer erledigt wird, lässt Beute fallen, auch am Rand des Sturms immer drinnen', () => {
   const z = zuDritt(duell(3)); z.t = MATCH.sturm.zuSek * T; z.p[2].x = z.sturm.x; z.p[2].y = z.sturm.y; z.p[0].x = z.sturm.x - 5.6; z.p[0].y = z.sturm.y; z.p[1].x = z.sturm.x - 2.6; z.p[1].y = z.sturm.y;
   Object.assign(z.p[0], { manna: 0, schutz: 0 });
   while (!z.p[0].platz) { matchSchritt(z, [LEER, { ...LEER, feuer: 1, ziel: 128 }, LEER]); assert.ok(z.t < 60 * T); }
@@ -223,7 +223,7 @@ test('im Busch sieht man dich nur aus der Nähe oder direkt nach einem Angriff',
   z.p[0].x = bx - 4; z.p[1].manna = 5; assert.equal(sieht(z, 0, 1), true, 'Riesen passen in keinen Busch');
 });
 
-test('kippen zwei gleichzeitig um, entscheiden die K.o. und nicht die Platznummer', () => {
+test('fliegen zwei gleichzeitig raus, entscheiden die K.o. und nicht die Platznummer', () => {
   for (const besser of [0, 1]) {
     const z = duell(4); z.t = MATCH.sturm.zuSek * T;
     z.p.forEach((p, i) => { p.manna = 0; p.schutz = 0; p.sturm = 99; p.ko = i === besser ? 2 : 1; });
@@ -297,8 +297,8 @@ test('mitten in der Runde gegangen zählt als Runde ohne Sieg und macht die Bots
 
 test('Ansagen: Wichtiges geht vor, Unwichtiges wartet kurz, es steht immer nur eine da', () => {
   const r = ansagenReihe(), a = (text, rang, ms = 1000) => ({ text, art: '', ms, rang: RANG[rang] });
-  r.dazu(a('Sturm', 'sturm'), 0); r.dazu(a('Joel schläft', 'ko'), 100); assert.equal(r.jetzt(200).text, 'Sturm');
-  assert.equal(r.jetzt(1000).text, 'Joel schläft'); assert.equal(r.jetzt(1900).text, 'Joel schläft'); assert.equal(r.jetzt(2000), null);
+  r.dazu(a('Sturm', 'sturm'), 0); r.dazu(a('Joel ist raus', 'ko'), 100); assert.equal(r.jetzt(200).text, 'Sturm');
+  assert.equal(r.jetzt(1000).text, 'Joel ist raus'); assert.equal(r.jetzt(1900).text, 'Joel ist raus'); assert.equal(r.jetzt(2000), null);
   r.dazu(a('Hinweis', 'hinweis'), 3000); r.dazu(a('Raus!', 'gefahr'), 3100); assert.equal(r.jetzt(3100).text, 'Raus!');
   for (let t = 4000; t < 8000; t += 100) r.dazu(a('Raus!', 'gefahr', 400), t); // steht im Sturm, solange man drin ist
   r.dazu(a('alt', 'ko'), 5000); assert.equal(r.jetzt(8400), null); // zu spät: kommt nicht mehr

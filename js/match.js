@@ -26,7 +26,7 @@ import { klangEinrichten, spielen } from './system/klang.js';
 import { vergessen } from './logik/ablage.js';
 
 const MODUS = 'idlechurch_modus';
-const BILDER = ['mose', 'paulus', 'mose-schlaf', 'paulus-schlaf', 'fels0', 'fels1', 'busch0', 'busch1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'welle', 'boden'];
+const BILDER = ['mose', 'paulus', 'fels0', 'fels1', 'busch0', 'busch1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'welle', 'boden'];
 const HILFE_RUNDEN = 2; // so viele Runden lang stehen die Bedien-Hinweise am Anfang da
 const T = TEXTE.match;
 const ebene = document.getElementById('ebene');
@@ -127,7 +127,10 @@ function toene(z) {
     else if (e.art === 'treffer' && (e.i === 0 || e.von === 0)) spielen(e.i === 0 ? 'matchGetroffen' : 'matchTreffer');
     else if (e.art === 'manna' && e.i === 0) spielen('matchManna');
     else if (e.art === 'spezial' && e.i === 0) spielen('matchSpezial');
-    else if (e.art === 'ko') { spielen('matchKo'); if (e.i !== 0 && !z.ende) matchAnsage('ko', T.ko(runde.namen[e.i])); }
+    else if (e.art === 'ko') {
+      spielen('matchKo'); const wer = runde.namen[e.i], von = runde.namen[e.von];
+      if (e.i === 0) matchAnsage('gefahr', e.von < 0 ? T.koDuSturm : T.koDu(von), 'sturm'); else if (!z.ende) matchAnsage('ko', e.von === 0 ? T.koVonDir(wer) : e.von < 0 ? T.koSturm(wer) : T.ko(von, wer));
+    }
   }
 }
 
@@ -140,7 +143,8 @@ function ansagen(z) {
   }
   if (!runde.sturm && sek >= MATCH.sturm.abSek) { runde.sturm = true; matchAnsage('sturm', T.sturm, 'sturm'); }
   if (p.platz) return;
-  if (!runde.finale && finale(z)) { runde.finale = true; matchAnsage('sturm', T.finale, 'kampf', 1600); spielen('matchLos'); }
+  if (!runde.finale && finale(z)) runde.finale = z.t + MATCH.takt; // eine Sekunde später: erst steht da, wer gerade erledigt wurde
+  if (runde.finale > 0 && z.t >= runde.finale) { runde.finale = -1; matchAnsage('sturm', T.finale, 'kampf', 1600); spielen('matchLos'); }
   if (p.imSturm && sturmRadius(z) > 1) matchAnsage('gefahr', T.imSturm, 'sturm', 400);
   if (neuling && !p.manna && z.t < p.schutz) matchAnsage('gefahr', T.ohneManna, 'sturm', 900);
   if (neuling && !runde.riese && p.manna > MATCH.manna.faulAb) { runde.riese = true; matchAnsage('hinweis', T.zuViel); }
@@ -169,11 +173,11 @@ function rundeWeiter(dt) {
     if (runde.schluss <= 0) {
       runde.gezeigt = true;
       stand = matchRundeZaehlen(stand, ich.platz); matchStandSchreiben(stand);
-      matchEndeZeigen(buehne, { platz: ich.platz, von: z.p.length, ko: ich.ko, manna: ich.meist, sek: runde.wach, stand }, {
+      matchEndeZeigen(buehne, { platz: ich.platz, von: z.p.length, ko: ich.ko, manna: ich.meist, sek: runde.dabei, stand }, {
         nochmal: () => { spielen('tipp'); rundeStarten(); }, waehlen: () => { spielen('tipp'); startZeigen(true); }, kirche: zurKirche,
       });
     }
-  } else if (!ich.platz) runde.wach = Math.round(z.t / MATCH.takt);
+  } else if (!ich.platz) runde.dabei = Math.round(z.t / MATCH.takt);
 }
 
 let letzte = performance.now();

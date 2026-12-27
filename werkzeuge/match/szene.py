@@ -55,8 +55,6 @@ g=Gruppe('flug'); hering(g,(2.4,.75,.95),(-1,-.25,0),1.5);
 for k,o in enumerate((.55,.95,1.3)): scheibe(2.4+o,.75+o*.25,0,.13-.03*k,'#ffffff',.6,.95)
 # Krug im Bogen
 g=Gruppe('krugflug'); krug(g,(-3.9,-.6,1.9),.8); scheibe(-2.9,-2.3,.60,.72,'#ff4a3d',.9); scheibe(-2.9,-2.3,0,.6,'#ff4a3d',.22)
-# Umgekippt: Paulus schläft
-s=paulus('schlaf'); s.setzen(-5.0,-1.75,.42,0,1.12); s.leer.rotation_euler=(math.radians(-82),0,math.radians(62))
 for i,(x,y) in enumerate(((-4.2,-3.0),(-3.5,-.95),(-6.6,.35))): manna(i).setzen(x,y,0,0,1.25)
 manna(5).setzen(1.0,-2.7,0,0,1.25)
 manna(6).setzen(5.2,-3.1,2.4,0,1.35); scheibe(5.2,-3.1,0,.42,'#7a4a1a',.45); scheibe(5.2,-3.1,.5,.60,'#fff3c4',.95)
