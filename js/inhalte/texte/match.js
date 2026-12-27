@@ -1,5 +1,5 @@
 // INHALT: Texte des Match-Spiels in der Wüste (ab 1.26.0, Wunsch Lukas 26.12.2026). Alles Vorschlag Claude.
-// Okay Lukas 27.12.2026: regel, finale, ko…, trost, werte. Noch nicht freigegeben: der Rest und der Name „Wüstenrunde“ (steht nur hier: titel).
+// Okay Lukas 27.12.2026: regel, finale, ko…, trost (ohne Platz 2), werte. Noch nicht freigegeben: der Rest und der Name „Wüstenrunde“ (steht nur hier: titel).
 export const TEXTE_MATCH = {
   match: {
     titel: 'Wüstenrunde',
