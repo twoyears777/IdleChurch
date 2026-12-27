@@ -2,7 +2,7 @@
 // Karten, Booster-Pack oder Ja/Nein-Frage. Das Spiel zeigt sie beim Start/Zurückkommen (nur eingeloggt).
 import { admin, adminUpdateMeldung } from '../server.js';
 import { h, leeren, kopf, laedt, leer, hinweis, bestaetigen, aktion, marke } from './dom.js';
-import { datum, zahl, meldungPruefen, geschenkText, kartenListe, fehlerText, updateMeldungPruefen } from '../logik.js';
+import { datum, zahl, meldungPruefen, geschenkText, versandHinweis, kartenListe, fehlerText, updateMeldungPruefen } from '../logik.js';
 import { updateTextTeilen } from '../../../js/logik/updatemeldung.js'; // ab 0.92.0
 import { TEXTE } from '../../../js/inhalte/texte.js';
 import { ALLE_CHARAKTERE } from '../../../js/inhalte/mitarbeiter/index.js';
@@ -149,7 +149,11 @@ export async function meldungenZeigen(ziel, { vorlage } = {}) {
     if (!await bestaetigen({ titel: 'Meldung verschicken?', text: [`An: ${an}`, `„${daten.titel}“`, geschenk ? `Geschenk: ${geschenk}` : 'Ohne Geschenk',
       'Kann nur zurückgezogen werden, solange sie ungelesen ist.'], knopf: 'Verschicken', gefahr: m.an === 'alle' })) return;
     const r = await admin('meldung_senden', daten);
-    if (r?.ok) { hinweis(`Verschickt an ${r.verschickt} Konto/Konten${daten.booster && r.verschickt < (m.an === 'alle' ? Infinity : daten.konten.length) ? ' (wer das Pack schon hat, bekommt es nicht nochmal)' : ''}`); await meldungenZeigen(ziel); }
+    if (r?.ok) {
+      const v = versandHinweis(r);
+      hinweis(v.text, v.art);
+      if (v.art === 'ok') await meldungenZeigen(ziel); // bei 0 bleibt das Formular stehen
+    }
     else hinweis(fehlerText(r?.fehler), 'fehler');
   }) },
   h('label', { class: 'radio update-wahl' }, feld('update', h('input', { type: 'checkbox', checked: m.update, onchange: (ev) => {
@@ -166,7 +170,7 @@ export async function meldungenZeigen(ziel, { vorlage } = {}) {
   nurNormal(h('fieldset', { class: 'gruppe' }, h('legend', {}, 'Geschenk (optional)'),
     h('div', { class: 'raster zwei eng' },
       h('label', {}, 'Segen (0–100.000)', feld('segen', h('input', { class: 'feld', type: 'number', min: 0, max: 100000, value: 0 }))),
-      h('label', {}, 'Booster-Pack (je Konto nur 1×)', feld('booster', h('select', { class: 'feld' }, h('option', { value: '' }, 'keins'), ...BOOSTER.map((b) => h('option', { value: b.id }, b.id)))))),
+      h('label', {}, 'Booster-Pack (wer es schon hat, bekommt die Meldung ohne)', feld('booster', h('select', { class: 'feld' }, h('option', { value: '' }, 'keins'), ...BOOSTER.map((b) => h('option', { value: b.id }, b.id)))))),
     h('span', { class: 'label' }, 'Karten'), kartenWahl(m, neuZeichnen))),
   nurNormal(h('label', { class: 'radio' }, feld('frage', h('input', { type: 'checkbox' })), 'Ja/Nein-Frage (Antwort siehst du unten)')),
   nurNormal(h('p', { class: 'leise klein' }, 'Geschenke, Booster und Fragen bekommen nur Spieler mit aktueller Version; ältere sehen die Meldung erst nach dem Update.')),

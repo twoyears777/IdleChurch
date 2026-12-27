@@ -97,6 +97,16 @@ export async function nacheinanderFreigeben(liste, setzen) {
 }
 
 // Hat die Meldung ein Geschenk? (Segen, Karten, Booster)
+// Rückmeldung nach dem Verschicken (Fund 27.12.2026: „0 Konten“ sah aus wie ein Erfolg). r = Antwort des Servers { ok, verschickt, ohne_pack }.
+// ohne_pack = so viele bekamen die Meldung ohne Booster-Pack, weil sie es schon haben. → { text, art: 'ok' | 'fehler' }
+export function versandHinweis(r) {
+  const n = Number(r?.verschickt) || 0;
+  if (!n) return { text: 'Nicht verschickt: Die Meldung ging an 0 Konten.', art: 'fehler' };
+  const ohne = Number(r.ohne_pack) || 0;
+  const konten = (z) => (z === 1 ? '1 Konto' : `${z} Konten`);
+  return { text: `Verschickt an ${konten(n)}${ohne ? `, davon ${ohne} ohne Pack (schon vorhanden)` : ''}`, art: 'ok' };
+}
+
 export function geschenkText(m) {
   const teile = [];
   if (Number(m.segen) > 0) teile.push(`${zahl(m.segen)} Segen`);

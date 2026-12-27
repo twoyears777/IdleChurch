@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { zuEingabe, vonEingabe, freigabeMeldung, nacheinanderFreigeben, meldungPruefen, geschenkText, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit, freigabenJeSchalter, planPruefen, planZeit } from '../admin/js/logik.js';
+import { zuEingabe, vonEingabe, freigabeMeldung, nacheinanderFreigeben, meldungPruefen, geschenkText, versandHinweis, spielstandPruefen, standMitWerten, kartenListe, tageAuffuellen, seit, freigabenJeSchalter, planPruefen, planZeit } from '../admin/js/logik.js';
 import { ALLE_CHARAKTERE } from '../js/inhalte/mitarbeiter/index.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
 
@@ -228,4 +228,10 @@ test('Spielsitzungen: bisText – gleicher Tag nur Uhrzeit (Berliner Zeit), sons
   assert.equal(bisText('2026-12-17T08:00:00Z', '2026-12-17T09:30:00Z'), '10:30');
   assert.equal(bisText('2026-12-16T22:30:00Z', '2026-12-16T23:30:00Z'), '17.12.26, 00:30'); // Mitternacht Berlin
   assert.equal(bisText('2026-12-17T08:00:00Z', 'kaputt'), '–');
+});
+
+test('Admin: 0 verschickt ist ein Fehler, weggelassene Packs werden genannt', () => {
+  assert.equal(versandHinweis({ ok: true, verschickt: 0 }).art, 'fehler');
+  assert.deepEqual(versandHinweis({ ok: true, verschickt: 1, ohne_pack: 0 }), { text: 'Verschickt an 1 Konto', art: 'ok' });
+  assert.match(versandHinweis({ ok: true, verschickt: 18, ohne_pack: 11 }).text, /18 Konten, davon 11 ohne Pack/);
 });
