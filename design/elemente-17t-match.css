@@ -11,12 +11,8 @@
 .heiligenacht-knopf[hidden] ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 16px + var(--pass-groesse) * 3); }
 .himmelfahrt-knopf.tiefer ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 7 + 24px + var(--pass-groesse) * 5); }
 .match-knopf[hidden] { display: none; }
-.match-knopf-bild {
-  display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 100%;
-  border: 3px solid var(--menue-kontur); border-radius: 50%; background: linear-gradient(var(--mt-himmel), var(--mt-sand)); box-shadow: 0 3px 0 var(--menue-kontur); transition: transform .1s;
-}
-.match-knopf-bild img.asset { display: block; width: 74%; height: 74%; object-fit: contain; }
-.match-knopf:active .match-knopf-bild { transform: scale(.92); }
+.match-knopf img.asset { display: block; width: 118%; height: auto; margin: -5% 0 0 -9%; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .28)); transition: transform .1s; }
+.match-knopf:active img.asset { transform: scale(.92); }
 
 /* ---------- Bühne ---------- */
 html[data-match] body > header, html[data-match] body > main, html[data-match] body > nav { display: none; }
@@ -90,92 +86,141 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-hilfe[hidden] { display: none; }
 .mt-hilfe.links { left: calc(24px + var(--mt-l)); } .mt-hilfe.rechts { right: calc(24px + var(--mt-r)); }
 
-/* ---------- Menüs ---------- */
+/* ---------- Menüs (Wunsch Lukas 27.12.2026: aufgebaut wie im Genre üblich) ----------
+   Gelb = hier geht es weiter (ein Knopf je Bildschirm), Blau = mit Freunden, Braun = alles andere. Links oben zurück, rechts unten weiter.
+   vmin = Höhe der Bühne, auch wenn sie gedreht ist. */
 .mt-ebene { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; }
 .mt-ebene.an {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: auto; touch-action: pan-y;
-  padding: calc(10px + var(--mt-o)) calc(18px + var(--mt-r)) calc(10px + var(--mt-u)) calc(18px + var(--mt-l));
+  padding: calc(10px + var(--mt-o)) calc(16px + var(--mt-r)) calc(12px + var(--mt-u)) calc(16px + var(--mt-l));
 }
-.mt-ebene.pause, .mt-ebene.ende { background: var(--mt-schleier); }
-.mt-ebene.start, .mt-ebene.hinweis { background: linear-gradient(var(--mt-himmel), var(--mt-sand) 70%); }
-.mt-ebene h1 { margin: 0; font: 400 40px/1.05 var(--schrift-titel); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; }
-.mt-ebene p { margin: 8px 0 0; font: 400 17px/1.3 var(--schrift-titel); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.mt-ebene.pause { background: var(--mt-schleier); } .mt-ebene.ende { background: var(--mt-schleier-ende); }
+.mt-ebene.start, .mt-ebene.hinweis { background: var(--mt-sand) url(../assets/match/wueste.webp) center bottom / cover no-repeat; }
+.mt-ebene h1 { margin: 0; font: 400 34px/1.05 var(--schrift-titel); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; }
+.mt-ebene p { margin: 8px 0 0; font: 400 16px/1.3 var(--schrift-titel); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
+.mt-ebene .mt-gross { font-size: 21px; margin-top: 12px; }
 .mt-ebene .mt-bilanz { font-size: 15px; color: var(--mt-manna); }
-.mt-start { display: flex; align-items: center; justify-content: center; gap: 26px; width: 100%; max-width: 860px; margin: auto; }
-.mt-links { flex: 0 1 300px; }
-.mt-test { display: inline-block; margin-bottom: 6px; padding: 3px 11px; border: 2px solid var(--menue-kontur); border-radius: 999px; background: var(--mt-spezial); color: var(--menue-kontur); font-size: 13px; line-height: 1.3; }
-.mt-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-.mt-knopf { min-height: 50px; padding: 8px 24px 7px; border: 3px solid var(--menue-kontur); border-radius: 16px; background: var(--menue-knopf); color: var(--menue-text); font-size: 24px; line-height: 1.1; -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; box-shadow: 0 4px 0 var(--menue-kontur); }
-.mt-knopf.leise { min-height: 44px; padding: 7px 14px 6px; font-size: 16px; background: var(--mt-leise); -webkit-text-stroke-width: 3px; }
-.mt-knopf:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--menue-kontur); }
-.mt-wahl { flex: 0 1 470px; min-width: 0; }
-.mt-karten { display: flex; gap: 9px; }
-.mt-karte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 9px; border: 3px solid var(--menue-kontur); border-radius: 17px; background: var(--mt-karte); color: var(--menue-text); box-shadow: 0 4px 0 var(--menue-kontur); transition: transform .12s; }
-.mt-karte.an { background: var(--mt-karte-an); box-shadow: 0 4px 0 var(--menue-kontur), 0 0 0 4px var(--mt-spezial); transform: scale(1.04); }
-.mt-karte b { font-weight: 400; font-size: 21px; line-height: 1; -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; }
-.mt-figur { display: block; height: 100px; max-width: 100%; object-fit: contain; margin: 0 0 7px; }
-/* Was die gewählte Figur kann: Angriff und Spezial, mit denselben Zeichen wie auf den Knöpfen */
-.mt-koennen { display: flex; flex-direction: column; gap: 9px; margin-top: 15px; padding: 11px 13px; border: 3px solid var(--menue-kontur); border-radius: 17px; background: var(--mt-dunkel); }
-.mt-kann { display: flex; align-items: center; gap: 11px; font-size: 15px; line-height: 1.22; }
-.mt-kann > i { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 50%; background: var(--mt-angriff); } .mt-kann.isaak > i { background: var(--mt-angriff-isaak); } .mt-kann.spezial > i { background: var(--mt-spezial); }
-.mt-kann .mt-zeichen { width: 30px; height: 30px; }
-.mt-kann b { display: block; font-weight: 400; font-size: 17px; color: var(--mt-manna); }
+.mt-ebene .mt-warnung { color: var(--mt-warnung); }
+.mt-logo { display: block; width: min(330px, 74vmin); height: auto; margin: 0 auto; }
+.mt-svg { display: block; width: 24px; height: 24px; overflow: visible; fill: var(--menue-text); stroke: var(--menue-kontur); stroke-width: 4; stroke-linejoin: round; paint-order: stroke fill; }
+
+/* Knöpfe */
+.mt-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.mt-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 7px 20px 6px; border: 3px solid var(--menue-kontur); border-radius: 15px; background: var(--mt-gelb); color: var(--menue-text); font-size: 22px; line-height: 1.05; white-space: nowrap; -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; box-shadow: inset 0 3px 0 var(--mt-glanz), inset 0 -5px 0 var(--mt-kante), 0 4px 0 var(--menue-kontur); }
+.mt-knopf.leise { min-height: 46px; padding: 6px 16px 5px; font-size: 17px; background: var(--mt-leise); -webkit-text-stroke-width: 4px; }
+.mt-knopf.freunde { background: var(--mt-karte-an); font-size: 19px; }
+.mt-knopf.haupt { min-width: 170px; min-height: 62px; font-size: 30px; -webkit-text-stroke-width: 6px; }
+.mt-knopf.haupt small { font-size: 13px; -webkit-text-stroke-width: 3px; }
+.mt-knopf:active, .mt-rund:active, .mt-wahlknopf:active { transform: translateY(3px); box-shadow: inset 0 3px 0 var(--mt-glanz), 0 1px 0 var(--menue-kontur); }
+.mt-knopf:disabled { opacity: .55; }
+.mt-rund { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-leise); color: var(--menue-text); box-shadow: inset 0 3px 0 var(--mt-glanz), inset 0 -4px 0 var(--mt-kante), 0 3px 0 var(--menue-kontur); }
+.mt-rund b { font-weight: 400; font-size: 28px; line-height: 1; -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; } .mt-rund.zu { background: var(--menue-zu); } .mt-rund.zu .mt-svg { width: 18px; height: 18px; } .mt-rund.ganzrechts { margin-left: auto; }
 .mt-ebene button:focus-visible { outline: 3px solid var(--menue-text); outline-offset: 3px; }
-.mt-kasten { margin: auto; text-align: center; max-width: 620px; }
-.mt-kasten .mt-knoepfe { justify-content: center; }
-.mt-kasten.ende h1 { font-size: 46px; } .mt-kasten.sieg h1 { font-size: 66px; color: var(--mt-manna); animation: mt-sieg .5s cubic-bezier(.2, 1.7, .4, 1); }
-.mt-werte { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
-.mt-wert { min-width: 108px; padding: 8px 12px 7px; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-dunkel); font-size: 13px; line-height: 1.2; }
-.mt-wert b { display: block; font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--mt-manna); }
+
+/* Startbildschirm: links Logo und Figurenwahl, in der Mitte deine Figur, rechts was sie kann und die Knöpfe */
+.mt-lobby { display: grid; grid-template-columns: minmax(0, 236px) minmax(0, 1fr) minmax(0, 264px); gap: 12px; width: 100%; max-width: 960px; height: 100%; max-height: 520px; margin: auto; }
+.mt-seite { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; min-width: 0; gap: 8px; }
+.mt-marke { position: relative; } .mt-ebene .mt-marke { font-size: 0; -webkit-text-stroke-width: 0; } .mt-marke .mt-logo { width: min(100%, 60vmin); margin: 0; }
+.mt-test { position: absolute; right: -4px; bottom: -7px; padding: 3px 9px 2px; border: 2px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-text); color: var(--menue-kontur); font-size: 12px; line-height: 1.2; transform: rotate(-4deg); }
+.mt-karten { display: flex; gap: 8px; } .mt-karten.vier { display: grid; grid-template-columns: 1fr 1fr; }
+.mt-karte { position: relative; flex: 1 1 0; min-width: 0; height: min(88px, 22.5vmin); padding: 0; overflow: hidden; border: 3px solid var(--menue-kontur); border-radius: 15px; background: linear-gradient(var(--mt-karte), var(--mt-leise)); color: var(--menue-text); box-shadow: 0 3px 0 var(--menue-kontur); }
+.mt-karte.an { background: linear-gradient(var(--mt-himmel), var(--mt-karte-an)); border-color: var(--mt-gelb); box-shadow: 0 0 0 3px var(--menue-kontur), 0 4px 0 3px var(--menue-kontur); }
+.mt-figur { position: absolute; left: 50%; top: 0; height: 205%; width: auto; max-width: none; transform: translate(-48%, -3%); }
+.mt-karte b { position: absolute; left: 0; right: 0; bottom: 3px; font-weight: 400; font-size: 17px; line-height: 1; -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; }
+.mt-held { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; min-height: 0; }
+.mt-held-bild { display: block; width: auto; height: min(320px, 74vmin); max-width: none; }
+.mt-held > .mt-held-bild { transform-origin: 50% 88%; animation: mt-atmen 2.6s ease-in-out infinite; } .mt-held.neu > .mt-held-bild { animation: mt-hopp .28s cubic-bezier(.2, 1.7, .4, 1), mt-atmen 2.6s .28s ease-in-out infinite; }
+.mt-held > b { margin-top: -10px; font-weight: 400; font-size: 27px; line-height: 1; -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; position: relative; }
+@keyframes mt-atmen { 50% { transform: scale(1.012, .988); } }
+@keyframes mt-hopp { from { transform: scale(.86, 1.08); } }
+.mt-leiste { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
+.mt-pokal { display: flex; align-items: center; gap: 7px; margin-right: auto; height: 38px; padding: 0 13px 0 8px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--mt-dunkel); font-size: 17px; line-height: 1; white-space: nowrap; } .mt-pokal .mt-svg { fill: var(--mt-gelb); }
+/* Was die gewählte Figur kann: Angriff und Spezial, mit denselben Zeichen wie auf den Knöpfen */
+.mt-koennen { display: flex; flex-direction: column; gap: 7px; padding: 9px 11px; border: 3px solid var(--menue-kontur); border-radius: 15px; background: var(--mt-dunkel); }
+.mt-kann { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.18; }
+.mt-kann > i { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 50%; background: var(--mt-angriff); } .mt-kann.isaak > i { background: var(--mt-angriff-isaak); } .mt-kann.spezial > i { background: var(--mt-spezial); }
+.mt-kann .mt-zeichen { width: 28px; height: 28px; }
+.mt-kann b { display: block; font-weight: 400; font-size: 16px; color: var(--mt-manna); }
+.mt-tun { display: flex; flex-direction: column; gap: 9px; } .mt-tun .mt-knopf.haupt { flex-direction: column; gap: 1px; min-height: 72px; font-size: 34px; }
+
+/* Tafel: kleine Fenster und Auswahl */
+.mt-tafel { box-sizing: border-box; width: 100%; max-width: 580px; margin: auto; padding: 14px 16px 16px; border: 4px solid var(--menue-kontur); border-radius: 22px; background: linear-gradient(var(--mt-tafel), var(--mt-tafel-dunkel)); box-shadow: inset 0 3px 0 var(--mt-glanz), 0 6px 0 var(--menue-kontur); text-align: center; }
+.mt-tafel.schmal { display: flex; flex-direction: column; gap: 12px; max-width: 320px; } .mt-tafel.schmal h1 { margin: 2px 0 4px; }
+.mt-tafelkopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.mt-kasten { margin: auto; text-align: center; max-width: 620px; } .mt-kasten .mt-knoepfe { justify-content: center; }
+.mt-name { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; min-width: 70px; min-height: 48px; padding: 2px 13px 3px; border: 3px solid var(--menue-kontur); border-radius: 13px; background: var(--mt-dunkel); color: var(--menue-text); }
+.mt-name span { font-size: 11px; line-height: 1.2; } .mt-name b { font-weight: 400; font-size: 18px; line-height: 1.1; color: var(--mt-manna); }
+.mt-wahlen { display: flex; gap: 12px; }
+.mt-wahlknopf { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: min(136px, 36vmin); padding: 8px 6px; border: 3px solid var(--menue-kontur); border-radius: 18px; background: var(--mt-gelb); color: var(--menue-text); box-shadow: inset 0 3px 0 var(--mt-glanz), inset 0 -5px 0 var(--mt-kante), 0 4px 0 var(--menue-kontur); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; }
+.mt-wahlknopf.freunde { background: var(--mt-karte-an); } .mt-wahlknopf i { display: flex; align-items: center; height: 42px; font-style: normal; font-size: 42px; line-height: 1; -webkit-text-stroke-width: 7px; } .mt-wahlknopf i .mt-svg { width: 36px; height: 36px; stroke-width: 3.5; }
+.mt-wahlknopf b { font-weight: 400; font-size: 23px; line-height: 1.1; } .mt-wahlknopf span { font-size: 14px; line-height: 1.2; -webkit-text-stroke-width: 3.5px; }
+/* So geht's: vier Bilder */
+.mt-regeln { position: absolute; z-index: 2; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; padding: inherit; display: flex; overflow: auto; background: var(--mt-schleier); }
+.mt-regeln .mt-tafel { max-width: 660px; } .mt-regeln ul { display: flex; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.mt-regeln li { flex: 1 1 0; min-width: 0; padding: 8px 7px 10px; border: 3px solid var(--menue-kontur); border-radius: 15px; background: var(--mt-dunkel); font-size: 15px; line-height: 1.2; }
+.mt-regeln li span { display: flex; align-items: center; justify-content: center; gap: 2px; height: min(84px, 21vmin); } .mt-regeln li img { height: 46%; } .mt-regeln li svg:not(.mt-svg) { width: 50px; height: 34px; fill: var(--mt-manna); stroke: var(--menue-kontur); stroke-width: 1.5; stroke-linejoin: round; overflow: visible; } .mt-regeln li svg:not(.mt-svg) .loch { fill: var(--menue-kontur); } .mt-regeln li svg + img { height: 72%; } .mt-regeln li span b { font-weight: 400; font-size: 25px; color: var(--mt-du); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; } .mt-regeln li .mt-svg { width: 52px; height: 52px; fill: var(--mt-gelb); stroke-width: 3; }
+.mt-regeln .mt-knopf { margin-top: 14px; }
+
+/* Ergebnis: links der Sieger, rechts die Zahlen */
+.mt-schluss { display: flex; align-items: center; justify-content: center; gap: 24px; width: 100%; margin: auto; }
+.mt-schluss .mt-held { flex: none; } .mt-schluss:not(.sieg) .mt-held-bild { height: min(270px, 62vmin); }
+.mt-schluss.sieg .mt-held::before { content: ""; position: absolute; left: 50%; top: 46%; width: 90vmin; height: 90vmin; margin: -45vmin 0 0 -45vmin; border-radius: 50%; background: radial-gradient(var(--mt-schein), transparent 66%); }
+.mt-schluss-text { min-width: 0; max-width: 430px; text-align: center; } .mt-schluss h1 { font-size: 44px; } .mt-schluss:not(.sieg) .freunde h1 { font-size: 27px; } .mt-schluss.sieg h1 { font-size: 62px; color: var(--mt-manna); animation: mt-sieg .5s cubic-bezier(.2, 1.7, .4, 1); } .mt-schluss .mt-knoepfe { justify-content: center; flex-wrap: nowrap; }
+.mt-werte { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.mt-wert { min-width: 92px; padding: 7px 10px 6px; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-tafel); font-size: 13px; line-height: 1.2; }
+.mt-wert b { display: block; font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--mt-manna); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; }
 @keyframes mt-sieg { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* ---------- Mit Freunden (Go Lukas 27.12.2026): Name, Code, Wartebereich, Ergebnis ---------- */
-.mt-knopf.freunde { background: var(--mt-karte-an); } .mt-knopf.leise.freunde { font-size: 18px; } .mt-kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; } .mt-kopf .mt-test { margin: 0; }
-.mt-knopf:disabled { opacity: .45; }
-.mt-ebene .mt-warnung { color: var(--mt-warnung); }
-.mt-name { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 14px; padding: 5px 16px; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-dunkel); color: var(--menue-text); }
-.mt-name span { font-size: 14px; } .mt-name b { font-weight: 400; font-size: 24px; color: var(--mt-manna); } .mt-name i { font-style: normal; font-size: 14px; text-decoration: underline; }
+.mt-hud.schaut .mt-stick, .mt-hud.schaut .mt-spezial { display: none; }
+html[data-allein] [data-kirche] { display: none; } /* eigene Testseite: Hier gibt es keine Kirche */
 /* eigene Tastatur, gedreht wie die Bühne */
 .mt-tippen { width: 100%; max-width: 760px; margin: auto; }
-.mt-eingabe { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.mt-eingabe { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; } .mt-eingabe .mt-knopf.haupt { min-width: 120px; min-height: 50px; font-size: 24px; }
 .mt-feld { flex: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 32px; line-height: 1; white-space: pre; -webkit-text-stroke: 6px var(--menue-kontur); paint-order: stroke fill; }
 .mt-feld.leer:not(.code) { font-size: 24px; color: var(--mt-manna); }
 .mt-feld i { font-style: normal; width: 36px; height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 3px solid var(--menue-kontur); border-radius: 10px; background: var(--mt-dunkel); } .mt-feld i.hier { border-color: var(--mt-spezial); }
 .mt-tasten div { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
-.mt-tasten button { flex: 1 1 0; max-width: 62px; height: 48px; padding: 0; border: 2px solid var(--menue-kontur); border-radius: 10px; background: var(--mt-leise); color: var(--menue-text); font-size: 22px; line-height: 1; box-shadow: 0 3px 0 var(--menue-kontur); }
-.mt-tasten button.breit { max-width: 104px; flex-grow: 1.8; } .mt-tasten button:disabled { opacity: .28; } .mt-tasten button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); background: var(--mt-karte-an); }
-/* Wartebereich */
-.mt-ebene .mt-klein { margin: 0; font-size: 16px; color: var(--mt-manna); }
-.mt-ebene h1.mt-code { font-size: 46px; letter-spacing: .07em; -webkit-user-select: text; user-select: text; }
-.mt-sitze { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-.mt-sitz { display: flex; align-items: center; gap: 8px; min-width: 0; height: 46px; padding: 0 11px 0 6px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-karte); }
-.mt-sitz i, .mt-ergebnis i { flex: none; width: 34px; height: 38px; background: center / contain no-repeat; }
-.mt-sitz b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 20px; line-height: 1.2; -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
-.mt-sitz em { font-style: normal; font-size: 13px; } .mt-sitz.du { background: var(--mt-karte-an); } .mt-sitz.frei { background: var(--mt-dunkel); } .mt-sitz.frei b, .mt-sitz.fort i, .mt-sitz.fort b { opacity: .55; }
-.raum .mt-figur { height: 78px; } .mt-ebene .mt-kurz { margin-top: 12px; font-size: 14px; line-height: 1.35; }
+.mt-tasten button { flex: 1 1 0; max-width: 62px; height: 48px; padding: 0; border: 2px solid var(--menue-kontur); border-radius: 10px; background: var(--mt-tafel); color: var(--menue-text); font-size: 22px; line-height: 1; box-shadow: 0 3px 0 var(--menue-kontur); }
+.mt-tasten button.breit { max-width: 104px; flex-grow: 1.8; } .mt-tasten button:disabled { opacity: .35; } .mt-tasten button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--menue-kontur); background: var(--mt-karte-an); }
+/* Raum: oben Code und Link, in der Mitte die vier Plätze, unten Figurenwahl und Start */
+.raum { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; width: 100%; max-width: 900px; height: 100%; max-height: 500px; margin: auto; }
+.mt-raumkopf { display: flex; align-items: center; gap: 11px; } .mt-raumkopf .mt-knopf { min-height: 48px; }
+.mt-schild { display: flex; align-items: center; gap: 9px; height: 48px; padding: 0 14px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-dunkel); font-size: 14px; } .mt-code { font-weight: 400; font-size: 29px; line-height: 1; letter-spacing: .07em; color: var(--mt-manna); -webkit-user-select: text; user-select: text; }
+.mt-sitze { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mt-sitz { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; padding: 0; border: 0; background: none; color: var(--menue-text); }
+.mt-sitz .mt-held-bild { height: min(196px, 43vmin); margin-bottom: -10px; } .mt-sitz > .mt-svg { position: absolute; z-index: 1; left: calc(50% - 15px); top: -8px; width: 30px; height: 30px; fill: var(--mt-gelb); } .mt-sitz.fort .mt-held-bild { opacity: .45; }
+.mt-sitz b { position: relative; max-width: 100%; box-sizing: border-box; padding: 0 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 19px; line-height: 1.25; -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; } .mt-sitz.du b { color: var(--mt-du); }
+.mt-sitz em { min-height: 15px; font-style: normal; font-size: 12px; line-height: 15px; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
+.mt-sitz.frei i { display: flex; align-items: center; justify-content: center; width: min(108px, 25vmin); height: min(150px, 33vmin); margin-bottom: 7px; box-sizing: border-box; border: 4px dashed var(--menue-text); border-radius: 22px; background: var(--mt-dunkel); } .mt-sitz.frei .mt-svg { width: 38px; height: 38px; fill: var(--mt-gelb); } .mt-sitz.frei:active i { transform: scale(.95); }
+.mt-raumfuss { display: flex; align-items: flex-end; gap: 13px; } .mt-raumfuss .mt-karten { flex: none; } .mt-raumfuss .mt-karte { flex: none; width: 70px; height: 74px; } .mt-raumfuss .mt-karte b { font-size: 14px; -webkit-text-stroke-width: 4px; }
+.mt-ebene .mt-kurz { flex: 1; min-width: 0; margin: 0; align-self: center; font-size: 13px; line-height: 1.25; } .mt-raumtun { flex: none; } .mt-ebene .mt-raumtun p { max-width: 210px; margin: 0 0 12px; font-size: 18px; text-align: right; }
 /* Ergebnis */
-.mt-ergebnis { list-style: none; margin: 12px auto 0; padding: 0; width: 370px; max-width: 100%; text-align: left; }
-.mt-ergebnis li { display: flex; align-items: center; gap: 10px; height: 42px; margin-top: 5px; padding: 0 14px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 13px; background: var(--mt-dunkel); font-size: 19px; line-height: 1; }
-.mt-ergebnis li.du { background: var(--mt-karte-an); } .mt-ergebnis b { font-weight: 400; width: 14px; color: var(--mt-manna); font-size: 22px; } .mt-ergebnis i { height: 32px; width: 28px; } .mt-ergebnis span { flex: 1; } .mt-ergebnis em { font-style: normal; font-size: 14px; }
-.mt-kasten.ende .mt-ergebnis + p { font-size: 16px; }
+.mt-ergebnis { list-style: none; margin: 10px auto 0; padding: 0; width: 370px; max-width: 100%; text-align: left; }
+.mt-ergebnis li { display: flex; align-items: center; gap: 10px; height: 42px; margin-top: 5px; padding: 0 14px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 13px; background: var(--mt-tafel); font-size: 19px; line-height: 1; }
+.mt-ergebnis li.du { background: var(--mt-karte-an); } .mt-ergebnis b { font-weight: 400; width: 14px; color: var(--mt-manna); font-size: 22px; } .mt-ergebnis i { flex: none; height: 32px; width: 28px; background: center / contain no-repeat; } .mt-ergebnis span { flex: 1; } .mt-ergebnis em { font-style: normal; font-size: 14px; }
 /* während der Runde: Verbindung und wem man zuschaut */
 .mt-netz, .mt-zuschauer { position: absolute; left: 50%; transform: translateX(-50%); padding: 6px 14px 5px; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--mt-dunkel); font-size: 16px; line-height: 1; white-space: nowrap; }
 .mt-netz { top: calc(62px + var(--mt-o)); color: var(--mt-warnung); } .mt-zuschauer { bottom: calc(22px + var(--mt-u)); font-size: 18px; } .mt-netz[hidden], .mt-zuschauer[hidden] { display: none; }
 .mt-hud.schaut .mt-stick, .mt-hud.schaut .mt-spezial { display: none; }
 html[data-allein] [data-kirche] { display: none; } /* eigene Testseite: Hier gibt es keine Kirche */
 .mt-recht { position: absolute; right: calc(10px + var(--mt-r)); bottom: calc(2px + var(--mt-u)); padding: 8px 6px; color: var(--menue-text); font: 400 14px/1 var(--schrift-titel); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; text-decoration: underline; }
+.mt-ebene.start > .mt-recht { top: calc(19px + var(--mt-o)); right: calc(70px + var(--mt-r)); bottom: auto; font-size: 13px; } /* unten rechts liegt dort der gelbe Knopf */
 
 /* kleine Handys (iPhone SE quer: 320–375 px hoch) */
 @media (max-width: 379px), (max-height: 379px) {
-  .mt-ebene h1 { font-size: 32px; } .mt-ebene p { font-size: 15px; } .mt-figur { height: 76px; } .mt-koennen { margin-top: 12px; padding: 8px 11px; gap: 6px; } .mt-kann { font-size: 13.5px; } .mt-kann > i { width: 38px; height: 38px; } .mt-kann .mt-zeichen { width: 26px; height: 26px; } .mt-knopf { min-height: 46px; font-size: 21px; } .mt-start { gap: 16px; }
-  .mt-kasten.ende h1 { font-size: 38px; } .mt-kasten.sieg h1 { font-size: 52px; } .mt-karte b { font-size: 18px; }
-  .mt-ebene h1.mt-code { font-size: 40px; } .raum .mt-figur { height: 60px; } .mt-sitz { height: 42px; } .mt-sitze { margin-bottom: 11px; } .mt-ergebnis li { height: 37px; margin-top: 4px; } .mt-ergebnis i { height: 28px; } .mt-tasten button { height: 45px; }
+  .mt-ebene h1 { font-size: 30px; } .mt-ebene p { font-size: 15px; } .mt-lobby { grid-template-columns: minmax(0, 206px) minmax(0, 1fr) minmax(0, 240px); gap: 8px; } .mt-seite { gap: 6px; } .mt-karte b { font-size: 15px; } .mt-kann { font-size: 13px; } .mt-koennen { padding: 7px 9px; gap: 5px; } .mt-kann > i { width: 36px; height: 36px; } .mt-tun .mt-knopf.haupt { min-height: 64px; font-size: 30px; }
+  .mt-schluss h1 { font-size: 36px; } .mt-schluss.sieg h1 { font-size: 50px; } .mt-ergebnis li { height: 37px; margin-top: 4px; } .mt-ergebnis i { height: 28px; } .mt-tasten button { height: 45px; } .mt-knopf.haupt { min-height: 56px; min-width: 150px; font-size: 26px; } .mt-raumfuss { gap: 9px; } .mt-raumfuss .mt-karte { width: 60px; height: 64px; }
 }
 /* ganz niedrig: iPhone SE quer mit Browserleiste, erstes iPhone SE. Alles muss ohne Scrollen passen, Knöpfe bleiben 44 hoch */
 @media (max-width: 345px), (max-height: 345px) {
-  .mt-ebene.an { padding: calc(6px + var(--mt-o)) calc(12px + var(--mt-r)) calc(6px + var(--mt-u)) calc(12px + var(--mt-l)); }
-  .mt-ebene h1 { font-size: 27px; } .mt-ebene p { font-size: 14px; line-height: 1.22; margin-top: 5px; } .mt-ebene .mt-bilanz { font-size: 13px; } .mt-knoepfe { margin-top: 9px; gap: 8px; } .mt-knopf { min-height: 44px; font-size: 19px; padding: 5px 16px 4px; } .mt-knopf.leise { font-size: 15px; padding: 5px 11px 4px; }
-  .mt-test { margin-bottom: 3px; padding: 1px 9px; } .mt-knopf.leise.freunde { font-size: 15px; } .mt-kopf { margin-bottom: 1px; } .mt-kopf ~ .mt-knoepfe { gap: 6px; flex-wrap: nowrap; } .mt-kopf ~ .mt-knoepfe .mt-knopf { padding-left: 10px; padding-right: 10px; } .mt-start { gap: 12px; } .mt-figur { height: 62px; margin-bottom: 4px; } .mt-karte { padding: 6px 3px 7px; } .mt-karte b { font-size: 16px; } .mt-koennen { margin-top: 10px; padding: 6px 9px; } .mt-kann { font-size: 13px; line-height: 1.15; } .mt-kann b { font-size: 15px; } .mt-links { flex-basis: 250px; min-width: 226px; }
-  .raum .mt-figur { height: 46px; } .mt-sitz { height: 36px; } .mt-sitz i { height: 30px; } .mt-sitz b { font-size: 17px; } .mt-sitze { gap: 6px; margin-bottom: 8px; } .mt-ebene .mt-kurz { margin-top: 8px; font-size: 13px; } .mt-ergebnis { margin-top: 6px; } .mt-ergebnis li { height: 32px; font-size: 17px; } .mt-tasten div { gap: 5px; } .mt-tasten button { height: 44px; } .mt-tasten button.breit { flex-grow: 1.6; } .mt-eingabe { margin-bottom: 6px; } .mt-feld { min-height: 44px; } .mt-feld i { height: 42px; }
+  .mt-ebene.an { padding: calc(6px + var(--mt-o)) calc(11px + var(--mt-r)) calc(8px + var(--mt-u)) calc(11px + var(--mt-l)); }
+  .mt-ebene h1 { font-size: 26px; } .mt-ebene p { font-size: 14px; line-height: 1.22; margin-top: 5px; } .mt-ebene .mt-bilanz { font-size: 13px; } .mt-lobby { grid-template-columns: minmax(0, 168px) minmax(0, 1fr) minmax(0, 208px); gap: 6px; } .mt-karten, .mt-karten.vier { gap: 6px; } .mt-karte b { font-size: 14px; -webkit-text-stroke-width: 4px; }
+  .mt-rund { width: 44px; height: 44px; } .mt-pokal { height: 34px; padding: 0 10px 0 6px; font-size: 14px; gap: 5px; } .mt-pokal .mt-svg { width: 20px; height: 20px; } .mt-leiste { gap: 6px; } .mt-kann { font-size: 12px; gap: 7px; } .mt-kann b { font-size: 14px; } .mt-kann > i { width: 32px; height: 32px; } .mt-kann .mt-zeichen { width: 22px; height: 22px; } .mt-held > b { font-size: 22px; }
+  .mt-knopf { min-height: 44px; font-size: 19px; padding: 5px 14px 4px; } .mt-knopf.leise { min-height: 44px; font-size: 15px; padding: 5px 11px 4px; } .mt-knopf.freunde { font-size: 16px; } .mt-tun { gap: 6px; } .mt-tun .mt-knopf.haupt { min-height: 56px; font-size: 27px; } .mt-knopf.haupt { min-height: 50px; min-width: 120px; font-size: 23px; } .mt-knopf.haupt small { font-size: 12px; } .mt-knoepfe { margin-top: 9px; gap: 7px; }
+  .mt-tafel { padding: 10px 12px 12px; } .mt-tafelkopf { margin-bottom: 8px; } .mt-tafel.schmal { gap: 8px; } .mt-regeln li { font-size: 13px; padding: 5px 5px 7px; } .mt-regeln .mt-knopf { margin-top: 9px; } .mt-wahlknopf b { font-size: 19px; }
+  .mt-schluss { gap: 12px; } .mt-schluss h1 { font-size: 28px; } .mt-schluss:not(.sieg) .freunde h1 { font-size: 22px; } .mt-schluss.sieg h1 { font-size: 40px; } .mt-wert { min-width: 80px; padding: 4px 8px; } .mt-wert b { font-size: 22px; } .mt-werte { margin-top: 7px; } .mt-ergebnis { margin-top: 5px; } .mt-ergebnis li { height: 32px; font-size: 16px; } .mt-ergebnis i { height: 24px; }
+  .mt-raumkopf { gap: 7px; } .mt-schild { height: 44px; padding: 0 9px; font-size: 12px; } .mt-code { font-size: 23px; } .mt-raumkopf .mt-knopf { min-height: 44px; } .mt-sitz b { font-size: 16px; } .mt-raumfuss { gap: 7px; } .mt-raumfuss .mt-karte { width: 52px; height: 56px; } .mt-raumfuss .mt-karte b { font-size: 12px; } .mt-ebene .mt-kurz { font-size: 11px; } .mt-ebene .mt-raumtun p { max-width: 150px; font-size: 15px; margin-bottom: 6px; }
+  .mt-eingabe { margin-bottom: 4px; } .mt-eingabe .mt-knopf.haupt { min-width: 96px; min-height: 44px; font-size: 20px; } .mt-feld { min-height: 44px; font-size: 26px; } .mt-feld i { width: 32px; height: 42px; } .mt-tasten button { height: 44px; font-size: 19px; } .mt-tasten div { gap: 4px; margin-top: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .mt-kasten.sieg h1, .mt-posaunen.blaest svg, .mt-stick.wackelt, .mt-spezial.wackelt { animation: none; } .mt-ansage, .mt-karte, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mt-schluss.sieg h1, .mt-held > .mt-held-bild, .mt-held.neu > .mt-held-bild, .mt-posaunen.blaest svg, .mt-stick.wackelt, .mt-spezial.wackelt { animation: none; } .mt-ansage, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }

@@ -7,7 +7,7 @@ export function matchKnopfBauen(beiTippen) {
   const k = document.createElement('button');
   k.className = 'match-knopf';
   k.hidden = true;
-  k.innerHTML = `<span class="match-knopf-bild">${bild(ASSETS.match('manna'), '')}</span>`;
+  k.innerHTML = bild(ASSETS.match('knopf'), '');
   k.setAttribute('aria-label', TEXTE.match.titel);
   k.addEventListener('click', beiTippen);
   document.body.appendChild(k);

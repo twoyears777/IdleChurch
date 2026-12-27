@@ -12,7 +12,7 @@ const s = await ctx.newPage(); const fehler = []; s.on('pageerror', (e) => fehle
 await s.goto(`http://localhost:${port}/`); await s.waitForTimeout(art === 'kirche' ? 6000 : 2500);
 await s.screenshot({ path: `${S}${art}-1.png` });
 if (art !== 'kirche') {
-  await s.locator('[data-los]').tap(); await s.waitForTimeout(1500); await s.screenshot({ path: `${S}${art}-2.png` });
+  await s.locator('[data-los]').tap(); await s.evaluate(() => document.querySelector('[data-hilfelos]')?.click()); await s.waitForTimeout(1500); await s.screenshot({ path: `${S}${art}-2.png` });
   const cdp = await ctx.newCDPSession(s); const um = (x, y) => (art === 'hoch' ? { x: g[0] - y, y: x } : { x, y }); const B = Math.max(...(art === 'pad' ? [1024] : g)), H = art === 'pad' ? 768 : Math.min(...g);
   const t = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ ...um(x, y), id })) });
   const ende = Date.now() + 22000; let n = 0;

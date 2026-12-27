@@ -2,7 +2,7 @@
 // Texte: js/inhalte/texte/match.js, Aussehen: design/elemente-17t-match.css. Gezeichnet wird in js/ansicht/match.js.
 import { TEXTE } from '../inhalte/texte.js';
 import { ASSETS } from '../../design/assets.js';
-import { MATCH_BILD, MATCH_BEDIENUNG } from '../../design/match.js';
+import { MATCH_BILD, MATCH_BEDIENUNG, MATCH_ZEICHEN } from '../../design/match.js';
 import { ansagenReihe, RANG } from '../logik/matchansagen.js';
 import { posaunen } from '../logik/match.js';
 import { TEILEN } from '../inhalte/teilen.js';
@@ -142,32 +142,55 @@ export function menueZeigen(b, html, klasse, knoepfe, zuerst = '.mt-knopf') {
   for (const [name, tun] of Object.entries(knoepfe)) for (const k of b.ebene.querySelectorAll(`[data-${name}]`)) k.addEventListener('click', () => tun(k.dataset[name]));
 }
 
+// ---------- Bausteine der Menüs (Wunsch Lukas 27.12.2026: aufgebaut wie im Genre üblich) ----------
+// Gelb = hier geht es weiter (höchstens ein Knopf je Bildschirm), Blau = mit Freunden, Braun = alles andere. Links oben zurück, rechts unten weiter.
+export const zeichen = (name) => `<svg class="mt-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${MATCH_ZEICHEN[name]}"/></svg>`;
+export const rundKnopf = (name, bild, text, klasse = '') => `<button class="mt-rund ${klasse}" data-${name} aria-label="${esc(text)}">${bild}</button>`;
+const LOGO = `<img class="mt-logo" src="${A('logo')}" alt="${esc(T.titel)}">`, FRAGE = rundKnopf('hilfe', '<b>?</b>', T.hilfe.knopf);
+export const heldBild = (figur) => `<img class="mt-held-bild" src="${A(`${figur}-gross`)}" alt="">`;
+
 export function matchHinweis(b, text, beiKirche, beiNochmal = null, name = T.kirche) { // name = Text auf dem Knopf, wenn er einmal nicht zur Kirche führt
   b.hud.hidden = true;
-  menueZeigen(b, `<div class="mt-kasten"><h1>${esc(T.titel)}</h1><p>${esc(text)}</p>${beiKirche ? `<div class="mt-knoepfe">${beiNochmal ? `<button class="mt-knopf" data-nochmal>${esc(T.nochmal)}</button>` : ''}<button class="mt-knopf leise" data-${name === T.kirche ? 'kirche' : 'anders'}>${esc(name)}</button></div>` : ''}</div>`, 'hinweis', { kirche: beiKirche, anders: beiKirche, nochmal: beiNochmal });
+  menueZeigen(b, `<div class="mt-kasten">${LOGO}<p class="mt-gross">${esc(text)}</p>${beiKirche ? `<div class="mt-knoepfe">${beiNochmal ? `<button class="mt-knopf" data-nochmal>${esc(T.nochmal)}</button>` : ''}<button class="mt-knopf leise" data-${name === T.kirche ? 'kirche' : 'anders'}>${esc(name)}</button></div>` : ''}</div>`, 'hinweis', { kirche: beiKirche, anders: beiKirche, nochmal: beiNochmal });
 }
 
-export const figurKarten = (figuren, figur) => figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(id)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
+// Regeln in vier Bildern. Liegt über dem Menü, das darunter weiterläuft. dann = null: nur ansehen
+export function matchHilfe(b, dann = null) {
+  const H = T.hilfe, brot = `<img src="${A('manna')}" alt="">`, e = document.createElement('div'); e.className = 'mt-regeln';
+  const feld = (bild, text) => `<li><span>${bild}</span>${esc(text)}</li>`;
+  e.innerHTML = `<div class="mt-tafel" role="dialog" aria-label="${esc(H.knopf)}"><div class="mt-tafelkopf"><h1>${esc(H.knopf)}</h1>${rundKnopf('hilfezu', zeichen('zu'), H.zu, 'zu')}</div>
+    <ul>${feld(brot + brot + brot, H.leben)}${feld(`${brot}<b>+1</b>`, H.manna)}${feld(`${HORN}<img src="${A('mauer2')}" alt="">`, H.posaune)}${feld(zeichen('krone'), H.sieg)}</ul>
+    ${dann ? `<button class="mt-knopf" data-hilfelos>${esc(T.los)}</button>` : ''}</div>`;
+  const zu = () => e.remove(); b.ebene.append(e);
+  e.addEventListener('click', (k) => { if (k.target.closest('[data-hilfelos]')) { zu(); dann(); } else if (k.target === e || k.target.closest('[data-hilfezu]')) zu(); });
+  if (tastatur) (e.querySelector('.mt-knopf') || e.querySelector('.mt-rund')).focus({ preventScroll: true });
+}
+
+export const figurKarten = (figuren, figur) => figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(`${id}-gross`)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
+let vorgeladen = null; // die großen Bilder der anderen Figuren, damit beim Umschalten nichts aufblitzt
 export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt }, { los, waehlen, kirche, freunde }) { // freunde = null: kein Server, kein Knopf
   b.hud.hidden = true;
-  const karten = figurKarten(figuren, figur), weg = `<button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button>`;
+  vorgeladen = vorgeladen || figuren.map((id) => { const i = new Image(); i.src = A(`${id}-gross`); return i; });
   const kann = [T.figuren[figur].angriff, T.figuren[figur].spezial].map((t, i) => { const [name, was] = t.split(': '); return `<span class="mt-kann ${figur}${i ? ' spezial' : ''}"><i><span class="mt-zeichen ${ZEICHEN[figur][i]}" style="background-image:url(${A(ZEICHEN[figur][i])})"></span></i><span><b>${esc(name)}</b>${esc(was)}</span></span>`; }).join('');
-  menueZeigen(b, `<div class="mt-start"><div class="mt-links">${freunde ? `<div class="mt-kopf"><span class="mt-test">${esc(T.test)}</span>${weg}</div>` : `<span class="mt-test">${esc(T.test)}</span>`}<h1>${esc(T.titel)}</h1><p>${esc(T.regel)}</p>
-      <p class="mt-bilanz">${esc(T.gegner(bots))}<br>${esc(T.bilanz(stand.runden, stand.siege))}</p>
-      <div class="mt-knoepfe"><button class="mt-knopf" data-los>${esc(T.los)}</button>${freunde ? `<button class="mt-knopf leise freunde" data-freunde>${esc(T.freunde.knopf)}</button>` : weg}</div></div>
-    <div class="mt-wahl"><div class="mt-karten">${karten}</div><div class="mt-koennen">${kann}</div></div></div>`, 'start', { los, waehlen, kirche, freunde }, gewechselt ? '.mt-karte.an' : '.mt-knopf');
+  menueZeigen(b, `<div class="mt-lobby">
+    <div class="mt-seite links"><h1 class="mt-marke">${LOGO}<span class="mt-test">${esc(T.test)}</span></h1><div class="mt-karten vier" role="group" aria-label="${esc(T.figurWahl)}">${figurKarten(figuren, figur)}</div></div>
+    <div class="mt-held${gewechselt ? ' neu' : ''}">${heldBild(figur)}<b>${esc(T.figuren[figur].name)}</b></div>
+    <div class="mt-seite rechts"><div class="mt-leiste">${stand.siege ? `<span class="mt-pokal">${zeichen('pokal')}${esc(T.siege(stand.siege))}</span>` : ''}${FRAGE}${rundKnopf('kirche', zeichen('kirche'), T.kirche)}</div>
+      <div class="mt-koennen">${kann}</div>
+      <div class="mt-tun">${freunde ? `<button class="mt-knopf freunde" data-freunde>${zeichen('freunde')}${esc(T.freunde.knopf)}</button>` : ''}<button class="mt-knopf haupt" data-los>${esc(T.spielen)}<small>${esc(T.gegner(bots))}</small></button></div></div></div>`, 'start',
+  { los: stand.runden ? los : () => matchHilfe(b, los), waehlen, kirche, freunde, hilfe: () => matchHilfe(b) }, gewechselt ? '.mt-karte.an' : '.mt-knopf.haupt');
 }
 
 export function matchPauseZeigen(b, { weiter, kirche }) {
-  menueZeigen(b, `<div class="mt-kasten"><h1>${esc(T.pause)}</h1><div class="mt-knoepfe"><button class="mt-knopf" data-weiter>${esc(T.weiter)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>`, 'pause', { weiter, kirche });
+  menueZeigen(b, `<div class="mt-tafel schmal"><h1>${esc(T.pause)}</h1><button class="mt-knopf haupt" data-weiter>${esc(T.weiter)}</button><button class="mt-knopf leise" data-kirche>${zeichen('kirche')}${esc(T.kirche)}</button></div>`, 'pause', { weiter, kirche });
 }
 export const matchMenueZu = (b) => { b.ebene.className = 'mt-ebene'; b.ebene.innerHTML = ''; };
 
 export function matchEndeZeigen(b, { platz, von, ko, treffer, sek, stand }, { nochmal, waehlen, kirche }) {
   b.hud.hidden = true;
   const wert = (name, w) => `<span class="mt-wert"><b>${esc(String(w))}</b><span>${esc(name)}</span></span>`;
-  menueZeigen(b, `<div class="mt-kasten ende${platz === 1 ? ' sieg' : ''}"><h1>${esc(platz === 1 ? T.sieg : T.platz(platz, von))}</h1><p>${esc(T.trost[platz] || T.trost.sonst)}</p>
+  menueZeigen(b, `<div class="mt-schluss${platz === 1 ? ' sieg' : ''}"><div class="mt-held">${heldBild(stand.figur)}</div><div class="mt-schluss-text"><h1>${esc(platz === 1 ? T.sieg : T.platz(platz, von))}</h1><p>${esc(T.trost[platz] || T.trost.sonst)}</p>
     <div class="mt-werte">${wert(T.werte.ko, ko)}${wert(T.werte.treffer, treffer)}${wert(T.werte.dauer, T.sekunden(sek))}</div>
     <p class="mt-bilanz">${esc(T.bilanz(stand.runden, stand.siege))}</p>
-    <div class="mt-knoepfe"><button class="mt-knopf" data-nochmal>${esc(T.nochmal)}</button><button class="mt-knopf leise" data-waehlen>${esc(T.waehlen)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>`, 'ende', { nochmal, waehlen, kirche });
+    <div class="mt-knoepfe">${rundKnopf('kirche', zeichen('kirche'), T.kirche)}<button class="mt-knopf leise" data-waehlen>${esc(T.waehlen)}</button><button class="mt-knopf haupt" data-nochmal>${esc(T.nochmal)}</button></div></div></div>`, 'ende', { nochmal, waehlen, kirche }, '.mt-knopf.haupt');
 }

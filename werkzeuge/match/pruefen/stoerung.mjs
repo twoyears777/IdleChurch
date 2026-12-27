@@ -17,7 +17,7 @@ async function fenster({ quer = true, ruhig = false, vorher = null, sperren = nu
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('gesetzt')) { localStorage.setItem('gesetzt', '1'); localStorage.setItem('idlechurch_schalter', JSON.stringify({ match: true })); localStorage.setItem('idlechurch_modus', 'match'); } } catch { /* gesperrt */ } });
   if (vorher) await ctx.addInitScript(vorher);
   const s = await ctx.newPage(); s.fehler = []; s.on('pageerror', (e) => s.fehler.push(e.message));
-  await s.goto(`http://localhost:${port}/`); if (los) { await s.locator('[data-los]').tap(); await s.waitForFunction(() => globalThis.runde); }
+  await s.goto(`http://localhost:${port}/`); if (los) { await s.locator('[data-los]').tap(); await s.evaluate(() => document.querySelector('[data-hilfelos]')?.click()); await s.waitForFunction(() => globalThis.runde); }
   s.cdp = await ctx.newCDPSession(s); s.finger = (type, ...pts) => s.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
   return s;
 }
@@ -61,7 +61,7 @@ const faelle = {
   async verlassen() {
     const s = await fenster(); await s.waitForTimeout(300); await s.locator('[data-mt-pause]').tap(); await s.locator('[data-kirche]').tap(); await s.waitForFunction(() => !document.querySelector('.mt-buehne') && document.querySelector('#leiste')?.children.length, null, { timeout: 15000 });
     const zaehlen = () => s.evaluate(() => JSON.parse(localStorage.getItem('idlechurch_match') || '{}')); pruefen('vor dem Kampf gegangen: zählt nicht', !(await zaehlen()).offen);
-    await s.evaluate(() => localStorage.setItem('idlechurch_modus', 'match')); await s.reload(); await s.locator('[data-los]').tap(); await s.waitForFunction(() => globalThis.runde); await vor(s, 1); await s.reload(); await s.waitForSelector('[data-los]');
+    await s.evaluate(() => localStorage.setItem('idlechurch_modus', 'match')); await s.reload(); await s.locator('[data-los]').tap(); await s.evaluate(() => document.querySelector('[data-hilfelos]')?.click()); await s.waitForFunction(() => globalThis.runde); await vor(s, 1); await s.reload(); await s.waitForSelector('[data-los]');
     const z = await zaehlen(); pruefen('mitten im Kampf gegangen: Runde ohne Sieg', z.runden === 1 && z.siege === 0 && z.offen === false, JSON.stringify(z)); return s;
   },
   async speicher() {
@@ -117,7 +117,7 @@ const faelle = {
   },
   async tastatur() {
     const s = await fenster({ los: false }); await s.waitForSelector('[data-los]'); await s.keyboard.press('Tab'); await s.keyboard.press('ArrowDown'); await s.locator('[data-waehlen="paulus"]').focus(); await s.keyboard.press('Enter'); const f = await s.evaluate(() => document.activeElement.dataset.waehlen);
-    await s.locator('[data-los]').focus(); await s.keyboard.press('Enter'); await s.waitForFunction(() => globalThis.runde); await vor(s, 1); await s.keyboard.press('Escape'); await s.waitForTimeout(100); const p = (await lage(s)).pause, w = await s.evaluate(() => 'weiter' in document.activeElement.dataset);
+    await s.locator('[data-los]').focus(); await s.keyboard.press('Enter'); if (await s.$('[data-hilfelos]')) await s.keyboard.press('Enter'); await s.waitForFunction(() => globalThis.runde); await vor(s, 1); await s.keyboard.press('Escape'); await s.waitForTimeout(100); const p = (await lage(s)).pause, w = await s.evaluate(() => 'weiter' in document.activeElement.dataset);
     await s.keyboard.press('Escape'); await s.waitForTimeout(100); const q = await lage(s); pruefen('Tastatur: Fokus bleibt, Esc hält an und macht weiter', f === 'paulus' && p && w && !q.pause && q.anlauf > 0, JSON.stringify({ f, p, w, q })); return s;
   },
   async aussparung() {

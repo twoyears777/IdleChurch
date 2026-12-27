@@ -19,7 +19,7 @@ fs.writeFileSync(path.join(Z, 'index.html'), `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Wüstenrunde Testversion</title>
+<title>DESERT Testversion</title>
 <meta name="claude:search" content="Spielbare Testversion des neuen Match-Spiels für Idle Church: du gegen drei Bots in der Wüste. jeder hat drei Leben, seltenes Manna gibt eins zurück, der Letzte gewinnt.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="design/thema.css">

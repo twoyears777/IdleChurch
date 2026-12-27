@@ -21,7 +21,7 @@ await Promise.all(Object.entries(GROESSEN).map(async ([name, [w, h]]) => {
     });
     schlecht += m.length; console.log(`${name.padEnd(11)} ${w} × ${h}  ${menue.padEnd(10)} ${m.length ? 'FEHLER: ' + m.join(', ') : 'OK'}`);
   };
-  await pruefen('start');
+  await pruefen('start'); await s.tap('[data-hilfe]'); await pruefen('hilfe'); await s.tap('[data-hilfezu]');
   // Mit Freunden: jedes Menü mit den längsten Namen, ohne Server direkt aus der Ansicht (matchfreunde.js braucht von der Bühne nur Ebene und Anzeige)
   const freunde = (was) => s.evaluate(async (n) => {
     const m = await import('/js/ansicht/matchfreunde.js'), b = { ebene: document.querySelector('[data-match-ebene]'), hud: document.querySelector('[data-mt-hud]') }, nichts = () => {}, f = ['mose', 'paulus', 'jakob', 'isaak'], N = 'WWMWWMWWMW', sitze = f.map((figur, i) => ({ name: N, figur, da: i !== 2, ms: 188 }));
@@ -30,6 +30,6 @@ await Promise.all(Object.entries(GROESSEN).map(async ([name, [w, h]]) => {
     for (const [k, startest] of [['ergebnis', true], ['ergeb-gast', false]]) if (n === k) m.freundeEndeZeigen(b, { reihen: f.map((figur, i) => ({ platz: i + 1, name: N, figur, ko: 3 - i, du: startest === (i === 0) && i < 2 })), startest, wirt: N, verbunden: startest }, {}); if (n === 'laeuft') m.freundePauseZeigen(b, { weiter: nichts, verlassen: nichts });
   }, was);
   for (const n of ['freunde', 'name', 'code', 'raum', 'raum-gast', 'ergebnis', 'ergeb-gast', 'laeuft']) { await freunde(n); await pruefen(n); }
-  await s.reload(); await s.waitForSelector('[data-los]', { timeout: 40000 }); await s.tap('[data-los]'); await s.waitForTimeout(400); await s.keyboard.press('Escape'); await s.waitForSelector('[data-weiter]'); await pruefen('pause'); await ctx.close();
+  await s.reload(); await s.waitForSelector('[data-los]', { timeout: 40000 }); await s.tap('[data-los]'); await s.evaluate(() => document.querySelector('[data-hilfelos]')?.click()); await s.waitForTimeout(400); await s.keyboard.press('Escape'); await s.waitForSelector('[data-weiter]'); await pruefen('pause'); await ctx.close();
 }));
 console.log(schlecht ? `${schlecht} FEHLER` : 'alles OK'); await br.close(); srv.close();

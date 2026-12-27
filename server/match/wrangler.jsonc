@@ -1,4 +1,4 @@
-// Spielserver der Wüstenrunde bei Cloudflare (ab 1.26.0), dazu die Seite für Eingeladene ohne Konto. idlechurch.de selbst läuft über Cloudflare Pages, das hier fasst es nicht an.
+// Spielserver von DESERT bei Cloudflare (ab 1.26.0), dazu die Seite für Eingeladene ohne Konto. idlechurch.de selbst läuft über Cloudflare Pages, das hier fasst es nicht an.
 {
   "name": "wuestenrunde",
   "main": "worker.mjs",

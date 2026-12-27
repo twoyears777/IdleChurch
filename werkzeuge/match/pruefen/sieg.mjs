@@ -11,9 +11,9 @@ await ctx.addInitScript((a) => { try { if (!localStorage.getItem('gesetzt')) { l
 const s = await ctx.newPage(); const fehler = []; s.on('pageerror', (e) => fehler.push(e.message)); s.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) fehler.push(m.text()); });
 await s.goto(`http://localhost:${port}/`); await s.waitForTimeout(art === 'kirche' ? 6000 : 2500);
 await s.screenshot({ path: `${S}${art}-1.png` });
-await s.locator('[data-waehlen="' + (process.env.FIGUR || 'mose') + '"]').tap(); await s.locator('[data-los]').tap();
+await s.locator('[data-waehlen="' + (process.env.FIGUR || 'mose') + '"]').tap(); await s.locator('[data-los]').tap(); await s.evaluate(() => document.querySelector('[data-hilfelos]')?.click());
 for (let i = 0; i < 24; i++) { await s.waitForTimeout(2500); if (await s.locator('[data-nochmal]').count()) break; await s.screenshot({ path: `${S}sieg-${process.env.FIGUR}-${i}.png` }); }
-await s.waitForTimeout(500); await s.screenshot({ path: `${S}sieg-${process.env.FIGUR}-ende.png` }); console.log(await s.locator('.mt-kasten h1').textContent());
+await s.waitForTimeout(500); await s.screenshot({ path: `${S}sieg-${process.env.FIGUR}-ende.png` }); console.log(await s.locator('.mt-schluss h1').textContent());
 await s.locator('[data-nochmal]').tap(); await s.waitForTimeout(1000); await s.locator('[data-mt-pause]').tap(); await s.waitForTimeout(300); await s.screenshot({ path: `${S}pause.png` }); await s.locator('[data-weiter]').tap(); await s.waitForTimeout(200);
 await s.locator('[data-mt-pause]').tap(); await s.locator('[data-kirche]').tap(); await s.waitForTimeout(5000); console.log('zurück in der Kirche:', await s.evaluate(() => !!document.querySelector('#leiste')?.children.length && localStorage.getItem('idlechurch_modus') === null && !document.querySelector('.mt-buehne')));
 console.log(art, 'Fehler:', fehler.slice(0, 5)); await br.close(); srv.close();

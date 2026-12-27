@@ -54,6 +54,6 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 5. Release-Plan-Doc pflegen. 6. Bei „live“: Fast-Forward auf `main`, pushen, Live-Uhrzeit aus GitHub-Pages-Deployment, Studio-Log, Karten-Doc, Sheet „Erledigt“, Docs im Repo nachziehen. (Feedback checken nur noch auf Zuruf – Feedback steht im Admin-Panel.)
 
 ## Technik-Hinweise
-- **Jeder Push auf `main` startet den Spielserver der Wüstenrunde neu, laufende Runden brechen ab.** Nicht pushen, während Lukas mit Freunden spielt (auch keine Docs).
+- **Jeder Push auf `main` startet den Spielserver von DESERT (Match-Spiel, bis 27.12.2026 „Wüstenrunde“) neu, laufende Runden brechen ab.** Nicht pushen, während Lukas mit Freunden spielt (auch keine Docs).
 - Spielstand: localStorage `idlechurch_lauf` (Prestige setzt zurück), `idlechurch_dauerhaft`, Sicherung `idlechurch_sicherung`; alte Spielstände in `speicher.js` → `ergaenzen()` lesbar halten.
 - GitHub-Einstellungen (Pages, Zweige löschen) macht Lukas selbst.

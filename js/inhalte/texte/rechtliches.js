@@ -4,8 +4,8 @@
 // vor dem Release von Lukas prüfen (lassen).
 // Impressum (Wunsch Lukas 10.12.2026): kein eigenes, sondern Verweis + Link auf das Impressum von manna-games.de
 // (das Spiel war damals nur eine GitHub-Seite). Adresse IMPRESSUM_URL von Lukas.
-// ab 1.26.2 (Text Vorschlag Claude, Okay Lukas 27.12.2026): Hosting bei Cloudflare (idlechurch.de) und Abschnitt „Live-Matches mit Freunden“ (Wüstenrunde, server/match).
-// Den Namen „Wüstenrunde“ hier nicht nennen, solange das Spiel nur für Tester ist.
+// ab 1.26.2 (Text Vorschlag Claude, Okay Lukas 27.12.2026): Hosting bei Cloudflare (idlechurch.de) und Abschnitt „Live-Matches mit Freunden“ (DESERT, server/match).
+// Den Namen „DESERT“ hier nicht nennen, solange das Spiel nur für Tester ist.
 // Nicht Teil von TEXTE (js/inhalte/texte.js): nur die Seite rechtliches/ lädt diese Datei.
 // Aufbau: abschnitte[] = { id (Sprungmarke), titel, bloecke[] }; ein Block ist { h } (Zwischenüberschrift),
 // { p } (Absatz), { liste: [...] } (Aufzählung) oder { link: { text, url } } (Link, öffnet in neuem Fenster).

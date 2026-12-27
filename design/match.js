@@ -52,3 +52,14 @@ export const MATCH_BILD = {
 // Bedienung in Pixeln (Vorschlag Claude)
 export const MATCH_BEDIENUNG = { ruhe: 7, voll: 34, radius: 48, zielenAb: 16, merkenMs: 320, linksAnteil: 0.46, spezialGross: 40,
   ruheRate: 11, eilRate: 150, sprung: 0.45 }; // Zielen glätten: Tempo bei ruhigem Daumen, Zuschlag je Bogenmaß Abweichung, ab hier sofort
+// Zeichen auf den Menü-Knöpfen (24 × 24, Farbe und Kontur kommen aus dem CSS: .mt-svg)
+export const MATCH_ZEICHEN = {
+  kirche: 'M11 1h2v2h2v2h-2v2.2l6 4.3V22h-5v-5.5a2 2 0 0 0-4 0V22H5V11.5l6-4.3V5H9V3h2z',
+  zurueck: 'M11 3 2 12l9 9v-5.5h11v-7H11z',
+  freunde: 'M8.5 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM1 21.5c0-5 3.2-8 7.5-8s7.5 3 7.5 8zM16 11.3a4 4 0 1 0-.6-7.700 7 7 0 0 1-.4 7.5zM18.2 21.5H23c0-4.5-2.3-7.3-6-7.5a10 10 0 0 1 1.2 7.5z',
+  pokal: 'M6.5 2h11v2H22v3c0 3.2-2 5.2-4.900 5.5-.7 1.3-1.900 2.2-3.3 2.600V18H17v4H7v-4h3.2v-2.900c-1.400-.4-2.600-1.3-3.3-2.600C4 12.2 2 10.2 2 7V4h4.5z',
+  teilen: 'M12 1 5.5 7.5H10V16h4V7.5h4.5zM3 11.5V23h18V11.5h-4V19H7v-7.5z',
+  plus: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  krone: 'M2 6.5 7 11l5-8 5 8 5-4.5L20 20H4z',
+  zu: 'M4.5 1.5 12 9l7.5-7.5 3 3L15 12l7.5 7.5-3 3L12 15l-7.5 7.5-3-3L9 12 1.5 4.5z',
+};

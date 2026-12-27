@@ -7,4 +7,4 @@ const br = await chromium.launch(); const ctx = await br.newContext({ viewport: 
 await ctx.route((u) => !u.href.startsWith(o), (r) => { console.log('außen:', r.request().url().slice(0, 80)); r.abort(); });
 const s = await ctx.newPage(); s.on('pageerror', (e) => console.log('FEHLER', e.message)); s.on('response', (r) => { if (r.status() > 399) console.log(r.status(), r.url()); });
 await s.setContent('<body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh" src="' + o + '/"></iframe>'); await s.waitForTimeout(2500); await s.screenshot({ path: S + 'vor1.png' });
-const f = s.frames()[1]; await f.locator('[data-los]').tap(); await s.waitForTimeout(12000); await s.screenshot({ path: S + 'vor2.png' }); await br.close(); srv.close();
+const f = s.frames()[1]; await f.locator('[data-los]').tap(); await f.evaluate(() => document.querySelector('[data-hilfelos]')?.click()); await s.waitForTimeout(12000); await s.screenshot({ path: S + 'vor2.png' }); await br.close(); srv.close();

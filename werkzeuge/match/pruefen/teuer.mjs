@@ -14,7 +14,7 @@ await s.goto(`http://localhost:${port}/`); await s.waitForTimeout(art === 'kirch
 await s.screenshot({ path: `${S}${art}-1.png` });
 
 const cdp = await ctx.newCDPSession(s); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-await s.locator('[data-los]').tap();
+await s.locator('[data-los]').tap(); await s.evaluate(() => document.querySelector('[data-hilfelos]')?.click());
 await s.evaluate(() => { window.b = []; let v = 0; (function f(t) { if (v) b.push(t - v); v = t; requestAnimationFrame(f); })(performance.now()); });
 await cdp.send('Performance.enable'); const met = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
 await s.waitForTimeout(12000);

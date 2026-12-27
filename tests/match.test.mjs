@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { MATCH } from '../js/inhalte/match.js';
+import { MATCH_ZEICHEN } from '../design/match.js';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { SOUNDS } from '../design/klang.js';
@@ -519,5 +520,14 @@ test('Texte, Bilder und Klänge sind vollständig; Bots heißen offen „Bot“'
   const code = lies('js/match.js');
   for (const n of code.match(/const BILDER = \[(.*?)\]/s)[1].match(/[\w-]+(?=')/g)) assert.ok(existsSync(new URL(`../assets/match/${n}.webp`, import.meta.url)), n);
   for (const id of Object.keys(MATCH.figuren)) assert.ok(existsSync(new URL(`../assets/match/${id}.webp`, import.meta.url)), id);
+  for (const n of [...Object.keys(MATCH.figuren).map((id) => id + '-gross'), 'logo', 'knopf', 'wueste']) assert.ok(existsSync(new URL(`../assets/match/${n}.webp`, import.meta.url)), n);
   for (const n of new Set(code.match(/'match[A-Z]\w+'/g))) assert.ok(SOUNDS[n.slice(1, -1)], n);
+});
+
+test('Menüs: jedes Zeichen gibt es, und das Spiel heißt überall gleich', () => {
+  const lesen = (d) => readFileSync(new URL('../' + d, import.meta.url), 'utf8'), code = lesen('js/ansicht/matchmenue.js') + lesen('js/ansicht/matchfreunde.js');
+  const benutzt = new Set([...code.matchAll(/zeichen\('(\w+)'\)/g)].map((m) => m[1])); assert.ok(benutzt.size >= 6);
+  for (const n of benutzt) assert.ok(MATCH_ZEICHEN[n], n);
+  for (const n of Object.keys(MATCH_ZEICHEN)) assert.ok(benutzt.has(n), n + ' wird nicht benutzt');
+  assert.ok(lesen('server/match/bauen.mjs').includes(`<title>${TEXTE.match.titel}</title>`)); assert.ok(TEXTE.match.freunde.teilenText('ABC').includes(TEXTE.match.titel));
 });

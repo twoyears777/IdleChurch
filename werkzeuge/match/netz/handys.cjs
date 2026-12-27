@@ -27,7 +27,7 @@ function leitung(port) {
     H.push(x);
   }
   const [A, B, C] = H; let laeuft = true; for (const x of H) (async () => { while (laeuft) { await x.zufall(); await new Promise((r) => setTimeout(r, 40)); } })();
-  await A.p.goto(A.url); await A.da('[data-freunde]', 30000); await A.p.click('[data-freunde]'); await A.p.click('[data-oeffnen]'); ok(await A.da('.mt-code'), 'A öffnet einen Raum'); const code = await A.p.textContent('.mt-code');
+  await A.p.goto(A.url + '?raum='); await A.da('[data-freunde]', 30000); await A.p.click('[data-freunde]'); await A.p.click('[data-oeffnen]'); ok(await A.da('.mt-code'), 'A öffnet einen Raum'); const code = await A.p.textContent('.mt-code');
   await Promise.all([B, C].map(async (x) => { await x.p.goto(x.url + '?raum=' + code); ok(await x.da('.mt-code', 30000), x.name + ' kommt über den Link'); }));
   ok(await A.da('.mt-sitz:nth-child(3):not(.frei)'), 'A sieht alle drei'); await A.p.click('[data-los]');
   for (const x of H) { ok(await x.p.waitForSelector('.mt-hud:not([hidden])', { timeout: 6000 }).then(() => true, () => false), x.name + ' ist in der Runde'); x.spielt = true; }

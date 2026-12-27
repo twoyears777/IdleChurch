@@ -1,10 +1,15 @@
 // INHALT: Texte des Match-Spiels in der Wüste (ab 1.26.0, Wunsch Lukas 26.12.2026). Alles Vorschlag Claude.
-// Okay Lukas 27.12.2026 (samt Name „Wüstenrunde“, steht nur hier: titel). Noch nicht gezeigt und freigegeben: alles unter „freunde“ (Multiplayer).
+// Okay Lukas 27.12.2026. Name „DESERT“ von Lukas (27.12.2026, vorher „Wüstenrunde“), steht hier und im Titel der Gästeseite (server/match/bauen.mjs), als Bild in logo.webp und knopf.webp.
+// Noch nicht gezeigt und freigegeben: alles unter „freunde“ (Multiplayer), dazu spielen, siege, so, hilfe (neues Menü 27.12.2026).
 export const TEXTE_MATCH = {
   match: {
-    titel: 'Wüstenrunde',
+    titel: 'DESERT',
     test: 'Testversion',
-    regel: 'Jeder hat 3 Leben, ein Treffer kostet eins. In Jericho liegt Manna, das gibt dir eins zurück. Bei der siebten Posaune fallen die Mauern. Der Letzte gewinnt!',
+    spielen: 'Spielen',
+    siege: (n) => `${n} ${n === 1 ? 'Sieg' : 'Siege'}`,
+    figurWahl: 'Deine Figur',
+    // „?“ oben rechts und vor der allerersten Runde: vier Bilder mit je einem Satz
+    hilfe: { knopf: 'So geht’s', zu: 'Schließen', leben: '3 Leben. Ein Treffer kostet eins.', manna: 'Manna gibt dir eins zurück.', posaune: 'Bei der siebten Posaune fallen die Mauern.', sieg: 'Der Letzte gewinnt!' },
     los: 'Los geht’s',
     nochmal: 'Nochmal',
     waehlen: 'Figur wechseln',
@@ -18,7 +23,7 @@ export const TEXTE_MATCH = {
       isaak: { name: 'Isaak', angriff: 'Wasserkrug: fliegt im Bogen, auch über Felsen', spezial: 'Brunnen: wer nah dran ist, lädt dreimal so schnell' },
     },
     bilanz: (runden, siege) => (runden ? `${runden} ${runden === 1 ? 'Runde' : 'Runden'} · ${siege} ${siege === 1 ? 'Sieg' : 'Siege'}` : 'Deine erste Runde'),
-    gegner: (n) => `Du gegen ${n} Bots`,
+    gegner: (n) => `gegen ${n} Bots`,
     du: 'Du',
     bots: ['Bot Levi', 'Bot Ruth', 'Bot Amos', 'Bot Tirza', 'Bot Joel', 'Bot Debora', 'Bot Silas', 'Bot Naemi'], // offen als Bots gekennzeichnet
     uebrig: (n) => `Noch ${n}`,
@@ -56,7 +61,9 @@ export const TEXTE_MATCH = {
       name: 'Dein Name',
       aendern: 'Ändern',
       oeffnen: 'Raum öffnen',
+      oeffnenInfo: 'Du lädst ein',
       code: 'Code eingeben',
+      codeInfo: 'Du wurdest eingeladen',
       zurueck: 'Zurück',
       nameFrage: 'Wie heißt du?',
       codeFrage: 'Welcher Code?',
@@ -65,9 +72,10 @@ export const TEXTE_MATCH = {
       leer: 'Leerzeichen',
       raum: 'Raum',
       teilen: 'Link schicken',
-      teilenText: (code) => `Spiel mit mir die Wüstenrunde! Code: ${code}`,
+      teilenText: (code) => `Spiel mit mir DESERT! Code: ${code}`,
       kopiert: 'Link kopiert!',
       frei: 'Bot',
+      einladen: 'Einladen',
       weg: 'gerade weg',
       ms: (n) => `${n} ms`,
       warten: (wer) => `${wer} startet die Runde.`,

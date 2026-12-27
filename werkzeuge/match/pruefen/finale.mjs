@@ -10,7 +10,7 @@ await ctx.route(/supabase/, (r) => r.abort());
 await ctx.addInitScript((a) => { try { if (!localStorage.getItem('gesetzt')) { localStorage.setItem('gesetzt', '1'); localStorage.setItem('idlechurch_schalter', JSON.stringify({ match: true })); if (a !== 'kirche') localStorage.setItem('idlechurch_modus', 'match'); } } catch { /* Speicher gesperrt */ } }, art);
 const s = await ctx.newPage(); const fehler = []; s.on('pageerror', (e) => fehler.push(e.message)); s.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) fehler.push(m.text()); });
 await s.goto(`http://localhost:${port}/`); await s.waitForTimeout(art === 'kirche' ? 6000 : 2500);
-await s.locator('[data-los]').tap();
+await s.locator('[data-los]').tap(); await s.evaluate(() => document.querySelector('[data-hilfelos]')?.click());
 await s.evaluate(() => { window.gesagt = []; const e = document.querySelector('.mt-ansage'); new MutationObserver(() => { const t = e.textContent; if (t && window.gesagt.at(-1) !== t) window.gesagt.push(t); }).observe(e, { childList: true, characterData: true, subtree: true }); });
 const n = +(process.env.BILDER || 8), alle = +(process.env.ALLE || 1500);
 for (let i = 0; i < n; i++) { await s.waitForTimeout(alle); if (await s.locator('[data-nochmal]').count()) break; await s.screenshot({ path: `${S}finale-${art}-${i}.png` }); }

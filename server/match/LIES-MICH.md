@@ -1,4 +1,4 @@
-# Spielserver der Wüstenrunde (Cloudflare)
+# Spielserver von DESERT (Cloudflare; das Projekt dort heißt weiter `wuestenrunde`, nicht umbenennen, sonst entsteht ein zweites)
 
 `https://match.idlechurch.de`: Hier laufen die Räume für „Mit Freunden“ (Schalter `match`). Idle Church selbst liegt woanders (Cloudflare Pages) und redet nur mit diesem Server, siehe `server` und `seiten` in `js/inhalte/matchnetz.js` und `connect-src` in `index.html`.
 Wer einen Einladungs-Link antippt (`/?raum=CODE`), spielt gleich hier im Browser mit, ohne Konto. Ohne `raum` leitet die Adresse zu idlechurch.de weiter.
