@@ -1,0 +1,10 @@
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const { chromium } = createRequire('/usr/lib/node_modules/')('playwright'); const W = process.argv[2], S = (process.env.AUS || '/tmp/match-pruefen').replace(/\/?$/, '/'); fs.mkdirSync(S, { recursive: true });
+const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff': 'font/woff', '.mp3': 'audio/mpeg' };
+const srv = http.createServer((q, r) => { const p = path.join(W, q.url.split('?')[0].replace(/\/$/, '/index.html')); fs.readFile(p, (f, d) => { r.writeHead(f ? 404 : 200, { 'content-type': typ[path.extname(p)] || 'text/plain', 'access-control-allow-origin': '*' }); r.end(f ? '' : d); }); }).listen(0);
+const o = `http://localhost:${srv.address().port}`;
+const br = await chromium.launch(); const ctx = await br.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+await ctx.route((u) => !u.href.startsWith(o), (r) => { console.log('außen:', r.request().url().slice(0, 80)); r.abort(); });
+const s = await ctx.newPage(); s.on('pageerror', (e) => console.log('FEHLER', e.message)); s.on('response', (r) => { if (r.status() > 399) console.log(r.status(), r.url()); });
+await s.setContent('<body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh" src="' + o + '/"></iframe>'); await s.waitForTimeout(2500); await s.screenshot({ path: S + 'vor1.png' });
+const f = s.frames()[1]; await f.locator('[data-los]').tap(); await s.waitForTimeout(12000); await s.screenshot({ path: S + 'vor2.png' }); await br.close(); srv.close();

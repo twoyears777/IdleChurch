@@ -3,3 +3,4 @@ node_modules/
 .claude/worktrees/
 werkzeuge/kritzel/.arbeit/
 werkzeuge/block/.arbeit/
+werkzeuge/match/pruefen/*-lauf.mjs

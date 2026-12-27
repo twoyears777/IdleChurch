@@ -1,0 +1,28 @@
+import fs from 'fs'; import path from 'path';
+const W = new URL('../../..', import.meta.url).pathname.replace(/\/$/, ''), Z = process.argv[2], da = new Set(), offen = ['js/match.js'];
+while (offen.length) { const d = offen.pop(); if (da.has(d)) continue; da.add(d); const t = fs.readFileSync(path.join(W, d), 'utf8'); for (const m of t.matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+\.js)['"]/g)) offen.push(path.join(path.dirname(d), m[1])); }
+for (const d of [...da]) da.delete(d);
+const klang = fs.readFileSync(path.join(W, 'design/klang.js'), 'utf8');
+for (const m of klang.matchAll(/^\s+(match\w+|tipp):.*$/gm)) for (const n of m[0].matchAll(/d: '([\w-]+)'/g)) da.add(`assets/sounds/${n[1]}.mp3`);
+for (const f of fs.readdirSync(path.join(W, 'assets/match'))) da.add('assets/match/' + f);
+for (const f of ['design/thema.css', 'design/elemente-17t-match.css', 'design/schriften/lilita-one.woff', ]) da.add(f);
+for (const f of da) { fs.mkdirSync(path.dirname(path.join(Z, f)), { recursive: true }); fs.copyFileSync(path.join(W, f), path.join(Z, f)); }
+fs.writeFileSync(path.join(Z, 'index.html'), `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wüstenrunde Testversion</title>
+<meta name="claude:search" content="Spielbare Testversion des neuen Match-Spiels für Idle Church: du gegen drei Bots in der Wüste, Manna sammeln, stärker werden, als Letzter wach bleiben. Zwei Figuren zur Wahl, Mose und Paulus. Querformat, Zwei-Daumen-Steuerung, Arena-Spiel von oben im 3D-Comic-Look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="design/thema.css">
+<link rel="stylesheet" href="design/elemente-17t-match.css">
+<style>html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }</style>
+</head>
+<body>
+<div id="ebene"></div>
+<script type="module" src="match.js"></script>
+</body>
+</html>
+`);
+const alle = [...da, 'index.html', 'match.js'].sort(); fs.writeFileSync(Z + '.json', JSON.stringify(alle.map((f) => ({ as: f, path: path.join(Z, f) }))));
+console.log(alle.length, 'Dateien', (alle.reduce((s, f) => s + fs.statSync(path.join(Z, f)).size, 0) / 1e6).toFixed(2), 'MB');

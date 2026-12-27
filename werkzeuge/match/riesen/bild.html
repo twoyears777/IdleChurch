@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:L;src:url(../../../design/schriften/lilita-one.woff)}*{box-sizing:border-box;margin:0}body{width:844px;height:390px;overflow:hidden;position:relative;font-family:L;color:#fff}
+img.bg{position:absolute;inset:0;width:844px;height:390px}.f{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;-webkit-text-stroke:5px #3a2314;paint-order:stroke fill;white-space:nowrap}
+</style><img class=bg src=""><script>
+document.querySelector('.bg').src=location.hash.slice(1);
+const B=g=>`<svg width=${g} height=${g*.73} viewBox="0 0 15 11"><ellipse cx=7.5 cy=5.6 rx=6.3 ry=4.4 fill=#ffcf4a stroke=#3a2314 stroke-width=1.6 /><path d="M4.6 4.2l1.6-1M7.4 3.7l1.6-.8" stroke=#fff stroke-width=1.1 stroke-linecap=round /></svg>`;
+for(const [x,y,n,t,g,c] of [[516,38,24,'',34,'#fff'],[186,192,3,'Du',17,'#25e0a0'],[163,12,9,'',22,'#fff'],[699,176,2,'',16,'#fff']])document.body.insertAdjacentHTML('beforeend',`<div class=f style="left:${x}px;top:${y}px;font-size:${g}px;color:${c}">${t} ${B(g*1.15)}${n}</div>`)
+</script>
