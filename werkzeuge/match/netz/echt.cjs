@@ -1,8 +1,9 @@
 // Das echte Spiel mit dem Spielserver, unter den echten Adressen, aber alles auf diesem Rechner: idlechurch.de = dieses Verzeichnis, match.idlechurch.de = „wrangler dev“.
 // Zwei Tester mit Konto öffnen die Wüstenrunde über den Knopf auf der Startseite (einer öffnet den Raum, einer tippt den Code), ein Gast ohne Konto kommt über den Link. Prüft auch Content-Security-Policy, Herkunft und Service Worker.
 // Vorher: im Ordner server/match „npx wrangler dev --port 8799 --local“. Aufruf: node werkzeuge/match/netz/echt.cjs [Ordner für Bilder]. Die Datenbank ist gesperrt, es geht nichts nach draußen.
+// Mit „live“ dahinter: dasselbe gegen die veröffentlichten Seiten. Auch dann ist die Datenbank gesperrt und kein Service Worker an, es entstehen nur zwei Räume, die sich selbst löschen.
 const { chromium } = require('playwright'), https = require('node:https'), tls = require('node:tls'), net = require('node:net'), fs = require('node:fs'), path = require('node:path'), os = require('node:os'), { execFileSync } = require('node:child_process');
-const ZIEL = process.argv[2] || '.', W = path.join(__dirname, '../../..'), t0 = Date.now(); let schlecht = 0;
+const LIVE = process.argv[3] === 'live', ZIEL = process.argv[2] || '.', W = path.join(__dirname, '../../..'), t0 = Date.now(); let schlecht = 0;
 const ok = (gut, was) => { if (!gut) schlecht++; console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4) + ' s', gut ? 'ok  ' : 'FEHL', was); return gut; };
 const ORT = fs.mkdtempSync(path.join(os.tmpdir(), 'echt-')); execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', ORT + '/k', '-out', ORT + '/c', '-days', '2', '-subj', '/CN=idlechurch.de'], { stdio: 'ignore' });
 const zert = { key: fs.readFileSync(ORT + '/k'), cert: fs.readFileSync(ORT + '/c') }; fs.rmSync(ORT, { recursive: true });
@@ -15,15 +16,15 @@ const weiche = require('node:http').createServer((q, a) => { a.writeHead(403); a
   const b = net.connect(ziel, '127.0.0.1', () => { a.write('HTTP/1.1 200 OK\r\n\r\n'); b.write(kopf); a.pipe(b); b.pipe(a); }); b.on('error', () => a.destroy()); a.on('close', () => b.destroy()); b.on('close', () => a.destroy());
 }); weiche.listen(8845);
 (async () => {
-  const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--ignore-certificate-errors'], proxy: { server: 'http://127.0.0.1:8845' } });
-  const probe = await (await br.newContext({ ignoreHTTPSErrors: true })).newPage(), antwort = await probe.goto('https://idlechurch.de/version.json'); if (antwort.headers()['x-echt'] !== 'hier') { console.error('Das ist nicht die Kopie auf diesem Rechner, Abbruch'); process.exit(1); } await probe.close();
+  const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--ignore-certificate-errors'], ...(LIVE ? {} : { proxy: { server: 'http://127.0.0.1:8845' } }) });
+  const probe = await (await br.newContext({ ignoreHTTPSErrors: true })).newPage(), antwort = await probe.goto('https://idlechurch.de/version.json'); if ((antwort.headers()['x-echt'] !== 'hier') !== LIVE) { console.error('Das ist nicht die Kopie auf diesem Rechner, Abbruch'); process.exit(1); } await probe.close();
   // Spielstand von jemandem, der schon länger spielt: sonst käme zuerst die Umzugs-Seite für neue Handys
   const { MINISTRIES } = await import('../../../js/inhalte/ministries/index.js'), { neuerLauf, neuDauerhaft, ergaenzen, startMitarbeiter } = await import('../../../js/logik/speicher.js');
   const lauf = neuerLauf(MINISTRIES, MINISTRIES.filter((m) => m.start !== false).map((m) => m.id)), dauerhaft = neuDauerhaft(MINISTRIES); ergaenzen(lauf, dauerhaft, MINISTRIES); startMitarbeiter(lauf, dauerhaft); dauerhaft.prestige = 12;
   const neu = async (name, groesse, konto) => {
-    const c = await br.newContext({ viewport: groesse, deviceScaleFactor: 1, ignoreHTTPSErrors: true, reducedMotion: 'no-preference', hasTouch: true, isMobile: true }), p = await c.newPage(), x = { p, name, fehler: [], spielt: false };
+    const c = await br.newContext({ viewport: groesse, deviceScaleFactor: 1, ignoreHTTPSErrors: true, reducedMotion: 'no-preference', hasTouch: true, isMobile: true, serviceWorkers: LIVE ? 'block' : 'allow' }); await c.route((u) => !['idlechurch.de', 'match.idlechurch.de'].includes(u.hostname) && /^http/.test(u.protocol), (r) => r.abort()); const p = await c.newPage(), x = { p, name, fehler: [], spielt: false };
     if (konto !== undefined) await p.addInitScript(([k, l, d]) => { if (localStorage.echt) return; localStorage.echt = 1; localStorage.idlechurch_lauf = l; localStorage.idlechurch_dauerhaft = d; if (!k) return; localStorage.idlechurch_konto = JSON.stringify({ token: 'a'.repeat(64), benutzername: k }); localStorage.idlechurch_tester = '1'; localStorage.idlechurch_schalter = JSON.stringify({ match: 'tester' }); }, [konto, JSON.stringify(lauf), JSON.stringify(dauerhaft)]);
-    p.on('pageerror', (e) => x.fehler.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/supabase|ERR_TUNNEL|favicon/.test(m.text() + m.location().url)) x.fehler.push(m.text() + ' ' + m.location().url); });
+    p.on('pageerror', (e) => x.fehler.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/supabase|ERR_TUNNEL|ERR_FAILED|favicon|cloudflareinsights/.test(m.text() + m.location().url)) x.fehler.push(m.text() + ' ' + m.location().url); });
     x.bild = (n) => p.screenshot({ path: `${ZIEL}/${n}-${name}.png` }); x.da = (s, ms = 15000) => p.waitForSelector(s, { timeout: ms }).then(() => true, () => false); return x;
   };
   const A = await neu('A', { width: 440, height: 956 }, 'Test_Eins'), B = await neu('B', { width: 390, height: 844 }, 'zwei'), C = await neu('C', { width: 844, height: 390 }), H = [A, B, C];
@@ -43,6 +44,6 @@ const weiche = require('node:http').createServer((q, a) => { a.writeHead(403); a
   await A.p.waitForTimeout(5000); await A.bild('runde'); B.spielt = false; await B.p.reload(); ok(await B.p.waitForSelector('.mt-hud:not([hidden]), .mt-ergebnis', { timeout: 30000 }).then(() => true, () => false), 'B: App neu geöffnet, wieder in der Runde'); B.spielt = true;
   const da = await Promise.all(H.map((x) => x.da('.mt-ergebnis', 175000))); for (const [i, x] of H.entries()) { ok(da[i], x.name + ' sieht das Ergebnis'); x.spielt = false; } await A.bild('ergebnis');
   await A.p.click('[data-verlassen]'); await A.da('[data-freunde]'); ok(!A.p.url().includes('raum='), 'A: Code ist aus der Adresse'); await A.p.evaluate(() => [...document.querySelectorAll('.mt-ebene button')].find((k) => 'kirche' in k.dataset).click()); ok(await A.da('.match-knopf:not([hidden])', 40000) && await A.p.evaluate(() => !document.querySelector('.mt-ebene')), 'A ist zurück in der Kirche');
-  ok(await A.p.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r)), 'Service Worker läuft mit');
+  if (!LIVE) ok(await A.p.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r)), 'Service Worker läuft mit');
   for (const x of H) ok(!x.fehler.length, x.name + ' ohne Fehler ' + [...new Set(x.fehler)].slice(0, 4).join(' | ')); await br.close(); process.exit(schlecht ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
