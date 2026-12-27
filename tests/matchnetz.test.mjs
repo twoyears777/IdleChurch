@@ -10,6 +10,7 @@ import { VERSION, eingabePacken, eingabeLesen, bildPacken, bildLesen } from '../
 import { MatchRaum } from '../js/logik/matchraum.js';
 import { gastNeu } from '../js/logik/matchgast.js';
 import { nameSauber } from '../js/logik/matchstand.js';
+import { matchVersion, moduleVon } from '../werkzeuge/match/version.mjs';
 
 const lies = (d) => readFileSync(new URL('../' + d, import.meta.url), 'utf8');
 const schluessel = (i) => ('spieler' + i).padEnd(20, 'x'), FIGUREN = Object.keys(MATCH.figuren);
@@ -197,8 +198,14 @@ test('derselbe Raum rechnet zweimal genau dasselbe', () => {
   assert.equal(lauf(), lauf());
 });
 
-test('im echten Spiel gibt es den Knopf „Mit Freunden“ noch nicht, und die Testseite hat keinen Zugang zur Datenbank', () => {
-  assert.ok(!lies('index.html').includes('data-match-server')); assert.match(lies('server/match/bauen.mjs'), /sb_publishable/); assert.match(lies('js/matchfreunde.js'), /if \(server === undefined\) return null/);
+test('VERSION passt zu den Regeln (sonst: npm run dateien), und Texte oder Aussehen zählen nicht mit', () => {
+  assert.equal(VERSION, matchVersion()); assert.ok(moduleVon('js/logik/matchraum.js', 'js/logik/matchgast.js').every((d) => d.includes('match') || d === 'js/logik/ablage.js'));
+});
+
+test('Idle Church darf mit dem Spielserver reden, und die Seite für Eingeladene hat keinen Zugang zur Datenbank', () => {
+  const darf = lies('index.html').match(/connect-src ([^;]+);/)[1].split(' '); assert.ok(darf.includes(N.server) && darf.includes(N.server.replace('https', 'wss')));
+  assert.ok(lies('server/match/wrangler.jsonc').includes(`"pattern": "${new URL(N.server).host}"`)); for (const s of N.seiten) assert.equal(new URL(s).origin, s);
+  assert.match(lies('server/match/bauen.mjs'), /sb_publishable/); assert.match(TEXTE.match.freunde.teilenText('ABC234'), /ABC234/);
   for (const k of Object.keys(N.zu)) if (!['kaputt', 'zuViel', 'stumm'].includes(k)) assert.ok(TEXTE.match.freunde.zu[k], k);
   assert.ok(!lies('server/match/worker.mjs').includes('console.'), 'der Server schreibt nichts mit');
 });

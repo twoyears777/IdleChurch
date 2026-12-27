@@ -6,13 +6,11 @@ const H = globalThis.__H = [];
 registerHooks({
   resolve(s, c, next) {
     if (s === 'cloudflare:workers') return { url: 'zweit:cf', shortCircuit: true };
-    if (s === './version.mjs') return { url: 'zweit:version', shortCircuit: true }; // sonst die Prüfsumme vom letzten Bauen, das Handy hier hat die Zahl aus matchpost.js
     const r = next(s, c); const h = c.parentURL && new URL(c.parentURL).searchParams.get('h');
     if (h !== null && h !== undefined && r.url.startsWith(R)) return { ...r, url: r.url.split('?')[0] + '?h=' + h };
     return r;
   },
   load(u, c, next) {
-    if (u === 'zweit:version') return { format: 'module', shortCircuit: true, source: `export { VERSION } from '${R}js/logik/matchpost.js';` };
     if (u === 'zweit:cf') return { format: 'module', shortCircuit: true, source: 'export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }' };
     if (!u.startsWith(R)) return next(u, c);
     const url = new URL(u), h = url.searchParams.get('h'); if (h === null) return next(u, c);

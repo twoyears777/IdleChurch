@@ -69,3 +69,9 @@
 - Eigene Krippe mit 12 Figuren. Je Tag ein Geschenk (30/20/20 Segen, Verpasstes bleibt offen), drei Weise über das Minispiel „Dem Stern nach“ (Etappe 1 sofort, 2 und 3 nach 3 bzw. 6 Quest-Truhen; 30 min Spenden, 10, 10 Segen je einmal). Ganze Krippe = Profil-Hintergrund „Heilige Nacht“.
 - Minispiel: tippen = springen, zweimal = höher, auf der Sternschnuppe halten = steigen. 3 Leben, nach einem Fehlversuch eins mehr. 1–3 Sterne Wertung, beliebig oft wiederholbar ohne weitere Belohnung.
 - Weihnachtsgruß: die Krippe als Bild teilen, ohne Belohnung.
+
+## Wüstenrunde (ab 1.26.0, Wunsch Lukas 26.12.2026; Schalter `match`, erst Tester)
+- Eigenes Match-Spiel im Querformat über den Manna-Knopf auf der Startseite: 4 Spieler, der Letzte gewinnt. 3 Leben, ein Treffer kostet eins, seltenes Manna gibt eins zurück. Runde rund 70 s. Karte „Jericho“: Bei der siebten Posaune fallen die Mauern, dann treibt der Sturm alle in die Mitte.
+- Figuren: Mose (Wasserwelle), Paulus (Zelthering), Jakob (Ringergriff), Isaak (Wasserkrug im Bogen), jede mit eigener Spezialfähigkeit.
+- Allein gegen 3 Bots (sie passen sich dem Können an) oder mit Freunden: Raum mit Code oder Link, Bots auf freien Plätzen. Wer das Netz verliert, wird von einem Bot vertreten. Den Link kann jeder ohne Konto öffnen.
+- Keine Belohnung, der Spielstand der Kirche bleibt unberührt. Rangliste später.

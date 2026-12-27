@@ -13,6 +13,9 @@ const schluesselFuer = (code) => {
   const schluessel = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
   platz = { code, schluessel }; merken(PLATZ, JSON.stringify(platz)); return schluessel;
 };
+// Der Raum steht in der Adresse (?raum=CODE): Nach dem Neuladen geht es dort weiter. null = wieder weg
+export const adresseRaum = () => codeSauber(new URLSearchParams(location.search).get('raum'));
+export function adresseSetzen(code) { try { const u = new URL(location.href); if (code) u.searchParams.set('raum', code); else u.searchParams.delete('raum'); history.replaceState(null, '', u); } catch { /* im abgeschotteten Rahmen nicht erlaubt */ } }
 export const codeSauber = (s) => { const c = String(s || '').toUpperCase(); return c.length === N.codeLang && [...c].every((z) => N.codeZeichen.includes(z)) ? c : null; };
 
 // server = Adresse oder '' (dieselbe wie die Seite). beiLage(lage), beiBild(bytes), beiEnde(ergebnis), beiStatus('verbindet' | 'da'), beiZu(grund: Zahl aus N.zu oder 'netz')

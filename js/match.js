@@ -10,11 +10,13 @@ import { ASSETS } from '../design/assets.js';
 import { MATCH_BILD, MATCH_BEDIENUNG } from '../design/match.js';
 import { matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, richtungVon, sturmRadius, finale, voraus, LEER } from './logik/match.js';
 import { freundeEinrichten } from './matchfreunde.js';
-import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from './logik/matchstand.js';
+import { kontoLaden } from './logik/konto.js';
+import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen, nameSauber } from './logik/matchstand.js';
 import { matchBildEinrichten } from './ansicht/match.js';
 import {
   matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, matchNetzZeigen, spezialMitte,
 } from './ansicht/matchmenue.js';
+import { adresseSetzen } from './system/matchnetz.js';
 import { steuerungEinrichten, winkelGlaetten } from './system/matchsteuerung.js';
 import { bildSchleife } from './system/schleife.js';
 import { fehlerMelden, tabMelden } from './ansicht/meldung.js';
@@ -45,6 +47,7 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lage = matchBuehneMessen(buehne);
 let stand = matchStandLesen();
 if (stand.offen) { stand = matchAbbruchZaehlen(stand); matchStandSchreiben(stand); } // letztes Mal mitten in der Runde gegangen
+if (!stand.name && !allein) stand = { ...stand, name: nameSauber(kontoLaden()?.benutzername) }; // mit Freunden heißt du wie dein Konto, änderbar
 let malen = null; // Zeichner, sobald die Bilder da sind
 let runde = null; // { z, alt, koennen, rest, schluss, gezeigt, pause, anlauf, zeit, namen, … }
 let wartend = []; // getippte Schüsse, die noch auf die kurze Pause zwischen zwei Angriffen warten: { spezial, tippen, ziel, weit }
@@ -54,13 +57,13 @@ let zielWinkel = null; // geglättete Richtung des rechten Daumens, solange er z
 function zurKirche() {
   if (beendet) return;
   beendet = true;
-  vergessen(MODUS);
+  vergessen(MODUS); adresseSetzen(null);
   malen?.aufraeumen();
   location.reload();
 }
 tabWache(() => {
   beendet = true; runde = null; if (!allein) { tabMelden(ebene, () => location.reload()); return; }
-  freunde?.auflegen(); matchHinweis(buehne, T.freunde.zu.ersetzt, () => location.reload(), null, T.freunde.neuLaden); // Link ein zweites Mal angetippt: Der neue Tab bekommt deinen Platz
+  freunde.auflegen(); matchHinweis(buehne, T.freunde.zu.ersetzt, () => location.reload(), null, T.freunde.neuLaden); // Link ein zweites Mal angetippt: Der neue Tab bekommt deinen Platz
 });
 
 const LADEN_MS = { ausweg: 4000, schluss: 25000 }; // so lange lädt es, bis ein Knopf zurück zur Kirche dasteht, und bis wir aufgeben
@@ -104,7 +107,7 @@ function startZeigen(gewechselt = false) {
   matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1, gewechselt }, {
     los: () => { spielen('tipp'); rundeStarten(); },
     waehlen: (id) => { spielen('tipp'); stand = { ...stand, figur: id }; matchStandSchreiben(stand); startZeigen(true); },
-    kirche: zurKirche, freunde: freunde && freunde.start,
+    kirche: zurKirche, freunde: freunde.start,
   });
 }
 function pausieren() {
@@ -302,7 +305,7 @@ function bilderHolen() {
     fertig();
     if (beendet) return;
     malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(bilder), Object.fromEntries(netze), ruhig, () => { if (!runde?.gast) pausieren(); });
-    messen(); if (!freunde?.ausLink()) startZeigen();
+    messen(); if (!freunde.ausLink()) startZeigen();
     bildSchleife(schritt, { melden: (f) => absturz.melden(f, 'match'), hinweisAb: REGELN.fehlerHinweisAbBildern, beiHaenger: () => { if (allein) matchHinweis(buehne, TEXTE.fehler.text, () => location.reload(), null, TEXTE.fehler.knopf); else fehlerMelden(ebene, zurKirche); }, beiFehler: (jetzt) => { letzte = jetzt; } });
   }).catch((fehler) => { fertig(); console.error(fehler); matchHinweis(buehne, T.fehlt, zurKirche, () => { spielen('tipp'); bilderHolen(); }); });
 }

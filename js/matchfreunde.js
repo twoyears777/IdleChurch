@@ -1,10 +1,10 @@
 // ARCHITEKTUR: Match-Spiel mit Freunden (ab 1.26.0, Go Lukas 27.12.2026) – Ablauf vom Knopf „Mit Freunden“ über den Raum bis zum Ergebnis. Gehört zu js/match.js, das die Runde zeichnet und bedient.
-// Gibt es nur, wo ein Server eingetragen ist: <html data-match-server="…"> ('' = derselbe wie die Seite). Im echten Spiel steht dort nichts, da fehlt der Knopf.
+// Der Server steht in js/inhalte/matchnetz.js. Nur seine eigene Seite sagt mit <html data-match-server="">, dass es derselbe ist wie sie selbst.
 import { TEXTE } from './inhalte/texte.js';
 import { MATCH } from './inhalte/match.js';
 import { MATCH_NETZ as N } from './inhalte/matchnetz.js';
 import { gastNeu } from './logik/matchgast.js';
-import { matchNetzEinrichten, codeSauber } from './system/matchnetz.js';
+import { matchNetzEinrichten, adresseRaum, adresseSetzen as adresse } from './system/matchnetz.js';
 import { freundeZeigen, tastaturZeigen, raumZeigen, freundeEndeZeigen, freundePauseZeigen } from './ansicht/matchfreunde.js';
 import { matchHinweis, matchMenueZu } from './ansicht/matchmenue.js';
 import { spielen } from './system/klang.js';
@@ -13,8 +13,7 @@ const T = TEXTE.match, F = T.freunde, FIGUREN = Object.keys(MATCH.figuren);
 
 // stand() / aendern(teil) = gespeicherter Stand, rundeBeginnen(gast, namen) und rundeWeg() = js/match.js, zurueck() = Startseite
 export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, rundeWeg, zurueck }) {
-  const server = document.documentElement.dataset.matchServer;
-  if (server === undefined) return null;
+  const server = document.documentElement.dataset.matchServer ?? N.server;
   let lage = null, wo = null, spiel = null, ergebnis = null, status = '', kopiert = false, vorgang = 0; // wo = 'raum' | 'runde' | 'ende' | null, spiel = { nr, gast, namen, plaetze, da }
   const netz = matchNetzEinrichten({
     server,
@@ -39,14 +38,13 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     },
     beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch) ergebnis = { ...e, an: performance.now() }; },
     beiZu(grund) {
-      const war = wo, code = codeSauber(new URLSearchParams(location.search).get('raum')), name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
+      const war = wo, code = adresseRaum(), name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
       weg(); if (war === 'runde') rundeWeg();
       if (name === 'version') { adresse(code); matchHinweis(buehne, F.zu.version, () => location.reload(), null, F.neuLaden); } // der Raum bleibt in der Adresse: Nach dem Neuladen geht es dort weiter
       else if (name === 'netz' && code) { adresse(code); matchHinweis(buehne, F.zu.netz, tipp(abbrechen), tipp(() => hinein(code)), F.zurueck); } else start(F.zu[name] || F.zu.ende);
     },
   });
   const weg = () => { lage = null; spiel = null; ergebnis = null; wo = null; adresse(null); };
-  const adresse = (code) => { try { const u = new URL(location.href); if (code) u.searchParams.set('raum', code); else u.searchParams.delete('raum'); history.replaceState(null, '', u); } catch { /* im abgeschotteten Rahmen nicht erlaubt */ } };
   const tipp = (tun) => (...a) => { spielen('tipp'); tun(...a); };
 
   function start(hinweis = '') {
@@ -70,9 +68,10 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     });
   }
   const los = () => netz.senden({ art: 'los' });
+  // Der Link führt auf die Seite des Servers: Dort kann jeder mitspielen, ohne Konto. In der App tippt man den Code ein (Links öffnen auf dem iPhone nie die App)
   async function teilen() {
-    const url = location.origin + location.pathname + '?raum=' + netz.code;
-    if (navigator.share) { try { await navigator.share({ title: T.titel, text: F.teilenText, url }); return; } catch (f) { if (f?.name === 'AbortError') return; } }
+    const url = (server || location.origin) + '/?raum=' + netz.code;
+    if (navigator.share) { try { await navigator.share({ title: T.titel, text: F.teilenText(netz.code), url }); return; } catch (f) { if (f?.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url); } catch { return; }
     kopiert = true; if (wo === 'raum') raum(); setTimeout(() => { kopiert = false; if (wo === 'raum') raum(); }, 2000);
   }
@@ -86,7 +85,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
   return {
     start: tipp(() => start()),
     // Über einen Link gekommen? Dann gleich in den Raum. → true, wenn ja
-    ausLink() { const code = codeSauber(new URLSearchParams(location.search).get('raum')); if (!code) return false; if (stand().name) hinein(code); else nameFragen(() => hinein(code), () => { adresse(null); zurueck(); }); return true; },
+    ausLink() { const code = adresseRaum(); if (!code) return false; if (stand().name) hinein(code); else nameFragen(() => hinein(code), () => { adresse(null); zurueck(); }); return true; },
     ende, pause(weiter) { freundePauseZeigen(buehne, { weiter: tipp(() => { matchMenueZu(buehne); weiter(); }), verlassen: tipp(verlassen) }); },
     auflegen: () => netz.auflegen(),
     wach() { spiel?.gast.unterbrochen(performance.now()); },

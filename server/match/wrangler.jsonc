@@ -1,13 +1,14 @@
-// Testseite und Spielserver der Wüstenrunde bei Cloudflare (ab 1.26.0). Getrennt vom echten Spiel (idlechurch.de läuft über Cloudflare Pages, das hier fasst es nicht an).
+// Spielserver der Wüstenrunde bei Cloudflare (ab 1.26.0), dazu die Seite für Eingeladene ohne Konto. idlechurch.de selbst läuft über Cloudflare Pages, das hier fasst es nicht an.
 {
   "name": "wuestenrunde",
   "main": "worker.mjs",
   "compatibility_date": "2026-11-01",
-  "workers_dev": true,
+  "routes": [{ "pattern": "match.idlechurch.de", "custom_domain": true }], // legt Cloudflare beim ersten Veröffentlichen selbst an
+  "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false }, // keine Protokolle: Namen und Adressen der Spieler werden nirgends aufgeschrieben
   "build": { "command": "node bauen.mjs" }, // stellt die Handy-Seite aus dem Spiel zusammen (seite/, nicht im Repo)
-  "assets": { "directory": "./seite", "binding": "SEITE", "run_worker_first": ["/neu", "/raum/*"] },
+  "assets": { "directory": "./seite", "binding": "SEITE", "run_worker_first": ["/", "/neu", "/raum/*"] },
   "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }]
 }

@@ -1,6 +1,8 @@
 // INHALT: Werte für den Match-Multiplayer (ab 1.26.0, Go Lukas 27.12.2026). Nur Werte. Alles Vorschlag Claude, geprüft mit werkzeuge/match/netz/netztest.mjs.
 // Regeln der Runde stehen in js/inhalte/match.js und gelten genauso gegen Bots.
 export const MATCH_NETZ = {
+  server: 'https://match.idlechurch.de', // Spielserver bei Cloudflare (server/match). Steht auch in der Content-Security-Policy von index.html
+  seiten: ['https://idlechurch.de', 'https://www.idlechurch.de', 'https://idlechurch.pages.dev', 'https://twoyears777.github.io'], // von hier darf man mitspielen, dazu von der eigenen Seite des Servers
   codeZeichen: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codeLang: 6, // ohne I, O, 0 und 1: die verwechselt man beim Vorlesen
   nameLang: 10,
   anlaufSek: 3,          // 3, 2, 1 vor jeder Runde

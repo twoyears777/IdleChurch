@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matchVersionSchreiben } from './match/version.mjs';
 
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const ORDNER = ['js', 'design', 'assets', 'icons'];
@@ -32,6 +33,7 @@ export function dateiliste() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  matchVersionSchreiben(); // ab 1.26.0: zuerst, sie steht in einer der Dateien
   writeFileSync(join(WURZEL, 'dateien.json'), dateiliste());
   console.log('dateien.json geschrieben');
 }

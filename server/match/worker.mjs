@@ -1,23 +1,23 @@
 // SERVER: Match-Multiplayer bei Cloudflare (ab 1.26.0). Ein Raum = ein „Durable Object“: ein kleiner Rechner, bei dem alle Verbindungen eines Codes ankommen.
 // Die Regeln und alles, was ein Raum tut, stehen in js/logik/matchraum.js. Hier ist nur die Leitung: WebSocket, Uhr, Merken, falls der Raum einschläft.
-// POST /neu → { code }, WebSocket /raum/CODE. Alles andere ist die Handy-Seite (seite/, gebaut von bauen.mjs).
+// POST /neu → { code }, WebSocket /raum/CODE. Alles andere ist die Handy-Seite für Eingeladene ohne Konto (seite/, gebaut von bauen.mjs).
 import { DurableObject } from 'cloudflare:workers';
 import { MatchRaum } from '../../js/logik/matchraum.js';
 import { MATCH_NETZ as N } from '../../js/inhalte/matchnetz.js';
-import { VERSION } from './version.mjs'; // schreibt bauen.mjs, auf dem Handy steht dieselbe: Wer noch eine alte Seite offen hat, soll neu laden
+import { VERSION } from '../../js/logik/matchpost.js'; // auf dem Handy steht dieselbe: Wer noch alte Regeln hat, soll neu laden
 
 const HALLO_MS = 8000, MERK = 'raum';
 const zufall = (n) => crypto.getRandomValues(new Uint32Array(n));
 const neuerCode = () => [...zufall(N.codeLang)].map((v) => N.codeZeichen[v % N.codeZeichen.length]).join('');
-// Nur die eigene Seite darf mitspielen, keine fremde Webseite im Namen ihrer Besucher
-const vonHier = (request, url) => { try { return new URL(request.headers.get('Origin')).host === url.host; } catch { return false; } };
+// Nur die eigene Seite und Idle Church dürfen mitspielen, keine fremde Webseite im Namen ihrer Besucher
+const vonHier = (request, url) => { const von = request.headers.get('Origin'); if (N.seiten.includes(von)) return true; try { return new URL(von).host === url.host; } catch { return false; } };
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/neu') {
       if (request.method !== 'POST' || !vonHier(request, url)) return new Response(null, { status: 405 });
-      for (let k = 0; k < 5; k++) { const code = neuerCode(); if (await env.RAUM.get(env.RAUM.idFromName(code)).anlegen()) return Response.json({ code }, { headers: { 'Cache-Control': 'no-store' } }); }
+      for (let k = 0; k < 5; k++) { const code = neuerCode(); if (await env.RAUM.get(env.RAUM.idFromName(code)).anlegen()) return Response.json({ code }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': request.headers.get('Origin') } }); }
       return new Response(null, { status: 503 });
     }
     const code = url.pathname.match(/^\/raum\/([A-Z0-9]+)$/)?.[1];
@@ -27,6 +27,7 @@ export default {
       if (code.length !== N.codeLang || [...code].some((z) => !N.codeZeichen.includes(z))) return new Response(null, { status: 404 });
       return env.RAUM.get(env.RAUM.idFromName(code)).fetch(request);
     }
+    if (url.host === new URL(N.server).host && url.pathname === '/' && !url.searchParams.has('raum')) return Response.redirect(N.seiten[0], 302); // ohne Einladung gibt es hier nichts: Das Spiel selbst steckt in Idle Church
     return env.SEITE.fetch(request);
   },
 };

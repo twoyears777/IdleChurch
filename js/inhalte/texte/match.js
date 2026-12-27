@@ -65,7 +65,7 @@ export const TEXTE_MATCH = {
       leer: 'Leerzeichen',
       raum: 'Raum',
       teilen: 'Link schicken',
-      teilenText: 'Spiel mit mir die Wüstenrunde!',
+      teilenText: (code) => `Spiel mit mir die Wüstenrunde! Code: ${code}`,
       kopiert: 'Link kopiert!',
       frei: 'Bot',
       weg: 'gerade weg',
