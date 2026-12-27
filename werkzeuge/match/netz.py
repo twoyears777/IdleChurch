@@ -1,4 +1,4 @@
-# Gibt Mose, Paulus und die Welle als 3D-Netz fürs Match aus (assets/match/<name>.bin), das Spiel zeichnet sie live (js/ansicht/matchgl.js).
+# Gibt Mose, Paulus, Jakob, Isaak und die Welle als 3D-Netz fürs Match aus (assets/match/<name>.bin), das Spiel zeichnet sie live (js/ansicht/matchgl.js).
 # Aufruf: python netz.py <Zielordner> [Anteil Dreiecke, z. B. 0.8]. Dieselben Modelle wie früher die Bildbögen (figuren.py), nur mit weniger Dreiecken.
 # Aufbau der Datei: uint32 Punkte, uint32 Ecken, dann je Punkt 16 Byte (int16 Ort x/y/z in 1/8192, uint8 Knochen, uint8 Kontur in 1/2000,
 # int8 Normale x/y/z, uint8 Leuchten, uint8 Farbe r/g/b, 1 Byte leer), dann uint16 je Ecke.
@@ -27,7 +27,7 @@ def mit(name, vorher, nachher=None):
         if nachher is not None: jetzt[0] = nachher
         return r
     setattr(F, name, neu)
-mit('koerper', RUMPF); mit('kopf', KOPF); mit('stab', WAFFE); mit('hering', WAFFE, ARM_RECHTS)
+mit('koerper', RUMPF); mit('kopf', KOPF); mit('stab', WAFFE); mit('hering', WAFFE, ARM_RECHTS); mit('krug', WAFFE)
 mit('arm', lambda a: ARM_RECHTS if a[0][0] > 0 else ARM_LINKS)  # was danach kommt, hält diese Hand
 def fuesse(g, farbe='#6b4327'):
     for s in (-1, 1):
@@ -67,8 +67,10 @@ def ausgeben(name, g):
     print(name, 'Teile', teile, 'Punkte', len(punkte), 'Dreiecke', len(ecken) // 3, 'KB', os.path.getsize(os.path.join(ZIEL, name + '.bin')) // 1024)
 
 
-for name in ('mose', 'paulus'):
+NUR = os.environ.get('NUR', 'mose paulus jakob isaak welle').split()  # NUR="jakob isaak" python netz.py … gibt nur diese aus
+for name in [n for n in ('mose', 'paulus', 'jakob', 'isaak') if n in NUR]:
     leeren(); M._mat.clear(); jetzt[0] = RUMPF
     ausgeben(name, getattr(F, name)('stehen'))
-leeren(); M._mat.clear(); jetzt[0] = RUMPF
-ausgeben('welle', F.kamm())
+if 'welle' in NUR:
+    leeren(); M._mat.clear(); jetzt[0] = RUMPF
+    ausgeben('welle', F.kamm())

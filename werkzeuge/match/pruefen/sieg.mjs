@@ -1,4 +1,4 @@
-// node schau.mjs quer|hoch|se – startet das Match im Browser und macht Bilder
+// node sieg.mjs quer|hoch|se – startet das Match im Browser und macht Bilder
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
 const require = createRequire('/usr/lib/node_modules/'); let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRequire('/')('playwright')); }
 const W = new URL('../../..', import.meta.url).pathname.replace(/\/$/, ''), art = process.argv[2], S = (process.env.AUS || '/tmp/match-pruefen').replace(/\/?$/, '/'); fs.mkdirSync(S, { recursive: true });

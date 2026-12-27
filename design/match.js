@@ -12,15 +12,17 @@ export const MATCH_BILD = {
     schritt: 1.45, fussWeit: 0.27, fussHoch: 0.15, // ein Doppelschritt in Feldern, wie weit und hoch die Füße gehen
     drehRate: 14, zielRate: 26, gangRate: 12, // wie schnell Drehen, Zielen und Loslaufen nachkommen (je Sekunde)
     verdreht: 1.05, verdrehtHart: 1.25, rueckwaertsAb: 1.9, zielHaltenMs: 380, // höchstens so weit dreht sich der Oberkörper gegen die Beine (Bogenmaß), ab wann er rückwärts läuft, so lange schaut er nach dem Schuss zum Ziel
-    ausholen: -1.5, durchschlag: 0.35, bereit: 0.5, griff: [0.5, -0.36, 0.8] }, // Arm beim Werfen; bereit = so weit hebt er ihn schon beim Zielen; griff = Hand
-  leben: { breit: 0.43, hoch: 2.05, gross: 0.5, schrift: 0.38 }, // Leben über dem Kopf: Abstand, Höhe über dem Boden, Größe beim Wegfliegen, Schrift von „Du“
+    ausholen: -1.5, durchschlag: 0.35, bereit: 0.5, griff: { sonst: [0.5, -0.36, 0.8], isaak: [0, -0.52, 0.74] }, stoss: 0.4, sprungHoch: 0.55 }, // Arm beim Werfen; bereit = so weit hebt er ihn schon beim Zielen; griff = Hand (Isaak: der Krug davor), stoss = so weit wirft sich Jakob beim Greifen nach vorne, sprungHoch = beim Springen
+  leben: { breit: 0.43, hoch: 2.4, gross: 0.5, schrift: 0.38, munition: 0.72, balken: 0.17 }, // Leben über dem Kopf: Abstand, Höhe über dem Boden, Größe beim Wegfliegen, Schrift von „Du“; munition = so weit darunter steht der Balken mit den Schüssen (Anteil), balken = seine Höhe
+  fessel: { hoch: 0.55, weit: 0.46, kreis: 0.85 }, // festgehalten: Höhe und Halbmesser des Arms um den Bauch, Kreis am Boden
+  krug: { ab: 1.3, bogen: 0.9, jeFeld: 0.32, platsch: 1.15 }, // Isaaks Krug: Höhe beim Loswerfen, Höhe des Bogens (mehr je Feld), Ring beim Zerspringen
   auge: { gross: 0.30, neben: 0.36, luft: 0.24, springt: 0.6 }, // neben „Du“, solange du im Busch bist: Halbmesser, Abstand nach rechts, „Du“ rückt so weit nach links, so viel springt es beim Umschalten auf
-  schuss: { welle: 1.25, hering: 0.9 }, // Größe der Geschosse
+  schuss: { welle: 1.25, hering: 0.9, krug: 1.0, griff: 1.4 }, // Größe der Geschosse
   // Erledigt: auf = so viel bläht sich die Figur auf, stern/welle = Halbmesser von Zackenstern und Druckwelle, sternBis = Anteil der Zeit, den der Stern steht
   knall: { auf: 0.5, stern: 1.5, welle: 2.6, zacken: 11, sternBis: 0.5 },
   // je Bild: px = Bildpunkte je Feld bei Größe 1, hoch = Bildmitte über dem Boden
   ding: { px: 95, feldPx: 114, fels: { hoch: 0.42 }, busch: { hoch: 0.36, rate: 16, flacher: 0.4 }, halme: { hoch: 0.05 }, mauer: { hoch: 0.70 }, turm: { hoch: 1.05 }, truemmer: { hoch: 0.08 }, palme: { hoch: 1.35, px: 71.25 }, zelt: { hoch: 0.5, radius: 1.12 }, saeule: { hoch: 0.65, radius: 0.60 },
-    manna: { hoch: 0.16, gross: 0.85 }, sturm: { hoch: 0.5 }, hering: { hoch: 0, px: 190 } },
+    manna: { hoch: 0.16, gross: 0.85 }, sturm: { hoch: 0.5 }, hering: { hoch: 0, px: 190 }, krug: { px: 152 }, brunnen: { hoch: 0.28, radius: 0.62 } },
   palmen: [[-2.0, -1.5, 1.0, false], [33.9, -1.6, 1.05, true], [-2.1, 34.7, 1.05, true], [34.0, 34.6, 0.95, false]], // nur Zierde, außerhalb der Karte: x, y, Größe, gespiegelt
   // Stadt in der Mitte: Risse ab der dritten und fünften Posaune, bei der letzten sinken die Mauern Stück für Stück zusammen
   stadt: { rissAb: [3, 5], beben: 0.045, sinkSek: 0.42, welleSek: 0.5, wolken: 30, wolkeMs: 1100 },
@@ -39,6 +41,7 @@ export const MATCH_BILD = {
     zielen: 'rgba(255, 255, 255, .34)', zielenRand: 'rgba(255, 255, 255, .75)', spezial: 'rgba(255, 214, 80, .38)', spezialRand: 'rgba(255, 226, 120, .9)',
     sturm: 'rgba(190, 112, 58, .50)', sturmRand: 'rgba(122, 62, 28, .55)', fetzen: 'rgba(255, 222, 170, .55)', gefahr: '#ff4a3d', lebenVoll: '#fff6d2', lebenLeer: '#6b4a35',
     mannaZiel: 'rgba(255, 243, 196, .95)', staub: '#f3d3a0', wasser: ['#bff0ff', '#5ad0fa', '#ffffff'], holz: ['#c98a4a', '#a8683f', '#ffe9c4'], funke: ['#fff3b8', '#ffd23f'],
+    krug: ['#e0703c', '#ffe2a6'], schuss: '#ffffff', munitionLeer: '#6b4a35', fessel: '#ff6b4a', brunnen: 'rgba(70, 180, 240, .26)', brunnenRand: '#4cc4ff', brunnenLeer: 'rgba(58, 35, 20, .35)',
     konfetti: ['#ffd23f', '#e0322f', '#2fae6b', '#6bb6ff', '#ffffff'], grund: '#e2ac6b', pflaster: ['#d9b681', '#cfa973'], pflasterRand: 'rgba(110, 66, 30, .45)', busch: ['#7dbb57', '#74b04f'], buschRand: '#2f5f2c', putz: ['#e6cfa2', '#cbad78', '#f3d3a0'],
   },
 };

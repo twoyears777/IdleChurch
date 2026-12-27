@@ -10,7 +10,7 @@ import { esc } from './format.js';
 const A = ASSETS.match;
 const T = TEXTE.match;
 // Zeichen auf den Knöpfen: Angriff und Spezial je Figur
-const ZEICHEN = { mose: ['welle', 'saeule'], paulus: ['hering', 'zelt'] };
+const ZEICHEN = { mose: ['welle', 'saeule'], paulus: ['hering', 'zelt'], jakob: ['griff', 'fest'], isaak: ['krug', 'brunnen'] };
 
 export function matchBuehneBauen(eltern) {
   const e = document.createElement('div');
@@ -79,6 +79,7 @@ export function matchHudStart(b, art) {
   const [a, s] = ZEICHEN[art];
   b.angriff.className = `mt-zeichen ${a}`; b.angriff.style.backgroundImage = `url(${A(a)})`;
   b.spezialbild.className = `mt-zeichen ${s}`; b.spezialbild.style.backgroundImage = `url(${A(s)})`;
+  b.rechts.classList.toggle('isaak', art === 'isaak');
   reihe.leeren(); b.knoepfe = null; b.hud.hidden = false; b.ebene.innerHTML = ''; b.ebene.classList.remove('an');
 }
 
@@ -137,12 +138,12 @@ export function matchHinweis(b, text, beiKirche, beiNochmal = null) {
 
 export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt }, { los, waehlen, kirche }) {
   b.hud.hidden = true;
-  const karten = figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(id)}" alt="">
-    <span class="mt-karte-text"><b>${esc(T.figuren[id].name)}</b><span>${esc(T.figuren[id].angriff)}</span><span>${esc(T.figuren[id].spezial)}</span></span></button>`).join('');
+  const karten = figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(id)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
+  const kann = [T.figuren[figur].angriff, T.figuren[figur].spezial].map((t, i) => { const [name, was] = t.split(': '); return `<span class="mt-kann ${figur}${i ? ' spezial' : ''}"><i><span class="mt-zeichen ${ZEICHEN[figur][i]}" style="background-image:url(${A(ZEICHEN[figur][i])})"></span></i><span><b>${esc(name)}</b>${esc(was)}</span></span>`; }).join('');
   zeigen(b, `<div class="mt-start"><div class="mt-links"><span class="mt-test">${esc(T.test)}</span><h1>${esc(T.titel)}</h1><p>${esc(T.regel)}</p>
       <p class="mt-bilanz">${esc(T.gegner(bots))}<br>${esc(T.bilanz(stand.runden, stand.siege))}</p>
       <div class="mt-knoepfe"><button class="mt-knopf" data-los>${esc(T.los)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>
-    <div class="mt-karten">${karten}</div></div>`, 'start', { los, waehlen, kirche }, gewechselt ? '.mt-karte.an' : '.mt-knopf');
+    <div class="mt-wahl"><div class="mt-karten">${karten}</div><div class="mt-koennen">${kann}</div></div></div>`, 'start', { los, waehlen, kirche }, gewechselt ? '.mt-karte.an' : '.mt-knopf');
 }
 
 export function matchPauseZeigen(b, { weiter, kirche }) {

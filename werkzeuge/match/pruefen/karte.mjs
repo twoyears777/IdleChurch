@@ -12,7 +12,7 @@ for (const sek of wann) {
     B.sicht.breite = 39; B.sicht.tiefe = 41;
     const namen = (await (await fetch('/js/match.js')).text()).match(/const BILDER = \[(.*?)\]/s)[1].match(/\w+(?=')/g), bild = (n) => new Promise((ok) => { const b = new Image(); b.onload = () => ok([n, b]); b.src = `/assets/match/${n}.webp`; }), netz = async (n) => [n, await (await fetch(`/assets/match/${n}.bin`)).arrayBuffer()];
     const c = document.createElement('canvas'); c.style.cssText = 'width:1500px;height:1240px'; document.getElementById('c').replaceWith(c); c.id = 'c';
-    const m = matchBildEinrichten(c, Object.fromEntries(await Promise.all(namen.map(bild))), Object.fromEntries(await Promise.all(['mose', 'paulus', 'welle'].map(netz))), false, () => {}), z = L.matchNeu(20, L.matchBesetzung('mose'));
+    const m = matchBildEinrichten(c, Object.fromEntries(await Promise.all(namen.map(bild))), Object.fromEntries(await Promise.all(['mose', 'paulus', 'jakob', 'isaak', 'welle'].map(netz))), false, () => {}), z = L.matchNeu(20, L.matchBesetzung('mose'));
     m.messen(1500, 1240); m.neu(z); let alt;
     while (z.t < sek * MATCH.takt && !z.ende) {
       alt = { p: z.p.map((p) => ({ x: p.x, y: p.y })), g: new Map(z.g.map((g) => [g.id, { x: g.x, y: g.y }])) };

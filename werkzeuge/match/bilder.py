@@ -1,6 +1,6 @@
-# Rendert die Spielbilder fürs Match (assets/match/). Aufruf je Teil: python bilder.py mose|paulus|dinge|boden <Arbeitsordner> [einzelne Dinge]
-# Danach: python packen.py <Arbeitsordner>. Mose, Paulus und die Welle selbst zeichnet das Spiel live als 3D-Modell (netz.py),
-# von ihnen gibt es hier nur je ein Bild fürs Menü und den Angriffsknopf.
+# Rendert die Spielbilder fürs Match (assets/match/). Aufruf je Teil: python bilder.py mose|paulus|jakob|isaak|dinge|boden <Arbeitsordner> [einzelne Dinge]
+# Danach: python packen.py <Arbeitsordner>. Die vier Figuren und die Welle selbst zeichnet das Spiel live als 3D-Modell (netz.py),
+# von ihnen gibt es hier nur je ein Bild fürs Menü und die Knöpfe.
 import sys
 TEIL, AUS = sys.argv[1], sys.argv[2]
 import figuren as F
@@ -116,6 +116,36 @@ def saeule():
     g.dazu(kugel((0, 0, 1.55), .22, 16), mat('#f2fcff', .5, leucht=.45), KONTUR)
 
 
+def bildebene(u, v, d=0.0):
+    """Punkt in der Bildebene: u nach rechts, v nach oben, d zur Kamera hin. Für Knopfbilder, die von vorne zu sehen sein sollen."""
+    return (u, v * math.sin(E) - d * math.cos(E), v * math.cos(E) + d * math.sin(E))
+
+
+def griff():
+    """Greifende Hand: Knopfbild für Jakobs Angriff."""
+    g = Gruppe('griff'); P = bildebene; haut = mat(HAUT[1], .6); k = KONTUR * 1.3
+    g.dazu(rohr([P(.30, -.78), P(.17, -.50), P(.08, -.30)], [.25, .25, .23]), mat('#d2452f', .8), k)
+    g.dazu(rohr([P(.10, -.34), P(.075, -.27)], [.265, .265]), mat('#f6e3b8', .8), k)
+    g.dazu(kugel(P(0, -.02, .02), (.29, .25, .27), 24), haut, k)
+    for i, (w, l) in enumerate(((112, .40), (91, .46), (70, .43), (48, .35))):  # Finger, vorne eingekrümmt
+        c, q = math.cos(math.radians(w)), math.sin(math.radians(w)); o = (-.17 + .115 * i, .12 - .03 * abs(i - 1.4))
+        g.dazu(rohr([P(o[0], o[1], .04), P(o[0] + c * l * .55, o[1] + q * l * .55, .12), P(o[0] + c * l * .92, o[1] + q * l * .86, .26), P(o[0] + c * l * .86, o[1] + q * l * .74, .40)], [.088, .085, .078, .066]), haut, k)
+    g.dazu(rohr([P(-.18, -.10, .08), P(-.40, .02, .16), P(-.46, .16, .30), P(-.38, .22, .40)], [.10, .095, .085, .07]), haut, k)
+
+
+def fest():
+    """Zwei Hände, ineinander verhakt: Knopfbild für Jakobs Festhalten."""
+    g = Gruppe('fest'); P = bildebene; haut = mat(HAUT[1], .6); k = KONTUR * 1.3
+    for q in (-1, 1):
+        g.dazu(rohr([P(q * .66, q * -.46), P(q * .47, q * -.32), P(q * .36, q * -.24)], [.20, .20, .185]), mat(('#d2452f', '#2f7dc4')[q > 0], .8), k)
+        g.dazu(rohr([P(q * .37, q * -.25), P(q * .33, q * -.22)], [.21, .21]), mat('#f6e3b8', .8), k)
+        g.dazu(kugel(P(q * .17, q * -.10, .02), (.21, .19, .20), 24), haut, k)
+        for i in range(4):  # Finger greifen über die andere Hand
+            v = -.17 + .115 * i
+            g.dazu(rohr([P(q * .08, v + .02 * q, .14), P(q * -.06, v + .03 * q, .25 - .02 * i), P(q * -.20, v + .05 * q, .20)], [.062, .064, .054] if q > 0 else [.05, .05, .04]), haut, k * .8)
+    g.dazu(rohr([P(.16, .06, .12), P(.05, .22, .18), P(-.12, .25, .16)], [.075, .07, .058]), haut, k)
+
+
 def sturmwolke(k):
     q = random.Random(k); teile = []
     for i in range(9):
@@ -124,7 +154,7 @@ def sturmwolke(k):
     g = Gruppe('sturm'); g.dazu(T.verschmelzen(teile, .05, 5), mat(('#fff0cf', '#f4d9a8')[k % 2], 1, weich=.25), .028)
 
 
-if TEIL in ('mose', 'paulus'):
+if TEIL in ('mose', 'paulus', 'jakob', 'isaak'):
     figur(TEIL)
 elif TEIL == 'dinge':
     # alles, was ein Feld groß ist: 114 Bildpunkte je Feld (fein 1.2), steht dicht an dicht
@@ -142,6 +172,11 @@ elif TEIL == 'dinge':
     def h():
         g = Gruppe('h'); hering(g, (-.08, 0, .0), (1, 0, 0), 1.45)
     ding('hering', 130, 60, 0, h, fein=2)
+    def k():
+        g = Gruppe('k'); krug(g, (0, 0, -.31), .92)
+    ding('krug', 84, 84, 0, k, fein=1.6)
+    ding('brunnen', 190, 150, .28, lambda: brunnen().setzen(0, 0))
+    ding('griff', 160, 200, .0, griff, fein=1.4); ding('fest', 185, 150, .0, fest, fein=1.4)
 elif TEIL == 'boden':
     # nur Sand unter der ganzen Karte: 38 Einheiten breit, Mitte = Kartenmitte. Felsrand, Stadt und Palmen zeichnet das Spiel darüber.
     PX = 36

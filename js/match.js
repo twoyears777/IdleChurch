@@ -26,8 +26,8 @@ import { klangEinrichten, spielen } from './system/klang.js';
 import { vergessen } from './logik/ablage.js';
 
 const MODUS = 'idlechurch_modus';
-const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'halme0', 'halme1', 'mauer0', 'mauer1', 'mauer2', 'turm0', 'turm1', 'turm2', 'truemmer0', 'truemmer1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'boden'];
-const NETZE = ['mose', 'paulus', 'welle']; // 3D-Modelle
+const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'halme0', 'halme1', 'mauer0', 'mauer1', 'mauer2', 'turm0', 'turm1', 'turm2', 'truemmer0', 'truemmer1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'krug', 'brunnen', 'boden'];
+const NETZE = [...Object.keys(MATCH.figuren), 'welle']; // 3D-Modelle
 const HILFE_RUNDEN = 2; // so viele Runden lang stehen die Bedien-Hinweise am Anfang da
 const T = TEXTE.match;
 const ebene = document.getElementById('ebene');
@@ -44,7 +44,7 @@ let stand = matchStandLesen();
 if (stand.offen) { stand = matchAbbruchZaehlen(stand); matchStandSchreiben(stand); } // letztes Mal mitten in der Runde gegangen
 let malen = null; // Zeichner, sobald die Bilder da sind
 let runde = null; // { z, alt, koennen, rest, schluss, gezeigt, pause, anlauf, zeit, namen, … }
-let wartend = []; // getippte Schüsse, die noch auf die kurze Pause zwischen zwei Angriffen warten: { spezial, tippen, ziel }
+let wartend = []; // getippte Schüsse, die noch auf die kurze Pause zwischen zwei Angriffen warten: { spezial, tippen, ziel, weit }
 let beendet = false;
 let zielWinkel = null; // geglättete Richtung des rechten Daumens, solange er zieht
 
@@ -79,6 +79,7 @@ const steuerung = steuerungEinrichten(buehne.wurzel, {
 const richtung = (dx, dy) => richtungVon(dx, dy / MATCH_BILD.schraeg); // Daumen auf dem Bildschirm → Richtung auf dem Boden
 // Beim Zielen zittert jeder Daumen etwas: Angezeigt und geschossen wird mit der geglätteten Richtung, sonst flöge es anders, als man es sieht
 function zielRichtung(dx, dy, dt) { zielWinkel = winkelGlaetten(zielWinkel, Math.atan2(dy / MATCH_BILD.schraeg, dx), dt); return richtungVon(Math.cos(zielWinkel), Math.sin(zielWinkel)); }
+const zielWeite = (dx, dy) => Math.min(15, Math.max(1, Math.round((Math.sqrt(dx * dx + dy * dy) - MATCH_BEDIENUNG.zielenAb) / (MATCH_BEDIENUNG.radius - MATCH_BEDIENUNG.zielenAb) * 15))); // wer im Bogen wirft: weiter gezogen = weiter geworfen, 1…15
 
 // Loslassen = schießen. Jedes Tippen zählt, solange ein Schuss da ist: Kommt es in der kurzen Pause nach einem Angriff, fliegt er direkt danach. Sonst wackelt der Knopf.
 function schussNehmen(s) {
@@ -86,7 +87,7 @@ function schussNehmen(s) {
   if (!p || runde.pause || p.platz || runde.z.ende) return;
   const gleich = p.vorrat < MATCH.angriffe && (MATCH.ladenSek - p.laden / MATCH.takt) * 1000 < MATCH_BEDIENUNG.merkenMs; // der nächste ist so gut wie geladen
   const geht = !runde.anlauf && (s.spezial ? p.spezial >= MATCH.spezial.treffer : p.vorrat + (gleich ? 1 : 0) > schuesseWarten());
-  if (geht) wartend.push({ spezial: s.spezial, tippen: s.tippen, ziel: s.tippen ? 0 : zielRichtung(s.dx, s.dy, 0) }); else matchWackeln(buehne, s.spezial);
+  if (geht) wartend.push({ spezial: s.spezial, tippen: s.tippen, ziel: s.tippen ? 0 : zielRichtung(s.dx, s.dy, 0), weit: s.tippen ? 0 : zielWeite(s.dx, s.dy) }); else matchWackeln(buehne, s.spezial);
 }
 const schuesseWarten = () => wartend.filter((s) => !s.spezial).length;
 
@@ -131,15 +132,19 @@ function eingabe(z) {
     if (weit > MATCH_BEDIENUNG.ruhe) { e.lauf = Math.min(7, Math.max(2, Math.round(weit / MATCH_BEDIENUNG.voll * 7))); e.richtung = richtung(l.dx, l.dy); }
   }
   const s = wartend.find((w) => w.spezial) || (p.vorrat > 0 && !p.pause ? wartend[0] : null);
-  if (s) { wartend.splice(wartend.indexOf(s), 1); e[s.spezial ? 'spezial' : 'feuer'] = s.tippen ? 2 : 1; e.ziel = s.ziel; }
+  if (s) { wartend.splice(wartend.indexOf(s), 1); e[s.spezial ? 'spezial' : 'feuer'] = s.tippen ? 2 : 1; e.ziel = s.ziel; e.weit = s.weit; }
   return e;
 }
 
+const SCHUSSKLANG = { mose: 'matchWelle', paulus: 'matchHering', jakob: 'matchGriff', isaak: 'matchKrug' };
+const nah = (z, e) => { const p = z.p[0]; return (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y) < 49; };
 function toene(z) {
   if (runde.gezeigt) return; // Ende-Menü ist da: Die anderen spielen dahinter still zu Ende
   for (const e of z.ereignisse) {
     malen.ereignis(e);
-    if (e.art === 'schuss' && e.i === 0) spielen(e.figur === 'mose' ? 'matchWelle' : 'matchHering');
+    if (e.art === 'schuss' && e.i === 0) spielen(SCHUSSKLANG[e.figur]);
+    else if (e.art === 'landet' && nah(z, e)) spielen('matchPlatsch');
+    else if (e.art === 'griff' && (e.i === 0 || e.von === 0)) { spielen('matchGepackt'); if (e.i === 0) matchAnsage('gefahr', T.gepackt, 'sturm', 900); }
     else if (e.art === 'treffer' && (e.i === 0 || e.von === 0)) spielen(e.i === 0 ? 'matchGetroffen' : 'matchTreffer');
     else if (e.art === 'weht' && e.i === 0) spielen('matchGetroffen');
     else if (e.art === 'manna' && e.i === 0) spielen('matchManna');
@@ -213,7 +218,7 @@ function schritt(jetzt) {
   const laeuft = !runde.pause && !runde.anlauf;
   if (laeuft) runde.zeit += dt;
   const s = steuerung.stand.ziel, z = runde.z;
-  const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: zielRichtung(s.dx, s.dy, dt), spezial: s.spezial } : null;
+  const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: zielRichtung(s.dx, s.dy, dt), weit: zielWeite(s.dx, s.dy), spezial: s.spezial } : null;
   if (!ziel) zielWinkel = null;
   malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), laeuft ? dt : 0, runde.zeit, ziel, T.du);
   if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, stand.runden < HILFE_RUNDEN && z.t < MATCH_BILD.dauer.hilfeMs / 1000 * MATCH.takt && !z.p[0].platz, malen.unterKnopf, schuesseWarten(), !!runde.anlauf);

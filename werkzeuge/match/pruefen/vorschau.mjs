@@ -6,7 +6,7 @@ const klang = fs.readFileSync(path.join(W, 'design/klang.js'), 'utf8');
 for (const m of klang.matchAll(/^\s+(match\w+|tipp):.*$/gm)) for (const n of m[0].matchAll(/d: '([\w-]+)'/g)) da.add(`assets/sounds/${n[1]}.mp3`);
 for (const f of ['design/thema.css', 'design/elemente-17t-match.css', 'design/schriften/lilita-one.woff', ]) da.add(f);
 // Bilder und 3D-Modelle direkt mitgeben: Die Vorschau läuft in einem abgeschotteten Rahmen, dort darf WebGL Bilder von einer Adresse nicht lesen
-for (const n of ['mose', 'paulus', 'welle', 'hering', 'saeule', 'zelt']) da.add(`assets/match/${n}.webp`); // Auswahl und Knöpfe holen sie über HTML und CSS
+for (const n of ['mose', 'paulus', 'jakob', 'isaak', 'welle', 'hering', 'griff', 'krug', 'saeule', 'zelt', 'fest', 'brunnen']) da.add(`assets/match/${n}.webp`); // Auswahl und Knöpfe holen sie über HTML und CSS
 fs.mkdirSync(Z, { recursive: true });
 const vorrat = Object.fromEntries(fs.readdirSync(path.join(W, 'assets/match')).map((f) => [`assets/match/${f}`, fs.readFileSync(path.join(W, 'assets/match', f)).toString('base64')]));
 fs.writeFileSync(path.join(Z, 'vorrat.js'), `(() => {

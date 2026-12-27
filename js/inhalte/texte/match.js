@@ -14,6 +14,8 @@ export const TEXTE_MATCH = {
     figuren: {
       mose: { name: 'Mose', angriff: 'Wasserwelle: breit, kurz, trifft mehrere', spezial: 'Wasserwand: hält Schüsse und Gegner auf' },
       paulus: { name: 'Paulus', angriff: 'Zelthering: schmal und weit', spezial: 'Zelt: fängt vier Schüsse ab' },
+      jakob: { name: 'Jakob', angriff: 'Ringergriff: nur ganz nah, kostet zwei Leben', spezial: 'Festhalten: springt hin und lässt nicht los' },
+      isaak: { name: 'Isaak', angriff: 'Wasserkrug: fliegt im Bogen, auch über Felsen', spezial: 'Brunnen: wer nah dran ist, lädt dreimal so schnell' },
     },
     bilanz: (runden, siege) => (runden ? `${runden} ${runden === 1 ? 'Runde' : 'Runden'} · ${siege} ${siege === 1 ? 'Sieg' : 'Siege'}` : 'Deine erste Runde'),
     gegner: (n) => `Du gegen ${n} Bots`,
@@ -30,6 +32,7 @@ export const TEXTE_MATCH = {
     hilfeLaufen: 'Hier ziehen: laufen',
     hilfeZielen: 'Tippen: schießen\nZiehen: genau zielen',
     spezialBereit: 'Spezial bereit!',
+    gepackt: 'Jakob hält dich fest!',
     letztesLeben: 'Letztes Leben! Hol dir Manna!',
     koVonDir: (wer) => `Du hast ${wer} erledigt!`,
     ko: (von, wer) => `${von} erledigt ${wer}`,
