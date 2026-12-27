@@ -92,6 +92,11 @@ const faelle = {
     await s.waitForSelector('[data-nochmal]', { timeout: 40000 }); await s.evaluate(() => { toene.length = 0; }); const a = await lage(s), schon = await s.evaluate(() => runde.z.ende);
     await s.waitForTimeout(6000); const t = await s.evaluate(() => toene), b = await lage(s); pruefen('nach dem Ausscheiden: still hinter dem Menü', !t.length && (schon || b.t > a.t) && await s.locator('.mt-hud').isHidden(), `Töne ${t.length}, läuft weiter ${b.t - a.t} Schritte`); return s;
   },
+  async druecken() { // Finger drauf muss man sofort sehen
+    const s = await fenster(); await vor(s, 0.3); await s.evaluate(() => { runde.z.p[0].spezial = 2; }); const ring = (q) => s.evaluate((x) => getComputedStyle(document.querySelector(x)).boxShadow, q), r0 = await ring('.mt-stick.rechts i'), mitte = await s.evaluate(() => { const r = document.querySelector('.mt-spezial').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await s.finger('touchStart', [740, 290, 1]); await s.waitForTimeout(90); const r1 = await ring('.mt-stick.rechts i'); await s.screenshot({ path: S + 'druck-angriff.png' }); await s.finger('touchEnd'); const g0 = await ring('.mt-spezial'); await s.finger('touchStart', [...mitte, 2]); await s.waitForTimeout(90); const g1 = await ring('.mt-spezial'); await s.screenshot({ path: S + 'druck-spezial.png' }); await s.finger('touchEnd');
+    pruefen('Drücken sieht man sofort, bei Angriff und Spezial', r0 !== r1 && g0 !== g1); return s;
+  },
   async schnellweg() { // gewonnen und in den 1,5 s bis zum Menü über die Pause zur Kirche: Der Sieg bleibt
     const s = await fenster(); await vor(s, 0.3); await s.evaluate(() => { runde.z.p.forEach((p, i) => { if (i) { p.leben = 1; p.platz = i + 1; } }); runde.z.p[1].platz = 0; runde.z.p[1].leben = 0; runde.z.p[0].platz = 1; runde.z.p[1].platz = 2; runde.z.ende = true; });
     await s.waitForTimeout(250); const vorMenue = !(await s.locator('[data-nochmal]').count()), b = await s.evaluate(() => JSON.parse(localStorage.getItem('idlechurch_match'))); pruefen('Sieg zählt sofort, auch wenn man vor dem Ende-Menü geht', vorMenue && b.siege === 1 && b.runden === 1, JSON.stringify(b));

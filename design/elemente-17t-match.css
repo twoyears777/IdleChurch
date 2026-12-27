@@ -65,6 +65,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-stick.rechts.isaak i { background: var(--mt-angriff-isaak); } /* sein Krug ist selbst orange */
 .mt-stick.an { left: 0; top: 0; }
 .mt-stick:not(.an) { opacity: .8; }
+.mt-stick.an i { box-shadow: 0 0 0 4px var(--menue-text); } /* Finger drauf = heller Ring, auch wenn der Daumen den Knopf verdeckt */
 .mt-stick, .mt-spezial { transition: opacity .15s; } .mt-stick.drunter, .mt-spezial.drunter { opacity: .3; } /* jemand steht unter dem Knopf */
 /* Deine drei Schüsse als Bogen am Angriffsknopf; leer oder gesperrt = grau, trotzdem gedrückt = wackelt */
 .mt-schuesse { position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; overflow: visible; pointer-events: none; }
@@ -84,6 +85,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-fuellung { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--mt-spezial); transition: height .2s; }
 .mt-spezial .mt-zeichen { position: relative; width: 38px; height: 40px; opacity: .5; }
 .mt-spezial.bereit { box-shadow: 0 0 0 4px var(--mt-spezial); transform: scale(1.12); transition: transform .15s, opacity .15s; } .mt-spezial.bereit .mt-zeichen { opacity: 1; }
+.mt-spezial.gedrueckt { box-shadow: 0 0 0 6px var(--menue-text); transform: scale(1); }
 .mt-hilfe { position: absolute; bottom: calc(158px + var(--mt-u)); font-size: 17px; line-height: 1.25; text-align: center; white-space: pre-line; -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
 .mt-hilfe[hidden] { display: none; }
 .mt-hilfe.links { left: calc(24px + var(--mt-l)); } .mt-hilfe.rechts { right: calc(24px + var(--mt-r)); }

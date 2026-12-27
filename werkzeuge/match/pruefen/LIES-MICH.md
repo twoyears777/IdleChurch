@@ -12,12 +12,15 @@ Stand 27.12.2026. Bilder landen in `/tmp/match-pruefen` (anders: `AUS=<Ordner>` 
 | `node leist.mjs && node leist-lauf.mjs quer` | Bildzeiten bei 4-fach gebremstem Prozessor |
 | `node teuer.mjs quer` | welche Teile beim Zeichnen am meisten kosten |
 | `node finger.mjs && node finger-lauf.mjs quer` | laufen und schießen gleichzeitig |
-| `node stoerung.mjs [Name]` | Drehen, Hintergrund, Hänger, abgebrochene Berührung, schnelles Tippen, Verlassen, kaputter Speicher, fehlendes Modell, Grafikspeicher weg, kein WebGL, weniger Bewegung, Tastatur, Aussparung (meldet OK oder FEHLER) |
+| `node stoerung.mjs [Name …]` | Drehen, Pause mit dem zweiten Finger, Laden hängt, Sieg vor dem Menü, Leertaste nach der Pause, Drückring, Hintergrund, Hänger, abgebrochene Berührung, schnelles Tippen, Verlassen, kaputter Speicher, fehlendes Modell, Grafikspeicher weg, kein WebGL, weniger Bewegung, Tastatur, Aussparung (meldet OK oder FEHLER) |
+| `node menue.mjs` | alle Menüs auf neun Handygrößen: passt alles, Knöpfe mindestens 44 × 44, Schrift mindestens 11 (meldet OK oder FEHLER) |
+| `node farben.mjs && python3 farben.py` (gleicher `AUS`-Ordner) | drei Szenen in echten Farben, in Grau und mit Rot-, Grün- und Blauschwäche, dazu gemessene Kontraste (Ziel: Kontur mindestens 3 : 1, Farbabstand mindestens 20) |
+| `node takt.mjs [Runden]` | Rechenzeit fürs Zeichnen und Rechnen, langsamste Bilder mit Zeitpunkt, Speicher-Müll je Bild, Speicher nach jeder Runde (allein laufen lassen) |
 | `node versteck.mjs flieht\|busch\|steht\|bot` | lohnt sich reines Verstecken? |
 | `node gleich-browser.mjs` (und mit `bun`) | gleiche Prüfsumme in Chrome- und iPhone-Rechenkern |
 
 ## Private Vorschau neu bauen
-Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 27.12.2026, mit der Karte „Jericho“, kleineren Figuren, Hecken mit Auge, ruhigerem Tempo, Munition unter den Leben, Jakob und Isaak. Bilder und Modelle stecken dort in `vorrat.js`, weil WebGL sie im abgeschotteten Rahmen nicht von einer Adresse lesen darf.
+Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 27.12.2026, mit der Karte „Jericho“, kleineren Figuren, Hecken mit Auge, ruhigerem Tempo, Munition unter den Leben, Jakob und Isaak und der großen Prüfung (Farben, Zielhilfe, Fehler, Balancing). Bilder und Modelle stecken dort in `vorrat.js`, weil WebGL sie im abgeschotteten Rahmen nicht von einer Adresse lesen darf.
 1. `bun build js/match.js --outfile <Z>/match.js --target browser`, dann `node werkzeuge/match/pruefen/vorschau.mjs <Z>`.
 2. Den Supabase-Schlüssel aus `<Z>/match.js` entfernen: `sed -i 's/"sb_publishable_[^"]*"/""/' <Z>/match.js`.
 3. `node werkzeuge/match/pruefen/vor.mjs <Z>` testet sie abgeschottet. Eine 404 auf `version.json` ist harmlos.

@@ -382,6 +382,17 @@ test('kaputte Eingaben machen niemanden schneller und keine Zahl kaputt', () => 
   }
 });
 
+test('Wege der Bots sind für jede Ecke gleich: Karte halb herumgedreht = derselbe Weg, nur gedreht', () => {
+  const z = matchNeu(3, matchBesetzung('mose')), k = raster(MATCH), F = MATCH.feld, frei = [];
+  for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) if (!k.hart[y * k.n + x]) frei.push([x + 0.5, y + 0.5]);
+  const rund = (v) => Math.round(v * 1e6) / 1e6;
+  for (let i = 0; i < 1500; i++) { // auch zur Kartenmitte, die genau auf einer Feldkante liegt
+    const [ax, ay] = frei[(i * 7919) % frei.length], [bx, by] = i % 4 ? frei[(i * 104729 + 31) % frei.length] : [F / 2, F / 2];
+    const [x, y] = wegNach(z, { x: ax, y: ay }, bx, by), [u, v] = wegNach(z, { x: F - ax, y: F - ay }, F - bx, F - by);
+    assert.deepEqual([rund(F - u), rund(F - v)], [rund(x), rund(y)], `${ax}/${ay} → ${bx}/${by}`);
+  }
+});
+
 test('Bots wissen nicht, wo jemand im Busch sitzt: Beim Streifen steuern sie nur Gegner an, die sie sehen', () => {
   const quelle = lies('js/logik/match.js'), f = quelle.slice(quelle.indexOf('function neuesZiel')); assert.match(f.slice(0, 1500), /sieht\(z, i, j\)/);
 });

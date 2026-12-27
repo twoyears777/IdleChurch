@@ -403,13 +403,19 @@ function nachbarn(k, h, a, b, tun) {
 const feldBei = (z, x, y) => { const n = z.w.feld - 1; return [Math.min(n, Math.max(0, Math.floor(x))), Math.min(n, Math.max(0, Math.floor(y)))]; };
 export function erreichbar(z, p, x, y) { const [a, b] = feldBei(z, x, y), [c, d] = feldBei(z, p.x, p.y); return wegfeld(z, a, b)[d * z.w.feld + c] < WEIT; }
 // Wohin als Nächstes, um zu (x, y) zu kommen? Geradeaus, wenn nichts im Weg ist, sonst zum weitesten Feld des Wegs, das man geradeaus erreicht
-export function wegNach(z, p, x, y) {
+// Sind zwei Wege gleich lang, geht es zur Mitte hin und sonst immer in derselben Drehrichtung (seite) um sie herum: So ist es für jede Ecke gleich, statt dass alle nach oben laufen
+export function wegNach(z, p, x, y, seite = 1) {
   if (laufFrei(z, p.x, p.y, x, y)) return [x, y];
-  const k = raster(z.w), h = haerte(z), [zx, zy] = feldBei(z, x, y), f = wegfeld(z, zx, zy);
+  const k = raster(z.w), h = haerte(z), m = z.w.feld / 2 - 0.5, fern = (c, d) => (c - m) * (c - m) + (d - m) * (d - m);
+  const [zx, zy] = feldBei(z, x > p.x ? x - 0.001 : x, y > p.y ? y - 0.001 : y), f = wegfeld(z, zx, zy); // genau auf einer Feldkante (Kartenmitte): das Feld auf meiner Seite
   let [a, b] = feldBei(z, p.x, p.y), best = null;
   if (f[b * k.n + a] === WEIT) return [x, y];
   for (let s = 0; s < 8 && f[b * k.n + a]; s++) {
-    let na = a, nb = b; nachbarn(k, h, a, b, (c, d) => { if (f[d * k.n + c] < f[nb * k.n + na]) { na = c; nb = d; } });
+    let na = a, nb = b; const rund = (c, d) => ((a - m) * (d - b) - (b - m) * (c - a)) * seite;
+    nachbarn(k, h, a, b, (c, d) => {
+      const neu = f[d * k.n + c], alt = f[nb * k.n + na]; if (neu > alt || (neu === alt && na === a && nb === b)) return;
+      const mehr = neu < alt ? -1 : fern(c, d) - fern(na, nb); if (mehr < 0 || (!mehr && rund(c, d) > rund(na, nb))) { na = c; nb = d; }
+    });
     a = na; b = nb;
     if (!best || laufFrei(z, p.x, p.y, a + 0.5, b + 0.5)) best = [a + 0.5, b + 0.5]; else break;
   }
@@ -419,7 +425,7 @@ export function wegNach(z, p, x, y) {
 function deckung(z, p, feind, rund) {
   const [cx, cy] = feldBei(z, p.x, p.y); let best = null, wert = Infinity;
   for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-    const o = { x: cx + dx + 0.5, y: cy + dy + 0.5 }, weit = Math.sqrt(dx * dx + dy * dy), fern = Math.sqrt(abstand2(o, feind)), w = weit - fern * 0.25;
+    const o = { x: cx + dx + 0.5, y: cy + dy + 0.5 }, weit = Math.sqrt(dx * dx + dy * dy), fern = Math.sqrt(abstand2(o, feind)), w = weit - fern * 0.25 + abstand2(o, z.sturm) * 0.0001 + ((p.x - z.sturm.x) * dy - (p.y - z.sturm.y) * dx) * 0.00001;
     if (w >= wert || fern < 2.5 || abstand2(o, z.sturm) > rund * rund || stoesst(z, o.x, o.y, 0.3) || freieBahn(z, o.x, o.y, feind.x, feind.y) || !laufFrei(z, p.x, p.y, o.x, o.y)) continue;
     best = o; wert = w;
   }
@@ -430,13 +436,13 @@ function deckung(z, p, feind, rund) {
 export function matchBot(z, i, koennen) {
   const w = z.w, p = z.p[i];
   if (p.platz) return LEER;
-  const h = z.hirn[i] || (z.hirn[i] = { e: { ...LEER }, bis: 0, seite: 1, x: p.x, y: p.y, seit: 0, umweg: 0, streifen: 0, zx: p.x, zy: p.y });
+  const h = z.hirn[i] || (z.hirn[i] = { e: { ...LEER }, bis: 0, seite: zufall(z) < 0.5 ? 1 : -1, x: p.x, y: p.y, seit: 0, umweg: 0, streifen: 0, zx: p.x, zy: p.y });
   if (z.t < h.bis) return { ...h.e, feuer: 0, spezial: 0 };
   h.bis = z.t + Math.round((w.bots.denkenSek + w.bots.traegeSek * (1 - koennen)) * w.takt);
   if (zufall(z) < 0.06) h.seite = -h.seite;
   const a = w.figuren[p.art], weite = a.weite, halb = w.koerper, e = { ...LEER, lauf: 7 };
   let gx = 0, gy = 0;
-  const ziehen = (x, y, k) => { const dx = x - p.x, dy = y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; gx += dx / d * k; gy += dy / d * k; }, zu = (x, y, k) => ziehen(...wegNach(z, p, x, y), k); // zu = um Mauern herum
+  const ziehen = (x, y, k) => { const dx = x - p.x, dy = y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; gx += dx / d * k; gy += dy / d * k; }, zu = (x, y, k) => ziehen(...wegNach(z, p, x, y, h.seite), k); // zu = um Mauern herum
   const srBald = sturmRadius(z, z.t + 2 * w.takt), vomRand = srBald - Math.sqrt(abstand2(p, z.sturm));
   if (vomRand < 1.6) zu(z.sturm.x, z.sturm.y, vomRand < 0 ? 5 : 2.5);
   let feind = null, fd = Infinity, bahn = false, nah = Infinity;
@@ -468,7 +474,7 @@ export function matchBot(z, i, koennen) {
     if (g.von === i) continue;
     if (w.figuren[g.art].bogen) { // raus aus dem Kreis, in dem der Krug landet
       const dx = p.x - g.zx, dy = p.y - g.zy, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < 1.7 && ((g.id * 37 + i * 11) % 100) / 100 < koennen) { gx += (d > 0.1 ? dx / d : 1) * 3; gy += (d > 0.1 ? dy / d : 0) * 3; e.lauf = 7; }
+      if (d < 1.7 && ((g.id * 37 + i * 11) % 100) / 100 < koennen) { gx += (d > 0.1 ? dx / d : -RY[g.q] * h.seite) * 3; gy += (d > 0.1 ? dy / d : RX[g.q] * h.seite) * 3; e.lauf = 7; } // genau in der Mitte: quer zur Flugbahn raus
       continue;
     }
     const dx = p.x - g.x, dy = p.y - g.y, vor = dx * RX[g.q] + dy * RY[g.q], seit = dx * -RY[g.q] + dy * RX[g.q];
@@ -503,9 +509,15 @@ export function matchBot(z, i, koennen) {
 }
 // Wohin, wenn gerade nichts los ist: zum nächsten Gegner, in einen Busch oder an die Stadt. Kurz vor der letzten Posaune eher an die Stadt.
 function neuesZiel(z, i, h, rund) {
-  const w = z.w, p = z.p[i], wahl = zufall(z), spaet = posaunen(z) >= w.posaunen.anzahl - 2, { buesche } = raster(w);
+  const w = z.w, p = z.p[i], wahl = zufall(z), spaet = posaunen(z) >= w.posaunen.anzahl - 2, { buesche, start } = raster(w);
   h.streifen = z.t + Math.round((3 + 4 * zufall(z)) * w.takt); h.zx = z.sturm.x; h.zy = z.sturm.y;
-  if (wahl < (spaet ? 0.25 : w.bots.jagd)) { let nah = Infinity; for (const [j, q] of z.p.entries()) { const d = Math.sqrt(abstand2(p, q)) * (0.6 + 0.8 * zufall(z)); if (q !== p && !q.platz && sieht(z, i, j) && d < nah) { nah = d; h.zx = q.x; h.zy = q.y; } } } else { // Zufall: Die Nachbarecken sind gleich weit weg, sonst träfe es immer dieselbe Nummer
+  let da = false;
+  if (wahl < (spaet ? 0.25 : w.bots.jagd)) { let nah = Infinity; for (const [j, q] of z.p.entries()) { const d = Math.sqrt(abstand2(p, q)) * (0.6 + 0.8 * zufall(z)); if (q !== p && !q.platz && sieht(z, i, j) && d < nah) { nah = d; h.zx = q.x; h.zy = q.y; da = true; } }
+    if (!da) { // sieht er keinen, schaut er nach, wo einer sein könnte: an einer der anderen Startecken (nur, wenn dort noch kein Sturm ist)
+      const orte = start.filter(([x, y]) => abstand2({ x, y }, p) > 64 && abstand2({ x, y }, z.sturm) < (rund - 1.5) * (rund - 1.5)); if (orte.length) { [h.zx, h.zy] = orte[Math.floor(zufall(z) * orte.length)]; da = true; h.streifen += 4 * w.takt; }
+    }
+  }
+  if (!da) { // Zufall: Die Nachbarecken sind gleich weit weg, sonst träfe es immer dieselbe Nummer
     const ringsum = spaet || wahl > 0.8; let nah = Infinity;
     for (const [x, y] of buesche) { // Busch in der Nähe, mit etwas Zufall; ringsum = nur die vor der Stadt
       const o = { x, y }, zurMitte = abstand2(o, z.sturm), d = Math.sqrt(abstand2(p, o)) * (0.6 + 0.8 * zufall(z));

@@ -64,6 +64,13 @@ Ab 0.11.0 für alle Fenster, nach und nach auch für Bedienelemente auf der Spie
 - Spielwelt-Elemente: Quest-Panels (3 oben, Holz, Höhe 74px), Tempo-Knopf 62px unten rechts, Ministry-Schild Lilita 15px mit Kontur, leuchtende Münze im Ring, Sprechblase, „Neue Karte!“ mit goldenen Strahlen. Animationen immer mit `prefers-reduced-motion` abschaltbar.
 - Noch im alten Papier-Stil (Lukas fragen, ob angleichen): Kauf-Knöpfe am Ministry, Toasts/Hinweise, Level-Schild über Figuren.
 
+## 4b. Match-Spiel „Wüstenrunde“: jede Farbe hat eine Aufgabe (Vorschlag Claude, 27.12.2026, gemessen)
+- **Grün = du** (Ring, Munition, „Du“), **Rot = Gefahr oder Ziel** (Ring unter dem Gegner, Landekreis), **Gelb = Belohnung** (Manna, Spezialfähigkeit bereit, wichtige Ansagen), **Blau = Brunnen**, **Weiß = deine Zielhilfe**.
+- Farbe nie allein: Gefahr ist zusätzlich rot-weiß gestreift, das Ziel hat vier Bögen, du hast einen geschlossenen Ring.
+- Boden ruhig und hell (Sand, Pflaster), Hindernisse dunkler und kühler (Fels grau-violett, Mauer Kalkstein), Büsche dunkelgrün mit klarer Kante. Figuren sind immer das Bunteste im Bild.
+- Alles, was man treffen oder meiden muss, hat eine dunkle Kante (mindestens 3 : 1 gegen den Boden) und zeigt genau die Fläche, die im Regelkern zählt.
+- Blinken höchstens dreimal je Sekunde. Prüfen mit `werkzeuge/match/pruefen/farben.mjs` und `farben.py`, auch mit Rot-, Grün- und Blauschwäche (Farbabstand mindestens 20).
+
 ## 5. Seltenheitsstufen (Planung, Lukas 29.11.2026)
 Gewöhnlich · Selten (blau `#4a6fd6`, silberblaues Holo) · Sehr Selten (violett `#8a4fd6`, Regenbogen-Holo) · Ultra Selten (ab 0.20.0: Lava – orange/rot glühend, leicht animiert, noch steigerbar; Hintergrund `karten/hintergrund-ultraSelten.webp`, Rahmen vorläufig per CSS) · Episch (ab 0.32.0: Full-Art – Aquarell-Szene über die ganze Karte, Nachtblau-Violett mit warmem Licht, goldener Rahmen mit violetten Steinen, laufender Schimmer + Puls; Text auf halbdurchsichtigen Unterlagen; keine Lichtstrahlen aus dem Himmel) · Legendär (geplant: Full-Art wie Episch, aber deutlich mehr Effekte) · Rainbow. Seltenheit **nicht** über den Rahmen (der zeigt das Karten-Level: Bronze, Silber, Gold, Smaragd, Amethyst, ab ca. Lv. 50 animierter Regenbogen), sondern über Kartenfarbe, Full-Art, Holo.
 

@@ -105,6 +105,7 @@ export function matchHudZeigen(b, z, stand, hilfe, unterKnopf, wartet, gesperrt)
   const grad = `${Math.round(voll * 100)}%`;
   if (b.fuellung.style.height !== grad) b.fuellung.style.height = grad;
   if (b.spezial.classList.contains('bereit') !== voll >= 1) b.spezial.classList.toggle('bereit', voll >= 1);
+  const drauf = !!stand.ziel?.spezial; if (b.spezial.classList.contains('gedrueckt') !== drauf) b.spezial.classList.toggle('gedrueckt', drauf);
   for (const [e, s] of [[b.links, stand.lauf && !stand.lauf.taste ? stand.lauf : null], [b.rechts, stand.ziel && !stand.ziel.spezial ? stand.ziel : null]]) {
     if (e.classList.contains('an') !== !!s) e.classList.toggle('an', !!s);
     const ort = s ? `translate(${s.x0}px, ${s.y0}px)` : '', knauf = s ? `translate(${Math.max(-MATCH_BEDIENUNG.radius, Math.min(MATCH_BEDIENUNG.radius, s.dx))}px, ${Math.max(-MATCH_BEDIENUNG.radius, Math.min(MATCH_BEDIENUNG.radius, s.dy))}px)` : '';
