@@ -26,6 +26,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
         spiel = { nr: neu.runde.nr, platz: nr, gast, da: false, namen: null };
       }
       if (neu.runde) { spiel.plaetze = neu.runde.plaetze; const namen = spiel.plaetze.map((p, i) => (i === spiel.platz ? T.du : p.bot === undefined ? p.name : T.bots[p.bot % T.bots.length])), sortiert = [namen[spiel.platz], ...namen.filter((_, i) => i !== spiel.platz)]; if (spiel.namen) spiel.namen.splice(0, 4, ...sortiert); else spiel.namen = sortiert; }
+      if (!neu.runde && wo === 'runde' && !ergebnis) { wo = null; rundeWeg(); } // Runde ist weg und kein Ergebnis da (Server neu gestartet): zurück in den Raum statt festzuhängen
       if (!neu.runde && wo !== 'runde' && (wo !== 'ende' || vorher?.wirt !== neu.wirt || vorher?.du !== neu.du)) { if (wo === 'ende') ende(); else raum(); } // wer noch das Ergebnis ansieht, bleibt da
     },
     beiBild(b) {

@@ -18,6 +18,7 @@ export const MATCH_NETZ = {
   nachrichtenJeSek: 150, laengeMax: 256,
   zu: { ende: 4000, version: 4001, kaputt: 4002, ersetzt: 4003, voll: 4005, fehlt: 4006, zuViel: 4008, stumm: 4009 }, // warum der Server auflegt
   pingMs: 2000, stilleMs: 2500, neuVersuchMs: [300, 800, 1500, 2500, 4000], aufgebenMs: 60e3, // Handy: so lange kein Wort vom Server, dann neu verbinden
+  aufbauMs: 8000,        // so lange darf das Verbinden selbst dauern (Browser bremsen neue Versuche nach einem Abriss um bis zu 5 s)
   stilleRaumMs: 7000,    // dasselbe im Wartebereich, da kommt nur alle 2 s etwas
   stehtMs: 700,          // so lange kein Bild in der Runde: Deine Figur bleibt stehen, bis die Verbindung wieder da ist
   langsamMs: 180,        // ab hier steht „Schlechtes Netz“ da

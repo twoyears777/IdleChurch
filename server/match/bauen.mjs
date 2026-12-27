@@ -28,6 +28,7 @@ ${[...module].map((m) => `<link rel="modulepreload" href="${m}">`).join('\n')}
 </head>
 <body>
 <div id="ebene"></div>
+<script>setTimeout(function () { if (!window.__idlechurchGestartet) document.body.innerHTML = '<p style="font:20px sans-serif;text-align:center;margin:30vh 20px">Das Laden hat nicht geklappt.<br><br><a href="">Neu laden</a></p>'; }, 15000);</script>
 <script type="module" src="js/match.js"></script>
 </body>
 </html>

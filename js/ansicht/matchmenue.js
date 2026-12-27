@@ -146,11 +146,11 @@ export function matchHinweis(b, text, beiKirche, beiNochmal = null, name = T.kir
 export const figurKarten = (figuren, figur) => figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(id)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
 export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt }, { los, waehlen, kirche, freunde }) { // freunde = null: kein Server, kein Knopf
   b.hud.hidden = true;
-  const karten = figurKarten(figuren, figur);
+  const karten = figurKarten(figuren, figur), weg = `<button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button>`;
   const kann = [T.figuren[figur].angriff, T.figuren[figur].spezial].map((t, i) => { const [name, was] = t.split(': '); return `<span class="mt-kann ${figur}${i ? ' spezial' : ''}"><i><span class="mt-zeichen ${ZEICHEN[figur][i]}" style="background-image:url(${A(ZEICHEN[figur][i])})"></span></i><span><b>${esc(name)}</b>${esc(was)}</span></span>`; }).join('');
-  menueZeigen(b, `<div class="mt-start"><div class="mt-links"><span class="mt-test">${esc(T.test)}</span><h1>${esc(T.titel)}</h1><p>${esc(T.regel)}</p>
+  menueZeigen(b, `<div class="mt-start"><div class="mt-links">${freunde ? `<div class="mt-kopf"><span class="mt-test">${esc(T.test)}</span>${weg}</div>` : `<span class="mt-test">${esc(T.test)}</span>`}<h1>${esc(T.titel)}</h1><p>${esc(T.regel)}</p>
       <p class="mt-bilanz">${esc(T.gegner(bots))}<br>${esc(T.bilanz(stand.runden, stand.siege))}</p>
-      <div class="mt-knoepfe"><button class="mt-knopf" data-los>${esc(T.los)}</button>${freunde ? `<button class="mt-knopf freunde" data-freunde>${esc(T.freunde.knopf)}</button>` : ''}<button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>
+      <div class="mt-knoepfe"><button class="mt-knopf" data-los>${esc(T.los)}</button>${freunde ? `<button class="mt-knopf leise freunde" data-freunde>${esc(T.freunde.knopf)}</button>` : weg}</div></div>
     <div class="mt-wahl"><div class="mt-karten">${karten}</div><div class="mt-koennen">${kann}</div></div></div>`, 'start', { los, waehlen, kirche, freunde }, gewechselt ? '.mt-karte.an' : '.mt-knopf');
 }
 

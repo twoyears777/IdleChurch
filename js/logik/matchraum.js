@@ -1,5 +1,5 @@
 // LOGIK: Ein Match-Raum auf dem Server (ab 1.26.0): Plätze, Eingaben, Bots als Vertretung, Revanche, Grenzen.
-// Kennt weder WebSocket noch Cloudflare (die Leitung kommt als „draht“ von außen), damit er sich ohne beides testen lässt. Läuft in server/match/server.mjs.
+// Kennt weder WebSocket noch Cloudflare (die Leitung kommt als „draht“ von außen), damit er sich ohne beides testen lässt. Läuft in server/match/worker.mjs.
 import { MATCH } from '../inhalte/match.js';
 import { MATCH_NETZ as N } from '../inhalte/matchnetz.js';
 import { matchNeu, matchSchritt, matchBot, sieht, LEER } from './match.js';
@@ -34,7 +34,8 @@ export class MatchRaum {
     if (this.zustand === 'warten' || !s.name) { s.name = nameSauber(hallo.name) || s.name || 'Gast'; if (FIGUREN.includes(hallo.figur)) s.figur = hallo.figur; if (!s.figur) s.figur = FIGUREN[0]; }
     Object.assign(s, { draht, neuster: -1e4, fenster: jetzt, anzahl: 0, wegSeit: 0, ereignisse: [], gegangen: false });
     if (neu && this.zustand === 'laeuft') this.plaetze[this.sitze.length - 1] = { name: s.name, figur: this.plaetze[this.sitze.length - 1].figur }; // kommt mitten in der Runde dazu: übernimmt einen Bot
-    this.leerSeit = 0; this.lage(); return s;
+    this.leerSeit = 0; if (this.zustand === 'warten' && this.schlussText) this.senden(s, this.schlussText); // war beim Rundenende kurz weg: das Ergebnis kommt nach
+    this.lage(); return s;
   }
   wirt() { return this.sitze.find((s) => s.draht) || null; } // starten darf der Erste, der gerade da ist
   // Alles außer dem laufenden Spielstand: wer da ist und welche Runde läuft
@@ -132,7 +133,7 @@ export class MatchRaum {
     return null;
   }
   rundeEnde(jetzt, abbruch) {
-    const z = this.z, m = JSON.stringify({ art: 'ende', nr: this.runde, abbruch, plaetze: z.p.map((p) => ({ platz: p.platz, ko: p.ko, treffer: p.treffer })) });
+    const z = this.z, m = JSON.stringify({ art: 'ende', nr: this.runde, abbruch, plaetze: z.p.map((p) => ({ platz: p.platz, ko: p.ko, treffer: p.treffer })) }); this.schlussText = m;
     for (const s of this.sitze) this.senden(s, m);
     if (!this.sitze.some((s) => s.draht)) return this.schluss();
     this.zustand = 'warten'; this.seit = jetzt; this.saat = Math.imul(this.saat ^ z.saat, 48271) | 0; this.z = null; // Revanche: Raum und Code bleiben

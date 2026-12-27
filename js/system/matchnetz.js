@@ -46,14 +46,15 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
   let takt = 0;
   function schlag() {
     if (document.hidden) return;
-    if (ws && performance.now() - letztes > (spielt ? N.stilleMs : N.stilleRaumMs)) { verloren(); return; }
+    if (ws && performance.now() - letztes > (ws.readyState === 0 ? N.aufbauMs : spielt ? N.stilleMs : N.stilleRaumMs)) { verloren(); return; }
     if (++takt % Math.round(N.pingMs / 500) === 0) ping();
   }
   // Zurück aus einer anderen App (oder das Netz ist wieder da): Das iPhone hat die Leitung oft schon gekappt, ohne es zu sagen. Also gleich nachfragen
   function wach() {
     if (document.hidden || !code) return;
     if (!ws) { versuch = 0; verlorenSeit = performance.now(); auf(); return; }
-    const vorher = letztes; ping(); setTimeout(() => { if (ws && code && letztes === vorher && !document.hidden) { versuch = 0; verloren(); } }, 1500);
+    if (ws.readyState === 0) return; // verbindet gerade schon
+    const vorher = letztes; ping(); setTimeout(() => { if (ws?.readyState === 1 && code && letztes === vorher && !document.hidden) { versuch = 0; verloren(); } }, 1500);
   }
   document.addEventListener('visibilitychange', wach); window.addEventListener('online', wach); window.addEventListener('pageshow', (e) => { if (e.persisted) wach(); });
 

@@ -153,6 +153,12 @@ test('ein Schuss, der zu spät ankommt, fliegt trotzdem', () => {
   r.nachricht(s, eingabePacken(r.t - N.nachholTicks - 5, [{ ...LEER, feuer: 1 }]), t); while (r.t < 66) t += r.takt(t); assert.equal(r.z.p[0].vorrat, vorher - 1, 'uralte zählen nicht mehr');
 });
 
+test('wer genau beim Rundenende kein Netz hat, bekommt das Ergebnis beim Wiederkommen', () => {
+  const r = new MatchRaum(5, 0), a = leitung(), b = leitung(), c = leitung(); r.rein(hallo(0), a, 0); const sb = r.rein(hallo(1), b, 0); r.los(0); let t = 0; while (r.t < 60) t += r.takt(t);
+  r.raus(sb, b, t); while (r.zustand === 'laeuft') t += r.takt(t); assert.ok(!b.d.post.some((m) => m.art === 'ende'));
+  r.rein(hallo(1), c, t); const e = c.d.post.find((m) => m.art === 'ende'); assert.equal(e.nr, 1); assert.deepEqual(e, a.d.post.find((m) => m.art === 'ende')); assert.ok(c.d.post.indexOf(e) < c.d.post.indexOf(lage(c)), 'erst das Ergebnis, dann die Lage');
+});
+
 test('derselbe Raum rechnet zweimal genau dasselbe', () => {
   const lauf = () => { const r = new MatchRaum(77, 0), a = leitung(); r.rein(hallo(0), a, 0); r.los(0); let t = 0; while (r.t < 900 && r.zustand === 'laeuft') t += r.takt(t); return r.z ? matchSumme(r.z) : 'ende'; };
   assert.equal(lauf(), lauf());

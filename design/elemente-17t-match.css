@@ -130,7 +130,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 @keyframes mt-sieg { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* ---------- Mit Freunden (Go Lukas 27.12.2026): Name, Code, Wartebereich, Ergebnis ---------- */
-.mt-knopf.freunde { background: var(--mt-karte-an); }
+.mt-knopf.freunde { background: var(--mt-karte-an); } .mt-knopf.leise.freunde { font-size: 18px; } .mt-kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; } .mt-kopf .mt-test { margin: 0; }
 .mt-knopf:disabled { opacity: .45; }
 .mt-ebene .mt-warnung { color: var(--mt-warnung); }
 .mt-name { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 14px; padding: 5px 16px; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-dunkel); color: var(--menue-text); }
@@ -174,7 +174,7 @@ html[data-allein] [data-kirche] { display: none; } /* eigene Testseite: Hier gib
 @media (max-width: 345px), (max-height: 345px) {
   .mt-ebene.an { padding: calc(6px + var(--mt-o)) calc(12px + var(--mt-r)) calc(6px + var(--mt-u)) calc(12px + var(--mt-l)); }
   .mt-ebene h1 { font-size: 27px; } .mt-ebene p { font-size: 14px; line-height: 1.22; margin-top: 5px; } .mt-ebene .mt-bilanz { font-size: 13px; } .mt-knoepfe { margin-top: 9px; gap: 8px; } .mt-knopf { min-height: 44px; font-size: 19px; padding: 5px 16px 4px; } .mt-knopf.leise { font-size: 15px; padding: 5px 11px 4px; }
-  .mt-test { margin-bottom: 3px; padding: 1px 9px; } .mt-start { gap: 12px; } .mt-figur { height: 62px; margin-bottom: 4px; } .mt-karte { padding: 6px 3px 7px; } .mt-karte b { font-size: 16px; } .mt-koennen { margin-top: 10px; padding: 6px 9px; } .mt-kann { font-size: 13px; line-height: 1.15; } .mt-kann b { font-size: 15px; } .mt-links { flex-basis: 250px; }
-  .raum .mt-figur { height: 46px; } .mt-sitz { height: 36px; } .mt-sitz i { height: 30px; } .mt-sitz b { font-size: 17px; } .mt-sitze { gap: 6px; margin-bottom: 8px; } .mt-ebene .mt-kurz { margin-top: 8px; font-size: 13px; } .mt-ergebnis { margin-top: 6px; } .mt-ergebnis li { height: 32px; font-size: 17px; } .mt-tasten button { height: 44px; } .mt-eingabe { margin-bottom: 6px; } .mt-feld { min-height: 44px; } .mt-feld i { height: 42px; }
+  .mt-test { margin-bottom: 3px; padding: 1px 9px; } .mt-knopf.leise.freunde { font-size: 15px; } .mt-kopf { margin-bottom: 1px; } .mt-kopf ~ .mt-knoepfe { gap: 6px; flex-wrap: nowrap; } .mt-kopf ~ .mt-knoepfe .mt-knopf { padding-left: 10px; padding-right: 10px; } .mt-start { gap: 12px; } .mt-figur { height: 62px; margin-bottom: 4px; } .mt-karte { padding: 6px 3px 7px; } .mt-karte b { font-size: 16px; } .mt-koennen { margin-top: 10px; padding: 6px 9px; } .mt-kann { font-size: 13px; line-height: 1.15; } .mt-kann b { font-size: 15px; } .mt-links { flex-basis: 250px; min-width: 226px; }
+  .raum .mt-figur { height: 46px; } .mt-sitz { height: 36px; } .mt-sitz i { height: 30px; } .mt-sitz b { font-size: 17px; } .mt-sitze { gap: 6px; margin-bottom: 8px; } .mt-ebene .mt-kurz { margin-top: 8px; font-size: 13px; } .mt-ergebnis { margin-top: 6px; } .mt-ergebnis li { height: 32px; font-size: 17px; } .mt-tasten div { gap: 5px; } .mt-tasten button { height: 44px; } .mt-tasten button.breit { flex-grow: 1.6; } .mt-eingabe { margin-bottom: 6px; } .mt-feld { min-height: 44px; } .mt-feld i { height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .mt-kasten.sieg h1, .mt-posaunen.blaest svg, .mt-stick.wackelt, .mt-spezial.wackelt { animation: none; } .mt-ansage, .mt-karte, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }
