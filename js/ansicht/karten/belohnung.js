@@ -50,7 +50,10 @@ export function belohnungHtml(daten, zustand) {
     <div class="raster belohnung-raster">${karten}</div>
     ${segen}
     ${spenden}
-    <button class="segen-knopf prestige-knopf" data-belohnung-ok>${esc(T.knopf)}</button>`;
+    ${daten.ausShop // ab 1.26.0 (Feedback #29): Truhe aus dem Shop – „Super!“ oder „Grrr“, beide schließen nur
+    ? `<div class="belohnung-knoepfe"><button class="segen-knopf prestige-knopf" data-belohnung-ok>${esc(T.knopf)}</button>
+      <button class="segen-knopf prestige-knopf" data-belohnung-ok>${esc(T.knopfGrrr)}</button></div>`
+    : `<button class="segen-knopf prestige-knopf" data-belohnung-ok>${esc(T.knopf)}</button>`}`;
 }
 
 // Level-Up-Animation (ab 0.20.0, Wunsch Lukas): die Karte leuchtet kurz auf und hüpft, dahinter drehen sich Strahlen,

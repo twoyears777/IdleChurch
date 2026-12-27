@@ -576,3 +576,11 @@ const zufall = saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(epischGarantieIn(z, silber), vorher - 1);
   });
 }
+
+test('1.26.0: „Grrr“ steht nur nach dem Truhenkauf im Shop neben „Super!“ und schließt genauso (Feedback #29)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const lesen = (p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
+  const [main, ansicht] = await Promise.all([lesen('js/main.js'), lesen('js/ansicht/karten/belohnung.js')]);
+  assert.equal(main.match(/ausShop: true/g).length, 1, 'nur der Truhenkauf im Shop');
+  assert.match(ansicht, /data-belohnung-ok>\$\{esc\(T\.knopfGrrr\)\}/, 'gleiche Aktion wie „Super!“');
+});

@@ -61,6 +61,8 @@ html:has(#ebene > .hintergrund) { background: color-mix(in srgb, var(--kopf), rg
 
 /* Prestige-Fenster */
 .prestige-knopf { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 20px; background: var(--akzent); }
+.belohnung-knoepfe { display: flex; gap: 10px; } /* ab 1.26.0: „Super!“ und „Grrr“ nach dem Truhenkauf im Shop */
+.belohnung-knoepfe .prestige-knopf { flex: 1 1 0; min-width: 0; }
 .pfeil { font-size: 22px; font-weight: var(--gewicht); color: var(--leise); }
 
 /* Charakter-Karte */
