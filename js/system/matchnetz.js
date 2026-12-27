@@ -6,10 +6,12 @@ import { merken, gemerkt } from '../logik/ablage.js';
 
 const PLATZ = 'idlechurch_match_platz'; // { code, schluessel }
 const ENDGUELTIG = [N.zu.ende, N.zu.version, N.zu.kaputt, N.zu.ersetzt, N.zu.voll, N.zu.fehlt];
+let platz = null; // falls das Handy nichts speichern darf (alle Cookies gesperrt)
 const schluesselFuer = (code) => {
-  try { const p = JSON.parse(gemerkt(PLATZ) || 'null'); if (p?.code === code && /^[a-z0-9]{16,40}$/.test(p.schluessel)) return p.schluessel; } catch { /* dann eben ein neuer */ }
+  if (platz?.code === code) return platz.schluessel;
+  try { const p = JSON.parse(gemerkt(PLATZ) || 'null'); if (p?.code === code && /^[a-z0-9]{16,40}$/.test(p.schluessel)) { platz = p; return p.schluessel; } } catch { /* dann eben ein neuer */ }
   const schluessel = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  merken(PLATZ, JSON.stringify({ code, schluessel })); return schluessel;
+  platz = { code, schluessel }; merken(PLATZ, JSON.stringify(platz)); return schluessel;
 };
 export const codeSauber = (s) => { const c = String(s || '').toUpperCase(); return c.length === N.codeLang && [...c].every((z) => N.codeZeichen.includes(z)) ? c : null; };
 
@@ -52,6 +54,7 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
   // Zurück aus einer anderen App (oder das Netz ist wieder da): Das iPhone hat die Leitung oft schon gekappt, ohne es zu sagen. Also gleich nachfragen
   function wach() {
     if (document.hidden || !code) return;
+    if (verlorenSeit) verlorenSeit = performance.now(); // die Zeit am Sperrbildschirm zählt nicht als vergebliches Verbinden
     if (!ws) { versuch = 0; verlorenSeit = performance.now(); auf(); return; }
     if (ws.readyState === 0) return; // verbindet gerade schon
     const vorher = letztes; ping(); setTimeout(() => { if (ws?.readyState === 1 && code && letztes === vorher && !document.hidden) { versuch = 0; verloren(); } }, 1500);
@@ -63,6 +66,7 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
     verbinden(neuerCode, wer) { enden(); code = neuerCode; hallo = wer; uhr = setInterval(schlag, 500); beiStatus('verbindet'); auf(); }, // wer = () => ({ name, figur })
     senden(m) { if (ws?.readyState === 1) ws.send(m instanceof Uint8Array ? m : JSON.stringify(m)); },
     raus() { this.senden({ art: 'raus' }); enden(); },
+    auflegen: enden, // Leitung zu, der Platz im Raum bleibt
     get code() { return code; }, get ms() { return ms(); }, get still() { return ws ? performance.now() - letztes : Infinity; },
   };
 }

@@ -1,6 +1,6 @@
 // Baut die Handy-Seite der Testversion nach server/match/seite/: nur das Match-Spiel, ohne Kirche, Spielstand und Datenbank-Zugang.
 // Läuft von selbst vor „wrangler dev“ und „wrangler deploy“ (wrangler.jsonc). Braucht nur Node.
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 const HIER = import.meta.dirname, W = path.join(HIER, '../..'), Z = path.join(HIER, 'seite'), lesen = (d) => fs.readFileSync(path.join(W, d), 'utf8');
 const module = new Set(), offen = ['js/match.js'];
 while (offen.length) { const d = offen.pop(); if (module.has(d)) continue; module.add(d); for (const m of lesen(d).matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+\.js)['"]/g)) offen.push(path.join(path.dirname(d), m[1])); }
@@ -9,7 +9,11 @@ for (const m of lesen('design/klang.js').matchAll(/^\s+(match\w+|tipp):.*$/gm)) 
 fs.rmSync(Z, { recursive: true, force: true });
 const schreiben = (d, inhalt) => { const ziel = path.join(Z, d); fs.mkdirSync(path.dirname(ziel), { recursive: true }); fs.writeFileSync(ziel, inhalt); };
 for (const d of da) schreiben(d, fs.readFileSync(path.join(W, d)));
-for (const d of module) schreiben(d, lesen(d).replace(/"sb_publishable_[^"]*"|'sb_publishable_[^']*'/g, "''")); // kein Zugang zur Datenbank des Spiels
+// Version = Prüfsumme über den ganzen Code: Nach jedem Veröffentlichen merken offene Handys, dass sie neu laden müssen, statt mit alten Regeln zu rechnen
+const version = parseInt(createHash('sha256').update([...module].sort().map((d) => d + lesen(d)).join('\n')).digest('hex').slice(0, 7), 16), ZEILE = /export const VERSION = \d+;/;
+if (!ZEILE.test(lesen('js/logik/matchpost.js'))) throw new Error('VERSION in js/logik/matchpost.js nicht gefunden');
+fs.writeFileSync(path.join(HIER, 'version.mjs'), `export const VERSION = ${version};\n`);
+for (const d of module) schreiben(d, lesen(d).replace(ZEILE, `export const VERSION = ${version};`).replace(/"sb_publishable_[^"]*"|'sb_publishable_[^']*'/g, "''")); // kein Zugang zur Datenbank des Spiels
 schreiben('_headers', '/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
 schreiben('index.html', `<!DOCTYPE html>
 <html lang="de" data-allein="an" data-match-server="">

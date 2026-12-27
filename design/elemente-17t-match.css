@@ -151,7 +151,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-sitz { display: flex; align-items: center; gap: 8px; min-width: 0; height: 46px; padding: 0 11px 0 6px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--mt-karte); }
 .mt-sitz i, .mt-ergebnis i { flex: none; width: 34px; height: 38px; background: center / contain no-repeat; }
 .mt-sitz b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 20px; line-height: 1.2; -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
-.mt-sitz em { font-style: normal; font-size: 13px; } .mt-sitz.du { background: var(--mt-karte-an); } .mt-sitz.frei { background: var(--mt-dunkel); } .mt-sitz.frei b, .mt-sitz.weg i, .mt-sitz.weg b { opacity: .55; }
+.mt-sitz em { font-style: normal; font-size: 13px; } .mt-sitz.du { background: var(--mt-karte-an); } .mt-sitz.frei { background: var(--mt-dunkel); } .mt-sitz.frei b, .mt-sitz.fort i, .mt-sitz.fort b { opacity: .55; }
 .raum .mt-figur { height: 78px; } .mt-ebene .mt-kurz { margin-top: 12px; font-size: 14px; line-height: 1.35; }
 /* Ergebnis */
 .mt-ergebnis { list-style: none; margin: 12px auto 0; padding: 0; width: 370px; max-width: 100%; text-align: left; }

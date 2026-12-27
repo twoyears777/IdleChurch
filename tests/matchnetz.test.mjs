@@ -79,7 +79,9 @@ test('Raum: Müll und Fluten fliegen raus, der Raum läuft weiter', () => {
 test('Raum: ist keiner mehr da, macht er zu; schläft er ein, sind die Plätze danach noch da', () => {
   const r = new MatchRaum(3, 0), a = leitung(), s = r.rein(hallo(0), a, 0); r.raus(s, a, 1000); assert.ok(r.takt(2000) > 0); assert.equal(r.takt(1000 + N.leerMs + 1), 0);
   const q = new MatchRaum(3, 0), b = leitung(); q.rein(hallo(0), b, 0); const w = MatchRaum.wecken(JSON.parse(JSON.stringify(q.merken())), 60e3), d = leitung(); w.rein(hallo(1), leitung(), 60e3); w.rein(hallo(0), d, 61e3); assert.equal(lage(d).du, 0); assert.equal(lage(d).wirt, 0);
-  const v = new MatchRaum(3, 0), e = leitung(), se = v.rein(hallo(0), e, 0); v.los(0); v.raus(se, e, 500); let t = 500; while (v.takt(t)) t += 33; assert.ok(t < 500 + N.leerRundeMs + 200, 'eine Runde ohne Zuschauer läuft nicht ewig');
+  const v = new MatchRaum(3, 0), e = leitung(), se = v.rein(hallo(0), e, 0); v.los(0); v.raus(se, e, 500); let t = 500; while (v.zustand === 'laeuft') { v.takt(t); t += 33; } assert.ok(t < 500 + N.leerRundeMs + 200, 'eine Runde ohne Zuschauer läuft nicht ewig');
+  const f = leitung(); assert.ok(v.rein(hallo(0), f, t + 60e3), 'der Raum ist danach noch da'); assert.ok(!f.d.post.some((m) => m.art === 'ende'), 'abgebrochen: kein Ergebnis');
+  v.raus(v.sitze[0], v.sitze[0].draht, t + 60e3); let u = t + 60e3; while (v.takt(u)) u += 1000; assert.ok(u < t + 60e3 + N.leerMs + 2000, 'irgendwann ist er zu');
 });
 
 test('Vorausrechnen: allein gerechnet kommt genau dasselbe heraus wie auf dem Server, solange keiner stört', () => {
@@ -157,6 +159,37 @@ test('wer genau beim Rundenende kein Netz hat, bekommt das Ergebnis beim Wiederk
   const r = new MatchRaum(5, 0), a = leitung(), b = leitung(), c = leitung(); r.rein(hallo(0), a, 0); const sb = r.rein(hallo(1), b, 0); r.los(0); let t = 0; while (r.t < 60) t += r.takt(t);
   r.raus(sb, b, t); while (r.zustand === 'laeuft') t += r.takt(t); assert.ok(!b.d.post.some((m) => m.art === 'ende'));
   r.rein(hallo(1), c, t); const e = c.d.post.find((m) => m.art === 'ende'); assert.equal(e.nr, 1); assert.deepEqual(e, a.d.post.find((m) => m.art === 'ende')); assert.ok(c.d.post.indexOf(e) < c.d.post.indexOf(lage(c)), 'erst das Ergebnis, dann die Lage');
+});
+
+test('Eröffner in einer anderen App, Leitung noch offen: gilt als weg, der Nächste darf starten; meldet er sich, ist er wieder dran', () => {
+  const r = new MatchRaum(5, 0), a = leitung(), b = leitung(), sa = r.rein(hallo(0), a, 0), sb = r.rein(hallo(1), b, 0), ping = (s, t) => r.nachricht(s, '{"art":"ping","n":1,"ms":20}', t);
+  let t = 0; for (; t < 12e3; t += 1000) { if (t % 2000 === 0) ping(sb, t); r.takt(t); }
+  assert.equal(lage(b).wirt, 1); assert.equal(lage(b).sitze[0].da, false); ping(sa, t); assert.equal(lage(b).wirt, 0); assert.equal(lage(b).sitze[0].da, true);
+  for (; t < 12e3 + N.platzHaltenMs + 5000; t += 1000) { if (t % 2000 === 0) ping(sb, t); r.takt(t); } assert.equal(a.d.zu, N.zu.stumm); assert.equal(r.sitze.length, 1); assert.equal(lage(b).du, 0);
+});
+
+test('Raum voll: wer gegangen oder am längsten weg ist, gibt seinen Platz ab, auch mitten in der Runde', () => {
+  const r = new MatchRaum(5, 0), l = [0, 1, 2, 3, 4, 5, 6].map(leitung), s = [0, 1, 2, 3].map((i) => r.rein(hallo(i), l[i], 0));
+  r.raus(s[2], l[2], 1000); assert.equal(r.rein(hallo(4), l[4], 3000), null, 'gerade erst weg'); assert.ok(r.rein(hallo(4), l[4], 9000)); assert.equal(r.sitze.length, 4); assert.equal(lage(l[4]).du, 2);
+  r.los(9000); const figur = r.plaetze[1].figur; r.gehen(s[1], 9500); assert.ok(r.rein(hallo(5), l[5], 9600)); assert.equal(lage(l[5]).du, 1); assert.deepEqual(r.plaetze[1], { name: 'Spieler5', figur }); assert.equal(r.rein(hallo(6), l[6], 20e3), null, 'sonst sind alle da');
+});
+
+test('Server startet mitten in der Runde neu: Plätze sind noch da und die nächste Runde hat eine neue Nummer', () => {
+  const r = new MatchRaum(5, 0), a = leitung(), b = leitung(); r.rein(hallo(0), a, 0); r.neu = false; r.los(0); assert.ok(r.neu, 'beim Start wird gemerkt'); const m = JSON.parse(JSON.stringify(r.merken()));
+  const w = MatchRaum.wecken(m, 5000), s = w.rein(hallo(0), b, 5000); assert.equal(lage(b).zustand, 'warten'); w.nachricht(s, '{"art":"los"}', 5100); assert.equal(lage(b).runde.nr, r.runde + 1);
+});
+
+test('Revanche: die Uhr stimmt von Anfang an, der Countdown springt nicht', () => {
+  const r = new MatchRaum(9, 0), l = leitung(), s = r.rein(hallo(0), l, 0), hoch = [], runter = []; let t = 0, g = null, naechst = 0, nr = 0; const ticks = [];
+  l.senden = (m) => { runter.push([t + 45, typeof m === 'string' ? m : m.slice()]); }; r.los(0);
+  for (; t < 300e3 && ticks.length < 200; t += 1000 / 60) {
+    while (naechst <= t) naechst += r.takt(naechst) || 1000;
+    if (r.zustand === 'warten' && r.runde === 1) { r.los(t); naechst = t; }
+    while (hoch.length && hoch[0][0] <= t) r.nachricht(s, hoch.shift()[1], t);
+    while (runter.length && runter[0][0] <= t) { const m = runter.shift()[1]; if (typeof m === 'string') { const j = JSON.parse(m); if (j.runde && j.runde.nr !== nr) { nr = j.runde.nr; g = gastNeu(0, j.runde.plaetze, (b) => hoch.push([t + 45, b])); } } else g?.bild(m, t); }
+    if (g) { g.schritt(1000 / 60, (y) => matchBot(y, 0, 0.5), t); if (nr === 2 && g.tick !== null) ticks.push(g.tick - r.t); }
+  }
+  assert.ok(ticks.length === 200); assert.ok(Math.max(...ticks) - Math.min(...ticks) < 8, `Uhr schwankt um ${Math.max(...ticks) - Math.min(...ticks)} Schritte`); assert.ok(Math.min(...ticks) > -4);
 });
 
 test('derselbe Raum rechnet zweimal genau dasselbe', () => {

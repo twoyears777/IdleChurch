@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { MatchRaum } from '../../js/logik/matchraum.js';
 import { MATCH_NETZ as N } from '../../js/inhalte/matchnetz.js';
+import { VERSION } from './version.mjs'; // schreibt bauen.mjs, auf dem Handy steht dieselbe: Wer noch eine alte Seite offen hat, soll neu laden
 
 const HALLO_MS = 8000, MERK = 'raum';
 const zufall = (n) => crypto.getRandomValues(new Uint32Array(n));
@@ -33,13 +34,13 @@ export default {
 export class Raum extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.raum = null; this.uhr = null;
-    ctx.blockConcurrencyWhile(async () => { const m = await ctx.storage.get(MERK); if (m && Date.now() - m.seit < N.wartenMs) this.raum = MatchRaum.wecken(m, Date.now()); });
+    ctx.blockConcurrencyWhile(async () => { const m = await ctx.storage.get(MERK); if (m && Date.now() - m.seit < N.wartenMs) this.raum = MatchRaum.wecken(m, Date.now(), VERSION); });
   }
   async anlegen() {
     if (this.raum) return false;
-    this.raum = new MatchRaum(zufall(1)[0], Date.now()); await this.merken(); return true;
+    this.raum = new MatchRaum(zufall(1)[0], Date.now(), VERSION); await this.merken(); return true;
   }
-  // Nur, solange gewartet wird. Der Wecker löscht alles wieder, auch wenn nie jemand kommt
+  // Bei jeder Änderung im Raum, nie der Spielstand selbst. Der Wecker löscht alles wieder, auch wenn nie jemand kommt
   async merken() { const text = JSON.stringify(this.raum.merken()); if (text === this.gemerkt) return; this.gemerkt = text; await this.ctx.storage.put(MERK, JSON.parse(text)); await this.ctx.storage.setAlarm(Date.now() + N.wartenMs + 60e3); }
   async alarm() { if (this.raum?.sitze.some((s) => s.draht)) { await this.ctx.storage.setAlarm(Date.now() + 5 * 60e3); return; } this.raum = null; await this.ctx.storage.deleteAll(); }
 
@@ -62,9 +63,10 @@ export class Raum extends DurableObject {
   // Die Uhr des Raums. Ist keiner da und läuft keine Runde, steht sie still: Dann kostet der Raum nichts, bis jemand wiederkommt
   weiter() {
     clearTimeout(this.uhr); this.uhr = null;
-    const r = this.raum, ms = r.takt(Date.now());
+    const r = this.raum; if (!r) return;
+    const ms = r.takt(Date.now());
     if (!ms) { this.raum = null; this.ctx.storage.deleteAll(); return; }
-    if (r.zustand === 'warten') this.merken();
+    if (r.neu) { r.neu = false; this.merken(); }
     if (r.zustand === 'laeuft' || r.sitze.some((s) => s.draht)) this.uhr = setTimeout(() => this.weiter(), ms);
   }
 }

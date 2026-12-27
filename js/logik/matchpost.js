@@ -3,7 +3,7 @@
 import { MATCH } from '../inhalte/match.js';
 import { RX, RY, sieht, versteckt } from './match.js';
 
-export const VERSION = 1; // hochzählen, sobald sich Regeln, Werte oder Nachrichten ändern: Handy und Server müssen zusammenpassen
+export const VERSION = 1; // Handy und Server müssen zusammenpassen: Beim Veröffentlichen setzt server/match/bauen.mjs hier und beim Server eine Prüfsumme über den Code ein
 const ARTEN = Object.keys(MATCH.figuren), BAUTEN = Object.keys(MATCH.spezial).filter((k) => typeof MATCH.spezial[k] === 'object');
 const NIE = 65535, F = 256;
 

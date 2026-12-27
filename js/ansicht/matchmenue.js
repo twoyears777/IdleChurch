@@ -134,7 +134,8 @@ window.addEventListener('keydown', () => { tastatur = true; }, true);
 window.addEventListener('pointerdown', () => { tastatur = false; }, true);
 export function menueZeigen(b, html, klasse, knoepfe, zuerst = '.mt-knopf') {
   b.ebene.className = `mt-ebene an ${klasse}`; b.ebene.innerHTML = html;
-  if (tastatur) b.ebene.querySelector(zuerst)?.focus({ preventScroll: true }); // mit Tastatur geht es beim wichtigsten Knopf weiter
+  const ort = b.ebene.firstElementChild, fokus = () => { if (tastatur && ort?.isConnected) ort.querySelector(zuerst)?.focus({ preventScroll: true }); }; // mit Tastatur geht es beim wichtigsten Knopf weiter
+  if (klasse === 'ende') setTimeout(fokus, MATCH_BILD.dauer.fokusNachEndeMs); else fokus(); // am Rundenende drückt mancher noch die Leertaste zum Schießen: Die soll das Ergebnis nicht gleich wegklicken
   for (const [name, tun] of Object.entries(knoepfe)) for (const k of b.ebene.querySelectorAll(`[data-${name}]`)) k.addEventListener('click', () => tun(k.dataset[name]));
 }
 

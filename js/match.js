@@ -32,6 +32,7 @@ const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'halme0', 'halme1', 'mauer
 const NETZE = [...Object.keys(MATCH.figuren), 'welle']; // 3D-Modelle
 const HILFE_RUNDEN = 2; // so viele Runden lang stehen die Bedien-Hinweise am Anfang da
 const T = TEXTE.match;
+const allein = 'allein' in document.documentElement.dataset; // eigene Testseite (server/match): ohne Kirche, ohne Meldungen an die Datenbank, ohne Update-Prüfung
 const ebene = document.getElementById('ebene');
 kompatibilitaetEinrichten();
 klangEinrichten();
@@ -57,7 +58,10 @@ function zurKirche() {
   malen?.aufraeumen();
   location.reload();
 }
-tabWache(() => { beendet = true; runde = null; tabMelden(ebene, () => location.reload()); });
+tabWache(() => {
+  beendet = true; runde = null; if (!allein) { tabMelden(ebene, () => location.reload()); return; }
+  freunde?.auflegen(); matchHinweis(buehne, T.freunde.zu.ersetzt, () => location.reload(), null, T.freunde.neuLaden); // Link ein zweites Mal angetippt: Der neue Tab bekommt deinen Platz
+});
 
 const LADEN_MS = { ausweg: 4000, schluss: 25000 }; // so lange lädt es, bis ein Knopf zurück zur Kirche dasteht, und bis wir aufgeben
 const laden = (name) => new Promise((ok, fehler) => {
@@ -285,7 +289,6 @@ window.addEventListener('resize', messen);
 window.addEventListener('orientationchange', () => setTimeout(messen, 250));
 document.addEventListener('visibilitychange', () => { letzte = performance.now(); if (runde?.gast) { steuerung.leeren(); freunde.wach(); } else if (document.hidden) pausieren(); });
 const aktionen = {};
-const allein = 'allein' in document.documentElement.dataset; // eigene Testseite (server/match): ohne Kirche, ohne Meldungen an die Datenbank, ohne Update-Prüfung
 const absturz = allein ? { melden() {} } : absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: () => (runde ? 'match:runde' : 'match'), darf: () => nutzungLaden().an });
 bildschirmEinrichten();
 if (!allein) updatesEinrichten(() => {}, () => !runde);
@@ -300,7 +303,7 @@ function bilderHolen() {
     if (beendet) return;
     malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(bilder), Object.fromEntries(netze), ruhig, () => { if (!runde?.gast) pausieren(); });
     messen(); if (!freunde?.ausLink()) startZeigen();
-    bildSchleife(schritt, { melden: (f) => absturz.melden(f, 'match'), hinweisAb: REGELN.fehlerHinweisAbBildern, beiHaenger: () => fehlerMelden(ebene, zurKirche), beiFehler: (jetzt) => { letzte = jetzt; } });
+    bildSchleife(schritt, { melden: (f) => absturz.melden(f, 'match'), hinweisAb: REGELN.fehlerHinweisAbBildern, beiHaenger: () => { if (allein) matchHinweis(buehne, TEXTE.fehler.text, () => location.reload(), null, TEXTE.fehler.knopf); else fehlerMelden(ebene, zurKirche); }, beiFehler: (jetzt) => { letzte = jetzt; } });
   }).catch((fehler) => { fertig(); console.error(fehler); matchHinweis(buehne, T.fehlt, zurKirche, () => { spielen('tipp'); bilderHolen(); }); });
 }
 bilderHolen();

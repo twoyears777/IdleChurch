@@ -178,6 +178,7 @@ export function gastNeu(nr, plaetze, senden) {
     // meine Figur sofort
     const spielt = tick > 0 && !ich.platz && !neuste.ende && jetzt - neuste.an < N.stehtMs, e = spielt ? eingabe(z) || LEER : LEER;
     ein.set(tick, e); paket.push(e);
+    if (neuste.ende) paket = []; // Runde vorbei: nichts mehr schicken, sonst hielte der Server das für Eingaben der Revanche und stellte dort die Uhr falsch
     if (paket.length >= 2 || e.feuer || e.spezial) { senden(eingabePacken(tick - paket.length + 1, paket)); paket = []; }
     if (spielt) {
       const probe = { ...z, p: [ich, ...z.p.slice(1).map((p) => ({ ...p, x: p.x + (p.vx || 0) * verzug / T, y: p.y + (p.vy || 0) * verzug / T }))], t: tick, g: [], ereignisse: [], bauten: [...z.bauten] };

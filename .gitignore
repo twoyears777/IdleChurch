@@ -6,3 +6,4 @@ werkzeuge/block/.arbeit/
 werkzeuge/match/pruefen/*-lauf.mjs
 server/match/seite/
 server/match/.wrangler/
+server/match/version.mjs

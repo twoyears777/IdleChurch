@@ -15,29 +15,34 @@ const T = TEXTE.match, F = T.freunde, FIGUREN = Object.keys(MATCH.figuren);
 export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, rundeWeg, zurueck }) {
   const server = document.documentElement.dataset.matchServer;
   if (server === undefined) return null;
-  let lage = null, wo = null, spiel = null, ergebnis = null, status = '', kopiert = false; // wo = 'raum' | 'runde' | 'ende' | null, spiel = { nr, gast, namen, plaetze, da }
+  let lage = null, wo = null, spiel = null, ergebnis = null, status = '', kopiert = false, vorgang = 0; // wo = 'raum' | 'runde' | 'ende' | null, spiel = { nr, gast, namen, plaetze, da }
   const netz = matchNetzEinrichten({
     server,
-    beiStatus(s) { status = s; if (s === 'verbindet') { spiel?.gast.unterbrochen(performance.now()); if (!lage) matchHinweis(buehne, F.verbindet, null); } },
+    beiStatus(s) {
+      const anders = s !== status; status = s;
+      if (s === 'verbindet') { spiel?.gast.unterbrochen(performance.now()); if (!lage) matchHinweis(buehne, F.verbindet, tipp(abbrechen), null, F.zurueck); }
+      if (anders && lage) { if (wo === 'raum') raum(); else if (wo === 'ende') ende(); } // Knöpfe sperren, solange die Leitung weg ist
+    },
     beiLage(neu) {
       const vorher = lage; lage = neu;
-      if (neu.runde && neu.runde.nr !== spiel?.nr) { // eine neue Runde: Sobald das erste Bild da ist, geht es los
+      if (neu.runde && (neu.runde.nr !== spiel?.nr || ergebnis)) { // eine neue Runde: Sobald das erste Bild da ist, geht es los
         ergebnis = null; const nr = neu.du, gast = gastNeu(nr, neu.runde.plaetze, (b) => netz.senden(b));
         spiel = { nr: neu.runde.nr, platz: nr, gast, da: false, namen: null };
       }
       if (neu.runde) { spiel.plaetze = neu.runde.plaetze; const namen = spiel.plaetze.map((p, i) => (i === spiel.platz ? T.du : p.bot === undefined ? p.name : T.bots[p.bot % T.bots.length])), sortiert = [namen[spiel.platz], ...namen.filter((_, i) => i !== spiel.platz)]; if (spiel.namen) spiel.namen.splice(0, 4, ...sortiert); else spiel.namen = sortiert; }
-      if (!neu.runde && wo === 'runde' && !ergebnis) { wo = null; rundeWeg(); } // Runde ist weg und kein Ergebnis da (Server neu gestartet): zurück in den Raum statt festzuhängen
+      if (!neu.runde && wo === 'runde' && !ergebnis) { wo = spiel = null; rundeWeg(); } // Runde ist weg und kein Ergebnis da (Server neu gestartet): zurück in den Raum statt festzuhängen
       if (!neu.runde && wo !== 'runde' && (wo !== 'ende' || vorher?.wirt !== neu.wirt || vorher?.du !== neu.du)) { if (wo === 'ende') ende(); else raum(); } // wer noch das Ergebnis ansieht, bleibt da
     },
     beiBild(b) {
       if (!spiel || !spiel.gast.bild(b, performance.now()) || spiel.da) return;
       spiel.da = true; wo = 'runde'; rundeBeginnen(spiel.gast, spiel.namen);
     },
-    beiEnde(e) { if (spiel?.nr === e.nr) ergebnis = { ...e, an: performance.now() }; },
+    beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch) ergebnis = { ...e, an: performance.now() }; },
     beiZu(grund) {
-      const war = wo; weg(); if (war === 'runde') rundeWeg();
-      const name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
-      if (name === 'version') matchHinweis(buehne, F.zu.version, () => location.reload(), null, F.neuLaden); else start(F.zu[name] || F.zu.ende);
+      const war = wo, code = codeSauber(new URLSearchParams(location.search).get('raum')), name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
+      weg(); if (war === 'runde') rundeWeg();
+      if (name === 'version') { adresse(code); matchHinweis(buehne, F.zu.version, () => location.reload(), null, F.neuLaden); } // der Raum bleibt in der Adresse: Nach dem Neuladen geht es dort weiter
+      else if (name === 'netz' && code) { adresse(code); matchHinweis(buehne, F.zu.netz, tipp(abbrechen), tipp(() => hinein(code)), F.zurueck); } else start(F.zu[name] || F.zu.ende);
     },
   });
   const weg = () => { lage = null; spiel = null; ergebnis = null; wo = null; adresse(null); };
@@ -51,15 +56,16 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
   const nameFragen = (dann, sonst) => tastaturZeigen(buehne, { frage: 'name', text: stand().name }, { fertig: tipp((name) => { aendern({ name }); dann(); }), zurueck: tipp(() => sonst()) });
   const codeFragen = () => tastaturZeigen(buehne, { frage: 'code', text: '' }, { fertig: tipp(hinein), zurueck: tipp(() => start()) });
   async function oeffnen() {
-    matchHinweis(buehne, F.verbindet, null);
-    try { hinein(await netz.neuerRaum()); } catch (f) { console.warn(f); start(F.zu.netz); }
+    const dies = ++vorgang; matchHinweis(buehne, F.verbindet, tipp(abbrechen), null, F.zurueck);
+    try { const code = await netz.neuerRaum(); if (dies === vorgang) hinein(code); } catch (f) { console.warn(f); if (dies === vorgang) start(F.zu.netz); }
   }
   function hinein(code) { weg(); adresse(code); netz.verbinden(code, () => ({ name: stand().name, figur: stand().figur })); }
+  function abbrechen() { vorgang++; netz.raus(); weg(); start(); }
   function verlassen() { netz.raus(); const war = wo; weg(); if (war === 'runde') rundeWeg(); zurueck(); }
 
   function raum() {
     wo = 'raum';
-    raumZeigen(buehne, { code: netz.code, lage, figuren: FIGUREN, figur: lage.sitze[lage.du]?.figur || stand().figur, plaetze: MATCH.figurenAnzahl, kopiert }, {
+    raumZeigen(buehne, { code: netz.code, lage, figuren: FIGUREN, figur: lage.sitze[lage.du]?.figur || stand().figur, plaetze: MATCH.figurenAnzahl, kopiert, verbunden: status === 'da' }, {
       teilen: tipp(teilen), waehlen: tipp((figur) => { aendern({ figur }); netz.senden({ art: 'figur', figur }); }), los: tipp(los), verlassen: tipp(verlassen),
     });
   }
@@ -74,7 +80,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
   function ende() {
     wo = 'ende';
     const reihen = spiel.plaetze.map((p, i) => ({ ...(ergebnis?.plaetze[i] || {}), name: p.bot === undefined ? p.name : T.bots[p.bot % T.bots.length], figur: p.figur, du: i === spiel.platz })).filter((r) => r.platz).sort((a, b) => a.platz - b.platz);
-    freundeEndeZeigen(buehne, { reihen, startest: lage.wirt === lage.du, wirt: lage.sitze[lage.wirt]?.name || '' }, { nochmal: tipp(los), raum: tipp(raum), verlassen: tipp(verlassen) });
+    freundeEndeZeigen(buehne, { reihen, startest: lage.wirt === lage.du, wirt: lage.sitze[lage.wirt]?.name || '', verbunden: status === 'da' }, { nochmal: tipp(los), raum: tipp(raum), verlassen: tipp(verlassen) });
   }
 
   return {
@@ -82,6 +88,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     // Über einen Link gekommen? Dann gleich in den Raum. → true, wenn ja
     ausLink() { const code = codeSauber(new URLSearchParams(location.search).get('raum')); if (!code) return false; if (stand().name) hinein(code); else nameFragen(() => hinein(code), () => { adresse(null); zurueck(); }); return true; },
     ende, pause(weiter) { freundePauseZeigen(buehne, { weiter: tipp(() => { matchMenueZu(buehne); weiter(); }), verlassen: tipp(verlassen) }); },
+    auflegen: () => netz.auflegen(),
     wach() { spiel?.gast.unterbrochen(performance.now()); },
     get ergebnisSeit() { return ergebnis?.an ?? null; },
     // Schild oben: '' = alles gut

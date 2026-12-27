@@ -2,6 +2,7 @@
 // Eigene Tastatur, weil die vom Handy nicht zur Bühne passt: Die Bühne liegt immer quer, auch wenn das Handy hochkant gehalten wird.
 import { TEXTE } from '../inhalte/texte.js';
 import { ASSETS } from '../../design/assets.js';
+import { MATCH_BILD } from '../../design/match.js';
 import { MATCH_NETZ } from '../inhalte/matchnetz.js';
 import { menueZeigen, figurKarten } from './matchmenue.js';
 import { esc } from './format.js';
@@ -26,7 +27,7 @@ export function tastaturZeigen(b, { frage, text }, { fertig, zurueck }) {
   const istCode = frage === 'code', lang = istCode ? MATCH_NETZ.codeLang : MATCH_NETZ.nameLang, erlaubt = (z) => (istCode ? MATCH_NETZ.codeZeichen.includes(z) : true);
   const taste = (z) => `<button data-taste="${z}"${erlaubt(z) ? '' : ' disabled'}>${z}</button>`;
   menueZeigen(b, `<div class="mt-tippen"><div class="mt-eingabe"><button class="mt-knopf leise" data-zurueck>${esc(F.zurueck)}</button><span class="mt-feld${istCode ? ' code' : ''}" data-feld aria-live="polite"></span>${knopf('fertig', F.fertig)}</div>
-    <div class="mt-tasten">${REIHEN.map((r, i) => `<div>${[...r].map(taste).join('')}${i === 3 ? (istCode ? '' : `<button class="breit" data-taste=" " aria-label="${esc(F.leer)}">␣</button>`) + `<button class="breit" data-weg aria-label="${esc(F.loeschen)}">⌫</button>` : ''}</div>`).join('')}</div></div>`, 'hinweis', { zurueck: () => { tippen = null; zurueck(); }, fertig: () => ab(), taste: (z) => dazu(z), weg: () => weg() }, '[data-taste]');
+    <div class="mt-tasten">${REIHEN.map((r, i) => `<div>${[...r].map(taste).join('')}${i === 3 ? (istCode ? '' : `<button class="breit" data-taste=" " aria-label="${esc(F.leer)}">${MATCH_BILD.tasten.leer}</button>`) + `<button class="breit" data-weg aria-label="${esc(F.loeschen)}">${MATCH_BILD.tasten.loeschen}</button>` : ''}</div>`).join('')}</div></div>`, 'hinweis', { zurueck: () => { tippen = null; zurueck(); }, fertig: () => ab(), taste: (z) => dazu(z), weg: () => weg() }, '[data-taste]');
   const feld = b.ebene.querySelector('[data-feld]'), ok = b.ebene.querySelector('[data-fertig]');
   const malen = () => {
     const leer = !text;
@@ -46,32 +47,41 @@ export function tastaturZeigen(b, { frage, text }, { fertig, zurueck }) {
 }
 
 // Wartebereich. lage vom Server: { sitze: [{ name, figur, da, ms }], du, wirt }
-export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert }, { teilen, waehlen, los, verlassen }) {
-  // Ändert sich nur, wie schnell jemand verbunden ist, bleibt alles stehen: Sonst wäre der Knopf weg, während der Daumen darauf liegt
-  const ms = (s) => (s.da ? (s.ms ? F.ms(s.ms) : '') : F.weg), gleich = JSON.stringify([code, lage.du, lage.wirt, lage.sitze.map((s) => [s.name, s.figur, s.da]), figur, kopiert]);
-  if (b.ebene.querySelector('.raum')?.dataset.gleich === gleich) { b.ebene.querySelectorAll('.mt-sitz em').forEach((e, i) => { e.textContent = ms(lage.sitze[i]); }); return; }
-  b.hud.hidden = true;
-  const wirt = lage.sitze[lage.wirt], sitz = (_, i) => {
+let raumTun = {};
+export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, verbunden }, tun) { // tun = { teilen, waehlen, los, verlassen }
+  const wirt = lage.sitze[lage.wirt], ms = (s) => (s.da ? (s.ms ? F.ms(s.ms) : '') : F.weg), sitz = (_, i) => {
     const s = lage.sitze[i]; if (!s) return `<span class="mt-sitz frei"><i></i><b>${esc(F.frei)}</b></span>`;
-    return `<span class="mt-sitz${i === lage.du ? ' du' : ''}${s.da ? '' : ' weg'}"><i style="background-image:url(${A(s.figur)})"></i><b>${esc(s.name)}</b><em>${esc(ms(s))}</em></span>`;
+    return `<span class="mt-sitz${i === lage.du ? ' du' : ''}${s.da ? '' : ' fort'}"><i style="background-image:url(${A(s.figur)})"></i><b>${esc(s.name)}</b><em>${esc(ms(s))}</em></span>`;
   };
-  const fokus = document.activeElement?.closest?.('[data-match-ebene]') ? Object.keys(document.activeElement.dataset)[0] : null;
-  menueZeigen(b, `<div class="mt-start raum"><div class="mt-links"><p class="mt-klein">${esc(F.raum)}</p><h1 class="mt-code">${esc(code)}</h1>
+  const teile = {
+    links: `<p class="mt-klein">${esc(F.raum)}</p><h1 class="mt-code">${esc(code)}</h1>
       <div class="mt-knoepfe">${knopf('teilen', kopiert ? F.kopiert : F.teilen, 'freunde')}</div>
-      ${lage.wirt === lage.du ? `<div class="mt-knoepfe">${knopf('los', T.los)}${knopf('verlassen', F.verlassen, 'leise')}</div>` : `<p>${esc(F.warten(wirt?.name || ''))}</p><div class="mt-knoepfe">${knopf('verlassen', F.verlassen, 'leise')}</div>`}</div>
-    <div class="mt-wahl"><div class="mt-sitze">${Array.from({ length: plaetze }, sitz).join('')}</div><div class="mt-karten">${figurKarten(figuren, figur)}</div>
-      <p class="mt-kurz">${esc(T.figuren[figur].angriff)}<br>${esc(T.figuren[figur].spezial)}</p></div></div>`, 'start', { teilen, waehlen, los, verlassen }, fokus ? `[data-${fokus}]` : '.mt-knopf');
-  b.ebene.querySelector('.raum').dataset.gleich = gleich;
+      ${lage.wirt === lage.du ? `<div class="mt-knoepfe">${startKnopf('los', T.los, verbunden)}${knopf('verlassen', F.verlassen, 'leise')}</div>` : `<p>${esc(verbunden ? F.warten(wirt?.name || '') : F.wiederVerbinden)}</p><div class="mt-knoepfe">${knopf('verlassen', F.verlassen, 'leise')}</div>`}`,
+    sitze: Array.from({ length: plaetze }, sitz).join(''),
+    karten: figurKarten(figuren, figur),
+    kurz: `${esc(T.figuren[figur].angriff)}<br>${esc(T.figuren[figur].spezial)}`,
+  };
+  raumTun = tun; b.hud.hidden = true;
+  // Nur austauschen, was sich geändert hat: Sonst wäre „Los geht’s“ weg, während der Daumen darauf liegt, nur weil jemand die Figur wechselt
+  const alt = b.ebene.querySelector('.raum');
+  if (alt) {
+    for (const [name, html] of Object.entries(teile)) if (alt.teile[name] !== html) { const e = alt.querySelector(`[data-teil="${name}"]`), fokus = e.contains(document.activeElement); e.innerHTML = html; if (fokus) (e.querySelector('.an') || e.querySelector('button'))?.focus({ preventScroll: true }); }
+    alt.teile = teile; return;
+  }
+  menueZeigen(b, `<div class="mt-start raum"><div class="mt-links" data-teil="links">${teile.links}</div><div class="mt-wahl"><div class="mt-sitze" data-teil="sitze">${teile.sitze}</div><div class="mt-karten" data-teil="karten">${teile.karten}</div><p class="mt-kurz" data-teil="kurz">${teile.kurz}</p></div></div>`, 'start', {});
+  const neu = b.ebene.querySelector('.raum'); neu.teile = teile;
+  neu.addEventListener('click', (e) => { const k = e.target.closest('button'); if (k && !k.disabled) for (const [name, tu] of Object.entries(raumTun)) if (name in k.dataset) tu(k.dataset[name]); });
 }
+const startKnopf = (name, text, verbunden) => (verbunden ? knopf(name, text) : knopf(name, F.wiederVerbinden).replace('<button ', '<button disabled '));
 
 // Ergebnis: alle vier Plätze. reihen = [{ platz, name, figur, ko, du }]
-export function freundeEndeZeigen(b, { reihen, startest, wirt }, { nochmal, raum, verlassen }) {
+export function freundeEndeZeigen(b, { reihen, startest, wirt, verbunden }, { nochmal, raum, verlassen }) {
   b.hud.hidden = true;
   const erster = reihen.find((r) => r.platz === 1), sieg = !!erster?.du;
   menueZeigen(b, `<div class="mt-kasten ende${sieg ? ' sieg' : ''}"><h1>${esc(sieg ? T.sieg : erster ? F.gewinnt(erster.name) : F.zu.ende)}</h1>
     <ol class="mt-ergebnis">${reihen.map((r) => `<li class="${r.du ? 'du' : ''}"><b>${r.platz}</b><i style="background-image:url(${A(r.figur)})"></i><span>${esc(r.name)}</span><em>${esc(F.erledigt(r.ko))}</em></li>`).join('')}</ol>
-    ${startest ? '' : `<p>${esc(F.warten(wirt))}</p>`}
-    <div class="mt-knoepfe">${startest ? knopf('nochmal', T.nochmal) : ''}${knopf('raum', F.zumRaum, startest ? 'leise' : '')}${knopf('verlassen', F.verlassen, 'leise')}</div></div>`, 'ende', { nochmal, raum, verlassen });
+    ${startest ? '' : `<p>${esc(verbunden ? F.warten(wirt) : F.wiederVerbinden)}</p>`}
+    <div class="mt-knoepfe">${startest ? startKnopf('nochmal', T.nochmal, verbunden) : ''}${knopf('raum', F.zumRaum, startest ? 'leise' : '')}${knopf('verlassen', F.verlassen, 'leise')}</div></div>`, 'ende', { nochmal, raum, verlassen });
 }
 
 export function freundePauseZeigen(b, { weiter, verlassen }) {

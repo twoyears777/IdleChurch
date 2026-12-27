@@ -12,12 +12,14 @@ export const MATCH_NETZ = {
   nachholTicks: 20,      // so viel zu spät darf ein Schuss ankommen und zählt trotzdem noch
   stummTicks: 45,        // so lange still, dann übernimmt ein Bot
   vertretungMs: 1000,    // Verbindung so lange weg, dann übernimmt ein Bot
-  startFehltMs: 90e3,    // wer beim Start länger weg ist, dessen Platz bekommt ein Bot ganz
-  platzHaltenMs: 5 * 60e3, // im Wartebereich bleibt ein Platz so lange frei (Link verschicken heißt: kurz in eine andere App)
-  leerMs: 8 * 60e3, leerRundeMs: 20e3, wartenMs: 20 * 60e3, rundeMs: 200e3, // ab wann der Server einen Raum zumacht
+  startFehltMs: 90000,   // 1,5 min: wer beim Start länger weg ist, dessen Platz bekommt ein Bot ganz
+  platzHaltenMs: 300000, // 5 min: im Wartebereich bleibt ein Platz so lange frei (Link verschicken heißt: kurz in eine andere App)
+  stummRaumMs: 7000,     // im Wartebereich so lange kein Ping (Handy gesperrt, andere App, Leitung noch offen): „gerade weg“, der Nächste darf starten
+  platzNehmenMs: 5000,   // Raum voll und es klopft einer: Wer so lange weg ist, gibt seinen Platz ab (oft derselbe, der den Link in einem zweiten Browser öffnet)
+  leerMs: 480000, leerRundeMs: 20000, wartenMs: 1200000, rundeMs: 200000, // 8 min keiner da, 20 s keiner in der Runde, 20 min nur gewartet, 200 s Runde: ab wann der Server Schluss macht
   nachrichtenJeSek: 150, laengeMax: 256,
   zu: { ende: 4000, version: 4001, kaputt: 4002, ersetzt: 4003, voll: 4005, fehlt: 4006, zuViel: 4008, stumm: 4009 }, // warum der Server auflegt
-  pingMs: 2000, stilleMs: 2500, neuVersuchMs: [300, 800, 1500, 2500, 4000], aufgebenMs: 60e3, // Handy: so lange kein Wort vom Server, dann neu verbinden
+  pingMs: 2000, stilleMs: 2500, neuVersuchMs: [300, 800, 1500, 2500, 4000], aufgebenMs: 60000, // Handy: so lange kein Wort vom Server, dann neu verbinden
   aufbauMs: 8000,        // so lange darf das Verbinden selbst dauern (Browser bremsen neue Versuche nach einem Abriss um bis zu 5 s)
   stilleRaumMs: 7000,    // dasselbe im Wartebereich, da kommt nur alle 2 s etwas
   stehtMs: 700,          // so lange kein Bild in der Runde: Deine Figur bleibt stehen, bis die Verbindung wieder da ist

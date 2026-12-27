@@ -10,37 +10,48 @@ const FIGUREN = Object.keys(MATCH.figuren), PLAETZE = MATCH.figurenAnzahl, TAKT_
 const nurFuerDich = new Set(['prallt', 'landet', 'abgefangen', 'posaune']); // das rechnet jedes Handy selbst
 const ueberall = new Set(['ko', 'ende', 'treffer', 'geschuetzt']); // sieht jeder, auch wenn der Getroffene im Busch sitzt (so ist es auch gegen Bots)
 
-const neuerSitz = (schluessel) => ({ schluessel, draht: null, ein: new Map(), letzte: LEER, letzteTick: 0, nachhol: null, ms: 0, ereignisse: [], neuster: -1e4, wegSeit: 0 });
+const neuerSitz = (schluessel) => ({ schluessel, draht: null, ein: new Map(), letzte: LEER, letzteTick: 0, nachhol: null, ms: 0, ereignisse: [], neuster: -1e4, wegSeit: 0, gehoert: 0, still: false });
 
 export class MatchRaum {
-  constructor(saat, jetzt) { this.saat = saat | 0; this.zustand = 'warten'; this.sitze = []; this.seit = this.leerSeit = this.letzter = jetzt; this.z = null; this.schuld = 0; this.runde = 0; this.zaehl = { zuSpaet: 0, nachgeholt: 0, kaputt: 0, raus: 0 }; }
+  // version = Stand der Regeln, muss auf Server und Handy gleich sein. neu = es gibt etwas zu merken (worker.mjs)
+  constructor(saat, jetzt, version = VERSION) { this.version = version; this.neu = true; this.schlussText = null; this.saat = saat | 0; this.zustand = 'warten'; this.sitze = []; this.seit = this.leerSeit = this.letzter = jetzt; this.z = null; this.schuld = 0; this.runde = 0; this.zaehl = { zuSpaet: 0, nachgeholt: 0, kaputt: 0, raus: 0 }; }
 
-  // Was der Server sich merkt, falls er zwischendurch schlafen geht (keiner da, weil alle gerade den Link verschicken): nur Plätze, keine laufende Runde
-  merken() { return { saat: this.saat, seit: this.seit, runde: this.runde, sitze: this.sitze.filter((s) => !s.gegangen).map(({ schluessel, name, figur }) => ({ schluessel, name, figur })) }; }
-  static wecken(m, jetzt) {
-    const r = new MatchRaum(m.saat, jetzt); r.seit = m.seit; r.runde = m.runde; r.leerSeit = jetzt;
+  // Was der Server sich merkt, falls er zwischendurch schlafen geht (keiner da, weil alle gerade den Link verschicken) oder neu startet: Plätze, Nummer der Runde und letztes Ergebnis, keine laufende Runde
+  merken() { return { saat: this.saat, seit: this.seit, runde: this.runde, schlussText: this.schlussText, sitze: this.sitze.filter((s) => !s.gegangen).map(({ schluessel, name, figur }) => ({ schluessel, name, figur })) }; }
+  static wecken(m, jetzt, version = VERSION) {
+    const r = new MatchRaum(m.saat, jetzt, version); r.seit = m.seit; r.runde = m.runde; r.schlussText = m.schlussText || null; r.leerSeit = jetzt;
     r.sitze = m.sitze.map((s) => ({ ...neuerSitz(s.schluessel), ...s, wegSeit: jetzt })); return r;
   }
   // hallo = { v, schluessel, name, figur }; draht = { senden(daten), zu(code, grund) }. → Platz oder null (dann ist der Draht zu)
   rein(hallo, draht, jetzt) {
     const nein = (code, grund) => { draht.zu(code, grund); return null; };
-    if (!hallo || typeof hallo !== 'object' || hallo.v !== VERSION) return nein(N.zu.version, 'version');
+    if (!hallo || typeof hallo !== 'object' || hallo.v !== this.version) return nein(N.zu.version, 'version');
     if (typeof hallo.schluessel !== 'string' || !/^[a-z0-9]{16,40}$/.test(hallo.schluessel)) return nein(N.zu.kaputt, 'schluessel');
     let s = this.sitze.find((x) => x.schluessel === hallo.schluessel), neu = false;
     if (s) { const alt = s.draht; s.draht = null; if (alt && alt !== draht) alt.zu(N.zu.ersetzt, 'ersetzt'); } else {
-      if (this.sitze.length >= PLAETZE) return nein(N.zu.voll, 'voll');
-      s = neuerSitz(hallo.schluessel); this.sitze.push(s); neu = true;
+      let platz = this.sitze.length;
+      if (platz >= PLAETZE) {
+        platz = this.entbehrlich(jetzt); if (platz < 0) return nein(N.zu.voll, 'voll');
+        const alt = this.sitze[platz], d = alt.draht; alt.draht = null; d?.zu(N.zu.stumm, 'platz weg');
+      }
+      s = neuerSitz(hallo.schluessel); this.sitze[platz] = s; neu = true;
     }
     if (this.zustand === 'warten' || !s.name) { s.name = nameSauber(hallo.name) || s.name || 'Gast'; if (FIGUREN.includes(hallo.figur)) s.figur = hallo.figur; if (!s.figur) s.figur = FIGUREN[0]; }
-    Object.assign(s, { draht, neuster: -1e4, fenster: jetzt, anzahl: 0, wegSeit: 0, ereignisse: [], gegangen: false });
-    if (neu && this.zustand === 'laeuft') this.plaetze[this.sitze.length - 1] = { name: s.name, figur: this.plaetze[this.sitze.length - 1].figur }; // kommt mitten in der Runde dazu: übernimmt einen Bot
+    Object.assign(s, { draht, neuster: -1e4, fenster: jetzt, anzahl: 0, wegSeit: 0, gehoert: jetzt, still: false, ereignisse: [], gegangen: false });
+    if (neu && this.zustand === 'laeuft') { const i = this.sitze.indexOf(s); this.plaetze[i] = { name: s.name, figur: this.plaetze[i].figur }; } // kommt mitten in der Runde dazu: übernimmt einen Bot
     this.leerSeit = 0; if (this.zustand === 'warten' && this.schlussText) this.senden(s, this.schlussText); // war beim Rundenende kurz weg: das Ergebnis kommt nach
     this.lage(); return s;
   }
-  wirt() { return this.sitze.find((s) => s.draht) || null; } // starten darf der Erste, der gerade da ist
+  // Raum voll: Welcher Platz ist am ehesten frei? Erst wer selbst gegangen ist, dann wer am längsten weg ist. -1 = alle da
+  entbehrlich(jetzt) {
+    let platz = -1, lang = N.platzNehmenMs;
+    this.sitze.forEach((s, i) => { const weg = s.gegangen ? Infinity : !s.draht ? jetzt - s.wegSeit : s.still ? jetzt - s.gehoert : 0; if (weg > lang) { lang = weg; platz = i; } });
+    return platz;
+  }
+  wirt() { return this.sitze.find((s) => s.draht && !s.still) || this.sitze.find((s) => s.draht) || null; } // starten darf der Erste, der gerade da ist
   // Alles außer dem laufenden Spielstand: wer da ist und welche Runde läuft
   lage() {
-    const wirt = this.wirt(), sitze = this.sitze.map((s) => ({ name: s.name, figur: s.figur, da: !!s.draht, ms: s.ms }));
+    this.neu = true; const wirt = this.wirt(), sitze = this.sitze.map((s) => ({ name: s.name, figur: s.figur, da: !!s.draht && !s.still, ms: s.ms }));
     for (const s of this.sitze) this.senden(s, JSON.stringify({ art: 'lage', zustand: this.zustand, sitze, du: this.sitze.indexOf(s), wirt: this.sitze.indexOf(wirt), runde: this.zustand === 'laeuft' ? { nr: this.runde, plaetze: this.plaetze } : null }));
   }
   senden(s, m) { if (!s.draht) return; try { s.draht.senden(m); } catch { this.raus(s, s.draht, this.letzter); } }
@@ -56,6 +67,7 @@ export class MatchRaum {
   aufraeumen(jetzt, ms = N.platzHaltenMs) { const n = this.sitze.length; this.sitze = this.sitze.filter((s) => s.draht || (!s.gegangen && jetzt - s.wegSeit < ms)); if (this.sitze.length !== n) this.lage(); }
 
   nachricht(s, daten, jetzt) {
+    s.gehoert = jetzt; if (s.still) { s.still = false; this.lage(); }
     if (jetzt - s.fenster >= 1000) { s.fenster = jetzt; s.anzahl = 0; }
     if (++s.anzahl > N.nachrichtenJeSek || (daten.length ?? 0) > N.laengeMax) return this.rauswurf(s, N.zu.zuViel, 'zu viel', jetzt);
     if (typeof daten !== 'string') return this.eingabe(s, daten, jetzt);
@@ -69,7 +81,7 @@ export class MatchRaum {
   }
   eingabe(s, daten, jetzt) {
     const e = eingabeLesen(daten); if (!e) return this.kaputt(s, jetzt);
-    if (this.zustand !== 'laeuft') return;
+    if (this.zustand !== 'laeuft' || (this.t < 0 && e.tick > 300)) return; // beim Countdown noch unterwegs aus der vorigen Runde: zählt nicht, sonst stellte das Handy seine Uhr danach
     s.neuster = e.tick + e.liste.length - 1; // auch wenn er verworfen wird: Nur so merkt das Handy, dass seine Uhr falsch geht
     e.liste.forEach((x, i) => {
       const t = e.tick + i;
@@ -93,11 +105,20 @@ export class MatchRaum {
     this.sitze.forEach((s) => { s.ein.clear(); s.letzte = LEER; s.letzteTick = 0; s.neuster = -1e4; s.nachhol = null; s.ereignisse = []; });
     this.lage();
   }
+  // Im Wartebereich pingt jedes Handy alle zwei Sekunden, solange es vorn ist. Sonst ist es „gerade weg“, auch wenn die Leitung noch steht
+  stille(jetzt) {
+    let anders = false;
+    for (const s of this.sitze) {
+      if (!s.draht) continue;
+      if (jetzt - s.gehoert > N.platzHaltenMs) { const d = s.draht; this.raus(s, d, s.gehoert); d.zu(N.zu.stumm, 'stumm'); } else if (!s.still && jetzt - s.gehoert > N.stummRaumMs) { s.still = true; anders = true; }
+    }
+    if (anders) this.lage();
+  }
   // Muss regelmäßig aufgerufen werden. → ms bis zum nächsten Mal, 0 = Raum ist zu (nichts darf ewig laufen, jede offene Sekunde kostet)
   takt(jetzt) {
     if (this.zustand === 'warten') {
       if (jetzt - this.seit > N.wartenMs || (this.leerSeit && jetzt - this.leerSeit > N.leerMs)) return this.schluss();
-      this.aufraeumen(jetzt); return 1000;
+      this.stille(jetzt); this.aufraeumen(jetzt); return 1000;
     }
     if (this.zustand !== 'laeuft') return 0;
     if ((this.leerSeit && jetzt - this.leerSeit > N.leerRundeMs) || jetzt - this.seit > N.rundeMs) return this.rundeEnde(jetzt, true);
@@ -133,10 +154,10 @@ export class MatchRaum {
     return null;
   }
   rundeEnde(jetzt, abbruch) {
-    const z = this.z, m = JSON.stringify({ art: 'ende', nr: this.runde, abbruch, plaetze: z.p.map((p) => ({ platz: p.platz, ko: p.ko, treffer: p.treffer })) }); this.schlussText = m;
+    const z = this.z, m = JSON.stringify({ art: 'ende', nr: this.runde, abbruch, plaetze: z.p.map((p) => ({ platz: p.platz, ko: p.ko, treffer: p.treffer })) }); this.schlussText = abbruch ? null : m;
     for (const s of this.sitze) this.senden(s, m);
-    if (!this.sitze.some((s) => s.draht)) return this.schluss();
-    this.zustand = 'warten'; this.seit = jetzt; this.saat = Math.imul(this.saat ^ z.saat, 48271) | 0; this.z = null; // Revanche: Raum und Code bleiben
+    this.sitze.forEach((s) => { s.gehoert = jetzt; }); // im Wartebereich zählt die Stille neu
+    this.zustand = 'warten'; this.seit = jetzt; this.saat = Math.imul(this.saat ^ z.saat, 48271) | 0; this.z = null; // Revanche: Raum und Code bleiben, auch wenn gerade keiner verbunden ist
     this.aufraeumen(jetzt); this.lage(); return 500;
   }
   schluss() { this.zustand = 'zu'; for (const s of this.sitze) { const d = s.draht; s.draht = null; d?.zu(N.zu.ende, 'ende'); } return 0; }
