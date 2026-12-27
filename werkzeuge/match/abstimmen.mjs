@@ -35,7 +35,7 @@ function reihe(w, koennen0, koennenRest, von, bis) {
         const f = steht[i], weg = (p.x - f.x) * (p.x - f.x) + (p.y - f.y) * (p.y - f.y);
         if (!e[i].lauf || weg > 0.25) { f.x = p.x; f.y = p.y; f.seit = 0; } else if (++f.seit > w.takt && sturmRadius(z) > 2) S.fest++;
       });
-      if (!z.p[0].platz) { S.schritte++; if (!z.p.some((p, j) => j && !p.platz && sieht(z, 0, j) && Math.abs(p.x - z.p[0].x) < 9.5 && Math.abs(p.y - z.p[0].y) < 5.5)) S.allein++; }
+      if (!z.p[0].platz) { S.schritte++; if (!z.p.some((p, j) => j && !p.platz && sieht(z, 0, j) && Math.abs(p.x - z.p[0].x) < 10.1 && Math.abs(p.y - z.p[0].y) < 5.9)) S.allein++; }
     }
     const sitz = z.p.findIndex((p) => p.platz === 1), sieger = z.p[sitz]; S.ecke[ecken[sitz]] = (S.ecke[ecken[sitz]] || 0) + 1;
     for (const p of z.p) S.artAnzahl[p.art] = (S.artAnzahl[p.art] || 0) + 1;

@@ -33,7 +33,7 @@ export const MATCH_BILD = {
   kamera: { weich: 0.14, rand: 2.4, ruck: 5, aufWeich: 0.035, platzAb: 4, platzLuft: 2.4, platzHoch: 0.55 },
   hoechstensTeilchen: 110,
   zeichner: { ecken: 9000, blatt: 1024, schrift: 64, schichten: 64 }, // js/ansicht/matchgl.js: Ecken je Schub, Kantenlänge der Sammelbilder, Schriftgröße darin, Tiefenschichten (jedes Modell bekommt eine eigene)
-  dauer: { blitzMs: 130, angriffMs: 340, hinweisMs: 1500, endeNachMs: 1500, zerfallMs: 520, erledigtMs: 130, knallMs: 560, anlaufMs: 550, hilfeMs: 8000 }, // anlauf = je Zahl am Anfang und nach der Pause, hilfe = so lange stehen die Bedien-Hinweise da
+  dauer: { blitzMs: 130, angriffMs: 340, hinweisMs: 1500, endeNachMs: 1500, zerfallMs: 520, erledigtMs: 130, knallMs: 560, anlaufMs: 800, hilfeMs: 8000 }, // anlauf = je Zahl am Anfang und nach der Pause, hilfe = so lange stehen die Bedien-Hinweise da
   farben: {
     kontur: '#3a2314', strich: '#1a0d06', du: '#25e0a0', visier: '#ff3b30', schatten: 'rgba(92, 48, 18, .28)', leer: 'rgba(40, 22, 12, .45)', schrift: '#ffffff',
     zielen: 'rgba(255, 255, 255, .34)', zielenRand: 'rgba(255, 255, 255, .75)', spezial: 'rgba(255, 214, 80, .38)', spezialRand: 'rgba(255, 226, 120, .9)',

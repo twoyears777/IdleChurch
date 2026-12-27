@@ -12,8 +12,8 @@ export const MATCH = {
   schutzSek: 1.2,      // so lange zählt nach einem Treffer kein zweiter: Zeit zum Abhauen statt in zwei Sekunden raus
   // Kartenlevel zählt nicht: Jede Runde startet jeder gleich.
   figuren: {
-    mose: { weite: 4.8, breit: 0.67, tempo: 3.6, flug: 6.8, durch: true, spezial: 'wasserwand' }, // breite Welle, trifft mehrere
-    paulus: { weite: 5.6, breit: 0.24, tempo: 3.6, flug: 9, durch: false, spezial: 'zelt' },    // schmal und weit
+    mose: { weite: 4.8, breit: 0.67, tempo: 2.4, flug: 5.2, durch: true, spezial: 'wasserwand' }, // breite Welle, trifft mehrere
+    paulus: { weite: 5.6, breit: 0.24, tempo: 2.4, flug: 7.4, durch: false, spezial: 'zelt' },    // schmal und weit
   },
   angriffe: 3,         // Vorrat
   ladenSek: 2.6,       // je Angriff
@@ -29,7 +29,7 @@ export const MATCH = {
   },
   posaunen: { anzahl: 7, alleSek: 4 },     // bei der letzten fällt die Stadtmauer
   // Sturm: zieht sich um die Stadt zu und bleibt bei platz (Halbmesser) stehen, so passt der ganze Kampfplatz ins Bild. Ab dichtAb macht er ganz zu.
-  sturm: { abSek: 31, zuSek: 58, platz: 6.5, dichtAb: 94, dichtSek: 12, jeSek: 2 }, // jeSek = so oft kostet er ein Leben
+  sturm: { abSek: 31, zuSek: 58, platz: 6.5, dichtAb: 100, dichtSek: 12, jeSek: 2 }, // jeSek = so oft kostet er ein Leben
   spezial: {
     treffer: 2,        // so viele Treffer laden sie voll
     wasserwand: { abstand: 2.3, saeulen: 5, luecke: 1.0, radius: 0.55, sek: 4.5 },
@@ -72,6 +72,6 @@ export const MATCH = {
     '.........#............#.........',
   ],
   // Bots wachsen mit: können = 0…1. Nach jeder Runde rückt der Wert nach (Sieg = schwerer, Letzter = leichter).
-  // Können steuert nur Zielen, Ausweichen und Reaktion (denkenSek + traegeSek × fehlendes Können), die Taktik ist für alle gleich. jagd = Anteil, mit dem sie von sich aus jemanden suchen
-  bots: { start: 0.3, leicht: 0.12, schwer: 0.95, jePlatz: [0.07, 0.02, -0.02, -0.06], streuung: 0.12, denkenSek: 0.07, traegeSek: 0.3, feuer: 0.6, daneben: 40, scheu: 1, jagd: 0.2 },
+  // Können steuert nur Zielen, Ausweichen und Reaktion (denkenSek + traegeSek × fehlendes Können), die Taktik ist für alle gleich. jagd = Anteil, mit dem sie von sich aus jemanden suchen, ruhe = so weit um den Wunschabstand herum umkreisen sie nur, traegheit = so sehr halten sie ihre Richtung
+  bots: { start: 0.3, leicht: 0.12, schwer: 0.95, jePlatz: [0.07, 0.02, -0.02, -0.06], streuung: 0.12, denkenSek: 0.07, traegeSek: 0.3, feuer: 0.6, daneben: 40, scheu: 1, jagd: 0.2, ruhe: 0.22, traegheit: 0.45 },
 };

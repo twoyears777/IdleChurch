@@ -17,7 +17,7 @@ Stand 27.12.2026. Bilder landen in `/tmp/match-pruefen` (anders: `AUS=<Ordner>` 
 | `node gleich-browser.mjs` (und mit `bun`) | gleiche Prüfsumme in Chrome- und iPhone-Rechenkern |
 
 ## Private Vorschau neu bauen
-Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 27.12.2026, mit der Karte „Jericho“, kleineren Figuren und Hecken mit Auge. Bilder und Modelle stecken dort in `vorrat.js`, weil WebGL sie im abgeschotteten Rahmen nicht von einer Adresse lesen darf.
+Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 27.12.2026, mit der Karte „Jericho“, kleineren Figuren, Hecken mit Auge und ruhigerem Tempo. Bilder und Modelle stecken dort in `vorrat.js`, weil WebGL sie im abgeschotteten Rahmen nicht von einer Adresse lesen darf.
 1. `bun build js/match.js --outfile <Z>/match.js --target browser`, dann `node werkzeuge/match/pruefen/vorschau.mjs <Z>`.
 2. Den Supabase-Schlüssel aus `<Z>/match.js` entfernen: `sed -i 's/"sb_publishable_[^"]*"/""/' <Z>/match.js`.
 3. `node werkzeuge/match/pruefen/vor.mjs <Z>` testet sie abgeschottet. Eine 404 auf `version.json` ist harmlos.

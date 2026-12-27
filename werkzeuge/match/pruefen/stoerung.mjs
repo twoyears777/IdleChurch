@@ -30,7 +30,7 @@ const faelle = {
     pruefen('drehen: läuft vorher', (await lage(s)).lauf);
     await s.setViewportSize({ width: 390, height: 844 }); await s.waitForTimeout(400); const a = await lage(s); await s.waitForTimeout(400); const b = await lage(s);
     pruefen('drehen: hält an, Daumen losgelassen', a.pause && !a.lauf && a.t === b.t); await s.finger('touchEnd'); await s.screenshot({ path: S + 'gedreht.png' });
-    await s.locator('[data-weiter]').tap(); await s.waitForTimeout(700); const c = await lage(s); await s.waitForTimeout(1600); const d = await lage(s);
+    await s.locator('[data-weiter]').tap(); await s.waitForTimeout(700); const c = await lage(s); await s.waitForTimeout(2600); const d = await lage(s);
     pruefen('Weiter: erst 3-2-1, dann geht es los', c.t === a.t && c.anlauf > 0 && d.t > a.t, `${c.t} ${d.t}`); pruefen('Weiter: Tipp-Ton', await s.evaluate(() => toene.at(-1) === 'tipp' || toene.filter((t) => t === 'tipp').length > 1));
     await s.setViewportSize({ width: 390, height: 800 }); await s.waitForTimeout(300); pruefen('kleine Größenänderung (Browserleiste) hält nicht an', !(await lage(s)).pause); return s;
   },

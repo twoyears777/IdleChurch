@@ -408,13 +408,14 @@ export function matchBot(z, i, koennen) {
     const schutz = bahn && !m && (schwach || p.vorrat === 0) ? deckung(z, p, feind, srBald - 1) : null, will = schwach ? weite + 3 : weite * 0.75;
     if (schutz) zu(schutz.x, schutz.y, 2);
     else if (!bahn && (schwach || p.vorrat === 0)) { if (!m && fd > 3) e.lauf = 0; else ziehen(feind.x, feind.y, -1); } // steht schon in Deckung
-    else if (fd > will || !bahn) zu(feind.x, feind.y, 1); else ziehen(feind.x, feind.y, -1.4);
+    else if (fd > will * (1 + w.bots.ruhe) || !bahn) zu(feind.x, feind.y, 1); else if (fd < will * (1 - w.bots.ruhe)) ziehen(feind.x, feind.y, -1.4); // dazwischen nur umkreisen, sonst zappelt er vor und zurück
     if (bahn && !schutz && fd < weite + 2) { const dx = (feind.x - p.x) / (fd || 1), dy = (feind.y - p.y) / (fd || 1); gx += -dy * h.seite * 0.8; gy += dx * h.seite * 0.8; }
   } else if (!m) { // nichts zu tun: jemanden suchen, im Busch lauern oder sich an der Stadt aufstellen
     const da = (h.zx - p.x) * (h.zx - p.x) + (h.zy - p.y) * (h.zy - p.y) < 0.6;
     if (z.t > h.streifen || (da && !imBusch(z, p.x, p.y)) || (h.zx - z.sturm.x) * (h.zx - z.sturm.x) + (h.zy - z.sturm.y) * (h.zy - z.sturm.y) > (srBald - 1) * (srBald - 1)) neuesZiel(z, i, h, srBald);
     if (da) e.lauf = 0; else zu(h.zx, h.zy, 0.6);
   }
+  if (h.e.lauf && e.lauf) { const l = Math.sqrt(gx * gx + gy * gy) * w.bots.traegheit; gx += RX[h.e.richtung] * l; gy += RY[h.e.richtung] * l; } // dreht nicht bei jedem Gedanken um
   for (const g of z.g) { // ausweichen, je nach Können
     if (g.von === i) continue;
     const dx = p.x - g.x, dy = p.y - g.y, vor = dx * RX[g.q] + dy * RY[g.q], seit = dx * -RY[g.q] + dy * RX[g.q];

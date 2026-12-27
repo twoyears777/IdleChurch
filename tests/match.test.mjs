@@ -115,8 +115,8 @@ test('an einer langen Mauer gleitet man glatt entlang, und Bots finden um alles 
   for (let i = 0; i < 40; i++) { const x = p.x; laufen(p, { ...LEER, lauf: 7, richtung: 32 }, z); assert.equal(p.y, 10.5); assert.ok(Math.abs(p.x - x - s * Math.SQRT1_2) < 0.01, 'kein Hängenbleiben an den Fugen'); }
   for (const [x, y] of raster(MATCH).start) for (const [zx, zy] of raster(MATCH).start) {
     Object.assign(p, { x, y }); let n = 0;
-    while (Math.hypot(p.x - zx, p.y - zy) > 0.6 && n++ < 15 * T) { const [ax, ay] = wegNach(z, p, zx, zy); laufen(p, { ...LEER, lauf: 7, richtung: richtungVon(ax - p.x, ay - p.y) }, z); }
-    assert.ok(n < 13 * T, `${x}/${y} → ${zx}/${zy}: ${n}`);
+    while (Math.hypot(p.x - zx, p.y - zy) > 0.6 && n++ < 30 * T) { const [ax, ay] = wegNach(z, p, zx, zy); laufen(p, { ...LEER, lauf: 7, richtung: richtungVon(ax - p.x, ay - p.y) }, z); }
+    const felder = n / T * MATCH.figuren[p.art].tempo; assert.ok(felder < 47, `${x}/${y} → ${zx}/${zy}: ${felder} Felder Umweg`);
   }
 });
 
