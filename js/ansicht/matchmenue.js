@@ -19,7 +19,7 @@ export function matchBuehneBauen(eltern) {
       <div class="mt-oben"><button class="mt-pause" data-mt-pause aria-label="${esc(T.pauseLabel)}"><i></i><i></i></button>
         <span class="mt-uebrig" data-mt-uebrig></span></div>
       <div class="mt-ansage" data-mt-ansage aria-live="polite"></div>
-      <div class="mt-stick links" data-mt-links><i></i></div><div class="mt-stick rechts" data-mt-rechts><i><span class="mt-zeichen" data-mt-angriff></span></i></div>
+      <div class="mt-stick links" data-mt-links><i></i></div><div class="mt-stick rechts" data-mt-rechts><i><span class="mt-zeichen" data-mt-angriff></span></i><svg class="mt-schuesse" viewBox="-60 -60 120 120" data-mt-schuesse aria-hidden="true"></svg></div>
       <div class="mt-spezial" data-mt-spezial aria-label="${esc(T.spezialLabel)}"><span class="mt-fuellung" data-mt-fuellung></span><span class="mt-zeichen" data-mt-spezialbild></span></div>
       <div class="mt-hilfe links" data-mt-hilfel hidden>${esc(T.hilfeLaufen)}</div><div class="mt-hilfe rechts" data-mt-hilfer hidden>${esc(T.hilfeZielen)}</div>
     </div>
@@ -27,7 +27,7 @@ export function matchBuehneBauen(eltern) {
   eltern.append(e);
   const teil = (n) => e.querySelector(`[data-mt-${n}]`);
   return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: e.querySelector('[data-match-ebene]'), uebrig: teil('uebrig'), ansage: teil('ansage'),
-    links: teil('links'), rechts: teil('rechts'), angriff: teil('angriff'), spezial: teil('spezial'), fuellung: teil('fuellung'), spezialbild: teil('spezialbild'), hilfeL: teil('hilfel'), hilfeR: teil('hilfer'), pause: teil('pause') };
+    links: teil('links'), rechts: teil('rechts'), schuesse: teil('schuesse'), angriff: teil('angriff'), spezial: teil('spezial'), fuellung: teil('fuellung'), spezialbild: teil('spezialbild'), hilfeL: teil('hilfel'), hilfeR: teil('hilfer'), pause: teil('pause') };
 }
 
 // Bühne immer quer: Hält das Handy hochkant fest, wird sie um 90 Grad gedreht. → { breite, hoehe, gedreht }
@@ -43,6 +43,25 @@ export function matchBuehneMessen(b) {
 }
 
 const setzen = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+
+// Deine Schüsse als Bogen am Angriffsknopf, von links nach rechts über den Daumen: je Schuss ein Stück, das sich beim Nachladen füllt
+function schuesseBauen(b, n) {
+  const stueck = 180 / n, ort = (grad) => `${(52 * Math.cos(grad * Math.PI / 180)).toFixed(2)} ${(52 * Math.sin(grad * Math.PI / 180)).toFixed(2)}`;
+  const pfad = (k, art) => `<path class="${art}" pathLength="100" d="M${ort(180 + k * stueck + 5)}A52 52 0 0 1 ${ort(180 + (k + 1) * stueck - 5)}"/>`;
+  b.schuesse.innerHTML = Array.from({ length: n }, (_, k) => pfad(k, 'rand') + pfad(k, 'leer') + pfad(k, 'voll')).join('');
+  b.schussTeile = [...b.schuesse.querySelectorAll('.voll')];
+}
+// frei = Schüsse, die noch keiner getippt hat; der nächste füllt sich in Zwanzigsteln (nicht jedes Bild neu zeichnen)
+function schuesseZeigen(b, p, w, wartet, gesperrt) {
+  const frei = p.vorrat - wartet, laedt = p.vorrat < w.angriffe ? Math.floor(p.laden / (w.ladenSek * w.takt) * 20) * 5 : 0;
+  b.schussTeile.forEach((e, k) => {
+    const voll = k < frei ? 100 : k === frei ? laedt : 0, s = `${voll} 200`;
+    if (e.dataset.s !== s) { e.dataset.s = s; e.style.strokeDasharray = s; e.classList.toggle('laedt', voll < 100); }
+  });
+  const leer = gesperrt || frei <= 0; if (b.rechts.classList.contains('leer') !== leer) b.rechts.classList.toggle('leer', leer);
+}
+// Gedrückt, aber nichts da: Der Knopf wackelt kurz
+export function matchWackeln(b, spezial) { const e = spezial ? b.spezial : b.rechts; e.classList.remove('wackelt'); void e.offsetWidth; e.classList.add('wackelt'); }
 
 export function matchHudStart(b, art) {
   const [a, s] = ZEICHEN[art];
@@ -64,8 +83,10 @@ function ansageZeigen(b) {
 }
 
 // Jedes Bild: nur schreiben, was sich geändert hat
-export function matchHudZeigen(b, z, stand, hilfe, unterKnopf) {
+export function matchHudZeigen(b, z, stand, hilfe, unterKnopf, wartet, gesperrt) { // wartet = getippte Schüsse, die gleich fliegen; gesperrt = 3, 2, 1 läuft noch
   const ich = z.p[0], w = z.w, voll = Math.min(1, ich.spezial / w.spezial.treffer);
+  if (b.schussTeile?.length !== w.angriffe) schuesseBauen(b, w.angriffe);
+  schuesseZeigen(b, ich, w, wartet, gesperrt);
   setzen(b.uebrig, T.uebrig(z.p.filter((p) => !p.platz || p.platz === 1).length));
   const grad = `${Math.round(voll * 100)}%`;
   if (b.fuellung.style.height !== grad) b.fuellung.style.height = grad;
@@ -116,11 +137,11 @@ export function matchPauseZeigen(b, { weiter, kirche }) {
 }
 export const matchMenueZu = (b) => { b.ebene.className = 'mt-ebene'; b.ebene.innerHTML = ''; };
 
-export function matchEndeZeigen(b, { platz, von, ko, manna, sek, stand }, { nochmal, waehlen, kirche }) {
+export function matchEndeZeigen(b, { platz, von, ko, treffer, sek, stand }, { nochmal, waehlen, kirche }) {
   b.hud.hidden = true;
   const wert = (name, w) => `<span class="mt-wert"><b>${esc(String(w))}</b><span>${esc(name)}</span></span>`;
   zeigen(b, `<div class="mt-kasten ende${platz === 1 ? ' sieg' : ''}"><h1>${esc(platz === 1 ? T.sieg : T.platz(platz, von))}</h1><p>${esc(T.trost[platz] || T.trost.sonst)}</p>
-    <div class="mt-werte">${wert(T.werte.ko, ko)}${wert(T.werte.manna, manna)}${wert(T.werte.dauer, T.sekunden(sek))}</div>
+    <div class="mt-werte">${wert(T.werte.ko, ko)}${wert(T.werte.treffer, treffer)}${wert(T.werte.dauer, T.sekunden(sek))}</div>
     <p class="mt-bilanz">${esc(T.bilanz(stand.runden, stand.siege))}</p>
     <div class="mt-knoepfe"><button class="mt-knopf" data-nochmal>${esc(T.nochmal)}</button><button class="mt-knopf leise" data-waehlen>${esc(T.waehlen)}</button><button class="mt-knopf leise" data-kirche>${esc(T.kirche)}</button></div></div>`, 'ende', { nochmal, waehlen, kirche });
 }

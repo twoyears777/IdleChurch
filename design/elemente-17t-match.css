@@ -46,7 +46,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
   -webkit-text-stroke: 6px var(--menue-kontur); paint-order: stroke fill; transition: opacity .12s, transform .18s;
 }
 .mt-ansage.da { opacity: 1; transform: translateX(-50%) scale(1); }
-.mt-ansage.ruhe { color: var(--mt-manna); font-size: 24px; } .mt-ansage.kampf { font-size: 44px; color: var(--mt-manna); } .mt-ansage.sturm { color: var(--mt-warnung); }
+.mt-ansage.kampf { font-size: 44px; color: var(--mt-manna); } .mt-ansage.sturm { color: var(--mt-warnung); }
 
 /* Daumenkreise: Ruheplatz per left/top, beim Berühren springt der Kreis unter den Daumen (transform vom Nullpunkt aus) */
 .mt-stick { position: absolute; width: 0; height: 0; }
@@ -58,6 +58,13 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-stick.an { left: 0; top: 0; }
 .mt-stick:not(.an) { opacity: .8; }
 .mt-stick, .mt-spezial { transition: opacity .15s; } .mt-stick.drunter, .mt-spezial.drunter { opacity: .3; } /* jemand steht unter dem Knopf */
+/* Deine drei Schüsse als Bogen am Angriffsknopf; leer oder gesperrt = grau, trotzdem gedrückt = wackelt */
+.mt-schuesse { position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; overflow: visible; pointer-events: none; }
+.mt-schuesse path { fill: none; stroke-width: 9; } .mt-schuesse .rand { stroke: var(--menue-kontur); stroke-width: 15; stroke-linecap: round; } .mt-schuesse .leer { stroke: var(--mt-dunkel); stroke-linecap: round; }
+.mt-schuesse .voll { stroke: var(--mt-du); stroke-dasharray: 0 200; } .mt-schuesse .voll.laedt { opacity: .6; }
+.mt-stick.rechts.leer i { background: var(--mt-gesperrt); } .mt-stick.rechts.leer .mt-zeichen { opacity: .45; }
+.mt-stick.wackelt, .mt-spezial.wackelt { animation: mt-wackeln .3s; }
+@keyframes mt-wackeln { 20%, 60% { margin-left: -7px; } 40%, 80% { margin-left: 7px; } }
 .mt-zeichen { display: block; width: 44px; height: 44px; background: center / contain no-repeat; }
 .mt-zeichen.welle { width: 54px; height: 48px; }
 .mt-zeichen.hering { transform: rotate(-40deg); width: 52px; }
@@ -110,4 +117,4 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
   .mt-ebene h1 { font-size: 32px; } .mt-ebene p { font-size: 15px; } .mt-figur { height: 98px; } .mt-knopf { min-height: 46px; font-size: 21px; } .mt-start { gap: 16px; }
   .mt-kasten.ende h1 { font-size: 38px; } .mt-kasten.sieg h1 { font-size: 52px; } .mt-karte-text { font-size: 12.5px; }
 }
-@media (prefers-reduced-motion: reduce) { .mt-kasten.sieg h1 { animation: none; } .mt-ansage, .mt-karte, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mt-kasten.sieg h1, .mt-stick.wackelt, .mt-spezial.wackelt { animation: none; } .mt-ansage, .mt-karte, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }

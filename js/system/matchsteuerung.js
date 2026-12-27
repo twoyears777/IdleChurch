@@ -33,7 +33,7 @@ export function steuerungEinrichten(buehne, { gedreht, spezialMitte, spezialBere
     } else {
       if (!frei('ziel')) return;
       const [sx, sy] = spezialMitte(), amSpezial = Math.hypot(x - sx, y - sy) < M.spezialGross;
-      if (amSpezial && !spezialBereit()) return;
+      if (amSpezial && !spezialBereit()) { beiSchuss({ spezial: true, tippen: true, dx: 0, dy: 0 }); return; } // noch nicht voll: der Knopf wackelt
       finger.set(e.pointerId, 'ziel'); stand.ziel = { x0: x, y0: y, dx: 0, dy: 0, spezial: amSpezial, zieht: false };
     }
   };

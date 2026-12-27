@@ -11,7 +11,7 @@ import { matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, rich
 import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from './logik/matchstand.js';
 import { matchBildEinrichten } from './ansicht/match.js';
 import {
-  matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, spezialMitte,
+  matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, spezialMitte,
 } from './ansicht/matchmenue.js';
 import { steuerungEinrichten, winkelGlaetten } from './system/matchsteuerung.js';
 import { bildSchleife } from './system/schleife.js';
@@ -44,7 +44,7 @@ let stand = matchStandLesen();
 if (stand.offen) { stand = matchAbbruchZaehlen(stand); matchStandSchreiben(stand); } // letztes Mal mitten in der Runde gegangen
 let malen = null; // Zeichner, sobald die Bilder da sind
 let runde = null; // { z, alt, koennen, rest, schluss, gezeigt, pause, anlauf, zeit, namen, … }
-let schuss = null; // Tippen/Zielen, das noch auf den nächsten freien Angriff wartet
+let wartend = []; // getippte Schüsse, die noch auf die kurze Pause zwischen zwei Angriffen warten: { spezial, tippen, ziel }
 let beendet = false;
 let zielWinkel = null; // geglättete Richtung des rechten Daumens, solange er zieht
 
@@ -73,12 +73,22 @@ const steuerung = steuerungEinrichten(buehne.wurzel, {
   gedreht: () => lage.gedreht,
   spezialMitte: () => spezialMitte(buehne),
   spezialBereit: () => !!runde && runde.z.p[0].spezial >= MATCH.spezial.treffer,
-  beiSchuss: (s) => { if (runde && !runde.pause && !runde.anlauf) schuss = { ...s, ziel: s.tippen ? 0 : zielRichtung(s.dx, s.dy, 0), bis: performance.now() + MATCH_BEDIENUNG.merkenMs }; },
+  beiSchuss: schussNehmen,
   beiTaste: () => (runde?.pause ? weiterspielen() : pausieren()),
 });
 const richtung = (dx, dy) => richtungVon(dx, dy / MATCH_BILD.schraeg); // Daumen auf dem Bildschirm → Richtung auf dem Boden
 // Beim Zielen zittert jeder Daumen etwas: Angezeigt und geschossen wird mit der geglätteten Richtung, sonst flöge es anders, als man es sieht
 function zielRichtung(dx, dy, dt) { zielWinkel = winkelGlaetten(zielWinkel, Math.atan2(dy / MATCH_BILD.schraeg, dx), dt); return richtungVon(Math.cos(zielWinkel), Math.sin(zielWinkel)); }
+
+// Loslassen = schießen. Jedes Tippen zählt, solange ein Schuss da ist: Kommt es in der kurzen Pause nach einem Angriff, fliegt er direkt danach. Sonst wackelt der Knopf.
+function schussNehmen(s) {
+  const p = runde?.z.p[0];
+  if (!p || runde.pause || p.platz || runde.z.ende) return;
+  const gleich = p.vorrat < MATCH.angriffe && (MATCH.ladenSek - p.laden / MATCH.takt) * 1000 < MATCH_BEDIENUNG.merkenMs; // der nächste ist so gut wie geladen
+  const geht = !runde.anlauf && (s.spezial ? p.spezial >= MATCH.spezial.treffer : p.vorrat + (gleich ? 1 : 0) > schuesseWarten());
+  if (geht) wartend.push({ spezial: s.spezial, tippen: s.tippen, ziel: s.tippen ? 0 : zielRichtung(s.dx, s.dy, 0) }); else matchWackeln(buehne, s.spezial);
+}
+const schuesseWarten = () => wartend.filter((s) => !s.spezial).length;
 
 // ---------- Menüs ----------
 function startZeigen(gewechselt = false) {
@@ -91,10 +101,10 @@ function startZeigen(gewechselt = false) {
 }
 function pausieren() {
   if (!runde || runde.pause || runde.gezeigt) return;
-  runde.pause = true; steuerung.leeren(); schuss = null;
+  runde.pause = true; steuerung.leeren(); wartend = [];
   matchPauseZeigen(buehne, { weiter: weiterspielen, kirche: zurKirche });
 }
-// Nach der Pause erst 3, 2, 1: So liegen die Daumen wieder, bevor es weitergeht
+// Am Anfang und nach der Pause erst 3, 2, 1: So liegen die Daumen schon, bevor es losgeht
 function weiterspielen() {
   if (!runde?.pause) return;
   spielen('tipp'); matchMenueZu(buehne); steuerung.leeren();
@@ -107,8 +117,8 @@ function rundeStarten() {
   const z = matchNeu(Date.now() & 0x7fffffff, matchBesetzung(stand.figur));
   const namen = [...T.bots]; // jede Runde andere Bot-Namen
   for (let i = namen.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [namen[i], namen[j]] = [namen[j], namen[i]]; }
-  runde = { z, alt: merkenStand(z), koennen: matchBotKoennen(z, stand.koennen), rest: 0, schluss: 0, gezeigt: false, pause: false, anlauf: 0, zeit: 0, bereit: false, sturm: false, finale: false, riese: false, ruhe: -1, namen: [T.du, ...namen] };
-  steuerung.leeren(); schuss = null;
+  runde = { z, alt: merkenStand(z), koennen: matchBotKoennen(z, stand.koennen), rest: 0, schluss: 0, gezeigt: false, pause: false, anlauf: 3 * MATCH_BILD.dauer.anlaufMs, zeit: 0, bereit: false, los: false, sturm: false, finale: false, namen: [T.du, ...namen] };
+  steuerung.leeren(); wartend = [];
   malen.neu(z);
   matchHudStart(buehne, stand.figur);
 }
@@ -120,11 +130,8 @@ function eingabe(z) {
     const weit = Math.sqrt(l.dx * l.dx + l.dy * l.dy);
     if (weit > MATCH_BEDIENUNG.ruhe) { e.lauf = Math.min(7, Math.max(2, Math.round(weit / MATCH_BEDIENUNG.voll * 7))); e.richtung = richtung(l.dx, l.dy); }
   }
-  if (schuss && performance.now() > schuss.bis) schuss = null;
-  if (schuss && z.t >= MATCH.ruheSek * MATCH.takt) { // kurz gemerkt, damit ein Tippen in der Pause zwischen zwei Angriffen nicht verloren geht
-    const art = schuss.tippen ? 2 : 1, { ziel } = schuss;
-    if (schuss.spezial) { if (p.spezial >= MATCH.spezial.treffer) { e.spezial = art; e.ziel = ziel; } schuss = null; } else if (p.vorrat > 0 && !p.pause) { e.feuer = art; e.ziel = ziel; schuss = null; }
-  }
+  const s = wartend.find((w) => w.spezial) || (p.vorrat > 0 && !p.pause ? wartend[0] : null);
+  if (s) { wartend.splice(wartend.indexOf(s), 1); e[s.spezial ? 'spezial' : 'feuer'] = s.tippen ? 2 : 1; e.ziel = s.ziel; }
   return e;
 }
 
@@ -134,6 +141,7 @@ function toene(z) {
     malen.ereignis(e);
     if (e.art === 'schuss' && e.i === 0) spielen(e.figur === 'mose' ? 'matchWelle' : 'matchHering');
     else if (e.art === 'treffer' && (e.i === 0 || e.von === 0)) spielen(e.i === 0 ? 'matchGetroffen' : 'matchTreffer');
+    else if (e.art === 'weht' && e.i === 0) spielen('matchGetroffen');
     else if (e.art === 'manna' && e.i === 0) spielen('matchManna');
     else if (e.art === 'spezial' && e.i === 0) spielen('matchSpezial');
     else if (e.art === 'ko') {
@@ -145,9 +153,8 @@ function toene(z) {
 
 function ansagen(z) {
   const sek = z.t / MATCH.takt, p = z.p[0], neuling = stand.runden < HILFE_RUNDEN + 3;
-  const ruhe = Math.ceil(MATCH.ruheSek - sek);
-  if (sek < MATCH.ruheSek) { if (ruhe !== runde.ruhe) { runde.ruhe = ruhe; matchAnsage('ruhe', T.ruhe(ruhe), 'ruhe', 1200); } } else if (runde.ruhe) {
-    runde.ruhe = 0; matchAnsage('sturm', T.kampf, 'kampf', 900); spielen('matchLos');
+  if (!runde.los) {
+    runde.los = true; matchAnsage('sturm', T.kampf, 'kampf', 900); spielen('matchLos');
     stand = matchRundeLaeuft(stand); matchStandSchreiben(stand); // ab jetzt zählt die Runde, auch wenn man mittendrin geht
   }
   if (!runde.sturm && sek >= MATCH.sturm.abSek) { runde.sturm = true; matchAnsage('sturm', T.sturm, 'sturm'); }
@@ -155,8 +162,7 @@ function ansagen(z) {
   if (!runde.finale && finale(z)) runde.finale = z.t + MATCH.takt; // eine Sekunde später: erst steht da, wer gerade erledigt wurde
   if (runde.finale > 0 && z.t >= runde.finale) { runde.finale = -1; matchAnsage('sturm', T.finale, 'kampf', 1600); spielen('matchLos'); }
   if (p.imSturm && sturmRadius(z) > 1) matchAnsage('gefahr', T.imSturm, 'sturm', 400);
-  if (neuling && !p.manna && z.t < p.schutz) matchAnsage('gefahr', T.ohneManna, 'sturm', 900);
-  if (neuling && !runde.riese && p.manna > MATCH.manna.faulAb) { runde.riese = true; matchAnsage('hinweis', T.zuViel); }
+  if (neuling && p.leben === 1 && z.t < p.schutz) matchAnsage('gefahr', T.letztesLeben, 'sturm', 900);
   const bereit = p.spezial >= MATCH.spezial.treffer;
   if (bereit && !runde.bereit) { spielen('matchBereit'); if (neuling) matchAnsage('hinweis', T.spezialBereit); }
   runde.bereit = bereit;
@@ -177,12 +183,12 @@ function rundeWeiter(dt) {
   }
   const ich = z.p[0];
   if (ich.platz && !runde.gezeigt) {
-    if (!runde.schluss) { runde.schluss = MATCH_BILD.dauer.endeNachMs / 1000; if (ich.platz === 1) { malen.konfetti(); spielen('matchSieg'); } steuerung.leeren(); }
+    if (!runde.schluss) { runde.schluss = MATCH_BILD.dauer.endeNachMs / 1000; if (ich.platz === 1) { malen.konfetti(); spielen('matchSieg'); } steuerung.leeren(); wartend = []; }
     runde.schluss -= dt;
     if (runde.schluss <= 0) {
       runde.gezeigt = true;
       stand = matchRundeZaehlen(stand, ich.platz); matchStandSchreiben(stand);
-      matchEndeZeigen(buehne, { platz: ich.platz, von: z.p.length, ko: ich.ko, manna: ich.meist, sek: runde.dabei, stand }, {
+      matchEndeZeigen(buehne, { platz: ich.platz, von: z.p.length, ko: ich.ko, treffer: ich.treffer, sek: runde.dabei, stand }, {
         nochmal: () => { spielen('tipp'); rundeStarten(); }, waehlen: () => { spielen('tipp'); startZeigen(true); }, kirche: zurKirche,
       });
     }
@@ -206,7 +212,7 @@ function schritt(jetzt) {
   const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: zielRichtung(s.dx, s.dy, dt), spezial: s.spezial } : null;
   if (!ziel) zielWinkel = null;
   malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), laeuft ? dt : 0, runde.zeit, ziel, T.du);
-  if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, stand.runden < HILFE_RUNDEN && z.t < MATCH.ruheSek * MATCH.takt && !z.p[0].platz, malen.unterKnopf);
+  if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, stand.runden < HILFE_RUNDEN && z.t < MATCH_BILD.dauer.hilfeMs / 1000 * MATCH.takt && !z.p[0].platz, malen.unterKnopf, schuesseWarten(), !!runde.anlauf);
 }
 
 // ---------- Drumherum ----------

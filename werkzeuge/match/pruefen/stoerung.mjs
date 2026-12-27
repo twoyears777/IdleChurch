@@ -6,7 +6,7 @@ const W = new URL('../../..', import.meta.url).pathname.replace(/\/$/, ''), S = 
 const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 // Nur für die Prüfung: Zugriff auf die laufende Runde und die gespielten Töne, feste Saat
 const auf = (d) => String(d).replace("import { klangEinrichten, spielen } from './system/klang.js';", "import { klangEinrichten, spielen as echt } from './system/klang.js'; const spielen = (n) => { (globalThis.toene ||= []).push(n); echt(n); };")
-  .replace('let schuss = null;', 'let schuss = null; Object.defineProperty(globalThis, "runde", { get: () => runde }); globalThis.steuerungStand = () => steuerung.stand;').replace('Date.now() & 0x7fffffff', '5');
+  .replace('let wartend = [];', 'let wartend = []; Object.defineProperty(globalThis, "runde", { get: () => runde }); globalThis.steuerungStand = () => steuerung.stand;').replace('Date.now() & 0x7fffffff', '5');
 const srv = http.createServer((q, r) => { const p = path.join(W, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(p, (f, d) => { if (f) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': typ[path.extname(p)] || 'application/octet-stream' }); r.end(p.endsWith('/js/match.js') ? auf(d) : d); } }); }).listen(0);
 const port = srv.address().port, br = await chromium.launch();
 const pruefen = (name, gut, mehr = '') => console.log(gut ? '  OK    ' : '  FEHLER', name, mehr);
@@ -46,20 +46,27 @@ const faelle = {
     pruefen('langer Hänger: kein Vorspulen', b.t - a.t < 15, `${b.t - a.t} Schritte nach 2,5 s`); return s;
   },
   async abbruch() {
-    const s = await fenster(); await vor(s, 8.2); await s.finger('touchStart', [120, 290, 1]); await s.finger('touchMove', [170, 290, 1]); await s.finger('touchStart', [170, 290, 1], [740, 290, 2]); await s.waitForTimeout(100);
+    const s = await fenster(); await vor(s, 0.5); await s.finger('touchStart', [120, 290, 1]); await s.finger('touchMove', [170, 290, 1]); await s.finger('touchStart', [170, 290, 1], [740, 290, 2]); await s.waitForTimeout(100);
     const v = await s.evaluate(() => runde.z.p[0].vorrat); await s.finger('touchCancel'); await s.waitForTimeout(250); const a = await s.evaluate(() => ({ lauf: steuerungStand().lauf, ziel: steuerungStand().ziel, v: runde.z.p[0].vorrat }));
     pruefen('Berührung abgebrochen: steht still, kein Schuss', !a.lauf && !a.ziel && a.v >= v);
     const vorrat = await s.evaluate(() => runde.z.p[0].vorrat); await s.finger('touchStart', [740, 290, 3]); await s.finger('touchEnd'); await s.waitForTimeout(150); pruefen('danach geht Schießen wieder', await s.evaluate((n) => runde.z.p[0].vorrat < n || !!runde.z.p[0].platz, vorrat)); return s;
   },
+  async tippen() { // drei schnelle Tipps = drei Schüsse, der vierte lässt den Knopf wackeln, danach ist er grau und füllt sich wieder
+    const s = await fenster(); await s.waitForTimeout(300); const klassen = () => s.evaluate(() => document.querySelector('.mt-stick.rechts').className), tipp = async () => { await s.finger('touchStart', [740, 290, 1]); await s.finger('touchEnd'); };
+    await tipp(); const frueh = await klassen(); pruefen('vor dem Start: Knopf grau und wackelt', /leer/.test(frueh) && /wackelt/.test(frueh), frueh); await vor(s, 0.2);
+    await s.evaluate(() => { toene.length = 0; runde.z.p.forEach((p, i) => { if (i) p.x = p.y = 2 + i; }); });
+    for (let i = 0; i < 4; i++) { await tipp(); await s.waitForTimeout(70); } const k = await klassen(); await s.screenshot({ path: S + 'tippen-leer.png' }); await s.waitForTimeout(1700); const n = await s.evaluate(() => toene.filter((t) => t === 'matchWelle').length); await s.screenshot({ path: S + 'tippen-laedt.png' });
+    pruefen('viermal schnell getippt: alle drei Schüsse fliegen, der vierte wackelt', n === 3 && /leer/.test(k) && /wackelt/.test(k), `${n} Schüsse, ${k}`); await s.waitForTimeout(1500); pruefen('danach lädt er nach', !/leer/.test(await klassen())); return s;
+  },
   async verlassen() {
-    const s = await fenster(); await vor(s, 3); await s.locator('[data-mt-pause]').tap(); await s.locator('[data-kirche]').tap(); await s.waitForFunction(() => !document.querySelector('.mt-buehne') && document.querySelector('#leiste')?.children.length, null, { timeout: 15000 });
+    const s = await fenster(); await s.waitForTimeout(300); await s.locator('[data-mt-pause]').tap(); await s.locator('[data-kirche]').tap(); await s.waitForFunction(() => !document.querySelector('.mt-buehne') && document.querySelector('#leiste')?.children.length, null, { timeout: 15000 });
     const zaehlen = () => s.evaluate(() => JSON.parse(localStorage.getItem('idlechurch_match') || '{}')); pruefen('vor dem Kampf gegangen: zählt nicht', !(await zaehlen()).offen);
-    await s.evaluate(() => localStorage.setItem('idlechurch_modus', 'match')); await s.reload(); await s.locator('[data-los]').tap(); await s.waitForFunction(() => globalThis.runde); await vor(s, 8.3); await s.reload(); await s.waitForSelector('[data-los]');
+    await s.evaluate(() => localStorage.setItem('idlechurch_modus', 'match')); await s.reload(); await s.locator('[data-los]').tap(); await s.waitForFunction(() => globalThis.runde); await vor(s, 1); await s.reload(); await s.waitForSelector('[data-los]');
     const z = await zaehlen(); pruefen('mitten im Kampf gegangen: Runde ohne Sieg', z.runden === 1 && z.siege === 0 && z.offen === false, JSON.stringify(z)); return s;
   },
   async speicher() {
     const s = await fenster({ vorher: () => { try { localStorage.setItem('idlechurch_match', '{kaputt'); } catch { /* egal */ } const e = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'idlechurch_match') throw new DOMException('voll', 'QuotaExceededError'); return e.call(this, k, v); }; } });
-    await vor(s, 9); pruefen('Speicher kaputt und voll: spielt trotzdem', (await lage(s)).t > 240); return s;
+    await vor(s, 5); pruefen('Speicher kaputt und voll: spielt trotzdem', (await lage(s)).t >= 150); return s;
   },
   async bildfehlt() {
     const sperren = { muster: /paulus\.bin/, an: true }, s = await fenster({ sperren, los: false }); await s.waitForSelector('[data-nochmal]'); await s.screenshot({ path: S + 'fehlt.png' });

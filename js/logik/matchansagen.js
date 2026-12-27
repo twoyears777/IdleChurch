@@ -1,6 +1,6 @@
 // LOGIK: Ansagen im Match-Spiel (ab 1.26.0) – es steht immer nur eine da. Eine wichtigere löst die laufende sofort ab,
 // eine unwichtigere wartet kurz (höchstens eine, höchstens 2 s) und kommt danach. Anzeige: js/ansicht/matchmenue.js.
-export const RANG = { ruhe: 0, hinweis: 1, ko: 2, sturm: 3, gefahr: 4, zahl: 5 };
+export const RANG = { hinweis: 1, ko: 2, sturm: 3, gefahr: 4, zahl: 5 };
 const WARTEN_MS = 2000;
 
 export function ansagenReihe() {

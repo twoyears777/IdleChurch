@@ -7,7 +7,7 @@ import { TEXTE } from '../js/inhalte/texte.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { SOUNDS } from '../design/klang.js';
 import {
-  matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, groesse, reichweite, spezialOrte, sturmRadius, finale, LEER, RX, RY,
+  matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, spezialOrte, sturmRadius, finale, LEER, RX, RY,
 } from '../js/logik/match.js';
 import { matchStandPruefen, matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from '../js/logik/matchstand.js';
 import { ansagenReihe, RANG } from '../js/logik/matchansagen.js';
@@ -21,11 +21,11 @@ function runde(saat, koennen = 0.5, beiSchritt = () => {}, w = MATCH) {
   while (!z.ende && z.t < 200 * T) { matchSchritt(z, z.p.map((_, i) => matchBot(z, i, i ? k[i] : koennen))); beiSchritt(z); }
   return z;
 }
-// Zwei Figuren gezielt hinstellen, Ruhezeit vorbei, kein Manna im Weg
+// Zwei Figuren gezielt hinstellen, kein Manna im Weg
 function duell(abstand, arten = ['paulus', 'mose']) {
   const z = matchNeu(5, arten);
-  z.t = MATCH.ruheSek * T + 1; z.manna = [];
-  Object.assign(z.p[0], { x: 9, y: 7, manna: 5 }); Object.assign(z.p[1], { x: 9 + abstand, y: 7, manna: 5 });
+  z.manna = [];
+  Object.assign(z.p[0], { x: 9, y: 7 }); Object.assign(z.p[1], { x: 9 + abstand, y: 7 });
   return z;
 }
 const warten = (z, n, eingabe = LEER) => { for (let i = 0; i < n; i++) { z.manna = []; matchSchritt(z, [eingabe, LEER]); } };
@@ -49,13 +49,12 @@ test('jede Runde hat genau einen Sieger, jeder Platz kommt einmal vor, und sie d
   }
 });
 
-test('Positionen liegen auf dem Raster, in der Karte und nie in einem Felsen – auch Riesen und auch an Wasserwänden', () => {
-  // Größe nach dem Laufen zählt: Wer in diesem Schritt noch wächst, wird im nächsten herausgeschoben
+test('Positionen liegen auf dem Raster, in der Karte und nie in einem Felsen – auch an Wasserwänden', () => {
   for (const saat of [9, 10, 11, 12]) runde(saat, 0.5, (z) => {
     for (const p of z.p) {
       assert.equal(p.x * 256, Math.round(p.x * 256)); assert.equal(p.y * 256, Math.round(p.y * 256));
       assert.ok(p.x >= 0.5 && p.x <= MATCH.feld - 0.5 && p.y >= 0.5 && p.y <= MATCH.feld - 0.5);
-      for (const [x, y, r] of MATCH.felsen) assert.ok(Math.hypot(p.x - x, p.y - y) > r + MATCH.koerper * MATCH.groesse.klein - 0.02);
+      for (const [x, y, r] of MATCH.felsen) assert.ok(Math.hypot(p.x - x, p.y - y) > r + MATCH.koerper - 0.02);
     }
   });
 });
@@ -64,96 +63,68 @@ test('alle starten gleich stark und gleich weit von der Mitte, das Kartenlevel z
   const z = matchNeu(3, matchBesetzung('paulus'));
   assert.equal(z.p.length, MATCH.figurenAnzahl);
   assert.equal(z.p[0].art, 'paulus');
-  for (const p of z.p) { assert.equal(p.manna, MATCH.manna.start); assert.equal(groesse(p), groesse(z.p[0])); assert.ok(Math.abs(Math.hypot(p.x - 12, p.y - 12) - MATCH.feld * MATCH.start) < 0.1); }
+  for (const p of z.p) { assert.equal(p.leben, 3); assert.ok(Math.abs(Math.hypot(p.x - 12, p.y - 12) - MATCH.feld * MATCH.start) < 0.1); }
   assert.doesNotMatch(lies('js/logik/match.js') + lies('js/match.js'), /karten(Level|Bonus)|aktivesLevel|speicher\.js/);
 });
 
-test('ruhiger Anfang: vorher fliegt kein Schuss', () => {
-  const z = matchNeu(4, matchBesetzung('mose'));
-  for (let i = 0; i < MATCH.ruheSek * T; i++) { matchSchritt(z, z.p.map(() => ({ ...LEER, feuer: 2 }))); assert.equal(z.g.length, 0); }
-  matchSchritt(z, z.p.map(() => ({ ...LEER, feuer: 2 })));
-  assert.equal(z.g.length, 4);
+test('es geht sofort los: Schießen ab dem ersten Schritt, auf der Karte liegt noch kein Manna', () => {
+  const z = matchNeu(4, matchBesetzung('mose')); assert.equal(z.manna.length, 0);
+  matchSchritt(z, z.p.map(() => ({ ...LEER, feuer: 2 }))); assert.equal(z.g.length, 4);
 });
 
-test('Manna ist Größe: mehr Manna = größer, langsamer, weiter und breiter, höchstens bis zur Grenze', () => {
-  const z = duell(4), G = MATCH.groesse, weg = (manna) => { const q = duell(12); q.p[0].manna = manna; matchSchritt(q, [{ ...LEER, lauf: 7, richtung: 64 }, LEER]); return q.p[0].y - 7; };
-  z.manna = [{ id: 1, x: 9, y: 7, ab: 0, ox: null, oy: null }];
-  matchSchritt(z, [LEER, LEER]);
-  assert.equal(z.p[0].manna, 6); assert.equal(z.p[0].meist, 6); assert.ok(Math.abs(groesse(z.p[0]) - (G.klein + 6 * G.je)) < 1e-9);
-  assert.ok(reichweite({ art: 'mose', manna: 14 }) > reichweite({ art: 'mose', manna: 3 }));
-  assert.equal(groesse({ manna: 99 }), groesse({ manna: G.deckel }));
-  assert.ok(weg(0) > weg(4) && weg(4) > weg(9) && weg(99) > 0, 'Riesen sind langsamer, stehen aber nie');
+test('Manna gibt ein Leben zurück, höchstens bis drei: Wer alle hat, lässt es liegen', () => {
+  const z = duell(12); z.p[0].leben = 1; const legen = () => { z.manna = [{ id: 1, x: 9, y: 7, ab: 0, ox: null, oy: null }]; matchSchritt(z, [LEER, LEER]); };
+  legen(); assert.equal(z.p[0].leben, 2); legen(); assert.equal(z.p[0].leben, 3); assert.equal(z.manna.length, 0);
+  legen(); assert.equal(z.p[0].leben, 3); assert.equal(z.manna.length, 1);
 });
 
 // Dritte Figur weit weg dazu, sonst ist schon Finale
 const zuDritt = (z) => { z.p.push({ ...z.p[1], x: 21, y: 21 }); return z; };
-test('ein Treffer kostet 1 + 30 %: die Hälfte fliegt kurz und liegt dann für alle da, der Rest zerfällt', () => {
-  const z = zuDritt(duell(3)); z.p[1].manna = 10;
-  matchSchritt(z, [{ ...LEER, feuer: 2 }, LEER, LEER]);
-  while (z.p[1].manna === 10) { matchSchritt(z, [LEER, LEER, LEER]); assert.ok(z.t < 400); }
-  assert.equal(z.p[1].manna, 6); const e = z.ereignisse.find((x) => x.art === 'treffer'); assert.equal(e.weg, 4); assert.equal(e.fliegt, 2);
-  const raus = z.manna.filter((m) => m.ox !== null);
-  assert.equal(raus.length, 2); for (const m of raus) assert.ok(m.ab > z.t);
+test('ein Treffer kostet genau ein Leben, danach zählt kurz keiner mehr, beim dritten ist man raus', () => {
+  const z = zuDritt(duell(3)), weg = []; let geschuetzt = 0;
+  for (let i = 0; i < 20 * T && !z.p[1].platz; i++) {
+    z.manna = []; z.p[0].vorrat = 3; matchSchritt(z, [{ ...LEER, feuer: 2 }, LEER, LEER]);
+    for (const e of z.ereignisse) { if (e.art === 'treffer') { weg.push(z.t); assert.equal(e.leben, 3 - weg.length); assert.equal(e.von, 0); } if (e.art === 'geschuetzt') geschuetzt++; }
+  }
+  assert.equal(weg.length, 3); assert.ok(z.p[1].platz); assert.equal(z.p[0].ko, 1); assert.equal(z.p[0].treffer, 3); assert.ok(geschuetzt > 0);
+  for (let k = 1; k < 3; k++) assert.ok(weg[k] - weg[k - 1] >= MATCH.schutzSek * T);
 });
 
-test('Finale: zu zweit ist jeder Treffer endgültig, und es kommt kein Manna mehr nach', () => {
-  const z = duell(3); assert.ok(finale(z)); assert.ok(!finale(zuDritt(duell(3)))); z.p[1].manna = 10;
-  for (let i = 0; i < 12 * T; i++) { matchSchritt(z, [{ ...LEER, feuer: i % 40 ? 0 : 2 }, LEER]); assert.equal(z.manna.length, 0); if (z.ende) break; }
-  assert.ok(z.p[1].manna < 6 && z.p[0].manna === 5);
+test('Manna ist selten: nur die Beute und alle paar Sekunden eins vom Himmel, im Finale keins mehr', () => {
+  const z = zuDritt(duell(12)); assert.ok(!finale(z)); z.w = { ...z.w, sturm: { ...z.w.sturm, abSek: 900, zuSek: 999, dichtAb: 1999 } }; for (const p of z.p) p.leben = 3;
+  let neu = 0; for (let i = 0; i < 60 * T; i++) { matchSchritt(z, [LEER, LEER, LEER]); neu = Math.max(neu, z.manna.length); } assert.equal(neu, Math.floor(60 / MATCH.manna.alleSek)); assert.ok(neu <= 4);
+  const f = duell(12); assert.ok(finale(f)); f.w = z.w; for (let i = 0; i < 60 * T; i++) { matchSchritt(f, [LEER, LEER]); assert.equal(f.manna.length, 0); }
 });
 
 test('wer erledigt wird, lässt Beute fallen, auch am Rand des Sturms immer drinnen', () => {
   const z = zuDritt(duell(3)); z.t = MATCH.sturm.zuSek * T; z.p[2].x = z.sturm.x; z.p[2].y = z.sturm.y; z.p[0].x = z.sturm.x - 5.6; z.p[0].y = z.sturm.y; z.p[1].x = z.sturm.x - 2.6; z.p[1].y = z.sturm.y;
-  Object.assign(z.p[0], { manna: 0, schutz: 0 });
+  z.p[0].leben = 1;
   while (!z.p[0].platz) { matchSchritt(z, [LEER, { ...LEER, feuer: 1, ziel: 128 }, LEER]); assert.ok(z.t < 60 * T); }
   assert.equal(z.p[1].ko, 1); const beute = z.manna.filter((m) => m.ox !== null);
   assert.equal(beute.length, MATCH.manna.beute); for (const m of beute) assert.ok(Math.hypot(m.x - z.sturm.x, m.y - z.sturm.y) <= MATCH.sturm.platz);
 });
 
-test('raus ist man erst beim Treffer ohne Manna, und nie mit zwei Treffern direkt hintereinander', () => {
-  const z = duell(3), schiessen = () => { z.manna = []; z.p[0].vorrat = 3; matchSchritt(z, [{ ...LEER, feuer: 2 }, LEER]); };
-  z.p[1].manna = 2; let leerAb = 0, raus = 0;
-  for (let i = 0; i < 6 * T && !z.ende; i++) { schiessen(); if (!z.p[1].manna && !leerAb) leerAb = z.t; if (z.p[1].platz) raus = z.t; }
-  assert.ok(leerAb && raus, 'erst leer, dann raus');
-  assert.ok(raus - leerAb >= MATCH.manna.schutzSek * T, 'dazwischen kurz unverwundbar');
-  assert.equal(z.p[0].platz, 1); assert.equal(z.p[0].ko, 1);
-});
-
-test('ab 10 Manna fällt von selbst welches herunter, darunter nicht', () => {
-  const fallen = (manna) => { const z = duell(12); z.p[0].manna = manna; warten(z, 3.1 * T); return manna - z.p[0].manna; };
-  assert.equal(fallen(MATCH.manna.faulAb), 0); assert.equal(fallen(20), 2);
-});
-
-test('im Sturm verliert man Manna, liegendes Manna verweht, und ohne Manna ist man raus', () => {
+test('der Sturm kostet Leben und holt einen am Ende, liegendes Manna verweht', () => {
   const z = duell(12); z.t = MATCH.sturm.zuSek * T; z.manna = [{ id: 1, x: 20, y: 20, ab: 0, ox: null, oy: null }];
-  z.p[0].manna = 3; z.p[1].manna = 9;
+  z.p[0].leben = 1; const ab = z.t; let weht = 0;
   matchSchritt(z, [LEER, LEER]); assert.equal(z.manna.length, 0); assert.ok(z.ereignisse.some((e) => e.art === 'verweht'));
-  while (!z.ende) matchSchritt(z, [LEER, LEER]);
-  assert.equal(z.p[1].platz, 1); assert.equal(z.p[1].ko, 0);
-});
-
-test('Manna geht nur dort verloren, wo es soll: Es verschwindet genau das, was beim Treffer zerfällt', () => {
-  const z = matchNeu(8, matchBesetzung('mose')), alles = () => z.manna.length + z.p.reduce((s, p) => s + p.manna, 0);
-  for (let i = 0; i < 18 * T; i++) { // vor dem Sturm: dazu kommt nur neues Manna vom Himmel und die Beute
-    const vor = alles(); matchSchritt(z, z.p.map((_, k) => matchBot(z, k, 0.5)));
-    const zahl = (art, f) => z.ereignisse.filter((e) => e.art === art).reduce((s, e) => s + f(e), 0), neu = alles() - vor + zahl('treffer', (e) => e.weg - e.fliegt) - zahl('ko', () => MATCH.manna.beute);
-    assert.ok(neu >= 0 && neu <= 1, `Schritt ${z.t}: ${neu}`);
-  }
+  while (!z.ende) { matchSchritt(z, [LEER, LEER]); weht += z.ereignisse.filter((e) => e.art === 'weht').length; }
+  assert.equal(z.p[1].platz, 1); assert.equal(z.p[1].ko, 0); assert.ok(weht >= 1); assert.ok(z.t - ab >= MATCH.sturm.jeSek * T);
 });
 
 test('liegt Manna zwischen zweien, bekommt es der Nähere – egal in welcher Reihenfolge', () => {
   for (const naeher of [0, 1]) {
     const z = duell(0.9);
-    z.manna = [{ id: 1, x: z.p[naeher].x + (naeher ? -0.3 : 0.3), y: 7, ab: 0 }];
+    z.p[0].leben = z.p[1].leben = 1; z.manna = [{ id: 1, x: z.p[naeher].x + (naeher ? -0.3 : 0.3), y: 7, ab: 0 }];
     matchSchritt(z, [LEER, LEER]);
-    assert.equal(z.p[naeher].manna, 6); assert.equal(z.p[1 - naeher].manna, 5);
+    assert.equal(z.p[naeher].leben, 2); assert.equal(z.p[1 - naeher].leben, 1);
   }
 });
 
 test('Antippen zielt auf den nächsten Gegner, beim genauen Zielen hilft das Spiel nur ein kleines Stück', () => {
   const z = duell(3);
   matchSchritt(z, [{ ...LEER, feuer: 2 }, LEER]); warten(z, 20);
-  assert.ok(z.p[1].manna < 5);
+  assert.ok(z.p[1].leben < 3);
   const knapp = duell(3); matchSchritt(knapp, [{ ...LEER, feuer: 1, ziel: 10 }, LEER]);
   assert.equal(knapp.g[0].q, 0);
   const daneben = duell(3); matchSchritt(daneben, [{ ...LEER, feuer: 1, ziel: 40 }, LEER]);
@@ -175,25 +146,25 @@ test('Spezialfähigkeit erst nach genug Treffern; das Zelt fängt vier Schüsse 
   matchSchritt(z, [{ ...LEER, spezial: 1, ziel: 0 }, LEER]);
   assert.equal(z.bauten.length, 1); assert.equal(z.p[0].spezial, 0);
   let ab = 0;
-  for (let i = 0; i < 6.5 * T && z.bauten.length; i++) { z.manna = []; z.p[1].vorrat = 3; matchSchritt(z, [LEER, { ...LEER, feuer: 1, ziel: 128 }]); ab += z.ereignisse.filter((e) => e.art === 'abgefangen').length; if (z.bauten.length) assert.equal(z.p[0].manna, 5); }
+  for (let i = 0; i < 6.5 * T && z.bauten.length; i++) { z.manna = []; z.p[1].vorrat = 3; matchSchritt(z, [LEER, { ...LEER, feuer: 1, ziel: 128 }]); ab += z.ereignisse.filter((e) => e.art === 'abgefangen').length; if (z.bauten.length) assert.equal(z.p[0].leben, 3); }
   assert.equal(ab, MATCH.spezial.zelt.haelt);
 });
 
 test('die Wasserwand lässt eigene Schüsse durch und hält Gegner auf', () => {
   const z = duell(4.5, ['mose', 'mose']);
-  z.p[0].spezial = MATCH.spezial.treffer; z.p[0].manna = 2;
+  z.p[0].spezial = MATCH.spezial.treffer;
   matchSchritt(z, [{ ...LEER, spezial: 1, ziel: 0 }, LEER]);
   assert.equal(z.bauten.length, MATCH.spezial.wasserwand.saeulen);
   for (let i = 0; i < 2 * T; i++) { z.manna = []; matchSchritt(z, [LEER, { ...LEER, lauf: 7, richtung: 128 }]); }
   assert.ok(z.p[1].x > z.bauten[2].x, 'Gegner bleibt hinter der Wand');
   matchSchritt(z, [{ ...LEER, feuer: 1, ziel: 0 }, LEER]);
-  assert.ok(z.g.length === 1); for (let i = 0; i < 14; i++) matchSchritt(z, [LEER, LEER]);
-  assert.ok(z.p[1].manna < 5);
+  assert.ok(z.g.length === 1); for (let i = 0; i < 18; i++) matchSchritt(z, [LEER, LEER]);
+  assert.ok(z.p[1].leben < 3);
 });
 
 test('Spezialfähigkeit landet nie in einem Felsen oder neben der Karte und verpufft nie ganz', () => {
-  for (const art of ['mose', 'paulus']) for (const manna of [0, 5, 24]) for (let s = 0; s < 40; s++) {
-    const z = duell(12, [art, 'mose']), p = z.p[0]; p.manna = manna;
+  for (const art of ['mose', 'paulus']) for (let s = 0; s < 40; s++) {
+    const z = duell(12, [art, 'mose']), p = z.p[0];
     Object.assign(p, { x: 0.6 + (s * 7.3) % 22.8, y: 0.6 + (s * 3.1) % 22.8 }); matchSchritt(z, [LEER, LEER]); // schiebt ihn aus Felsen heraus
     for (let q = 0; q < 256; q += 16) {
       const orte = spezialOrte(z, 0, q);
@@ -205,8 +176,8 @@ test('Spezialfähigkeit landet nie in einem Felsen oder neben der Karte und verp
 
 test('eine Wasserwand auf jemandem neben einem Felsen drückt ihn nicht in den Felsen', () => {
   const [fx, fy, r] = MATCH.felsen[0];
-  for (let q = 0; q < 256; q += 8) for (const manna of [0, 10, 24]) {
-    const z = duell(12), p = z.p[1], halb = MATCH.koerper * groesse({ manna }); p.manna = manna;
+  for (let q = 0; q < 256; q += 8) {
+    const z = duell(12), p = z.p[1], halb = MATCH.koerper;
     Object.assign(p, { x: fx + RX[q] * (r + halb + 0.05), y: fy + RY[q] * (r + halb + 0.05) });
     z.bauten = [{ id: 1, art: 'wasserwand', von: 0, x: p.x + RX[q] * 0.3, y: p.y + RY[q] * 0.3, r: 0.55, seit: z.t, bis: z.t + 90, haelt: 0 }];
     for (let i = 0; i < 20; i++) { z.manna = []; matchSchritt(z, [LEER, LEER]); assert.ok(Math.hypot(p.x - fx, p.y - fy) > r + halb - 0.02); }
@@ -215,18 +186,16 @@ test('eine Wasserwand auf jemandem neben einem Felsen drückt ihn nicht in den F
 
 test('im Busch sieht man dich nur aus der Nähe oder direkt nach einem Angriff', () => {
   const z = duell(6), [bx, by] = MATCH.buesche[0];
-  z.p[1].manna = 4;
   Object.assign(z.p[1], { x: bx, y: by }); Object.assign(z.p[0], { x: bx - 4, y: by });
   assert.equal(sieht(z, 0, 1), false); assert.equal(zielen(z, 0, 99), 99);
   z.p[1].zuletzt = z.t; assert.equal(sieht(z, 0, 1), true);
   z.p[1].zuletzt = -999; z.p[0].x = bx - 1.5; assert.equal(sieht(z, 0, 1), true);
-  z.p[0].x = bx - 4; z.p[1].manna = 5; assert.equal(sieht(z, 0, 1), true, 'Riesen passen in keinen Busch');
 });
 
 test('fliegen zwei gleichzeitig raus, entscheiden die K.o. und nicht die Platznummer', () => {
   for (const besser of [0, 1]) {
     const z = duell(4); z.t = MATCH.sturm.zuSek * T;
-    z.p.forEach((p, i) => { p.manna = 0; p.schutz = 0; p.sturm = 99; p.ko = i === besser ? 2 : 1; });
+    z.p.forEach((p, i) => { p.leben = 1; p.sturm = 99; p.ko = i === besser ? 2 : 1; });
     matchSchritt(z, [LEER, LEER]);
     assert.ok(z.ende); assert.equal(z.p[besser].platz, 1); assert.equal(z.p[1 - besser].platz, 2);
   }

@@ -1,10 +1,10 @@
 // INHALT: Texte des Match-Spiels in der Wüste (ab 1.26.0, Wunsch Lukas 26.12.2026). Alles Vorschlag Claude.
-// Okay Lukas 27.12.2026: regel, finale, ko…, trost (ohne Platz 2), werte. Noch nicht freigegeben: der Rest und der Name „Wüstenrunde“ (steht nur hier: titel).
+// Okay Lukas 27.12.2026: finale, ko…, trost (ohne Platz 2), werte (ohne treffer). Noch nicht freigegeben: der Rest (regel neu seit den 3 Leben) und der Name „Wüstenrunde“ (steht nur hier: titel).
 export const TEXTE_MATCH = {
   match: {
     titel: 'Wüstenrunde',
     test: 'Testversion',
-    regel: 'Sammle Manna und werde zum Riesen! Jeder Treffer lässt Manna herausplatzen. Wer ohne Manna getroffen wird, ist raus.',
+    regel: 'Jeder hat 3 Leben, ein Treffer kostet eins. Manna ist selten und gibt dir eins zurück. Der Letzte gewinnt!',
     los: 'Los geht’s',
     nochmal: 'Nochmal',
     waehlen: 'Figur wechseln',
@@ -20,7 +20,6 @@ export const TEXTE_MATCH = {
     du: 'Du',
     bots: ['Bot Levi', 'Bot Ruth', 'Bot Amos', 'Bot Tirza', 'Bot Joel', 'Bot Debora', 'Bot Silas', 'Bot Naemi'], // offen als Bots gekennzeichnet
     uebrig: (n) => `Noch ${n}`,
-    ruhe: (sek) => `Sammle Manna! ${sek}`,
     kampf: 'Los!',
     sturm: 'Der Sandsturm kommt!',
     imSturm: 'Raus aus dem Sturm!',
@@ -28,10 +27,7 @@ export const TEXTE_MATCH = {
     hilfeLaufen: 'Hier ziehen: laufen',
     hilfeZielen: 'Tippen: schießen\nZiehen: genau zielen',
     spezialBereit: 'Spezial bereit!',
-    ohneManna: 'Kein Manna mehr! Pass auf!',
-    zuViel: 'Zu viel! Manna fällt runter',
-    plus: (n) => `+${n}`,
-    minus: (n) => `−${n}`,
+    letztesLeben: 'Letztes Leben! Hol dir Manna!',
     koVonDir: (wer) => `Du hast ${wer} erledigt!`,
     ko: (von, wer) => `${von} erledigt ${wer}`,
     koSturm: (wer) => `Der Sturm holt ${wer}`,
@@ -43,7 +39,7 @@ export const TEXTE_MATCH = {
     platz: (platz, von) => `Platz ${platz} von ${von}`,
     // je Platz ein kurzer Satz
     trost: { 1: 'Du hast alle überlebt.', 2: 'So knapp! Einer fehlte noch.', sonst: 'Nächste Runde wird besser.' },
-    werte: { ko: 'Erledigt', manna: 'Meistes Manna', dauer: 'Überlebt' },
+    werte: { ko: 'Erledigt', treffer: 'Treffer', dauer: 'Überlebt' },
     sekunden: (s) => `${s} s`,
     spezialLabel: 'Spezialfähigkeit',
     pauseLabel: 'Pause',
