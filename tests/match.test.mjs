@@ -7,12 +7,12 @@ import { TEXTE } from '../js/inhalte/texte.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { SOUNDS } from '../design/klang.js';
 import {
-  matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, richtungVon, groesse, reichweite, spezialOrte, sturmRadius, finale, LEER, RX, RY,
+  matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, groesse, reichweite, spezialOrte, sturmRadius, finale, LEER, RX, RY,
 } from '../js/logik/match.js';
 import { matchStandPruefen, matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from '../js/logik/matchstand.js';
 import { ansagenReihe, RANG } from '../js/logik/matchansagen.js';
-import { MATCH_BOGEN } from '../design/matchbogen.js';
-import { punktUmrechnen } from '../js/system/matchsteuerung.js';
+import { netzLesen } from '../js/ansicht/matchgl.js';
+import { punktUmrechnen, winkelGlaetten } from '../js/system/matchsteuerung.js';
 
 const lies = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const T = MATCH.takt;
@@ -305,11 +305,37 @@ test('Ansagen: Wichtiges geht vor, Unwichtiges wartet kurz, es steht immer nur e
   r.dazu(a('x', 'ko'), 9000); r.leeren(); assert.equal(r.jetzt(9001), null);
 });
 
-test('Bildbogen: 40 Bilder je Figur, alle im Blatt, Fußpunkt im oder knapp am Bild', () => {
-  for (const id of Object.keys(MATCH.figuren)) {
-    const { blatt: [B, H], bilder } = MATCH_BOGEN[id]; assert.equal(bilder.length, 40);
-    for (const [x, y, b, h, fx, fy] of bilder) { assert.ok(x >= 0 && y >= 0 && x + b <= B && y + h <= H); assert.ok(fx > 0 && fx < b && fy > 0 && fy < h); }
+test('3D-Modelle: heil, klein genug, und jede Figur hat alles, was sich bewegen soll', () => {
+  for (const [name, knochen] of [...Object.keys(MATCH.figuren).map((id) => [id, [0, 1, 2, 3, 4, 5, 6]]), ['welle', [0]]]) {
+    const datei = readFileSync(new URL(`../assets/match/${name}.bin`, import.meta.url)), daten = datei.buffer.slice(datei.byteOffset, datei.byteOffset + datei.length);
+    const { punkte, ecken } = netzLesen(daten), n = punkte.length / 16; assert.ok(ecken.length / 3 < 16000, name); assert.ok(ecken.every((e) => e < n), name);
+    assert.deepEqual([...new Set(Array.from({ length: n }, (_, i) => punkte[i * 16 + 6]))].sort(), knochen, name);
+    assert.throws(() => netzLesen(daten.slice(0, -2)));
   }
+});
+
+test('die Anzeige beim Zielen rechnet wie der Schuss: Antippen, Zielhilfe und genau daneben', () => {
+  for (const [feuer, ziel] of [[2, 0], [1, 5], [1, 248], [1, 40], [1, 128]]) {
+    const z = duell(21); Object.assign(z.p[0], { x: 12, y: 12 }); Object.assign(z.p[1], { x: 15, y: 12.3, vx: 0, vy: 0 });
+    z.w = { ...z.w, felsen: [], buesche: [] };
+    const zeigt = schussZiel(z, 0, feuer, ziel); matchSchritt(z, [{ ...LEER, feuer, ziel }, LEER]);
+    assert.equal(z.ereignisse.find((e) => e.art === 'schuss').ziel, zeigt.ziel); assert.equal(zeigt.wer, feuer === 2 || ziel < 10 || ziel > 240 ? 1 : -1);
+    if (zeigt.wer < 0) assert.equal(zeigt.ziel, ziel);
+  }
+});
+
+test('wer im Laufen schießt, zuckt nicht: blick bleibt die Laufrichtung', () => {
+  const z = duell(22); z.w = { ...z.w, felsen: [], buesche: [] }; Object.assign(z.p[0], { x: 12, y: 12 }); Object.assign(z.p[1], { x: 15, y: 12 });
+  matchSchritt(z, [{ ...LEER, lauf: 7, richtung: 128, feuer: 2 }, LEER]); assert.equal(z.g.length, 1); assert.equal(z.p[0].blick, 128);
+  z.p[0].pause = 0; matchSchritt(z, [{ ...LEER, feuer: 2 }, LEER]); assert.ok(z.p[0].blick < 8 || z.p[0].blick > 248, 'im Stehen dreht er sich ganz');
+});
+
+test('Zielen glättet den zitternden Daumen, folgt einer echten Drehung aber sofort', () => {
+  let w = null, vorher = null, summe = 0;
+  for (let i = 0; i < 600; i++) { w = winkelGlaetten(w, 1 + 0.04 * (i % 2 ? 1 : -1), 1 / 60); if (vorher !== null) summe += Math.abs(w - vorher); vorher = w; }
+  assert.ok(summe / 599 < 0.03, String(summe / 599)); assert.ok(Math.abs(w - 1) < 0.04);
+  assert.equal(winkelGlaetten(0, 2, 1 / 60), 2); assert.equal(winkelGlaetten(0.5, 0.6, 0), 0.5);
+  assert.ok(Math.abs(winkelGlaetten(3.1, -3.1, 1 / 60) - 3.1) < 0.09, 'über den Rand herum der kurze Weg');
 });
 
 test('gedrehte Bühne: Fingerpunkte werden richtig umgerechnet', () => {
@@ -335,5 +361,6 @@ test('Texte, Bilder und Klänge sind vollständig; Bots heißen offen „Bot“'
   for (const n of TEXTE.match.bots) assert.match(n, /^Bot /);
   const code = lies('js/match.js');
   for (const n of code.match(/const BILDER = \[(.*?)\]/s)[1].match(/[\w-]+(?=')/g)) assert.ok(existsSync(new URL(`../assets/match/${n}.webp`, import.meta.url)), n);
+  for (const id of Object.keys(MATCH.figuren)) assert.ok(existsSync(new URL(`../assets/match/${id}.webp`, import.meta.url)), id);
   for (const n of new Set(code.match(/'match[A-Z]\w+'/g))) assert.ok(SOUNDS[n.slice(1, -1)], n);
 });

@@ -342,6 +342,7 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     await (await caches.open('idlechurch-meta')).put('aktuell', new Response('1'));
     const sw = swStarten(server, caches);
     assert.equal((await sw.aktualisieren()).neu, false);
+    await new Promise((r) => setTimeout(r, 30)); // die parallel geladenen Dateien landen kurz nach dem ersten Fehler im Speicher
     await sw.navigieren(); // App neu geöffnet (z. B. nach einem Absturz): Fortschritt darf nicht aufgeräumt werden
     assert.ok(sw.inhalt().includes('js/a.js?p=' + H('a')), 'schon geladene Datei bleibt liegen');
     server['js/b.js'] = 'b';

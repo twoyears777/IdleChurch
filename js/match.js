@@ -13,7 +13,7 @@ import { matchBildEinrichten } from './ansicht/match.js';
 import {
   matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, spezialMitte,
 } from './ansicht/matchmenue.js';
-import { steuerungEinrichten } from './system/matchsteuerung.js';
+import { steuerungEinrichten, winkelGlaetten } from './system/matchsteuerung.js';
 import { bildSchleife } from './system/schleife.js';
 import { fehlerMelden, tabMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js';
@@ -26,7 +26,8 @@ import { klangEinrichten, spielen } from './system/klang.js';
 import { vergessen } from './logik/ablage.js';
 
 const MODUS = 'idlechurch_modus';
-const BILDER = ['mose', 'paulus', 'fels0', 'fels1', 'busch0', 'busch1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'welle', 'boden'];
+const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'boden'];
+const NETZE = ['mose', 'paulus', 'welle']; // 3D-Modelle
 const HILFE_RUNDEN = 2; // so viele Runden lang stehen die Bedien-Hinweise am Anfang da
 const T = TEXTE.match;
 const ebene = document.getElementById('ebene');
@@ -45,6 +46,7 @@ let malen = null; // Zeichner, sobald die Bilder da sind
 let runde = null; // { z, alt, koennen, rest, schluss, gezeigt, pause, anlauf, zeit, namen, … }
 let schuss = null; // Tippen/Zielen, das noch auf den nächsten freien Angriff wartet
 let beendet = false;
+let zielWinkel = null; // geglättete Richtung des rechten Daumens, solange er zieht
 
 function zurKirche() {
   if (beendet) return;
@@ -61,15 +63,22 @@ const laden = (name) => new Promise((ok, fehler) => {
   b.onerror = () => fehler(new Error('Bild fehlt: ' + name));
   b.src = ASSETS.match(name);
 });
+const netzLaden = async (name) => {
+  const antwort = await fetch(ASSETS.matchNetz(name));
+  if (!antwort.ok) throw new Error('Modell fehlt: ' + name);
+  return [name, await antwort.arrayBuffer()];
+};
 
 const steuerung = steuerungEinrichten(buehne.wurzel, {
   gedreht: () => lage.gedreht,
   spezialMitte: () => spezialMitte(buehne),
   spezialBereit: () => !!runde && runde.z.p[0].spezial >= MATCH.spezial.treffer,
-  beiSchuss: (s) => { if (runde && !runde.pause && !runde.anlauf) schuss = { ...s, bis: performance.now() + MATCH_BEDIENUNG.merkenMs }; },
+  beiSchuss: (s) => { if (runde && !runde.pause && !runde.anlauf) schuss = { ...s, ziel: s.tippen ? 0 : zielRichtung(s.dx, s.dy, 0), bis: performance.now() + MATCH_BEDIENUNG.merkenMs }; },
   beiTaste: () => (runde?.pause ? weiterspielen() : pausieren()),
 });
 const richtung = (dx, dy) => richtungVon(dx, dy / MATCH_BILD.schraeg); // Daumen auf dem Bildschirm → Richtung auf dem Boden
+// Beim Zielen zittert jeder Daumen etwas: Angezeigt und geschossen wird mit der geglätteten Richtung, sonst flöge es anders, als man es sieht
+function zielRichtung(dx, dy, dt) { zielWinkel = winkelGlaetten(zielWinkel, Math.atan2(dy / MATCH_BILD.schraeg, dx), dt); return richtungVon(Math.cos(zielWinkel), Math.sin(zielWinkel)); }
 
 // ---------- Menüs ----------
 function startZeigen(gewechselt = false) {
@@ -113,7 +122,7 @@ function eingabe(z) {
   }
   if (schuss && performance.now() > schuss.bis) schuss = null;
   if (schuss && z.t >= MATCH.ruheSek * MATCH.takt) { // kurz gemerkt, damit ein Tippen in der Pause zwischen zwei Angriffen nicht verloren geht
-    const art = schuss.tippen ? 2 : 1, ziel = schuss.tippen ? 0 : richtung(schuss.dx, schuss.dy);
+    const art = schuss.tippen ? 2 : 1, { ziel } = schuss;
     if (schuss.spezial) { if (p.spezial >= MATCH.spezial.treffer) { e.spezial = art; e.ziel = ziel; } schuss = null; } else if (p.vorrat > 0 && !p.pause) { e.feuer = art; e.ziel = ziel; schuss = null; }
   }
   return e;
@@ -194,7 +203,8 @@ function schritt(jetzt) {
   const laeuft = !runde.pause && !runde.anlauf;
   if (laeuft) runde.zeit += dt;
   const s = steuerung.stand.ziel, z = runde.z;
-  const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: richtung(s.dx, s.dy), spezial: s.spezial } : null;
+  const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: zielRichtung(s.dx, s.dy, dt), spezial: s.spezial } : null;
+  if (!ziel) zielWinkel = null;
   malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), laeuft ? dt : 0, runde.zeit, ziel, T.du);
   if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, stand.runden < HILFE_RUNDEN && z.t < MATCH.ruheSek * MATCH.takt && !z.p[0].platz, malen.unterKnopf);
 }
@@ -218,9 +228,9 @@ updatesEinrichten(() => {}, () => !runde);
 function bilderHolen() {
   matchHinweis(buehne, T.laedt, null);
   // Fehlt nur die Schrift, wird trotzdem gespielt
-  Promise.all([...BILDER.map(laden), Promise.resolve(document.fonts?.load?.('20px "Lilita One"')).catch(() => null)]).then((alle) => {
+  Promise.all([Promise.all(BILDER.map(laden)), Promise.all(NETZE.map(netzLaden)), Promise.resolve(document.fonts?.load?.('20px "Lilita One"')).catch(() => null)]).then(([bilder, netze]) => {
     if (beendet) return;
-    malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(alle.slice(0, BILDER.length)), ruhig);
+    malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(bilder), Object.fromEntries(netze), ruhig, () => pausieren());
     messen(); startZeigen();
     bildSchleife(schritt, { melden: (f) => absturz.melden(f, 'match'), hinweisAb: REGELN.fehlerHinweisAbBildern, beiHaenger: () => fehlerMelden(ebene, zurKirche), beiFehler: (jetzt) => { letzte = jetzt; } });
   }).catch((fehler) => { console.error(fehler); matchHinweis(buehne, T.fehlt, zurKirche, () => { spielen('tipp'); bilderHolen(); }); });

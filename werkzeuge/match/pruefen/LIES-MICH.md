@@ -7,15 +7,16 @@ Stand 27.12.2026. Bilder landen in `/tmp/match-pruefen` (anders: `AUS=<Ordner>` 
 | `node schau.mjs quer\|hoch\|se\|pad\|kirche` | spielt mit echten Berührungen eine Runde im Browser, macht Bilder, meldet Fehler |
 | `FIGUR=mose SAAT=5 node sieg.mjs quer` | ein guter Bot spielt für dich: Sieg-, Ende- und Pause-Bild, Rückweg zur Kirche |
 | `AB=38 SAAT=20 node finale.mjs quer` | springt ans Ende einer Runde (AB = Sekunde) und macht alle 1,5 s ein Bild, alle vier spielen Bots; schreibt die Ansagen mit, `LUPE=6` zeigt den Knall beim Erledigen in Zeitlupe |
+| `node film.mjs` | nachgestellte Szenen Bild für Bild (Laufen, Drehen, Werfen, Zielring, Zielen, Riese), zeigt sofort, ob eine Bewegung springt |
 | `node leist.mjs && node leist-lauf.mjs quer` | Bildzeiten bei 4-fach gebremstem Prozessor |
 | `node teuer.mjs quer` | welche Teile beim Zeichnen am meisten kosten |
 | `node finger.mjs && node finger-lauf.mjs quer` | laufen und schießen gleichzeitig |
-| `node stoerung.mjs [Name]` | Drehen, Hintergrund, Hänger, abgebrochene Berührung, Verlassen, kaputter Speicher, fehlendes Bild, weniger Bewegung, Tastatur, Aussparung (meldet OK oder FEHLER) |
+| `node stoerung.mjs [Name]` | Drehen, Hintergrund, Hänger, abgebrochene Berührung, Verlassen, kaputter Speicher, fehlendes Modell, Grafikspeicher weg, kein WebGL, weniger Bewegung, Tastatur, Aussparung (meldet OK oder FEHLER) |
 | `node versteck.mjs flieht\|busch\|steht\|bot` | lohnt sich reines Verstecken? |
 | `node gleich-browser.mjs` (und mit `bun`) | gleiche Prüfsumme in Chrome- und iPhone-Rechenkern |
 
 ## Private Vorschau neu bauen
-Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 27.12.2026, mit „Riesen“.
+Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 27.12.2026, mit „Riesen“, 3D-Figuren und Zielring. Bilder und Modelle stecken dort in `vorrat.js`, weil WebGL sie im abgeschotteten Rahmen nicht von einer Adresse lesen darf.
 1. `bun build js/match.js --outfile <Z>/match.js --target browser`, dann `node werkzeuge/match/pruefen/vorschau.mjs <Z>`.
 2. Den Supabase-Schlüssel aus `<Z>/match.js` entfernen: `sed -i 's/"sb_publishable_[^"]*"/""/' <Z>/match.js`.
 3. `node werkzeuge/match/pruefen/vor.mjs <Z>` testet sie abgeschottet. Eine 404 auf `version.json` ist harmlos.

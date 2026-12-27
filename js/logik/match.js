@@ -31,7 +31,7 @@ function zufall(z) {
 export const LEER = Object.freeze({ lauf: 0, richtung: 0, feuer: 0, ziel: 0, spezial: 0 });
 // Manna ist Größe, Kraft und Leben in einem („Riesen“, Go Lukas 27.12.2026)
 export const groesse = (p, w = MATCH) => w.groesse.klein + w.groesse.je * Math.min(p.manna, w.groesse.deckel);
-export const reichweite = (p, w = MATCH) => w.figuren[p.art].weite * (1 - w.groesse.weite + w.groesse.weite * groesse(p, w));
+export const reichweite = (p, w = MATCH, gr = groesse(p, w)) => w.figuren[p.art].weite * (1 - w.groesse.weite + w.groesse.weite * gr);
 const tempo = (p, w) => w.figuren[p.art].tempo * Math.max(w.groesse.lahm, w.groesse.schnell - w.groesse.bremse * p.manna);
 const abstand2 = (a, b) => (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
 const imKreis = (liste, x, y, rand) => liste.some(([kx, ky, kr]) => (x - kx) * (x - kx) + (y - ky) * (y - ky) < (kr + rand) * (kr + rand));
@@ -99,13 +99,28 @@ export function sieht(z, i, j) {
   return z.t - q.zuletzt < w.busch.verraetSek * w.takt || abstand2(p, q) < w.busch.nah * w.busch.nah;
 }
 
-// Richtung zum nächsten sichtbaren Gegner, mit etwas Vorhalten. Ist keiner nah genug: sonst
-export function zielen(z, i, sonst, weite = reichweite(z.p[i], z.w) + 1.2) {
-  const p = z.p[i]; let q = null, nah = weite * weite;
-  z.p.forEach((o, j) => { if (j === i || o.platz || !sieht(z, i, j)) return; const d = abstand2(o, p); if (d < nah) { nah = d; q = o; } });
-  if (!q) return sonst;
-  const t = Math.sqrt(nah) / z.w.figuren[p.art].flug * z.w.vorhalten;
+// Nächster sichtbarer Gegner in Reichweite: Auf den geht ein Antippen. → Nummer oder -1
+export function zielGegner(z, i, weite = reichweite(z.p[i], z.w) + 1.2) {
+  let wer = -1, nah = weite * weite;
+  z.p.forEach((o, j) => { if (j === i || o.platz || !sieht(z, i, j)) return; const d = abstand2(o, z.p[i]); if (d < nah) { nah = d; wer = j; } });
+  return wer;
+}
+// Richtung zu diesem Gegner, mit etwas Vorhalten. Ist keiner nah genug: sonst
+export function zielen(z, i, sonst, wer = zielGegner(z, i)) {
+  if (wer < 0) return sonst;
+  const p = z.p[i], q = z.p[wer], t = Math.sqrt(abstand2(p, q)) / z.w.figuren[p.art].flug * z.w.vorhalten;
   return richtungVon(q.x + q.vx * t - p.x, q.y + q.vy * t - p.y);
+}
+// Wohin ein Angriff wirklich fliegt (feuer 2 = antippen, 1 = genau zielen mit etwas Zielhilfe). Auch die Anzeige rechnet damit, damit man genau das sieht.
+// → { ziel = Richtung, wer = Gegner, auf den er gelenkt ist, oder -1 }
+export function schussZiel(z, i, feuer, ziel) {
+  const wer = zielGegner(z, i), h = zielen(z, i, feuer === 2 ? z.p[i].blick : ziel, wer), d = ((h - ziel + 384) & 255) - 128;
+  return feuer === 2 || (d >= -z.w.zielhilfe && d <= z.w.zielhilfe) ? { ziel: h, wer } : { ziel, wer: -1 };
+}
+// Reicht der Angriff von Figur i bis zu Figur j?
+export function trifftBis(z, i, j) {
+  const w = z.w, p = z.p[i], weit = reichweite(p, w) + w.figuren[p.art].breit * groesse(p, w) + w.koerper * groesse(z.p[j], w);
+  return abstand2(p, z.p[j]) < weit * weit;
 }
 
 // Wohin die Spezialfähigkeit kommt: so weit weg wie möglich, aber nie in einen Felsen oder von der Karte (sonst wäre sie verpufft)
@@ -126,7 +141,7 @@ function spezialEinsetzen(z, i, ziel) {
   for (const [x, y] of orte) z.bauten.push({ id: z.naechste++, art, von: i, x, y, r: s.radius, seit: z.t, bis, haelt: s.haelt || 0 });
   p.spezial = 0;
   const [x, y] = orte[Math.floor(orte.length / 2)] || [p.x, p.y];
-  z.ereignisse.push({ art: 'spezial', i, was: art, x, y });
+  z.ereignisse.push({ art: 'spezial', i, was: art, x, y, ziel });
 }
 
 // Ein Rechenschritt. eingaben[i] = { lauf 0…7, richtung, feuer 0 | 1 = genau zielen | 2 = antippen, ziel, spezial 0 | 1 = genau | 2 = antippen }
@@ -150,16 +165,15 @@ export function matchSchritt(z, eingaben) {
     if (p.vorrat < w.angriffe && ++p.laden >= w.ladenSek * T) { p.laden = 0; p.vorrat++; }
     if (z.t <= w.ruheSek * T) return;
     if (e.spezial && p.spezial >= w.spezial.treffer) {
-      const ziel = e.spezial === 1 ? e.ziel : zielen(z, i, p.blick, 8);
-      p.blick = ziel; p.zuletzt = z.t; spezialEinsetzen(z, i, ziel);
+      const ziel = e.spezial === 1 ? e.ziel : zielen(z, i, p.blick, zielGegner(z, i, 8));
+      if (!p.lauf) p.blick = ziel;
+      p.zuletzt = z.t; spezialEinsetzen(z, i, ziel);
     }
     if (e.feuer && p.vorrat > 0 && !p.pause) {
-      let ziel = e.ziel;
-      if (e.feuer === 2) ziel = zielen(z, i, p.blick);
-      else { const h = zielen(z, i, ziel), d = ((h - ziel + 384) & 255) - 128; if (d >= -w.zielhilfe && d <= w.zielhilfe) ziel = h; }
-      p.vorrat--; p.pause = Math.round(w.pauseSek * T); p.zuletzt = z.t; p.blick = ziel;
+      const { ziel } = schussZiel(z, i, e.feuer, e.ziel);
+      p.vorrat--; p.pause = Math.round(w.pauseSek * T); p.zuletzt = z.t; if (!p.lauf) p.blick = ziel; // im Laufen bleibt blick die Laufrichtung, den Oberkörper dreht die Ansicht
       z.g.push({ id: z.naechste++, von: i, art: p.art, x: p.x, y: p.y, q: ziel, weg: 0, weite: reichweite(p, w), gross: groesse(p, w), seit: z.t, traf: 0 });
-      z.ereignisse.push({ art: 'schuss', i, figur: p.art, x: p.x, y: p.y });
+      z.ereignisse.push({ art: 'schuss', i, figur: p.art, x: p.x, y: p.y, ziel });
     }
   });
   // Geschosse: ganze Strecke prüfen (kein Durchspringen). Treffer werden gesammelt und danach auf einmal gebucht,

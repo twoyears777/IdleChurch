@@ -6,6 +6,13 @@ import { MATCH_BEDIENUNG as M } from '../../design/match.js';
 // Fingerpunkt auf dem Bildschirm → Punkt auf der (evtl. gedrehten) Bühne
 export const punktUmrechnen = (x, y, gedreht, fensterBreite) => (gedreht ? [y, fensterBreite - x] : [x, y]);
 
+// Zittern des Daumens glätten (Winkel im Bogenmaß, dt in s): kleine Abweichungen kommen langsam nach, große sofort
+export function winkelGlaetten(alt, neu, dt) {
+  if (alt === null) return neu;
+  const ab = neu - alt - 2 * Math.PI * Math.round((neu - alt) / (2 * Math.PI)), weit = Math.abs(ab);
+  return weit > M.sprung ? neu : alt + ab * (1 - Math.exp(-dt * (M.ruheRate + M.eilRate * weit)));
+}
+
 // Liefert { stand, loesen, leeren, ab }. stand.lauf/stand.ziel = Ausschlag in Bühnen-Pixeln, beiSchuss({ art, dx, dy, tippen }) beim Loslassen
 export function steuerungEinrichten(buehne, { gedreht, spezialMitte, spezialBereit, beiSchuss, beiTaste }) {
   const stand = { lauf: null, ziel: null }; // lauf = { x0, y0, dx, dy }, ziel = { x0, y0, dx, dy, spezial, zieht }

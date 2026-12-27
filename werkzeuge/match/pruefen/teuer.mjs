@@ -20,8 +20,7 @@ await cdp.send('Performance.enable'); const met = async () => Object.fromEntries
 await s.waitForTimeout(12000);
 const lauf = async (name) => { await s.evaluate(() => { b.length = 0; }); const a = await met(); await s.waitForTimeout(5000); const z = await met(); const r = await s.evaluate(() => b.length); console.log(name.padEnd(22), 'Bilder/s', (r / 5).toFixed(0), 'JS je Bild ms', ((z.ScriptDuration - a.ScriptDuration) * 1000 / r).toFixed(1), 'alles je Bild ms', ((z.TaskDuration - a.TaskDuration) * 1000 / r).toFixed(1)); };
 await lauf('normal');
-await s.evaluate(() => { const p = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(p, 'imageSmoothingQuality'); Object.defineProperty(p, 'imageSmoothingQuality', { set() { d.set.call(this, 'low'); }, get() { return 'low'; } }); }); await lauf('Glättung niedrig');
-await s.evaluate(() => { window.st = CanvasRenderingContext2D.prototype.strokeText; CanvasRenderingContext2D.prototype.strokeText = () => {}; }); await lauf('+ ohne Textkontur');
+await s.evaluate(() => { WebGLRenderingContext.prototype.drawElements = () => {}; }); await lauf('ohne 3D-Figuren');
 await s.evaluate(() => { document.querySelector('.mt-hud').style.display = 'none'; }); await lauf('+ ohne Anzeige');
-await s.evaluate(() => { CanvasRenderingContext2D.prototype.drawImage = () => {}; }); await lauf('+ ohne Bilder');
+await s.evaluate(() => { WebGLRenderingContext.prototype.drawArrays = () => {}; }); await lauf('+ ohne Bilder');
 console.log(art, 'Fehler:', fehler.slice(0, 5)); await br.close(); srv.close();

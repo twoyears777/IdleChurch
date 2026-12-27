@@ -110,6 +110,23 @@ def isaak(pose='stehen'):
     return g
 
 
+def kamm():
+    """Wellenkamm, der fliegt: breite Sichel mit Schaumkrone."""
+    g = Gruppe('kamm'); q = random.Random(5)
+    def wand(u, v):
+        a = math.radians(-62 + 124 * u); s = math.sin(math.pi * u) ** .5; w = v * 1.35 * math.pi / 2
+        h = .80 * s * math.sin(min(w, math.pi / 2)) - (.18 * s * max(0, w - math.pi / 2)); rr = .92 + .42 * s * (1 - math.cos(w)) * .8
+        return Vector((rr * math.sin(a), -rr * math.cos(a) + .75, h + .02))
+    g.dazu(flaeche(wand, 40, 12, .12), mat('#35b9f2', .12, leucht=.18), KONTUR * 1.3)
+    for i in range(13):
+        u = .08 + .84 * i / 12
+        g.dazu(kugel(wand(u, .93) + Vector((0, 0, .04)), q.uniform(.11, .17) * (.6 + .6 * math.sin(math.pi * u)), 18), mat('#f2fcff', .5, leucht=.45), KONTUR)
+    for i in range(7):
+        a = math.radians(q.uniform(-50, 50)); rr = q.uniform(1.25, 1.6)
+        g.dazu(kugel((rr * math.sin(a), -rr * math.cos(a) + .75, q.uniform(.1, .7)), q.uniform(.05, .09), 14), mat('#35b9f2', .12, leucht=.18), KONTUR * .8)
+    return g
+
+
 def krug(g, p, s=1.0, f='#e0703c'):
     x, y, z = p
     g.dazu(drehkoerper([(.12 * s, 0), (.24 * s, .12 * s), (.29 * s, .30 * s), (.20 * s, .50 * s), (.11 * s, .58 * s), (.16 * s, .68 * s)], p=p), mat(f, .6))

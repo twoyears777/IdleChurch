@@ -62,8 +62,17 @@ const faelle = {
     await vor(s, 9); pruefen('Speicher kaputt und voll: spielt trotzdem', (await lage(s)).t > 240); return s;
   },
   async bildfehlt() {
-    const sperren = { muster: /paulus\.webp/, an: true }, s = await fenster({ sperren, los: false }); await s.waitForSelector('[data-nochmal]'); await s.screenshot({ path: S + 'fehlt.png' });
+    const sperren = { muster: /paulus\.bin/, an: true }, s = await fenster({ sperren, los: false }); await s.waitForSelector('[data-nochmal]'); await s.screenshot({ path: S + 'fehlt.png' });
     sperren.an = false; await s.locator('[data-nochmal]').tap(); await s.waitForSelector('[data-los]'); pruefen('Bild fehlt: Hinweis, „Nochmal“ lädt nach', true); return s;
+  },
+  async grafikweg() { // iOS nimmt den Grafikspeicher weg und gibt ihn wieder
+    const s = await fenster(); await vor(s, 2); const punkte = () => s.evaluate(() => new Promise((ok) => requestAnimationFrame(() => { const c = document.querySelector('canvas'), k = document.createElement('canvas'); k.width = k.height = 40; const q = k.getContext('2d'); q.drawImage(c, 0, 0, 40, 40); ok(new Set(q.getImageData(0, 0, 40, 40).data).size); })));
+    await s.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl'); globalThis.weg = g.getExtension('WEBGL_lose_context'); globalThis.weg.loseContext(); }); await s.waitForTimeout(300); const p = (await lage(s)).pause;
+    await s.evaluate(() => globalThis.weg.restoreContext()); await s.waitForTimeout(400); const n = await punkte(); await s.locator('[data-weiter]').tap(); await s.waitForTimeout(2200); await s.screenshot({ path: S + 'grafikweg.png' }); pruefen('Grafikspeicher weg: hält an, danach ist das Bild wieder da', p && n > 60 && !(await lage(s)).pause, `Farbwerte ${n}`); return s;
+  },
+  async ohnewebgl() {
+    const s = await fenster({ los: false, vorher: () => { const e = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (a, ...r) { return a === 'webgl' ? null : e.call(this, a, ...r); }; } });
+    await s.waitForSelector('[data-nochmal]', { timeout: 8000 }); pruefen('kein WebGL: Hinweis und Rückweg statt schwarzem Bild', await s.locator('[data-kirche]').count() === 1); s.fehler.length = 0; return s;
   },
   async schriftfehlt() { const s = await fenster({ sperren: { muster: /lilita.*woff/, an: true }, los: false }); await s.waitForSelector('[data-los]', { timeout: 8000 }); pruefen('Schrift fehlt: startet trotzdem', true); return s; },
   async ruhig() {

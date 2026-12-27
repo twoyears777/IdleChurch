@@ -59,7 +59,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-stick:not(.an) { opacity: .8; }
 .mt-stick, .mt-spezial { transition: opacity .15s; } .mt-stick.drunter, .mt-spezial.drunter { opacity: .3; } /* jemand steht unter dem Knopf */
 .mt-zeichen { display: block; width: 44px; height: 44px; background: center / contain no-repeat; }
-.mt-zeichen.welle { background-size: 500% 100%; background-position: 100% 50%; width: 58px; height: 51px; }
+.mt-zeichen.welle { width: 54px; height: 48px; }
 .mt-zeichen.hering { transform: rotate(-40deg); width: 52px; }
 .mt-spezial {
   position: absolute; left: calc(100% - 214px - var(--mt-r)); top: calc(100% - 82px - var(--mt-u)); width: 60px; height: 60px; box-sizing: border-box; overflow: hidden;

@@ -3,7 +3,6 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { ASSETS } from '../../design/assets.js';
 import { MATCH_BILD, MATCH_BEDIENUNG } from '../../design/match.js';
-import { MATCH_BOGEN } from '../../design/matchbogen.js';
 import { ansagenReihe, RANG } from '../logik/matchansagen.js';
 import { esc } from './format.js';
 
@@ -43,11 +42,6 @@ export function matchBuehneMessen(b) {
   return { breite, hoehe, gedreht };
 }
 
-// stehende Figur aus dem Bildbogen (Breite und Höhe in Prozent, damit CSS die Größe bestimmt)
-function bogen(id) {
-  const { blatt: [B, H], bilder } = MATCH_BOGEN[id], [x, y, b, h] = bilder[0];
-  return `<span class="mt-figur" style="aspect-ratio:${b}/${h};background:url(${A(id)}) ${x / (B - b) * 100}% ${y / (H - h) * 100}% / ${B / b * 100}% ${H / h * 100}% no-repeat"></span>`;
-}
 const setzen = (e, text) => { if (e.textContent !== text) e.textContent = text; };
 
 export function matchHudStart(b, art) {
@@ -109,7 +103,7 @@ export function matchHinweis(b, text, beiKirche, beiNochmal = null) {
 
 export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt }, { los, waehlen, kirche }) {
   b.hud.hidden = true;
-  const karten = figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}">${bogen(id)}
+  const karten = figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(id)}" alt="">
     <span class="mt-karte-text"><b>${esc(T.figuren[id].name)}</b><span>${esc(T.figuren[id].angriff)}</span><span>${esc(T.figuren[id].spezial)}</span></span></button>`).join('');
   zeigen(b, `<div class="mt-start"><div class="mt-links"><span class="mt-test">${esc(T.test)}</span><h1>${esc(T.titel)}</h1><p>${esc(T.regel)}</p>
       <p class="mt-bilanz">${esc(T.gegner(bots))}<br>${esc(T.bilanz(stand.runden, stand.siege))}</p>

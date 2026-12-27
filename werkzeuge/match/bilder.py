@@ -1,7 +1,6 @@
-# Rendert die Spielbilder fürs Match (assets/match/). Aufruf je Teil: python bilder.py mose|paulus|dinge|boden <Arbeitsordner> [einzelne Dinge oder Bilder, z. B. 3-7]
-# Danach: python packen.py <Arbeitsordner>. Figuren: 5 Blickrichtungen (3 spiegelt das Spiel) x 8 Bilder (stehen, 6x laufen, angreifen).
-# Seit „Riesen“ sind die Figuren größer gerendert (150 statt 88 Bildpunkte je Einheit) und mit viel Rand, damit kein Stab abgeschnitten wird;
-# packen.py schneidet den leeren Rand weg.
+# Rendert die Spielbilder fürs Match (assets/match/). Aufruf je Teil: python bilder.py mose|paulus|dinge|boden <Arbeitsordner> [einzelne Dinge]
+# Danach: python packen.py <Arbeitsordner>. Mose, Paulus und die Welle selbst zeichnet das Spiel live als 3D-Modell (netz.py),
+# von ihnen gibt es hier nur je ein Bild fürs Menü und den Angriffsknopf.
 import sys
 TEIL, AUS = sys.argv[1], sys.argv[2]
 import figuren as F
@@ -9,8 +8,8 @@ from figuren import *  # noqa
 import math, os, random
 os.makedirs(AUS, exist_ok=True)
 E = math.radians(52)
-PX = 95  # Bildpunkte je Einheit (Figuren: 150, liegende Figuren: 88)
-FB, FH, FHOCH = 510, 620, .80  # Einzelbild einer Figur vor dem Zuschneiden; FHOCH = Bildmitte über dem Boden (auch in packen.py)
+PX = 95  # Bildpunkte je Einheit (Figuren: 150)
+FB, FH, FHOCH = 510, 620, .80  # Bild einer Figur vor dem Zuschneiden; FHOCH = Bildmitte über dem Boden
 
 
 def buehne(b, h, hoch, proben=24):
@@ -19,32 +18,10 @@ def buehne(b, h, hoch, proben=24):
     kamera((0, -40 * math.cos(E), 40 * math.sin(E) + hoch), (0, 0, hoch), ortho=max(b, h) / PX)
 
 
-PHASE = None
-def fuesse(g, farbe='#6b4327'):
-    for s in (-1, 1):
-        w = 0 if PHASE is None else PHASE + (math.pi if s > 0 else 0)
-        y, z = (0, 0) if PHASE is None else (-.21 * math.cos(w), .15 * max(0, math.sin(w)))
-        g.dazu(kugel((s * .16, -.20 + y, .055 + z), (.12, .18, .075)), mat(farbe, .7))
-F.fuesse = fuesse
-
-
 def figur(name):
-    global PHASE, PX
-    PX = 150
-    fn = getattr(F, name)
-    bilder = [('stehen', None)] + [('stehen', i * math.pi / 3) for i in range(6)] + [('angriff', None)]
-    for i, (pose, ph) in enumerate(bilder):
-        buehne(FB, FH, FHOCH)
-        PHASE = ph
-        g = fn(pose)
-        for j, d in enumerate((0, 45, 90, 135, 180)):  # 0 = zum Betrachter, 90 = nach rechts
-            if sys.argv[3:] and f'{j}-{i}' not in sys.argv[3:]: continue
-            g.setzen(0, 0, 0 if ph is None else .05 * abs(math.sin(ph)), d)
-            if ph is not None:  # watscheln
-                a = math.radians(d); k = math.radians(5) * math.sin(ph)
-                g.leer.rotation_euler = (math.radians(4) * math.cos(a) + k * math.sin(a) * 0, k * math.cos(a), math.radians(d))
-            if pose == 'angriff': g.leer.location = (.07 * math.sin(math.radians(d)), -.07 * math.cos(math.radians(d)), 0)
-            rendern(f'{AUS}/{name}-{j}-{i}.png')
+    """Stehende Figur von vorne für die Auswahl im Menü. Im Spiel laufen die 3D-Modelle aus netz.py."""
+    global PX
+    PX = 150; buehne(FB, FH, FHOCH); getattr(F, name)('stehen').setzen(0, 0, 0, 0); rendern(f'{AUS}/{name}.png')
 
 
 def ding(name, b, h, hoch, bau, proben=32, fein=1):
@@ -70,23 +47,6 @@ def busch(k):
         a = r.uniform(0, 6.28); d = r.uniform(.2, .8)
         g.dazu(kugel((d * math.cos(a), d * math.sin(a) - .1, .86 - .35 * d), .06, 12), mat('#ffb23f', .5), .014)
     return g
-
-
-def kamm(richtung):
-    """Wellenkamm, der fliegt: breite Sichel mit Schaumkrone."""
-    g = Gruppe('kamm'); q = random.Random(5)
-    def wand(u, v):
-        a = math.radians(-62 + 124 * u); s = math.sin(math.pi * u) ** .5; w = v * 1.35 * math.pi / 2
-        h = .80 * s * math.sin(min(w, math.pi / 2)) - (.18 * s * max(0, w - math.pi / 2)); rr = .92 + .42 * s * (1 - math.cos(w)) * .8
-        return Vector((rr * math.sin(a), -rr * math.cos(a) + .75, h + .02))
-    g.dazu(flaeche(wand, 40, 12, .12), mat('#35b9f2', .12, leucht=.18), KONTUR * 1.3)
-    for i in range(13):
-        u = .08 + .84 * i / 12
-        g.dazu(kugel(wand(u, .93) + Vector((0, 0, .04)), q.uniform(.11, .17) * (.6 + .6 * math.sin(math.pi * u)), 18), mat('#f2fcff', .5, leucht=.45), KONTUR)
-    for i in range(7):
-        a = math.radians(q.uniform(-50, 50)); rr = q.uniform(1.25, 1.6)
-        g.dazu(kugel((rr * math.sin(a), -rr * math.cos(a) + .75, q.uniform(.1, .7)), q.uniform(.05, .09), 14), mat('#35b9f2', .12, leucht=.18), KONTUR * .8)
-    g.setzen(0, 0, 0, richtung)
 
 
 def saeule():
@@ -117,7 +77,7 @@ elif TEIL == 'dinge':
     ding('saeule', 160, 190, .65, saeule)
     ding('manna', 110, 100, .16, lambda: manna(5).setzen(0, 0, 0, 0, 1.25))
     for i in (0, 1): ding(f'sturm{i}', 210, 210, .5, lambda: sturmwolke(i))
-    for j, d in enumerate((0, 45, 90, 135, 180)): ding(f'welle-{j}', 260, 230, .3, lambda: kamm(d), fein=1.5)
+    ding('welle', 260, 230, .3, lambda: kamm().setzen(0, 0, 0, 180), fein=1.5)
     def h():
         g = Gruppe('h'); hering(g, (-.08, 0, .0), (1, 0, 0), 1.45)
     ding('hering', 130, 60, 0, h, fein=2)
