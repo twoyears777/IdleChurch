@@ -147,18 +147,12 @@ def fest():
 
 
 def sturmwolke(k):
-    q = random.Random(k); teile = []
-    for i in range(9):
-        a = 2 * math.pi * i / 9; teile.append(kugel((.48 * math.cos(a), .42 * math.sin(a), .5 + q.uniform(-.1, .15)), q.uniform(.38, .5), 18))
-    teile.append(kugel((0, 0, .75), .5, 18))
-    # dunkler Staub (das Hellste im Bild sollen Figuren und Schüsse sein), ohne harten schwarzen Rand und mit Wirbel: sonst sähe er aus wie Felsbrocken
-    g = Gruppe('sturm'); g.dazu(T.verschmelzen(teile, .05, 5), mat(('#c98a55', '#b87a48')[k % 2], 1, weich=.25), 0)
-    hin, hoch, mitte = Vector((0, -math.cos(E), math.sin(E))), Vector((0, math.sin(E), math.cos(E))), Vector((0, -.04, .58))
-    for rr, von, lang in ((.56, .5, 2.5), (.36, 2.9, 2.6), (.16, .2, 2.2)):  # drei Windschwünge, dick in der Mitte, an den Enden auslaufend
-        bahn = []
-        for i in range(15):
-            t = i / 14; a = (1 if k else -1) * (von + lang * t); q2 = rr * (1 - .16 * t); bahn.append(mitte + hin * (1.02 - .95 * q2 * q2) + Vector((1, 0, 0)) * q2 * math.cos(a) + hoch * q2 * math.sin(a) * .9)
-        g.dazu(rohr(bahn, [.004 + .036 * math.sin(math.pi * i / 14) for i in range(15)], 8), mat(('#e0b27c', '#d3a26c')[k % 2], 1), 0)
+    # dunkler Staub (das Hellste im Bild sollen Figuren und Schüsse sein), ohne harten schwarzen Rand: sonst sähe er aus wie Felsbrocken.
+    # Einzelne Bauschen, ungleich groß und nach oben heller, die vorderen verdecken die hinteren: wie eine rollende Staubwolke
+    g = Gruppe('sturm'); s = 1 if k else -1; toene = ('#9c6039', '#aa6d42', '#b87b4d', '#c78b5a')
+    hin, hoch, quer = Vector((0, -math.cos(E), math.sin(E))), Vector((0, math.sin(E), math.cos(E))), Vector((1, 0, 0))  # zur Kamera, im Bild nach oben, im Bild zur Seite
+    for x, y, r, vor, ton in ((.30, .44, .36, 0, 3), (-.18, .50, .42, .02, 3), (-.58, .20, .34, .06, 2), (.62, .10, .36, .08, 2), (.12, .06, .50, .16, 2), (-.42, -.22, .42, .26, 1), (.40, -.34, .42, .30, 1), (-.02, -.50, .36, .40, 0)):
+        g.dazu(kugel(tuple(Vector((0, 0, .5)) + quer * (x * s) + hoch * y + hin * vor), r, 28), mat(toene[ton], 1, weich=.3), 0)
 
 
 if TEIL in ('mose', 'paulus', 'jakob', 'isaak'):

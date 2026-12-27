@@ -14,7 +14,7 @@ Stand 27.12.2026. Bilder landen in `/tmp/match-pruefen` (anders: `AUS=<Ordner>` 
 | `node finger.mjs && node finger-lauf.mjs quer` | laufen und schießen gleichzeitig |
 | `node stoerung.mjs [Name …]` | Drehen, Pause mit dem zweiten Finger, Laden hängt, Sieg vor dem Menü, Leertaste nach der Pause, Drückring, Hintergrund, Hänger, abgebrochene Berührung, schnelles Tippen, Verlassen, kaputter Speicher, fehlendes Modell, Grafikspeicher weg, kein WebGL, weniger Bewegung, Tastatur, Aussparung (meldet OK oder FEHLER) |
 | `node menue.mjs` | alle Menüs auf neun Handygrößen: passt alles, Knöpfe mindestens 44 × 44, Schrift mindestens 11 (meldet OK oder FEHLER) |
-| `node farben.mjs && python3 farben.py` (gleicher `AUS`-Ordner) | drei Szenen in echten Farben, in Grau und mit Rot-, Grün- und Blauschwäche, dazu gemessene Kontraste (Ziel: Kontur mindestens 3 : 1, Farbabstand mindestens 20) |
+| `node farben.mjs && python3 farben.py` (gleicher `AUS`-Ordner) | drei Szenen in echten Farben, in Grau und mit Rot-, Grün- und Blauschwäche, dazu gemessene Kontraste (Ziel: Kontur mindestens 3 : 1, Farbabstand möglichst 20, Ausnahmen in `assets/STIL.md`) |
 | `node takt.mjs [Runden]` | Rechenzeit fürs Zeichnen und Rechnen, langsamste Bilder mit Zeitpunkt, Speicher-Müll je Bild, Speicher nach jeder Runde (allein laufen lassen) |
 | `node versteck.mjs flieht\|busch\|steht\|bot` | lohnt sich reines Verstecken? |
 | `node gleich-browser.mjs` (und mit `bun`) | gleiche Prüfsumme in Chrome- und iPhone-Rechenkern |
