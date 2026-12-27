@@ -12,6 +12,7 @@ export function matchStandPruefen(roh) {
   return {
     runden, siege: Math.min(runden, ganz(s.siege)),
     koennen: Number.isFinite(s.koennen) ? Math.min(b.schwer, Math.max(b.leicht, s.koennen)) : b.start,
+    offen: s.offen === true, // eine Runde läuft bzw. wurde mittendrin verlassen
     figur: typeof s.figur === 'string' && Object.keys(MATCH.figuren).includes(s.figur) ? s.figur : Object.keys(MATCH.figuren)[0],
   };
 }
@@ -21,4 +22,8 @@ export function matchStandLesen(speicher) {
 export const matchStandSchreiben = (stand, speicher) => merken(MATCH_SCHLUESSEL, JSON.stringify(stand), speicher);
 
 // Runde vorbei: zählen und die Bots anpassen (Sieg = schwerer, Letzter = leichter)
-export const matchRundeZaehlen = (stand, platz) => ({ ...stand, runden: stand.runden + 1, siege: stand.siege + (platz === 1 ? 1 : 0), koennen: botKoennenNach(stand.koennen, platz) });
+export const matchRundeZaehlen = (stand, platz) => ({ ...stand, offen: false, runden: stand.runden + 1, siege: stand.siege + (platz === 1 ? 1 : 0), koennen: botKoennenNach(stand.koennen, platz) });
+
+// Mittendrin raus (Zur Kirche, App zu, Neuladen) zählt als Runde ohne Sieg. Das Können der Bots bleibt, sonst könnte man sie durch Weglaufen leichter machen.
+export const matchRundeLaeuft = (stand) => ({ ...stand, offen: true });
+export const matchAbbruchZaehlen = (stand) => (stand.offen ? { ...stand, offen: false, runden: stand.runden + 1 } : stand);

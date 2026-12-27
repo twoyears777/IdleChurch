@@ -1,5 +1,7 @@
-# Rendert die Spielbilder fürs Match (assets/match/). Aufruf je Teil: python bilder.py mose|paulus|dinge|boden <Arbeitsordner> [einzelne Dinge]
+# Rendert die Spielbilder fürs Match (assets/match/). Aufruf je Teil: python bilder.py mose|paulus|dinge|boden <Arbeitsordner> [einzelne Dinge oder Bilder, z. B. 3-7]
 # Danach: python packen.py <Arbeitsordner>. Figuren: 5 Blickrichtungen (3 spiegelt das Spiel) x 8 Bilder (stehen, 6x laufen, angreifen).
+# Seit „Riesen“ sind die Figuren größer gerendert (150 statt 88 Bildpunkte je Einheit) und mit viel Rand, damit kein Stab abgeschnitten wird;
+# packen.py schneidet den leeren Rand weg.
 import sys
 TEIL, AUS = sys.argv[1], sys.argv[2]
 import figuren as F
@@ -7,8 +9,8 @@ from figuren import *  # noqa
 import math, os, random
 os.makedirs(AUS, exist_ok=True)
 E = math.radians(52)
-PX = 95  # Bildpunkte je Einheit (Figuren: 88)
-FB, FH, FHOCH = 224, 236, .80  # Einzelbild einer Figur (auch in design/match.js)
+PX = 95  # Bildpunkte je Einheit (Figuren: 150, liegende Figuren: 88)
+FB, FH, FHOCH = 510, 620, .80  # Einzelbild einer Figur vor dem Zuschneiden; FHOCH = Bildmitte über dem Boden (auch in packen.py)
 
 
 def buehne(b, h, hoch, proben=24):
@@ -28,7 +30,7 @@ F.fuesse = fuesse
 
 def figur(name):
     global PHASE, PX
-    PX = 88
+    PX = 150
     fn = getattr(F, name)
     bilder = [('stehen', None)] + [('stehen', i * math.pi / 3) for i in range(6)] + [('angriff', None)]
     for i, (pose, ph) in enumerate(bilder):
@@ -36,12 +38,15 @@ def figur(name):
         PHASE = ph
         g = fn(pose)
         for j, d in enumerate((0, 45, 90, 135, 180)):  # 0 = zum Betrachter, 90 = nach rechts
+            if sys.argv[3:] and f'{j}-{i}' not in sys.argv[3:]: continue
             g.setzen(0, 0, 0 if ph is None else .05 * abs(math.sin(ph)), d)
             if ph is not None:  # watscheln
                 a = math.radians(d); k = math.radians(5) * math.sin(ph)
                 g.leer.rotation_euler = (math.radians(4) * math.cos(a) + k * math.sin(a) * 0, k * math.cos(a), math.radians(d))
             if pose == 'angriff': g.leer.location = (.07 * math.sin(math.radians(d)), -.07 * math.cos(math.radians(d)), 0)
             rendern(f'{AUS}/{name}-{j}-{i}.png')
+    if sys.argv[3:] and 'schlaf' not in sys.argv[3:]: return
+    PX = 88
     buehne(250, 190, .2)
     PHASE = None
     g = fn('schlaf')  # liegt auf der Seite
@@ -49,9 +54,11 @@ def figur(name):
     rendern(f'{AUS}/{name}-schlaf.png')
 
 
-def ding(name, b, h, hoch, bau, proben=32):
+def ding(name, b, h, hoch, bau, proben=32, fein=1):
+    global PX
     if sys.argv[3:] and name not in sys.argv[3:]: return
-    buehne(b, h, hoch, proben); bau(); rendern(f'{AUS}/{name}.png')
+    PX = 95 * fein  # fein: Schüsse wachsen mit dem Riesen mit, deshalb mehr Bildpunkte
+    buehne(int(b * fein), int(h * fein), hoch, proben); bau(); rendern(f'{AUS}/{name}.png'); PX = 95
 
 
 def fels(saat):
@@ -117,10 +124,10 @@ elif TEIL == 'dinge':
     ding('saeule', 160, 190, .65, saeule)
     ding('manna', 110, 100, .16, lambda: manna(5).setzen(0, 0, 0, 0, 1.25))
     for i in (0, 1): ding(f'sturm{i}', 210, 210, .5, lambda: sturmwolke(i))
-    for j, d in enumerate((0, 45, 90, 135, 180)): ding(f'welle-{j}', 260, 230, .3, lambda: kamm(d))
+    for j, d in enumerate((0, 45, 90, 135, 180)): ding(f'welle-{j}', 260, 230, .3, lambda: kamm(d), fein=1.5)
     def h():
         g = Gruppe('h'); hering(g, (-.08, 0, .0), (1, 0, 0), 1.45)
-    ding('hering', 130, 60, 0, h)
+    ding('hering', 130, 60, 0, h, fein=2)
 elif TEIL == 'boden':
     # ganze Karte samt Rand: 30 Einheiten breit, Mitte = Kartenmitte. Alles, was hier drauf ist, verdeckt niemanden.
     PX = 44

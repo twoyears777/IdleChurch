@@ -37,12 +37,10 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-oben { position: absolute; top: calc(10px + var(--mt-o)); left: calc(14px + var(--mt-l)); right: calc(14px + var(--mt-r)); display: flex; align-items: center; gap: 10px; }
 .mt-pause { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 0; border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--mt-dunkel); box-shadow: 0 3px 0 var(--menue-kontur); }
 .mt-pause i { width: 5px; height: 17px; border-radius: 2px; background: var(--menue-text); }
-.mt-uebrig, .mt-manna {
-  display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--mt-dunkel);
+.mt-uebrig {
+  display: flex; align-items: center; height: 34px; padding: 0 13px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 999px; background: var(--mt-dunkel);
   font-size: 18px; line-height: 1; white-space: nowrap;
 }
-.mt-manna { margin-left: auto; color: var(--mt-manna); }
-.mt-manna b { font-weight: 400; } .mt-manna img { width: 26px; height: auto; }
 .mt-ansage {
   position: absolute; top: calc(12px + var(--mt-o)); left: 50%; width: 60%; text-align: center; font-size: 28px; line-height: 1.1; opacity: 0; transform: translateX(-50%) scale(.7);
   -webkit-text-stroke: 6px var(--menue-kontur); paint-order: stroke fill; transition: opacity .12s, transform .18s;
@@ -59,6 +57,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-stick.rechts i { left: -34px; top: -34px; width: 68px; height: 68px; background: var(--mt-angriff); }
 .mt-stick.an { left: 0; top: 0; }
 .mt-stick:not(.an) { opacity: .8; }
+.mt-stick, .mt-spezial { transition: opacity .15s; } .mt-stick.drunter, .mt-spezial.drunter { opacity: .3; } /* jemand steht unter dem Knopf */
 .mt-zeichen { display: block; width: 44px; height: 44px; background: center / contain no-repeat; }
 .mt-zeichen.welle { background-size: 500% 100%; background-position: 100% 50%; width: 58px; height: 51px; }
 .mt-zeichen.hering { transform: rotate(-40deg); width: 52px; }
@@ -68,7 +67,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 }
 .mt-fuellung { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--mt-spezial); transition: height .2s; }
 .mt-spezial .mt-zeichen { position: relative; width: 38px; height: 40px; opacity: .5; }
-.mt-spezial.bereit { box-shadow: 0 0 0 4px var(--mt-spezial); transform: scale(1.12); transition: transform .15s; } .mt-spezial.bereit .mt-zeichen { opacity: 1; }
+.mt-spezial.bereit { box-shadow: 0 0 0 4px var(--mt-spezial); transform: scale(1.12); transition: transform .15s, opacity .15s; } .mt-spezial.bereit .mt-zeichen { opacity: 1; }
 .mt-hilfe { position: absolute; bottom: calc(158px + var(--mt-u)); font-size: 17px; line-height: 1.25; text-align: center; white-space: pre-line; -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; }
 .mt-hilfe[hidden] { display: none; }
 .mt-hilfe.links { left: calc(24px + var(--mt-l)); } .mt-hilfe.rechts { right: calc(24px + var(--mt-r)); }
@@ -94,7 +93,8 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-karten { display: flex; gap: 14px; flex: 0 1 470px; }
 .mt-karte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 10px 12px; border: 4px solid var(--menue-kontur); border-radius: 20px; background: var(--mt-karte); color: var(--menue-text); box-shadow: 0 4px 0 var(--menue-kontur); opacity: .78; transition: transform .12s; }
 .mt-karte.an { background: var(--mt-karte-an); opacity: 1; box-shadow: 0 4px 0 var(--menue-kontur), 0 0 0 4px var(--mt-spezial); transform: scale(1.03); }
-.mt-figur { display: block; width: 150px; height: 158px; margin: -8px 0 -14px; background-size: 800% 500%; background-position: 0 0; }
+.mt-figur { display: block; height: 124px; margin: 6px 0 8px; }
+.mt-ebene button:focus-visible { outline: 3px solid var(--menue-text); outline-offset: 3px; }
 .mt-karte-text { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.25; -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
 .mt-karte-text b { font-weight: 400; font-size: 24px; line-height: 1; -webkit-text-stroke-width: 5px; }
 .mt-kasten { margin: auto; text-align: center; max-width: 620px; }
@@ -107,7 +107,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 
 /* kleine Handys (iPhone SE quer: 320–375 px hoch) */
 @media (max-width: 379px), (max-height: 379px) {
-  .mt-ebene h1 { font-size: 32px; } .mt-ebene p { font-size: 15px; } .mt-figur { width: 122px; height: 128px; } .mt-knopf { min-height: 46px; font-size: 21px; } .mt-start { gap: 16px; }
+  .mt-ebene h1 { font-size: 32px; } .mt-ebene p { font-size: 15px; } .mt-figur { height: 98px; } .mt-knopf { min-height: 46px; font-size: 21px; } .mt-start { gap: 16px; }
   .mt-kasten.ende h1 { font-size: 38px; } .mt-kasten.sieg h1 { font-size: 52px; } .mt-karte-text { font-size: 12.5px; }
 }
-@media (prefers-reduced-motion: reduce) { .mt-kasten.sieg h1 { animation: none; } .mt-ansage, .mt-karte, .mt-spezial.bereit { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mt-kasten.sieg h1 { animation: none; } .mt-ansage, .mt-karte, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }

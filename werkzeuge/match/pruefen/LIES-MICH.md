@@ -9,26 +9,28 @@ Stand 27.12.2026. Bilder landen in `/tmp/match-pruefen` (anders: `AUS=<Ordner>` 
 | `node leist.mjs && node leist-lauf.mjs quer` | Bildzeiten bei 4-fach gebremstem Prozessor |
 | `node teuer.mjs quer` | welche Teile beim Zeichnen am meisten kosten |
 | `node finger.mjs && node finger-lauf.mjs quer` | laufen und schießen gleichzeitig |
+| `node stoerung.mjs [Name]` | Drehen, Hintergrund, Hänger, abgebrochene Berührung, Verlassen, kaputter Speicher, fehlendes Bild, weniger Bewegung, Tastatur, Aussparung (meldet OK oder FEHLER) |
 | `node versteck.mjs flieht\|busch\|bot` | lohnt sich reines Verstecken? |
 | `node gleich-browser.mjs` (und mit `bun`) | gleiche Prüfsumme in Chrome- und iPhone-Rechenkern |
 
 ## Private Vorschau neu bauen
-Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 26.12.2026, vor „Riesen“.
+Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stand 27.12.2026, mit „Riesen“.
 1. `bun build js/match.js --outfile <Z>/match.js --target browser`, dann `node werkzeuge/match/pruefen/vorschau.mjs <Z>`.
 2. Den Supabase-Schlüssel aus `<Z>/match.js` entfernen: `sed -i 's/"sb_publishable_[^"]*"/""/' <Z>/match.js`.
 3. `node werkzeuge/match/pruefen/vor.mjs <Z>` testet sie abgeschottet. Eine 404 auf `version.json` ist harmlos.
 
-## Gründliche Prüfung (Wunsch Lukas 27.12.2026): angefangen, nichts behoben
-Der Code ist einmal ganz gelesen. Diese Punkte sind **Verdacht, noch nicht nachgestellt**; erledigen zusammen mit dem Umbau auf „Riesen“, danach erst die Rangliste:
-- [ ] Nach dem Ausscheiden läuft die Runde hinter dem Ende-Menü weiter: Töne und „X schläft“-Ansagen darunter?
-- [ ] „Weiter“ nach der Pause: kein Tipp-Ton, es geht ohne kurzen Countdown sofort los.
-- [ ] Spezialfähigkeit kann in einem Felsen oder außerhalb der Karte landen und verpufft; Wasserwand auf einer Figur schiebt sie evtl. in einen Felsen.
-- [ ] Bots: Festhängen an Felsen und Bauten, Verhalten im Sturm und im Busch.
-- [ ] Manna außerhalb des Sturmkreises bleibt liegen.
-- [ ] Ansagen überlagern sich (Ruhe, Kampf, Sturm, K.o., Spezial).
-- [ ] Gegner liegen manchmal unter den rechten Knöpfen und sind schlecht zu sehen.
-- [ ] Bewegung reduzieren: Konfetti und Ruckler; Tastatur-Fokus; Abstände bei der Aussparung.
-- [ ] Drehen oder Größe ändern mitten in der Runde, App im Hintergrund, Berührung abgebrochen, lange Hänger.
-- [ ] Lokaler Speicher kaputt, Bild fehlt oder offline, Speicherfreigabe beim Verlassen.
-- [ ] Mitten in der Runde verlassen zählt nicht als Niederlage (für die Testversion egal, vor der Rangliste lösen).
-- [ ] Echtes iPhone: Tempo, Drehung, Ränder, Klang.
+## Gründliche Prüfung (Wunsch Lukas 27.12.2026): erledigt mit dem Umbau auf „Riesen“
+- [x] Nach dem Ausscheiden: Die anderen spielen hinter dem Ende-Menü still zu Ende, keine Töne und Ansagen mehr.
+- [x] „Weiter“ nach der Pause: Tipp-Ton und 3, 2, 1, erst dann läuft es weiter.
+- [x] Spezialfähigkeit rückt aus Felsen und Kartenrand heraus; ein Bau kann niemanden in einen Felsen drücken.
+- [x] Bots: hingen am Kartenrand und an Wasserwänden fest und standen am Anfang herum. Jetzt weichen sie aus und streifen umher (0,25 % der Zeit fest, im Sturm 1 %).
+- [x] Manna hinter dem Sturmrand verweht.
+- [x] Ansagen: immer nur eine, Wichtiges geht vor, Unwichtiges wartet höchstens 2 s.
+- [x] Steht jemand unter einem Knopf, wird der Knopf durchsichtig.
+- [x] Weniger Bewegung: kein Konfetti, kein Ruckeln, keine Übergänge. Tastatur-Fokus gesetzt, Esc hält an und macht weiter. Abstände bei der Aussparung quer und gedreht geprüft.
+- [x] Drehen hält an, Hintergrund hält an, Hänger spult nicht vor, abgebrochene Berührung schießt nicht. Kleine Größenänderungen (Browserleiste) nehmen den Daumen nicht mehr weg.
+- [x] Speicher kaputt oder voll: spielt trotzdem. Fehlt ein Bild, gibt es „Nochmal“; fehlt nur die Schrift, startet es trotzdem (vorher kam fälschlich „Bilder fehlen“).
+- [x] Mittendrin gegangen zählt nach den ruhigen 8 s als Runde ohne Sieg, die Bots werden dadurch nicht leichter.
+- [ ] Echtes iPhone: Tempo, Drehung, Ränder, Klang (kann nur Lukas).
+
+Nebenbei gefunden und behoben: Riesen verschwanden im Busch; der Stab von Mose war beim Angriff abgeschnitten. Für die Rangliste noch ansehen: Wer nur wegläuft, gewinnt nie, wird aber in der Hälfte der Runden Zweiter (`versteck.mjs flieht`).

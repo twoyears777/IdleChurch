@@ -12,7 +12,7 @@ fs.writeFileSync(path.join(Z, 'index.html'), `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Wüstenrunde Testversion</title>
-<meta name="claude:search" content="Spielbare Testversion des neuen Match-Spiels für Idle Church: du gegen drei Bots in der Wüste, Manna sammeln, stärker werden, als Letzter wach bleiben. Zwei Figuren zur Wahl, Mose und Paulus. Querformat, Zwei-Daumen-Steuerung, Arena-Spiel von oben im 3D-Comic-Look.">
+<meta name="claude:search" content="Spielbare Testversion des neuen Match-Spiels für Idle Church: du gegen drei Bots in der Wüste. Manna macht dich zum Riesen, jeder Treffer lässt es herausplatzen, wer keins mehr hat, schläft ein. Zwei Figuren zur Wahl, Mose und Paulus. Querformat, Zwei-Daumen-Steuerung, Arena-Spiel von oben im 3D-Comic-Look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="design/thema.css">
 <link rel="stylesheet" href="design/elemente-17t-match.css">

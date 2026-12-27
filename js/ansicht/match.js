@@ -1,10 +1,12 @@
 // ANSICHT: Match-Spiel in der Wüste (ab 1.26.0) – zeichnet eine Runde auf das Canvas. Rechnet nichts am Spielstand:
 // Regeln in js/logik/match.js, Maße/Farben in design/match.js, Anzeige und Menüs in js/ansicht/matchmenue.js.
 // Zwischen zwei Rechenschritten (30 je Sekunde) wird weich übergeblendet, deshalb läuft es auch mit 60 oder 120 Bildern rund.
+import { TEXTE } from '../inhalte/texte.js';
 import { MATCH_BILD as B } from '../../design/match.js';
-import { sieht, sturmRadius, kraftMax, RX, RY } from '../logik/match.js';
+import { MATCH_BOGEN as BOGEN } from '../../design/matchbogen.js';
+import { sieht, sturmRadius, groesse, reichweite, spezialOrte, RX, RY } from '../logik/match.js';
 
-const F = B.farben, D = B.ding;
+const F = B.farben, D = B.ding, T = TEXTE.match;
 // Blickrichtung (Achtel, 0 = rechts, im Uhrzeigersinn) → [Reihe im Bogen, gespiegelt]
 const REIHE = [[2, false], [1, false], [0, false], [1, true], [2, true], [3, true], [4, false], [3, false]];
 const mal = (a, b, t) => a + (b - a) * t;
@@ -12,15 +14,15 @@ const eins = (v) => Math.min(1, Math.max(0, v));
 
 export function matchBildEinrichten(leinwand, bilder, ruhig) {
   const c = leinwand.getContext('2d');
-  let b = 0, h = 0, E = 1, dichte = 1; // Pixel; E = Pixel je Feld
-  const kam = { x: 12, y: 12, da: false };
+  let b = 0, h = 0, E = 1, E1 = 1, dichte = 1; // Pixel; E = Pixel je Feld, E1 = ohne Zurückgehen der Kamera
+  const kam = { x: 12, y: 12, auf: 1, da: false };
   let teilchen = [], zahlen = [], fig = [], ruck = 0;
 
   function messen(breite, hoehe) {
     dichte = Math.min(window.devicePixelRatio || 1, B.schaerfe);
     b = Math.round(breite * dichte); h = Math.round(hoehe * dichte);
     if (leinwand.width !== b || leinwand.height !== h) { leinwand.width = b; leinwand.height = h; }
-    E = Math.sqrt(b * h / (B.sicht.breite * B.sicht.tiefe * B.schraeg));
+    E1 = E = Math.sqrt(b * h / (B.sicht.breite * B.sicht.tiefe * B.schraeg));
     kam.da = false;
   }
   const X = (x) => (x - kam.x) * E + b / 2;
@@ -42,13 +44,22 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     if (o.blitz) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = o.blitz; if (t) c.drawImage(i, t[0], t[1], sb, sh, -w / 2, oben, w, hh); else c.drawImage(i, -w / 2, oben, w, hh); }
     c.restore();
   }
+  // Einzelbild einer Figur, steht mit dem Fußpunkt auf (x, y)
+  function figurBild(art, nr, x, y, gross, o) {
+    const i = bilder[art], [sx, sy, sb, sh, fx, fy] = BOGEN[art].bilder[nr], k = E / BOGEN.px * gross;
+    c.save(); c.globalAlpha = o.alpha; c.translate(X(x), Y(y, o.hoch)); c.scale(o.spiegeln ? -k : k, k * o.lang);
+    c.drawImage(i, sx, sy, sb, sh, -fx, -fy, sb, sh);
+    if (o.blitz) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = o.blitz * o.alpha; c.drawImage(i, sx, sy, sb, sh, -fx, -fy, sb, sh); }
+    c.restore();
+  }
   function kreis(x, y, r, farbe, rand, dick) {
     c.beginPath(); c.ellipse(X(x), Y(y), Math.max(0, r * E), Math.max(0, r * E * B.schraeg), 0, 0, Math.PI * 2);
     if (farbe) { c.fillStyle = farbe; c.fill(); }
     if (rand) { c.strokeStyle = rand; c.lineWidth = dick * E; c.stroke(); }
   }
+  const schrift = (gross) => `${Math.round(gross * E)}px "Lilita One", sans-serif`;
   function text(s, sx, sy, gross, farbe, alpha = 1) {
-    c.globalAlpha = alpha; c.font = `${Math.round(gross * E)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.globalAlpha = alpha; c.font = schrift(gross); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     c.strokeStyle = F.kontur; c.lineWidth = gross * E * 0.26; c.strokeText(s, sx, sy); c.fillStyle = farbe; c.fillText(s, sx, sy); c.globalAlpha = 1;
   }
 
@@ -59,66 +70,91 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
       teilchen.push({ x, y, h: hoch, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vh: 1.5 + Math.random() * 3, alt: 0, bis: 0.35 + Math.random() * 0.35, farbe: farben[i % farben.length], gross: gross * (0.6 + Math.random() * 0.8) });
     }
   }
-  const zahl = (s, x, y, farbe, gross = 0.5, hoch = 2.1) => { if (zahlen.length < 24) zahlen.push({ s, x: x + (Math.random() - 0.5) * 0.5, y, farbe, gross, hoch, alt: 0 }); };
+  const zahl = (s, x, y, farbe, gross = 0.5, hoch = 2.1) => { if (zahlen.length < 24) zahlen.push({ s, x, y, farbe, gross, hoch, alt: 0 }); };
+
+  const neben = (x, f) => x + 0.5 + 0.6 * f.gr; // rechts neben der Figur, damit die Mannazahl über dem Kopf lesbar bleibt
+  // Mehrere Manna kurz nacheinander: eine Zahl, die hochzählt, statt vieler „+1“ übereinander
+  let plus = null;
+  function plusZahl(e, f) {
+    if (plus && plus.alt < 0.45 && zahlen.includes(plus)) { plus.n++; plus.s = T.plus(plus.n); plus.alt = 0.05; plus.x = neben(e.x, f); plus.y = e.y; return; }
+    zahl(T.plus(1), neben(e.x, f), e.y, F.manna, 0.5, 0.6 * f.gr);
+    plus = zahlen[zahlen.length - 1]; if (plus) plus.n = 1;
+  }
 
   // Neue Runde: alles auf Anfang
   function neu(z) {
     teilchen = []; zahlen = []; ruck = 0; kam.da = false;
-    fig = z.p.map((p) => ({ weg: 0, blitz: 0, angriff: 0, kraft: p.kraft, plus: 0, x: p.x, y: p.y, um: 0, puls: Math.random() * 6 }));
+    kam.auf = 1;
+    fig = z.p.map((p) => ({ weg: 0, blitz: 0, angriff: 0, gr: groesse(p, z.w), plus: 0, durch: 1, x: p.x, y: p.y, um: 0, puls: Math.random() * 6 }));
   }
 
   // Ereignisse eines Rechenschritts in Effekte übersetzen
   function ereignis(e) {
-    if (e.art === 'schuss') { fig[e.i].angriff = B.dauer.angriffMs; if (e.figur === 'paulus') spritzen(e.x, e.y, 1, F.holz, 2, 1.2, 0.06); } else if (e.art === 'treffer') {
-      fig[e.i].blitz = B.dauer.blitzMs; if (e.i === 0 && !ruhig) ruck = 1;
-      if (e.i === 0 || e.von === 0) zahl(String(Math.round(e.wucht)), e.x, e.y, e.i === 0 ? F.schaden : F.schadenDu);
-      spritzen(e.x, e.y, 0.8, F.wasser.concat(F.holz).slice(0, 5), 7, 3);
-    } else if (e.art === 'manna') { fig[e.i].plus = 1; spritzen(e.x, e.y, 0.4, F.funke, 8, 2, 0.07); if (e.i === 0) zahl('+1', e.x, e.y, F.manna, 0.62); } else if (e.art === 'ko') { spritzen(e.x, e.y, 0.5, [F.staub, F.funke[0]], 16, 3.4, 0.13); if (e.i === 0 && !ruhig) ruck = 1.6; } else if (e.art === 'abgefangen') spritzen(e.x, e.y, 0.8, e.was === 'zelt' ? F.holz : F.wasser, 6, 2.4);
-    else if (e.art === 'spezial') spritzen(e.x, e.y, 0.3, e.was === 'zelt' ? [F.staub] : F.wasser, 14, 3.2, 0.12);
+    const f = fig[e.i], ich = e.i === 0;
+    if (e.art === 'schuss') { f.angriff = B.dauer.angriffMs; if (e.figur === 'paulus') spritzen(e.x, e.y, f.gr, F.holz, 2, 1.2, 0.06); } else if (e.art === 'treffer') {
+      f.blitz = B.dauer.blitzMs; if (ich && !ruhig) ruck = 1;
+      if (e.weg && (ich || e.von === 0)) zahl(T.minus(e.weg), neben(e.x, f), e.y, ich ? F.schaden : F.schadenDu, 0.6, 1.1 * f.gr);
+      spritzen(e.x, e.y, 0.9 * f.gr, F.funke, 5 + Math.min(8, e.weg), 3 + f.gr);
+    } else if (e.art === 'geschuetzt' || e.art === 'abgefangen') spritzen(e.x, e.y, 0.8, e.was === 'saeule' || e.was === 'wasserwand' ? F.wasser : F.holz, 6, 2.4);
+    else if (e.art === 'manna') { f.plus = 1; spritzen(e.x, e.y, 0.4, F.funke, 5, 2, 0.07); if (ich) plusZahl(e, f); } else if (e.art === 'weht') { spritzen(e.x, e.y, 0.6, [F.staub], 5, 2.4, 0.1); if (ich) zahl(T.minus(1), neben(e.x, f), e.y, F.schaden, 0.6, 1.1 * f.gr); } else if (e.art === 'verweht') spritzen(e.x, e.y, 0.1, [F.staub], 3, 1.6, 0.08);
+    else if (e.art === 'ko') { spritzen(e.x, e.y, 0.5, [F.staub, F.funke[0]], 16, 3.4, 0.13); if (ich && !ruhig) ruck = 1.6; } else if (e.art === 'spezial') spritzen(e.x, e.y, 0.3, e.was === 'zelt' ? [F.staub] : F.wasser, 14, 3.2, 0.12);
   }
-  const konfetti = () => { const p = fig[0]; for (let i = 0; i < 4; i++) spritzen(p.x, p.y, 1.6 + i * 0.4, F.konfetti, 14, 5, 0.12); };
+  const konfetti = () => { const p = fig[0]; if (!ruhig) for (let i = 0; i < 4; i++) spritzen(p.x, p.y, 1.6 + i * 0.4, F.konfetti, 14, 5, 0.12); };
 
   // ---------- eine Figur ----------
-  function figur(z, i, t, zeit) {
-    const p = z.p[i], f = fig[i], m = B.figur, gross = m.gross * (1 + m.jeManna * p.manna) * (1 + 0.16 * f.plus);
-    if (p.platz && p.platz !== 1) { // umgekippt: schläft und schnarcht
-      bild(p.art + '-schlaf', f.x, f.y, { px: B.schlaf.px, mitte: B.schlaf.hoch, gross: m.gross * mal(1.25, 1, f.um), alpha: 0.35 + 0.65 * f.um });
-      for (let k = 0; k < 2; k++) { const q = (zeit * 0.45 + k * 0.5 + i * 0.3) % 1; text('Z', X(f.x - 0.75 + q * 0.5), Y(f.y, 0.9 + q * 1.5), 0.26 + q * 0.22, F.schnarch, 1 - q); }
+  function figur(z, i, zeit) {
+    const p = z.p[i], f = fig[i], m = B.figur;
+    if (p.platz > 1) { // raus: klein, schläft und schnarcht
+      bild(p.art + '-schlaf', f.x, f.y, { px: B.schlaf.px, mitte: B.schlaf.hoch, gross: m.gross * f.gr * mal(1.25, 1, f.um), alpha: 0.35 + 0.65 * f.um });
+      for (let k = 0; k < 2; k++) { const q = (zeit * 0.45 + k * 0.5 + i * 0.3) % 1; text('Z', X(f.x - 0.75 * f.gr + q * 0.5), Y(f.y, 0.9 * f.gr + q * 1.5), 0.26 + q * 0.22, F.schnarch, 1 - q); }
       return;
     }
     const [reihe, spiegeln] = REIHE[Math.round(p.blick / 32) & 7];
     const laeuft = p.lauf > 0 && !z.ende, spalte = f.angriff > 0 ? 7 : laeuft ? 1 + Math.floor((f.weg / m.schrittLaenge % 1) * 6) : 0;
     const atmen = laeuft || ruhig ? 1 : 1 + 0.018 * Math.sin(zeit * 3 + f.puls), jubel = z.ende && p.platz === 1 && !ruhig ? Math.abs(Math.sin(zeit * 7)) * 0.5 : 0;
-    bild(p.art, f.x, f.y, { px: m.px, mitte: m.hoch, gross, spiegeln, hoch: jubel, teil: [spalte * m.b, reihe * m.h, m.b, m.h], lang: atmen * (f.angriff > 0 ? 1.04 : 1), blitz: f.blitz > 0 ? 0.65 * f.blitz / B.dauer.blitzMs : 0 });
+    const geschuetzt = !p.platz && z.t < p.schutz; // letztes Manna weg: blinkt, solange ihn nichts treffen kann
+    figurBild(p.art, reihe * 8 + spalte, f.x, f.y, m.gross * f.gr * (1 + 0.1 * f.plus), {
+      spiegeln, hoch: jubel, lang: atmen * (f.angriff > 0 ? 1.04 : 1), alpha: f.durch * (geschuetzt ? (ruhig || Math.sin(zeit * 28) > 0 ? 0.55 : 0.9) : 1), blitz: f.blitz > 0 ? 0.65 * f.blitz / B.dauer.blitzMs : 0,
+    });
   }
-  function balken(z, i, namen) {
-    const p = z.p[i], f = fig[i], voll = kraftMax(p, z.w), w = 1.55 * E, hh = 0.21 * E, sx = X(f.x), sy = Y(f.y, B.figur.balken * (1 + B.figur.jeManna * p.manna)), r = hh / 2, ich = i === 0;
-    const rund = (x, y, ww, hoch) => { const q = Math.min(r, ww / 2); c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + ww, y, x + ww, y + hoch, q); c.arcTo(x + ww, y + hoch, x, y + hoch, q); c.arcTo(x, y + hoch, x, y, q); c.arcTo(x, y, x + ww, y, q); c.closePath(); };
-    c.lineWidth = 0.09 * E; c.strokeStyle = F.kontur; rund(sx - w / 2, sy, w, hh); c.stroke(); c.fillStyle = F.leer; c.fill();
-    const an = eins(f.kraft / voll); if (an > 0.02) { rund(sx - w / 2, sy, w * an, hh); c.fillStyle = ich ? F.du : F.gegner; c.fill(); }
-    if (ich) { // Vorrat an Angriffen
-      const n = z.w.angriffe, l = 0.05 * E, ww = (w - l * (n - 1)) / n, y = sy + hh + 0.07 * E, hv = 0.11 * E;
-      for (let k = 0; k < n; k++) {
-        const x = sx - w / 2 + k * (ww + l), fuell = k < p.vorrat ? 1 : k === p.vorrat ? p.laden / (z.w.ladenSek * z.w.takt) : 0;
-        c.fillStyle = F.kontur; c.fillRect(x - 0.03 * E, y - 0.03 * E, ww + 0.06 * E, hv + 0.06 * E);
-        if (fuell) { c.globalAlpha = fuell === 1 ? 1 : 0.5; c.fillStyle = F.vorrat; c.fillRect(x, y, ww * fuell, hv); c.globalAlpha = 1; }
-      }
+  // Statt Lebensbalken: die Mannazahl über dem Kopf, sie wächst mit. Bei dir steht „Du“ davor.
+  const breiten = new Map();
+  function schild(z, i, du, zeit) {
+    const p = z.p[i], f = fig[i], g = B.zahl.gross + B.zahl.je * f.gr, leer = !p.manna, farbe = leer ? F.gefahr : i ? F.schrift : F.du;
+    const gross = g * (leer && !ruhig ? 1.15 + 0.15 * Math.sin(zeit * 9) : 1) * (1 + 0.2 * f.plus), n = String(p.manna), sy = Math.max(gross * E * 0.7, Y(f.y) - B.figur.kopf * B.figur.gross * f.gr * E - gross * 0.35 * E);
+    const breit = (s) => { let w = breiten.get(s); if (w === undefined) { c.font = schrift(1); w = c.measureText(s).width / Math.round(E); breiten.set(s, w); } return w * gross * E; };
+    const mb = bilder.manna, mw = gross * B.zahl.bild * E * 1.25, mh = mw * mb.height / mb.width, luft = 0.1 * E, bn = breit(n), bd = i ? 0 : breit(du) + luft;
+    let x = X(f.x) - (bd + mw + luft * 0.4 + bn) / 2;
+    if (!i) { text(du, x + (bd - luft) / 2, sy, gross, farbe); x += bd; }
+    c.drawImage(mb, x, sy - mh / 2, mw, mh); text(n, x + mw + luft * 0.4 + bn / 2, sy, gross, farbe);
+  }
+  // Dein Kreis am Boden zeigt vorne deine drei Angriffe (statt eines Balkens)
+  function deinKreis(z, zeit) {
+    const p = z.p[0], f = fig[0], n = z.w.angriffe, rad = 0.72 * f.gr + 0.08, dick = 0.1 + 0.03 * f.gr, stueck = Math.PI * 1.1 / n;
+    const teil = (von, bis, farbe, dicke) => { c.beginPath(); c.ellipse(X(f.x), Y(f.y), rad * E, rad * E * B.schraeg, 0, von, bis); c.strokeStyle = farbe; c.lineWidth = dicke * E; c.stroke(); };
+    c.globalAlpha = 0.25; kreis(f.x, f.y, rad, F.du); c.globalAlpha = 1; c.lineCap = 'butt';
+    teil(0, Math.PI * 2, F.leer, dick * 0.55);
+    for (let k = 0; k < n; k++) { // von links nach rechts, vorne unten
+      const von = Math.PI * 1.05 - (k + 1) * stueck + 0.06, bis = Math.PI * 1.05 - k * stueck - 0.06, voll = k < p.vorrat ? 1 : k === p.vorrat ? p.laden / (z.w.ladenSek * z.w.takt) : 0;
+      teil(von, bis, F.leer, dick); if (voll) { c.globalAlpha = voll === 1 ? 1 : 0.55; teil(bis - (bis - von) * voll, bis, F.du, dick); c.globalAlpha = 1; }
     }
-    text(namen[i], sx, sy - 0.24 * E, 0.34, ich ? F.du : F.schrift);
-    if (p.manna) { const k = 0.42 * E, mb = bilder.manna; c.drawImage(mb, sx + w / 2 + 0.06 * E, sy - k * 0.28, k, k * mb.height / mb.width); text(String(p.manna), sx + w / 2 + 0.27 * E, sy + 0.34 * E, 0.3, F.manna); }
+    if (p.spezial >= z.w.spezial.treffer) { c.globalAlpha = ruhig ? 0.8 : 0.5 + 0.4 * Math.sin(zeit * 6); kreis(f.x, f.y, rad + 0.17, null, F.spezialRand, 0.07); c.globalAlpha = 1; }
   }
 
   // Zielhilfe auf dem Boden, solange der rechte Daumen zieht. ziel = { richtung, spezial }
   function zielZeigen(z, ziel) {
     const p = z.p[0], a = z.w.figuren[p.art], f = fig[0], dx = RX[ziel.richtung], dy = RY[ziel.richtung];
-    if (ziel.spezial) {
-      const s = z.w.spezial[a.spezial], n = s.saeulen || 1, mx = f.x + dx * s.abstand, my = f.y + dy * s.abstand;
-      for (let k = 0; k < n; k++) { const q = (k - (n - 1) / 2) * (s.luecke || 0); kreis(mx - dy * q, my + dx * q, s.radius, F.spezial, F.spezialRand, 0.05); }
-      return;
-    }
-    const br = a.breit, ecke = (l, q) => [X(f.x + dx * l - dy * q), Y(f.y + dy * l + dx * q)];
-    c.beginPath(); c.moveTo(...ecke(0.6, -br * 0.8)); c.lineTo(...ecke(a.weite, -br)); c.lineTo(...ecke(a.weite + br * 0.45, 0)); c.lineTo(...ecke(a.weite, br)); c.lineTo(...ecke(0.6, br * 0.8)); c.closePath();
+    if (ziel.spezial) { for (const [x, y] of spezialOrte(z, 0, ziel.richtung)) kreis(x, y, z.w.spezial[a.spezial].radius, F.spezial, F.spezialRand, 0.05); return; }
+    const br = a.breit * f.gr, weite = reichweite(p, z.w), ecke = (l, q) => [X(f.x + dx * l - dy * q), Y(f.y + dy * l + dx * q)];
+    c.beginPath(); c.moveTo(...ecke(0.6 * f.gr, -br * 0.8)); c.lineTo(...ecke(weite, -br)); c.lineTo(...ecke(weite + br * 0.45, 0)); c.lineTo(...ecke(weite, br)); c.lineTo(...ecke(0.6 * f.gr, br * 0.8)); c.closePath();
     c.fillStyle = F.zielen; c.fill(); c.strokeStyle = F.zielenRand; c.lineWidth = 0.05 * E; c.stroke();
+  }
+
+  // Wo ein Manna gerade ist: fällt vom Himmel, fliegt im Bogen aus einer Figur heraus oder liegt da
+  function mannaOrt(m, z, t) {
+    const w = z.w.manna, raus = m.ox !== null, rest = eins((m.ab - z.t - t) / ((raus ? w.fliegtSek : w.fallSek) * z.w.takt)), weg = 1 - rest;
+    if (!rest || !raus) return { x: m.x, y: m.y, hoch: rest * B.mannaHoehe, rest };
+    return { x: mal(m.ox, m.x, weg), y: mal(m.oy, m.y, weg), hoch: rest * B.platzen.hoch + 4 * weg * rest * B.platzen.bogen, rest };
   }
 
   function sturmMalen(z, t, zeit) {
@@ -141,18 +177,30 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     for (const [y, x, i] of w) bild('sturm' + (i & 1), x, y, { mitte: D.sturm.hoch, gross: 0.82 + (i % 3) * 0.1 + (ruhig ? 0 : 0.05 * Math.sin(zeit * 2.4 + i * 1.7)), spiegeln: i % 4 > 1 });
   }
 
-  // z = Runde, alt = Stand davor (für weiche Übergänge), t = Anteil zwischen beiden 0…1, dt in s, ziel = null | { richtung, spezial }
-  function zeichnen(z, alt, t, dt, zeit, ziel, namen) {
-    const ms = dt * 1000, w = z.w;
+  // Steht hinter Riese i jemand, den er verdeckt? Dann wird er durchsichtig.
+  const verdeckt = (z, sichtbar, i) => z.p.some((o, j) => {
+    const f = fig[i], g = fig[j], m = B.figur;
+    return j !== i && !o.platz && sichtbar[j] && f.gr > g.gr * m.durchAb && g.y < f.y && (f.y - g.y) * B.schraeg < m.kopf * m.gross * f.gr && Math.abs(f.x - g.x) < m.halb * m.gross * f.gr + 0.3 * g.gr;
+  });
+  // Steht jemand unter einem Knopf (Mitte und Halbmesser in Bühnen-Pixeln)? Dann blendet die Anzeige ihn ab.
+  const unterKnopf = (z, x, y, r) => fig.some((f, i) => !z.p[i].platz && (i === 0 || sieht(z, 0, i)) && Math.hypot(X(f.x) / dichte - x, Y(f.y, 0.7 * f.gr) / dichte - y) < r + 0.6 * f.gr * E / dichte);
+
+  // z = Runde, alt = Stand davor (für weiche Übergänge), t = Anteil zwischen beiden 0…1, dt in s, ziel = null | { richtung, spezial }, du = Schild über dir
+  function zeichnen(z, alt, t, dt, zeit, ziel, du) {
+    const ms = dt * 1000, w = z.w, sichtbar = z.p.map((p, i) => i === 0 || sieht(z, 0, i));
     z.p.forEach((p, i) => {
       const f = fig[i], a = alt.p[i] || p, x = mal(a.x, p.x, t), y = mal(a.y, p.y, t);
       f.weg += Math.sqrt((x - f.x) * (x - f.x) + (y - f.y) * (y - f.y)); f.x = x; f.y = y;
-      f.kraft += (p.kraft - f.kraft) * Math.min(1, dt * 14); f.blitz = Math.max(0, f.blitz - ms); f.angriff = Math.max(0, f.angriff - ms); f.plus = Math.max(0, f.plus - dt * 5);
+      f.gr += (groesse(p, w) - f.gr) * Math.min(1, dt * 9); f.blitz = Math.max(0, f.blitz - ms); f.angriff = Math.max(0, f.angriff - ms); f.plus = Math.max(0, f.plus - dt * 5);
       if (p.platz > 1) f.um = Math.min(1, f.um + dt * 5);
     });
-    // Kamera folgt dir weich und bleibt in der Karte
+    z.p.forEach((p, i) => { fig[i].durch += ((!p.platz && verdeckt(z, sichtbar, i) ? B.figur.durch : 1) - fig[i].durch) * Math.min(1, dt * 10); });
+    // Kamera geht zurück, wenn du oder jemand in deiner Nähe riesig ist, folgt dir weich und bleibt in der Karte
+    const k = B.kamera; let riese = fig[0].gr;
+    z.p.forEach((p, i) => { if (i && !p.platz && sichtbar[i] && Math.abs(fig[i].x - fig[0].x) < k.nah && Math.abs(fig[i].y - fig[0].y) < k.nah) riese = Math.max(riese, fig[i].gr); });
+    const auf = 1 / (1 + k.auf * Math.max(0, riese - 1)); kam.auf += (auf - kam.auf) * (kam.da ? 1 - Math.pow(1 - k.aufWeich, dt * 60) : 1); E = E1 * kam.auf;
     const hb = b / E / 2, ht = h / E / B.schraeg / 2, rand = B.kamera.rand, klemmen = (v, halb) => (2 * halb >= w.feld + 2 * rand ? w.feld / 2 : Math.min(w.feld + rand - halb, Math.max(halb - rand, v)));
-    const zx = klemmen(fig[0].x, hb), zy = klemmen(fig[0].y, ht), q = kam.da ? 1 - Math.pow(1 - B.kamera.weich, dt * 60) : 1;
+    const zx = klemmen(fig[0].x, hb), zy = klemmen(fig[0].y - k.tiefer * Math.max(0, fig[0].gr - 1), ht), q = kam.da ? 1 - Math.pow(1 - B.kamera.weich, dt * 60) : 1;
     kam.x += (zx - kam.x) * q; kam.y += (zy - kam.y) * q; kam.da = true;
     ruck = Math.max(0, ruck - dt * 5);
 
@@ -162,22 +210,17 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     const bb = B.boden.breite * E, bh = bb * bilder.boden.height / bilder.boden.width;
     c.drawImage(bilder.boden, X(w.feld / 2) - bb / 2, Y(w.feld / 2) - bh / 2, bb, bh);
 
-    // am Boden: Schatten, Farbringe, Landeplätze, Zielhilfe
+    // am Boden: Schatten, dein Kreis, Landeplätze, Zielhilfe
     for (const [x, y, r] of w.felsen) kreis(x + 0.25, y + 0.12, r * 1.1, F.schatten);
     for (const [x, y, r] of w.buesche) kreis(x + 0.2, y + 0.1, r * 0.98, F.schatten);
     for (const m of z.manna) {
-      const rest = Math.max(0, (m.ab - z.t - t) / (w.manna.fallSek * w.takt));
-      kreis(m.x, m.y, 0.36 * (1 - rest * 0.6), F.schatten);
-      if (rest > 0) kreis(m.x, m.y, 0.45 + rest * 0.5, null, F.mannaZiel, 0.05);
+      const o = mannaOrt(m, z, t);
+      if (!imBild(o.x, o.y)) continue;
+      kreis(o.x, o.y, 0.36 * (1 - o.rest * 0.6), F.schatten);
+      if (o.rest > 0 && m.ox === null) kreis(m.x, m.y, 0.45 + o.rest * 0.5, null, F.mannaZiel, 0.05);
     }
-    const sichtbar = z.p.map((p, i) => i === 0 || sieht(z, 0, i));
-    z.p.forEach((p, i) => {
-      if (!sichtbar[i]) return;
-      const f = fig[i];
-      kreis(f.x + 0.08, f.y + 0.04, 0.52, F.schatten);
-      if (!p.platz) { const farbe = i === 0 ? F.du : F.gegner; c.globalAlpha = 0.28; kreis(f.x, f.y, 0.68, farbe); c.globalAlpha = 1; kreis(f.x, f.y, 0.68, null, farbe, 0.075); }
-      if (i === 0 && !p.platz && p.spezial >= w.spezial.treffer) { c.globalAlpha = 0.5 + 0.4 * Math.sin(zeit * 6); kreis(f.x, f.y, 0.84, null, F.spezialRand, 0.07); c.globalAlpha = 1; }
-    });
+    if (!z.p[0].platz) deinKreis(z, zeit);
+    fig.forEach((f, i) => { if (sichtbar[i]) kreis(f.x + 0.1 * f.gr, f.y + 0.04, 0.6 * f.gr, F.schatten); });
     if (ziel && !z.p[0].platz) zielZeigen(z, ziel);
 
     // alles, was steht, von hinten nach vorne
@@ -190,9 +233,9 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     });
     B.palmen.forEach(([x, y, g, s]) => { if (imBild(x, y, 5)) dinge.push([y, () => { kreis(x + 0.4, y + 0.15, 0.6 * g, F.schatten); bild('palme', x, y, { mitte: D.palme.hoch, gross: g, spiegeln: s, drehen: ruhig ? 0 : 0.012 * Math.sin(zeit * 1.1 + x) }); }]); });
     for (const m of z.manna) {
-      if (!imBild(m.x, m.y, 5)) continue;
-      const rest = Math.max(0, (m.ab - z.t - t) / (w.manna.fallSek * w.takt));
-      dinge.push([m.y, () => bild('manna', m.x, m.y, { mitte: D.manna.hoch, hoch: rest * B.mannaHoehe + (rest || ruhig ? 0 : 0.05 + 0.05 * Math.sin(zeit * 4 + m.id)), gross: rest ? 1.05 : 0.95 })]);
+      const o = mannaOrt(m, z, t);
+      if (!imBild(o.x, o.y, 5)) continue;
+      dinge.push([o.y, () => bild('manna', o.x, o.y, { mitte: D.manna.hoch, hoch: o.hoch + (o.rest || ruhig ? 0 : 0.05 + 0.05 * Math.sin(zeit * 4 + m.id)), gross: o.rest ? 1.05 : 0.95, drehen: o.rest && m.ox !== null && !ruhig ? o.rest * 5 * (m.id % 2 ? 1 : -1) : 0 })]);
     }
     for (const k of z.bauten) {
       const auf = eins((z.t + t - k.seit) / 5), zu = eins((k.bis - z.t) / 8), g = (auf < 1 ? auf * (1 + 0.35 * (1 - auf)) : 1) * (0.4 + 0.6 * zu);
@@ -204,11 +247,11 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
       if (!imBild(x, y)) continue;
       if (g.art === 'mose') {
         const [reihe, spiegeln] = REIHE[Math.round(g.q / 32) & 7], m = D.welle, da = eins((z.t + t - g.seit) / 4);
-        dinge.push([y, () => bild('welle', x, y, { mitte: m.hoch, teil: [reihe * m.b, 0, m.b, m.h], spiegeln, gross: 0.55 + 0.35 * da, alpha: Math.min(1, 0.35 + (w.figuren.mose.weite - g.weg) * 1.2) })]);
+        dinge.push([y, () => bild('welle', x, y, { mitte: m.hoch, teil: [reihe * m.b, 0, m.b, m.h], spiegeln, px: m.px, gross: (0.55 + 0.35 * da) * g.gross, alpha: Math.min(1, 0.35 + (g.weite - g.weg) * 1.2) })]);
         if (!ruhig && Math.random() < dt * 20) spritzen(x, y, 0.3, F.wasser, 1, 1.4, 0.06);
-      } else dinge.push([y, () => { kreis(x, y + 0.05, 0.22, F.schatten); bild('hering', x, y, { hoch: B.flughoehe, gross: 1.05, drehen: Math.atan2(RY[g.q] * B.schraeg, RX[g.q]) }); }]);
+      } else dinge.push([y, () => { kreis(x, y + 0.05, 0.22 * g.gross, F.schatten); bild('hering', x, y, { px: D.hering.px, hoch: B.flughoehe * g.gross, gross: 0.35 + 0.7 * g.gross, drehen: Math.atan2(RY[g.q] * B.schraeg, RX[g.q]) }); }]);
     }
-    z.p.forEach((p, i) => { if (sichtbar[i]) dinge.push([fig[i].y + (p.platz > 1 ? -0.3 : 0), () => figur(z, i, t, zeit)]); });
+    z.p.forEach((p, i) => { if (sichtbar[i]) dinge.push([fig[i].y + (p.platz > 1 ? -0.3 : 0), () => figur(z, i, zeit)]); });
     dinge.sort((p, r) => p[0] - r[0]);
     for (const [, malen] of dinge) malen();
 
@@ -220,7 +263,7 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     });
     c.globalAlpha = 1;
     sturmMalen(z, t, zeit);
-    z.p.forEach((p, i) => { if (!p.platz && sichtbar[i]) balken(z, i, namen); });
+    z.p.forEach((p, i) => { if (!p.platz && sichtbar[i]) schild(z, i, du, zeit); });
     zahlen = zahlen.filter((n) => {
       n.alt += ms / B.dauer.zahlMs; if (n.alt >= 1) return false;
       text(n.s, X(n.x), Y(n.y, n.hoch + n.alt * 1.1), n.gross * (n.alt < 0.15 ? 0.7 + n.alt * 3 : 1.15 - n.alt * 0.2), n.farbe, n.alt > 0.6 ? (1 - n.alt) / 0.4 : 1);
@@ -228,5 +271,5 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     });
   }
   const aufraeumen = () => { leinwand.width = 0; leinwand.height = 0; }; // gibt den Grafikspeicher frei (iPhone)
-  return { messen, neu, ereignis, zeichnen, konfetti, aufraeumen };
+  return { messen, neu, ereignis, zeichnen, konfetti, unterKnopf, aufraeumen };
 }

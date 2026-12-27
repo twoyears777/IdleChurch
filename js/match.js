@@ -8,7 +8,7 @@ import { REGELN } from './inhalte/regeln.js';
 import { ASSETS } from '../design/assets.js';
 import { MATCH_BILD, MATCH_BEDIENUNG } from '../design/match.js';
 import { matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, richtungVon, sturmRadius, LEER } from './logik/match.js';
-import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen } from './logik/matchstand.js';
+import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from './logik/matchstand.js';
 import { matchBildEinrichten } from './ansicht/match.js';
 import {
   matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, spezialMitte,
@@ -40,8 +40,9 @@ const buehne = matchBuehneBauen(document.body);
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lage = matchBuehneMessen(buehne);
 let stand = matchStandLesen();
+if (stand.offen) { stand = matchAbbruchZaehlen(stand); matchStandSchreiben(stand); } // letztes Mal mitten in der Runde gegangen
 let malen = null; // Zeichner, sobald die Bilder da sind
-let runde = null; // { z, alt, koennen, rest, schluss, gezeigt, pause, namen, bereit }
+let runde = null; // { z, alt, koennen, rest, schluss, gezeigt, pause, anlauf, zeit, namen, … }
 let schuss = null; // Tippen/Zielen, das noch auf den nächsten freien Angriff wartet
 let beendet = false;
 
@@ -65,24 +66,30 @@ const steuerung = steuerungEinrichten(buehne.wurzel, {
   gedreht: () => lage.gedreht,
   spezialMitte: () => spezialMitte(buehne),
   spezialBereit: () => !!runde && runde.z.p[0].spezial >= MATCH.spezial.treffer,
-  beiSchuss: (s) => { if (runde && !runde.pause) schuss = { ...s, bis: performance.now() + MATCH_BEDIENUNG.merkenMs }; },
-  beiTaste: () => pausieren(),
+  beiSchuss: (s) => { if (runde && !runde.pause && !runde.anlauf) schuss = { ...s, bis: performance.now() + MATCH_BEDIENUNG.merkenMs }; },
+  beiTaste: () => (runde?.pause ? weiterspielen() : pausieren()),
 });
 const richtung = (dx, dy) => richtungVon(dx, dy / MATCH_BILD.schraeg); // Daumen auf dem Bildschirm → Richtung auf dem Boden
 
 // ---------- Menüs ----------
-function startZeigen() {
+function startZeigen(gewechselt = false) {
   runde = null;
-  matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1 }, {
+  matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1, gewechselt }, {
     los: () => { spielen('tipp'); rundeStarten(); },
-    waehlen: (id) => { spielen('tipp'); stand = { ...stand, figur: id }; matchStandSchreiben(stand); startZeigen(); },
+    waehlen: (id) => { spielen('tipp'); stand = { ...stand, figur: id }; matchStandSchreiben(stand); startZeigen(true); },
     kirche: zurKirche,
   });
 }
 function pausieren() {
   if (!runde || runde.pause || runde.gezeigt) return;
   runde.pause = true; steuerung.leeren(); schuss = null;
-  matchPauseZeigen(buehne, { weiter: () => { matchMenueZu(buehne); if (runde) runde.pause = false; }, kirche: zurKirche });
+  matchPauseZeigen(buehne, { weiter: weiterspielen, kirche: zurKirche });
+}
+// Nach der Pause erst 3, 2, 1: So liegen die Daumen wieder, bevor es weitergeht
+function weiterspielen() {
+  if (!runde?.pause) return;
+  spielen('tipp'); matchMenueZu(buehne); steuerung.leeren();
+  runde.pause = false; runde.anlauf = 3 * MATCH_BILD.dauer.anlaufMs;
 }
 buehne.pause.addEventListener('click', pausieren);
 
@@ -91,7 +98,7 @@ function rundeStarten() {
   const z = matchNeu(Date.now() & 0x7fffffff, matchBesetzung(stand.figur));
   const namen = [...T.bots]; // jede Runde andere Bot-Namen
   for (let i = namen.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [namen[i], namen[j]] = [namen[j], namen[i]]; }
-  runde = { z, alt: merkenStand(z), koennen: matchBotKoennen(z, stand.koennen), rest: 0, schluss: 0, gezeigt: false, pause: false, bereit: false, sturm: false, ruhe: -1, namen: [T.du, ...namen] };
+  runde = { z, alt: merkenStand(z), koennen: matchBotKoennen(z, stand.koennen), rest: 0, schluss: 0, gezeigt: false, pause: false, anlauf: 0, zeit: 0, bereit: false, sturm: false, riese: false, ruhe: -1, namen: [T.du, ...namen] };
   steuerung.leeren(); schuss = null;
   malen.neu(z);
   matchHudStart(buehne, stand.figur);
@@ -113,24 +120,31 @@ function eingabe(z) {
 }
 
 function toene(z) {
+  if (runde.gezeigt) return; // Ende-Menü ist da: Die anderen spielen dahinter still zu Ende
   for (const e of z.ereignisse) {
     malen.ereignis(e);
     if (e.art === 'schuss' && e.i === 0) spielen(e.figur === 'mose' ? 'matchWelle' : 'matchHering');
     else if (e.art === 'treffer' && (e.i === 0 || e.von === 0)) spielen(e.i === 0 ? 'matchGetroffen' : 'matchTreffer');
     else if (e.art === 'manna' && e.i === 0) spielen('matchManna');
     else if (e.art === 'spezial' && e.i === 0) spielen('matchSpezial');
-    else if (e.art === 'ko') { spielen('matchKo'); if (e.i !== 0 && !z.ende) matchAnsage(buehne, T.ko(runde.namen[e.i])); }
+    else if (e.art === 'ko') { spielen('matchKo'); if (e.i !== 0 && !z.ende) matchAnsage('ko', T.ko(runde.namen[e.i])); }
   }
 }
 
 function ansagen(z) {
-  const sek = z.t / MATCH.takt, p = z.p[0];
+  const sek = z.t / MATCH.takt, p = z.p[0], neuling = stand.runden < HILFE_RUNDEN + 3;
   const ruhe = Math.ceil(MATCH.ruheSek - sek);
-  if (sek < MATCH.ruheSek) { if (ruhe !== runde.ruhe) { runde.ruhe = ruhe; matchAnsage(buehne, T.ruhe(ruhe), 'ruhe', 1200); } } else if (runde.ruhe) { runde.ruhe = 0; matchAnsage(buehne, T.kampf, 'kampf', 900); spielen('matchLos'); }
-  if (!runde.sturm && sek >= MATCH.sturm.abSek) { runde.sturm = true; matchAnsage(buehne, T.sturm, 'sturm'); }
-  if (p.imSturm && !p.platz && sturmRadius(z) > 1) matchAnsage(buehne, T.imSturm, 'sturm', 400);
+  if (sek < MATCH.ruheSek) { if (ruhe !== runde.ruhe) { runde.ruhe = ruhe; matchAnsage('ruhe', T.ruhe(ruhe), 'ruhe', 1200); } } else if (runde.ruhe) {
+    runde.ruhe = 0; matchAnsage('sturm', T.kampf, 'kampf', 900); spielen('matchLos');
+    stand = matchRundeLaeuft(stand); matchStandSchreiben(stand); // ab jetzt zählt die Runde, auch wenn man mittendrin geht
+  }
+  if (!runde.sturm && sek >= MATCH.sturm.abSek) { runde.sturm = true; matchAnsage('sturm', T.sturm, 'sturm'); }
+  if (p.platz) return;
+  if (p.imSturm && sturmRadius(z) > 1) matchAnsage('gefahr', T.imSturm, 'sturm', 400);
+  if (neuling && !p.manna && z.t < p.schutz) matchAnsage('gefahr', T.ohneManna, 'sturm', 900);
+  if (neuling && !runde.riese && p.manna > MATCH.manna.faulAb) { runde.riese = true; matchAnsage('hinweis', T.zuViel); }
   const bereit = p.spezial >= MATCH.spezial.treffer;
-  if (bereit && !runde.bereit && !p.platz) { spielen('matchBereit'); if (stand.runden < HILFE_RUNDEN + 3) matchAnsage(buehne, T.spezialBereit); }
+  if (bereit && !runde.bereit) { spielen('matchBereit'); if (neuling) matchAnsage('hinweis', T.spezialBereit); }
   runde.bereit = bereit;
 }
 
@@ -154,8 +168,8 @@ function rundeWeiter(dt) {
     if (runde.schluss <= 0) {
       runde.gezeigt = true;
       stand = matchRundeZaehlen(stand, ich.platz); matchStandSchreiben(stand);
-      matchEndeZeigen(buehne, { platz: ich.platz, von: z.p.length, ko: ich.ko, manna: ich.manna, sek: runde.wach, stand }, {
-        nochmal: () => { spielen('tipp'); rundeStarten(); }, waehlen: () => { spielen('tipp'); startZeigen(); }, kirche: zurKirche,
+      matchEndeZeigen(buehne, { platz: ich.platz, von: z.p.length, ko: ich.ko, manna: ich.meist, sek: runde.wach, stand }, {
+        nochmal: () => { spielen('tipp'); rundeStarten(); }, waehlen: () => { spielen('tipp'); startZeigen(true); }, kirche: zurKirche,
       });
     }
   } else if (!ich.platz) runde.wach = Math.round(z.t / MATCH.takt);
@@ -166,16 +180,28 @@ function schritt(jetzt) {
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 0.1));
   letzte = jetzt;
   if (!runde || !malen || document.hidden || beendet) return;
-  if (!runde.pause) rundeWeiter(dt);
+  if (runde.anlauf) {
+    const zahl = Math.ceil(runde.anlauf / MATCH_BILD.dauer.anlaufMs);
+    matchAnsage('zahl', String(zahl), 'kampf', 200);
+    runde.anlauf = Math.max(0, runde.anlauf - dt * 1000);
+  } else if (!runde.pause) rundeWeiter(dt);
   if (!runde) return;
+  const laeuft = !runde.pause && !runde.anlauf;
+  if (laeuft) runde.zeit += dt;
   const s = steuerung.stand.ziel, z = runde.z;
   const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: richtung(s.dx, s.dy), spezial: s.spezial } : null;
-  malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), runde.pause ? 0 : dt, jetzt / 1000, ziel, runde.namen);
-  if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, stand.runden < HILFE_RUNDEN && z.t < MATCH.ruheSek * MATCH.takt && !z.p[0].platz);
+  malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), laeuft ? dt : 0, runde.zeit, ziel, T.du);
+  if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, stand.runden < HILFE_RUNDEN && z.t < MATCH.ruheSek * MATCH.takt && !z.p[0].platz, malen.unterKnopf);
 }
 
 // ---------- Drumherum ----------
-const messen = () => { lage = matchBuehneMessen(buehne); steuerung.leeren(); malen?.messen(lage.breite, lage.hoehe); };
+function messen() {
+  const vorher = lage;
+  lage = matchBuehneMessen(buehne);
+  malen?.messen(lage.breite, lage.hoehe);
+  if (lage.gedreht !== vorher.gedreht) { steuerung.leeren(); pausieren(); } // Handy gedreht: kurz anhalten statt blind weiterzulaufen
+  else if (Math.abs(lage.breite - vorher.breite) + Math.abs(lage.hoehe - vorher.hoehe) > 80) steuerung.leeren();
+}
 window.addEventListener('resize', messen);
 window.addEventListener('orientationchange', () => setTimeout(messen, 250));
 document.addEventListener('visibilitychange', () => { letzte = performance.now(); if (document.hidden) pausieren(); });
@@ -184,10 +210,14 @@ const absturz = absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht:
 bildschirmEinrichten();
 updatesEinrichten(() => {}, () => !runde);
 
-matchHinweis(buehne, T.laedt, null);
-Promise.all([...BILDER.map(laden), document.fonts?.load?.('20px "Lilita One"')]).then((alle) => {
-  if (beendet) return;
-  malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(alle.slice(0, BILDER.length)), ruhig);
-  messen(); startZeigen();
-  bildSchleife(schritt, { melden: (f) => absturz.melden(f, 'match'), hinweisAb: REGELN.fehlerHinweisAbBildern, beiHaenger: () => fehlerMelden(ebene, zurKirche), beiFehler: (jetzt) => { letzte = jetzt; } });
-}).catch((fehler) => { console.error(fehler); matchHinweis(buehne, T.fehlt, zurKirche); });
+function bilderHolen() {
+  matchHinweis(buehne, T.laedt, null);
+  // Fehlt nur die Schrift, wird trotzdem gespielt
+  Promise.all([...BILDER.map(laden), Promise.resolve(document.fonts?.load?.('20px "Lilita One"')).catch(() => null)]).then((alle) => {
+    if (beendet) return;
+    malen = matchBildEinrichten(buehne.leinwand, Object.fromEntries(alle.slice(0, BILDER.length)), ruhig);
+    messen(); startZeigen();
+    bildSchleife(schritt, { melden: (f) => absturz.melden(f, 'match'), hinweisAb: REGELN.fehlerHinweisAbBildern, beiHaenger: () => fehlerMelden(ebene, zurKirche), beiFehler: (jetzt) => { letzte = jetzt; } });
+  }).catch((fehler) => { console.error(fehler); matchHinweis(buehne, T.fehlt, zurKirche, () => { spielen('tipp'); bilderHolen(); }); });
+}
+bilderHolen();
