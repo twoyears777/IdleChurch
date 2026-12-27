@@ -6,11 +6,12 @@ Stand 27.12.2026. Bilder landen in `/tmp/match-pruefen` (anders: `AUS=<Ordner>` 
 |---|---|
 | `node schau.mjs quer\|hoch\|se\|pad\|kirche` | spielt mit echten Berührungen eine Runde im Browser, macht Bilder, meldet Fehler |
 | `FIGUR=mose SAAT=5 node sieg.mjs quer` | ein guter Bot spielt für dich: Sieg-, Ende- und Pause-Bild, Rückweg zur Kirche |
+| `AB=38 SAAT=20 node finale.mjs quer` | springt ans Ende einer Runde (AB = Sekunde) und macht alle 1,5 s ein Bild, alle vier spielen Bots |
 | `node leist.mjs && node leist-lauf.mjs quer` | Bildzeiten bei 4-fach gebremstem Prozessor |
 | `node teuer.mjs quer` | welche Teile beim Zeichnen am meisten kosten |
 | `node finger.mjs && node finger-lauf.mjs quer` | laufen und schießen gleichzeitig |
 | `node stoerung.mjs [Name]` | Drehen, Hintergrund, Hänger, abgebrochene Berührung, Verlassen, kaputter Speicher, fehlendes Bild, weniger Bewegung, Tastatur, Aussparung (meldet OK oder FEHLER) |
-| `node versteck.mjs flieht\|busch\|bot` | lohnt sich reines Verstecken? |
+| `node versteck.mjs flieht\|busch\|steht\|bot` | lohnt sich reines Verstecken? |
 | `node gleich-browser.mjs` (und mit `bun`) | gleiche Prüfsumme in Chrome- und iPhone-Rechenkern |
 
 ## Private Vorschau neu bauen
@@ -23,7 +24,7 @@ Vorschau (nur Lukas): https://claude.ai/artifact/Szq4uVARLwhSN774jUv6X8 – Stan
 - [x] Nach dem Ausscheiden: Die anderen spielen hinter dem Ende-Menü still zu Ende, keine Töne und Ansagen mehr.
 - [x] „Weiter“ nach der Pause: Tipp-Ton und 3, 2, 1, erst dann läuft es weiter.
 - [x] Spezialfähigkeit rückt aus Felsen und Kartenrand heraus; ein Bau kann niemanden in einen Felsen drücken.
-- [x] Bots: hingen am Kartenrand und an Wasserwänden fest und standen am Anfang herum. Jetzt weichen sie aus und streifen umher (0,25 % der Zeit fest, im Sturm 1 %).
+- [x] Bots: hingen am Kartenrand und an Wasserwänden fest und standen am Anfang herum. Jetzt weichen sie aus und streifen umher (0,5 % der Zeit fest, im Sturm 0 %).
 - [x] Manna hinter dem Sturmrand verweht.
 - [x] Ansagen: immer nur eine, Wichtiges geht vor, Unwichtiges wartet höchstens 2 s.
 - [x] Steht jemand unter einem Knopf, wird der Knopf durchsichtig.

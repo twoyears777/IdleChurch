@@ -7,7 +7,7 @@ import { MATCH } from './inhalte/match.js';
 import { REGELN } from './inhalte/regeln.js';
 import { ASSETS } from '../design/assets.js';
 import { MATCH_BILD, MATCH_BEDIENUNG } from '../design/match.js';
-import { matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, richtungVon, sturmRadius, LEER } from './logik/match.js';
+import { matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, richtungVon, sturmRadius, finale, LEER } from './logik/match.js';
 import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from './logik/matchstand.js';
 import { matchBildEinrichten } from './ansicht/match.js';
 import {
@@ -98,7 +98,7 @@ function rundeStarten() {
   const z = matchNeu(Date.now() & 0x7fffffff, matchBesetzung(stand.figur));
   const namen = [...T.bots]; // jede Runde andere Bot-Namen
   for (let i = namen.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [namen[i], namen[j]] = [namen[j], namen[i]]; }
-  runde = { z, alt: merkenStand(z), koennen: matchBotKoennen(z, stand.koennen), rest: 0, schluss: 0, gezeigt: false, pause: false, anlauf: 0, zeit: 0, bereit: false, sturm: false, riese: false, ruhe: -1, namen: [T.du, ...namen] };
+  runde = { z, alt: merkenStand(z), koennen: matchBotKoennen(z, stand.koennen), rest: 0, schluss: 0, gezeigt: false, pause: false, anlauf: 0, zeit: 0, bereit: false, sturm: false, finale: false, riese: false, ruhe: -1, namen: [T.du, ...namen] };
   steuerung.leeren(); schuss = null;
   malen.neu(z);
   matchHudStart(buehne, stand.figur);
@@ -140,6 +140,7 @@ function ansagen(z) {
   }
   if (!runde.sturm && sek >= MATCH.sturm.abSek) { runde.sturm = true; matchAnsage('sturm', T.sturm, 'sturm'); }
   if (p.platz) return;
+  if (!runde.finale && finale(z)) { runde.finale = true; matchAnsage('sturm', T.finale, 'kampf', 1600); spielen('matchLos'); }
   if (p.imSturm && sturmRadius(z) > 1) matchAnsage('gefahr', T.imSturm, 'sturm', 400);
   if (neuling && !p.manna && z.t < p.schutz) matchAnsage('gefahr', T.ohneManna, 'sturm', 900);
   if (neuling && !runde.riese && p.manna > MATCH.manna.faulAb) { runde.riese = true; matchAnsage('hinweis', T.zuViel); }

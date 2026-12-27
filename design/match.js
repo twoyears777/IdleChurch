@@ -18,10 +18,12 @@ export const MATCH_BILD = {
   flughoehe: 0.75,
   mannaHoehe: 6,         // so hoch fällt Manna vom Himmel
   platzen: { hoch: 1.1, bogen: 1.7 }, // herausgeplatztes Manna: Starthöhe je Figurengröße, Höhe des Bogens
-  wolkenAbstand: 1.15,
-  kamera: { weich: 0.14, rand: 2.4, ruck: 5, auf: 0.24, aufWeich: 0.035, nah: 8, tiefer: 0.85 }, // auf: Die Kamera geht zurück, wenn du oder jemand in der Nähe riesig ist. tiefer: Riesen stehen weiter unten im Bild, damit Kopf und Zahl Platz haben
+  wolkenAbstand: 1.15, wolkenVorn: 0.45, wolkenVollAb: 4, wolkenDuenn: 0.15, // wolkenVorn: vorne etwas weiter draußen, sie ragen sonst ins Bild. Unter 4 Feldern Halbmesser werden die Sturmwolken durchsichtig, bis auf 15 %
+  // auf: Die Kamera geht zurück, wenn du oder jemand in der Nähe riesig ist. tiefer: Riesen stehen weiter unten im Bild, damit Kopf und Zahl Platz haben.
+  // Kampfplatz am Ende: Ab platzAb Feldern vorher schwenkt die Kamera auf ihn und zeigt ihn ganz. platzLuft = Rand oben und unten zusammen, platzHoch = davon mehr oben für die Köpfe
+  kamera: { weich: 0.14, rand: 2.4, ruck: 5, auf: 0.24, aufWeich: 0.035, nah: 8, tiefer: 0.85, platzAb: 4, platzLuft: 2.4, platzHoch: 0.55 },
   hoechstensTeilchen: 110,
-  dauer: { zahlMs: 800, blitzMs: 130, angriffMs: 220, hinweisMs: 1500, endeNachMs: 1500, anlaufMs: 550 }, // anlauf = je Zahl beim Weiterspielen nach der Pause
+  dauer: { zahlMs: 800, blitzMs: 130, angriffMs: 220, hinweisMs: 1500, endeNachMs: 1500, zerfallMs: 520, anlaufMs: 550 }, // anlauf = je Zahl beim Weiterspielen nach der Pause
   farben: {
     kontur: '#3a2314', du: '#25e0a0', schatten: 'rgba(92, 48, 18, .28)', leer: 'rgba(40, 22, 12, .45)', schrift: '#ffffff',
     zielen: 'rgba(255, 255, 255, .34)', zielenRand: 'rgba(255, 255, 255, .75)', spezial: 'rgba(255, 214, 80, .38)', spezialRand: 'rgba(255, 226, 120, .9)',

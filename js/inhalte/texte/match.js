@@ -24,6 +24,7 @@ export const TEXTE_MATCH = {
     kampf: 'Los!',
     sturm: 'Der Sandsturm kommt!',
     imSturm: 'Raus aus dem Sturm!',
+    finale: 'Finale!',
     hilfeLaufen: 'Hier ziehen: laufen',
     hilfeZielen: 'Tippen: schießen\nZiehen: genau zielen',
     spezialBereit: 'Spezial bereit!',

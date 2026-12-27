@@ -56,10 +56,16 @@ export function matchNeu(saat, arten, w = MATCH) {
   return z;
 }
 
+// Der Sturm zieht sich zu, bleibt beim Kampfplatz stehen und macht erst ganz spät dicht (damit keine Runde ewig dauert)
 export function sturmRadius(z, t = z.t) {
-  const { abSek, zuSek, versatz } = z.w.sturm, voll = z.w.feld * 0.71 + versatz, sek = t / z.w.takt;
-  return sek < abSek ? voll : voll * Math.max(0, 1 - (sek - abSek) / (zuSek - abSek));
+  const { abSek, zuSek, versatz, platz, dichtAb, dichtSek } = z.w.sturm, voll = z.w.feld * 0.71 + versatz, sek = t / z.w.takt;
+  if (sek < abSek) return voll;
+  if (sek < zuSek) return platz + (voll - platz) * (1 - (sek - abSek) / (zuSek - abSek));
+  return sek < dichtAb ? platz : platz * Math.max(0, 1 - (sek - dichtAb) / dichtSek);
 }
+
+// Finale: Sind nur noch zwei wach, kommt kein Manna mehr nach und jeder Treffer zählt endgültig
+export const finale = (z) => z.p.filter((p) => !p.platz).length <= 2;
 
 // ab = ab diesem Schritt kann man es nehmen. aus = Figur, aus der es herausplatzt (sonst fällt es vom Himmel bzw. liegt schon da)
 function mannaWerfen(z, mx, my, radius, ab, aus = null) {
@@ -128,7 +134,7 @@ export function matchSchritt(z, eingaben) {
   if (z.ende) return;
   const w = z.w, T = w.takt;
   z.t++; z.ereignisse = [];
-  const lebt = z.p.filter((p) => !p.platz), treffer = [], von = z.p.map(() => -1);
+  const lebt = z.p.filter((p) => !p.platz), treffer = [], von = z.p.map(() => -1), zuZweit = finale(z);
   z.bauten = z.bauten.filter((b) => b.bis > z.t);
   // Erst laufen alle, dann schießen alle: sonst zielt, wer später dran ist, auf schon bewegte Gegner (kleiner Vorteil)
   z.p.forEach((p, i) => {
@@ -182,10 +188,11 @@ export function matchSchritt(z, eingaben) {
     if (z.t < p.schutz) { z.ereignisse.push({ art: 'geschuetzt', i, von: wer, x: p.x, y: p.y }); continue; }
     an.spezial = Math.min(w.spezial.treffer, an.spezial + 1); von[i] = wer;
     const weg = Math.min(p.manna, w.manna.jeTreffer + Math.floor(p.manna * w.manna.anteil));
-    z.ereignisse.push({ art: 'treffer', i, von: wer, weg, x: p.x, y: p.y });
+    const fliegt = zuZweit ? 0 : Math.floor(weg * w.manna.bleibt); // der Rest zerfällt: Treffer machen wirklich kleiner
+    z.ereignisse.push({ art: 'treffer', i, von: wer, weg, fliegt, x: p.x, y: p.y });
     if (!p.manna) { raus.add(p); continue; }
     verlieren(z, p, weg);
-    for (let k = 0; k < weg; k++) mannaWerfen(z, p.x + (an.x - p.x) * w.manna.zug, p.y + (an.y - p.y) * w.manna.zug, w.manna.streu, z.t + Math.round(w.manna.fliegtSek * T), p);
+    for (let k = 0; k < fliegt; k++) mannaWerfen(z, p.x + (an.x - p.x) * w.manna.zug, p.y + (an.y - p.y) * w.manna.zug, w.manna.streu, z.t + Math.round(w.manna.fliegtSek * T), p);
   }
   z.p.forEach((p, i) => {
     if (p.platz || raus.has(p)) return;
@@ -195,7 +202,7 @@ export function matchSchritt(z, eingaben) {
       if (p.manna) { verlieren(z, p, 1); z.ereignisse.push({ art: 'weht', i, x: p.x, y: p.y }); } else if (z.t >= p.schutz) { raus.add(p); von[i] = -1; }
     }
     if (p.manna <= w.manna.faulAb) p.faul = 0;
-    else if (++p.faul >= w.manna.faulSek * T) { p.faul = 0; verlieren(z, p, 1); mannaWerfen(z, p.x, p.y, w.manna.faulStreu, z.t + Math.round(w.manna.fliegtSek * T), p); z.ereignisse.push({ art: 'faul', i, x: p.x, y: p.y }); }
+    else if (++p.faul >= w.manna.faulSek * T) { p.faul = 0; verlieren(z, p, 1); if (!zuZweit) mannaWerfen(z, p.x, p.y, w.manna.faulStreu, z.t + Math.round(w.manna.fliegtSek * T), p); z.ereignisse.push({ art: 'faul', i, x: p.x, y: p.y }); }
   });
   umkippen(z, lebt, raus, von);
   mannaSchritt(z, sr);
@@ -221,13 +228,16 @@ function umkippen(z, lebt, menge, von) {
     const i = z.p.indexOf(p);
     p.platz = platz--; p.lauf = 0; p.imSturm = false;
     z.ereignisse.push({ art: 'ko', i, von: von[i], x: p.x, y: p.y });
+    // Beute: Besiegen macht groß. Am Rand fällt sie nach innen, sonst läge sie im Sturm.
+    const dx = p.x - z.sturm.x, dy = p.y - z.sturm.y, d = Math.sqrt(dx * dx + dy * dy), drin = Math.min(1, Math.max(0, sturmRadius(z) - z.w.manna.beuteStreu) / (d || 1));
+    if (lebt.length - raus.length > 1) for (let k = 0; k < z.w.manna.beute; k++) mannaWerfen(z, z.sturm.x + dx * drin, z.sturm.y + dy * drin, z.w.manna.beuteStreu, z.t + Math.round(z.w.manna.fliegtSek * z.w.takt), p);
   }
 }
 
 // Manna: liegt eins zwischen zweien, bekommt es der Nähere (nicht die kleinere Nummer)
 function mannaSchritt(z, sr) {
   const w = z.w, T = w.takt;
-  if (z.t % Math.round(w.manna.alleSek * T) === 0 && z.t < (w.sturm.zuSek - 12) * T) mannaWerfen(z, z.sturm.x, z.sturm.y, Math.min(w.feld * 0.42, sr * 0.8), z.t + Math.round(w.manna.fallSek * T));
+  if (z.t % Math.round(w.manna.alleSek * T) === 0 && z.t < w.manna.regenBis * T && !finale(z)) mannaWerfen(z, z.sturm.x, z.sturm.y, Math.min(w.feld * 0.42, sr * 0.8), z.t + Math.round(w.manna.fallSek * T));
   z.manna = z.manna.filter((m) => {
     if (m.ab > z.t) return true;
     let best = null, nah = Infinity;
@@ -259,8 +269,8 @@ export function matchBot(z, i, koennen) {
   if (vomRand < 1.6) zu(z.sturm.x, z.sturm.y, vomRand < 0 ? 5 : 2.5);
   let feind = null, fd = Infinity;
   z.p.forEach((q, j) => { if (j === i || q.platz || !sieht(z, i, j)) return; const d = Math.sqrt(abstand2(p, q)); if (d < fd) { fd = d; feind = q; } });
-  const ruhig = z.t <= w.ruheSek * w.takt, schwach = p.manna <= w.bots.scheu;
-  if (feind && fd < 8 && !ruhig) {
+  const ruhig = z.t <= w.ruheSek * w.takt, zuZweit = finale(z), schwach = p.manna <= w.bots.scheu && !zuZweit && z.t < w.manna.regenBis * w.takt; // kommt kein Manna mehr nach, kneift keiner
+  if (feind && (fd < 8 || zuZweit) && !ruhig) {
     const will = schwach ? weite + 3 : weite * 0.75; // wer fast nichts mehr hat, geht auf Abstand und sammelt
     zu(feind.x, feind.y, fd > will ? 1 : -1.4);
     if (fd < weite + 2) { const dx = (feind.x - p.x) / (fd || 1), dy = (feind.y - p.y) / (fd || 1); gx += -dy * h.seite * 0.8; gy += dx * h.seite * 0.8; } // umkreisen
@@ -268,7 +278,7 @@ export function matchBot(z, i, koennen) {
   let m = null, md = 10;
   for (const q of z.manna) { const d = Math.sqrt(abstand2(p, q)); if (d < md && srBald - Math.sqrt(abstand2(q, z.sturm)) > 0) { md = d; m = q; } }
   if (m && !(schwach && fd < 5)) zu(m.x, m.y, ruhig ? 2 : md < 4 ? 2.6 : 1.3);
-  if (!m && !(feind && fd < 8 && !ruhig)) { // nichts zu tun: umherstreifen statt herumstehen
+  if (!m && !(feind && (fd < 8 || zuZweit) && !ruhig)) { // nichts zu tun: umherstreifen statt herumstehen
     if (z.t > h.streifen || (h.zx - p.x) * (h.zx - p.x) + (h.zy - p.y) * (h.zy - p.y) < 1) {
       const q = Math.floor(zufall(z) * 256), weit = Math.sqrt(zufall(z)) * Math.max(0, Math.min(w.feld * 0.35, srBald - 2));
       h.zx = Math.min(w.feld - 2, Math.max(2, z.sturm.x + RX[q] * weit)); h.zy = Math.min(w.feld - 2, Math.max(2, z.sturm.y + RY[q] * weit)); h.streifen = z.t + 4 * w.takt;

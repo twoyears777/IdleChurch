@@ -16,7 +16,7 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
   const c = leinwand.getContext('2d');
   let b = 0, h = 0, E = 1, E1 = 1, dichte = 1; // Pixel; E = Pixel je Feld, E1 = ohne Zurückgehen der Kamera
   const kam = { x: 12, y: 12, auf: 1, da: false };
-  let teilchen = [], zahlen = [], fig = [], ruck = 0;
+  let teilchen = [], kruemel = [], zahlen = [], fig = [], ruck = 0;
 
   function messen(breite, hoehe) {
     dichte = Math.min(window.devicePixelRatio || 1, B.schaerfe);
@@ -70,6 +70,11 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
       teilchen.push({ x, y, h: hoch, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vh: 1.5 + Math.random() * 3, alt: 0, bis: 0.35 + Math.random() * 0.35, farbe: farben[i % farben.length], gross: gross * (0.6 + Math.random() * 0.8) });
     }
   }
+  // Manna, das beim Treffer verloren ist: fliegt kurz heraus und löst sich auf (das andere landet und bleibt liegen)
+  function zerfallen(e, f) {
+    if (!imBild(e.x, e.y)) return;
+    for (let i = e.fliegt; i < e.weg && kruemel.length < 12; i++) { const a = Math.random() * Math.PI * 2, v = 1.2 + Math.random() * 1.6; kruemel.push({ x: e.x, y: e.y, hoch: 0.9 * f.gr, vx: Math.cos(a) * v, vy: Math.sin(a) * v, alt: 0 }); }
+  }
   const zahl = (s, x, y, farbe, gross = 0.5, hoch = 2.1) => { if (zahlen.length < 24) zahlen.push({ s, x, y, farbe, gross, hoch, alt: 0 }); };
 
   const neben = (x, f) => x + 0.5 + 0.6 * f.gr; // rechts neben der Figur, damit die Mannazahl über dem Kopf lesbar bleibt
@@ -83,7 +88,7 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
 
   // Neue Runde: alles auf Anfang
   function neu(z) {
-    teilchen = []; zahlen = []; ruck = 0; kam.da = false;
+    teilchen = []; kruemel = []; zahlen = []; ruck = 0; kam.da = false;
     kam.auf = 1;
     fig = z.p.map((p) => ({ weg: 0, blitz: 0, angriff: 0, gr: groesse(p, z.w), plus: 0, durch: 1, x: p.x, y: p.y, um: 0, puls: Math.random() * 6 }));
   }
@@ -94,7 +99,7 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     if (e.art === 'schuss') { f.angriff = B.dauer.angriffMs; if (e.figur === 'paulus') spritzen(e.x, e.y, f.gr, F.holz, 2, 1.2, 0.06); } else if (e.art === 'treffer') {
       f.blitz = B.dauer.blitzMs; if (ich && !ruhig) ruck = 1;
       if (e.weg && (ich || e.von === 0)) zahl(T.minus(e.weg), neben(e.x, f), e.y, ich ? F.schaden : F.schadenDu, 0.6, 1.1 * f.gr);
-      spritzen(e.x, e.y, 0.9 * f.gr, F.funke, 5 + Math.min(8, e.weg), 3 + f.gr);
+      spritzen(e.x, e.y, 0.9 * f.gr, F.funke, 5 + Math.min(8, e.weg), 3 + f.gr); zerfallen(e, f);
     } else if (e.art === 'geschuetzt' || e.art === 'abgefangen') spritzen(e.x, e.y, 0.8, e.was === 'saeule' || e.was === 'wasserwand' ? F.wasser : F.holz, 6, 2.4);
     else if (e.art === 'manna') { f.plus = 1; spritzen(e.x, e.y, 0.4, F.funke, 5, 2, 0.07); if (ich) plusZahl(e, f); } else if (e.art === 'weht') { spritzen(e.x, e.y, 0.6, [F.staub], 5, 2.4, 0.1); if (ich) zahl(T.minus(1), neben(e.x, f), e.y, F.schaden, 0.6, 1.1 * f.gr); } else if (e.art === 'verweht') spritzen(e.x, e.y, 0.1, [F.staub], 3, 1.6, 0.08);
     else if (e.art === 'ko') { spritzen(e.x, e.y, 0.5, [F.staub, F.funke[0]], 16, 3.4, 0.13); if (ich && !ruhig) ruck = 1.6; } else if (e.art === 'spezial') spritzen(e.x, e.y, 0.3, e.was === 'zelt' ? [F.staub] : F.wasser, 14, 3.2, 0.12);
@@ -157,11 +162,12 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     return { x: mal(m.ox, m.x, weg), y: mal(m.oy, m.y, weg), hoch: rest * B.platzen.hoch + 4 * weg * rest * B.platzen.bogen, rest };
   }
 
-  function sturmMalen(z, t, zeit) {
-    const r = sturmRadius(z, z.t - 1 + t), sx = X(z.sturm.x), sy = Y(z.sturm.y), e = Math.max(b, h);
-    if (r > 0 && Math.sqrt(e * e + e * e) < r * E * B.schraeg * 0.6) return; // Sturm noch weit draußen
+  // Staub über allem, was draußen liegt. Die Wolken am Rand kommen extra (wolken), damit Figuren vor ihnen stehen können.
+  const sturmFern = (r) => r > 0 && Math.max(b, h) * Math.SQRT2 < r * E * B.schraeg * 0.6;
+  function sturmMalen(z, r, zeit) {
+    if (sturmFern(r)) return;
     c.save();
-    c.beginPath(); c.rect(0, 0, b, h); if (r > 0.05) c.ellipse(sx, sy, r * E, r * E * B.schraeg, 0, 0, Math.PI * 2, true);
+    c.beginPath(); c.rect(0, 0, b, h); if (r > 0.05) c.ellipse(X(z.sturm.x), Y(z.sturm.y), r * E, r * E * B.schraeg, 0, 0, Math.PI * 2, true);
     c.fillStyle = F.sturm; c.fill('evenodd'); c.clip('evenodd');
     c.strokeStyle = F.fetzen; c.lineWidth = 0.07 * E; c.lineCap = 'round'; c.beginPath();
     for (let i = 0; i < 16; i++) { // Windstreifen
@@ -169,12 +175,15 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
       c.moveTo(x, y); c.quadraticCurveTo(x + l * 0.5, y - 0.12 * E, x + l, y);
     }
     c.stroke(); c.restore();
-    if (r <= 0.05) return;
+  }
+  function wolken(z, r, zeit, dinge) {
+    if (sturmFern(r) || r <= 0.05) return;
     const n = Math.min(120, Math.max(8, Math.ceil(2 * Math.PI * r / B.wolkenAbstand))), dreh = ruhig ? 0 : zeit * 0.08;
-    const w = [];
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + dreh, x = z.sturm.x + Math.cos(a) * (r + 0.75), y = z.sturm.y + Math.sin(a) * (r + 0.75); if (imBild(x, y, 1.5)) w.push([y, x, i]); }
-    w.sort((p, q) => p[0] - q[0]);
-    for (const [y, x, i] of w) bild('sturm' + (i & 1), x, y, { mitte: D.sturm.hoch, gross: 0.82 + (i % 3) * 0.1 + (ruhig ? 0 : 0.05 * Math.sin(zeit * 2.4 + i * 1.7)), spiegeln: i % 4 > 1 });
+    const alpha = mal(B.wolkenDuenn, 1, eins(r / B.wolkenVollAb)); // macht der Sturm ganz dicht, werden die Wolken durchsichtig: Man sieht bis zum Schluss, was passiert
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + dreh, x = z.sturm.x + Math.cos(a) * (r + 0.75), y = z.sturm.y + Math.sin(a) * (r + 0.75) + Math.max(0, Math.sin(a)) * B.wolkenVorn;
+      if (imBild(x, y, 1.5)) dinge.push([y, () => bild('sturm' + (i & 1), x, y, { alpha, mitte: D.sturm.hoch, gross: 0.82 + (i % 3) * 0.1 + (ruhig ? 0 : 0.05 * Math.sin(zeit * 2.4 + i * 1.7)), spiegeln: i % 4 > 1 })]);
+    }
   }
 
   // Steht hinter Riese i jemand, den er verdeckt? Dann wird er durchsichtig.
@@ -198,9 +207,12 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     // Kamera geht zurück, wenn du oder jemand in deiner Nähe riesig ist, folgt dir weich und bleibt in der Karte
     const k = B.kamera; let riese = fig[0].gr;
     z.p.forEach((p, i) => { if (i && !p.platz && sichtbar[i] && Math.abs(fig[i].x - fig[0].x) < k.nah && Math.abs(fig[i].y - fig[0].y) < k.nah) riese = Math.max(riese, fig[i].gr); });
-    const auf = 1 / (1 + k.auf * Math.max(0, riese - 1)); kam.auf += (auf - kam.auf) * (kam.da ? 1 - Math.pow(1 - k.aufWeich, dt * 60) : 1); E = E1 * kam.auf;
+    // Ist der Kampfplatz fast erreicht, zeigt die Kamera ihn ganz und bleibt stehen: So sieht man jeden Schuss kommen
+    const sr = sturmRadius(z, z.t - 1 + t), platz = w.sturm.platz, an = eins((platz + k.platzAb - sr) / k.platzAb), da = an * an * (3 - 2 * an);
+    const nah = 1 / (1 + k.auf * Math.max(0, riese - 1)), ganz = Math.min(nah, h / (2 * platz + k.platzLuft) / B.schraeg / E1, b / (2 * platz + 2) / E1);
+    const auf = mal(nah, ganz, da); kam.auf += (auf - kam.auf) * (kam.da ? 1 - Math.pow(1 - k.aufWeich, dt * 60) : 1); E = E1 * kam.auf;
     const hb = b / E / 2, ht = h / E / B.schraeg / 2, rand = B.kamera.rand, klemmen = (v, halb) => (2 * halb >= w.feld + 2 * rand ? w.feld / 2 : Math.min(w.feld + rand - halb, Math.max(halb - rand, v)));
-    const zx = klemmen(fig[0].x, hb), zy = klemmen(fig[0].y - k.tiefer * Math.max(0, fig[0].gr - 1), ht), q = kam.da ? 1 - Math.pow(1 - B.kamera.weich, dt * 60) : 1;
+    const zx = mal(klemmen(fig[0].x, hb), z.sturm.x, da), zy = mal(klemmen(fig[0].y - k.tiefer * Math.max(0, fig[0].gr - 1), ht), z.sturm.y - k.platzHoch, da), q = kam.da ? 1 - Math.pow(1 - B.kamera.weich, dt * 60) : 1;
     kam.x += (zx - kam.x) * q; kam.y += (zy - kam.y) * q; kam.da = true;
     ruck = Math.max(0, ruck - dt * 5);
 
@@ -223,15 +235,15 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
     fig.forEach((f, i) => { if (sichtbar[i]) kreis(f.x + 0.1 * f.gr, f.y + 0.04, 0.6 * f.gr, F.schatten); });
     if (ziel && !z.p[0].platz) zielZeigen(z, ziel);
 
-    // alles, was steht, von hinten nach vorne
-    const dinge = [], ich = fig[0];
-    w.felsen.forEach(([x, y, r], i) => { if (imBild(x, y)) dinge.push([y, () => bild('fels' + (i & 1), x, y, { mitte: D.fels.hoch, gross: r / D.fels.radius, spiegeln: i % 4 > 1 })]); });
+    // Was im Sturm steht, kommt zuerst und verschwindet im Staub. Alles andere danach, von hinten nach vorne, samt den Wolken am Rand.
+    const dinge = [], imStaub = [], ich = fig[0], hin = (x, y) => ((x - z.sturm.x) * (x - z.sturm.x) + (y - z.sturm.y) * (y - z.sturm.y) > (sr + 0.6) * (sr + 0.6) ? imStaub : dinge);
+    w.felsen.forEach(([x, y, r], i) => { if (imBild(x, y)) hin(x, y).push([y, () => bild('fels' + (i & 1), x, y, { mitte: D.fels.hoch, gross: r / D.fels.radius, spiegeln: i % 4 > 1 })]); });
     w.buesche.forEach(([x, y, r], i) => {
       if (!imBild(x, y)) return;
       const drin = !z.p[0].platz && (ich.x - x) * (ich.x - x) + (ich.y - y) * (ich.y - y) < r * r;
-      dinge.push([y + 0.55, () => bild('busch' + (i & 1), x, y, { mitte: D.busch.hoch, gross: r / D.busch.radius * 1.12, spiegeln: i % 4 > 1, alpha: drin ? 0.55 : 1, lang: ruhig ? 1 : 1 + 0.02 * Math.sin(zeit * 1.6 + i * 2) })]);
+      hin(x, y).push([y + 0.55, () => bild('busch' + (i & 1), x, y, { mitte: D.busch.hoch, gross: r / D.busch.radius * 1.12, spiegeln: i % 4 > 1, alpha: drin ? 0.55 : 1, lang: ruhig ? 1 : 1 + 0.02 * Math.sin(zeit * 1.6 + i * 2) })]);
     });
-    B.palmen.forEach(([x, y, g, s]) => { if (imBild(x, y, 5)) dinge.push([y, () => { kreis(x + 0.4, y + 0.15, 0.6 * g, F.schatten); bild('palme', x, y, { mitte: D.palme.hoch, gross: g, spiegeln: s, drehen: ruhig ? 0 : 0.012 * Math.sin(zeit * 1.1 + x) }); }]); });
+    B.palmen.forEach(([x, y, g, s]) => { if (imBild(x, y, 5)) hin(x, y).push([y, () => { kreis(x + 0.4, y + 0.15, 0.6 * g, F.schatten); bild('palme', x, y, { mitte: D.palme.hoch, gross: g, spiegeln: s, drehen: ruhig ? 0 : 0.012 * Math.sin(zeit * 1.1 + x) }); }]); });
     for (const m of z.manna) {
       const o = mannaOrt(m, z, t);
       if (!imBild(o.x, o.y, 5)) continue;
@@ -252,8 +264,11 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
       } else dinge.push([y, () => { kreis(x, y + 0.05, 0.22 * g.gross, F.schatten); bild('hering', x, y, { px: D.hering.px, hoch: B.flughoehe * g.gross, gross: 0.35 + 0.7 * g.gross, drehen: Math.atan2(RY[g.q] * B.schraeg, RX[g.q]) }); }]);
     }
     z.p.forEach((p, i) => { if (sichtbar[i]) dinge.push([fig[i].y + (p.platz > 1 ? -0.3 : 0), () => figur(z, i, zeit)]); });
-    dinge.sort((p, r) => p[0] - r[0]);
-    for (const [, malen] of dinge) malen();
+    wolken(z, sr, zeit, dinge);
+    const hinten = (p, r) => p[0] - r[0];
+    for (const [, malen] of imStaub.sort(hinten)) malen();
+    sturmMalen(z, sr, zeit);
+    for (const [, malen] of dinge.sort(hinten)) malen();
 
     teilchen = teilchen.filter((p) => {
       p.alt += dt; if (p.alt >= p.bis) return false;
@@ -262,7 +277,12 @@ export function matchBildEinrichten(leinwand, bilder, ruhig) {
       return true;
     });
     c.globalAlpha = 1;
-    sturmMalen(z, t, zeit);
+    kruemel = kruemel.filter((p) => {
+      p.alt += ms / B.dauer.zerfallMs; if (p.alt >= 1) return false;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      bild('manna', p.x, p.y, { mitte: D.manna.hoch, hoch: p.hoch + 1.4 * p.alt, gross: 1 - 0.6 * p.alt, alpha: 1 - p.alt * p.alt });
+      return true;
+    });
     z.p.forEach((p, i) => { if (!p.platz && sichtbar[i]) schild(z, i, du, zeit); });
     zahlen = zahlen.filter((n) => {
       n.alt += ms / B.dauer.zahlMs; if (n.alt >= 1) return false;
