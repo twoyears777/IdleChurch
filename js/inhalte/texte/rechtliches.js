@@ -3,7 +3,9 @@
 // Quelle: Vorschlag Claude anhand des Codes (welche Daten wohin gehen, Stand 0.84.0). KEINE Rechtsberatung –
 // vor dem Release von Lukas prüfen (lassen).
 // Impressum (Wunsch Lukas 10.12.2026): kein eigenes, sondern Verweis + Link auf das Impressum von manna-games.de
-// (das Spiel ist nur eine GitHub-Seite). Adresse IMPRESSUM_URL von Lukas.
+// (das Spiel war damals nur eine GitHub-Seite). Adresse IMPRESSUM_URL von Lukas.
+// ab 1.26.2 (Text Vorschlag Claude, Okay Lukas 27.12.2026): Hosting bei Cloudflare (idlechurch.de) und Abschnitt „Live-Matches mit Freunden“ (Wüstenrunde, server/match).
+// Den Namen „Wüstenrunde“ hier nicht nennen, solange das Spiel nur für Tester ist.
 // Nicht Teil von TEXTE (js/inhalte/texte.js): nur die Seite rechtliches/ lädt diese Datei.
 // Aufbau: abschnitte[] = { id (Sprungmarke), titel, bloecke[] }; ein Block ist { h } (Zwischenüberschrift),
 // { p } (Absatz), { liste: [...] } (Aufzählung) oder { link: { text, url } } (Link, öffnet in neuem Fenster).
@@ -15,7 +17,7 @@ const IMPRESSUM_LINK = { link: { text: 'Impressum von Manna Games (manna-games.d
 export const TEXTE_RECHTLICHES = {
   seitenTitel: 'Idle Church – Rechtliches',
   titel: 'Rechtliches',
-  stand: 'Stand: 21.12.2026', // beim Release auf das Live-Datum setzen
+  stand: 'Stand: 27.12.2026', // beim Release auf das Live-Datum setzen
   zurueck: 'Zurück zum Spiel',
   inhalt: 'Inhalt',
   nachOben: 'Nach oben',
@@ -25,7 +27,7 @@ export const TEXTE_RECHTLICHES = {
       id: 'impressum',
       titel: 'Impressum',
       bloecke: [
-        { p: 'Idle Church ist ein Spiel von Manna Games. Es läuft auf einer Seite bei GitHub Pages und hat keine eigene Website. Anbieter, Kontakt und alle Angaben nach § 5 Digitale-Dienste-Gesetz (DDG) und § 18 Abs. 2 Medienstaatsvertrag (MStV) findest du im Impressum von Manna Games. Es gilt auch für dieses Spiel.' },
+        { p: 'Idle Church ist ein Spiel von Manna Games und läuft unter idlechurch.de. Anbieter, Kontakt und alle Angaben nach § 5 Digitale-Dienste-Gesetz (DDG) und § 18 Abs. 2 Medienstaatsvertrag (MStV) findest du im Impressum von Manna Games. Es gilt auch für dieses Spiel.' },
         IMPRESSUM_LINK,
         { h: 'Hinweis' },
         { p: 'Idle Church ist ein privat entwickeltes, kostenloses Spiel. Es gibt keine Werbung und keine Käufe mit echtem Geld.' },
@@ -50,12 +52,12 @@ export const TEXTE_RECHTLICHES = {
         IMPRESSUM_LINK,
         { p: 'Einen Datenschutzbeauftragten gibt es nicht, da dafür keine Pflicht besteht. Bei Fragen zum Datenschutz schreib uns einfach eine E-Mail an die Adresse im Impressum.' },
 
-        { h: '3. Aufruf des Spiels (Hosting bei GitHub Pages)' },
-        { p: 'Das Spiel wird über GitHub Pages ausgeliefert, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf des Spiels und wenn das Spiel nach Updates oder der aktuellen Uhrzeit fragt, verarbeitet GitHub technisch notwendige Daten, insbesondere deine IP-Adresse, Datum und Uhrzeit, die angefragte Datei und die Browser-Kennung (Server-Protokolle).' },
-        { p: 'Zweck ist die sichere und zuverlässige Auslieferung des Spiels. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem funktionierenden Angebot). Die Daten können in die USA übermittelt werden. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert, für das ein Angemessenheitsbeschluss der EU-Kommission besteht (Art. 45 DSGVO). Auf die Speicherung der Server-Protokolle durch GitHub haben wir keinen Einfluss; Einzelheiten stehen in der Datenschutzerklärung von GitHub.' },
+        { h: '3. Aufruf des Spiels (Hosting bei Cloudflare und GitHub Pages)' },
+        { p: 'Das Spiel unter idlechurch.de wird über Cloudflare ausgeliefert, einen Dienst der Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. Unter der alten Adresse twoyears777.github.io läuft es über GitHub Pages, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf des Spiels und wenn das Spiel nach Updates oder der aktuellen Uhrzeit fragt, verarbeitet der jeweilige Anbieter technisch notwendige Daten, insbesondere deine IP-Adresse, Datum und Uhrzeit, die angefragte Datei und die Browser-Kennung (Server-Protokolle). Klappt eine Verbindung zu Cloudflare nicht, kann dein Browser den Fehler an Cloudflare melden.' },
+        { p: 'Zweck ist die sichere und zuverlässige Auslieferung des Spiels. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem funktionierenden Angebot). Die Daten können in die USA übermittelt werden. Cloudflare und GitHub sind nach dem EU-US Data Privacy Framework zertifiziert, für das ein Angemessenheitsbeschluss der EU-Kommission besteht (Art. 45 DSGVO). Auf die Speicherung der Server-Protokolle durch Cloudflare und GitHub haben wir keinen Einfluss; Einzelheiten stehen in deren Datenschutzerklärungen.' },
 
         { h: '4. Speicherung auf deinem Gerät' },
-        { p: 'Das Spiel speichert im Speicher deines Browsers (localStorage) und im Offline-Speicher der App: deinen Spielstand, eine Sicherungskopie davon, deine Einstellungen (z. B. Musik, Sounds) und, wenn du eingeloggt bist, deinen Benutzernamen und einen Sitzungsschlüssel. Außerdem werden die Dateien des Spiels gespeichert, damit es auch offline startet. Cookies werden nicht verwendet.' },
+        { p: 'Das Spiel speichert im Speicher deines Browsers (localStorage) und im Offline-Speicher der App: deinen Spielstand, eine Sicherungskopie davon, deine Einstellungen (z. B. Musik, Sounds) und, wenn du eingeloggt bist, deinen Benutzernamen und einen Sitzungsschlüssel. Für Live-Matches kommen dein Name im Match, deine Figur, deine Spielzahlen und ein zufälliger Schlüssel für deinen Platz im Raum dazu. Außerdem werden die Dateien des Spiels gespeichert, damit es auch offline startet. Cookies werden nicht verwendet.' },
         { p: 'Diese Speicherung ist unbedingt erforderlich, damit das Spiel so funktioniert, wie du es nutzen willst (§ 25 Abs. 2 Nr. 2 TDDDG). Die Daten bleiben auf deinem Gerät, bis du sie löschst – z. B. indem du die Websitedaten im Browser löschst oder die App vom Homebildschirm entfernst. Ohne Konto ist dein Spielstand dann verloren. Was davon an den Server geht, steht in den folgenden Abschnitten.' },
 
         { h: '5. Server für Konto und Spielfunktionen (Supabase)' },
@@ -82,27 +84,33 @@ export const TEXTE_RECHTLICHES = {
         { p: 'Im Koop-Chat kannst du deinem Mitspieler kurze Nachrichten (höchstens 120 Zeichen) schreiben. Gespeichert werden der Text, wer von beiden ihn geschrieben hat und der Zeitpunkt – nur die letzten 30 Nachrichten einer Partie. Sobald die Partie endet oder abgebrochen wird, werden alle Nachrichten dieser Partie automatisch gelöscht. Bitte schreib keine persönlichen Daten (z. B. Telefonnummer, Adresse) in den Chat.' },
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels, die du nutzen willst). Partien und Koop-Ranglisten-Einträge werden spätestens mit deinem Konto gelöscht.' }, // ab 1.0.0 (Wunsch Lukas), Vorschlag Claude nach supabase-0.91.0-koop-live.sql
 
-        { h: '11. Sprechende Charaktere (KI)' },
+        { h: '11. Live-Matches mit Freunden' }, // ab 1.26.2, geprüft an server/match/worker.mjs und js/logik/matchraum.js (merken, Wecker): ändert sich dort etwas, hier mitziehen
+        { p: 'Bei Live-Matches spielst du in Echtzeit mit bis zu drei anderen in einem Raum, den ihr über einen Code oder Link betretet. Ein Konto brauchst du dafür nicht. Der Spielserver läuft bei Cloudflare (Anschrift in Abschnitt 3). Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO).' },
+        { p: 'An den Server gehen: dein Name im Match (höchstens 10 Zeichen, mit Konto ist dein Benutzername voreingestellt), deine Figur, ein zufälliger Schlüssel für deinen Platz im Raum, deine Eingaben während der Runde und wie schnell deine Verbindung ist. Cloudflare verarbeitet dabei technisch auch deine IP-Adresse; wir selbst zeichnen sie nicht auf. Deine Mitspieler sehen deinen Namen, deine Figur, wie du spielst, wie schnell deine Verbindung ist und ob du gerade da bist. Bitte nimm keinen echten Namen. Jeder mit dem Code oder Link kann in den Raum, solange ein Platz frei ist.' },
+        { p: 'Gespeichert werden nur die Plätze im Raum (Name, Figur, Schlüssel) und das letzte Ergebnis. Beides wird automatisch gelöscht, spätestens etwa 30 Minuten nachdem der Letzte den Raum verlassen hat. In technischen Sicherungen von Cloudflare können diese Daten noch bis zu 30 Tage liegen. Deine Eingaben werden nicht gespeichert.' },
+        { p: 'Der Raum entsteht in der Regel in der Nähe der Person, die ihn anlegt. Daten können trotzdem in die USA übermittelt werden; dafür gilt dasselbe wie in Abschnitt 3. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels, die du nutzen willst).' },
+
+        { h: '12. Sprechende Charaktere (KI)' },
         { p: 'Wenn du eingeloggt bist und den Schalter „Sprechende Charaktere“ in den Einstellungen anlässt, lassen sich die Figuren im Spiel kurze Sprüche von einer KI schreiben. Dafür schickt das Spiel Angaben zum Spielgeschehen (z. B. welche Figuren und Ministries du hast, ihre Stufen, was gerade passiert ist) an unseren Server bei Supabase. Der Server prüft dein Konto und zählt die Anfragen pro Tag, damit es nicht zu viele werden. Danach schickt er nur die Spieldaten – ohne Benutzernamen, Konto oder deine IP-Adresse – an Anthropic, PBC, 548 Market Street, San Francisco, CA 94104, USA, die die Sprüche mit ihrem KI-Modell „Claude“ erzeugt.' },
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels). Du kannst die Funktion jederzeit mit dem Schalter ausschalten. Die Sprüche werden automatisch erzeugt; sie können unpassend oder falsch sein und sind nicht unsere Meinung.' },
 
-        { h: '12. Anonyme Nutzungsdaten' },
+        { h: '13. Anonyme Nutzungsdaten' },
         { p: 'Damit wir das Spiel besser ausbalancieren können, sammelt das Spiel – solange der Schalter „Nutzungsdaten teilen“ in den Einstellungen an ist – anonyme Summen: z. B. wie viel Spenden, Segen und Karten wofür eingenommen und ausgegeben wurden, wann zum ersten Mal etwas gebaut wurde, wie lange eine Spielsitzung dauert, eine grobe Prestige-Stufe und wie oft das Spiel geteilt wurde. Diese Daten werden kurz auf deinem Gerät zwischengespeichert und etwa alle 15 Minuten gesendet. Sie enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID; wir können sie keiner Person zuordnen.' },
         { p: 'Ist der Schalter an, meldet das Spiel außerdem technische Fehler und Abstürze: Art und Text des Fehlers, Spielversion, die zuletzt genutzten Spielbereiche sowie Bildschirmgröße, Sprache und Browser-Kennung. Auch diese Meldungen enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID und werden nach 30 Tagen gelöscht.' }, // ab 1.17.0 (Absturz-Melder, Okay Lukas 21.12.2026)
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem fairen, gut ausbalancierten Spiel). Du kannst die Übermittlung jederzeit mit dem Schalter „Nutzungsdaten teilen“ ausschalten; dann wird nichts mehr gesammelt und der Zwischenspeicher gelöscht.' },
 
-        { h: '13. Spiel teilen und Freunde einladen' }, // ab 1.19.0 (Freunde einladen, Okay Lukas 21.12.2026)
+        { h: '14. Spiel teilen und Freunde einladen' }, // ab 1.19.0 (Freunde einladen, Okay Lukas 21.12.2026)
         { p: 'Wenn du „Spiel teilen“ antippst, öffnet sich das Teilen-Menü deines Geräts oder der Link wird kopiert. Was du teilst und mit wem, bekommen wir nicht mit. Ist „Nutzungsdaten teilen“ an, zählt der Server nur, wie oft pro Tag geteilt wurde.' },
         { p: 'Freunde einladen: Trägst du beim Konto-Erstellen ein, wer dich eingeladen hat, speichern wir die Verbindung zwischen deinem Konto und dem Konto dieser Person. Die Person sieht deinen Benutzernamen und wie viele deiner ersten 10 Prestiges du erreicht hast. Das Feld ist freiwillig.' }, // ab 1.19.0 (Okay Lukas 21.12.2026)
 
-        { h: '14. Deine Rechte' },
-        { p: 'Du hast das Recht auf Auskunft über deine gespeicherten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeite, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dafür einfach eine E-Mail.' },
+        { h: '15. Deine Rechte' },
+        { p: 'Du hast das Recht auf Auskunft über deine gespeicherten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dafür einfach eine E-Mail.' },
         { p: 'Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), zum Beispiel bei der Behörde deines Wohnorts.' },
 
-        { h: '15. Kinder und Jugendliche' },
+        { h: '16. Kinder und Jugendliche' },
         { p: 'Du kannst Idle Church ohne Konto spielen. Wenn du jünger als 16 Jahre bist, frag bitte deine Eltern, bevor du ein Konto anlegst.' },
 
-        { h: '16. Änderungen' },
+        { h: '17. Änderungen' },
         { p: 'Wenn neue Funktionen dazukommen, passen wir diese Datenschutzerklärung an. Es gilt die Fassung, die hier steht.' },
       ],
     },

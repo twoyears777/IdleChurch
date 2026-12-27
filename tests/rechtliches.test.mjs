@@ -22,3 +22,10 @@ test('Rechtliches: Seite wird gebaut, Text wird maskiert', () => {
 test('Rechtliches: Service Worker liefert rechtliches/ aus dem Netz, nicht das Spiel', () => {
   assert.match(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /new URL\('rechtliches\/'/);
 });
+
+test('1.26.2: Datenschutz nennt alle Dienste, die das Spiel wirklich nutzt, und zählt lückenlos', () => {
+  const bloecke = TEXTE_RECHTLICHES.abschnitte.find((a) => a.id === 'datenschutz').bloecke, text = JSON.stringify(bloecke);
+  for (const dienst of ['Cloudflare, Inc.', 'GitHub, Inc.', 'Supabase, Inc.', 'Anthropic, PBC']) assert.ok(text.includes(dienst), dienst);
+  const nummern = bloecke.filter((b) => b.h).map((b) => parseInt(b.h, 10)); assert.deepEqual(nummern, nummern.map((_, i) => i + 1));
+  assert.doesNotMatch(JSON.stringify(TEXTE_RECHTLICHES), /Wüstenrunde/, 'der Name bleibt geheim, solange nur Tester spielen');
+});

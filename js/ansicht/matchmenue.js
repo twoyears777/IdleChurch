@@ -5,10 +5,13 @@ import { ASSETS } from '../../design/assets.js';
 import { MATCH_BILD, MATCH_BEDIENUNG } from '../../design/match.js';
 import { ansagenReihe, RANG } from '../logik/matchansagen.js';
 import { posaunen } from '../logik/match.js';
+import { TEILEN } from '../inhalte/teilen.js';
 import { esc } from './format.js';
 
 const A = ASSETS.match;
 const T = TEXTE.match;
+// Nur auf der Seite für Eingeladene (ab 1.26.2): Wer ohne Idle Church mitspielt, findet sonst keinen Datenschutz. In der App steht der Link in den Einstellungen. Neues Fenster, damit der Raum offen bleibt
+const RECHT = 'allein' in document.documentElement.dataset ? `<a class="mt-recht" href="${TEILEN.link}rechtliches/#datenschutz" target="_blank" rel="noopener">${esc(TEXTE.einstellungen.rechtliches)}</a>` : '';
 // Zeichen auf den Knöpfen: Angriff und Spezial je Figur
 const ZEICHEN = { mose: ['welle', 'saeule'], paulus: ['hering', 'zelt'], jakob: ['griff', 'fest'], isaak: ['krug', 'brunnen'] };
 
@@ -133,7 +136,7 @@ let tastatur = false; // zuletzt Tastatur statt Finger oder Maus? Nur dann bekom
 window.addEventListener('keydown', () => { tastatur = true; }, true);
 window.addEventListener('pointerdown', () => { tastatur = false; }, true);
 export function menueZeigen(b, html, klasse, knoepfe, zuerst = '.mt-knopf') {
-  b.ebene.className = `mt-ebene an ${klasse}`; b.ebene.innerHTML = html;
+  b.ebene.className = `mt-ebene an ${klasse}`; b.ebene.innerHTML = html + RECHT;
   const ort = b.ebene.firstElementChild, fokus = () => { if (tastatur && ort?.isConnected) ort.querySelector(zuerst)?.focus({ preventScroll: true }); }; // mit Tastatur geht es beim wichtigsten Knopf weiter
   if (klasse === 'ende') setTimeout(fokus, MATCH_BILD.dauer.fokusNachEndeMs); else fokus(); // am Rundenende drückt mancher noch die Leertaste zum Schießen: Die soll das Ergebnis nicht gleich wegklicken
   for (const [name, tun] of Object.entries(knoepfe)) for (const k of b.ebene.querySelectorAll(`[data-${name}]`)) k.addEventListener('click', () => tun(k.dataset[name]));

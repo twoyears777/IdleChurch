@@ -163,6 +163,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-netz { top: calc(62px + var(--mt-o)); color: var(--mt-warnung); } .mt-zuschauer { bottom: calc(22px + var(--mt-u)); font-size: 18px; } .mt-netz[hidden], .mt-zuschauer[hidden] { display: none; }
 .mt-hud.schaut .mt-stick, .mt-hud.schaut .mt-spezial { display: none; }
 html[data-allein] [data-kirche] { display: none; } /* eigene Testseite: Hier gibt es keine Kirche */
+.mt-recht { position: absolute; right: calc(10px + var(--mt-r)); bottom: calc(2px + var(--mt-u)); padding: 8px 6px; color: var(--menue-text); font: 400 14px/1 var(--schrift-titel); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; text-decoration: underline; }
 
 /* kleine Handys (iPhone SE quer: 320–375 px hoch) */
 @media (max-width: 379px), (max-height: 379px) {
