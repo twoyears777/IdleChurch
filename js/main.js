@@ -707,7 +707,7 @@ const aktionen = {
     // ab 0.41.0 (Wunsch Lukas): erst die Truhen-Show, danach die Übersicht wie bisher.
     // Große „Neue Karte!“ nur, wenn übersprungen – sonst wurde jede Karte schon groß gezeigt.
     truhenShowZeigen(zustand, { truhe: id, aufgewertet: r.aufgewertet, karten: r.karten }, (ganz) => {
-      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: endId, karten: r.karten, spenden: r.spenden, nachShow: true });
+      belohnungOeffnen(ebene, zustand, aktionen, { titel: TEXTE.belohnung.truhe(name), truhe: endId, karten: r.karten, spenden: r.spenden, nachShow: true, ausShop: true });
       if (!ganz) neueKartenZeigen(zustand, r.karten, ANIMATION.neueKarteNachBelohnungMs);
     });
   },

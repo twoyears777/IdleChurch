@@ -91,6 +91,7 @@ export const TEXTE_SHOP = {
     neueKarte: 'Neue Karte!', // Banner über einer neu freigeschalteten Karte beim Aufdecken (ab 0.16.0)
     neueKarteWeiter: 'Tippen zum Weiter', // Hinweis unter der großen neuen Karte in der Mitte (ab 0.22.0)
     knopf: 'Super!',
+    knopfGrrr: 'Grrr', // ab 1.26.1 (Feedback #29, Wortlaut Lukas): zweiter Knopf nur nach dem Truhenkauf im Shop, macht dasselbe wie „Super!“
     schliessen: 'Schließen',
     // Truhen-Show (ab 0.41.0, Wunsch Lukas „richtig geile Animationen beim Truhen öffnen“) – Texte Vorschlag Claude
     show: {
