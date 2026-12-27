@@ -1,4 +1,4 @@
-// Plan für die neue Karte „Jericho“ (Vorschlag Claude 27.12.2026, noch kein Go, kein Spielcode): baut den Entwurf aus einem Achtel, prüft ihn und zeichnet ihn.
+// Plan für die neue Karte „Jericho“ (Go Lukas 27.12.2026, gebaut in js/inhalte/match.js; hier kein Spielcode): baut den Entwurf aus einem Achtel, prüft ihn und zeichnet ihn.
 // Aufruf: node werkzeuge/match/karte/plan.mjs [Ausgabe.png]
 import { createRequire } from 'module'; import fs from 'fs';
 const N = 32, frei = '.', mauer = '#', busch = 'B', stadt = 'S', platz = Array.from({ length: N }, () => Array(N).fill(frei));

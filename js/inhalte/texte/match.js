@@ -1,10 +1,10 @@
 // INHALT: Texte des Match-Spiels in der Wüste (ab 1.26.0, Wunsch Lukas 26.12.2026). Alles Vorschlag Claude.
-// Okay Lukas 27.12.2026: finale, ko…, trost (ohne Platz 2), werte (ohne treffer). Noch nicht freigegeben: der Rest (regel neu seit den 3 Leben) und der Name „Wüstenrunde“ (steht nur hier: titel).
+// Okay Lukas 27.12.2026: finale, ko…, trost (ohne Platz 2), werte (ohne treffer). Noch nicht freigegeben: der Rest (regel neu seit Jericho: posaunen, mauerfall, stadt) und der Name „Wüstenrunde“ (steht nur hier: titel).
 export const TEXTE_MATCH = {
   match: {
     titel: 'Wüstenrunde',
     test: 'Testversion',
-    regel: 'Jeder hat 3 Leben, ein Treffer kostet eins. Manna ist selten und gibt dir eins zurück. Der Letzte gewinnt!',
+    regel: 'Jeder hat 3 Leben, ein Treffer kostet eins. In Jericho liegt Manna, das gibt dir eins zurück. Bei der siebten Posaune fallen die Mauern. Der Letzte gewinnt!',
     los: 'Los geht’s',
     nochmal: 'Nochmal',
     waehlen: 'Figur wechseln',
@@ -21,6 +21,9 @@ export const TEXTE_MATCH = {
     bots: ['Bot Levi', 'Bot Ruth', 'Bot Amos', 'Bot Tirza', 'Bot Joel', 'Bot Debora', 'Bot Silas', 'Bot Naemi'], // offen als Bots gekennzeichnet
     uebrig: (n) => `Noch ${n}`,
     kampf: 'Los!',
+    posaunen: 'Bei der siebten Posaune fallen die Mauern!',
+    mauerfall: 'Die Mauern fallen!',
+    posaunenLabel: (n, von) => `Posaune ${n} von ${von}`,
     sturm: 'Der Sandsturm kommt!',
     imSturm: 'Raus aus dem Sturm!',
     finale: 'Finale!',

@@ -30,30 +30,89 @@ function zufall(z) {
 
 export const LEER = Object.freeze({ lauf: 0, richtung: 0, feuer: 0, ziel: 0, spezial: 0 });
 const abstand2 = (a, b) => (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
-const imKreis = (liste, x, y, rand) => liste.some(([kx, ky, kr]) => (x - kx) * (x - kx) + (y - ky) * (y - ky) < (kr + rand) * (kr + rand));
+
+// ---------- Karte: Raster aus Feldern (js/inhalte/match.js, karte) ----------
+const FELS = 1, STADT = 2, WEIT = 65535;
+const karten = new WeakMap();
+export function raster(w) {
+  let k = karten.get(w.karte);
+  if (!k) {
+    const n = w.karte.length;
+    k = { n, hart: new Uint8Array(n * n), busch: new Uint8Array(n * n), start: [], buesche: [], wege: [new Map(), new Map()] };
+    w.karte.forEach((zeile, y) => { for (let x = 0; x < n; x++) {
+      const a = zeile[x], i = y * n + x;
+      if (a === '#') k.hart[i] = FELS; else if (a === 'S') k.hart[i] = STADT; else if (a === 'B') { k.busch[i] = 1; k.buesche.push([x + 0.5, y + 0.5]); } else if (a === 'P') k.start.push([x + 0.5, y + 0.5]);
+    } });
+    karten.set(w.karte, k);
+  }
+  return k;
+}
+// Die Posaunen zählen herunter, bei der letzten fällt die Stadtmauer. Beides hängt nur an der Zeit.
+export const posaunen = (z) => Math.min(z.w.posaunen.anzahl, Math.floor(z.t / (z.w.posaunen.alleSek * z.w.takt)));
+export const stadtOffen = (z) => posaunen(z) >= z.w.posaunen.anzahl;
+const haerte = (z) => (stadtOffen(z) ? FELS : STADT); // was bis zu diesem Wert reicht, steht im Weg
+const wand = (k, h, a, b) => { if (a < 0 || b < 0 || a >= k.n || b >= k.n) return true; const v = k.hart[b * k.n + a]; return v > 0 && v <= h; };
+const wandBei = (k, h, x, y) => wand(k, h, Math.floor(x), Math.floor(y));
+const imBusch = (z, x, y) => { const k = raster(z.w), a = Math.floor(x), b = Math.floor(y); return a >= 0 && b >= 0 && a < k.n && b < k.n && k.busch[b * k.n + a] === 1; };
+// Ragt ein Kreis in eine Wand?
+export function stoesst(z, x, y, rad) {
+  const k = raster(z.w), h = haerte(z);
+  for (let b = Math.floor(y - rad); b <= Math.floor(y + rad); b++) for (let a = Math.floor(x - rad); a <= Math.floor(x + rad); a++) {
+    if (!wand(k, h, a, b)) continue;
+    const dx = x - Math.min(a + 1, Math.max(a, x)), dy = y - Math.min(b + 1, Math.max(b, y));
+    if (dx * dx + dy * dy < rad * rad) return true;
+  }
+  return false;
+}
+// Kommt ein Schuss von a nach b, ohne an einer Wand hängenzubleiben?
+export function freieBahn(z, ax, ay, bx, by) {
+  const k = raster(z.w), h = haerte(z), dx = bx - ax, dy = by - ay, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) * 5);
+  for (let i = 1; i <= n; i++) if (wandBei(k, h, ax + dx * i / n, ay + dy * i / n)) return false;
+  return true;
+}
+// Kommt eine Figur geradeaus von a nach b?
+function laufFrei(z, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) * 4), rad = z.w.koerper - 0.04;
+  for (let i = 1; i <= n; i++) if (stoesst(z, ax + dx * i / n, ay + dy * i / n, rad)) return false;
+  return true;
+}
+// Aus der Wand heraus: erst die vier geraden Nachbarn, dann die Ecken, so gleitet man glatt an einer langen Mauer entlang
+function anWand(k, h, x, y, halb) {
+  const a = Math.floor(x), b = Math.floor(y);
+  const gerade = () => {
+    if (x < a + halb && wand(k, h, a - 1, b)) x = a + halb; if (x > a + 1 - halb && wand(k, h, a + 1, b)) x = a + 1 - halb;
+    if (y < b + halb && wand(k, h, a, b - 1)) y = b + halb; if (y > b + 1 - halb && wand(k, h, a, b + 1)) y = b + 1 - halb;
+  };
+  gerade();
+  for (const sx of [0, 1]) for (const sy of [0, 1]) {
+    if (!wand(k, h, a + 2 * sx - 1, b + 2 * sy - 1)) continue;
+    const dx = x - (a + sx), dy = y - (b + sy), d2 = dx * dx + dy * dy;
+    if (d2 > 0 && d2 < halb * halb) { const d = Math.sqrt(d2); x = a + sx + dx / d * halb; y = b + sy + dy / d * halb; }
+  }
+  gerade();
+  return [x, y];
+}
 
 // Neue Runde. arten = Figur je Platz (Platz 0 = du). w = Werte (nur für die Abstimmung anders)
 export function matchNeu(saat, arten, w = MATCH) {
   const z = { w, t: 0, saat: saat | 0, naechste: 1, p: [], manna: [], g: [], bauten: [], hirn: [], ereignisse: [], ende: false, sturm: null };
-  const m = w.feld / 2, n = arten.length, dreh = Math.floor(zufall(z) * 256), reihe = arten.map((_, i) => i);
-  for (let i = n - 1; i > 0; i--) { const j = Math.floor(zufall(z) * (i + 1)); [reihe[i], reihe[j]] = [reihe[j], reihe[i]]; }
+  const { start } = raster(w), reihe = start.map((_, i) => i); // Wer welche Ecke bekommt, entscheidet das Los. Die Ecken sind gleich gebaut.
+  for (let i = reihe.length - 1; i > 0; i--) { const j = Math.floor(zufall(z) * (i + 1)); [reihe[i], reihe[j]] = [reihe[j], reihe[i]]; }
+  z.sturm = { x: w.feld / 2, y: w.feld / 2 }; // immer die Mitte der Karte: Alle wissen, wohin es geht
   arten.forEach((art, i) => {
-    const q = (dreh + Math.round(reihe[i] * 256 / n)) & 255;
-    const p = {
-      art, x: r(m + RX[q] * w.feld * w.start), y: r(m + RY[q] * w.feld * w.start), leben: w.leben, blick: (q + 128) & 255, lauf: 0,
+    const [x, y] = start[reihe[i]];
+    z.p.push({
+      art, x, y, leben: w.leben, blick: richtungVon(z.sturm.x - x, z.sturm.y - y), lauf: 0,
       vx: 0, vy: 0, vorrat: w.angriffe, laden: 0, pause: 0, zuletzt: -999, schutz: 0, sturm: 0, imSturm: false, spezial: 0, ko: 0, treffer: 0, platz: 0,
-    };
-    laufen(p, LEER, z);
-    z.p.push(p);
+    });
   });
-  const s = Math.floor(zufall(z) * 256), v = Math.sqrt(zufall(z)) * w.sturm.versatz;
-  z.sturm = { x: r(m + RX[s] * v), y: r(m + RY[s] * v) };
+  for (const [x, y] of w.manna.stadt) z.manna.push({ id: z.naechste++, x, y, ab: 0, ox: null, oy: null });
   return z;
 }
 
 // Der Sturm zieht sich zu, bleibt beim Kampfplatz stehen und macht erst ganz spät dicht (damit keine Runde ewig dauert)
 export function sturmRadius(z, t = z.t) {
-  const { abSek, zuSek, versatz, platz, dichtAb, dichtSek } = z.w.sturm, voll = z.w.feld * 0.71 + versatz, sek = t / z.w.takt;
+  const { abSek, zuSek, platz, dichtAb, dichtSek } = z.w.sturm, voll = z.w.feld * 0.79, sek = t / z.w.takt;
   if (sek < abSek) return voll;
   if (sek < zuSek) return platz + (voll - platz) * (1 - (sek - abSek) / (zuSek - abSek));
   return sek < dichtAb ? platz : platz * Math.max(0, 1 - (sek - dichtAb) / dichtSek);
@@ -62,42 +121,46 @@ export function sturmRadius(z, t = z.t) {
 // Finale: Sind nur noch zwei übrig, fällt kein Manna mehr vom Himmel (sonst nähme es kein Ende)
 export const finale = (z) => z.p.filter((p) => !p.platz).length <= 2;
 
-// ab = ab diesem Schritt kann man es nehmen. aus = Figur, aus der es herausfliegt (sonst fällt es vom Himmel)
-function mannaWerfen(z, mx, my, radius, ab, aus = null) {
-  const w = z.w;
-  for (let n = 0; n < 12; n++) { // nie in einen Felsen und nie außerhalb der Karte
-    const q = Math.floor(zufall(z) * 256), a = Math.sqrt(zufall(z)) * radius, x = r(mx + RX[q] * a), y = r(my + RY[q] * a);
-    if (imKreis(w.felsen, x, y, 0.5) || x < 1 || y < 1 || x > w.feld - 1 || y > w.feld - 1) continue;
-    z.manna.push({ id: z.naechste++, x, y, ab, ox: aus ? aus.x : null, oy: aus ? aus.y : null }); return;
+// Beute fliegt aus einer Figur heraus, landet bei (mx, my) und nie in oder hinter einer Wand. ab = ab diesem Schritt kann man sie nehmen.
+function beuteWerfen(z, mx, my, aus) {
+  const w = z.w.manna, ab = z.t + Math.round(w.fliegtSek * z.w.takt);
+  let ort = [aus.x, aus.y];
+  for (let n = 0; n < 12; n++) {
+    const q = Math.floor(zufall(z) * 256), a = Math.sqrt(zufall(z)) * w.streu, x = r(mx + RX[q] * a), y = r(my + RY[q] * a);
+    if (!stoesst(z, x, y, 0.45) && freieBahn(z, mx, my, x, y)) { ort = [x, y]; break; }
   }
+  z.manna.push({ id: z.naechste++, x: ort[0], y: ort[1], ab, ox: aus.x, oy: aus.y });
 }
 
 // Bewegung einer Figur (eigene Funktion: im Multiplayer rechnet das Handy damit voraus)
 export function laufen(p, e, z) {
-  const w = z.w, i = z.p.indexOf(p), halb = w.koerper, rand = Math.max(0.5, halb);
+  const w = z.w, i = z.p.indexOf(p), halb = w.koerper, k = raster(w), h = haerte(z);
   let x = p.x, y = p.y;
   if (e.lauf) { const v = w.figuren[p.art].tempo / w.takt * (e.lauf / 7); x += RX[e.richtung] * v; y += RY[e.richtung] * v; }
-  const raus = (kx, ky, kr) => {
-    const dx = x - kx, dy = y - ky, min = kr + halb, d2 = dx * dx + dy * dy;
-    if (d2 < min * min) { const d = Math.sqrt(d2); if (d) { x = kx + dx / d * min; y = ky + dy / d * min; } else x = kx + min; }
-  };
-  for (const b of z.bauten) if (b.von !== i) raus(b.x, b.y, b.r);
-  for (const [kx, ky, kr] of w.felsen) raus(kx, ky, kr); // zuletzt: ein Bau darf niemanden in einen Felsen drücken
-  p.x = r(Math.min(w.feld - rand, Math.max(rand, x))); p.y = r(Math.min(w.feld - rand, Math.max(rand, y)));
+  for (const b of z.bauten) {
+    if (b.von === i) continue;
+    const dx = x - b.x, dy = y - b.y, min = b.r + halb, d2 = dx * dx + dy * dy;
+    if (d2 < min * min) { const d = Math.sqrt(d2); if (d) { x = b.x + dx / d * min; y = b.y + dy / d * min; } else x = b.x + min; }
+  }
+  // In kleinen Stücken zum Ziel: So schiebt auch ein Bau niemanden durch eine Mauer
+  const dx = x - p.x, dy = y - p.y, n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) * 4));
+  let ox = p.x, oy = p.y;
+  for (let j = 0; j < n; j++) [ox, oy] = anWand(k, h, ox + dx / n, oy + dy / n, halb);
+  p.x = r(ox); p.y = r(oy);
 }
 
 // Sieht Figur i die Figur j? (Büsche; im Multiplayer schickt der Server Versteckte gar nicht erst mit)
 export function sieht(z, i, j) {
   const w = z.w, p = z.p[i], q = z.p[j];
   if (i === j || q.platz || p.platz) return true;
-  if (!imKreis(w.buesche, q.x, q.y, -0.25)) return true;
+  if (!imBusch(z, q.x, q.y)) return true;
   return z.t - q.zuletzt < w.busch.verraetSek * w.takt || abstand2(p, q) < w.busch.nah * w.busch.nah;
 }
 
-// Nächster sichtbarer Gegner in Reichweite: Auf den geht ein Antippen. → Nummer oder -1
+// Nächster sichtbarer Gegner in Reichweite, vor dem keine Wand steht: Auf den geht ein Antippen. → Nummer oder -1
 export function zielGegner(z, i, weite = z.w.figuren[z.p[i].art].weite + 1.2) {
-  let wer = -1, nah = weite * weite;
-  z.p.forEach((o, j) => { if (j === i || o.platz || !sieht(z, i, j)) return; const d = abstand2(o, z.p[i]); if (d < nah) { nah = d; wer = j; } });
+  let wer = -1, nah = weite * weite; const p = z.p[i];
+  z.p.forEach((o, j) => { if (j === i || o.platz || !sieht(z, i, j)) return; const d = abstand2(o, p); if (d < nah && freieBahn(z, p.x, p.y, o.x, o.y)) { nah = d; wer = j; } });
   return wer;
 }
 // Richtung zu diesem Gegner, mit etwas Vorhalten. Ist keiner nah genug: sonst
@@ -112,22 +175,27 @@ export function schussZiel(z, i, feuer, ziel) {
   const wer = zielGegner(z, i), h = zielen(z, i, feuer === 2 ? z.p[i].blick : ziel, wer), d = ((h - ziel + 384) & 255) - 128;
   return feuer === 2 || (d >= -z.w.zielhilfe && d <= z.w.zielhilfe) ? { ziel: h, wer } : { ziel, wer: -1 };
 }
+// So weit fliegt ein Angriff von Figur i in diese Richtung, bis er zu Ende ist oder an einer Wand hängenbleibt (für den Zielstreifen)
+export function schussWeite(z, i, ziel) {
+  const k = raster(z.w), h = haerte(z), p = z.p[i], ganz = z.w.figuren[p.art].weite;
+  for (let l = 0.1; l < ganz; l += 0.1) if (wandBei(k, h, p.x + RX[ziel] * l, p.y + RY[ziel] * l)) return l;
+  return ganz;
+}
 // Reicht der Angriff von Figur i bis zu Figur j?
 export function trifftBis(z, i, j) {
   const w = z.w, p = z.p[i], weit = w.figuren[p.art].weite + w.figuren[p.art].breit + w.koerper;
   return abstand2(p, z.p[j]) < weit * weit;
 }
 
-// Wohin die Spezialfähigkeit kommt: so weit weg wie möglich, aber nie in einen Felsen oder von der Karte (sonst wäre sie verpufft)
+// Wohin die Spezialfähigkeit kommt: so weit weg wie möglich, aber nie in eine Wand, dahinter oder von der Karte (sonst wäre sie verpufft)
 export function spezialOrte(z, i, ziel) {
   const w = z.w, p = z.p[i], s = w.spezial[w.figuren[p.art].spezial], n = s.saeulen || 1, orte = [];
-  const frei = (x, y, rand) => x > 0.4 && y > 0.4 && x < w.feld - 0.4 && y < w.feld - 0.4 && !imKreis(w.felsen, x, y, rand);
-  let weit = s.abstand;
-  while (weit > 0 && !frei(p.x + RX[ziel] * weit, p.y + RY[ziel] * weit, 0.3)) weit -= 0.25;
-  weit = Math.max(0, weit);
+  let weit = 0;
+  while (weit < s.abstand) { const d = Math.min(s.abstand, weit + 0.25); if (stoesst(z, p.x + RX[ziel] * d, p.y + RY[ziel] * d, 0.3)) break; weit = d; }
+  const mx = p.x + RX[ziel] * weit, my = p.y + RY[ziel] * weit;
   for (let k = 0; k < n; k++) {
-    const q = (k - (n - 1) / 2) * (s.luecke || 0), x = p.x + RX[ziel] * weit - RY[ziel] * q, y = p.y + RY[ziel] * weit + RX[ziel] * q;
-    if (n === 1 || frei(x, y, -0.3)) orte.push([r(x), r(y)]);
+    const q = (k - (n - 1) / 2) * (s.luecke || 0), x = mx - RY[ziel] * q, y = my + RX[ziel] * q;
+    if (n === 1 || !q || (freieBahn(z, mx, my, x, y) && !stoesst(z, x, y, 0.1))) orte.push([r(x), r(y)]);
   }
   return orte;
 }
@@ -144,6 +212,8 @@ export function matchSchritt(z, eingaben) {
   if (z.ende) return;
   const w = z.w, T = w.takt;
   z.t++; z.ereignisse = [];
+  const je = w.posaunen.alleSek * T, k = raster(w), h = haerte(z);
+  if (z.t % je === 0 && z.t <= w.posaunen.anzahl * je) z.ereignisse.push({ art: 'posaune', n: z.t / je });
   const lebt = z.p.filter((p) => !p.platz), treffer = [], von = z.p.map(() => -1);
   z.bauten = z.bauten.filter((b) => b.bis > z.t);
   // Erst laufen alle, dann schießen alle: sonst zielt, wer später dran ist, auf schon bewegte Gegner (kleiner Vorteil)
@@ -173,7 +243,9 @@ export function matchSchritt(z, eingaben) {
   // Geschosse: ganze Strecke prüfen (kein Durchspringen). Treffer werden gesammelt und danach auf einmal gebucht,
   // sonst hätte die Figur mit der kleineren Nummer einen Vorteil.
   z.g = z.g.filter((g) => {
-    const a = w.figuren[g.art], v = a.flug / T, ax = g.x, ay = g.y, s = Math.min(v, g.weite - g.weg);
+    const a = w.figuren[g.art], v = a.flug / T, ax = g.x, ay = g.y;
+    let s = Math.min(v, g.weite - g.weg), prallt = false;
+    for (let j = 1; j <= 3 && !prallt; j++) if (wandBei(k, h, ax + RX[g.q] * s * j / 3, ay + RY[g.q] * s * j / 3)) { prallt = true; s = s * (j - 1) / 3; } // bis an die Wand, nie hindurch
     g.weg += v; g.x += RX[g.q] * s; g.y += RY[g.q] * s;
     const ux = g.x - ax, uy = g.y - ay, l2 = ux * ux + uy * uy;
     const nah2 = (o) => { const k = l2 ? Math.min(1, Math.max(0, ((o.x - ax) * ux + (o.y - ay) * uy) / l2)) : 0, dx = o.x - (ax + ux * k), dy = o.y - (ay + uy * k); return dx * dx + dy * dy; };
@@ -188,7 +260,8 @@ export function matchSchritt(z, eingaben) {
       const min = a.breit + w.koerper;
       if (nah2(p) < min * min) { g.traf |= 1 << i; treffer.push([i, g.von]); }
     });
-    return !(g.weg >= g.weite - 1e-9 || imKreis(w.felsen, g.x, g.y, 0) || (!a.durch && g.traf));
+    if (prallt) z.ereignisse.push({ art: 'prallt', x: g.x, y: g.y, figur: g.art });
+    return !(prallt || g.weg >= g.weite - 1e-9 || (!a.durch && g.traf));
   });
   const raus = new Set(), sr = sturmRadius(z);
   for (const [i, wer] of treffer) {
@@ -228,14 +301,16 @@ function erledigen(z, lebt, menge, von) {
     z.ereignisse.push({ art: 'ko', i, von: von[i], x: p.x, y: p.y });
     // Beute: Wer jemanden erledigt, kann sich ein Leben holen. Am Rand fällt sie nach innen, sonst läge sie im Sturm.
     const dx = p.x - z.sturm.x, dy = p.y - z.sturm.y, d = Math.sqrt(dx * dx + dy * dy), drin = Math.min(1, Math.max(0, sturmRadius(z) - z.w.manna.streu) / (d || 1));
-    if (lebt.length - raus.length > 1) for (let k = 0; k < z.w.manna.beute; k++) mannaWerfen(z, z.sturm.x + dx * drin, z.sturm.y + dy * drin, z.w.manna.streu, z.t + Math.round(z.w.manna.fliegtSek * z.w.takt), p);
+    if (lebt.length - raus.length > 1) for (let k = 0; k < z.w.manna.beute; k++) beuteWerfen(z, z.sturm.x + dx * drin, z.sturm.y + dy * drin, p);
   }
 }
 
 // Manna gibt ein Leben zurück. Liegt eins zwischen zweien, bekommt es der Nähere (nicht die kleinere Nummer). Wer alle Leben hat, lässt es liegen.
 function mannaSchritt(z, sr) {
   const w = z.w, T = w.takt;
-  if (z.t % Math.round(w.manna.alleSek * T) === 0 && z.t < w.manna.regenBis * T && !finale(z)) mannaWerfen(z, z.sturm.x, z.sturm.y, Math.min(w.feld * 0.42, sr * 0.8), z.t + Math.round(w.manna.fallSek * T));
+  if (z.t % Math.round(w.manna.alleSek * T) === 0 && z.t < w.manna.regenBis * T && stadtOffen(z) && !finale(z) && !z.manna.some((m) => abstand2(m, z.sturm) < 4)) {
+    z.manna.push({ id: z.naechste++, x: z.sturm.x, y: z.sturm.y, ab: z.t + Math.round(w.manna.fallSek * T), ox: null, oy: null });
+  }
   z.manna = z.manna.filter((m) => {
     if (m.ab > z.t) return true;
     let best = null, nah = Infinity;
@@ -252,57 +327,107 @@ function mannaSchritt(z, sr) {
   });
 }
 
+// ---------- Bots: Wege ----------
+// Wie weit ist es von jedem Feld bis zum Feld (zx, zy)? Einmal gerechnet und gemerkt, getrennt für Stadt zu und Stadt offen. 5 = gerade, 7 = schräg
+function wegfeld(z, zx, zy) {
+  const k = raster(z.w), h = haerte(z), merk = k.wege[h === FELS ? 1 : 0], ziel = zy * k.n + zx;
+  let f = merk.get(ziel);
+  if (f) return f;
+  f = new Uint16Array(k.n * k.n).fill(WEIT); merk.set(ziel, f);
+  if (wand(k, h, zx, zy)) return f;
+  f[ziel] = 0; const reihe = [ziel];
+  for (let i = 0; i < reihe.length; i++) {
+    const c = reihe[i], a = c % k.n, b = (c - a) / k.n;
+    nachbarn(k, h, a, b, (na, nb, kostet) => { const m = nb * k.n + na, l = f[c] + kostet; if (l < f[m]) { f[m] = l; reihe.push(m); } });
+  }
+  return f;
+}
+function nachbarn(k, h, a, b, tun) {
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    if ((!dx && !dy) || wand(k, h, a + dx, b + dy) || (dx && dy && (wand(k, h, a + dx, b) || wand(k, h, a, b + dy)))) continue; // nicht schräg durch eine Ecke
+    tun(a + dx, b + dy, dx && dy ? 7 : 5);
+  }
+}
+const feldBei = (z, x, y) => { const n = z.w.feld - 1; return [Math.min(n, Math.max(0, Math.floor(x))), Math.min(n, Math.max(0, Math.floor(y)))]; };
+export function erreichbar(z, p, x, y) { const [a, b] = feldBei(z, x, y), [c, d] = feldBei(z, p.x, p.y); return wegfeld(z, a, b)[d * z.w.feld + c] < WEIT; }
+// Wohin als Nächstes, um zu (x, y) zu kommen? Geradeaus, wenn nichts im Weg ist, sonst zum weitesten Feld des Wegs, das man geradeaus erreicht
+export function wegNach(z, p, x, y) {
+  if (laufFrei(z, p.x, p.y, x, y)) return [x, y];
+  const k = raster(z.w), h = haerte(z), [zx, zy] = feldBei(z, x, y), f = wegfeld(z, zx, zy);
+  let [a, b] = feldBei(z, p.x, p.y), best = null;
+  if (f[b * k.n + a] === WEIT) return [x, y];
+  for (let s = 0; s < 8 && f[b * k.n + a]; s++) {
+    let na = a, nb = b; nachbarn(k, h, a, b, (c, d) => { if (f[d * k.n + c] < f[nb * k.n + na]) { na = c; nb = d; } });
+    a = na; b = nb;
+    if (!best || laufFrei(z, p.x, p.y, a + 0.5, b + 0.5)) best = [a + 0.5, b + 0.5]; else break;
+  }
+  return best || [x, y];
+}
+// Nächster Platz, an dem eine Wand zwischen mir und dem Gegner steht, oder null
+function deckung(z, p, feind, rund) {
+  const [cx, cy] = feldBei(z, p.x, p.y); let best = null, wert = Infinity;
+  for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+    const o = { x: cx + dx + 0.5, y: cy + dy + 0.5 }, weit = Math.sqrt(dx * dx + dy * dy), fern = Math.sqrt(abstand2(o, feind)), w = weit - fern * 0.25;
+    if (w >= wert || fern < 2.5 || abstand2(o, z.sturm) > rund * rund || stoesst(z, o.x, o.y, 0.3) || freieBahn(z, o.x, o.y, feind.x, feind.y) || !laufFrei(z, p.x, p.y, o.x, o.y)) continue;
+    best = o; wert = w;
+  }
+  return best;
+}
+
 // Bot: bekommt dieselben Eingaben wie ein Mensch und sieht nur, was er sehen darf. koennen 0…1.
 export function matchBot(z, i, koennen) {
   const w = z.w, p = z.p[i];
   if (p.platz) return LEER;
-  const h = z.hirn[i] || (z.hirn[i] = { e: { ...LEER }, bis: 0, seite: 1, x: p.x, y: p.y, seit: 0, umweg: 0, streifen: 0, zx: 0, zy: 0 });
+  const h = z.hirn[i] || (z.hirn[i] = { e: { ...LEER }, bis: 0, seite: 1, x: p.x, y: p.y, seit: 0, umweg: 0, streifen: 0, zx: p.x, zy: p.y });
   if (z.t < h.bis) return { ...h.e, feuer: 0, spezial: 0 };
   h.bis = z.t + Math.round((w.bots.denkenSek + w.bots.traegeSek * (1 - koennen)) * w.takt);
   if (zufall(z) < 0.06) h.seite = -h.seite;
   const a = w.figuren[p.art], weite = a.weite, halb = w.koerper, e = { ...LEER, lauf: 7 };
   let gx = 0, gy = 0;
-  const zu = (x, y, k) => { const dx = x - p.x, dy = y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; gx += dx / d * k; gy += dy / d * k; return d; };
+  const ziehen = (x, y, k) => { const dx = x - p.x, dy = y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1; gx += dx / d * k; gy += dy / d * k; }, zu = (x, y, k) => ziehen(...wegNach(z, p, x, y), k); // zu = um Mauern herum
   const srBald = sturmRadius(z, z.t + 2 * w.takt), vomRand = srBald - Math.sqrt(abstand2(p, z.sturm));
   if (vomRand < 1.6) zu(z.sturm.x, z.sturm.y, vomRand < 0 ? 5 : 2.5);
-  let feind = null, fd = Infinity;
-  z.p.forEach((q, j) => { if (j === i || q.platz || !sieht(z, i, j)) return; const d = Math.sqrt(abstand2(p, q)); if (d < fd) { fd = d; feind = q; } });
-  const zuZweit = finale(z), schwach = p.leben <= w.bots.scheu && !zuZweit; // zu zweit kneift keiner
-  if (feind && (fd < 8 || zuZweit)) {
-    const will = schwach ? weite + 3 : weite * 0.75; // mit dem letzten Leben geht man auf Abstand und sucht Manna
-    zu(feind.x, feind.y, fd > will ? 1 : -1.4);
-    if (fd < weite + 2) { const dx = (feind.x - p.x) / (fd || 1), dy = (feind.y - p.y) / (fd || 1); gx += -dy * h.seite * 0.8; gy += dx * h.seite * 0.8; } // umkreisen
-  }
+  let feind = null, fd = Infinity, bahn = false, nah = Infinity;
+  z.p.forEach((q, j) => { // wer hinter einer Wand steht, zählt als weiter weg
+    if (j === i || q.platz || !sieht(z, i, j)) return;
+    const d = Math.sqrt(abstand2(p, q)); if (d > nah) return;
+    const frei = d < 12 && freieBahn(z, p.x, p.y, q.x, q.y), wert = d + (frei ? 0 : 3); if (wert < nah) { nah = wert; fd = d; feind = q; bahn = frei; }
+  });
+  const zuZweit = finale(z), schwach = p.leben <= w.bots.scheu && !zuZweit, kampf = feind && (fd < 8 || zuZweit); // zu zweit kneift keiner
   let m = null, md = 10;
-  if (p.leben < w.leben) for (const q of z.manna) { const d = Math.sqrt(abstand2(p, q)); if (d < md && srBald - Math.sqrt(abstand2(q, z.sturm)) > 0) { md = d; m = q; } }
-  if (m && !(schwach && fd < 3)) zu(m.x, m.y, md < 4 ? 2.6 : 1.8);
-  if (!m && !(feind && (fd < 8 || zuZweit))) { // nichts zu tun: umherstreifen statt herumstehen
-    if (z.t > h.streifen || (h.zx - p.x) * (h.zx - p.x) + (h.zy - p.y) * (h.zy - p.y) < 1) {
-      const q = Math.floor(zufall(z) * 256), weit = Math.sqrt(zufall(z)) * Math.max(0, Math.min(w.feld * 0.35, srBald - 2));
-      h.zx = Math.min(w.feld - 2, Math.max(2, z.sturm.x + RX[q] * weit)); h.zy = Math.min(w.feld - 2, Math.max(2, z.sturm.y + RY[q] * weit)); h.streifen = z.t + 4 * w.takt;
-    }
-    zu(h.zx, h.zy, 0.6);
+  if (p.leben < w.leben) for (const q of z.manna) { const d = Math.sqrt(abstand2(p, q)); if (d < md && srBald - Math.sqrt(abstand2(q, z.sturm)) > 0 && erreichbar(z, p, q.x, q.y)) { md = d; m = q; } }
+  if (m && !(schwach && fd < 3)) zu(m.x, m.y, md < 4 ? 2.6 : 1.8); else m = null;
+  if (kampf) {
+    // Wer nachladen muss oder nur noch ein Leben hat, sucht sich eine Wand. Sonst: ran, bis man trifft, und dann umkreisen
+    const schutz = bahn && !m && (schwach || p.vorrat === 0) ? deckung(z, p, feind, srBald - 1) : null, will = schwach ? weite + 3 : weite * 0.75;
+    if (schutz) zu(schutz.x, schutz.y, 2);
+    else if (!bahn && (schwach || p.vorrat === 0)) { if (!m && fd > 3) e.lauf = 0; else ziehen(feind.x, feind.y, -1); } // steht schon in Deckung
+    else if (fd > will || !bahn) zu(feind.x, feind.y, 1); else ziehen(feind.x, feind.y, -1.4);
+    if (bahn && !schutz && fd < weite + 2) { const dx = (feind.x - p.x) / (fd || 1), dy = (feind.y - p.y) / (fd || 1); gx += -dy * h.seite * 0.8; gy += dx * h.seite * 0.8; }
+  } else if (!m) { // nichts zu tun: jemanden suchen, im Busch lauern oder sich an der Stadt aufstellen
+    const da = (h.zx - p.x) * (h.zx - p.x) + (h.zy - p.y) * (h.zy - p.y) < 0.6;
+    if (z.t > h.streifen || (da && !imBusch(z, p.x, p.y)) || (h.zx - z.sturm.x) * (h.zx - z.sturm.x) + (h.zy - z.sturm.y) * (h.zy - z.sturm.y) > (srBald - 1) * (srBald - 1)) neuesZiel(z, i, h, srBald);
+    if (da) e.lauf = 0; else zu(h.zx, h.zy, 0.6);
   }
   for (const g of z.g) { // ausweichen, je nach Können
     if (g.von === i) continue;
     const dx = p.x - g.x, dy = p.y - g.y, vor = dx * RX[g.q] + dy * RY[g.q], seit = dx * -RY[g.q] + dy * RX[g.q];
-    if (vor > 0 && vor < 5 && seit * seit < 2 && ((g.id * 37 + i * 11) % 100) / 100 < koennen) { const s = seit >= 0 ? 1 : -1; gx += -RY[g.q] * s * 3; gy += RX[g.q] * s * 3; }
+    if (vor > 0 && vor < 5 && seit * seit < 2 && ((g.id * 37 + i * 11) % 100) / 100 < koennen) { const s = seit >= 0 ? 1 : -1; gx += -RY[g.q] * s * 3; gy += RX[g.q] * s * 3; e.lauf = 7; }
   }
-  // nicht gegen den Kartenrand laufen, sondern daran entlang
-  const rand = halb + 0.7;
-  if ((p.x < rand && gx < 0) || (p.x > w.feld - rand && gx > 0)) { gx = 0; gy += gy < 0 ? -0.5 : 0.5; }
-  if ((p.y < rand && gy < 0) || (p.y > w.feld - rand && gy > 0)) { gy = 0; gx += gx < 0 || (gx === 0 && p.x > w.feld / 2) ? -0.5 : 0.5; }
   // hängt fest (halbe Sekunde kaum vom Fleck): kurz zur Seite ausweichen, beim nächsten Mal zur anderen
   if (abstand2(p, h) > 0.25 || !h.e.lauf) { h.x = p.x; h.y = p.y; h.seit = z.t; } else if (z.t - h.seit > 0.5 * w.takt) { h.umweg = z.t + Math.round(0.8 * w.takt); h.seite = -h.seite; h.x = p.x; h.y = p.y; h.seit = z.t; }
   const laenge = Math.sqrt(gx * gx + gy * gy);
   if (laenge < 0.05) e.lauf = 0;
   else if (z.t < h.umweg) [gx, gy] = [-gy * h.seite, gx * h.seite];
-  else for (const [kx, ky, kr] of [...w.felsen, ...z.bauten.filter((b) => b.von !== i).map((b) => [b.x, b.y, b.r])]) { // um Hindernisse herum statt dagegen
-    const dx = kx - p.x, dy = ky - p.y, vor = (dx * gx + dy * gy) / laenge, seit = (dx * -gy + dy * gx) / laenge;
-    if (vor > 0 && vor < kr + halb + 1.1 && seit * seit < (kr + halb + 0.1) * (kr + halb + 0.1)) { const s = seit > 0 ? -1 : 1, tx = -gy / laenge * s, ty = gx / laenge * s; gx += tx * laenge * 1.3; gy += ty * laenge * 1.3; break; }
+  else for (const b of z.bauten) { // um Wasserwände und Zelte herum statt dagegen
+    if (b.von === i) continue;
+    const dx = b.x - p.x, dy = b.y - p.y, vor = (dx * gx + dy * gy) / laenge, seit = (dx * -gy + dy * gx) / laenge;
+    if (vor > 0 && vor < b.r + halb + 1.1 && seit * seit < (b.r + halb + 0.1) * (b.r + halb + 0.1)) { const s = seit > 0 ? -1 : 1, tx = -gy / laenge * s, ty = gx / laenge * s; gx += tx * laenge * 1.3; gy += ty * laenge * 1.3; break; }
   }
+  // Steht dort eine Wand, die nächste freie Richtung daneben nehmen
   e.richtung = richtungVon(gx, gy);
-  if (feind && fd < weite + 0.4 && zufall(z) < w.bots.feuer) {
+  if (e.lauf) suche: for (let d = 0; d <= 96; d += 16) for (const s of [h.seite, -h.seite]) { const q = (e.richtung + s * d + 256) & 255; if (laufFrei(z, p.x, p.y, p.x + RX[q] * 0.8, p.y + RY[q] * 0.8)) { e.richtung = q; break suche; } }
+  if (feind && bahn && fd < weite + 0.4 && zufall(z) < w.bots.feuer) {
     const t = fd / a.flug * koennen, fehler = (zufall(z) - 0.5) * 2 * (1 - koennen) * w.bots.daneben;
     e.ziel = (richtungVon(feind.x + feind.vx * t - p.x, feind.y + feind.vy * t - p.y) + Math.round(fehler) + 256) & 255;
     e.feuer = 1;
@@ -310,6 +435,18 @@ export function matchBot(z, i, koennen) {
   }
   h.e = e;
   return e;
+}
+// Wohin, wenn gerade nichts los ist: zum nächsten Gegner, in einen Busch oder an die Stadt. Kurz vor der letzten Posaune eher an die Stadt.
+function neuesZiel(z, i, h, rund) {
+  const w = z.w, p = z.p[i], wahl = zufall(z), spaet = posaunen(z) >= w.posaunen.anzahl - 2, { buesche } = raster(w);
+  h.streifen = z.t + Math.round((3 + 4 * zufall(z)) * w.takt); h.zx = z.sturm.x; h.zy = z.sturm.y;
+  if (wahl < (spaet ? 0.25 : w.bots.jagd)) { let nah = Infinity; for (const q of z.p) { const d = Math.sqrt(abstand2(p, q)) * (0.6 + 0.8 * zufall(z)); if (q !== p && !q.platz && d < nah) { nah = d; h.zx = q.x; h.zy = q.y; } } } else { // Zufall: Die Nachbarecken sind gleich weit weg, sonst träfe es immer dieselbe Nummer
+    const ringsum = spaet || wahl > 0.8; let nah = Infinity;
+    for (const [x, y] of buesche) { // Busch in der Nähe, mit etwas Zufall; ringsum = nur die vor der Stadt
+      const o = { x, y }, zurMitte = abstand2(o, z.sturm), d = Math.sqrt(abstand2(p, o)) * (0.6 + 0.8 * zufall(z));
+      if (d < nah && zurMitte < (rund - 1.5) * (rund - 1.5) && (!ringsum || zurMitte < 100)) { nah = d; h.zx = x; h.zy = y; }
+    }
+  }
 }
 
 // Können je Bot in dieser Runde: um den gemerkten Wert gestreut, damit nicht alle gleich spielen (aus der Saat, Platz 0 bist du)

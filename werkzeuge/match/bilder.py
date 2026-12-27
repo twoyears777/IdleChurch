@@ -32,20 +32,64 @@ def ding(name, b, h, hoch, bau, proben=32, fein=1):
 
 
 def fels(saat):
-    g = Gruppe('fels')
-    T.block(g, (0, .1, -.02), .95, .72, 1.25, saat, '#c9834c', .62, .034); T.block(g, (.72, -.28, -.02), .60, .50, .80, saat + 4, '#d8945a', .66, .034); T.block(g, (-.70, -.25, -.02), .55, .5, .58, saat + 9, '#e2a368', .66, .034)
+    """Ein Feld Fels (1 x 1): viereckiger Brocken, der sein Feld ausfüllt. Mehrere nebeneinander ergeben eine Mauer ohne Lücken."""
+    g = Gruppe('fels'); q = random.Random(saat); h = q.uniform(.98, 1.08); v = []
+    for z, k in ((-.02, 1.0), (.45, 1.03), (.86, .92), (1.0, .70)):
+        for j in range(8):  # acht Punkte: Ecken und Seitenmitten
+            w = math.pi / 4 * j; r = k * (.53 if j % 2 == 0 else .69) * q.uniform(.95, 1.05)
+            v.append((r * math.cos(w), r * math.sin(w), h * (z + (.05 * math.cos(w - saat) if z > .5 else 0))))
+    f = [tuple(reversed(range(8))), tuple(24 + j for j in range(8))] + [(i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j) for i in range(3) for j in range(8)]
+    ob = M._netz('fels', v, f); m = ob.modifiers.new('fase', 'BEVEL'); m.width, m.segments = .06, 3
+    g.dazu(ob, mat(('#c07a45', '#c9834c')[saat % 2], .9), .032, glatt=False)
+    T.block(g, (-.28 + .56 * (saat % 2), -.50, -.02), .16, .11, .24, saat + 4, '#e2a368', .70, .026)
     return g
 
 
 def busch(k):
+    """Ein Feld Busch, rundum etwas größer als das Feld, damit mehrere zu einem Dickicht zusammenwachsen."""
     g = Gruppe('busch'); r = random.Random(k)
-    for lage, (n, rad, z) in enumerate(((10, .72, .32), (6, .36, .52))):
+    for lage, (n, rad, z) in enumerate(((8, .43, .26), (4, .20, .46))):
         for i in range(n):
             a = 2 * math.pi * (i + .5 * lage) / n
-            g.dazu(kugel((rad * math.cos(a), rad * math.sin(a), z + r.uniform(-.04, .08)), (.40, .38, .38), 20), mat(r.choice(['#4f9a4a', '#5eac52', '#458c46']), .9), .032)
-    for i in range(7):
-        a = r.uniform(0, 6.28); d = r.uniform(.2, .8)
-        g.dazu(kugel((d * math.cos(a), d * math.sin(a) - .1, .86 - .35 * d), .06, 12), mat('#ffb23f', .5), .014)
+            g.dazu(kugel((rad * math.cos(a), rad * math.sin(a), z + r.uniform(-.04, .07)), (.29, .28, .29), 20), mat(r.choice(['#4f9a4a', '#5eac52', '#458c46']), .9), .030)
+    for i in range(3):
+        a = r.uniform(0, 6.28); d = r.uniform(.1, .5)
+        g.dazu(kugel((d * math.cos(a), d * math.sin(a) - .1, .74 - .35 * d), .055, 12), mat('#ffb23f', .5), .014)
+    return g
+
+
+def mauer(stufe, turm=False):
+    """Ein Feld Stadtmauer von Jericho (1 x 1), Turm = Ecke. stufe 0 heil, 1 Risse, 2 kurz vorm Einsturz."""
+    g = Gruppe('mauer'); q = random.Random(11 + turm); b, lagen, lh = (1.24, 6, .32) if turm else (1.0, 4, .31)
+    for l in range(lagen):
+        teile = [(-.25, .5), (.25, .5)] if l % 2 else [(-.375, .25), (0, .5), (.375, .25)]
+        for k, (x, w) in enumerate(teile):
+            if stufe == 2 and l == lagen - 1 and k == 0: continue  # ein Stein fehlt schon
+            raus = (.05 if stufe == 2 and (l + k) % 3 == 0 else 0)
+            g.dazu(quader((x * b, -raus, (l + .5) * lh), (w * b, b, lh), .035, (0, 0, math.radians(q.uniform(-2, 2) * stufe))), mat(q.choice(['#d8bd8a', '#cbad78', '#e0c798']), .9), .022)
+    oben = lagen * lh
+    zinnen = [(-.36, -.36), (.36, -.36), (.36, .36), (-.36, .36)] if turm else [(0, 0)]
+    for k, (x, y) in enumerate(zinnen):
+        if stufe == 2 and k == 0: continue
+        g.dazu(quader((x * b, y * b, oben + .13), (.40, .40, .28) if turm else (.54, .54, .28), .04, (0, 0, math.radians(7 * stufe * (k % 2 * 2 - 1)))), mat('#e6cfa2', .9), .026)
+    v = -b / 2 - .03
+    def riss(p, d=.030): g.dazu(rohr(p, [d * .5] + [d] * (len(p) - 2) + [d * .4], 6), mat('#4a2a16', 1), 0)
+    if stufe >= 1:
+        riss([(.10 * b, v, oben), (.02, v, oben * .80), (.16 * b, v, oben * .62), (.06 * b, v, oben * .44)])
+        riss([(.10 * b, v, oben + .01), (.16 * b, -.15, oben + .02), (.30 * b, .12, oben + .02), (.26 * b, .42 * b, oben + .02)])
+    if stufe >= 2:
+        riss([(-.32 * b, v, oben * .78), (-.18 * b, v, oben * .60), (-.30 * b, v, oben * .36), (-.16 * b, v, oben * .12)], .038)
+        riss([(.06 * b, v, oben * .44), (.22 * b, v, oben * .28), (.12 * b, v, .04)], .038); riss([(.16 * b, v, oben * .62), (.36 * b, v, oben * .50), (.46 * b, v, oben * .52)])
+        for i in range(3): g.dazu(quader((q.uniform(-.4, .4) * b, v - q.uniform(.04, .16), .06), (.15, .12, .12), .03, (.3, .2, q.uniform(0, 3))), mat('#cbad78', .9), .020)
+    return g
+
+
+def truemmer(k):
+    """Was nach der siebten Posaune liegen bleibt: flach, man läuft drüber."""
+    g = Gruppe('truemmer'); q = random.Random(k)
+    for i in range(6):
+        x, y, s = q.uniform(-.42, .42), q.uniform(-.36, .36), q.uniform(.14, .27)
+        g.dazu(quader((x, y, s * .22), (s * 1.3, s, s * .6), .03, (q.uniform(-.2, .2), q.uniform(-.2, .2), q.uniform(0, 3))), mat(q.choice(['#d8bd8a', '#cbad78', '#bf9f68']), .9), .022)
     return g
 
 
@@ -70,9 +114,13 @@ def sturmwolke(k):
 if TEIL in ('mose', 'paulus'):
     figur(TEIL)
 elif TEIL == 'dinge':
-    for i in (0, 1): ding(f'fels{i}', 300, 250, .45, lambda: fels((3, 12)[i]).setzen(0, 0, 0, (0, 14)[i], 1.0))
-    for i in (0, 1): ding(f'busch{i}', 260, 230, .4, lambda: busch(i + 2).setzen(0, 0))
-    ding('palme', 420, 400, 1.35, lambda: T.palme().setzen(0, 0, 0, 20, 1.0))
+    # alles, was ein Feld groß ist: 114 Bildpunkte je Feld (fein 1.2), steht dicht an dicht
+    for i in (0, 1): ding(f'fels{i}', 125, 155, .42, lambda: fels((3, 12)[i]).setzen(0, 0), fein=1.2)
+    for i in (0, 1): ding(f'busch{i}', 160, 160, .36, lambda: busch(i + 2).setzen(0, 0), fein=1.2)
+    for i in (0, 1, 2):
+        ding(f'mauer{i}', 118, 195, .70, lambda: mauer(i).setzen(0, 0), fein=1.2); ding(f'turm{i}', 145, 245, 1.05, lambda: mauer(i, True).setzen(0, 0), fein=1.2)
+    for i in (0, 1): ding(f'truemmer{i}', 125, 100, .08, lambda: truemmer(i + 4).setzen(0, 0), fein=1.2)
+    ding('palme', 420, 400, 1.35, lambda: T.palme().setzen(0, 0, 0, 20, 1.0), fein=.75)  # nur Zierde: kleiner, damit alles in ein Sammelbild passt
     ding('zelt', 250, 230, .5, lambda: T.zelt().setzen(0, 0, 0, -18, .92))
     ding('saeule', 160, 190, .65, saeule)
     ding('manna', 110, 100, .16, lambda: manna(5).setzen(0, 0, 0, 0, 1.25))
@@ -82,9 +130,9 @@ elif TEIL == 'dinge':
         g = Gruppe('h'); hering(g, (-.08, 0, .0), (1, 0, 0), 1.45)
     ding('hering', 130, 60, 0, h, fein=2)
 elif TEIL == 'boden':
-    # ganze Karte samt Rand: 30 Einheiten breit, Mitte = Kartenmitte. Alles, was hier drauf ist, verdeckt niemanden.
-    PX = 44
-    WE = 30.0
+    # nur Sand unter der ganzen Karte: 38 Einheiten breit, Mitte = Kartenmitte. Felsrand, Stadt und Palmen zeichnet das Spiel darüber.
+    PX = 36
+    WE = 38.0
     b = int(WE * PX); hh = int(WE * math.sin(E) * PX)
     leeren(); einstellen(b, hh, 20); welt('#ffe9c4', .55)
     licht('SUN', (-4.5, -3.5, 12), (0, 0, 0), 2.55, '#fff0d0', .10); licht('SUN', (6, -9, 7), (0, 0, 0), .55, '#dfe8ff', .4)
@@ -96,20 +144,10 @@ elif TEIL == 'boden':
     l.new(tc.outputs['Position'], no.inputs['Vector']); l.new(no.outputs['Fac'], rp.inputs[0]); l.new(rp.outputs[0], p.inputs['Base Color'])
     bpy.ops.mesh.primitive_plane_add(size=80); bpy.context.object.data.materials.append(m)
     q = random.Random(7)
-    for i in range(60):
-        x, y = q.uniform(-13, 13), q.uniform(-13, 13); w = q.uniform(.5, 1.0); g = Gruppe('r')
+    for i in range(110):
+        x, y = q.uniform(-18, 18), q.uniform(-18, 18); w = q.uniform(.5, 1.0); g = Gruppe('r')
         if i % 2: g.dazu(rohr([(x - w, y, 0), (x - w * .3, y + .09, 0), (x + w * .3, y - .03, 0), (x + w, y + .06, 0)], [.01, .045, .045, .01]), mat('#d29a58', 1), 0)
         else:
             for k in range(3): g.dazu(kugel((x + q.uniform(-.35, .35), y + q.uniform(-.3, .3), .03), (q.uniform(.07, .14), q.uniform(.06, .1), .06), 14), mat('#b98048', 1), .015)
-    # Rand aus Felsen rund um die Karte (24 x 24), niedrig und dicht, damit klar ist, wo Schluss ist
-    i = 0
-    for seite in range(4):
-        t = -12.6
-        while t < 12.8:
-            s = q.uniform(.75, 1.15); d = 12.95 + q.uniform(0, .35)
-            x, y = ((t, d), (d, -t), (-t, -d - .1), (-d, t))[seite]
-            g = Gruppe('rand'); T.block(g, (0, 0, -.02), 1.0 * s, .8 * s, q.uniform(.45, .85), 20 + i, q.choice(['#c9834c', '#d8945a', '#e2a368']), .66, .034); g.setzen(x, y, 0, q.uniform(-20, 20)); i += 1
-            t += 1.55 * s
-    for x, y, s, r in ((-13.6, 13.9, 1.2, 20), (13.8, 13.6, 1.1, 200), (14.2, -13.0, 1.0, 90)): T.palme().setzen(x, y, 0, r, s)
     rendern(f'{AUS}/boden.png')
 print('FERTIG', TEIL)

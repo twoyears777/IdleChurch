@@ -4,7 +4,7 @@
 // Gezeichnet wird mit js/ansicht/matchgl.js (Grafikchip). Mose, Paulus und die Welle sind echte 3D-Modelle, die sich stufenlos drehen und bewegen.
 import { MATCH_BILD as B } from '../../design/match.js';
 import { glEinrichten } from './matchgl.js';
-import { sieht, sturmRadius, spezialOrte, zielGegner, schussZiel, trifftBis, RX, RY } from '../logik/match.js';
+import { sieht, sturmRadius, spezialOrte, zielGegner, schussZiel, schussWeite, trifftBis, raster, posaunen, stadtOffen, RX, RY } from '../logik/match.js';
 
 const F = B.farben, D = B.ding, G = B.figur.mass, rund = Math.PI * 2; // G = Größe einer Figur, daran hängen auch Ringe und Effekte
 const mal = (a, b, t) => a + (b - a) * t;
@@ -16,8 +16,8 @@ const kurz = (w) => w - rund * Math.round(w / rund); // kürzester Weg herum
 export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) {
   const g = glEinrichten(leinwand, bilder, netze, beiVerlust);
   let b = 0, h = 0, E = 1, E1 = 1, dichte = 1; // Pixel; E = Pixel je Feld, E1 = ohne Zurückgehen der Kamera
-  const kam = { x: 12, y: 12, auf: 1, da: false };
-  let teilchen = [], kruemel = [], knalle = [], fig = [], ruck = 0, wx = 0, wy = 0, visier = null, streifen = null; // wx/wy = Wackeln des Bilds
+  const kam = { x: 0, y: 0, auf: 1, da: false };
+  let teilchen = [], kruemel = [], knalle = [], wolkchen = [], fig = [], karte = null, beben = 0, lauf = { zeit: 0, stufe: 0, seitFall: -1 }, ruck = 0, wx = 0, wy = 0, visier = null, streifen = null, streifenLang = 0, posaunenZahl = 7; // wx/wy = Wackeln des Bilds
 
   function messen(breite, hoehe) {
     dichte = Math.min(window.devicePixelRatio || 1, B.schaerfe);
@@ -55,9 +55,46 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
   }
   const lebenOrt = (k, n) => (k - (n - 1) / 2) * B.leben.breit; // Platz des k-ten Lebens über dem Kopf
 
+  // Die Karte einmal in fertige Zeichen-Aufträge übersetzen: [Reihenfolge, Zeichnen, x, y]. Pro Bild wird daraus nur noch ausgewählt.
+  function karteBauen(z) {
+    const k = raster(z.w), n = k.n, mix = (x, y) => ((x * 7 + y * 13 + x * y * 3) % 11 + 11) % 11, k0 = { fels: [], busch: [], stadt: [], zier: [], boden: null };
+    const px = D.feldPx, stein = (x, y) => { const m = mix(x, y), name = 'fels' + (m & 1), o = { px, mitte: D.fels.hoch, spiegeln: m % 4 > 1 }; k0.fels.push([y + 0.5, () => bild(name, x + 0.5, y + 0.5, o), x + 0.5, y + 0.5, x + 1 >= n || k.hart[y * n + x + 1] !== 1]); };
+    let x0 = n, x1 = 0, y0 = n, y1 = 0;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const i = y * n + x, mx = x + 0.5, my = y + 0.5, m = mix(x, y);
+      if (k.hart[i] === 1) stein(x, y);
+      if (k.hart[i] === 2) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); k0.stadt.push({ x: mx, y: my, m }); }
+      if (k.busch[i]) k0.busch.push([y + 1.05, () => { // steht vor dem, der darin steckt
+        const da = lauf.ich && (fig[0].x - mx) * (fig[0].x - mx) + (fig[0].y - my) * (fig[0].y - my) < D.busch.durchsichtig * D.busch.durchsichtig && lauf.imBusch;
+        bild('busch' + (m & 1), mx, my, { px, mitte: D.busch.hoch, gross: 1 + (m % 3) * 0.04, spiegeln: m % 4 > 1, alpha: da ? 0.5 : 1, lang: ruhig ? 1 : 1 + 0.02 * Math.sin(lauf.zeit * 1.6 + m) });
+      }, mx, my]);
+    }
+    for (const s of k0.stadt) { s.turm = (s.x < x0 + 1 || s.x > x1 - 1) && (s.y < y0 + 1 || s.y > y1 - 1); s.warten = (s.m / 10 * 0.5 + 0.5 * Math.abs(s.x - x0) / (x1 - x0)) * B.stadt.welleSek; }
+    k0.stadt = k0.stadt.map((s) => [s.y, () => stadtTeil(s), s.x, s.y, s]);
+    k0.boden = { x0, x1, y0, y1 };
+    for (let i = -1; i <= n; i++) { stein(i, -1); stein(i, n); if (i >= 0 && i < n) { stein(-1, i); stein(n, i); } } // Felsrand rund um die Karte, dahinter lose Brocken
+    for (let i = -2; i <= n + 1; i++) for (const [x, y] of [[i, -2], [i, n + 1], [-2, i], [n + 1, i]]) if (mix(x, y) > 6) stein(x, y);
+    k0.zier = B.palmen.map(([x, y, gr, sp]) => [y, () => { scheibe(x + 0.4, y + 0.15, 0.6 * gr, F.schatten); bild('palme', x, y, { px: D.palme.px, mitte: D.palme.hoch, gross: gr, spiegeln: sp, drehen: ruhig ? 0 : 0.012 * Math.sin(lauf.zeit * 1.1 + x) }); }, x, y]);
+    return k0;
+  }
+  // Ein Feld Stadtmauer: heil, mit Rissen, beim Einsturz sinkt es zusammen
+  function stadtTeil(s) {
+    const art = s.turm ? 'turm' : 'mauer', wackelt = ruhig ? 0 : beben * B.stadt.beben * Math.sin(lauf.zeit * 70 + s.m * 2), seit = lauf.seitFall - s.warten;
+    if (seit < 0) { bild(art + lauf.stufe, s.x + wackelt, s.y, { px: D.feldPx, mitte: D[art].hoch }); return; }
+    const t = seit / B.stadt.sinkSek; if (t < 1) bild(art + '2', s.x + wackelt * 2, s.y, { px: D.feldPx, mitte: D[art].hoch, lang: 1 - 0.85 * t * t, alpha: 1 - eins((t - 0.7) / 0.3), drehen: ruhig ? 0 : (s.m % 2 ? 1 : -1) * 0.12 * t });
+  }
+  function stadtBoden(k) { // Pflaster als Schachbrett, darauf nach dem Einsturz die Trümmer
+    const { x0, x1, y0, y1 } = k.boden; if (x1 <= x0) return;
+    const ecken = (a, b2, c, d) => [[X(a), Y(b2)], [X(c), Y(b2)], [X(c), Y(d)], [X(a), Y(d)]];
+    g.vieleck(ecken(x0 - 0.12, y0 - 0.12, x1 + 0.12, y1 + 0.12), F.pflasterRand); g.vieleck(ecken(x0, y0, x1, y1), F.pflaster[0]);
+    for (let y = y0; y < y1; y++) for (let x = x0 + ((y - y0) & 1); x < x1; x += 2) if (imBild(x + 0.5, y + 0.5, 1)) g.vieleck(ecken(x, y, x + 1, y + 1), F.pflaster[1]);
+    if (lauf.seitFall >= 0) for (const [, , x, y, s] of k.stadt) if (lauf.seitFall > s.warten + B.stadt.sinkSek * 0.4 && imBild(x, y, 1)) bild('truemmer' + (s.m & 1), x, y, { px: D.feldPx, mitte: D.truemmer.hoch, spiegeln: s.m % 4 > 1 });
+  }
+
   // Neue Runde: alles auf Anfang
   function neu(z) {
-    teilchen = []; kruemel = []; knalle = []; ruck = 0; kam.da = false; visier = null; streifen = null;
+    teilchen = []; kruemel = []; knalle = []; wolkchen = []; karte = karteBauen(z); beben = 0; ruck = 0; kam.da = false; visier = null; streifen = null;
+    posaunenZahl = z.w.posaunen.anzahl;
     fig = z.p.map((p) => ({ // unten/oben = Drehung der Beine/des Oberkörpers, gang = läuft 0…1, takt = Stelle im Schritt, wurf = Zeit seit dem Schuss, bereit = holt aus 0…1
       blitz: 0, wurf: 1e6, bereit: 0, gang: 0, takt: Math.random() * rund, unten: drehung(p.blick), oben: drehung(p.blick), ziel: 0, voll: z.w.leben, plus: 0, x: p.x, y: p.y, um: 0, puls: Math.random() * 6,
     }));
@@ -74,6 +111,12 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     else if (e.art === 'ko') { // erledigt: Knall und weg (Wunsch Lukas 27.12.2026: wie in anderen Spielen)
       knalle.push({ x: e.x, y: e.y, alt: 0, dreh: Math.random() }); spritzen(e.x, e.y, 0.7, [...F.funke, F.staub, F.schrift], 34, 6, 0.16);
       if (!ruhig && (ich || e.von === 0)) ruck = ich ? 1.8 : 1;
+    } else if (e.art === 'prallt') spritzen(e.x, e.y, B.flughoehe * 0.8, e.figur === 'mose' ? F.wasser : F.holz, 6, 2.2, 0.07);
+    else if (e.art === 'posaune') { // jede Posaune lässt die Mauern beben, bei der letzten stürzen sie ein
+      const faellt = e.n >= posaunenZahl; beben = 1; if (!ruhig) ruck = Math.max(ruck, faellt ? 2.2 : 0.35 + 0.08 * e.n);
+      const teile = karte.stadt.filter(([, , x, y]) => imBild(x, y, 1));
+      if (faellt) for (let i = 0; i < Math.min(B.stadt.wolken, teile.length); i++) { const [, , x, y, s] = teile[Math.floor(i * teile.length / Math.min(B.stadt.wolken, teile.length))]; wolkchen.push({ x, y: y + 0.3, alt: -s.warten * 1000 / B.stadt.wolkeMs, vx: Math.random() - 0.5, vy: Math.random() * 0.6 - 0.2, gross: 0.5 + Math.random() * 0.35, m: s.m }); }
+      for (let i = 0; i < 2 + e.n && teile.length; i++) { const [, , x, y] = teile[Math.floor(Math.random() * teile.length)]; spritzen(x, y + 0.5, 1.1, F.putz, faellt ? 5 : 2, faellt ? 4 : 1.2, faellt ? 0.15 : 0.08); }
     } else if (e.art === 'spezial') { f.wurf = 0; f.ziel = drehung(e.ziel); spritzen(e.x, e.y, 0.3, e.was === 'zelt' ? [F.staub] : F.wasser, 14, 3.2, 0.12); }
   }
   const konfetti = () => { const p = fig[0]; if (!ruhig) for (let i = 0; i < 4; i++) spritzen(p.x, p.y, 1.6 + i * 0.4, F.konfetti, 14, 5, 0.12); };
@@ -159,9 +202,22 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     const p = z.p[0], a = z.w.figuren[p.art], f = fig[0];
     if (ziel.spezial) { for (const [x, y] of spezialOrte(z, 0, ziel.richtung)) { const r = z.w.spezial[a.spezial].radius; scheibe(x, y, r, F.spezial); ring(x, y, r, F.spezialRand, 0.05); } return; }
     const soll = ziel.wirklich / 256 * rund; streifen = streifen === null ? soll : streifen + kurz(soll - streifen) * weich(30, dt);
-    const dx = Math.cos(streifen), dy = Math.sin(streifen), br = a.breit, weite = a.weite, ecke = (l, q) => [X(f.x + dx * l - dy * q), Y(f.y + dy * l + dx * q)];
-    const form = [ecke(0.6 * G, -br * 0.8), ecke(weite, -br), ecke(weite + br * 0.45, 0), ecke(weite, br), ecke(0.6 * G, br * 0.8)];
+    const frei = schussWeite(z, 0, ziel.wirklich), ganz = frei >= a.weite; streifenLang = streifenLang ? streifenLang + (frei - streifenLang) * weich(30, dt) : frei; // vor einer Wand ist Schluss
+    const dx = Math.cos(streifen), dy = Math.sin(streifen), br = a.breit, weite = Math.max(0.7 * G, streifenLang), ecke = (l, q) => [X(f.x + dx * l - dy * q), Y(f.y + dy * l + dx * q)];
+    const form = [ecke(0.6 * G, -br * 0.8), ecke(weite, -br), ecke(weite + (ganz ? br * 0.45 : 0), 0), ecke(weite, br), ecke(0.6 * G, br * 0.8)];
     g.vieleck(form, F.zielen); g.zug(form, 0.05 * E, F.zielenRand, true);
+  }
+
+  // Wo geht es zur Stadt? Kleiner Pfeil um die Bildmitte, solange sie nicht zu sehen ist
+  function wegweiser(z) {
+    const o = B.wegweiser, k = karte.boden, sx = X(z.sturm.x) - b / 2, sy = Y(z.sturm.y) - h / 2, nah = (v, von, bis) => Math.min(bis, Math.max(von, v));
+    const ab = Math.max(Math.abs(X(nah(kam.x, k.x0, k.x1)) - b / 2) / b, Math.abs(Y(nah(kam.y, k.y0, k.y1)) - h / 2) / h) * 2, alpha = eins((ab - 0.9) * 8); // nächster Punkt der Stadt, 1 = Bildrand
+    if (!alpha) return;
+    const l = Math.hypot(sx / b, sy / h) || 1, x = b / 2 + sx / l * o.weit, y = h / 2 + sy / l * o.weit, wi = Math.atan2(sy, sx), r = o.gross * E, tb = bilder.turm0, hoch = r * 1.5;
+    const ecke = (w, weit) => [x + Math.cos(wi + w) * weit, y + Math.sin(wi + w) * weit];
+    g.vieleck([ecke(0, r * 1.75), ecke(0.62, r * 1.12), ecke(-0.62, r * 1.12)], F.kontur, alpha); g.ring(x, y, r * 1.1, r * 1.1, 0, 0, F.kontur, alpha);
+    g.vieleck([ecke(0, r * 1.52), ecke(0.45, r * 1.02), ecke(-0.45, r * 1.02)], F.lebenVoll, alpha); g.ring(x, y, r * 0.96, r * 0.96, 0, 0, F.lebenVoll, alpha);
+    g.bild('turm0', x, y, hoch * tb.width / tb.height, hoch, { alpha });
   }
 
   // Wo ein Manna gerade ist: fällt vom Himmel, fliegt im Bogen aus einer Figur heraus oder liegt da
@@ -204,7 +260,7 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     const ms = dt * 1000, w = z.w, sichtbar = z.p.map((p, i) => i === 0 || sieht(z, 0, i)), lebe = !z.p[0].platz && !z.ende;
     let wer = -1; // Gegner, den der Schuss gerade nimmt
     if (lebe && ziel && !ziel.spezial) { const s = schussZiel(z, 0, 1, ziel.richtung); wer = s.wer; ziel.wirklich = s.ziel; } else if (lebe && !ziel) wer = zielGegner(z, 0);
-    if (!ziel || ziel.spezial) streifen = null;
+    if (!ziel || ziel.spezial) { streifen = null; streifenLang = 0; }
     z.p.forEach((p, i) => {
       const f = fig[i], a = alt.p[i] || p, x = mal(a.x, p.x, t), y = mal(a.y, p.y, t);
       const weg = Math.sqrt((x - f.x) * (x - f.x) + (y - f.y) * (y - f.y)); f.x = x; f.y = y;
@@ -226,9 +282,15 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     const bb = B.boden.breite * E;
     g.bild('boden', X(w.feld / 2), Y(w.feld / 2), bb, bb * bilder.boden.height / bilder.boden.width);
 
-    // am Boden: Schatten, dein Kreis, Landeplätze, Zielhilfe
-    for (const [x, y, r] of w.felsen) scheibe(x + 0.25, y + 0.12, r * 1.1, F.schatten);
-    for (const [x, y, r] of w.buesche) scheibe(x + 0.2, y + 0.1, r * 0.98, F.schatten);
+    // am Boden: Pflaster der Stadt, Schatten, dein Kreis, Landeplätze, Zielhilfe
+    const offen = stadtOffen(z), po = posaunen(z);
+    lauf.zeit = zeit; lauf.stufe = B.stadt.rissAb.filter((n) => po >= n).length; lauf.seitFall = offen ? (z.t - 1 + t) / w.takt - w.posaunen.anzahl * w.posaunen.alleSek : -1;
+    lauf.ich = !z.p[0].platz; lauf.imBusch = karte.busch.some(([, , x, y]) => Math.abs(x - fig[0].x) <= 0.5 && Math.abs(y - fig[0].y) <= 0.5); beben = Math.max(0, beben - dt * (offen ? 0.9 : 2.2));
+    stadtBoden(karte);
+    const kante = (x, y) => g.vieleck([[X(x + 0.45), Y(y + 0.45)], [X(x + 0.82), Y(y + 0.27)], [X(x + 0.82), Y(y - 0.73)], [X(x + 0.45), Y(y - 0.55)]], F.schatten);
+    for (const [, , x, y, frei] of karte.fels) if (frei && imBild(x, y, 1)) kante(x, y);
+    if (!offen) for (const [, , x, y] of karte.stadt) if (x > karte.boden.x1 - 1 && imBild(x, y, 1)) kante(x, y);
+    for (const [, , x, y] of karte.busch) if (imBild(x, y, 1)) scheibe(x + 0.14, y + 0.12, 0.6, F.schatten);
     for (const m of z.manna) {
       const o = mannaOrt(m, z, t);
       if (!imBild(o.x, o.y)) continue;
@@ -241,14 +303,9 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     if (ziel && lebe) zielZeigen(z, ziel, dt);
 
     // Was im Sturm steht, kommt zuerst und verschwindet im Staub. Alles andere danach, von hinten nach vorne, samt den Wolken am Rand.
-    const dinge = [], imStaub = [], ich = fig[0], hin = (x, y) => ((x - z.sturm.x) * (x - z.sturm.x) + (y - z.sturm.y) * (y - z.sturm.y) > (sr + 0.6) * (sr + 0.6) ? imStaub : dinge);
-    w.felsen.forEach(([x, y, r], i) => { if (imBild(x, y)) hin(x, y).push([y, () => bild('fels' + (i & 1), x, y, { mitte: D.fels.hoch, gross: r / D.fels.radius, spiegeln: i % 4 > 1 })]); });
-    w.buesche.forEach(([x, y, r], i) => {
-      if (!imBild(x, y)) return;
-      const drin = !z.p[0].platz && (ich.x - x) * (ich.x - x) + (ich.y - y) * (ich.y - y) < r * r;
-      hin(x, y).push([y + 0.55, () => bild('busch' + (i & 1), x, y, { mitte: D.busch.hoch, gross: r / D.busch.radius * 1.12, spiegeln: i % 4 > 1, alpha: drin ? 0.55 : 1, lang: ruhig ? 1 : 1 + 0.02 * Math.sin(zeit * 1.6 + i * 2) })]);
-    });
-    B.palmen.forEach(([x, y, gr, s]) => { if (imBild(x, y, 5)) hin(x, y).push([y, () => { scheibe(x + 0.4, y + 0.15, 0.6 * gr, F.schatten); bild('palme', x, y, { mitte: D.palme.hoch, gross: gr, spiegeln: s, drehen: ruhig ? 0 : 0.012 * Math.sin(zeit * 1.1 + x) }); }]); });
+    const dinge = [], imStaub = [], hin = (x, y) => ((x - z.sturm.x) * (x - z.sturm.x) + (y - z.sturm.y) * (y - z.sturm.y) > (sr + 0.6) * (sr + 0.6) ? imStaub : dinge);
+    for (const teil of [karte.fels, karte.busch, karte.stadt]) for (const d of teil) if (imBild(d[2], d[3], 2)) hin(d[2], d[3]).push(d);
+    for (const d of karte.zier) if (imBild(d[2], d[3], 5)) hin(d[2], d[3]).push(d);
     for (const m of z.manna) {
       const o = mannaOrt(m, z, t);
       if (!imBild(o.x, o.y, 5)) continue;
@@ -281,6 +338,10 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
       g.ring(X(p.x), Y(p.y, p.h), p.gross * E, p.gross * E, 0, 0, p.farbe, 1 - (p.alt / p.bis) * (p.alt / p.bis));
       return true;
     });
+    wolkchen = wolkchen.filter((p) => { // Staub beim Einsturz
+      p.alt += ms / B.stadt.wolkeMs; if (p.alt >= 1) return false; if (p.alt <= 0) return true;
+      p.x += p.vx * dt; p.y += p.vy * dt; bild('sturm' + (p.m & 1), p.x, p.y, { mitte: D.sturm.hoch, gross: p.gross * (0.7 + 1.1 * Math.sqrt(p.alt)), hoch: 0.7 * p.alt, alpha: 0.9 * (1 - p.alt * p.alt), spiegeln: p.m % 4 > 1 }); return true;
+    });
     knalle = knalle.filter((k) => { k.alt += ms / B.dauer.knallMs; if (k.alt >= 1) return false; knallMalen(k); return true; });
     kruemel = kruemel.filter((p) => {
       p.alt += ms / B.dauer.zerfallMs; if (p.alt >= 1) return false;
@@ -289,6 +350,7 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
       return true;
     });
     z.p.forEach((p, i) => { if (!p.platz && sichtbar[i]) schild(z, i, du, zeit); });
+    if (lebe) wegweiser(z);
     g.fertig();
   }
   return { messen, neu, ereignis, zeichnen, konfetti, unterKnopf, aufraeumen: g.aufraeumen };

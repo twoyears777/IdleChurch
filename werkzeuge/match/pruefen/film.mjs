@@ -12,14 +12,14 @@ const bilder = await s.evaluate(async () => {
   const { matchBildEinrichten } = await import('/js/ansicht/match.js'), L = await import('/js/logik/match.js'), { MATCH } = await import('/js/inhalte/match.js');
   await document.fonts.load('20px "Lilita One"').catch(() => 0);
   const bild = (n) => new Promise((ok) => { const b = new Image(); b.onload = () => ok([n, b]); b.src = `/assets/match/${n}.webp`; });
-  const B = Object.fromEntries(await Promise.all(['fels0', 'fels1', 'busch0', 'busch1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'boden'].map(bild)));
+  const B = Object.fromEntries(await Promise.all((await (await fetch('/js/match.js')).text()).match(/const BILDER = \[(.*?)\]/s)[1].match(/\w+(?=')/g).map(bild)));
   const N = Object.fromEntries(await Promise.all(['mose', 'paulus', 'welle'].map(async (n) => [n, await (await fetch(`/assets/match/${n}.bin`)).arrayBuffer()])));
   const c = document.querySelector('canvas'), M = matchBildEinrichten(c, B, N, false); M.messen(844, 390);
-  const w = { ...MATCH, felsen: [], buesche: [], manna: { ...MATCH.manna, alleSek: 999 } }, aus = {};
+  const w = { ...MATCH, karte: MATCH.karte.map((r) => r.replace(/[#SB]/g, '.')), manna: { ...MATCH.manna, stadt: [], alleSek: 999 } }, aus = {};
   const stand = (z) => ({ p: z.p.map((p) => ({ x: p.x, y: p.y })), g: new Map(z.g.map((g) => [g.id, { x: g.x, y: g.y }])) });
   // eine Szene: Stellung bauen, je Rechenschritt eine Eingabe, je Bild (60 je Sekunde) zeichnen, Ausschnitte nebeneinander kleben
-  function szene(name, { arten, orte, leben = [3, 3], bilderJe, zahl, eingabe, ziel = () => null, schnitt = 230, reihe = 8 }) {
-    const z = L.matchNeu(5, arten, w); z.p.forEach((p, i) => { [p.x, p.y] = orte[i] || [2 + i, 2]; p.leben = leben[i] ?? 3; if (i > 1) p.platz = 9; }); M.neu(z);
+  function szene(name, { arten, orte, leben = [3, 3], bilderJe, zahl, eingabe, ziel = () => null, schnitt = 230, reihe = 8, echt = false }) {
+    const z = L.matchNeu(5, arten, echt ? MATCH : w); z.p.forEach((p, i) => { [p.x, p.y] = orte[i] || [2 + i, 2]; p.leben = leben[i] ?? 3; if (i > 1) p.platz = 9; }); M.neu(z);
     let alt = stand(z), rest = 0, zeit = 0, k = 0; const b = document.createElement('canvas'); b.width = reihe * schnitt; b.height = Math.ceil(zahl / reihe) * schnitt; const q = b.getContext('2d');
     for (let n = 0; k < zahl; n++) {
       rest += 0.5; if (rest >= 1) { rest--; alt = stand(z); L.matchSchritt(z, z.p.map((p, i) => ({ ...L.LEER, ...eingabe(z.t, i) }))); for (const e of z.ereignisse) M.ereignis(e); }
@@ -37,6 +37,7 @@ const bilder = await s.evaluate(async () => {
   szene('ring', { arten: ['mose', 'paulus'], orte: [[11.2, 12], [16.6, 12.6]], leben: [3, 2], bilderJe: 14, zahl: 8, reihe: 4, schnitt: 460, eingabe: (t, i) => (i ? { lauf: 6, richtung: 128 } : {}) });
   szene('zielen', { arten: ['paulus', 'mose'], orte: [[11, 12], [14, 12.4]], bilderJe: 6, zahl: 8, reihe: 4, schnitt: 460, eingabe: () => ({}), ziel: (n) => ({ richtung: (n * 2) & 255, spezial: false }) });
   szene('leben', { arten: ['mose', 'paulus'], orte: [[12, 12.6], [14.2, 11.6]], leben: [1, 3], bilderJe: 8, zahl: 8, reihe: 4, schnitt: 460, eingabe: (t, i) => (i ? { lauf: 4, richtung: 200 } : { lauf: 7, richtung: 20, feuer: t === 12 ? 2 : 0 }) });
+  szene('wand', { arten: ['paulus', 'mose'], orte: [[13, 6.4], [13, 2.6]], echt: true, bilderJe: 10, zahl: 8, reihe: 4, schnitt: 460, eingabe: () => ({}), ziel: (n) => ({ richtung: (150 + n) & 255, spezial: false }) });
   return aus;
 });
 for (const [n, d] of Object.entries(bilder)) fs.writeFileSync(`${S}film-${n}.png`, Buffer.from(d.split(',')[1], 'base64'));

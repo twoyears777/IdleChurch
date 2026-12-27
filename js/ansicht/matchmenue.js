@@ -4,6 +4,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { ASSETS } from '../../design/assets.js';
 import { MATCH_BILD, MATCH_BEDIENUNG } from '../../design/match.js';
 import { ansagenReihe, RANG } from '../logik/matchansagen.js';
+import { posaunen } from '../logik/match.js';
 import { esc } from './format.js';
 
 const A = ASSETS.match;
@@ -17,7 +18,8 @@ export function matchBuehneBauen(eltern) {
   e.innerHTML = `<canvas data-mt-bild></canvas>
     <div class="mt-hud" data-mt-hud hidden>
       <div class="mt-oben"><button class="mt-pause" data-mt-pause aria-label="${esc(T.pauseLabel)}"><i></i><i></i></button>
-        <span class="mt-uebrig" data-mt-uebrig></span></div>
+        <span class="mt-uebrig" data-mt-uebrig></span>
+        <span class="mt-posaunen" data-mt-posaunen role="img"></span></div>
       <div class="mt-ansage" data-mt-ansage aria-live="polite"></div>
       <div class="mt-stick links" data-mt-links><i></i></div><div class="mt-stick rechts" data-mt-rechts><i><span class="mt-zeichen" data-mt-angriff></span></i><svg class="mt-schuesse" viewBox="-60 -60 120 120" data-mt-schuesse aria-hidden="true"></svg></div>
       <div class="mt-spezial" data-mt-spezial aria-label="${esc(T.spezialLabel)}"><span class="mt-fuellung" data-mt-fuellung></span><span class="mt-zeichen" data-mt-spezialbild></span></div>
@@ -26,7 +28,7 @@ export function matchBuehneBauen(eltern) {
     <div class="mt-ebene" data-match-ebene></div>`;
   eltern.append(e);
   const teil = (n) => e.querySelector(`[data-mt-${n}]`);
-  return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: e.querySelector('[data-match-ebene]'), uebrig: teil('uebrig'), ansage: teil('ansage'),
+  return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: e.querySelector('[data-match-ebene]'), uebrig: teil('uebrig'), posaunen: teil('posaunen'), ansage: teil('ansage'),
     links: teil('links'), rechts: teil('rechts'), schuesse: teil('schuesse'), angriff: teil('angriff'), spezial: teil('spezial'), fuellung: teil('fuellung'), spezialbild: teil('spezialbild'), hilfeL: teil('hilfel'), hilfeR: teil('hilfer'), pause: teil('pause') };
 }
 
@@ -60,6 +62,16 @@ function schuesseZeigen(b, p, w, wartet, gesperrt) {
   });
   const leer = gesperrt || frei <= 0; if (b.rechts.classList.contains('leer') !== leer) b.rechts.classList.toggle('leer', leer);
 }
+// Wie viele Posaunen schon erklungen sind: ein Horn und je Posaune ein Punkt. Nach der letzten verschwindet die Anzeige.
+const HORN = '<svg viewBox="0 0 40 26" aria-hidden="true"><path d="M2 18.5 4.500 23C19 27.500 34 22 38.500 6.500L23.500 2.500C22.500 12 15 17.500 2 18.500Z"/><ellipse class="loch" cx="31" cy="4.500" rx="7.700" ry="2.600" transform="rotate(15 31 4.5)"/></svg>';
+function posaunenZeigen(b, z) {
+  const n = posaunen(z), von = z.w.posaunen.anzahl, s = `${n}/${von}`, e = b.posaunen;
+  if (e.dataset.s === s) return;
+  if (e.childElementCount !== von + 1) e.innerHTML = HORN + '<i></i>'.repeat(von);
+  e.dataset.s = s; e.setAttribute('aria-label', T.posaunenLabel(n, von)); e.classList.toggle('weg', n >= von);
+  [...e.querySelectorAll('i')].forEach((p, k) => p.classList.toggle('an', k < n));
+  e.classList.remove('blaest'); if (n) { void e.offsetWidth; e.classList.add('blaest'); }
+}
 // Gedrückt, aber nichts da: Der Knopf wackelt kurz
 export function matchWackeln(b, spezial) { const e = spezial ? b.spezial : b.rechts; e.classList.remove('wackelt'); void e.offsetWidth; e.classList.add('wackelt'); }
 
@@ -88,6 +100,7 @@ export function matchHudZeigen(b, z, stand, hilfe, unterKnopf, wartet, gesperrt)
   if (b.schussTeile?.length !== w.angriffe) schuesseBauen(b, w.angriffe);
   schuesseZeigen(b, ich, w, wartet, gesperrt);
   setzen(b.uebrig, T.uebrig(z.p.filter((p) => !p.platz || p.platz === 1).length));
+  posaunenZeigen(b, z);
   const grad = `${Math.round(voll * 100)}%`;
   if (b.fuellung.style.height !== grad) b.fuellung.style.height = grad;
   if (b.spezial.classList.contains('bereit') !== voll >= 1) b.spezial.classList.toggle('bereit', voll >= 1);

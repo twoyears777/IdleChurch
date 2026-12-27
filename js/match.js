@@ -26,7 +26,7 @@ import { klangEinrichten, spielen } from './system/klang.js';
 import { vergessen } from './logik/ablage.js';
 
 const MODUS = 'idlechurch_modus';
-const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'boden'];
+const BILDER = ['fels0', 'fels1', 'busch0', 'busch1', 'mauer0', 'mauer1', 'mauer2', 'turm0', 'turm1', 'turm2', 'truemmer0', 'truemmer1', 'palme', 'zelt', 'saeule', 'manna', 'sturm0', 'sturm1', 'hering', 'boden'];
 const NETZE = ['mose', 'paulus', 'welle']; // 3D-Modelle
 const HILFE_RUNDEN = 2; // so viele Runden lang stehen die Bedien-Hinweise am Anfang da
 const T = TEXTE.match;
@@ -144,6 +144,10 @@ function toene(z) {
     else if (e.art === 'weht' && e.i === 0) spielen('matchGetroffen');
     else if (e.art === 'manna' && e.i === 0) spielen('matchManna');
     else if (e.art === 'spezial' && e.i === 0) spielen('matchSpezial');
+    else if (e.art === 'posaune') {
+      const faellt = e.n >= MATCH.posaunen.anzahl; spielen(faellt ? 'matchMauerfall' : 'matchPosaune');
+      if (faellt) matchAnsage('sturm', T.mauerfall, 'kampf', 1700); else if (e.n === 1 && stand.runden < HILFE_RUNDEN + 3) matchAnsage('hinweis', T.posaunen, 'posaune', 2400);
+    }
     else if (e.art === 'ko') {
       spielen('matchKo'); const wer = runde.namen[e.i], von = runde.namen[e.von];
       if (e.i === 0) matchAnsage('gefahr', e.von < 0 ? T.koDuSturm : T.koDu(von), 'sturm'); else if (!z.ende) matchAnsage('ko', e.von === 0 ? T.koVonDir(wer) : e.von < 0 ? T.koSturm(wer) : T.ko(von, wer));

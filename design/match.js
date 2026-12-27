@@ -6,7 +6,7 @@ export const MATCH_BILD = {
   hoehe: 0.616,          // so viel zählt Höhe nach oben (cos 52°)
   sicht: { breite: 18.5, tiefe: 10.8 }, // so viel Wüste sieht man (gleiche Fläche auf jedem Gerät, damit niemand mehr sieht)
   schaerfe: 2,           // höchstens so viele Bildpunkte je Pixel (Speicher iPhone)
-  boden: { breite: 30 }, // Bodenbild samt Felsrand
+  boden: { breite: 38 }, // Bodenbild: nur Sand, 3 Felder größer als die Karte. Der Felsrand steht als Bilder darauf
   // Figuren (3D-Modelle aus werkzeuge/match/netz.py): gross = Maßstab des Modells, mass = so groß sind alle (daran hängen auch Ringe und Effekte)
   figur: { gross: 1.12, mass: 1.2,
     schritt: 1.25, fussWeit: 0.24, fussHoch: 0.15, // ein Doppelschritt in Feldern, wie weit und hoch die Füße gehen
@@ -18,9 +18,12 @@ export const MATCH_BILD = {
   // Erledigt: auf = so viel bläht sich die Figur auf, stern/welle = Halbmesser von Zackenstern und Druckwelle, sternBis = Anteil der Zeit, den der Stern steht
   knall: { auf: 0.5, stern: 1.9, welle: 3.2, zacken: 11, sternBis: 0.5 },
   // je Bild: px = Bildpunkte je Feld bei Größe 1, hoch = Bildmitte über dem Boden
-  ding: { px: 95, fels: { hoch: 0.45, radius: 1.12 }, busch: { hoch: 0.4, radius: 1.12 }, palme: { hoch: 1.35 }, zelt: { hoch: 0.5, radius: 1.12 }, saeule: { hoch: 0.65, radius: 0.60 },
+  ding: { px: 95, feldPx: 114, fels: { hoch: 0.42 }, busch: { hoch: 0.36, durchsichtig: 1.6 }, mauer: { hoch: 0.70 }, turm: { hoch: 1.05 }, truemmer: { hoch: 0.08 }, palme: { hoch: 1.35, px: 71.25 }, zelt: { hoch: 0.5, radius: 1.12 }, saeule: { hoch: 0.65, radius: 0.60 },
     manna: { hoch: 0.16 }, sturm: { hoch: 0.5 }, hering: { hoch: 0, px: 190 } },
-  palmen: [[3.0, 3.4, 1.0, false], [21.2, 3.2, 1.05, true], [3.2, 21.0, 1.05, true], [20.8, 20.9, 0.95, false]], // nur Zierde in den Ecken: x, y, Größe, gespiegelt
+  palmen: [[-2.0, -1.5, 1.0, false], [33.9, -1.6, 1.05, true], [-2.1, 34.7, 1.05, true], [34.0, 34.6, 0.95, false]], // nur Zierde, außerhalb der Karte: x, y, Größe, gespiegelt
+  // Stadt in der Mitte: Risse ab der dritten und fünften Posaune, bei der letzten sinken die Mauern Stück für Stück zusammen
+  stadt: { rissAb: [3, 5], beben: 0.045, sinkSek: 0.42, welleSek: 0.5, wolken: 30, wolkeMs: 1100 },
+  wegweiser: { weit: 0.37, gross: 0.44 }, // zeigt zur Stadt, solange sie nicht im Bild ist: Abstand von der Bildmitte (Anteil), Halbmesser
   flughoehe: 0.9,
   mannaHoehe: 6,         // so hoch fällt Manna vom Himmel
   platzen: { hoch: 1.1, bogen: 1.7 }, // Manna, das ein Erledigter fallen lässt: Starthöhe, Höhe des Bogens
@@ -35,7 +38,7 @@ export const MATCH_BILD = {
     zielen: 'rgba(255, 255, 255, .34)', zielenRand: 'rgba(255, 255, 255, .75)', spezial: 'rgba(255, 214, 80, .38)', spezialRand: 'rgba(255, 226, 120, .9)',
     sturm: 'rgba(190, 112, 58, .50)', sturmRand: 'rgba(122, 62, 28, .55)', fetzen: 'rgba(255, 222, 170, .55)', gefahr: '#ff4a3d', lebenVoll: '#fff6d2', lebenLeer: '#6b4a35',
     mannaZiel: 'rgba(255, 243, 196, .95)', staub: '#f3d3a0', wasser: ['#bff0ff', '#5ad0fa', '#ffffff'], holz: ['#c98a4a', '#a8683f', '#ffe9c4'], funke: ['#fff3b8', '#ffd23f'],
-    konfetti: ['#ffd23f', '#e0322f', '#2fae6b', '#6bb6ff', '#ffffff'], grund: '#e2ac6b',
+    konfetti: ['#ffd23f', '#e0322f', '#2fae6b', '#6bb6ff', '#ffffff'], grund: '#e2ac6b', pflaster: ['#d9b681', '#cfa973'], pflasterRand: 'rgba(110, 66, 30, .45)', putz: ['#e6cfa2', '#cbad78', '#f3d3a0'],
   },
 };
 // Bedienung in Pixeln (Vorschlag Claude)
