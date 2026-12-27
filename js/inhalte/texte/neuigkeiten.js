@@ -51,7 +51,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '1.26.2', zeit: '27.12.26, 18:00', punkte: ['Die Datenschutzerklärung erklärt jetzt auch Cloudflare und die Live-Matches mit Freunden'] }, // Text Vorschlag Claude, ausgesucht von Lukas 27.12.2026 (Zeit = Pages-Deployment)
+      { version: '1.26.2', zeit: '27.12.26, 13:15', punkte: ['Die Datenschutzerklärung erklärt jetzt auch Cloudflare und die Live-Matches mit Freunden'] }, // Text Vorschlag Claude, ausgesucht von Lukas 27.12.2026 (Zeit = Pages-Deployment)
       { version: '1.26.0', zeit: '27.12.26, 11:43', punkte: ['Vorbereitung 2-Minütige Live-Multiplayer-Battle-Matches // Großes kommt'] }, // Text Lukas 27.12.2026, wörtlich (Zeit = Pages-Deployment)
       { version: '1.25.0', zeit: '25.12.26, 09:21', punkte: ['Vorbereitung Event'] }, // Text Vorschlag Claude (wie 1.10.0/1.11.0, kein Spoiler), Okay Lukas 25.12.2026 (Zeit = Pages-Deployment)
       { version: '1.23.0', zeit: '22.12.26, 20:59', punkte: ['Heiliger Geist ist stärker: Triff die Flamme, so oft du kannst – sie wird immer schneller'] }, // Text Vorschlag Claude, Okay Lukas 22.12.2026
