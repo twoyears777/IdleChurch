@@ -6,7 +6,7 @@ export const TEXTE_MATCH = {
     titel: 'DESERT',
     test: 'Testversion',
     // Ankündigung im Vollbild, sobald der Modus für jemanden frei ist (Wunsch Lukas 28.12.2026). Texte Vorschlag Claude, Ablauf und Texte Go Lukas 28.12.2026
-    ankuendigung: { id: 'desert-1', neu: 'Neuer Modus', auf: 'Ab jetzt spielt ihr live gegeneinander.', tippen: 'Tippen',
+    ankuendigung: { id: 'desert-2', neu: 'Neuer Modus', auf: 'Ab jetzt spielt ihr live gegeneinander.', tippen: 'Tippen',
       taten: { mose: 'Flutet alles.', paulus: 'Trifft von ganz weit weg.', jakob: 'Packt dich.', isaak: 'Wirft über jede Mauer.' }, jericho: 'Bei der siebten Posaune fallen die Mauern.',
       satz: '4 Spieler. 3 Leben. Der Letzte gewinnt.', merkmale: ['Mit Freunden oder gegen Bots', 'Testversion'], knopf: 'Jetzt spielen', spaeter: 'Später' },
     spielen: 'Spielen',
