@@ -207,7 +207,8 @@ html[data-allein] [data-kirche] { display: none; } /* eigene Testseite: Hier gib
 .mt-recht { position: absolute; right: calc(10px + var(--mt-r)); bottom: calc(2px + var(--mt-u)); padding: 8px 6px; color: var(--menue-text); font: 400 14px/1 var(--schrift-titel); -webkit-text-stroke: 4px var(--menue-kontur); paint-order: stroke fill; text-decoration: underline; }
 .mt-ebene.start > .mt-recht { top: calc(19px + var(--mt-o)); right: calc(70px + var(--mt-r)); bottom: auto; font-size: 13px; } /* unten rechts liegt dort der gelbe Knopf */
 
-.mt-daten { position: absolute; left: calc(14px + var(--mt-l)); bottom: calc(2px + var(--mt-u)); color: var(--menue-kontur); font: 600 10px/1.1 system-ui, sans-serif; opacity: .85; pointer-events: none; } /* Testphase: Hinweis auf die Spieldaten */
+.mt-daten { position: absolute; left: calc(14px + var(--mt-l)); bottom: calc(4px + var(--mt-u)); color: var(--menue-kontur); font: 600 10px/1.1 system-ui, sans-serif; opacity: .85; pointer-events: none; } /* Testphase: Hinweis auf die Spieldaten */
+html[data-match-daten="an"] .mt-ebene.start { padding-bottom: calc(21px + var(--mt-u)); }
 
 /* kleine Handys (iPhone SE quer: 320–375 px hoch) */
 @media (max-width: 379px), (max-height: 379px) {
