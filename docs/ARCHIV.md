@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.29.1 (live 28.12.2026 20:48, `1.29.1-1`)
+- **Hotfix Laternen-Quest im Arche-Event (Feedback #31, Video Lukas 28.12.2026: „Das vorher fixen“):** Die Welt lässt Deko weg, die auf dem Weg stünde. Unter 400 px Breite traf das Laternen der Quest (392 px: eine, 360 px: vier von acht), die Quest hing dann bei 4/5. Jetzt rücken sie nach außen (`dekoRand`), hängende Quests lassen sich nach dem Update fertig spielen. Neuigkeiten-Eintrag auf Wunsch (Auswahl Lukas 28.12.2026).
+
 ## Aus 1.29.0 (live 28.12.2026 12:06, `1.29.0-1`)
 - **DESERT, große Prüfung** (Auftrag Lukas 28.12.2026: „Prüf nochmal alles vom modus desert unabhängig … Die technik muss sauber sein bevor wir weiterbauen“): fünf unabhängige Prüfer, Funde nachgestellt und behoben, Übersicht `docs/ARCHITEKTUR.md` → „Prüfrunde 1.29.0“. Migration `idlechurch_1_29_0_match_melden`.
 - **DESERT, Go Lukas 28.12.2026** (`docs/ARCHITEKTUR.md` → „Neu in 1.29.0“): „Weiterspielen“ bringt zurück in den Raum, wenn das Handy die App beendet hat; Ton-Schalter auch für Gäste; Sturm beachtet den Schutz nach einem Treffer; „Runde beenden“, wenn nur noch Bots übrig sind (Wunsch Lukas); Datenschutz-Absatz „Testphase DESERT“ genauer. Texte Vorschlag Claude, Okay Lukas 28.12.2026.
