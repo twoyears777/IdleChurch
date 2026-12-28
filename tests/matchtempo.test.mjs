@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mitte, tempoWaechter } from '../js/logik/matchtempo.js';
+import { mitte, schnitt, tempoWaechter } from '../js/logik/matchtempo.js';
 import { MATCH_BILD } from '../design/match.js';
 const lies = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const W = () => tempoWaechter({ ...MATCH_BILD.tempo, stufen: MATCH_BILD.schaerfe.length });
@@ -13,6 +13,11 @@ test('Flüssiges Handy: bleibt scharf, einzelne Hänger und Pausen ändern nicht
 });
 test('Schwacher Grafikchip: Stufe für Stufe gröber, bis es passt', () => {
   const w = W(); assert.deepEqual(laufen(w, 50), [1]); assert.deepEqual(laufen(w, 33), [2]); assert.deepEqual(laufen(w, 22, 600), []);
+});
+test('Gemischte Bildzeiten (33 und 50 ms): gröber ist spürbar besser, also bleibt es dabei, auch wenn der mittlere Wert gleich aussieht', () => { // gemessen 28.12.2026, Prozessor 4-fach gebremst
+  const w = W(), a = (i) => (i % 9 < 4 ? 50 : 33.3), b = (i) => (i % 9 < 1 ? 50 : i % 9 < 6 ? 33.3 : 16.7), n = MATCH_BILD.tempo.bilder;
+  assert.equal(mitte(Array.from({ length: n }, (_, i) => a(i))), mitte(Array.from({ length: n }, (_, i) => b(i)))); assert.equal(schnitt([]), 0);
+  assert.deepEqual(laufen(w, 60), [1]); assert.deepEqual(laufen(w, a), [2]); assert.deepEqual(laufen(w, b, 600), []);
 });
 test('Stromsparmodus (feste 30 Bilder): eine Stufe probiert, bringt nichts, wieder scharf und dabei bleibt es', () => {
   const w = W(); assert.deepEqual(laufen(w, 33.3), [1]); assert.deepEqual(laufen(w, 33.3), [0]); assert.deepEqual(laufen(w, 33.3, 600), []);

@@ -6,7 +6,7 @@ export const MATCH_BILD = {
   hoehe: 0.616,          // so viel zählt Höhe nach oben (cos 52°)
   sicht: { breite: 20.2, tiefe: 11.8 }, // so viel Wüste sieht man (gleiche Fläche auf jedem Gerät, damit niemand mehr sieht)
   schaerfe: [2, 1.5, 1.1], // höchstens so viele Bildpunkte je Pixel (Speicher iPhone); ruckelt es, geht es eine Stufe weiter (js/logik/matchtempo.js)
-  tempo: { langsamMs: 24, bilder: 60, besserAb: 0.88 }, // ruckelt = das mittlere von 60 Bildern braucht länger als 24 ms; besserAb = so viel kürzer muss es nach einer Stufe mindestens sein
+  tempo: { langsamMs: 24, bilder: 60, besserAb: 0.88 }, // ruckelt = 60 Bilder brauchen im Schnitt länger als 24 ms (ohne die längsten 10 %); besserAb = so viel kürzer muss es nach einer Stufe mindestens sein
   boden: { breite: 38 }, // Bodenbild: nur Sand, 3 Felder größer als die Karte. Der Felsrand steht als Bilder darauf
   // Figuren (3D-Modelle aus werkzeuge/match/netz.py): gross = Maßstab des Modells, mass = so groß sind alle (daran hängen auch Ringe und Effekte)
   figur: { gross: 1.12, mass: 0.75, versteckt: 0.6, // versteckt = Deckkraft, solange dich im Busch keiner sieht
