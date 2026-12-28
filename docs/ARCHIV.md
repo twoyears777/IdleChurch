@@ -2,7 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
-## Aus 1.29.1 (live 28.12.2026 20:48, `1.29.1-1`)
+## Aus 1.30.0 (live 28.12.2026 22:59, `1.30.0-1`)
+- **DESERT, Wartung ohne abgebrochene Runden** (Wunsch Lukas 28.12.2026: „achte ab sofort drauf das aktuelle runden erst zuende gespielt werden und dann eine kurze meldung für spieler kommt "Server werden grade gewartet, probier es in wenigen Minuten nochmal". Also dass das sauber kurz gestoppt wird, aufgespielt, und wieder freigegeben“; „später für mehr spieler wichtig“; Go Lukas 28.12.2026): Jeder Raum spielt seine Runde fertig und wechselt dann selbst; Schalter „DESERT, Wartung“ (`matchwartung`, steht auf „aus“), Migration `idlechurch_1_30_0_schalter_matchwartung`. Technik: `docs/ARCHITEKTUR.md` → „Update ohne Abbruch und Wartung“. Text „Die Runde läuft noch. Gleich bist du dabei.“ und Changelog-Zeile: Vorschlag Claude, Okay Lukas 28.12.2026.
+
+## Aus 1.29.1 (live 28.12.2026 20:45, `1.29.1-1`)
 - **Hotfix Laternen-Quest im Arche-Event (Feedback #31, Video Lukas 28.12.2026: „Das vorher fixen“):** Die Welt lässt Deko weg, die auf dem Weg stünde. Unter 400 px Breite traf das Laternen der Quest (392 px: eine, 360 px: vier von acht), die Quest hing dann bei 4/5. Jetzt rücken sie nach außen (`dekoRand`), hängende Quests lassen sich nach dem Update fertig spielen. Neuigkeiten-Eintrag auf Wunsch (Auswahl Lukas 28.12.2026).
 
 ## Aus 1.29.0 (live 28.12.2026 12:06, `1.29.0-1`)

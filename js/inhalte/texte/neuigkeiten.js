@@ -51,7 +51,8 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '1.29.1', zeit: '28.12.26, 20:48', punkte: ['Arche Noah: Auf manchen Handys fehlten Laternen, die Quest lässt sich jetzt überall schaffen'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026
+      { version: '1.30.0', zeit: '28.12.26, 22:59', punkte: ['DESERT: Laufende Runden brechen bei Updates nicht mehr ab'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026
+      { version: '1.29.1', zeit: '28.12.26, 20:45', punkte: ['Arche Noah: Auf manchen Handys fehlten Laternen, die Quest lässt sich jetzt überall schaffen'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026
       { version: '1.29.0', zeit: '28.12.26, 12:06', punkte: ['DESERT läuft stabiler und lässt sich besser bedienen', 'DESERT: Zurück in den Raum, wenn die App zugeht, Ton an und aus, Runde beenden, wenn nur noch Bots übrig sind'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026 (Zeit = beim Veröffentlichen, Pages-Deployment)
       { version: '1.28.0', zeit: '28.12.26, 09:29', punkte: ['DESERT: Kurze Live-Matches zu viert, gegen Freunde oder Bots. Noch eine Testversion, ohne Rangliste.'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026 (Zeit = für alle frei; Pages-Deployment 09:18)
       { version: '1.26.2', zeit: '27.12.26, 13:15', punkte: ['Die Datenschutzerklärung erklärt jetzt auch Cloudflare und die Live-Matches mit Freunden'] }, // Text Vorschlag Claude, ausgesucht von Lukas 27.12.2026 (Zeit = Pages-Deployment)

@@ -95,8 +95,8 @@ export const TEXTE_MATCH = {
       verbindet: 'Verbinde …',
       wiederVerbinden: 'Verbinde neu …',
       langsam: 'Schlechtes Netz',
-      beenden: 'Runde beenden', // nur noch Bots übrig (ab 1.29.0, Wunsch Lukas 28.12.2026, Text Vorschlag Claude)
-      rueckweg: 'Weiterspielen', // die App ging mitten im Raum zu (ab 1.29.0, Go Lukas 28.12.2026, Text Vorschlag Claude)
+      beenden: 'Runde beenden', // nur noch Bots übrig (ab 1.29.0, Wunsch Lukas 28.12.2026, Text Vorschlag Claude, Okay Lukas 28.12.2026)
+      rueckweg: 'Weiterspielen', // die App ging mitten im Raum zu (ab 1.29.0, Go Lukas 28.12.2026, Text Vorschlag Claude, Okay Lukas 28.12.2026)
       rueckwegInfo: 'Zurück in den Raum',
       zuschauen: (wer) => `Du schaust ${wer} zu`,
       laeuftWeiter: 'Die Runde läuft weiter!',
@@ -104,7 +104,7 @@ export const TEXTE_MATCH = {
       gewinnt: (wer) => `${wer} gewinnt!`,
       zu: { fehlt: 'Diesen Raum gibt es nicht mehr.', voll: 'Der Raum ist schon voll.', version: 'Es gibt eine neue Version. Lade die Seite neu.', ersetzt: 'Du spielst gerade in einem anderen Fenster.', ende: 'Der Raum ist zu.', netz: 'Keine Verbindung. Schau mal, ob du online bist.', bremse: 'Zu viele Räume auf einmal. Warte eine Minute.', wartung: WARTUNG },
       neuLaden: 'Neu laden',
-      gleich: 'Die Runde läuft noch. Gleich bist du dabei.', // Update während der Runde, du hast schon die neue Version (ab 1.30.0, Text Vorschlag Claude)
+      gleich: 'Die Runde läuft noch. Gleich bist du dabei.', // Update während der Runde, du hast schon die neue Version (ab 1.30.0, Text Vorschlag Claude, Okay Lukas 28.12.2026)
       wartung: WARTUNG,
     },
   },
