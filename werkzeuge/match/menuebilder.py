@@ -101,4 +101,4 @@ def wueste():
     rendern(f'{AUS}/wueste.png')
 
 
-{'schrift': schrift, 'kopf': kopf, 'wueste': wueste}.get(TEIL, lambda: gross(TEIL))()
+if __name__ == '__main__': {'schrift': schrift, 'kopf': kopf, 'wueste': wueste}.get(TEIL, lambda: gross(TEIL))()

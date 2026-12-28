@@ -68,7 +68,7 @@ function schuesseZeigen(b, p, w, wartet, gesperrt) {
   const leer = gesperrt || frei <= 0; if (b.rechts.classList.contains('leer') !== leer) b.rechts.classList.toggle('leer', leer);
 }
 // Wie viele Posaunen schon erklungen sind: ein Horn und je Posaune ein Punkt. Nach der letzten verschwindet die Anzeige.
-const HORN = '<svg viewBox="0 0 40 26" aria-hidden="true"><path d="M2 18.5 4.500 23C19 27.500 34 22 38.500 6.500L23.500 2.500C22.500 12 15 17.500 2 18.500Z"/><ellipse class="loch" cx="31" cy="4.500" rx="7.700" ry="2.600" transform="rotate(15 31 4.5)"/></svg>';
+export const HORN = '<svg viewBox="0 0 40 26" aria-hidden="true"><path d="M2 18.5 4.500 23C19 27.500 34 22 38.500 6.500L23.500 2.500C22.500 12 15 17.500 2 18.500Z"/><ellipse class="loch" cx="31" cy="4.500" rx="7.700" ry="2.600" transform="rotate(15 31 4.5)"/></svg>';
 function posaunenZeigen(b, z) {
   const n = posaunen(z), von = z.w.posaunen.anzahl, s = `${n}/${von}`, e = b.posaunen;
   if (e.dataset.s === s) return;

@@ -227,3 +227,8 @@ html[data-match-daten="an"] .mt-ebene.start { padding-bottom: calc(21px + var(--
   .mt-eingabe { margin-bottom: 4px; } .mt-eingabe .mt-knopf.haupt { min-width: 96px; min-height: 44px; font-size: 20px; } .mt-feld { min-height: 44px; font-size: 26px; } .mt-feld i { width: 32px; height: 42px; } .mt-tasten button { height: 44px; font-size: 19px; } .mt-tasten div { gap: 4px; margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .mt-schluss.sieg h1, .mt-held > .mt-held-bild, .mt-held.neu > .mt-held-bild, .mt-posaunen.blaest svg, .mt-stick.wackelt, .mt-spezial.wackelt { animation: none; } .mt-ansage, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }
+
+/* Ältere Samsung-Browser (vor 27) und Chrome vor 123 malen die Kontur über die Schrift (js/system/bildschirm.js setzt .ohne-paint-order): dort Kontur aus Schatten.
+   Steht hier und nicht nur in elemente-08, weil die Seite für Eingeladene nur diese Datei lädt. */
+.ohne-paint-order .mt-buehne * { -webkit-text-stroke-width: 0 !important; }
+.ohne-paint-order :is(.mt-ansage, .mt-hilfe, .mt-ebene h1, .mt-ebene p, .mt-knopf, .mt-rund b, .mt-karte b, .mt-held > b, .mt-wahlknopf, .mt-regeln li span, .mt-regeln li span b, .mt-wert b, .mt-feld, .mt-sitz b, .mt-sitz em, .mt-recht) { text-shadow: var(--umriss-em); }

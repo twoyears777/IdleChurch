@@ -1,59 +1,82 @@
-// ANSICHT: Ankündigung „Neuer Modus: DESERT“ im Vollbild (ab 1.28.0, Wunsch Lukas 28.12.2026: „dem neuen Modus würdig, genretypisch, Wow-Effekt“).
-// Ablauf: Sandsturm (antippen, dann darf das iPhone auch Ton) → Band „Neuer Modus“ → die vier Figuren schlagen ein → das Logo schlägt ein → Knopf in den Modus.
-// Antippen während der Show springt ans Ende. Texte: TEXTE.match.ankuendigung, Zeiten: MATCH_ANKUENDIGUNG (design/match.js), Aussehen: design/elemente-17u-ankuendigung.css.
+// ANSICHT: Ankündigung „Neuer Modus: DESERT“ im Vollbild (ab 1.28.0, Wunsch Lukas 28.12.2026: „dem neuen Modus würdig, genretypisch, Wow-Effekt“,
+// umgebaut am selben Tag, weil sie „sehr nichtssagend“ war: Man sieht jetzt, was man im Spiel macht).
+// Ablauf: Neuigkeit mit den vieren in ihren Ecken → jeder räumt mit seinem Angriff den Vorgänger weg (Welle, Hering, Hand, Krug) →
+// sieben Posaunen, die Mauern von Jericho fallen → das Logo schlägt ein → Regel in einem Satz und der Knopf in den Modus.
+// Antippen geht weiter bzw. springt während der Show ans Ende. Texte: TEXTE.match.ankuendigung, Zeiten: MATCH_ANKUENDIGUNG (design/match.js), Aussehen: design/elemente-17u-ankuendigung.css.
 // Bewegt werden nur Ort, Größe und Deckkraft (keine Filter, keine Masken): Das iPhone hat schon wegen weniger Speicher die App beendet.
 import { TEXTE } from '../inhalte/texte.js';
+import { MATCH } from '../inhalte/match.js';
 import { ASSETS } from '../../design/assets.js';
 import { MATCH_ANKUENDIGUNG as Z } from '../../design/match.js';
-import { spielen } from '../system/klang.js';
+import { klangEinstellungLesen, spielen } from '../system/klang.js';
 import { esc } from './format.js';
+import { HORN } from './matchmenue.js';
+import { mitte } from '../logik/matchtempo.js';
 
-const A = ASSETS.match, FIGUREN = [['mose', 'matchWelle'], ['paulus', 'matchHering'], ['jakob', 'matchGriff'], ['isaak', 'matchKrug']];
+const A = ASSETS.match, FIGUREN = [['mose', 'matchWelle'], ['paulus', 'matchHering'], ['jakob', 'matchGriff'], ['isaak', 'matchKrug']], MAUER = ['turm', 'wand', 'turm', 'tor', 'turm', 'wand', 'turm'];
+const BILDER = ['logo', 'strahlen', 'sturm0', 'sturm1', 'flut', 'wurf', 'hand', 'krug-gross', 'platsch', 'jericho-turm', 'jericho-wand', 'jericho-tor', 'truemmer0', 'truemmer1', ...FIGUREN.flatMap(([f]) => [`kampf-${f}`, `${f}-gross`])];
+const bild = (name, art, stil = '') => `<img class="${art}" src="${A(name)}" alt=""${stil && ` style="${stil}"`}>`;
 const bildDa = (name) => new Promise((ok) => { const b = new Image(); b.onload = b.onerror = ok; b.src = A(name); });
-const wolken = (n, art) => Array.from({ length: n }, (_, i) => `<img class="${art} w${i}" src="${A(`sturm${i % 2}`)}" alt="">`).join('');
 let offen = false;
 
 // los = in den Modus wechseln, zu = „Später“. Merken tut es der Aufrufer (js/main.js)
 export async function ankuendigungZeigen(ebene, { los, zu }) {
   if (offen) return;
   offen = true;
-  await Promise.race([Promise.all(['logo', 'wueste', 'strahlen', 'sturm0', 'sturm1', ...FIGUREN.map(([f]) => `${f}-gross`)].map(bildDa)), new Promise((ok) => { setTimeout(ok, Z.bilderWartenMs); })]);
-  const T = TEXTE.match.ankuendigung, e = document.createElement('div'); let uhren = [], stufe = 'sturm', tastatur = false;
-  e.className = 'ma sturm'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', `${T.band}: ${TEXTE.match.titel}`);
-  const helden = FIGUREN.map(([f], i) => `<img class="ma-held h${i}" src="${A(`${f}-gross`)}" alt="" style="--ab:${Z.logoMs + 120 + i * 90}ms">`).join('');
+  const alleDa = await Promise.race([Promise.all(BILDER.map(bildDa)).then(() => true), new Promise((ok) => { setTimeout(ok, Z.bilderWartenMs); })]);
+  const T = TEXTE.match.ankuendigung, N = TEXTE.match.figuren, ton = klangEinstellungLesen().sounds, e = document.createElement('div'); let uhren = [], stufe = 'auf', tastatur = false;
+  e.className = 'ma'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', `${T.neu}: ${TEXTE.match.titel}`);
+  const beginn = (i) => i * Z.figurAlleMs, akt = ([f], i) => `<div class="ma-akt ${f}" style="--ab:${beginn(i)}ms;--weg:${beginn(i + 1)}ms"><div class="ma-innen">${bild('strahlen', 'ma-schein')}${bild(`kampf-${f}`, 'ma-kaempfer')}<i></i></div><p><b>${esc(N[f].name)}</b>${esc(T.taten[f])}</p>${{ mose: bild('flut', 'ma-flut'), paulus: bild('wurf', 'ma-wurf') + bild('hand', 'ma-hand') }[f] || ''}</div>`;
   e.innerHTML = `<div class="ma-buehne">
-      <img class="ma-grund" src="${A('strahlen')}" alt=""><div class="ma-szene"><img class="ma-strahlen" src="${A('strahlen')}" alt=""><div class="ma-helden">${helden}</div></div>
-      ${FIGUREN.map(([f], i) => `<div class="ma-streifen ${f}" style="--ab:${Z.figurAbMs + i * Z.figurAlleMs}ms;--weg:${Z.logoMs - 160}ms"><span><img src="${A(`${f}-gross`)}" alt=""><b>${esc(TEXTE.match.figuren[f].name)}</b></span></div>`).join('')}
-      <div class="ma-staub">${wolken(8, 'ma-puff')}</div>
+      <div class="ma-auf">${FIGUREN.map(([f]) => `<div class="ma-ecke ${f}">${bild(`kampf-${f}`, '')}</div>`).join('')}<div class="ma-schild"><em>${esc(T.neu)}</em><p>${esc(T.auf)}</p></div>${ton ? `<b class="ma-tippen">${esc(T.tippen)}</b>` : ''}</div>
+      ${FIGUREN.map(akt).join('')}
+      <div class="ma-krug" style="--ab:${beginn(3)}ms">${bild('krug-gross', '')}</div>${bild('platsch', 'ma-platsch', `--ab:${beginn(3)}ms`)}
+      <div class="ma-szene">${bild('strahlen', 'ma-strahlen')}
+        <div class="ma-truemmer">${Array.from({ length: 6 }, (_, i) => bild(`truemmer${i % 2}`, `t${i}`)).join('')}</div>
+        <div class="ma-helden">${FIGUREN.map(([f], i) => bild(`${f}-gross`, `ma-held h${i}`, `--ab:${Z.logoMs + 60 + i * 80}ms`)).join('')}</div>
+        <div class="ma-mauer">${MAUER.map((m, i) => bild(`jericho-${m}`, `ma-stein ${m}`, `--ab:${Z.fallMs + Math.abs(i - 3) * 60}ms;--kippt:${(i % 2 ? 1 : -1) * (9 + i)}deg`)).join('')}</div>
+        <div class="ma-staub">${Array.from({ length: 8 }, (_, i) => bild(`sturm${i % 2}`, `ma-puff w${i}`)).join('')}</div>
+        <div class="ma-posaunen"><span>${Array.from({ length: MATCH.posaunen.anzahl }, (_, i) => `<i style="--ab:${Z.posauneAbMs + i * Z.posauneAlleMs}ms">${HORN}</i>`).join('')}</span><p>${esc(T.jericho)}</p></div>
+      </div>
       <img class="ma-logo" src="${A('logo')}" alt="${esc(TEXTE.match.titel)}">
-      <div class="ma-band"><span>${esc(T.band)}</span></div>
     </div>
-    <div class="ma-wolken">${wolken(12, 'ma-wolke')}</div>
-    <div class="ma-vor"><p>${esc(T.vorher)}</p><b>${esc(T.tippen)}</b></div>
     <div class="ma-fuss"><p>${esc(T.satz)}</p><div class="ma-merkmale">${T.merkmale.map((m) => `<span>${esc(m)}</span>`).join('')}</div>
       <button class="ma-los">${esc(T.knopf)}</button><button class="ma-spaeter">${esc(T.spaeter)}</button></div>
     <i class="ma-blitz"></i>`;
-  for (const [k, ms] of Object.entries({ band: Z.bandMs, logo: Z.logoMs, fuss: Z.fussMs })) e.style.setProperty(`--${k}`, `${ms}ms`);
+  for (const [k, ms] of Object.entries({ jericho: Z.jerichoMs, bebt: Z.posauneAbMs, fall: Z.fallMs, logo: Z.logoMs, fuss: Z.fussMs })) e.style.setProperty(`--${k}`, `${ms}ms`);
   ebene.append(e); document.body.classList.add('fenster-auf', 'welt-verdeckt'); // die Welt darunter ruht und wird nicht gezeichnet
 
   const buehne = e.querySelector('.ma-buehne'), nach = (ms, tun) => uhren.push(setTimeout(tun, ms)), halt = () => { uhren.forEach(clearTimeout); uhren = []; };
-  const ruck = (weit) => buehne.animate?.([[0, 0], [-weit, weit * 0.7], [weit * 0.8, -weit * 0.6], [-weit * 0.4, weit * 0.3], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` })), { duration: Z.ruckMs });
-  const ende = () => { if (stufe === 'ende') return; halt(); stufe = 'ende'; e.className = 'ma los ende'; if (tastatur) e.querySelector('.ma-los').focus({ preventScroll: true }); };
+  const ruck = (weit) => !leicht && buehne.animate?.([[0, 0], [-weit, weit * 0.7], [weit * 0.8, -weit * 0.6], [-weit * 0.4, weit * 0.3], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` })), { duration: Z.ruckMs });
+  // Wie flüssig läuft das Handy? Die letzten Bilder zählen, ein einzelner Hänger nicht
+  const zeiten = []; let vorBild = 0, leicht = '';
+  const messen = (t) => {
+    if (stufe === 'ende' || !e.isConnected) return;
+    if (vorBild) { zeiten.push(t - vorBild); if (zeiten.length > Z.messBilder) zeiten.shift(); } vorBild = t;
+    if (stufe === 'show' && zeiten.length === Z.messBilder && mitte(zeiten) > Z.zuLangsamMs) ende(); else requestAnimationFrame(messen);
+  };
+  const ende = () => { if (stufe === 'ende') return; halt(); stufe = 'ende'; e.className = `ma los ende${leicht}`; if (tastatur) e.querySelector('.ma-los').focus({ preventScroll: true }); };
   function show() {
-    if (stufe !== 'sturm') return;
-    halt(); stufe = 'show'; e.className = 'ma los'; spielen('matchPosaune');
-    nach(Z.bandMs + Z.einschlagMs, () => { spielen('matchGetroffen'); ruck(6); });
-    FIGUREN.forEach(([, klang], i) => nach(Z.figurAbMs + i * Z.figurAlleMs + Z.einschlagMs, () => { spielen(klang); spielen('matchGetroffen'); ruck(9); }));
-    nach(Z.logoMs - 350, () => spielen('matchMauerfall')); // der Einsturz kommt darin nach 0,35 s
-    nach(Z.logoMs + Z.einschlagMs, () => { ruck(16); try { navigator.vibrate?.(60); } catch { /* iPhone: nichts */ } });
-    nach(Z.fussMs + 700, ende);
+    if (stufe !== 'auf') return;
+    halt(); stufe = 'show'; if (mitte(zeiten) > Z.leichtAbMs) leicht = ' leicht'; e.className = `ma los${leicht}`;
+    // Was durch ist, fliegt sofort raus: Das hält den Grafikspeicher unter dem der normalen Karte
+    const raus = (ms, was) => nach(ms, () => e.querySelectorAll(was).forEach((x) => x.remove()));
+    raus(Z.wegMs, '.ma-auf, .ma-flut'); raus(Z.jerichoMs + Z.wegMs, '.ma-akt, .ma-krug, .ma-platsch'); raus(Z.logoMs, '.ma-posaunen'); raus(Z.fussMs, '.ma-mauer');
+    FIGUREN.forEach(([f, klang], i) => { if (i < 3) raus(beginn(i + 1) + Z.wegMs, `.ma-akt.${f}`); nach(beginn(i), () => spielen(klang)); nach(beginn(i) + Z.trefferMs, () => { spielen('matchGetroffen'); ruck(9); }); });
+    nach(Z.jerichoMs + Z.einschlagMs, () => { spielen('matchPosaune'); ruck(7); });
+    nach(Z.fallMs - Z.krachVorMs, () => spielen('matchMauerfall'));
+    nach(Z.fallMs, () => ruck(12));
+    nach(Z.logoMs + Z.einschlagMs, () => { spielen('matchGetroffen'); ruck(16); try { navigator.vibrate?.(60); } catch { /* iPhone: nichts */ } });
+    nach(Z.fussMs + Z.endeNachMs, ende);
   }
   const weg = (dann) => { halt(); window.removeEventListener('keydown', taste, true); e.remove(); offen = false; document.body.classList.remove('fenster-auf', 'welt-verdeckt'); dann?.(); };
-  const taste = (k) => { tastatur = true; if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); if (stufe === 'ende') weg(zu); else ende(); } else if (k.key === 'Enter' && stufe !== 'ende') { k.preventDefault(); if (stufe === 'sturm') show(); else ende(); } };
+  const taste = (k) => { tastatur = true; if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); if (stufe === 'ende') weg(zu); else ende(); } else if (k.key === 'Enter' && stufe !== 'ende') { k.preventDefault(); if (stufe === 'auf') show(); else ende(); } };
   window.addEventListener('keydown', taste, true);
-  let seit = 0; // ein Doppeltipp auf den Sturm soll die Show nicht gleich überspringen
+  let seit = 0; // ein Doppeltipp am Anfang soll die Show nicht gleich überspringen
   e.addEventListener('click', (k) => {
-    if (k.target.closest('.ma-los')) { spielen('matchLos'); weg(los); } else if (k.target.closest('.ma-spaeter')) { spielen('tipp'); weg(zu); } else if (stufe === 'sturm') { seit = Date.now(); show(); } else if (Date.now() - seit > Z.ueberspringenAbMs) ende();
+    if (k.target.closest('.ma-los')) { spielen('matchLos'); weg(los); } else if (k.target.closest('.ma-spaeter')) { spielen('tipp'); weg(zu); } else if (stufe === 'auf') { seit = Date.now(); show(); } else if (Date.now() - seit > Z.ueberspringenAbMs) ende();
   });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) ende(); else nach(Z.vonSelbstMs, show); // wer nicht tippt, sieht sie trotzdem, dann ohne Ton
+  // Es geht von selbst weiter. Wer Sounds anhat, bekommt mehr Zeit und „Tippen“: Erst nach einer Berührung darf das iPhone Ton machen
+  // Kommen die Bilder zu langsam (schlechtes Netz), steht gleich das Endbild da
+  if (!alleDa || matchMedia('(prefers-reduced-motion: reduce)').matches) ende(); else { requestAnimationFrame(messen); nach(ton ? Z.mitTonMs : Z.vonSelbstMs, show); }
 }

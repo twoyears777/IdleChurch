@@ -190,6 +190,7 @@
   /* ab 0.20.0: Ersatz-Kontur aus Schatten für ältere Android-Browser ohne paint-order (.ohne-paint-order in elemente.css) */
   --umriss-dick: 2px 0 0 var(--menue-kontur), -2px 0 0 var(--menue-kontur), 0 2px 0 var(--menue-kontur), 0 -2px 0 var(--menue-kontur),
     1.5px 1.5px 0 var(--menue-kontur), -1.5px 1.5px 0 var(--menue-kontur), 1.5px -1.5px 0 var(--menue-kontur), -1.5px -1.5px 0 var(--menue-kontur);
+  --umriss-em: .07em 0 0 var(--menue-kontur), -.07em 0 0 var(--menue-kontur), 0 .07em 0 var(--menue-kontur), 0 -.07em 0 var(--menue-kontur), .05em .05em 0 var(--menue-kontur), -.05em .05em 0 var(--menue-kontur), .05em -.05em 0 var(--menue-kontur), -.05em -.05em 0 var(--menue-kontur), 0 .11em 0 var(--menue-kontur); /* wächst mit der Schrift (DESERT) */
   --umriss-duenn: 1.3px 0 0 var(--menue-kontur), -1.3px 0 0 var(--menue-kontur), 0 1.3px 0 var(--menue-kontur), 0 -1.3px 0 var(--menue-kontur),
     1px 1px 0 var(--menue-kontur), -1px 1px 0 var(--menue-kontur), 1px -1px 0 var(--menue-kontur), -1px -1px 0 var(--menue-kontur);
   --tcg-selten-sehrSelten: #8a4fd6;   /* ab 0.15.0: Seltenheit „Sehr Selten“ (violett) */
@@ -485,7 +486,8 @@
   /* ab 1.26.0: Match-Spiel in der Wüste (design/elemente-17t-match.css) */
   --mt-himmel: #6fc3ee; --mt-sand: #e2ac6b; --mt-dunkel: rgba(48, 27, 14, .72); --mt-schleier: rgba(38, 20, 10, .62); --mt-schleier-ende: rgba(38, 20, 10, .84); --mt-manna: #ffe27a; --mt-du: #25e0a0; --mt-gesperrt: #978a80; --mt-warnung: #ff9a5c;
   --mt-kreis: rgba(255, 255, 255, .16); --mt-kreis-rand: rgba(58, 35, 20, .55); --mt-knauf: rgba(255, 255, 255, .82); --mt-angriff: #ff7a4a; --mt-angriff-isaak: #3fb8b2; --mt-spezial: #ffc93c;
-  --ma-nacht: #2b1609; --ma-mose: linear-gradient(100deg, #1f49b8, #57a8ff); --ma-paulus: linear-gradient(260deg, #1f7d2c, #7ed957); --ma-jakob: linear-gradient(100deg, #a81e1e, #ff7a4d); --ma-isaak: linear-gradient(260deg, #0c6f6a, #45d6c4); /* Ankündigung (ab 1.28.0): eine Farbe je Figur */
+  --ma-nacht: #2b1609; --ma-mose: linear-gradient(90deg, #1c4fc4, #53d6f0 97%); --ma-paulus: linear-gradient(90deg, #7ed957, #1f7d2c); --ma-paulus-rand: #7ed957; --ma-jakob: linear-gradient(160deg, #a81e1e, #ff7a4d); --ma-isaak: linear-gradient(160deg, #0b7d86, #45d6c4); --ma-rot: #e5402a;
+  --ma-wueste: linear-gradient(#49aee6, #ffe9b0 46%, #eebd77 46.2%, #d99a55); /* Ankündigung (ab 1.28.0): eine Farbe je Figur */
   --mt-leise: #b0743d; --mt-karte: #b98149; --mt-karte-an: #3f9fd0; --mt-gelb: #ffbe1f; --mt-glanz: rgba(255, 255, 255, .34); --mt-kante: rgba(58, 20, 0, .22); --mt-tafel: #8a5a34; --mt-tafel-dunkel: #6b4327; --mt-schein: rgba(255, 214, 90, .75);
 }
 

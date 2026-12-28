@@ -21,6 +21,7 @@ import { rundeMelden, matchDatenAn } from './system/matchmeldung.js';
 import { rundenKennung } from './logik/matchmeldung.js';
 import { steuerungEinrichten, winkelGlaetten } from './system/matchsteuerung.js';
 import { bildSchleife } from './system/schleife.js';
+import { tempoWaechter } from './logik/matchtempo.js';
 import { fehlerMelden, tabMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js';
 import { updatesEinrichten, aktuelleVersion } from './system/update.js';
@@ -263,6 +264,7 @@ function rundeOnline(dt, dtEcht) {
 }
 
 let letzte = performance.now(), pauseBild = 0;
+const tempo = tempoWaechter({ ...MATCH_BILD.tempo, stufen: MATCH_BILD.schaerfe.length }); // schwache Handys zeichnen gröber statt zu ruckeln
 function schritt(jetzt) {
   const dtEcht = Math.max(0, (jetzt - letzte) / 1000), dt = Math.min(dtEcht, 0.1);
   letzte = jetzt;
@@ -276,7 +278,7 @@ function schritt(jetzt) {
   } else if (!runde.pause && !runde.gast) rundeWeiter(dt);
   if (!runde) return;
   const laeuft = (!runde.pause || !!runde.gast) && !runde.anlauf;
-  if (laeuft) runde.zeit += dt;
+  if (laeuft) { runde.zeit += dt; const stufe = tempo.bild(dtEcht * 1000); if (stufe !== null) malen.schaerfe(stufe); }
   const s = steuerung.stand.ziel, z = runde.z;
   const ziel = s && s.zieht && Math.sqrt(s.dx * s.dx + s.dy * s.dy) > MATCH_BEDIENUNG.zielenAb ? { richtung: zielRichtung(s.dx, s.dy, dt), weit: zielWeite(s.dx, s.dy), spezial: s.spezial } : null;
   if (!ziel) zielWinkel = null;

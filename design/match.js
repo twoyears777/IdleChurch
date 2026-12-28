@@ -5,7 +5,8 @@ export const MATCH_BILD = {
   schraeg: 0.788,        // Schrägsicht: so stark ist die Tiefe gestaucht (sin 52°)
   hoehe: 0.616,          // so viel zählt Höhe nach oben (cos 52°)
   sicht: { breite: 20.2, tiefe: 11.8 }, // so viel Wüste sieht man (gleiche Fläche auf jedem Gerät, damit niemand mehr sieht)
-  schaerfe: 2,           // höchstens so viele Bildpunkte je Pixel (Speicher iPhone)
+  schaerfe: [2, 1.5, 1.1], // höchstens so viele Bildpunkte je Pixel (Speicher iPhone); ruckelt es, geht es eine Stufe weiter (js/logik/matchtempo.js)
+  tempo: { langsamMs: 24, bilder: 60, besserAb: 0.88 }, // ruckelt = das mittlere von 60 Bildern braucht länger als 24 ms; besserAb = so viel kürzer muss es nach einer Stufe mindestens sein
   boden: { breite: 38 }, // Bodenbild: nur Sand, 3 Felder größer als die Karte. Der Felsrand steht als Bilder darauf
   // Figuren (3D-Modelle aus werkzeuge/match/netz.py): gross = Maßstab des Modells, mass = so groß sind alle (daran hängen auch Ringe und Effekte)
   figur: { gross: 1.12, mass: 0.75, versteckt: 0.6, // versteckt = Deckkraft, solange dich im Busch keiner sieht
@@ -52,8 +53,10 @@ export const MATCH_BILD = {
 // Bedienung in Pixeln (Vorschlag Claude)
 export const MATCH_BEDIENUNG = { ruhe: 7, voll: 34, radius: 48, zielenAb: 16, merkenMs: 320, linksAnteil: 0.46, spezialGross: 40,
   ruheRate: 11, eilRate: 150, sprung: 0.45 }; // Zielen glätten: Tempo bei ruhigem Daumen, Zuschlag je Bogenmaß Abweichung, ab hier sofort
-// Ankündigung im Vollbild (ab 1.28.0, js/ansicht/matchankuendigung.js), Millisekunden ab dem Antippen. einschlag = so lange fliegt etwas herein, bis es sitzt
-export const MATCH_ANKUENDIGUNG = { bandMs: 250, figurAbMs: 1350, figurAlleMs: 520, logoMs: 4000, fussMs: 4900, einschlagMs: 170, ruckMs: 260, vonSelbstMs: 6000, ueberspringenAbMs: 900, bilderWartenMs: 4000 };
+// Ankündigung im Vollbild (ab 1.28.0, js/ansicht/matchankuendigung.js), Millisekunden ab dem Weitergehen. Die Neuigkeit steht vonSelbst lang (mitTon: wenn Sounds an sind),
+// dann alle figurAlle ein Angriff (treffer = so lange fliegt er), sieben Posaunen, die Mauern fallen, das Logo schlägt ein, der Knopf kommt. krachVor: so viel früher startet der Klang, weg: so lange nach dem nächsten Angriff wird der vorige aufgeräumt.
+// Schwache Handys: Braucht ein Bild am Anfang im Mittel länger als leichtAb, kommt die leichte Fassung (ohne Staub, Beben und Dauerdrehen); über zuLangsam geht es gleich zum Endbild
+export const MATCH_ANKUENDIGUNG = { vonSelbstMs: 2300, leichtAbMs: 26, zuLangsamMs: 75, messBilder: 14, mitTonMs: 6000, figurAlleMs: 1150, trefferMs: 260, jerichoMs: 4800, posauneAbMs: 5130, posauneAlleMs: 115, fallMs: 5930, krachVorMs: 350, wegMs: 640, logoMs: 6400, fussMs: 7000, endeNachMs: 700, einschlagMs: 170, ruckMs: 260, ueberspringenAbMs: 900, bilderWartenMs: 4000 };
 // Zeichen auf den Menü-Knöpfen (24 × 24, Farbe und Kontur kommen aus dem CSS: .mt-svg)
 export const MATCH_ZEICHEN = {
   kirche: 'M11 1h2v2h2v2h-2v2.2l6 4.3V22h-5v-5.5a2 2 0 0 0-4 0V22H5V11.5l6-4.3V5H9V3h2z',

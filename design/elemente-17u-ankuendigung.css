@@ -1,66 +1,87 @@
 /* ab 1.28.0 (Wunsch Lukas 28.12.2026): Ankündigung „Neuer Modus: DESERT“ im Vollbild – Aufbau und Ablauf: js/ansicht/matchankuendigung.js, Zeiten: design/match.js.
-   Bewegt werden nur transform und opacity. Speicher (iPhone): Was gerade nicht dran ist, ist visibility: hidden, die Strahlen sind ein kleines Bild, groß gezogen (als Fläche waren es 200 MB). --ab / --weg / --logo / --fuss = Millisekunden ab dem Antippen. */
+   Bewegt werden nur transform und opacity. Speicher (iPhone): Was gerade nicht dran ist, ist visibility: hidden, die Strahlen sind ein kleines Bild, groß gezogen (als Fläche waren es 200 MB).
+   --ab / --weg / --jericho / --fall / --logo / --fuss = Millisekunden ab dem Weitergehen (.los). */
 .ma { --ma-weit: 3.6; pointer-events: auto; position: fixed; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--luecke-unten, 0px)); z-index: 98; overflow: hidden; background: var(--ma-nacht); color: var(--menue-text); font-family: var(--schrift-titel); text-align: center; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
-.ma-buehne, .ma-szene, .ma-helden, .ma-staub, .ma-wolken, .ma-blitz { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-.ma-buehne { visibility: hidden; } .ma.los .ma-buehne { visibility: visible; }
+.ma-buehne, .ma-auf, .ma-akt, .ma-innen, .ma-krug, .ma-szene, .ma-helden, .ma-staub, .ma-blitz { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.ma p { margin: 0; font-weight: 400; text-wrap: balance; paint-order: stroke fill; }
+@keyframes ma-da { from { visibility: hidden; } to { visibility: visible; } } @keyframes ma-aus { to { visibility: hidden; } }
 
-/* 1. Sturm */
-.ma-wolke { position: absolute; width: 74vmin; opacity: .92; animation: ma-treiben 5s ease-in-out infinite alternate; }
-.ma-wolken .w0 { left: -34vmin; top: -8%; } .ma-wolken .w1 { right: -32vmin; top: -4%; animation-delay: -1.5s; } .ma-wolken .w2 { left: -42vmin; top: 18%; animation-delay: -3s; } .ma-wolken .w3 { right: -44vmin; top: 22%; animation-delay: -.8s; }
-.ma-wolken .w4 { left: -40vmin; top: 44%; animation-delay: -2.2s; } .ma-wolken .w5 { right: -40vmin; top: 47%; animation-delay: -3.6s; } .ma-wolken .w6 { left: -30vmin; top: 68%; animation-delay: -1.1s; } .ma-wolken .w7 { right: -30vmin; top: 71%; animation-delay: -4.2s; }
-.ma-wolken .w8 { left: 14%; top: -16%; animation-delay: -2.7s; } .ma-wolken .w9 { left: 22%; top: 84%; animation-delay: -.4s; } .ma-wolken .w10 { left: -8%; top: 88%; animation-delay: -3.3s; } .ma-wolken .w11 { right: -6%; top: -18%; animation-delay: -1.9s; }
-.ma.los .ma-wolke { animation: ma-weg-l .5s ease-in forwards; } .ma.los .ma-wolke:nth-child(even) { animation-name: ma-weg-r; }
-@keyframes ma-treiben { from { transform: translate(-3vmin, 1vmin) rotate(-7deg) scale(1); } to { transform: translate(4vmin, -2vmin) rotate(8deg) scale(1.12); } }
-@keyframes ma-weg-l { to { transform: translateX(-130vmin) rotate(-60deg); opacity: 0; visibility: hidden; } }
-@keyframes ma-weg-r { to { transform: translateX(130vmin) rotate(60deg); opacity: 0; visibility: hidden; } }
-.ma-vor { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 24px; }
-.ma-vor p { margin: 0 0 20px; font: 400 34px/1.1 var(--schrift-titel); -webkit-text-stroke: 8px var(--menue-kontur); paint-order: stroke fill; }
-.ma-vor b { display: inline-block; font: 400 24px/1 var(--schrift-titel); color: var(--mt-gelb); -webkit-text-stroke: 6px var(--menue-kontur); paint-order: stroke fill; animation: ma-puls .7s ease-in-out infinite alternate; }
-.ma.los .ma-vor { display: none; }
+/* 1. Die Neuigkeit: die vier in ihren Ecken, quer darüber der Satz */
+.ma.los .ma-auf { animation: ma-aus .01s .6s forwards; }
+.ma-ecke { position: absolute; width: 50%; height: 50%; box-sizing: border-box; overflow: hidden; border: solid var(--menue-kontur); border-width: 0; animation: ma-ecke .34s cubic-bezier(.2, .9, .3, 1) both; }
+.ma-ecke.mose { left: 0; top: 0; --x: -100%; background: var(--ma-mose); border-width: 0 4px 4px 0; } .ma-ecke.paulus { right: 0; top: 0; --x: 100%; background: var(--ma-paulus); border-width: 0 0 4px 4px; animation-delay: .1s; }
+.ma-ecke.jakob { left: 0; bottom: 0; --x: -100%; background: var(--ma-jakob); border-width: 4px 4px 0 0; animation-delay: .2s; } .ma-ecke.isaak { right: 0; bottom: 0; --x: 100%; background: var(--ma-isaak); border-width: 4px 0 0 4px; animation-delay: .3s; }
+@keyframes ma-ecke { from { transform: translateX(var(--x)); } to { transform: none; } }
+.ma-ecke img { position: absolute; left: 50%; top: calc(50% - 4vmin); width: 66vmin; margin: -39vmin 0 0 -33vmin; } .ma-ecke.jakob img, .ma-ecke.isaak img { top: calc(50% + 14vmin); }
+.ma-schild { position: absolute; left: -6%; width: 112%; top: 50%; margin-top: -26vmin; padding: 8vmin 0 6vmin; background: var(--mt-gelb); border: solid var(--menue-kontur); border-width: 7px 0; transform: rotate(-5deg); animation: ma-schild .34s .46s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes ma-schild { from { opacity: 0; transform: rotate(-14deg) scale(2.4); } 50% { opacity: 1; } to { transform: rotate(-5deg); } }
+.ma-schild p { font-size: min(12.4vmin, 74px); line-height: 1.02; padding: 0 8%; -webkit-text-stroke: min(2.4vmin, 13px) var(--menue-kontur); }
+.ma-schild em { position: absolute; left: 50%; top: 0; transform: translate(-50%, -58%) rotate(2deg); padding: .3em .7em .24em; border: 4px solid var(--menue-kontur); border-radius: 999px; background: var(--ma-rot); font-style: normal; font-size: min(6.4vmin, 38px); line-height: 1; white-space: nowrap; text-transform: uppercase; }
+.ma-tippen { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 6%); font-weight: 400; font-size: 30px; line-height: 1; -webkit-text-stroke: 8px var(--menue-kontur); paint-order: stroke fill; animation: ma-puls .7s 1s ease-in-out infinite alternate; }
 @keyframes ma-puls { from { transform: scale(1); } to { transform: scale(1.14); } }
 
-/* 2. Band „Neuer Modus“ */
-.ma-grund, .ma-strahlen { position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px; transform: scale(var(--ma-weit)); opacity: .3; } .ma.los .ma-grund { animation: ma-drehen 14s linear infinite, ma-aus .01s var(--logo) forwards; }
-@keyframes ma-aus { to { visibility: hidden; } }
-.ma-band { position: absolute; left: -10%; width: 120%; top: 43%; padding: 14px 0 12px; border: solid var(--menue-kontur); border-width: 6px 0; background: var(--mt-gelb); transform: rotate(-7deg) translateX(-120%); opacity: 0; }
-.ma-band span { display: block; font-size: 58px; line-height: 1; text-transform: uppercase; -webkit-text-stroke: 10px var(--menue-kontur); paint-order: stroke fill; }
-.ma.los .ma-band { animation: ma-band 1.2s var(--band) cubic-bezier(.2, 1, .3, 1) both; }
-@keyframes ma-band { 0% { opacity: 1; visibility: hidden; transform: rotate(-7deg) translateX(-120%); } 16% { opacity: 1; visibility: visible; transform: rotate(-7deg) translateX(2%); } 82% { opacity: 1; visibility: visible; transform: rotate(-7deg) translateX(-1%); } 100% { opacity: 1; visibility: hidden; transform: rotate(-7deg) translateX(125%); } }
+/* 2. Vier Angriffe: Jeder räumt den Vorgänger weg. .ma-akt = eine Figur in ihrer Farbe */
+.ma-akt { visibility: hidden; } .ma-akt.mose { z-index: 1; background: var(--ma-mose); } .ma-akt.jakob { z-index: 2; background: var(--ma-jakob); } .ma-akt.paulus { z-index: 3; background: var(--ma-paulus); } .ma-akt.isaak { z-index: 5; background: var(--ma-isaak); }
+.ma-krug { z-index: 6; visibility: hidden; } .ma-schein { position: absolute; left: 50%; top: 38%; width: 460px; height: 460px; margin: -230px 0 0 -230px; transform: scale(var(--ma-weit)); opacity: .32; }
+.ma-innen { overflow: hidden; background: inherit; } .ma-kaempfer { position: absolute; left: calc(50% + var(--ma-seite, 0vmin)); top: calc(env(safe-area-inset-top, 0px) + 5%); width: min(128vmin, 62vh); transform: translateX(-50%); } .ma-akt.mose { --ma-seite: 13vmin; } .ma-akt.paulus { --ma-seite: -11vmin; }
+.ma-innen i { position: absolute; left: -10%; width: 120%; top: 66%; height: 42%; background: var(--ma-nacht); border-top: 8px solid var(--mt-gelb); box-shadow: 0 -7px 0 var(--menue-kontur); transform: rotate(-4deg); --von: -112%; --dreh: -4deg; } .ma.los .ma-innen i { animation: ma-rutscht .26s calc(var(--ab) + 200ms) cubic-bezier(.2, 1, .4, 1) both; } @keyframes ma-rutscht { from { transform: translateX(var(--von)) rotate(var(--dreh)); } to { transform: rotate(var(--dreh)); } }
+.ma-akt.paulus i, .ma-akt.isaak i { --von: 112%; }
+.ma-akt p { position: absolute; left: 0; right: 0; top: 70%; padding: 0 4%; font-size: min(12vmin, 6.6vh); line-height: 1.04; -webkit-text-stroke: min(2.4vmin, 13px) var(--menue-kontur); }
+.ma-akt b { display: block; margin-bottom: .04em; font-weight: 400; font-size: 1.62em; line-height: 1; color: var(--mt-gelb); }
+.ma.los .ma-akt p { animation: ma-text .26s calc(var(--ab) + 240ms) cubic-bezier(.2, 1.3, .4, 1) both; } @keyframes ma-text { from { opacity: 0; transform: scale(1.7) rotate(-4deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.ma.los .ma-kaempfer { animation: ma-stoss .4s calc(var(--ab) + 200ms) ease-out both; } @keyframes ma-stoss { from { transform: translateX(-50%) scale(.86); } 45% { transform: translateX(-50%) scale(1.08); } to { transform: translateX(-50%); } }
+/* Mose: Die Welle rollt von links durchs Bild und zieht seine Farbe hinter sich her */
+.ma-flut { position: absolute; z-index: -1; left: calc(100% - 2px); top: -3%; height: 106%; width: auto; }
+.ma.los .ma-akt.mose { animation: ma-rollt .56s var(--ab) cubic-bezier(.35, .1, .5, 1) both, ma-aus .01s calc(var(--weg) + 340ms) forwards; } .ma.los .ma-akt.mose i { animation-delay: calc(var(--ab) + 440ms); } .ma.los .ma-akt.mose p { animation-delay: calc(var(--ab) + 480ms); } @keyframes ma-rollt { from { visibility: hidden; transform: translateX(-160%); } to { visibility: visible; transform: none; } }
+/* Paulus: Der Hering schießt von rechts durch */
+.ma-akt.paulus::before { content: ''; position: absolute; left: -16%; top: 0; width: 40%; height: 100%; background: var(--ma-paulus-rand); border-left: 7px solid var(--menue-kontur); transform: skewX(-9deg); }
+.ma-wurf { position: absolute; right: 104%; top: 40%; width: 150vmin; }
+.ma.los .ma-akt.paulus { animation: ma-schiesst .34s var(--ab) cubic-bezier(.3, .3, .5, 1) both, ma-gepackt .3s calc(var(--weg) + 200ms) cubic-bezier(.5, 0, .9, .6) forwards; } @keyframes ma-schiesst { from { visibility: hidden; transform: translateX(270%); } to { visibility: visible; transform: none; } }
+@keyframes ma-gepackt { from { transform: none; } to { visibility: hidden; transform: translateY(112%); } }
+/* Jakob: Die Hand packt Paulus’ Bild und reißt es nach unten weg */
+.ma-hand { position: absolute; z-index: 2; left: 50%; top: 34%; width: 84vmin; margin-left: -36vmin; } .ma.los .ma-hand { animation: ma-greift .2s var(--weg) both; }
+@keyframes ma-greift { 0% { visibility: hidden; transform: translateY(100%); animation-timing-function: ease-out; } 75% { visibility: visible; transform: none; } 100% { visibility: visible; transform: scale(.95); } }
+.ma.los .ma-akt.jakob { animation: ma-da .01s calc(var(--ab) + 120ms) both, ma-aus .01s calc(var(--weg) + 480ms) forwards; }
+/* Isaak: Der Krug fliegt im Bogen und zerplatzt, hinter dem Wasser steht seine Farbe */
+.ma-krug img { position: absolute; left: 50%; top: 46%; width: 46vmin; margin: -23vmin 0 0 -23vmin; } .ma.los .ma-krug { animation: ma-krug-x .4s calc(var(--ab) - 140ms) linear both; } .ma.los .ma-krug img { animation: ma-krug-y .4s calc(var(--ab) - 140ms) linear both; }
+@keyframes ma-krug-x { from { visibility: hidden; transform: translateX(-70%); } 1% { visibility: visible; } 99% { visibility: visible; } to { visibility: hidden; transform: none; } }
+@keyframes ma-krug-y { from { transform: translateY(60vmin) rotate(-200deg) scale(.8); animation-timing-function: ease-out; } 50% { transform: translateY(-52vmin) rotate(-60deg) scale(1.1); animation-timing-function: ease-in; } to { transform: rotate(60deg) scale(1.25); } }
+.ma-platsch { position: absolute; z-index: 6; left: 50%; top: 46%; width: 460px; height: 460px; margin: -230px 0 0 -230px; visibility: hidden; } .ma.los .ma-platsch { animation: ma-platsch .62s calc(var(--ab) + 250ms) ease-out both; }
+@keyframes ma-platsch { 0% { visibility: hidden; transform: scale(.2) rotate(-20deg); } 40% { visibility: visible; opacity: 1; transform: scale(var(--ma-platz)); } 60% { opacity: 1; } 100% { visibility: hidden; opacity: 0; transform: scale(calc(var(--ma-platz) * 1.15)) rotate(6deg); } } .ma { --ma-platz: 4.4; }
+.ma.los .ma-akt.isaak { animation: ma-da .01s calc(var(--ab) + 500ms) both, ma-aus .01s calc(var(--jericho) + 320ms) forwards; } .ma.los .ma-akt.isaak p { animation-delay: calc(var(--ab) + 480ms); } .ma.los .ma-akt.isaak .ma-kaempfer { animation-delay: calc(var(--ab) + 460ms); } .ma.los .ma-akt.isaak i { animation-delay: calc(var(--ab) + 440ms); }
 
-/* 3. Die vier Figuren */
-.ma-streifen { position: absolute; left: -6%; width: 112%; height: 32%; overflow: hidden; border-bottom: 7px solid var(--menue-kontur); transform: translateX(-115%) skewY(-7deg); }
-.ma-streifen.mose { top: -4%; background: var(--ma-mose); } .ma-streifen.paulus { top: 23%; background: var(--ma-paulus); } .ma-streifen.jakob { top: 49%; background: var(--ma-jakob); } .ma-streifen.isaak { top: 75%; background: var(--ma-isaak); }
-.ma-streifen span { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: skewY(7deg); }
-.ma-streifen img { position: absolute; top: 5%; left: 50%; margin-left: -58vmin; height: 158%; width: auto; } .ma-streifen:nth-child(odd) img { left: auto; margin-left: 0; right: 50%; margin-right: -58vmin; } .ma-streifen.isaak img { top: -4%; height: 150%; }
-.ma-streifen b { position: absolute; right: 50%; margin-right: -45vmin; top: 47%; transform: translateY(-50%); font-weight: 400; font-size: 56px; line-height: 1; -webkit-text-stroke: 11px var(--menue-kontur); paint-order: stroke fill; } .ma-streifen:nth-child(odd) b { right: auto; margin-right: 0; left: 50%; margin-left: -45vmin; } .ma-streifen.isaak b { top: 40%; }
-.ma.los .ma-streifen { animation: ma-rein-l .3s var(--ab) cubic-bezier(.2, .9, .3, 1.15) both, ma-raus-l .22s var(--weg) ease-in forwards; } .ma.los .ma-streifen:nth-child(odd) { animation-name: ma-rein-r, ma-raus-r; }
-@keyframes ma-rein-l { from { visibility: hidden; transform: translateX(-115%) skewY(-7deg); } to { transform: translateX(0) skewY(-7deg); } } @keyframes ma-rein-r { from { visibility: hidden; transform: translateX(115%) skewY(-7deg); } to { transform: translateX(0) skewY(-7deg); } }
-@keyframes ma-raus-l { to { visibility: hidden; transform: translateX(-115%) skewY(-7deg); } } @keyframes ma-raus-r { to { visibility: hidden; transform: translateX(115%) skewY(-7deg); } }
+/* 3. Jericho: sieben Posaunen, dann fallen die Mauern */
+.ma-szene { z-index: 7; overflow: hidden; background: var(--ma-wueste); visibility: hidden; } .ma.los .ma-szene { animation: ma-steigt .34s var(--jericho) cubic-bezier(.2, 1, .4, 1) both; } @keyframes ma-steigt { from { visibility: hidden; transform: translateY(100%); } to { visibility: visible; transform: none; } }
+.ma-strahlen { position: absolute; left: 50%; top: 24%; width: 460px; height: 460px; margin: -230px 0 0 -230px; transform: scale(var(--ma-weit)); opacity: .55; } .ma.los .ma-strahlen { animation: ma-drehen 26s linear infinite; } @keyframes ma-drehen { to { transform: scale(var(--ma-weit)) rotate(360deg); } }
+.ma-posaunen { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 7%); padding: 0 5%; } .ma-posaunen span { display: flex; justify-content: center; gap: 1.6vmin; margin-bottom: 3vmin; }
+.ma-posaunen i { width: 11.4vmin; } .ma-posaunen svg { display: block; width: 100%; height: auto; overflow: visible; fill: var(--mt-gelb); stroke: var(--menue-kontur); stroke-width: 2.4; stroke-linejoin: round; } .ma-posaunen .loch { fill: var(--menue-kontur); }
+.ma.los .ma-posaunen i { animation: ma-blaest .3s var(--ab) cubic-bezier(.2, 1.4, .4, 1) both; } @keyframes ma-blaest { from { opacity: 0; visibility: hidden; transform: scale(2.6) rotate(-30deg); } to { opacity: 1; transform: none; } }
+.ma-posaunen p { font-size: min(12vmin, 6.6vh); line-height: 1.04; -webkit-text-stroke: min(2.4vmin, 13px) var(--menue-kontur); } .ma.los .ma-posaunen { animation: ma-hoch .16s calc(var(--fall) + 70ms) ease-in forwards; } @keyframes ma-hoch { to { visibility: hidden; opacity: 0; transform: translateY(-60%); } }
+.ma-mauer { position: absolute; left: 50%; bottom: -1.5%; width: 0; height: 58%; display: flex; justify-content: center; align-items: flex-end; } .ma-stein { flex: none; width: auto; height: 100%; margin: 0 -1.2vmin; } .ma-stein.tor { height: 82%; z-index: 1; } .ma-stein.wand { height: 74%; }
+.ma-truemmer { position: absolute; left: 0; width: 100%; top: 44%; height: 24%; overflow: hidden; visibility: hidden; } .ma.los .ma-truemmer { animation: ma-da .01s calc(var(--fall) + 420ms) both; } .ma-truemmer img { position: absolute; width: 36vmin; top: 12%; left: -9vmin; } .ma-truemmer .t1 { left: 21vmin; top: 4%; width: 24vmin; } .ma-truemmer .t2 { left: 42vmin; top: 8%; width: 19vmin; } .ma-truemmer .t3 { left: auto; right: -9vmin; } .ma-truemmer .t4 { left: auto; right: 16vmin; top: 6%; width: 25vmin; } .ma-truemmer .t5 { left: 34vmin; top: 58%; width: 32vmin; }
+.ma.los .ma-mauer { animation: ma-beben .09s var(--bebt) 9 alternate, ma-aus .01s calc(var(--fall) + 900ms) forwards; } @keyframes ma-beben { from { transform: translate(-1.2vmin, 0); } to { transform: translate(1.2vmin, .5vmin); } }
+.ma.los .ma-stein { animation: ma-faellt .55s var(--ab) cubic-bezier(.5, 0, .9, .7) forwards; } @keyframes ma-faellt { to { transform: translateY(118%) rotate(var(--kippt)); } }
 
-/* 4. Das Logo schlägt ein, die vier springen dazu */
-.ma-szene { z-index: 0; overflow: hidden; background: var(--mt-sand) url(../assets/match/wueste.webp) center / cover no-repeat; opacity: 0; } .ma.los .ma-szene { animation: ma-da .01s calc(var(--logo) - 180ms) both; }
-.ma-strahlen { top: 24%; opacity: .75; } .ma.los .ma-strahlen { animation: ma-drehen 26s linear infinite; }
-@keyframes ma-drehen { to { transform: scale(var(--ma-weit)) rotate(360deg); } } @keyframes ma-da { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
-.ma-logo { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 7%); width: min(94vw, 560px, 74vh); height: auto; transform: translateX(-50%); opacity: 0; }
+/* 4. Das Logo schlägt ein, die vier springen aus dem Staub */
+.ma-logo { position: absolute; z-index: 8; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 7%); width: min(94vw, 560px, 74vh); height: auto; transform: translateX(-50%); opacity: 0; }
 .ma.los .ma-logo { animation: ma-logo .62s var(--logo) both, ma-atmen 1.6s calc(var(--logo) + 900ms) ease-in-out infinite alternate; }
 @keyframes ma-logo { 0% { opacity: 0; visibility: hidden; transform: translateX(-50%) scale(5) rotate(-16deg); } 27% { opacity: 1; transform: translateX(-50%) scale(.88) rotate(2deg); } 48% { transform: translateX(-50%) scale(1.09) rotate(-1.500deg); } 72% { transform: translateX(-50%) scale(.98) rotate(0); } 100% { opacity: 1; transform: translateX(-50%); } }
 @keyframes ma-atmen { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.035); } }
-.ma-held { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 232px); height: 32%; width: auto; opacity: 0; } .ma-held.h1, .ma-held.h2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 232px + 11%); height: 29%; }
+.ma-held { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 262px); height: 31%; width: auto; opacity: 0; } .ma-held.h1, .ma-held.h2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 262px + 11%); height: 29%; }
 .ma-held.h0 { left: 50%; margin-left: -45vmin; z-index: 2; } .ma-held.h3 { right: 50%; margin-right: -45vmin; z-index: 2; } .ma-held.h1 { left: 50%; margin-left: -54vmin; } .ma-held.h2 { right: 50%; margin-right: -54vmin; }
 .ma.los .ma-held { animation: ma-held .5s var(--ab) cubic-bezier(.2, 1, .4, 1) both; }
 @keyframes ma-held { 0% { opacity: 1; visibility: hidden; transform: translateY(150%); } 55% { transform: translateY(-13%); } 78% { transform: translateY(0) scale(1.05, .94); } 100% { opacity: 1; transform: none; } }
-.ma-puff { position: absolute; left: 50%; top: 20%; width: 38vmin; margin: -19vmin 0 0 -19vmin; opacity: 0; }
-.ma.los .ma-puff { animation: ma-puff .75s calc(var(--logo) + 150ms) ease-out both; }
-.ma-puff.w0 { --x: -62vmin; --y: 6vmin; } .ma-puff.w1 { --x: 62vmin; --y: 4vmin; } .ma-puff.w2 { --x: -46vmin; --y: 26vmin; } .ma-puff.w3 { --x: 46vmin; --y: 27vmin; } .ma-puff.w4 { --x: -14vmin; --y: 34vmin; } .ma-puff.w5 { --x: 16vmin; --y: 33vmin; } .ma-puff.w6 { --x: -48vmin; --y: -20vmin; } .ma-puff.w7 { --x: 48vmin; --y: -21vmin; }
-@keyframes ma-puff { 0% { opacity: 0; visibility: hidden; transform: scale(.3); } 12% { opacity: .95; visibility: visible; } 100% { opacity: 0; visibility: hidden; transform: translate(var(--x), var(--y)) rotate(50deg) scale(1.25); } }
-.ma-blitz { background: var(--menue-text); opacity: 0; pointer-events: none; } .ma.los .ma-blitz { animation: ma-blitz .5s calc(var(--logo) + 130ms) ease-out both; }
+.ma-puff { position: absolute; left: 50%; bottom: 14%; width: 42vmin; margin: 0 0 -9vmin -21vmin; opacity: 0; } .ma.los .ma-puff { animation: ma-puff 1.05s calc(var(--fall) + 120ms) ease-out both; }
+.ma-puff.w0 { --x: -46vmin; --y: -16vmin; } .ma-puff.w1 { --x: 46vmin; --y: -18vmin; } .ma-puff.w2 { --x: -22vmin; --y: -46vmin; } .ma-puff.w3 { --x: 24vmin; --y: -44vmin; } .ma-puff.w4 { --x: 0vmin; --y: -24vmin; } .ma-puff.w5 { --x: -62vmin; --y: 4vmin; } .ma-puff.w6 { --x: 62vmin; --y: 2vmin; } .ma-puff.w7 { --x: 2vmin; --y: 8vmin; }
+@keyframes ma-puff { 0% { opacity: 0; visibility: hidden; transform: translate(calc(var(--x) * .4), 20vmin) scale(.8); } 26% { opacity: 1; visibility: visible; transform: translate(calc(var(--x) * .8), calc(var(--y) * .7)) rotate(14deg) scale(2); } 55% { opacity: 1; } 100% { opacity: 0; visibility: hidden; transform: translate(calc(var(--x) * 1.5), calc(var(--y) * 1.4)) rotate(44deg) scale(2.6); } }
+.ma-blitz { z-index: 9; background: var(--menue-text); opacity: 0; pointer-events: none; } .ma.los .ma-blitz { animation: ma-blitz .5s calc(var(--logo) + 130ms) ease-out both; }
 @keyframes ma-blitz { 0% { opacity: 0; visibility: hidden; } 8% { opacity: .85; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 
-/* 5. Worum es geht und der Knopf */
-.ma-fuss { position: absolute; left: 0; right: 0; bottom: 0; padding: 46px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); background: linear-gradient(transparent, var(--ma-nacht) 46px); visibility: hidden; opacity: 0; }
+/* 5. Die Regel in einem Satz und der Knopf */
+.ma-fuss { position: absolute; z-index: 9; left: 0; right: 0; bottom: 0; padding: 46px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); background: linear-gradient(transparent, var(--ma-nacht) 46px); visibility: hidden; opacity: 0; }
 .ma.los .ma-fuss { animation: ma-fuss .4s var(--fuss) cubic-bezier(.2, 1.2, .4, 1) both; visibility: visible; }
 @keyframes ma-fuss { from { opacity: 0; visibility: hidden; transform: translateY(60%); } to { opacity: 1; transform: none; } }
-.ma-fuss p { margin: 0; font: 400 23px/1.15 var(--schrift-titel); -webkit-text-stroke: 6px var(--menue-kontur); paint-order: stroke fill; }
+.ma-fuss p { font-size: 30px; line-height: 1.08; -webkit-text-stroke: 8px var(--menue-kontur); paint-order: stroke fill; }
 .ma-merkmale { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 13px; } .ma-merkmale span { padding: 5px 11px 4px; border: 2px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-text); color: var(--menue-kontur); font-size: 15px; line-height: 1.1; }
 .ma-los { display: block; width: min(100%, 340px); min-height: 70px; margin: 0 auto; border: 4px solid var(--menue-kontur); border-radius: 20px; background: var(--mt-gelb); color: var(--menue-text); font: 400 33px/1 var(--schrift-titel); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; box-shadow: inset 0 4px 0 var(--mt-glanz), inset 0 -6px 0 var(--mt-kante), 0 5px 0 var(--menue-kontur); }
 .ma.ende .ma-los { animation: ma-puls-klein .8s ease-in-out infinite alternate; } .ma-los:active { transform: translateY(3px); }
@@ -69,17 +90,22 @@
 .ma button:focus-visible { outline: 3px solid var(--menue-text); outline-offset: 3px; }
 
 /* Am Ende (auch nach dem Überspringen und bei „weniger Bewegung“): alles steht, wo es hingehört */
-.ma.ende .ma-streifen, .ma.ende .ma-band, .ma.ende .ma-wolken, .ma.ende .ma-puff, .ma.ende .ma-blitz, .ma.ende .ma-grund { display: none; }
-.ma.ende .ma-szene, .ma.ende .ma-held, .ma.ende .ma-fuss { animation: none; opacity: 1; transform: none; } .ma.ende .ma-logo { opacity: 1; animation: ma-atmen 1.6s ease-in-out infinite alternate; }
+.ma.ende .ma-auf, .ma.ende .ma-akt, .ma.ende .ma-krug, .ma.ende .ma-platsch, .ma.ende .ma-posaunen, .ma.ende .ma-mauer, .ma.ende .ma-puff, .ma.ende .ma-blitz { display: none; }
+.ma.ende .ma-szene, .ma.ende .ma-truemmer, .ma.ende .ma-held, .ma.ende .ma-fuss { animation: none; opacity: 1; visibility: visible; transform: none; } .ma.ende .ma-logo { opacity: 1; animation: ma-atmen 1.6s ease-in-out infinite alternate; }
 
 /* Knopf auf der Startseite winkt nach „Später“ */
 .match-knopf.winkt { animation: ma-winkt .5s ease-in-out 8 alternate; } @keyframes ma-winkt { from { transform: none; } to { transform: translateY(-9px) scale(1.13); } }
 @media (prefers-reduced-motion: reduce) { .ma *, .ma.ende .ma-logo, .ma.ende .ma-los, .match-knopf.winkt { animation: none !important; } }
+/* Schwache Handys: leichte Fassung ohne Staub, Beben und Dauerdrehen. Alte Samsung-Browser: Kontur aus Schatten (siehe elemente-17t) */
+.ma.leicht .ma-staub, .ma.leicht .ma-blitz { display: none; } .ma.leicht .ma-strahlen, .ma.leicht .ma-mauer { animation: none; }
+.ohne-paint-order .ma :is(.ma-schild p, .ma-schild em, .ma-tippen, .ma-akt p, .ma-posaunen p, .ma-fuss p, .ma-los, .ma-spaeter) { text-shadow: var(--umriss-em); }
 /* niedrig (iPhone SE) und quer: dort Logo und Figuren links, Text und Knopf rechts */
-@media (max-height: 700px) { .ma-held { bottom: calc(env(safe-area-inset-bottom, 0px) + 176px); height: 30%; } .ma-held.h1, .ma-held.h2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 176px + 7%); height: 27%; } .ma-logo { top: calc(env(safe-area-inset-top, 0px) + 3%); } .ma-fuss { padding-top: 40px; }
-  .ma-merkmale span { padding: 4px 8px 3px; font-size: 13px; } .ma-fuss p { font-size: 18px; } .ma-los { min-height: 54px; font-size: 26px; } .ma-merkmale { margin: 6px 0 8px; } .ma-streifen b { font-size: 40px; } .ma-band span { font-size: 40px; } .ma-spaeter { min-height: 40px; } }
+@media (max-height: 700px) { .ma-held { bottom: calc(env(safe-area-inset-bottom, 0px) + 196px); height: 30%; } .ma-held.h1, .ma-held.h2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 196px + 7%); height: 27%; } .ma-logo { top: calc(env(safe-area-inset-top, 0px) + 3%); } .ma-fuss { padding-top: 40px; }
+  .ma-merkmale span { padding: 4px 8px 3px; font-size: 13px; } .ma-fuss p { font-size: 23px; -webkit-text-stroke-width: 7px; } .ma-los { min-height: 54px; font-size: 26px; } .ma-merkmale { margin: 6px 0 8px; } .ma-spaeter { min-height: 40px; } }
 @media (orientation: landscape) and (max-height: 620px) {
+  .ma-kaempfer { left: 26%; top: 4%; width: auto; height: 108%; } .ma-innen i { left: 50%; top: -20%; width: 70%; height: 140%; border-top: 0; border-left: 8px solid var(--mt-gelb); box-shadow: -7px 0 0 var(--menue-kontur); --von: 112%; --dreh: 7deg; transform: rotate(7deg); } .ma-akt p { left: 53%; right: calc(env(safe-area-inset-right, 0px) + 2%); top: 26%; font-size: 13vh; } .ma-schein { left: 27%; }
+  .ma-ecke img, .ma-ecke.jakob img, .ma-ecke.isaak img { top: 50%; margin-top: -30vmin; } .ma-schild { margin-top: -19vmin; padding: 6vmin 0 4vmin; } .ma-schild p { padding: 0 22%; } .ma-mauer { height: 60%; } .ma-posaunen { top: 4%; } .ma-posaunen p { font-size: 9.5vh; } .ma-hand { top: 20%; }
   .ma-logo { left: 27%; width: min(44vw, 74vh); } .ma-held { bottom: 7%; height: 48%; } .ma-held.h1, .ma-held.h2 { bottom: 16%; height: 43%; }
-  .ma-held.h0 { left: 27%; margin-left: -36vh; } .ma-held.h1 { left: 27%; margin-left: -56vh; } .ma-held.h2 { right: 73%; margin-right: -56vh; } .ma-held.h3 { right: 73%; margin-right: -36vh; } .ma-puff { left: 27%; }
+  .ma-held.h0 { left: 27%; margin-left: -36vh; } .ma-held.h1 { left: 27%; margin-left: -56vh; } .ma-held.h2 { right: 73%; margin-right: -56vh; } .ma-held.h3 { right: 73%; margin-right: -36vh; }
   .ma-fuss { left: 55%; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px calc(env(safe-area-inset-right, 0px) + 18px) 10px 40px; background: linear-gradient(90deg, transparent, var(--ma-nacht) 60px); }
 }

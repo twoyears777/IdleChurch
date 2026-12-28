@@ -16,18 +16,20 @@ const kurz = (w) => w - rund * Math.round(w / rund); // kürzester Weg herum
 
 export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) {
   const g = glEinrichten(leinwand, bilder, netze, beiVerlust);
-  let b = 0, h = 0, E = 1, E1 = 1, dichte = 1; // Pixel; E = Pixel je Feld, E1 = ohne Zurückgehen der Kamera
+  let b = 0, h = 0, E = 1, E1 = 1, dichte = 1, stufe = 0, seite = null; // Pixel; E = Pixel je Feld, E1 = ohne Zurückgehen der Kamera
   const kam = { x: 0, y: 0, auf: 1, da: false };
   let teilchen = [], kruemel = [], knalle = [], wolkchen = [], fig = [], karte = null, beben = 0, lauf = { zeit: 0, stufe: 0, seitFall: -1, versteckt: 0, augeNeu: 0, dunkel: 0 }, ruck = 0, wx = 0, wy = 0, visier = null, streifen = null, streifenLang = 0, posaunenZahl = 7; // wx/wy = Wackeln des Bilds
 
-  function messen(breite, hoehe) {
+  function messen(breite, hoehe, gleich = false) { // gleich = nur die Schärfe ändert sich, die Kamera bleibt
     if (!(breite > 0 && hoehe > 0)) return; // beim Drehen meldet der Browser manchmal kurz 0: Damit würde jede Zahl kaputtgehen
-    dichte = Math.min(window.devicePixelRatio || 1, B.schaerfe);
+    seite = [breite, hoehe]; dichte = Math.min(window.devicePixelRatio || 1, B.schaerfe[stufe]);
     b = Math.round(breite * dichte); h = Math.round(hoehe * dichte);
     g.messen(b, h);
     E1 = E = Math.sqrt(b * h / (B.sicht.breite * B.sicht.tiefe * B.schraeg));
-    kam.da = false;
+    if (!gleich) kam.da = false;
   }
+  // Schwaches Handy: gröber zeichnen (Stufe aus js/logik/matchtempo.js)
+  function schaerfe(n) { stufe = Math.min(n, B.schaerfe.length - 1); if (seite) messen(...seite, true); }
   const X = (x) => (x - kam.x) * E + b / 2 + wx;
   const Y = (y, hoch = 0) => (y - kam.y) * E * B.schraeg + h / 2 - hoch * E * B.hoehe + wy;
   const imBild = (x, y, rand = 3) => { const sx = X(x), sy = Y(y); return sx > -rand * E && sx < b + rand * E && sy > -rand * E && sy < h + rand * E; };
@@ -472,5 +474,5 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     if (lebe) wegweiser(z);
     g.fertig();
   }
-  return { messen, neu, ereignis, zeichnen, konfetti, unterKnopf, aufraeumen: g.aufraeumen };
+  return { messen, schaerfe, neu, ereignis, zeichnen, konfetti, unterKnopf, aufraeumen: g.aufraeumen };
 }
