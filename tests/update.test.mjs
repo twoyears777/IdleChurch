@@ -108,6 +108,14 @@ saeen(); // fester Seed: Tests hängen nicht vom echten Zufall ab
     assert.equal(sw.zaehler['assets/fehlt.webp'], 1, 'nicht erneut im Netz gefragt');
   });
 
+  test('1.29.0: kurzer 404 bei einem Bild, das es laut Prüfsumme gibt → nicht als „fehlt“ gemerkt, beim Benutzen frisch geholt', async () => {
+    const dateienJson = JSON.stringify({ dateien: ['js/a.js', 'assets/da.webp', 'assets/nie.webp'], pruef: { 'assets/da.webp': createHash('sha256').update('bild').digest('hex').slice(0, 16) } });
+    const server = { 'version.json': '{"version":"2"}', 'dateien.json': dateienJson, './': '<html>', 'js/a.js': 'x' }, sw = swStarten(server);
+    assert.deepEqual(await sw.aktualisieren(), { neu: true }); assert.equal((await sw.liste('2'))['assets/da.webp'], false); assert.equal((await sw.liste('2'))['assets/nie.webp'], null);
+    assert.equal((await sw.holen('assets/da.webp')).status, 404, 'noch immer weg'); assert.equal((await sw.liste('2'))['assets/da.webp'], false, 'bleibt offen');
+    server['assets/da.webp'] = 'bild'; assert.equal(await sw.text('assets/da.webp'), 'bild'); assert.equal((await sw.holen('assets/nie.webp')).status, 404); assert.equal(sw.zaehler['assets/nie.webp'], 1);
+  });
+
   test('0.35.2 B2: fehlender Code → alte Version bleibt; beim nächsten Versuch nur noch die fehlende Datei laden', async () => {
     const server = {
       'version.json': '{"version":"2"}', 'dateien.json': dateien(['js/a.js', 'js/b.js', 'assets/x.webp']), './': '<html>', 'js/a.js': 'a', 'assets/x.webp': 'x',

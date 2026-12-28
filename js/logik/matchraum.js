@@ -31,22 +31,23 @@ export class MatchRaum {
     if (s) { const alt = s.draht; s.draht = null; if (alt && alt !== draht) alt.zu(N.zu.ersetzt, 'ersetzt'); } else {
       let platz = this.sitze.length;
       if (platz >= PLAETZE) {
-        platz = this.entbehrlich(jetzt); if (platz < 0) return nein(N.zu.voll, 'voll');
+        platz = this.entbehrlich(jetzt, nameSauber(hallo.name)); if (platz < 0) return nein(N.zu.voll, 'voll');
         const alt = this.sitze[platz], d = alt.draht; alt.draht = null; d?.zu(N.zu.stumm, 'platz weg');
       }
       s = neuerSitz(hallo.schluessel); this.sitze[platz] = s; neu = true;
     }
     if (this.zustand === 'warten' || !s.name) { s.name = nameSauber(hallo.name) || s.name || 'Gast'; if (FIGUREN.includes(hallo.figur)) s.figur = hallo.figur; if (!s.figur) s.figur = FIGUREN[0]; }
     s.daten = hallo.daten === true; // dieses Handy meldet die Runde an die Datenbank (js/system/matchmeldung.js): Dann sehen alle im Raum den Hinweis, auch Gäste
-    Object.assign(s, { draht, neuster: -1e4, fenster: jetzt, anzahl: 0, wegSeit: 0, gehoert: jetzt, still: false, ereignisse: [], gegangen: false });
+    Object.assign(s, { draht, neuster: -1e4, fenster: jetzt, anzahl: 0, texte: 0, wegSeit: 0, gehoert: jetzt, still: false, ereignisse: [], gegangen: false });
     if (neu && this.zustand === 'laeuft') { const i = this.sitze.indexOf(s); this.plaetze[i] = { name: s.name, figur: this.plaetze[i].figur }; } // kommt mitten in der Runde dazu: übernimmt einen Bot
     this.leerSeit = 0; if (this.zustand === 'warten' && this.schlussText) this.senden(s, this.schlussText); // war beim Rundenende kurz weg: das Ergebnis kommt nach
     this.lage(); return s;
   }
-  // Raum voll: Welcher Platz ist am ehesten frei? Erst wer selbst gegangen ist, dann wer am längsten weg ist. -1 = alle da
-  entbehrlich(jetzt) {
-    let platz = -1, lang = N.platzNehmenMs;
-    this.sitze.forEach((s, i) => { const weg = s.gegangen ? Infinity : !s.draht ? jetzt - s.wegSeit : s.still ? jetzt - s.gehoert : 0; if (weg > lang) { lang = weg; platz = i; } });
+  // Raum voll: Welcher Platz ist am ehesten frei? Erst wer selbst gegangen ist, dann wer am längsten weg ist. -1 = alle da.
+  // Den Link zu verschicken dauert: Wer kurz weg ist, behält seinen Platz. Nur unter demselben Namen geht es schnell, das ist fast immer derselbe in einem zweiten Browser
+  entbehrlich(jetzt, name) {
+    let platz = -1, lang = 0;
+    this.sitze.forEach((s, i) => { const weg = s.gegangen ? Infinity : !s.draht ? jetzt - s.wegSeit : s.still ? jetzt - s.gehoert : 0; if (weg > lang && weg > (s.name === name ? N.platzGleichMs : N.platzNehmenMs)) { lang = weg; platz = i; } });
     return platz;
   }
   wirt() { return this.sitze.find((s) => s.draht && !s.still) || this.sitze.find((s) => s.draht) || null; } // starten darf der Erste, der gerade da ist
@@ -69,12 +70,13 @@ export class MatchRaum {
 
   nachricht(s, daten, jetzt) {
     s.gehoert = jetzt; if (s.still) { s.still = false; this.lage(); }
-    if (jetzt - s.fenster >= 1000) { s.fenster = jetzt; s.anzahl = 0; }
-    if (++s.anzahl > N.nachrichtenJeSek || (daten.length ?? 0) > N.laengeMax) return this.rauswurf(s, N.zu.zuViel, 'zu viel', jetzt);
+    if (jetzt - s.fenster >= 1000) { s.fenster = jetzt; s.anzahl = s.texte = 0; }
+    if (typeof daten === 'string') s.texte++;
+    if (++s.anzahl > N.nachrichtenJeSek || s.texte > N.texteJeSek || (daten.length ?? 0) > N.laengeMax) return this.rauswurf(s, N.zu.zuViel, 'zu viel', jetzt);
     if (typeof daten !== 'string') return this.eingabe(s, daten, jetzt);
     let m; try { m = JSON.parse(daten); } catch { m = null; }
     if (!m || typeof m !== 'object') return this.kaputt(s, jetzt);
-    if (m.art === 'ping') { if (Number.isFinite(m.ms)) { const ms = Math.min(9999, Math.max(0, Math.round(m.ms))), neu = !s.ms || Math.abs(ms - s.ms) > 15; s.ms = ms; if (neu && this.zustand === 'warten') this.lage(); } this.senden(s, JSON.stringify({ art: 'pong', n: Number(m.n) || 0 })); }
+    if (m.art === 'ping') { if (Number.isFinite(m.ms)) { const ms = Math.min(9999, Math.max(0, Math.round(m.ms))), neu = !s.ms || Math.abs(ms - s.ms) > 15; s.ms = ms; if (neu && this.zustand === 'warten') this.lage(); } this.senden(s, JSON.stringify({ art: 'pong', n: Number.isFinite(m.n) ? m.n : 0 })); }
     else if (m.art === 'raus') this.gehen(s, jetzt);
     else if (m.art === 'figur' && this.zustand === 'warten' && FIGUREN.includes(m.figur)) { s.figur = m.figur; this.lage(); }
     else if (m.art === 'name' && this.zustand === 'warten') { s.name = nameSauber(m.name) || s.name; this.lage(); }

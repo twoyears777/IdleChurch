@@ -26,7 +26,7 @@ export function tastaturZeigen(b, { frage, text }, { fertig, zurueck }) {
   b.hud.hidden = true;
   const istCode = frage === 'code', lang = istCode ? MATCH_NETZ.codeLang : MATCH_NETZ.nameLang, erlaubt = (z) => (istCode ? MATCH_NETZ.codeZeichen.includes(z) : true);
   const taste = (z) => `<button data-taste="${z}"${erlaubt(z) ? '' : ' disabled'}>${z}</button>`;
-  menueZeigen(b, `<div class="mt-tippen"><div class="mt-eingabe">${rundKnopf('zurueck', zeichen('zurueck'), F.zurueck)}<span class="mt-feld${istCode ? ' code' : ''}" data-feld aria-live="polite"></span>${knopf('fertig', F.fertig, 'haupt')}</div>
+  menueZeigen(b, `<div class="mt-tippen"><div class="mt-eingabe">${rundKnopf('zurueck', zeichen('zurueck'), F.zurueck)}<span class="mt-feld${istCode ? ' code' : ''}" data-feld aria-live="polite" aria-label="${esc(istCode ? F.codeFrage : F.nameFrage)}"></span>${knopf('fertig', F.fertig, 'haupt')}</div>
     <div class="mt-tasten">${REIHEN.map((r, i) => `<div>${[...r].map(taste).join('')}${i === 3 ? (istCode ? '' : `<button class="breit" data-taste=" " aria-label="${esc(F.leer)}">${MATCH_BILD.tasten.leer}</button>`) + `<button class="breit" data-weg aria-label="${esc(F.loeschen)}">${MATCH_BILD.tasten.loeschen}</button>` : ''}</div>`).join('')}</div></div>`, 'hinweis', { zurueck: () => { tippen = null; zurueck(); }, fertig: () => ab(), taste: (z) => dazu(z), weg: () => weg() }, '[data-taste]');
   const feld = b.ebene.querySelector('[data-feld]'), ok = b.ebene.querySelector('[data-fertig]');
   const malen = () => {
@@ -54,7 +54,7 @@ export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, ve
     return `<span class="mt-sitz${i === lage.du ? ' du' : ''}${s.da ? '' : ' fort'}">${i === lage.wirt ? zeichen('krone') : ''}${heldBild(s.figur)}<b>${esc(s.name)}</b><em>${esc(ms(s))}</em></span>`;
   };
   const teile = {
-    kopf: `${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}<span class="mt-schild"><span>${esc(F.raum)}</span><b class="mt-code">${esc(code)}</b></span><button class="mt-knopf freunde" data-teilen>${zeichen('teilen')}${esc(kopiert ? F.kopiert : F.teilen)}</button>${rundKnopf('hilfe', '<b>?</b>', T.hilfe.knopf, 'ganzrechts')}`,
+    kopf: `${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}<span class="mt-schild"><span>${esc(F.raum)}</span><b class="mt-code">${esc(code)}</b></span><button class="mt-knopf freunde" data-teilen>${zeichen('teilen')}${esc(kopiert || F.teilen)}</button>${rundKnopf('hilfe', '<b>?</b>', T.hilfe.knopf, 'ganzrechts')}`,
     tun: lage.wirt === lage.du ? startKnopf('los', T.los, verbunden) : `<p>${esc(verbunden ? F.warten(wirt?.name || '') : F.wiederVerbinden)}</p>`,
     sitze: Array.from({ length: plaetze }, sitz).join(''),
     daten: datenHinweis(lage.daten),

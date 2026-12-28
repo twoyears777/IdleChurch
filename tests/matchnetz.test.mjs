@@ -45,6 +45,15 @@ test('Bild: Sichtbare kommen genau an, Versteckte gar nicht, und es bleibt klein
 
 test('Namen: nur Buchstaben, Zahlen, Leerzeichen und nicht zu lang', () => {
   assert.equal(nameSauber('  Lu<b>kas  \n X '), 'Lubkas X'); assert.equal(nameSauber('Jörg Weiß'), 'Jörg Weiß'); assert.equal(nameSauber('abcdefghijklmnop').length, N.nameLang); for (const v of [null, 3, {}, []]) assert.equal(nameSauber(v), '');
+  assert.equal(nameSauber('\u3164\u202E\u200B'), '', 'nichts Unsichtbares'); assert.equal(nameSauber('аnna'), 'nna', 'kein kyrillisches a, das wie eins von uns aussieht'); assert.equal(nameSauber('Jo\u0308rg Ş'), 'Jörg Ş'); assert.equal(nameSauber('aaaaaaaaa\u{1D400}b'), 'aaaaaaaaab', 'kein halbes Zeichen');
+});
+
+test('Raum: Wer mit Textnachrichten flutet, fliegt raus, schnelles Figurwechseln geht, Eingaben zählen dafür nicht', () => {
+  const r = new MatchRaum(1, 0), l = [0, 1].map(leitung), a = r.rein(hallo(0), l[0], 0), b = r.rein(hallo(1), l[1], 0);
+  for (let i = 0; i < N.texteJeSek; i++) r.nachricht(a, JSON.stringify({ art: 'figur', figur: i % 2 ? 'mose' : 'jakob' }), i);
+  assert.equal(l[0].d.zu, null); r.nachricht(a, '{"art":"ping","n":1}', 30); assert.equal(l[0].d.zu, N.zu.zuViel);
+  for (let s = 1; s < 5; s++) for (let i = 0; i < N.texteJeSek; i++) r.nachricht(b, '{"art":"ping","n":1}', s * 1000 + i);
+  assert.equal(l[1].d.zu, null, 'jede Sekunde neu');
 });
 
 test('Raum: Plätze, falsche Version, voller Raum, zweites Fenster, Verlassen', () => {
@@ -172,8 +181,24 @@ test('Eröffner in einer anderen App, Leitung noch offen: gilt als weg, der Näc
 
 test('Raum voll: wer gegangen oder am längsten weg ist, gibt seinen Platz ab, auch mitten in der Runde', () => {
   const r = new MatchRaum(5, 0), l = [0, 1, 2, 3, 4, 5, 6].map(leitung), s = [0, 1, 2, 3].map((i) => r.rein(hallo(i), l[i], 0));
-  r.raus(s[2], l[2], 1000); assert.equal(r.rein(hallo(4), l[4], 3000), null, 'gerade erst weg'); assert.ok(r.rein(hallo(4), l[4], 9000)); assert.equal(r.sitze.length, 4); assert.equal(lage(l[4]).du, 2);
-  r.los(9000); const figur = r.plaetze[1].figur; r.gehen(s[1], 9500); assert.ok(r.rein(hallo(5), l[5], 9600)); assert.equal(lage(l[5]).du, 1); assert.deepEqual(r.plaetze[1], { name: 'Spieler5', figur }); assert.equal(r.rein(hallo(6), l[6], 20e3), null, 'sonst sind alle da');
+  r.raus(s[2], l[2], 1000); assert.equal(r.rein(hallo(4), l[4], 30e3), null, 'verschickt gerade den Link'); assert.equal(r.rein(hallo(4, { name: 'Spieler2' }), l[4], 3000), null, 'gerade erst weg'); const z = MatchRaum.wecken(JSON.parse(JSON.stringify(r.merken())), 0); assert.ok(z.rein(hallo(4, { name: 'Spieler2' }), leitung(), 9000), 'derselbe Name: zweiter Browser');
+  for (const i of [0, 1, 3]) r.nachricht(s[i], '{"art":"ping","n":1}', 65e3); assert.ok(r.rein(hallo(4), l[4], 65e3)); assert.equal(r.sitze.length, 4); assert.equal(lage(l[4]).du, 2);
+  r.los(66e3); const figur = r.plaetze[1].figur; r.gehen(s[1], 66500); assert.ok(r.rein(hallo(5), l[5], 66600)); assert.equal(lage(l[5]).du, 1); assert.deepEqual(r.plaetze[1], { name: 'Spieler5', figur }); assert.equal(r.rein(hallo(6), l[6], 67e3), null, 'sonst sind alle da');
+});
+
+test('Handy hängt kurz: Die Figur reagiert gleich danach wieder, die Uhr stellt sich nicht an alten Bildern', () => {
+  for (const weg of [20, 45, 90]) for (const lang of [400, 1000]) {
+    const r = new MatchRaum(99, 0), hoch = [], runter = []; let t = 0, g = null, naechst = 0, bild = 0, vor = 0, steht = 0;
+    const s = r.rein(hallo(0), { senden: (m) => { if (typeof m !== 'string') runter.push([t + weg, m.slice()]); }, zu() {} }, 0); r.los(0);
+    for (; t < 14e3; t++) {
+      if (t >= naechst) { naechst = t + r.takt(t); r.z.p.forEach((p, i) => { p.leben = 3; p.schutz = 1e9; if (i) { p.x = 2 + i; p.y = 2; } }); if (t > 10e3 + lang && !r.z.p[0].lauf) steht++; }
+      while (hoch.length && hoch[0][0] <= t) r.nachricht(s, hoch.shift()[1], t);
+      if (t >= 10e3 && t < 10e3 + lang) continue;
+      while (runter.length && runter[0][0] <= t) { const m = runter.shift()[1]; g = g || gastNeu(0, r.plaetze, (b) => hoch.push([t + weg, b])); g.bild(m, t); }
+      if (g && t >= bild) { bild = t + 16; g.schritt(t - vor, () => ({ ...LEER, lauf: 7, richtung: Math.floor(t / 1500) % 2 ? 64 : 192 }), t); vor = t; }
+    }
+    assert.ok(steht / 30 < 0.7, `Weg ${weg} ms, Hänger ${lang} ms: steht danach ${steht / 30} s`);
+  }
 });
 
 test('Server startet mitten in der Runde neu: Plätze sind noch da und die nächste Runde hat eine neue Nummer', () => {

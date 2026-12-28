@@ -80,5 +80,5 @@ export const MATCH = {
   ],
   // Bots wachsen mit: können = 0…1. Nach jeder Runde rückt der Wert nach (Sieg = schwerer, Letzter = leichter).
   // Können steuert nur Zielen, Ausweichen und Reaktion (denkenSek + traegeSek × fehlendes Können), die Taktik ist für alle gleich. jagd = Anteil, mit dem sie von sich aus jemanden suchen, ruhe = so weit um den Wunschabstand herum umkreisen sie nur, traegheit = so sehr halten sie ihre Richtung, nah = Wunschabstand als Anteil der Reichweite, rueckzugSek = so lange nach dem Schutz bleiben sie nach einem Treffer noch auf Abstand
-  bots: { start: 0.2, leicht: 0.12, schwer: 0.95, jePlatz: [0.07, 0.02, -0.02, -0.06], streuung: 0.12, denkenSek: 0.07, traegeSek: 0.3, feuer: 0.6, daneben: 40, scheu: 1, jagd: 0.1, ruhe: 0.22, traegheit: 0.45, nah: 0.9, rueckzugSek: 4 },
+  bots: { start: 0.2, leicht: 0.12, schwer: 0.95, jePlatz: [0.07, 0.02, -0.02, -0.06], streuung: 0.12, denkenSek: 0.07, traegeSek: 0.3, feuer: 0.6, daneben: 40, scheu: 1, jagd: 0.1, ruhe: 0.22, traegheit: 0.45, nah: 0.9, rueckzugSek: 4, deckungSek: 3, mutSek: 4, lauernSek: [12, 20] },
 };

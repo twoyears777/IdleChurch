@@ -189,6 +189,14 @@ export async function updatesEinrichten(vorNeuladen, freigabe = null) {
   setInterval(() => { if (!document.hidden) pruefen(vorNeuladen); }, PRUEF_ABSTAND_MS); // ab 0.19.3
 }
 
+// ab 1.29.0: „Es gibt eine neue Version – Neu laden“ in DESERT (der Spielserver ist schon neuer): erst fertig laden lassen, höchstens NEU_WARTEN_MS.
+// Vorher lud die Seite sofort neu, noch mit der alten Version, und derselbe Hinweis kam wieder.
+const NEU_WARTEN_MS = 25000;
+export async function neuesteLaden() {
+  await Promise.race([swFragen(), new Promise((weiter) => { setTimeout(weiter, NEU_WARTEN_MS); })]);
+  location.reload();
+}
+
 // ab 0.35.2: Der Start (main.js/event.js) ist abgestürzt. Trotzdem nach Updates suchen und bei einer neuen Version neu
 // laden – ohne zu speichern (der Spielstand ist evtl. nur halb geladen) und ohne Update-Meldung.
 export function notfallUpdate() {

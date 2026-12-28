@@ -212,7 +212,9 @@ async function versionLaden(version) {
     // Code ohne passende Prüfsumme immer neu laden (sonst könnte eine veraltete Datei aus einem älteren Versuch übrig bleiben).
     if (fehlenErlaubt(datei) && da.has(inhaltName(name, eigen))) { e[name] = eigen; return; }
     let antwort = await netz(url, { cache: 'reload' });
-    if (antwort.status === 404 && fehlenErlaubt(datei)) { e[name] = null; return; }
+    // ab 1.29.0: Steht die Datei mit Prüfsumme in dateien.json, gibt es sie, und das 404 war ein Aussetzer: false = beim Benutzen frisch aus dem
+    // Netz holen. null (gibt es nicht) sperrte sie sonst bis zur nächsten Version, und DESERT startet nicht ohne alle Bilder
+    if (antwort.status === 404 && fehlenErlaubt(datei)) { e[name] = soll ? false : null; return; }
     if (!antwort.ok) throw new Error(`${datei}: ${antwort.status}`);
     // ab 0.36.0 (Review): nur unter der Prüfsumme ablegen, wenn der Inhalt wirklich passt. Liefert das CDN kurz nach
     // dem Veröffentlichen noch die alte Datei, einmal am Zwischenspeicher vorbei neu laden; passt es dann immer noch
@@ -389,7 +391,7 @@ async function antworten(anfrage, url) {
         await (await caches.open(INHALT)).put(inhaltName(name, eigen), antwort.clone());
         await listeErgaenzen(version, name, eigen);
       // ab 0.40.3: nur fehlende Bilder merken – ein 404 bei Code (z. B. kurz nach dem Veröffentlichen) nicht bis zur nächsten Version festhalten
-      } else if (antwort.status === 404 && fehlenErlaubt(name.slice(new URL(self.registration.scope).pathname.length))) {
+      } else if (antwort.status === 404 && ort !== false && fehlenErlaubt(name.slice(new URL(self.registration.scope).pathname.length))) {
         await listeErgaenzen(version, name, null);
       }
     } catch { /* nicht gemerkt */ }

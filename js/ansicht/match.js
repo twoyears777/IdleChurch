@@ -474,5 +474,5 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     if (lebe) wegweiser(z);
     g.fertig();
   }
-  return { messen, schaerfe, neu, ereignis, zeichnen, konfetti, unterKnopf, aufraeumen: g.aufraeumen };
+  return { messen, schaerfe, neu, ereignis, zeichnen, konfetti, unterKnopf, aufraeumen: g.aufraeumen, get verloren() { return g.verloren; } };
 }

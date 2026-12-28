@@ -10,13 +10,14 @@ import { rundeMelden, matchDatenAn } from './system/matchmeldung.js';
 import { rundenKennung } from './logik/matchmeldung.js';
 import { matchHinweis, matchMenueZu } from './ansicht/matchmenue.js';
 import { spielen } from './system/klang.js';
+import { neuesteLaden } from './system/update.js';
 
 const T = TEXTE.match, F = T.freunde, FIGUREN = Object.keys(MATCH.figuren);
 
 // stand() / aendern(teil) = gespeicherter Stand, rundeBeginnen(gast, namen) und rundeWeg() = js/match.js, zurueck() = Startseite
 export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, rundeWeg, zurueck }) {
   const server = document.documentElement.dataset.matchServer ?? N.server;
-  let lage = null, wo = null, spiel = null, ergebnis = null, status = '', kopiert = false, vorgang = 0; // wo = 'raum' | 'runde' | 'ende' | null, spiel = { nr, gast, namen, plaetze, da }
+  let lage = null, wo = null, spiel = null, ergebnis = null, status = '', kopiert = '', vorgang = 0; // wo = 'raum' | 'runde' | 'ende' | null, spiel = { nr, gast, namen, plaetze, da }
   const netz = matchNetzEinrichten({
     server,
     beiStatus(s) {
@@ -26,7 +27,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     },
     beiLage(neu) {
       const vorher = lage; lage = neu;
-      if (neu.runde && (neu.runde.nr !== spiel?.nr || ergebnis)) { // eine neue Runde: Sobald das erste Bild da ist, geht es los
+      if (neu.runde && (neu.runde.nr !== spiel?.nr || neu.du !== spiel.platz || ergebnis)) { // eine neue Runde oder nach einem langen Funkloch auf einem anderen Platz zurück: Sobald das erste Bild da ist, geht es los
         ergebnis = null; const nr = neu.du, gast = gastNeu(nr, neu.runde.plaetze, (b) => netz.senden(b));
         spiel = { nr: neu.runde.nr, platz: nr, gast, da: false, namen: null };
       }
@@ -42,7 +43,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     beiZu(grund) {
       const war = wo, code = adresseRaum(), name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
       weg(); if (war === 'runde') rundeWeg();
-      if (name === 'version') { adresse(code); matchHinweis(buehne, F.zu.version, () => location.reload(), null, F.neuLaden); } // der Raum bleibt in der Adresse: Nach dem Neuladen geht es dort weiter
+      if (name === 'version') { adresse(code); matchHinweis(buehne, F.zu.version, tipp(() => { matchHinweis(buehne, T.laedt, null); neuesteLaden(); }), null, F.neuLaden); } // der Raum bleibt in der Adresse: Nach dem Neuladen geht es dort weiter
       else if (name === 'netz' && code) { adresse(code); matchHinweis(buehne, F.zu.netz, tipp(abbrechen), tipp(() => hinein(code)), F.zurueck); } else start(F.zu[name] || F.zu.ende);
     },
   });
@@ -79,8 +80,8 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
   async function teilen() {
     const url = (server || location.origin) + '/?raum=' + netz.code;
     if (navigator.share) { try { await navigator.share({ title: T.titel, text: F.teilenText(netz.code), url }); return; } catch (f) { if (f?.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(url); } catch { return; }
-    kopiert = true; if (wo === 'raum') raum(); setTimeout(() => { kopiert = false; if (wo === 'raum') raum(); }, 2000);
+    try { await navigator.clipboard.writeText(url); kopiert = F.kopiert; } catch { kopiert = F.teilenCode; } // geht hier beides nicht: Der Code steht daneben
+    if (wo === 'raum') raum(); setTimeout(() => { kopiert = ''; if (wo === 'raum') raum(); }, 2000);
   }
   // Runde vorbei: Ergebnis. Der Raum bleibt offen, wer ihn eröffnet hat, startet die nächste
   function ende() {

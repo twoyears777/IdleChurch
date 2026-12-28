@@ -15,7 +15,9 @@ const schluesselFuer = (code) => {
 };
 // Der Raum steht in der Adresse (?raum=CODE): Nach dem Neuladen geht es dort weiter. null = wieder weg
 export const adresseRaum = () => codeSauber(new URLSearchParams(location.search).get('raum'));
-export function adresseSetzen(code) { try { const u = new URL(location.href); if (code) u.searchParams.set('raum', code); else u.searchParams.delete('raum'); history.replaceState(null, '', u); } catch { /* im abgeschotteten Rahmen nicht erlaubt */ } }
+let raumCode; // was zuletzt gesetzt wurde: Nach der Zurück-Taste steht wieder die alte Adresse da
+export const adresseWieder = () => { if (raumCode !== undefined) adresseSetzen(raumCode); };
+export function adresseSetzen(code) { raumCode = code; try { const u = new URL(location.href); if (code) u.searchParams.set('raum', code); else u.searchParams.delete('raum'); history.replaceState(history.state, '', u); } catch { /* im abgeschotteten Rahmen nicht erlaubt */ } }
 export const codeSauber = (s) => { const c = String(s || '').toUpperCase(); return c.length === N.codeLang && [...c].every((z) => N.codeZeichen.includes(z)) ? c : null; };
 
 // server = Adresse oder '' (dieselbe wie die Seite). beiLage(lage), beiBild(bytes), beiEnde(ergebnis), beiStatus('verbindet' | 'da'), beiZu(grund: Zahl aus N.zu oder 'netz')

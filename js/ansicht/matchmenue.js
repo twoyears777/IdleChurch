@@ -2,7 +2,8 @@
 // Texte: js/inhalte/texte/match.js, Aussehen: design/elemente-17t-match.css. Gezeichnet wird in js/ansicht/match.js.
 import { TEXTE } from '../inhalte/texte.js';
 import { ASSETS } from '../../design/assets.js';
-import { MATCH_BILD, MATCH_BEDIENUNG, MATCH_ZEICHEN } from '../../design/match.js';
+import { MATCH_BILD, MATCH_BEDIENUNG, MATCH_ZEICHEN, MATCH_SPERRE } from '../../design/match.js';
+import { tippSperre } from '../logik/tippsperre.js';
 import { ansagenReihe, RANG } from '../logik/matchansagen.js';
 import { posaunen } from '../logik/match.js';
 import { TEILEN } from '../inhalte/teilen.js';
@@ -17,6 +18,8 @@ export const datenHinweis = (an) => (an ? `<small class="mt-daten">${esc(T.daten
 // Zeichen auf den Knöpfen: Angriff und Spezial je Figur
 const ZEICHEN = { mose: ['welle', 'saeule'], paulus: ['hering', 'zelt'], jakob: ['griff', 'fest'], isaak: ['krug', 'brunnen'] };
 
+const amComputer = !!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches; // Maus und Tastatur: andere Hinweise am Anfang
+const sperre = tippSperre(MATCH_SPERRE.ende);
 export function matchBuehneBauen(eltern) {
   const e = document.createElement('div');
   e.className = 'mt-buehne';
@@ -28,12 +31,16 @@ export function matchBuehneBauen(eltern) {
       <div class="mt-ansage" data-mt-ansage aria-live="polite"></div><div class="mt-netz" data-mt-netz hidden></div><div class="mt-zuschauer" data-mt-zuschauer hidden></div>
       <div class="mt-stick links" data-mt-links><i></i></div><div class="mt-stick rechts" data-mt-rechts><i><span class="mt-zeichen" data-mt-angriff></span></i><svg class="mt-schuesse" viewBox="-60 -60 120 120" data-mt-schuesse aria-hidden="true"></svg></div>
       <div class="mt-spezial" data-mt-spezial aria-label="${esc(T.spezialLabel)}"><span class="mt-fuellung" data-mt-fuellung></span><span class="mt-zeichen" data-mt-spezialbild></span></div>
-      <div class="mt-hilfe links" data-mt-hilfel hidden>${esc(T.hilfeLaufen)}</div><div class="mt-hilfe rechts" data-mt-hilfer hidden>${esc(T.hilfeZielen)}</div>
+      <div class="mt-hilfe links" data-mt-hilfel hidden>${esc(amComputer ? T.hilfeLaufenTasten : T.hilfeLaufen)}</div><div class="mt-hilfe rechts" data-mt-hilfer hidden>${esc(amComputer ? T.hilfeZielenMaus : T.hilfeZielen)}</div>
     </div>
     <div class="mt-ebene" data-match-ebene></div>`;
   eltern.append(e);
-  const teil = (n) => e.querySelector(`[data-mt-${n}]`);
-  return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: e.querySelector('[data-match-ebene]'), uebrig: teil('uebrig'), posaunen: teil('posaunen'), ansage: teil('ansage'), netz: teil('netz'), zuschauer: teil('zuschauer'),
+  const teil = (n) => e.querySelector(`[data-mt-${n}]`), menues = e.querySelector('[data-match-ebene]');
+  // Liegt noch ein anderer Daumen auf dem Bildschirm, kommt vom Handy kein „click“: Dann zählt das Loslassen (ab 1.29.0)
+  menues.addEventListener('pointerup', (f) => { const k = f.pointerType === 'touch' && !f.isPrimary && f.target.closest?.('button'); if (k && !k.disabled && k.contains(document.elementFromPoint(f.clientX, f.clientY))) k.click(); });
+  // Am Rundenende tippt mancher noch auf Angriff, und genau dort steht „Nochmal“
+  menues.addEventListener('click', (f) => { if (sperre.haelt(performance.now())) { f.stopPropagation(); f.preventDefault(); } }, true);
+  return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: menues, uebrig: teil('uebrig'), posaunen: teil('posaunen'), ansage: teil('ansage'), netz: teil('netz'), zuschauer: teil('zuschauer'),
     links: teil('links'), rechts: teil('rechts'), schuesse: teil('schuesse'), angriff: teil('angriff'), spezial: teil('spezial'), fuellung: teil('fuellung'), spezialbild: teil('spezialbild'), hilfeL: teil('hilfel'), hilfeR: teil('hilfer'), pause: teil('pause') };
 }
 
@@ -138,9 +145,10 @@ let tastatur = false; // zuletzt Tastatur statt Finger oder Maus? Nur dann bekom
 window.addEventListener('keydown', () => { tastatur = true; }, true);
 window.addEventListener('pointerdown', () => { tastatur = false; }, true);
 export function menueZeigen(b, html, klasse, knoepfe, zuerst = '.mt-knopf') {
-  b.ebene.className = `mt-ebene an ${klasse}`; b.ebene.innerHTML = html + RECHT;
+  const frisch = klasse === 'ende' && !b.ebene.matches('.an.ende'); if (klasse !== 'ende') sperre.aus(); else if (frisch) sperre.an(performance.now());
+  b.ebene.className = `mt-ebene an ${klasse}${frisch ? ' frisch' : ''}`; b.ebene.innerHTML = html + RECHT;
   const ort = b.ebene.firstElementChild, fokus = () => { if (tastatur && ort?.isConnected) ort.querySelector(zuerst)?.focus({ preventScroll: true }); }; // mit Tastatur geht es beim wichtigsten Knopf weiter
-  if (klasse === 'ende') setTimeout(fokus, MATCH_BILD.dauer.fokusNachEndeMs); else fokus(); // am Rundenende drückt mancher noch die Leertaste zum Schießen: Die soll das Ergebnis nicht gleich wegklicken
+  if (klasse === 'ende') setTimeout(fokus, MATCH_SPERRE.ende.erstMs); else fokus(); // am Rundenende drückt mancher noch die Leertaste zum Schießen: Die soll das Ergebnis nicht gleich wegklicken
   for (const [name, tun] of Object.entries(knoepfe)) for (const k of b.ebene.querySelectorAll(`[data-${name}]`)) k.addEventListener('click', () => tun(k.dataset[name]));
 }
 
@@ -163,7 +171,8 @@ export function matchHilfe(b, dann = null) {
   e.innerHTML = `<div class="mt-tafel" role="dialog" aria-label="${esc(H.knopf)}"><div class="mt-tafelkopf"><h1>${esc(H.knopf)}</h1>${rundKnopf('hilfezu', zeichen('zu'), H.zu, 'zu')}</div>
     <ul>${feld(brot + brot + brot, H.leben)}${feld(`${brot}<b>+1</b>`, H.manna)}${feld(`${HORN}<img src="${A('mauer2')}" alt="">`, H.posaune)}${feld(zeichen('krone'), H.sieg)}</ul>
     ${dann ? `<button class="mt-knopf" data-hilfelos>${esc(T.los)}</button>` : ''}</div>`;
-  const zu = () => e.remove(); b.ebene.append(e);
+  for (const k of b.ebene.children) k.inert = true; // sonst wandert die Tabulatortaste ins Menü dahinter
+  const zu = () => { e.remove(); for (const k of b.ebene.children) k.inert = false; }; b.ebene.append(e);
   e.addEventListener('click', (k) => { if (k.target.closest('[data-hilfelos]')) { zu(); dann(); } else if (k.target === e || k.target.closest('[data-hilfezu]')) zu(); });
   if (tastatur) (e.querySelector('.mt-knopf') || e.querySelector('.mt-rund')).focus({ preventScroll: true });
 }

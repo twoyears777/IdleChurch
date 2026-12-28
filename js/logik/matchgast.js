@@ -10,7 +10,7 @@ import { MATCH_NETZ as N } from '../inhalte/matchnetz.js';
 import { alleinSchritt, wandAn, posaunen, RX, RY, LEER } from './match.js';
 import { eingabePacken, bildLesen } from './matchpost.js';
 
-const T = MATCH.takt, SCHRITT_MS = 1000 / T;
+const T = MATCH.takt, SCHRITT_MS = 1000 / T, STAU_MS = 200;
 const mal = (a, b, t) => a + (b - a) * t;
 const klemme = (v, von, bis) => Math.min(bis, Math.max(von, v));
 const merke = (liste, v) => { liste.push(v); if (liste.length > 20000) liste.splice(0, 10000); };
@@ -21,7 +21,7 @@ export function gastNeu(nr, plaetze, senden) {
   plaetze.forEach((p, i) => { arten[mir(i)] = p.figur; });
   const z = { w, fern: true, auge: 0, t: 0, saat: 0, naechste: 1, manna: [], g: [], bauten: [], hirn: [], ereignisse: [], ende: false, sturm: { x: w.feld / 2, y: w.feld / 2 }, p: [] };
   let bilder = [], ich = null, tick = null, schuld = 0, tempo = 1, paket = [], sicht = null;
-  let abstand = 6, hinten = 0, pause = false, sperre = 0, gestellt = 0, vorraete = []; // Uhr: gestellt = um so viel habe ich sie schon vorgestellt
+  let abstand = 6, hinten = 0, pause = false, sperre = 0, gerechnet = null, gestellt = 0, vorraete = []; // Uhr: gestellt = um so viel habe ich sie schon vorgestellt
   let versatz = [], ox = 0, oy = 0, geister = [], eigeneBauten = [], schlange = [], schuesse = new Map(), weg = new Set(), naechste = 1;
   const ein = new Map();
   const stat = { korrektur: [], spruenge: 0, vorrat: [], bytes: 0, bilder: 0, luecke: [], verzug: [], abgelehnt: 0, geister: 0 };
@@ -29,6 +29,7 @@ export function gastNeu(nr, plaetze, senden) {
   // ---------- ein Bild vom Server ----------
   function bild(daten, jetzt) {
     const b = bildLesen(daten); if (!b || b.p.length !== n) return false;
+    if (gerechnet !== null && jetzt - gerechnet > STAU_MS && !pause) { pause = true; sperre = jetzt + 120; } // das Handy hing: Was jetzt auf einmal ankommt, ist alt
     const vor = bilder[bilder.length - 1]; if (vor && b.t <= vor.t) return false; // doppelt oder veraltet
     stat.bytes += daten.length; stat.bilder++; if (vor) merke(stat.luecke, jetzt - vor.an);
     b.an = jetzt; const p = []; b.p.forEach((q, i) => { q.art = arten[mir(i)]; q.haftVon = q.haftVon >= 0 ? mir(q.haftVon) : -1; q.vx = q.vy = 0; p[mir(i)] = q; }); b.p = p;
@@ -46,8 +47,9 @@ export function gastNeu(nr, plaetze, senden) {
 
   // Meine Uhr läuft so weit voraus, dass meine Eingaben gerade noch rechtzeitig beim Server sind: je besser das Netz, desto näher bin ich an seiner Zeit
   function uhr(b, jetzt) {
-    if (pause && jetzt >= sperre) { // nach einem Aussetzer: Uhr am ersten frischen Bild neu stellen, nie anhand alter Bilder aus einem Stau (sperre)
-      if (Math.abs(tick - b.t - abstand) > 3) { tick = b.t + abstand; ein.clear(); paket = []; vorraete = []; }
+    if (pause) { // nach einem Aussetzer: Uhr am ersten frischen Bild neu stellen, nie anhand alter Bilder aus einem Stau (sperre). Auch abstand bleibt so lange, wie er war
+      if (jetzt < sperre) return;
+      if (Math.abs(tick - b.t - abstand) > 1) { tick = b.t + abstand; ein.clear(); paket = []; vorraete = []; }
       pause = false; sperre = jetzt + 600; return;
     }
     if (!ein.size || b.vorrat === 127) return; // 127 = der Server hat noch nichts von mir
@@ -198,7 +200,7 @@ export function gastNeu(nr, plaetze, senden) {
     // dt = ms seit dem letzten Bild auf dem Schirm, vorSchritt() vor und nachSchritt() nach jedem Rechenschritt. → Anteil 0…1 bis zum nächsten
     schritt(dt, eingabe, jetzt, vorSchritt = () => {}, nachSchritt = () => {}) {
       if (!bilder.length) return 0;
-      if (dt > 300) { pause = true; sperre = jetzt + 120; }
+      gerechnet = jetzt; if (dt > STAU_MS) { pause = true; sperre = jetzt + 120; }
       schuld = Math.min(schuld + dt * tempo, 250); gestellt += dt * (tempo - 1) / SCHRITT_MS;
       while (schuld >= SCHRITT_MS) { schuld -= SCHRITT_MS; vorSchritt(); einSchritt(eingabe, jetzt - schuld); nachSchritt(z); }
       return schuld / SCHRITT_MS;

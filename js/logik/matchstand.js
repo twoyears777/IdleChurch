@@ -6,8 +6,9 @@ import { merken, gemerkt } from './ablage.js';
 import { MATCH_NETZ } from '../inhalte/matchnetz.js';
 
 export const MATCH_SCHLUESSEL = 'idlechurch_match';
-// Name im Raum mit Freunden: Buchstaben, Zahlen und Leerzeichen, höchstens nameLang. Prüft Handy und Server gleich
-export const nameSauber = (s) => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, MATCH_NETZ.nameLang).trim();
+// Name im Raum mit Freunden: Buchstaben, Zahlen und Leerzeichen, höchstens nameLang. Prüft Handy und Server gleich.
+// ab 1.29.0 nur lateinische Buchstaben: Sonst gingen unsichtbare Zeichen (Figur ohne Namen) und fremde Schriften, die wie „Anna“ aussehen, aber nicht Anna sind
+export const nameSauber = (s) => (typeof s === 'string' ? s : '').normalize('NFC').replace(/[^A-Za-z0-9À-ÖØ-öø-ſ\s]/g, '').replace(/\s+/g, ' ').trim().slice(0, MATCH_NETZ.nameLang).trim();
 const ganz = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
 export function matchStandPruefen(roh) {

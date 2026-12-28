@@ -1218,12 +1218,13 @@ function charakterMeldungVersuchen() {
 // ab 1.28.0 (Wunsch Lukas): Ankündigung „Neuer Modus: DESERT“, sobald der Schalter 'match' für dieses Gerät an ist, einmal. Neue Spieler ohne Spielstand bekommen sie nicht
 let ankuendigungGeprueft = false;
 function ankuendigungVersuchen() {
-  if (ankuendigungGeprueft || Date.now() < charakterMeldungAb || !schalterAn('match')) return;
-  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma')) return;
+  const frei = () => !offeneArt() && !auswahlOffen(zustand) && !ebene.querySelector('.meldung, .hintergrund, .ma');
+  if (ankuendigungGeprueft || Date.now() < charakterMeldungAb || !schalterAn('match') || !frei()) return;
   ankuendigungGeprueft = true;
   neuigkeitenPruefen(TEXTE.match.ankuendigung.id, async (merken) => {
     const { ankuendigungZeigen } = await import('./ansicht/matchankuendigung.js'); // erst laden, wenn sie gebraucht wird
-    ankuendigungZeigen(ebene, { los: () => { merken(); modusWechseln('match'); }, zu: () => { merken(); matchKnopfZeigen(matchKnopf, true, true); } });
+    // ab 1.29.0: Ihre Bilder laden bis zu 4 s. Ist inzwischen etwas anderes offen, wartet sie, bis es wieder zu ist
+    ankuendigungGeprueft = await ankuendigungZeigen(ebene, { frei, los: () => { merken(); modusWechseln('match'); }, zu: () => { merken(); matchKnopfZeigen(matchKnopf, true, true); } });
   }, 'idlechurch_desert_gesehen');
 }
 // ab 1.24.0: Die Heilige Nacht öffnet sich genau einmal von selbst (Geschenk an Heiligabend), wenn sonst nichts offen ist

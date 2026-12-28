@@ -31,8 +31,8 @@ export function steuerungEinrichten(buehne, { gedreht, spezialMitte, spezialBere
       if (!frei('lauf')) return;
       finger.set(e.pointerId, 'lauf'); stand.lauf = { x0: x, y0: y, dx: 0, dy: 0 };
     } else {
-      if (!frei('ziel')) return;
       const [sx, sy] = spezialMitte(), amSpezial = Math.hypot(x - sx, y - sy) < M.spezialGross;
+      if (!frei('ziel')) { if (amSpezial) beiSchuss({ spezial: true, tippen: true, dx: 0, dy: 0 }); return; } // ein dritter Finger auf dem Spezialknopf, während der Daumen noch zielt
       if (amSpezial && !spezialBereit()) { beiSchuss({ spezial: true, tippen: true, dx: 0, dy: 0 }); return; } // noch nicht voll: der Knopf wackelt
       finger.set(e.pointerId, 'ziel'); stand.ziel = { x0: x, y0: y, dx: 0, dy: 0, spezial: amSpezial, zieht: false };
     }

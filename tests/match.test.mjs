@@ -186,6 +186,38 @@ test('Antippen zielt auf den nächsten Gegner, beim genauen Zielen hilft das Spi
   assert.equal(daneben.g[0].q, 40);
 });
 
+test('wer hinter dir steht, nimmt dir die Zielhilfe nach vorn nicht weg und bekommt keinen Schuss ab (ab 1.29.0)', () => {
+  for (const art of Object.keys(MATCH.figuren)) {
+    const weit = art === 'jakob' ? 2 : 4, z = duell(weit, [art, 'mose', 'mose']); Object.assign(z.p[2], { x: 7.1, y: 7 });
+    const s = schussZiel(z, 0, 1, 10, 12); assert.equal(s.wer, 1, art); assert.equal(s.ziel, 0, art + ' rastet auf den vorderen ein');
+    if (MATCH.figuren[art].bogen) continue;
+    for (const nah of [0.8, 1, 1.1]) { const y = duell(12, [art, 'mose', 'mose']); Object.assign(y.p[1], { x: 9 - nah, y: 7 }); y.p[2].platz = 3; matchSchritt(y, [{ ...LEER, feuer: 1, ziel: 0 }, LEER, LEER]); for (let i = 0; i < 40; i++) matchSchritt(y, [LEER, LEER, LEER]); assert.equal(y.p[1].leben, 3, `${art}: ${nah} Felder hinter ihm`); }
+  }
+});
+
+test('Beute landet nie im Sturm, auch nicht, wenn am Rand ein Fels liegt (ab 1.29.0)', () => {
+  const orte = []; for (let y = 1; y < MATCH.karte.length - 1; y += 0.5) for (let x = 1; x < MATCH.karte[0].length - 1; x += 0.5) orte.push([x, y]);
+  let geprueft = 0; for (const sek of [60, 66, 68, 70]) for (const [x, y] of orte) {
+    const z = matchNeu(5, ['paulus', 'mose', 'mose', 'mose']); z.t = sek * T; z.manna = []; matchSchritt(z, [LEER, LEER, LEER, LEER]);
+    const d = Math.hypot(x - z.sturm.x, y - z.sturm.y), r = sturmRadius(z); if (d < r || d > r + 2 || stoesst(z, x, y, MATCH.koerper)) continue;
+    Object.assign(z.p[1], { x, y, leben: 1, schutz: 0, naechsterSturm: 0 }); z.manna = [];
+    for (let i = 0; i < 5 * T && !z.p[1].platz; i++) { Object.assign(z.p[1], { x, y }); matchSchritt(z, [LEER, LEER, LEER, LEER]); }
+    if (!z.p[1].platz) continue; geprueft++;
+    for (const m of z.manna) assert.ok(Math.hypot(m.x - z.sturm.x, m.y - z.sturm.y) <= sturmRadius(z) + 0.1, `Beute im Sturm: ${x}/${y} nach ${sek} s`);
+  }
+  assert.ok(geprueft > 100, `zu wenige Fälle: ${geprueft}`);
+});
+
+test('Bots stehen nicht ewig reglos da: weder hinter einer Wand noch im Busch (ab 1.29.0)', () => {
+  const arten = Object.keys(MATCH.figuren); let lang = 0;
+  for (let s = 1; s <= 60; s++) {
+    const z = matchNeu(s * 41, matchBesetzung(arten[s % 4])), k = matchBotKoennen(z, 0.3), a = z.p.map((p) => ({ x: p.x, y: p.y, t: 0 })); let max = 0;
+    while (!z.ende && z.t < 200 * T) { matchSchritt(z, z.p.map((_, i) => matchBot(z, i, k[i] ?? 0.4))); z.p.forEach((p, i) => { if (p.platz) return; if (Math.hypot(p.x - a[i].x, p.y - a[i].y) > 0.3) a[i] = { x: p.x, y: p.y, t: z.t }; else max = Math.max(max, (z.t - a[i].t) / T); }); }
+    if (max >= 25) lang++;
+  }
+  assert.ok(lang <= 1, `${lang} von 60 Runden mit einem Bot, der 25 s reglos steht`);
+});
+
 test('Vorrat: drei Angriffe, dann muss nachgeladen werden', () => {
   const z = duell(12);
   let schuesse = 0;

@@ -37,7 +37,7 @@ test('Ankündigung: Texte vollständig und wahr, Reihenfolge der Show stimmt, nu
   assert.ok(T.satz.startsWith(`${MATCH.karte.join('').split('P').length - 1} Spieler. ${MATCH.leben} Leben.`), 'Zahlen im Satz passen zu den Regeln'); assert.equal(MATCH.posaunen.anzahl, 7);
   assert.ok(Z.trefferMs < Z.figurAlleMs && 4 * Z.figurAlleMs <= Z.jerichoMs && Z.jerichoMs < Z.posauneAbMs && Z.posauneAbMs + 6 * Z.posauneAlleMs < Z.fallMs && Z.fallMs < Z.logoMs && Z.logoMs + Z.einschlagMs < Z.fussMs, 'vier Angriffe, sieben Posaunen, Mauerfall, Logo, Knopf');
   assert.ok(Z.vonSelbstMs + Z.fussMs <= 9500, 'nach gut neun Sekunden steht der Knopf da, auch ohne Tippen');
-  const main = lies('js/main.js'); assert.match(main, /ankuendigungGeprueft \|\| [^;]*!schalterAn\('match'\)\) return;/);
+  const main = lies('js/main.js'); assert.match(main, /ankuendigungGeprueft \|\| [^;]*!schalterAn\('match'\) \|\| !frei\(\)\) return;/);
   const css = lies('design/elemente-17u-ankuendigung.css'); assert.doesNotMatch(css, /filter:|mask|clip-path|conic-gradient|\d+vmax/, 'Filter, Masken und riesige Flächen haben das iPhone schon abstürzen lassen');
   const js = lies('js/ansicht/matchankuendigung.js'); assert.match(js, /classList\.remove\('fenster-auf', 'welt-verdeckt'\)/);
   const bilder = [...js.match(/const BILDER = \[(.*?), \.\.\./)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).concat(Object.keys(T.taten).flatMap((f) => [`kampf-${f}`, `${f}-gross`])); assert.ok(bilder.length > 18);

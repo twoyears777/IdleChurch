@@ -98,7 +98,7 @@
 @media (prefers-reduced-motion: reduce) { .ma *, .ma.ende .ma-logo, .ma.ende .ma-los, .match-knopf.winkt { animation: none !important; } }
 /* Schwache Handys: leichte Fassung ohne Staub, Beben und Dauerdrehen. Alte Samsung-Browser: Kontur aus Schatten (siehe elemente-17t) */
 .ma.leicht .ma-staub, .ma.leicht .ma-blitz { display: none; } .ma.leicht .ma-strahlen, .ma.leicht .ma-mauer { animation: none; }
-.ohne-paint-order .ma :is(.ma-schild p, .ma-schild em, .ma-tippen, .ma-akt p, .ma-posaunen p, .ma-fuss p, .ma-los, .ma-spaeter) { text-shadow: var(--umriss-em); }
+.ohne-paint-order .ma .ma-schild p, .ohne-paint-order .ma .ma-schild em, .ohne-paint-order .ma .ma-tippen, .ohne-paint-order .ma .ma-akt p, .ohne-paint-order .ma .ma-posaunen p, .ohne-paint-order .ma .ma-fuss p, .ohne-paint-order .ma .ma-los, .ohne-paint-order .ma .ma-spaeter { text-shadow: var(--umriss-em); }
 /* niedrig (iPhone SE) und quer: dort Logo und Figuren links, Text und Knopf rechts */
 @media (max-height: 700px) { .ma-held { bottom: calc(env(safe-area-inset-bottom, 0px) + 196px); height: 30%; } .ma-held.h1, .ma-held.h2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 196px + 7%); height: 27%; } .ma-logo { top: calc(env(safe-area-inset-top, 0px) + 3%); } .ma-fuss { padding-top: 40px; }
   .ma-merkmale span { padding: 4px 8px 3px; font-size: 13px; } .ma-fuss p { font-size: 23px; -webkit-text-stroke-width: 7px; } .ma-los { min-height: 54px; font-size: 26px; } .ma-merkmale { margin: 6px 0 8px; } .ma-spaeter { min-height: 40px; } }

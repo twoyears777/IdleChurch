@@ -6,7 +6,7 @@ export const MATCH_BILD = {
   hoehe: 0.616,          // so viel zählt Höhe nach oben (cos 52°)
   sicht: { breite: 20.2, tiefe: 11.8 }, // so viel Wüste sieht man (gleiche Fläche auf jedem Gerät, damit niemand mehr sieht)
   schaerfe: [2, 1.5, 1.1], // höchstens so viele Bildpunkte je Pixel (Speicher iPhone); ruckelt es, geht es eine Stufe weiter (js/logik/matchtempo.js)
-  tempo: { langsamMs: 24, bilder: 60, besserAb: 0.88 }, // ruckelt = 60 Bilder brauchen im Schnitt länger als 24 ms (ohne die längsten 10 %); besserAb = so viel kürzer muss es nach einer Stufe mindestens sein
+  tempo: { langsamMs: 24, glattMs: 20, bilder: 60, wenigstens: 12, spaetestensMs: 2500, besserAb: 0.88, versuche: 2 }, // ruckelt = 60 Bilder brauchen im Schnitt länger als 24 ms (ohne die längsten 10 %); besserAb = so viel kürzer muss es nach einer Stufe mindestens sein. Sehr langsame Handys warten nicht 60 Bilder, sondern höchstens 2,5 s. versuche = so oft geht es nach einer glatten Runde wieder schärfer
   boden: { breite: 38 }, // Bodenbild: nur Sand, 3 Felder größer als die Karte. Der Felsrand steht als Bilder darauf
   // Figuren (3D-Modelle aus werkzeuge/match/netz.py): gross = Maßstab des Modells, mass = so groß sind alle (daran hängen auch Ringe und Effekte)
   figur: { gross: 1.12, mass: 0.75, versteckt: 0.6, // versteckt = Deckkraft, solange dich im Busch keiner sieht
@@ -39,7 +39,7 @@ export const MATCH_BILD = {
   kamera: { weich: 0.14, rand: 2.4, ruck: 5, aufWeich: 0.035, platzAb: 4, platzLuft: 2.4, platzHoch: 0.55 },
   hoechstensTeilchen: 110,
   zeichner: { ecken: 9000, blatt: 1024, schrift: 64, schichten: 64 }, // js/ansicht/matchgl.js: Ecken je Schub, Kantenlänge der Sammelbilder, Schriftgröße darin, Tiefenschichten (jedes Modell bekommt eine eigene)
-  dauer: { blitzMs: 130, angriffMs: 340, hinweisMs: 1500, endeNachMs: 1500, zerfallMs: 520, erledigtMs: 130, knallMs: 560, anlaufMs: 800, hilfeMs: 8000, fokusNachEndeMs: 900 }, // anlauf = je Zahl am Anfang und nach der Pause, hilfe = so lange stehen die Bedien-Hinweise da
+  dauer: { blitzMs: 130, angriffMs: 340, hinweisMs: 1500, endeNachMs: 1500, zerfallMs: 520, erledigtMs: 130, knallMs: 560, anlaufMs: 800, hilfeMs: 8000, }, // anlauf = je Zahl am Anfang und nach der Pause, hilfe = so lange stehen die Bedien-Hinweise da
   tasten: { leer: '␣', loeschen: '⌫' }, // eigene Tastatur für Name und Code
   farben: {
     kontur: '#3a2314', strich: '#1a0d06', du: '#25e0a0', visier: '#ff3b30', schatten: 'rgba(92, 48, 18, .28)', leer: 'rgba(40, 22, 12, .45)', schrift: '#ffffff',
@@ -56,6 +56,7 @@ export const MATCH_BEDIENUNG = { ruhe: 7, voll: 34, radius: 48, zielenAb: 16, me
 // Ankündigung im Vollbild (ab 1.28.0, js/ansicht/matchankuendigung.js), Millisekunden ab dem Weitergehen. Die Neuigkeit steht vonSelbst lang (mitTon: wenn Sounds an sind),
 // dann alle figurAlle ein Angriff (treffer = so lange fliegt er), sieben Posaunen, die Mauern fallen, das Logo schlägt ein, der Knopf kommt. krachVor: so viel früher startet der Klang, weg: so lange nach dem nächsten Angriff wird der vorige aufgeräumt.
 // Schwache Handys: Braucht ein Bild am Anfang im Mittel länger als leichtAb, kommt die leichte Fassung (ohne Staub, Beben und Dauerdrehen); über zuLangsam geht es gleich zum Endbild
+export const MATCH_SPERRE = { ende: { erstMs: 900, ruheMs: 450, hoechstensMs: 2500 }, ankuendigung: { erstMs: 900, ruheMs: 800, hoechstensMs: 3000 } }; // js/logik/tippsperre.js
 export const MATCH_ANKUENDIGUNG = { vonSelbstMs: 2300, leichtAbMs: 26, zuLangsamMs: 75, messBilder: 14, mitTonMs: 6000, figurAlleMs: 1150, trefferMs: 260, jerichoMs: 4800, posauneAbMs: 5130, posauneAlleMs: 115, fallMs: 5930, krachVorMs: 350, wegMs: 640, logoMs: 6400, fussMs: 7000, endeNachMs: 700, einschlagMs: 170, ruckMs: 260, ueberspringenAbMs: 900, bilderWartenMs: 4000 };
 // Zeichen auf den Menü-Knöpfen (24 × 24, Farbe und Kontur kommen aus dem CSS: .mt-svg)
 export const MATCH_ZEICHEN = {

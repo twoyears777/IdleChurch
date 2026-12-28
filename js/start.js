@@ -68,6 +68,7 @@ async function starten() {
     let an = false;
     try {
       const { schalterAn } = await import('./logik/schalter.js'); an = schalterAn(modusEigen === 'koop' ? 'multiplayer' : 'match');
+      if (an && modusEigen === 'match') { const { startVersuchen } = await import('./system/startwache.js'); an = startVersuchen(); } // ab 1.29.0: zweimal beim Laden abgestürzt → Kirche
       if (an && modusEigen === 'match' && schalterAn('matchdaten')) document.documentElement.dataset.matchDaten = 'an'; // ab 1.28.0: js/system/matchmeldung.js
     } catch { an = false; }
     if (an) {

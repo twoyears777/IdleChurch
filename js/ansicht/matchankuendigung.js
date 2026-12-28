@@ -7,11 +7,12 @@
 import { TEXTE } from '../inhalte/texte.js';
 import { MATCH } from '../inhalte/match.js';
 import { ASSETS } from '../../design/assets.js';
-import { MATCH_ANKUENDIGUNG as Z } from '../../design/match.js';
+import { MATCH_ANKUENDIGUNG as Z, MATCH_SPERRE } from '../../design/match.js';
 import { klangEinstellungLesen, spielen } from '../system/klang.js';
 import { esc } from './format.js';
 import { HORN } from './matchmenue.js';
 import { mitte } from '../logik/matchtempo.js';
+import { tippSperre } from '../logik/tippsperre.js';
 
 const A = ASSETS.match, FIGUREN = [['mose', 'matchWelle'], ['paulus', 'matchHering'], ['jakob', 'matchGriff'], ['isaak', 'matchKrug']], MAUER = ['turm', 'wand', 'turm', 'tor', 'turm', 'wand', 'turm'];
 const BILDER = ['logo', 'strahlen', 'sturm0', 'sturm1', 'flut', 'wurf', 'hand', 'krug-gross', 'platsch', 'jericho-turm', 'jericho-wand', 'jericho-tor', 'truemmer0', 'truemmer1', ...FIGUREN.flatMap(([f]) => [`kampf-${f}`, `${f}-gross`])];
@@ -19,11 +20,13 @@ const bild = (name, art, stil = '') => `<img class="${art}" src="${A(name)}" alt
 const bildDa = (name) => new Promise((ok) => { const b = new Image(); b.onload = b.onerror = ok; b.src = A(name); });
 let offen = false;
 
-// los = in den Modus wechseln, zu = „Später“. Merken tut es der Aufrufer (js/main.js)
-export async function ankuendigungZeigen(ebene, { los, zu }) {
-  if (offen) return;
+// los = in den Modus wechseln, zu = „Später“. Merken tut es der Aufrufer (js/main.js). frei() = ist nach dem Laden der Bilder noch immer nichts anderes offen?
+// → true, wenn sie da ist; false = später noch einmal versuchen
+export async function ankuendigungZeigen(ebene, { los, zu, frei = () => true }) {
+  if (offen) return true;
   offen = true;
   const alleDa = await Promise.race([Promise.all(BILDER.map(bildDa)).then(() => true), new Promise((ok) => { setTimeout(ok, Z.bilderWartenMs); })]);
+  if (!frei()) { offen = false; return false; }
   const T = TEXTE.match.ankuendigung, N = TEXTE.match.figuren, ton = klangEinstellungLesen().sounds, e = document.createElement('div'); let uhren = [], stufe = 'auf', tastatur = false;
   e.className = 'ma'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', `${T.neu}: ${TEXTE.match.titel}`);
   const beginn = (i) => i * Z.figurAlleMs, akt = ([f], i) => `<div class="ma-akt ${f}" style="--ab:${beginn(i)}ms;--weg:${beginn(i + 1)}ms"><div class="ma-innen">${bild('strahlen', 'ma-schein')}${bild(`kampf-${f}`, 'ma-kaempfer')}<i></i></div><p><b>${esc(N[f].name)}</b>${esc(T.taten[f])}</p>${{ mose: bild('flut', 'ma-flut'), paulus: bild('wurf', 'ma-wurf') + bild('hand', 'ma-hand') }[f] || ''}</div>`;
@@ -55,7 +58,8 @@ export async function ankuendigungZeigen(ebene, { los, zu }) {
     if (vorBild) { zeiten.push(t - vorBild); if (zeiten.length > Z.messBilder) zeiten.shift(); } vorBild = t;
     if (stufe === 'show' && zeiten.length === Z.messBilder && mitte(zeiten) > Z.zuLangsamMs) ende(); else requestAnimationFrame(messen);
   };
-  const ende = () => { if (stufe === 'ende') return; halt(); stufe = 'ende'; e.className = `ma los ende${leicht}`; if (tastatur) e.querySelector('.ma-los').focus({ preventScroll: true }); };
+  const sperre = tippSperre(MATCH_SPERRE.ankuendigung); let da = false; const knoepfeDa = () => { if (!da) sperre.an(Date.now()); da = true; }; // Wer ungeduldig tippt, soll nicht aus Versehen „Jetzt spielen“ oder „Später“ treffen
+  const ende = () => { if (stufe === 'ende') return; halt(); knoepfeDa(); stufe = 'ende'; e.className = `ma los ende${leicht}`; if (tastatur) e.querySelector('.ma-los').focus({ preventScroll: true }); };
   function show() {
     if (stufe !== 'auf') return;
     halt(); stufe = 'show'; if (mitte(zeiten) > Z.leichtAbMs) leicht = ' leicht'; e.className = `ma los${leicht}`;
@@ -67,16 +71,19 @@ export async function ankuendigungZeigen(ebene, { los, zu }) {
     nach(Z.fallMs - Z.krachVorMs, () => spielen('matchMauerfall'));
     nach(Z.fallMs, () => ruck(12));
     nach(Z.logoMs + Z.einschlagMs, () => { spielen('matchGetroffen'); ruck(16); try { navigator.vibrate?.(60); } catch { /* iPhone: nichts */ } });
-    nach(Z.fussMs + Z.endeNachMs, ende);
+    nach(Z.fussMs, knoepfeDa); nach(Z.fussMs + Z.endeNachMs, ende);
   }
   const weg = (dann) => { halt(); window.removeEventListener('keydown', taste, true); e.remove(); offen = false; document.body.classList.remove('fenster-auf', 'welt-verdeckt'); dann?.(); };
-  const taste = (k) => { tastatur = true; if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); if (stufe === 'ende') weg(zu); else ende(); } else if (k.key === 'Enter' && stufe !== 'ende') { k.preventDefault(); if (stufe === 'auf') show(); else ende(); } };
+  const taste = (k) => { tastatur = true; if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); if (stufe !== 'ende') ende(); else if (!sperre.haelt(Date.now())) weg(zu); } else if (k.key === 'Enter' && stufe !== 'ende') { k.preventDefault(); if (stufe === 'auf') show(); else ende(); } };
   window.addEventListener('keydown', taste, true);
   let seit = 0; // ein Doppeltipp am Anfang soll die Show nicht gleich überspringen
   e.addEventListener('click', (k) => {
-    if (k.target.closest('.ma-los')) { spielen('matchLos'); weg(los); } else if (k.target.closest('.ma-spaeter')) { spielen('tipp'); weg(zu); } else if (stufe === 'auf') { seit = Date.now(); show(); } else if (Date.now() - seit > Z.ueberspringenAbMs) ende();
+    const knopf = da && k.target.closest('.ma-los, .ma-spaeter'); // vorher sind sie unsichtbar: Dann ist es ein Tipp wie jeder andere
+    if (knopf && sperre.haelt(Date.now())) return;
+    if (knopf && knopf.matches('.ma-los')) { spielen('matchLos'); weg(los); } else if (knopf) { spielen('tipp'); weg(zu); } else if (stufe === 'auf') { seit = Date.now(); show(); } else if (Date.now() - seit > Z.ueberspringenAbMs) ende();
   });
   // Es geht von selbst weiter. Wer Sounds anhat, bekommt mehr Zeit und „Tippen“: Erst nach einer Berührung darf das iPhone Ton machen
   // Kommen die Bilder zu langsam (schlechtes Netz), steht gleich das Endbild da
   if (!alleDa || matchMedia('(prefers-reduced-motion: reduce)').matches) ende(); else { requestAnimationFrame(messen); nach(ton ? Z.mitTonMs : Z.vonSelbstMs, show); }
+  return true;
 }

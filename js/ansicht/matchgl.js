@@ -114,7 +114,7 @@ export function glEinrichten(leinwand, bilder, netze, beiVerlust = () => {}) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL);
   }
   // iOS nimmt der App im Hintergrund manchmal den Grafikspeicher weg: dann neu aufbauen, sobald er wieder da ist
-  const weg = (e) => { e.preventDefault(); verloren = true; beiVerlust(); }, wieder = () => { bauen(); verloren = false; };
+  const weg = (e) => { e.preventDefault(); verloren = true; beiVerlust(); }, wieder = () => { try { bauen(); verloren = false; } catch (f) { console.error(f); } }; // klappt es nicht, bleibt verloren stehen und js/match.js bietet „Neu laden“ an
   leinwand.addEventListener('webglcontextlost', weg); leinwand.addEventListener('webglcontextrestored', wieder);
   bauen();
 
@@ -218,6 +218,7 @@ export function glEinrichten(leinwand, bilder, netze, beiVerlust = () => {}) {
     messen(breite, hoehe) { b = Math.max(1, breite); h = Math.max(1, hoehe); if (leinwand.width !== b || leinwand.height !== h) { leinwand.width = b; leinwand.height = h; } },
     anfang(grund) { n = 0; blatt = null; schicht = 0; if (verloren) return; const f = farbeVon(grund); gl.viewport(0, 0, b, h); gl.depthRange(0, 1); gl.clearColor(f[0], f[1], f[2], 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); },
     fertig: () => schub(),
+    get verloren() { return verloren; }, // Grafikspeicher ist gerade weg: Es ist nichts zu sehen
     aufraeumen() { leinwand.removeEventListener('webglcontextlost', weg); leinwand.removeEventListener('webglcontextrestored', wieder); gl.getExtension('WEBGL_lose_context')?.loseContext(); leinwand.width = 0; leinwand.height = 0; }, // gibt den Grafikspeicher frei (iPhone)
   };
 }

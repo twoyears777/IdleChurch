@@ -10,6 +10,8 @@
 }
 .heiligenacht-knopf[hidden] ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 16px + var(--pass-groesse) * 3); }
 .himmelfahrt-knopf.tiefer ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 7 + 24px + var(--pass-groesse) * 5); }
+/* Browser-Tab quer: Unten ist kein Platz mehr, dort läge er hinter der Leiste (ab 1.29.0) */
+@media (orientation: landscape) and (max-height: 560px) { .match-knopf.match-knopf.match-knopf { left: calc(var(--quest-abstand) * 2 + var(--pass-groesse)); top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px); } }
 .match-knopf[hidden] { display: none; }
 .match-knopf img.asset { display: block; width: 118%; height: auto; margin: -5% 0 0 -9%; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .28)); transition: transform .1s; }
 .match-knopf:active img.asset { transform: scale(.92); }
@@ -20,7 +22,7 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-buehne {
   --mt-l: env(safe-area-inset-left, 0px); --mt-r: env(safe-area-inset-right, 0px); --mt-o: env(safe-area-inset-top, 0px); --mt-u: env(safe-area-inset-bottom, 0px);
   position: fixed; z-index: 15; top: 0; left: 0; overflow: hidden; transform-origin: 0 0; background: var(--mt-sand); color: var(--menue-text);
-  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: var(--schrift-titel);
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: var(--schrift-titel);
 }
 /* gedreht: links ist oben am Handy (Kamera-Aussparung), rechts ist unten (Home-Strich) */
 .mt-buehne.gedreht { --mt-l: env(safe-area-inset-top, 0px); --mt-r: env(safe-area-inset-bottom, 0px); --mt-o: 0px; --mt-u: 0px; }
@@ -161,7 +163,9 @@ html[data-match], html[data-match] body { background: var(--mt-sand); }
 .mt-regeln li span { display: flex; align-items: center; justify-content: center; gap: 2px; height: min(84px, 21vmin); } .mt-regeln li img { height: 46%; } .mt-regeln li svg:not(.mt-svg) { width: 50px; height: 34px; fill: var(--mt-manna); stroke: var(--menue-kontur); stroke-width: 1.5; stroke-linejoin: round; overflow: visible; } .mt-regeln li svg:not(.mt-svg) .loch { fill: var(--menue-kontur); } .mt-regeln li svg + img { height: 72%; } .mt-regeln li span b { font-weight: 400; font-size: 25px; color: var(--mt-du); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; } .mt-regeln li .mt-svg { width: 52px; height: 52px; fill: var(--mt-gelb); stroke-width: 3; }
 .mt-regeln .mt-knopf { margin-top: 14px; }
 
-/* Ergebnis: links der Sieger, rechts die Zahlen */
+/* Ergebnis: links der Sieger, rechts die Zahlen. Die Knöpfe kommen erst nach MATCH_SPERRE.ende.erstMs ganz hervor, so lange zählt kein Tipp */
+.mt-ebene.frisch .mt-knoepfe { animation: mt-gleich .9s ease-in; } @keyframes mt-gleich { from { opacity: 0; } 60% { opacity: .35; } to { opacity: 1; } }
+.mt-held { pointer-events: none; } /* sonst liegt ihr Schein über den Knöpfen */
 .mt-schluss { display: flex; align-items: center; justify-content: center; gap: 24px; width: 100%; margin: auto; }
 .mt-schluss .mt-held { flex: none; } .mt-schluss:not(.sieg) .mt-held-bild { height: min(270px, 62vmin); }
 .mt-schluss.sieg .mt-held::before { content: ""; position: absolute; left: 50%; top: 46%; width: 90vmin; height: 90vmin; margin: -45vmin 0 0 -45vmin; border-radius: 50%; background: radial-gradient(var(--mt-schein), transparent 66%); }
@@ -212,6 +216,7 @@ html[data-match-daten="an"] .mt-ebene.start { padding-bottom: calc(21px + var(--
 
 /* kleine Handys (iPhone SE quer: 320–375 px hoch) */
 @media (max-width: 379px), (max-height: 379px) {
+  .mt-ansage.posaune { top: calc(60px + var(--mt-o)); } /* neben „Noch 4“ ist zu wenig Platz */
   .mt-ebene h1 { font-size: 30px; } .mt-ebene p { font-size: 15px; } .mt-lobby { grid-template-columns: minmax(0, 206px) minmax(0, 1fr) minmax(0, 240px); gap: 8px; } .mt-seite { gap: 6px; } .mt-karte b { font-size: 15px; } .mt-kann { font-size: 13px; } .mt-koennen { padding: 7px 9px; gap: 5px; } .mt-kann > i { width: 36px; height: 36px; } .mt-tun .mt-knopf.haupt { min-height: 64px; font-size: 30px; }
   .mt-schluss h1 { font-size: 36px; } .mt-schluss.sieg h1 { font-size: 50px; } .mt-ergebnis li { height: 37px; margin-top: 4px; } .mt-ergebnis i { height: 28px; } .mt-tasten button { height: 45px; } .mt-knopf.haupt { min-height: 56px; min-width: 150px; font-size: 26px; } .mt-raumfuss { gap: 9px; } .mt-raumfuss .mt-karte { width: 60px; height: 64px; }
 }
@@ -229,6 +234,6 @@ html[data-match-daten="an"] .mt-ebene.start { padding-bottom: calc(21px + var(--
 @media (prefers-reduced-motion: reduce) { .mt-schluss.sieg h1, .mt-held > .mt-held-bild, .mt-held.neu > .mt-held-bild, .mt-posaunen.blaest svg, .mt-stick.wackelt, .mt-spezial.wackelt { animation: none; } .mt-ansage, .mt-stick, .mt-spezial, .mt-spezial.bereit, .mt-fuellung { transition: none; } }
 
 /* Ältere Samsung-Browser (vor 27) und Chrome vor 123 malen die Kontur über die Schrift (js/system/bildschirm.js setzt .ohne-paint-order): dort Kontur aus Schatten.
-   Steht hier und nicht nur in elemente-08, weil die Seite für Eingeladene nur diese Datei lädt. */
+   Steht hier und nicht nur in elemente-08, weil die Seite für Eingeladene nur diese Datei lädt. Ausgeschrieben statt :is(): Das kennt Samsung Internet erst ab 15. */
 .ohne-paint-order .mt-buehne * { -webkit-text-stroke-width: 0 !important; }
-.ohne-paint-order :is(.mt-ansage, .mt-hilfe, .mt-ebene h1, .mt-ebene p, .mt-knopf, .mt-rund b, .mt-karte b, .mt-held > b, .mt-wahlknopf, .mt-regeln li span, .mt-regeln li span b, .mt-wert b, .mt-feld, .mt-sitz b, .mt-sitz em, .mt-recht) { text-shadow: var(--umriss-em); }
+.ohne-paint-order .mt-ansage, .ohne-paint-order .mt-hilfe, .ohne-paint-order .mt-ebene h1, .ohne-paint-order .mt-ebene p, .ohne-paint-order .mt-knopf, .ohne-paint-order .mt-rund b, .ohne-paint-order .mt-karte b, .ohne-paint-order .mt-held > b, .ohne-paint-order .mt-wahlknopf, .ohne-paint-order .mt-regeln li span, .ohne-paint-order .mt-regeln li span b, .ohne-paint-order .mt-wert b, .ohne-paint-order .mt-feld, .ohne-paint-order .mt-sitz b, .ohne-paint-order .mt-sitz em, .ohne-paint-order .mt-recht { text-shadow: var(--umriss-em); }

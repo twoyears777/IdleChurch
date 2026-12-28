@@ -21,6 +21,7 @@ export const TEXTE_MATCH = {
     kirche: 'Zur Kirche',
     laedt: 'Die Wüste wird geladen …',
     fehlt: 'Die Bilder konnten nicht geladen werden. Bist du online?',
+    ohneGrafik: 'Dein Browser kann DESERT leider nicht anzeigen.', // ab 1.29.0, Vorschlag Claude
     figuren: {
       mose: { name: 'Mose', angriff: 'Wasserwelle: breit, kurz, trifft mehrere', spezial: 'Wasserwand: hält Schüsse und Gegner auf' },
       paulus: { name: 'Paulus', angriff: 'Zelthering: schmal und weit', spezial: 'Zelt: fängt vier Schüsse ab' },
@@ -40,6 +41,8 @@ export const TEXTE_MATCH = {
     imSturm: 'Raus aus dem Sturm!',
     finale: 'Finale!',
     hilfeLaufen: 'Hier ziehen: laufen',
+    hilfeLaufenTasten: 'W A S D: laufen', // am Computer (ab 1.29.0, Vorschlag Claude)
+    hilfeZielenMaus: 'Klicken: schießen\nZiehen: genau zielen\nRechtsklick: Spezial',
     hilfeZielen: 'Tippen: schießen\nZiehen: genau zielen',
     spezialBereit: 'Spezial bereit!',
     gepackt: 'Jakob hält dich fest!',
@@ -79,6 +82,7 @@ export const TEXTE_MATCH = {
       teilen: 'Link schicken',
       teilenText: (code) => `Spiel mit mir DESERT! Code: ${code}`,
       kopiert: 'Link kopiert!',
+      teilenCode: 'Sag ihnen den Code!', // Teilen und Kopieren gehen beide nicht (ab 1.29.0, Vorschlag Claude)
       frei: 'Bot',
       einladen: 'Einladen',
       weg: 'gerade weg',

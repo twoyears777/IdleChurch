@@ -7,7 +7,7 @@ import { MatchRaum } from '../../js/logik/matchraum.js';
 import { MATCH_NETZ as N } from '../../js/inhalte/matchnetz.js';
 import { VERSION } from '../../js/logik/matchpost.js'; // auf dem Handy steht dieselbe: Wer noch alte Regeln hat, soll neu laden
 
-const HALLO_MS = 8000, MERK = 'raum';
+const HALLO_MS = 8000, MERK = 'raum', MERK_MS = 3000, WECKER_MS = 5 * 60e3;
 const zufall = (n) => crypto.getRandomValues(new Uint32Array(n));
 const neuerCode = () => [...zufall(N.codeLang)].map((v) => N.codeZeichen[v % N.codeZeichen.length]).join('');
 // Nur die eigene Seite und Idle Church dürfen mitspielen, keine fremde Webseite im Namen ihrer Besucher
@@ -44,9 +44,11 @@ export class Raum extends DurableObject {
     if (this.raum) return false;
     this.raum = new MatchRaum(zufall(1)[0], Date.now(), VERSION); await this.merken(); return true;
   }
-  // Bei jeder Änderung im Raum, nie der Spielstand selbst. Der Wecker löscht alles wieder, auch wenn nie jemand kommt
-  async merken() { const text = JSON.stringify(this.raum.merken()); if (text === this.gemerkt) return; this.gemerkt = text; await this.ctx.storage.put(MERK, JSON.parse(text)); await this.ctx.storage.setAlarm(Date.now() + N.wartenMs + 60e3); }
-  async alarm() { if (this.raum?.sitze.some((s) => s.draht)) { await this.ctx.storage.setAlarm(Date.now() + 5 * 60e3); return; } this.raum = null; await this.ctx.storage.deleteAll(); }
+  // Bei Änderungen im Raum, nie der Spielstand selbst. Der Wecker löscht alles wieder, auch wenn nie jemand kommt.
+  // ab 1.29.0 höchstens alle 3 s, und der Wecker wird nur alle 5 min neu gestellt: Sonst verbrauchte einer, der dauernd die Figur wechselt, in Minuten das Tageskontingent aller Räume
+  async merken() { const text = JSON.stringify(this.raum.merken()); if (text === this.gemerkt) return; this.gemerkt = text; const jetzt = this.gemerktAm = Date.now(); await this.ctx.storage.put(MERK, JSON.parse(text)); if (jetzt - (this.weckerAm || 0) >= WECKER_MS) { this.weckerAm = jetzt; await this.ctx.storage.setAlarm(jetzt + N.wartenMs + WECKER_MS); } }
+  // Es klingelt, während alle gerade den Link verschicken: Dann bleibt der Raum noch
+  async alarm() { const r = this.raum; if (r && (r.sitze.some((s) => s.draht) || Date.now() - r.leerSeit < N.leerMs)) { this.weckerAm = Date.now(); await this.ctx.storage.setAlarm(this.weckerAm + WECKER_MS); return; } this.raum = null; await this.ctx.storage.deleteAll(); }
 
   fetch() {
     const [handy, hier] = Object.values(new WebSocketPair()); hier.accept(); hier.binaryType = 'arraybuffer';
@@ -70,7 +72,8 @@ export class Raum extends DurableObject {
     const r = this.raum; if (!r) return;
     const ms = r.takt(Date.now());
     if (!ms) { this.raum = null; this.ctx.storage.deleteAll(); return; }
-    if (r.neu) { r.neu = false; this.merken(); }
-    if (r.zustand === 'laeuft' || r.sitze.some((s) => s.draht)) this.uhr = setTimeout(() => this.weiter(), ms);
+    const weiter = r.zustand === 'laeuft' || r.sitze.some((s) => s.draht);
+    if (r.neu && (!weiter || Date.now() - (this.gemerktAm || 0) >= MERK_MS)) { r.neu = false; this.merken(); } // sonst beim nächsten Mal
+    if (weiter) this.uhr = setTimeout(() => this.weiter(), ms);
   }
 }
