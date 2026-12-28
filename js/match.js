@@ -17,7 +17,7 @@ import {
   matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, matchNetzZeigen, spezialMitte,
 } from './ansicht/matchmenue.js';
 import { zurueckTasteEinrichten } from './system/zuruecktaste.js';
-import { adresseSetzen } from './system/matchnetz.js';
+import { adresseSetzen, adresseWieder } from './system/matchnetz.js';
 import { rundeMelden, matchDatenAn } from './system/matchmeldung.js';
 import { rundenKennung } from './logik/matchmeldung.js';
 import { steuerungEinrichten, winkelGlaetten } from './system/matchsteuerung.js';
@@ -137,7 +137,7 @@ zurueckTasteEinrichten(() => {
   if (beendet) return false;
   if (zurueckGehen() || buehne.ebene.querySelector('[data-verlassen], [data-anders]')) return true; // aus dem Raum geht es nur mit dem Knopf
   if (runde) { startZeigen(); return true; } // Ergebnis gegen Bots
-  if (!allein) zurKirche();
+  if (allein) adresseWieder(); else zurKirche(); // sonst stünde nach „Verlassen“ und Zurück der alte Raum wieder in der Adresse
   return false;
 });
 buehne.pause.addEventListener('click', pausieren);
@@ -152,7 +152,7 @@ function rundeStarten() {
 }
 function rundeAnfangen(was) {
   runde = { gast: null, alt: merkenStand(was.z), rest: 0, schluss: 0, gezeigt: false, pause: false, zeit: 0, bereit: false, los: false, sturm: false, finale: false, vor: null, schau: 0, ...was };
-  steuerung.leeren(); wartend = [];
+  steuerung.leeren(); wartend = []; grafikWeg = 0; grafikHinweis = false;
   malen.neu(was.z); schaerfeStellen(tempo.neueRunde());
   matchHudStart(buehne, was.z.p[0].art);
 }
@@ -281,13 +281,15 @@ function rundeOnline(dt, dtEcht) {
 
 const LUECKE_SEK = 2; let letzte = performance.now(), pauseBild = 0;
 const SCHAERFE = 'idlechurch_match_schaerfe', tempo = tempoWaechter({ ...MATCH_BILD.tempo, stufen: MATCH_BILD.schaerfe.length }, Number(gemerkt(SCHAERFE))); // schwache Handys zeichnen gröber statt zu ruckeln
-function schaerfeStellen(stufe) { if (stufe === null) return; malen.schaerfe(stufe); if (tempo.stufe) merken(SCHAERFE, String(tempo.stufe)); else vergessen(SCHAERFE); }
+let schaerfeGemerkt = tempo.stufe; // gilt erst, wenn der Wächter sie behält: Das kommt später als der Wechsel selbst
+function schaerfeStellen(stufe) { if (stufe !== null) malen.schaerfe(stufe); if (tempo.stufe === schaerfeGemerkt) return; schaerfeGemerkt = tempo.stufe; if (schaerfeGemerkt) merken(SCHAERFE, String(schaerfeGemerkt)); else vergessen(SCHAERFE); }
 // Der Grafikspeicher ist weg (iPhone im Hintergrund) und kommt nicht wieder: Allein steht die Runde, nach GRAFIK_MS gibt es „Neu laden“. Sonst liefe sie weiter, und man sähe nur Sand
 const GRAFIK_MS = 3000; let grafikWeg = 0, grafikHinweis = false;
 function grafikPruefen(jetzt) {
   if (!malen.verloren) {
     grafikWeg = 0; if (!grafikHinweis) return;
     grafikHinweis = false; if (runde.gezeigt) return;
+    buehne.hud.hidden = false; // der Hinweis hat die Anzeige ausgeblendet
     if (runde.gast) { runde.pause = false; matchMenueZu(buehne); } else matchPauseZeigen(buehne, { weiter: weiterspielen, kirche: zurKirche });
     return;
   }

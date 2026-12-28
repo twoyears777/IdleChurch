@@ -31,6 +31,10 @@ test('Kurzer Durchhänger: nach einer glatten Runde wieder schärfer, höchstens
   laufen(w, 16.7, 900); assert.equal(w.neueRunde(), vorher - 1); laufen(w, 16.7, 900);
   const x = W(), zeit = [40, 30, 16.7]; let s = 0, wechsel = 0; for (let r = 0; r < 6; r++) { const n = x.neueRunde(); if (n !== null) { s = n; wechsel++; } for (let i = 0; i < 1500; i++) { const k = x.bild(zeit[s]); if (k !== null) s = k; } assert.equal(s, 2); } assert.equal(wechsel, 2);
 });
+test('Die Stufe gilt erst nach der Probe, dann ohne weiteren Wechsel: js/match.js merkt sie sich deshalb unabhängig davon', () => {
+  const w = W(), zeit = [40, 16.7]; let s = 0; const stand = []; for (let i = 0; i < 600; i++) { const n = w.bild(zeit[s]); if (n !== null) { s = n; stand.push(['Wechsel', w.stufe]); } else if (stand.length === 1 && w.stufe) stand.push(['behalten', w.stufe]); }
+  assert.deepEqual(stand, [['Wechsel', 0], ['behalten', 1]]); assert.match(readFileSync(new URL('../js/match.js', import.meta.url), 'utf8'), /if \(tempo\.stufe === schaerfeGemerkt\) return;/);
+});
 test('Sehr langsam: nach 2,5 s statt erst nach 60 Bildern, und die Stufe vom letzten Mal gilt gleich', () => {
   const w = W(); assert.deepEqual(laufen(w, 200, 13), [1]); const y = tempoWaechter({ ...MATCH_BILD.tempo, stufen: MATCH_BILD.schaerfe.length }, 2); assert.equal(y.stufe, 2); assert.equal(tempoWaechter({ ...MATCH_BILD.tempo, stufen: 3 }, NaN).stufe, 0);
 });
