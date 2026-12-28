@@ -328,12 +328,19 @@ export function matchSchritt(z, eingaben) {
   z.p.forEach((p, i) => {
     if (p.platz || raus.has(p)) return;
     p.imSturm = sr <= 0 || abstand2(p, z.sturm) > sr * sr;
-    if (!p.imSturm) { if (p.sturm) p.sturm--; } else if (++p.sturm >= w.sturm.jeSek * T) { p.sturm = 0; lebenWeg(z, p, raus); z.ereignisse.push({ art: 'weht', i, leben: p.leben, x: p.x, y: p.y }); }
+    const voll = w.sturm.jeSek * T; // ist die Zeit um, wartet er noch, bis der Schutz nach einem Treffer vorbei ist (ab 1.29.0, Go Lukas 28.12.2026): nie zwei Leben auf einmal
+    if (!p.imSturm) { if (p.sturm) p.sturm--; } else if ((p.sturm = Math.min(voll, p.sturm + 1)) >= voll && z.t >= p.schutz) { p.sturm = 0; lebenWeg(z, p, raus); z.ereignisse.push({ art: 'weht', i, leben: p.leben, x: p.x, y: p.y }); }
   });
   erledigen(z, lebt, raus, von);
   mannaSchritt(z, sr);
   const uebrig = z.p.filter((p) => !p.platz);
   if (uebrig.length <= 1) { if (uebrig[0]) uebrig[0].platz = 1; z.ende = true; z.ereignisse.push({ art: 'ende' }); }
+}
+
+// Es leben nur noch Bots, und die Menschen wollen weiter (ab 1.29.0, Wunsch Lukas 28.12.2026): Schluss ohne Kampf, gereiht nach Leben, K.o. und Treffern
+export function matchAbschliessen(z) {
+  const lebt = z.p.map((p, i) => [p, i]).filter(([p]) => !p.platz).sort(([a, i], [b, j]) => b.leben - a.leben || b.ko - a.ko || b.treffer - a.treffer || i - j);
+  lebt.forEach(([p], k) => { p.platz = k + 1; }); z.ende = true;
 }
 
 // Isaaks Krug: fliegt im Bogen über alles hinweg und trifft erst, wo er landet, dort aber jeden im Kreis (Halbmesser breit). Nur ein Zelt hält ihn auf.

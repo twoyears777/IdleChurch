@@ -15,7 +15,7 @@ const SCHLUESSEL = 'idlechurch_klang';
 export function klangEinstellungLesen() {
   try {
     const roh = JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}');
-    return { musik: roh.musik === true, sounds: roh.sounds === true };
+    return { musik: roh.musik === true, sounds: roh.sounds === true, ...(roh.musikVorher === true ? { musikVorher: true } : {}) };
   } catch { return { musik: false, sounds: false }; }
 }
 
@@ -82,7 +82,7 @@ function aufwecken() {
 // Antippen geladen (klein, ~180 KB, liegen auch im Offline-Speicher). Rangfolge: Klick (0) < Fenster (1) < richtiger
 // Sound (2) – ein „nebenbei“-Sound wartet kurz und entfällt, wenn gleichzeitig ein wichtigerer angefragt wurde.
 const puffer = {};
-let laedt = null;
+let laedt = null, dateien = SOUND_DATEIEN;
 const LADE_LIMIT_MS = 15000; // ab 1.21.0: Zeitgrenze je Sound-Datei (Technik)
 const LADE_VERSUCHE = 3; // ab 1.21.0: so oft werden einzelne fehlende Sounds nachgeladen
 let ladeVersuche = 0;
@@ -92,7 +92,7 @@ function laden() {
   if (laedt || !kontext()) return laedt;
   // ab 1.21.0 (Stabilitäts-Check): Zeitgrenze je Datei (ohne Netz hing das Laden sonst für immer), schon geladene Sounds nicht
   // noch einmal holen, und fehlt danach noch ein Teil, beim nächsten Tippen neu versuchen (höchstens LADE_VERSUCHE mal).
-  laedt = Promise.all(SOUND_DATEIEN.filter((pfad) => !puffer[pfad]).map(async (pfad) => {
+  laedt = Promise.all(dateien.filter((pfad) => !puffer[pfad]).map(async (pfad) => {
     const abbruch = new AbortController();
     const uhr = setTimeout(() => abbruch.abort(), LADE_LIMIT_MS);
     try {
@@ -106,7 +106,7 @@ function laden() {
     } catch { /* fehlt: dieser Sound bleibt still */ } finally { clearTimeout(uhr); }
   })).then(() => {
     if (!Object.keys(puffer).length) laedt = null; // alles fehlgeschlagen (kurz offline) → beim nächsten Tippen neu, wie bisher
-    else if (SOUND_DATEIEN.some((pfad) => !puffer[pfad]) && ++ladeVersuche < LADE_VERSUCHE) laedt = null; // nur ein Teil da
+    else if (dateien.some((pfad) => !puffer[pfad]) && ++ladeVersuche < LADE_VERSUCHE) laedt = null; // nur ein Teil da
   }); // ab 0.60.0: fehlgeschlagen (kurz offline) → beim nächsten Tippen neu
   return laedt;
 }
@@ -212,6 +212,7 @@ function audioSessionSetzen() {
 // einer Datei, die es (noch) nicht gibt.
 export function klangEinrichten(optionen = {}) {
   if (Array.isArray(optionen.musik) && optionen.musik.length) { stuecke = optionen.musik; stueck = Math.floor(Math.random() * stuecke.length); }
+  if (Array.isArray(optionen.sounds)) dateien = [...new Set(optionen.sounds.flatMap((n) => SOUNDS[n].lagen.flatMap((l) => [].concat(l.d))))].map(soundPfad); // ab 1.29.0: DESERT lädt nur seine eigenen Klänge
   audioSessionSetzen();
   // Erste Berührung: Ton freischalten (iOS) und ggf. Musik starten
   const tippen = () => {
@@ -233,20 +234,28 @@ export function klangEinrichten(optionen = {}) {
   });
   if (einstellung.musik) musikStarten(); // klappt auf iOS erst nach der ersten Berührung (siehe tippen)
 
-  return {
-    an: () => ({ ...einstellung }),
+  const schalter = {
+    an: () => ({ musik: einstellung.musik, sounds: einstellung.sounds }),
     musikUmschalten() {
       einstellung.musik = !einstellung.musik;
       einstellungSpeichern(einstellung);
       audioSessionSetzen();
       if (einstellung.musik) musikStarten(); else musikPausieren();
     },
-    soundsUmschalten() {
+    soundsUmschalten(probe = 'belohnung') {
       einstellung.sounds = !einstellung.sounds;
       einstellungSpeichern(einstellung);
       audioSessionSetzen();
-      if (einstellung.sounds) { aufwecken(); laden(); spielen('belohnung'); } // kurze Hörprobe (wird nachgeholt, bis der Ton läuft)
+      if (einstellung.sounds) { aufwecken(); laden(); spielen(probe); } // kurze Hörprobe (wird nachgeholt, bis der Ton läuft)
       else if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); // ab 0.60.0: Audio schlafen legen (Akku)
     },
+    // Ein Schalter für alles (ab 1.29.0, DESERT, Go Lukas 28.12.2026): aus = Sounds und Musik still, an = Sounds und die Musik, falls sie vorher lief
+    tonAn: () => einstellung.sounds || einstellung.musik,
+    tonUmschalten(probe) {
+      if (schalter.tonAn()) { einstellung.musikVorher = einstellung.musik; if (einstellung.musik) schalter.musikUmschalten(); if (einstellung.sounds) schalter.soundsUmschalten(); einstellungSpeichern(einstellung); } else {
+        schalter.soundsUmschalten(probe); if (einstellung.musikVorher) schalter.musikUmschalten();
+      }
+    },
   };
+  return schalter;
 }

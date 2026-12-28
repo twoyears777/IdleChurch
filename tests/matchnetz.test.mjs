@@ -9,7 +9,7 @@ import { matchNeu, matchSchritt, matchBot, matchBesetzung, matchSumme, alleinSch
 import { VERSION, eingabePacken, eingabeLesen, bildPacken, bildLesen } from '../js/logik/matchpost.js';
 import { MatchRaum } from '../js/logik/matchraum.js';
 import { gastNeu } from '../js/logik/matchgast.js';
-import { nameSauber } from '../js/logik/matchstand.js';
+import { nameSauber, rueckwegCode } from '../js/logik/matchstand.js';
 import { matchVersion, moduleVon } from '../werkzeuge/match/version.mjs';
 import { anschluss, zuOft } from '../server/match/bremse.mjs';
 
@@ -79,6 +79,29 @@ test('Raum: starten darf nur, wer ihn hat; Bots füllen auf; wer später kommt, 
   const sc = r.rein(hallo(2, { figur: 'mose' }), c, 5000); assert.ok(sc); assert.equal(lage(c).du, 2); assert.equal(lage(c).runde.plaetze[2].name, 'Spieler2'); assert.equal(lage(c).runde.plaetze[2].figur, runde.plaetze[2].figur);
 });
 
+test('Raum: leben nur noch Bots, darf man die Runde beenden, vorher nicht; wer kurz weg ist, zählt noch als Mensch', () => {
+  const r = new MatchRaum(3, 0), a = leitung(), b = leitung(), sa = r.rein(hallo(0), a, 0); let sb = r.rein(hallo(1), b, 0); r.nachricht(sa, '{"art":"los"}', 0);
+  let t = 0; for (const p of r.z.p) p.schutz = 1e6; // keiner fällt von selbst
+  const bis = (ziel) => { for (; t < ziel; t += 33) { r.takt(t); for (const s of [sa, sb]) if (s.draht) s.gehoert = t; } }, beenden = (s) => r.nachricht(s, '{"art":"beenden"}', t);
+  bis(5000); assert.equal(lage(a).runde.nurBots, false); beenden(sa); assert.equal(r.zustand, 'laeuft', 'beide leben noch');
+  Object.assign(r.z.p[0], { leben: 0, platz: 4 }); bis(6000); beenden(sa); assert.equal(r.zustand, 'laeuft', 'der andere lebt noch');
+  r.raus(sb, b, t); const weg = t; bis(weg + N.leerRundeMs - 500); assert.equal(lage(a).runde.nurBots, false, 'vielleicht kommt er gleich wieder');
+  bis(weg + N.leerRundeMs + 500); assert.equal(lage(a).runde.nurBots, true);
+  sb = r.rein(hallo(1), b, t); bis(t + 100); assert.equal(lage(a).runde.nurBots, false, 'er ist wieder da'); beenden(sa); assert.equal(r.zustand, 'laeuft');
+  r.gehen(sb, t); bis(t + 100); assert.equal(lage(a).runde.nurBots, true, 'wer absichtlich geht, zählt sofort als Bot'); beenden(sa); assert.equal(r.zustand, 'warten');
+});
+test('Raum: Runde beenden liefert sofort ein ganzes Ergebnis, und die nächste Runde startet normal', () => {
+  const r = new MatchRaum(8, 0), a = leitung(), sa = r.rein(hallo(0), a, 0); r.nachricht(sa, '{"art":"los"}', 0); let t = 0; for (; t < 6000; t += 33) { r.takt(t); sa.gehoert = t; }
+  Object.assign(r.z.p[0], { leben: 0, platz: 4 }); for (; t < 6100; t += 33) r.takt(t); assert.equal(lage(a).runde.nurBots, true);
+  r.nachricht(sa, '{"art":"beenden"}', t); const e = a.d.post.filter((m) => m.art === 'ende').at(-1);
+  assert.equal(e.gleich, true); assert.equal(e.abbruch, false); assert.equal(e.plaetze[0].platz, 4); assert.deepEqual(e.plaetze.map((p) => p.platz).sort(), [1, 2, 3, 4]); assert.equal(lage(a).runde, null);
+  r.nachricht(sa, '{"art":"beenden"}', t); assert.equal(r.zustand, 'warten'); r.nachricht(sa, '{"art":"los"}', t); assert.equal(r.zustand, 'laeuft'); assert.equal(lage(a).runde.nr, 2); assert.equal(lage(a).runde.nurBots, false);
+});
+test('Zurück in den Raum: gilt, solange der Platz frei gehalten wird, nicht nach „Verlassen“ und nicht bei verstellter Uhr', () => {
+  const p = { code: 'ABCDEF', schluessel: 'x', seit: 1e6 };
+  assert.equal(rueckwegCode(p, 1e6 + 1000), 'ABCDEF'); assert.equal(rueckwegCode(p, 1e6 + N.platzHaltenMs), null); assert.equal(rueckwegCode(p, 1e6 - 1), null);
+  for (const x of [null, {}, { ...p, seit: 0 }, { ...p, seit: undefined }, { ...p, code: 5 }]) assert.equal(rueckwegCode(x, 1e9), null);
+});
 test('Raum: Müll und Fluten fliegen raus, der Raum läuft weiter', () => {
   const r = new MatchRaum(3, 0), a = leitung(), b = leitung(), c = leitung(), sa = r.rein(hallo(0), a, 0), sb = r.rein(hallo(1), b, 0), sc = r.rein(hallo(2), c, 0); r.los(0);
   for (const m of ['{', '7', 'null']) r.nachricht(sb, m, 5); assert.equal(b.d.zu, N.zu.kaputt);

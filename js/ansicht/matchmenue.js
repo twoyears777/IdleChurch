@@ -19,8 +19,13 @@ export const datenHinweis = (an) => (an ? `<small class="mt-daten">${esc(T.daten
 const ZEICHEN = { mose: ['welle', 'saeule'], paulus: ['hering', 'zelt'], jakob: ['griff', 'fest'], isaak: ['krug', 'brunnen'] };
 
 const amComputer = !!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches; // Maus und Tastatur: andere Hinweise am Anfang
-const sperre = tippSperre(MATCH_SPERRE.ende);
-export function matchBuehneBauen(eltern) {
+const sperre = tippSperre(MATCH_SPERRE.ende), beendenSperre = tippSperre(MATCH_SPERRE.ende);
+let ton = { an: () => false, umschalten() {} };
+// Lautsprecher auf der Startseite, im Raum und in der Pause (ab 1.29.0, Go Lukas 28.12.2026). Ein Tipp schaltet alle sichtbaren um
+const tonBild = () => (ton.an() ? zeichen('ton') : zeichen('tonAus'));
+export const tonKnopf = (klasse = '') => `<button class="mt-rund ${klasse}" data-ton aria-label="${esc(T.ton)}" aria-pressed="${ton.an()}">${tonBild()}</button>`;
+export function matchBuehneBauen(eltern, klang = ton) { // klang = { an(), umschalten() }
+  ton = klang;
   const e = document.createElement('div');
   e.className = 'mt-buehne';
   e.innerHTML = `<canvas data-mt-bild></canvas>
@@ -29,6 +34,7 @@ export function matchBuehneBauen(eltern) {
         <span class="mt-uebrig" data-mt-uebrig></span>
         <span class="mt-posaunen" data-mt-posaunen role="img"></span></div>
       <div class="mt-ansage" data-mt-ansage aria-live="polite"></div><div class="mt-netz" data-mt-netz hidden></div><div class="mt-zuschauer" data-mt-zuschauer hidden></div>
+      <button class="mt-knopf haupt mt-beenden" data-mt-beenden hidden>${esc(T.freunde.beenden)}</button>
       <div class="mt-stick links" data-mt-links><i></i></div><div class="mt-stick rechts" data-mt-rechts><i><span class="mt-zeichen" data-mt-angriff></span></i><svg class="mt-schuesse" viewBox="-60 -60 120 120" data-mt-schuesse aria-hidden="true"></svg></div>
       <div class="mt-spezial" data-mt-spezial aria-label="${esc(T.spezialLabel)}"><span class="mt-fuellung" data-mt-fuellung></span><span class="mt-zeichen" data-mt-spezialbild></span></div>
       <div class="mt-hilfe links" data-mt-hilfel hidden>${esc(amComputer ? T.hilfeLaufenTasten : T.hilfeLaufen)}</div><div class="mt-hilfe rechts" data-mt-hilfer hidden>${esc(amComputer ? T.hilfeZielenMaus : T.hilfeZielen)}</div>
@@ -40,7 +46,8 @@ export function matchBuehneBauen(eltern) {
   menues.addEventListener('pointerup', (f) => { const k = f.pointerType === 'touch' && !f.isPrimary && f.target.closest?.('button'); if (k && !k.disabled && k.contains(document.elementFromPoint(f.clientX, f.clientY))) k.click(); });
   // Am Rundenende tippt mancher noch auf Angriff, und genau dort steht „Nochmal“
   menues.addEventListener('click', (f) => { if (sperre.haelt(performance.now())) { f.stopPropagation(); f.preventDefault(); } }, true);
-  return { wurzel: e, leinwand: teil('bild'), hud: teil('hud'), ebene: menues, uebrig: teil('uebrig'), posaunen: teil('posaunen'), ansage: teil('ansage'), netz: teil('netz'), zuschauer: teil('zuschauer'),
+  menues.addEventListener('click', (f) => { if (!f.target.closest('[data-ton]')) return; ton.umschalten(); for (const k of menues.querySelectorAll('[data-ton]')) { k.innerHTML = tonBild(); k.setAttribute('aria-pressed', String(ton.an())); } });
+  return { wurzel: e, beenden: teil('beenden'), leinwand: teil('bild'), hud: teil('hud'), ebene: menues, uebrig: teil('uebrig'), posaunen: teil('posaunen'), ansage: teil('ansage'), netz: teil('netz'), zuschauer: teil('zuschauer'),
     links: teil('links'), rechts: teil('rechts'), schuesse: teil('schuesse'), angriff: teil('angriff'), spezial: teil('spezial'), fuellung: teil('fuellung'), spezialbild: teil('spezialbild'), hilfeL: teil('hilfel'), hilfeR: teil('hilfer'), pause: teil('pause') };
 }
 
@@ -92,7 +99,7 @@ export function matchHudStart(b, art) {
   b.angriff.className = `mt-zeichen ${a}`; b.angriff.style.backgroundImage = `url(${A(a)})`;
   b.spezialbild.className = `mt-zeichen ${s}`; b.spezialbild.style.backgroundImage = `url(${A(s)})`;
   b.rechts.classList.toggle('isaak', art === 'isaak'); b.rechts.classList.remove('wackelt'); b.spezial.classList.remove('wackelt');
-  b.netz.hidden = b.zuschauer.hidden = true; b.hud.classList.remove('schaut');
+  b.netz.hidden = b.zuschauer.hidden = b.beenden.hidden = true; b.hud.classList.remove('schaut');
   reihe.leeren(); b.knoepfe = null; b.hud.hidden = false; b.ebene.innerHTML = ''; b.ebene.classList.remove('an');
 }
 
@@ -109,7 +116,13 @@ function ansageZeigen(b) {
 }
 
 // Mit Freunden: kleines Schild bei schlechter Verbindung (netz) und wem man nach dem Ausscheiden zuschaut (wem). '' = nichts
-export function matchNetzZeigen(b, netz, wem) {
+// beenden = nur noch Bots übrig: „Runde beenden“ steht da, wo man eben noch geschossen hat, deshalb die Tipp-Sperre
+export function matchBeendenBei(b, tun) {
+  const los = () => { if (!b.beenden.hidden && !beendenSperre.haelt(performance.now())) tun(); };
+  b.beenden.addEventListener('click', los); b.beenden.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' && !e.isPrimary) los(); });
+}
+export function matchNetzZeigen(b, netz, wem, beenden = false) {
+  if (b.beenden.hidden === beenden) { b.beenden.hidden = !beenden; if (beenden) beendenSperre.an(performance.now()); }
   for (const [e, text] of [[b.netz, netz], [b.zuschauer, wem]]) { if (e.hidden !== !text) e.hidden = !text; if (text) setzen(e, text); }
   if (b.hud.classList.contains('schaut') !== !!wem) b.hud.classList.toggle('schaut', !!wem);
 }
@@ -179,21 +192,22 @@ export function matchHilfe(b, dann = null) {
 
 export const figurKarten = (figuren, figur) => figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(`${id}-gross`)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
 let vorgeladen = null; // die großen Bilder der anderen Figuren, damit beim Umschalten nichts aufblitzt
-export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt, daten }, { los, waehlen, kirche, freunde }) { // freunde = null: kein Server, kein Knopf
+export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt, daten, rueckweg }, { los, waehlen, kirche, freunde, rueckweg: zurueck }) { // freunde = null: kein Server, kein Knopf. rueckweg = Code des Raums, aus dem man geflogen ist
   b.hud.hidden = true;
   vorgeladen = vorgeladen || figuren.map((id) => { const i = new Image(); i.src = A(`${id}-gross`); return i; });
   const kann = [T.figuren[figur].angriff, T.figuren[figur].spezial].map((t, i) => { const [name, was] = t.split(': '); return `<span class="mt-kann ${figur}${i ? ' spezial' : ''}"><i><span class="mt-zeichen ${ZEICHEN[figur][i]}" style="background-image:url(${A(ZEICHEN[figur][i])})"></span></i><span><b>${esc(name)}</b>${esc(was)}</span></span>`; }).join('');
   menueZeigen(b, `<div class="mt-lobby">
     <div class="mt-seite links"><h1 class="mt-marke">${LOGO}<span class="mt-test">${esc(T.test)}</span></h1><div class="mt-karten vier" role="group" aria-label="${esc(T.figurWahl)}">${figurKarten(figuren, figur)}</div></div>
     <div class="mt-held${gewechselt ? ' neu' : ''}">${heldBild(figur)}<b>${esc(T.figuren[figur].name)}</b></div>
-    <div class="mt-seite rechts"><div class="mt-leiste">${stand.siege ? `<span class="mt-pokal">${zeichen('pokal')}${esc(T.siege(stand.siege))}</span>` : ''}${FRAGE}${rundKnopf('kirche', zeichen('kirche'), T.kirche)}</div>
+    <div class="mt-seite rechts"><div class="mt-leiste">${stand.siege ? `<span class="mt-pokal">${zeichen('pokal')}${esc(T.siege(stand.siege))}</span>` : ''}${tonKnopf()}${FRAGE}${rundKnopf('kirche', zeichen('kirche'), T.kirche)}</div>
       <div class="mt-koennen">${kann}</div>
-      <div class="mt-tun">${freunde ? `<button class="mt-knopf freunde" data-freunde>${zeichen('freunde')}${esc(T.freunde.knopf)}</button>` : ''}<button class="mt-knopf haupt" data-los>${esc(T.spielen)}<small>${esc(T.gegner(bots))}</small></button></div></div></div>${datenHinweis(daten)}`, 'start',
-  { los: stand.runden ? los : () => matchHilfe(b, los), waehlen, kirche, freunde, hilfe: () => matchHilfe(b) }, gewechselt ? '.mt-karte.an' : '.mt-knopf.haupt');
+      <div class="mt-tun">${rueckweg ? `<button class="mt-knopf leise" data-los>${esc(T.spielen)} ${esc(T.gegner(bots))}</button><button class="mt-knopf haupt rueckweg" data-rueckweg>${esc(T.freunde.rueckweg)}<small>${esc(T.freunde.rueckwegInfo)}</small></button></div></div></div>` : `${freunde ? `<button class="mt-knopf freunde" data-freunde>${zeichen('freunde')}${esc(T.freunde.knopf)}</button>` : ''}<button class="mt-knopf haupt" data-los>${esc(T.spielen)}<small>${esc(T.gegner(bots))}</small></button></div></div></div>`}${datenHinweis(daten)}`, 'start',
+  { los: stand.runden ? los : () => matchHilfe(b, los), waehlen, kirche, freunde, rueckweg: zurueck, hilfe: () => matchHilfe(b) }, gewechselt ? '.mt-karte.an' : '.mt-knopf.haupt');
 }
 
+export const pausenKopf = (titel) => `<div class="mt-pausenkopf"><h1>${esc(titel)}</h1>${tonKnopf()}</div>`;
 export function matchPauseZeigen(b, { weiter, kirche }) {
-  menueZeigen(b, `<div class="mt-tafel schmal"><h1>${esc(T.pause)}</h1><button class="mt-knopf haupt" data-weiter>${esc(T.weiter)}</button><button class="mt-knopf leise" data-kirche>${zeichen('kirche')}${esc(T.kirche)}</button></div>`, 'pause', { weiter, kirche });
+  menueZeigen(b, `<div class="mt-tafel schmal">${pausenKopf(T.pause)}<button class="mt-knopf haupt" data-weiter>${esc(T.weiter)}</button><button class="mt-knopf leise" data-kirche>${zeichen('kirche')}${esc(T.kirche)}</button></div>`, 'pause', { weiter, kirche });
 }
 export const matchMenueZu = (b) => { b.ebene.className = 'mt-ebene'; b.ebene.innerHTML = ''; };
 

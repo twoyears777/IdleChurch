@@ -17,6 +17,7 @@ export const TEXTE_MATCH = {
     daten: 'Beim Nutzen von Live-Matches werden Spieldaten zur Entwicklung und Optimierung an uns weitergegeben.', // Lukas 28.12.2026, klein in der Ecke, nur solange der Schalter „matchdaten“ an ist
     los: 'Los geht’s',
     nochmal: 'Nochmal',
+    ton: 'Ton', // Vorlesename des Lautsprechers (ab 1.29.0)
     waehlen: 'Figur wechseln',
     kirche: 'Zur Kirche',
     laedt: 'Die Wüste wird geladen …',
@@ -93,6 +94,9 @@ export const TEXTE_MATCH = {
       verbindet: 'Verbinde …',
       wiederVerbinden: 'Verbinde neu …',
       langsam: 'Schlechtes Netz',
+      beenden: 'Runde beenden', // nur noch Bots übrig (ab 1.29.0, Wunsch Lukas 28.12.2026, Text Vorschlag Claude)
+      rueckweg: 'Weiterspielen', // die App ging mitten im Raum zu (ab 1.29.0, Go Lukas 28.12.2026, Text Vorschlag Claude)
+      rueckwegInfo: 'Zurück in den Raum',
       zuschauen: (wer) => `Du schaust ${wer} zu`,
       laeuftWeiter: 'Die Runde läuft weiter!',
       erledigt: (n) => (n ? `${n} erledigt` : ''),

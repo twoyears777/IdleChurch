@@ -8,7 +8,7 @@ import { TEXTE } from '../js/inhalte/texte.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { SOUNDS } from '../design/klang.js';
 import { zielGegner, versteckt,
-  matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, spezialOrte, sturmRadius, finale, raster, stoesst, freieBahn, schussWeite, posaunen, stadtOffen, wegNach, erreichbar, laufen, voraus, LEER, RX, RY,
+  matchNeu, matchSchritt, matchAbschliessen, matchBot, matchBotKoennen, matchBesetzung, matchSumme, botKoennenNach, sieht, zielen, schussZiel, richtungVon, spezialOrte, sturmRadius, finale, raster, stoesst, freieBahn, schussWeite, posaunen, stadtOffen, wegNach, erreichbar, laufen, voraus, LEER, RX, RY,
 } from '../js/logik/match.js';
 import { matchStandPruefen, matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen } from '../js/logik/matchstand.js';
 import { ansagenReihe, RANG } from '../js/logik/matchansagen.js';
@@ -165,6 +165,19 @@ test('der Sturm kostet Leben und holt einen am Ende, liegendes Manna verweht', (
   matchSchritt(z, [LEER, LEER]); assert.equal(z.manna.length, 0); assert.ok(z.ereignisse.some((e) => e.art === 'verweht'));
   while (!z.ende) { matchSchritt(z, [LEER, LEER]); weht += z.ereignisse.filter((e) => e.art === 'weht').length; }
   assert.equal(z.p[1].platz, 1); assert.equal(z.p[1].ko, 0); assert.ok(weht >= 1); assert.ok(z.t - ab >= MATCH.sturm.jeSek * T);
+});
+
+test('der Sturm beachtet den Schutz nach einem Treffer, danach holt er ihn sich; ohne Treffer bleibt sein Takt', () => {
+  const T = MATCH.takt, sturm = (vorher) => { const z = duell(12); z.t = MATCH.sturm.zuSek * T; z.p[0].x = 2.5; z.p[0].y = 2.5; vorher(z); const wann = []; for (let k = 0; k < 9 * T && !z.p[0].platz; k++) { matchSchritt(z, [LEER, LEER]); if (z.ereignisse.some((e) => e.art === 'weht' && e.i === 0)) wann.push(z.t); } return { z, wann }; };
+  const start = MATCH.sturm.zuSek * T, takt = MATCH.sturm.jeSek * T;
+  assert.deepEqual(sturm(() => {}).wann, [start + takt, start + 2 * takt, start + 3 * takt]);
+  const schutz = Math.round(MATCH.schutzSek * T), { wann } = sturm((z) => { z.p[0].sturm = takt - 2; z.p[0].schutz = z.t + schutz; }); // eben getroffen, und die Zeit im Sturm ist so gut wie um
+  assert.equal(wann[0], start + schutz); assert.equal(wann[1] - wann[0], takt);
+});
+
+test('beenden, wenn nur noch Bots leben: jeder bekommt einen eigenen Platz, wer schon raus ist, behält seinen', () => {
+  const z = matchNeu(5, matchBesetzung('mose')); Object.assign(z.p[0], { leben: 0, platz: 4 }); Object.assign(z.p[1], { leben: 1, ko: 2 }); Object.assign(z.p[2], { leben: 3 }); Object.assign(z.p[3], { leben: 1, ko: 1, treffer: 9 });
+  matchAbschliessen(z); assert.deepEqual(z.p.map((p) => p.platz), [4, 2, 1, 3]); assert.equal(z.ende, true);
 });
 
 test('liegt Manna zwischen zweien, bekommt es der Nähere – egal in welcher Reihenfolge', () => {

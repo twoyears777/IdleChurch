@@ -14,7 +14,7 @@ import { kontoLaden } from './logik/konto.js';
 import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen, nameSauber } from './logik/matchstand.js';
 import { matchBildEinrichten } from './ansicht/match.js';
 import {
-  matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, matchNetzZeigen, spezialMitte,
+  matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, matchNetzZeigen, matchBeendenBei, spezialMitte,
 } from './ansicht/matchmenue.js';
 import { zurueckTasteEinrichten } from './system/zuruecktaste.js';
 import { adresseSetzen, adresseWieder } from './system/matchnetz.js';
@@ -32,6 +32,7 @@ import { nutzungLaden } from './logik/nutzung.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js';
 import { klangEinrichten, spielen } from './system/klang.js';
+import { SOUNDS } from '../design/klang.js';
 import { vergessen, merken, gemerkt } from './logik/ablage.js';
 
 const MODUS = 'idlechurch_modus';
@@ -42,12 +43,12 @@ const T = TEXTE.match;
 const allein = 'allein' in document.documentElement.dataset; // eigene Testseite (server/match): ohne Kirche, ohne Meldungen an die Datenbank, ohne Update-Prüfung
 const ebene = document.getElementById('ebene');
 kompatibilitaetEinrichten();
-klangEinrichten();
+const klang = klangEinrichten({ sounds: Object.keys(SOUNDS).filter((n) => n === 'tipp' || n.startsWith('match')) }); // nur die eigenen Klänge laden: Mehr hat die Gästeseite nicht
 globalThis.__idlechurchGestartet = true;
 document.documentElement.dataset.match = 'an';
 document.title = T.titel;
 
-const buehne = matchBuehneBauen(document.body);
+const buehne = matchBuehneBauen(document.body, { an: klang.tonAn, umschalten: () => klang.tonUmschalten('matchTreffer') });
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lage = matchBuehneMessen(buehne);
 let stand = matchStandLesen();
@@ -109,10 +110,10 @@ const schuesseWarten = () => wartend.filter((s) => !s.spezial).length;
 // ---------- Menüs ----------
 function startZeigen(gewechselt = false) {
   runde = null;
-  matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1, gewechselt, daten: matchDatenAn() }, {
+  matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1, gewechselt, daten: matchDatenAn(), rueckweg: freunde.rueckweg }, {
     los: () => { spielen('tipp'); rundeStarten(); },
     waehlen: (id) => { spielen('tipp'); stand = { ...stand, figur: id }; matchStandSchreiben(stand); startZeigen(true); },
-    kirche: zurKirche, freunde: freunde.start,
+    kirche: zurKirche, freunde: freunde.start, rueckweg: freunde.zurueckInRaum,
   });
 }
 function pausieren() {
@@ -158,8 +159,9 @@ function rundeAnfangen(was) {
 }
 const freunde = freundeEinrichten({
   buehne, stand: () => stand, aendern: (teil) => { stand = { ...stand, ...teil }; matchStandSchreiben(stand); }, zurueck: () => startZeigen(),
-  rundeBeginnen: (gast, namen) => { document.activeElement?.blur?.(); rundeAnfangen({ z: gast.z, gast, anlauf: 1, namen }); }, rundeWeg: () => { runde = null; },
+  rundeBeginnen: (gast, namen) => { document.activeElement?.blur?.(); const sek = gast.tick / MATCH.takt; rundeAnfangen({ z: gast.z, gast, anlauf: 1, namen, los: sek > 2, sturm: sek > MATCH.sturm.abSek + 2 }); }, rundeWeg: () => { runde = null; },
 });
+matchBeendenBei(buehne, freunde.beenden);
 const merkenStand = (z) => ({ p: z.p.map((p) => ({ x: p.x, y: p.y, verdeckt: p.verdeckt })), g: new Map(z.g.map((g) => [g.id, { x: g.x, y: g.y }])) });
 
 function laufEingabe() {
@@ -274,7 +276,7 @@ function rundeOnline(dt, dtEcht) {
   }
   const seit = freunde.ergebnisSeit, vorbei = z.ende || (seit !== null && performance.now() - seit > 3000);
   if (vorbei && !runde.gezeigt) {
-    runde.schluss = runde.schluss || MATCH_BILD.dauer.endeNachMs / 1000; runde.schluss -= dt;
+    runde.schluss = runde.schluss || (seit === -Infinity ? dt : MATCH_BILD.dauer.endeNachMs / 1000); runde.schluss -= dt; // -Infinity: jemand hat auf „Runde beenden“ getippt
     if (runde.schluss <= 0 && seit !== null) { runde.gezeigt = true; freunde.ende(); }
   }
 }
@@ -319,7 +321,7 @@ function schritt(jetzt) {
   pauseBild = jetzt + 250;
   malen.zeichnen(z, runde.alt, Math.min(1, runde.rest), laeuft ? dt : 0, runde.zeit, ziel, runde.gast ? runde.namen : T.du, runde.vor, runde.schau);
   if (!runde.gezeigt) matchHudZeigen(buehne, z, steuerung.stand, gespielt() < HILFE_RUNDEN + (runde.gast ? 1 : 0) && z.t < MATCH_BILD.dauer.hilfeMs / 1000 * MATCH.takt && !z.p[0].platz, malen.unterKnopf, schuesseWarten(), !!runde.anlauf);
-  if (runde.gast && !runde.gezeigt) matchNetzZeigen(buehne, freunde.netz, runde.schau ? T.freunde.zuschauen(runde.namen[runde.schau]) : '');
+  if (runde.gast && !runde.gezeigt) matchNetzZeigen(buehne, freunde.netz, runde.schau ? T.freunde.zuschauen(runde.namen[runde.schau]) : '', !!runde.schau && !runde.pause && freunde.nurBots);
 }
 
 // ---------- Drumherum ----------

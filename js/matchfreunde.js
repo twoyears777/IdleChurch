@@ -4,7 +4,7 @@ import { TEXTE } from './inhalte/texte.js';
 import { MATCH } from './inhalte/match.js';
 import { MATCH_NETZ as N } from './inhalte/matchnetz.js';
 import { gastNeu } from './logik/matchgast.js';
-import { matchNetzEinrichten, adresseRaum, adresseSetzen as adresse } from './system/matchnetz.js';
+import { matchNetzEinrichten, adresseRaum, adresseSetzen as adresse, rueckweg } from './system/matchnetz.js';
 import { freundeZeigen, tastaturZeigen, raumZeigen, freundeEndeZeigen, freundePauseZeigen } from './ansicht/matchfreunde.js';
 import { rundeMelden, matchDatenAn } from './system/matchmeldung.js';
 import { rundenKennung } from './logik/matchmeldung.js';
@@ -39,7 +39,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
       if (!spiel || !spiel.gast.bild(b, performance.now()) || spiel.da) return;
       spiel.da = true; wo = 'runde'; melden(); rundeBeginnen(spiel.gast, spiel.namen);
     },
-    beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch) { ergebnis = { ...e, an: performance.now() }; if (spiel.da) melden(e.plaetze); } },
+    beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch) { ergebnis = { ...e, an: e.gleich ? -Infinity : performance.now() }; if (spiel.da) melden(e.plaetze); } },
     beiZu(grund) {
       const war = wo, code = adresseRaum(), name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
       weg(); if (war === 'runde') rundeWeg();
@@ -92,6 +92,12 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
 
   return {
     start: tipp(() => start()),
+    // Die App ging mitten im Raum zu (ab 1.29.0): Code, solange der Platz noch frei gehalten wird, sonst null
+    get rueckweg() { return rueckweg(); },
+    zurueckInRaum: tipp(() => { const code = rueckweg(); if (code) hinein(code); else start(F.zu.fehlt); }),
+    // Nur noch Bots kämpfen: Wer raus ist, darf die Runde beenden
+    get nurBots() { return wo === 'runde' && status === 'da' && !ergebnis && !!lage?.runde?.nurBots; },
+    beenden: tipp(() => netz.senden({ art: 'beenden' })),
     // Über einen Link gekommen? Dann gleich in den Raum. → true, wenn ja
     ausLink() { const code = adresseRaum(); if (!code) return false; if (stand().name) hinein(code); else nameFragen(() => hinein(code), () => { adresse(null); zurueck(); }); return true; },
     ende, pause(weiter) { freundePauseZeigen(buehne, { weiter: tipp(() => { matchMenueZu(buehne); weiter(); }), verlassen: tipp(verlassen) }); },

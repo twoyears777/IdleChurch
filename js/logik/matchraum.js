@@ -2,7 +2,7 @@
 // Kennt weder WebSocket noch Cloudflare (die Leitung kommt als „draht“ von außen), damit er sich ohne beides testen lässt. Läuft in server/match/worker.mjs.
 import { MATCH } from '../inhalte/match.js';
 import { MATCH_NETZ as N } from '../inhalte/matchnetz.js';
-import { matchNeu, matchSchritt, matchBot, sieht, LEER } from './match.js';
+import { matchNeu, matchSchritt, matchBot, matchAbschliessen, sieht, LEER } from './match.js';
 import { VERSION, eingabeLesen, bildPacken } from './matchpost.js';
 import { nameSauber } from './matchstand.js';
 
@@ -14,7 +14,7 @@ const neuerSitz = (schluessel) => ({ schluessel, draht: null, ein: new Map(), le
 
 export class MatchRaum {
   // version = Stand der Regeln, muss auf Server und Handy gleich sein. neu = es gibt etwas zu merken (worker.mjs)
-  constructor(saat, jetzt, version = VERSION) { this.version = version; this.neu = true; this.schlussText = null; this.saat = saat | 0; this.zustand = 'warten'; this.sitze = []; this.seit = this.leerSeit = this.letzter = jetzt; this.z = null; this.schuld = 0; this.runde = 0; this.zaehl = { zuSpaet: 0, nachgeholt: 0, kaputt: 0, raus: 0 }; }
+  constructor(saat, jetzt, version = VERSION) { this.version = version; this.neu = true; this.schlussText = null; this.saat = saat | 0; this.zustand = 'warten'; this.sitze = []; this.seit = this.leerSeit = this.letzter = jetzt; this.z = null; this.schuld = 0; this.runde = 0; this.nur = false; this.zaehl = { zuSpaet: 0, nachgeholt: 0, kaputt: 0, raus: 0 }; }
 
   // Was der Server sich merkt, falls er zwischendurch schlafen geht (keiner da, weil alle gerade den Link verschicken) oder neu startet: Plätze, Nummer der Runde und letztes Ergebnis, keine laufende Runde
   merken() { return { saat: this.saat, seit: this.seit, runde: this.runde, schlussText: this.schlussText, sitze: this.sitze.filter((s) => !s.gegangen).map(({ schluessel, name, figur }) => ({ schluessel, name, figur })) }; }
@@ -54,7 +54,7 @@ export class MatchRaum {
   // Alles außer dem laufenden Spielstand: wer da ist und welche Runde läuft
   lage() {
     this.neu = true; const wirt = this.wirt(), sitze = this.sitze.map((s) => ({ name: s.name, figur: s.figur, da: !!s.draht && !s.still, ms: s.ms }));
-    for (const s of this.sitze) this.senden(s, JSON.stringify({ art: 'lage', zustand: this.zustand, sitze, du: this.sitze.indexOf(s), wirt: this.sitze.indexOf(wirt), daten: this.sitze.some((x) => x.daten && !x.gegangen), runde: this.zustand === 'laeuft' ? { nr: this.runde, plaetze: this.plaetze } : null }));
+    for (const s of this.sitze) this.senden(s, JSON.stringify({ art: 'lage', zustand: this.zustand, sitze, du: this.sitze.indexOf(s), wirt: this.sitze.indexOf(wirt), daten: this.sitze.some((x) => x.daten && !x.gegangen), runde: this.zustand === 'laeuft' ? { nr: this.runde, plaetze: this.plaetze, nurBots: this.nur } : null }));
   }
   senden(s, m) { if (!s.draht) return; try { s.draht.senden(m); } catch { this.raus(s, s.draht, this.letzter); } }
   // Verbindung weg. Der Platz bleibt: Wer den Link verschickt, ist kurz in einer anderen App, und wer im Tunnel war, kommt in dieselbe Runde zurück
@@ -81,6 +81,7 @@ export class MatchRaum {
     else if (m.art === 'figur' && this.zustand === 'warten' && FIGUREN.includes(m.figur)) { s.figur = m.figur; this.lage(); }
     else if (m.art === 'name' && this.zustand === 'warten') { s.name = nameSauber(m.name) || s.name; this.lage(); }
     else if (m.art === 'los' && this.zustand === 'warten' && s === this.wirt()) this.los(jetzt);
+    else if (m.art === 'beenden' && this.nurBots(jetzt)) { matchAbschliessen(this.z); this.rundeEnde(jetzt, false, true); }
   }
   eingabe(s, daten, jetzt) {
     const e = eingabeLesen(daten); if (!e) return this.kaputt(s, jetzt);
@@ -94,6 +95,11 @@ export class MatchRaum {
       if ((x.feuer || x.spezial) && t > this.t - N.nachholTicks) s.nachhol = x; // ein Schuss geht nicht verloren, nur weil das Netz kurz gehustet hat
     });
   }
+  // Kämpfen nur noch Bots? Dann darf jeder im Raum die Runde beenden (ab 1.29.0, Wunsch Lukas 28.12.2026). Wer nur kurz weg ist, kommt vielleicht gleich wieder und zählt so lange als Mensch
+  nurBots(jetzt) {
+    const mensch = (s) => !!s && !s.gegangen && jetzt - (s.draht ? s.gehoert : s.wegSeit) < N.leerRundeMs;
+    return this.zustand === 'laeuft' && this.t > 0 && !this.z.p.some((p, i) => !p.platz && mensch(this.sitze[i]));
+  }
   kaputt(s, jetzt) { this.zaehl.kaputt++; s.kaputt = (s.kaputt || 0) + 1; if (s.kaputt >= 3) this.rauswurf(s, N.zu.kaputt, 'kaputt', jetzt); }
   rauswurf(s, code, grund, jetzt) { this.zaehl.raus++; const d = s.draht; this.raus(s, d, jetzt); d?.zu(code, grund); }
 
@@ -104,7 +110,7 @@ export class MatchRaum {
     this.plaetze = this.sitze.map((s) => ({ name: s.name, figur: s.figur }));
     for (let k = 0; this.plaetze.length < PLAETZE; k++) this.plaetze.push({ bot: (z0 + k) % 8, figur: frei.length ? frei.shift() : FIGUREN[(z0 + k) % FIGUREN.length] });
     this.z = matchNeu(this.saat, this.plaetze.map((p) => p.figur)); this.t = -Math.round(N.anlaufSek * MATCH.takt); this.runde++;
-    this.zustand = 'laeuft'; this.seit = this.letzter = jetzt; this.schuld = 0; this.dauer = 0;
+    this.zustand = 'laeuft'; this.seit = this.letzter = jetzt; this.schuld = 0; this.dauer = 0; this.nur = false;
     this.sitze.forEach((s) => { s.ein.clear(); s.letzte = LEER; s.letzteTick = 0; s.neuster = -1e4; s.nachhol = null; s.ereignisse = []; });
     this.lage();
   }
@@ -136,6 +142,7 @@ export class MatchRaum {
     const t = ++this.t, z = this.z;
     if (t > 0) {
       matchSchritt(z, z.p.map((_, i) => this.eingabeFuer(i, t, jetzt)));
+      if (!z.ende) { const nur = this.nurBots(jetzt); if (nur !== this.nur) { this.nur = nur; this.lage(); } }
       this.sitze.forEach((s, i) => { if (s.draht) for (const e of z.ereignisse) { const x = this.fuerPlatz(e, i); if (x) s.ereignisse.push({ ...x, t }); } });
     } else for (const s of this.sitze) s.ein.delete(t);
     if (t % N.bildAlle === 0 || z.ende) this.sitze.forEach((s, i) => { if (!s.draht) return; this.senden(s, bildPacken(z, i, t, s.neuster === -1e4 ? 127 : Math.min(120, s.neuster - t), s.ereignisse)); s.ereignisse = []; });
@@ -156,8 +163,8 @@ export class MatchRaum {
     if (ueberall.has(e.art) || e.i === undefined || e.i === i || e.von === i || sieht(this.z, i, e.i)) return e;
     return null;
   }
-  rundeEnde(jetzt, abbruch) {
-    const z = this.z, m = JSON.stringify({ art: 'ende', nr: this.runde, abbruch, plaetze: z.p.map((p) => ({ platz: p.platz, ko: p.ko, treffer: p.treffer })) }); this.schlussText = abbruch ? null : m;
+  rundeEnde(jetzt, abbruch, gleich = false) { // gleich = auf Wunsch beendet: Die Handys zeigen das Ergebnis sofort
+    const z = this.z, m = JSON.stringify({ art: 'ende', nr: this.runde, abbruch, gleich, plaetze: z.p.map((p) => ({ platz: p.platz, ko: p.ko, treffer: p.treffer })) }); this.schlussText = abbruch ? null : m;
     for (const s of this.sitze) this.senden(s, m);
     this.sitze.forEach((s) => { s.gehoert = jetzt; }); // im Wartebereich zählt die Stille neu
     this.zustand = 'warten'; this.seit = jetzt; this.saat = Math.imul(this.saat ^ z.saat, 48271) | 0; this.z = null; // Revanche: Raum und Code bleiben, auch wenn gerade keiner verbunden ist

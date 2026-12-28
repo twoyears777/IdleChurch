@@ -3,8 +3,9 @@
 import { MATCH_NETZ as N } from '../inhalte/matchnetz.js';
 import { VERSION } from '../logik/matchpost.js';
 import { merken, gemerkt } from '../logik/ablage.js';
+import { rueckwegCode } from '../logik/matchstand.js';
 
-const PLATZ = 'idlechurch_match_platz'; // { code, schluessel }
+const PLATZ = 'idlechurch_match_platz'; // { code, schluessel, seit } seit = zuletzt im Raum, 0 = absichtlich gegangen
 const ENDGUELTIG = [N.zu.ende, N.zu.version, N.zu.kaputt, N.zu.ersetzt, N.zu.voll, N.zu.fehlt];
 let platz = null; // falls das Handy nichts speichern darf (alle Cookies gesperrt)
 const schluesselFuer = (code) => {
@@ -13,6 +14,9 @@ const schluesselFuer = (code) => {
   const schluessel = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
   platz = { code, schluessel }; merken(PLATZ, JSON.stringify(platz)); return schluessel;
 };
+const platzMerken = (seit) => { if (platz) { platz.seit = seit; merken(PLATZ, JSON.stringify(platz)); } };
+// Raum, aus dem man geflogen ist, weil die App zuging. → Code oder null
+export const rueckweg = () => { try { return codeSauber(rueckwegCode(JSON.parse(gemerkt(PLATZ) || 'null'), Date.now())); } catch { return null; } };
 // Der Raum steht in der Adresse (?raum=CODE): Nach dem Neuladen geht es dort weiter. null = wieder weg
 export const adresseRaum = () => codeSauber(new URLSearchParams(location.search).get('raum'));
 let raumCode; // was zuletzt gesetzt wurde: Nach der Zurück-Taste steht wieder die alte Adresse da
@@ -23,7 +27,7 @@ export const codeSauber = (s) => { const c = String(s || '').toUpperCase(); retu
 // server = Adresse oder '' (dieselbe wie die Seite). beiLage(lage), beiBild(bytes), beiEnde(ergebnis), beiStatus('verbindet' | 'da'), beiZu(grund: Zahl aus N.zu oder 'netz')
 export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStatus, beiZu }) {
   const adresse = server || location.origin;
-  let ws = null, code = null, hallo = null, letztes = 0, verlorenSeit = 0, versuch = 0, warten = null, uhr = null, spielt = false, pings = new Map(), nr = 0, zeiten = [];
+  let ws = null, code = null, hallo = null, letztes = 0, verlorenSeit = 0, versuch = 0, warten = null, uhr = null, spielt = false, drin = false, pings = new Map(), nr = 0, zeiten = [];
   const ms = () => (zeiten.length ? [...zeiten].sort((a, b) => a - b)[zeiten.length >> 1] : 0);
 
   function auf() {
@@ -35,7 +39,7 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
       letztes = performance.now();
       if (typeof e.data !== 'string') { beiBild(new Uint8Array(e.data)); return; }
       const m = JSON.parse(e.data);
-      if (m.art === 'lage') { if (verlorenSeit) { verlorenSeit = 0; versuch = 0; } beiStatus('da'); spielt = m.zustand === 'laeuft'; beiLage(m); if (!zeiten.length) ping(); } else if (m.art === 'ende') beiEnde(m); else if (m.art === 'pong' && pings.has(m.n)) { zeiten.push(letztes - pings.get(m.n)); if (zeiten.length > 7) zeiten.shift(); pings.delete(m.n); }
+      if (m.art === 'lage') { if (verlorenSeit) { verlorenSeit = 0; versuch = 0; } beiStatus('da'); spielt = m.zustand === 'laeuft'; if (!drin) { drin = true; platzMerken(Date.now()); } beiLage(m); if (!zeiten.length) ping(); } else if (m.art === 'ende') beiEnde(m); else if (m.art === 'pong' && pings.has(m.n)) { zeiten.push(letztes - pings.get(m.n)); if (zeiten.length > 7) zeiten.shift(); pings.delete(m.n); }
     };
     neu.onclose = (e) => { if (ws === neu) { ws = null; if (ENDGUELTIG.includes(e.code)) zu(e.code); else verloren(); } };
   }
@@ -47,14 +51,15 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
     if (jetzt - verlorenSeit > N.aufgebenMs) { zu('netz'); return; }
     warten = setTimeout(auf, N.neuVersuchMs[Math.min(versuch++, N.neuVersuchMs.length - 1)]);
   }
-  function zu(grund) { enden(); beiZu(grund); }
-  function enden() { ab(); clearTimeout(warten); warten = null; clearInterval(uhr); uhr = null; code = null; verlorenSeit = 0; versuch = 0; spielt = false; zeiten = []; }
+  function zu(grund) { if ([N.zu.voll, N.zu.fehlt, N.zu.ende, N.zu.kaputt].includes(grund)) platzMerken(0); enden(); beiZu(grund); }
+  function enden() { ab(); clearTimeout(warten); warten = null; clearInterval(uhr); uhr = null; code = null; verlorenSeit = 0; versuch = 0; spielt = drin = false; zeiten = []; }
   function ping() { if (ws?.readyState !== 1) return; pings.set(++nr, performance.now()); if (pings.size > 20) pings.delete(pings.keys().next().value); ws.send(JSON.stringify({ art: 'ping', n: nr, ms: ms() })); }
   let takt = 0;
   function schlag() {
     if (document.hidden) return;
     if (ws && performance.now() - letztes > (ws.readyState === 0 ? N.aufbauMs : spielt ? N.stilleMs : N.stilleRaumMs)) { verloren(); return; }
     if (++takt % Math.round(N.pingMs / 500) === 0) ping();
+    if (drin && ws && takt % 10 === 0) platzMerken(Date.now()); // alle 5 s
   }
   // Zurück aus einer anderen App (oder das Netz ist wieder da): Das iPhone hat die Leitung oft schon gekappt, ohne es zu sagen. Also gleich nachfragen
   function wach() {
@@ -70,7 +75,7 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
     async neuerRaum() { const a = await fetch(adresse + '/neu', { method: 'POST', signal: AbortSignal.timeout?.(8000) }); if (!a.ok) throw Object.assign(new Error('Server ' + a.status), { grund: a.status === 429 ? 'bremse' : 'netz' }); const c = codeSauber((await a.json()).code); if (!c) throw new Error('Kein Code'); return c; },
     verbinden(neuerCode, wer) { enden(); code = neuerCode; hallo = wer; uhr = setInterval(schlag, 500); beiStatus('verbindet'); auf(); }, // wer = () => ({ name, figur })
     senden(m) { if (ws?.readyState === 1) ws.send(m instanceof Uint8Array ? m : JSON.stringify(m)); },
-    raus() { this.senden({ art: 'raus' }); enden(); },
+    raus() { if (code) platzMerken(0); this.senden({ art: 'raus' }); enden(); },
     auflegen: enden, // Leitung zu, der Platz im Raum bleibt
     get code() { return code; }, get ms() { return ms(); }, get still() { return ws ? performance.now() - letztes : Infinity; },
   };

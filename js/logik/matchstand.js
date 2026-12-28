@@ -9,6 +9,8 @@ export const MATCH_SCHLUESSEL = 'idlechurch_match';
 // Name im Raum mit Freunden: Buchstaben, Zahlen und Leerzeichen, höchstens nameLang. Prüft Handy und Server gleich.
 // ab 1.29.0 nur lateinische Buchstaben: Sonst gingen unsichtbare Zeichen (Figur ohne Namen) und fremde Schriften, die wie „Anna“ aussehen, aber nicht Anna sind
 export const nameSauber = (s) => (typeof s === 'string' ? s : '').normalize('NFC').replace(/[^A-Za-z0-9À-ÖØ-öø-ſ\s]/g, '').replace(/\s+/g, ' ').trim().slice(0, MATCH_NETZ.nameLang).trim();
+// Mitten in der Runde ging die App zu (ab 1.29.0, Go Lukas 28.12.2026): So lange der Platz im Raum frei gehalten wird, führt ein Knopf zurück. p = { code, schluessel, seit } vom Gerät
+export const rueckwegCode = (p, jetzt) => (typeof p?.code === 'string' && Number.isFinite(p.seit) && jetzt >= p.seit && jetzt - p.seit < MATCH_NETZ.platzHaltenMs ? p.code : null);
 const ganz = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
 export function matchStandPruefen(roh) {

@@ -4,7 +4,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { ASSETS } from '../../design/assets.js';
 import { MATCH_BILD } from '../../design/match.js';
 import { MATCH_NETZ } from '../inhalte/matchnetz.js';
-import { menueZeigen, figurKarten, zeichen, rundKnopf, heldBild, matchHilfe, datenHinweis } from './matchmenue.js';
+import { menueZeigen, figurKarten, zeichen, rundKnopf, tonKnopf, pausenKopf, heldBild, matchHilfe, datenHinweis } from './matchmenue.js';
 import { esc } from './format.js';
 
 const T = TEXTE.match, F = T.freunde, A = ASSETS.match;
@@ -54,7 +54,7 @@ export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, ve
     return `<span class="mt-sitz${i === lage.du ? ' du' : ''}${s.da ? '' : ' fort'}">${i === lage.wirt ? zeichen('krone') : ''}${heldBild(s.figur)}<b>${esc(s.name)}</b><em>${esc(ms(s))}</em></span>`;
   };
   const teile = {
-    kopf: `${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}<span class="mt-schild"><span>${esc(F.raum)}</span><b class="mt-code">${esc(code)}</b></span><button class="mt-knopf freunde" data-teilen>${zeichen('teilen')}${esc(kopiert || F.teilen)}</button>${rundKnopf('hilfe', '<b>?</b>', T.hilfe.knopf, 'ganzrechts')}`,
+    kopf: `${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}<span class="mt-schild"><span>${esc(F.raum)}</span><b class="mt-code">${esc(code)}</b></span><button class="mt-knopf freunde" data-teilen>${zeichen('teilen')}${esc(kopiert || F.teilen)}</button>${tonKnopf('ganzrechts')}${rundKnopf('hilfe', '<b>?</b>', T.hilfe.knopf)}`,
     tun: lage.wirt === lage.du ? startKnopf('los', T.los, verbunden) : `<p>${esc(verbunden ? F.warten(wirt?.name || '') : F.wiederVerbinden)}</p>`,
     sitze: Array.from({ length: plaetze }, sitz).join(''),
     daten: datenHinweis(lage.daten),
@@ -85,5 +85,5 @@ export function freundeEndeZeigen(b, { reihen, startest, wirt, verbunden }, { no
 }
 
 export function freundePauseZeigen(b, { weiter, verlassen }) {
-  menueZeigen(b, `<div class="mt-tafel schmal"><h1>${esc(F.laeuftWeiter)}</h1>${knopf('weiter', T.weiter, 'haupt')}${knopf('verlassen', F.verlassen, 'leise')}</div>`, 'pause', { weiter, verlassen });
+  menueZeigen(b, `<div class="mt-tafel schmal">${pausenKopf(F.laeuftWeiter)}${knopf('weiter', T.weiter, 'haupt')}${knopf('verlassen', F.verlassen, 'leise')}</div>`, 'pause', { weiter, verlassen });
 }
