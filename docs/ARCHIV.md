@@ -2,6 +2,10 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.29.0 (live 28.12.2026 12:06, `1.29.0-1`)
+- **DESERT, große Prüfung** (Auftrag Lukas 28.12.2026: „Prüf nochmal alles vom modus desert unabhängig … Die technik muss sauber sein bevor wir weiterbauen“): fünf unabhängige Prüfer, Funde nachgestellt und behoben, Übersicht `docs/ARCHITEKTUR.md` → „Prüfrunde 1.29.0“. Migration `idlechurch_1_29_0_match_melden`.
+- **DESERT, Go Lukas 28.12.2026** (`docs/ARCHITEKTUR.md` → „Neu in 1.29.0“): „Weiterspielen“ bringt zurück in den Raum, wenn das Handy die App beendet hat; Ton-Schalter auch für Gäste; Sturm beachtet den Schutz nach einem Treffer; „Runde beenden“, wenn nur noch Bots übrig sind (Wunsch Lukas); Datenschutz-Absatz „Testphase DESERT“ genauer. Texte Vorschlag Claude, Okay Lukas 28.12.2026.
+
 ## Aus 1.28.0 (live 28.12.2026 09:18, `1.28.0-1`, Commit `48e52e7`)
 - **DESERT, eigene Ankündigung** (Wunsch Lukas 28.12.2026: „mit der ankündigung die dem neuen modus würdig ist und genretypisch passt und ein wow-effekt macht“; nach „lowkey sehr nichtssagend“ umgebaut, Go Lukas): vier Angriffe, Jericho fällt, Regel in einem Satz. Kein Video, rund 170 KB neue Bilder.
 - **DESERT auf schwachen Handys** (Wunsch Lukas 28.12.2026: „es muss auch auf schlechteren samsung handys usw laufen“): zeichnet gröber, wenn es ruckelt; Ankündigung misst sich selbst; Schriftkontur auf alten Samsung-Browsern.
