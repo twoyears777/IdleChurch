@@ -6,19 +6,21 @@ const H = globalThis.__H = [];
 registerHooks({
   resolve(s, c, next) {
     if (s === 'cloudflare:workers') return { url: 'zweit:cf', shortCircuit: true };
-    const r = next(s, c); const h = c.parentURL && new URL(c.parentURL).searchParams.get('h');
+    const r = next(s, c), srv = c.parentURL && new URL(c.parentURL).searchParams.get('s'); if (srv && r.url.startsWith(R)) return { ...r, url: r.url.split('?')[0] + '?s=' + srv }; const h = c.parentURL && new URL(c.parentURL).searchParams.get('h');
     if (h !== null && h !== undefined && r.url.startsWith(R)) return { ...r, url: r.url.split('?')[0] + '?h=' + h };
     return r;
   },
   load(u, c, next) {
     if (u === 'zweit:cf') return { format: 'module', shortCircuit: true, source: 'export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }' };
     if (!u.startsWith(R)) return next(u, c);
-    const url = new URL(u), h = url.searchParams.get('h'); if (h === null) return next(u, c);
+    const url = new URL(u), h = url.searchParams.get('h'), srv = url.searchParams.get('s'), regeln = (text, dazu) => (u.includes('logik/matchpost.js') ? text.replace(/VERSION = (\d+)/, `VERSION = $1 + ${dazu}`) : text); // neue Regeln = andere VERSION
+    if (srv !== null) return { format: 'module', shortCircuit: true, source: regeln(String(next(u.split('?')[0], c).source), srv) };
+    if (h === null) return next(u, c);
     const p = `globalThis.__H[${h}]`;
     if (u.includes('ansicht/matchfreunde.js')) return { format: 'module', shortCircuit: true, source: `const m=(n)=>(b,a,k)=>{${p}.bild={n,a,k};}; export const freundeZeigen=m('freunde'), tastaturZeigen=m('tastatur'), raumZeigen=m('raum'), freundeEndeZeigen=m('ende'), freundePauseZeigen=m('pause');` };
     if (u.includes('ansicht/matchmenue.js')) return { format: 'module', shortCircuit: true, source: `export const matchHinweis=(b,text,beiKirche,beiNochmal)=>{${p}.bild={n:'hinweis',a:{text},k:{knopf:!!beiKirche,zurueck:beiKirche,nochmal:beiNochmal}};}; export const matchMenueZu=()=>{};` };
     if (u.includes('system/klang.js')) return { format: 'module', shortCircuit: true, source: 'export const spielen=()=>{};' };
-    const r = next(u.split('?')[0], c); let s = String(r.source);
+    const r = next(u.split('?')[0], c); let s = regeln(String(r.source), H[h].regeln);
     s = `const { document, window, location, history, navigator } = ${p};\n` + s.replaceAll('globalThis.localStorage', `${p}.localStorage`).replaceAll('new WebSocket(', `new ${p}.WebSocket(`);
     return { format: 'module', shortCircuit: true, source: s };
   },
@@ -34,15 +36,18 @@ globalThis.Response = class { constructor(b, o = {}) { this.status = o.status ??
 globalThis.WebSocketPair = class { constructor() { const a = new Ende(), b = new Ende(); a.g = b; b.g = a; this[0] = a; this[1] = b; } };
 class Ende { constructor() { this.l = {}; this.offen = true; } accept() {} addEventListener(n, f) { (this.l[n] ||= []).push(f); } send(m) { if (!this.offen) throw new Error('zu'); this.g.beiSend?.(typeof m === 'string' ? m : m.slice().buffer); } close(c, r) { if (!this.offen) return; this.offen = false; this.g.beiClose?.(c, r); } ruf(n, e) { for (const f of this.l[n] || []) f(e); } }
 const speicher = new Map(); export const DO = { inst: new Map(), speicher }; let Klasse;
-const holen = (name) => { let i = DO.inst.get(name); if (!i) { const s = speicher.get(name) || speicher.set(name, new Map()).get(name); i = new Klasse({ storage: { get: async (k) => s.get(k), put: async (k, v) => { s.set(k, structuredClone(v)); }, setAlarm: async () => {}, deleteAll: async () => { s.clear(); } }, blockConcurrencyWhile: (f) => { i_wartet = f(); } }, {}); i.bereit = i_wartet; DO.inst.set(name, i); } return i; }; let i_wartet;
-const env = { RAUM: { idFromName: (n) => n, get: (n) => ({ anlegen: async () => { const i = holen(n); await i.bereit; return i.anlegen(); }, fetch: async (r) => { const i = holen(n); await i.bereit; return i.fetch(r); } }) } };
+export const SRV = { stand: 1, regeln: 0, wartung: false, wechsel: 0, abgebrochen: 0 }; // stand = was gerade veröffentlicht ist; wechsel = so oft hat ein Raum selbst neu gestartet, abgebrochen = davon mitten in der Runde (darf nie sein)
+const holen = (name) => { let i = DO.inst.get(name); if (!i) { const s = speicher.get(name) || speicher.set(name, new Map()).get(name); i = new Klasse({ abort: () => { SRV.wechsel++; if (i.raum?.zustand === 'laeuft') SRV.abgebrochen++; clearTimeout(i.uhr); if (DO.inst.get(name) === i) DO.inst.delete(name); for (const v of [...verbindungen]) if (v.url.endsWith('/' + name)) v.abriss(); }, storage: { sync: async () => {}, get: async (k) => s.get(k), put: async (k, v) => { s.set(k, structuredClone(v)); }, setAlarm: async () => {}, deleteAll: async () => { s.clear(); } }, blockConcurrencyWhile: (f) => { i_wartet = f(); } }, { STAND: { id: 'v' + SRV.stand }, DATENBANK: 'https://datenbank.test', RAUM: env.RAUM }); i.bereit = i_wartet; DO.inst.set(name, i); } return i; }; let i_wartet;
+const env = { RAUM: { idFromName: (n) => n, newUniqueId: () => null, get: (n) => n === null ? { stand: async () => 'v' + SRV.stand } : ({ anlegen: async () => { const i = holen(n); await i.bereit; return i.anlegen(); }, fetch: async (r) => { const i = holen(n); await i.bereit; return i.fetch(r); } }) } };
 
 export const verbindungen = new Set();
-export async function server() { const m = await import(R + 'server/match/worker.mjs'); Klasse = m.Raum; }
+export async function server(regeln = SRV.regeln) { const m = await import(R + 'server/match/worker.mjs?s=' + regeln); SRV.regeln = regeln; Klasse = m.Raum; }
+// Veröffentlichen wie bei Cloudflare mit „code_update_strategy“: Laufende Räume rechnen mit dem alten Stand weiter, neue bekommen den neuen. neueRegeln = Handys müssen neu laden
+export async function update(neueRegeln) { SRV.stand++; if (neueRegeln) await server(SRV.regeln + 1); }
 export function neustart() { DO.inst.clear(); W.q = W.q.filter((e) => e.h !== 'srv'); for (const v of [...verbindungen]) v.abriss(); } // Veröffentlichen: Speicher weg, alle Leitungen zu
 const mitH = (h, f) => { const v = W.wer; W.wer = h; try { return f(); } finally { W.wer = v; } };
 export async function handy(i, { name = 'Spieler' + i, figur = ['mose', 'paulus', 'jakob', 'isaak'][i], ping = 40, suche = '' } = {}) {
-  const h = H[i] = { i, ping, bild: null, hidden: false, runde: null, log: [], eingefroren: false, netzweg: false, ls: new Map() };
+  const h = H[i] = { i, regeln: SRV.regeln, ping, bild: null, hidden: false, runde: null, log: [], eingefroren: false, netzweg: false, ls: new Map() };
   h.localStorage = { getItem: (k) => h.ls.get(k) ?? null, setItem: (k, v) => h.ls.set(k, v), removeItem: (k) => h.ls.delete(k) };
   const hoerer = {}; h.document = { get hidden() { return h.hidden; }, documentElement: { dataset: { matchServer: '' } }, addEventListener: (n, f) => (hoerer[n] ||= []).push(f) };
   h.window = { addEventListener: (n, f) => (hoerer[n] ||= []).push(f) }; h.location = { origin: 'https://x.test', pathname: '/', search: suche, href: 'https://x.test/' + suche, reload() {} }; h.history = { replaceState(a, b, u) { h.location.href = String(u); h.location.search = new URL(u).search; } }; h.navigator = {};
@@ -61,7 +66,7 @@ export async function handy(i, { name = 'Spieler' + i, figur = ['mose', 'paulus'
     v.close = () => { if (v.readyState >= 2) return; v.readyState = 3; verbindungen.delete(v); if (h.netzweg) return; const w = W.wer; W.wer = 'srv'; ab(Math.max(hoch, W.t + h.ping / 2) - W.t, () => { if (v.k) { v.k.g.offen = false; v.k.g.ruf('close', {}); } }); W.wer = w; };
   } };
   // erste (doppelte) Verbindungszeile oben entfernen
-  globalThis.fetch = async () => { let code; for (;;) { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); if (await env.RAUM.get(code).anlegen()) return Response.json({ code }); } };
+  globalThis.fetch = async (url) => { if (String(url).startsWith('https://datenbank.test')) return { ok: true, text: async () => JSON.stringify({ matchwartung: SRV.wartung }) }; let code; for (;;) { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); if (await env.RAUM.get(code).anlegen()) return Response.json({ code }); } };
   h.stand = { name, figur, runden: 0, online: 0 };
   const m = await import(R + 'js/matchfreunde.js?h=' + i);
   h.f = m.freundeEinrichten({ buehne: {}, stand: () => h.stand, aendern: (x) => Object.assign(h.stand, x), zurueck: () => { h.runde = null; h.bild = { n: 'start' }; }, rundeBeginnen: (gast, namen) => { h.runde = { gast, namen, z: gast.z, schluss: 0, gezeigt: false }; h.bild = { n: 'RUNDE' }; h.log.push([W.t, 'RUNDE beginnt']); }, rundeWeg: () => { h.runde = null; } });

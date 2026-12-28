@@ -46,7 +46,7 @@ export function tastaturZeigen(b, { frage, text }, { fertig, zurueck }) {
   malen();
 }
 
-// Wartebereich. lage vom Server: { sitze: [{ name, figur, da, ms }], du, wirt }
+// Wartebereich. lage vom Server: { sitze: [{ name, figur, da, ms }], du, wirt, wartung }
 let raumTun = {};
 export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, verbunden }, tun) { // tun = { teilen, waehlen, los, verlassen }
   const wirt = lage.sitze[lage.wirt], ms = (s) => (s.da ? (s.ms ? F.ms(s.ms) : '') : F.weg), sitz = (_, i) => {
@@ -55,7 +55,7 @@ export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, ve
   };
   const teile = {
     kopf: `${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}<span class="mt-schild"><span>${esc(F.raum)}</span><b class="mt-code">${esc(code)}</b></span><button class="mt-knopf freunde" data-teilen>${zeichen('teilen')}${esc(kopiert || F.teilen)}</button>${tonKnopf('ganzrechts')}${rundKnopf('hilfe', '<b>?</b>', T.hilfe.knopf)}`,
-    tun: lage.wirt === lage.du ? startKnopf('los', T.los, verbunden) : `<p>${esc(verbunden ? F.warten(wirt?.name || '') : F.wiederVerbinden)}</p>`,
+    tun: lage.wartung ? `<p>${esc(F.wartung)}</p>` : lage.wirt === lage.du ? startKnopf('los', T.los, verbunden) : `<p>${esc(verbunden ? F.warten(wirt?.name || '') : F.wiederVerbinden)}</p>`,
     sitze: Array.from({ length: plaetze }, sitz).join(''),
     daten: datenHinweis(lage.daten),
     karten: figurKarten(figuren, figur),
@@ -75,13 +75,13 @@ export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, ve
 const startKnopf = (name, text, verbunden) => (verbunden ? knopf(name, text, 'haupt') : knopf(name, F.wiederVerbinden, 'haupt').replace('<button ', '<button disabled '));
 
 // Ergebnis: alle vier Plätze. reihen = [{ platz, name, figur, ko, du }]
-export function freundeEndeZeigen(b, { reihen, startest, wirt, verbunden }, { nochmal, raum, verlassen }) {
-  b.hud.hidden = true;
+export function freundeEndeZeigen(b, { reihen, startest, wirt, verbunden, neuDa, wartung }, { neuladen, nochmal, raum, verlassen }) { // neuDa = der Server ist schon neuer als diese Seite, wartung = es startet gerade nichts
+  b.hud.hidden = true; const halt = neuDa ? F.zu.version : wartung ? F.wartung : ''; startest = startest && !halt;
   const erster = reihen.find((r) => r.platz === 1), sieg = !!erster?.du;
-  menueZeigen(b, `<div class="mt-schluss${sieg ? ' sieg' : ''}">${erster ? `<div class="mt-held">${heldBild(erster.figur)}</div>` : ''}<div class="mt-schluss-text freunde"><h1>${esc(sieg ? T.sieg : erster ? F.gewinnt(erster.name) : F.zu.ende)}</h1>
+  menueZeigen(b, `<div class="mt-schluss${sieg ? ' sieg' : ''}">${erster ? `<div class="mt-held">${heldBild(erster.figur)}</div>` : ''}<div class="mt-schluss-text freunde${halt ? ' halt' : ''}"><h1>${esc(sieg ? T.sieg : erster ? F.gewinnt(erster.name) : F.zu.ende)}</h1>
     <ol class="mt-ergebnis">${reihen.map((r) => `<li class="${r.du ? 'du' : ''}"><b>${r.platz}</b><i style="background-image:url(${A(r.figur)})"></i><span>${esc(r.name)}</span><em>${esc(F.erledigt(r.ko))}</em></li>`).join('')}</ol>
-    ${startest ? '' : `<p>${esc(verbunden ? F.warten(wirt) : F.wiederVerbinden)}</p>`}
-    <div class="mt-knoepfe">${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}${knopf('raum', F.zumRaum, startest ? 'leise' : 'haupt')}${startest ? startKnopf('nochmal', T.nochmal, verbunden) : ''}</div></div></div>`, 'ende', { nochmal, raum, verlassen }, '.mt-knopf.haupt');
+    ${startest ? '' : `<p>${esc(halt || (verbunden ? F.warten(wirt) : F.wiederVerbinden))}</p>`}
+    <div class="mt-knoepfe">${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}${neuDa ? knopf('neuladen', F.neuLaden, 'haupt') : knopf('raum', F.zumRaum, startest ? 'leise' : 'haupt')}${startest ? startKnopf('nochmal', T.nochmal, verbunden) : ''}</div></div></div>`, 'ende', { neuladen, nochmal, raum, verlassen }, '.mt-knopf.haupt');
 }
 
 export function freundePauseZeigen(b, { weiter, verlassen }) {

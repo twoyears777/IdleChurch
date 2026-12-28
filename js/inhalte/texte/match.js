@@ -1,6 +1,7 @@
 // INHALT: Texte des Match-Spiels in der Wüste (ab 1.26.0, Wunsch Lukas 26.12.2026). Alles Vorschlag Claude.
 // Okay Lukas 27.12.2026. Name „DESERT“ von Lukas (27.12.2026, vorher „Wüstenrunde“), steht hier und im Titel der Gästeseite (server/match/bauen.mjs), als Bild in logo.webp und knopf.webp.
 // Noch nicht gezeigt und freigegeben: alles unter „freunde“ (Multiplayer), dazu spielen, siege, so, hilfe (neues Menü 27.12.2026).
+const WARTUNG = 'Server werden grade gewartet, probier es in wenigen Minuten nochmal'; // Lukas 28.12.2026, wörtlich (ab 1.30.0)
 export const TEXTE_MATCH = {
   match: {
     titel: 'DESERT',
@@ -101,8 +102,10 @@ export const TEXTE_MATCH = {
       laeuftWeiter: 'Die Runde läuft weiter!',
       erledigt: (n) => (n ? `${n} erledigt` : ''),
       gewinnt: (wer) => `${wer} gewinnt!`,
-      zu: { fehlt: 'Diesen Raum gibt es nicht mehr.', voll: 'Der Raum ist schon voll.', version: 'Es gibt eine neue Version. Lade die Seite neu.', ersetzt: 'Du spielst gerade in einem anderen Fenster.', ende: 'Der Raum ist zu.', netz: 'Keine Verbindung. Schau mal, ob du online bist.', bremse: 'Zu viele Räume auf einmal. Warte eine Minute.' },
+      zu: { fehlt: 'Diesen Raum gibt es nicht mehr.', voll: 'Der Raum ist schon voll.', version: 'Es gibt eine neue Version. Lade die Seite neu.', ersetzt: 'Du spielst gerade in einem anderen Fenster.', ende: 'Der Raum ist zu.', netz: 'Keine Verbindung. Schau mal, ob du online bist.', bremse: 'Zu viele Räume auf einmal. Warte eine Minute.', wartung: WARTUNG },
       neuLaden: 'Neu laden',
+      gleich: 'Die Runde läuft noch. Gleich bist du dabei.', // Update während der Runde, du hast schon die neue Version (ab 1.30.0, Text Vorschlag Claude)
+      wartung: WARTUNG,
     },
   },
 };

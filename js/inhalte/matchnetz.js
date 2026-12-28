@@ -21,8 +21,8 @@ export const MATCH_NETZ = {
   platzGleichMs: 5000,   // dasselbe, wenn der Neue genauso heißt: meistens derselbe, der den Link in einem zweiten Browser öffnet
   leerMs: 480000, leerRundeMs: 20000, wartenMs: 1200000, rundeMs: 200000, // 8 min keiner da, 20 s keiner in der Runde, 20 min nur gewartet, 200 s Runde: ab wann der Server Schluss macht
   nachrichtenJeSek: 150, texteJeSek: 20, laengeMax: 256, // Text = alles außer den Eingaben der Runde: Ping, Figur, Name, Start
-  zu: { ende: 4000, version: 4001, kaputt: 4002, ersetzt: 4003, voll: 4005, fehlt: 4006, zuViel: 4008, stumm: 4009 }, // warum der Server auflegt
-  pingMs: 2000, stilleMs: 2500, neuVersuchMs: [300, 800, 1500, 2500, 4000], aufgebenMs: 60000, // Handy: so lange kein Wort vom Server, dann neu verbinden
+  zu: { ende: 4000, version: 4001, kaputt: 4002, ersetzt: 4003, voll: 4005, fehlt: 4006, zuViel: 4008, stumm: 4009, wechsel: 4010, gleich: 4011 }, // warum der Server auflegt. wechsel = der Raum startet kurz neu, gleich = er spielt seine Runde noch mit dem alten Stand zu Ende (ab 1.30.0)
+  pingMs: 2000, stilleMs: 2500, neuVersuchMs: [300, 800, 1500, 2500, 4000], aufgebenMs: 60000, gleichMs: 4000, // Handy: so lange kein Wort vom Server, dann neu verbinden
   aufbauMs: 8000,        // so lange darf das Verbinden selbst dauern (Browser bremsen neue Versuche nach einem Abriss um bis zu 5 s)
   stilleRaumMs: 7000,    // dasselbe im Wartebereich, da kommt nur alle 2 s etwas
   stehtMs: 700,          // so lange kein Bild in der Runde: Deine Figur bleibt stehen, bis die Verbindung wieder da ist

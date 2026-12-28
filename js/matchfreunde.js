@@ -17,12 +17,12 @@ const T = TEXTE.match, F = T.freunde, FIGUREN = Object.keys(MATCH.figuren);
 // stand() / aendern(teil) = gespeicherter Stand, rundeBeginnen(gast, namen) und rundeWeg() = js/match.js, zurueck() = Startseite
 export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, rundeWeg, zurueck }) {
   const server = document.documentElement.dataset.matchServer ?? N.server;
-  let lage = null, wo = null, spiel = null, ergebnis = null, status = '', kopiert = '', vorgang = 0; // wo = 'raum' | 'runde' | 'ende' | null, spiel = { nr, gast, namen, plaetze, da }
+  let lage = null, wo = null, spiel = null, ergebnis = null, status = '', kopiert = '', vorgang = 0, neuDa = false; // wo = 'raum' | 'runde' | 'ende' | null, spiel = { nr, gast, namen, plaetze, da }, neuDa = Server hat schon den neuen Stand, das Ergebnis steht noch da
   const netz = matchNetzEinrichten({
     server,
     beiStatus(s) {
       const anders = s !== status; status = s;
-      if (s === 'verbindet') { spiel?.gast.unterbrochen(performance.now()); if (!lage) matchHinweis(buehne, F.verbindet, tipp(abbrechen), null, F.zurueck); }
+      if (s !== 'da') { spiel?.gast.unterbrochen(performance.now()); if (!lage && (anders || s === 'verbindet')) matchHinweis(buehne, s === 'gleich' ? F.gleich : F.verbindet, tipp(abbrechen), null, F.zurueck); }
       if (anders && lage) { if (wo === 'raum') raum(); else if (wo === 'ende') ende(); } // Knöpfe sperren, solange die Leitung weg ist
     },
     beiLage(neu) {
@@ -33,23 +33,26 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
       }
       if (neu.runde) { spiel.plaetze = neu.runde.plaetze; const namen = spiel.plaetze.map((p, i) => (i === spiel.platz ? T.du : p.bot === undefined ? p.name : T.bots[p.bot % T.bots.length])), sortiert = [namen[spiel.platz], ...namen.filter((_, i) => i !== spiel.platz)]; if (spiel.namen) spiel.namen.splice(0, 4, ...sortiert); else spiel.namen = sortiert; }
       if (!neu.runde && wo === 'runde' && !ergebnis) { wo = spiel = null; rundeWeg(); } // Runde ist weg und kein Ergebnis da (Server neu gestartet): zurück in den Raum statt festzuhängen
-      if (!neu.runde && wo !== 'runde' && (wo !== 'ende' || vorher?.wirt !== neu.wirt || vorher?.du !== neu.du)) { if (wo === 'ende') ende(); else raum(); } // wer noch das Ergebnis ansieht, bleibt da
+      if (!neu.runde && wo !== 'runde' && (wo !== 'ende' || vorher?.wirt !== neu.wirt || vorher?.du !== neu.du || vorher?.wartung !== neu.wartung)) { if (wo === 'ende') ende(); else raum(); } // wer noch das Ergebnis ansieht, bleibt da
     },
     beiBild(b) {
       if (!spiel || !spiel.gast.bild(b, performance.now()) || spiel.da) return;
       spiel.da = true; wo = 'runde'; melden(); rundeBeginnen(spiel.gast, spiel.namen);
     },
-    beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch) { ergebnis = { ...e, an: e.gleich ? -Infinity : performance.now() }; if (spiel.da) melden(e.plaetze); } },
+    beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch && !ergebnis) { // kommt nach jedem Verbinden noch einmal
+      ergebnis = { ...e, an: e.gleich ? -Infinity : performance.now() }; if (spiel.da) melden(e.plaetze); } },
     beiZu(grund) {
       const war = wo, code = adresseRaum(), name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
+      if (name === 'version' && ergebnis && spiel.da && wo !== 'raum') { neuDa = true; if (wo === 'ende') ende(); return; } // Update gleich nach der Runde: erst das Ergebnis, neu laden kann jeder, wenn er so weit ist (ende)
       weg(); if (war === 'runde') rundeWeg();
-      if (name === 'version') { adresse(code); matchHinweis(buehne, F.zu.version, tipp(() => { matchHinweis(buehne, T.laedt, null); neuesteLaden(); }), null, F.neuLaden); } // der Raum bleibt in der Adresse: Nach dem Neuladen geht es dort weiter
+      if (name === 'version') { adresse(code); matchHinweis(buehne, F.zu.version, tipp(neuLaden), null, F.neuLaden); } // der Raum bleibt in der Adresse: Nach dem Neuladen geht es dort weiter
       else if (name === 'netz' && code) { adresse(code); matchHinweis(buehne, F.zu.netz, tipp(abbrechen), tipp(() => hinein(code)), F.zurueck); } else start(F.zu[name] || F.zu.ende);
     },
   });
   // Wer mit wem gespielt hat (ab 1.28.0): beim ersten Bild und mit dem Ergebnis
   const melden = (plaetze = null) => rundeMelden({ kennung: rundenKennung(netz.code, spiel.nr), art: 'freunde', ich: spiel.platz, plaetze: spiel.plaetze }, plaetze && { sek: spiel.gast.z.t / MATCH.takt, plaetze });
-  const weg = () => { lage = null; spiel = null; ergebnis = null; wo = null; adresse(null); };
+  const weg = () => { lage = null; spiel = null; ergebnis = null; wo = null; neuDa = false; adresse(null); };
+  const neuLaden = () => { matchHinweis(buehne, T.laedt, null); neuesteLaden(); };
   const tipp = (tun) => (...a) => { spielen('tipp'); tun(...a); };
 
   function start(hinweis = '') {
@@ -87,7 +90,7 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
   function ende() {
     wo = 'ende';
     const reihen = spiel.plaetze.map((p, i) => ({ ...(ergebnis?.plaetze[i] || {}), name: p.bot === undefined ? p.name : T.bots[p.bot % T.bots.length], figur: p.figur, du: i === spiel.platz })).filter((r) => r.platz).sort((a, b) => a.platz - b.platz);
-    freundeEndeZeigen(buehne, { reihen, startest: lage.wirt === lage.du, wirt: lage.sitze[lage.wirt]?.name || '', verbunden: status === 'da' }, { nochmal: tipp(los), raum: tipp(raum), verlassen: tipp(verlassen) });
+    freundeEndeZeigen(buehne, { reihen, startest: lage.wirt === lage.du, wirt: lage.sitze[lage.wirt]?.name || '', verbunden: status === 'da', neuDa, wartung: !!lage.wartung }, { neuladen: tipp(neuLaden), nochmal: tipp(los), raum: tipp(raum), verlassen: tipp(verlassen) });
   }
 
   return {
@@ -105,6 +108,6 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     wach() { spiel?.gast.unterbrochen(performance.now()); },
     get ergebnisSeit() { return ergebnis?.an ?? null; },
     // Schild oben: '' = alles gut
-    get netz() { return status !== 'da' || netz.still > 1000 ? F.wiederVerbinden : netz.ms > N.langsamMs ? F.langsam : ''; },
+    get netz() { return ergebnis ? '' : status !== 'da' || netz.still > 1000 ? F.wiederVerbinden : netz.ms > N.langsamMs ? F.langsam : ''; },
   };
 }

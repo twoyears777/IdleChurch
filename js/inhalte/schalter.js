@@ -35,6 +35,7 @@ export const SCHALTER = {
     heiligenacht: false, // Weihnachtsaktion „Die Heilige Nacht“ (ab 1.24.0, 24.–26.12.) – erst 'tester', dann 'an'
     match: false, // Match-Spiel in der Wüste (ab 1.26.0, Testversion gegen Bots) – erst 'tester', dann 'an'
     matchdaten: false, // Match-Spiel: melden, wer mit wem gespielt hat, samt Hinweis (ab 1.28.0) – nur in der Testphase 'an'
+    matchwartung: false, // DESERT: Wartung, es startet keine Runde mit Freunden mehr (ab 1.30.0). Das Spiel fragt ihn nicht ab, der Spielserver liest ihn selbst (server/match/wartung.mjs)
     umzugpflicht: false, // alte Adresse zeigt nur noch den Umzug (ab 1.9.0) – erst nach der Testphase 'an'
   },
   eventVoreinstellung: true,

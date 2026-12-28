@@ -24,7 +24,7 @@ export const adresseWieder = () => { if (raumCode !== undefined) adresseSetzen(r
 export function adresseSetzen(code) { raumCode = code; try { const u = new URL(location.href); if (code) u.searchParams.set('raum', code); else u.searchParams.delete('raum'); history.replaceState(history.state, '', u); } catch { /* im abgeschotteten Rahmen nicht erlaubt */ } }
 export const codeSauber = (s) => { const c = String(s || '').toUpperCase(); return c.length === N.codeLang && [...c].every((z) => N.codeZeichen.includes(z)) ? c : null; };
 
-// server = Adresse oder '' (dieselbe wie die Seite). beiLage(lage), beiBild(bytes), beiEnde(ergebnis), beiStatus('verbindet' | 'da'), beiZu(grund: Zahl aus N.zu oder 'netz')
+// server = Adresse oder '' (dieselbe wie die Seite). beiLage(lage), beiBild(bytes), beiEnde(ergebnis), beiStatus('verbindet' | 'gleich' | 'da'), beiZu(grund: Zahl aus N.zu oder 'netz')
 export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStatus, beiZu }) {
   const adresse = server || location.origin;
   let ws = null, code = null, hallo = null, letztes = 0, verlorenSeit = 0, versuch = 0, warten = null, uhr = null, spielt = false, drin = false, pings = new Map(), nr = 0, zeiten = [];
@@ -41,9 +41,11 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
       const m = JSON.parse(e.data);
       if (m.art === 'lage') { if (verlorenSeit) { verlorenSeit = 0; versuch = 0; } beiStatus('da'); spielt = m.zustand === 'laeuft'; if (!drin) { drin = true; platzMerken(Date.now()); } beiLage(m); if (!zeiten.length) ping(); } else if (m.art === 'ende') beiEnde(m); else if (m.art === 'pong' && pings.has(m.n)) { zeiten.push(letztes - pings.get(m.n)); if (zeiten.length > 7) zeiten.shift(); pings.delete(m.n); }
     };
-    neu.onclose = (e) => { if (ws === neu) { ws = null; if (ENDGUELTIG.includes(e.code)) zu(e.code); else verloren(); } };
+    neu.onclose = (e) => { if (ws === neu) { ws = null; if (ENDGUELTIG.includes(e.code)) zu(e.code); else if (e.code === N.zu.gleich) spaeter(); else verloren(); } };
   }
   function ab() { if (!ws) return; const alt = ws; ws = null; alt.onopen = alt.onmessage = alt.onclose = null; try { alt.close(); } catch { /* war schon zu */ } }
+  // Der Raum spielt seine Runde noch mit dem alten Stand zu Ende (ab 1.30.0): in Ruhe warten, danach passt es
+  function spaeter() { verlorenSeit = 0; versuch = 0; beiStatus('gleich'); clearTimeout(warten); warten = setTimeout(auf, N.gleichMs); }
   function verloren() {
     ab(); if (!code || warten) return;
     const jetzt = performance.now(); if (!verlorenSeit) verlorenSeit = jetzt;
@@ -72,7 +74,7 @@ export function matchNetzEinrichten({ server, beiLage, beiBild, beiEnde, beiStat
   document.addEventListener('visibilitychange', wach); window.addEventListener('online', wach); window.addEventListener('pageshow', (e) => { if (e.persisted) wach(); });
 
   return {
-    async neuerRaum() { const a = await fetch(adresse + '/neu', { method: 'POST', signal: AbortSignal.timeout?.(8000) }); if (!a.ok) throw Object.assign(new Error('Server ' + a.status), { grund: a.status === 429 ? 'bremse' : 'netz' }); const c = codeSauber((await a.json()).code); if (!c) throw new Error('Kein Code'); return c; },
+    async neuerRaum() { const a = await fetch(adresse + '/neu', { method: 'POST', signal: AbortSignal.timeout?.(8000) }); if (!a.ok) throw Object.assign(new Error('Server ' + a.status), { grund: a.status === 429 ? 'bremse' : a.status === 503 ? 'wartung' : 'netz' }); const c = codeSauber((await a.json()).code); if (!c) throw new Error('Kein Code'); return c; },
     verbinden(neuerCode, wer) { enden(); code = neuerCode; hallo = wer; uhr = setInterval(schlag, 500); beiStatus('verbindet'); auf(); }, // wer = () => ({ name, figur })
     senden(m) { if (ws?.readyState === 1) ws.send(m instanceof Uint8Array ? m : JSON.stringify(m)); },
     raus() { if (code) platzMerken(0); this.senden({ art: 'raus' }); enden(); },

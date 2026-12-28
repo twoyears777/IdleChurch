@@ -200,6 +200,7 @@ html[data-allein] [data-kirche] { display: none; } /* eigene Testseite: Hier gib
 .mt-raumfuss { display: flex; align-items: flex-end; gap: 13px; } .mt-raumfuss .mt-karten { flex: none; } .mt-raumfuss .mt-karte { flex: none; width: 70px; height: 74px; } .mt-raumfuss .mt-karte b { font-size: 14px; -webkit-text-stroke-width: 4px; }
 .mt-ebene .mt-kurz { flex: 1; min-width: 0; margin: 0; align-self: center; font-size: 13px; line-height: 1.25; } .mt-raumtun { flex: none; } .mt-ebene .mt-raumtun p { max-width: 210px; margin: 0 0 12px; font-size: 18px; text-align: right; }
 /* Ergebnis */
+.mt-schluss-text.halt { max-width: 500px; } .mt-schluss.sieg .halt h1 { font-size: min(50px, 12.8vmin); } .mt-schluss-text.halt p { margin: 7px 0; text-wrap: balance; } /* Wartung oder neue Version: der Satz ist länger (ab 1.30.0) */
 .mt-ergebnis { list-style: none; margin: 10px auto 0; padding: 0; width: 370px; max-width: 100%; text-align: left; }
 .mt-ergebnis li { display: flex; align-items: center; gap: 10px; height: 42px; margin-top: 5px; padding: 0 14px; box-sizing: border-box; border: 3px solid var(--menue-kontur); border-radius: 13px; background: var(--mt-tafel); font-size: 19px; line-height: 1; }
 .mt-ergebnis li.du { background: var(--mt-karte-an); } .mt-ergebnis b { font-weight: 400; width: 14px; color: var(--mt-manna); font-size: 22px; } .mt-ergebnis i { flex: none; height: 32px; width: 28px; background: center / contain no-repeat; } .mt-ergebnis span { flex: 1; } .mt-ergebnis em { font-style: normal; font-size: 14px; }

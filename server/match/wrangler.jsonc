@@ -14,6 +14,9 @@
     { "name": "BREMSE_NEU", "namespace_id": "1201", "simple": { "limit": 10, "period": 60 } },
     { "name": "BREMSE_RAUM", "namespace_id": "1202", "simple": { "limit": 120, "period": 60 } }
   ],
-  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
+  "version_metadata": { "binding": "STAND" }, // Kennung der Veröffentlichung: Daran merkt ein Raum, dass es einen neuen Stand gibt
+  // Update ohne Abbruch (ab 1.30.0): Laufende Räume behalten den alten Stand und wechseln nach ihrer Runde selbst (worker.mjs → nachsehen). Spätestens nach max_delay Sekunden macht es Cloudflare.
+  // Muss etwas sofort raus, auch mitten in der Runde: "mode": "immediate"
+  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }], "code_update_strategy": { "mode": "deferred", "max_delay": 3600 } },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }]
 }

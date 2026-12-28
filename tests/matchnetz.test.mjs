@@ -255,7 +255,7 @@ test('Idle Church darf mit dem Spielserver reden, und die Seite für Eingeladene
   const darf = lies('index.html').match(/connect-src ([^;]+);/)[1].split(' '); assert.ok(darf.includes(N.server) && darf.includes(N.server.replace('https', 'wss')));
   assert.ok(lies('server/match/wrangler.jsonc').includes(`"pattern": "${new URL(N.server).host}"`)); for (const s of N.seiten) assert.equal(new URL(s).origin, s);
   assert.match(lies('server/match/bauen.mjs'), /sb_publishable/); assert.match(TEXTE.match.freunde.teilenText('ABC234'), /ABC234/);
-  for (const k of Object.keys(N.zu)) if (!['kaputt', 'zuViel', 'stumm'].includes(k)) assert.ok(TEXTE.match.freunde.zu[k], k);
+  for (const k of Object.keys(N.zu)) if (!['kaputt', 'zuViel', 'stumm', 'wechsel', 'gleich'].includes(k)) assert.ok(TEXTE.match.freunde.zu[k], k);
   assert.ok(!lies('server/match/worker.mjs').includes('console.'), 'der Server schreibt nichts mit');
 });
 

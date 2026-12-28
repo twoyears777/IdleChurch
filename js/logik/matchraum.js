@@ -14,7 +14,7 @@ const neuerSitz = (schluessel) => ({ schluessel, draht: null, ein: new Map(), le
 
 export class MatchRaum {
   // version = Stand der Regeln, muss auf Server und Handy gleich sein. neu = es gibt etwas zu merken (worker.mjs)
-  constructor(saat, jetzt, version = VERSION) { this.version = version; this.neu = true; this.schlussText = null; this.saat = saat | 0; this.zustand = 'warten'; this.sitze = []; this.seit = this.leerSeit = this.letzter = jetzt; this.z = null; this.schuld = 0; this.runde = 0; this.nur = false; this.zaehl = { zuSpaet: 0, nachgeholt: 0, kaputt: 0, raus: 0 }; }
+  constructor(saat, jetzt, version = VERSION) { this.version = version; this.neu = true; this.schlussText = null; this.saat = saat | 0; this.zustand = 'warten'; this.sitze = []; this.seit = this.leerSeit = this.letzter = jetzt; this.z = null; this.schuld = 0; this.runde = 0; this.nur = false; this.wartung = false; this.zaehl = { zuSpaet: 0, nachgeholt: 0, kaputt: 0, raus: 0 }; }
 
   // Was der Server sich merkt, falls er zwischendurch schlafen geht (keiner da, weil alle gerade den Link verschicken) oder neu startet: Plätze, Nummer der Runde und letztes Ergebnis, keine laufende Runde
   merken() { return { saat: this.saat, seit: this.seit, runde: this.runde, schlussText: this.schlussText, sitze: this.sitze.filter((s) => !s.gegangen).map(({ schluessel, name, figur }) => ({ schluessel, name, figur })) }; }
@@ -54,8 +54,10 @@ export class MatchRaum {
   // Alles außer dem laufenden Spielstand: wer da ist und welche Runde läuft
   lage() {
     this.neu = true; const wirt = this.wirt(), sitze = this.sitze.map((s) => ({ name: s.name, figur: s.figur, da: !!s.draht && !s.still, ms: s.ms }));
-    for (const s of this.sitze) this.senden(s, JSON.stringify({ art: 'lage', zustand: this.zustand, sitze, du: this.sitze.indexOf(s), wirt: this.sitze.indexOf(wirt), daten: this.sitze.some((x) => x.daten && !x.gegangen), runde: this.zustand === 'laeuft' ? { nr: this.runde, plaetze: this.plaetze, nurBots: this.nur } : null }));
+    for (const s of this.sitze) this.senden(s, JSON.stringify({ art: 'lage', zustand: this.zustand, sitze, wartung: this.wartung, du: this.sitze.indexOf(s), wirt: this.sitze.indexOf(wirt), daten: this.sitze.some((x) => x.daten && !x.gegangen), runde: this.zustand === 'laeuft' ? { nr: this.runde, plaetze: this.plaetze, nurBots: this.nur } : null }));
   }
+  // Schalter „Wartung“ (ab 1.30.0, worker.mjs): Es startet nichts Neues, die laufende Runde geht zu Ende, der Raum bleibt offen
+  wartungIst(an) { if (this.wartung === an) return; this.wartung = an; this.lage(); }
   senden(s, m) { if (!s.draht) return; try { s.draht.senden(m); } catch { this.raus(s, s.draht, this.letzter); } }
   // Verbindung weg. Der Platz bleibt: Wer den Link verschickt, ist kurz in einer anderen App, und wer im Tunnel war, kommt in dieselbe Runde zurück
   raus(s, draht, jetzt) {
@@ -80,7 +82,7 @@ export class MatchRaum {
     else if (m.art === 'raus') this.gehen(s, jetzt);
     else if (m.art === 'figur' && this.zustand === 'warten' && FIGUREN.includes(m.figur)) { s.figur = m.figur; this.lage(); }
     else if (m.art === 'name' && this.zustand === 'warten') { s.name = nameSauber(m.name) || s.name; this.lage(); }
-    else if (m.art === 'los' && this.zustand === 'warten' && s === this.wirt()) this.los(jetzt);
+    else if (m.art === 'los' && this.zustand === 'warten' && !this.wartung && s === this.wirt()) this.los(jetzt);
     else if (m.art === 'beenden' && this.nurBots(jetzt)) { matchAbschliessen(this.z); this.rundeEnde(jetzt, false, true); }
   }
   eingabe(s, daten, jetzt) {
