@@ -82,3 +82,18 @@ export function aufWeg(wegX, x1, x2, y1, y2) {
   }
   return false;
 }
+
+// Abstand der Deko zum Bildrand, null = weglassen, weil sie auf dem Weg stünde (geprüft wird der Fuß, Bildränder sind meist leer).
+// Laternen der Quest (k.laterne) rücken stattdessen nach außen, bis sie neben dem Weg stehen, im Notfall bis an den Rand
+export function dekoRand(k, wegX, breite, oben) {
+  const innen = k.breite * M.dekoRandLeer;
+  const imWeg = (rand) => {
+    const links = k.seite === 'rechts' ? breite - rand - k.breite : rand;
+    return aufWeg(wegX, links + innen, links + k.breite - innen, oben + k.breite * M.dekoFussAb, oben + k.breite * M.dekoFussBis);
+  };
+  if (!imWeg(k.rand)) return k.rand;
+  if (k.laterne === undefined) return null;
+  let rand = k.rand;
+  while (rand > 0 && imWeg(rand)) rand = Math.max(0, rand - 1);
+  return rand;
+}

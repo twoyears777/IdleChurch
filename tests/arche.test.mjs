@@ -11,6 +11,8 @@ import { TEXTE } from '../js/inhalte/texte.js';
 import { EVENT_WELT } from '../design/eventwelt.js';
 import { EVENT_BILDER } from '../design/assets.js';
 import { DEKO_GANZ } from '../design/deko.js';
+import { KARTE_MASSE } from '../design/aussehen.js';
+import { dekoRand, wegSchwung } from '../js/ansicht/welt/hilfen.js';
 import { WIMMEL } from '../design/wimmelbild.js';
 import { WIMMEL_SZENE } from '../design/wimmelbild-szene.js';
 import { eventMinistries, neuerEventStand, eventStandPruefen, eventQuestsSichern, eventQuestTruheOeffnen } from '../js/logik/eventlauf.js';
@@ -114,4 +116,19 @@ test('1.25.0 Elefant und Arche-Truhe: 3 Kisten je Elefant, Truhe ab 6 Paaren und
   s.event.anBord = 7; const vorher = s.event.gesammelt;
   assert.ok(archeTruheOeffnen(s, A, M) >= A.archeTruhe.sterneMin);
   assert.ok(s.event.gesammelt > vorher); assert.equal(paareAnBord(s), 1);
+});
+
+test('1.29.1 Laternen: auf jeder Bildschirmbreite stehen alle, sonst hängt die Quest bei 4/5 (Feedback #31)', () => {
+  const K = KARTE_MASSE, laternen = EVENT_WELT.arche.deko.filter((d) => d.laterne !== undefined);
+  for (let b = 300; b <= 1000; b++) { // Weg wie in js/ansicht/welt/aufbau.js
+    const platz = b < K.engUnter ? K.platzProMinistryEng : K.platzProMinistry, schwung = Math.min(b / 2 - K.wegBreite / 2 - 4, wegSchwung(b, platz));
+    const wegX = (y) => b / 2 + schwung * Math.cos((Math.PI * (y - K.wegScheitel)) / platz);
+    for (const l of laternen) {
+      const rand = dekoRand(l, wegX, b, Math.round(l.dy - l.block * platz));
+      assert.ok(rand !== null && rand >= 0 && rand <= l.rand, `Laterne ${l.laterne} fehlt bei ${b} px`);
+      if (b >= 402) assert.equal(rand, l.rand, 'wo Platz ist, bleibt sie stehen');
+    }
+    const deko = { ...laternen.find((l) => l.laterne === 7), laterne: undefined };
+    if (b === 392) assert.equal(dekoRand(deko, wegX, b, Math.round(deko.dy - deko.block * platz)), null, 'andere Deko fällt auf dem Weg weiter weg');
+  }
 });

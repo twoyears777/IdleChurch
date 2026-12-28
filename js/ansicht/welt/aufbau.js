@@ -12,7 +12,7 @@ import { ASSETS, bild } from '../../../design/assets.js';
 import { esc } from '../format.js';
 import { tradeBauen, tradeAnbieter } from '../trade.js';
 import { el } from '../dom.js';
-import { seltenKlasse, RING, TORTE, T, knopf, grasAmWeg, wegSchwung, dekoLeben, aufWeg } from './hilfen.js';
+import { seltenKlasse, RING, TORTE, T, knopf, grasAmWeg, wegSchwung, dekoLeben, dekoRand } from './hilfen.js';
 import { bereichBauen } from './bereich.js';
 import { sichtbarkeitBeobachten } from './sicht.js';
 import { voegelPlanen, vogelBlaseZu, vogelZeitgeberStoppen } from './voegel.js';
@@ -101,13 +101,14 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     if (k.block === undefined && oben + k.breite * M.dekoHoeheFaktor > hoehe - unten) return;
     if (oben > hoehe) return;
     // ab 0.26.0: keine Deko auf dem Weg – geprüft wird der untere Teil des Bilds (Stamm/Fuß), Bildränder sind meist leer
-    const links = k.seite === 'rechts' ? breite - k.rand - k.breite : k.rand;
-    const innen = k.breite * M.dekoRandLeer;
-    if (aufWeg(wegX, links + innen, links + k.breite - innen, oben + k.breite * M.dekoFussAb, oben + k.breite * M.dekoFussBis)) return;
+    // ab 1.29.1 (Feedback #31): Quest-Laternen fallen nie weg, sonst ist die Quest nicht zu schaffen – sie rücken neben den Weg (dekoRand)
+    const rand = dekoRand(k, wegX, breite, oben);
+    if (rand === null) return;
+    const links = k.seite === 'rechts' ? breite - rand - k.breite : rand;
     const d = el('span', k.block === undefined ? 'deko' : 'deko deko-winter', bild(ASSETS.deko(k.bild), ''));
     d.style.top = oben + 'px';
     d.style.width = k.breite + 'px';
-    d.style[k.seite === 'rechts' ? 'right' : 'left'] = k.rand + 'px';
+    d.style[k.seite === 'rechts' ? 'right' : 'left'] = rand + 'px';
     if (k.laterne !== undefined) d.dataset.laterne = k.laterne; // ab 1.25.0: Quest „Laternen anzünden“ (Arche Noah)
     if (k.anim) dekoLeben(d, k.anim); // ab 0.28.0: kleine Bewegung (Rauch, Taube, Gießen, Drachen)
     dekoListe.push({ bild: k.bild, d, links, oben, breite: k.breite });
