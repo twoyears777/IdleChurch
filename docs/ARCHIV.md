@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.28.0 (live 28.12.2026 09:18, `1.28.0-1`, Commit `48e52e7`)
+- **DESERT, eigene Ankündigung** (Wunsch Lukas 28.12.2026: „mit der ankündigung die dem neuen modus würdig ist und genretypisch passt und ein wow-effekt macht“; nach „lowkey sehr nichtssagend“ umgebaut, Go Lukas): vier Angriffe, Jericho fällt, Regel in einem Satz. Kein Video, rund 170 KB neue Bilder.
+- **DESERT auf schwachen Handys** (Wunsch Lukas 28.12.2026: „es muss auch auf schlechteren samsung handys usw laufen“): zeichnet gröber, wenn es ruckelt; Ankündigung misst sich selbst; Schriftkontur auf alten Samsung-Browsern.
+- **DESERT im Admin-Panel: wer hat mit wem gespielt** (Wunsch und Go Lukas 28.12.2026): Reiter „DESERT“, Gäste mit „Name (Gast)“, Erfassung auch ohne „Nutzungsdaten teilen“ (Entscheidung Lukas), Schalter `matchdaten`, Migration `idlechurch_1_28_0_match_daten`. Datenschutz-Absatz „Testphase“: Okay Lukas 28.12.2026.
+
 ## Aus 1.27.0 (live 28.12.2026 07:15, `1.27.0-1`, Commit `ec67162`)
 - **DESERT, Name, Logo und Menüs** (Wünsche Lukas 27.12.2026: „Nenn den Modus DESERT“, Logo „genretypisch und auffällig“, Menü „genretypisch, klar, intuitiv bedienbar“): live 28.12.2026, 07:15 (Go Lukas: „Ist ja hinter schalter oder? Also live“).
 - **DESERT, Balancing** (Lukas 27.12.2026: „Gefühlt war mose recht stark“): Mose’ Welle etwas schmaler (0,7 → 0,62), Zahlen in `BALANCING-PRUEFEN.md`. Beobachten: Jakob zu viert schwach, im Duell stark; Isaak leicht für Neulinge.
