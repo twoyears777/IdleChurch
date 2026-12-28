@@ -37,6 +37,7 @@ export class MatchRaum {
       s = neuerSitz(hallo.schluessel); this.sitze[platz] = s; neu = true;
     }
     if (this.zustand === 'warten' || !s.name) { s.name = nameSauber(hallo.name) || s.name || 'Gast'; if (FIGUREN.includes(hallo.figur)) s.figur = hallo.figur; if (!s.figur) s.figur = FIGUREN[0]; }
+    s.daten = hallo.daten === true; // dieses Handy meldet die Runde an die Datenbank (js/system/matchmeldung.js): Dann sehen alle im Raum den Hinweis, auch Gäste
     Object.assign(s, { draht, neuster: -1e4, fenster: jetzt, anzahl: 0, wegSeit: 0, gehoert: jetzt, still: false, ereignisse: [], gegangen: false });
     if (neu && this.zustand === 'laeuft') { const i = this.sitze.indexOf(s); this.plaetze[i] = { name: s.name, figur: this.plaetze[i].figur }; } // kommt mitten in der Runde dazu: übernimmt einen Bot
     this.leerSeit = 0; if (this.zustand === 'warten' && this.schlussText) this.senden(s, this.schlussText); // war beim Rundenende kurz weg: das Ergebnis kommt nach
@@ -52,7 +53,7 @@ export class MatchRaum {
   // Alles außer dem laufenden Spielstand: wer da ist und welche Runde läuft
   lage() {
     this.neu = true; const wirt = this.wirt(), sitze = this.sitze.map((s) => ({ name: s.name, figur: s.figur, da: !!s.draht && !s.still, ms: s.ms }));
-    for (const s of this.sitze) this.senden(s, JSON.stringify({ art: 'lage', zustand: this.zustand, sitze, du: this.sitze.indexOf(s), wirt: this.sitze.indexOf(wirt), runde: this.zustand === 'laeuft' ? { nr: this.runde, plaetze: this.plaetze } : null }));
+    for (const s of this.sitze) this.senden(s, JSON.stringify({ art: 'lage', zustand: this.zustand, sitze, du: this.sitze.indexOf(s), wirt: this.sitze.indexOf(wirt), daten: this.sitze.some((x) => x.daten && !x.gegangen), runde: this.zustand === 'laeuft' ? { nr: this.runde, plaetze: this.plaetze } : null }));
   }
   senden(s, m) { if (!s.draht) return; try { s.draht.senden(m); } catch { this.raus(s, s.draht, this.letzter); } }
   // Verbindung weg. Der Platz bleibt: Wer den Link verschickt, ist kurz in einer anderen App, und wer im Tunnel war, kommt in dieselbe Runde zurück

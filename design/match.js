@@ -52,6 +52,8 @@ export const MATCH_BILD = {
 // Bedienung in Pixeln (Vorschlag Claude)
 export const MATCH_BEDIENUNG = { ruhe: 7, voll: 34, radius: 48, zielenAb: 16, merkenMs: 320, linksAnteil: 0.46, spezialGross: 40,
   ruheRate: 11, eilRate: 150, sprung: 0.45 }; // Zielen glätten: Tempo bei ruhigem Daumen, Zuschlag je Bogenmaß Abweichung, ab hier sofort
+// Ankündigung im Vollbild (ab 1.28.0, js/ansicht/matchankuendigung.js), Millisekunden ab dem Antippen. einschlag = so lange fliegt etwas herein, bis es sitzt
+export const MATCH_ANKUENDIGUNG = { bandMs: 250, figurAbMs: 1350, figurAlleMs: 520, logoMs: 4000, fussMs: 4900, einschlagMs: 170, ruckMs: 260, vonSelbstMs: 6000, ueberspringenAbMs: 900, bilderWartenMs: 4000 };
 // Zeichen auf den Menü-Knöpfen (24 × 24, Farbe und Kontur kommen aus dem CSS: .mt-svg)
 export const MATCH_ZEICHEN = {
   kirche: 'M11 1h2v2h2v2h-2v2.2l6 4.3V22h-5v-5.5a2 2 0 0 0-4 0V22H5V11.5l6-4.3V5H9V3h2z',

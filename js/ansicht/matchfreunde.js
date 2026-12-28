@@ -4,7 +4,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { ASSETS } from '../../design/assets.js';
 import { MATCH_BILD } from '../../design/match.js';
 import { MATCH_NETZ } from '../inhalte/matchnetz.js';
-import { menueZeigen, figurKarten, zeichen, rundKnopf, heldBild, matchHilfe } from './matchmenue.js';
+import { menueZeigen, figurKarten, zeichen, rundKnopf, heldBild, matchHilfe, datenHinweis } from './matchmenue.js';
 import { esc } from './format.js';
 
 const T = TEXTE.match, F = T.freunde, A = ASSETS.match;
@@ -57,6 +57,7 @@ export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, ve
     kopf: `${rundKnopf('verlassen', zeichen('zurueck'), F.verlassen)}<span class="mt-schild"><span>${esc(F.raum)}</span><b class="mt-code">${esc(code)}</b></span><button class="mt-knopf freunde" data-teilen>${zeichen('teilen')}${esc(kopiert ? F.kopiert : F.teilen)}</button>${rundKnopf('hilfe', '<b>?</b>', T.hilfe.knopf, 'ganzrechts')}`,
     tun: lage.wirt === lage.du ? startKnopf('los', T.los, verbunden) : `<p>${esc(verbunden ? F.warten(wirt?.name || '') : F.wiederVerbinden)}</p>`,
     sitze: Array.from({ length: plaetze }, sitz).join(''),
+    daten: datenHinweis(lage.daten),
     karten: figurKarten(figuren, figur),
     kurz: `${esc(T.figuren[figur].angriff)}<br>${esc(T.figuren[figur].spezial)}`,
   };
@@ -67,7 +68,7 @@ export function raumZeigen(b, { code, lage, figuren, figur, plaetze, kopiert, ve
     for (const [name, html] of Object.entries(teile)) if (alt.teile[name] !== html) { const e = alt.querySelector(`[data-teil="${name}"]`), fokus = e.contains(document.activeElement); e.innerHTML = html; if (fokus) (e.querySelector('.an') || e.querySelector('button'))?.focus({ preventScroll: true }); }
     alt.teile = teile; return;
   }
-  menueZeigen(b, `<div class="raum"><div class="mt-raumkopf" data-teil="kopf">${teile.kopf}</div><div class="mt-sitze" data-teil="sitze">${teile.sitze}</div><div class="mt-raumfuss"><div class="mt-karten" role="group" aria-label="${esc(T.figurWahl)}" data-teil="karten">${teile.karten}</div><p class="mt-kurz" data-teil="kurz">${teile.kurz}</p><div class="mt-raumtun" data-teil="tun">${teile.tun}</div></div></div>`, 'start', {}, '.mt-knopf.haupt');
+  menueZeigen(b, `<div class="raum"><div class="mt-raumkopf" data-teil="kopf">${teile.kopf}</div><div class="mt-sitze" data-teil="sitze">${teile.sitze}</div><div class="mt-raumfuss"><div class="mt-karten" role="group" aria-label="${esc(T.figurWahl)}" data-teil="karten">${teile.karten}</div><p class="mt-kurz" data-teil="kurz">${teile.kurz}</p><div class="mt-raumtun" data-teil="tun">${teile.tun}</div></div><div data-teil="daten">${teile.daten}</div></div>`, 'start', {}, '.mt-knopf.haupt');
   const neu = b.ebene.querySelector('.raum'); neu.teile = teile;
   neu.addEventListener('click', (e) => { const k = e.target.closest('button'); if (k && !k.disabled) for (const [name, tu] of Object.entries(raumTun)) if (name in k.dataset) tu(k.dataset[name]); });
 }

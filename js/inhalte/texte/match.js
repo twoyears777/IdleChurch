@@ -5,11 +5,14 @@ export const TEXTE_MATCH = {
   match: {
     titel: 'DESERT',
     test: 'Testversion',
+    // Ankündigung im Vollbild, sobald der Modus für jemanden frei ist (Wunsch Lukas 28.12.2026). Texte Vorschlag Claude, Okay offen
+    ankuendigung: { id: 'desert-1', vorher: 'Ein Sturm zieht auf …', tippen: 'Tippen', band: 'Neuer Modus', satz: 'Vier gehen rein. Einer bleibt stehen.', merkmale: ['Live mit Freunden', 'Gegen Bots', 'Testversion'], knopf: 'Jetzt spielen', spaeter: 'Später' },
     spielen: 'Spielen',
     siege: (n) => `${n} ${n === 1 ? 'Sieg' : 'Siege'}`,
     figurWahl: 'Deine Figur',
     // „?“ oben rechts und vor der allerersten Runde: vier Bilder mit je einem Satz
     hilfe: { knopf: 'So geht’s', zu: 'Schließen', leben: '3 Leben. Ein Treffer kostet eins.', manna: 'Manna gibt dir eins zurück.', posaune: 'Bei der siebten Posaune fallen die Mauern.', sieg: 'Der Letzte gewinnt!' },
+    daten: 'Beim Nutzen von Live-Matches werden Spieldaten zur Entwicklung und Optimierung an uns weitergegeben.', // Lukas 28.12.2026, klein in der Ecke, nur solange der Schalter „matchdaten“ an ist
     los: 'Los geht’s',
     nochmal: 'Nochmal',
     waehlen: 'Figur wechseln',

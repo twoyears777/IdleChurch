@@ -158,6 +158,7 @@ label.zeile { display: flex; }
 
 .tabelle { width: 100%; border-collapse: collapse; background: var(--weiss); border-radius: var(--rund); overflow: hidden; }
 .karte .tabelle { background: none; }
+.scrollen { overflow-x: auto; } @media (max-width: 700px) { .scrollen .tabelle { min-width: 620px; } } /* ab 1.28.0: breite Tabellen auf dem Handy */
 .tabelle th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--leise); padding: 8px 10px; border-bottom: 2px solid var(--linie); }
 .tabelle td { padding: 9px 10px; border-bottom: 1px solid var(--linie); vertical-align: top; }
 .tabelle.klein td { padding: 4px 6px; font-size: 13px; }

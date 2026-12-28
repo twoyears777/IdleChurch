@@ -17,6 +17,8 @@ import {
   matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, matchNetzZeigen, spezialMitte,
 } from './ansicht/matchmenue.js';
 import { adresseSetzen } from './system/matchnetz.js';
+import { rundeMelden, matchDatenAn } from './system/matchmeldung.js';
+import { rundenKennung } from './logik/matchmeldung.js';
 import { steuerungEinrichten, winkelGlaetten } from './system/matchsteuerung.js';
 import { bildSchleife } from './system/schleife.js';
 import { fehlerMelden, tabMelden } from './ansicht/meldung.js';
@@ -104,7 +106,7 @@ const schuesseWarten = () => wartend.filter((s) => !s.spezial).length;
 // ---------- Menüs ----------
 function startZeigen(gewechselt = false) {
   runde = null;
-  matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1, gewechselt }, {
+  matchStartZeigen(buehne, { figur: stand.figur, stand, figuren: Object.keys(MATCH.figuren), bots: MATCH.figurenAnzahl - 1, gewechselt, daten: matchDatenAn() }, {
     los: () => { spielen('tipp'); rundeStarten(); },
     waehlen: (id) => { spielen('tipp'); stand = { ...stand, figur: id }; matchStandSchreiben(stand); startZeigen(true); },
     kirche: zurKirche, freunde: freunde.start,
@@ -184,12 +186,18 @@ function toene(z) {
   }
 }
 
+// Wer mit wem gespielt hat (ab 1.28.0): Runde gegen Bots beim „Los!“ und am Ende melden. Bleibt das Ende aus, war es ein Abbruch
+function alleinMelden(fertig = false) {
+  const { z } = runde; runde.kennung = runde.kennung || rundenKennung();
+  rundeMelden({ kennung: runde.kennung, art: 'bots', plaetze: z.p.map((p, i) => (i ? { bot: i, figur: p.art } : { name: stand.name, figur: p.art })) }, fertig ? { sek: z.t / MATCH.takt, plaetze: z.p } : null);
+}
 const gespielt = () => stand.runden + stand.online;
 function ansagen(z) {
   const sek = z.t / MATCH.takt, p = z.p[0], neuling = gespielt() < HILFE_RUNDEN + 3;
   if (!runde.los) {
     runde.los = true; matchAnsage('sturm', T.kampf, 'kampf', 900); spielen('matchLos');
     stand = runde.gast ? { ...stand, online: stand.online + 1 } : matchRundeLaeuft(stand); matchStandSchreiben(stand); // ab jetzt zählt die Runde, auch wenn man mittendrin geht
+    if (!runde.gast) alleinMelden(); // mit Freunden meldet js/matchfreunde.js
   }
   if (!runde.sturm && sek >= MATCH.sturm.abSek) { runde.sturm = true; matchAnsage('sturm', T.sturm, 'sturm'); }
   if (p.platz) return;
@@ -218,7 +226,7 @@ function rundeWeiter(dt) {
   const ich = z.p[0];
   if (ich.platz && !runde.gezeigt) {
     if (!runde.schluss) { // gezählt wird sofort: Wer jetzt noch schnell zur Kirche geht, behält seinen Sieg
-      stand = matchRundeZaehlen(stand, ich.platz); matchStandSchreiben(stand);
+      stand = matchRundeZaehlen(stand, ich.platz); matchStandSchreiben(stand); alleinMelden(true);
       runde.schluss = MATCH_BILD.dauer.endeNachMs / 1000; if (ich.platz === 1) { malen.konfetti(); spielen('matchSieg'); } steuerung.leeren(); wartend = [];
     }
     runde.schluss -= dt;

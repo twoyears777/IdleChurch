@@ -12,6 +12,8 @@ const A = ASSETS.match;
 const T = TEXTE.match;
 // Nur auf der Seite für Eingeladene (ab 1.26.2): Wer ohne Idle Church mitspielt, findet sonst keinen Datenschutz. In der App steht der Link in den Einstellungen. Neues Fenster, damit der Raum offen bleibt
 const RECHT = 'allein' in document.documentElement.dataset ? `<a class="mt-recht" href="${TEILEN.link}rechtliches/#datenschutz" target="_blank" rel="noopener">${esc(TEXTE.einstellungen.rechtliches)}</a>` : '';
+// Testphase: Hinweis, dass Runden gemeldet werden (js/system/matchmeldung.js). Klein in der Ecke, auf der Startseite und im Raum
+export const datenHinweis = (an) => (an ? `<small class="mt-daten">${esc(T.daten)}</small>` : '');
 // Zeichen auf den Knöpfen: Angriff und Spezial je Figur
 const ZEICHEN = { mose: ['welle', 'saeule'], paulus: ['hering', 'zelt'], jakob: ['griff', 'fest'], isaak: ['krug', 'brunnen'] };
 
@@ -168,7 +170,7 @@ export function matchHilfe(b, dann = null) {
 
 export const figurKarten = (figuren, figur) => figuren.map((id) => `<button class="mt-karte${id === figur ? ' an' : ''}" data-waehlen="${id}" aria-pressed="${id === figur}"><img class="mt-figur" src="${A(`${id}-gross`)}" alt=""><b>${esc(T.figuren[id].name)}</b></button>`).join('');
 let vorgeladen = null; // die großen Bilder der anderen Figuren, damit beim Umschalten nichts aufblitzt
-export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt }, { los, waehlen, kirche, freunde }) { // freunde = null: kein Server, kein Knopf
+export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt, daten }, { los, waehlen, kirche, freunde }) { // freunde = null: kein Server, kein Knopf
   b.hud.hidden = true;
   vorgeladen = vorgeladen || figuren.map((id) => { const i = new Image(); i.src = A(`${id}-gross`); return i; });
   const kann = [T.figuren[figur].angriff, T.figuren[figur].spezial].map((t, i) => { const [name, was] = t.split(': '); return `<span class="mt-kann ${figur}${i ? ' spezial' : ''}"><i><span class="mt-zeichen ${ZEICHEN[figur][i]}" style="background-image:url(${A(ZEICHEN[figur][i])})"></span></i><span><b>${esc(name)}</b>${esc(was)}</span></span>`; }).join('');
@@ -177,7 +179,7 @@ export function matchStartZeigen(b, { figur, stand, figuren, bots, gewechselt },
     <div class="mt-held${gewechselt ? ' neu' : ''}">${heldBild(figur)}<b>${esc(T.figuren[figur].name)}</b></div>
     <div class="mt-seite rechts"><div class="mt-leiste">${stand.siege ? `<span class="mt-pokal">${zeichen('pokal')}${esc(T.siege(stand.siege))}</span>` : ''}${FRAGE}${rundKnopf('kirche', zeichen('kirche'), T.kirche)}</div>
       <div class="mt-koennen">${kann}</div>
-      <div class="mt-tun">${freunde ? `<button class="mt-knopf freunde" data-freunde>${zeichen('freunde')}${esc(T.freunde.knopf)}</button>` : ''}<button class="mt-knopf haupt" data-los>${esc(T.spielen)}<small>${esc(T.gegner(bots))}</small></button></div></div></div>`, 'start',
+      <div class="mt-tun">${freunde ? `<button class="mt-knopf freunde" data-freunde>${zeichen('freunde')}${esc(T.freunde.knopf)}</button>` : ''}<button class="mt-knopf haupt" data-los>${esc(T.spielen)}<small>${esc(T.gegner(bots))}</small></button></div></div></div>${datenHinweis(daten)}`, 'start',
   { los: stand.runden ? los : () => matchHilfe(b, los), waehlen, kirche, freunde, hilfe: () => matchHilfe(b) }, gewechselt ? '.mt-karte.an' : '.mt-knopf.haupt');
 }
 

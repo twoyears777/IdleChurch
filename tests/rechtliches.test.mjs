@@ -27,5 +27,6 @@ test('1.26.2: Datenschutz nennt alle Dienste, die das Spiel wirklich nutzt, und 
   const bloecke = TEXTE_RECHTLICHES.abschnitte.find((a) => a.id === 'datenschutz').bloecke, text = JSON.stringify(bloecke);
   for (const dienst of ['Cloudflare, Inc.', 'GitHub, Inc.', 'Supabase, Inc.', 'Anthropic, PBC']) assert.ok(text.includes(dienst), dienst);
   const nummern = bloecke.filter((b) => b.h).map((b) => parseInt(b.h, 10)); assert.deepEqual(nummern, nummern.map((_, i) => i + 1));
+  assert.match(text, /Testphase: Zu jedem Live-Match[^"]*nach 90 Tagen/, 'ab 1.28.0: Match-Daten sind erklärt');
   assert.doesNotMatch(JSON.stringify(TEXTE_RECHTLICHES), /Wüstenrunde|DESERT/, 'der Name bleibt geheim, solange nur Tester spielen');
 });

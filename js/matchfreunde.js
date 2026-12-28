@@ -6,6 +6,8 @@ import { MATCH_NETZ as N } from './inhalte/matchnetz.js';
 import { gastNeu } from './logik/matchgast.js';
 import { matchNetzEinrichten, adresseRaum, adresseSetzen as adresse } from './system/matchnetz.js';
 import { freundeZeigen, tastaturZeigen, raumZeigen, freundeEndeZeigen, freundePauseZeigen } from './ansicht/matchfreunde.js';
+import { rundeMelden, matchDatenAn } from './system/matchmeldung.js';
+import { rundenKennung } from './logik/matchmeldung.js';
 import { matchHinweis, matchMenueZu } from './ansicht/matchmenue.js';
 import { spielen } from './system/klang.js';
 
@@ -34,9 +36,9 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     },
     beiBild(b) {
       if (!spiel || !spiel.gast.bild(b, performance.now()) || spiel.da) return;
-      spiel.da = true; wo = 'runde'; rundeBeginnen(spiel.gast, spiel.namen);
+      spiel.da = true; wo = 'runde'; melden(); rundeBeginnen(spiel.gast, spiel.namen);
     },
-    beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch) ergebnis = { ...e, an: performance.now() }; },
+    beiEnde(e) { if (spiel?.nr === e.nr && !e.abbruch) { ergebnis = { ...e, an: performance.now() }; if (spiel.da) melden(e.plaetze); } },
     beiZu(grund) {
       const war = wo, code = adresseRaum(), name = Object.keys(N.zu).find((k) => N.zu[k] === grund) || grund;
       weg(); if (war === 'runde') rundeWeg();
@@ -44,6 +46,8 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
       else if (name === 'netz' && code) { adresse(code); matchHinweis(buehne, F.zu.netz, tipp(abbrechen), tipp(() => hinein(code)), F.zurueck); } else start(F.zu[name] || F.zu.ende);
     },
   });
+  // Wer mit wem gespielt hat (ab 1.28.0): beim ersten Bild und mit dem Ergebnis
+  const melden = (plaetze = null) => rundeMelden({ kennung: rundenKennung(netz.code, spiel.nr), art: 'freunde', ich: spiel.platz, plaetze: spiel.plaetze }, plaetze && { sek: spiel.gast.z.t / MATCH.takt, plaetze });
   const weg = () => { lage = null; spiel = null; ergebnis = null; wo = null; adresse(null); };
   const tipp = (tun) => (...a) => { spielen('tipp'); tun(...a); };
 
@@ -57,9 +61,12 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     const dies = ++vorgang; matchHinweis(buehne, F.verbindet, tipp(abbrechen), null, F.zurueck);
     try { const code = await netz.neuerRaum(); if (dies === vorgang) hinein(code); } catch (f) { console.warn(f); if (dies === vorgang) start(F.zu[f.grund] || F.zu.netz); }
   }
-  function hinein(code) { weg(); adresse(code); netz.verbinden(code, () => ({ name: stand().name, figur: stand().figur })); }
+  function hinein(code) { weg(); adresse(code); netz.verbinden(code, () => ({ name: stand().name, figur: stand().figur, daten: matchDatenAn() })); }
   function abbrechen() { vorgang++; netz.raus(); weg(); start(); }
-  function verlassen() { netz.raus(); const war = wo; weg(); if (war === 'runde') rundeWeg(); zurueck(); }
+  function verlassen() {
+    const ich = spiel?.gast.z.p[0]; if (wo === 'runde' && !ergebnis && ich?.platz) melden(spiel.plaetze.map((_, i) => (i === spiel.platz ? ich : null))); // schon ausgeschieden: Dein Platz steht fest, auch wenn die anderen noch spielen
+    netz.raus(); const war = wo; weg(); if (war === 'runde') rundeWeg(); zurueck();
+  }
 
   function raum() {
     wo = 'raum';

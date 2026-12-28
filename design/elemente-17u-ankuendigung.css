@@ -1,0 +1,85 @@
+/* ab 1.28.0 (Wunsch Lukas 28.12.2026): Ankündigung „Neuer Modus: DESERT“ im Vollbild – Aufbau und Ablauf: js/ansicht/matchankuendigung.js, Zeiten: design/match.js.
+   Bewegt werden nur transform und opacity. Speicher (iPhone): Was gerade nicht dran ist, ist visibility: hidden, die Strahlen sind ein kleines Bild, groß gezogen (als Fläche waren es 200 MB). --ab / --weg / --logo / --fuss = Millisekunden ab dem Antippen. */
+.ma { --ma-weit: 3.6; pointer-events: auto; position: fixed; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--luecke-unten, 0px)); z-index: 98; overflow: hidden; background: var(--ma-nacht); color: var(--menue-text); font-family: var(--schrift-titel); text-align: center; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.ma-buehne, .ma-szene, .ma-helden, .ma-staub, .ma-wolken, .ma-blitz { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.ma-buehne { visibility: hidden; } .ma.los .ma-buehne { visibility: visible; }
+
+/* 1. Sturm */
+.ma-wolke { position: absolute; width: 74vmin; opacity: .92; animation: ma-treiben 5s ease-in-out infinite alternate; }
+.ma-wolken .w0 { left: -34vmin; top: -8%; } .ma-wolken .w1 { right: -32vmin; top: -4%; animation-delay: -1.5s; } .ma-wolken .w2 { left: -42vmin; top: 18%; animation-delay: -3s; } .ma-wolken .w3 { right: -44vmin; top: 22%; animation-delay: -.8s; }
+.ma-wolken .w4 { left: -40vmin; top: 44%; animation-delay: -2.2s; } .ma-wolken .w5 { right: -40vmin; top: 47%; animation-delay: -3.6s; } .ma-wolken .w6 { left: -30vmin; top: 68%; animation-delay: -1.1s; } .ma-wolken .w7 { right: -30vmin; top: 71%; animation-delay: -4.2s; }
+.ma-wolken .w8 { left: 14%; top: -16%; animation-delay: -2.7s; } .ma-wolken .w9 { left: 22%; top: 84%; animation-delay: -.4s; } .ma-wolken .w10 { left: -8%; top: 88%; animation-delay: -3.3s; } .ma-wolken .w11 { right: -6%; top: -18%; animation-delay: -1.9s; }
+.ma.los .ma-wolke { animation: ma-weg-l .5s ease-in forwards; } .ma.los .ma-wolke:nth-child(even) { animation-name: ma-weg-r; }
+@keyframes ma-treiben { from { transform: translate(-3vmin, 1vmin) rotate(-7deg) scale(1); } to { transform: translate(4vmin, -2vmin) rotate(8deg) scale(1.12); } }
+@keyframes ma-weg-l { to { transform: translateX(-130vmin) rotate(-60deg); opacity: 0; visibility: hidden; } }
+@keyframes ma-weg-r { to { transform: translateX(130vmin) rotate(60deg); opacity: 0; visibility: hidden; } }
+.ma-vor { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 24px; }
+.ma-vor p { margin: 0 0 20px; font: 400 34px/1.1 var(--schrift-titel); -webkit-text-stroke: 8px var(--menue-kontur); paint-order: stroke fill; }
+.ma-vor b { display: inline-block; font: 400 24px/1 var(--schrift-titel); color: var(--mt-gelb); -webkit-text-stroke: 6px var(--menue-kontur); paint-order: stroke fill; animation: ma-puls .7s ease-in-out infinite alternate; }
+.ma.los .ma-vor { display: none; }
+@keyframes ma-puls { from { transform: scale(1); } to { transform: scale(1.14); } }
+
+/* 2. Band „Neuer Modus“ */
+.ma-grund, .ma-strahlen { position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px; transform: scale(var(--ma-weit)); opacity: .3; } .ma.los .ma-grund { animation: ma-drehen 14s linear infinite, ma-aus .01s var(--logo) forwards; }
+@keyframes ma-aus { to { visibility: hidden; } }
+.ma-band { position: absolute; left: -10%; width: 120%; top: 43%; padding: 14px 0 12px; border: solid var(--menue-kontur); border-width: 6px 0; background: var(--mt-gelb); transform: rotate(-7deg) translateX(-120%); opacity: 0; }
+.ma-band span { display: block; font-size: 58px; line-height: 1; text-transform: uppercase; -webkit-text-stroke: 10px var(--menue-kontur); paint-order: stroke fill; }
+.ma.los .ma-band { animation: ma-band 1.2s var(--band) cubic-bezier(.2, 1, .3, 1) both; }
+@keyframes ma-band { 0% { opacity: 1; visibility: hidden; transform: rotate(-7deg) translateX(-120%); } 16% { opacity: 1; visibility: visible; transform: rotate(-7deg) translateX(2%); } 82% { opacity: 1; visibility: visible; transform: rotate(-7deg) translateX(-1%); } 100% { opacity: 1; visibility: hidden; transform: rotate(-7deg) translateX(125%); } }
+
+/* 3. Die vier Figuren */
+.ma-streifen { position: absolute; left: -6%; width: 112%; height: 32%; overflow: hidden; border-bottom: 7px solid var(--menue-kontur); transform: translateX(-115%) skewY(-7deg); }
+.ma-streifen.mose { top: -4%; background: var(--ma-mose); } .ma-streifen.paulus { top: 23%; background: var(--ma-paulus); } .ma-streifen.jakob { top: 49%; background: var(--ma-jakob); } .ma-streifen.isaak { top: 75%; background: var(--ma-isaak); }
+.ma-streifen span { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: skewY(7deg); }
+.ma-streifen img { position: absolute; top: 5%; left: 50%; margin-left: -58vmin; height: 158%; width: auto; } .ma-streifen:nth-child(odd) img { left: auto; margin-left: 0; right: 50%; margin-right: -58vmin; } .ma-streifen.isaak img { top: -4%; height: 150%; }
+.ma-streifen b { position: absolute; right: 50%; margin-right: -45vmin; top: 47%; transform: translateY(-50%); font-weight: 400; font-size: 56px; line-height: 1; -webkit-text-stroke: 11px var(--menue-kontur); paint-order: stroke fill; } .ma-streifen:nth-child(odd) b { right: auto; margin-right: 0; left: 50%; margin-left: -45vmin; } .ma-streifen.isaak b { top: 40%; }
+.ma.los .ma-streifen { animation: ma-rein-l .3s var(--ab) cubic-bezier(.2, .9, .3, 1.15) both, ma-raus-l .22s var(--weg) ease-in forwards; } .ma.los .ma-streifen:nth-child(odd) { animation-name: ma-rein-r, ma-raus-r; }
+@keyframes ma-rein-l { from { visibility: hidden; transform: translateX(-115%) skewY(-7deg); } to { transform: translateX(0) skewY(-7deg); } } @keyframes ma-rein-r { from { visibility: hidden; transform: translateX(115%) skewY(-7deg); } to { transform: translateX(0) skewY(-7deg); } }
+@keyframes ma-raus-l { to { visibility: hidden; transform: translateX(-115%) skewY(-7deg); } } @keyframes ma-raus-r { to { visibility: hidden; transform: translateX(115%) skewY(-7deg); } }
+
+/* 4. Das Logo schlägt ein, die vier springen dazu */
+.ma-szene { z-index: 0; overflow: hidden; background: var(--mt-sand) url(../assets/match/wueste.webp) center / cover no-repeat; opacity: 0; } .ma.los .ma-szene { animation: ma-da .01s calc(var(--logo) - 180ms) both; }
+.ma-strahlen { top: 24%; opacity: .75; } .ma.los .ma-strahlen { animation: ma-drehen 26s linear infinite; }
+@keyframes ma-drehen { to { transform: scale(var(--ma-weit)) rotate(360deg); } } @keyframes ma-da { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+.ma-logo { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 7%); width: min(94vw, 560px, 74vh); height: auto; transform: translateX(-50%); opacity: 0; }
+.ma.los .ma-logo { animation: ma-logo .62s var(--logo) both, ma-atmen 1.6s calc(var(--logo) + 900ms) ease-in-out infinite alternate; }
+@keyframes ma-logo { 0% { opacity: 0; visibility: hidden; transform: translateX(-50%) scale(5) rotate(-16deg); } 27% { opacity: 1; transform: translateX(-50%) scale(.88) rotate(2deg); } 48% { transform: translateX(-50%) scale(1.09) rotate(-1.500deg); } 72% { transform: translateX(-50%) scale(.98) rotate(0); } 100% { opacity: 1; transform: translateX(-50%); } }
+@keyframes ma-atmen { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.035); } }
+.ma-held { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 232px); height: 32%; width: auto; opacity: 0; } .ma-held.h1, .ma-held.h2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 232px + 11%); height: 29%; }
+.ma-held.h0 { left: 50%; margin-left: -45vmin; z-index: 2; } .ma-held.h3 { right: 50%; margin-right: -45vmin; z-index: 2; } .ma-held.h1 { left: 50%; margin-left: -54vmin; } .ma-held.h2 { right: 50%; margin-right: -54vmin; }
+.ma.los .ma-held { animation: ma-held .5s var(--ab) cubic-bezier(.2, 1, .4, 1) both; }
+@keyframes ma-held { 0% { opacity: 1; visibility: hidden; transform: translateY(150%); } 55% { transform: translateY(-13%); } 78% { transform: translateY(0) scale(1.05, .94); } 100% { opacity: 1; transform: none; } }
+.ma-puff { position: absolute; left: 50%; top: 20%; width: 38vmin; margin: -19vmin 0 0 -19vmin; opacity: 0; }
+.ma.los .ma-puff { animation: ma-puff .75s calc(var(--logo) + 150ms) ease-out both; }
+.ma-puff.w0 { --x: -62vmin; --y: 6vmin; } .ma-puff.w1 { --x: 62vmin; --y: 4vmin; } .ma-puff.w2 { --x: -46vmin; --y: 26vmin; } .ma-puff.w3 { --x: 46vmin; --y: 27vmin; } .ma-puff.w4 { --x: -14vmin; --y: 34vmin; } .ma-puff.w5 { --x: 16vmin; --y: 33vmin; } .ma-puff.w6 { --x: -48vmin; --y: -20vmin; } .ma-puff.w7 { --x: 48vmin; --y: -21vmin; }
+@keyframes ma-puff { 0% { opacity: 0; visibility: hidden; transform: scale(.3); } 12% { opacity: .95; visibility: visible; } 100% { opacity: 0; visibility: hidden; transform: translate(var(--x), var(--y)) rotate(50deg) scale(1.25); } }
+.ma-blitz { background: var(--menue-text); opacity: 0; pointer-events: none; } .ma.los .ma-blitz { animation: ma-blitz .5s calc(var(--logo) + 130ms) ease-out both; }
+@keyframes ma-blitz { 0% { opacity: 0; visibility: hidden; } 8% { opacity: .85; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+
+/* 5. Worum es geht und der Knopf */
+.ma-fuss { position: absolute; left: 0; right: 0; bottom: 0; padding: 46px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); background: linear-gradient(transparent, var(--ma-nacht) 46px); visibility: hidden; opacity: 0; }
+.ma.los .ma-fuss { animation: ma-fuss .4s var(--fuss) cubic-bezier(.2, 1.2, .4, 1) both; visibility: visible; }
+@keyframes ma-fuss { from { opacity: 0; visibility: hidden; transform: translateY(60%); } to { opacity: 1; transform: none; } }
+.ma-fuss p { margin: 0; font: 400 23px/1.15 var(--schrift-titel); -webkit-text-stroke: 6px var(--menue-kontur); paint-order: stroke fill; }
+.ma-merkmale { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 13px; } .ma-merkmale span { padding: 5px 11px 4px; border: 2px solid var(--menue-kontur); border-radius: 999px; background: var(--menue-text); color: var(--menue-kontur); font-size: 15px; line-height: 1.1; }
+.ma-los { display: block; width: min(100%, 340px); min-height: 70px; margin: 0 auto; border: 4px solid var(--menue-kontur); border-radius: 20px; background: var(--mt-gelb); color: var(--menue-text); font: 400 33px/1 var(--schrift-titel); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; box-shadow: inset 0 4px 0 var(--mt-glanz), inset 0 -6px 0 var(--mt-kante), 0 5px 0 var(--menue-kontur); }
+.ma.ende .ma-los { animation: ma-puls-klein .8s ease-in-out infinite alternate; } .ma-los:active { transform: translateY(3px); }
+@keyframes ma-puls-klein { from { transform: scale(1); } to { transform: scale(1.035); } }
+.ma-spaeter { display: inline-block; min-height: 44px; margin-top: 4px; padding: 0 22px; border: 0; background: none; color: var(--menue-text); font: 400 17px/1 var(--schrift-titel); opacity: .85; }
+.ma button:focus-visible { outline: 3px solid var(--menue-text); outline-offset: 3px; }
+
+/* Am Ende (auch nach dem Überspringen und bei „weniger Bewegung“): alles steht, wo es hingehört */
+.ma.ende .ma-streifen, .ma.ende .ma-band, .ma.ende .ma-wolken, .ma.ende .ma-puff, .ma.ende .ma-blitz, .ma.ende .ma-grund { display: none; }
+.ma.ende .ma-szene, .ma.ende .ma-held, .ma.ende .ma-fuss { animation: none; opacity: 1; transform: none; } .ma.ende .ma-logo { opacity: 1; animation: ma-atmen 1.6s ease-in-out infinite alternate; }
+
+/* Knopf auf der Startseite winkt nach „Später“ */
+.match-knopf.winkt { animation: ma-winkt .5s ease-in-out 8 alternate; } @keyframes ma-winkt { from { transform: none; } to { transform: translateY(-9px) scale(1.13); } }
+@media (prefers-reduced-motion: reduce) { .ma *, .ma.ende .ma-logo, .ma.ende .ma-los, .match-knopf.winkt { animation: none !important; } }
+/* niedrig (iPhone SE) und quer: dort Logo und Figuren links, Text und Knopf rechts */
+@media (max-height: 700px) { .ma-held { bottom: calc(env(safe-area-inset-bottom, 0px) + 176px); height: 30%; } .ma-held.h1, .ma-held.h2 { bottom: calc(env(safe-area-inset-bottom, 0px) + 176px + 7%); height: 27%; } .ma-logo { top: calc(env(safe-area-inset-top, 0px) + 3%); } .ma-fuss { padding-top: 40px; }
+  .ma-merkmale span { padding: 4px 8px 3px; font-size: 13px; } .ma-fuss p { font-size: 18px; } .ma-los { min-height: 54px; font-size: 26px; } .ma-merkmale { margin: 6px 0 8px; } .ma-streifen b { font-size: 40px; } .ma-band span { font-size: 40px; } .ma-spaeter { min-height: 40px; } }
+@media (orientation: landscape) and (max-height: 620px) {
+  .ma-logo { left: 27%; width: min(44vw, 74vh); } .ma-held { bottom: 7%; height: 48%; } .ma-held.h1, .ma-held.h2 { bottom: 16%; height: 43%; }
+  .ma-held.h0 { left: 27%; margin-left: -36vh; } .ma-held.h1 { left: 27%; margin-left: -56vh; } .ma-held.h2 { right: 73%; margin-right: -56vh; } .ma-held.h3 { right: 73%; margin-right: -36vh; } .ma-puff { left: 27%; }
+  .ma-fuss { left: 55%; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px calc(env(safe-area-inset-right, 0px) + 18px) 10px 40px; background: linear-gradient(90deg, transparent, var(--ma-nacht) 60px); }
+}

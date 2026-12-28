@@ -235,3 +235,31 @@ test('Admin: 0 verschickt ist ein Fehler, weggelassene Packs werden genannt', ()
   assert.deepEqual(versandHinweis({ ok: true, verschickt: 1, ohne_pack: 0 }), { text: 'Verschickt an 1 Konto', art: 'ok' });
   assert.match(versandHinweis({ ok: true, verschickt: 18, ohne_pack: 11 }).text, /18 Konten, davon 11 ohne Pack/);
 });
+
+import { matchAuswerten, matchName, matchDauer } from '../admin/js/match.js';
+test('1.28.0: DESERT-Auswertung – wer mit wem, Gäste, Bots, läuft/abgebrochen', () => {
+  const jetzt = Date.parse('2026-12-28T12:00:00Z'), vor = (min) => new Date(jetzt - min * 60000).toISOString();
+  const anna = (platz) => ({ konto_id: 'a', konto: 'Anna', name: 'Anna', figur: 'mose', platz }), ben = (platz) => ({ konto_id: 'b', konto: 'Ben', name: 'Benni', figur: 'paulus', platz });
+  const carl = (platz, name = 'Carl') => ({ name, figur: 'isaak', platz }), bot = (platz) => ({ bot: true, name: '', figur: 'jakob', platz });
+  const a = matchAuswerten([
+    { id: 5, zeit: vor(1), plaetze: [anna(null), bot(), bot(), bot()] }, // läuft noch
+    { id: 4, zeit: vor(30), sek: 70, plaetze: [anna(2), ben(1), carl(3), bot(4)] },
+    { id: 3, zeit: vor(40), sek: 50, plaetze: [anna(1), ben(4), carl(3, 'carl '), bot(2)] },
+    { id: 2, zeit: vor(60), plaetze: [anna(null), bot(), bot(), bot()] }, // mittendrin zugemacht
+    { id: 1, zeit: vor(90), sek: 60, plaetze: [bot(1), bot(2)] }, // alle Konten gelöscht: zählt nicht
+  ], jetzt);
+  assert.deepEqual(a.summe, { runden: 4, freunde: 2, bots: 2, fertig: 2, abgebrochen: 1, laufen: 1, gaeste: 1, dauer: 60, spieler: 3 });
+  assert.deepEqual(a.liste.map((r) => [r.id, r.stand, r.freunde, r.bots]), [[5, 'laeuft', false, 3], [4, 'fertig', true, 1], [3, 'fertig', true, 1], [2, 'abgebrochen', false, 3]]);
+  assert.deepEqual(a.liste[1].menschen.map((p) => p.name), ['Ben („Benni“)', 'Anna', 'Carl (Gast)'], 'Sieger zuerst, Gast als Gast');
+  assert.deepEqual(a.paare.map((p) => [p.namen.sort().join('+'), p.runden]), [['Anna+Ben', 2], ['Anna+Carl (Gast)', 2], ['Ben+Carl (Gast)', 2]]);
+  const x = a.spieler.find((p) => p.name === 'Anna'); assert.deepEqual([x.runden, x.freunde, x.bots, x.siege], [4, 2, 2, 1]);
+  assert.deepEqual(a.figuren.find((f) => f.id === 'mose'), { id: 'mose', gewaehlt: 4, gewonnen: 1 });
+  assert.equal(matchName({ name: '' }), '? (Gast)'); assert.equal(matchDauer(74), '1:14 min'); assert.equal(matchDauer(null), '–');
+  for (const muell of [null, undefined, {}, [null], [{ plaetze: null }]]) assert.equal(matchAuswerten(muell).summe.runden, 0);
+});
+
+test('1.28.0: SQL Match-Daten – Sitzung geprüft, Tabellen gesperrt, 90 Tage, mit dem Konto weg', () => {
+  const sql = readFileSync(new URL('../werkzeuge/sql/supabase-1.28.0-match-daten.sql', import.meta.url), 'utf8');
+  assert.match(sql, /idlechurch_admin_konto\(p_token\)/); assert.match(sql, /'fehler', 'sitzung'/); assert.match(sql, /on delete cascade/); assert.match(sql, /90 days/); assert.match(sql, /enable row level security/);
+  assert.match(sql, /revoke all on (table )?public\.idlechurch_match_runden[^;]*from[^;]*anon/);
+});

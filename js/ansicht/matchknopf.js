@@ -13,4 +13,5 @@ export function matchKnopfBauen(beiTippen) {
   document.body.appendChild(k);
   return k;
 }
-export function matchKnopfZeigen(k, sichtbar) { if (k.hidden === sichtbar) k.hidden = !sichtbar; }
+// winken = hüpft ein paar Mal, damit man sieht, wo der Modus zu finden ist (nach „Später“ in der Ankündigung)
+export function matchKnopfZeigen(k, sichtbar, winken = false) { if (k.hidden === sichtbar) k.hidden = !sichtbar; if (winken) { k.classList.add('winkt'); k.addEventListener('animationend', () => k.classList.remove('winkt'), { once: true }); } }

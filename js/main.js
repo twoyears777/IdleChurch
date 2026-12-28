@@ -1208,17 +1208,28 @@ const charakterMeldungAb = Date.now() + ANIMATION.eventBelohnungNachStartMs * 2;
 function charakterMeldungVersuchen() {
   const M = TEXTE.charakterMeldung;
   if (charakterMeldungGeprueft || !M?.id || Date.now() < charakterMeldungAb || !schalterAn('neuigkeiten')) return;
-  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma')) return;
   const f = charakterMeldungFaellig(M);
   if (!f) return;
   charakterMeldungGeprueft = true;
   neuigkeitenPruefen(M.id, (merken) => charakterMelden(ebene, f, charakterKarteNur(f.charakter, zustand), merken, () => aktionen.shopOeffnen()),
     'idlechurch_charaktermeldung_gesehen');
 }
+// ab 1.28.0 (Wunsch Lukas): Ankündigung „Neuer Modus: DESERT“, sobald der Schalter 'match' für dieses Gerät an ist, einmal. Neue Spieler ohne Spielstand bekommen sie nicht
+let ankuendigungGeprueft = false;
+function ankuendigungVersuchen() {
+  if (ankuendigungGeprueft || Date.now() < charakterMeldungAb || !schalterAn('match')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma')) return;
+  ankuendigungGeprueft = true;
+  neuigkeitenPruefen(TEXTE.match.ankuendigung.id, async (merken) => {
+    const { ankuendigungZeigen } = await import('./ansicht/matchankuendigung.js'); // erst laden, wenn sie gebraucht wird
+    ankuendigungZeigen(ebene, { los: () => { merken(); modusWechseln('match'); }, zu: () => { merken(); matchKnopfZeigen(matchKnopf, true, true); } });
+  }, 'idlechurch_desert_gesehen');
+}
 // ab 1.24.0: Die Heilige Nacht öffnet sich genau einmal von selbst (Geschenk an Heiligabend), wenn sonst nichts offen ist
 function heiligenachtVersuchen() {
   if (Date.now() < charakterMeldungAb || !begruessungFaellig(zustand)) return;
-  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma')) return;
   aktionen.heiligenachtOeffnen();
 }
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
@@ -1240,6 +1251,7 @@ function dreieinigkeitSchritt() {
   if (neu || erschaffen) { scrollAnteilBehalten(welt, () => { ansichten = weltBauen(inhalt, welt, aktive(), aktionen); }); anzeigen(); sichern(); }
   if (dreieinigkeitPruefen(zustand)) { sichern(); dreieinigkeitGeschafftZeigen(); }
   neuigkeitenVersuchen();
+  ankuendigungVersuchen(); // ab 1.28.0, vor den anderen: Wo sie steht, warten die
   charakterMeldungVersuchen(); // ab 1.4.2
   heiligenachtVersuchen(); // ab 1.24.0
 }

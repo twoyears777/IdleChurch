@@ -66,7 +66,10 @@ async function starten() {
   try { const m = localStorage.getItem(MODUS); modusEigen = m === 'koop' || m === 'match' ? m : null; } catch { modusEigen = null; }
   if (modusEigen) {
     let an = false;
-    try { an = (await import('./logik/schalter.js')).schalterAn(modusEigen === 'koop' ? 'multiplayer' : 'match'); } catch { an = false; }
+    try {
+      const { schalterAn } = await import('./logik/schalter.js'); an = schalterAn(modusEigen === 'koop' ? 'multiplayer' : 'match');
+      if (an && modusEigen === 'match' && schalterAn('matchdaten')) document.documentElement.dataset.matchDaten = 'an'; // ab 1.28.0: js/system/matchmeldung.js
+    } catch { an = false; }
     if (an) {
       try { await (modusEigen === 'koop' ? import('./koop.js') : import('./match.js')); } catch (fehler) { try { localStorage.removeItem(MODUS); } catch { /* Speicher gesperrt: dann steht auch kein Modus drin, der Start geht weiter */ } throw fehler; }
       ladenBeenden().catch(ladeEnde);

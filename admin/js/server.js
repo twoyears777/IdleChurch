@@ -85,3 +85,5 @@ export const adminNotizSpeichern = (art, schluessel, text) => eigeneRpc('idlechu
 export const adminSpielsitzungen = (konto) => eigeneRpc('idlechurch_admin_spielsitzungen', { p_konto: konto });
 // ab 1.17.0: Fehler & Abstürze (RPC idlechurch_admin_fehler) → { liste, tage, versionen }
 export const adminFehler = (tage) => eigeneRpc('idlechurch_admin_fehler', { p_tage: tage });
+// ab 1.28.0: DESERT, wer mit wem gespielt hat (werkzeuge/sql/supabase-1.28.0-match-daten.sql)
+export const adminMatch = (tage) => eigeneRpc('idlechurch_admin_match', { p_tage: tage });
