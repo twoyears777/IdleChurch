@@ -15,14 +15,14 @@ const ID = 'babel-2026';
 const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const { chromium } = createRequire(import.meta.url)('playwright');
 const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
-export async function starten({ breite = 390, hoehe = 844, dpr = 2, aendern = null } = {}) {
+export async function starten({ breite = 390, hoehe = 844, dpr = 2, aendern = null, zeit = '2026-12-30T19:00:00+01:00', imEvent = true } = {}) {
   const server = createServer(async (a, r) => {
     const p = normalize(decodeURIComponent(new URL(a.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
     if (p.startsWith('..')) return r.writeHead(403).end();
     try { const i = await readFile(join(WURZEL, p)); r.writeHead(200, { 'content-type': TYPEN[extname(p)] || 'application/octet-stream' }).end(i); } catch { r.writeHead(404).end(); }
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-  const jetzt = Date.parse('2026-12-30T19:00:00+01:00');
+  const jetzt = Date.parse(zeit);
   const z = { lauf: neuerLauf(MINISTRIES, MINISTRIES.filter((m) => m.start !== false).map((m) => m.id)), dauerhaft: neuDauerhaft(MINISTRIES) };
   ergaenzen(z.lauf, z.dauerhaft, MINISTRIES); startMitarbeiter(z.lauf, z.dauerhaft);
   const event = eventFuer(ID);
@@ -31,7 +31,7 @@ export async function starten({ breite = 390, hoehe = 844, dpr = 2, aendern = nu
   stand.lauf.spenden = 48200; stand.event.gesammelt = 90000; stand.event.schlittenOrt = 0.3;
   aendern?.(stand);
   const speicher = { idlechurch_lauf: JSON.stringify(z.lauf), idlechurch_dauerhaft: JSON.stringify(z.dauerhaft), idlechurch_zuletzt: String(jetzt),
-    idlechurch_version_gesehen: '9.9.9', idlechurch_modus: ID, ['idlechurch_event_' + ID]: JSON.stringify(stand),
+    idlechurch_version_gesehen: '9.9.9', ...(imEvent ? { idlechurch_modus: ID } : {}), ['idlechurch_event_' + ID]: JSON.stringify(stand),
     idlechurch_schalter: JSON.stringify({ ['event:' + ID]: true, heiligenacht: false, neuigkeiten: false }) };
   const browser = await chromium.launch();
   const fehler = [];

@@ -91,7 +91,7 @@ def korb_kopf(g):
 def waschtuch(g):
     A.dazu(g, kugel((0, -.12, 1.52), (.42, .04, .14), 18), F('creme'), True)
     for x in (-.25, 0, .25):
-        A.dazu(g, kugel((x, -.15, 1.44), (.06, .02, .05), 8), F('blau'), True)
+        A.dazu(g, kugel((x, -.15, 1.44), (.06, .02, .05), 8), F('glasur'), True)
 
 
 def kopf_krug(g):

@@ -47,11 +47,14 @@ try {
     await quest(1).click({ force: true }); await s.waitForTimeout(900);
     for (let i = 0; i < 3; i++) { await s.locator('.karren').first().click({ force: true }); await s.waitForTimeout(350); if (i === 1) await bild('07-kamel'); await s.waitForTimeout(500); }
     console.log(await stand());
-    await quest(2).click({ force: true }); await s.waitForTimeout(450); await bild('08-stockwerk'); await s.waitForTimeout(1200); await bild('09-truhe-bereit');
-    await s.locator('.arche-stand').click({ force: true }); await s.waitForTimeout(1300); await bild('10-truhe-zu');
-    await s.locator('.arche-show-truhe').click({ force: true }); await s.waitForTimeout(900); await bild('11-truhe-auf');
-    await s.locator('.arche-show .segen-knopf').click({ force: true }); await s.waitForTimeout(300);
-    console.log(await stand());
+    const fertig = s.locator('html[data-event="babel"] .quest.fertig').first(); // nur mit fertiger Quest (z. B. nach dem Teil „turm“)
+    if (await fertig.count()) {
+      await fertig.click({ force: true }); await s.waitForTimeout(450); await bild('08-stockwerk'); await s.waitForTimeout(1200); await bild('09-truhe-bereit');
+      await s.locator('.arche-stand').click({ force: true }); await s.waitForTimeout(1300); await bild('10-truhe-zu');
+      await s.locator('.arche-show-truhe').click({ force: true }); await s.waitForTimeout(900); await bild('11-truhe-auf');
+      await s.locator('.arche-show .segen-knopf').click({ force: true }); await s.waitForTimeout(300);
+      console.log(await stand());
+    } else console.log('keine fertige Quest: Truhe übersprungen (ganz durchspielen ohne Teil)');
   }
   if (!teil || teil === 'wimmel') {
     await quest(0).click({ force: true }); await s.waitForSelector('.wimmel.bereit'); await s.waitForTimeout(300); await bild('20-wimmel-start');

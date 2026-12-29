@@ -49,7 +49,7 @@ test('1.31.0 Babel: ohne Schalter unsichtbar, mit Schalter angekündigt und 30.1
 
 test('1.31.0 Babel: Texte (alle Schlüssel der Arche), Bilder, Lichter und Deko vorhanden', () => {
   const tx = TEXTE.events['babel-2026'], V = TEXTE.events['arche-2026'];
-  for (const k of Object.keys(V)) assert.ok(k in tx, k);
+  for (const k of Object.keys(V)) if (!['kette', 'laternenFertig'].includes(k)) assert.ok(k in tx, k); // die zwei gehören nur zur Laternen-Quest der Arche
   for (const k of Object.keys(V.arche)) assert.ok(k in tx.arche, 'arche.' + k);
   for (const k of Object.keys(V.wimmel)) assert.ok(k in tx.wimmel, 'wimmel.' + k);
   for (const m of B.ministries) assert.ok(tx.ministries[m.id], m.id);
