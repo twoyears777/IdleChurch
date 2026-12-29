@@ -21,12 +21,6 @@ function rund(c, x, y, b, h, r) { // abgerundetes Rechteck (fehlt als Canvas-Bef
   r = Math.max(0, Math.min(r, b / 2, h / 2));
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + b, y, x + b, y + h, r); c.arcTo(x + b, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + b, y, r); c.closePath();
 }
-function mischFarbe(a, b, k) { // zwei #rrggbb mischen
-  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const x = p(a), y = p(b);
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',')})`;
-}
-
 // daten = { texte, event, ziel, bisher }, aktionen = { etage(hoehe, kette) → { sterne, fertig } | null, klang(name), zu() }
 export function turmOeffnen(ebene, daten, aktionen) {
   if (offen) return;
@@ -98,13 +92,13 @@ export function turmOeffnen(ebene, daten, aktionen) {
     e.className = 'turm-plopp ' + klasse; e.textContent = text;
     e.style.left = Math.max(70, Math.min(br - 70, x)) + 'px'; e.style.top = y + 'px';
     texte.appendChild(e);
-    setTimeout(() => e.remove(), 1300);
+    setTimeout(() => e.remove(), D.ploppMs);
   }
   function rufen(text) {
     const links = Math.random() < 0.5, e = document.createElement('span');
     e.className = 'turm-ruf ' + (links ? 'links' : 'rechts'); e.textContent = text;
     texte.appendChild(e);
-    setTimeout(() => e.remove(), 1900);
+    setTimeout(() => e.remove(), D.rufMs);
   }
 
   function absetzen() {
@@ -116,7 +110,7 @@ export function turmOeffnen(ebene, daten, aktionen) {
       brocken.push({ x, b: schwebt.b, y: yWelt, vx: (x + schwebt.b / 2 < oben.x + oben.b / 2 ? -1 : 1) * 0.12, vy: 0, dreh: 0, w: (Math.random() - 0.5) * 6, nr: yWelt });
       schwebt = null; zustand = 'vorbei'; wackeln = 1; kette = 0;
       aktionen.klang('matchKo'); rufen(waehlen(T.rufe));
-      setTimeout(() => vorbeiZeigen(false), 900);
+      setTimeout(() => vorbeiZeigen(false), D.vorbeiMs);
       return;
     }
     etagen.push({ x: r.x, b: r.b, nr: yWelt });
@@ -140,8 +134,8 @@ export function turmOeffnen(ebene, daten, aktionen) {
     if (hoehe() >= ziel) {
       schwebt = null; zustand = 'fertig'; tipp.hidden = true;
       aktionen.klang('levelHoch'); rufen(waehlen(T.rufe));
-      for (let i = 0; i < 5; i++) setTimeout(() => streuen(br * (0.2 + 0.15 * i), ho * 0.3, 18, 2.2), i * 140);
-      setTimeout(() => vorbeiZeigen(true), 1100);
+      for (let i = 0; i < 5; i++) setTimeout(() => streuen(br * (0.2 + 0.15 * i), ho * 0.3, 18, 2.2), i * D.jubelMs);
+      setTimeout(() => vorbeiZeigen(true), D.fertigMs);
       return;
     }
     naechste();
@@ -192,16 +186,20 @@ export function turmOeffnen(ebene, daten, aktionen) {
         c.fillStyle = D.fensterHell; c.beginPath(); c.arc(fx - fw * 0.2, fy + fw, fw * 0.45, 0, TAU); c.fill();
       }
     } else if (pb > 24) { // Ziegelfugen
-      c.strokeStyle = 'rgba(58, 28, 16, .28)'; c.lineWidth = 2;
+      c.strokeStyle = D.fuge; c.lineWidth = 2;
       for (let i = 1; i < Math.floor(pb / 22); i++) { const sx = px + i * 22 + (n % 2) * 11; c.beginPath(); c.moveTo(sx, y + fh * 0.74); c.lineTo(sx, y + fh * 0.94); c.stroke(); }
     }
     c.globalAlpha = 1;
   }
-  function himmel() {
-    const h = Math.max(0, hoehe() - 1) / Math.max(1, ziel), g = c.createLinearGradient(0, ho, 0, 0), H = D.himmel;
-    const ab = Math.min(H.length - 3, h * (H.length - 2));
-    for (let i = 0; i < 3; i++) { const k = ab + i; const a = Math.floor(k), f = k - a; g.addColorStop(i / 2, mischFarbe(H[a], H[Math.min(H.length - 1, a + 1)], f)); }
-    c.fillStyle = g; c.fillRect(0, 0, br, ho);
+  function himmel() { // je höher der Turm, desto weiter rutscht der Verlauf Richtung Nacht (zwei Verläufe übereinander geblendet)
+    const h = Math.max(0, hoehe() - 1) / Math.max(1, ziel), H = D.himmel, k = h * (H.length - 3), a = Math.floor(k);
+    for (const [i, alpha] of [[a, 1], [a + 1, k - a]]) {
+      if (alpha <= 0 || i + 2 >= H.length) continue;
+      const g = c.createLinearGradient(0, ho, 0, 0);
+      g.addColorStop(0, H[i]); g.addColorStop(0.5, H[i + 1]); g.addColorStop(1, H[i + 2]);
+      c.globalAlpha = alpha; c.fillStyle = g; c.fillRect(0, 0, br, ho);
+    }
+    c.globalAlpha = 1;
     if (h > 0.35) { // Sterne kommen dazu
       c.fillStyle = D.sterne;
       for (let i = 0; i < 40; i++) {

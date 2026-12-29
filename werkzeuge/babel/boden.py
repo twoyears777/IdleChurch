@@ -43,16 +43,16 @@ for i in range(54):  # Steinchen, trockene Büschel, ein paar Kiesel
             z.polygon([(a + (k * 10 - 7) * s, b), (a + (k * 10 + 7) * s, b), (a + k * 20 * s, b - h * s)], fill=(150, 140, 60) if k else (196, 184, 92))
 w.resize((768, 768), Image.LANCZOS).save(os.path.join(sys.argv[1], 'wiese.webp'), 'WEBP', quality=88, method=6)
 # Weg: große Ziegel im Läuferverband, Fugen hell, einzelne Ziegel etwas heller/dunkler
-p = Image.new('RGB', (G, G), (232, 196, 140))
+p = Image.new('RGB', (G, G), (238, 210, 160))
 z = ImageDraw.Draw(p)
 zl, zh, fuge = 192, 96, 10
-farben = [(206, 104, 62), (224, 124, 74), (190, 92, 56), (232, 140, 86), (212, 112, 66)]
+farben = [(222, 146, 100), (230, 158, 110), (214, 136, 94), (236, 166, 118), (226, 150, 104)]
 for r in range(G // zh):
     d = (zl // 2) * (r % 2)
     for i in range(-1, G // zl + 1):
         x0, y0 = i * zl + d, r * zh
         f = farben[q.randrange(len(farben))]
         z.rounded_rectangle((x0 + fuge / 2, y0 + fuge / 2, x0 + zl - fuge / 2, y0 + zh - fuge / 2), 16, fill=f)
-        z.rounded_rectangle((x0 + fuge / 2 + 10, y0 + fuge / 2 + 8, x0 + zl - fuge / 2 - 14, y0 + fuge / 2 + 22), 8, fill=tuple(min(255, c + 26) for c in f))
+        z.rounded_rectangle((x0 + fuge / 2 + 10, y0 + fuge / 2 + 8, x0 + zl - fuge / 2 - 14, y0 + fuge / 2 + 22), 8, fill=tuple(min(255, c + 16) for c in f))
 p = p.filter(ImageFilter.GaussianBlur(1.2))
 p.resize((768, 768), Image.LANCZOS).save(os.path.join(sys.argv[1], 'weg.webp'), 'WEBP', quality=88, method=6)

@@ -11,10 +11,12 @@ export const TURM = {
   rundung: 7,            // Ecken der Etagen in px
   pauseSek: 0.35,        // so lange nach dem Absetzen, bis die nächste Etage kommt
   rufAlleSek: [3.2, 5.5], // Kauderwelsch der Bauleute unten
+  // Wie lange Texte stehen bzw. wann das Endfenster kommt (ms)
+  ploppMs: 1300, rufMs: 1900, vorbeiMs: 900, fertigMs: 1100, jubelMs: 140,
   // Farben: Himmel von unten (Abend) nach oben (Nacht), je höher der Turm, desto weiter oben
   himmel: ['#ffcf7a', '#f49a68', '#b4628a', '#5a4a8c', '#22285a', '#0e1238'],
   sterne: '#fff6d0', wolke: '#fff1e0', wolkeSchatten: '#f3c6b0', duene: ['#e9b46c', '#d89a56'], sand: '#f1cf8e', sandKante: '#c8955a',
-  umriss: '#3a1c10',
+  umriss: '#3a1c10', fuge: 'rgba(58, 28, 16, .28)',
   // Etagen abwechselnd Lehm und Ziegel: [oben hell, unten dunkel, Sims]
   etagen: [['#fbe2b0', '#d6a066', '#e2663a'], ['#f08a4a', '#c4522e', '#962e1a']],
   band: '#2f86e0', bandKante: '#123f86', gold: '#ffd23e', fenster: '#ffb02a', fensterHell: '#ffe27a',
