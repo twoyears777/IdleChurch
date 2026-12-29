@@ -51,6 +51,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.31.0', punkte: ['Vorbereitung Event'] }, // Text Vorschlag Claude (wie 1.25.0, kein Spoiler), Okay Lukas 29.12.2026; zeit beim Live-Gang ergänzen
       { version: '1.30.0', zeit: '29.12.26, 07:26', punkte: ['DESERT: Laufende Runden brechen bei Updates nicht mehr ab'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026
       { version: '1.29.1', zeit: '28.12.26, 20:45', punkte: ['Arche Noah: Auf manchen Handys fehlten Laternen, die Quest lässt sich jetzt überall schaffen'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026
       { version: '1.29.0', zeit: '28.12.26, 12:06', punkte: ['DESERT läuft stabiler und lässt sich besser bedienen', 'DESERT: Zurück in den Raum, wenn die App zugeht, Ton an und aus, Runde beenden, wenn nur noch Bots übrig sind'] }, // Text Vorschlag Claude, Okay Lukas 28.12.2026 (Zeit = beim Veröffentlichen, Pages-Deployment)
