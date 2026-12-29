@@ -90,11 +90,14 @@ export class Raum extends DurableObject {
     this.raum?.wartungIst(ruht); if (neu) await this.wechseln(neu);
   }
   async wechseln(neu) {
-    await new Promise((fertig) => { setTimeout(fertig, NACHLAUF_MS); }); // das Ergebnis soll noch raus
-    if (this.raum?.zustand !== 'warten') return; // gerade ging die nächste Runde los: dann eben danach
-    this.versucht = neu; await this.ctx.storage.put(WECHSEL, neu); await this.merken(); await this.ctx.storage.sync();
-    for (const s of this.raum.sitze) s.draht?.zu(N.zu.wechsel, 'wechsel');
-    this.ctx.abort('neuer Stand');
+    if (this.wechselt) return; this.wechselt = true; // zwei Handys mit neuem Stand klopfen gleichzeitig an: einmal reicht
+    try {
+      await new Promise((fertig) => { setTimeout(fertig, NACHLAUF_MS); }); // das Ergebnis soll noch raus
+      if (this.raum?.zustand !== 'warten') return; // gerade ging die nächste Runde los: dann eben danach
+      this.versucht = neu; await this.ctx.storage.put(WECHSEL, neu); await this.merken(); await this.ctx.storage.sync();
+      for (const s of this.raum.sitze) s.draht?.zu(N.zu.wechsel, 'wechsel');
+      this.ctx.abort('neuer Stand');
+    } finally { this.wechselt = false; }
   }
   // Die Uhr des Raums. Ist keiner da und läuft keine Runde, steht sie still: Dann kostet der Raum nichts, bis jemand wiederkommt
   weiter() {
