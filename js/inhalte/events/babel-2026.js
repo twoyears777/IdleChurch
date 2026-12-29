@@ -24,24 +24,32 @@ export default {
   // Baupreise und Kamel 1:1 wie arche-2026.js (gleiche Länge 48 h)
   bauenKosten: [0, 1.2e5, 1.5e6, 3e7, 4e8, 2.5e9],
   // Quests zum Selberspielen (Regeln js/logik/archequests.js + js/logik/turmstapeln.js, Zahlen Vorschlag Claude):
-  // paare = Wimmelbild „Finde die Sprachpaare“, schlitten = Ziegelkörbe vom Kamel, stapeln = Minispiel „Bau den Turm höher“.
+  // fangen = Minispiel „Fang die Ziegel“ (ab 1.32.0 statt dem Wimmelbild „Finde die Sprachpaare“, Wahl Lukas 29.12.2026),
+  // schlitten = Ziegelkörbe vom Kamel, stapeln = Minispiel „Bau den Turm höher“.
   // pauseMin = so lange nach dem Abholen ruht diese Quest-Art
   quests: [
-    { art: 'paare', ziel: 3, pauseMin: 20 },
+    { art: 'fangen', ziel: 40, pauseMin: 20 },
     { art: 'schlitten', ziel: 6 }, // = 2 Kamele mit je 3 Körben (wie die Elefanten der Arche)
     { art: 'stapeln', ziel: 10, pauseMin: 20 },
   ],
   questTruhe: { sterneMinuten: 15, sterneMin: 50 },
   elefantKisten: 3, // so oft antippen, bis das Kamel leer ist
-  // Turm stapeln: je neue Etage Ziegel = Minuten Event-Ertrag nach Perfekt-Kette (0 = nicht perfekt, dann 1, 2, …).
-  // Höchstens ziel Etagen je Runde (max. ca. 12 Min., wie die Laternen der Arche ca. 8 Min.).
+  // Turm stapeln (ab 1.32.0, Wahl Lukas 29.12.2026 „Ziegel je Etage“): jede neue Etage bringt minuten × Faktor Event-Ertrag
+  // (mindestens min × Faktor). Faktor nach Note: knapp ×1, gut ×2 (Überhang höchstens gut der Breite), perfekt ×3, jedes weitere
+  // Perfekt in Folge +1 bis faktorMax. Höchstens ziel Etagen je Runde (alles perfekt ca. 13,5 Min., gemischt ca. 5 Min.).
   // Spielgefühl: startBreite (Anteil der Breite), tempo [erste, letzte Etage] in Breiten je Sekunde, toleranz = so nah ist „perfekt“,
   // rand = so weit (Anteil der Etagenbreite) schwingt die Etage über den Bildrand hinaus (größer = man kann auch früh ganz danebensetzen)
-  stapeln: { startBreite: 0.6, tempo: [0.5, 1.05], toleranz: 0.025, rand: 0.45, minuten: [0.25, 0.5, 0.75, 1, 1.5], min: [3, 5, 8, 10, 15] },
+  stapeln: { startBreite: 0.6, tempo: [0.5, 1.05], toleranz: 0.025, rand: 0.45, gut: 0.15, faktor: { knapp: 1, gut: 2, perfekt: 3 }, faktorMax: 6, minuten: 0.25, min: 3 },
   // Je abgeholter Quest kommt ein Stockwerk dazu, bei paare Stück springt die Turm-Truhe auf
   archeTruhe: { paare: 6, sterneMinuten: 60, sterneMin: 300 },
-  // Wimmelbild: Bauleute, die dieselbe Sprache sprechen (je Paar zwei Figuren mit gleicher Kleidung, design/wimmelbild.js)
-  wimmelTiere: ['maurer', 'ziegler', 'wasser', 'baecker', 'schreiber', 'musiker', 'toepfer', 'hirte', 'gaertner', 'seiler', 'zimmerer', 'fackel', 'koechin', 'haendler', 'waescher'],
+  // Ziegel fangen (ab 1.32.0, js/logik/ziegelfangen.js): je gefangener Ziegel minuten × Combo-Faktor Event-Ertrag (mindestens
+  // min × Faktor). Faktor = erreichte Stufen der Combo (gefangen in Folge ohne Patzer): ab 0 ×1, ab 5 ×2, ab 10 ×3, ab 20 ×4.
+  // Quest = ziel Ziegel insgesamt (alles mit Combo ca. 10 Min., gemischt ca. 5–6 Min.). leben = Patzer bis Rundenende (Fortschritt bleibt).
+  // Spielgefühl: korb = Breite des Korbs, teil = Breite eines Ziegels/Krugs, tempo [Start, voll] in Bildhöhen je Sekunde,
+  // abstand [Start, voll] Sekunden zwischen zwei Teilen, krug [Start, voll] Anteil Krüge, voll nach vollNach Ziegeln der Runde,
+  // sprung = so weit liegt das nächste Teil höchstens vom letzten weg, rand = so weit bleiben Teile vom Bildrand weg
+  fangen: { leben: 3, stufen: [0, 5, 10, 20], minuten: 0.08, min: 1, korb: 0.3, teil: 0.12, tempo: [0.32, 0.62], abstand: [1.1, 0.62], krug: [0.12, 0.25],
+    vollNach: 35, sprung: 0.45, rand: 0.1 },
   // Lastkamel (statt Elefant): alle abstandSek, bringt Ziegel = Minuten des Event-Ertrags
   schlitten: { abstandSek: 1200, sterneMinuten: 15, sterneMin: 100 },
   kalender: null,

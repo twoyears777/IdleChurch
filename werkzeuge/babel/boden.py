@@ -1,10 +1,10 @@
 # Boden fürs Event „Turmbau zu Babel“ (1.31.0, Nachbau von werkzeuge/arche/boden.py): warmer Sand in großen Farbflächen mit Steinchen
-# und trockenen Grasbüscheln, Weg aus großen Ziegeln im Verband. Aufruf: python boden.py <zielordner>
+# und trockenen Grasbüscheln, Weg aus festgetretenem Lehm mit losen Ziegelbrocken. Aufruf: python boden.py <zielordner>
 import os
 import random
 import sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 G = 1536
 
 
@@ -42,17 +42,29 @@ for i in range(54):  # Steinchen, trockene Büschel, ein paar Kiesel
         for k, h in ((-1, 22), (1, 24), (0, 34)):
             z.polygon([(a + (k * 10 - 7) * s, b), (a + (k * 10 + 7) * s, b), (a + k * 20 * s, b - h * s)], fill=(150, 140, 60) if k else (196, 184, 92))
 w.resize((768, 768), Image.LANCZOS).save(os.path.join(sys.argv[1], 'wiese.webp'), 'WEBP', quality=88, method=6)
-# Weg: große Ziegel im Läuferverband, Fugen hell, einzelne Ziegel etwas heller/dunkler
-p = Image.new('RGB', (G, G), (238, 210, 160))
+# Weg (ab 1.32.0, Lukas 29.12.2026: Ziegelmuster „nicht eingepasst, sieht random aus“): festgetretener Lehm wie der Sandweg der
+# Arche, ohne Richtung (passt in jede Kurve), rötlicher als der Sand daneben, mit losen Ziegelbrocken und Kieseln
+import math
+p = flaechen(((204, 136, 88), (214, 150, 98), (224, 164, 110)), 7, 5)
 z = ImageDraw.Draw(p)
-zl, zh, fuge = 192, 96, 10
-farben = [(222, 146, 100), (230, 158, 110), (214, 136, 94), (236, 166, 118), (226, 150, 104)]
-for r in range(G // zh):
-    d = (zl // 2) * (r % 2)
-    for i in range(-1, G // zl + 1):
-        x0, y0 = i * zl + d, r * zh
-        f = farben[q.randrange(len(farben))]
-        z.rounded_rectangle((x0 + fuge / 2, y0 + fuge / 2, x0 + zl - fuge / 2, y0 + zh - fuge / 2), 16, fill=f)
-        z.rounded_rectangle((x0 + fuge / 2 + 10, y0 + fuge / 2 + 8, x0 + zl - fuge / 2 - 14, y0 + fuge / 2 + 22), 8, fill=tuple(min(255, c + 16) for c in f))
-p = p.filter(ImageFilter.GaussianBlur(1.2))
+
+
+def brocken(a, b, l, h, w, f):
+    c, s = math.cos(w), math.sin(w)
+    ecke = lambda dx, dy: (a + dx * c - dy * s, b + dx * s + dy * c)
+    z.polygon([ecke(-l, -h + 6), ecke(l, -h + 6), ecke(l, h + 6), ecke(-l, h + 6)], fill=(150, 86, 52))  # Schatten
+    z.polygon([ecke(-l, -h), ecke(l, -h), ecke(l, h), ecke(-l, h)], fill=f)
+    z.polygon([ecke(-l + 5, -h + 4), ecke(l - 6, -h + 4), ecke(l - 6, -h + 10), ecke(-l + 5, -h + 10)], fill=tuple(min(255, k + 22) for k in f))
+
+
+for i in range(34):
+    x, y = q.randrange(G), q.randrange(G)
+    l, h, w, r = q.uniform(26, 42), q.uniform(13, 18), q.uniform(-.9, .9), q.uniform(12, 26)
+    f = ((196, 104, 64), (210, 118, 72), (186, 98, 60))[q.randrange(3)]
+    for a, b in ueberall(x, y, 80):
+        if i % 3 == 0:  # loser Ziegelbrocken, schräg
+            brocken(a, b, l, h, w, f)
+        else:  # Kiesel wie bei der Arche
+            z.ellipse((a - r * 1.3, b - r * .7, a + r * 1.3, b + r), fill=(168, 108, 66))
+            z.ellipse((a - r * 1.3, b - r * .9, a + r * 1.3, b + r * .7), fill=(240, 196, 146))
 p.resize((768, 768), Image.LANCZOS).save(os.path.join(sys.argv[1], 'weg.webp'), 'WEBP', quality=88, method=6)

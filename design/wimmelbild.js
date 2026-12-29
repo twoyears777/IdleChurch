@@ -2,7 +2,6 @@
 // Wie sich was bewegt; die Plätze stehen in design/wimmelbild-szene.js (erzeugt von werkzeuge/arche/wimmel_szene.py). Zahlen Vorschlag Claude.
 import { ASSETS } from './assets.js';
 import { WIMMEL_SZENE } from './wimmelbild-szene.js';
-import { WIMMEL_SZENE_BABEL } from './wimmelbild-szene-babel.js'; // ab 1.31.0
 
 export const WIMMEL = {
   figuren: ASSETS.archeWimmel('figuren'), boden: ASSETS.archeWimmel('boden'),
@@ -25,17 +24,7 @@ export const WIMMEL = {
   hilfeNachSek: 14, hilfeAlleSek: 7, // ohne Fund rufen die gesuchten Tiere
 };
 
-// ab 1.31.0: Wimmelbild „Finde die Sprachpaare“ (Event Turmbau zu Babel). Gleiche Szene-Aufteilung wie die Arche, gesucht werden je zwei
-// gleiche Bauleute (im Code weiter „Tiere“). Plätze: design/wimmelbild-szene-babel.js (werkzeuge/babel/wimmel_szene.py). Zahlen Vorschlag Claude.
-export const WIMMEL_BABEL = {
-  ...WIMMEL,
-  figuren: ASSETS.babelWimmel('figuren'), boden: ASSETS.babelWimmel('boden'),
-  menschen: ['baumeister'], // feste Figuren ohne Zweitbild, die trotzdem Leute sind (Klang, Sprüche)
-  wiegen: { palme: 0.045, palme2: 0.05, schilf: 0.08, busch: 0.016, waesche: 0.03 },
-  schaukeln: [],
-  glut: { brennofen: [0, -18, 52], fackelstab: [0, -62, 34], pfadfinder: [0, -14, 44] },
-  rauch: ['brennofen', 'pfadfinder'],
-  paare: {},
-  farben: { ...WIMMEL.farben, wolke: '#3a1430', laub: ['#8fcf3e', '#d6a066'], staub: '#f2cf94', konfetti: ['#e2663a', '#ffd23e', '#2f86e0', '#f2cf94', '#26aac4', '#ff8fa8'] },
-};
-export const WIMMEL_JE = { arche: { W: WIMMEL, S: WIMMEL_SZENE }, babel: { W: WIMMEL_BABEL, S: WIMMEL_SZENE_BABEL } };
+// WIMMEL_JE: Wimmelbild je Event-Bilderordner (ab 1.31.0). Das Babel-Wimmelbild „Finde die Sprachpaare“ (1.31.0) ist seit 1.32.0
+// raus (Lukas 29.12.2026: neues Minispiel statt dem Suchspiel); Werkzeuge dafür bleiben in werkzeuge/babel/wimmel_*.py.
+// Ein weiteres Event braucht: { W: {...WIMMEL, figuren, boden, menschen, …}, S: Szene aus wimmel_szene.py }.
+export const WIMMEL_JE = { arche: { W: WIMMEL, S: WIMMEL_SZENE } };

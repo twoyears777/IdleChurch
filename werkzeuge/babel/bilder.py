@@ -613,6 +613,48 @@ def stapel_symbol():
     return g
 
 
+# ab 1.32.0: Minispiel „Ziegel fangen“ (Wahl Lukas 29.12.2026 statt dem Wimmelbild)
+def fangkorb():
+    """Tiefer Weidenkorb, breit, mit zwei Henkeln, oben schauen Ziegel heraus."""
+    g = Gruppe('fangkorb')
+    k = drehkoerper([(.26, 0), (.34, .20), (.40, .46), (.44, .66)])
+    k.scale = (1.7, 1.0, 1.0)
+    A.dazu(g, k, F('stroh2'), True)
+    for z, r in ((.06, .29), (.24, .355), (.45, .40), (.65, .445)):
+        o = ring((0, 0, z), r, .04 if z < .6 else .055)
+        o.scale = (1.7, 1.0, 1.0)
+        A.dazu(g, o, F('holz3'), True)
+    for s in (-1, 1):
+        A.dazu(g, ring((s * .78, 0, .70), .14, .04, (math.pi / 2, 0, 0)), F('holz3'), True)
+    block(g, [((-.28, .02, .62), (.42, .20, .16), (0, .25, .3)), ((.24, -.04, .60), (.42, .20, .16), (0, -.2, -.25))], 'ziegel', .03)
+    block(g, [((-.02, .04, .70), (.42, .20, .16), (0, .1, .5))], 'ziegel3', .03)
+    return g
+
+
+def ziegel_eins():
+    g = Gruppe('ziegel1')
+    block(g, [((0, 0, .17), (.86, .42, .34), (0, 0, 0))], 'ziegel', .07)
+    return g
+
+
+def krug_eins():
+    """Krug mit blauer Glasur: der darf nicht in den Korb."""
+    g = Gruppe('krug')
+    s = 1.6
+    A.dazu(g, drehkoerper([(.10 * s, 0), (.22 * s, .18 * s), (.20 * s, .42 * s), (.08 * s, .56 * s), (.12 * s, .66 * s)]), F('glasur'), True)
+    for q in (-1, 1):
+        A.dazu(g, ring((q * .17 * s, 0, .46 * s), .07 * s, .025 * s, (math.pi / 2, 0, 0)), F('glasur'), True)
+    A.dazu(g, ring((0, 0, .30 * s), .21 * s, .03 * s), F('gold'), True)
+    return g
+
+
+def fangen_symbol():
+    """Quest „Fang die Ziegel“: Korb, darüber fallen zwei Ziegel."""
+    g = fangkorb()
+    block(g, [((-.20, 0, 1.25), (.62, .30, .24), (0, .3, .35)), ((.30, 0, 1.75), (.62, .30, .24), (0, -.2, -.5))], 'ziegel3', .05)
+    return g
+
+
 def leute(pose, kleid, haar, *a, **k):
     import wimmel_figuren as WF
     WF.kiste = lambda g, x, y, s=.45, d=0, z=0: ziegelstapel_teil(g, x, y, z - .02, 1, 2, 2, 7, math.pi / 2 + d)
@@ -636,7 +678,7 @@ M = {'jugendgottesdienst': (zikkurat, 8), 'lobpreis': (terrasse, 8), 'pfadfinder
      'kruege': (kruege, 0), 'ziegelfeld': (ziegelfeld, 8), 'sandstein': (sandstein, 0), 'oase': (oase, 0), 'fackel': (fackel_bild, 0),
      'ziegel': (ziegel_symbol, 0), 'korb': (korb_ziegel, 0), 'truhe': (truhe, 16), 'truheauf': (lambda: truhe(True), 16), 'turm': (lambda: zikkurat(False), 0),
      'stapeln': (stapel_symbol, 18), 'maurer': (lambda: leute('haemmern', 'orange', 'braun', bart=True), 20), 'traeger': (lambda: leute('tragen', 'gruen', 'schwarz', 'dunkel'), 30),
-     'baumeister': (baumeister, 10)}
+     'baumeister': (baumeister, 10), 'fangkorb': (fangkorb, 0), 'ziegel1': (ziegel_eins, 20), 'krug': (krug_eins, 0), 'fangen': (fangen_symbol, 0)}
 GROSS = ('jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis', 'turm')
 
 if __name__ == '__main__':
@@ -653,7 +695,7 @@ if __name__ == '__main__':
         licht('AREA', (-4 * r, -5 * r, 6 * r), (0, 0, r * .5), 330 * r * r, '#ffe3b8', 1.6 * r)  # klare Abendsonne
         licht('AREA', (6 * r, -5 * r, 3 * r), (0, 0, r * .5), 110 * r * r, '#8fa4ff', 4 * r)     # blaue Schattenseite
         licht('AREA', (3 * r, 5 * r, 5 * r), (0, 0, r * .8), 330 * r * r, '#ffc070', 1.5 * r)    # Lichtkante
-        rahmen(30 if n in ('ziegel', 'truhe', 'truheauf', 'stapeln') else 32 if n in ('oase', 'ziegelfeld') else 22)
+        rahmen(30 if n in ('ziegel', 'truhe', 'truheauf', 'stapeln', 'fangkorb', 'ziegel1', 'krug', 'fangen') else 32 if n in ('oase', 'ziegelfeld') else 22)
         bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -3 if n == 'ziegel' else -.004))
         o = bpy.context.object
         o.is_holdout = True

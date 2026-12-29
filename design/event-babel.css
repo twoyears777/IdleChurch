@@ -72,8 +72,36 @@ html[data-event="babel"] .wimmel-blase.ruf, html[data-event="babel"] .wimmel-bla
   position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: var(--gewicht-titel) 22px/1 var(--schrift-titel); color: var(--weiss);
   -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; animation: arche-text 1.3s ease-out forwards;
 }
-.turm-plopp.perfekt { color: var(--babel-gold); font-size: 26px; }
-.turm-plopp.k3 { font-size: 30px; } .turm-plopp.k4 { font-size: 34px; } .turm-plopp.k5 { font-size: 40px; }
+.turm-plopp.perfekt, .turm-plopp.note-perfekt { color: var(--babel-gold); font-size: 28px; }
+.turm-plopp.note-gut { color: var(--babel-karte); font-size: 25px; }
+.turm-plopp.note-knapp { font-size: 20px; }
+.turm-plopp.k3 { font-size: 31px; } .turm-plopp.k4 { font-size: 35px; } .turm-plopp.k5 { font-size: 40px; }
+.turm-plopp.ziegel { color: var(--babel-gold); }
+.turm-plopp.leise { font-size: 15px; -webkit-text-stroke-width: 4px; }
+/* ab 1.32.0: Ziegel-Zähler oben, fliegende Ziegel, goldene Linie „Ziegel ab hier“, Abrechnung */
+.turm-zaehler {
+  display: inline-flex; align-items: center; gap: 4px; margin: 8px 0 0 8px; padding: 2px 12px 2px 6px; vertical-align: top; border: 3px solid var(--menue-kontur); border-radius: 12px;
+  background: var(--babel-karte); box-shadow: 0 3px 0 var(--menue-kontur); font: var(--gewicht-titel) 17px/1.1 var(--schrift-titel); color: var(--menue-kontur);
+}
+.turm-zaehler img { width: 24px; height: 24px; object-fit: contain; }
+.turm-zaehler.puls { animation: turm-puls .35s ease-out; }
+@keyframes turm-puls { 40% { transform: scale(1.18); } }
+.turm-flug {
+  position: absolute; z-index: 3; width: 30px; height: 30px; margin: -15px 0 0 -15px; object-fit: contain; pointer-events: none;
+  transition: transform .6s cubic-bezier(.5, -.3, .7, 1), opacity .6s ease-in; filter: drop-shadow(0 2px 0 var(--menue-kontur));
+}
+.turm-linie { position: absolute; left: 0; right: 0; top: 0; height: 0; border-top: 3px dashed var(--babel-gold); pointer-events: none; filter: drop-shadow(0 1px 0 var(--menue-kontur)); }
+.turm-linie[hidden] { display: none; }
+.turm-linie span {
+  position: absolute; right: 8px; bottom: 3px; padding: 1px 8px; border: 2px solid var(--menue-kontur); border-radius: 9px; background: var(--babel-gold);
+  font: var(--gewicht-titel) 13px/1.2 var(--schrift-titel); color: var(--menue-kontur);
+}
+.turm-abrechnung { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 14px; }
+.turm-noten { font-weight: var(--gewicht); font-size: 14px; }
+.turm-summe {
+  padding: 4px 16px; border: 3px solid var(--menue-kontur); border-radius: 14px; background: var(--babel-gold); box-shadow: 0 3px 0 var(--menue-kontur);
+  font: var(--gewicht-titel) 22px/1.1 var(--schrift-titel); color: var(--menue-kontur);
+}
 .turm-ruf {
   position: absolute; bottom: calc(var(--unten, 0px) + 16% + 56px); max-width: 160px; padding: 6px 11px; border: 3px solid var(--menue-kontur); border-radius: 15px;
   background: var(--weiss); color: var(--menue-kontur); font: var(--gewicht-titel) 16px/1.15 var(--schrift-titel); text-align: center; animation: turm-ruf 1.9s ease-out forwards;
@@ -93,6 +121,23 @@ html[data-event="babel"] .wimmel-blase.ruf, html[data-event="babel"] .wimmel-bla
 .turm-knoepfe { display: flex; justify-content: center; gap: 10px; }
 .turm-ende .segen-knopf { padding: 10px 22px; font-size: 19px; }
 .turm-ende .segen-knopf[hidden] { display: none; }
+/* ===== Minispiel „Fang die Ziegel“ (ab 1.32.0, js/ansicht/ziegelfangen.js): Rest wie beim Turm (.turm-*) ===== */
+.fangen .turm-tipp { top: auto; bottom: calc(var(--unten, 0px) + 32%); }
+.fangen-leben { position: absolute; left: 8px; top: calc(var(--oben) + 4px); display: flex; gap: 2px; }
+.fangen-leben i { display: block; width: 26px; height: 24px; transition: transform .3s ease-in, opacity .3s ease-in; }
+.fangen-leben i svg { display: block; width: 100%; height: 100%; }
+.fangen-leben i.weg { transform: scale(.6) rotate(-20deg); opacity: .25; filter: grayscale(1); }
+.fangen-faktor {
+  position: absolute; left: 0; top: 0; z-index: 2; margin-left: -24px; min-width: 48px; padding: 2px 8px; pointer-events: none; text-align: center;
+  border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--babel-karte); box-shadow: 0 3px 0 var(--menue-kontur);
+  font: var(--gewicht-titel) 18px/1.1 var(--schrift-titel); color: var(--menue-kontur);
+}
+.fangen-faktor.k2 { background: var(--babel-gold); }
+.fangen-faktor.k3 { background: var(--babel-gold); font-size: 21px; }
+.fangen-faktor.k4 { background: var(--babel-gold); font-size: 24px; box-shadow: 0 3px 0 var(--menue-kontur), 0 0 14px var(--babel-gold); }
+.turm-plopp.patzer { color: var(--babel-ziegel); }
 @media (prefers-reduced-motion: reduce) {
-  html[data-event="babel"] .quest.spielbar .quest-symbol, .turm-tipp { animation: none; }
+  html[data-event="babel"] .quest.spielbar .quest-symbol, .turm-tipp, .turm-zaehler.puls { animation: none; }
+  .fangen-leben i { transition: none; }
+  .turm-flug { transition: none; }
 }

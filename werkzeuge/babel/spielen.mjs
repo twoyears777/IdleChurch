@@ -1,6 +1,6 @@
-// Spielt die Babel-Quests im Browser einmal durch: Turm stapeln (alle Etagen, einmal daneben), Kamel, Wimmelbild (alle drei Paare),
-// Turm-Truhe; macht Bilder davon. Nachbau von werkzeuge/arche/spielen.mjs.
-// Aufruf: node werkzeuge/babel/spielen.mjs <zielordner> [breite=390] [höhe=844] [teil: map|turm|wimmel]
+// Spielt die Babel-Quests im Browser einmal durch: Turm stapeln (alle Etagen, einmal daneben), Kamel, Ziegel fangen (ab 1.32.0 statt
+// Wimmelbild: einmal alle Herzen verlieren, dann bis die Quest voll ist), Turm-Truhe; macht Bilder davon. Nachbau von werkzeuge/arche/spielen.mjs.
+// Aufruf: node werkzeuge/babel/spielen.mjs <zielordner> [breite=390] [höhe=844] [teil: map|turm|fangen]
 import { join } from 'node:path';
 import { starten } from './starten.mjs';
 
@@ -11,31 +11,55 @@ const bild = (n) => s.screenshot({ path: join(ziel, `spiel-${breite}-${n}.png`) 
 const stand = () => s.evaluate((id) => { const x = JSON.parse(localStorage.getItem('idlechurch_event_' + id)); return { quests: x.lauf.quests.map((q) => `${q.art} ${q.stand}/${q.ziel}${q.ab ? ' Pause' : ''}`), anBord: x.event.anBord, gesammelt: Math.round(x.event.gesammelt) }; }, ID);
 const quest = (n) => s.locator('.quest').nth(n);
 const pruefen = (ok, text) => { if (!ok) fehler.push('Falsch: ' + text); };
-// setzt die schwebende Etage ab, sobald sie (fast) genau über dem Turm hängt. daneben: setzt weit versetzt ab, bis eine Etage ganz vorbeigeht
-const etage = (daneben = false) => s.evaluate((d) => new Promise((ok) => {
+// setzt die schwebende Etage ab, sobald sie (fast) genau über dem Turm hängt (versatz: so weit daneben, für „Gut“/„Knapp“).
+// daneben: setzt weit versetzt ab, bis eine Etage ganz vorbeigeht
+const etage = (daneben = false, versatz = 0) => s.evaluate(([d, v]) => new Promise((ok) => {
   const t = document.querySelector('.turm').turm, start = performance.now();
   const schritt = () => {
     const f = t.schwebt(), o = t.oben();
     if (performance.now() - start > (d ? 40000 : 9000)) return ok('zu lange');
     if (d && !f && document.querySelector('.turm-ende:not([hidden])')) return ok('vorbei bei ' + t.hoehe());
-    if (f && f.bereit && (d ? f.x > o.x + o.b + 0.01 || f.x + f.b < o.x - 0.01 || Math.abs(f.x - o.x) > o.b * 0.55 : Math.abs(f.x - o.x) < 0.006)) {
+    if (f && f.bereit && (d ? f.x > o.x + o.b + 0.01 || f.x + f.b < o.x - 0.01 || Math.abs(f.x - o.x) > o.b * 0.55 : Math.abs(Math.abs(f.x - o.x) - v) < 0.006)) {
       t.absetzen(); if (!d) return ok(t.hoehe());
     }
     requestAnimationFrame(schritt);
   };
   schritt();
-}), daneben);
+}), [daneben, versatz]);
+// Ziegel fangen: schiebt den Korb unter den nächsten Ziegel und weg von Krügen, bis n gefangen sind (Quest-Stand) oder das Spiel endet.
+// daneben: schiebt den Korb immer weg, bis alle Herzen weg sind
+const fangen = (n, daneben = false) => s.evaluate(([n, d]) => new Promise((ok) => {
+  const f = document.querySelector('.fangen').fangen, start = performance.now(), K = 0.3, T = 0.12;
+  const zahl = () => Number((document.querySelector('.fangen .turm-hoehe').textContent.match(/\d+/) || [0])[0]);
+  const anfang = zahl(), patzer = [];
+  new MutationObserver((m) => m.forEach((x) => x.addedNodes.forEach((e) => e.classList?.contains('patzer') && patzer.push(e.textContent + '@' + zahl())))).observe(document.querySelector('.fangen .turm-texte'), { childList: true });
+  const schritt = () => {
+    if (performance.now() - start > 90000) return ok('zu lange');
+    if (f.zustand() !== 'spielt') return ok(f.zustand() + ' bei ' + zahl() + (patzer.length ? ' (' + patzer.join(', ') + ')' : ''));
+    if (!d && zahl() - anfang >= n) return ok(zahl());
+    const teile = f.teile().filter((t) => t.y < f.oben() + 0.01).sort((a, b) => b.y - a.y), erst = teile[0];
+    if (d) { if (erst) f.korb(erst.x < 0.5 ? 0.85 : 0.15); }
+    else if (erst) {
+      const z = teile.find((t) => t.art === 'ziegel'), krug = erst.art === 'krug' ? erst : null;
+      let x = z ? z.x : 0.5;
+      if (krug && Math.abs(x - krug.x) < K / 2 + T * 0.75) x = krug.x + Math.sign(x - krug.x || (krug.x < 0.5 ? 1 : -1)) * (K / 2 + T * 0.8);
+      f.korb(Math.min(1 - K / 2, Math.max(K / 2, x)));
+    }
+    requestAnimationFrame(schritt);
+  };
+  schritt();
+}), [n, daneben]);
 try {
   await s.waitForSelector('html[data-event="babel"] .quest', { timeout: 25000 });
   await s.waitForTimeout(2500); await bild('01-map');
   console.log(await stand());
   if (!teil || teil === 'turm') {
     await quest(2).click({ force: true }); await s.waitForSelector('.turm'); await s.waitForTimeout(900); await bild('02-turm-start');
-    console.log('Etage', await etage(), await etage()); await s.waitForTimeout(400); await bild('03-turm-2');
+    console.log('Etage', await etage(false, 0.05), await etage(false, 0.2)); await s.waitForTimeout(250); await bild('03-turm-2');
     console.log('daneben', await etage(true)); await s.waitForTimeout(300); await bild('04-turm-daneben');
     pruefen(!(await s.locator('.turm-ende').isHidden()), 'Fenster „daneben“');
     await s.locator('.turm-nochmal').click({ force: true }); await s.waitForTimeout(500);
-    for (let i = 0; i < 10; i++) { const h = await etage(); if (i === 4) { await s.waitForTimeout(200); await bild('05-turm-5'); } if (h === 'zu lange') { pruefen(false, 'Etage ' + i); break; } }
+    for (let i = 0; i < 10; i++) { const h = await etage(); if (i === 0) { await s.waitForTimeout(250); await bild('05a-turm-unter-linie'); } if (i === 4) { await s.waitForTimeout(200); await bild('05-turm-5'); } if (h === 'zu lange') { pruefen(false, 'Etage ' + i); break; } }
     await s.waitForTimeout(1700); await bild('06-turm-fertig');
     pruefen(!(await s.locator('.turm-ende').isHidden()), 'Fenster „Bis in den Himmel“');
     await s.locator('.turm-zu').click({ force: true }); await s.waitForTimeout(400);
@@ -56,35 +80,18 @@ try {
       console.log(await stand());
     } else console.log('keine fertige Quest: Truhe übersprungen (ganz durchspielen ohne Teil)');
   }
-  if (!teil || teil === 'wimmel') {
-    await quest(0).click({ force: true }); await s.waitForSelector('.wimmel.bereit'); await s.waitForTimeout(300); await bild('20-wimmel-start');
-    await s.waitForTimeout(2600); await bild('21-wimmel');
-    const ort = (nr) => s.evaluate((n) => {
-      const w = document.querySelector('.wimmel').wimmelbild, f = w.tiere.filter(w.istGesucht)[n];
-      if (!f) return null;
-      const r = document.querySelector('.wimmel').getBoundingClientRect(), z = w.zoom();
-      w.kamera.fahrt = null; w.kamera.vx = w.kamera.vy = 0;
-      w.kamera.x = Math.max(0, Math.min(1200 - r.width / z, f.x - r.width / z / 2)); w.kamera.y = Math.max(0, Math.min(1560 - r.height / z, f.y - r.height / z * 0.6));
-      return { x: (f.x - w.kamera.x) * z, y: (f.y - w.kamera.y) * z, tier: f.tier };
-    }, nr);
-    let rest = 6, runde = 0;
-    while (rest > 0 && runde++ < 8) {
-      const t = await ort(0); if (!t) break;
-      await s.waitForTimeout(250); if (runde < 4) await bild(`22-suche-${runde}`);
-      const vorher = await s.locator('.wimmel-paar canvas.da').count();
-      for (const [dx, dy] of [[0, -22], [8, -32], [-8, -32], [0, -42], [14, -20], [-14, -20], [0, -10], [18, -36], [-18, -36], [0, -56], [10, -62], [-10, -62], [24, -26], [-24, -26]]) {
-        await s.touchscreen.tap(t.x + dx, t.y + dy); await s.waitForTimeout(60);
-        if (await s.locator('.wimmel-paar canvas.da').count() > vorher) break;
-      }
-      const nun = await s.locator('.wimmel-paar canvas.da').count();
-      pruefen(nun === vorher + 1, 'Figur antippbar: ' + t.tier);
-      await s.waitForTimeout(350); await bild(`23-fund-${runde}`); rest = 6 - nun;
-      if (nun === 2) { await s.waitForTimeout(1300); await bild('24-paar'); await s.waitForTimeout(900); await bild('25-laeuft'); }
-    }
-    await s.waitForTimeout(3400); await bild('26-finale'); await s.waitForSelector('.wimmel-fertig:not([hidden])', { timeout: 6000 }); await s.waitForTimeout(700); await bild('27-fertig');
-    await s.locator('.wimmel-fertig button').click({ force: true }); await s.waitForTimeout(500);
-    pruefen(await s.locator('.wimmel').count() === 0, 'Wimmelbild zu');
-    pruefen((await quest(0).getAttribute('class')).includes('fertig'), 'Paare-Quest fertig');
+  if (!teil || teil === 'fangen') {
+    await quest(0).click({ force: true }); await s.waitForSelector('.fangen'); await s.waitForTimeout(1600); await bild('20-fangen-start');
+    console.log('gefangen', await fangen(6)); await s.waitForTimeout(150); await bild('21-fangen-kombo');
+    console.log('daneben', await fangen(0, true)); await s.waitForTimeout(1300); await bild('22-fangen-vorbei');
+    pruefen(!(await s.locator('.turm-ende').isHidden()), 'Fenster „Feierabend“');
+    await s.locator('.turm-nochmal').click({ force: true }); await s.waitForTimeout(400);
+    const r = await fangen(40); console.log('bis voll', r); await s.waitForTimeout(1500); await bild('23-fangen-fertig');
+    pruefen(String(r).startsWith('fertig') || r === 40, 'Fangen-Quest voll (' + r + ')');
+    pruefen(!(await s.locator('.turm-ende').isHidden()), 'Fenster „Korb voll“');
+    await s.locator('.turm-zu').click({ force: true }); await s.waitForTimeout(400);
+    pruefen(await s.locator('.fangen').count() === 0, 'Fangen zu');
+    pruefen((await quest(0).getAttribute('class')).includes('fertig'), 'Fangen-Quest fertig');
     console.log(await stand());
   }
 } catch (e) { fehler.push('Ablauf: ' + e.message.split('\n')[0]); await bild('fehler'); }

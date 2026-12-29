@@ -13,6 +13,9 @@ export const TURM = {
   rufAlleSek: [3.2, 5.5], // Kauderwelsch der Bauleute unten
   // Wie lange Texte stehen bzw. wann das Endfenster kommt (ms)
   ploppMs: 1300, rufMs: 1900, vorbeiMs: 900, fertigMs: 1100, jubelMs: 140,
+  // ab 1.32.0: Ziegel fliegen in den Zähler oben (Dauer = Übergang .turm-flug in design/event-babel.css), zielX = Ziegelbild im Zähler
+  flugMs: 620, flugVersatzMs: 70, flugAbstand: 14, zielX: 16,
+  hinweisY: 0.3,         // Hinweis „Ziegel gibt’s ab der goldenen Linie“ (Anteil der Höhe, im freien Himmel)
   // Farben: Himmel von unten (Abend) nach oben (Nacht), je höher der Turm, desto weiter oben
   himmel: ['#ffcf7a', '#f49a68', '#b4628a', '#5a4a8c', '#22285a', '#0e1238'],
   sterne: '#fff6d0', wolke: '#fff1e0', wolkeSchatten: '#f3c6b0', duene: ['#e9b46c', '#d89a56'], sand: '#f1cf8e', sandKante: '#c8955a',

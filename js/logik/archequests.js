@@ -1,6 +1,6 @@
 // LOGIK: Quests zum Selberspielen im Event Arche Noah (ab 1.25.0, Wunsch Lukas 25.12.2026): Tierpaare im Wimmelbild, Laternen mit
 // Kette, Kisten vom Elefanten, Arche-Truhe. Werte: js/inhalte/events/arche-2026.js. Gilt nur für Events mit diesen Feldern.
-// Ab 1.31.0 auch für „Turmbau zu Babel“ (babel-2026.js): Sprachpaare = Wimmelbild (paare), Kamel = Kisten, Turm-Truhe = archeTruhe.
+// Ab 1.31.0 auch für „Turmbau zu Babel“ (babel-2026.js): Kamel = Kisten, Turm-Truhe = archeTruhe (ab 1.32.0 „Fang die Ziegel“ statt Wimmelbild).
 // Zusatzfelder einer Quest: saat (welche Tiere/Laternen dran sind), ab (Zeit in ms, vorher ruht sie), gefunden (Tiere),
 // an (Laternen), kette/zuletzt (Laternen-Kette). Kein HTML, keine Texte, keine Farben.
 import { zufallAus } from './zufall.js';
@@ -19,7 +19,7 @@ export const questPause = (q, jetzt = Date.now()) => Math.max(0, (q?.ab || 0) - 
 
 // Neue oder geladene Quest mit den Zusatzfeldern versehen; ab nie weiter weg als die Pause selbst (Uhr verstellt)
 export function questErgaenzen(q, vorlage, jetzt = Date.now(), pause = false) {
-  if (!['paare', 'laternen', 'stapeln'].includes(q.art)) return q; // ab 1.31.0 auch „Bau den Turm höher“ (js/logik/turmstapeln.js)
+  if (!['paare', 'laternen', 'stapeln', 'fangen'].includes(q.art)) return q; // ab 1.31.0 „Bau den Turm höher“ (js/logik/turmstapeln.js), ab 1.32.0 „Fang die Ziegel“ (ziegelfangen.js)
   if (!Number.isFinite(q.saat)) q.saat = neueSaat();
   const dauer = (vorlage?.pauseMin || 0) * 60000;
   if (pause && dauer) q.ab = jetzt + dauer;
