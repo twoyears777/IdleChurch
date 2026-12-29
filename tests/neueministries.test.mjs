@@ -21,6 +21,8 @@ import { eigeneKarten, karteUmschalten } from '../js/logik/profilkarte.js';
 import { auswahlPassend, auswahlUmschalten, aktiveGaben, gabeStaerke, spendenWirkung, ernteProzent } from '../js/logik/pruefungen.js';
 import { rueckenwindStatus, rueckenwindFaktor, rueckenwindStarten, RUECKENWIND_VON } from '../js/logik/rueckenwind.js';
 import { zeitVergeht, offlineMaxStunden, nachholen, prestige } from '../js/logik/spiel.js';
+import { geschenkGeben, hatGeschenk } from '../js/logik/geschenk.js';
+import { kartenListe } from '../admin/js/logik.js';
 import { schoepfungPruefen } from '../js/logik/jahwe.js';
 import { verfuegbareMinistries } from '../js/logik/plaetze.js';
 import { TRUHEN } from '../js/inhalte/truhen.js';
@@ -163,6 +165,17 @@ test('Jahwe erschafft kein Ministry, dessen Schalter aus ist, auch wenn sonst al
   assert.ok(!NEU.some((id) => da.has(id)), [...da].join());
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   assert.match(main, /schoepfungPruefen\(zustand, .*, MINISTRIES\.filter\(ministryAn\)\)/, 'main.js gibt nur Ministries weiter, die im Spiel sind');
+});
+
+test('Geschenk aus dem Admin-Panel: Eine Karte hinter einem ausgeschalteten Schalter kommt nicht an, der Rest schon', () => {
+  const m = { id: 7, segen: 5, karten: [{ art: 'ministry', id: 'livestream', anzahl: 2 }, { art: 'ministry', id: 'bibel', anzahl: 1 }] };
+  const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
+  assert.deepEqual(geschenkGeben(z, m).karten.map((k) => k.id), ['bibel']);
+  assert.equal(z.dauerhaft.karten.livestream.frei, false);
+  assert.equal(hatGeschenk({ karten: [m.karten[0]] }), false);
+  an();
+  assert.ok(geschenkGeben(z, { ...m, id: 8 }).karten.some((k) => k.id === 'livestream' && k.neu));
+  assert.equal(kartenListe([], MINISTRIES).find((k) => k.id === 'livestream').schalter, 'neueministries', 'das Admin-Panel weist darauf hin');
 });
 
 test('Neuer Durchlauf: Geht der Schalter bei offener Seite aus, fallen die drei aus der Auswahl und man kann weiter antippen', () => {
