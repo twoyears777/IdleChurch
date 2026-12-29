@@ -4,6 +4,7 @@
 # Gleiche Größe wie das Gebäudebild, transparent; im Spiel liegt es nachts über der Dunkelheit (design/elemente-17g-tageszeit.css).
 # Aufruf: python3 werkzeuge/nachtlichter.py → assets/ministries/<id>/nacht.webp, nacht-10.webp
 # Optional: python3 werkzeuge/nachtlichter.py vorschau.png → Übersicht aller Gebäude bei Nacht (nur zum Prüfen)
+# Nur ein Ministry: python3 werkzeuge/nachtlichter.py vorschau.png juengerschule
 import os
 import sys
 import numpy as np
@@ -19,6 +20,10 @@ MIN_FLECK = 6       # Pixel – kleinere Krümel weglassen
 AUSNAHMEN = {
     'krabbelgruppe/gebaeude': [(190, 300, 275, 460)],  # blaue Holztür
     'krabbelgruppe/gebaeude-10': [(190, 300, 275, 460)],
+}
+# Helle Steine und Papier in der Farbe von Lampenlicht: gelbe Flecken nur an diesen Stellen (x0, y0, x1, y1), Glas überall
+GELB_NUR = {
+    'juengerschule/gebaeude': [(304, 130, 342, 176), (272, 408, 292, 432)],  # Glocke, Türknauf
 }
 
 
@@ -53,6 +58,11 @@ def fenster(pfad, name=''):
     if n:
         gross[1:] = ndimage.sum(hell, lab, range(1, n + 1)) > MAX_FLECK * flaeche
     gelb &= ~gross[lab]
+    if name in GELB_NUR:
+        erlaubt = np.zeros_like(gelb)
+        for x0, y0, x1, y1 in GELB_NUR[name]:
+            erlaubt[y0:y1, x0:x1] = True
+        gelb &= erlaubt
     maske = np.zeros_like(sichtbar)
     for teil in (glas, gelb):
         lab, n = ndimage.label(teil)
@@ -75,7 +85,7 @@ def fenster(pfad, name=''):
 
 def main():
     paare = []
-    for mid in sorted(os.listdir(ORDNER)):
+    for mid in sys.argv[2:3] or sorted(os.listdir(ORDNER)):
         for quelle, ziel in (('gebaeude', 'nacht'), ('gebaeude-10', 'nacht-10')):
             p = f'{ORDNER}/{mid}/{quelle}.webp'
             if not os.path.exists(p):
