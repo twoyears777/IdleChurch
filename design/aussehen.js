@@ -38,7 +38,7 @@ const STANDARD_AUSSEHEN = { symbol: '', dach: '#8a8fa8', dachHell: '#a9aec4', wa
 const NEUE_MINISTRIES = {};
 export function aussehenFuer(id) {
   if (MINISTRY_AUSSEHEN[id] || !id) return MINISTRY_AUSSEHEN[id] || STANDARD_AUSSEHEN;
-  // ab 1.31.0 (Feedback #30): auch mit Nachtlichtern. Ohne Eintrag gibt es kein Stufe-10-Gebäude, also immer das Licht zum normalen Bild
+  // ab 1.30.1 (Feedback #30): auch mit Nachtlichtern. Ohne Eintrag gibt es kein Stufe-10-Gebäude, also immer das Licht zum normalen Bild
   if (!NEUE_MINISTRIES[id]) { // ab 0.40.3 ohne ||= (iOS 13/14)
     const b = ASSETS.ministry(id);
     NEUE_MINISTRIES[id] = { ...STANDARD_AUSSEHEN, gebaeudeBild: b.gebaeude, nachtBild: () => b.nacht(null) };

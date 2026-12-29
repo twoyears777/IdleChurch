@@ -1,4 +1,4 @@
-// Tests 1.31.0: Jedes Ministry leuchtet nachts, passend zum gezeigten Gebäude (Feedback #30: Jüngerschaftsschule blieb dunkel)
+// Tests 1.30.1: Jedes Ministry leuchtet nachts, passend zum gezeigten Gebäude (Feedback #30: Jüngerschaftsschule blieb dunkel)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
