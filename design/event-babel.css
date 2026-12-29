@@ -62,7 +62,7 @@ html[data-event="babel"] .wimmel-blase.ruf, html[data-event="babel"] .wimmel-bla
 }
 .turm-kopf .schliessen { position: absolute; right: 6px; top: calc(var(--oben) + 1px); width: 34px; height: 34px; z-index: 2; pointer-events: auto; }
 .turm-tipp {
-  position: absolute; left: 50%; bottom: calc(var(--unten, 0px) + 18px); width: min(320px, 88%); margin: 0; transform: translateX(-50%); padding: 8px 12px; pointer-events: none;
+  position: absolute; left: 50%; top: calc(var(--oben) + 110px); width: min(320px, 88%); margin: 0; transform: translateX(-50%); padding: 8px 12px; pointer-events: none;
   border: 3px solid var(--menue-kontur); border-radius: 14px; background: rgba(255, 240, 208, .92); color: var(--menue-kontur);
   font-weight: var(--gewicht); font-size: 15px; line-height: 1.25; text-align: center; animation: turm-tipp 2.4s ease-in-out infinite;
 }

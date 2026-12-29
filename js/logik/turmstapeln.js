@@ -16,11 +16,11 @@ export function etageSetzen(unten, oben, toleranz = 0) {
 }
 
 // Pendeln: Lage der schwebenden Etage nach t Sekunden (hin und her zwischen den Rändern, Start links oder rechts)
-export function pendelX(t, b, tempo, vonRechts = false) {
-  const weg = Math.max(1e-6, 1 + b * 0.4 - b); // von x = -0.2·b bis 1 − 0.8·b
+export function pendelX(t, b, tempo, vonRechts = false, rand = 0.2) {
+  const weg = Math.max(1e-6, 1 - b + 2 * rand * b); // von x = −rand·b bis 1 − (1 − rand)·b: so weit ragt die Etage über den Rand
   const s = (t * tempo) % (2 * weg);
   const p = s <= weg ? s : 2 * weg - s;
-  return vonRechts ? 1 - b * 0.8 - p : -b * 0.2 + p;
+  return vonRechts ? 1 - b * (1 - rand) - p : -b * rand + p;
 }
 
 // Tempo der n-ten Etage (1 = erste über dem Sockel): wird bis zum Ziel gleichmäßig schneller

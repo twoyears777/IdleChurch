@@ -35,12 +35,13 @@ export default {
   elefantKisten: 3, // so oft antippen, bis das Kamel leer ist
   // Turm stapeln: je neue Etage Ziegel = Minuten Event-Ertrag nach Perfekt-Kette (0 = nicht perfekt, dann 1, 2, …).
   // Höchstens ziel Etagen je Runde (max. ca. 12 Min., wie die Laternen der Arche ca. 8 Min.).
-  // Spielgefühl: startBreite (Anteil der Breite), tempo [erste, letzte Etage] in Breiten je Sekunde, toleranz = so nah ist „perfekt“
-  stapeln: { startBreite: 0.6, tempo: [0.5, 1.05], toleranz: 0.025, minuten: [0.25, 0.5, 0.75, 1, 1.5], min: [3, 5, 8, 10, 15] },
+  // Spielgefühl: startBreite (Anteil der Breite), tempo [erste, letzte Etage] in Breiten je Sekunde, toleranz = so nah ist „perfekt“,
+  // rand = so weit (Anteil der Etagenbreite) schwingt die Etage über den Bildrand hinaus (größer = man kann auch früh ganz danebensetzen)
+  stapeln: { startBreite: 0.6, tempo: [0.5, 1.05], toleranz: 0.025, rand: 0.45, minuten: [0.25, 0.5, 0.75, 1, 1.5], min: [3, 5, 8, 10, 15] },
   // Je abgeholter Quest kommt ein Stockwerk dazu, bei paare Stück springt die Turm-Truhe auf
   archeTruhe: { paare: 6, sterneMinuten: 60, sterneMin: 300 },
   // Wimmelbild: Bauleute, die dieselbe Sprache sprechen (je Paar zwei Figuren mit gleicher Kleidung, design/wimmelbild.js)
-  wimmelTiere: ['maurer', 'traeger', 'wasser', 'baecker', 'schreiber', 'musiker', 'toepfer', 'hirte', 'gaertner', 'seiler', 'zimmerer', 'fackel', 'koechin', 'haendler', 'waescher'],
+  wimmelTiere: ['maurer', 'ziegler', 'wasser', 'baecker', 'schreiber', 'musiker', 'toepfer', 'hirte', 'gaertner', 'seiler', 'zimmerer', 'fackel', 'koechin', 'haendler', 'waescher'],
   // Lastkamel (statt Elefant): alle abstandSek, bringt Ziegel = Minuten des Event-Ertrags
   schlitten: { abstandSek: 1200, sterneMinuten: 15, sterneMin: 100 },
   kalender: null,

@@ -81,17 +81,16 @@ export function turmOeffnen(ebene, daten, aktionen) {
   function neu() {
     etagen = [{ x: (1 - sb) / 2, b: sb, sockel: true }];
     kette = 0; zustand = 'spielt'; schwebt = null; wackeln = 0;
-    ende.hidden = true; tipp.hidden = false;
+    ende.hidden = true; tipp.hidden = bisher >= 2;
     naechste(0.4);
   }
   function naechste(warten = D.pauseSek) {
     const n = etagen.length, oben = etagen[n - 1];
     schwebt = { b: oben.b, ab: uhr + warten, start: uhr + warten, vonRechts: n % 2 === 0, tempo: etagenTempo(ev, n, ziel) };
   }
-  const schwebX = () => pendelX(Math.max(0, uhr - schwebt.start), schwebt.b, schwebt.tempo, schwebt.vonRechts);
+  const schwebX = () => pendelX(Math.max(0, uhr - schwebt.start), schwebt.b, schwebt.tempo, schwebt.vonRechts, R.rand);
   const hoehe = () => etagen.length - 1;
   const zeigeHoehe = () => setzen(hoeheText, T.etage(Math.min(ziel, Math.max(hoehe(), bisher)), ziel));
-  zeigeHoehe();
 
   // Text, der kurz aufploppt (Bildschirm-px)
   function plopp(text, x, y, klasse = '') {
@@ -137,6 +136,7 @@ export function turmOeffnen(ebene, daten, aktionen) {
       plopp('+' + zahl(g.sterne), sx, sy, 'ziegel');
     }
     zeigeHoehe();
+    if (hoehe() >= 2) tipp.hidden = true;
     if (hoehe() >= ziel) {
       schwebt = null; zustand = 'fertig'; tipp.hidden = true;
       aktionen.klang('levelHoch'); rufen(waehlen(T.rufe));
@@ -259,7 +259,7 @@ export function turmOeffnen(ebene, daten, aktionen) {
       rund(c, r.x * br - w, y - w, r.b * br + 2 * w, fh + 2 * w, D.rundung + w); c.stroke(); c.globalAlpha = 1;
     }
     if (schwebt) { // pendelt am Kranseil
-      const x = uhr < schwebt.start ? (schwebt.vonRechts ? 1 - schwebt.b * 0.8 : -schwebt.b * 0.2) : schwebX();
+      const x = uhr < schwebt.start ? (schwebt.vonRechts ? 1 - schwebt.b * (1 - R.rand) : -schwebt.b * R.rand) : schwebX();
       const y = etageBildY(etagen.length) - fh * 0.9 - Math.max(0, schwebt.ab - uhr) * fh * 3;
       const mx = (x + schwebt.b / 2) * br;
       c.strokeStyle = D.seil; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, 0); c.lineTo(mx, y - fh * 0.3); c.stroke();
@@ -282,7 +282,7 @@ export function turmOeffnen(ebene, daten, aktionen) {
     }
     c.globalAlpha = 1;
   }
-  neu();
+  neu(); zeigeHoehe();
   ich.bild = requestAnimationFrame(malen);
   wurzel.turm = { absetzen, schwebt: () => schwebt && { x: schwebX(), b: schwebt.b, bereit: uhr >= schwebt.ab }, oben: () => etagen[etagen.length - 1], hoehe }; // nur für werkzeuge/babel/spielen.mjs
 }

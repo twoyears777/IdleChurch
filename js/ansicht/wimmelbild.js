@@ -86,7 +86,7 @@ export async function wimmelbildOeffnen(ebene, daten, aktionen) {
   const ruhig = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const stark = ruhig ? 0.25 : 1;
   const z = zufallAus(daten.saat + 7);
-  const figuren = S.figuren.map(([name, x, y, s]) => ({ art: W.takt[name] || name === 'noah' ? 'mensch' : 'ding', name, x, y, s, p: z() * TAU, tempo: 0.85 + z() * 0.3 }));
+  const figuren = S.figuren.map(([name, x, y, s]) => ({ art: W.takt[name] || (W.menschen || ['noah']).includes(name) ? 'mensch' : 'ding', name, x, y, s, p: z() * TAU, tempo: 0.85 + z() * 0.3 }));
   const laenge = S.wege.map((w) => w.reduce((l, p, i) => (i ? l + Math.hypot(p[0] - w[i - 1][0], p[1] - w[i - 1][1]) : 0), 0));
   const laeufer = W.laeufer.map(([name, weg, tempo, start]) => ({ art: 'mensch', name, weg, tempo, l: laenge[weg] * start, richtung: z() < 0.5 ? -1 : 1, seite: (z() - 0.5) * 26, x: 0, y: 0, s: 0, p: z() * TAU }));
   const tiere = tiereVerteilen(daten.alle, daten.gesucht, daten.gefunden, daten.saat);
