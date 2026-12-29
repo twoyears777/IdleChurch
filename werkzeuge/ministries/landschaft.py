@@ -31,9 +31,17 @@ def wolke(p, s, saat=0, farbe='#ffffff', leucht=.55):
             kugel((x + q.uniform(-.06, .06), q.uniform(-.1, .1), z), (r, r * .7, r * .82), m, fein_=4, linie=False)
 
 
+def deckt(ob):
+    """Ohne eigene Kontur, verdeckt aber Linien dahinter bzw. darunter (sonst scheinen Stämme durch den Boden)."""
+    if 'ohnelinie' in ob:
+        del ob['ohnelinie']
+    ob['gr'] = ob['nr'] = 0
+    return ob
+
+
 def boden(fn, farbe, x=(-60, 60), y=(-12, 90), **kw):
     """Gewellter Wiesenboden, Höhe fn(x, y)."""
-    return flaeche(lambda u, v: ((lambda a, b: (a, b, fn(a, b)))(x[0] + (x[1] - x[0]) * u, y[0] + (y[1] - y[0]) * v * v)), 120, 90, stoff(farbe, .95, fleck=.10, skala=.8), .02, linie=False, **kw)
+    return deckt(flaeche(lambda u, v: ((lambda a, b: (a, b, fn(a, b)))(x[0] + (x[1] - x[0]) * u, y[0] + (y[1] - y[0]) * v * v)), 120, 90, stoff(farbe, .95, fleck=.10, skala=.8), .02, linie=False, **kw))
 
 
 def berg(y, hoehe, farbe, saat=0, breite=70, leucht=.35, schnee=None, spitze=0.0):

@@ -451,7 +451,7 @@ def ausbau(F):
     for i, (x, y) in enumerate(((-1.75, -1.55), (-1.25, -2.75), (2.15, -2.2), (2.45, -1.55))):
         with ort(x, y, 0), gruppe():
             dreh([(.13, 0), (.13, .05), (.07, .10)], F['dunkel'], seg=24)
-            kugel((0, 0, .14), (.075, .075, .09), leuchte('#5fd0ff' if i % 2 else '#ffd34a', 1.3, '#8fdcff' if i % 2 else '#ffe27a'), fein_=3, licht=True)
+            kugel((0, 0, .14), (.075, .075, .09), leuchte('#5fd0ff' if i % 2 else '#ffd34a', 1.3, '#8fdcff' if i % 2 else '#ffe27a'), fein_=3, licht=i < 2)   # die rechten liegen in der Welt hinter dem Namensschild
     for i, (x, y, w) in enumerate(((.80, -2.62, 60), (1.18, -2.78, 78), (1.58, -2.66, 100))):
         huhn((x, y, 0), F, w - 40, .74, kueken=True)
 
@@ -487,11 +487,11 @@ def hintergrund():
     berg(76, 7.6, '#a9849a', 3, leucht=.42)
     berg(64, 5.4, '#a98a78', 8, leucht=.40)
     berg(52, 3.2, '#a39a5c', 11, leucht=.38)
-    boden(lambda x, y: .9 * math.exp(-((x + 14) / 8) ** 2 - ((y - 26) / 10) ** 2) + .8 * math.exp(-((x - 15) / 8) ** 2 - ((y - 24) / 10) ** 2) - .06, '#b9b04e')
+    boden(lambda x, y: .9 * math.exp(-((x + 14) / 8) ** 2 - ((y - 26) / 10) ** 2) + .8 * math.exp(-((x - 15) / 8) ** 2 - ((y - 24) / 10) ** 2) - .13, '#b9b04e')
     # Piste mit Spuren
-    platte([(-3.3, -9), (3.3, -9), (1.0, 46), (-1.0, 46)], .03, stoff('#e0b57c', .95, fleck=.10, skala=1.4), (0, 0, .02), (90, 0, 0), fase=0, linie=False)
+    platte([(-3.3, -9), (3.3, -9), (1.0, 46), (-1.0, 46)], .03, stoff('#e0b57c', .95, fleck=.10, skala=1.4), (0, 0, .02), (-90, 0, 0), fase=0, linie=False)
     for s in (-1, 1):
-        platte([(s * .80 - .16, -9), (s * .80 + .16, -9), (s * .30 + .06, 38), (s * .30 - .06, 38)], .03, stoff('#cf9f66', .95, fleck=.12, skala=2.4), (0, 0, .028), (90, 0, 0), fase=0, linie=False)
+        platte([(s * .80 - .16, -9), (s * .80 + .16, -9), (s * .30 + .06, 38), (s * .30 - .06, 38)], .03, stoff('#cf9f66', .95, fleck=.12, skala=2.4), (0, 0, .028), (-90, 0, 0), fase=0, linie=False)
         for i in range(9):   # weiße Randsteine und Lämpchen
             y = -4.2 + i * 2.6
             x = s * (3.35 - (y + 9) * .0445)
