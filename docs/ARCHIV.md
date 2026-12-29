@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.31.0 (live 29.12.2026 18:59, `1.31.0-1`)
+- **48-h-Event „Turmbau zu Babel“ `babel-2026`** (Wunsch Lukas 29.12.2026: „neues 48h event das morgen 18 uhr beginnt … nach dem system neues thema und neue quests“, Thema B gewählt, Go „bau alles“): 30.12. 18:00 – 01.01.2027 18:00, Zweig `v1.31.0`. Werte 1:1 wie die Arche, Quests: Wimmelbild „Finde die Sprachpaare“, Kamel entladen, neues Minispiel „Bau den Turm höher“, Turm-Truhe. Schalter `event:babel-2026` steht auf Tester (Migration `idlechurch_1_31_0_schalter_babel`), Rangliste eingespielt (Migration `idlechurch_1_31_0_babel`); Freigabe für alle macht Lukas. Changelog „Vorbereitung Event“ (Okay Lukas). Neuigkeiten-Meldung nur, wenn Lukas es sagt.
+
 ## Aus 1.30.1 (live 29.12.2026 09:39, `1.30.1-1`)
 - **Jüngerschaftsschule leuchtet nachts** (Feedback #30, Go Lukas 29.12.2026: „Nachtlichter bauen“): Ihr fehlte das Nachtlicht im Standard-Aussehen (`aussehenFuer` in `design/aussehen.js`), dazu war ihr Lichtbild fleckig (`werkzeuge/nachtlichter.py` → `GELB_NUR`). Test `tests/nachtlichter.test.mjs`. Kein Changelog-Eintrag (Schule wird dort nicht erwähnt).
 

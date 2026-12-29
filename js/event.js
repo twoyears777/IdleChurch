@@ -31,6 +31,8 @@ import {
   laternenEinrichten, laternenZeigen, laterneLeuchtet, zurLaterne, zumElefanten, kisteFaellt, archeStandBauen, archeStandZeigen, paarHuepft, kurzHinweis, archeTruheZeigen,
 } from './ansicht/archequests.js'; // ab 1.25.0
 import { wimmelbildOeffnen, wimmelbildOffen } from './ansicht/wimmelbild.js'; // ab 1.25.0
+import { turmOeffnen, turmOffen } from './ansicht/turmstapeln.js'; // ab 1.31.0 (Turmbau zu Babel)
+import { etageGeschafft } from './logik/turmstapeln.js'; // ab 1.31.0
 import { offlineMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
@@ -197,10 +199,17 @@ function questTippen(q) {
   if (q.art === 'schlitten' && event.elefantKisten && !zumElefanten(welt, ansichten.karren)) kurzHinweis(rahmen.quests[stand.lauf.quests.indexOf(q)].knopf, E.elefantWeg);
   if (q.art === 'paare') {
     spielen('fensterAuf');
-    wimmelbildOeffnen(ebene, { texte: E.wimmel, alle: event.wimmelTiere, gesucht: gesuchteTiere(q, event), gefunden: [...q.gefunden], saat: q.saat }, {
+    wimmelbildOeffnen(ebene, { texte: E.wimmel, alle: event.wimmelTiere, gesucht: gesuchteTiere(q, event), gefunden: [...q.gefunden], saat: q.saat, bilder: event.bilder }, {
       klang: spielen, zu: anzeigen,
       gefunden(tier) { if (paarGefunden(stand, event, tier)) { anzeigen(); sichern(); } },
     }).catch((fehler) => absturz.melden(fehler, 'wimmelbild'));
+  }
+  if (q.art === 'stapeln') { // ab 1.31.0: Minispiel „Bau den Turm höher“
+    spielen('fensterAuf');
+    turmOeffnen(ebene, { texte: E.stapeln, event, ziel: q.ziel, bisher: q.stand }, {
+      klang: spielen, zu: anzeigen,
+      etage(hoehe, kette) { const r = etageGeschafft(stand, event, ministries, hoehe, kette); if (r) { anzeigen(); sichern(); } return r; },
+    });
   }
 }
 function laterneTippen(nr, element) {
@@ -284,7 +293,7 @@ function schritt(jetzt) {
 // Hauptspiel – ein Absturz im Event hinterließ keine Spur). Nur mit „Nutzungsdaten teilen“, wie im Spiel.
 const absturz = absturzEinrichten({
   aktionen, version: aktuelleVersion,
-  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}${wimmelbildOffen() ? '/wimmelbild' : ''}`,
+  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}${wimmelbildOffen() ? '/wimmelbild' : ''}${turmOffen() ? '/turm' : ''}`,
   darf: () => nutzungLaden().an,
 });
 bildSchleife(schritt, { // ab 0.36.0 (B11)

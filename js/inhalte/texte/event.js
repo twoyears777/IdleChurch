@@ -9,6 +9,7 @@ import dschungel2026 from './events/dschungel-2026.js'; // ab 1.5.0
 import goldrausch2026 from './events/goldrausch-2026.js'; // ab 1.10.0
 import atlantis2026 from './events/atlantis-2026.js'; // ab 1.11.0
 import arche2026 from './events/arche-2026.js'; // ab 1.25.0
+import babel2026 from './events/babel-2026.js'; // ab 1.31.0
 import block2026 from './events/block-2026.js'; // ab 0.90.0 (Dirt-Kirche)
 
 export const TEXTE_EVENT = {
@@ -185,5 +186,6 @@ export const TEXTE_EVENT = {
     'goldrausch-2026': goldrausch2026,
     'atlantis-2026': atlantis2026,
     'arche-2026': arche2026,
+    'babel-2026': babel2026,
   },
 };

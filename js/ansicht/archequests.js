@@ -5,7 +5,7 @@ import { ASSETS, bild } from '../../design/assets.js';
 import { dunkleLaternen, questArt, paareAnBord } from '../logik/archequests.js';
 import { esc, setzen, zahl } from './format.js';
 
-const A = ASSETS.arche;
+let A = ASSETS.arche; // ab 1.31.0 je Event (archeStandBauen setzt den Bilder-Ordner, z. B. babel)
 const nach = (ms, tun) => setTimeout(tun, ms);
 function dran(klasse, html, x, y, ms) { // kurzer Effekt an einer Stelle des Bildschirms
   const e = document.createElement('div');
@@ -75,10 +75,11 @@ export function kisteFaellt(karren, leer) {
 
 // ---------- Stand „Tierpaare an Bord“ und Arche-Truhe ----------
 export function archeStandBauen(event, texte, tippen) {
+  A = (name) => ASSETS.eventUi(event.bilder, name);
   if (!event.archeTruhe) return null;
   const k = document.createElement('button');
   k.className = 'arche-stand';
-  k.innerHTML = `<span class="arche-stand-bild">${bild(A('arche'), '')}</span><span class="arche-stand-zahl"></span>`;
+  k.innerHTML = `<span class="arche-stand-bild">${bild(A(event.bilder === 'arche' ? 'arche' : 'stand'), '')}</span><span class="arche-stand-zahl"></span>`;
   k.setAttribute('aria-label', texte.arche.knopf);
   k.addEventListener('click', tippen);
   document.body.appendChild(k);

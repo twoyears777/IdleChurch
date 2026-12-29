@@ -52,6 +52,9 @@ export const EVENT_BILDER = {
   // Arche Noah (ab 1.25.0): alles in 3D per Skript gerechnet (werkzeuge/arche/: bilder.py → export.py), kein Canva
   arche: { ordner: 'assets/events/arche/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
     ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
+  // Turmbau zu Babel (ab 1.31.0): wie die Arche alles in 3D per Skript (werkzeuge/babel/: bilder.py → banner.py → export.py → boden.py)
+  babel: { ordner: 'assets/events/babel/', dateien: ['welt/wiese.webp', 'welt/weg.webp', 'welt/karren.webp', 'ui/spenden.webp', 'ui/stern.webp', 'ui/event-banner.webp',
+    ...['jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis'].map((m) => `ministries/${m}/gebaeude.webp`)] },
 };
 
 // Liefert den Event-Pfad, wenn das Event genau diese Datei austauscht, sonst den normalen Pfad.
@@ -154,6 +157,8 @@ export const ASSETS = eventUmleiten({
   mitarbeiter: (id) => `assets/mitarbeiter/${id}.webp`,
   archeWimmel: (name) => `assets/events/arche/wimmel/${name}.webp`, // ab 1.25.0: Wimmelbild (Figuren-Bogen, Boden)
   arche: (name) => `assets/events/arche/ui/${name}.webp`, // ab 1.25.0: Arche-Quests, gerendert mit werkzeuge/arche/
+  eventUi: (bilder, name) => `assets/events/${bilder}/ui/${name}.webp`, // ab 1.31.0: Quest-Bilder je Event (arche, babel)
+  babelWimmel: (name) => `assets/events/babel/wimmel/${name}.webp`, // ab 1.31.0: Wimmelbild „Finde die Sprachpaare“
   match: (name) => `assets/match/${name}.webp`, // ab 1.26.0: Match-Spiel, gerendert mit werkzeuge/match/bilder.py
   matchNetz: (name) => `assets/match/${name}.bin`, // 3D-Modelle fürs Match-Spiel aus werkzeuge/match/netz.py
   heiligenacht: (name) => `assets/heiligenacht/${name}.webp`, // ab 1.24.0: gerendert mit werkzeuge/heiligenacht/

@@ -1,14 +1,13 @@
 // ANSICHT: Wimmelbild „Rette die Tierpaare“ (Event Arche Noah, ab 1.25.0, Wunsch Lukas 25.12.2026). Eine Zeichenfläche (Canvas) statt
 // hunderter Bild-Elemente: gemalt wird nur, was gerade zu sehen ist (Grafikspeicher iPhone). Ziehen verschiebt die Szene, Tippen sucht.
 // Plätze: design/wimmelbild-szene.js, Bewegung/Farben: design/wimmelbild.js, Texte: eventTexte(event).wimmel, Regeln: js/logik/archequests.js.
-import { WIMMEL as W } from '../../design/wimmelbild.js';
-import { WIMMEL_SZENE as S } from '../../design/wimmelbild-szene.js';
+import { WIMMEL_JE } from '../../design/wimmelbild.js'; // ab 1.31.0 je Event (arche, babel)
 import { SYMBOLE } from '../../design/aussehen.js';
 import { TEXTE } from '../inhalte/texte.js';
 import { zufallAus } from '../logik/zufall.js';
 import { esc } from './format.js';
 
-const F = S.fein;
+let W, S, F; // Bewegung/Farben und Szene des gerade offenen Wimmelbilds (ab 1.31.0 je Event, daten.bilder)
 const TAU = Math.PI * 2;
 const begrenzt = (x, a, b) => Math.max(a, Math.min(b, x));
 const weich = (t) => t * t * (3 - 2 * t);
@@ -22,7 +21,7 @@ function bildLaden(pfad) {
   return new Promise((ok, fehler) => { const b = new Image(); b.onload = () => ok(b); b.onerror = fehler; b.src = pfad; });
 }
 
-// Tiere auf die geprüften Verstecke verteilen; die gesuchten Paare stehen weit auseinander
+// Tiere (bei Babel: Bauleute) auf die geprüften Verstecke verteilen; die gesuchten Paare stehen weit auseinander
 function tiereVerteilen(alle, gesucht, fertig, saat) {
   const z = zufallAus(saat);
   const frei = [...S.verstecke].sort(() => z() - 0.5);
@@ -37,9 +36,11 @@ function tiereVerteilen(alle, gesucht, fertig, saat) {
   return tiere;
 }
 
-// daten = { texte, alle, gesucht, gefunden, saat }, aktionen = { gefunden(tier), klang(name), zu() }
+// daten = { texte, alle, gesucht, gefunden, saat, bilder }, aktionen = { gefunden(tier), klang(name), zu() }
 export async function wimmelbildOeffnen(ebene, daten, aktionen) {
   if (offen) return;
+  ({ W, S } = WIMMEL_JE[daten.bilder] || WIMMEL_JE.arche); F = S.fein; // ab 1.31.0
+  const ZIEL = S.ziel || S.arche; // dorthin laufen die gefundenen Paare (Arche bzw. Turm)
   const T = daten.texte;
   const wurzel = document.createElement('div');
   wurzel.className = 'wimmel';
@@ -85,7 +86,7 @@ export async function wimmelbildOeffnen(ebene, daten, aktionen) {
   const ruhig = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const stark = ruhig ? 0.25 : 1;
   const z = zufallAus(daten.saat + 7);
-  const figuren = S.figuren.map(([name, x, y, s]) => ({ art: W.takt[name] || name === 'noah' ? 'mensch' : 'ding', name, x, y, s, p: z() * TAU, tempo: 0.85 + z() * 0.3 }));
+  const figuren = S.figuren.map(([name, x, y, s]) => ({ art: W.takt[name] || (W.menschen || ['noah']).includes(name) ? 'mensch' : 'ding', name, x, y, s, p: z() * TAU, tempo: 0.85 + z() * 0.3 }));
   const laenge = S.wege.map((w) => w.reduce((l, p, i) => (i ? l + Math.hypot(p[0] - w[i - 1][0], p[1] - w[i - 1][1]) : 0), 0));
   const laeufer = W.laeufer.map(([name, weg, tempo, start]) => ({ art: 'mensch', name, weg, tempo, l: laenge[weg] * start, richtung: z() < 0.5 ? -1 : 1, seite: (z() - 0.5) * 26, x: 0, y: 0, s: 0, p: z() * TAU }));
   const tiere = tiereVerteilen(daten.alle, daten.gesucht, daten.gefunden, daten.saat);
@@ -110,8 +111,8 @@ export async function wimmelbildOeffnen(ebene, daten, aktionen) {
   messen();
   addEventListener('resize', messen); ich.abbau.push(() => removeEventListener('resize', messen));
   const fahren = (x, y, sek) => { kamera.fahrt = { vx: kamera.x, vy: kamera.y, x: begrenzt(x - br / 2, 0, S.breite - br), y: begrenzt(y - ho / 2, 0, S.hoehe - ho), t: 0, sek }; };
-  kamera.x = (S.breite - br) / 2; kamera.y = 0; // Start an der Arche, dann Schwenk ins Getümmel
-  fahren(560, 860, 2.4);
+  kamera.x = (S.breite - br) / 2; kamera.y = 0; // Start an der Arche (am Turm), dann Schwenk ins Getümmel
+  fahren(...(W.startFahrt || [560, 860]), 2.4);
 
   // Durchsichtigkeit der Figuren fürs Tippen (kleine Kopie, spart Speicher)
   const VIERTEL = 4, mb = Math.ceil(bogen.width / VIERTEL), mh = Math.ceil(bogen.height / VIERTEL);
@@ -168,12 +169,12 @@ export async function wimmelbildOeffnen(ebene, daten, aktionen) {
         aktionen.klang('rittSprung');
         for (const [i, t] of [p.a, p.b].entries()) Object.assign(t, { zustand: 'laeuft', vonX: t.x, vonY: t.y, seit: uhr + i * 0.16, sek: finale ? 2.3 : 2.6, nr: i });
       }
-      if (p.a.zustand === 'weg' && p.b.zustand === 'weg') { p.weg = true; aktionen.klang('bauen'); streuen(S.arche[0], S.arche[1] - 40, 12, [W.farben.funke, W.farben.ring], 'stern', 110); }
+      if (p.a.zustand === 'weg' && p.b.zustand === 'weg') { p.weg = true; aktionen.klang('bauen'); streuen(ZIEL[0], ZIEL[1] - 40, 12, [W.farben.funke, W.farben.ring], 'stern', 110); }
     }
-    if (finale && uhr > finale && !ich.finale) { ich.finale = true; fahren(S.arche[0], S.arche[1] - 60, 1.6); }
+    if (finale && uhr > finale && !ich.finale) { ich.finale = true; fahren(ZIEL[0], ZIEL[1] - 60, 1.6); }
     if (ich.finale && !ich.gezeigt && abtauchen.every((p) => p.weg)) {
       ich.gezeigt = true; aktionen.klang('levelHoch');
-      for (let i = 0; i < 5; i++) streuen(S.arche[0] + (i - 2) * 75, S.arche[1] - 170, 22, W.farben.konfetti, 'konfetti', 210);
+      for (let i = 0; i < 5; i++) streuen(ZIEL[0] + (i - 2) * 75, ZIEL[1] - 170, 22, W.farben.konfetti, 'konfetti', 210);
       wurzel.querySelector('.wimmel-fertig').hidden = false;
     }
   }
@@ -247,7 +248,7 @@ export async function wimmelbildOeffnen(ebene, daten, aktionen) {
     const a = w[i - 1], b = w[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = begrenzt(r / d, 0, 1);
     f.x = a[0] + (b[0] - a[0]) * t + (Math.abs(b[1] - a[1]) / d) * f.seite; f.y = a[1] + (b[1] - a[1]) * t + (Math.abs(b[0] - a[0]) / d) * f.seite * 0.6;
     const rechts = (b[0] - a[0]) * f.richtung;
-    if (Math.abs(rechts) > 1.5) { const blickLinks = f.name.startsWith('traegerin'); f.s = (rechts < 0) !== blickLinks ? 1 : 0; }
+    if (Math.abs(rechts) > 1.5) { const blickLinks = (W.blickLinks || ['traegerin']).some((n) => f.name.startsWith(n)); f.s = (rechts < 0) !== blickLinks ? 1 : 0; }
   }
   // Lage, Streckung und Bild einer Figur in diesem Augenblick
   const lage = { x: 0, y: 0, h: 0, bx: 1, by: 1, schief: 0, name: '' };
@@ -275,7 +276,7 @@ export async function wimmelbildOeffnen(ebene, daten, aktionen) {
       }
       if (f.zustand === 'laeuft') {
         const k = begrenzt((uhr - f.seit) / f.sek, 0, 1);
-        const zx = S.arche[0] + (f.nr ? 14 : -14), zy = S.arche[1] - 26, spruenge = 9;
+        const zx = ZIEL[0] + (f.nr ? 14 : -14), zy = ZIEL[1] - 26, spruenge = 9;
         f.x = L.x = f.vonX + (zx - f.vonX) * k; f.y = L.y = f.vonY + (zy - f.vonY) * k;
         const s = Math.abs(Math.sin(k * spruenge * Math.PI));
         L.h = s * 30; L.by = 0.94 + s * 0.12; L.bx = 1.06 - s * 0.1; f.s = zx < f.vonX ? 1 : 0;
@@ -305,10 +306,12 @@ export async function wimmelbildOeffnen(ebene, daten, aktionen) {
   const kreis = (r) => { c.beginPath(); c.arc(0, 0, r, 0, TAU); };
   const herz = (r) => { c.beginPath(); c.moveTo(0, r); c.bezierCurveTo(-r * 1.7, -r * 0.3, -r * 0.8, -r * 1.4, 0, -r * 0.4); c.bezierCurveTo(r * 0.8, -r * 1.4, r * 1.7, -r * 0.3, 0, r); };
   const stern = (r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const w = (i * TAU) / 8, k = i % 2 ? r * 0.38 : r * 1.25; c.lineTo(Math.cos(w) * k, Math.sin(w) * k); } c.closePath(); };
+  const glitzer = W.glitzer || [null, [965, 1335, 190, 110]]; // [Mitte x, y, Radius x, y] je See; null = Meeresstreifen der Arche
   function wasserUndHimmel() {
     c.fillStyle = W.farben.wasser;
     for (let i = 0; i < 26; i++) { // Glitzern auf Meer und See
-      const see = i % 2, x = see ? 965 + Math.cos(i * 2.4) * 190 * ((i % 7) / 7) : (i * 97) % 1200, y = see ? 1335 + Math.sin(i * 2.4) * 110 * ((i % 7) / 7) : 246 + ((i * 41) % 76);
+      const g = glitzer[i % glitzer.length];
+      const x = g ? g[0] + Math.cos(i * 2.4) * g[2] * ((i % 7) / 7) : (i * 97) % 1200, y = g ? g[1] + Math.sin(i * 2.4) * g[3] * ((i % 7) / 7) : 246 + ((i * 41) % 76);
       const a = Math.max(0, Math.sin(uhr * 1.3 + i * 1.9));
       if (a < 0.1 || x < kamera.x - 20 || x > kamera.x + br + 20 || y < kamera.y - 20 || y > kamera.y + ho + 20) continue;
       welt(x, y); c.globalAlpha = a * 0.8; c.fillRect(-9 * a, -1.2, 18 * a, 2.4);

@@ -91,8 +91,9 @@ function countdownText(event, jetzt = Date.now()) {
 }
 
 const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, geschenke: () => QUEST_SYMBOLE.truhen,
-  paare: () => bild(ASSETS.arche('quest-paare'), ''), laternen: () => bild(ASSETS.arche('quest-laterne'), '') }; // ab 1.25.0 (Arche Noah)
-const QUEST_ZUM_TIPPEN = ['paare', 'laternen']; // ab 1.25.0: antippen startet die Quest (js/event.js → questTippen); beim Elefanten nur mit Kisten
+  paare: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-paare'), ''), laternen: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-laterne'), ''), // ab 1.25.0 (Arche Noah)
+  stapeln: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-stapeln'), '') }; // ab 1.31.0 (Turmbau zu Babel)
+const QUEST_ZUM_TIPPEN = ['paare', 'laternen', 'stapeln']; // ab 1.25.0: antippen startet die Quest (js/event.js → questTippen); beim Elefanten nur mit Kisten
 
 const restUhr = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 
@@ -107,7 +108,7 @@ export function eventRahmenAktualisieren(r, stand, proSek, jetzt = Date.now()) {
     if (!q) return;
     if (el.art !== q.art) {
       el.art = q.art;
-      el.symbol.innerHTML = (QUEST_SYMBOL_EVENT[q.art]?.() ?? QUEST_SYMBOLE[q.art]) || '';
+      el.symbol.innerHTML = (QUEST_SYMBOL_EVENT[q.art]?.(r.event) ?? QUEST_SYMBOLE[q.art]) || '';
       setzen(el.titel, E.quests.titel[q.art] || '');
     }
     const fertig = questFertig(stand, i);

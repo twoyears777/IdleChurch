@@ -1,0 +1,98 @@
+/* Event-Look „babel“ (Turmbau zu Babel, ab 1.31.0, gleicher wuchtiger Comic-Look wie die Arche). Gilt über
+   html[data-event="babel"], auch für wiederholte Events mit dieser Vorlage. Farben: --babel-* in design/thema.css.
+   Bilder: 3D per Skript (werkzeuge/babel/). Effekte, Turm-Truhe und Wimmelbild nutzen die Klassen aus design/event-arche.css.
+   Ohne mix-blend-mode und ohne teure Animationen (tests/leistung.test.mjs). */
+html[data-event="babel"] { --wiese-farbe: var(--babel-sand); }
+html[data-event="babel"] #welt { background: var(--babel-sand); }
+/* Sand: dunklere Mulden und warme Lichtflecken über der Bodenkachel */
+html[data-event="babel"] #welt-inhalt {
+  background:
+    radial-gradient(ellipse 120px 64px at 30% 40%, rgba(140, 70, 30, .16), transparent 70%) 0 0 / 290px 330px repeat,
+    radial-gradient(ellipse 120px 60px at 70% 75%, rgba(255, 236, 160, .22), transparent 70%) 0 0 / 370px 410px repeat,
+    var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+/* Abendsonne: oben goldene Glut, unten violette Dämmerung, am Rand etwas dunkler */
+html[data-event="babel"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(255, 170, 60, .16), rgba(255, 150, 90, .04) 40%, rgba(90, 40, 110, .14)),
+    radial-gradient(ellipse 75% 60% at 50% 50%, transparent 55%, rgba(70, 20, 50, .16));
+}
+/* Kopf und Leiste: Lehm mit Ziegel- und Glasurkante */
+html[data-event="babel"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--babel-glasur), 0 6px 0 var(--babel-lehm); }
+html[data-event="babel"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--babel-glasur), 0 -6px 0 var(--babel-lehm); }
+html[data-event="babel"] .gebaeude-platz { position: relative; }
+html[data-event="babel"] .gebaeude .lichter .lichter-a { animation-duration: 4.6s; }
+html[data-event="babel"] .gebaeude .lichter .lichter-b { animation-duration: 4.6s; animation-delay: -2.3s; }
+html[data-event="babel"] .ev-uhr { background: var(--babel-dunkel); color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 10px var(--babel-ziegel); }
+/* Funken statt Schnee: steigen langsam aus Öfen und Fackeln */
+html[data-event="babel"] .schneefall i {
+  width: calc(var(--groesse) * 1px); height: calc(var(--groesse) * 1px); border-radius: 50%;
+  background: var(--farbe, var(--babel-funke)); box-shadow: 0 0 6px 2px rgba(255, 150, 60, .45); animation-name: arche-gluehen;
+}
+
+/* ===== Quests zum Selberspielen ===== */
+html[data-event="babel"] .quest.spielbar { background: var(--babel-spielbar); }
+html[data-event="babel"] .quest.spielbar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event="babel"] .quest.spielbar .quest-symbol { animation: arche-lockt 2.2s ease-in-out infinite; }
+html[data-event="babel"] .quest.pause { opacity: 1; }
+html[data-event="babel"] .quest.pause .quest-truhe, html[data-event="babel"] .quest.pause .quest-symbol { opacity: .45; }
+html[data-event="babel"] .quest-symbol img.asset { width: 100%; height: 100%; object-fit: contain; }
+/* Turm-Truhe und Wimmelbild in Babel-Farben */
+html[data-event="babel"] .arche-show { background: radial-gradient(circle at 50% 46%, var(--babel-ziegel), var(--babel-dunkel) 75%); }
+html[data-event="babel"] .arche-show h2, html[data-event="babel"] .wimmel-fertig h2 { color: var(--babel-gold); }
+html[data-event="babel"] .wimmel { background: var(--babel-sand); }
+html[data-event="babel"] .wimmel-kopf { background: var(--babel-lehm); box-shadow: 0 4px 0 var(--babel-glasur), 0 7px 0 var(--menue-kontur); }
+html[data-event="babel"] .wimmel-paar, html[data-event="babel"] .wimmel-fertig { background: var(--babel-karte); }
+html[data-event="babel"] .wimmel-paar.fertig { background: var(--gruen); }
+html[data-event="babel"] .wimmel-blase.ruf, html[data-event="babel"] .wimmel-blase.hilfe { background: var(--babel-gold); }
+
+/* ===== Minispiel „Bau den Turm höher“ (js/ansicht/turmstapeln.js) ===== */
+.turm { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: var(--babel-dunkel); pointer-events: auto; user-select: none; -webkit-user-select: none; }
+.turm-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.turm-texte { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.turm-kopf {
+  position: absolute; left: 0; right: 0; top: 0; padding: calc(var(--oben) + 8px) 48px 10px; text-align: center; pointer-events: none;
+  background: var(--babel-lehm); border-bottom: var(--linie) solid var(--menue-kontur); box-shadow: 0 4px 0 var(--babel-glasur), 0 7px 0 var(--menue-kontur);
+}
+.turm-kopf > b { display: block; font: var(--gewicht-titel) 23px/1 var(--schrift-titel); color: var(--weiss); -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; }
+.turm-hoehe {
+  display: inline-block; margin-top: 8px; padding: 3px 14px; border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--babel-karte); box-shadow: 0 3px 0 var(--menue-kontur);
+  font: var(--gewicht-titel) 17px/1.1 var(--schrift-titel); color: var(--menue-kontur);
+}
+.turm-kopf .schliessen { position: absolute; right: 6px; top: calc(var(--oben) + 1px); width: 34px; height: 34px; z-index: 2; pointer-events: auto; }
+.turm-tipp {
+  position: absolute; left: 50%; top: calc(var(--oben) + 110px); width: min(320px, 88%); margin: 0; transform: translateX(-50%); padding: 8px 12px; pointer-events: none;
+  border: 3px solid var(--menue-kontur); border-radius: 14px; background: rgba(255, 240, 208, .92); color: var(--menue-kontur);
+  font-weight: var(--gewicht); font-size: 15px; line-height: 1.25; text-align: center; animation: turm-tipp 2.4s ease-in-out infinite;
+}
+.turm-tipp[hidden] { display: none; }
+@keyframes turm-tipp { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(-50%) translateY(-4px); } }
+.turm-plopp {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: var(--gewicht-titel) 22px/1 var(--schrift-titel); color: var(--weiss);
+  -webkit-text-stroke: 5px var(--menue-kontur); paint-order: stroke fill; animation: arche-text 1.3s ease-out forwards;
+}
+.turm-plopp.perfekt { color: var(--babel-gold); font-size: 26px; }
+.turm-plopp.k3 { font-size: 30px; } .turm-plopp.k4 { font-size: 34px; } .turm-plopp.k5 { font-size: 40px; }
+.turm-ruf {
+  position: absolute; bottom: calc(var(--unten, 0px) + 16% + 56px); max-width: 160px; padding: 6px 11px; border: 3px solid var(--menue-kontur); border-radius: 15px;
+  background: var(--weiss); color: var(--menue-kontur); font: var(--gewicht-titel) 16px/1.15 var(--schrift-titel); text-align: center; animation: turm-ruf 1.9s ease-out forwards;
+}
+.turm-ruf.links { left: 14px; } .turm-ruf.rechts { right: 14px; }
+.turm-ruf::after { content: ""; position: absolute; bottom: -9px; width: 11px; height: 11px; background: inherit; border: solid var(--menue-kontur); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.turm-ruf.links::after { left: 26px; } .turm-ruf.rechts::after { right: 26px; }
+@keyframes turm-ruf { 0% { transform: scale(.5); opacity: 0; } 10% { transform: scale(1.06); opacity: 1; } 16%, 85% { transform: none; opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
+.turm-ende {
+  position: absolute; left: 50%; bottom: calc(var(--unten, 0px) + 48px); width: min(330px, 86%); transform: translateX(-50%); padding: 18px 18px 20px; text-align: center;
+  background: var(--babel-karte); color: var(--menue-kontur); border: var(--linie) solid var(--menue-kontur); border-radius: 22px; box-shadow: 0 6px 0 var(--menue-kontur); animation: arche-hoch .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+.turm-ende[hidden] { display: none; }
+.turm-ende h2 { margin: 0 0 4px; font: var(--gewicht-titel) 32px/1 var(--schrift-titel); color: var(--babel-ziegel); -webkit-text-stroke: 7px var(--menue-kontur); paint-order: stroke fill; }
+.turm-ende.fertig h2 { color: var(--babel-gold); }
+.turm-ende p { margin: 0 0 12px; font-weight: var(--gewicht); font-size: 15px; }
+.turm-knoepfe { display: flex; justify-content: center; gap: 10px; }
+.turm-ende .segen-knopf { padding: 10px 22px; font-size: 19px; }
+.turm-ende .segen-knopf[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-event="babel"] .quest.spielbar .quest-symbol, .turm-tipp { animation: none; }
+}
