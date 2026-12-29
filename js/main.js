@@ -1247,7 +1247,7 @@ function heiligenachtVersuchen() {
 // sein Ministry (nach Karten-Erhalt, Prestige, Auswahl, Schalter); alle drei Legendären → Belohnung des Mini-Events.
 function dreieinigkeitSchritt() {
   const neu = schalterCharaktereAnwenden();
-  const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spaeterZufall(zustand), MINISTRIES);
+  const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spaeterZufall(zustand), MINISTRIES.filter(ministryAn));
   if (erschaffen) schoepfungKostenSetzen(zustand, MINISTRIES); // ab 1.5.2: Kostenfaktor wie ein Platz
   // ab 1.18.0: Scroll-Stelle behalten (wie beim Drehen) – vorher sprang die Welt nach unten, wenn der Schalter umschaltete
   // oder Jahwe sein Ministry erschuf
@@ -1314,7 +1314,7 @@ let erfolgeTakt = 0;
 // ab 1.32.0 (Gabe „Rückenwind“): Der Missionsflieger startet von selbst, aber nur, wenn man die Karte gerade sieht. Sobald er in der
 // Bildmitte ist (anflugSek), laufen alle Ministries schneller.
 function rueckenwindSchritt() {
-  if (weltRuht() || !rueckenwindStarten(zustand, Date.now())) return;
+  if (weltRuht() || ebene.querySelector('.meldung') || !rueckenwindStarten(zustand, Date.now())) return; // .meldung: „Willkommen zurück!“ verdeckt die Karte auch
   ueberflugZeigen();
   sichern();
   setTimeout(() => {

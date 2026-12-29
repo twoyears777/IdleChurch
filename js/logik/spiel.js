@@ -6,7 +6,7 @@ import { neuerLauf, ergaenzen } from './speicher.js';
 import { anzahlPlaetze, autoSchwierigkeitZiehen, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
 import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/streichen
 // ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
-import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, offlineStundenGabe, ernteZaehlen, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
+import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, offlineStundenGabe, ernteDurchschnitt, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor, kartenLevelKostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
@@ -231,7 +231,7 @@ export function bereit(zustand, ministry) {
 export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   let verdient = 0;
   const ausgezahlt = [];
-  ernteZaehlen(zustand, sek / 2); // ab 1.32.0: halb vorher, halb nachher – so stimmt der Mittelwert auch bei langen Stücken (Nachholen)
+  const ernteFertig = ernteDurchschnitt(zustand, sek); // ab 1.32.0: „Reiche Ernte“ wächst während des Stücks weiter
   for (const m of ministries) {
     const l = zustand.lauf.ministries[m.id];
     if (!l || l.stufe <= 0) continue;
@@ -249,7 +249,7 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
     verdient += betrag;
     ausgezahlt.push({ id: m.id, betrag });
   }
-  ernteZaehlen(zustand, sek / 2);
+  ernteFertig();
   gutschreiben(zustand, verdient);
   return { verdient, ausgezahlt };
 }

@@ -77,7 +77,13 @@ export function karteUmschalten(dauerhaft, art, id) {
   const pk = karte(dauerhaft);
   const i = pk.karten.findIndex((k) => k.art === art && k.id === id);
   if (i >= 0) { pk.karten.splice(i, 1); return true; }
-  if (pk.karten.length >= PROFILKARTE.karten || !eigeneKarten(dauerhaft).some((k) => k.art === art && k.id === id)) return false;
+  const eigene = eigeneKarten(dauerhaft);
+  if (!eigene.some((k) => k.art === art && k.id === id)) return false;
+  if (pk.karten.length >= PROFILKARTE.karten) { // ab 1.32.0: eine Karte, die gerade nicht im Spiel ist (Schalter aus), macht Platz
+    const weg = pk.karten.findIndex((w) => !eigene.some((k) => k.art === w.art && k.id === w.id));
+    if (weg < 0) return false;
+    pk.karten.splice(weg, 1);
+  }
   pk.karten.push({ art, id });
   return true;
 }

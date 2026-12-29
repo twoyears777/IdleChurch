@@ -98,11 +98,13 @@ export function mitKartenAufsteigen(zustand, art, id) {
   return true;
 }
 
+const alsNormaleKarte = (m) => ['gewoehnlich', 'selten'].includes(m.seltenheit || 'gewoehnlich');
 // Karten, die man gerade bekommen kann: freigeschaltete Ministry-Karten und vorhandene Charaktere
 export function sammelbareKarten(zustand) {
   const liste = [];
   // ab 1.12.0: Ministries, die nur über Rätsel leveln (nurRaetsel), gibt es nie als Karte
-  for (const m of MINISTRIES) if (!m.nurRaetsel && ministryAn(m) && zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
+  // ab 1.32.0: Ministries ab „Sehr Selten“ kommen wie die besonderen Charaktere nur über die Chance ihrer Stufe
+  for (const m of MINISTRIES) if (!m.nurRaetsel && alsNormaleKarte(m) && ministryAn(m) && zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
   // ab 0.24.0: Event-Charaktere (Hirte) nur, solange ihr Event läuft (imTopf)
   for (const ma of GEWOEHNLICHE_CHARAKTERE) if (zustand.dauerhaft.mitarbeiter[ma.id] && imTopf(ma)) liste.push({ art: 'charakter', id: ma.id });
   return liste;

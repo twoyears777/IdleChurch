@@ -117,8 +117,15 @@ export const ernteHoechstens = (gabe, staerke) => staerke * gabe.vollNachStd;
 // Zeit im Durchlauf mitzählen (lauf.ernteSek, das Prestige setzt sie mit dem Lauf zurück). Zählt vom Start des Durchlaufs an, auch
 // bevor der Garten gebaut ist und beim Nachholen; der Tempo-Knopf macht die Uhr nicht schneller. Nur, wenn der Garten einen Platz hat.
 const ERNTE_IDS = Object.keys(GABEN).filter((id) => GABEN[id].art === 'ernte');
-export function ernteZaehlen(z, sek) {
-  if (sek > 0 && ERNTE_IDS.some((id) => z.lauf.plaetze?.includes(id))) z.lauf.ernteSek = (z.lauf.ernteSek || 0) + sek;
+const ERNTE_VOLL_SEK = GABEN[ERNTE_IDS[0]].vollNachStd * 3600;
+const gartenDa = (z) => ERNTE_IDS.some((id) => z.lauf.plaetze?.includes(id));
+// Für ein ganzes Stück Zeit gilt der Durchschnitt, auch wenn mittendrin die Obergrenze erreicht wird (Nachholen nach der Nacht):
+// ernteSek steht so lange auf der Zeit, die genau diesen Durchschnitt ergibt. Rückgabe: Funktion, die danach die echte Zeit einträgt.
+export function ernteDurchschnitt(z, sek) {
+  if (!(sek > 0) || !gartenDa(z)) return () => {};
+  const a = z.lauf.ernteSek || 0, b = a + sek, voll = ERNTE_VOLL_SEK;
+  z.lauf.ernteSek = a >= voll || b <= voll ? a + sek / 2 : ((voll * voll - a * a) / 2 + voll * (b - voll)) / sek;
+  return () => { z.lauf.ernteSek = b; };
 }
 // Geschwindigkeit: Gaben schneller, Prüfung „dauer“ teilt (Dauer ×1,5 = Geschwindigkeit ÷1,5)
 export function geschwindigkeitWirkung(z) {
@@ -219,4 +226,11 @@ export function auswahlUmschalten(auswahl, topfIds, id, anzahl) {
   if (!(topfIds || []).includes(id)) return neu;
   if (neu.includes(id)) return neu.filter((x) => x !== id);
   return neu.length < anzahl ? [...neu, id] : neu;
+}
+
+// Auswahl für die Seite „Neuer Durchlauf“: der angefangene Plan, wenn er noch passt, sonst die Plätze des Laufs. Ministries, die es
+// gerade nicht gibt (Schalter inzwischen aus, ab 1.32.0), fallen weg – sonst ging dort weder Antippen noch „Los geht's!“.
+export function auswahlPassend(plan, plaetze, topfIds, anzahl) {
+  const passt = Array.isArray(plan) && plan.length <= anzahl && new Set(plan).size === plan.length && plan.every((id) => topfIds.includes(id));
+  return passt ? plan : [...new Set(plaetze || [])].filter((id) => topfIds.includes(id)).slice(0, anzahl);
 }

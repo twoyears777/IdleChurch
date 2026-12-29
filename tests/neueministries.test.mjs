@@ -17,10 +17,14 @@ import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { karteDerStufe, truhenKarten, kartenGeben, selteneKartenAusAllen, sammelbareKarten } from '../js/logik/karten.js';
 import { kartenshopWuerfeln, kartenshopAngebot } from '../js/logik/kartenshop.js';
 import { tradeErzeugen } from '../js/logik/trades.js';
-import { eigeneKarten } from '../js/logik/profilkarte.js';
-import { aktiveGaben, gabeStaerke, spendenWirkung, ernteProzent } from '../js/logik/pruefungen.js';
+import { eigeneKarten, karteUmschalten } from '../js/logik/profilkarte.js';
+import { auswahlPassend, auswahlUmschalten, aktiveGaben, gabeStaerke, spendenWirkung, ernteProzent } from '../js/logik/pruefungen.js';
 import { rueckenwindStatus, rueckenwindFaktor, rueckenwindStarten, RUECKENWIND_VON } from '../js/logik/rueckenwind.js';
-import { zeitVergeht, offlineMaxStunden, nachholen } from '../js/logik/spiel.js';
+import { zeitVergeht, offlineMaxStunden, nachholen, prestige } from '../js/logik/spiel.js';
+import { schoepfungPruefen } from '../js/logik/jahwe.js';
+import { verfuegbareMinistries } from '../js/logik/plaetze.js';
+import { TRUHEN } from '../js/inhalte/truhen.js';
+import { truhenVerteilung } from '../js/logik/truhen.js';
 import { saeen } from './hilfen.mjs';
 saeen();
 
@@ -126,14 +130,77 @@ test('Reiche Ernte: +3 % je Stunde im Durchlauf, höchstens +40 %, beginnt nach 
   assert.equal(o.lauf.ernteSek || 0, 0);
 });
 
-test('Reiche Ernte: ein langes Stück (Nachholen) bringt fast dasselbe wie viele kurze', () => {
+// start 10 h und 13 h: Die Obergrenze (13,3 h) liegt mitten im Stück, dort zahlte das Nachholen beim Prüfen bis zu 5 % zu viel
+for (const [start, std, level] of [[0, 4, 1], [10, 8, 1], [13, 12, 30], [20, 5, 1]]) test(`Reiche Ernte: ${std} h Nachholen ab Stunde ${start} bringen dasselbe wie viele kurze Stücke (Lv. ${level})`, () => {
   an();
-  const a = stand('gemeindegarten'), b = stand('gemeindegarten');
-  for (const z of [a, b]) for (const id of z.lauf.plaetze) z.lauf.ministries[id].automatisch = true;
-  const lang = zeitVergeht(a, aktiv(a), 4 * 3600).verdient;
+  const a = stand('gemeindegarten', level), b = stand('gemeindegarten', level);
+  for (const z of [a, b]) { z.lauf.ernteSek = start * 3600; for (const id of z.lauf.plaetze) z.lauf.ministries[id].automatisch = true; }
+  const lang = zeitVergeht(a, aktiv(a), std * 3600).verdient;
   let kurz = 0;
-  for (let i = 0; i < 4 * 60; i++) kurz += zeitVergeht(b, aktiv(b), 60).verdient;
-  assert.ok(lang > 0 && Math.abs(lang / kurz - 1) < 0.01, `${lang} gegen ${kurz}`);
+  for (let i = 0; i < std * 60; i++) kurz += zeitVergeht(b, aktiv(b), 60).verdient;
+  assert.ok(lang > 0 && Math.abs(lang / kurz - 1) < 0.002, `${lang} gegen ${kurz}`);
+  assert.equal(a.lauf.ernteSek, (start + std) * 3600);
+  assert.equal(b.lauf.ernteSek, a.lauf.ernteSek);
+});
+
+test('Reiche Ernte: nach einem echten Prestige beginnt sie von vorn', () => {
+  an();
+  const z = stand('gemeindegarten');
+  for (const id of z.lauf.plaetze) z.lauf.ministries[id] = { stufe: 60, fortschritt: 0, automatisch: true };
+  z.lauf.ernteSek = 9999; z.lauf.spenden = 1e30;
+  assert.ok(prestige(z, MINISTRIES, () => 0.5), 'Prestige geht');
+  assert.equal(z.lauf.ernteSek || 0, 0);
+});
+
+// ---------- Funde beim Prüfen vor dem Release ----------
+test('Jahwe erschafft kein Ministry, dessen Schalter aus ist, auch wenn sonst alles schon auf den Plätzen steht', () => {
+  const z = { lauf: neuerLauf(MINISTRIES), dauerhaft: neuDauerhaft(MINISTRIES) };
+  z.dauerhaft.mitarbeiter.jahwe = { level: 1, anzahl: 0 }; z.lauf.charaktere = ['jahwe'];
+  z.lauf.plaetze = verfuegbareMinistries(MINISTRIES, z.dauerhaft).map((m) => m.id);
+  const alle = MINISTRIES.filter(ministryAn), da = new Set();
+  for (let i = 0; i < 40; i++) { delete z.lauf.schoepfung; const id = schoepfungPruefen(z, verfuegbareMinistries(MINISTRIES, z.dauerhaft), () => i / 40, alle); assert.ok(id); da.add(id); }
+  assert.ok(!NEU.some((id) => da.has(id)), [...da].join());
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /schoepfungPruefen\(zustand, .*, MINISTRIES\.filter\(ministryAn\)\)/, 'main.js gibt nur Ministries weiter, die im Spiel sind');
+});
+
+test('Neuer Durchlauf: Geht der Schalter bei offener Seite aus, fallen die drei aus der Auswahl und man kann weiter antippen', () => {
+  const plaetze = ['bibel', 'livestream', 'missionsflieger', 'orgel'], topf = ['bibel', 'orgel', 'jugendkreis', 'lobpreis'];
+  const plan = auswahlPassend([...plaetze], plaetze, topf, 4);
+  assert.deepEqual(plan, ['bibel', 'orgel']);
+  assert.deepEqual(auswahlUmschalten(plan, topf, 'lobpreis', 4), ['bibel', 'orgel', 'lobpreis']);
+  assert.equal(auswahlPassend(plan, plaetze, topf, 4), plan, 'eine passende Auswahl bleibt, wie sie ist');
+  assert.deepEqual(auswahlPassend(null, topf, topf, 4), topf);
+});
+
+test('Überflug startet nicht hinter „Willkommen zurück!“', () => {
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const start = main.slice(main.indexOf('function rueckenwindSchritt'), main.indexOf('ueberflugZeigen();'));
+  assert.ok(start.indexOf("querySelector('.meldung')") > 0 && start.indexOf("querySelector('.meldung')") < start.indexOf('rueckenwindStarten('), 'erst schauen, dann starten');
+  assert.match(main, /rueckenwindFaktor\(zustand, jetztMs\)/, 'die Spielschleife rechnet ihn mit');
+});
+
+test('Livestream und Missionsflieger kommen nur über die Chance ihrer Stufe, nicht als normale Karte', () => {
+  an();
+  const z = stand('livestream');
+  const normal = sammelbareKarten(z).map((k) => k.id);
+  assert.ok(normal.includes('gemeindegarten') && !normal.includes('livestream') && !normal.includes('missionsflieger'));
+  assert.ok(karteDerStufe('sehrSelten').some((k) => k.id === 'livestream') && karteDerStufe('ultraSelten').some((k) => k.id === 'missionsflieger'), 'dort leveln sie weiter');
+  const vorher = stand('livestream'); for (const id of NEU) vorher.dauerhaft.karten[id].frei = false;
+  const chance = (y, t, stufe) => truhenVerteilung(y, t).find((v) => v.stufe === stufe)?.anteil || 0;
+  for (const t of TRUHEN) for (const stufe of ['sehrSelten', 'ultraSelten']) assert.ok(Math.abs(chance(z, t, stufe) - chance(vorher, t, stufe)) < 1e-9, `${t.id} ${stufe}: Freischalten ändert die Chance nicht`);
+});
+
+test('Profil-Karte: eine Lieblingskarte, deren Schalter aus ist, belegt keinen Platz', () => {
+  an();
+  const z = stand('missionsflieger'), d = z.dauerhaft;
+  for (const id of FEST.slice(1, 4)) d.karten[id] = { level: 2, anzahl: 0, frei: true };
+  for (const id of ['missionsflieger', FEST[1], FEST[2]]) assert.equal(karteUmschalten(d, 'ministry', id), true, id);
+  assert.equal(karteUmschalten(d, 'ministry', FEST[3]), false, 'voll');
+  schalterSetzen({});
+  assert.equal(karteUmschalten(d, 'ministry', FEST[3]), true);
+  assert.equal(karteUmschalten(d, 'ministry', 'livestream'), false);
+  assert.deepEqual(d.profilKarte.karten.map((k) => k.id), [FEST[1], FEST[2], FEST[3]]);
 });
 
 test('Mediathek: Offline-Zeit 8 → 10 Stunden, wirkt auch beim Zurückkommen', () => {

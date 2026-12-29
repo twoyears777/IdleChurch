@@ -35,7 +35,7 @@
 - **Gemeindegarten** (Selten), Gabe „Reiche Ernte“: Spenden aller Ministries +3 % je Stunde im Durchlauf, höchstens +40 % (Lv. 1). Die Uhr läuft ab Beginn des Durchlaufs, auch offline, und beginnt nach dem Prestige von vorn; zählt nur, wenn der Garten einen Platz hat.
 - **Livestream** (Sehr Selten), Gabe „Mediathek“: Offline-Zeit +2 Stunden (8 → 10), kommt zum Hirten dazu.
 - **Missionsflieger** (Ultra Selten), Gabe „Rückenwind“: alle 10 Minuten fliegt er über die Karte, danach laufen alle Ministries 60 Sekunden lang 3× so schnell. Fliegt nur, wenn man die Karte gerade sieht (sonst wartet er), nicht offline. Multipliziert sich mit Tempo-Knopf, Eva und Pass.
-- Karten kommen wie bei anderen Ministries aus Truhen, Karten-Shop und Trades und teilen sich die Chance mit den Charakteren ihrer Seltenheit. Keine Karten- oder Segen-Geschenke als Gabe (Regel Lukas 10.12.2026).
+- Karten kommen aus Truhen und Karten-Shop und teilen sich die Chance mit den Charakteren ihrer Seltenheit. Der Gemeindegarten kommt danach wie andere seltene Ministries auch als normale Karte und in Trades; Livestream und Missionsflieger nur über die Chance ihrer Stufe (in Trades gibt es nur Gewöhnlich und Selten). Keine Karten- oder Segen-Geschenke als Gabe (Regel Lukas 10.12.2026).
 
 ## Jüngerschaftsschule (ab 1.12.0, Wunsch Lukas 20.12.2026; Schalter `juengerschule`, erst Tester)
 - Episches Ministry, levelt nicht über Karten/Segen, sondern über gelöste **Jünger-Rätsel** (Prinzip wie Queens/Star Battle): in jede Zeile, Spalte und Farbe genau ein Jünger, Jünger berühren sich nicht (auch nicht schräg). Kein Game over, Kreuze zum Markieren, jedes Rätsel eindeutig und ohne Raten lösbar.
