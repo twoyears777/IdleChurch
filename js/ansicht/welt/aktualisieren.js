@@ -20,7 +20,7 @@ import { T, RING, TORTE } from './hilfen.js';
 import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen, geistZeigen } from './figuren.js';
 import { hinweisAktualisieren } from './hinweis.js';
 import { feuerZeigen } from './pfingstfeuer.js'; // ab 1.0.0
-import { windZeigen } from './ueberflug.js'; // ab 1.32.0
+import { windZeigen } from './ueberflug.js'; // ab 1.33.0
 import { alleDreiDa } from '../../logik/dreieinigkeit.js'; // ab 1.0.0: Lichtsäule über den dreien
 import { schalten, ariaSetzen } from '../dom.js'; // ab 0.60.0
 import { nachtFensterBild, nachtAusrichten } from './nacht.js'; // ab 0.96.0
@@ -107,7 +107,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     // ab 0.31.0 (Wunsch Lukas): Passanten stauen sich vor dem Karren (nicht im Event, dort laufen keine Passanten)
     if (ansichten.passantenEbenen) stauSetzen(da ? ansichten.karrenPunkte[ansichten.karrenStelle].y : null, ansichten.passantenEbenen);
   }
-  windZeigen(ansichten, zustand, jetztMs); // ab 1.32.0: Rückenwind des Missionsfliegers
+  windZeigen(ansichten, zustand, jetztMs); // ab 1.33.0: Rückenwind des Missionsfliegers
   feuerZeigen(ansichten, jetztMs); // ab 1.0.0: vor dem Hinweis (Ziel 'flamme')
   hinweisAktualisieren(ansichten, zustand, jetztMs); // ab 0.33.0: Pfeil zu Abholbarem / Leuchten in der Mitte
   for (const m of ministries) {

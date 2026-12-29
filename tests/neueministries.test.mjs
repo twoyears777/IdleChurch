@@ -1,4 +1,4 @@
-// Ab 1.32.0 (Go Lukas 29.12.2026 „für Tester einbauen“): Gemeindegarten, Livestream und Missionsflieger hinter dem Schalter
+// Ab 1.33.0 (Go Lukas 29.12.2026 „für Tester einbauen“): Gemeindegarten, Livestream und Missionsflieger hinter dem Schalter
 // „neueministries“ samt ihren Gaben Reiche Ernte, Mediathek und Rückenwind. Ausführen: npm test
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';

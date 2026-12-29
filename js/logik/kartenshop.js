@@ -9,7 +9,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { karteDerStufe, kartenStand, kartenGeben } from './karten.js';
 import { imTopf } from './events.js';
-import { ministryAn } from './schalter.js'; // ab 1.32.0
+import { ministryAn } from './schalter.js'; // ab 1.33.0
 
 const STUNDE_MS = 3600 * 1000;
 

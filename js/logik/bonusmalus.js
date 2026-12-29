@@ -9,7 +9,7 @@ import { aktiveGaben, aktivePruefungen, gabeSpendenFaktor } from './pruefungen.j
 import { alleFaktor, prestigeBonus } from './spiel.js';
 
 // Gaben-Arten, die sich addieren (Rest multipliziert sich, wie in js/logik/pruefungen.js)
-const SUMME = new Set(['quests', 'bonusKarten', 'prestigeKarten', 'bonusSegen', 'offlineStunden', 'rueckenwind']); // letzte zwei ab 1.32.0
+const SUMME = new Set(['quests', 'bonusKarten', 'prestigeKarten', 'bonusSegen', 'offlineStunden', 'rueckenwind']); // letzte zwei ab 1.33.0
 const REIHE = ['spenden', 'geschwindigkeit', 'rueckenwind', 'offline', 'offlineStunden', 'kosten', 'auto', 'abklingen', 'tempo', 'pfarrer', 'karren', 'bonusKarten', 'quests', 'bonusSegen', 'prestigeKarten'];
 const rund = (x) => Math.round(x * 1000) / 1000;
 
@@ -27,7 +27,7 @@ function charakterFaktor(zustand, feld) {
 export function bonusGesamt(zustand) {
   const werte = {};
   for (const g of aktiveGaben(zustand)) {
-    // ab 1.32.0: Gaben, die Spenden geben (auch Jüngerschaftsschule und Gemeindegarten), zählen zusammen als 'spenden'
+    // ab 1.33.0: Gaben, die Spenden geben (auch Jüngerschaftsschule und Gemeindegarten), zählen zusammen als 'spenden'
     const spenden = gabeSpendenFaktor(zustand, g);
     const art = spenden !== 1 || g.gabe.art === 'ernte' ? 'spenden' : g.gabe.art;
     const staerke = art === 'spenden' ? spenden : g.staerke;

@@ -43,7 +43,7 @@ test('Zahlen mit Kürzeln', () => {
   assert.equal(zahl(999999), '1,00M');
 });
 
-test('17 Ministries in der Sammlung (ab 1.12.0 Jüngerschaftsschule, ab 1.32.0 drei hinter dem Schalter neueministries), genau 7 zum Start; die alten 8 mit Mitarbeiter; sieben Plätze', () => {
+test('17 Ministries in der Sammlung (ab 1.12.0 Jüngerschaftsschule, ab 1.33.0 drei hinter dem Schalter neueministries), genau 7 zum Start; die alten 8 mit Mitarbeiter; sieben Plätze', () => {
   assert.deepEqual(MINISTRIES.map((m) => m.name),
     ['Bibelstunde', 'Orgelgottesdienst', 'Jugendkreis', 'Seniorennachmittag', 'Lobpreisgottesdienst',
       'Kinderkirche', 'Kirchenchor', 'Jugendgottesdienst',

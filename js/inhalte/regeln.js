@@ -213,7 +213,7 @@ export const REGELN = {
   tempoDauerSek: 60,
   tempoAbklingSek: 300,
 
-  // Rückenwind (ab 1.32.0, Gabe des Missionsfliegers, Go Lukas 29.12.2026, Zahlen Vorschlag Claude): alle abstandSek Sekunden fliegt er
+  // Rückenwind (ab 1.33.0, Gabe des Missionsfliegers, Go Lukas 29.12.2026, Zahlen Vorschlag Claude): alle abstandSek Sekunden fliegt er
   // über die Karte, anflugSek später laufen alle Ministries faktor-mal so schnell. Wie lange: Stärke der Gabe (js/inhalte/pruefungen.js).
   rueckenwind: { abstandSek: 600, anflugSek: 2, faktor: 3 },
 

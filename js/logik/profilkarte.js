@@ -6,7 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { VOEGEL } from '../inhalte/voegel.js';
-import { ministryAn } from './schalter.js'; // ab 1.32.0
+import { ministryAn } from './schalter.js'; // ab 1.33.0
 
 const HG = new Map(PROFILKARTE.hintergruende.map((h) => [h.id, h]));
 const MINISTRY_IDS = new Set(MINISTRIES.map((m) => m.id));
@@ -79,7 +79,7 @@ export function karteUmschalten(dauerhaft, art, id) {
   if (i >= 0) { pk.karten.splice(i, 1); return true; }
   const eigene = eigeneKarten(dauerhaft);
   if (!eigene.some((k) => k.art === art && k.id === id)) return false;
-  if (pk.karten.length >= PROFILKARTE.karten) { // ab 1.32.0: eine Karte, die gerade nicht im Spiel ist (Schalter aus), macht Platz
+  if (pk.karten.length >= PROFILKARTE.karten) { // ab 1.33.0: eine Karte, die gerade nicht im Spiel ist (Schalter aus), macht Platz
     const weg = pk.karten.findIndex((w) => !eigene.some((k) => k.art === w.art && k.id === w.id));
     if (weg < 0) return false;
     pk.karten.splice(weg, 1);

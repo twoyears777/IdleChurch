@@ -1,4 +1,4 @@
-// LOGIK: Gabe „Rückenwind“ des Missionsfliegers (ab 1.32.0, Go Lukas 29.12.2026, Idee und Zahlen Vorschlag Claude).
+// LOGIK: Gabe „Rückenwind“ des Missionsfliegers (ab 1.33.0, Go Lukas 29.12.2026, Idee und Zahlen Vorschlag Claude).
 // Alle REGELN.rueckenwind.abstandSek Sekunden fliegt er über die Karte. Nach anflugSek Sekunden laufen alle Ministries so lange
 // faktor-mal so schnell, wie die Gabe stark ist (Sekunden, js/inhalte/pruefungen.js → GABEN).
 // Startet von selbst, aber nur, wenn man die Karte gerade sieht (main.js) – der nächste Flug wartet also, bis man hinschaut.

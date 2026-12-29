@@ -16,7 +16,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE, charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { kartenStand, kartenGeben } from './karten.js';
 import { imTopf } from './events.js';
-import { ministryAn } from './schalter.js'; // ab 1.32.0
+import { ministryAn } from './schalter.js'; // ab 1.33.0
 import { ertragGesamtProSekunde, spendenGutschreiben } from './spiel.js';
 import { aktiveMinistries } from './plaetze.js';
 import { segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0: 67-Aufrundung
@@ -43,7 +43,7 @@ export function kartenwert(k, t = TRADES) {
 }
 
 // Karte darf in einem Trade vorkommen: gibt es, Seltenheit erlaubt, Event-Charaktere nur während ihres Events (imTopf),
-// Ministries hinter einem Schalter nur, wenn er an ist (ab 1.32.0)
+// Ministries hinter einem Schalter nur, wenn er an ist (ab 1.33.0)
 function erlaubt(k, jetzt, t = TRADES) {
   const x = inhalt(k);
   if (!x || x.id !== k.id || !Object.prototype.hasOwnProperty.call(t.kartenwert, x.seltenheit || 'gewoehnlich')) return false;

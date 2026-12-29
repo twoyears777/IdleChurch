@@ -4,7 +4,7 @@ export const TEMPO_X = REGELN.tempoFaktor; // ab 0.20.0: Tempo-Faktor aus den Re
 
 // Zahl mit Komma, höchstens 2 Nachkommastellen (ab 0.35.0, Prüfungen/Gaben): 1.5 → „1,5“
 export const komma = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
-// ab 1.32.0: höchstens eine Nachkommastelle, 40 → „40“, 78.93 → „78,9“
+// ab 1.33.0: höchstens eine Nachkommastelle, 40 → „40“, 78.93 → „78,9“
 export const komma1 = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 // ab 0.43.0 (Gaben, Wunsch Lukas: jedes Level sichtbar): Faktor als Prozent mit genau einer Nachkommastelle
 // prozentPlus(1.127) → „+12,7 %“, prozentPlus(0.877) → „−12,3 %“; prozentBetrag(0.877) → „12,3 %“ (ohne Vorzeichen)
