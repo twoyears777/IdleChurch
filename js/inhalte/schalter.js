@@ -30,6 +30,7 @@ export const SCHALTER = {
     serverevents: false, // Events + Belohnungen aus dem Admin-Kalender (ab 0.92.0, js/logik/serverevents.js) – erst 'tester', dann 'an'
     umzug: false, // Fenster „Idle Church zieht um“ auf der alten Adresse (ab 1.9.0, js/umzug.js) – erst 'tester', dann 'an'
     juengerschule: false, // Jüngerschaftsschule + Jünger-Rätsel (ab 1.12.0) – erst 'tester', dann 'an'
+    neueministries: false, // Gemeindegarten, Livestream, Missionsflieger samt Gaben (ab 1.31.0) – erst 'tester', dann 'an'
     himmelfahrt: false, // Minispiel Himmelfahrt (ab 1.15.0) – erst 'tester', dann 'an'
     werben: false, // Freunde einladen (ab 1.19.0) – erst 'tester', dann 'an'
     heiligenacht: false, // Weihnachtsaktion „Die Heilige Nacht“ (ab 1.24.0, 24.–26.12.) – erst 'tester', dann 'an'

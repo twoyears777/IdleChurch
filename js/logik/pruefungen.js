@@ -7,7 +7,7 @@
 import { REGELN } from '../inhalte/regeln.js';
 import { PRUEFUNGEN, PRUEFUNGEN_ANZAHL, GABEN } from '../inhalte/pruefungen.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
-import { schalterAn } from './schalter.js';
+import { ministryAn } from './schalter.js';
 
 export function pruefungFuer(id) {
   return PRUEFUNGEN.find((p) => p.id === id) || null;
@@ -69,8 +69,7 @@ export function aktiveGaben(zustand) {
   for (const id of lauf?.plaetze || []) {
     const gabe = gabeFuer(id);
     if (!gabe || !((lauf.ministries?.[id]?.stufe || 0) > 0)) continue;
-    const m = MINISTRIES.find((x) => x.id === id); // ab 1.12.0: Ministry hinter einem Schalter (Jüngerschaftsschule)
-    if (m?.schalter && !schalterAn(m.schalter)) continue;
+    if (!ministryAn(MINISTRIES.find((x) => x.id === id))) continue; // ab 1.12.0: Ministry hinter einem Schalter
     liste.push({ id, gabe, staerke: gabeStaerke(gabe, zustand.dauerhaft?.karten?.[id]?.level) });
   }
   return liste;
@@ -96,8 +95,31 @@ function summe(zustand, gabeArt) {
 }
 
 // ---------- Faktoren für die anderen Logik-Dateien (1 = nichts ändert sich) ----------
-// ab 1.12.0: dazu die Gabe der Jüngerschaftsschule (art 'juengerschaft', Spenden aller Ministries)
-export const spendenWirkung = (z) => produkt(z, 'spenden', 'spenden') * produkt(z, null, 'juengerschaft');
+// Spenden aller Ministries: Prüfungen × alle Gaben, die Spenden geben (siehe gabeSpendenFaktor)
+export function spendenWirkung(z) {
+  let f = produkt(z, 'spenden', null);
+  for (const g of aktiveGaben(z)) f *= gabeSpendenFaktor(z, g);
+  return f;
+}
+// Was eine Gabe gerade auf die Spenden aller Ministries gibt (1 = keine Spenden-Gabe). g = Eintrag aus aktiveGaben.
+// 'juengerschaft' ab 1.12.0 (Jüngerschaftsschule), 'ernte' ab 1.31.0 (Gemeindegarten: wächst mit dem Durchlauf).
+export function gabeSpendenFaktor(z, g) {
+  if (g.gabe.art === 'ernte') return 1 + ernteProzent(g.gabe, g.staerke, z.lauf.ernteSek) / 100;
+  return (g.gabe.art === 'spenden' || g.gabe.art === 'juengerschaft') && g.staerke > 0 ? g.staerke : 1;
+}
+
+// ---------- „Reiche Ernte“ (ab 1.31.0, Gemeindegarten) ----------
+// Prozent nach sek Sekunden im Durchlauf: Stärke je Stunde, höchstens vollNachStd Stunden lang
+export function ernteProzent(gabe, staerke, sek) {
+  return staerke * Math.min(Math.max(0, sek || 0) / 3600, gabe.vollNachStd);
+}
+export const ernteHoechstens = (gabe, staerke) => staerke * gabe.vollNachStd;
+// Zeit im Durchlauf mitzählen (lauf.ernteSek, das Prestige setzt sie mit dem Lauf zurück). Zählt vom Start des Durchlaufs an, auch
+// bevor der Garten gebaut ist und beim Nachholen; der Tempo-Knopf macht die Uhr nicht schneller. Nur, wenn der Garten einen Platz hat.
+const ERNTE_IDS = Object.keys(GABEN).filter((id) => GABEN[id].art === 'ernte');
+export function ernteZaehlen(z, sek) {
+  if (sek > 0 && ERNTE_IDS.some((id) => z.lauf.plaetze?.includes(id))) z.lauf.ernteSek = (z.lauf.ernteSek || 0) + sek;
+}
 // Geschwindigkeit: Gaben schneller, Prüfung „dauer“ teilt (Dauer ×1,5 = Geschwindigkeit ÷1,5)
 export function geschwindigkeitWirkung(z) {
   let f = produkt(z, null, 'geschwindigkeit');
@@ -105,6 +127,8 @@ export function geschwindigkeitWirkung(z) {
   return f;
 }
 export const offlineWirkung = (z) => produkt(z, 'offline', 'offline');
+// Zusätzliche Stunden Höchstzeit offline (ab 1.31.0, Gabe des Livestreams)
+export const offlineStundenGabe = (z) => summe(z, 'offlineStunden');
 export const abklingWirkung = (z) => produkt(z, 'abklingen', 'abklingen');
 export const kostenWirkung = (z) => produkt(z, 'kosten', 'kosten');
 export const autoWirkung = (z) => produkt(z, 'auto', 'auto');

@@ -7,7 +7,7 @@ import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 import { paulusBauFaktor } from './paulus.js';
 import { kostenFaktor, kartenBoni } from './formeln.js';
-import { schalterAn } from './schalter.js'; // ab 1.12.0
+import { ministryAn } from './schalter.js'; // ab 1.12.0
 import { kostenWirkung } from './pruefungen.js'; // ab 0.35.0: Prüfung „Teurer bauen“, Gabe des Kirchenchors
 import { schoepfungAktiv, schoepfungFaktor, jahweLevel, schoepfungPlatzWie } from './jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
 
@@ -15,7 +15,7 @@ import { schoepfungAktiv, schoepfungFaktor, jahweLevel, schoepfungPlatzWie } fro
 // und die, deren Karte man schon hat (dauerhaft.karten[id].frei).
 export function verfuegbareMinistries(ministries, dauerhaft) {
   return ministries.filter((m) => (m.start !== false || dauerhaft?.karten?.[m.id]?.frei === true)
-    && (!m.schalter || schalterAn(m.schalter))); // ab 1.12.0: Ministry hinter Schalter (Jüngerschaftsschule)
+    && ministryAn(m)); // ab 1.12.0: Ministry hinter Schalter (Jüngerschaftsschule)
 }
 
 export function anzahlPlaetze(ministries = MINISTRIES) {

@@ -213,6 +213,10 @@ export const REGELN = {
   tempoDauerSek: 60,
   tempoAbklingSek: 300,
 
+  // Rückenwind (ab 1.31.0, Gabe des Missionsfliegers, Go Lukas 29.12.2026, Zahlen Vorschlag Claude): alle abstandSek Sekunden fliegt er
+  // über die Karte, anflugSek später laufen alle Ministries faktor-mal so schnell. Wie lange: Stärke der Gabe (js/inhalte/pruefungen.js).
+  rueckenwind: { abstandSek: 600, anflugSek: 2, faktor: 3 },
+
   // Level-Rahmen (ab 0.6.0): Farbe des Kartenrahmens je nach Karten-Level.
   // ab = ab welchem Level die Stufe gilt. Farben und Animation in design/ (thema.css, elemente.css).
   // Gilt für Ministry- und Charakter-Karten. Die Seltenheit zeigt sich später NICHT über den Rahmen.

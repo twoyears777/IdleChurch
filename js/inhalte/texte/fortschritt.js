@@ -1,7 +1,7 @@
 // INHALT: Texte – Spenden-Übersicht, Prestige, Prüfungen und Gaben.
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
 import { REGELN } from '../regeln.js';
-import { komma, dauerText, prozentPlus, prozentBetrag } from './hilfen.js';
+import { komma, komma1, dauerText, prozentPlus, prozentBetrag } from './hilfen.js';
 
 
 export const TEXTE_FORTSCHRITT = {
@@ -195,6 +195,10 @@ export const TEXTE_FORTSCHRITT = {
       prestigeKarten: `Beim Prestige +${komma(s)} Karten`,
       bonusSegen: `Jeder Bonus +${komma(s)} Segen`,
       juengerschaft: `Spenden aller Ministries ${prozentPlus(s)}`, // ab 1.12.0 (Vorschlag Claude)
+      // ab 1.31.0 (Texte Vorschlag Claude, Go Lukas 29.12.2026)
+      ernte: `Spenden aller Ministries +${komma(s)} % je Stunde im Durchlauf (höchstens +${komma1(s * g?.vollNachStd)} %)`,
+      offlineStunden: `Offline-Zeit +${komma(s)} Stunden`,
+      rueckenwind: `Alle ${dauerText(REGELN.rueckenwind.abstandSek / 60).replace('min', 'Minuten')}: alle Ministries ${komma(s)} Sekunden lang ${komma(REGELN.rueckenwind.faktor)}× so schnell`,
     })[g?.art] || '',
     // ab 0.43.0 (Wunsch Lukas: „Name der Gabe“ auf der Ministry-Karte) – Namen Vorschlag Claude, ab 0.44.0 Lukas' Namen aus dem Karten-Doc
     gabeNamen: {
@@ -212,6 +216,9 @@ export const TEXTE_FORTSCHRITT = {
       jungschar: 'Schatzsuche',
       kirchencafe: 'Ständerling',
       juengerschule: 'Menschenfischer', // ab 1.12.0 (Vorschlag Claude)
+      gemeindegarten: 'Reiche Ernte', // ab 1.31.0 (alle drei Vorschlag Claude, Go Lukas 29.12.2026)
+      livestream: 'Mediathek',
+      missionsflieger: 'Rückenwind',
     },
     gabeHinweis: 'Wirkt, solange das Ministry im Durchlauf gebaut ist.',
     // ab 0.35.1: kurze Form für die Tabelle der Ministry-Karte und „Nächstes Level bringt“
@@ -230,6 +237,9 @@ export const TEXTE_FORTSCHRITT = {
       prestigeKarten: `Prestige +${komma(s)} Karten`,
       bonusSegen: `Bonus +${komma(s)} Segen`,
       juengerschaft: `Spenden ${prozentPlus(s)}`, // ab 1.12.0
+      ernte: `Spenden +${komma(s)} % je Stunde`, // ab 1.31.0
+      offlineStunden: `Offline-Zeit +${komma(s)} h`,
+      rueckenwind: `Rückenwind ${komma(s)} s`,
     })[g?.art] || '',
     gabeNaechstes: (vorher, nachher) => `Gabe: ${vorher} → ${nachher}`,
     gabeAktiv: 'Wirkt gerade',

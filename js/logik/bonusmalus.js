@@ -5,12 +5,12 @@ import { BESONDERE } from '../inhalte/mitarbeiter/index.js';
 import { alleMinistriesFaktor } from './formeln.js';
 import { aktiverCharakter } from './charakterauswahl.js';
 import { familienFaktor } from './familie.js'; // ab 0.62.0
-import { aktiveGaben, aktivePruefungen } from './pruefungen.js';
+import { aktiveGaben, aktivePruefungen, gabeSpendenFaktor } from './pruefungen.js';
 import { alleFaktor, prestigeBonus } from './spiel.js';
 
 // Gaben-Arten, die sich addieren (Rest multipliziert sich, wie in js/logik/pruefungen.js)
-const SUMME = new Set(['quests', 'bonusKarten', 'prestigeKarten', 'bonusSegen']);
-const REIHE = ['spenden', 'geschwindigkeit', 'offline', 'kosten', 'auto', 'abklingen', 'tempo', 'pfarrer', 'karren', 'bonusKarten', 'quests', 'bonusSegen', 'prestigeKarten'];
+const SUMME = new Set(['quests', 'bonusKarten', 'prestigeKarten', 'bonusSegen', 'offlineStunden', 'rueckenwind']); // letzte zwei ab 1.31.0
+const REIHE = ['spenden', 'geschwindigkeit', 'rueckenwind', 'offline', 'offlineStunden', 'kosten', 'auto', 'abklingen', 'tempo', 'pfarrer', 'karren', 'bonusKarten', 'quests', 'bonusSegen', 'prestigeKarten'];
 const rund = (x) => Math.round(x * 1000) / 1000;
 
 // Faktor der Charaktere mit einer Eigenschaft, die auf alle Ministries wirkt (alleGeschwindigkeit: Ester, offlineBonus: Hirte)
@@ -27,9 +27,12 @@ function charakterFaktor(zustand, feld) {
 export function bonusGesamt(zustand) {
   const werte = {};
   for (const g of aktiveGaben(zustand)) {
-    const art = g.gabe.art;
+    // ab 1.31.0: Gaben, die Spenden geben (auch Jüngerschaftsschule und Gemeindegarten), zählen zusammen als 'spenden'
+    const spenden = gabeSpendenFaktor(zustand, g);
+    const art = spenden !== 1 || g.gabe.art === 'ernte' ? 'spenden' : g.gabe.art;
+    const staerke = art === 'spenden' ? spenden : g.staerke;
     const w = werte[art] || (werte[art] = { art, staerke: SUMME.has(art) ? 0 : 1, karrenSegen: 0 });
-    w.staerke = SUMME.has(art) ? w.staerke + g.staerke : w.staerke * g.staerke;
+    w.staerke = SUMME.has(art) ? w.staerke + staerke : w.staerke * staerke;
     if (art === 'karren') w.karrenSegen += g.gabe.karrenSegen || 0;
   }
   const mal = (art, f) => {

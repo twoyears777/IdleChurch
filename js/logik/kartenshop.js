@@ -9,6 +9,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { karteDerStufe, kartenStand, kartenGeben } from './karten.js';
 import { imTopf } from './events.js';
+import { ministryAn } from './schalter.js'; // ab 1.31.0
 
 const STUNDE_MS = 3600 * 1000;
 
@@ -35,7 +36,7 @@ export function kartenshopRestSek(jetzt, shop = KARTENSHOP) {
 // Karte gibt es (noch) im Spiel und darf gerade gezogen werden (Event-Charaktere nur im Event, wie bei Truhen)
 function gueltig(k, jetzt) {
   if (!k || (k.art !== 'ministry' && k.art !== 'charakter') || typeof k.id !== 'string') return false;
-  if (k.art === 'ministry') return MINISTRIES.some((m) => m.id === k.id);
+  if (k.art === 'ministry') return MINISTRIES.some((m) => m.id === k.id && ministryAn(m));
   const c = charakterFuer(k.id);
   return !!c && c.id === k.id && imTopf(c, jetzt);
 }

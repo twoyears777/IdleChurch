@@ -6,6 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { VOEGEL } from '../inhalte/voegel.js';
+import { ministryAn } from './schalter.js'; // ab 1.31.0
 
 const HG = new Map(PROFILKARTE.hintergruende.map((h) => [h.id, h]));
 const MINISTRY_IDS = new Set(MINISTRIES.map((m) => m.id));
@@ -51,7 +52,7 @@ export function eigeneKarten(dauerhaft) {
   const leute = objekt(dauerhaft?.mitarbeiter);
   const liste = [
     ...ALLE_CHARAKTERE.filter((c) => Number(leute[c.id]?.level) >= 1).map((c, nr) => ({ art: 'charakter', id: c.id, level: Number(leute[c.id].level), selten: rang(c.seltenheit), nr })),
-    ...MINISTRIES.filter((m) => karten[m.id]?.frei === true && Number(karten[m.id]?.level) >= 1).map((m, nr) => ({ art: 'ministry', id: m.id, level: Number(karten[m.id].level), selten: rang(m.seltenheit), nr })),
+    ...MINISTRIES.filter((m) => ministryAn(m) && karten[m.id]?.frei === true && Number(karten[m.id]?.level) >= 1).map((m, nr) => ({ art: 'ministry', id: m.id, level: Number(karten[m.id].level), selten: rang(m.seltenheit), nr })),
   ];
   return liste
     .sort((a, b) => b.selten - a.selten || b.level - a.level || (a.art === b.art ? a.nr - b.nr : a.art === 'charakter' ? -1 : 1))

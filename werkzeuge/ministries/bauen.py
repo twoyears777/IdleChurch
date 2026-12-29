@@ -1,4 +1,4 @@
-# Rendert die Bilder eines Ministries. Aufruf: python3 bauen.py <garten|stream|flieger> <gebaeude|gebaeude-10|hintergrund> <Zielordner> [Faktor, 1 = Zielgröße] [Proben]
+# Rendert die Bilder eines Ministries. Aufruf: python3 bauen.py <garten|stream|flieger> <gebaeude|gebaeude-10|hintergrund|flug> <Zielordner> [Faktor, 1 = Zielgröße] [Proben]
 import os
 import sys
 import importlib
@@ -22,6 +22,14 @@ if was == 'hintergrund':
     M.hintergrund()
     b, h = int(720 * f), int(576 * f)
     Z.motiv(f'{ziel}/{was}.png', b, h, proben, dick=1.3 * f, fein=.7 * f, rand=0, feinstark=.45, grobstark=.62)
+elif was == 'flug':   # nur flieger: der Flieger in der Luft, eng beschnitten
+    M.flug()
+    Z.tageslicht()
+    Z.kamera((0, 0, .9), 4.6, 0, 19)
+    b = h = int(400 * f)
+    al = Z.motiv(f'{ziel}/{was}.png', b, h, proben, dick=1.7 * f, fein=.7 * f, rand=3.4 * f)[..., 3]
+    x0, y0, x1, y1 = kasten_von(al)
+    Image.open(f'{ziel}/{was}.png').crop((x0, y0, x1, y1)).save(f'{ziel}/{was}.png')
 else:
     stufe = 10 if was.endswith('10') else 1
     M.gebaeude(stufe)

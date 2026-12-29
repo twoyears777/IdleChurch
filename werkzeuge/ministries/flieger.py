@@ -119,9 +119,9 @@ def huhn(p, F, dreh_=0, s=1.0, brille=False, kueken=False):
                 kugel((q * .075, -.205, .485), .018, stoff('#1c1210', .2, lack=1), fein_=2)
 
 
-def flugzeug(p, F, dreh_=0, s=1.0, huhn_=True, stufe=1):
-    """Nase zeigt nach -y."""
-    with ort(*p, dreh=dreh_, gross=s):
+def flugzeug(p, F, dreh_=0, s=1.0, huhn_=True, stufe=1, luft=False, kipp=(0, 0)):
+    """Nase zeigt nach -y. luft: Propeller dreht sich (durchsichtige Scheibe statt Blätter)."""
+    with ort(*p, dreh=dreh_, gross=s, kipp=kipp):
         with gruppe():
             loft([(-1.02, .20, .22, .74), (-.98, .30, .32, .75), (-.75, .35, .37, .77), (-.55, .38, .39, .78), (-.28, .40, .40, .79), (.10, .40, .40, .80), (.45, .35, .37, .84),
                   (.85, .25, .29, .92), (1.25, .15, .19, 1.0), (1.55, .08, .12, 1.05)], rumpf_mat(), 2.6)
@@ -189,7 +189,11 @@ def flugzeug(p, F, dreh_=0, s=1.0, huhn_=True, stufe=1):
         # Propeller
         with ort(0, -1.17, .75), gruppe():
             dreh([(.115, 0), (.105, .07), (.06, .16), (.001, .20)], F['gold'], (0, 0, 0), (90, 0, 0), weich=True, seg=32)
-            for i in range(3):
+            if luft:
+                # verwischte Scheibe und ein schmaler goldener Rand (die gelben Spitzen der Blätter), beide fast durchsichtig
+                dreh([(.60, 0), (.60, .012)], glas('#f4f0ea', .26, .03), (0, -.04, 0), (90, 0, 0), seg=48, linie=False)
+                reif((0, -.04, 0), .61, .016, glas('#ffd36a', .55, .03), (90, 0, 0), seg=64, linie=False)
+            for i in range(0 if luft else 3):
                 with ort(kipp=(0, 120 * i + 18)):
                     um = [(-.035, .07), (.035, .07), (.075, .28), (.065, .55), (.02, .645), (-.03, .60), (-.055, .28)]
                     platte(um, .035, F['dunkel'], (0, -.04, 0), (0, 0, 0), fase=.012)
@@ -520,3 +524,10 @@ def hintergrund():
     zeichnen.licht('SUN', (6, -7, 7), (0, 0, 0), 3.4, '#ffcf96', .03)
     zeichnen.licht('SUN', (9, 30, 9), (0, 0, 0), 1.3, '#ff9e6a', .05)
     zeichnen.kamera((0, 4.0, 1.95), 0, ortho=False, brenn=33, von=(0, -8.4, 2.6))
+
+
+def flug():
+    """Der Flieger in der Luft, Nase nach rechts, leicht im Steigflug (fliegt im Spiel über die Karte). Das Huhn ist an Bord."""
+    leeren()
+    F = farben()
+    flugzeug((0, 0, 0), F, 66, 1.0, luft=True, kipp=(-21, 5))

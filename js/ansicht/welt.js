@@ -5,4 +5,5 @@ export { weltAktualisieren } from './welt/aktualisieren.js';
 export { moseBlase } from './welt/figuren.js';
 export { hinweisHinscrollen } from './welt/hinweis.js'; // ab 0.56.0
 export { flammeHinscrollen } from './welt/pfingstfeuer.js'; // ab 1.0.0
+export { ueberflugZeigen } from './welt/ueberflug.js'; // ab 1.31.0
 export { karrenAbfahren, flugBei, fliegen, auszahlungFliegen } from './welt/fluege.js';

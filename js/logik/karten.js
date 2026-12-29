@@ -8,7 +8,7 @@ import { naechsterFortschritt } from './formeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { imTopf } from './events.js';
-import { schalterAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'
+import { schalterAn, ministryAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'; ab 1.31.0 Ministries hinter Schalter
 import './gabenneu.js';
 import { raetselStand } from './raetsel.js'; // ab 1.12.0 // ab 0.88.1: Schalter „gabenneu“ (neue Gaben-Werte der Charaktere)
 
@@ -102,7 +102,7 @@ export function mitKartenAufsteigen(zustand, art, id) {
 export function sammelbareKarten(zustand) {
   const liste = [];
   // ab 1.12.0: Ministries, die nur über Rätsel leveln (nurRaetsel), gibt es nie als Karte
-  for (const m of MINISTRIES) if (!m.nurRaetsel && zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
+  for (const m of MINISTRIES) if (!m.nurRaetsel && ministryAn(m) && zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
   // ab 0.24.0: Event-Charaktere (Hirte) nur, solange ihr Event läuft (imTopf)
   for (const ma of GEWOEHNLICHE_CHARAKTERE) if (zustand.dauerhaft.mitarbeiter[ma.id] && imTopf(ma)) liste.push({ art: 'charakter', id: ma.id });
   return liste;
@@ -113,7 +113,7 @@ export function sammelbareKarten(zustand) {
 function gesperrt(x) { return (x.seltenheit || 'gewoehnlich') === 'gewoehnlich'; }
 export function nochZiehbareKarten(zustand) {
   const liste = [];
-  for (const m of MINISTRIES) if (m.start === false && gesperrt(m) && zustand.dauerhaft.karten[m.id]?.frei !== true) liste.push({ art: 'ministry', id: m.id });
+  for (const m of MINISTRIES) if (m.start === false && gesperrt(m) && ministryAn(m) && zustand.dauerhaft.karten[m.id]?.frei !== true) liste.push({ art: 'ministry', id: m.id });
   for (const ma of GEWOEHNLICHE_CHARAKTERE) if (gesperrt(ma) && !zustand.dauerhaft.mitarbeiter[ma.id] && imTopf(ma)) liste.push({ art: 'charakter', id: ma.id });
   return liste;
 }
@@ -133,7 +133,7 @@ export function zufallsKarten(zustand, n, zufall = Math.random) {
 export function karteDerStufe(stufe) { // ab 0.25.0 exportiert (Karten-Shop)
   return [
     ...BESONDERE.filter((b) => b.seltenheit === stufe && imTopf(b)).map((b) => ({ art: 'charakter', id: b.id })), // ab 0.24.0 Event-Charaktere nur im Event
-    ...MINISTRIES.filter((m) => m.seltenheit === stufe && !m.nurRaetsel).map((m) => ({ art: 'ministry', id: m.id })), // ab 1.12.0 ohne nurRaetsel
+    ...MINISTRIES.filter((m) => m.seltenheit === stufe && !m.nurRaetsel && ministryAn(m)).map((m) => ({ art: 'ministry', id: m.id })), // ab 1.12.0 ohne nurRaetsel
   ];
 }
 
@@ -210,7 +210,7 @@ export function truhenKarten(zustand, n, selteneChance = 0, zufall = Math.random
 export function gewoehnlicheKarten() {
   const gewoehnlich = (x) => (x.seltenheit || 'gewoehnlich') === 'gewoehnlich';
   return [
-    ...MINISTRIES.filter(gewoehnlich).map((m) => ({ art: 'ministry', id: m.id })),
+    ...MINISTRIES.filter((m) => gewoehnlich(m) && ministryAn(m)).map((m) => ({ art: 'ministry', id: m.id })),
     ...GEWOEHNLICHE_CHARAKTERE.filter((ma) => imTopf(ma)).map((ma) => ({ art: 'charakter', id: ma.id })),
   ];
 }
