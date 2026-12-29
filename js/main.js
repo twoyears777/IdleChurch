@@ -1300,6 +1300,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
     truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
     looks: REGELN.ministryLook.map((l) => l.datei), // ab 0.22.0: Gebäude im neuen Look (ohne Vorrang)
     voegel: VOEGEL.arten.map((a) => a.id), // ab 0.33.0: Vogelarten
+    flieger: schalterAn('neueministries'), // ab 1.32.0
     eventDeko: laufendeEvents().flatMap((e) => eventDekoPfade(e.bilder)), // ab 0.33.0: Winter-Deko der Event-Karte
   });
   bilderVorladen(rest, vorrang);
@@ -1313,8 +1314,9 @@ let erfolgeTakt = 0;
 
 // ab 1.32.0 (Gabe „Rückenwind“): Der Missionsflieger startet von selbst, aber nur, wenn man die Karte gerade sieht. Sobald er in der
 // Bildmitte ist (anflugSek), laufen alle Ministries schneller.
+const UEBER_DER_KARTE = '.meldung, .neue-karte-gross, .truhen-show, .prestige-anim'; // verdecken die Karte, ohne dass body.fenster-auf steht
 function rueckenwindSchritt() {
-  if (weltRuht() || ebene.querySelector('.meldung') || !rueckenwindStarten(zustand, Date.now())) return; // .meldung: „Willkommen zurück!“ verdeckt die Karte auch
+  if (weltRuht() || document.querySelector(UEBER_DER_KARTE) || !rueckenwindStarten(zustand, Date.now())) return;
   ueberflugZeigen();
   sichern();
   setTimeout(() => {

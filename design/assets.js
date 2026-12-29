@@ -344,7 +344,7 @@ export function fehlendeBilderErsetzen(wurzel) {
 
 // Bilder, die beim Spielstart im Leerlauf vorgeladen werden (ab 0.20.0, Wunsch Lukas: Kartenübersicht soll sofort da sein).
 // Die Listen (Ministry-, Charakter-, Truhen-Ids, Seltenheiten) liefert main.js aus den Inhalten.
-export function vorladePfade({ ministries = [], charaktere = [], truhen = [], seltenheiten = [], looks = [], voegel = [], eventDeko = [] }) {
+export function vorladePfade({ ministries = [], charaktere = [], truhen = [], seltenheiten = [], looks = [], voegel = [], eventDeko = [], flieger = false }) {
   // ab 0.22.0 (Wunsch Lukas: Ladezeit der Kartenübersicht): erst alles, was die Übersicht (Ministries/Charaktere) zeigt,
   // mit Vorrang – Rahmen, dann Hintergrund + Gebäude je Ministry (vorher fehlten die Gebäude), dann die Figuren
   const vorrang = [];
@@ -370,6 +370,7 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   rest.push(S.koerbe, S.baeckerKoerper, S.baeckerArm, S.taubeSitzt, S.taubeFliegt, ...['auflauf', 'kaffee', 'stuehle', 'gitarre', 'kinderwagen', 'ballons', 'hausmeister', 'rollator', 'pfarrer'].map(S.passant));
   // ab 0.33.0: Winter-Deko der Event-Karte (design/eventwelt.js → eventDekoPfade), solange ein Event läuft – der Wechsel ins Event ist dann sofort fertig
   rest.push(...eventDeko);
+  if (flieger) rest.push(ASSETS.welt.flieger); // ab 1.32.0: sonst flögen beim ersten Mal nur die Windstreifen
   const erste = [...new Set(vorrang)];
   return { vorrang: erste, rest: [...new Set(rest)].filter((p) => !erste.includes(p)) };
 }

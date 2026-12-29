@@ -196,7 +196,7 @@ export const TEXTE_FORTSCHRITT = {
       bonusSegen: `Jeder Bonus +${komma(s)} Segen`,
       juengerschaft: `Spenden aller Ministries ${prozentPlus(s)}`, // ab 1.12.0 (Vorschlag Claude)
       // ab 1.32.0 (Texte Vorschlag Claude, Go Lukas 29.12.2026)
-      ernte: `Spenden aller Ministries +${komma(s)} % je Stunde im Durchlauf (höchstens +${komma1(s * g?.vollNachStd)} %)`,
+      ernte: `Spenden aller Ministries +${komma(s)}\u00a0% je Stunde im Durchlauf (höchstens +${komma1(s * g?.vollNachStd)}\u00a0%)`,
       offlineStunden: `Offline-Zeit +${komma(s)} Stunden`,
       rueckenwind: `Alle ${dauerText(REGELN.rueckenwind.abstandSek / 60).replace('min', 'Minuten')}: alle Ministries ${komma(s)} Sekunden lang ${komma(REGELN.rueckenwind.faktor)}× so schnell`,
     })[g?.art] || '',
@@ -237,7 +237,7 @@ export const TEXTE_FORTSCHRITT = {
       prestigeKarten: `Prestige +${komma(s)} Karten`,
       bonusSegen: `Bonus +${komma(s)} Segen`,
       juengerschaft: `Spenden ${prozentPlus(s)}`, // ab 1.12.0
-      ernte: `Spenden +${komma(s)} % je Stunde`, // ab 1.32.0
+      ernte: `Spenden +${komma(s)}\u00a0% je Stunde`, // ab 1.32.0
       offlineStunden: `Offline-Zeit +${komma(s)} h`,
       rueckenwind: `Rückenwind ${komma(s)} s`,
     })[g?.art] || '',

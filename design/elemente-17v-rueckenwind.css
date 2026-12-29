@@ -1,6 +1,6 @@
 /* ---------- Rückenwind des Missionsfliegers (ab 1.32.0, js/ansicht/welt/ueberflug.js) ----------
    Der Flieger fliegt einmal von links unten nach rechts oben über den Bildschirm, sein Schatten läuft über die Wiese mit.
-   Über der Welt (und unter dem Nacht-Schleier #tageszeit, z-index 8), unter Kopfzeile, Quests und Knöpfen. Nur transform/opacity,
+   Über der Welt samt ihrer Nacht (er bleibt auch nachts hell), unter Kopfzeile, Quests und Knöpfen. Nur transform/opacity,
    keine Filter oder Masken (iPhone-Abstürze). Dauer = ANIMATION.ueberflugMs in design/aussehen.js. */
 .ueberflug { position: fixed; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; }
 .uf-flieger, .uf-schatten { position: absolute; left: 0; bottom: 26%; width: 172px; animation: ueberflug 3.6s linear both; }
@@ -19,7 +19,7 @@
 .fenster-auf .ueberflug { visibility: hidden; }
 
 /* Restzeit am Flugplatz, Aussehen wie Evas Uhr */
-.wind-uhr { position: absolute; left: 50%; top: 24px; z-index: 4; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+.wind-uhr { position: absolute; left: 50%; top: 37px; /* unter dem AUTO-Schild */ z-index: 4; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
   padding: 3px 9px; border-radius: 999px; background: var(--uhr-hg); color: var(--eva-ring); box-shadow: 0 0 8px var(--eva-leuchten);
   font-family: var(--schrift-titel); font-size: 13px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 

@@ -10,7 +10,7 @@ import { GABEN } from '../js/inhalte/pruefungen.js';
 import { TEXTE } from '../js/inhalte/texte.js';
 import { SCHALTER } from '../js/inhalte/schalter.js';
 import { ANIMATION } from '../design/aussehen.js';
-import { ASSETS } from '../design/assets.js';
+import { ASSETS, vorladePfade } from '../design/assets.js';
 import { aktiveMinistries } from '../js/logik/plaetze.js';
 import { schalterSetzen, ministryAn } from '../js/logik/schalter.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
@@ -59,6 +59,7 @@ test('Schalter neueministries: Voreinstellung aus, genau die drei hängen daran;
     assert.ok(TEXTE.pruefungen.gabe(GABEN[id], gabeStaerke(GABEN[id], 1)), id);
   }
   assert.ok(existsSync(new URL('../' + ASSETS.welt.flieger, import.meta.url)));
+  assert.ok(vorladePfade({ flieger: true }).rest.includes(ASSETS.welt.flieger) && !vorladePfade({}).rest.includes(ASSETS.welt.flieger), 'nur vorladen, wenn er fliegen kann');
 });
 
 test('Schalter aus: die drei kommen nirgends vor – Truhen, Karten-Shop, Trades, Profil, Gaben', () => {
@@ -118,7 +119,7 @@ test('Reiche Ernte: +3 % je Stunde im Durchlauf, höchstens +40 %, beginnt nach 
   zeitVergeht(z, aktiv(z), 3600 * 40, 3); // Tempo-Faktor macht die Uhr nicht schneller
   assert.equal(z.lauf.ernteSek, 3600 * 41);
   assert.ok(Math.abs(spendenWirkung(z) / ohne - 1.4) < 1e-4);
-  assert.match(TEXTE.pruefungen.gabe(GABEN.gemeindegarten, 3), /\+3 % je Stunde im Durchlauf \(höchstens \+40 %\)/);
+  assert.match(TEXTE.pruefungen.gabe(GABEN.gemeindegarten, 3), /\+3\u00a0% je Stunde im Durchlauf \(höchstens \+40\u00a0%\)/);
   assert.equal(neuerLauf(MINISTRIES).ernteSek || 0, 0);
   assert.match(TEXTE.pruefungen.gabe(GABEN.livestream, 2), /^Offline-Zeit \+2 Stunden$/);
   assert.match(TEXTE.pruefungen.gabe(GABEN.missionsflieger, 60), /^Alle 10 Minuten: alle Ministries 60 Sekunden lang 3× so schnell$/);
@@ -173,10 +174,11 @@ test('Neuer Durchlauf: Geht der Schalter bei offener Seite aus, fallen die drei 
   assert.deepEqual(auswahlPassend(null, topf, topf, 4), topf);
 });
 
-test('Überflug startet nicht hinter „Willkommen zurück!“', () => {
+test('Überflug startet nicht hinter „Willkommen zurück!“, „Neue Karte!“, Truhen- und Prestige-Animation', () => {
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   const start = main.slice(main.indexOf('function rueckenwindSchritt'), main.indexOf('ueberflugZeigen();'));
-  assert.ok(start.indexOf("querySelector('.meldung')") > 0 && start.indexOf("querySelector('.meldung')") < start.indexOf('rueckenwindStarten('), 'erst schauen, dann starten');
+  assert.ok(start.indexOf('querySelector(UEBER_DER_KARTE)') > 0 && start.indexOf('querySelector(UEBER_DER_KARTE)') < start.indexOf('rueckenwindStarten('), 'erst schauen, dann starten');
+  for (const k of ['.meldung', '.neue-karte-gross', '.truhen-show', '.prestige-anim']) assert.ok(main.match(/UEBER_DER_KARTE = '([^']*)'/)[1].split(', ').includes(k), k);
   assert.match(main, /rueckenwindFaktor\(zustand, jetztMs\)/, 'die Spielschleife rechnet ihn mit');
 });
 
