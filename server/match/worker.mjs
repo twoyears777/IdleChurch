@@ -8,7 +8,7 @@ import { MatchRaum } from '../../js/logik/matchraum.js';
 import { MATCH_NETZ as N } from '../../js/inhalte/matchnetz.js';
 import { VERSION } from '../../js/logik/matchpost.js'; // auf dem Handy steht dieselbe: Wer noch alte Regeln hat, soll neu laden
 
-const HALLO_MS = 8000, MERK = 'raum', MERK_MS = 3000, WECKER_MS = 5 * 60e3, WECHSEL = 'wechsel', NACHSEHEN_MS = 45e3, NACHLAUF_MS = 300;
+const HALLO_MS = 8000, MERK = 'raum', MERK_MS = 3000, WECKER_MS = 5 * 60e3, WECHSEL = 'wechsel', NACHSEHEN_MS = 45e3, NACHLAUF_MS = 300, NACHZUEGLER_MS = 10 * 60e3;
 const zufall = (n) => crypto.getRandomValues(new Uint32Array(n));
 const neuerCode = () => [...zufall(N.codeLang)].map((v) => N.codeZeichen[v % N.codeZeichen.length]).join('');
 // Nur die eigene Seite und Idle Church dürfen mitspielen, keine fremde Webseite im Namen ihrer Besucher
@@ -75,8 +75,16 @@ export class Raum extends DurableObject {
   // Update ohne Abbruch (ab 1.30.0, Go Lukas 28.12.2026): Wird der Server neu veröffentlicht, rechnet ein Raum erst mit dem alten Stand weiter („code_update_strategy“ in wrangler.jsonc).
   // Nach jeder Runde und im Wartebereich alle 45 s sieht er nach, ob es einen neuen gibt, und startet dann selbst neu. Plätze und Ergebnis sind gemerkt, die Handys verbinden sich von selbst wieder.
   stand() { return this.env.STAND?.id ?? null; }
+  zeit() { return Date.parse(this.env.STAND?.timestamp) || 0; } // wann dieser Stand hochgeladen wurde
   // Ein ganz neues Objekt läuft immer mit dem neuesten Stand, das fragen wir. versucht = Der Wechsel dorthin hat schon einmal nicht geklappt: nicht alle 45 s wieder
-  async neuerStand() { try { const neu = await this.env.RAUM.get(this.env.RAUM.newUniqueId()).stand(), ich = this.stand(); return neu && ich && neu !== ich && neu !== this.versucht ? neu : null; } catch { return null; } }
+  // Kurz nach einem Update antworten bei Cloudflare einzelne Stellen noch mit dem alten Stand (live gesehen 29.12.2026: Raum wechselte zweimal). Älteres zählt deshalb erst 10 min nach dem eigenen Hochladen, dann ist es ein echtes Zurückdrehen
+  async neuerStand() {
+    try {
+      const frisch = this.env.RAUM.get(this.env.RAUM.newUniqueId()), [neu, zeit] = await Promise.all([frisch.stand(), Promise.resolve(frisch.zeit()).catch(() => 0)]), ich = this.stand(), meine = this.zeit();
+      if (!neu || !ich || neu === ich || neu === this.versucht) return null;
+      return zeit < meine && Date.now() - meine < NACHZUEGLER_MS ? null : neu;
+    } catch { return null; }
+  }
   async nachsehen() {
     this.nachgesehen = Date.now(); const [neu, ruht] = await Promise.all([this.neuerStand(), wartung(this.env.DATENBANK)]);
     this.raum?.wartungIst(ruht); if (neu) await this.wechseln(neu);

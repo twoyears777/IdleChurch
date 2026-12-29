@@ -2,7 +2,7 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
-## Aus 1.30.1 (live 29.12.2026 09:38, `1.30.1-1`)
+## Aus 1.30.1 (live 29.12.2026 09:39, `1.30.1-1`)
 - **Jüngerschaftsschule leuchtet nachts** (Feedback #30, Go Lukas 29.12.2026: „Nachtlichter bauen“): Ihr fehlte das Nachtlicht im Standard-Aussehen (`aussehenFuer` in `design/aussehen.js`), dazu war ihr Lichtbild fleckig (`werkzeuge/nachtlichter.py` → `GELB_NUR`). Test `tests/nachtlichter.test.mjs`. Kein Changelog-Eintrag (Schule wird dort nicht erwähnt).
 
 ## Aus 1.30.0 (live 29.12.2026 07:26, `1.30.0-1`)
