@@ -1,4 +1,4 @@
-/* ---------- Rückenwind des Missionsfliegers (ab 1.31.0, js/ansicht/welt/ueberflug.js) ----------
+/* ---------- Rückenwind des Missionsfliegers (ab 1.32.0, js/ansicht/welt/ueberflug.js) ----------
    Der Flieger fliegt einmal von links unten nach rechts oben über den Bildschirm, sein Schatten läuft über die Wiese mit.
    Über der Welt (und unter dem Nacht-Schleier #tageszeit, z-index 8), unter Kopfzeile, Quests und Knöpfen. Nur transform/opacity,
    keine Filter oder Masken (iPhone-Abstürze). Dauer = ANIMATION.ueberflugMs in design/aussehen.js. */

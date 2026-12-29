@@ -19,7 +19,7 @@ const MINISTRY_FARBEN = {
   pfadfinder:         { dach: '#6b8a3e', dachHell: '#93b062', wand: '#f2ecd8' },
   jungschar:          { dach: '#8a5a3a', dachHell: '#b07f5c', wand: '#f7ecdf' },
   kirchencafe:        { dach: '#a8483c', dachHell: '#c9706a', wand: '#f8ebe4' },
-  // ab 1.31.0 (Schalter 'neueministries'); Farben aus den 3D-Modellen
+  // ab 1.32.0 (Schalter 'neueministries'); Farben aus den 3D-Modellen
   gemeindegarten:     { dach: '#5fa99a', dachHell: '#8fcfc0', wand: '#eaf6ef' },
   livestream:         { dach: '#6b45c4', dachHell: '#9a7be0', wand: '#f4f0ea' },
   missionsflieger:    { dach: '#d9432f', dachHell: '#f0705a', wand: '#f7ecd6' },
@@ -145,7 +145,7 @@ export const SELTENHEIT_AUSSEHEN = {
 // design/elemente.css unter .mit-rahmen. Sonst gilt der gezeichnete Rahmen.
 export const KARTEN_RAHMEN = {
   charakter: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch', 'legendaer'], // legendaer ab 0.53.0 // ultraSelten ab 0.20.0, eigener Rahmen ab 0.26.0; episch ab 0.32.0 (Full-Art)
-  ministry: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch'], // ab 1.31.0 sehrSelten/ultraSelten (dieselbe Datei wie bei den Charakteren, design/assets.js) // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens); ab 1.12.0 episch (Kopie des epischen)
+  ministry: ['gewoehnlich', 'selten', 'sehrSelten', 'ultraSelten', 'episch'], // ab 1.32.0 sehrSelten/ultraSelten (dieselbe Datei wie bei den Charakteren, design/assets.js) // ab 0.16.0 seltene Ministries (Rahmen = Kopie des seltenen Charakter-Rahmens); ab 1.12.0 episch (Kopie des epischen)
 };
 // ab 0.83.0 (Wunsch Lukas: Kritzel-Kalles Karte selbst gezeichnet, auch im normalen Spiel): eigener Rahmen je Charakter-id
 // (assets/karten/eigen-<name>.webp, Felder wie beim Bild-Rahmen; Schrift über .rahmen-<name> in design/event-kritzel.css)
@@ -318,7 +318,7 @@ export const PRUEFUNG_SYMBOLE = {
   prestigeKarten: bild(ASSETS.symbole.karte, '🃏', 'quest-bild'),
   bonusSegen: bild(ASSETS.symbole.segen, '✨', 'quest-bild'),
   juengerschaft: bild(ASSETS.symbole.spenden, '🪙', 'quest-bild'), // ab 1.12.0
-  ernte: bild(ASSETS.symbole.spenden, '🪙', 'quest-bild'), // ab 1.31.0
+  ernte: bild(ASSETS.symbole.spenden, '🪙', 'quest-bild'), // ab 1.32.0
   offlineStunden: bild(ASSETS.symbole.uhr, '⏳', 'quest-bild'),
   rueckenwind: bild(ASSETS.symbole.tempoKnopf, '⏩', 'quest-bild'),
 };
@@ -339,7 +339,7 @@ export const SYMBOLE = {
   // ab 1.0.0: Pfingstfeuer des Heiligen Geistes (Hinweis über ihm und Flamme auf dem Ministry), Vorschlag Claude
   flamme: '<svg class="symbol-flamme" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 6 8 9 8 17a8 8 0 0 1-16 0c0-5 3-7 4-11 1 3 2 4 3 4 0-4 0-7 1-10z" fill="#ff8a1f" stroke="#7a2e05" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 13c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 2-4 3-7 .6 2 1.4 2.6 2 2.6 0-2 0-4 0-5.6z" fill="#ffd34d"/><path d="M12 21c.6 2 2.4 3 2.4 5a2.4 2.4 0 0 1-4.8 0c0-1.4 1-2 1.6-3.4.3.8.6 1 .8 1z" fill="#fff6c8"/></svg>',
   funkeln: '✦', // ab 0.52.4: Funkeln neben dem Abzeichen auf der Profil-Karte
-  flieger: bild(ASSETS.welt.flieger, '✈️', 'flieger-bild'), // Missionsflieger in der Luft (ab 1.31.0)
+  flieger: bild(ASSETS.welt.flieger, '✈️', 'flieger-bild'), // Missionsflieger in der Luft (ab 1.32.0)
   karren: bild(ASSETS.welt.karren, '🛒', 'karren-bild'), // Bibel-Karren auf dem Weg (ab 0.15.0)
   spenden: bild(ASSETS.symbole.spenden, '🪙', 'symbol-spenden'), // ab 0.11.0-2 Bild (Münze mit Kreuz), sonst 🪙
   segen: bild(ASSETS.symbole.segen, '✨', 'symbol-segen'), // ab 0.10.0-5 Bild (goldener Tropfen), sonst ✨
@@ -458,7 +458,7 @@ export const ANIMATION = {
   segenZumKontoMs: 900,      // … und fliegt so lange zum Segen-Konto oben (ab 0.9.0, Animation „zum-konto“)
   segenFlugNachPrestigeMs: 300, // „+n Segen“ nach dem Prestige, wenn die neue Welt steht
   karteFlugNachBonusMs: 700,    // „+1 Karte“ nach „+1 Segen“ (ab 0.8.0)
-  ueberflugMs: 3600,            // Missionsflieger fliegt über die Karte (ab 1.31.0, Animation „ueberflug“)
+  ueberflugMs: 3600,            // Missionsflieger fliegt über die Karte (ab 1.32.0, Animation „ueberflug“)
   karrenWegMs: 1100,            // Bibel-Karren hüpft und fährt weg (ab 0.20.0, Animation „karren-weg“)
   prestigeMs: 2800,             // Prestige-Animation (ab 0.21.0, Wunsch Lukas, Animation „pa-…“)
   prestigeWechselMs: 1100,      // … so lange, bis der Bildschirm weiß/golden ist und der neue Lauf dahinter startet

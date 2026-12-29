@@ -8,7 +8,7 @@ import { naechsterFortschritt } from './formeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { imTopf } from './events.js';
-import { schalterAn, ministryAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'; ab 1.31.0 Ministries hinter Schalter
+import { schalterAn, ministryAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'; ab 1.32.0 Ministries hinter Schalter
 import './gabenneu.js';
 import { raetselStand } from './raetsel.js'; // ab 1.12.0 // ab 0.88.1: Schalter „gabenneu“ (neue Gaben-Werte der Charaktere)
 

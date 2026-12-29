@@ -6,7 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { VOEGEL } from '../inhalte/voegel.js';
-import { ministryAn } from './schalter.js'; // ab 1.31.0
+import { ministryAn } from './schalter.js'; // ab 1.32.0
 
 const HG = new Map(PROFILKARTE.hintergruende.map((h) => [h.id, h]));
 const MINISTRY_IDS = new Set(MINISTRIES.map((m) => m.id));

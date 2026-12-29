@@ -102,13 +102,13 @@ export function spendenWirkung(z) {
   return f;
 }
 // Was eine Gabe gerade auf die Spenden aller Ministries gibt (1 = keine Spenden-Gabe). g = Eintrag aus aktiveGaben.
-// 'juengerschaft' ab 1.12.0 (Jüngerschaftsschule), 'ernte' ab 1.31.0 (Gemeindegarten: wächst mit dem Durchlauf).
+// 'juengerschaft' ab 1.12.0 (Jüngerschaftsschule), 'ernte' ab 1.32.0 (Gemeindegarten: wächst mit dem Durchlauf).
 export function gabeSpendenFaktor(z, g) {
   if (g.gabe.art === 'ernte') return 1 + ernteProzent(g.gabe, g.staerke, z.lauf.ernteSek) / 100;
   return (g.gabe.art === 'spenden' || g.gabe.art === 'juengerschaft') && g.staerke > 0 ? g.staerke : 1;
 }
 
-// ---------- „Reiche Ernte“ (ab 1.31.0, Gemeindegarten) ----------
+// ---------- „Reiche Ernte“ (ab 1.32.0, Gemeindegarten) ----------
 // Prozent nach sek Sekunden im Durchlauf: Stärke je Stunde, höchstens vollNachStd Stunden lang
 export function ernteProzent(gabe, staerke, sek) {
   return staerke * Math.min(Math.max(0, sek || 0) / 3600, gabe.vollNachStd);
@@ -127,7 +127,7 @@ export function geschwindigkeitWirkung(z) {
   return f;
 }
 export const offlineWirkung = (z) => produkt(z, 'offline', 'offline');
-// Zusätzliche Stunden Höchstzeit offline (ab 1.31.0, Gabe des Livestreams)
+// Zusätzliche Stunden Höchstzeit offline (ab 1.32.0, Gabe des Livestreams)
 export const offlineStundenGabe = (z) => summe(z, 'offlineStunden');
 export const abklingWirkung = (z) => produkt(z, 'abklingen', 'abklingen');
 export const kostenWirkung = (z) => produkt(z, 'kosten', 'kosten');

@@ -61,9 +61,9 @@ export const PRUEFUNGEN = [
 //  tempo         Tempo-Knopf hält Stärke-mal so lange
 //  prestigeKarten  beim Prestige +⌊Stärke⌋ Karten
 //  bonusSegen    jeder Bonus (Stufe 10, 25 …) +⌊Stärke⌋ Segen
-//  ernte         Spenden aller Ministries +Stärke % je Stunde im Durchlauf, wächst höchstens vollNachStd Stunden lang (ab 1.31.0)
-//  offlineStunden  höchste Offline-Zeit +Stärke Stunden (ab 1.31.0)
-//  rueckenwind   alle REGELN.rueckenwind.abstandSek Sekunden laufen alle Ministries Stärke Sekunden lang schneller (ab 1.31.0)
+//  ernte         Spenden aller Ministries +Stärke % je Stunde im Durchlauf, wächst höchstens vollNachStd Stunden lang (ab 1.32.0)
+//  offlineStunden  höchste Offline-Zeit +Stärke Stunden (ab 1.32.0)
+//  rueckenwind   alle REGELN.rueckenwind.abstandSek Sekunden laufen alle Ministries Stärke Sekunden lang schneller (ab 1.32.0)
 // Werte bei Lv. 30 etwa wie in 0.35.0 (dort mit Obergrenze), Simulation siehe docs/BALANCING-PRUEFEN.md.
 export const GABEN = {
   orgel: { art: 'spenden', start: 1.25, proLevel: 0.01, sprung: 0.05 },
@@ -82,7 +82,7 @@ export const GABEN = {
   // ab 1.12.0 (Wunsch Lukas „neue Gabe“, Zahlen Vorschlag Claude): Spenden aller Ministries, Lv. 1 ×1,5 → Lv. 30 ×2,38
   // (Orgel Lv. 30 ×1,69). Eigene art, wirkt zusätzlich zu 'spenden'. Nur mit Schalter 'juengerschule'.
   juengerschule: { art: 'juengerschaft', start: 1.5, proLevel: 0.02, sprung: 0.1 },
-  // ab 1.31.0 (Go Lukas 29.12.2026, Zahlen Vorschlag Claude; nur mit Schalter 'neueministries')
+  // ab 1.32.0 (Go Lukas 29.12.2026, Zahlen Vorschlag Claude; nur mit Schalter 'neueministries')
   gemeindegarten: { art: 'ernte', start: 3, proLevel: 0.07, sprung: 0.3, vollNachStd: 13.3333 }, // Lv. 1 höchstens +40 %, Lv. 30 +5,9 % je Stunde, höchstens +79 %
   livestream: { art: 'offlineStunden', start: 2, proLevel: 0.05, sprung: 0.5 }, // Lv. 30 +4,95 h
   missionsflieger: { art: 'rueckenwind', start: 60, proLevel: 1, sprung: 5 }, // Lv. 30 104 s

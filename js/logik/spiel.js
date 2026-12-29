@@ -14,7 +14,7 @@ import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
 import { familienFaktor } from './familie.js'; // ab 0.62.0
-import { ministryAn } from './schalter.js'; // ab 1.31.0
+import { ministryAn } from './schalter.js'; // ab 1.32.0
 import { gabenNeuAn } from './gabenneu.js'; // ab 0.88.1: Schalter „gabenneu“ (installiert auch die neuen Gaben-Werte)
 
 // ---------- Hilfen ----------
@@ -231,7 +231,7 @@ export function bereit(zustand, ministry) {
 export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   let verdient = 0;
   const ausgezahlt = [];
-  ernteZaehlen(zustand, sek / 2); // ab 1.31.0: halb vorher, halb nachher – so stimmt der Mittelwert auch bei langen Stücken (Nachholen)
+  ernteZaehlen(zustand, sek / 2); // ab 1.32.0: halb vorher, halb nachher – so stimmt der Mittelwert auch bei langen Stücken (Nachholen)
   for (const m of ministries) {
     const l = zustand.lauf.ministries[m.id];
     if (!l || l.stufe <= 0) continue;
@@ -255,7 +255,7 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
 }
 
 // Höchste Offline-Zeit in Stunden (ab 0.88.1): REGELN.offlineMaxStunden + Hirte ab Lv. 11 (offlineBonus.stundenProLevelAb11)
-// + Gabe des Livestreams (ab 1.31.0).
+// + Gabe des Livestreams (ab 1.32.0).
 export function offlineMaxStunden(zustand) {
   let h = REGELN.offlineMaxStunden + offlineStundenGabe(zustand);
   for (const c of BESONDERE) {
@@ -408,7 +408,7 @@ export function mitarbeiterAufsteigen(zustand, mitarbeiterId) {
 
 // Genug Karten und (ab 0.57.0) genug Segen fürs nächste Level?
 export function karteVerbesserbar(zustand, ministry) {
-  if (!ministryAn(ministry) || !ministryKarteFrei(zustand, ministry.id)) return false; // ab 1.31.0: Schalter aus = kein roter Punkt
+  if (!ministryAn(ministry) || !ministryKarteFrei(zustand, ministry.id)) return false; // ab 1.32.0: Schalter aus = kein roter Punkt
   return kartenStand(zustand, 'ministry', ministry.id)?.bereit === true;
 }
 

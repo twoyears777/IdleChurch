@@ -35,6 +35,6 @@ export function schalterAn(name) {
 
 export const eventSchalter = (id) => 'event:' + id;
 
-// ab 1.31.0: Ist dieses Ministry gerade im Spiel? Ohne eigenen Schalter immer, sonst nur, solange er für dieses Konto an ist.
+// ab 1.32.0: Ist dieses Ministry gerade im Spiel? Ohne eigenen Schalter immer, sonst nur, solange er für dieses Konto an ist.
 // Alles, was Ministry-Karten verteilt oder zeigt, fragt hier (Truhen, Shop, Trades, Sammlung, Auswahl, Gaben).
 export const ministryAn = (ministry) => !ministry?.schalter || schalterAn(ministry.schalter);
