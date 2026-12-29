@@ -1,11 +1,14 @@
 // ANSICHT: Minispiel „Bau den Turm höher“ (Event Turmbau zu Babel, ab 1.31.0, Wunsch Lukas 29.12.2026: Minispiele als Quests).
 // Eine Zeichenfläche (Canvas) wie beim Wimmelbild: Eine Etage pendelt am Kranseil über dem Turm, Tippen setzt sie ab, der
-// Überhang bricht ab und fällt. Perfekte Treffer in Folge geben mehr Ziegel. Unten rufen Bauleute Kauderwelsch.
+// Überhang bricht ab und fällt. Unten rufen Bauleute Kauderwelsch. Ab 1.32.0 (Lukas: Punkte und Platzierung müssen sichtbar was
+// bringen): jede Etage zeigt ihre Note mit Faktor (Knapp ×1 / Gut ×2 / Perfekt ×3+), so viele Ziegel fliegen in den Zähler oben,
+// eine goldene Linie zeigt, ab welcher Höhe es Ziegel gibt, am Ende eine Abrechnung.
 // Regeln: js/logik/turmstapeln.js, Farben/Maße: design/turmstapeln.js, Texte: eventTexte(event).stapeln, Aussehen: design/event-babel.css.
 import { TURM as D } from '../../design/turmstapeln.js';
 import { SYMBOLE } from '../../design/aussehen.js';
+import { ASSETS } from '../../design/assets.js';
 import { TEXTE } from '../inhalte/texte.js';
-import { etageSetzen, pendelX, etagenTempo } from '../logik/turmstapeln.js';
+import { etageSetzen, pendelX, etagenTempo, etageNote, etagenFaktor } from '../logik/turmstapeln.js';
 import { esc, setzen, zahl } from './format.js';
 
 const TAU = Math.PI * 2;
@@ -21,17 +24,18 @@ function rund(c, x, y, b, h, r) { // abgerundetes Rechteck (fehlt als Canvas-Bef
   r = Math.max(0, Math.min(r, b / 2, h / 2));
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + b, y, x + b, y + h, r); c.arcTo(x + b, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + b, y, r); c.closePath();
 }
-// daten = { texte, event, ziel, bisher }, aktionen = { etage(hoehe, kette) → { sterne, fertig } | null, klang(name), zu() }
+// daten = { texte, event, ziel, bisher }, aktionen = { etage(hoehe, faktor) → { sterne, fertig } | null, klang(name), zu() }
 export function turmOeffnen(ebene, daten, aktionen) {
   if (offen) return;
-  const T = daten.texte, ev = daten.event, R = ev.stapeln, ziel = daten.ziel;
+  const T = daten.texte, ev = daten.event, R = ev.stapeln, ziel = daten.ziel, ziegelBild = ASSETS.eventUi(ev.bilder, 'stern');
   const wurzel = document.createElement('div');
   wurzel.className = 'turm';
   wurzel.innerHTML = `<canvas class="turm-bild" aria-label="${esc(T.titel)}"></canvas><div class="turm-texte"></div>
-    <div class="turm-kopf"><b>${esc(T.titel)}</b><span class="turm-hoehe"></span>
+    <div class="turm-linie" hidden><span>${esc(T.linie)}</span></div>
+    <div class="turm-kopf"><b>${esc(T.titel)}</b><span class="turm-hoehe"></span><span class="turm-zaehler"><img src="${esc(ziegelBild)}" alt=""><b>+0</b></span>
       <button class="schliessen" aria-label="${esc(TEXTE.rangliste.schliessen)}">${SYMBOLE.schliessen}</button></div>
     <p class="turm-tipp">${esc(T.tipp)}</p>
-    <div class="turm-ende" hidden><h2></h2><p></p><div class="turm-knoepfe"><button class="segen-knopf turm-nochmal">${esc(T.nochmal)}</button>
+    <div class="turm-ende" hidden><h2></h2><p></p><div class="turm-abrechnung"><span class="turm-noten"></span><b class="turm-summe"></b></div><div class="turm-knoepfe"><button class="segen-knopf turm-nochmal">${esc(T.nochmal)}</button>
       <button class="segen-knopf turm-zu">${esc(T.zu)}</button></div></div>`;
   ebene.appendChild(wurzel);
   document.body.classList.add('fenster-auf', 'welt-verdeckt');
@@ -49,7 +53,8 @@ export function turmOeffnen(ebene, daten, aktionen) {
   wurzel.querySelector('.turm-zu').addEventListener('click', zu);
   const flaeche = wurzel.querySelector('.turm-bild'), c = flaeche.getContext('2d', { alpha: false });
   const texte = wurzel.querySelector('.turm-texte'), hoeheText = wurzel.querySelector('.turm-hoehe'), ende = wurzel.querySelector('.turm-ende');
-  const tipp = wurzel.querySelector('.turm-tipp');
+  const tipp = wurzel.querySelector('.turm-tipp'), linie = wurzel.querySelector('.turm-linie');
+  const zaehler = wurzel.querySelector('.turm-zaehler'), zaehlerZahl = zaehler.querySelector('b');
   const deko = [];
   Promise.all(D.deko.map(([p, x, b]) => bildLaden(p).then((i) => i && deko.push({ i, x, b })))).catch(() => {});
 
@@ -70,11 +75,14 @@ export function turmOeffnen(ebene, daten, aktionen) {
   // ---------- Spielstand ----------
   const ruhig = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let uhr = 0, etagen, schwebt, kette, bisher = daten.bisher, zustand, kamY = 0, wackeln = 0, naechsterRuf = zwischen(D.rufAlleSek);
+  let lauf, linieY = null; // lauf = Noten und Ziegel dieses Versuchs (für Zähler und Abrechnung)
   const brocken = [], funken = [], ringe = [];
   const sb = R.startBreite;
   function neu() {
     etagen = [{ x: (1 - sb) / 2, b: sb, sockel: true }];
     kette = 0; zustand = 'spielt'; schwebt = null; wackeln = 0;
+    lauf = { knapp: 0, gut: 0, perfekt: 0, ziegel: 0, hinweis: false };
+    setzen(zaehlerZahl, '+0');
     ende.hidden = true; tipp.hidden = bisher >= 2;
     naechste(0.4);
   }
@@ -101,6 +109,25 @@ export function turmOeffnen(ebene, daten, aktionen) {
     setTimeout(() => e.remove(), D.rufMs);
   }
 
+  // Ziegel fliegen von der Etage in den Zähler oben (so viele wie der Faktor), danach zählt er hoch
+  function fliegen(x, y, n, summe) {
+    const z = zaehler.getBoundingClientRect(), w = wurzel.getBoundingClientRect();
+    const dx = z.left - w.left + D.zielX - x, dy = z.top - w.top + z.height / 2 - y;
+    for (let i = 0; i < n; i++) {
+      const e = document.createElement('img');
+      e.className = 'turm-flug'; e.src = ziegelBild; e.alt = '';
+      e.style.left = x + (i - (n - 1) / 2) * D.flugAbstand + 'px'; e.style.top = y + 'px';
+      wurzel.appendChild(e);
+      setTimeout(() => requestAnimationFrame(() => { e.style.transform = `translate(${dx - (i - (n - 1) / 2) * D.flugAbstand}px, ${dy}px) scale(.5)`; e.style.opacity = '.5'; }), 20 + i * D.flugVersatzMs);
+      setTimeout(() => e.remove(), D.flugMs + i * D.flugVersatzMs);
+    }
+    setTimeout(() => {
+      if (offen !== ich) return;
+      setzen(zaehlerZahl, '+' + zahl(summe));
+      zaehler.classList.remove('puls'); void zaehler.offsetWidth; zaehler.classList.add('puls');
+    }, D.flugMs + (n - 1) * D.flugVersatzMs);
+  }
+
   function absetzen() {
     if (zustand !== 'spielt' || !schwebt || uhr < schwebt.ab) return;
     const x = schwebX(), oben = etagen[etagen.length - 1];
@@ -116,19 +143,23 @@ export function turmOeffnen(ebene, daten, aktionen) {
     etagen.push({ x: r.x, b: r.b, nr: yWelt });
     if (r.ab) brocken.push({ ...r.ab, y: yWelt, vx: (r.ab.x < r.x ? -1 : 1) * 0.08, vy: 0, dreh: 0, w: (r.ab.x < r.x ? -1 : 1) * (2 + Math.random() * 3), nr: yWelt });
     kette = r.perfekt ? kette + 1 : 0;
+    const note = etageNote(r, oben.b, ev), faktor = etagenFaktor(ev, note, kette);
+    lauf[note]++;
     const sx = (r.x + r.b / 2) * br, sy = etageBildY(yWelt) - fh * 0.4;
+    plopp(T.faktor(T.note[note], faktor), sx, sy - 34, 'note-' + note + ' k' + Math.min(5, faktor - 1));
     if (r.perfekt) {
       ringe.push({ x: r.x, b: r.b, y: yWelt, t: 0 });
       aktionen.klang('rittStern' + Math.min(5, kette));
-      plopp(kette > 1 ? T.kette(kette) : T.perfekt, sx, sy - 34, 'perfekt k' + Math.min(5, kette));
       if (kette >= 2 && Math.random() < 0.6) rufen(waehlen(T.rufe));
     } else aktionen.klang('rittTreffer');
-    streuen(sx, sy + fh * 0.4, r.perfekt ? 16 : 7, r.perfekt ? 1.4 : 0.8);
-    const g = aktionen.etage(hoehe(), kette);
+    streuen(sx, sy + fh * 0.4, r.perfekt ? 16 : note === 'gut' ? 10 : 6, r.perfekt ? 1.4 : 0.8);
+    const g = aktionen.etage(hoehe(), faktor);
     if (g) {
       bisher = Math.max(bisher, hoehe());
+      lauf.ziegel += g.sterne;
       plopp('+' + zahl(g.sterne), sx, sy, 'ziegel');
-    }
+      fliegen(sx, sy + fh * 0.75, faktor, lauf.ziegel);
+    } else if (!lauf.hinweis && hoehe() <= bisher) { lauf.hinweis = true; plopp(T.unterLinie, br / 2, ho * D.hinweisY, 'leise'); }
     zeigeHoehe();
     if (hoehe() >= 2) tipp.hidden = true;
     if (hoehe() >= ziel) {
@@ -145,6 +176,8 @@ export function turmOeffnen(ebene, daten, aktionen) {
     tipp.hidden = true;
     setzen(ende.querySelector('h2'), fertig ? T.fertigTitel : T.vorbeiTitel);
     setzen(ende.querySelector('p'), fertig ? T.fertigText : T.vorbeiText(Math.min(ziel, bisher), ziel));
+    setzen(ende.querySelector('.turm-noten'), T.noten(lauf));
+    setzen(ende.querySelector('.turm-summe'), T.summe(zahl(lauf.ziegel)));
     ende.querySelector('.turm-nochmal').hidden = fertig;
     setzen(ende.querySelector('.turm-zu'), fertig ? T.fertigKnopf : T.zu);
     ende.classList.toggle('fertig', fertig);
@@ -239,6 +272,9 @@ export function turmOeffnen(ebene, daten, aktionen) {
     const soll = Math.max(0, ho * D.oben - spitze + fh);
     kamY += (soll - kamY) * Math.min(1, dt * 4);
     wackeln = Math.max(0, wackeln - dt * 1.2);
+    // Goldene Linie: ab hier gibt es Ziegel (Rekord dieser Runde)
+    const ly = hoehe() < bisher && bisher < ziel && zustand !== 'fertig' ? Math.round(etageBildY(bisher)) : null; // nur, solange man darunter baut
+    if (ly !== linieY) { linieY = ly; linie.hidden = ly === null || ly < 0 || ly > ho; if (!linie.hidden) linie.style.transform = `translateY(${ly}px)`; }
     // Kauderwelsch von unten
     if (uhr > naechsterRuf && zustand === 'spielt') { naechsterRuf = uhr + zwischen(D.rufAlleSek); if (Math.random() < 0.5) rufen(waehlen(T.rufe)); }
 

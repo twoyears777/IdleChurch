@@ -133,6 +133,11 @@ def klein(im, kante, name):
 
 klein(mitte(laden('stapeln'), 400), 140, 'quest-stapeln')
 klein(auf_boden(laden('korb'), (260, 240), schatten=0), 110, 'kiste')
+# ab 1.32.0: Minispiel „Ziegel fangen“ – Quest-Bild und knapp zugeschnittene Bilder für die Zeichenfläche
+if os.path.exists(f'{ROH}/fangen.png'):
+    klein(mitte(laden('fangen'), 400), 140, 'quest-fangen')
+    for n, kante in (('fangkorb', 300), ('ziegel1', 120), ('krug', 120)):
+        klein(laden(n), kante, 'fang-' + {'fangkorb': 'korb', 'ziegel1': 'ziegel', 'krug': 'krug'}[n])
 klein(auf_boden(laden('turm'), (420, 380), schatten=0), 190, 'stand')
 for n in ('truhe', 'truheauf'):  # beide gleich breit am Boden, unten bündig
     im = laden(n)

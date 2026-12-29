@@ -32,6 +32,8 @@ import {
 } from './ansicht/archequests.js'; // ab 1.25.0
 import { wimmelbildOeffnen, wimmelbildOffen } from './ansicht/wimmelbild.js'; // ab 1.25.0
 import { turmOeffnen, turmOffen } from './ansicht/turmstapeln.js'; // ab 1.31.0 (Turmbau zu Babel)
+import { fangenOeffnen, fangenOffen } from './ansicht/ziegelfangen.js'; // ab 1.32.0 (Turmbau zu Babel, statt Wimmelbild)
+import { ziegelGefangen } from './logik/ziegelfangen.js';
 import { etageGeschafft } from './logik/turmstapeln.js'; // ab 1.31.0
 import { offlineMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
@@ -208,7 +210,14 @@ function questTippen(q) {
     spielen('fensterAuf');
     turmOeffnen(ebene, { texte: E.stapeln, event, ziel: q.ziel, bisher: q.stand }, {
       klang: spielen, zu: anzeigen,
-      etage(hoehe, kette) { const r = etageGeschafft(stand, event, ministries, hoehe, kette); if (r) { anzeigen(); sichern(); } return r; },
+      etage(hoehe, faktor) { const r = etageGeschafft(stand, event, ministries, hoehe, faktor); if (r) { anzeigen(); sichern(); } return r; },
+    });
+  }
+  if (q.art === 'fangen') { // ab 1.32.0: Minispiel „Fang die Ziegel“ (statt dem Wimmelbild)
+    spielen('fensterAuf');
+    fangenOeffnen(ebene, { texte: E.fangen, event, ziel: q.ziel, stand: q.stand }, {
+      klang: spielen, zu: anzeigen,
+      ziegel(kombo) { const r = ziegelGefangen(stand, event, ministries, kombo); if (r) { anzeigen(); sichern(); } return r; },
     });
   }
 }
@@ -293,7 +302,7 @@ function schritt(jetzt) {
 // Hauptspiel – ein Absturz im Event hinterließ keine Spur). Nur mit „Nutzungsdaten teilen“, wie im Spiel.
 const absturz = absturzEinrichten({
   aktionen, version: aktuelleVersion,
-  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}${wimmelbildOffen() ? '/wimmelbild' : ''}${turmOffen() ? '/turm' : ''}`,
+  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}${wimmelbildOffen() ? '/wimmelbild' : ''}${turmOffen() ? '/turm' : ''}${fangenOffen() ? '/fangen' : ''}`,
   darf: () => nutzungLaden().an,
 });
 bildSchleife(schritt, { // ab 0.36.0 (B11)

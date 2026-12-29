@@ -29,13 +29,26 @@ export function etagenTempo(event, n, ziel) {
   return a + (e - a) * Math.min(1, Math.max(0, (n - 1) / Math.max(1, ziel - 1)));
 }
 
-// Etage geschafft: hoehe = Etagen über dem Sockel, kette = Perfekt-Treffer in Folge (0 = nicht perfekt).
+// ab 1.32.0 (Lukas 29.12.2026: „punkte und platzierung müssen sichtbar (!) etwas bringen“): jede Etage bekommt eine Note.
+// perfekt = in der Toleranz, gut = Überhang höchstens event.stapeln.gut der Breite davor, sonst knapp
+export function etageNote(r, breiteVorher, event) {
+  if (r.perfekt) return 'perfekt';
+  return (r.ab ? r.ab.b : 0) <= event.stapeln.gut * breiteVorher ? 'gut' : 'knapp';
+}
+// Ziegel-Faktor der Note: knapp/gut/perfekt aus event.stapeln.faktor, jedes weitere Perfekt in Folge +1 (höchstens faktorMax)
+export function etagenFaktor(event, note, kette) {
+  const T = event.stapeln;
+  if (note !== 'perfekt') return T.faktor[note] || 1;
+  return Math.min(T.faktorMax, T.faktor.perfekt + Math.max(0, kette - 1));
+}
+
+// Etage geschafft: hoehe = Etagen über dem Sockel, faktor = etagenFaktor. Ziegel = faktor × Grundbetrag.
 // Rückgabe { sterne, fertig } oder null (Quest ruht, fehlt oder diese Höhe gab es in dieser Runde schon)
-export function etageGeschafft(stand, event, ministries, hoehe, kette, jetzt = Date.now()) {
+export function etageGeschafft(stand, event, ministries, hoehe, faktor, jetzt = Date.now()) {
   const q = questArt(stand, 'stapeln'), T = event.stapeln;
   if (!q || !T || questPause(q, jetzt) || q.stand >= q.ziel || !(hoehe > q.stand)) return null;
   q.stand = Math.min(q.ziel, Math.floor(hoehe));
-  const i = Math.min(Math.max(0, kette), T.minuten.length - 1);
-  const sterne = sterneGutschreiben(stand, minutenBetrag(stand, ministries, T.minuten[i], T.min[i]));
+  const f = Math.max(1, Math.min(T.faktorMax, Math.floor(faktor) || 1));
+  const sterne = sterneGutschreiben(stand, minutenBetrag(stand, ministries, T.minuten * f, T.min * f));
   return { sterne, fertig: q.stand >= q.ziel };
 }

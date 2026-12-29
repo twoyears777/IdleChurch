@@ -92,8 +92,9 @@ function countdownText(event, jetzt = Date.now()) {
 
 const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, geschenke: () => QUEST_SYMBOLE.truhen,
   paare: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-paare'), ''), laternen: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-laterne'), ''), // ab 1.25.0 (Arche Noah)
-  stapeln: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-stapeln'), '') }; // ab 1.31.0 (Turmbau zu Babel)
-const QUEST_ZUM_TIPPEN = ['paare', 'laternen', 'stapeln']; // ab 1.25.0: antippen startet die Quest (js/event.js → questTippen); beim Elefanten nur mit Kisten
+  stapeln: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-stapeln'), ''), // ab 1.31.0 (Turmbau zu Babel)
+  fangen: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-fangen'), '') }; // ab 1.32.0 (Turmbau zu Babel, statt Wimmelbild)
+const QUEST_ZUM_TIPPEN = ['paare', 'laternen', 'stapeln', 'fangen']; // ab 1.25.0: antippen startet die Quest (js/event.js → questTippen); beim Elefanten nur mit Kisten
 
 const restUhr = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 

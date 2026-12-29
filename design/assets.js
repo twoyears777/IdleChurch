@@ -158,7 +158,6 @@ export const ASSETS = eventUmleiten({
   archeWimmel: (name) => `assets/events/arche/wimmel/${name}.webp`, // ab 1.25.0: Wimmelbild (Figuren-Bogen, Boden)
   arche: (name) => `assets/events/arche/ui/${name}.webp`, // ab 1.25.0: Arche-Quests, gerendert mit werkzeuge/arche/
   eventUi: (bilder, name) => `assets/events/${bilder}/ui/${name}.webp`, // ab 1.31.0: Quest-Bilder je Event (arche, babel)
-  babelWimmel: (name) => `assets/events/babel/wimmel/${name}.webp`, // ab 1.31.0: Wimmelbild „Finde die Sprachpaare“
   match: (name) => `assets/match/${name}.webp`, // ab 1.26.0: Match-Spiel, gerendert mit werkzeuge/match/bilder.py
   matchNetz: (name) => `assets/match/${name}.bin`, // 3D-Modelle fürs Match-Spiel aus werkzeuge/match/netz.py
   heiligenacht: (name) => `assets/heiligenacht/${name}.webp`, // ab 1.24.0: gerendert mit werkzeuge/heiligenacht/
