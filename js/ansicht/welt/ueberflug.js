@@ -1,4 +1,4 @@
-// ANSICHT: Rückenwind des Missionsfliegers (ab 1.33.0) – der Flieger fliegt einmal quer über den Bildschirm, danach steht die Restzeit
+// ANSICHT: Rückenwind des Missionsfliegers (ab 1.32.1) – der Flieger fliegt einmal quer über den Bildschirm, danach steht die Restzeit
 // an seinem Flugplatz. Wann er fliegt und was es bringt: js/logik/rueckenwind.js. Keine eigenen Texte, Farben oder Spielwerte.
 // Sparsam für schwache Handys: ein Bild, nur transform/opacity (design/elemente-17v-rueckenwind.css), danach wieder weg.
 import { ANIMATION, SYMBOLE } from '../../../design/aussehen.js';

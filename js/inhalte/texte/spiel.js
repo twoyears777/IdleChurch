@@ -196,7 +196,7 @@ export const TEXTE_SPIEL = {
     hinweisPfeilUnten: 'Nach unten: dort gibt es etwas abzuholen',
     // Eva auf dem Marktplatz (ab 0.21.0): Restzeit über ihr, Texte für Vorlese-Hilfen
     evaUhr: uhrText,
-    windUhr: (x, sek) => `×${x} · ${uhrText(sek)}`, // ab 1.33.0: Rückenwind, Schild am Flugplatz
+    windUhr: (x, sek) => `×${x} · ${uhrText(sek)}`, // ab 1.32.1: Rückenwind, Schild am Flugplatz
     evaBereit: (name, x) => `${name} antippen: alle Ministries ×${x} schneller`,
     evaAktiv: (name, sek) => `${name}: Tempo läuft noch ${uhrText(sek)}`,
     evaAbklingen: (name, sek) => `${name} wieder bereit in ${uhrText(sek)}`,
@@ -237,7 +237,7 @@ export const TEXTE_SPIEL = {
     pfingstfeuer: 'Pfingstfeuer!', // ab 1.0.0 (Vorschlag Claude), über dem Ministry, auf dem die erste Flamme brennt
     flammeTreffer: (betrag) => `+${betrag}`, // ab 1.23.0 (Vorschlag Claude): Flamme getroffen
     eva: (x) => `EVA ×${x}!`, // ab 0.21.0 (Vorschlag Claude), über jedem gebauten Ministry beim Antippen von Eva
-    rueckenwind: (x) => `RÜCKENWIND ×${x}!`, // ab 1.33.0 (Vorschlag Claude), über jedem gebauten Ministry, wenn der Missionsflieger drüberfliegt
+    rueckenwind: (x) => `RÜCKENWIND ×${x}!`, // ab 1.32.1 (Vorschlag Claude), über jedem gebauten Ministry, wenn der Missionsflieger drüberfliegt
     segen: (n) => `+${n} Segen`,
     karte: (n) => (n === 1 ? '+1 Karte' : `+${n} Karten`), // Karte beim Bonus (ab 0.8.0)
   },

@@ -20,7 +20,7 @@ for (const saat of [3, 8]) test(`Updates mitten im Spiel: keine Runde bricht ab,
   assert.equal(fehler, null, text); assert.match(text, /^alles OK/); assert.ok(Number(text.match(/selbst gewechselt (\d+)/)[1]) > 0, text);
 });
 
-// Fund beim Prüfen von 1.33.0: Laden zwei Handys nach einem Update im selben Moment neu, löste jedes den Wechsel aus
+// Fund beim Prüfen von 1.32.1: Laden zwei Handys nach einem Update im selben Moment neu, löste jedes den Wechsel aus
 test('Zwei Handys klopfen gleichzeitig mit neuem Stand an: Der Raum wechselt einmal, und danach geht es wieder', async () => {
   const js = `import { W, server, handy, warte, DO, SRV, update } from './werkzeuge/match/netz/welt.mjs';
     await server(); const h = await handy(0, {}); h.f.start(); h.tun('oeffnen'); await warte(400); const code = h.code(), alt = DO.inst.get(code);

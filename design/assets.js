@@ -175,7 +175,7 @@ export const ASSETS = eventUmleiten({
   // Liegt die eigene Datei da, wird sie automatisch genommen. Seit 0.20.0 haben alle eigene Bilder → leer.
   mitarbeiterVorlaeufig: {},
   // Kartenrahmen aus Canva (art = 'charakter' …, stufe = Seltenheit aus js/inhalte/regeln.js)
-  // ab 1.33.0: „Sehr Selten“ und „Ultra Selten“ haben für Ministries keine eigene Datei, sie nehmen den Rahmen der Charaktere
+  // ab 1.32.1: „Sehr Selten“ und „Ultra Selten“ haben für Ministries keine eigene Datei, sie nehmen den Rahmen der Charaktere
   // (gleiches Bild; spart Download und Bildspeicher auf dem Handy)
   karte: (art, stufe) => `assets/karten/${art === 'ministry' && (stufe === 'sehrSelten' || stufe === 'ultraSelten') ? 'charakter' : art}-${stufe}.webp`,
   // Hintergrund im Bildfenster einer seltenen Karte ohne eigenes Ministry (ab 0.8.0-3, z. B. Maria),
@@ -198,7 +198,7 @@ export const ASSETS = eventUmleiten({
     // Mit Bild: 'assets/welt/wolke.png' bzw. 'assets/welt/schmetterling.png'
     wolke: null,
     schmetterling: null,
-    flieger: 'assets/welt/flieger.webp', // ab 1.33.0: Missionsflieger in der Luft (Gabe „Rückenwind“), 3D-Baukasten, schaut nach rechts
+    flieger: 'assets/welt/flieger.webp', // ab 1.32.1: Missionsflieger in der Luft (Gabe „Rückenwind“), 3D-Baukasten, schaut nach rechts
     karren: 'assets/welt/karren.webp', // Bibel-Karren auf dem Weg (ab 0.15.0), Cartoon-Stil, freigestellt
   },
   // ab 0.33.0 (Vogel-Update, Wunsch Lukas): ein Bild pro Vogelart (Schlüssel = id aus js/inhalte/voegel.js), 240 × 200,
@@ -347,7 +347,7 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   // ab 0.22.0 (Wunsch Lukas: Ladezeit der Kartenübersicht): erst alles, was die Übersicht (Ministries/Charaktere) zeigt,
   // mit Vorrang – Rahmen, dann Hintergrund + Gebäude je Ministry (vorher fehlten die Gebäude), dann die Figuren
   const vorrang = [];
-  for (const st of seltenheiten) vorrang.push(...new Set([ASSETS.karte('ministry', st), ASSETS.karte('charakter', st)])); // ab 1.33.0 ohne doppelte (geteilte Rahmen)
+  for (const st of seltenheiten) vorrang.push(...new Set([ASSETS.karte('ministry', st), ASSETS.karte('charakter', st)])); // ab 1.32.1 ohne doppelte (geteilte Rahmen)
   for (const id of ministries) vorrang.push(ASSETS.ministry(id).hintergrund, ASSETS.ministry(id).gebaeude);
   for (const id of charaktere) vorrang.push(ASSETS.mitarbeiter(id));
   for (const st of seltenheiten) vorrang.push(ASSETS.kartenHintergrund(st));
@@ -369,7 +369,7 @@ export function vorladePfade({ ministries = [], charaktere = [], truhen = [], se
   rest.push(S.koerbe, S.baeckerKoerper, S.baeckerArm, S.taubeSitzt, S.taubeFliegt, ...['auflauf', 'kaffee', 'stuehle', 'gitarre', 'kinderwagen', 'ballons', 'hausmeister', 'rollator', 'pfarrer'].map(S.passant));
   // ab 0.33.0: Winter-Deko der Event-Karte (design/eventwelt.js → eventDekoPfade), solange ein Event läuft – der Wechsel ins Event ist dann sofort fertig
   rest.push(...eventDeko);
-  if (flieger) rest.push(ASSETS.welt.flieger); // ab 1.33.0: sonst flögen beim ersten Mal nur die Windstreifen
+  if (flieger) rest.push(ASSETS.welt.flieger); // ab 1.32.1: sonst flögen beim ersten Mal nur die Windstreifen
   const erste = [...new Set(vorrang)];
   return { vorrang: erste, rest: [...new Set(rest)].filter((p) => !erste.includes(p)) };
 }
