@@ -82,7 +82,7 @@ export function tcgKarte({ art, klasse, name, level, bildHtml, typ, effekte, nr,
     <div class="tcg-bild">${bildHtml}</div>
     <div class="tcg-typ">${typ}</div>
     <div class="tcg-effekte">${faehigkeit ? `<div class="tcg-faehigkeit${faehigkeit.length > 26 ? ' lang' : ''}">${esc(faehigkeit)}</div>` : ''}${effekte}</div>
-    <div class="tcg-fuss"><span>${esc(TEXTE.tcg.nummer(nr, gesamt))}</span>
+    <div class="tcg-fuss"><span>${nr > 0 ? esc(TEXTE.tcg.nummer(nr, gesamt)) : ''}</span>
       <span class="tcg-selten"><i>${seltenheitAussehen(stufe).symbol}</i>${esc(TEXTE.seltenheit[stufe] || '')}</span></div>
   </div></div>`;
 }

@@ -9,7 +9,7 @@ import { ministryLookStufe, mitarbeiterBoni } from '../../logik/formeln.js';
 import { kannPrestige, prestigeFortschritt, prestigeSegen, prestigeKartenAnzahl, prestigeBonus, auswahlEmpfehlung, auswahlOrdnen } from '../../logik/spiel.js';
 import { anzahlPlaetze, verfuegbareMinistries } from '../../logik/plaetze.js';
 import { josuaWerte, josuaLevel, josuaRest, JOSUA } from '../../logik/josua.js';
-import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gleichtAus, auswahlUmschalten, aktiveGaben, gabeAktiv } from '../../logik/pruefungen.js';
+import { pruefungFuer, pruefungenPruefen, gabeFuer, gabeStaerke, gleichtAus, auswahlUmschalten, auswahlPassend, aktiveGaben, gabeAktiv } from '../../logik/pruefungen.js';
 import { zahl, esc } from '../format.js';
 import { charakterFuer } from '../../inhalte/mitarbeiter/index.js';
 import { besitzCharaktere, charakterEmpfehlung, charakterUmschalten, charakterAuswahlPruefen, auswahlAnzahl, auswahlSortieren, sortierungLesen } from '../../logik/charakterauswahl.js'; // ab 0.38.0
@@ -72,9 +72,7 @@ export function auswahlOeffnen(ebene, zustand, aktionen) {
 function auswahlPlanFuer(zustand) {
   const topf = verfuegbareMinistries(MINISTRIES, zustand.dauerhaft).map((m) => m.id);
   const n = anzahlPlaetze(verfuegbareMinistries(MINISTRIES, zustand.dauerhaft));
-  const ok = Array.isArray(auswahlPlan) && auswahlPlan.length <= n && new Set(auswahlPlan).size === auswahlPlan.length
-    && auswahlPlan.every((id) => topf.includes(id));
-  if (!ok) auswahlPlan = [...(zustand.lauf.plaetze || [])];
+  auswahlPlan = auswahlPassend(auswahlPlan, zustand.lauf.plaetze, topf, n);
   return { plan: auswahlPlan, topf, n };
 }
 

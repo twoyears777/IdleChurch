@@ -1,7 +1,7 @@
 // ANSICHT: Große Karten-Fenster: Ministry-Karte und Charakter-Karte mit Level-Zeile.
 // Keine eigenen Texte, Farben oder Spielwerte.
 import { charakterImLauf } from '../../logik/charakterauswahl.js'; // ab 0.38.0
-import { schalterAn } from '../../logik/schalter.js';
+import { ministryAn } from '../../logik/schalter.js';
 import { TEXTE } from '../../inhalte/texte.js';
 import { REGELN } from '../../inhalte/regeln.js';
 import { MINISTRIES } from '../../inhalte/ministries/index.js';
@@ -26,7 +26,7 @@ import { mannaWerte, mannaStatus } from '../../logik/mose.js';
 import { paulusWerte, paulusStatus } from '../../logik/paulus.js';
 import { ruthWerte, ruthStatus } from '../../logik/ruth.js';
 import { josuaWerte, josuaNaechsteStufe, josuaStufeAuf } from '../../logik/josua.js';
-import { gabeFuer, gabeStaerke, gabeAktiv } from '../../logik/pruefungen.js';
+import { gabeFuer, gabeStaerke, gabeAktiv, offlineStundenGabe } from '../../logik/pruefungen.js';
 import { zahl, faktor, esc, prozent } from '../format.js';
 import { blattKopf, eventAbzeichen, tabelle } from './hilfen.js';
 import { raetselFortschrittHtml } from './raetsel.js'; // ab 1.12.0
@@ -34,7 +34,7 @@ import { fenster, kartenAktualisieren } from './fenster.js';
 import { gabeText } from './prestige.js';
 import { tcgKarte } from './minikarten.js';
 // ab 1.12.0: Ministries hinter einem ausgeschalteten Schalter zählen nicht mit (sonst verrät „Nr. X / 14“ die Jüngerschaftsschule)
-const sichtbareMinistries = () => MINISTRIES.filter((x) => !x.schalter || schalterAn(x.schalter));
+const sichtbareMinistries = () => MINISTRIES.filter(ministryAn);
 
 export function ministryKarteOeffnen(ebene, ministry, zustand, aktionen) {
   fenster(ebene, 'ministry', ministry, aussehenFuer(ministry.id).dach, aktionen);
@@ -309,7 +309,7 @@ function besondersHtml(ma, zustand, nurZeilen = false) {
     typ = `<b class="alle-schild">${esc(T.offlineBringer)}</b>`;
     // ab 0.88.1: ab Lv. 11 dazu längere Offline-Zeit
     const plus = offlineStundenPlus(ma, level + 1);
-    bringt = level < charakterMaxLevel() ? { offline: alleMinistriesFaktor(ma.offlineBonus, level + 1), offlineStunden: plus ? REGELN.offlineMaxStunden + plus : null, woher } : null;
+    bringt = level < charakterMaxLevel() ? { offline: alleMinistriesFaktor(ma.offlineBonus, level + 1), offlineStunden: plus ? REGELN.offlineMaxStunden + offlineStundenGabe(zustand) + plus : null, woher } : null;
   } else if (ma.evaBoost) {
     // Tempo zum Antippen (ab 0.21.0, Eva): Dauer, Faktor, Abklingzeit; darunter der aktuelle Stand
     const w = evaWerte(level, ma);

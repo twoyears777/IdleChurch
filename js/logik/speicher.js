@@ -110,6 +110,9 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.jesusZuletzt = zahl(dauerhaft.jesusZuletzt); // Jesus' Wunder (ab 0.53.0); alte Spielstände = 0 (bereit)
   // ab 0.32.0 (Ruth „Ähren sammeln“): Vorrat gehört zum Durchlauf, Ende der Abklingzeit (ms) bleibt; alte Spielstände = 0
   lauf.ruthVorrat = zahl(lauf.ruthVorrat);
+  // ab 1.33.0: Zeit im Durchlauf für „Reiche Ernte“ (gehört zum Durchlauf), letzter Überflug des Missionsfliegers (bleibt); alte Stände = 0
+  lauf.ernteSek = zahl(lauf.ernteSek);
+  dauerhaft.windStart = zahl(dauerhaft.windStart);
   dauerhaft.ruthBereitAb = zahl(dauerhaft.ruthBereitAb);
   // ab 0.57.0: Isaaks Brunnen gehören zum Durchlauf, Jakobs nächster Dienst (true = Rahel) bleibt; alte Spielstände = 0 / Lea
   lauf.brunnen = Math.floor(zahl(lauf.brunnen));

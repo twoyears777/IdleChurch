@@ -37,6 +37,7 @@ while (DURCHGAENGE ? laeufe < DURCHGAENGE : sek() < 24) {
   for (let vor = null; vor !== raumVon(code)?.zustand;) { vor = raumVon(code)?.zustand; await warte(6000); } // ging die Runde gerade erst zu Ende, läuft auf den Handys noch der Schluss
   const r = raumVon(code), zust = r?.zustand ?? 'weg';
   if (mitUpdate && r && zust === 'warten' && r.sitze.some((s) => s.draht) && DO.inst.get(code).env.STAND.id !== 'v' + SRV.stand) fund('Raum läuft noch mit dem alten Stand', '-', prot);
+  if (SRV.doppelt) { fund('Raum wechselt zweimal wegen desselben Updates', '-', prot); SRV.doppelt = 0; }
   if (SRV.abgebrochen) { fund('Runde abgebrochen', '-', prot); SRV.abgebrochen = 0; }
   spieler.forEach((h, i) => { let schlecht = null; const n = h.bild?.n;
     if (['raum', 'ende', 'RUNDE'].includes(n) && zust === 'weg') schlecht = 'Raum weg, Handy zeigt ' + n;

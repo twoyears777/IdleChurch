@@ -43,6 +43,7 @@ import { mannaEinsammeln } from '../js/logik/mose.js';
 import { paulusLosschicken, paulusAbholen } from '../js/logik/paulus.js';
 import { ruthSammeln, ruthAbholen } from '../js/logik/ruth.js';
 import { tempoStarten, tempoFaktor } from '../js/logik/tempo.js';
+import { rueckenwindStarten, rueckenwindFaktor } from '../js/logik/rueckenwind.js'; // ab 1.33.0: fliegt, sobald er kann (Karte ist offen)
 import { epischeKarte, kartenGeben } from '../js/logik/karten.js';
 import { truheGeschenkt } from '../js/logik/truhen.js';
 import { jesusWunder } from '../js/logik/jesus.js';
@@ -231,7 +232,8 @@ function spielen(plan, seed, profi = false) {
           if (jesusWunder(z, M, jetzt)) extra.wunder++;
           if (geistStatus(z, jetzt).phase === 'bereit' && (feuerZuruecksetzen(), pfingstfeuerStarten(z, M, jetzt, zufall))) { extra.feuer++; extra.treffer = (extra.treffer || 0) + feuerKette(z, M, jetzt, zufall); }
         }
-        S.zeitVergeht(z, M, 0.5, MIT_TEMPO ? tempoFaktor(z, jetzt) : 1); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
+        rueckenwindStarten(z, jetzt);
+        S.zeitVergeht(z, M, 0.5, (MIT_TEMPO ? tempoFaktor(z, jetzt) : 1) * rueckenwindFaktor(z, jetzt)); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
         for (const m of M) { const b = S.einsammeln(z, m); if (b > 0 && !z.lauf.ministries[m.id].automatisch) ruthSammeln(z, b, BASIS + t * 1000); }
         if (s % 60 === 0 && s > 0) questZaehlen(z, 'voegel');
         if (s % 30 === 0) { quests(); pfarrer(); }

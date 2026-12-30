@@ -19,6 +19,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 | `docs/SPIELKONZEPT.md` | Spielregeln/Balancing nachschlagen |
 | `docs/BALANCING-PRUEFEN.md` | Zahl geändert (Regel 12) → Zeile eintragen |
 | `assets/STIL.md` | neue Grafiken |
+| `werkzeuge/ministries/LIES-MICH.md` | neue Ministry-Gebäude selbst in 3D bauen (Blender-Baukasten, ohne Canva) |
 | Google Doc „Idle Church – Design-Leitlinien“ (`1TlK0WcVIJKHutDWIzLKwHRsZzlFN3ko87S6yNYHp2EU`) | Design, Szenen, Animationen, Humor (Lukas pflegt es, einmal pro Sitzung lesen) |
 | `assets/LIES-MICH.md` | Bildmaße, Dateinamen |
 | `docs/MONETARISIERUNG.md` | nur wenn Lukas danach fragt |
@@ -54,6 +55,6 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 5. Release-Plan-Doc pflegen. 6. Bei „live“: Fast-Forward auf `main`, pushen, Live-Uhrzeit aus GitHub-Pages-Deployment, Studio-Log, Karten-Doc, Sheet „Erledigt“, Docs im Repo nachziehen. (Feedback checken nur noch auf Zuruf – Feedback steht im Admin-Panel.)
 
 ## Technik-Hinweise
-- **Jeder Push auf `main` baut den Spielserver von DESERT (Match-Spiel, bis 27.12.2026 „Wüstenrunde“) neu, auch bei Docs.** Ab 1.30.0 spielen Räume ihre Runde fertig und wechseln dann selbst (`server/match/LIES-MICH.md`), für große Sachen gibt es den Schalter „DESERT, Wartung“ (`matchwartung`). Bis das einmal live beobachtet ist, weiter vor jedem Push prüfen, ob gerade jemand spielt (Lukas 28.12.2026: „check vorher das grad keiner spielt“): in Supabase `idlechurch_match_runden` mit `art = 'freunde'` in den letzten 15 Minuten. Reine Gäste-Räume stehen dort nicht.
+- **Jeder Push auf `main` baut den Spielserver von DESERT (Match-Spiel, bis 27.12.2026 „Wüstenrunde“) neu, auch bei Docs.** Ab 1.30.0 spielen Räume ihre Runde fertig und wechseln dann selbst (`server/match/LIES-MICH.md`), für große Sachen gibt es den Schalter „DESERT, Wartung“ (`matchwartung`). Live beobachtet am 29.12.2026 mit eigenem Testraum: Die Runde lief trotz Update zu Ende. Trotzdem vor jedem Push kurz prüfen, ob gerade jemand spielt (Lukas 28.12.2026: „check vorher das grad keiner spielt“): in Supabase `idlechurch_match_runden` mit `art = 'freunde'` in den letzten 15 Minuten. Reine Gäste-Räume stehen dort nicht.
 - Spielstand: localStorage `idlechurch_lauf` (Prestige setzt zurück), `idlechurch_dauerhaft`, Sicherung `idlechurch_sicherung`; alte Spielstände in `speicher.js` → `ergaenzen()` lesbar halten.
 - GitHub-Einstellungen (Pages, Zweige löschen) macht Lukas selbst.

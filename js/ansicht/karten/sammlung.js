@@ -12,7 +12,7 @@ import { ansichtLaden, ansichtSpeichern, SORTIERUNGEN, charakterAufFeld, albumSt
 import { fenster, kartenAktualisieren } from './fenster.js';
 import { albumKachel, albumKopf, albumReiter, gruppeKopf } from './album.js';
 import { Z } from './zustand.js';
-import { schalterAn } from '../../logik/schalter.js'; // ab 1.12.0
+import { ministryAn } from '../../logik/schalter.js'; // ab 1.12.0
 import { raetselAn } from '../../logik/raetsel.js'; // ab 1.12.0
 import { raetselBannerHtml } from './raetsel.js'; // ab 1.12.0
 
@@ -59,7 +59,7 @@ function bereitKnopf(ansicht, bereit) {
 function eintraegeFuer(zustand, bereich) {
   if (bereich === 'ministry') {
     // ab 1.12.0: Ministries hinter einem Schalter (Jüngerschaftsschule) nur mit Schalter
-    return MINISTRIES.filter((m) => !m.schalter || schalterAn(m.schalter)).map((m, i) => {
+    return MINISTRIES.filter(ministryAn).map((m, i) => {
       const frei = ministryKarteFrei(zustand, m.id);
       return { art: 'ministry', id: m.id, name: m.name, nr: i + 1, seltenheit: m.seltenheit || 'gewoehnlich', frei,
         level: zustand.dauerhaft.karten[m.id]?.level || 1, bereit: frei && karteVerbesserbar(zustand, m) };

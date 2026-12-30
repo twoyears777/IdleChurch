@@ -3,7 +3,7 @@
 // alle Zahlen kommen aus den vorhandenen Funktionen, hier wird nur zerlegt. Kein HTML, keine Texte, keine Farben.
 import { REGELN } from '../inhalte/regeln.js';
 import { aktiveMinistries } from './plaetze.js';
-import { aktivePruefungen, aktiveGaben, spendenWirkung, geschwindigkeitWirkung, offlineWirkung } from './pruefungen.js';
+import { aktivePruefungen, aktiveGaben, spendenWirkung, gabeSpendenFaktor, geschwindigkeitWirkung, offlineWirkung } from './pruefungen.js';
 import { gabenNeuAn } from './gabenneu.js';
 import {
   alleFaktor, alleFaktorQuellen, alleGeschwindigkeitQuellen, offlineBonusQuellen, offlineAnteil, offlineMaxStunden,
@@ -36,7 +36,8 @@ export function spendenBoni(zustand) {
   return {
     charaktere: alleFaktorQuellen(zustand).filter((q) => Math.abs(q.faktor - 1) > 1e-9),
     pruefungen: aktivePruefungen(zustand).filter((p) => p.art === 'spenden' && p.faktor > 0).map((p) => ({ id: p.id, faktor: p.faktor })),
-    gaben: aktiveGaben(zustand).filter((g) => g.gabe.art === 'spenden' && g.staerke > 0).map((g) => ({ ministry: g.id, faktor: g.staerke })),
+    // ab 1.33.0 alle Gaben, die Spenden geben (vorher fehlte die der Jüngerschaftsschule in der Liste, war aber in der Summe)
+    gaben: aktiveGaben(zustand).map((g) => ({ ministry: g.id, faktor: gabeSpendenFaktor(zustand, g) })).filter((g) => g.faktor !== 1),
     gesamt: alleFaktor(zustand) * spendenWirkung(zustand),
   };
 }
@@ -83,6 +84,10 @@ export function offlineInfo(zustand) {
   const deckel = gabenNeuAn() ? REGELN.offlineAnteilMaxGabenNeu : 1;
   const stundenGrund = REGELN.offlineMaxStunden;
   const stunden = offlineMaxStunden(zustand);
+  // ab 1.33.0: Stunden aus Gaben (Livestream) einzeln, der Rest gehört dem Hirten
+  const stundenGaben = aktiveGaben(zustand).filter((g) => g.gabe.art === 'offlineStunden').map((g) => ({ ministry: g.id, stunden: g.staerke }));
+  const stundenOhneHirte = stundenGrund + stundenGaben.reduce((s, g) => s + g.stunden, 0);
+  const rund2 = (x) => Math.round(x * 100) / 100;
   return {
     anteil: offlineAnteil(zustand),
     ohneDeckel: grund * hirteFaktor * gaben,
@@ -91,6 +96,6 @@ export function offlineInfo(zustand) {
     gedeckelt: grund * hirteFaktor * gaben > deckel,
     pruefungen: aktivePruefungen(zustand).filter((p) => p.art === 'offline' && p.faktor > 0).map((p) => ({ id: p.id, faktor: p.faktor })),
     gabenListe: aktiveGaben(zustand).filter((g) => g.gabe.art === 'offline' && g.staerke > 0).map((g) => ({ ministry: g.id, faktor: g.staerke })),
-    stunden, stundenGrund, stundenHirte: Math.round((stunden - stundenGrund) * 100) / 100, stundenOhneHirte: stundenGrund,
+    stunden, stundenGrund, stundenGaben, stundenHirte: rund2(stunden - stundenOhneHirte), stundenOhneHirte: rund2(stundenOhneHirte),
   };
 }

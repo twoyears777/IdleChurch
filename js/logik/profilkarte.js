@@ -6,6 +6,7 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { ALLE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { VOEGEL } from '../inhalte/voegel.js';
+import { ministryAn } from './schalter.js'; // ab 1.33.0
 
 const HG = new Map(PROFILKARTE.hintergruende.map((h) => [h.id, h]));
 const MINISTRY_IDS = new Set(MINISTRIES.map((m) => m.id));
@@ -51,7 +52,7 @@ export function eigeneKarten(dauerhaft) {
   const leute = objekt(dauerhaft?.mitarbeiter);
   const liste = [
     ...ALLE_CHARAKTERE.filter((c) => Number(leute[c.id]?.level) >= 1).map((c, nr) => ({ art: 'charakter', id: c.id, level: Number(leute[c.id].level), selten: rang(c.seltenheit), nr })),
-    ...MINISTRIES.filter((m) => karten[m.id]?.frei === true && Number(karten[m.id]?.level) >= 1).map((m, nr) => ({ art: 'ministry', id: m.id, level: Number(karten[m.id].level), selten: rang(m.seltenheit), nr })),
+    ...MINISTRIES.filter((m) => ministryAn(m) && karten[m.id]?.frei === true && Number(karten[m.id]?.level) >= 1).map((m, nr) => ({ art: 'ministry', id: m.id, level: Number(karten[m.id].level), selten: rang(m.seltenheit), nr })),
   ];
   return liste
     .sort((a, b) => b.selten - a.selten || b.level - a.level || (a.art === b.art ? a.nr - b.nr : a.art === 'charakter' ? -1 : 1))
@@ -76,7 +77,13 @@ export function karteUmschalten(dauerhaft, art, id) {
   const pk = karte(dauerhaft);
   const i = pk.karten.findIndex((k) => k.art === art && k.id === id);
   if (i >= 0) { pk.karten.splice(i, 1); return true; }
-  if (pk.karten.length >= PROFILKARTE.karten || !eigeneKarten(dauerhaft).some((k) => k.art === art && k.id === id)) return false;
+  const eigene = eigeneKarten(dauerhaft);
+  if (!eigene.some((k) => k.art === art && k.id === id)) return false;
+  if (pk.karten.length >= PROFILKARTE.karten) { // ab 1.33.0: eine Karte, die gerade nicht im Spiel ist (Schalter aus), macht Platz
+    const weg = pk.karten.findIndex((w) => !eigene.some((k) => k.art === w.art && k.id === w.id));
+    if (weg < 0) return false;
+    pk.karten.splice(weg, 1);
+  }
   pk.karten.push({ art, id });
   return true;
 }

@@ -8,12 +8,13 @@
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
 import { kartenGeben } from './karten.js';
+import { ministryAn } from './schalter.js';
 
 const MAX_SEGEN = 100000; // Sicherheitsnetz (Server prüft dasselbe)
 const MAX_ANZAHL = 100; // je Karte
 const MAX_GEMERKT = 100; // so viele Geschenk-ids bleiben im Spielstand
 
-// Karten aus der Meldung prüfen: nur Karten, die es im Spiel gibt
+// Karten aus der Meldung prüfen: nur Karten, die es im Spiel gibt (ab 1.33.0 ohne Ministries, deren Schalter für dieses Konto aus ist)
 function kartenPruefen(liste) {
   if (!Array.isArray(liste)) return [];
   return liste.slice(0, 20).map((k) => {
@@ -21,7 +22,7 @@ function kartenPruefen(liste) {
     const anzahl = Math.min(MAX_ANZAHL, Math.floor(Number(k.anzahl) || 0));
     if (anzahl < 1) return null;
     if (k.art === 'charakter' && charakterFuer(k.id)?.id === k.id) return { art: 'charakter', id: k.id, anzahl };
-    if (k.art === 'ministry' && MINISTRIES.some((m) => m.id === k.id)) return { art: 'ministry', id: k.id, anzahl };
+    if (k.art === 'ministry' && MINISTRIES.some((m) => m.id === k.id && ministryAn(m))) return { art: 'ministry', id: k.id, anzahl };
     return null;
   }).filter(Boolean);
 }

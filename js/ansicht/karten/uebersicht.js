@@ -111,6 +111,7 @@ function offlineHtml(zustand) {
   const p = TEXTE.uebersicht.prozent;
   const zeit = zeile(O.zeitGrund, esc(h(i.stundenGrund)))
     + (i.hirte.length ? i.hirte.map((q) => zeile(O.zeitHirte(charName(q.id)), esc(`+${h(i.stundenHirte)}`))).join('') : '')
+    + i.stundenGaben.map((g) => zeile(TEXTE.uebersicht.boni.gabe(ministryName(g.ministry)), esc(`+${h(g.stunden)}`))).join('') // ab 1.33.0
     + zeile(O.zeitGesamt, esc(h(i.stunden)), '', ' ub-summe');
   return `<p class="ub-hinweis">${esc(O.erklaerung)}</p>
     ${titel(O.anteil)}

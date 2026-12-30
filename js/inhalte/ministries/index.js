@@ -29,9 +29,13 @@ import pfadfinder from './pfadfinder.js';
 import jungschar from './jungschar.js';
 import kirchencafe from './kirchencafe.js';
 import juengerschule from './juengerschule.js'; // ab 1.12.0, episch, Level über Rätsel (Schalter 'juengerschule')
+// ab 1.33.0: neue Ministries in Selten, Sehr Selten und Ultra Selten (Schalter 'neueministries')
+import gemeindegarten from './gemeindegarten.js';
+import livestream from './livestream.js';
+import missionsflieger from './missionsflieger.js';
 
 export const MINISTRIES = [bibel, orgel, jugendkreis, senioren, lobpreis, kinderkirche, kirchenchor, jugendgottesdienst,
-  krabbelgruppe, blasorchester, pfadfinder, jungschar, kirchencafe, juengerschule];
+  krabbelgruppe, blasorchester, pfadfinder, jungschar, kirchencafe, juengerschule, gemeindegarten, livestream, missionsflieger];
 
 // ab 0.44.0 (Wunsch Lukas): umbenannte Ministries – alte id → neue id. Alte Spielstände (speicher.js → ergaenzen)
 // und Profile anderer Spieler mit älterer Version (spielerprofil.js) werden beim Lesen umgeschrieben, Level bleiben.

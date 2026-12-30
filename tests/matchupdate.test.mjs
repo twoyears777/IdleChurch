@@ -20,6 +20,16 @@ for (const saat of [3, 8]) test(`Updates mitten im Spiel: keine Runde bricht ab,
   assert.equal(fehler, null, text); assert.match(text, /^alles OK/); assert.ok(Number(text.match(/selbst gewechselt (\d+)/)[1]) > 0, text);
 });
 
+// Fund beim Prüfen von 1.33.0: Laden zwei Handys nach einem Update im selben Moment neu, löste jedes den Wechsel aus
+test('Zwei Handys klopfen gleichzeitig mit neuem Stand an: Der Raum wechselt einmal, und danach geht es wieder', async () => {
+  const js = `import { W, server, handy, warte, DO, SRV, update } from './werkzeuge/match/netz/welt.mjs';
+    await server(); const h = await handy(0, {}); h.f.start(); h.tun('oeffnen'); await warte(400); const code = h.code(), alt = DO.inst.get(code);
+    await update(false); const zwei = Promise.all([alt.wechseln('v2'), alt.wechseln('v2')]); await warte(1000); await zwei; const einmal = SRV.wechsel;
+    await warte(8000); console.log(JSON.stringify({ einmal, spaeter: SRV.wechsel, stand: DO.inst.get(code)?.env.STAND.id, neu: DO.inst.get(code) !== alt })); process.exit(0);`;
+  const [fehler, text, err] = await new Promise((fertig) => { execFile(process.execPath, ['--input-type=module', '-e', js], { cwd: new URL('..', import.meta.url).pathname, timeout: 60e3 }, (f, aus, e) => fertig([f, aus, e])); });
+  assert.equal(fehler, null, err); assert.deepEqual(JSON.parse(text), { einmal: 1, spaeter: 1, stand: 'v2', neu: true });
+});
+
 test('Wartung im Raum: Laufendes geht zu Ende, Neues startet nicht, danach geht es normal weiter', () => {
   const r = new MatchRaum(5, 0), l = leitung(), s = r.rein({ v: VERSION, schluessel: 'a'.repeat(20), name: 'Anna', figur: 'mose' }, l, 0), los = (t) => r.nachricht(s, '{"art":"los"}', t);
   assert.equal(lage(l).wartung, false); los(10); assert.equal(r.zustand, 'laeuft');

@@ -6,7 +6,7 @@ import { neuerLauf, ergaenzen } from './speicher.js';
 import { anzahlPlaetze, autoSchwierigkeitZiehen, aktiveMinistries, verfuegbareMinistries, imLauf } from './plaetze.js';
 import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/streichen
 // ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
-import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
+import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, offlineStundenGabe, ernteDurchschnitt, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
 import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor, kartenLevelKostenFaktor } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
@@ -14,6 +14,7 @@ import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
 import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
 import { familienFaktor } from './familie.js'; // ab 0.62.0
+import { ministryAn } from './schalter.js'; // ab 1.33.0
 import { gabenNeuAn } from './gabenneu.js'; // ab 0.88.1: Schalter „gabenneu“ (installiert auch die neuen Gaben-Werte)
 
 // ---------- Hilfen ----------
@@ -230,6 +231,7 @@ export function bereit(zustand, ministry) {
 export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
   let verdient = 0;
   const ausgezahlt = [];
+  const ernteFertig = ernteDurchschnitt(zustand, sek); // ab 1.33.0: „Reiche Ernte“ wächst während des Stücks weiter
   for (const m of ministries) {
     const l = zustand.lauf.ministries[m.id];
     if (!l || l.stufe <= 0) continue;
@@ -247,13 +249,15 @@ export function zeitVergeht(zustand, ministries, sek, tempo = 1, anteil = 1) {
     verdient += betrag;
     ausgezahlt.push({ id: m.id, betrag });
   }
+  ernteFertig();
   gutschreiben(zustand, verdient);
   return { verdient, ausgezahlt };
 }
 
-// Höchste Offline-Zeit in Stunden (ab 0.88.1): REGELN.offlineMaxStunden + Hirte ab Lv. 11 (offlineBonus.stundenProLevelAb11).
+// Höchste Offline-Zeit in Stunden (ab 0.88.1): REGELN.offlineMaxStunden + Hirte ab Lv. 11 (offlineBonus.stundenProLevelAb11)
+// + Gabe des Livestreams (ab 1.33.0).
 export function offlineMaxStunden(zustand) {
-  let h = REGELN.offlineMaxStunden;
+  let h = REGELN.offlineMaxStunden + offlineStundenGabe(zustand);
   for (const c of BESONDERE) {
     const e = c.offlineBonus?.stundenProLevelAb11 ? aktiverCharakter(zustand, c.id) : null;
     if (e) h += offlineStundenPlus(c, e.level);
@@ -404,7 +408,7 @@ export function mitarbeiterAufsteigen(zustand, mitarbeiterId) {
 
 // Genug Karten und (ab 0.57.0) genug Segen fürs nächste Level?
 export function karteVerbesserbar(zustand, ministry) {
-  if (!ministryKarteFrei(zustand, ministry.id)) return false;
+  if (!ministryAn(ministry) || !ministryKarteFrei(zustand, ministry.id)) return false; // ab 1.33.0: Schalter aus = kein roter Punkt
   return kartenStand(zustand, 'ministry', ministry.id)?.bereit === true;
 }
 

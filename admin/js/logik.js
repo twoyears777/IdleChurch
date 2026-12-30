@@ -54,7 +54,7 @@ export function vonEingabe(text) {
 export function kartenListe(charaktere, ministries) {
   return [
     ...charaktere.map((c) => ({ art: 'charakter', id: c.id, name: c.name || c.id, seltenheit: c.seltenheit || 'gewoehnlich' })),
-    ...ministries.map((m) => ({ art: 'ministry', id: m.id, name: m.name || m.id, seltenheit: 'ministry' })),
+    ...ministries.map((m) => ({ art: 'ministry', id: m.id, name: m.name || m.id, seltenheit: 'ministry', schalter: m.schalter || '' })),
   ].sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
 

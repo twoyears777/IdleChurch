@@ -49,7 +49,7 @@ function empfaengerWahl(m, neuZeichnen) {
 function kartenWahl(m, neuZeichnen) {
   const liste = h('div', { class: 'chips' });
   const wahl = h('select', { class: 'feld', 'aria-label': 'Karte' }, h('option', { value: '' }, 'Karte wählen …'),
-    ...KARTEN.map((k) => h('option', { value: `${k.art}:${k.id}` }, `${k.name} (${SELTEN[k.seltenheit] || k.seltenheit})`)));
+    ...KARTEN.map((k) => h('option', { value: `${k.art}:${k.id}` }, `${k.name} (${SELTEN[k.seltenheit] || k.seltenheit}${k.schalter ? `, kommt nur an, wenn „${k.schalter}“ für das Konto an ist` : ''})`)));
   const anzahl = h('input', { class: 'feld kurz', type: 'number', min: 1, max: 100, value: 1, 'aria-label': 'Anzahl' });
   const zeichnen = () => leeren(liste, ...m.karten.map((k, i) => h('span', { class: 'chip' }, `${k.anzahl}× ${KARTEN.find((x) => x.id === k.id && x.art === k.art)?.name || k.id}`,
     h('button', { class: 'chip-weg', 'aria-label': 'Karte entfernen', onclick: () => { m.karten.splice(i, 1); zeichnen(); neuZeichnen(); } }, '×'))));

@@ -18,7 +18,7 @@ import { ladebild, ladebildSetzen } from './system/ladebild.js'; // ab 1.0.0: La
 import { schoepfungPruefen } from './logik/jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
 import { pfingstfeuerStarten, flammeAntippen, feuerZuruecksetzen } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
-import { weltBauen, weltAktualisieren, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
+import { weltBauen, weltAktualisieren, ueberflugZeigen, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/karten/raetsel.js'; // ab 1.12.0
 import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfahrtKnopfZeigen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
@@ -50,6 +50,7 @@ import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarre
 import { tradePruefen, tradeVerschieben, tradeAnnehmen, tradeAblehnen } from './logik/trades.js'; // ab 0.32.0
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
+import { rueckenwindStarten, rueckenwindFaktor } from './logik/rueckenwind.js'; // ab 1.33.0: Missionsflieger
 import { jesusWunder } from './logik/jesus.js'; // ab 0.53.0
 import { ruthSammeln, ruthAbholen } from './logik/ruth.js'; // ab 0.32.0
 import { paulusLosschicken, paulusAbholen } from './logik/paulus.js'; // ab 0.32.0
@@ -66,6 +67,7 @@ import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl, faktor } from './ansicht/format.js';
+import { weltRuht } from './ansicht/dom.js'; // ab 1.33.0
 import { updatesEinrichten, aktuelleVersion, neuigkeitenPruefen } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { bilderVorladen } from './system/vorladen.js';
@@ -97,7 +99,7 @@ import { codeAusText, codeAusSuche, ohneCode, codeEinloesen } from './logik/code
 import { hostArt, dankFaellig } from './logik/umzug.js';
 import { neuMerker as umzugNeuMerker, neuMerkerErgaenzen as umzugNeuMerkerErgaenzen } from './system/umzug.js';
 import { schalterEinrichten } from './system/schalter.js'; // ab 0.79.0: Schalter auf dem Server (Notfall)
-import { schalterAn, freigabenSetzen } from './logik/schalter.js'; // freigabenSetzen ab 0.87.0: Spezial-Tester
+import { schalterAn, ministryAn, freigabenSetzen } from './logik/schalter.js'; // freigabenSetzen ab 0.87.0: Spezial-Tester
 import { koopMenueEinrichten, KOOP_MODUS } from './koopmenue.js'; // ab 0.88.0: Koop-Multiplayer
 import { koopRanglisteLesen, koopWocheLesen } from './system/koop.js'; // ab 0.89.1: Koop-Rangliste als Tab
 import { KOOP } from './inhalte/koop.js';
@@ -1245,7 +1247,7 @@ function heiligenachtVersuchen() {
 // sein Ministry (nach Karten-Erhalt, Prestige, Auswahl, Schalter); alle drei Legendären → Belohnung des Mini-Events.
 function dreieinigkeitSchritt() {
   const neu = schalterCharaktereAnwenden();
-  const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spaeterZufall(zustand), MINISTRIES);
+  const erschaffen = !auswahlOffen(zustand) && schoepfungPruefen(zustand, verfuegbareMinistries(MINISTRIES, zustand.dauerhaft), spaeterZufall(zustand), MINISTRIES.filter(ministryAn));
   if (erschaffen) schoepfungKostenSetzen(zustand, MINISTRIES); // ab 1.5.2: Kostenfaktor wie ein Platz
   // ab 1.18.0: Scroll-Stelle behalten (wie beim Drehen) – vorher sprang die Welt nach unten, wenn der Schalter umschaltete
   // oder Jahwe sein Ministry erschuf
@@ -1294,10 +1296,11 @@ function erfolgePruefen() {
 // ab 0.22.0 (Wunsch Lukas): Bilder der Kartenübersicht mit Vorrang und parallel, der Rest danach
 requestAnimationFrame(() => requestAnimationFrame(() => {
   const { vorrang, rest } = vorladePfade({
-    ministries: MINISTRIES.map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
+    ministries: MINISTRIES.filter(ministryAn).map((m) => m.id), charaktere: ALLE_CHARAKTERE.map((c) => c.id),
     truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
     looks: REGELN.ministryLook.map((l) => l.datei), // ab 0.22.0: Gebäude im neuen Look (ohne Vorrang)
     voegel: VOEGEL.arten.map((a) => a.id), // ab 0.33.0: Vogelarten
+    flieger: schalterAn('neueministries'), // ab 1.33.0
     eventDeko: laufendeEvents().flatMap((e) => eventDekoPfade(e.bilder)), // ab 0.33.0: Winter-Deko der Event-Karte
   });
   bilderVorladen(rest, vorrang);
@@ -1308,6 +1311,20 @@ let letzte = performance.now();
 let seitKarte = 0;
 let seitSpeichern = 0;
 let erfolgeTakt = 0;
+
+// ab 1.33.0 (Gabe „Rückenwind“): Der Missionsflieger startet von selbst, aber nur, wenn man die Karte gerade sieht. Sobald er in der
+// Bildmitte ist (anflugSek), laufen alle Ministries schneller.
+const UEBER_DER_KARTE = '.meldung, .neue-karte-gross, .truhen-show, .prestige-anim'; // verdecken die Karte, ohne dass body.fenster-auf steht
+function rueckenwindSchritt() {
+  if (weltRuht() || document.querySelector(UEBER_DER_KARTE) || !rueckenwindStarten(zustand, Date.now())) return;
+  ueberflugZeigen();
+  sichern();
+  setTimeout(() => {
+    if (weltRuht()) return; // Fenster offen: die Zahlen sieht niemand
+    const x = rueckenwindFaktor(zustand, Date.now());
+    if (x > 1) for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, TEXTE.flug.rueckenwind(faktor(x)));
+  }, REGELN.rueckenwind.anflugSek * 1000 + 50);
+}
 
 let moseBlaseWartet = false; // ab 0.32.0: Sprechblase von Mose, sobald das Belohnungsfenster zu ist
 const anzeigeFaellig = drossel(ANIMATION.anzeigeAbstandMs); // ab 0.36.0 (L3)
@@ -1326,7 +1343,7 @@ function schritt(jetzt) {
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
   // ab 0.17.0 mit Tempo-Knopf; ab 0.21.0 × Evas Tempo (Annahme Claude: beide multiplizieren sich)
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs) * rueckenwindFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo, ab 1.33.0 × Rückenwind
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
   // ab 1.17.0 (Stabilitäts-Update C11): ein Fehler beim Zeichnen hält Rechnen, Schritte und Speichern nicht mehr auf –
@@ -1347,6 +1364,7 @@ function schritt(jetzt) {
       () => { if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); }, // Trades (ab 0.32.0): planen, anbieten, verfallen
       () => { if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); }, // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
       () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
+      () => rueckenwindSchritt(), // ab 1.33.0: Missionsflieger
       () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
       () => kartenAktualisieren(zustand),
       () => { if (++erfolgeTakt % 4 === 0) erfolgePruefen(); }, // ab 1.17.0 (Performance-Update B7): 1× pro Sekunde reicht
