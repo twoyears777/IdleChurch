@@ -2,7 +2,7 @@
 // Format der Felder: Kommentare in design/eventwelt/weihnachten.js (ab 0.66.0 je Bilder-Ordner eine Datei).
 // ab 1.33.0 (Wunsch Lukas 30.12.2026): Hafen von Jafo im Sturm in der Dämmerung mit Stegen, Fässern, Netzen, Wal im Becken und
 // Sturmlaternen am Weg (3D per Skript, assets/deko/jona-*.webp). Plätze wie bei Babel, Bilder getauscht. Vorschlag Claude.
-const laterne = (block, dy, seite, rand, verz, breite = 40) => ({ bild: seite === 'links' ? 'jona-laterne.webp' : 'jona-laterne-r.webp', block, dy: dy - 24, seite, rand: Math.max(0, rand - 9), breite, anim: { art: 'flackern', x: 0.5, y: 0.2, verz } });
+const laterne = (block, dy, seite, rand, verz, breite = 66) => ({ bild: seite === 'links' ? 'jona-laterne.webp' : 'jona-laterne-r.webp', block, dy: dy - 8, seite, rand: Math.max(0, rand - 18), breite, anim: { art: 'flackern', x: seite === 'links' ? 0.63 : 0.37, y: 0.33, verz } }); // Bild mit Lichtfleck wie bei der Arche (573×486)
 export default {
   teile: [],
   knopf: true, // eigener Event-Knopf (assets/events/jona/ui/event.webp)
@@ -34,18 +34,18 @@ export default {
     // Startansicht: Ruderboot, Matrose, Palme, Fässer, Poller, Kisten
     { bild: 'jona-ruderboot.webp', block: 0, dy: 70, seite: 'rechts', rand: 6, breite: 84, anim: { art: 'wackeln', verz: -1.5 } },
     { bild: 'jona-matrose.webp', block: 0, dy: 196, seite: 'rechts', rand: 66, breite: 40, anim: { art: 'wackeln', verz: -0.4 } },
-    laterne(0, 226, 'rechts', 12, -0.9, 44),
+    laterne(0, 226, 'rechts', 12, -0.9, 70),
     { bild: 'jona-palme.webp', block: 0, dy: 300, seite: 'rechts', rand: 4, breite: 88, anim: { art: 'schwingen', verz: -2.6 } },
     { bild: 'jona-faesser.webp', block: 0, dy: 446, seite: 'rechts', rand: 50, breite: 46 },
     { bild: 'jona-poller.webp', block: 0, dy: 470, seite: 'rechts', rand: 8, breite: 32 },
     { bild: 'jona-felsen.webp', block: 0, dy: 560, seite: 'rechts', rand: 14, breite: 64 }, // unten rechts liegt der Tempo-Knopf
     { bild: 'jona-anker.webp', block: 0, dy: 230, seite: 'links', rand: 6, breite: 38 },
     { bild: 'jona-moewe.webp', block: 0, dy: 262, seite: 'links', rand: 48, breite: 30, anim: { art: 'wackeln', verz: -3.5 } },
-    laterne(0, 330, 'links', 72, -1.4, 44),
+    laterne(0, 330, 'links', 72, -1.4, 70),
     { bild: 'jona-steg.webp', block: 0, dy: 412, seite: 'links', rand: 4, breite: 104 },
     { bild: 'jona-kisten.webp', block: 0, dy: 496, seite: 'links', rand: 10, breite: 58 },
     { bild: 'jona-netze.webp', block: 0, dy: 596, seite: 'links', rand: 10, breite: 60 },
-    laterne(0, 640, 'links', 84, -2.8, 44),
+    laterne(0, 640, 'links', 84, -2.8, 70),
   ],
   startMitte: 127,
   // Regen statt Schnee: dünne schräge Striche fallen schnell (Form und Bewegung in design/event-jona.css)

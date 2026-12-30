@@ -139,11 +139,11 @@ function bauen(r) {
     c.save(); c.translate(m.x, m.y); c.rotate(neigung);
     c.drawImage(b, -w / 2, -D.deckHoehe * h, w, h);
     // Jona schläft in der Luke (Zzz), wird kurz wach, wenn ein Fass über Bord geht
-    const jw = D.jonaB * r.br;
-    if (r.B.jona) { const jh = jw * r.B.jona.height / r.B.jona.width; c.drawImage(r.B.jona, D.lukeX * halb() - jw / 2, -jh * 0.55, jw, jh); }
+    const jw = D.jonaB * r.br, jh = r.B.jona ? jw * r.B.jona.height / r.B.jona.width : jw, unten = (D.jonaUnten - D.deckHoehe) * h;
+    if (r.B.jona) c.drawImage(r.B.jona, D.lukeX * halb() - jw / 2, unten - jh, jw, jh);
     c.restore();
     if (!wach && !r.ruhig) {
-      const p = welt(D.lukeX, jw * 0.5);
+      const p = welt(D.lukeX, jh * 0.8 - unten);
       c.fillStyle = D.zzz; c.font = D.zzzSchrift(Math.round(r.br * D.zzzGroesse));
       for (let i = 0; i < 3; i++) { const k = (r.uhr * 0.6 + i / 3) % 1; c.globalAlpha = 1 - k; c.fillText('z', p.x + 10 + k * 26, p.y - k * 46); }
       c.globalAlpha = 1;

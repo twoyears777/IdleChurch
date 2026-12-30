@@ -391,8 +391,20 @@ def walmaul():
     dicht(g, [(0, .05, 1.70), (0, .05, 1.36)], [.012, .012], 'eisen')
     sturmlaterne(g, 0, .05, 1.0, .9, 18, True, 'tuerkis')
     # Zunge als Teppich, Flossen als Bänke
-    A.dazu(g, kugel((0, -1.32, .16), (.50, .62, .07), 28, (-.34, 0, 0)), F('zunge'), True)
-    dicht(g, [(0, -.98, .30), (0, -1.30, .20), (0, -1.62, .07)], [.025, .025, .02], 'stiel')
+    weg = [Vector(t) for t in ((0, -.55, .36), (0, -.95, .40), (0, -1.16, .34), (0, -1.30, .16), (0, -1.48, .05), (0, -1.78, .03))]
+
+    def zunge(u, v):  # Zunge als Teppich: liegt im Maul, hängt über die Unterlippe und läuft vorn auf den Boden aus
+        k = v * (len(weg) - 1)
+        i = min(int(k), len(weg) - 2)
+        m = weg[i].lerp(weg[i + 1], k - i)
+        br = .48 * (1 - .25 * v) * (1 - (2 * u - 1) ** 6 * .0)
+        x = (2 * u - 1) * br
+        rund = .05 * (1 - (2 * u - 1) ** 2)
+        if v > .92:  # rundes Ende
+            x *= math.sqrt(max(0.0, 1 - ((v - .92) / .08) ** 2)) * .6 + .4
+        return m + Vector((x, 0, rund))
+    A.dazu(g, flaeche(zunge, 16, 40, .05), F('zunge'), True)
+    dicht(g, [weg[j] + Vector((0, 0, .055)) for j in range(1, 5)], [.022] * 4, 'zunge2' if 'zunge2' in T.FARBEN else 'koralle')
     for q in (-1, 1):
         A.dazu(g, kugel((q * 1.55, -.15, .16), (.24, .58, .10), 20, (0, 0, q * .3)), F('wal2'), True)
     # Schwanz kommt rechts hinten heraus, Flosse oben; Kreuz vorn oben, Fontäne dahinter
@@ -400,7 +412,7 @@ def walmaul():
     for q in (-1, 1):
         A.dazu(g, kugel((1.80 + q * .36, 1.78, 1.70 + .05 * q), (.44, .07, .23), 20, (0, q * -.45, 0)), F('wal'), True)
     top, _ = haut(math.pi / 2, .12)
-    kreuz(g, top.x, top.y - .30, top.z - .10, .70)
+    kreuz(g, top.x, top.y - .30, top.z - .02, .82)
     fontaene_bauen(g, (top.x - .50, top.y + .30, top.z - .18), .80)
     for s in (-1, 1):
         pfahl(g, s * 1.25, -1.15, 0, 1.0, .07, False)
@@ -590,13 +602,15 @@ def deck_symbol():
 
 
 def tauch_symbol():
-    """Quest „Tauch ab!“: Wal taucht kopfüber ins Wasser, Schwanz oben, Blasen."""
+    """Quest „Tauch ab!“: der Wal taucht steil ab, der Kopf ist schon unter Wasser, die Schwanzflosse ragt hoch, Gischt und Tropfen."""
     g = Gruppe('tauch')
-    T.wellenberg(g, 1.55, .85, .16, .25, 0, 9, True)
-    w = wal(fontaene=False, kipp=35)
-    einhaengen(g, w, (.65, 0, .35), (0, 38, -15))
-    gischtring(g, .78, .52, .20, 0, .14, 18, 4, .7)
-    for i, (x, z, r) in enumerate(((-.9, .9, .10), (-1.15, 1.25, .08), (-.85, 1.5, .06))):
+    T.wellenberg(g, 1.15, .72, .14, 1.05, 0, 9, True)
+    w = wal(fontaene=False, kipp=40)
+    einhaengen(g, w, (-.55, 0, .30), (0, 40, -10))  # Nase taucht gerade ein (die Haltefläche bei z=0 schneidet sie ab), Gesicht bleibt zu sehen
+    gischtring(g, .55, .40, 1.10, 0, .12, 18, 4, .8)
+    spritzer(g, (1.55, -.2, .10), .8, 5, 6)
+    spritzer(g, (.75, -.25, .10), .7, 7, 5)
+    for i, (x, z, r) in enumerate(((1.75, .45, .08), (1.95, .75, .065), (1.80, 1.02, .05))):
         A.dazu(g, kugel((x, -.3, z), r, 14), A.mat('#d8f8ff', .15, leucht=.2), True)
     return g
 
@@ -617,14 +631,18 @@ def schiff():
         A.dazu(g, flaeche(lambda u, v, a=v0, b=v1: p(u, a + (b - a) * v), 96, 5, .08), F(m), True)
     dicht(g, [p(j / 80, .35) - Vector((0, .02, 0)) for j in range(1, 80)], [.035] * 79, 'messing')
     # Bordwand über Deck, an Bug und Heck höher
-    hb = lambda x: .24 + .34 * (abs(x) / L) ** 4
+    hb = lambda x: .14 + .40 * (abs(x) / L) ** 4
     for s in (-1, 1):
         A.dazu(g, flaeche(lambda u, v, s=s: Vector((-L + 2 * L * u, s * wb(-L + 2 * L * u), D - .02 + hb(-L + 2 * L * u) * v)), 96, 3, .06), F('planke2' if s > 0 else 'petrol'), True)
         dicht(g, [Vector((-L + 2 * L * j / 80, s * wb(-L + 2 * L * j / 80), D + hb(-L + 2 * L * j / 80))) for j in range(81)], [.05] * 81, 'planke2')
     A.dazu(g, _netz('deck', [(x, -wb(x), D) for x in (-L + 2 * L * j / 60 for j in range(61))] + [(x, wb(x), D) for x in (L - 2 * L * j / 60 for j in range(61))], [tuple(range(122))]), F('planke3'))
     # Luke in der Mitte (offen)
-    block(g, [((0, -.30, D + .09), (1.0, .10, .18), (0, 0, 0)), ((0, .30, D + .09), (1.0, .10, .18), (0, 0, 0)), ((-.45, 0, D + .09), (.10, .70, .18), (0, 0, 0)), ((.45, 0, D + .09), (.10, .70, .18), (0, 0, 0))], 'planke2', .025)
-    A.dazu(g, _netz('loch', [(-.40, -.25, D + .03), (.40, -.25, D + .03), (.40, .25, D + .03), (-.40, .25, D + .03)], [(0, 1, 2, 3)]), A.mat('#1c1420', .8))
+    LH = .40  # Lukenkasten ragt über die Bordwand, damit man ihn von der Seite sieht
+    block(g, [((0, -.30, D + LH / 2), (1.0, .10, LH), (0, 0, 0)), ((0, .30, D + LH / 2), (1.0, .10, LH), (0, 0, 0)), ((-.45, 0, D + LH / 2), (.10, .70, LH), (0, 0, 0)), ((.45, 0, D + LH / 2), (.10, .70, LH), (0, 0, 0))], 'planke2', .025)
+    dicht(g, [(-.52, -.36, D + LH + .01), (.52, -.36, D + LH + .01)], [.035, .035], 'messing')
+    for x in (-.30, 0, .30):
+        A.dazu(g, kugel((x, -.36, D + LH * .5), (.03, .02, .03), 8), F('messing'), True)
+    A.dazu(g, _netz('loch', [(-.40, -.25, D + LH - .02), (.40, -.25, D + LH - .02), (.40, .25, D + LH - .02), (-.40, .25, D + LH - .02)], [(0, 1, 2, 3)]), A.mat('#1c1420', .8))
     # Bullaugen
     for x in (-2.25, -.85, .85, 2.20):
         zz = D - .48
@@ -674,6 +692,7 @@ def jona_luke():
         A.dazu(g, rohr([(q * .24, .02, .42), (q * .40, -.20, .26), (q * .14, -.34, .24)], [.10, .095, .085], 6), st, True)
         A.dazu(g, kugel((q * .08, -.36, .26), (.08, .08, .07), 16), ha, True)
     block(g, [((0, -.30, .09), (1.0, .10, .18), (0, 0, 0)), ((0, .30, .09), (1.0, .10, .18), (0, 0, 0)), ((-.45, 0, .09), (.10, .70, .18), (0, 0, 0)), ((.45, 0, .09), (.10, .70, .18), (0, 0, 0))], 'planke2', .025)
+    dicht(g, [(-.52, -.36, .19), (.52, -.36, .19)], [.035, .035], 'messing')
     return g
 
 
@@ -984,6 +1003,17 @@ def tauch_wal():
     return g
 
 
+def springwal():
+    """Für das Banner: der Wal springt mit der Nase nach oben aus dem Wasser, Tropfen fliegen."""
+    g = Gruppe('springwal')
+    einhaengen(g, wal(fontaene=False, kipp=55, schwanz=1.3), (0, 0, 1.0), (0, -32, 0))
+    q = random.Random(4)
+    for i in range(22):
+        x, z = q.uniform(-2.0, 1.2), q.uniform(-.2, 1.4)
+        A.dazu(g, kugel((x, -.9, z), q.uniform(.04, .09), 12), A.mat('#d8f8ff', .12, leucht=.25), True)
+    return g
+
+
 def waehrung():
     """Währung: glänzender blau-silberner Fisch, leicht schräg, mit Funkelstern."""
     g = Gruppe('fisch')
@@ -1002,7 +1032,7 @@ M = {'jugendgottesdienst': (leuchtturm, 6, 22), 'lobpreis': (glockensteg, 8, 22)
      'tauchen-netz': (netz_haengend, 0, 0), 'tauchen-fels': (fels_saeule, 0, 4), 'tauchen-qualle': (qualle, 0, 4),
      'anker': (anker, 15, 22), 'netze': (netze, 8, 22), 'faesser': (faesser, 0, 22), 'kisten': (kisten, 0, 22), 'ruderboot': (ruderboot, 22, 26), 'felsen': (felsen, 0, 22),
      'palme': (sturmpalme, 0, 22), 'matrose': (matrose, 10, 22), 'jona': (jona_deko, 0, 22), 'steg': (steg, 0, 30), 'wal': (wal_becken, 0, 28), 'poller': (poller, 20, 22),
-     'moewe': (moewe, 0, 22), 'laterne': (laterne, 0, 22)}
+     'moewe': (moewe, 0, 22), 'laterne': (laterne, 0, 22), 'springwal': (springwal, 0, 4)}
 GROSS = ('jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis')
 
 if __name__ == '__main__':

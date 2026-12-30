@@ -85,9 +85,10 @@ const STURM = {
 export const LADUNG = {
   ...STURM,
   bilder: (b) => bilder(b, { schiff: 'ladung-schiff', kiste: 'ladung-kiste', fass: 'ladung-fass', jona: 'ladung-jona' }),
-  schiffB: 1.02, deckY: 0.62,          // Deck (Mitte) bei so viel der Höhe
-  deckHoehe: 0.36, deckBreite: 0.76,   // Deck im Schiffsbild: Höhe ab oben (Anteil Bildhöhe), nutzbare Breite (Anteil Bildbreite)
-  lukeX: 0.06, jonaB: 0.16,            // Luke (Anteil der halben Deckbreite) und schlafender Jona
+  schiffB: 0.98, deckY: 0.62,          // Deck (Mitte) bei so viel der Höhe
+  deckHoehe: 0.672, deckBreite: 0.76,  // Deck im Schiffsbild (720×518, Bordwand bei y 348): Höhe ab oben (Anteil Bildhöhe), nutzbare Breite (Anteil Bildbreite)
+  lukeX: -0.015, jonaB: 0.13,          // Luke (Lukenkasten x 309–404, Anteil der halben Deckbreite) und schlafender Jona (Lukenrand = Bildunterkante)
+  jonaUnten: 0.655,                    // Unterkante Jona = Oberkante Lukenkasten (y 334) + ein paar px (Anteil Bildhöhe)
   kisteB: 0.13, fassB: 0.11, greifen: 0.1, wurfMin: 260, wurfSek: 0.7,
   wellen: 3, blitzAlleSek: [7, 14], blitzMs: 260,
   splash: ['#eafcff', '#b8ecff', '#ffffff'], holz: ['#c8945a', '#8a5a30', '#f0c890'],
