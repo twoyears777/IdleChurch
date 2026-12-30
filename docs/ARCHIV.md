@@ -2,7 +2,7 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
-## Aus 1.32.1 (live 30.12.2026, 06:35, `1.32.1-1`)
+## Aus 1.32.1 (live 30.12.2026, 06:36, `1.32.1-1`)
 - **Drei neue Ministries** (Wunsch Lukas 29.12.2026: „3 neue ministries … in verschiedenen seltenheiten … alle grafiken machst du selbst … richtig schönen detaillierten 3d grafiken“): **gebaut hinter Schalter `neueministries` (Go Lukas 29.12.2026 „Go, für Tester einbauen“).** Migration `werkzeuge/sql/supabase-1.32.1-schalter-neueministries.sql` (Stufe Tester). Bilder in `assets/ministries/`, Baukasten in `werkzeuge/ministries/LIES-MICH.md`, Technik in `docs/ARCHITEKTUR.md`. Namen, Seltenheit, Gaben und Zahlen sind **Vorschlag Claude**, simuliert (`BALANCING-PRUEFEN.md`):
   - **Gemeindegarten**, Selten. Gag: Schubkarre voller Zucchini, die keiner mehr will. Gabe „Reiche Ernte“: Spenden aller Ministries +3 % je Stunde im Durchlauf, höchstens +40 %.
   - **Livestream**, Sehr Selten (erstes Ministry dieser Stufe). Gag: Mikro ist stumm. Gabe „Mediathek“: Offline-Zeit +2 Stunden (8 → 10 Stunden).
