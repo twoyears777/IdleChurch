@@ -86,9 +86,10 @@ def setze(n, x, unten, hoch, spiegel=False, schatten=120, dunst=0.0):
 
 
 # Picknickgruppen auf dem Hang „wie Beete“, hinten klein, vorn größer
-for n, x, u, h, sp in (('decke1', 40, 418, 36, True), ('decke2', 150, 422, 38, False), ('decke1', 262, 428, 38, False), ('decke2', 380, 436, 40, True), ('decke1', 500, 448, 42, False), ('decke2', 620, 462, 42, True),
+for n, x, u, h, sp in (('decke1', 40, 418, 36, True), ('decke2', 150, 422, 38, False), ('decke1', 262, 428, 38, False), ('decke2', 380, 436, 40, True),
                        ('decke2', 70, 456, 46, False), ('decke1', 190, 462, 48, True), ('decke2', 320, 472, 50, False), ('decke1', 450, 486, 52, False), ('decke2', 590, 502, 54, True), ('decke1', 730, 520, 54, False),
                        ('decke1', 120, 516, 60, False), ('decke2', 270, 528, 62, True), ('decke1', 420, 544, 64, True), ('decke2', 570, 560, 66, False), ('decke1', 720, 578, 66, True)):
+    u = max(u, round(392 + 175 * (min(x + .8 * h, 1060) / 1060) ** 1.6 + .5 * h))  # Decke ganz auf dem Hang, nicht im See
     setze(n, x, u, h, sp, 60, max(0, (500 - u) / 260))
 setze('karren', 1010, 486, 150, False, 0)
 setze('olivenbaum', 120, 690, 400)

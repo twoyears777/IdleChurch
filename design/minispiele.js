@@ -70,7 +70,8 @@ export const BROT = {
 export const SATT = {
   ...SEE,
   bilder: (b) => bilder(b, { gruppe1: 'satt-gruppe1', gruppe2: 'satt-gruppe2', gruppe3: 'satt-gruppe3', korbBrot: 'satt-korb-brot', korbFisch: 'satt-korb-fisch', brot: 'brot-laib', fisch: 'satt-fisch' }),
-  plaetze: [[0.27, 0.36], [0.73, 0.4], [0.3, 0.58], [0.72, 0.62], [0.5, 0.49]], // Fußpunkt der Decken (Anteil Breite/Höhe), die ersten n sind dabei
+  plaetze: [[0.27, 0.36], [0.73, 0.4], [0.3, 0.57], [0.72, 0.62], [0.47, 0.78]], // Fußpunkt der Decken (Anteil Breite/Höhe), die ersten n sind dabei
+  kommtSek: 0.6,                       // neue Gruppe blendet so lange ein
   gruppeB: 0.36, korbB: 0.3, korbY: 0.95, teilB: 0.13, fangRadius: 0.2,
   blase: '#ffffff', ring: '#4caf50', ringSpaet: '#e8463c', ringHg: 'rgba(0, 0, 0, .18)',
   herzen: ['#ff6b8a', '#ffd23e', '#ffffff'], krumen: ['#e8b060', '#f6d39a', '#b8742c'],

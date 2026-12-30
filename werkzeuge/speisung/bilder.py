@@ -20,12 +20,12 @@ import wimmel_figuren as WF  # Arche-Leute: mensch(), schilf()
 
 FARBEN = {
     'brot': ('#5a280c', '#d29c5c', '#fff3d2', 0, .42), 'brot2': ('#52240a', '#c08a4c', '#ffe8bc', 0, .42), 'krume': ('#e9c27e', '#fff1cc', '#ffffff'),
-    'fisch': ('#eefaff', '#2a72c4', '#ffffff', .22, .30), 'fisch2': ('#eafff8', '#1c8e9e', '#ffffff', .22, .30), 'flosse': ('#2a5ea8', '#64b0f0', '#d6f2ff'), 'flosse2': ('#1c6e7a', '#4cc4c4', '#c8fff2'),
+    'fisch': ('#eefaff', '#3a86d6', '#ffffff', .12, .32), 'fisch2': ('#eafff8', '#22a2b0', '#ffffff', .12, .32), 'flosse': ('#2a5ea8', '#64b0f0', '#d6f2ff'), 'flosse2': ('#1c6e7a', '#4cc4c4', '#c8fff2'),
     'weide': ('#8a4f1e', '#d39a48', '#ffe4a4'), 'weide2': ('#6a3a16', '#b07432', '#f4c888'), 'fels': ('#857070', '#d6c4aa', '#fff3dc'), 'fels2': ('#6c5e68', '#b3a294', '#f2e2cc'),
     'tuerkis': ('#11727e', '#2cc0c4', '#b8fff4'), 'blau': ('#1c5a94', '#3d9ee0', '#b8ecff'), 'lila': ('#5a3478', '#a066c4', '#e8c4f8'), 'gelb': ('#c9821a', '#ffc93c', '#fff0ae'),
     'orange': ('#b8521c', '#f58a34', '#ffcc90'), 'gruen': ('#2c7040', '#6cc05a', '#ccf79a'), 'ton': ('#9c4220', '#e27c46', '#ffc49a'), 'ton2': ('#c08a52', '#f4d6a6', '#fff6e0'),
     'oliv': ('#46663e', '#9ab86e', '#eaf8b4'), 'oliv2': ('#34543a', '#75985c', '#cfe8a0'), 'feige': ('#23602c', '#5cb23a', '#d4f27a'), 'netz': ('#8a7450', '#e4d2a4', '#fff8e0'),
-    'mohn': ('#b8301a', '#ff6a2e', '#ffc090'), 'rinde': ('#4e3a30', '#93735a', '#dcc0a0'), 'kiesel': ('#4a5464', '#aab4c4', '#f4f8ff'), 'kiesel2': ('#343a46', '#5c6474', '#8e98aa'), 'wiese': ('#3f8a34', '#86c848', '#d8f590'), 'kissen': ('#b84870', '#f484a4', '#ffd0dc'),
+    'mohn': ('#b8301a', '#ff6a2e', '#ffc090'), 'rinde': ('#4e3a30', '#93735a', '#dcc0a0'), 'kiesel': ('#3a4250', '#8a94a6', '#e2e8f2'), 'kiesel2': ('#262a34', '#464c5a', '#7a8294'), 'wiese': ('#3f8a34', '#86c848', '#d8f590'), 'kissen': ('#b84870', '#f484a4', '#ffd0dc'),
 }
 
 
@@ -168,9 +168,13 @@ def brote_im_korb(g, p, s=1.0, dreh=0, n=5, fische=0, saat=1):
 def fische_im_korb(g, p, s=1.0, dreh=0, n=4):
     """Korb mit Fischen: einer steht hinten hoch, zwei liegen quer mit den Köpfen über dem Rand."""
     k = korb(g, p, s, (0, 0, dreh), r=.45, h=.36)
-    lage = ((-.10, .14, .50, 96, -58, 0), (.02, -.14, .42, 14, -8, 22), (-.02, .06, .44, 196, -8, -16), (.16, .10, .52, 70, -50, 0), (.0, -.02, .50, 120, -14, 10))
+    for i in range(7):  # Bett aus frischen Blättern
+        w = 2 * math.pi * i / 7
+        A.dazu(k, kugel((.24 * math.cos(w), .24 * math.sin(w), .36), (.20, .11, .05), 14, (0, 0, w)), F('blatt' if i % 2 else 'feige'), True)
+    A.dazu(k, kugel((0, 0, .35), (.36, .36, .07), 24), F('feige'), True)
+    lage = ((-.08, .16, .50, 96, -58, 0), (.04, -.12, .44, 12, -6, 30), (-.04, .05, .46, 192, -6, -26), (.18, .12, .52, 66, -50, 0), (.0, -.02, .52, 120, -14, 10))
     for j, (x, y, z, w, kipp, rx) in enumerate(lage[:n]):
-        fisch(k, (x, y, z), .54, (math.radians(rx), math.radians(kipp), math.radians(w)), j % 2)
+        fisch(k, (x, y, z), .60, (math.radians(rx), math.radians(kipp), math.radians(w)), j % 2)
     return k
 
 
@@ -277,8 +281,9 @@ def bank(g, x0, x1, y, z=0, dreh=0):
 
 
 def flammen(g, x, y, z, s=1.0, watt=10):
-    for f, k, r, h in (('#ff6a1a', .9, .10, .34), ('#ffb02a', 1.2, .07, .24), ('#fff07a', 1.5, .04, .15)):
-        A.dazu(g, rohr([(x, y, z), (x + .015 * s, y, z + h * .45 * s), (x - .01 * s, y, z + h * s)], [r * s, r * .7 * s, .006], 7), A.mat(f, .5, leucht=k), True)
+    for f, k, r, h, dy in (('#ff7a1a', 1.1, .085, .36, 0), ('#ffc23a', 1.7, .056, .25, -.045), ('#fff6b8', 2.4, .03, .14, -.075)):  # Tropfenform, innen heller
+        prof = [(r * .7, 0), (r, h * .22), (r * .78, h * .52), (r * .32, h * .84), (.001, h)]
+        A.dazu(g, drehkoerper([(a * s, b * s) for a, b in prof], seg=20, p=(x, y + dy * s, z)), A.mat(f, .5, leucht=k), True)
     l = licht('POINT', (x, y - .18 * s, z + .15 * s), (0, 0, 0), watt * s, '#ff9a30', .12)
     l.parent = g.leer
 
@@ -287,6 +292,7 @@ def oellampe(g, x, y, z, s=1.0, watt=10):
     """Tönerne Öllampe mit Tülle nach rechts und Flamme."""
     A.dazu(g, kugel((x, y, z + .07 * s), (.17 * s, .13 * s, .07 * s), 24), F('ton'), True)
     dicht(g, [(x + .10 * s, y, z + .09 * s), (x + .24 * s, y, z + .11 * s)], [.06 * s, .035 * s], 'ton')
+    A.dazu(g, kugel((x + .245 * s, y, z + .112 * s), (.036 * s, .036 * s, .03 * s), 12), F('ton'), True)
     A.dazu(g, ring((x - .02 * s, y, z + .13 * s), .06 * s, .02 * s), F('ton'), True)
     dicht(g, [(x - .14 * s, y, z + .08 * s), (x - .22 * s, y, z + .14 * s), (x - .18 * s, y, z + .19 * s)], [.022 * s] * 3, 'ton')
     flammen(g, x + .25 * s, y, z + .12 * s, .8 * s, watt)
@@ -727,7 +733,7 @@ def boot_deko():
     """Fischerboot am Ufer: auf Sand gezogen, hinten etwas Wasser."""
     g = Gruppe('bootdeko')
     pfuetze(g, -.35, .55, 1.65, .62, 6, sand=0.0)
-    A.dazu(g, _netz('sand', [(-.05 + 1.85 * math.cos(2 * math.pi * i / 64) * (1 + .05 * math.sin(3 * i)), .05 + .80 * math.sin(2 * math.pi * i / 64), .004) for i in range(64)], [tuple(range(64))]), F('sand'))
+    A.dazu(g, _netz('sand', [(-.05 + 1.85 * math.cos(2 * math.pi * i / 64) * (1 + .05 * math.sin(6 * math.pi * i / 64)), .05 + .80 * math.sin(2 * math.pi * i / 64), .004) for i in range(64)], [tuple(range(64))]), F('sand'))
     bt = fischerboot_teil(netz=True, korb_an_bord=False, mast=False, lampe=False)
     setze(g, bt, (.15, -.05, .0), 1.0, (math.radians(-4), 0, math.radians(8)))
     ruder(g, -1.30, -.55, .02, -.20, -.62, .14)
@@ -897,12 +903,15 @@ def kruege():
 def laterne():
     """Öllampe am Pfahl: Holzpfahl, kleine Schale obendrauf, Tonlampe mit Flamme."""
     g = Gruppe('laterne')
-    dicht(g, [(0, 0, 0), (.02, 0, .70), (0, 0, 1.30)], [.10, .085, .085], 'holz2')
-    A.dazu(g, drehkoerper([(.06, 0), (.24, .08), (.28, .14)], p=(0, 0, 1.28)), F('dunkel'), True)
-    A.dazu(g, ring((0, 0, 1.42), .28, .03), F('gold'), True)
-    oellampe(g, -.05, -.02, 1.36, 1.45, 14)
-    for i, (x, y, r) in enumerate(((-.17, -.07, .17), (.16, -.07, .14), (0, .12, .13))):
+    dicht(g, [(0, 0, 0), (.015, 0, .60), (0, 0, 1.12)], [.12, .095, .09], 'holz2')
+    for z in (.84, .92):  # Seilwicklung
+        A.dazu(g, ring((0, 0, z), .095, .026), F('seil'), True)
+    A.dazu(g, drehkoerper([(.06, 0), (.22, .06), (.30, .14)], p=(0, 0, 1.10)), F('ton2'), True)
+    A.dazu(g, ring((0, 0, 1.24), .30, .035), F('gold'), True)
+    oellampe(g, -.06, -.02, 1.18, 1.35, 16)
+    for i, (x, y, r) in enumerate(((-.19, -.08, .18), (.18, -.06, .15), (0, .14, .14))):
         A.dazu(g, B.klotz((x, y, r * .5), (r * 1.1, r, r * .8), i + 5), F('fels'))
+    blumen_streu(g, [(-.36, -.16), (.34, -.20), (.30, .10)], 3, .9)
     return g
 
 
@@ -996,9 +1005,11 @@ def brot_gebrochen():
         pl = A.platte(pts, -.02, .04, .01)
         pl.rotation_euler = (0, 0, math.pi / 2)
         h.dazu(pl, F('krume'), 0, glatt=True)
-        for i, (y, z) in enumerate(((-.15, .12), (.12, .18), (0, .06), (.18, .07), (-.06, .22))):
-            h.dazu(kugel((s * .006, y, z), (.008, .035, .03), 10), F('brot2'), 0, glatt=True)
-        setze(g, h, (s * .30, .05 * (s > 0), .06 * (s > 0)), 1.0, (0, math.radians(s * 10), math.radians(s * 52)))
+        q = random.Random(4 + s)
+        for i in range(9):  # kleine Poren in der Krume
+            y, z = q.uniform(-.26, .26), q.uniform(.04, .22)
+            h.dazu(kugel((-s * .022, y, z), (.006, .016 + .012 * (i % 3), .012 + .01 * (i % 2)), 8), F('ton2'), 0, glatt=True)
+        setze(g, h, (s * .30, .05 * (s > 0), .06 * (s > 0)), 1.0, (0, math.radians(s * 10), math.radians(s * 40)))
     for i, (x, y, z, r) in enumerate(((-.02, -.10, .52, .045), (.08, -.05, .62, .035), (-.10, -.04, .66, .03), (.02, -.08, .74, .025), (.13, -.12, .48, .03))):
         A.dazu(g, B.klotz((x, y, z), (r, r * .9, r * .8), i + 60), F('krume'))
     return g
@@ -1019,11 +1030,10 @@ def teller():
 def stein():
     """Grauer runder Stein (Minispiel „Brot brechen“: nicht treffen)."""
     g = Gruppe('stein')
-    A.dazu(g, verschmelzen([kugel((0, 0, .30), (.44, .36, .30), 32), kugel((.16, -.02, .36), (.26, .26, .24), 24), kugel((-.18, .02, .26), (.24, .24, .22), 24)], .02, 8), F('kiesel'), True)
+    A.dazu(g, B.klotz((0, 0, .30), (.46, .38, .31), 81, .32), F('kiesel'))
     for x, z, r in ((-.26, .46, .03), (.32, .30, .035), (-.06, .18, .025), (.12, .52, .02), (-.36, .24, .02)):  # dunkle Sprenkel
         A.dazu(g, kugel((x, -.34 + abs(x) * .22, z), (r, .02, r * .8), 10), F('kiesel2'), True)
-    dicht(g, [(.14, -.36, .50), (.20, -.35, .40), (.17, -.35, .33), (.25, -.33, .24)], [.010, .013, .012, .008], 'kiesel2')
-    A.dazu(g, kugel((-.16, -.25, .52), (.14, .05, .06), 14, (0, .3, .4)), A.mat('#ffffff', .3, leucht=.25), True)  # Glanz
+
     return g
 
 
@@ -1053,12 +1063,12 @@ M = {'jugendgottesdienst': (bergkanzel, 6, 22), 'lobpreis': (uferbuehne, 10, 22)
      'karren': (karren, -22, 26),
      'boot': (boot_deko, -16, 26), 'netze': (netze_deko, 10, 22), 'olivenbaum': (olivenbaum, 0, 18), 'feigenbaum': (feigenbaum, 0, 18), 'blumen': (blumen_deko, 0, 30),
      'decke1': (decke1, 0, 34), 'decke2': (decke2, 0, 34), 'junge': (lambda: leute_mit_korb(True, 2), 26, 20), 'juenger': (lambda: leute_mit_korb(False, 0), -24, 20),
-     'schilf': (schilf_deko, 0, 26), 'fels': (fels_deko, 0, 24), 'steg': (steg_deko, 18, 30), 'koerbe': (koerbe, 0, 26), 'kruege': (kruege, 0, 22), 'laterne': (laterne, 0, 14),
-     'brot': (brot_symbol, 0, 32), 'kiste': (korb_fische, 0, 30), 'stand': (stand_korb, 0, 28), 'truhe': (truhe, 16, 26), 'truheauf': (lambda: truhe(True), 16, 26),
+     'schilf': (schilf_deko, 0, 26), 'fels': (fels_deko, 0, 24), 'steg': (steg_deko, 18, 30), 'koerbe': (koerbe, 0, 26), 'kruege': (kruege, 0, 22), 'laterne': (laterne, 0, 20),
+     'brot': (brot_symbol, 0, 32), 'kiste': (korb_fische, 0, 24), 'stand': (stand_korb, 0, 28), 'truhe': (truhe, 16, 26), 'truheauf': (lambda: truhe(True), 16, 26),
      'quest-brot': (brot_gebrochen, 0, 24), 'quest-satt': (teller, 0, 42),
      'brot-laib': (brot_symbol, 0, 22), 'brot-fisch': (fisch_bild, 0, 6), 'brot-stein': (stein, 0, 22),
      'satt-gruppe1': (lambda: satt_gruppe(1), 0, 36), 'satt-gruppe2': (lambda: satt_gruppe(2), 0, 36), 'satt-gruppe3': (lambda: satt_gruppe(3), 0, 36),
-     'satt-korb-brot': (lambda: satt_korb('brot'), 0, 34), 'satt-korb-fisch': (lambda: satt_korb('fisch'), 0, 34), 'satt-fisch': (satt_fisch, 0, 40)}
+     'satt-korb-brot': (lambda: satt_korb('brot'), 0, 34), 'satt-korb-fisch': (lambda: satt_korb('fisch'), 0, 28), 'satt-fisch': (satt_fisch, 0, 40)}
 GROSS = ('jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis')
 SCHWEBEN = ('brot', 'brot-laib', 'brot-fisch', 'satt-fisch', 'quest-brot')  # unten nichts abschneiden
 
@@ -1081,4 +1091,26 @@ if __name__ == '__main__':
         o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
         if os.environ.get('SKALA'):
             bpy.context.scene.render.resolution_percentage = int(os.environ['SKALA'])
+        if os.environ.get('MASKE'):  # nur die Lichtquellen weiß, alles andere schwarz (export.py baut daraus die Lichter a/b)
+            for m in bpy.data.materials:
+                if not m.use_nodes:
+                    continue
+                p = m.node_tree.nodes.get('Principled BSDF')
+                hell = p is not None and p.inputs['Emission Strength'].default_value >= .7
+                nodes, links = m.node_tree.nodes, m.node_tree.links
+                e, out = nodes.new('ShaderNodeEmission'), [k for k in nodes if k.type == 'OUTPUT_MATERIAL']
+                e.inputs['Color'].default_value = (1, 1, 1, 1) if hell else (0, 0, 0, 1)
+                e.inputs['Strength'].default_value = 1
+                for k in out:
+                    links.new(e.outputs[0], k.inputs['Surface'])
+            for o in bpy.data.objects:
+                if o.type == 'LIGHT':
+                    o.hide_render = True
+            bpy.context.scene.world.use_nodes = False
+            bpy.context.scene.world.color = (0, 0, 0)
+            bpy.context.scene.view_settings.view_transform = 'Standard'
+            bpy.context.scene.view_settings.look = 'None'
+            bpy.context.scene.view_settings.exposure = 0
+            bpy.context.scene.cycles.use_denoising = False
+            n = n + '-maske'
         rendern(os.path.join(ziel, n + '.png'))

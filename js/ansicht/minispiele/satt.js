@@ -79,7 +79,9 @@ function bauen(r) {
   }
   function gruppe(c, g) {
     const p = platz(g.platz), dabei = g.platz < Math.round(spielTempo(W, r.lauf?.treffer || 0).gruppen);
-    if (!dabei) c.globalAlpha = 0.45;
+    if (!dabei) { g.da = 0; return; } // wer noch nicht mitspielt, sitzt noch nicht da
+    if (!g.da) g.da = r.uhr;
+    c.globalAlpha = r.ruhig ? 1 : Math.min(1, (r.uhr - g.da) / D.kommtSek); // neue Gruppe blendet ein
     const hopp = g.satt && r.uhr - g.satt < 0.6 && !r.ruhig ? Math.sin((r.uhr - g.satt) / 0.6 * Math.PI) * 10 : 0;
     bildUnten(c, r.B['gruppe' + g.bild], p.x, p.y - hopp, D.gruppeB * r.br);
     c.globalAlpha = 1;

@@ -18,9 +18,12 @@ def soll(n):
     return not NUR or n in NUR
 
 
-def laden(n):
+def laden(n, maske=False):
     im = Image.open(f'{ROH}/{n}.png').convert('RGBA')
-    return im.crop(im.getchannel('A').point(lambda a: 255 if a > 10 else 0).getbbox())
+    box = im.getchannel('A').point(lambda a: 255 if a > 10 else 0).getbbox()
+    if maske:  # Lichtmaske (bilder.py mit MASKE=1): gleicher Bildausschnitt, nur die Lichtquellen hell
+        return im.crop(box), Image.open(f'{ROH}/{n}-maske.png').convert('L').crop(box)
+    return im.crop(box)
 
 
 def sichern(im, p, q=88):
@@ -28,12 +31,17 @@ def sichern(im, p, q=88):
     print(os.path.relpath(p, W), im.size, os.path.getsize(p) // 1024, 'KB')
 
 
-def auf_boden(im, gr, breit=.96, hoch=.98, schatten=.62, frei=0):
-    """Bild unten bündig auf die Leinwand, mit weichem Schatten und dunkler Kante, damit es sich von der Wiese abhebt."""
+def auf_boden(im, gr, breit=.96, hoch=.98, schatten=.62, frei=0, maske=None):
+    """Bild unten bündig auf die Leinwand, mit weichem Schatten und dunkler Kante, damit es sich von der Wiese abhebt.
+    maske: gleich großes Bild, das genauso platziert zurückkommt (nur dieses, ohne Schatten)."""
     B, H = gr[0], gr[1] - frei  # frei = Platz unten fürs Namensschild
     f = min(B * breit / im.width, H * hoch / im.height)
     im = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
     x, y = (B - im.width) // 2, H - im.height - round(H * .012)
+    if maske is not None:
+        m = Image.new('L', gr, 0)
+        m.paste(maske.resize(im.size, Image.LANCZOS), (x, y))
+        return m
     sch = Image.new('L', gr, 0)
     h = max(8, min(im.height * .16, im.width * .13))
     ImageDraw.Draw(sch).ellipse((x + im.width * .02, H - h * 1.15, x + im.width * .98, H - 1), fill=round(255 * schatten))
@@ -54,10 +62,11 @@ def auf_boden(im, gr, breit=.96, hoch=.98, schatten=.62, frei=0):
 from scipy import ndimage  # noqa: E402
 FREI = {'jugendkreis': 30, 'lobpreis': 30, 'pfadfinder': 26, 'jugendgottesdienst': 22, 'bibel': 16}  # Lampen, Feuer und Bänke nicht hinterm Schild verstecken
 for m in filter(soll, IDS):
-    im = auf_boden(laden(m), (540, 520), frei=FREI.get(m, 0))
+    roh, maske = laden(m, True)
+    im = auf_boden(roh, (540, 520), frei=FREI.get(m, 0))
     sichern(im, f'{E}/ministries/{m}/gebaeude.webp')
     a = np.asarray(im).astype(int)
-    hell = (a[..., 0] > 235) & (a[..., 1] > 165) & (a[..., 0] - a[..., 2] > 22) & (a[..., 3] > 200)
+    hell = (np.asarray(auf_boden(roh, (540, 520), frei=FREI.get(m, 0), maske=maske)) > 110) & (a[..., 3] > 200)  # nur Lampen, Lampions, Feuer
     lbl, n = ndimage.label(ndimage.binary_dilation(hell, iterations=3))
     gross = [i + 1 for i, g in enumerate(ndimage.sum(hell, lbl, range(1, n + 1))) if g > 25]
     gross.sort(key=lambda i: ndimage.center_of_mass(lbl == i)[1])
@@ -137,9 +146,30 @@ def klein(im, kante, name):
 klein(mitte(laden('brot'), 400), 140, 'quest-paare')
 klein(auf_boden(laden('kiste'), (260, 240), schatten=0), 110, 'kiste')
 klein(auf_boden(laden('stand'), (420, 380), schatten=0), 190, 'stand')
-for n in ('truhe', 'truheauf'):  # beide gleich breit am Boden, unten bündig
+truhen = {}
+for n in ('truhe', 'truheauf'):  # beide unten bündig
     im = laden(n)
-    klein(auf_boden(im, (round(460 * im.width / max(im.size)) + 20, round(460 * im.height / max(im.size)) + 20), schatten=0), 440 if n == 'truhe' else 460, n)
+    im = auf_boden(im, (round(460 * im.width / max(im.size)) + 20, round(460 * im.height / max(im.size)) + 20), schatten=0)
+    im.thumbnail((440, 440) if n == 'truhe' else (460, 460), Image.LANCZOS)
+    truhen[n] = im
+
+
+def korbanteil(im):  # Breite des Korbbodens geteilt durch die Bildbreite (das Spiel zeigt beide Bilder gleich breit)
+    a = np.asarray(im.getchannel('A'))
+    b = np.where(a.max(1) > 10)[0][-1]
+    return max(np.ptp(np.where(a[r] > 10)[0]) for r in range(b - 60, b - 20)) / im.width
+
+
+ta, tb = korbanteil(truhen['truhe']), korbanteil(truhen['truheauf'])
+n = 'truhe' if ta > tb else 'truheauf'  # beim breiteren Anteil seitlich Rand dazu, damit der Korb in beiden gleich breit ist
+im = truhen[n]
+neu = Image.new('RGBA', (round(im.width * max(ta, tb) / min(ta, tb)), im.height), (0, 0, 0, 0))
+neu.paste(im, ((neu.width - im.width) // 2, 0))
+neu.thumbnail((440, 440) if n == 'truhe' else (460, 460), Image.LANCZOS)
+truhen[n] = neu
+for n in truhen:
+    print('  Korbanteil', n, round(korbanteil(truhen[n]), 3))
+    sichern(truhen[n], f'{E}/ui/{n}.webp')
 # Minispiele „Brot brechen“ (Quest-Art brot) und „Alle satt!“ (Quest-Art satt): Quest-Bild und knapp zugeschnittene Bilder
 klein(mitte(laden('quest-brot'), 400), 140, 'quest-brot')
 klein(mitte(laden('quest-satt'), 400), 140, 'quest-satt')
@@ -149,7 +179,7 @@ for n, kante in (('brot-laib', 180), ('brot-fisch', 160), ('brot-stein', 140), (
 b = Image.open(f'{ROH}/banner.png').convert('RGB')
 sichern(b.resize((720, 360), Image.LANCZOS), f'{E}/ui/event-banner.webp', 85)
 n = 1024  # Knopf: Korb mit fünf Broten und zwei Fischen im Goldring
-k = b.crop((b.width // 2 - 352, 0, b.width // 2 + 352, 704)).resize((n, n), Image.LANCZOS)
+k = b.crop((728 - 240, 720 - 480, 728 + 240, 720)).resize((n, n), Image.LANCZOS)  # enger als Babel: der Korb füllt den Knopf
 m = Image.new('L', (n, n), 0)
 ImageDraw.Draw(m).ellipse((24, 24, n - 24, n - 24), fill=255)
 knopf = Image.new('RGBA', (n, n), (0, 0, 0, 0))

@@ -32,7 +32,7 @@ q = random.Random(5)
 w = flaechen(((88, 160, 58), (104, 178, 64), (122, 194, 72)), 5, 17)
 z = ImageDraw.Draw(w)
 BLUETE = (((232, 52, 52), (40, 22, 40)), ((236, 64, 48), (40, 22, 40)), ((164, 96, 214), (255, 214, 80)), ((250, 120, 40), (60, 26, 30)), ((255, 248, 226), (255, 196, 46)))
-for i in range(96):  # Büschel aus 3 dicken Halmen, viele Blüten
+for i in range(126):  # Büschel aus 3 dicken Halmen, viele Blüten
     x, y = q.randrange(G), q.randrange(G)
     s = q.uniform(.8, 1.2)
     art = q.random()
