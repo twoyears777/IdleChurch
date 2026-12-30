@@ -37,7 +37,7 @@ function bauen(r) {
     weg('wein', D.weinSek);
   }
   function schritt(dt) {
-    if (krug.phase === 'kommt') { krug.dx = Math.max(0, (krug.bis - r.uhr) / D.wechselSek); if (r.uhr >= krug.bis) { krug.phase = 'bereit'; krug.dx = 0; } }
+    if (krug.phase === 'kommt') { krug.dx = Math.max(0, (krug.bis - r.uhr) / D.wechselSek); if (r.uhr >= krug.bis) { krug.phase = 'bereit'; krug.dx = 0; if (halten && r.zustand === 'spielt') losGiessen(); } }
     else if (krug.phase === 'giessen') {
       krug.gehalten += dt;
       krug.stand = giessen(krug.stand, krug.gehalten, dt, krug.fuellen, W);
@@ -51,9 +51,13 @@ function bauen(r) {
       if (r.uhr >= krug.bis) { if (r.zustand === 'spielt') neuerKrug(); else krug.phase = 'aus'; }
     }
   }
+  let halten = false; // ab 1.34.0: wer schon drückt, während der Krug hereinrollt, gießt, sobald er steht
+  const losGiessen = () => { krug.phase = 'giessen'; krug.gehalten = 0; r.klang('tipp'); };
   function finger(art) {
+    if (art === 'ab') halten = true;
+    if (art === 'auf') halten = false;
     if (r.zustand !== 'spielt') return;
-    if (art === 'ab' && krug.phase === 'bereit') { krug.phase = 'giessen'; krug.gehalten = 0; r.klang('tipp'); }
+    if (art === 'ab' && krug.phase === 'bereit') losGiessen();
     if (art === 'auf' && krug.phase === 'giessen') { krug.stand += W.nachlauf; auswerten(); }
   }
 
@@ -119,6 +123,8 @@ function bauen(r) {
   }
   return {
     bilder: D.bilder(r.ev.bilder), neu, schritt, malen, finger, messen,
+    rufY: () => r.kopfUnten + 12, // Sprechblasen oben (unten sind Krug und Markierung)
+    abbau: () => { if (fuell) fuell.width = fuell.height = 0; }, // Hilfsfläche sofort frei (iPhone)
     test: () => ({ krug: () => ({ phase: krug.phase, stand: krug.stand, mitte: krug.band.mitte, breite: krug.band.breite, x: fuss().x / r.br, y: spiegelY(0.5) / r.ho }) }),
   };
 }

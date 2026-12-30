@@ -10,6 +10,7 @@ const bilder = (b, namen) => Object.fromEntries(Object.entries(namen).map(([k, n
 // Gemeinsam: wie lange Texte stehen bzw. wann das Endfenster kommt (ms), Splitter, Herz
 export const RAHMEN = {
   dprMax: 2, ploppMs: 1300, rufMs: 1900, vorbeiMs: 1000, fertigMs: 1100, jubelMs: 140, flugMs: 620, zielX: 16,
+  ladenMs: 4000, ruheMs: 1600, nachMessenMs: 350,                         // ab 1.34.0: höchstens so lange auf Bilder warten; so lange nach dem Endfenster noch zeichnen (dann Pause, Akku)
   rufAlleSek: [4, 7], splitterMax: 160, splitterSchwere: 520,
   splitterPatzer: ['#e8463c', '#ffb0a0', '#3a1c10', '#ffd23e'], splitterJubel: ['#ffd23e', '#fff3b0', '#ff9e3a', '#ffffff'],
   herz: '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C6 16 1.5 12.4 1.5 7.2A5.4 5.4 0 0 1 12 4.6a5.4 5.4 0 0 1 10.5 2.6C22.5 12.4 18 16 12 21z" fill="#e8463c" stroke="#3a1c10" stroke-width="2.2" stroke-linejoin="round"/><path d="M6.6 5.6c1.2-.6 2.6-.4 3.4.6" fill="none" stroke="#ffb0a0" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -100,6 +101,7 @@ export const TAUCHEN = {
   ...STURM,
   meer: ['#3aa8c8', '#1d7ea0', '#0d4a6e'], grund: '#c8a86a', grundDunkel: '#8a6a3a', licht: 'rgba(255, 255, 255, .08)',
   bilder: (b) => bilder(b, { wal: 'tauchen-wal', fisch: 'tauchen-fisch', netz: 'tauchen-netz', fels: 'tauchen-fels', qualle: 'tauchen-qualle' }),
+  luecke: 0.34,                        // ab 1.34.0 (Prüfung): Netz und Fels kurz hintereinander lassen mindestens so viel Wasser frei (Anteil Höhe)
   walB: 0.34, walX: 0.27, fischB: 0.085, netzB: 0.2, felsB: 0.22, qualleB: 0.12,
   oben: 0.2, unten: 0.92,              // Wasser von … bis (Anteil Höhe); oben = Oberfläche unter dem Kopf
   maul: [0.36, 0.0, 0.18],             // Maul: vorn (Anteil Walbreite von der Mitte), Höhe, Radius (Anteil Walbreite)

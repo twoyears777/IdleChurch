@@ -6,7 +6,7 @@
 // Texte: eventTexte(event).traum.
 import { TRAUM as D } from '../../../design/minispiele.js';
 import { spielTempo, traumFolge, traumTipp } from '../../logik/minispiele.js';
-import { minispielOeffnen, bildMitte, bildUnten, zwischen, passend } from '../minispiel.js';
+import { minispielOeffnen, bildMitte, bildUnten, zwischen, passend, rundRechteck } from '../minispiel.js';
 
 const TAU = Math.PI * 2;
 
@@ -102,10 +102,10 @@ function bauen(r) {
     const k = kacheln();
     k.forEach((q, i) => {
       const an = leuchtet === i, d = druck && druck.i === i && r.uhr < druck.bis;
-      c.fillStyle = D.kachelSchatten; c.beginPath(); c.roundRect(q.x + 3, q.y + 5, q.b, q.h, 18); c.fill();
+      c.fillStyle = D.kachelSchatten; c.beginPath(); rundRechteck(c, q.x + 3, q.y + 5, q.b, q.h, 18); c.fill();
       c.fillStyle = d ? (druck.ok ? D.richtig : D.falsch) : an ? D.leuchten : D.kachel;
       c.strokeStyle = D.kachelRand; c.lineWidth = 4;
-      c.beginPath(); c.roundRect(q.x, q.y + (d ? 3 : 0), q.b, q.h, 18); c.fill(); c.stroke();
+      c.beginPath(); rundRechteck(c, q.x, q.y + (d ? 3 : 0), q.b, q.h, 18); c.fill(); c.stroke();
       const g = Math.min(q.b, q.h) * D.symbolB * (an ? 1.12 : 1);
       bildMitte(c, r.B[D.symbole[i]], q.x + q.b / 2, q.y + q.h / 2 + (d ? 3 : 0), passend(r.B[D.symbole[i]], g));
     });
@@ -119,6 +119,7 @@ function bauen(r) {
   }
   return {
     bilder: D.bilder(r.ev.bilder), neu, schritt, malen, finger, messen,
+    rufY: () => r.kopfUnten + 12, // Sprechblasen oben (unten wird gespielt)
     test: () => ({ phase: () => phase, folge: () => [...folge], pos: () => pos, kacheln: () => kacheln().map((q) => ({ x: (q.x + q.b / 2) / r.br, y: (q.y + q.h / 2) / r.ho })) }),
   };
 }

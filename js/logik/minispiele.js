@@ -148,7 +148,8 @@ export const krugTreffer = (wertung) => ({ perfekt: 2, gut: 1, knapp: 1 }[wertun
 export function tanzWertung(abstand, werte) {
   const d = Math.abs(abstand);
   if (d <= werte.perfekt) return 'perfekt';
-  return d <= werte.gut ? 'gut' : null;
+  if (d <= werte.gut) return 'gut';
+  return abstand < 0 && werte.frueh && -abstand <= werte.frueh ? 'frueh' : null; // ab 1.34.0: knapp zu früh = Note verbraucht
 }
 
 // ---------- Teil das Meer! (Rotes Meer) ----------

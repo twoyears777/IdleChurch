@@ -19,7 +19,7 @@ function bauen(r) {
   const groesse = (w) => D.welleB * r.br * (w.gross ? D.grossB : 1);
   // Spitze der Welle (Richtung Weg) und Mitte des Bilds
   const spitze = (w) => wandX(w.seite) + (wegX(w.seite) - wandX(w.seite)) * w.p;
-  const mitte = (w) => ({ x: spitze(w) - w.seite * groesse(w) * 0.42, y: w.y });
+  const mitte = (w) => ({ x: spitze(w) + w.seite * groesse(w) * 0.42, y: w.y }); // Bild hinter der Spitze (ab 1.34.0, Prüfung: lag vorher fast eine Bildbreite davor)
 
   function messen() { sterne = Array.from({ length: 30 }, () => ({ x: Math.random(), y: Math.random(), r: zwischen([0.6, 1.6]), p: Math.random() * TAU })); }
   function neu() {

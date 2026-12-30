@@ -87,6 +87,10 @@ function sichern() {
   else if (++speichernFehlschlaege === REGELN.speicherVollHinweisAb) speicherVollMelden(ebene);
   wolke?.geaendert();
 }
+// ab 1.34.0 (Prüfung): Minispiele treffen oft mehrmals pro Sekunde – dann höchstens 1×/s speichern, beim Schließen/Fertig/Verlassen sofort
+let sichernUhr = 0;
+function sichernBald() { if (!sichernUhr) sichernUhr = setTimeout(sichernJetzt, REGELN.minispielSpeichernMs); }
+function sichernJetzt() { clearTimeout(sichernUhr); sichernUhr = 0; sichern(); }
 let tabPausiert = false; // dann auch nicht fürs Update neu laden (sonst würde dieser Tab wieder der neueste)
 tabWache(() => { uebernimmt = true; tabPausiert = true; wolke.pausieren(); tabMelden(ebene, () => location.reload()); }); // ab 0.36.0 (B12)
 
@@ -239,8 +243,8 @@ function questTippen(q) {
   if (MINISPIELE[q.art]) { // ab 1.33.0: die sechs Minispiele der Events David, Speisung und Jona (js/ansicht/minispiele/*.js)
     spielen('fensterAuf');
     MINISPIELE[q.art](ebene, { texte: E[q.art], event, ziel: q.ziel, stand: q.stand }, {
-      klang: spielen, zu: anzeigen,
-      treffer(kombo) { const r = minispielTreffer(stand, event, ministries, q.art, kombo); if (r) { anzeigen(); sichern(); } return r; },
+      klang: spielen, zu: () => { sichernJetzt(); anzeigen(); },
+      treffer(kombo) { const r = minispielTreffer(stand, event, ministries, q.art, kombo); if (r) { anzeigen(); if (r.fertig) sichernJetzt(); else sichernBald(); } return r; },
     });
   }
 }

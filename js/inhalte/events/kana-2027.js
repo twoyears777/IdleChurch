@@ -40,7 +40,7 @@ export default {
   // Tanz mit!: Instrumente fallen in drei Bahnen auf die Linie, im richtigen Moment die Bahn antippen. gut/perfekt = Zeitfenster in s
   // um die Linie, Daneben (Instrument verpasst) kostet ein Leben, Tippen ins Leere die Combo. tempo: fallSek = Zeit von oben bis
   // zur Linie, abstand in s, doppelt = Anteil zweier Instrumente auf einmal
-  tanz: { leben: 5, stufen: [0, 5, 10, 20], minuten: 0.065, min: 1, gut: 0.16, perfekt: 0.07, bahnen: 3, vollNach: 50,
+  tanz: { leben: 5, stufen: [0, 5, 10, 20], minuten: 0.065, min: 1, gut: 0.16, perfekt: 0.07, frueh: 0.4, bahnen: 3, vollNach: 50,
     tempo: { fallSek: [2.1, 1.25], abstand: [0.8, 0.4], doppelt: [0, 0.2] } },
   // Handwagen (statt Elefant/Kamel): alle abstandSek, bringt Trauben = Minuten des Event-Ertrags
   schlitten: { abstandSek: 1200, sterneMinuten: 15, sterneMin: 100 },

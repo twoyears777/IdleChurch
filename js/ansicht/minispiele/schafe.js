@@ -61,11 +61,15 @@ function bauen(r) {
         const dx = s.x - o.x, dy = s.y - o.y, d = Math.hypot(dx, dy);
         if (d > 0 && d < sb * 0.75) { ax += dx / d * r.br * 0.25; ay += dy / d * r.br * 0.25; }
       }
+      if (s.neu) { // ab 1.34.0 (Prüfung): erst ganz auf die Wiese; Flucht oder Bummeln nach außen zählt noch nicht (sonst bleibt es unsichtbar draußen)
+        const rein = s.x < r.br / 2 ? 1 : -1;
+        if (Math.sign(ax) !== rein) ax = rein * tempo.wandern * r.br * 3.5;
+      }
       s.vx += (ax - s.vx) * Math.min(1, dt * 5); s.vy += (ay - s.vy) * Math.min(1, dt * 5);
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (Math.abs(s.vx) > 6) s.spiegeln = s.vx < 0;
       if (s.neu && s.x > sb * 0.4 && s.x < r.br - sb * 0.4) s.neu = false;
-      if (!s.neu) s.x = Math.min(r.br - sb * 0.4, Math.max(sb * 0.4, s.x));
+      s.x = s.neu ? Math.min(r.br + sb * 0.4, Math.max(-sb * 0.4, s.x)) : Math.min(r.br - sb * 0.4, Math.max(sb * 0.4, s.x));
       if (s.y > r.ho * D.schafUnten) { s.y = r.ho * D.schafUnten; s.vy = Math.min(0, s.vy); } // unten bleibt Platz für David
       if (r.zustand === 'spielt' && imTor(s.x, s.y, t)) { // rein in den Pferch!
         s.rein = 0.001; s.x = t.x + (s.x - t.x) * 0.5;

@@ -6,7 +6,7 @@
 // Texte: eventTexte(event).tanz.
 import { TANZ as D } from '../../../design/minispiele.js';
 import { spielTempo, tanzWertung } from '../../logik/minispiele.js';
-import { minispielOeffnen, bildMitte, bildUnten, zwischen, passend } from '../minispiel.js';
+import { minispielOeffnen, bildMitte, bildUnten, zwischen, passend, rundRechteck } from '../minispiel.js';
 
 const TAU = Math.PI * 2;
 
@@ -45,7 +45,8 @@ function bauen(r) {
     druck[bahn] = r.uhr;
     const n = noten.filter((q) => q.bahn === bahn).sort((a, b) => Math.abs(a.ankunft - r.uhr) - Math.abs(b.ankunft - r.uhr))[0];
     const w = n ? tanzWertung(r.uhr - n.ankunft, W) : null;
-    if (!w) { r.komboWeg(bahnX(bahn), linieY(), n && n.ankunft - r.uhr < 0.6 ? T.zuFrueh : ''); return; }
+    if (w === 'frueh') { noten.splice(noten.indexOf(n), 1); r.streuen(bahnX(bahn), notenY(n), 5, D.konfetti, 0.4); r.komboWeg(bahnX(bahn), linieY(), T.zuFrueh); return; } // ab 1.34.0: Note weg (sonst schafft blindes Tippen alles)
+    if (!w) { r.komboWeg(bahnX(bahn), linieY(), ''); return; }
     noten.splice(noten.indexOf(n), 1);
     ringe.push({ x: bahnX(bahn), y: linieY(), t: 0 });
     sprung = r.uhr;
@@ -75,7 +76,7 @@ function bauen(r) {
     for (let i = 0; i < N; i++) {
       const x = bahnX(i), gedrueckt = r.uhr - druck[i] < D.druckSek;
       c.fillStyle = gedrueckt ? D.bahnDruck : D.bahn;
-      c.beginPath(); c.roundRect(x - w / 2, startY(), w, ly - startY() + w * 0.35, 18); c.fill();
+      c.beginPath(); rundRechteck(c, x - w / 2, startY(), w, ly - startY() + w * 0.35, 18); c.fill();
       c.globalAlpha = 0.35; bildMitte(c, r.B[D.instrumente[i]], x, ly, passend(r.B[D.instrumente[i]], D.instB * r.br * 0.9)); c.globalAlpha = 1; // Ziel auf der Linie
     }
     c.strokeStyle = D.linieRand; c.lineWidth = 9; c.beginPath(); c.moveTo(8, ly); c.lineTo(r.br - 8, ly); c.stroke();
@@ -98,6 +99,7 @@ function bauen(r) {
   }
   return {
     bilder: D.bilder(r.ev.bilder), neu, schritt, malen, finger, messen,
+    rufY: () => r.kopfUnten + 12, // Sprechblasen oben (unten wird gespielt)
     test: () => ({
       noten: () => noten.map((n) => ({ bahn: n.bahn, bis: n.ankunft - r.uhr, x: bahnX(n.bahn) / r.br, y: notenY(n) / r.ho })),
       linie: () => ({ y: linieY() / r.ho, x: [...Array(N).keys()].map((i) => bahnX(i) / r.br) }),

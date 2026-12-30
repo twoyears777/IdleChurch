@@ -29,6 +29,12 @@ export function bildUnten(c, b, x, y, w, spiegeln = false, dreh = 0) {
   return h;
 }
 // Breite, mit der ein Bild in ein Quadrat der Seite g passt (hohe, schmale Bilder werden nicht riesig, ab 1.34.0)
+// Abgerundetes Rechteck als Pfad (ab 1.34.0, Prüfung): c.roundRect gibt es erst ab iOS 16 / Chrome 99, das Spiel läuft voll ab iOS 15
+export function rundRechteck(c, x, y, b, h, rad) {
+  if (c.roundRect) { c.roundRect(x, y, b, h, rad); return; }
+  const q = Math.min(rad, b / 2, h / 2);
+  c.moveTo(x + q, y); c.arcTo(x + b, y, x + b, y + h, q); c.arcTo(x + b, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + b, y, q); c.closePath();
+}
 export const passend = (b, g) => (b ? g * Math.min(1, b.width / b.height) : g);
 // Bild mittig auf (x, y)
 export function bildMitte(c, b, x, y, w, dreh = 0, spiegeln = false) {
@@ -52,7 +58,7 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
 
   // ---------- Was das Spiel sieht und meldet ----------
   const r = {
-    T, ev, W, art: daten.art, B: {}, br: 0, ho: 0, dpr: 1, uhr: 0, kopfUnten: 0, kombo: 0, zustand: 'spielt', lauf: null,
+    T, ev, W, art: daten.art, B: {}, br: 0, ho: 0, dpr: 1, uhr: 0, kopfUnten: 0, kombo: 0, zustand: 'laedt', lauf: null, // 'laedt' bis die Bilder da sind (ab 1.34.0)
     ruhig: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     faktor: () => komboFaktor(W, r.kombo),
     treffer, patzer, komboWeg, plopp, rufen, streuen, faktorBei, klang: (n) => aktionen.klang(n),
@@ -71,6 +77,7 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
     if (offen !== ich) return;
     cancelAnimationFrame(ich.bild);
     for (const f of ich.abbau) f();
+    spiel.abbau?.(); // eigene Hilfsflächen des Spiels freigeben (ab 1.34.0)
     flaeche.width = flaeche.height = 0; // Grafikspeicher sofort frei (iPhone)
     wurzel.remove(); offen = null;
     document.body.classList.remove('fenster-auf', 'welt-verdeckt');
@@ -81,8 +88,13 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
   const flaeche = wurzel.querySelector('.turm-bild'), c = flaeche.getContext('2d', { alpha: false });
   const texte = wurzel.querySelector('.turm-texte'), standText = wurzel.querySelector('.turm-hoehe'), ende = wurzel.querySelector('.turm-ende');
   const tipp = wurzel.querySelector('.turm-tipp'), kopf = wurzel.querySelector('.turm-kopf'), faktorText = wurzel.querySelector('.fangen-faktor');
+  flaeche.style.visibility = 'hidden'; // bis die Bilder da sind (sonst schwarze Fläche)
   const zaehler = wurzel.querySelector('.turm-zaehler'), zaehlerZahl = zaehler.querySelector('b'), herzen = [...wurzel.querySelectorAll('.fangen-leben i')];
-  Promise.all(Object.entries(spiel.bilder || {}).map(([n, p]) => bildLaden(p).then((i) => { r.B[n] = i; }))).catch(() => {});
+  // ab 1.34.0 (Prüfung): erst losspielen, wenn die Bilder da sind (sonst unsichtbare Dinge, die Leben kosten); höchstens D.ladenMs warten
+  const geladen = Promise.race([
+    Promise.all(Object.entries(spiel.bilder || {}).map(([n, p]) => bildLaden(p).then((i) => { r.B[n] = i; }))),
+    new Promise((ok) => setTimeout(ok, D.ladenMs)),
+  ]).catch(() => {});
 
   // ---------- Maße ----------
   const messen = () => {
@@ -93,9 +105,12 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
     r.kopfUnten = kopf.getBoundingClientRect().bottom - w.top;
     flaeche.width = Math.round(r.br * r.dpr); flaeche.height = Math.round(r.ho * r.dpr);
     spiel.messen?.();
+    if (ruht) bildMalen(0); // Schleife steht (Endfenster): neue Fläche einmal füllen
   };
+  let ruht = false; // ab 1.34.0: kurz nach dem Endfenster steht die Schleife (Akku), „Nochmal“ startet sie wieder
   messen();
-  addEventListener('resize', messen); ich.abbau.push(() => removeEventListener('resize', messen));
+  const nachMessen = () => { messen(); setTimeout(() => { if (offen === ich) messen(); }, D.nachMessenMs); }; // iOS meldet beim Drehen manchmal erst später die neue Größe
+  addEventListener('resize', nachMessen); ich.abbau.push(() => removeEventListener('resize', nachMessen));
 
   // ---------- Spielstand ----------
   let stand = daten.stand, naechsterRuf = zwischen(D.rufAlleSek), lebenRest = leben, faktorVorher = 0;
@@ -132,6 +147,7 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
     texte.querySelectorAll('.turm-ruf').forEach((alt) => alt.remove()); // immer nur eine Sprechblase
     const links = Math.random() < 0.5, e = document.createElement('span');
     e.className = 'turm-ruf ' + (links ? 'links' : 'rechts'); e.textContent = text;
+    if (spiel.rufY) { e.style.top = Math.round(spiel.rufY()) + 'px'; e.style.bottom = 'auto'; } // ab 1.34.0: wo unten gespielt wird, oben rufen
     texte.appendChild(e);
     setTimeout(() => e.remove(), D.rufMs);
   }
@@ -214,20 +230,26 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
     setzen(ende.querySelector('.turm-zu'), fertig ? T.fertigKnopf : T.zu);
     ende.classList.toggle('fertig', fertig);
     ende.hidden = false; faktorText.hidden = true;
+    setTimeout(() => { if (offen === ich && !ende.hidden) ruht = true; }, D.ruheMs);
   }
-  wurzel.querySelector('.turm-nochmal').addEventListener('click', () => { aktionen.klang('tipp'); neu(); });
+  wurzel.querySelector('.turm-nochmal').addEventListener('click', () => { aktionen.klang('tipp'); neu(); weiter(); });
 
   // ---------- Finger (Tippen, Ziehen, Loslassen; überall auf der Fläche) ----------
   const ort = (e) => { const b = flaeche.getBoundingClientRect(); return [(e.clientX - b.left) * r.br / b.width, (e.clientY - b.top) * r.ho / b.height]; };
-  let gedrueckt = false;
+  let gedrueckt = false, fingerId = null; // ab 1.34.0 (Prüfung): nur der erste Finger zählt, ein zweiter stört ihn nicht
   flaeche.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); gedrueckt = true;
+    e.preventDefault();
+    if (r.zustand === 'laedt' || (gedrueckt && !e.isPrimary)) return; // Spiel noch nicht gestartet, oder ein zweiter Finger (ein neuer erster übernimmt immer, falls „los“ verloren ging)
+    gedrueckt = true; fingerId = e.pointerId;
     try { flaeche.setPointerCapture(e.pointerId); } catch { /* alte Browser: geht auch ohne */ }
     tipp.hidden = true; // wer anfängt, hat den Tipp gelesen
     spiel.finger('ab', ...ort(e), e);
   });
-  flaeche.addEventListener('pointermove', (e) => { if (gedrueckt || e.pointerType !== 'mouse') spiel.finger(gedrueckt ? 'zug' : 'schwebt', ...ort(e), e); });
-  const los = (e) => { if (!gedrueckt) return; gedrueckt = false; spiel.finger('auf', ...ort(e), e); };
+  flaeche.addEventListener('pointermove', (e) => {
+    if (r.zustand === 'laedt' || (gedrueckt && e.pointerId !== fingerId)) return;
+    if (gedrueckt || e.pointerType !== 'mouse') spiel.finger(gedrueckt ? 'zug' : 'schwebt', ...ort(e), e);
+  });
+  const los = (e) => { if (!gedrueckt || e.pointerId !== fingerId) return; gedrueckt = false; fingerId = null; spiel.finger('auf', ...ort(e), e); };
   flaeche.addEventListener('pointerup', los);
   flaeche.addEventListener('pointercancel', los);
 
@@ -235,10 +257,13 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
   let vorher = performance.now();
   function malen(jetzt) {
     if (offen !== ich) return;
+    if (ruht) { ich.bild = 0; return; }
     ich.bild = requestAnimationFrame(malen);
     const dt = Math.min(0.05, Math.max(0, (jetzt - vorher) / 1000)); vorher = jetzt; r.uhr += dt;
     if (r.uhr > naechsterRuf && r.zustand === 'spielt') { naechsterRuf = r.uhr + zwischen(D.rufAlleSek); if (Math.random() < 0.4) rufen(waehlen(T.rufe)); }
-    spiel.schritt(dt);
+    try { spiel.schritt(dt); bildMalen(dt); } catch (f) { zu(); setTimeout(() => { throw f; }); } // ab 1.34.0: ein Fehler schließt das Spiel einmal sauber und wird gemeldet (statt in jedem Bild neu)
+  }
+  function bildMalen(dt) {
     c.setTransform(r.dpr, 0, 0, r.dpr, 0, 0);
     spiel.malen(c, dt);
     for (let i = splitter.length - 1; i >= 0; i--) {
@@ -252,8 +277,13 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
     }
     c.globalAlpha = 1;
   }
-  neu();
-  ich.bild = requestAnimationFrame(malen);
-  // nur für Werkzeuge und Tests (werkzeuge/events/spielen.mjs): sehen, was los ist, und das Spiel steuern
+  function weiter() { // Schleife (wieder) starten
+    ruht = false;
+    if (ich.bild || offen !== ich) return;
+    vorher = performance.now(); ich.bild = requestAnimationFrame(malen);
+  }
+  ich.bild = 0;
+  geladen.then(() => { if (offen !== ich) return; flaeche.style.visibility = ''; neu(); weiter(); });
+  // nur für Werkzeuge und Tests (werkzeuge/minispiele/spielen.mjs): sehen, was los ist, und das Spiel steuern
   wurzel.minispiel = { zustand: () => r.zustand, stand: () => stand, r, spiel: spiel.test?.() };
 }

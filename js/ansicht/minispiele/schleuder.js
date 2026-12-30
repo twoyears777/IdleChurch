@@ -73,10 +73,11 @@ function bauen(r) {
 
   // ---------- Finger: ziehen und loslassen ----------
   function finger(art, x, y) {
-    if (r.zustand !== 'spielt' || stein) { zug = null; return; }
+    if (r.zustand !== 'spielt') { zug = null; return; }
     const h = hand(), max = D.zugMax * r.br;
     if (art === 'ab') zug = { x0: x, y0: y };
     if (!zug) return;
+    if (stein) { if (art === 'auf') zug = null; return; } // ab 1.34.0: Stein fliegt noch – Zug merken, der Beutel folgt danach
     // Der Beutel folgt dem Finger, aber höchstens zugMax von der Hand weg
     let dx = x - zug.x0, dy = y - zug.y0;
     const l = Math.hypot(dx, dy);

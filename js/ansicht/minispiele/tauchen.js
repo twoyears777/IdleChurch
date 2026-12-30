@@ -26,8 +26,11 @@ function bauen(r) {
     const x = r.br + 60, o = oben(), u = unten();
     if (Math.random() < tempo.hindernis) {
       const art = waehlen(['netz', 'fels', 'qualle']);
-      if (art === 'netz') dinge.push({ art, x, y: o, lang: zwischen([0.3, 0.55]) * (u - o) });
-      else if (art === 'fels') dinge.push({ art, x, y: u + 6, lang: zwischen([0.28, 0.5]) * (u - o) });
+      // ab 1.34.0 (Prüfung): Netz und Fels kurz hintereinander lassen immer eine Lücke (sonst unvermeidbarer Treffer)
+      const gegen = dinge.filter((d) => d.art === (art === 'netz' ? 'fels' : 'netz') && x - d.x < D.walB * r.br * 2.5).reduce((m, d) => Math.max(m, d.lang), 0);
+      const lang = (bereich) => Math.max(0.12 * (u - o), Math.min(zwischen(bereich) * (u - o), (1 - D.luecke) * (u - o) - gegen));
+      if (art === 'netz') dinge.push({ art, x, y: o, lang: lang([0.3, 0.55]) });
+      else if (art === 'fels') dinge.push({ art, x, y: u + 6, lang: lang([0.28, 0.5]) });
       else dinge.push({ art, x, y: o + zwischen([0.25, 0.8]) * (u - o), phase: Math.random() * TAU });
       return;
     }

@@ -171,7 +171,8 @@ function bauen(r) {
     meer(c, true);
     if (gegriffen) teil(c, gegriffen.t, { x: gegriffen.fx, y: gegriffen.fy - 10 }, Math.sin(r.uhr * 9) * 0.08);
     c.strokeStyle = D.regen; c.lineWidth = 1.5; c.beginPath();
-    for (const d of regen) { const y = (d.y + r.uhr * 900) % r.ho, x = (d.x + r.uhr * 120) % r.br; c.moveTo(x, y); c.lineTo(x - 4, y + d.l); }
+    const zeit = r.ruhig ? 0 : r.uhr; // weniger Bewegung: Regen steht
+    for (const d of regen) { const y = (d.y + zeit * 900) % r.ho, x = (d.x + zeit * 120) % r.br; c.moveTo(x, y); c.lineTo(x - 4, y + d.l); }
     c.stroke();
     r.faktorBei(r.br / 2 - 40, r.ho * 0.86);
   }

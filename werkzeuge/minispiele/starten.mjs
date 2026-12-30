@@ -41,6 +41,8 @@ export async function starten({ id: ID, breite = 390, hoehe = 844, dpr = 2, aend
   s.on('response', (r) => { if (r.status() === 404) fehler.push('404: ' + r.url()); });
   await s.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await s.clock.install({ time: jetzt });
+  // IOS15=1: wie iOS 15 / Chrome < 99 ohne c.roundRect (ab 1.34.0, Prüfung: Minispiele müssen auch dort zeichnen)
+  if (process.env.IOS15) await s.addInitScript(() => { delete CanvasRenderingContext2D.prototype.roundRect; });
   await s.addInitScript((x) => { if (!localStorage.getItem('idlechurch_lauf')) for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v); }, speicher);
   await s.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   return { s, fehler, zu: async () => { await browser.close(); server.close(); } };

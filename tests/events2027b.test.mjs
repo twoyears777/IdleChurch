@@ -207,6 +207,9 @@ test('1.34.0 Tanz mit!: Perfekt und Gut um die Linie (früh wie spät), sonst ni
   assert.equal(tanzWertung(W.gut - 0.01, W), 'gut');
   assert.equal(tanzWertung(-(W.gut - 0.01), W), 'gut');
   assert.equal(tanzWertung(W.gut + 0.05, W), null);
+  assert.equal(tanzWertung(-(W.gut + 0.05), W), 'frueh', 'knapp zu früh verbraucht die Note (sonst schafft blindes Tippen alles)');
+  assert.equal(tanzWertung(-(W.frueh + 0.05), W), null, 'weit zu früh zählt nicht');
+  assert.ok(W.frueh - W.gut > 2 * W.gut * 0.7, 'Früh-Fenster breit genug gegen Dauertippen');
 });
 
 test('1.34.0 Teil das Meer!: nur nach außen gewischt drückt die Welle zurück', () => {
