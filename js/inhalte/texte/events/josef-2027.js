@@ -72,7 +72,7 @@ export default {
   info: {
     titel: 'Josef in Ägypten',
     absaetze: [
-      'Vom Brunnen bis in den Palast: Josef deutet Pharaos Träume und füllt die Kornspeicher, bevor die mageren Jahre kommen. 48 Stunden lang sammelst du Ähren.',
+      'Von der Grube bis in den Palast: Josef deutet Pharaos Träume und füllt die Kornspeicher, bevor die mageren Jahre kommen. 48 Stunden lang sammelst du Ähren.',
       'Für jede geschaffte Quest kommt eine Garbe in den Speicher. Nach 7 fetten Jahren springt Pharaos Truhe auf!',
       'Ende: {ranglisteTag} {ranglisteUhr} | Belohnung nach Platzierung',
     ],

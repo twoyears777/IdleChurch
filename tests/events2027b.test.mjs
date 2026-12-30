@@ -28,7 +28,7 @@ const BABEL = eventFuer('babel-2026');
 const NEU = [
   { id: 'josef-2027', bilder: 'josef', start: '2027-01-11T18:00:00+01:00', spiele: ['traum', 'korn'], truhe: 7, info: /7 fetten Jahren/, design: [TRAUM, KORN] },
   { id: 'kana-2027', bilder: 'kana', start: '2027-01-14T18:00:00+01:00', spiele: ['kruege', 'tanz'], truhe: 6, info: /6 Steinkrügen/, design: [KRUEGE, TANZ] },
-  { id: 'rotesmeer-2027', bilder: 'rotesmeer', start: '2027-01-17T18:00:00+01:00', spiele: ['meer', 'wolke'], truhe: 10, info: /10 Tafeln/, design: [MEER, WOLKE] },
+  { id: 'rotesmeer-2027', bilder: 'rotesmeer', start: '2027-01-17T18:00:00+01:00', spiele: ['meer', 'wolke'], truhe: 10, info: /10 Geboten/, design: [MEER, WOLKE] },
 ];
 const MINISPIEL_TEXTE = ['titel', 'stand', 'tipp', 'faktor', 'kombo', 'vorbeiTitel', 'vorbeiText', 'noten', 'summe', 'nochmal', 'zu', 'fertigTitel', 'fertigText', 'fertigKnopf', 'rufe'];
 const EXTRA_TEXTE = {
@@ -72,10 +72,12 @@ test('1.34.0 Neue Events: ohne Schalter unsichtbar, mit Schalter angekündigt un
   testerSetzen(false);
   for (const n of NEU) {
     const E = eventFuer(n.id);
-    assert.ok(!ids(angekuendigteEvents(t('2027-01-10T12:00:00+01:00'))).includes(n.id));
+    assert.ok(!ids(angekuendigteEvents(t(E.ankuendigungAb) + 3600e3)).includes(n.id));
     assert.ok(!ids(laufendeEvents(t(E.start) + 3600e3)).includes(n.id));
     schalterSetzen({ [eventSchalter(n.id)]: true });
-    assert.ok(ids(angekuendigteEvents(t('2027-01-10T12:00:00+01:00'))).includes(n.id));
+    assert.ok(!ids(angekuendigteEvents(t(E.ankuendigungAb) - 3600e3)).includes(n.id)); // ab 1.34.0: erst ab dem Ende des Vorgängers
+    assert.equal(t(E.start) - t(E.ankuendigungAb), 24 * 3600e3);
+    assert.ok(ids(angekuendigteEvents(t(E.ankuendigungAb) + 3600e3)).includes(n.id));
     assert.ok(!ids(laufendeEvents(t(E.start) - 60e3)).includes(n.id));
     assert.ok(ids(laufendeEvents(t(E.start) + 60e3)).includes(n.id));
     assert.ok(ids(laufendeEvents(t(E.ende) - 60e3)).includes(n.id));
@@ -210,4 +212,14 @@ test('1.34.0 Tanz mit!: Perfekt und Gut um die Linie (früh wie spät), sonst ni
 test('1.34.0 Teil das Meer!: nur nach außen gewischt drückt die Welle zurück', () => {
   assert.ok(welleZurueck(-1, -1) && welleZurueck(1, 1));
   assert.ok(!welleZurueck(-1, 1) && !welleZurueck(1, -1) && !welleZurueck(1, 0));
+});
+
+test('1.34.0 Prüfung: auch mit allen Schaltern an nie mehr als eine Ankündigung gleichzeitig (30.12. bis 20.1.)', () => {
+  testerSetzen(false);
+  schalterSetzen(Object.fromEntries(['babel-2026', 'david-2027', 'speisung-2027', 'jona-2027', 'josef-2027', 'kana-2027', 'rotesmeer-2027'].map((id) => [eventSchalter(id), true])));
+  for (let z = t('2026-12-30T00:00:00+01:00'); z < t('2027-01-20T00:00:00+01:00'); z += 3600e3) {
+    assert.ok(angekuendigteEvents(z).length <= 1, new Date(z).toISOString());
+    assert.ok(laufendeEvents(z).length + angekuendigteEvents(z).length <= 1 || laufendeEvents(z).length === 0, new Date(z).toISOString());
+  }
+  schalterSetzen(null);
 });

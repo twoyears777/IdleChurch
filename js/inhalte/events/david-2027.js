@@ -8,7 +8,7 @@ export default {
   id: 'david-2027',
   bilder: 'david',
   testStart: '2026-12-30T12:00:00+01:00', // Tester (Lukas) ab sofort zum Ausprobieren
-  ankuendigungAb: '2026-12-30T12:00:00+01:00', // Ankündigungsknopf sofort, sobald der Schalter an ist
+  ankuendigungAb: '2027-01-01T18:00:00+01:00', // Ankündigungsknopf ab dem Ende von Babel (sobald der Schalter an ist): nie mehrere Ankündigungen auf einmal
   start: '2027-01-02T18:00:00+01:00', // 24 h nach dem Ende von Babel
   ende: '2027-01-04T18:00:00+01:00',
   ranglisteEnde: '2027-01-04T18:00:00+01:00',

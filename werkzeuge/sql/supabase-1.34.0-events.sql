@@ -1,4 +1,4 @@
--- Idle Church 1.34.0 – drei weitere 48-h-Events nach Jona (Wunsch Lukas 30.12.2026): Zeilen für die Event-Ranglisten. Rein additiv.
+-- Idle Church 1.34.0 – drei weitere 48-h-Events nach Jona (Wunsch Lukas 30.12.2026): Zeilen für die Event-Ranglisten. Rein additiv. Migration idlechurch_1_34_0_events.
 -- Idle Church: Event „josef-2027“ für die Rangliste
 insert into public.idlechurch_events (id, start, rangliste_ende, ende, belohnung_bis)
   values ('josef-2027', '2027-01-11T18:00:00+01:00', '2027-01-13T18:00:00+01:00', '2027-01-13T18:00:00+01:00', '2027-01-20T00:00:00+01:00')

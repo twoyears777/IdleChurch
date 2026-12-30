@@ -13,7 +13,7 @@ export default {
   titel: 'Jona und der große Fisch',
   abzeichen: 'Jona und der große Fisch {jahr}',
   knopf: 'Jona',
-  bald: { schild: '{startKurz} {startUhr}', titel: 'Jona und der große Fisch', text: 'Am {startWochentag}, {startTag} um {startUhr} Uhr zieht ein Sturm auf! 48 Stunden Ladung über Bord werfen, abtauchen und drei Tage im Bauch eines riesigen Fisches.', knopf: 'Leinen los!' },
+  bald: { schild: '{startKurz} {startUhr}', titel: 'Jona und der große Fisch', text: 'Am {startWochentag}, {startTag} um {startUhr} Uhr zieht ein Sturm auf! 48 Stunden Ladung über Bord werfen, abtauchen und drei Tage im Bauch eines riesigen Fisches verbringen.', knopf: 'Leinen los!' },
   sterne: 'Fische',
   ministries: {
     leuchtturmkapelle: 'Leuchtturm-Kapelle', glockensteg: 'Glocken-Steg', netzflickerei: 'Netzflickerei',

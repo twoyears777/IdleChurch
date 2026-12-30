@@ -7,7 +7,7 @@ export default {
   id: 'speisung-2027',
   bilder: 'speisung',
   testStart: '2026-12-30T12:00:00+01:00', // Tester (Lukas) ab sofort zum Ausprobieren
-  ankuendigungAb: '2026-12-30T12:00:00+01:00', // Ankündigungsknopf sofort, sobald der Schalter an ist
+  ankuendigungAb: '2027-01-04T18:00:00+01:00', // Ankündigungsknopf ab dem Ende von David (sobald der Schalter an ist): nie mehrere Ankündigungen auf einmal
   start: '2027-01-05T18:00:00+01:00', // 24 h nach dem Ende von David gegen Goliath
   ende: '2027-01-07T18:00:00+01:00',
   ranglisteEnde: '2027-01-07T18:00:00+01:00',

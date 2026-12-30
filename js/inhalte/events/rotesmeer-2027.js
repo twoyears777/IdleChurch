@@ -7,7 +7,7 @@ export default {
   id: 'rotesmeer-2027',
   bilder: 'rotesmeer',
   testStart: '2026-12-30T12:00:00+01:00',
-  ankuendigungAb: '2026-12-30T12:00:00+01:00',
+  ankuendigungAb: '2027-01-16T18:00:00+01:00', // Ankündigungsknopf ab dem Ende von Kana (sobald der Schalter an ist): nie mehrere Ankündigungen auf einmal
   start: '2027-01-17T18:00:00+01:00', // 24 h nach dem Ende von Kana
   ende: '2027-01-19T18:00:00+01:00',
   ranglisteEnde: '2027-01-19T18:00:00+01:00',
@@ -16,7 +16,7 @@ export default {
     { id: 'stiftszelt', bildVon: 'jugendgottesdienst' }, // großes Zelt der Begegnung mit Vorhängen
     { id: 'paukenbuehne', bildVon: 'lobpreis' },         // Mirjams Bühne mit Pauken (2. Mose 15,20)
     { id: 'wuestenlager', bildVon: 'pfadfinder' },       // Zelte, Lagerfeuer, Wasserschläuche
-    { id: 'gesetzesfels', bildVon: 'bibel' },            // Felsen mit Steintafeln und Schriftrollen
+    { id: 'gesetzesfels', bildVon: 'bibel' },            // Felsen mit den zwei Steintafeln
     { id: 'mannastand', bildVon: 'kirchencafe' },        // Stand mit Manna-Körben und Krügen
     { id: 'feuerkreis', bildVon: 'jugendkreis' },        // Sitzkreis um ein Feuer wie die Feuersäule
   ],
@@ -29,7 +29,7 @@ export default {
   ],
   questTruhe: { sterneMinuten: 15, sterneMin: 50 },
   elefantKisten: 3,
-  // Je abgeholter Quest kommt eine Steintafel dazu; bei 10 (die zehn Gebote, 2. Mose 20) springt die Truhe auf. 10 Min. je Quest
+  // Je abgeholter Quest kommt ein Gebot dazu; bei 10 (die zehn Gebote auf zwei Steintafeln, 2. Mose 20; 31,18) springt die Truhe auf. 10 Min. je Quest
   archeTruhe: { paare: 10, sterneMinuten: 100, sterneMin: 500 },
   // Teil das Meer!: Wellen wölben sich aus den Wasserwänden links und rechts zum Weg in der Mitte; nach außen wischen drückt sie
   // zurück. Erreicht eine Welle den Weg, kostet das ein Leben. Fische in der Welle zählen doppelt. tempo: tempo in Breiten je s,

@@ -1104,7 +1104,9 @@ function eventBelohnungPruefen_() {
   if (!e || !wolke.angemeldet() || eventBelohnungDaten) return;
   eventBelohnungPruefen(wolke.token(), e.id).then((r) => {
     const staffel = staffelFuer(e, r?.platz);
-    if (r && !r.fehler && !staffel) { eventOhnePlatz.add(e.id); eventBelohnungPruefen_(); return; } // kein Platz: gleich das nächste Event prüfen
+    // kein Platz: gleich das nächste Event prüfen. Ab 1.34.0 auch bei „nicht_dabei“ (Event nicht gespielt) und anderen festen Server-Antworten,
+    // sonst blockiert ein nicht gespieltes Event die Belohnung des nächsten bis zu seinem Abholende (Prüfung 30.12.2026). „sitzung“ bleibt offen (neu anmelden).
+    if (r && ((r.fehler && r.fehler !== 'sitzung') || (!r.fehler && !staffel))) { eventOhnePlatz.add(e.id); eventBelohnungPruefen_(); return; }
     if (!staffel || eventBelohnungDaten) return;
     if (r.abgeholt) { zustand.dauerhaft.eventBelohnungen[e.id] = true; sichern(); return; } // auf einem anderen Gerät abgeholt
     eventBelohnungDaten = { event: e, platz: r.platz, staffel, status: 'bereit' };

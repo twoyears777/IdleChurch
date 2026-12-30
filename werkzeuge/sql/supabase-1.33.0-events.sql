@@ -1,4 +1,4 @@
--- Idle Church 1.33.0 – drei neue 48-h-Events (Wunsch Lukas 30.12.2026): Zeilen für die Event-Ranglisten. Rein additiv.
+-- Idle Church 1.33.0 – drei neue 48-h-Events (Wunsch Lukas 30.12.2026): Zeilen für die Event-Ranglisten. Rein additiv. Migration idlechurch_1_33_0_events.
 -- Idle Church: Event „david-2027“ für die Rangliste
 insert into public.idlechurch_events (id, start, rangliste_ende, ende, belohnung_bis)
   values ('david-2027', '2027-01-02T18:00:00+01:00', '2027-01-04T18:00:00+01:00', '2027-01-04T18:00:00+01:00', '2027-01-11T00:00:00+01:00')

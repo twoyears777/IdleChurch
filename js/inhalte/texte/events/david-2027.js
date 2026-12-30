@@ -37,7 +37,7 @@ export default {
     ...ZUSAMMEN,
     titel: 'Schleuder!',
     stand: (n, ziel) => `Krüge ${n}/${ziel}`,
-    tipp: 'Zieh die Schleuder nach unten, zielen, loslassen! Goldene Krüge zählen doppelt.',
+    tipp: 'Zieh die Schleuder nach unten, ziel und lass los! Goldene Krüge zählen doppelt.',
     daneben: 'Daneben!',
     gold: 'Gold-Krug!',
     goliath: 'Goliath liegt!',

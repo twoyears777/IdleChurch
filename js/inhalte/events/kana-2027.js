@@ -7,7 +7,7 @@ export default {
   id: 'kana-2027',
   bilder: 'kana',
   testStart: '2026-12-30T12:00:00+01:00',
-  ankuendigungAb: '2026-12-30T12:00:00+01:00',
+  ankuendigungAb: '2027-01-13T18:00:00+01:00', // Ankündigungsknopf ab dem Ende von Josef (sobald der Schalter an ist): nie mehrere Ankündigungen auf einmal
   start: '2027-01-14T18:00:00+01:00', // 24 h nach dem Ende von Josef
   ende: '2027-01-16T18:00:00+01:00',
   ranglisteEnde: '2027-01-16T18:00:00+01:00',

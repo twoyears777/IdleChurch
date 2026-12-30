@@ -29,8 +29,8 @@ export default {
   },
   schlitten: 'Karren entladen',
   elefantWeg: 'Der Handkarren ist gerade unterwegs.',
-  // Steintafeln: je abgeholter Quest kommt eine dazu, bei 10 (die zehn Gebote, 2. Mose 20) springt die Truhe auf
-  arche: { stand: (n, von) => `${n}/${von}`, auf: 'Öffnen!', knopf: 'Tafeln gesammelt', fehlen: (n) => (n === 1 ? 'Noch 1 Tafel bis zur Truhe!' : `Noch ${n} Tafeln bis zur Truhe!`),
+  // Gebote auf den zwei Steintafeln: je abgeholter Quest kommt eins dazu, bei 10 (die zehn Gebote, 2. Mose 20; 31,18) springt die Truhe auf
+  arche: { stand: (n, von) => `${n}/${von}`, auf: 'Öffnen!', knopf: 'Gebote gesammelt', fehlen: (n) => (n === 1 ? 'Noch 1 Gebot bis zur Truhe!' : `Noch ${n} Gebote bis zur Truhe!`),
     titel: 'Wüsten-Truhe', tippen: 'Tippen zum Öffnen', weiter: 'Halleluja!' },
   // Minispiel „Teil das Meer!“
   meer: {
@@ -71,7 +71,7 @@ export default {
     titel: 'Durchs Rote Meer',
     absaetze: [
       'Raus aus Ägypten, vor dir das Meer. Mose hebt den Stab – und das Wasser weicht. 48 Stunden lang teilst du das Meer, folgst der Wolke und sammelst Manna.',
-      'Für jede geschaffte Quest kommt eine Steintafel dazu. Bei 10 Tafeln springt die Wüsten-Truhe auf!',
+      'Für jede geschaffte Quest kommt ein Gebot auf die Steintafeln. Bei 10 Geboten springt die Wüsten-Truhe auf!',
       'Ende: {ranglisteTag} {ranglisteUhr} | Belohnung nach Platzierung',
     ],
     belohnungenTitel: 'Belohnungen der Rangliste',

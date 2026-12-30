@@ -67,10 +67,12 @@ test('1.33.0 Neue Events: ohne Schalter unsichtbar, mit Schalter angekündigt un
   testerSetzen(false);
   for (const n of NEU) {
     const E = eventFuer(n.id);
-    assert.ok(!ids(angekuendigteEvents(t('2027-01-01T12:00:00+01:00'))).includes(n.id));
+    assert.ok(!ids(angekuendigteEvents(t(E.ankuendigungAb) + 3600e3)).includes(n.id));
     assert.ok(!ids(laufendeEvents(t(E.start) + 3600e3)).includes(n.id));
     schalterSetzen({ [eventSchalter(n.id)]: true });
-    assert.ok(ids(angekuendigteEvents(t('2027-01-01T12:00:00+01:00'))).includes(n.id));
+    assert.ok(!ids(angekuendigteEvents(t(E.ankuendigungAb) - 3600e3)).includes(n.id)); // ab 1.34.0: erst ab dem Ende des Vorgängers
+    assert.equal(t(E.start) - t(E.ankuendigungAb), 24 * 3600e3);
+    assert.ok(ids(angekuendigteEvents(t(E.ankuendigungAb) + 3600e3)).includes(n.id));
     assert.ok(!ids(laufendeEvents(t(E.start) - 60e3)).includes(n.id));
     assert.ok(ids(laufendeEvents(t(E.start) + 60e3)).includes(n.id));
     assert.ok(ids(laufendeEvents(t(E.ende) - 60e3)).includes(n.id));

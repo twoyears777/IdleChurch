@@ -7,7 +7,7 @@ export default {
   id: 'josef-2027',
   bilder: 'josef',
   testStart: '2026-12-30T12:00:00+01:00', // Tester (Lukas) ab sofort zum Ausprobieren
-  ankuendigungAb: '2026-12-30T12:00:00+01:00', // Ankündigungsknopf sofort, sobald der Schalter an ist
+  ankuendigungAb: '2027-01-10T18:00:00+01:00', // Ankündigungsknopf ab dem Ende von Jona (sobald der Schalter an ist): nie mehrere Ankündigungen auf einmal
   start: '2027-01-11T18:00:00+01:00', // 24 h nach dem Ende von Jona
   ende: '2027-01-13T18:00:00+01:00',
   ranglisteEnde: '2027-01-13T18:00:00+01:00',
