@@ -14,7 +14,7 @@ const MAX_SEGEN = 100000; // Sicherheitsnetz (Server prüft dasselbe)
 const MAX_ANZAHL = 100; // je Karte
 const MAX_GEMERKT = 100; // so viele Geschenk-ids bleiben im Spielstand
 
-// Karten aus der Meldung prüfen: nur Karten, die es im Spiel gibt (ab 1.33.0 ohne Ministries, deren Schalter für dieses Konto aus ist)
+// Karten aus der Meldung prüfen: nur Karten, die es im Spiel gibt (ab 1.32.1 ohne Ministries, deren Schalter für dieses Konto aus ist)
 function kartenPruefen(liste) {
   if (!Array.isArray(liste)) return [];
   return liste.slice(0, 20).map((k) => {

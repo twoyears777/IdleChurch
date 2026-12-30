@@ -10,7 +10,7 @@ import { hoechstesLevel } from './karten.js';
 import { VOEGEL } from '../inhalte/voegel.js';
 import { voegelDatumPruefen } from './voegel.js';
 import { profilKartePruefen } from './profilkarte.js'; // ab 0.82.0
-import { ministryAn } from './schalter.js'; // ab 1.33.0: Ministries hinter Schalter sieht nur, wer ihn an hat
+import { ministryAn } from './schalter.js'; // ab 1.32.1: Ministries hinter Schalter sieht nur, wer ihn an hat
 
 // ab 0.52.4 (Wunsch Lukas 06.12.2026): Schmuck-Abzeichen auf der Profil-Karte, das Lukas einzelnen Konten schenkt
 // (Server-Spalte idlechurch_konten.abzeichen). Nur bekannte Abzeichen werden gezeigt.

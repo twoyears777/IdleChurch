@@ -50,7 +50,7 @@ import { pfarrerFaellig, pfarrerLosgehen, pfarrerAntippen } from './logik/pfarre
 import { tradePruefen, tradeVerschieben, tradeAnnehmen, tradeAblehnen } from './logik/trades.js'; // ab 0.32.0
 import { tempoStarten, tempoFaktor } from './logik/tempo.js';
 import { evaStarten, evaFaktor } from './logik/eva.js';
-import { rueckenwindStarten, rueckenwindFaktor } from './logik/rueckenwind.js'; // ab 1.33.0: Missionsflieger
+import { rueckenwindStarten, rueckenwindFaktor } from './logik/rueckenwind.js'; // ab 1.32.1: Missionsflieger
 import { jesusWunder } from './logik/jesus.js'; // ab 0.53.0
 import { ruthSammeln, ruthAbholen } from './logik/ruth.js'; // ab 0.32.0
 import { paulusLosschicken, paulusAbholen } from './logik/paulus.js'; // ab 0.32.0
@@ -67,7 +67,7 @@ import { brotNachRueckkehr } from './ansicht/szenen.js';
 import { alleErfolgStaende, erfolgAbholen } from './logik/erfolge.js';
 import { erfolgAussehen, ANIMATION, SYMBOLE } from '../design/aussehen.js';
 import { zahl, faktor } from './ansicht/format.js';
-import { weltRuht } from './ansicht/dom.js'; // ab 1.33.0
+import { weltRuht } from './ansicht/dom.js'; // ab 1.32.1
 import { updatesEinrichten, aktuelleVersion, neuigkeitenPruefen } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
 import { bilderVorladen } from './system/vorladen.js';
@@ -1300,7 +1300,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
     truhen: [...TRUHEN.map((t) => t.id), KOLLEKTEN_KORB.id], seltenheiten: REGELN.seltenheiten,
     looks: REGELN.ministryLook.map((l) => l.datei), // ab 0.22.0: Gebäude im neuen Look (ohne Vorrang)
     voegel: VOEGEL.arten.map((a) => a.id), // ab 0.33.0: Vogelarten
-    flieger: schalterAn('neueministries'), // ab 1.33.0
+    flieger: schalterAn('neueministries'), // ab 1.32.1
     eventDeko: laufendeEvents().flatMap((e) => eventDekoPfade(e.bilder)), // ab 0.33.0: Winter-Deko der Event-Karte
   });
   bilderVorladen(rest, vorrang);
@@ -1312,7 +1312,7 @@ let seitKarte = 0;
 let seitSpeichern = 0;
 let erfolgeTakt = 0;
 
-// ab 1.33.0 (Gabe „Rückenwind“): Der Missionsflieger startet von selbst, aber nur, wenn man die Karte gerade sieht. Sobald er in der
+// ab 1.32.1 (Gabe „Rückenwind“): Der Missionsflieger startet von selbst, aber nur, wenn man die Karte gerade sieht. Sobald er in der
 // Bildmitte ist (anflugSek), laufen alle Ministries schneller.
 const UEBER_DER_KARTE = '.meldung, .neue-karte-gross, .truhen-show, .prestige-anim'; // verdecken die Karte, ohne dass body.fenster-auf steht
 function rueckenwindSchritt() {
@@ -1343,7 +1343,7 @@ function schritt(jetzt) {
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
   // ab 0.17.0 mit Tempo-Knopf; ab 0.21.0 × Evas Tempo (Annahme Claude: beide multiplizieren sich)
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs) * rueckenwindFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo, ab 1.33.0 × Rückenwind
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs) * rueckenwindFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo, ab 1.32.1 × Rückenwind
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
   // ab 1.17.0 (Stabilitäts-Update C11): ein Fehler beim Zeichnen hält Rechnen, Schritte und Speichern nicht mehr auf –
@@ -1364,7 +1364,7 @@ function schritt(jetzt) {
       () => { if (tradePruefen(zustand, Date.now(), ansichten.tradeAnbieter)) sichern(); }, // Trades (ab 0.32.0): planen, anbieten, verfallen
       () => { if (auswahlOffen(zustand) && !offeneArt()) auswahlOeffnen(ebene, zustand, aktionen); }, // ab 0.35.0: „Neuer Durchlauf“ (auch nach dem Neuladen)
       () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
-      () => rueckenwindSchritt(), // ab 1.33.0: Missionsflieger
+      () => rueckenwindSchritt(), // ab 1.32.1: Missionsflieger
       () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
       () => kartenAktualisieren(zustand),
       () => { if (++erfolgeTakt % 4 === 0) erfolgePruefen(); }, // ab 1.17.0 (Performance-Update B7): 1× pro Sekunde reicht

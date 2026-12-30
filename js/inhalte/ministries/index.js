@@ -29,7 +29,7 @@ import pfadfinder from './pfadfinder.js';
 import jungschar from './jungschar.js';
 import kirchencafe from './kirchencafe.js';
 import juengerschule from './juengerschule.js'; // ab 1.12.0, episch, Level über Rätsel (Schalter 'juengerschule')
-// ab 1.33.0: neue Ministries in Selten, Sehr Selten und Ultra Selten (Schalter 'neueministries')
+// ab 1.32.1: neue Ministries in Selten, Sehr Selten und Ultra Selten (Schalter 'neueministries')
 import gemeindegarten from './gemeindegarten.js';
 import livestream from './livestream.js';
 import missionsflieger from './missionsflieger.js';

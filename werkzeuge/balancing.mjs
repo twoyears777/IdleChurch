@@ -269,7 +269,7 @@ const SCHLUESSEL = {
   // allgemein
   ertrag: 'Spenden pro Durchlauf ×', geschwindigkeit: 'Geschwindigkeit ×', segen: 'Segen', minuten: 'alle so viele Minuten',
   karten: 'Anzahl Karten', hochrechnung: 'Spenden für so viele Minuten Ertrag', start: 'Startwert (Lv. 1) ×', proLevel: 'Zuwachs pro Level',
-  vollNachStd: 'wächst höchstens so viele Stunden', anflugSek: 'Anflug in Sekunden (danach wirkt der Rückenwind)', // ab 1.33.0
+  vollNachStd: 'wächst höchstens so viele Stunden', anflugSek: 'Anflug in Sekunden (danach wirkt der Rückenwind)', // ab 1.32.1
   startDauerFaktor: 'Start-Dauer eines Durchlaufs × (statt des allgemeinen Faktors)', startSpendenFaktor: 'Spenden pro Durchlauf × (Start)',
   // Plätze
   freischaltKosten: 'Spenden fürs Bauen', basisKosten: 'Preis der ersten Stufe', kostenFaktor: 'jede Stufe wird um diesen Faktor teurer',

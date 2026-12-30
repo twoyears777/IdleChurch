@@ -1,4 +1,4 @@
-// INHALT: Ministry – Gemeindegarten (ab 1.33.0, Wunsch Lukas 29.12.2026: neue Ministries in verschiedenen Seltenheiten)
+// INHALT: Ministry – Gemeindegarten (ab 1.32.1, Wunsch Lukas 29.12.2026: neue Ministries in verschiedenen Seltenheiten)
 // Gabe „Reiche Ernte“: je länger der Durchlauf läuft, desto mehr Spenden (js/inhalte/pruefungen.js → GABEN, js/logik/pruefungen.js).
 // Hinter Schalter 'neueministries' (js/inhalte/schalter.js): aus = keine Karte aus Truhen, Shop und Trades, nicht in Sammlung
 // und Auswahl, Gabe ohne Wirkung. Schon gezogene Karten bleiben gespeichert.

@@ -8,7 +8,7 @@ import { naechsterFortschritt } from './formeln.js';
 import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { MITARBEITER, BESONDERE, GEWOEHNLICHE_CHARAKTERE } from '../inhalte/mitarbeiter/index.js';
 import { imTopf } from './events.js';
-import { schalterAn, ministryAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'; ab 1.33.0 Ministries hinter Schalter
+import { schalterAn, ministryAn } from './schalter.js'; // ab 0.86.0: Schalter 'charakterlevel30'; ab 1.32.1 Ministries hinter Schalter
 import './gabenneu.js';
 import { raetselStand } from './raetsel.js'; // ab 1.12.0 // ab 0.88.1: Schalter „gabenneu“ (neue Gaben-Werte der Charaktere)
 
@@ -103,7 +103,7 @@ const alsNormaleKarte = (m) => ['gewoehnlich', 'selten'].includes(m.seltenheit |
 export function sammelbareKarten(zustand) {
   const liste = [];
   // ab 1.12.0: Ministries, die nur über Rätsel leveln (nurRaetsel), gibt es nie als Karte
-  // ab 1.33.0: Ministries ab „Sehr Selten“ kommen wie die besonderen Charaktere nur über die Chance ihrer Stufe
+  // ab 1.32.1: Ministries ab „Sehr Selten“ kommen wie die besonderen Charaktere nur über die Chance ihrer Stufe
   for (const m of MINISTRIES) if (!m.nurRaetsel && alsNormaleKarte(m) && ministryAn(m) && zustand.dauerhaft.karten[m.id]?.frei === true) liste.push({ art: 'ministry', id: m.id });
   // ab 0.24.0: Event-Charaktere (Hirte) nur, solange ihr Event läuft (imTopf)
   for (const ma of GEWOEHNLICHE_CHARAKTERE) if (zustand.dauerhaft.mitarbeiter[ma.id] && imTopf(ma)) liste.push({ art: 'charakter', id: ma.id });
