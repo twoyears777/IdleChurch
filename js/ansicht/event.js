@@ -6,7 +6,8 @@ import { eventTexte } from './eventtexte.js';
 import { SYMBOLE, QUEST_SYMBOLE, ANIMATION } from '../../design/aussehen.js';
 import { EVENT_WELT, EVENT_SYMBOLE, eventDekoBild } from '../../design/eventwelt.js';
 import { questFertig, questAnteil } from '../logik/quests.js';
-import { questPause } from '../logik/archequests.js'; // ab 1.25.0
+import { questPause, SELBST_SPIELEN } from '../logik/archequests.js'; // ab 1.25.0
+import { MINISPIEL_ARTEN } from '../logik/minispiele.js'; // ab 1.33.0
 import { tempoStatus } from '../logik/tempo.js';
 import { tuerZustand, tuerInhalt, nachholenPreis, kalenderBereit } from '../logik/eventlauf.js';
 import { charakterFuer } from '../inhalte/mitarbeiter/index.js';
@@ -94,7 +95,9 @@ const QUEST_SYMBOL_EVENT = { schlitten: () => SYMBOLE.karren, geschenke: () => Q
   paare: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-paare'), ''), laternen: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-laterne'), ''), // ab 1.25.0 (Arche Noah)
   stapeln: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-stapeln'), ''), // ab 1.31.0 (Turmbau zu Babel)
   fangen: (e) => bild(ASSETS.eventUi(e.bilder, 'quest-fangen'), '') }; // ab 1.32.0 (Turmbau zu Babel, statt Wimmelbild)
-const QUEST_ZUM_TIPPEN = ['paare', 'laternen', 'stapeln', 'fangen']; // ab 1.25.0: antippen startet die Quest (js/event.js → questTippen); beim Elefanten nur mit Kisten
+// ab 1.33.0: die sechs Minispiele der Events David, Speisung und Jona, Bild ui/quest-<art>.webp des Events
+for (const art of MINISPIEL_ARTEN) QUEST_SYMBOL_EVENT[art] = (e) => bild(ASSETS.eventUi(e.bilder, 'quest-' + art), '');
+const QUEST_ZUM_TIPPEN = SELBST_SPIELEN; // ab 1.25.0: antippen startet die Quest (js/event.js → questTippen); beim Elefanten nur mit Kisten
 
 const restUhr = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 

@@ -321,7 +321,10 @@ details > summary { cursor: pointer; font-weight: 800; margin: 6px 0; }
 .fam-atlantis { background-color: #1f8fa8; } /* ab 1.11.0 */
 .fam-arche { background-color: #6b4428; } /* ab 1.25.0 */
 .fam-babel { background-color: #a84a24; } /* ab 1.31.0 */
-[class*="fam-"]:not(.fam-weihnachten):not(.fam-rave):not(.fam-eisdisco):not(.fam-kritzel):not(.fam-block):not(.fam-dschungel):not(.fam-goldrausch):not(.fam-atlantis):not(.fam-arche):not(.fam-babel):not([class*="fam-rand-"]) { background-color: var(--holz); }
+.fam-david { background-color: #5d8a2e; } /* ab 1.33.0 */
+.fam-speisung { background-color: #b8742c; } /* ab 1.33.0 */
+.fam-jona { background-color: #2f7a94; } /* ab 1.33.0 */
+[class*="fam-"]:not(.fam-weihnachten):not(.fam-rave):not(.fam-eisdisco):not(.fam-kritzel):not(.fam-block):not(.fam-dschungel):not(.fam-goldrausch):not(.fam-atlantis):not(.fam-arche):not(.fam-babel):not(.fam-david):not(.fam-speisung):not(.fam-jona):not([class*="fam-rand-"]) { background-color: var(--holz); }
 .kal-details { margin-top: 14px; border-top: 6px solid var(--holz); }
 .fam-rand-weihnachten { border-top-color: #c0473a; }
 .fam-rand-rave { border-top-color: #7b4bc4; }
@@ -333,6 +336,9 @@ details > summary { cursor: pointer; font-weight: 800; margin: 6px 0; }
 .fam-rand-atlantis { border-top-color: #1f8fa8; }
 .fam-rand-arche { border-top-color: #6b4428; }
 .fam-rand-babel { border-top-color: #a84a24; }
+.fam-rand-david { border-top-color: #5d8a2e; }
+.fam-rand-speisung { border-top-color: #b8742c; }
+.fam-rand-jona { border-top-color: #2f7a94; }
 
 .belohnungen { overflow-x: auto; margin-bottom: 10px; }
 .belohnung-tabelle td { vertical-align: middle; }

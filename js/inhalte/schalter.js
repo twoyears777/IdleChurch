@@ -16,6 +16,9 @@ export const SCHALTER = {
     'event:atlantis-2026': false, // Atlantis (ab 1.11.0, Start 24.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     'event:arche-2026': false, // Arche Noah (ab 1.25.0, Start 27.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     'event:babel-2026': false, // Turmbau zu Babel (ab 1.31.0, Start 30.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
+    'event:david-2027': false, // David gegen Goliath (ab 1.33.0, Start 2.1. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
+    'event:speisung-2027': false, // Die Speisung der 5000 (ab 1.33.0, Start 5.1. 18 Uhr)
+    'event:jona-2027': false, // Jona und der große Fisch (ab 1.33.0, Start 8.1. 18 Uhr)
     'event:block-2026': false, // Dirt-Kirche (ab 0.90.0, Start 12.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     teilen: false, // Spiel teilen in den Einstellungen (ab 0.84.0) – erst 'tester', dann 'an'
     qrcode: false, // QR-Code scannen + Bonus-Codes per Link (ab 0.93.0) – erst 'tester', dann 'an'

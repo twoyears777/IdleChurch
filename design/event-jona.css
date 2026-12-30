@@ -1,0 +1,46 @@
+/* Event-Look „jona“ (Jona und der große Fisch, ab 1.33.0, gleicher wuchtiger Comic-Look wie Arche und Babel, Hafen im Sturm). Gilt über html[data-event="jona"],
+   auch für wiederholte Events mit dieser Vorlage. Farben: --jona-* in design/thema.css. Bilder: 3D per Skript (werkzeuge/jona/).
+   Truhe und Stand nutzen die Klassen aus design/event-arche.css, die Minispiele den Rahmen .turm-* aus design/event-babel.css
+   (Farben hier über --spiel-*). Ohne mix-blend-mode und ohne teure Animationen (tests/leistung.test.mjs). */
+html[data-event="jona"] { --wiese-farbe: var(--jona-sand); --spiel-dunkel: var(--jona-dunkel); --spiel-kopf: var(--jona-holz); --spiel-kante: var(--jona-meer); --spiel-gold: var(--jona-gold); --spiel-rot: var(--jona-rot); --spiel-karte: var(--jona-karte); }
+html[data-event="jona"] #welt { background: var(--jona-sand); }
+/* Nasser Sand: dunkle Pfützen und kühle Glanzflecken über der Bodenkachel */
+html[data-event="jona"] #welt-inhalt {
+  background:
+    radial-gradient(ellipse 110px 60px at 30% 40%, rgba(20, 50, 70, .2), transparent 70%) 0 0 / 290px 330px repeat,
+    radial-gradient(ellipse 120px 50px at 70% 75%, rgba(220, 240, 255, .18), transparent 70%) 0 0 / 370px 410px repeat,
+    var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+/* Sturm in der Dämmerung: oben dunkle Wolken, unten Meeresblau, am Rand deutlich dunkler */
+html[data-event="jona"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(20, 40, 70, .26), rgba(40, 70, 100, .08) 40%, rgba(10, 40, 70, .2)),
+    radial-gradient(ellipse 75% 60% at 50% 50%, transparent 52%, rgba(5, 20, 40, .24));
+}
+/* Kopf und Leiste */
+html[data-event="jona"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--jona-gold), 0 6px 0 var(--jona-holz); }
+html[data-event="jona"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--jona-gold), 0 -6px 0 var(--jona-holz); }
+html[data-event="jona"] .gebaeude-platz { position: relative; }
+html[data-event="jona"] .gebaeude .lichter .lichter-a { animation-duration: 4.6s; }
+html[data-event="jona"] .gebaeude .lichter .lichter-b { animation-duration: 4.6s; animation-delay: -2.3s; }
+html[data-event="jona"] .ev-uhr { background: var(--jona-dunkel); color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 10px var(--jona-gold); }
+/* Regen statt Schnee: dünne schräge Striche fallen schnell */
+html[data-event="jona"] .schneefall i {
+  width: 2px; height: calc(var(--groesse) * 1px); border-radius: 1px; background: var(--farbe, var(--jona-regen)); box-shadow: none; opacity: .7;
+  animation-name: jona-regen;
+}
+@keyframes jona-regen { from { transform: translate(0, -20px) rotate(14deg); } to { transform: translate(calc(var(--wehen) * 1px), 105vh) rotate(14deg); } }
+/* ===== Quests zum Selberspielen ===== */
+html[data-event="jona"] .quest.spielbar { background: var(--jona-spielbar); }
+html[data-event="jona"] .quest.spielbar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event="jona"] .quest.spielbar .quest-symbol { animation: arche-lockt 2.2s ease-in-out infinite; }
+html[data-event="jona"] .quest.pause { opacity: 1; }
+html[data-event="jona"] .quest.pause .quest-truhe, html[data-event="jona"] .quest.pause .quest-symbol { opacity: .45; }
+html[data-event="jona"] .quest-symbol img.asset { width: 100%; height: 100%; object-fit: contain; }
+/* Truhe */
+html[data-event="jona"] .arche-show { background: radial-gradient(circle at 50% 46%, var(--jona-meer), var(--jona-dunkel) 75%); }
+html[data-event="jona"] .arche-show h2 { color: var(--jona-gold); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-event="jona"] .quest.spielbar .quest-symbol { animation: none; }
+}

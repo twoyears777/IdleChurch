@@ -1,0 +1,45 @@
+/* Event-Look „speisung“ (Die Speisung der 5000, ab 1.33.0, gleicher wuchtiger Comic-Look wie Arche und Babel). Gilt über html[data-event="speisung"],
+   auch für wiederholte Events mit dieser Vorlage. Farben: --speisung-* in design/thema.css. Bilder: 3D per Skript (werkzeuge/speisung/).
+   Truhe und Stand nutzen die Klassen aus design/event-arche.css, die Minispiele den Rahmen .turm-* aus design/event-babel.css
+   (Farben hier über --spiel-*). Ohne mix-blend-mode und ohne teure Animationen (tests/leistung.test.mjs). */
+html[data-event="speisung"] { --wiese-farbe: var(--speisung-wiese); --spiel-dunkel: var(--speisung-dunkel); --spiel-kopf: var(--speisung-brot); --spiel-kante: var(--speisung-see); --spiel-gold: var(--speisung-gold); --spiel-rot: var(--speisung-rot); --spiel-karte: var(--speisung-karte); }
+html[data-event="speisung"] #welt { background: var(--speisung-wiese); }
+/* Blumenhang: dunklere Mulden und warme Flecken über der Bodenkachel */
+html[data-event="speisung"] #welt-inhalt {
+  background:
+    radial-gradient(ellipse 110px 70px at 30% 40%, rgba(40, 90, 30, .16), transparent 70%) 0 0 / 290px 330px repeat,
+    radial-gradient(ellipse 120px 60px at 70% 75%, rgba(255, 220, 150, .22), transparent 70%) 0 0 / 370px 410px repeat,
+    var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+/* Später Nachmittag am See: oben goldenes Licht, unten Seeblau, am Rand etwas dunkler */
+html[data-event="speisung"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(255, 190, 90, .15), rgba(255, 220, 160, .04) 40%, rgba(40, 140, 170, .10)),
+    radial-gradient(ellipse 75% 60% at 50% 50%, transparent 58%, rgba(40, 50, 40, .14));
+}
+/* Kopf und Leiste */
+html[data-event="speisung"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--speisung-see), 0 6px 0 var(--speisung-brot); }
+html[data-event="speisung"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--speisung-see), 0 -6px 0 var(--speisung-brot); }
+html[data-event="speisung"] .gebaeude-platz { position: relative; }
+html[data-event="speisung"] .gebaeude .lichter .lichter-a { animation-duration: 4.6s; }
+html[data-event="speisung"] .gebaeude .lichter .lichter-b { animation-duration: 4.6s; animation-delay: -2.3s; }
+html[data-event="speisung"] .ev-uhr { background: var(--speisung-dunkel); color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 10px var(--speisung-gold); }
+/* Blütenblätter statt Schnee: treiben langsam über den Hang */
+html[data-event="speisung"] .schneefall i {
+  width: calc(var(--groesse) * 1.4px); height: calc(var(--groesse) * 1px); border-radius: 60% 0 60% 0;
+  background: var(--farbe, var(--speisung-blatt)); opacity: .9;
+}
+/* ===== Quests zum Selberspielen ===== */
+html[data-event="speisung"] .quest.spielbar { background: var(--speisung-spielbar); }
+html[data-event="speisung"] .quest.spielbar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event="speisung"] .quest.spielbar .quest-symbol { animation: arche-lockt 2.2s ease-in-out infinite; }
+html[data-event="speisung"] .quest.pause { opacity: 1; }
+html[data-event="speisung"] .quest.pause .quest-truhe, html[data-event="speisung"] .quest.pause .quest-symbol { opacity: .45; }
+html[data-event="speisung"] .quest-symbol img.asset { width: 100%; height: 100%; object-fit: contain; }
+/* Truhe */
+html[data-event="speisung"] .arche-show { background: radial-gradient(circle at 50% 46%, var(--speisung-brot), var(--speisung-dunkel) 75%); }
+html[data-event="speisung"] .arche-show h2 { color: var(--speisung-gold); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-event="speisung"] .quest.spielbar .quest-symbol { animation: none; }
+}

@@ -35,6 +35,15 @@ import { turmOeffnen, turmOffen } from './ansicht/turmstapeln.js'; // ab 1.31.0 
 import { fangenOeffnen, fangenOffen } from './ansicht/ziegelfangen.js'; // ab 1.32.0 (Turmbau zu Babel, statt Wimmelbild)
 import { ziegelGefangen } from './logik/ziegelfangen.js';
 import { etageGeschafft } from './logik/turmstapeln.js'; // ab 1.31.0
+import { minispielTreffer } from './logik/minispiele.js'; // ab 1.33.0 (Events David, Speisung, Jona)
+import { minispielOffen } from './ansicht/minispiel.js';
+import { schleuderOeffnen } from './ansicht/minispiele/schleuder.js';
+import { schafeOeffnen } from './ansicht/minispiele/schafe.js';
+import { brotOeffnen } from './ansicht/minispiele/brot.js';
+import { sattOeffnen } from './ansicht/minispiele/satt.js';
+import { ladungOeffnen } from './ansicht/minispiele/ladung.js';
+import { tauchenOeffnen } from './ansicht/minispiele/tauchen.js';
+const MINISPIELE = { schleuder: schleuderOeffnen, schafe: schafeOeffnen, brot: brotOeffnen, satt: sattOeffnen, ladung: ladungOeffnen, tauchen: tauchenOeffnen };
 import { offlineMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';
@@ -220,6 +229,13 @@ function questTippen(q) {
       ziegel(kombo) { const r = ziegelGefangen(stand, event, ministries, kombo); if (r) { anzeigen(); sichern(); } return r; },
     });
   }
+  if (MINISPIELE[q.art]) { // ab 1.33.0: die sechs Minispiele der Events David, Speisung und Jona (js/ansicht/minispiele/*.js)
+    spielen('fensterAuf');
+    MINISPIELE[q.art](ebene, { texte: E[q.art], event, ziel: q.ziel, stand: q.stand }, {
+      klang: spielen, zu: anzeigen,
+      treffer(kombo) { const r = minispielTreffer(stand, event, ministries, q.art, kombo); if (r) { anzeigen(); sichern(); } return r; },
+    });
+  }
 }
 function laterneTippen(nr, element) {
   const r = laterneAnzuenden(stand, event, ministries, nr);
@@ -302,7 +318,7 @@ function schritt(jetzt) {
 // Hauptspiel – ein Absturz im Event hinterließ keine Spur). Nur mit „Nutzungsdaten teilen“, wie im Spiel.
 const absturz = absturzEinrichten({
   aktionen, version: aktuelleVersion,
-  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}${wimmelbildOffen() ? '/wimmelbild' : ''}${turmOffen() ? '/turm' : ''}${fangenOffen() ? '/fangen' : ''}`,
+  ansicht: () => `event:${event.bilder}${eventFensterArt() ? '/' + eventFensterArt() : ''}${wimmelbildOffen() ? '/wimmelbild' : ''}${turmOffen() ? '/turm' : ''}${fangenOffen() ? '/fangen' : ''}${minispielOffen() ? '/' + minispielOffen() : ''}`,
   darf: () => nutzungLaden().an,
 });
 bildSchleife(schritt, { // ab 0.36.0 (B11)

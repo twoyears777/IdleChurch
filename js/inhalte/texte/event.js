@@ -10,6 +10,9 @@ import goldrausch2026 from './events/goldrausch-2026.js'; // ab 1.10.0
 import atlantis2026 from './events/atlantis-2026.js'; // ab 1.11.0
 import arche2026 from './events/arche-2026.js'; // ab 1.25.0
 import babel2026 from './events/babel-2026.js'; // ab 1.31.0
+import david2027 from './events/david-2027.js'; // ab 1.33.0
+import speisung2027 from './events/speisung-2027.js'; // ab 1.33.0
+import jona2027 from './events/jona-2027.js'; // ab 1.33.0
 import block2026 from './events/block-2026.js'; // ab 0.90.0 (Dirt-Kirche)
 
 export const TEXTE_EVENT = {
@@ -187,5 +190,8 @@ export const TEXTE_EVENT = {
     'atlantis-2026': atlantis2026,
     'arche-2026': arche2026,
     'babel-2026': babel2026,
+    'david-2027': david2027,
+    'speisung-2027': speisung2027,
+    'jona-2027': jona2027,
   },
 };

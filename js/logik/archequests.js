@@ -13,13 +13,16 @@ export function mischen(liste, saat) {
   for (let i = out.length - 1; i > 0; i--) { const k = Math.floor(z() * (i + 1)); [out[i], out[k]] = [out[k], out[i]]; }
   return out;
 }
+// Quests zum Selberspielen (mit Saat und Pause): ab 1.31.0 „Bau den Turm höher“ (js/logik/turmstapeln.js), ab 1.32.0 „Fang die
+// Ziegel“ (ziegelfangen.js), ab 1.33.0 die sechs Minispiele der Events David, Speisung und Jona (js/logik/minispiele.js)
+export const SELBST_SPIELEN = ['paare', 'laternen', 'stapeln', 'fangen', 'schleuder', 'schafe', 'brot', 'satt', 'ladung', 'tauchen'];
 export const questArt = (stand, art) => stand.lauf.quests?.find((q) => q.art === art) || null;
 // Rest der Pause in ms (0 = Quest läuft)
 export const questPause = (q, jetzt = Date.now()) => Math.max(0, (q?.ab || 0) - jetzt);
 
 // Neue oder geladene Quest mit den Zusatzfeldern versehen; ab nie weiter weg als die Pause selbst (Uhr verstellt)
 export function questErgaenzen(q, vorlage, jetzt = Date.now(), pause = false) {
-  if (!['paare', 'laternen', 'stapeln', 'fangen'].includes(q.art)) return q; // ab 1.31.0 „Bau den Turm höher“ (js/logik/turmstapeln.js), ab 1.32.0 „Fang die Ziegel“ (ziegelfangen.js)
+  if (!SELBST_SPIELEN.includes(q.art)) return q;
   if (!Number.isFinite(q.saat)) q.saat = neueSaat();
   const dauer = (vorlage?.pauseMin || 0) * 60000;
   if (pause && dauer) q.ab = jetzt + dauer;

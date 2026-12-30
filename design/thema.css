@@ -357,6 +357,37 @@
   --babel-karte: #fff0d0;
   --babel-spielbar: #b4562c;
   --babel-funke: rgba(255, 196, 110, .95);
+  /* Event-Lauf David gegen Goliath (ab 1.33.0): sattes Hügelgrün, Leinen, Bronze, rote Fahnen (passend zu werkzeuge/david/) */
+  --david-wiese: #6dbb4a;
+  --david-leinen: #f3e6c4;
+  --david-bronze: #b07a32;
+  --david-dunkel: #2c3a1a;
+  --david-rot: #d8443a;
+  --david-himmel: #4ea6e6;
+  --david-gold: #ffd23e;
+  --david-karte: #fbf3da;
+  --david-spielbar: #5d8a2e;
+  --david-pollen: rgba(255, 248, 200, .9);
+  /* Event-Lauf Die Speisung der 5000 (ab 1.33.0): Seeblau, Blumenwiese, warmes Brot (passend zu werkzeuge/speisung/) */
+  --speisung-wiese: #86c95a;
+  --speisung-see: #2fa8c0;
+  --speisung-brot: #d89a48;
+  --speisung-dunkel: #2a3a3a;
+  --speisung-rot: #e2574c;
+  --speisung-gold: #ffd23e;
+  --speisung-karte: #fff4dc;
+  --speisung-spielbar: #b8742c;
+  --speisung-blatt: rgba(255, 220, 230, .9);
+  /* Event-Lauf Jona und der große Fisch (ab 1.33.0): Sturm-Blau, nasses Holz, Laternen-Gelb (passend zu werkzeuge/jona/) */
+  --jona-sand: #c8b48a;
+  --jona-meer: #1f6f86;
+  --jona-holz: #7a5232;
+  --jona-dunkel: #12283a;
+  --jona-rot: #e2574c;
+  --jona-gold: #ffd23e;
+  --jona-karte: #eef6f4;
+  --jona-spielbar: #2f7a94;
+  --jona-regen: rgba(200, 230, 255, .55);
   /* ab 1.4.2: Fenster „Neuer Charakter – zeitlich begrenzt“ (design/elemente-17p-charaktermeldung.css), Buntstift-Farben */
   --cm-karo: rgba(79, 143, 214, .2);
   --cm-rot: #e2574c;
