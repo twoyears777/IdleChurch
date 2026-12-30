@@ -28,6 +28,7 @@ FARBEN = {
     'kaese': ('#c8861e', '#ffd24c', '#fff4c0'), 'rinde_k': ('#a8661a', '#e8a038', '#ffd890'), 'brot': ('#8e4a1a', '#d8913e', '#ffd896'),
     'esel': ('#5e5a6c', '#a49eb2', '#eee8f6'), 'leder': ('#5e3016', '#a45c2a', '#eaa66a'), 'baer': ('#4a2614', '#8c5230', '#d8945e'),
     'schnauze': ('#a87a54', '#e8c296', '#fff0d0'), 'wasser': ('#1f7ab8', '#4cc4ec', '#c8f6ff'), 'ton': ('#9a4a22', '#e0864a', '#ffc896'),
+    'gold': ('#c88214', '#ffd23e', '#fff6bc'),
     'rosa': ('#b86878', '#f4a8b4', '#ffe4e8'), 'leinen2': ('#c49a66', '#f4dcae', '#fff8e8'), 'rot2': ('#8a2228', '#c8443a', '#ff9a80'), 'haar_david': ('#5e2412', '#a8502a', '#eaa070'), 'helmbusch': ('#8a1e22', '#e04038', '#ffa088'),
 }
 
@@ -318,7 +319,7 @@ def david(pose='winken'):
 
 def soldat():
     """Israelitischer Soldat: freundlich, Lederhelm, Speer und kleiner Rundschild."""
-    g = person('rot', 'braun', 'mittel', {1: ((.40, -.04, .80), (.36, -.16, .74)), -1: ((-.38, -.12, .74), (-.24, -.36, .70))}, bart=True, mund='zu')
+    g = person('rot', 'braun', 'mittel', {1: ((.40, -.04, .80), (.36, -.16, .74)), -1: ((-.38, -.12, .74), (-.24, -.36, .70))}, bart=True)
     A.dazu(g, drehkoerper([(.30, 0), (.30, .05), (.27, .16), (.17, .30), (.05, .40), (.0, .42)], p=(0, .04, 1.33)), glanz('bronze', .35), True)
     A.dazu(g, ring((0, .04, 1.35), .30, .04), F('bronze2'), True)
     A.dazu(g, kugel((0, .04, 1.77), .045, 12), F('gold'), True)
@@ -737,8 +738,8 @@ def schafpferch():
 
 
 # ---------- Deko ----------
-def olivenbaum(saat=0, gross=1.0):
-    """Knorriger Ölbaum: gedrehter Stamm, silbergrüne Wolken, ein paar dunkle Oliven."""
+def olivenbaum(saat=0, gross=1.0, form=1):
+    """Knorriger Ölbaum: gedrehter Stamm, silbergrüne Wolken, ein paar dunkle Oliven. form 2: schlanker, zwei Etagen."""
     g = Gruppe('oelbaum')
     q = random.Random(saat)
     k = gross
@@ -748,6 +749,8 @@ def olivenbaum(saat=0, gross=1.0):
           rohr([(-.15 * k, 0, .05), (-.40 * k, -.05, -.02)], [.12 * k, .05 * k]), rohr([(.15 * k, 0, .05), (.38 * k, .08, -.02)], [.11 * k, .05 * k])]
     A.dazu(g, verschmelzen(st, .03, 4), F('rinde'), True)
     wolken = [(-.62, .05, 1.55, .48), (.64, .05, 1.62, .50), (0, .15, 2.00, .58), (-.32, -.30, 1.65, .42), (.34, -.32, 1.72, .44), (.0, -.25, 1.95, .40), (-.85, .2, 1.35, .32), (.85, .2, 1.40, .32)]
+    if form == 2:
+        wolken = [(-.55, .05, 1.50, .42), (.58, .05, 1.48, .44), (0, -.20, 1.60, .46), (-.10, .10, 2.15, .46), (.30, -.15, 2.30, .36), (-.38, -.10, 2.05, .34), (.05, .05, 2.60, .32)]
     for j, m in enumerate(('oliv', 'oliv2')):
         teile = []
         for i, (x, y, z, r) in enumerate(wolken):
@@ -891,9 +894,16 @@ def speere():
 def lagerfeuer():
     g = Gruppe('lagerfeuer')
     kessel(g, 0, 0, 1.25)
-    for s in (-1, 1):
-        dicht(g, [(s * .95, -.30, .14), (s * 1.10, .40, .14)], [.14, .14], 'holz2')
-        A.dazu(g, kugel((s * .95, -.31, .14), (.12, .03, .12), 18), F('creme'), True)
+    for s in (-1, 1):  # zwei Sitzstämme schräg vorn, Schnittflächen hell
+        a0, a1 = (s * 1.50, .05), (s * .98, -.70)
+        d = (a1[0] - a0[0], a1[1] - a0[1])
+        l = math.hypot(*d)
+        d = (d[0] / l, d[1] / l)
+        dicht(g, [(a0[0], a0[1], .15), (a1[0], a1[1], .15)], [.15, .15], 'holz2')
+        for e, k in ((a0, -1), (a1, 1)):
+            dicht(g, [(e[0] + k * d[0] * .0, e[1] + k * d[1] * .0, .15), (e[0] + k * d[0] * .035, e[1] + k * d[1] * .035, .15)], [.125, .125], 'creme')
+    for i, (x, y) in enumerate(((-.55, .85), (-.30, .95), (-.42, .90))):  # kleiner Holzstoß hinten
+        dicht(g, [(x - .05, y - .30, .08 + .12 * (i == 2)), (x + .30, y + .10, .08 + .12 * (i == 2))], [.07, .07], 'holz2')
     return g
 
 
@@ -979,8 +989,9 @@ def baer():
     A.dazu(g, kugel((0, -1.11, .96), (.07, .05, .05), 16), F('nacht'), True)
     for q in (-1, 1):
         A.dazu(g, kugel((q * .22, -.66, 1.28), (.055, .03, .06), 14), F('schnauze'), True)
-        A.dazu(g, kugel((q * .12, -.95, 1.08), (.04, .03, .045), 14), A.mat(WF.AUGE, .15), True)
-        dicht(g, [(q * .20, -.93, 1.17), (q * .05, -.98, 1.13)], [.025, .022], 'nacht')
+        A.dazu(g, kugel((q * .12, -.94, 1.08), (.045, .035, .05), 14), A.mat(WF.AUGE, .15), True)
+        A.dazu(g, kugel((q * .105, -.975, 1.10), (.014, .008, .014), 8), A.mat('#ffffff', .3, leucht=.5), True)
+        dicht(g, [(q * .19, -.90, 1.155), (q * .12, -.94, 1.15), (q * .05, -.965, 1.12)], [.018, .024, .018], 'nacht')
         for y in (-.30, .62):
             for a in (-.07, 0, .07):
                 A.dazu(g, kugel((q * .26 + a, y - .25, .05), (.03, .04, .03), 10), F('elfenbein'), True)
@@ -990,8 +1001,22 @@ def baer():
 
 
 def busch():
-    g = WF.busch(1)
-    blumen(g, [(-.55, -.45), (.45, -.48)], ('rot', 'creme'))
+    """Runder Busch aus weichen Ballen (passt zu den Ölbäumen), ein paar rote Blüten drauf."""
+    g = Gruppe('busch')
+    q = random.Random(6)
+    for j, (m, liste) in enumerate((('gras2', ((-.50, .10, .32, .38), (.50, .10, .32, .40), (0, .20, .40, .44))), ('gras', ((0, .0, .62, .42), (-.28, -.22, .30, .34), (.30, -.24, .30, .34))))):
+        teile = []
+        for x, y, z, r in liste:
+            teile.append(kugel((x, y, z), (r * 1.05, r, r * .9), 24))
+            for a in range(4):
+                w = a * math.pi / 2 + q.uniform(0, 1)
+                teile.append(kugel((x + r * .8 * math.cos(w), y + r * .7 * math.sin(w), z + q.uniform(-.1, .2) * r), r * .45, 16))
+        A.dazu(g, verschmelzen(teile, .025, 6), F(m), True)
+    for i, (x, y, z) in enumerate(((-.30, -.50, .42), (.20, -.52, .52), (.52, -.32, .36), (-.05, -.38, .86), (-.62, -.22, .44))):
+        for k in range(5):
+            w = k * 2 * math.pi / 5
+            A.dazu(g, kugel((x + .04 * math.cos(w), y, z + .04 * math.sin(w)), (.035, .02, .035), 10), F('rot' if i % 2 == 0 else 'creme'), True)
+        A.dazu(g, kugel((x, y - .015, z), .02, 8), F('gold'), True)
     return g
 
 
@@ -1055,21 +1080,21 @@ def tasche():
 def truhe(auf=False):
     """Holztruhe mit Bronzebeschlägen; offen voller Kiesel und Gold."""
     g = Gruppe('truhe')
-    block(g, [((0, 0, .36), (1.5, .92, .66), (0, 0, 0))], 'holz3', .05)
-    block(g, [((x, 0, .37), (.17, 1.0, .72), (0, 0, 0)) for x in (-.68, .68)] + [((0, 0, .06), (1.62, 1.0, .13), (0, 0, 0)), ((0, -.02, .68), (1.62, 1.0, .11), (0, 0, 0))], glanz('bronze', .35), .035)
+    block(g, [((0, 0, .36), (1.5, .92, .66), (0, 0, 0))], 'holz', .05)
+    block(g, [((x, 0, .37), (.17, 1.0, .72), (0, 0, 0)) for x in (-.68, .68)] + [((0, 0, .06), (1.62, 1.0, .13), (0, 0, 0)), ((0, -.02, .68), (1.62, 1.0, .11), (0, 0, 0))], glanz('gold', .35), .035)
     for x in (-.68, .68):
         for z in (.22, .50):
-            A.dazu(g, kugel((x, -.51, z), .045, 10), F('gold'), True)
+            A.dazu(g, kugel((x, -.51, z), .045, 10), F('bronze2'), True)
     if not auf:
-        A.dazu(g, flaeche(lambda u, v: Vector((1.5 * (v - .5), -.48 * math.cos(math.pi * u), .72 + .46 * math.sin(math.pi * u))), 30, 4, .07), F('holz'), True)
+        A.dazu(g, flaeche(lambda u, v: Vector((1.5 * (v - .5), -.48 * math.cos(math.pi * u), .72 + .46 * math.sin(math.pi * u))), 30, 4, .07), F('rot2'), True)
         for x in (-.68, 0, .68):
-            dicht(g, [(x, -.50 * math.cos(math.pi * i / 14), .72 + .50 * math.sin(math.pi * i / 14)) for i in range(15)], [.075] * 15, glanz('bronze', .35))
+            dicht(g, [(x, -.50 * math.cos(math.pi * i / 14), .72 + .50 * math.sin(math.pi * i / 14)) for i in range(15)], [.075] * 15, glanz('gold', .35))
         for x in (-.72, .72):
-            A.dazu(g, kugel((x, 0, .72), (.05, .46, .44)), F('holz2'), True)
+            A.dazu(g, kugel((x, 0, .72), (.05, .46, .44)), F('rot2'), True)
     else:
-        A.dazu(g, flaeche(lambda u, v: Vector((1.5 * (v - .5), .48 + .34 * math.sin(math.pi * u), .78 + .92 * u)), 30, 4, .07), F('holz'), True)
+        A.dazu(g, flaeche(lambda u, v: Vector((1.5 * (v - .5), .48 + .34 * math.sin(math.pi * u), .78 + .92 * u)), 30, 4, .07), F('rot2'), True)
         for x in (-.68, 0, .68):
-            dicht(g, [(x, .44 + .30 * math.sin(math.pi * i / 14), .76 + .94 * i / 14) for i in range(15)], [.075] * 15, glanz('bronze', .35))
+            dicht(g, [(x, .44 + .30 * math.sin(math.pi * i / 14), .76 + .94 * i / 14) for i in range(15)], [.075] * 15, glanz('gold', .35))
         A.dazu(g, kugel((0, 0, .74), (.68, .40, .16)), A.mat('#ffd860', .4, leucht=1.6), True)
         q = random.Random(3)
         for i in range(9):
@@ -1079,7 +1104,7 @@ def truhe(auf=False):
             x, y = q.uniform(-.55, .55), q.uniform(-.25, .25)
             A.dazu(g, drehkoerper([(.08, 0), (.08, .025)], p=(x, y, .90 + q.uniform(0, .08))), F('gold'), True)
         licht('POINT', (0, -.1, 1.3), (0, 0, 0), 30, '#ffc040', .2)
-    block(g, [((0, -.50, .60), (.30, .12, .34), (0, 0, 0))], glanz('bronze', .35), .05)
+    block(g, [((0, -.50, .60), (.30, .12, .34), (0, 0, 0))], glanz('gold', .35), .05)
     A.dazu(g, kugel((0, -.57, .62), (.055, .03, .065)), F('nacht'), True)
     return g
 
@@ -1130,7 +1155,7 @@ def schleuder_krug(gold=False):
 M = {'jugendgottesdienst': (zeltkapelle, 8, 22), 'lobpreis': (harfenhuegel, 6, 22), 'pfadfinder': (hirtenlager, 6, 22), 'bibel': (psalmenfels, 6, 22),
      'kirchencafe': (proviantzelt, -8, 22), 'jugendkreis': (schafpferch, 0, 30),
      'karren': (esel, 62, 22), 'zelt': (heerzelt, 24, 22), 'zelt2': (rundzelt, 0, 22), 'fahne': (fahne_bild, -16, 18), 'olivenbaum': (olivenbaum, 0, 18),
-     'olivenbaum2': (lambda: olivenbaum(5), 40, 18), 'schafe': (schafe_gruppe, 0, 24), 'schaf': (lambda: B.schaf(4), 40, 22), 'bach': (bach, 0, 34),
+     'olivenbaum2': (lambda: olivenbaum(5, 1.0, 2), 20, 18), 'schafe': (schafe_gruppe, 0, 24), 'schaf': (lambda: B.schaf(4), 40, 22), 'bach': (bach, 0, 34),
      'steinhaufen': (steinhaufen, 0, 26), 'palisade': (palisade, 10, 22), 'speere': (speere, 14, 20), 'hirte': (hirte, 12, 16), 'soldat': (soldat, 10, 16),
      'goliath': (goliath, -14, 14), 'lagerfeuer': (lagerfeuer, 0, 26), 'feuerschale': (feuerschale, 0, 20),
      'kiesel': (kiesel_symbol, 0, 34), 'kiesel1': (kiesel_eins, 0, 30), 'korb': (proviantkorb, 0, 28), 'tasche': (tasche, 14, 24),

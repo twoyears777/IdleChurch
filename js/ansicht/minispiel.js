@@ -127,6 +127,7 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
     setTimeout(() => e.remove(), D.ploppMs);
   }
   function rufen(text) {
+    texte.querySelectorAll('.turm-ruf').forEach((alt) => alt.remove()); // immer nur eine Sprechblase
     const links = Math.random() < 0.5, e = document.createElement('span');
     e.className = 'turm-ruf ' + (links ? 'links' : 'rechts'); e.textContent = text;
     texte.appendChild(e);

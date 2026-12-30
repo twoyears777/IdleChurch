@@ -59,11 +59,15 @@ for m in filter(soll, IDS):
     a = np.asarray(im).astype(int)
     hell = (a[..., 0] > 235) & (a[..., 1] > 165) & (a[..., 0] - a[..., 2] > 22) & (a[..., 3] > 200)
     lbl, n = ndimage.label(ndimage.binary_dilation(hell, iterations=3))
-    gross = [i + 1 for i, g in enumerate(ndimage.sum(hell, lbl, range(1, n + 1))) if g > 25]
+    flaeche = ndimage.sum(hell, lbl, range(1, n + 1))
+    gross = [i + 1 for i, g in enumerate(flaeche) if g > 25]
     gross.sort(key=lambda i: ndimage.center_of_mass(lbl == i)[1])
+    # große helle Flächen (Zeltstoff, goldene Harfe) leuchten gedämpft, sonst wirkt das Gebäude nachts überbelichtet (Fund Claude 30.12.2026)
+    gewicht = np.zeros(n + 1)
+    for i in gross: gewicht[i] = min(1.0, (2500 / flaeche[i - 1]) ** 0.6)
     print('   Lichter:', len(gross))
     for t in (0, 1):
-        k = Image.fromarray((np.isin(lbl, gross[t::2]) * 255).astype('uint8'))
+        k = Image.fromarray((np.isin(lbl, gross[t::2]) * gewicht[lbl] * 255).astype('uint8'))
         schein = np.maximum(np.asarray(k.filter(ImageFilter.GaussianBlur(20))).astype(float) * 1.5, np.asarray(k.filter(ImageFilter.GaussianBlur(5))).astype(float) * .55)
         g = Image.new('RGBA', im.size, (255, 176, 70, 0))
         g.putalpha(Image.fromarray(np.clip(schein, 0, 190).astype('uint8')))

@@ -27,7 +27,7 @@ export const SCHLEUDER = {
   ...TAL,
   bilder: (b) => bilder(b, { david: 'schleuder-david', goliath: 'schleuder-goliath', krug: 'schleuder-krug', gold: 'schleuder-krug-gold', stein: 'schleuder-stein', zelt: 'schleuder-zelt' }),
   davidB: 0.36, davidX: 0.5, davidUnten: 0.02, // David steht unten mittig, so breit, Fußpunkt so weit über dem Rand (Anteil Höhe)
-  hand: [0.74, 0.1],                  // Hand mit der Schleuder im Davidbild (Anteil Bildbreite von links, Anteil Bildhöhe von oben)
+  hand: [0.73, 0.05],                 // Hand mit der Schleuder im Davidbild (Anteil Bildbreite von links, Anteil Bildhöhe von oben)
   zielOben: 0.2, zielUnten: 0.56,     // Krüge stehen zwischen diesen Höhen (Anteil Höhe, oben mindestens unter dem Kopf)
   goliathB: 0.42, goliathX: 0.74, goliathY: 0.46, // Goliath hinten auf dem Hügel (Fußpunkt, Anteil Höhe)
   zeltB: 0.2, zelte: [[0.1, 0.44], [0.28, 0.45]],
