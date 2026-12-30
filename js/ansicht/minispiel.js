@@ -28,6 +28,8 @@ export function bildUnten(c, b, x, y, w, spiegeln = false, dreh = 0) {
   c.drawImage(b, -w / 2, -h, w, h); c.restore();
   return h;
 }
+// Breite, mit der ein Bild in ein Quadrat der Seite g passt (hohe, schmale Bilder werden nicht riesig, ab 1.34.0)
+export const passend = (b, g) => (b ? g * Math.min(1, b.width / b.height) : g);
 // Bild mittig auf (x, y)
 export function bildMitte(c, b, x, y, w, dreh = 0, spiegeln = false) {
   if (!b) return 0;

@@ -128,8 +128,9 @@ export const TRAUM = {
 export const KORN = {
   ...NIL,
   bilder: (b) => bilder(b, { voll: 'korn-aehre', duerr: 'korn-duerr', sack: 'korn-sack', maus: 'korn-maus', speicher: 'korn-speicher', kuh: 'korn-kuh' }),
-  dingB: { voll: 0.2, duerr: 0.2, sack: 0.2, maus: 0.16 }, speicherB: 0.4, kuhB: 0.38, bodenY: 0.93, landY: 0.8,
-  speicherZiel: [0.2, 0.62], kuhZiel: [0.8, 0.7],      // dahin fliegen sortierte Dinge (Anteil Breite/Höhe)
+  dingB: { voll: 0.2, duerr: 0.2, sack: 0.2, maus: 0.16 }, // längste Seite (Anteil Breite)
+  speicherB: 0.4, kuhB: 0.32, bodenY: 0.93, landY: 0.8, speicherX: 0.2, kuhX: 0.8,
+  speicherLuke: [0.228, 0.273], kuhMaul: [0.5, 0.41], // dahin fliegen sortierte Dinge (Anteil im Bild, Luke 54/82 von 237×300, Maul 69/115 von 138×280)
   flugSek: 0.4, spur: 'rgba(255, 248, 220, .9)', spurSek: 0.16,
   koerner: ['#f2c14e', '#ffe08a', '#c8902c'], staub: ['#c8a46a', '#e8d0a0', '#8a6a3a'],
 };

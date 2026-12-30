@@ -6,7 +6,7 @@
 // Texte: eventTexte(event).traum.
 import { TRAUM as D } from '../../../design/minispiele.js';
 import { spielTempo, traumFolge, traumTipp } from '../../logik/minispiele.js';
-import { minispielOeffnen, bildMitte, bildUnten, zwischen } from '../minispiel.js';
+import { minispielOeffnen, bildMitte, bildUnten, zwischen, passend } from '../minispiel.js';
 
 const TAU = Math.PI * 2;
 
@@ -55,7 +55,7 @@ function bauen(r) {
     r.streuen(mx, my, 8, D.funken, 0.7, 'rund');
     r.treffer(mx, my, 1);
     if (r.zustand !== 'spielt') return;
-    if (e.fertig) { r.plopp(T.gedeutet, r.br / 2, r.ho * D.wolkeY + 40, 'perfekt'); warten(D.nachSek, true); return; }
+    if (e.fertig) { r.plopp(T.gedeutet, r.br / 2, kacheln()[0].y - 20, 'perfekt'); warten(D.nachSek, true); return; }
     pos++; bisUhr = r.uhr + tempo().wartenSek;
   }
 
@@ -86,7 +86,7 @@ function bauen(r) {
     c.fill();
     // kleine Gedankenblasen zu Pharaos Kopf (rechts unten)
     for (const [k, rr] of [[0.6, 9], [0.8, 6]]) { c.beginPath(); c.arc(wx + wb * k, wy + wb * (0.25 + k * 0.4), rr, 0, TAU); c.fill(); }
-    if (leuchtet >= 0) bildMitte(c, r.B[D.symbole[leuchtet]], wx, wy, D.wolkeSymbolB * r.br * 1.5);
+    if (leuchtet >= 0) { const b = r.B[D.symbole[leuchtet]]; bildMitte(c, b, wx, wy, passend(b, D.wolkeSymbolB * r.br * 1.4)); }
     else if (phase === 'eingabe') { // Fortschritt als Punkte
       const n = folge.length, ab = 16;
       for (let i = 0; i < n; i++) { c.fillStyle = i < pos ? D.richtig : D.wolkeRand; c.beginPath(); c.arc(wx + (i - (n - 1) / 2) * ab, wy + 6, 5, 0, TAU); c.fill(); }
@@ -107,7 +107,7 @@ function bauen(r) {
       c.strokeStyle = D.kachelRand; c.lineWidth = 4;
       c.beginPath(); c.roundRect(q.x, q.y + (d ? 3 : 0), q.b, q.h, 18); c.fill(); c.stroke();
       const g = Math.min(q.b, q.h) * D.symbolB * (an ? 1.12 : 1);
-      bildMitte(c, r.B[D.symbole[i]], q.x + q.b / 2, q.y + q.h / 2 + (d ? 3 : 0), g);
+      bildMitte(c, r.B[D.symbole[i]], q.x + q.b / 2, q.y + q.h / 2 + (d ? 3 : 0), passend(r.B[D.symbole[i]], g));
     });
   }
   function malen(c) {

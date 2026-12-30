@@ -3,7 +3,7 @@
 // ab 1.34.0 (Wunsch Lukas 30.12.2026: drei weitere 48-h-Events nach Jona): Nilufer in der Mittagssonne mit Pyramide, Palmen, Kornsäcken, Kamel,
 // Kühen und Kohlebecken am Weg
 // (3D per Skript, assets/deko/josef-*.webp). Plätze wie bei Jona (dort geprüft bei 360/390/440 px), Bilder getauscht. Vorschlag Claude.
-const licht = (block, dy, seite, rand, verz, breite = 66) => ({ bild: seite === 'links' ? 'josef-kohlebecken.webp' : 'josef-kohlebecken-r.webp', block, dy: dy - 8, seite, rand: Math.max(0, rand - 18), breite, anim: { art: 'flackern', x: seite === 'links' ? 0.63 : 0.37, y: 0.33, verz } }); // Bild mit Lichtfleck wie bei der Arche (Maße nach den echten Bildern)
+const licht = (block, dy, seite, rand, verz, breite = 62) => ({ bild: seite === 'links' ? 'josef-kohlebecken.webp' : 'josef-kohlebecken-r.webp', block, dy: dy - 20, seite, rand: Math.max(0, rand - 19), breite, anim: { art: 'flackern', x: 0.5, y: 0.09, verz } }); // Bild 444×487 mit Lichtfleck, Flamme (222, 44), Fuß y 407
 export default {
   teile: [],
   knopf: true, // eigener Event-Knopf (assets/events/josef/ui/event.webp)
@@ -26,7 +26,6 @@ export default {
     // Nilufer mit Kuh
     { bild: 'josef-nil.webp', block: 2, dy: 66, seite: 'rechts', rand: 4, breite: 100 },
     { bild: 'josef-kuh.webp', block: 2, dy: 136, seite: 'rechts', rand: 8, breite: 78, anim: { art: 'wackeln', verz: -1.2 } },
-    licht(2, 172, 'rechts', 10, -1.7),
     // Palme, Kamel, magere Kuh
     { bild: 'josef-palme2.webp', block: 1, dy: 34, seite: 'links', rand: 4, breite: 70 },
     { bild: 'josef-kuh2.webp', block: 1, dy: 96, seite: 'links', rand: 74, breite: 44, anim: { art: 'wackeln', verz: -3 } },

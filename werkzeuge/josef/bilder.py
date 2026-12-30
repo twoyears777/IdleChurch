@@ -39,7 +39,7 @@ FARBEN = {
     'bast': ('#8e7a2a', '#d6c25a', '#fff4b0'), 'bast2': ('#6e5c1e', '#a89436', '#efdc86'),
     'lotus': ('#b8407a', '#ff86b4', '#ffe2ef'), 'lotusblatt': ('#1f6a3a', '#3fae52', '#b4f08a'),
     'aehre': ('#b06c10', '#f2be3a', '#fff4b0'), 'aehre2': ('#9c5c10', '#e0a42c', '#ffe48a'), 'halm': ('#a87a26', '#e8c45a', '#fff0b0'),
-    'duerr': ('#4e301a', '#8e6036', '#c8986a'), 'duerr2': ('#3e2414', '#74482a', '#ac7a52'),
+    'duerr': ('#5e3a18', '#a06a34', '#d8a46a'), 'duerr2': ('#46280f', '#7a4c24', '#b0804c'),
     'sack': ('#9a7444', '#e4c08a', '#fff2d4'), 'sack2': ('#86603a', '#cca474', '#f8dcb4'),
     'kuh': ('#8e4a20', '#d88a46', '#ffcc94'), 'kuhweiss': ('#c4b2a2', '#fff6ea', '#ffffff'), 'kuhmager': ('#6e5a52', '#ae968a', '#e8d4c4'),
     'maul': ('#c46a6a', '#ffaaa0', '#ffe0d8'), 'horn': ('#b89868', '#fff0d0', '#ffffff'), 'huf': ('#2e2228', '#5a4a50', '#968288'),
@@ -47,7 +47,7 @@ FARBEN = {
     'nachtblau': ('#0e1640', '#1e2e78', '#5266c4'), 'nachtblau2': ('#0a1030', '#162260', '#3c4ea6'), 'mond': ('#c8a43a', '#fff0a0', '#ffffff'),
     'leinen': ('#cfa874', '#fff0cc', '#ffffff'), 'leder': ('#5e3016', '#a45c2a', '#eaa66a'), 'holz_dunkel': ('#3e2414', '#6c4024', '#b07848'),
     'wolke': ('#9c8ec8', '#f4f0ff', '#ffffff'), 'eisen': ('#2e2a36', '#5a5468', '#9a92ac'), 'haar_j': ('#3a1a0e', '#6e3a1c', '#b47446'),
-    'perucke': ('#0e0c16', '#262234', '#5a5470'),
+    'perucke': ('#0e0c16', '#262234', '#5a5470'), 'rippe': ('#54443e', '#86726a', '#bea898'),
 }
 
 
@@ -99,6 +99,7 @@ def mat_licht(f, k):
 
 
 MANTEL = ('rot', 'gelb', 'blau', 'gruen')
+PUNKTE = {}  # Punkte, die das Spiel kennen muss (Luke, Maul, Hand …): Name → Ort in der Bau-Gruppe; main schreibt sie als px in <name>.json
 
 
 # ---------- Wasser, Pflanzen ----------
@@ -292,7 +293,7 @@ def aehre_teil(lang=1.0, m='aehre', halm='halm', duerr=False, grannen=True, bieg
         c = P(t)
         tan = T(t)
         rot = tan.to_track_quat('Z', 'Y').to_matrix()
-        kgr = (1 - abs(i - n * .45) / n * .9) * (.62 if duerr else 1.0) * dick
+        kgr = (1 - abs(i - n * .45) / n * .9) * (.85 if duerr else 1.0) * dick
         for j in range(4):
             a = math.pi / 2 * j + (i % 2) * math.pi / 4
             aus = rot @ Vector((math.cos(a), math.sin(a), 0))
@@ -331,18 +332,38 @@ def sack_teil(m='sack', band='tuerkis', voll=True, aehren=True, hoch=1.0):
     """Praller Kornsack, oben zugebunden, ein paar Ähren schauen raus."""
     g = Gruppe('sack')
     h = hoch
-    A.dazu(g, drehkoerper([(.30, 0), (.43, .10 * h), (.47, .36 * h), (.42, .60 * h), (.26, .78 * h), (.12, .88 * h), (.13, .94 * h), (.22, 1.04 * h), (.20, 1.10 * h)], seg=48), F(m), True)
-    A.dazu(g, ring((0, 0, .90 * h), .13, .045), F('seil'), True)
-    dicht(g, [(.10, -.10, .90 * h), (.22, -.18, .80 * h), (.24, -.17, .68 * h)], [.03, .025, .02], 'seil')
+    A.dazu(g, drehkoerper([(.34, 0), (.48, .07 * h), (.52, .28 * h), (.50, .50 * h), (.40, .70 * h), (.24, .82 * h), (.15, .87 * h)], seg=48, stauch=(1, .92)), F(m), True)
+    A.dazu(g, ring((0, 0, .87 * h), .15, .05), F('seil'), True)
+    for i in range(8):  # gerafftes Tuch über dem Knoten
+        w = 2 * math.pi * i / 8 + .2
+        A.dazu(g, kugel((.13 * math.cos(w), .12 * math.sin(w), .97 * h), (.10, .07, .12), 14, (-math.sin(w) * .5, math.cos(w) * .5, w)), F(m), True)
+    dicht(g, [(.12, -.12, .87 * h), (.24, -.22, .76 * h), (.26, -.22, .62 * h)], [.035, .03, .022], 'seil')
     if band:
-        A.dazu(g, drehkoerper([(.452, .30 * h), (.47, .36 * h), (.462, .44 * h)], seg=48, zu=False), F(band), True)
-    for k in range(5):  # Flicken-Nähte
-        w = -math.pi / 2 + (k - 2) * .35
-        dicht(g, [(.47 * math.cos(w), .47 * math.sin(w), .52 * h), (.47 * math.cos(w), .47 * math.sin(w), .56 * h)], [.008, .008], 'sack2', 3)
+        A.dazu(g, drehkoerper([(.502, .24 * h), (.522, .30 * h), (.515, .38 * h)], seg=48, zu=False, stauch=(1, .92)), F(band), True)
+    for k in range(6):  # Naht vorn
+        z = .12 + .10 * k
+        rr = (.50 if z < .55 else .44)
+        dicht(g, [(-.06, -rr * .92, z * h), (.06, -rr * .92, (z + .02) * h)], [.010, .010], 'sack2', 3)
     if aehren:
-        for i, (a, b) in enumerate(((-.35, .2), (.0, -.15), (.4, .1))):
-            ae = aehre_teil(.55, 'aehre', grannen=True, stiel=.18, blatt=False, dick=.8)
-            setze(g, ae, (a * .2, b * .2, 1.0 * h), 1.0, (b, a, 0))
+        for i, (a, b) in enumerate(((-.40, .15), (.0, -.12), (.42, .08))):
+            ae = aehre_teil(.60, 'aehre', grannen=True, stiel=.16, blatt=False, dick=1.0)
+            setze(g, ae, (a * .18, b * .18, .98 * h), 1.0, (b, a, 0))
+    return g
+
+
+def sack_liegend(m='sack', band='terra'):
+    """Liegender Kornsack: weiches Kissen, rechts zugebunden mit gerafftem Tuch."""
+    g = Gruppe('sackl')
+    A.dazu(g, verschmelzen([kugel((0, 0, .30), (.52, .38, .30)), kugel((.26, 0, .29), (.40, .35, .28)), kugel((-.26, 0, .29), (.40, .36, .29))], .02, 8), F(m), True)
+    dicht(g, [(.58, 0, .30), (.72, 0, .31)], [.15, .11], m)
+    A.dazu(g, ring((.70, 0, .31), .11, .04, (0, math.pi / 2, 0)), F('seil'), True)
+    for i in range(7):
+        w = 2 * math.pi * i / 7
+        A.dazu(g, kugel((.80, .10 * math.cos(w), .31 + .09 * math.sin(w)), (.09, .07, .07), 12), F(m), True)
+    if band:
+        A.dazu(g, ring((-.20, 0, .30), .32, .028, (0, math.pi / 2, 0), (1.0, 1.12, .92)), F(band), True)
+    for k in range(4):
+        dicht(g, [(-.45 + .25 * k, -.37, .30), (-.40 + .25 * k, -.37, .33)], [.010, .010], 'sack2', 3)
     return g
 
 
@@ -531,25 +552,27 @@ def kuh_teil(fett=True, maul_offen=False, farbe_='kuh', flecken='kuhweiss', auge
     """Comic-Kuh, Kopf nach −Y. fett = runder Bauch und zufrieden; sonst mager mit Rippen, Hüftknochen und traurigem Blick."""
     g = Gruppe('kuh')
     f = fett
-    br, lg, hb = (.56, .86, .52) if f else (.33, .78, .30)
-    z = .98 if f else 1.02
-    bein = .14 if f else .085
+    br, lg, hb = (.62, .88, .56) if f else (.33, .78, .30)
+    z = .86 if f else 1.02
+    bein = .16 if f else .085
     t = [kugel((0, .05, z), (br, lg, hb))]
+    if f:
+        t += [kugel((0, .10, z - .12), (br * .96, lg * .82, hb * .86))]  # runder Bauch
     if not f:
-        t += [kugel((q * .22, .62, z + .20), (.10, .12, .10)) for q in (-1, 1)]  # Hüftknochen
+        t += [kugel((q * .20, .60, z + .16), (.09, .10, .07)) for q in (-1, 1)]  # Hüftknochen
         t += [kugel((0, -.55, z + .16), (.20, .20, .14))]  # Widerrist
     for q in (-1, 1):
         for y in (-.48, .55):
-            t.append(rohr([(q * (br * .55), y, z - .05), (q * (br * .52), y, z * .55), (q * (br * .50), y, .10)], [bein * 1.35, bein, bein * .95]))
+            xb = br * (.50 if f else .55)
+            t.append(rohr([(q * xb, y, z - .05), (q * xb * .96, y, z * .50), (q * xb * .94, y, .10)], [bein * 1.35, bein, bein * .95]))
     hz = z + .20 - kopf_tief
     t.append(rohr([(0, -.55, z + .05), (0, -.85, hz + .05), (0, -1.0, hz)], [.30 if f else .17, .25 if f else .14, .22 if f else .13]))
     t.append(kugel((0, -1.05, hz), (.27, .26, .27) if f else (.21, .24, .22)))
     A.dazu(g, verschmelzen(t, .025, 10), F(farbe_), True)
     # Flecken
-    q = random.Random(4 if f else 7)
-    for i, (w, zz, r) in enumerate(((-.4, .15, .26), (.8, .05, .22), (2.3, .12, .28), (3.6, -.05, .2))):
-        x, y = br * math.cos(w) * .96, .05 + lg * .55 * math.sin(w)
-        A.dazu(g, kugel((math.copysign(br * .93, math.cos(w)), y, z + zz), (.04, r, r * .8), 16), F(flecken), True)
+    for s, y, zz, r in (((1, -.25, .08, .26), (1, .42, -.04, .22), (-1, .05, .06, .30), (-1, .55, .14, .18)) if flecken else ()):
+        hx = br * math.sqrt(max(0, 1 - ((y - .05) / lg) ** 2 - (zz / hb) ** 2))
+        A.dazu(g, kugel((s * (hx - .055), y, z + zz), (.075, r, r * .8), 18, (0, s * zz * -1.5, 0)), F(flecken), True)
     # Maul, Nase
     mz = hz - .08
     mund = (0, -1.24 if f else -1.20, mz)
@@ -557,6 +580,7 @@ def kuh_teil(fett=True, maul_offen=False, farbe_='kuh', flecken='kuhweiss', auge
     for s in (-1, 1):
         A.dazu(g, kugel((s * (.08 if f else .06), mund[1] - (.15 if f else .14), mz + .04), (.03, .02, .04), 10), F('dunkel'), True)
     if maul_offen:
+        PUNKTE['maul'] = (0, mund[1] - .16, mz - .12)
         A.dazu(g, kugel((0, mund[1] - .10, mz - .10), (.13, .08, .09), 18), A.mat('#5a1420', .5), True)
         A.dazu(g, kugel((0, mund[1] - .11, mz - .14), (.08, .05, .04), 12), F('rot'), True)
         for s in (-1, 1):
@@ -578,8 +602,8 @@ def kuh_teil(fett=True, maul_offen=False, farbe_='kuh', flecken='kuhweiss', auge
             if augen == 'traurig':
                 dicht(g, [(ex - s * .06, ey + .01, ez + .12), (ex + s * .06, ey + .01, ez + .07)], [.014, .012], 'dunkel')
                 A.dazu(g, kugel((ex - s * .02, ey - .01, ez - .085), (.018, .012, .028), 10), A.mat('#9adcff', .2, leucht=.3), True)  # Träne
-            elif augen == 'gierig':
-                dicht(g, [(ex - s * .07, ey + .01, ez + .07), (ex + s * .05, ey + .01, ez + .11)], [.014, .012], 'dunkel')
+            elif augen == 'gierig':  # große Augen, Brauen hoch
+                dicht(g, [(ex - .06, ey + .01, ez + .10), (ex, ey, ez + .135), (ex + .06, ey + .01, ez + .10)], [.013, .016, .013], 'dunkel')
     # Ohren, Hörner
     for s in (-1, 1):
         hang = .5 if f else 1.1
@@ -588,20 +612,20 @@ def kuh_teil(fett=True, maul_offen=False, farbe_='kuh', flecken='kuhweiss', auge
         if horn:
             hp = [(s * .12, ky + .05, hz + kr * .85), (s * .30, ky + .02, hz + kr * 1.05), (s * .36, ky, hz + kr * 1.55), (s * .28, ky, hz + kr * 1.9)]
             dicht(g, hp, [.06, .05, .035, .012], 'horn')
-    A.dazu(g, kugel((0, ky - .05, hz + kr * .92), (.12, .08, .07), 12), F(flecken), True)  # Stirnfleck
+    A.dazu(g, kugel((0, ky - .05, hz + kr * .92), (.12, .08, .07), 12), F(flecken or 'rippe'), True)  # Stirnfleck
     # Euter, Schwanz, Hufe
     if f:
         A.dazu(g, kugel((0, .45, z - hb * .85), (.17, .15, .10), 16), F('maul'), True)
-    A.dazu(g, rohr([(0, lg + .02, z + .25), (.08, lg + .12, z - .05), (.12, lg + .14, z - .40)], [.04, .035, .03], 6), F(farbe_), True)
-    A.dazu(g, kugel((.12, lg + .14, z - .48), (.07, .07, .11), 12), F('dunkel'), True)
+    A.dazu(g, rohr([(0, .05 + lg * .90, z + hb * .40), (.05, .05 + lg + .08, z + hb * .15), (.09, .05 + lg + .13, z - .15), (.11, .05 + lg + .14, z - .42)], [.045, .04, .035, .03], 8), F(farbe_), True)
+    A.dazu(g, kugel((.11, .05 + lg + .14, z - .50), (.07, .07, .11), 12), F('dunkel'), True)
     for s in (-1, 1):
         for y in (-.48, .55):
             A.dazu(g, drehkoerper([(bein * 1.08, 0), (bein * 1.02, .10)], p=(s * br * .50, y, 0)), F('huf'), True)
     if not f:  # Rippen
-        for k in range(4):
-            yy = -.25 + .16 * k
+        for k in range(3):
+            yy = -.22 + .17 * k
             for s in (-1, 1):
-                dicht(g, [(s * .30, yy, z + .22), (s * .335, yy + .02, z + .02), (s * .29, yy + .03, z - .18)], [.025, .03, .02], 'kuhmager' if farbe_ != 'kuhmager' else 'sack2')
+                dicht(g, [(s * .29, yy, z + .20), (s * .332, yy + .02, z + .02), (s * .28, yy + .03, z - .16)], [.016, .021, .014], 'rippe')
     return g
 
 
@@ -617,6 +641,7 @@ def maus_teil(korn=True):
         A.dazu(g, kugel((-.125, q * .17 - q * .01, .74), (.09, .03, .10), 14, (0, 0, q * .3)), F('ohr'), True)
         A.dazu(g, kugel((.18, q * .12, .05), (.13, .07, .04)), F('ohr'), True)
     A.dazu(g, kugel((-.55, 0, .45), (.045, .045, .04), 12), F('ohr'), True)
+    PUNKTE['nase'] = (-.56, 0, .45)
     A.dazu(g, kugel((-.33, -.15, .58), (.045, .03, .055), 12), F('elfenbein'), True)
     A.dazu(g, kugel((-.345, -.17, .575), (.028, .02, .036), 10), A.mat(WF.AUGE, .15), True)
     A.dazu(g, kugel((-.35, -.185, .59), (.008, .005, .009), 6), A.mat('#ffffff', .3, leucht=.6), True)
@@ -772,13 +797,16 @@ def papyrusboot_teil(L=1.45, breit=.46, m='bast'):
     A.dazu(g, verschmelzen(teile, .02, 6), F(m), True)
     for s in (-1, 1):  # eingerollte Spitzen
         dicht(g, [(s * L * .98, 0, .70), (s * L * 1.04, 0, .92), (s * L * .96, 0, 1.06), (s * L * .86, 0, .98)], [.07, .06, .05, .04], m)
-    for i in range(9):
-        t = -.88 + 1.76 * i / 8
+    for i in range(11):  # Bindungen: Seilschlaufen genau um den Rumpf
+        t = -.90 + 1.80 * i / 10
         x = L * t
-        zc = .18 + .55 * abs(t) ** 3.2
-        r = .20 * (1 - abs(t) ** 1.5 * .72) + .19 * (1 - abs(t) ** 3 * .8)
-        tan = Vector((1, 0, 3.2 * .55 * abs(t) ** 2.2 * math.copysign(1, t) / L))
-        A.dazu(g, ring((x, 0, zc), r * .95 + .02, .03, ausrichten(tan), (1, 1, .75)), F('bast2'), True)
+        zc = .18 + .55 * abs(t) ** 3.2 * .9
+        rc = .20 * (1 - abs(t) ** 1.5 * .72)
+        hb = .20 * (1 - abs(t) ** 3 * .8) + .78 * rc + .015
+        hh = rc + .02
+        neig = math.atan(3.2 * .55 * abs(t) ** 2.2 / L) * math.copysign(1, t)
+        pts = [(x - math.sin(neig) * hh * math.sin(a), hb * math.cos(a), zc + hh * math.sin(a) * math.cos(neig)) for a in (2 * math.pi * k / 16 for k in range(17))]
+        A.dazu(g, rohr(pts, [.028] * 17, 4), F('bast2'), True)
     return g
 
 
@@ -1025,7 +1053,7 @@ def kornkreis():
     # Säcke und Kornhaufen
     for (x, y, s, d) in ((.80, -.05, .62, .3), (1.20, -.18, .55, -.4), (2.0, .05, .60, .2)):
         setze(g, sack_teil('sack', 'tuerkis' if x < 1 else 'terra', aehren=x < 1.5), (x, y, 0), s, (0, 0, d))
-    setze(g, sack_teil('sack2', 'lapis', aehren=False), (-.85, -.05, .22), (.55, .55, .48), (0, math.pi / 2, .2))
+    setze(g, sack_liegend('sack2', 'lapis'), (-.85, -.10, 0), .62, (0, 0, .3))
     koerner(g, -1.70, -.25, 0, .42, 26, 3, .30)
     block(g, [((-1.38, -.38, .04), (.30, .18, .06), (0, 0, .4))], 'holz3', .02)
     dicht(g, [(-1.25, -.32, .06), (-1.0, -.12, .22)], [.025, .025], 'holz2')
@@ -1066,15 +1094,15 @@ def karren():
     for s in (-1, 1):
         rad(g, cx, s * .60, .48, .48)
     dicht(g, [(cx, -.62, .48), (cx, .62, .48)], [.05, .05], 'dunkel')
-    for (x, y, z, s, d, k) in ((-1.15, .18, .74, .48, .3, 0), (-.72, -.12, .74, .50, -.2, 1), (-.30, .20, .74, .46, .5, 0)):
+    for (x, y, z, s, d, k) in ((-1.15, .18, .74, .52, .3, 0), (-.72, -.12, .74, .55, -.2, 1), (-.30, .20, .74, .50, .5, 0)):
         setze(g, sack_teil('sack' if k == 0 else 'sack2', 'tuerkis' if k else 'terra', aehren=(k == 1)), (x, y, z), s, (0, 0, d))
-    setze(g, sack_teil('sack', 'lapis', aehren=False), (-.80, .05, 1.22), (.45, .45, .40), (0, math.pi / 2, .1))
+    setze(g, sack_liegend('sack', 'lapis'), (-.80, .05, 1.10), .50, (0, 0, 1.4))
     SP.krug(g, -1.30, -.25, .76, .85, 'ton', 'tuerkis')
     ox = kuh_teil(True, False, 'kuh', 'kuhweiss', 'froh')
     so, xo = .92, 1.25
     setze(g, ox, (xo, 0, 0), so, (0, 0, math.radians(90)))
-    xj = xo + .62 * so  # Joch über dem Widerrist
-    zj = 1.50 * so
+    xj = xo + .80 * so  # Joch am Hals
+    zj = 1.22 * so
     block(g, [((xj, 0, zj), (.16, 1.30, .13), (0, 0, 0))], 'holz2', .03)
     for s in (-1, 1):
         A.dazu(g, kugel((xj, s * .66, zj), .08, 12), F('gold'), True)
@@ -1144,15 +1172,21 @@ def kamel():
     g = BB.kamel(False, False)
     for q in (-1, 1):
         f = 'lapis' if q < 0 else 'rot'
-        A.dazu(g, rohr([(q * .62, -.30, 1.05), (q * .62, .62, 1.05)], [.17, .17], 10), F(f), True)
-        for y in (-.18, .08, .32, .52):
-            A.dazu(g, ring((q * .62, y, 1.05), .172, .028, (math.pi / 2, 0, 0)), F('gold' if y < .3 else 'creme'), True)
-        A.dazu(g, kugel((q * .62, -.31, 1.05), (.15, .02, .15), 16), F('creme'), True)
-        dicht(g, [(q * .62, .15, 1.22), (q * .45, .15, 1.62)], [.025, .025], 'seil', 3)
-    A.dazu(g, kugel((0, .40, 2.10), (.34, .26, .20), 24), F('gelb'), True)
-    A.dazu(g, kugel((.05, .05, 2.08), (.26, .20, .17), 24), F('tuerkis'), True)
-    for y in (.05, .40):
-        A.dazu(g, ring((0, y, 2.10), .25, .025, (0, math.pi / 2, 0), (1, 1, .75)), F('seil'), True)
+        A.dazu(g, rohr([(q * .58, -.36, 1.05), (q * .58, .66, 1.05)], [.135, .135], 10), F(f), True)
+        for y in (-.22, -.10, .40, .52):
+            A.dazu(g, ring((q * .58, y, 1.05), .137, .022, (math.pi / 2, 0, 0)), F('gold'), True)
+        for e in (-.37, .67):
+            A.dazu(g, kugel((q * .58, e, 1.05), (.12, .015, .12), 16), F('creme'), True)
+            for k in range(8):
+                w = 2 * math.pi * k / 8
+                dicht(g, [(q * .58 + .10 * math.cos(w), e, 1.05 + .10 * math.sin(w)), (q * .58 + .12 * math.cos(w), e + math.copysign(.08, e), 1.05 + .12 * math.sin(w) - .03)], [.012, .008], 'creme', 3)
+        dicht(g, [(q * .58, .15, 1.18), (q * .45, .15, 1.62)], [.025, .025], 'seil', 3)
+    for (x, y, z, r, m) in ((0, .40, 2.06, (.30, .24, .18), 'gelb'), (.04, .02, 2.04, (.22, .18, .15), 'tuerkis')):
+        A.dazu(g, kugel((x, y, z), r, 24), F(m), True)
+        A.dazu(g, ring((x, y, z), r[0] * 1.0, .022, (0, math.pi / 2, 0), (1, r[1] / r[0] * 1.05, r[2] / r[0] * 1.05)), F('seil'), True)
+        for k in range(4):
+            w = 2 * math.pi * k / 4 + .4
+            A.dazu(g, kugel((x + .06 * math.cos(w), y + .05 * math.sin(w), z + r[2] + .04), (.06, .04, .07), 10, (-math.sin(w) * .6, math.cos(w) * .6, 0)), F(m), True)
     SP.krug(g, .58, .62, 1.30, .8, 'ton', 'tuerkis')
     return g
 
@@ -1162,19 +1196,18 @@ def kuh_fett():
 
 
 def kuh_mager():
-    return kuh_teil(False, False, 'kuhmager', 'sack2', 'traurig', kopf_tief=.30, horn=True)
+    return kuh_teil(False, False, 'kuhmager', None, 'traurig', kopf_tief=.30, horn=True)
 
 
 def saecke():
     g = Gruppe('saecke')
-    for i, (x, y, d) in enumerate(((-.62, .10, .2), (.0, .15, -.1), (.62, .08, .25))):
-        setze(g, sack_teil('sack' if i % 2 else 'sack2', ('terra', 'tuerkis', 'lapis')[i], aehren=False), (x, y, .36), (.62, .62, .52), (0, math.pi / 2, d))
-    for x, d in ((-.32, .1), (.32, -.2)):
-        setze(g, sack_teil('sack', 'tuerkis', aehren=False), (x, .12, .98), (.55, .55, .46), (0, math.pi / 2, d))
-    setze(g, sack_teil('sack2', 'terra', aehren=True), (1.12, -.22, 0), .62, (0, 0, .3))
-    koerner(g, -.95, -.55, 0, .30, 18, 2, .14)
-    A.dazu(g, drehkoerper([(.10, 0), (.16, .08), (.17, .12)], p=(-.55, -.65, 0)), F('holz3'), True)
-    dicht(g, [(-.40, -.62, .08), (-.18, -.60, .14)], [.03, .025], 'holz2')
+    for i, (x, y, d) in enumerate(((-.72, .30, math.pi + .25), (.72, .30, -.25), (.0, -.35, math.pi - .15))):
+        setze(g, sack_liegend('sack' if i % 2 else 'sack2', ('terra', 'tuerkis', 'lapis')[i]), (x, y, 0), .92, (0, 0, d))
+    setze(g, sack_liegend('sack', 'tuerkis'), (.05, .32, .52), .90, (0, 0, .12))
+    setze(g, sack_teil('sack2', 'terra', aehren=True), (1.42, -.45, 0), .70, (0, 0, .3))
+    koerner(g, -1.25, -.62, 0, .30, 18, 2, .14)
+    A.dazu(g, drehkoerper([(.10, 0), (.16, .08), (.17, .12)], p=(-.85, -.80, 0)), F('holz3'), True)
+    dicht(g, [(-.70, -.78, .08), (-.48, -.76, .14)], [.03, .025], 'holz2')
     return g
 
 
@@ -1239,6 +1272,7 @@ def kohlebecken():
         A.dazu(g, ring((0, 0, z), .095, .025), F('gold'), True)
     A.dazu(g, drehkoerper([(.06, 0), (.17, .05), (.20, .10)], p=(0, 0, 1.08)), F('bronze'), True)
     feuerbecken(g, 0, 0, 1.15, .78, 16)
+    PUNKTE['flamme'] = (0, 0, 1.55)
     for i, (x, y, r) in enumerate(((-.19, -.08, .18), (.18, -.06, .15), (0, .14, .14))):
         A.dazu(g, B.klotz((x, y, r * .5), (r * 1.1, r, r * .8), i + 5), F('sandstein'))
     blumen(g, [(-.36, -.16), (.34, -.20)], 3, .9)
@@ -1246,28 +1280,30 @@ def kohlebecken():
 
 
 # ---------- UI, Truhe, Minispiele ----------
-def aehren_buendel(n=3, band='rot', duerr=False, spreiz=.34, lang=1.0):
+def aehren_buendel(n=3, band='rot', duerr=False, spreiz=.34, lang=1.0, dick=1.0, stiel=.80):
     """Bündel aus n Ähren, unten zusammengebunden (Währung, Minispiel)."""
     g = Gruppe('buendel')
     for i in range(n):
         a = (i - (n - 1) / 2) * spreiz
         y = .03 * ((i % 2) * 2 - 1) if n > 3 else (.04 if i == 1 else -.02)
         if duerr:
-            ae = aehre_teil(.75 * lang, 'duerr', 'duerr2', duerr=True, grannen=False, biegen=(-.55 if i % 2 else .45) + a * .4, stiel=.80, blatt=True)
+            ae = aehre_teil(.75 * lang, 'duerr', 'duerr2', duerr=True, grannen=False, biegen=(-.55 if i % 2 else .45) + a * .4, stiel=stiel, blatt=True, dick=dick)
         else:
-            ae = aehre_teil(1.0 * lang, 'aehre' if i % 2 == 0 else 'aehre2', 'halm', grannen=True, stiel=.80, blatt=(i == 0 or i == n - 1))
+            ae = aehre_teil(1.0 * lang, 'aehre' if i % 2 == 0 else 'aehre2', 'halm', grannen=True, stiel=stiel, blatt=(i == 0 or i == n - 1), dick=dick)
         setze(g, ae, (math.sin(a) * .12, y, 0), 1.0, (0, a, 0))
     if band:
-        A.dazu(g, ring((0, 0, .26), .075 + .012 * n, .035, (.15, 0, 0)), F(band), True)
+        zb = stiel * .32
+        k = max(1.0, dick * .9)
+        A.dazu(g, ring((0, 0, zb), (.075 + .012 * n) * k, .035 * k, (.15, 0, 0)), F(band), True)
         for q in (-1, 1):
-            dicht(g, [(0, -.08, .26), (q * .14, -.14, .30), (q * .20, -.12, .18), (q * .10, -.10, .22)], [.03, .04, .03, .02], band)
-            dicht(g, [(q * .04, -.10, .24), (q * .10, -.14, .06)], [.025, .02], band)
-        A.dazu(g, kugel((0, -.10, .26), (.05, .04, .05), 12), F(band), True)
+            dicht(g, [(0, -.08 * k, zb), (q * .14 * k, -.14 * k, zb + .04 * k), (q * .20 * k, -.12 * k, zb - .08 * k), (q * .10 * k, -.10 * k, zb - .04 * k)], [.03 * k, .04 * k, .03 * k, .02 * k], band)
+            dicht(g, [(q * .04 * k, -.10 * k, zb - .02 * k), (q * .10 * k, -.14 * k, zb - .20 * k)], [.025 * k, .02 * k], band)
+        A.dazu(g, kugel((0, -.10 * k, zb), (.05 * k, .04 * k, .05 * k), 12), F(band), True)
     return g
 
 
 def waehrung():
-    return aehren_buendel(3, 'rot')
+    return aehren_buendel(3, 'rot', spreiz=.42, dick=1.45, stiel=.50)
 
 
 def garbe():
@@ -1344,7 +1380,9 @@ def truhe(auf=False):
         A.dazu(g, flaeche(lambda u, v: Vector((1.5 * (v - .5), .48 + .30 * math.sin(math.pi * u), .86 + .78 * u)), 30, 4, .07), F('tuerkis'), True)
         for x in (-.68, 0, .68):
             dicht(g, [(x, .44 + .27 * math.sin(math.pi * i / 14), .84 + .80 * i / 14) for i in range(15)], [.065] * 15, glanz('gold', .3))
-        A.dazu(g, kugel((0, 0, .82), (.68, .40, .16)), A.mat('#ffd860', .4, leucht=1.6), True)
+        A.dazu(g, kugel((0, 0, .82), (.68, .40, .16)), A.mat('#ffc23a', .35, leucht=.75), True)
+        for (x, y, rx) in ((-.32, -.06, .30), (.05, .10, .26), (-.50, .14, .18)):  # Goldhaufen
+            A.dazu(g, kugel((x, y, .90), (rx, rx * .75, .12), 20), glanz('gold', .25), True)
         q = random.Random(5)
         koerner(g, .30, .08, .86, .34, 22, 4, .20)
         for i in range(16):  # Goldmünzen
@@ -1398,7 +1436,7 @@ def traum_kuh():
 
 def traum_aehre():
     g = Gruppe('taehre')
-    setze(g, aehre_teil(1.25, 'aehre', grannen=True, stiel=.70, blatt=True, dick=1.25), (0, 0, 0), 1.0)
+    setze(g, aehre_teil(1.15, 'aehre', grannen=True, stiel=.55, blatt=True, dick=1.75), (0, 0, 0), 1.0)
     return g
 
 
@@ -1415,7 +1453,10 @@ def traum_stern():
 def traum_josef():
     """Josef deutet: rechte Hand erhoben mit Zeigefinger, linke Hand offen."""
     g = josef_figur({1: ((.44, -.06, 1.02), (.46, -.14, 1.42)), -1: ((-.40, -.12, .78), (-.36, -.34, .82))}, 0, 'lachen', (.6, .2))
-    dicht(g, [(.46, -.16, 1.46), (.47, -.18, 1.60)], [.03, .026], B.farbe(*WF.HAUT['mittel']))
+    dicht(g, [(.46, -.17, 1.47), (.465, -.19, 1.57)], [.042, .038], B.farbe(*WF.HAUT['mittel']))
+    dicht(g, [(.42, -.20, 1.42), (.40, -.24, 1.46)], [.035, .03], B.farbe(*WF.HAUT['mittel']))
+    PUNKTE['hand'] = (.46, -.16, 1.42)
+    PUNKTE['finger'] = (.465, -.19, 1.60)
     A.dazu(g, kugel((.47, -.18, 1.61), .027, 10), B.farbe(*WF.HAUT['mittel']), True)
     return g
 
@@ -1447,7 +1488,7 @@ def pharao():
     g = Gruppe('pharao')
     thron(g)
     zs = .70  # Sitzhöhe
-    arme = {1: ((.46, -.22, .98), (.12, -.30, 1.05)), -1: ((-.42, -.16, .80), (-.30, -.44, .78))}
+    arme = {1: ((.50, -.30, .74), (.17, -.30, .96)), -1: ((-.42, -.16, .80), (-.30, -.44, .78))}
     f = figur('leinen', 'keins', 'mittel', arme, 0, mund='hmm', brauen='hoch', blick=(1.2, .9), beine=False, schuhe='gold')
     setze(g, f, (0, -.06, zs - .28), 1.0)
     dz = zs - .28
@@ -1466,6 +1507,7 @@ def pharao():
         A.dazu(g, ring((0, -.065, dz + z), r, .032, (0, 0, 0), (1, .82, 1)), F(m), True)
     # Nemes: Haube, Stirnband, Seitenlappen mit Streifen, Bart
     K = Vector((0, -.08, dz + 1.20))
+    PUNKTE['kopf'] = tuple(K)
     A.dazu(g, WF.tier(kugel(tuple(K + Vector((0, .05, .10))), (.29, .275, .23)), kugel(tuple(K + Vector((0, .18, -.08))), (.30, .16, .26))), F('gold'), True)
     for k, z in enumerate((.20, .14, .08)):
         rr = .29 * math.sqrt(max(0, 1 - ((z - .10) / .23) ** 2)) + .004
@@ -1484,21 +1526,21 @@ def pharao():
     for z in (-.25, -.31):
         A.dazu(g, ring(tuple(K + Vector((0, -.185, z))), .046, .012), F('gold'), True)
     # Krummstab in der linken Hand
-    dicht(g, [(-.30, -.48, .55), (-.32, -.46, 1.35), (-.30, -.46, 1.50), (-.20, -.46, 1.55), (-.13, -.46, 1.45)], [.035] * 5, 'gold')
-    for z in (.75, .95, 1.15):
-        A.dazu(g, ring((-.30, -.48, z), .038, .015), F('lapis'), True)
+    dicht(g, [(-.30, -.50, .55), (-.31, -.50, 1.30), (-.33, -.50, 1.42), (-.41, -.50, 1.48), (-.48, -.50, 1.40)], [.035] * 5, 'gold')
+    for z in (.70, .90, 1.05):
+        A.dazu(g, ring((-.30, -.50, z), .038, .015), F('lapis'), True)
     return g
 
 
 def korn_bild():
     g = Gruppe('korn')
-    setze(g, aehren_buendel(5, 'tuerkis', spreiz=.26), (0, 0, 0), 1.0)
+    setze(g, aehren_buendel(5, 'tuerkis', spreiz=.28, dick=1.2, stiel=.65), (0, 0, 0), 1.0)
     return g
 
 
 def duerr_bild():
     g = Gruppe('duerr')
-    setze(g, aehren_buendel(3, 'seil', duerr=True, spreiz=.40), (0, 0, 0), 1.0)
+    setze(g, aehren_buendel(3, 'seil', duerr=True, spreiz=.40, dick=1.5, stiel=.70), (0, 0, 0), 1.0)
     return g
 
 
@@ -1525,6 +1567,7 @@ def speicher_spiel():
     A.dazu(g, ring(tuple(c), .25, .06, e, (1, 1.1, 1)), F('holz2'), True)
     A.dazu(g, kugel(tuple(c - n * .01), (.23, .25, .04), 20, e), F('nacht'), True)
     koerner(g, c.x, c.y, c.z - .02, .17, 10, 6, .06)
+    PUNKTE['luke'] = tuple(c + n * .04)
     deckel = Gruppe('deckel')
     A.dazu(deckel, kugel((0, 0, 0), (.24, .27, .04), 20), F('holz3'), True)
     for k in (-1, 1):
@@ -1535,7 +1578,7 @@ def speicher_spiel():
 
 def korn_kuh():
     g = Gruppe('kkuh')
-    setze(g, kuh_teil(False, True, 'kuhmager', 'sack2', 'gierig', kopf_tief=-.05, horn=True), (0, 0, 0), 1.0)
+    setze(g, kuh_teil(False, True, 'kuhmager', None, 'gierig', kopf_tief=-.05, horn=True), (0, 0, 0), 1.0)
     return g
 
 
@@ -1544,11 +1587,19 @@ def boot_banner():
     g = Gruppe('bboot')
     setze(g, papyrusboot_teil(1.3, .4), (0, 0, 0), 1.0)
     dicht(g, [(0, 0, .40), (0, 0, 2.1)], [.05, .04], 'holz2')
-    A.dazu(g, flaeche(lambda u, v: Vector((-.55 + 1.1 * u, -.05 * math.sin(math.pi * u) - .08 * math.sin(math.pi * v), .75 + 1.25 * v)), 10, 10, .04), F('creme'), True)
+    S = lambda u, v: Vector((-.55 + 1.1 * u, -.05 * math.sin(math.pi * u) - .10 * math.sin(math.pi * v), .75 + 1.25 * v))
+    A.dazu(g, flaeche(S, 10, 10, .04), F('creme'), True)
+    for k, (v0, v1, m) in enumerate(((0, .12, 'tuerkis'), (.12, .18, 'gold'), (.82, .88, 'gold'), (.88, 1.0, 'rot'))):
+        A.dazu(g, flaeche(lambda u, v, v0=v0, v1=v1: S(u, v0 + (v1 - v0) * v) + Vector((0, -.025, 0)), 10, 2, .02), F(m), True)
     for z in (.75, 2.0):
         dicht(g, [(-.62, 0, z), (.62, 0, z)], [.03, .03], 'holz3')
-    for k in range(3):
-        block(g, [((-.37 + .37 * k, -.10, 1.38), (.30, .02, .12), (0, 0, 0))], ('rot', 'tuerkis', 'gelb')[k], .01)
+    return g
+
+
+def josef_banner():
+    """Josef fürs Banner: rechte Hand hoch mit goldenem Ährenbündel, linke Hand offen zum Gruß."""
+    g = josef_figur({1: ((.44, -.06, 1.02), (.48, -.16, 1.36)), -1: ((-.42, -.10, .84), (-.56, -.22, 1.02))}, 0, 'lachen', (0, .3))
+    setze(g, aehren_buendel(3, 'rot', spreiz=.40, dick=1.3, stiel=.45), (.48, -.17, 1.28), .55, (-.15, -.15, 0))
     return g
 
 
@@ -1562,7 +1613,7 @@ def speicher_gruppe():
 # Name: (Bau, Drehung, Neigung der Kamera)
 M = {'jugendgottesdienst': (palastkapelle, 8, 22), 'lobpreis': (nilbuehne, 8, 24), 'pfadfinder': (brunnenlager, 6, 22), 'bibel': (traumzelt, 8, 22),
      'kirchencafe': (baeckerei, -8, 22), 'jugendkreis': (kornkreis, 0, 26),
-     'karren': (karren, -18, 22),
+     'karren': (karren, -22, 22),
      'palme': (palme_deko, 0, 18), 'palme2': (palmen_deko, 20, 18), 'papyrus': (papyrus_deko, 0, 28), 'pyramide': (pyramide, 8, 20), 'kamel': (kamel, 40, 18),
      'kuh': (kuh_fett, -42, 18), 'kuh2': (kuh_mager, 38, 18), 'saecke': (saecke, 0, 22), 'kruege': (kruege, 0, 20), 'nil': (nil_deko, 0, 34),
      'josef': (josef_deko, 12, 14), 'schreiber': (schreiber, -14, 14), 'kohlebecken': (kohlebecken, 0, 20),
@@ -1572,7 +1623,7 @@ M = {'jugendgottesdienst': (palastkapelle, 8, 22), 'lobpreis': (nilbuehne, 8, 24
      'traum-josef': (traum_josef, 22, 10), 'traum-pharao': (pharao, 0, 10),
      'korn-aehre': (korn_bild, 0, 8), 'korn-duerr': (duerr_bild, 0, 8), 'korn-sack': (sack_bild, 0, 14), 'korn-maus': (maus_bild, 0, 6),
      'korn-speicher': (speicher_spiel, 0, 16), 'korn-kuh': (korn_kuh, 0, 8),
-     'banner-boot': (boot_banner, -12, 14), 'banner-speicher': (speicher_gruppe, 0, 16)}
+     'banner-boot': (boot_banner, -12, 14), 'banner-josef': (josef_banner, 0, 10), 'banner-speicher': (speicher_gruppe, 0, 16)}
 GROSS = ('jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis')
 SCHWEBEN = ('aehren', 'quest-paare', 'quest-traum', 'traum-aehre', 'traum-garbe', 'traum-stern', 'korn-aehre', 'korn-duerr')  # unten nichts abschneiden
 
@@ -1597,7 +1648,8 @@ if __name__ == '__main__':
         sonnenhimmel()
         f, d, neig = M[n]
         r = 1.9 if n in GROSS else 1.2
-        o = f()
+        PUNKTE.clear()
+        o = o_bau = f()
         o.setzen(0, 0, 0, d, o.leer.scale[0])
         licht('AREA', (-3 * r, -4 * r, 8 * r), (0, 0, r * .4), 380 * r * r, '#fff0c4', 1.1 * r)  # hohe warme Sonne, kräftige Schatten
         licht('AREA', (6 * r, -5 * r, 3 * r), (0, 0, r * .5), 110 * r * r, '#9cc4ff', 4 * r)     # Himmelsblau von der Seite
@@ -1631,4 +1683,15 @@ if __name__ == '__main__':
             bpy.context.scene.view_settings.exposure = 0
             bpy.context.scene.cycles.use_denoising = False
             n = n + '-maske'
+        if PUNKTE and not os.environ.get('MASKE'):
+            import json
+            from bpy_extras.object_utils import world_to_camera_view
+            sc = bpy.context.scene
+            bpy.context.view_layer.update()
+            k = sc.render.resolution_percentage / 100
+            px = {}
+            for name, p in PUNKTE.items():
+                u = world_to_camera_view(sc, sc.camera, o_bau.leer.matrix_world @ Vector(p))
+                px[name] = [round(u.x * sc.render.resolution_x * k, 1), round((1 - u.y) * sc.render.resolution_y * k, 1)]
+            json.dump(px, open(os.path.join(ziel, n + '.json'), 'w'))
         rendern(os.path.join(ziel, n + '.png'))

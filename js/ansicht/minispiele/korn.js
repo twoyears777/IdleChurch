@@ -5,14 +5,18 @@
 // Texte: eventTexte(event).korn.
 import { KORN as D } from '../../../design/minispiele.js';
 import { spielTempo, wischRichtung, kornSeite } from '../../logik/minispiele.js';
-import { minispielOeffnen, bildMitte, bildUnten, zwischen } from '../minispiel.js';
+import { minispielOeffnen, bildMitte, bildUnten, zwischen, passend } from '../minispiel.js';
 
 const TAU = Math.PI * 2;
 
 function bauen(r) {
   const W = r.W, T = r.T;
   let dinge, naechstesAb, wisch, spur, kuhHapps = -9, speicherPuff = -9;
-  const breite = (d) => D.dingB[d.art] * r.br;
+  const breite = (d) => passend(r.B[d.art], D.dingB[d.art] * r.br);
+  // Fußpunkt, Breite und Zielpunkt (Luke des Speichers, Maul der Kuh) aus den echten Bildmaßen
+  const stelle = (b, x, w, punkt) => { const h = b ? w * b.height / b.width : w; return { x: x * r.br + (punkt[0] - 0.5) * w, y: r.ho * D.bodenY - h + punkt[1] * h }; };
+  const speicherZiel = () => stelle(r.B.speicher, D.speicherX, D.speicherB * r.br, D.speicherLuke);
+  const kuhZiel = () => stelle(r.B.kuh, D.kuhX, D.kuhB * r.br, D.kuhMaul);
 
   function neu() { dinge = []; naechstesAb = r.uhr + 0.6; wisch = null; spur = []; }
   function setzen(tempo) {
@@ -48,8 +52,8 @@ function bauen(r) {
     let best = null, bestD = Infinity;
     for (const d of dinge) { if (d.flug) continue; const o = ort(d), a = Math.hypot(o.x - sx, o.y - sy); if (a < bestD) { bestD = a; best = d; } }
     if (!best) return;
-    const o = ort(best), ziel = richtung < 0 ? D.speicherZiel : D.kuhZiel, ok = kornSeite(best.art) === richtung;
-    best.flug = { t: 0, seite: richtung, x0: o.x, y0: o.y, x1: ziel[0] * r.br, y1: ziel[1] * r.ho };
+    const o = ort(best), ziel = richtung < 0 ? speicherZiel() : kuhZiel(), ok = kornSeite(best.art) === richtung;
+    best.flug = { t: 0, seite: richtung, x0: o.x, y0: o.y, x1: ziel.x, y1: ziel.y };
     if (!ok) { r.patzer(o.x, o.y, best.art === 'maus' && richtung < 0 ? T.maus : T.falsch, D.staub); return; }
     r.streuen(o.x, o.y, 8, best.art === 'duerr' || best.art === 'maus' ? D.staub : D.koerner, 0.7);
     const e = r.treffer(o.x, o.y, best.art === 'sack' ? 2 : 1);
@@ -96,8 +100,8 @@ function bauen(r) {
   function malen(c) {
     hintergrund(c);
     const by = r.ho * D.bodenY, puff = Math.max(0, 1 - (r.uhr - speicherPuff) * 4), happs = Math.max(0, 1 - (r.uhr - kuhHapps) * 4);
-    bildUnten(c, r.B.speicher, D.speicherZiel[0] * r.br, by, D.speicherB * r.br * (1 + puff * 0.04));
-    bildUnten(c, r.B.kuh, D.kuhZiel[0] * r.br, by, D.kuhB * r.br * (1 + happs * 0.06), false, r.ruhig ? 0 : Math.sin(r.uhr * 1.5) * 0.02);
+    bildUnten(c, r.B.speicher, D.speicherX * r.br, by, D.speicherB * r.br * (1 + puff * 0.04));
+    bildUnten(c, r.B.kuh, D.kuhX * r.br, by, D.kuhB * r.br * (1 + happs * 0.06), false, r.ruhig ? 0 : Math.sin(r.uhr * 1.5) * 0.02);
     for (const d of dinge) {
       const o = ort(d), k = d.flug ? 1 - Math.min(1, d.flug.t) * 0.5 : 1;
       bildMitte(c, r.B[d.art], o.x, o.y, breite(d) * k, d.dreh + (d.flug ? d.flug.t * d.flug.seite * 2 : 0), d.art === 'maus' && d.flug?.seite > 0);
