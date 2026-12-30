@@ -101,7 +101,7 @@ function bauen(r) {
     const m = mitte(w), g = groesse(w), wackeln = r.ruhig ? 0 : Math.sin(r.uhr * 5 + w.phase) * 0.04;
     c.globalAlpha = w.zurueck !== null ? Math.max(0, 1 - w.zurueck / D.zurueckSek) : 1;
     bildMitte(c, r.B.welle, m.x, m.y, g, wackeln, w.seite > 0);
-    if (w.fisch) bildMitte(c, r.B.fisch, m.x + w.seite * g * 0.1, m.y - g * 0.32 + (r.ruhig ? 0 : Math.sin(r.uhr * 6 + w.phase) * 6), D.fischB * r.br, 0, w.seite < 0);
+    if (w.fisch) bildMitte(c, r.B.fisch, m.x + w.seite * g * 0.1, m.y - g * 0.32 + (r.ruhig ? 0 : Math.sin(r.uhr * 6 + w.phase) * 6), D.fischB * r.br, 0, w.seite > 0); // Fisch-Bild schaut nach rechts: springt immer Richtung Weg
     c.globalAlpha = 1;
   }
   function wischSpur(c) {

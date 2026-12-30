@@ -3,7 +3,7 @@
 // ab 1.34.0 (Wunsch Lukas 30.12.2026: drei weitere 48-h-Events nach Jona): Lager am geteilten Meer bei Nacht mit Zelten, Palmen, Wasserwänden,
 // Ziegen, Mose und Mirjam, Fackeln am Weg
 // (3D per Skript, assets/deko/rotesmeer-*.webp). Plätze wie bei Jona (dort geprüft bei 360/390/440 px), Bilder getauscht. Vorschlag Claude.
-const licht = (block, dy, seite, rand, verz, breite = 66) => ({ bild: seite === 'links' ? 'rotesmeer-fackel.webp' : 'rotesmeer-fackel-r.webp', block, dy: dy - 8, seite, rand: Math.max(0, rand - 18), breite, anim: { art: 'flackern', x: seite === 'links' ? 0.63 : 0.37, y: 0.33, verz } }); // Bild mit Lichtfleck wie bei der Arche (Maße nach den echten Bildern)
+const licht = (block, dy, seite, rand, verz, breite = 60) => ({ bild: seite === 'links' ? 'rotesmeer-fackel.webp' : 'rotesmeer-fackel-r.webp', block, dy: dy - 20, seite, rand: Math.max(0, rand - 19), breite, anim: { art: 'flackern', x: 0.5, y: 0.14, verz } }); // Bild 454×489 mit Lichtfleck, Pfahl mittig (Fuß 227/410), Flamme oben
 export default {
   teile: [],
   knopf: true, // eigener Event-Knopf (assets/events/rotesmeer/ui/event.webp)

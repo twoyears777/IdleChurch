@@ -17,6 +17,7 @@ import bausteine as A
 import bilder as B  # Arche
 import wimmel_figuren as WF
 from bausteine import bpy, Vector, Matrix, Gruppe, kugel, drehkoerper, flaeche, rohr, verschmelzen, ring, _netz, lin, licht, rendern, bogen, rahmen
+from mathutils import noise  # noqa
 
 
 def _laden(name, datei):
@@ -33,14 +34,15 @@ BB = S.BB                                             # Babel: Fackel, Dattelpal
 FARBEN = {
     'sand': ('#a4825e', '#ecd4a2', '#fff6dc'), 'sand2': ('#8e6e52', '#d8bc90', '#fbeacb'), 'duene': ('#b08a64', '#f2d8a8', '#fffbe8'),
     'fels': ('#6e5068', '#d0a690', '#ffe6d0'), 'fels2': ('#5c4660', '#b48a80', '#f4d4c4'), 'fels3': ('#7a5a66', '#e0b89c', '#fff0dc'),
-    'tafel': ('#767c98', '#dfe3f0', '#ffffff'), 'rille': ('#3a3e5a', '#5a6080', '#8a90b0'),
+    'tafel': ('#7c7a8c', '#e4e0e2', '#ffffff'), 'rille': ('#3a3e5a', '#5a6080', '#8a90b0'),
     'blau': ('#173a8c', '#3474e0', '#b4d6ff'), 'purpur': ('#521a68', '#9a38ac', '#f2b4f6'), 'scharlach': ('#8e1c26', '#e0403c', '#ffa890'),
     'leinen': ('#c4b49e', '#fbf5e8', '#ffffff'), 'nachtblau': ('#1a2254', '#34449c', '#9aaaf2'), 'tuerkis': ('#0d6c78', '#2ccbd0', '#b8fff8'),
     'akazie': ('#7a3c1a', '#c87a3a', '#ffca8a'), 'akazie2': ('#5c2c14', '#a45a2a', '#f2aa70'), 'akazie3': ('#8a4a22', '#de9a52', '#ffe0a6'),
     'bronze': ('#8e4c16', '#e39a3c', '#fff0b0'), 'bronze2': ('#7a3e12', '#c47a2a', '#ffd48a'), 'silber': ('#6e7690', '#dbe2f2', '#ffffff'),
     'leder': ('#5e3016', '#a45c2a', '#eaa66a'), 'leder2': ('#4a2412', '#844622', '#d0864e'), 'teig': ('#d6b47c', '#fff0cc', '#ffffff'),
-    'manna': ('#cbb89a', '#fffbf0', '#ffffff'), 'manna2': ('#c8963e', '#f6d48a', '#fff4cc'),
-    'wachtel': ('#6a3e1e', '#ba864a', '#f4cc8e'), 'wachtel2': ('#3a2214', '#6a4226', '#a8784c'), 'wachtel3': ('#d8c4a4', '#fff4dc', '#ffffff'),
+    'manna': ('#d8b47a', '#fff4d6', '#ffffff'), 'manna2': ('#c08a2a', '#f4c860', '#fff0b8'),
+    'wachtel': ('#7a4420', '#c88a4a', '#f8d49a'), 'wachtel2': ('#3e2416', '#74482a', '#b0805a'), 'wachtel3': ('#e0ccaa', '#fff6e2', '#ffffff'),
+    'sack': ('#80603e', '#d2aa74', '#f8dcae'),
     'gebraten': ('#6a2a10', '#b8601e', '#f4a650'),
     'ziege': ('#b8aaa0', '#fff8f0', '#ffffff'), 'ziege2': ('#4e3226', '#8a5a3e', '#cc9670'), 'ziege3': ('#22202c', '#46404e', '#8a7e94'), 'horn': ('#6a5a48', '#b8a688', '#f0e4c8'),
     'zelt': ('#4a2e26', '#7e5442', '#c49478'), 'zelt2': ('#c8a878', '#f8e4bc', '#ffffff'),
@@ -174,7 +176,7 @@ FISCHE = [(('#fff2d0', '#ff8a24', '#ffe0a0'), ('#c8461a', '#ff7a2e', '#ffd0a0'))
           (('#eafff4', '#26b08a', '#c8fff0'), ('#14705a', '#3ccca4', '#c8fff0'))]
 
 
-def wasserwand(g, x0, x1, y, h, t=.55, fische=5, saat=0, kamm=True, schief=0.0, rund=.35, gischt_unten=True, fischgross=None, nu=48, dichte=1.0):
+def wasserwand(g, x0, x1, y, h, t=.55, fische=5, saat=0, kamm=True, schief=0.0, rund=.35, gischt_unten=True, fischgross=None, nu=48, dichte=1.0, deckel=None, leucht=.42, linien=None, haut=('#58e2ea', .28, .25)):
     """Hohe Wasserwand quer im Bild (Vorderseite −Y): deckender leuchtender Körper, davor Fische, davor eine halb durchsichtige Haut
     mit hellen Strömungslinien, oben eine dicke Schaumrolle mit Spritzern. schief kippt die Oberkante (zur Mitte hin höher)."""
     q = random.Random(saat)
@@ -191,22 +193,29 @@ def wasserwand(g, x0, x1, y, h, t=.55, fische=5, saat=0, kamm=True, schief=0.0, 
         z = oben(u) * v
         return Vector((x, y + d - .10 * math.sin(math.pi * v) * (1 - abs(2 * u - 1) ** 3), z))
     # Körper: vorn und hinten, dazu der Deckel
-    A.dazu(g, flaeche(lambda u, v: P(u, v, 0) + Vector((0, t * .5, 0)), nu, 14, t), wasser_mat(), True)
-    # Fische im Wasser (stecken halb im Körper)
+    A.dazu(g, flaeche(lambda u, v: P(u, v, 0) + Vector((0, t * .5, 0)), nu, 14, t), wasser_mat(leucht=leucht), True)
+    # glänzende Haut direkt auf dem Körper, dann die Fische davor (gut lesbar), dann ein Hauch Wasser darüber
+    A.dazu(g, flaeche(lambda u, v: P(u, v, -.015), nu, 14, .01), schleier_mat(*haut), True)
     for i in range(fische):
         u, v = (i + .5 + q.uniform(-.25, .25)) / fische, q.uniform(.25, .72)
-        p = P(u, v, -.06)
+        p = P(u, v, -.075)
         k, fl = FISCHE[(i + saat) % len(FISCHE)]
         f = fisch_teil(k, fl)
         rechts = q.random() < .5
         fs = q.uniform(.30, .44) * min(1.0, h / 2.2) if fischgross is None else q.uniform(.75, 1.1) * fischgross
         setze(g, f, tuple(p), (fs, fs * .7, fs), (0, math.radians(q.uniform(-12, 12)), math.pi if rechts else 0))
-    # Haut davor
-    A.dazu(g, flaeche(lambda u, v: P(u, v, -.15), nu, 14, .01), schleier_mat(), True)
+    if deckel is not None:  # Meeresoberfläche oben drauf (für Ansichten von oben), mit hellen Wellenlinien
+        A.dazu(g, flaeche(lambda u, v: Vector((x0 + L * u, y - .05 + (t + .05) * v, oben(u) + .02 + .03 * math.sin(v * 7 + u * 5))), nu, 10, .03), deckel, True)
+        for i in range(int(L * 3)):
+            u0, v0 = q.uniform(.05, .85), q.uniform(.2, .9)
+            pts = [(x0 + L * (u0 + .03 * k), y + t * v0 + .05 * math.sin(k * 1.3), oben(u0 + .03 * k) + .08) for k in range(5)]
+            dicht(g, pts, [.01, .025, .03, .025, .01], A.mat('#9ef4ff', .3, leucht=.45))
+    # davor nur Strömungslinien und Bläschen (eine Haut vor den Fischen macht sie grau)
     for i in range(int(L * 2.2 * dichte)):  # helle Strömungslinien
         u0, v0 = q.uniform(.08, .92), q.uniform(.15, .8)
         pts = [P(min(.98, u0 + .05 * k), min(.95, v0 + .04 * math.sin(k * 1.4)), -.16) for k in range(4)]
-        dicht(g, pts, [.008 * gr, .022 * gr, .02 * gr, .006 * gr], A.mat('#c8fffb', .3, leucht=.5))
+        lg = gr if linien is None else linien
+        dicht(g, pts, [.008 * lg, .022 * lg, .02 * lg, .006 * lg], A.mat('#c8fffb', .3, leucht=.5))
     for i in range(int(L * 4 * dichte)):  # Luftbläschen
         p = P(q.uniform(.05, .95), q.uniform(.1, .9), -.17)
         r = q.uniform(.025, .05) * gr
@@ -351,12 +360,14 @@ def manna_teil(r=.30, mitte_hoch=.10):
     prof += [(r * .86 * (1 - k / 6), r * .26 + mitte_hoch * .3 * math.sin(math.pi / 2 * k / 6)) for k in range(1, 7)]
     A.dazu(g, dreh_glatt([(max(.001, a), b) for a, b in prof]), glanz('manna', .32), True)
     A.dazu(g, ring((0, 0, r * .14), r * .97, r * .06), glanz('manna2', .3), True)
-    for i in range(-1, 2):
-        for k in range(-1, 2):
-            x, y = i * r * .38, k * r * .38
-            zz = r * .28 + mitte_hoch * .3 * (1 - (math.hypot(x, y) / (r * .9)) ** 2)
-            A.dazu(g, kugel((x, y, zz), (r * .10, r * .10, r * .03), 12), glanz('manna2', .3), True)
-    A.dazu(g, kugel((-r * .30, -r * .38, r * .27), (r * .22, r * .07, r * .03), 12, (0, 0, -.5)), A.mat('#ffffff', .2, leucht=.6), True)
+    hoehe = lambda x, y: r * .27 + mitte_hoch * .3 * max(0, 1 - (math.hypot(x, y) / (r * .86)) ** 2)
+    for i in (-1, 0, 1):  # goldenes Waffelgitter, 3 × 3 Linien
+        c = i * r * .36
+        e = math.sqrt(max(0, (r * .80) ** 2 - c * c))
+        for a in range(2):
+            pts = [((c, -e + 2 * e * k / 8) if a else (-e + 2 * e * k / 8, c)) for k in range(9)]
+            dicht(g, [(x, y, hoehe(x, y)) for x, y in pts], [r * .035] * 9, glanz('manna2', .3))
+    A.dazu(g, kugel((-r * .30, -r * .40, r * .29), (r * .20, r * .06, r * .025), 12, (0, 0, -.5)), A.mat('#ffffff', .2, leucht=.6), True)
     return g
 
 
@@ -381,25 +392,31 @@ def wachtel_teil(gebraten=False):
             dicht(g, [(-.12, q * .10, .14), (-.26, q * .12, .06), (-.30, q * .12, .04)], [.06, .045, .05], glanz('gebraten', .3))
         A.dazu(g, kugel((-.02, -.10, .30), (.10, .04, .03), 10), A.mat('#ffffff', .2, leucht=.4), True)
         return g
-    A.dazu(g, kugel((0, 0, .26), (.30, .23, .24), 32), F('wachtel'), True)
-    A.dazu(g, kugel((.08, -.04, .18), (.20, .19, .16), 24), F('wachtel3'), True)
-    A.dazu(g, kugel((-.30, 0, .32), (.12, .10, .06), 14, (0, -.5, 0)), F('wachtel2'), True)
+    A.dazu(g, kugel((0, 0, .26), (.30, .24, .25), 32), F('wachtel'), True)
+    A.dazu(g, kugel((.15, 0, .21), (.16, .19, .16), 24), F('wachtel3'), True)                       # helle Brust vorn
+    A.dazu(g, kugel((-.30, 0, .38), (.11, .08, .05), 14, (0, -.7, 0)), F('wachtel2'), True)          # Stummelschwanz
+    for q2 in (-1, 1):  # Flügel: angelegt, etwas dunkler, schräg nach hinten
+        A.dazu(g, kugel((-.08, q2 * .175, .31), (.21, .075, .12), 20, (0, -.35, 0)), F('wachtel'), True)
+        A.dazu(g, kugel((-.20, q2 * .19, .36), (.10, .05, .06), 14, (0, -.5, 0)), F('wachtel2'), True)
     q = random.Random(3)
-    for i in range(14):  # Sprenkel
-        w, z = q.uniform(-2.6, -.4), q.uniform(.18, .44)
-        A.dazu(g, kugel((.28 * math.cos(w) * .9, .23 * math.sin(w) * .98, z), (.03, .015, .022), 8, (0, 0, w)), F('wachtel2'), True)
-    for q2 in (-1, 1):  # Flügel
-        A.dazu(g, kugel((-.06, q2 * .20, .30), (.20, .06, .12), 20, (0, -.3, 0)), F('wachtel2'), True)
-    K = Vector((.24, 0, .50))
-    A.dazu(g, kugel(tuple(K), (.13, .12, .12), 24), F('wachtel'), True)
-    A.dazu(g, kugel(tuple(K + Vector((.12, 0, -.01))), (.06, .035, .03), 12, (0, .3, 0)), F('dunkel'), True)
+    for i in range(12):  # helle Tupfen auf dem Rücken
+        w, z = q.uniform(-2.4, 2.4), q.uniform(.34, .48)
+        if abs(w) < .5:
+            continue
+        A.dazu(g, kugel((.22 * math.cos(w) - .06, .22 * math.sin(w), z), (.022, .022, .014), 8), F('wachtel3'), True)
+    K = Vector((.24, 0, .52))
+    A.dazu(g, kugel(tuple(K), (.14, .13, .13), 24), F('wachtel'), True)
+    A.dazu(g, kugel(tuple(K + Vector((.07, 0, -.04))), (.09, .115, .08), 16), F('wachtel3'), True)     # helle Wangen
+    A.dazu(g, kugel(tuple(K + Vector((.09, 0, -.10))), (.06, .085, .05), 14), F('dunkel'), True)      # dunkle Kehle
+    for q2 in (-1, 1):  # große Comic-Augen
+        A.dazu(g, kugel(tuple(K + Vector((.05, q2 * .10, .035))), (.05, .028, .055), 16), F('elfenbein'), True)
+        A.dazu(g, kugel(tuple(K + Vector((.075, q2 * .122, .03))), (.026, .012, .032), 12), S.auge_mat(), True)
+        A.dazu(g, kugel(tuple(K + Vector((.07, q2 * .132, .05))), (.009, .005, .009), 8), A.mat('#ffffff', .3, leucht=.5), True)
+    dicht(g, [K + Vector((.12, 0, .0)), K + Vector((.21, 0, -.03))], [.036, .008], 'gold')           # Schnabel
+    dicht(g, [K + Vector((-.01, 0, .11)), K + Vector((.04, 0, .22)), K + Vector((.10, 0, .25))], [.022, .022, .01], 'wachtel2')  # Federschopf
+    A.dazu(g, kugel(tuple(K + Vector((.11, 0, .235))), (.05, .022, .035), 12, (0, .5, 0)), F('wachtel2'), True)
     for q2 in (-1, 1):
-        dicht(g, [K + Vector((-.06, q2 * .10, .06)), K + Vector((.06, q2 * .115, .04)), K + Vector((.12, q2 * .08, .0))], [.016, .018, .012], 'wachtel3')
-        A.dazu(g, kugel(tuple(K + Vector((.06, q2 * .105, .00))), (.032, .018, .034), 12), S.auge_mat(), True)
-    dicht(g, [K + Vector((-.02, 0, .10)), K + Vector((.04, 0, .20)), K + Vector((.10, 0, .22))], [.02, .02, .03], 'wachtel2')  # Schopf
-    A.dazu(g, kugel(tuple(K + Vector((.10, 0, .23))), (.04, .03, .04), 10), F('wachtel2'), True)
-    for q2 in (-1, 1):
-        dicht(g, [(.02, q2 * .08, .06), (.04, q2 * .08, 0)], [.018, .016], 'gold')
+        dicht(g, [(.04, q2 * .08, .08), (.05, q2 * .08, .0), (.10, q2 * .08, .0)], [.018, .016, .012], 'gold')
     return g
 
 
@@ -448,7 +465,6 @@ def tafel_teil(b=.62, h=1.0, t=.14, zeilen=5, m='tafel'):
         teile = [(x0, x1)] if q.random() < .5 else [(x0, x0 + (x1 - x0) * .4), (x0 + (x1 - x0) * .52, x1)]
         for a, e in teile:
             dicht(g, [(a, -t / 2 - .004, z), (e, -t / 2 - .004, z)], [.017, .017], 'rille')
-    A.dazu(g, kugel((-b * .26, -t / 2 - .01, h * .82), (b * .10, .01, h * .05), 12), A.mat('#ffffff', .3, leucht=.3), True)
     return g
 
 
@@ -479,6 +495,36 @@ def flamme_hoch(g, x, y, z, s=1.0, watt=40):
     l.parent = g.leer
 
 
+def feuersaeule(g, x, y, s=1.0, hoch=10.0, watt=160, saat=4):
+    """Die Feuersäule fürs Banner: heller Kern, darum steigende Flammenzungen in Gelb, Orange und Rot, oben eine Krone, unten ein Fuß."""
+    q = random.Random(saat)
+    kern = [(x + .12 * s * math.sin(k * .9), y, hoch * k / 10) for k in range(11)]
+    A.dazu(g, rohr(kern, [.55 * s, .50 * s, .46 * s, .44 * s, .44 * s, .46 * s, .48 * s, .50 * s, .52 * s, .45 * s, .10 * s], 10), A.mat('#fff4c0', .5, leucht=2.2), True)
+    A.dazu(g, rohr([(px, py + .25 * s, pz) for px, py, pz in kern], [.85 * s, .78 * s, .72 * s, .70 * s, .70 * s, .72 * s, .76 * s, .80 * s, .82 * s, .70 * s, .15 * s], 10), A.mat('#ffc23a', .5, leucht=1.6), True)
+    farben = (('#ff4a14', 1.1), ('#ff7a1c', 1.3), ('#ffa82a', 1.5))
+    for i in range(24):  # schlanke Zungen, die an der Säule hochlecken (abwechselnd links und rechts, Spitzen nach oben)
+        t = (i + q.uniform(0, .6)) / 24
+        z0 = hoch * t * .88
+        w = (1 if i % 2 else -1) * q.uniform(.55, 1.0)
+        l = q.uniform(1.8, 2.8) * s
+        f, k = farben[i % 3]
+        dy = -q.uniform(.3, .7) * s
+        pts = [(x + w * .45 * s, y + dy, z0), (x + w * .85 * s, y + dy, z0 + l * .3), (x + w * .80 * s, y + dy, z0 + l * .62), (x + w * .45 * s, y + dy, z0 + l)]
+        r0 = q.uniform(.26, .36) * s
+        A.dazu(g, rohr(pts, [r0 * .7, r0, r0 * .55, .01], 7), A.mat(f, .5, leucht=k), True)
+    for k in range(7):  # Krone oben
+        w = (k - 3) / 3
+        pts = [(x + w * .5 * s, y - .3 * s, hoch * .92), (x + w * 1.0 * s, y - .3 * s, hoch + .6 * s), (x + w * 1.1 * s - .2 * s * math.sin(k), y - .3 * s, hoch + (1.6 - .6 * abs(w)) * s)]
+        A.dazu(g, rohr(pts, [.45 * s, .30 * s, .01], 7), A.mat(farben[k % 3][0], .5, leucht=1.4), True)
+    for k in range(9):  # Fuß: breite Flammen am Boden
+        w = (k - 4) / 4
+        pts = [(x + w * 1.6 * s, y - .2 * s, 0), (x + w * 1.9 * s, y - .2 * s, .5 * s), (x + w * 1.5 * s, y - .2 * s, 1.1 * s)]
+        A.dazu(g, rohr(pts, [.40 * s, .28 * s, .01], 7), A.mat(farben[k % 3][0], .5, leucht=1.3), True)
+    for i in range(3):
+        l = licht('POINT', (x, y - 1.5 * s, hoch * (.15 + .35 * i)), (0, 0, 0), watt, '#ff9a40', 1.0)
+        l.parent = g.leer
+
+
 def gras(g, punkte, saat=0, h=.30):
     D.grasbuesche(g, punkte, saat, h)
 
@@ -498,7 +544,8 @@ def dornbusch_teil(g, x, y, s=1.0, saat=0, blaetter=True):
             d = Vector((-math.sin(w), math.cos(w), .4)).normalized() * (1 if k % 2 else -1)
             dicht(g, [p, p + d * .10 * s], [.012 * s, .002], 'horn')
         if blaetter and i % 2 == 0:
-            A.dazu(g, B.klotz(tuple(e + Vector((0, 0, .02))), (.13 * s, .11 * s, .09 * s), i + saat), F('palmgruen' if i % 4 else 'blatt2'))
+            for k in range(3):
+                A.dazu(g, kugel(tuple(e + Vector(((k - 1) * .06 * s, (k % 2) * .04 * s, .02 * s + .03 * s * (k == 1)))), (.07 * s, .065 * s, .055 * s), 14), F('palmgruen' if (i + k) % 3 else 'blatt2'), True)
 
 
 # ---------- Leute ----------
@@ -892,6 +939,544 @@ def feuerkreis():
     return g
 
 
+# ---------- Fahrzeug ----------
+def rad(g, p, R=.48, speichen=8, felge='akazie2', speiche='akazie3', nabe='bronze', dick=.07, dreh=(0, 0, 0)):
+    """Speichenrad, steht in der XZ-Ebene (Achse längs Y)."""
+    w = Gruppe('rad')
+    A.dazu(w, ring((0, 0, 0), R, dick, (math.pi / 2, 0, 0)), F(felge), True)
+    A.dazu(w, ring((0, -dick * .6, 0), R * .90, dick * .35, (math.pi / 2, 0, 0)), F(nabe), True)
+    for i in range(speichen):
+        a = 2 * math.pi * (i + .5) / speichen
+        dicht(w, [(0, 0, 0), (R * .95 * math.cos(a), 0, R * .95 * math.sin(a))], [dick * .55, dick * .42], speiche)
+    A.dazu(w, kugel((0, 0, 0), (R * .20, R * .32, R * .20), 20), F(nabe), True)
+    A.dazu(w, kugel((0, -R * .32, 0), (R * .08, R * .05, R * .08), 12), F('dunkel'), True)
+    return setze(g, w, p, 1.0, dreh)
+
+
+def teigtrog(g, x, y, z, s=1.0, dreh=0.0, tuch='scharlach'):
+    """Länglicher Teigtrog aus Holz, darin ein praller Teigberg, halb mit einem Tuch zugedeckt (2. Mose 12,34)."""
+    t = Gruppe('trog')
+    A.dazu(t, drehkoerper([(.30, 0), (.40, .14), (.44, .26)], stauch=(1.55, .80)), F('akazie3'), True)
+    A.dazu(t, ring((0, 0, .26), .44, .035, stauch=(1.55, .80, 1)), F('akazie2'), True)
+    A.dazu(t, kugel((0, 0, .26), (.62, .32, .16), 28), F('teig'), True)
+    A.dazu(t, flaeche(lambda u, v: Vector((-.70 + .80 * u, (v - .5) * .78, .26 + .17 * math.sin(math.pi * v) ** .8 * (1 - .4 * u) + .015)), 10, 10, .025), F(tuch), True)
+    for q in (-1, 1):
+        A.dazu(t, kugel((q * .70, 0, .22), (.08, .10, .05), 12), F('akazie2'), True)
+    setze(g, t, (x, y, z), s, (0, 0, dreh))
+
+
+def karren():
+    """Handkarren beim Auszug: zwei große Räder, Bündel, Teigtröge, Wasserschlauch; ein Mann zieht an der Deichsel (fährt nach +X)."""
+    g = Gruppe('karren')
+    zb = .58
+    block(g, [((-.20, 0, zb), (1.50, .86, .10), (0, 0, 0))], 'akazie3', .03)
+    for y in (-.44, .44):
+        block(g, [((-.20, y, zb + .16), (1.50, .07, .26), (0, 0, 0))], 'akazie', .02)
+        for x in (-.90, -.20, .50):
+            block(g, [((x, y, zb + .12), (.09, .09, .40), (0, 0, 0))], 'akazie2', .02)
+    for x in (-.94, .54):
+        block(g, [((x, 0, zb + .16), (.07, .86, .26), (0, 0, 0))], 'akazie', .02)
+    for q in (-1, 1):  # Räder und Achse
+        rad(g, (-.25, q * .56, .48), .48, 8)
+    dicht(g, [(-.25, -.62, .48), (-.25, .62, .48)], [.05, .05], 'akazie2')
+    for q in (-1, 1):  # Deichsel
+        dicht(g, [(.50, q * .34, zb), (1.10, q * .39, .72), (1.65, q * .41, .80)], [.05, .045, .04], 'akazie2')
+    dicht(g, [(1.60, -.42, .80), (1.60, .42, .80)], [.03, .03], 'akazie2')
+    # Ladung
+    teigtrog(g, -.55, -.10, zb + .05, .72, .10, 'scharlach')
+    teigtrog(g, .05, .14, zb + .05, .62, -.15, 'blau')
+    buendel(g, -.62, .22, zb + .05, .78, 'purpur')
+    buendel(g, .30, -.20, zb + .05, .70, 'tuerkis')
+    buendel(g, -.20, .05, zb + .32, .66, 'gelb')
+    schlauch(g, .40, .22, zb + .30, .62, 'leder', .4)
+    A.dazu(g, rohr([(-.95, -.36, zb + .38), (-.95, .36, zb + .38)], [.14, .14], 10), F('leinen'), True)  # Rolle Decke
+    for y in (-.18, .18):
+        A.dazu(g, ring((-.95, y, zb + .38), .145, .02, (0, math.pi / 2, 0)), F('scharlach'), True)
+    # der Mann an der Deichsel (schaut nach +X)
+    arme = {q: ((q * .40, -.02, .80), (q * .41, -.14, .72)) for q in (-1, 1)}
+    o = person('gruen', 'braun', 'mittel', arme, .20, bart=True, lang=True, tuch='creme')
+    o.setzen(1.04, 0, 0, 90)
+    o.leer.rotation_euler = (math.radians(8), 0, math.radians(90))  # lehnt sich ins Ziehen
+    o.leer.parent = g.leer
+    return g
+
+
+# ---------- Deko ----------
+def fackel_deko():
+    g = Gruppe('fackel')
+    pfahl_fackel(g, 0, 0, 1.62, 1.25, 16)
+    for i, (x, y, r) in enumerate(((-.19, -.08, .17), (.17, -.07, .14), (0, .14, .14))):
+        stein(g, (x, y, r * .5), (r * 1.1, r, r * .8), i + 5, 'fels3')
+    gras(g, [(-.34, .06), (.32, .08)], 7, .22)
+    return g
+
+
+def zelt_deko():
+    g = Gruppe('zelt')
+    D.kleines_zelt(g, 0, .20, .98, 1.6, 1.62, 'purpur', 'leinen', licht_an=True)
+    D.fahne(g, 0, 1.0, 1.62, .70, 'scharlach', .55, .28, 2, wimpel=True, rand=None)
+    buendel(g, .95, -.62, 0, .62, 'blau')
+    S.krug(g, -1.05, -.55, 0, 1.0, 'ton', 'tuerkis')
+    return g
+
+
+def zelt2_deko():
+    g = Gruppe('zelt2')
+    z = WF.zelt('blau', 'creme')
+    setze(g, z, (0, .15, 0), 1.0)
+    A.dazu(g, kugel((0, -.95, .03), (.55, .30, .04), 20), F('scharlach'), True)
+    for i in range(5):
+        A.dazu(g, kugel((-.42 + .21 * i, -1.22, .03), (.04, .06, .02), 8), F('gold'), True)
+    schlauch(g, 1.0, -.45, .26, .85, 'leder', -.3)
+    buendel(g, -1.0, -.45, 0, .60, 'gelb')
+    return g
+
+
+def palme_deko():
+    """Zwei Dattelpalmen der Oase (Babel-Palme), Gras und Steine am Fuß."""
+    g = Gruppe('palmen')
+    p1 = BB.dattelpalme(2)
+    setze(g, p1, (-.25, .10, 0), 1.05)
+    p2 = BB.dattelpalme(5)
+    setze(g, p2, (.55, -.12, 0), .72, (0, math.radians(-10), 0))
+    gras(g, [(-.55, -.25), (.05, -.40), (.85, -.45), (-.20, .35)], 8, .30)
+    for i, (x, y, r) in enumerate(((.20, -.45, .14), (-.62, .05, .16))):
+        stein(g, (x, y, r * .5), (r * 1.2, r, r * .8), i + 15, 'fels3')
+    return g
+
+
+def duene_deko():
+    """Flache Dünen mit Windrippeln, Felsbrocken und einem trockenen Busch."""
+    g = Gruppe('duene')
+    for i, (x, y, rx, ry, h) in enumerate(((-.55, .20, 1.30, .80, .62), (.75, .32, 1.05, .70, .44), (.10, -.38, .95, .50, .24))):
+        A.dazu(g, kugel((x, y, 0), (rx, ry, h), 48), F('duene' if i != 1 else 'sand'), True)
+        for k in range(4):  # Rippeln
+            t = (k + 1) / 5
+            pts = []
+            for j in range(9):
+                a = math.pi * (.15 + .7 * j / 8)
+                xx, yy = x + rx * t * math.cos(a) * 1.02, y - ry * t * math.sin(a) * .9
+                zz = h * math.sqrt(max(0, 1 - (xx - x) ** 2 / rx ** 2 - (yy - y) ** 2 / ry ** 2))
+                pts.append((xx, yy, zz + .012))
+            dicht(g, pts, [.012] * 9, 'leinen' if k % 2 else 'sand2')
+    for i, (x, y, r) in enumerate(((1.45, -.30, .28), (1.20, -.52, .16), (-1.55, -.35, .22))):
+        stein(g, (x, y, r * .45), (r * 1.2, r, r * .85), i + 31, ('fels', 'fels3', 'fels2')[i])
+    dornbusch_teil(g, -1.15, -.48, .55, 2)
+    gras(g, [(.75, -.55), (-.35, -.75)], 3, .22)
+    return g
+
+
+def wasserwand_deko():
+    g = Gruppe('wasserwand')
+    sandflaeche(g, 1.75, .70, 0, -.25, 'sand2', .03)
+    wasserwand(g, -1.45, 1.45, 0, 2.15, .60, 5, 4, rund=.30)
+    for i, (x, y) in enumerate(((-.85, -.55), (.65, -.62), (0, -.78))):  # Muscheln am feuchten Sand
+        A.dazu(g, kugel((x, y, .04), (.07, .055, .03), 12, (0, 0, i)), F(('leinen', 'scharlach', 'gold')[i]), True)
+    return g
+
+
+def krug_deko():
+    g = Gruppe('kruege')
+    S.krug(g, -.30, .15, 0, 1.70, 'ton', 'tuerkis')
+    S.krug(g, .30, .25, 0, 1.30, 'ton2', 'ton')
+    schlauch(g, .55, -.30, .27, 1.0, 'leder', -.4)
+    schlauch(g, -.45, -.40, .24, .90, 'leder2', .5)
+    return g
+
+
+def ziegen_deko(n=3):
+    g = Gruppe('ziegen')
+    if n == 1:
+        ziege(g, 0, 0, 1.0, 210, 'ziege2', None)
+        return g
+    ziege(g, -.55, .20, .95, 205, 'ziege', None)
+    ziege(g, .55, .35, .90, -25, 'ziege2', None)
+    ziege(g, .10, -.45, .62, 190, 'ziege3', None)
+    gras(g, [(-.95, -.40), (.95, -.30)], 9, .24)
+    return g
+
+
+def wachteln_deko():
+    g = Gruppe('wachteln')
+    for i, (x, y, d, s_) in enumerate(((-.50, .10, .5, 1.0), (.40, .20, 2.7, .92), (.0, -.35, 1.2, .85), (-.95, -.30, .2, .70))):
+        wachtel(g, (x, y, 0), s_, d)
+    for i in range(7):  # Mannakrümel im Sand
+        manna(g, (-.70 + .25 * i, -.75 + .1 * (i % 2), 0), .22, (0, 0, i))
+    gras(g, [(.95, -.35), (-1.25, .15)], 2, .22)
+    return g
+
+
+def wagenrad_deko():
+    """Rad eines Streitwagens steckt schief im Sand (2. Mose 14,25 – „Rad ab“), daneben ein Stück Deichsel."""
+    g = Gruppe('wagenrad')
+    A.dazu(g, kugel((0, .05, -.05), (1.05, .70, .30), 40), F('duene'), True)
+    rad(g, (0, .05, .52), .72, 6, 'scharlach', 'akazie3', 'gold', .09, (math.radians(10), math.radians(28), math.radians(-24)))
+    dicht(g, [(.35, -.15, .18), (.95, -.42, .10), (1.25, -.50, .16)], [.06, .055, .05], 'akazie2')
+    for k in range(3):  # Splitter am Bruch
+        dicht(g, [(1.25, -.50, .16), (1.35 + .03 * k, -.52 - .04 * k, .22 + .04 * (k - 1))], [.03, .006], 'akazie3')
+    for i, (x, y) in enumerate(((-.70, -.35), (.55, -.55), (-.30, -.58))):
+        A.dazu(g, kugel((x, y, .02), (.16, .11, .07), 14), F('sand'), True)
+    gras(g, [(-.95, .10), (.95, .25)], 3, .22)
+    return g
+
+
+def mose_deko():
+    g = Gruppe('mose')
+    setze(g, mose('stab_hoch'), (0, 0, 0), 1.0, (0, 0, math.radians(12)))
+    return g
+
+
+def mirjam_deko():
+    g = Gruppe('mirjam')
+    setze(g, mirjam(), (0, 0, 0), 1.0, (0, 0, math.radians(-12)))
+    return g
+
+
+# ---------- UI, Truhe ----------
+def manna_symbol(n=3):
+    """Währung: drei Mannawaffeln, eine hinten, zwei vorn, leicht glänzend."""
+    g = Gruppe('manna3')
+    if n == 1:
+        manna(g, (0, 0, 0), 1.0, (math.radians(30), 0, 0))
+        return g
+    manna(g, (0, .16, .22), 1.0, (math.radians(62), 0, 0))
+    manna(g, (-.25, -.05, .10), .92, (math.radians(48), math.radians(-16), math.radians(14)))
+    manna(g, (.25, -.10, .06), .92, (math.radians(44), math.radians(14), math.radians(-16)))
+    return g
+
+
+def buendel_symbol():
+    """Kleiner Vorratssack: bauchig, oben mit rotem Band zugebunden, Rüschen, ein türkiser Flicken."""
+    g = Gruppe('kiste')
+    A.dazu(g, drehkoerper([(.30, 0), (.42, .10), (.47, .30), (.43, .52), (.30, .66), (.17, .74), (.14, .78)], stauch=(1, .9)), F('sack'), True)
+    A.dazu(g, ring((0, 0, .76), .15, .04, stauch=(1, .9, 1)), F('scharlach'), True)
+    for i in range(8):
+        w = 2 * math.pi * i / 8
+        A.dazu(g, kugel((.10 * math.cos(w), .09 * math.sin(w), .88), (.07, .045, .11), 12, (0, .5 * math.cos(w), w)), F('sack'), True)
+    for q in (-1, 1):  # Schleife
+        dicht(g, [(.0, -.15, .76), (q * .10, -.20, .70), (q * .14, -.21, .58)], [.03, .028, .02], 'scharlach')
+        A.dazu(g, kugel((q * .09, -.16, .80), (.08, .04, .05), 12, (0, q * .5, 0)), F('scharlach'), True)
+    vorn = lambda x, d=0: -math.sqrt(max(0, .465 ** 2 - x * x)) * .9 - d
+    A.dazu(g, flaeche(lambda u, v: Vector((-.24 + .28 * u, vorn(-.24 + .28 * u, .012), .15 + .24 * v)), 6, 6, .02), F('tuerkis'), True)
+    for k in range(6):  # Stiche am Flicken
+        x = -.25 + .30 * (k % 3) / 2
+        A.dazu(g, kugel((x, vorn(x, .03), .14 + .26 * (k // 3)), (.022, .01, .007), 8), F('leinen'), True)
+    return g
+
+
+def mannakrug():
+    """Goldener Mannakrug: bauchiger Goldkrug mit zwei Henkeln, oben quillt Manna heraus."""
+    g = Gruppe('mannakrug')
+    gold = B.farbe('#b87a10', '#ffd040', '#fff6c0', .35, .25)
+    A.dazu(g, drehkoerper([(.30, 0), (.38, .06), (.50, .30), (.48, .55), (.30, .78), (.24, .86), (.32, .96)]), gold, True)
+    A.dazu(g, ring((0, 0, .96), .32, .045), F('gold'), True)
+    for z in (.20, .62):
+        A.dazu(g, ring((0, 0, z), .50 if z < .5 else .43, .03), F('tuerkis'), True)
+    for i in range(10):
+        w = i * 2 * math.pi / 10
+        A.dazu(g, kugel((.505 * math.cos(w), .505 * math.sin(w), .42), (.04, .04, .04), 10), F('scharlach' if i % 2 else 'tuerkis'), True)
+    for q in (-1, 1):
+        dicht(g, [(q * .30, 0, .80), (q * .58, 0, .78), (q * .58, 0, .52), (q * .46, 0, .42)], [.05, .05, .05, .05], gold)
+    A.dazu(g, kugel((0, 0, .95), (.28, .28, .06), 20), F('manna'), True)
+    for i, (x, y, z, rx) in enumerate(((0, 0, 1.0, 50), (-.14, -.08, .98, 35), (.15, -.06, .98, 40), (0, .10, 1.04, 20), (-.05, -.12, 1.10, 55))):
+        manna(g, (x, y, z), .55, (math.radians(rx), math.radians(10 * i - 20), i))
+    A.dazu(g, kugel((-.22, -.40, .48), (.06, .02, .12), 10), A.mat('#ffffff', .2, leucht=.6), True)
+    return g
+
+
+def tafel_symbol():
+    g = Gruppe('tafel')
+    setze(g, tafel_teil(.80, 1.10, .17, 5), (0, 0, 0), 1.0, (math.radians(-6), 0, math.radians(8)))
+    return g
+
+
+def truhe(auf=False):
+    """Reisekiste aus Akazienholz mit Bronzebeschlägen und Seilgriffen (keine Lade, kein Gold außen); offen voller Gold und Silber."""
+    g = Gruppe('truhe')
+    b, t, h = 1.70, 1.0, .78
+    for i, m in enumerate(('akazie', 'akazie3', 'akazie')):  # drei dicke Bretter vorn
+        block(g, [((0, -t / 2 + .02, .06 + h * (i + .5) / 3), (b - .04, .06, h / 3 * .94), (0, 0, 0))], m, .03)
+    block(g, [((0, .04, h / 2 + .04), (b - .06, t - .06, h), (0, 0, 0))], 'akazie2', .04)
+    for q in (-1, 1):
+        block(g, [((q * (b / 2 - .02), 0, h / 2 + .04), (.06, t - .04, h - .02), (0, 0, 0))], 'akazie', .03)
+    for x in (-b / 2 + .06, b / 2 - .06):  # Bronzeecken
+        for y in (-t / 2 + .04, t / 2 - .04):
+            block(g, [((x, y, h / 2 + .04), (.16, .16, h + .04), (0, 0, 0))], glanz('bronze', .3), .03)
+    for x in (-.45, .45):  # Bronzebänder
+        block(g, [((x, -t / 2 - .01, h / 2 + .04), (.14, .05, h), (0, 0, 0))], glanz('bronze', .3), .02)
+        for z in (.18, .42, .66):
+            A.dazu(g, kugel((x, -t / 2 - .045, z), (.035, .02, .035), 10), F('bronze2'), True)
+    block(g, [((0, .02, .03), (b + .04, t + .04, .08), (0, 0, 0))], glanz('bronze', .3), .03)  # Sockelleiste rundum
+    for x in (-.70, .70):
+        for y in (-.36, .36):
+            block(g, [((x, y, -.01), (.16, .16, .10), (0, 0, 0))], 'akazie2', .03)
+    for q in (-1, 1):  # Seilgriffe
+        A.dazu(g, ring((q * (b / 2 + .05), 0, .52), .17, .04, (0, math.pi / 2, 0), (1, 1, .8)), F('seil'), True)
+        for y in (-.14, .14):
+            A.dazu(g, kugel((q * (b / 2 + .02), y, .58), .05, 10), F('bronze'), True)
+    block(g, [((0, -t / 2 - .04, h - .02), (.30, .05, .30), (0, 0, 0))], glanz('bronze', .3), .03)
+    A.dazu(g, kugel((0, -t / 2 - .07, h - .04), (.045, .02, .065), 12), F('nacht'), True)
+
+    def deckel(lg, p, w):
+        d = Gruppe('deckel')
+        prof = lambda u: .30 * math.sin(math.pi * u) ** .7  # gewölbt
+        for i in range(5):
+            A.dazu(d, flaeche(lambda u, v, i=i: Vector((-b / 2 + b * (i + u) / 5, -t / 2 + t * v, .04 + prof(v) + .0)), 6, 12, .08), F('akazie3' if i % 2 else 'akazie'), True)
+        for x in (-b / 2 + .04, b / 2 - .04):
+            A.dazu(d, A.platte([(-t / 2 + t * k / 12, .04 + prof(k / 12)) for k in range(13)] + [(t / 2, 0), (-t / 2, 0)], 0, .06, .02), F('akazie2'), True)
+            d.teile[-1].data.transform(Matrix.Rotation(math.pi / 2, 4, 'Z'))
+            d.teile[-1].location = (x + .03, 0, 0)
+        for x in (-.45, .45, -b / 2 + .08, b / 2 - .08):
+            dicht(d, [(x, -t / 2 + t * k / 12 - (.03 if k == 0 else 0), .08 + prof(k / 12)) for k in range(13)], [.06] * 13, glanz('bronze', .3))
+        block(d, [((0, -t / 2 - .02, .04), (b + .04, .08, .10), (0, 0, 0))], glanz('bronze', .3), .03)
+        block(d, [((0, -t / 2 - .06, -.02), (.22, .05, .20), (0, 0, 0))], glanz('bronze', .3), .03)
+        return setze(lg, d, p, 1.0, (w, 0, 0))
+    if not auf:
+        deckel(g, (0, 0, h + .04), 0)
+    else:
+        deckel(g, (0, t / 2 + .02, h + .04), math.radians(-108))
+        A.dazu(g, kugel((0, .02, h - .04), (.76, .44, .26), 32), A.mat('#ffc83a', .3, leucht=.45), True)  # Goldberg
+        q = random.Random(5)
+        for i in range(60):  # Münzen liegen auf dem Berg, leicht schräg
+            x, y = q.uniform(-.68, .68), q.uniform(-.38, .38)
+            e = 1 - (x / .76) ** 2 - ((y - .02) / .44) ** 2
+            if e < .05:
+                continue
+            z = h - .04 + .26 * math.sqrt(e) + .005
+            ob = A.dazu(g, drehkoerper([(.085, 0), (.085, .025)], seg=20), glanz('manna2', .2) if i % 4 == 0 else F('gold'), True)
+            ob.location, ob.rotation_euler = (x, y, z), (-1.1 * y + q.uniform(-.25, .25), 1.1 * x + q.uniform(-.25, .25), 0)
+        silber = B.farbe('#8a92aa', '#eef2fa', '#ffffff', .6, .2)
+        A.dazu(g, drehkoerper([(.14, 0), (.13, .03), (.04, .06), (.035, .18), (.12, .24), (.16, .34), (.165, .40)], p=(-.40, .02, h + .14)), silber, True)  # Silberkelch
+        ob = A.dazu(g, drehkoerper([(.10, 0), (.24, .05), (.30, .14), (.29, .16)]), silber, True)                   # Silberschale
+        ob.location, ob.rotation_euler = (.38, .10, h + .18), (math.radians(-28), 0, 0)
+        A.dazu(g, drehkoerper([(.12, 0), (.20, .10), (.17, .30), (.08, .40), (.11, .48)], p=(.05, .22, h + .14)), F('gold'), True)    # Goldkanne
+        A.dazu(g, ring((.20, .22, h + .44), .07, .02, (math.pi / 2, 0, 0)), F('gold'), True)
+        berg = lambda x, y: h - .04 + .26 * math.sqrt(max(0, 1 - (x / .76) ** 2 - ((y - .02) / .44) ** 2))
+        for i, (x, y) in enumerate(((-.12, -.20), (.24, -.18), (-.52, -.12))):  # Armreifen, schräg im Gold
+            A.dazu(g, ring((x, y, berg(x, y) + .05), .10, .025, (math.radians(55 + 15 * i), 0, i)), F('gold') if i % 2 else silber, True)
+        for i, (x, y, c) in enumerate(((-.28, -.26, '#e8203a'), (.06, -.28, '#2a8cff'), (.48, -.22, '#2ad07a'), (-.60, -.02, '#c040ff'))):  # Edelsteine
+            A.dazu(g, kugel((x, y, berg(x, y) + .03), (.065, .055, .05), 14), A.mat(c, .15, leucht=.5), True)
+        licht('POINT', (0, -.7, 1.7), (0, 0, 0), 18, '#ffc040', .3)
+    return g
+
+
+# ---------- Minispiel „Teil das Meer!“ ----------
+def welle():
+    """Wasserberg, der nach rechts ausbricht: Körper als dicke Profilplatte, Röhre innen dunkler, Schaumkrone, Gischt."""
+    g = Gruppe('welle')
+    prof = [(-1.35, 0), (-1.10, .22), (-.80, .60), (-.48, 1.05), (-.15, 1.42), (.18, 1.64), (.50, 1.62), (.78, 1.45), (.96, 1.20), (1.0, .98), (.90, .84),
+            (.74, .86), (.60, .98), (.46, 1.0), (.36, .86), (.34, .62), (.46, .36), (.74, .16), (1.10, .04), (1.30, 0)]
+    A.dazu(g, A.platte(prof, -.40, .80, .10), wasser_mat('#0b3a7c', '#5aeef0', .42), True)
+    # Röhre: dunkleres Inneres der Krümmung
+    A.dazu(g, kugel((.56, -.42, .86), (.20, .04, .26), 24, (0, math.radians(-25), 0)), wasser_mat('#062a5e', '#1a70a8', .30), True)
+    # helle Strömungslinien entlang der Form
+    for k, (a, e) in enumerate(((.10, .55), (.18, .50), (.26, .45))):
+        pts = []
+        for i in range(9):
+            t = a + (e - a) * i / 8
+            j = t * (len(prof) - 1)
+            p0, p1 = prof[int(j)], prof[min(len(prof) - 1, int(j) + 1)]
+            x, z = p0[0] + (p1[0] - p0[0]) * (j % 1), p0[1] + (p1[1] - p0[1]) * (j % 1)
+            pts.append((x * (.86 - .14 * k), -.42, z * (.86 - .14 * k)))
+        dicht(g, pts, [.012] + [.03] * 7 + [.012], A.mat('#c8fffb', .3, leucht=.5))
+    # Schaumkrone und Lippe
+    krone = [(-.40, 1.20), (-.15, 1.46), (.18, 1.68), (.50, 1.66), (.80, 1.48), (.99, 1.22), (1.04, .98), (.94, .82), (.80, .82)]
+    sch = A.mat(SCHAUM, .35, leucht=.25)
+    A.dazu(g, rohr([(x, -.40, z) for x, z in krone], [.05, .09, .12, .13, .12, .11, .10, .08, .05], 8), sch, True)
+    A.dazu(g, rohr([(x, .30, z - .02) for x, z in krone[:7]], [.04, .07, .09, .10, .09, .08, .07], 8), sch, True)
+    q = random.Random(7)
+    for i in range(26):  # Gischt fliegt nach rechts oben
+        a = q.uniform(0, 1)
+        x, z = .30 + .95 * a + q.uniform(-.1, .1), 1.40 + .55 * math.sin(math.pi * a) + q.uniform(-.1, .2)
+        r = q.uniform(.03, .08) * (1.3 - a * .6)
+        A.dazu(g, kugel((x, q.uniform(-.45, .35), z), (r, r, r), 12), sch, True)
+    for i in range(14):  # Schaum am Fuß rechts
+        x = .55 + .85 * i / 13
+        r = q.uniform(.06, .12)
+        A.dazu(g, kugel((x, q.uniform(-.45, .3), .04 + q.uniform(0, .08)), (r * 1.4, r, r * .8), 12), sch, True)
+    return g
+
+
+def leute_gruppe(liste):
+    """liste: (Figur, x, y, Drehung)."""
+    g = Gruppe('leute')
+    for o, x, y, d in liste:
+        sc = o.leer.scale[0]
+        o.setzen(x, y, 0, d, sc)
+        o.leer.parent = g.leer
+    return g
+
+
+def meer_leute():
+    return leute_gruppe([(wanderer(3), 0, -.05, 176), (wanderer(1), -.82, .55, 184), (wanderer(0), .80, .45, 172)])
+
+
+def meer_mose():
+    g = Gruppe('mose')
+    setze(g, mose('stab_hoch'), (0, 0, 0), 1.0, (0, 0, math.radians(172)))
+    return g
+
+
+def meer_fisch():
+    g = Gruppe('fisch')
+    setze(g, fisch_teil(*FISCHE[0], staunen=True), (0, 0, 0), 1.0, (0, math.radians(-6), 0))
+    return g
+
+
+def quest_meer():
+    """Quest-Bild: zwei Wasserwände, dazwischen der trockene Weg."""
+    g = Gruppe('qmeer')
+    block(g, [((0, .3, -.02), (1.3, 3.4, .06), (0, 0, 0))], 'sand', .02)
+    for s in (-1, 1):
+        w = Gruppe('wand')
+        wasserwand(w, -1.6, 1.8, 0, 1.45, 1.5, 3, 3 + s, rund=0, fischgross=.32, dichte=.6, deckel=wasser_mat('#123c8c', '#2a78d0', .30))
+        setze(g, w, (s * .62, .3, 0), 1.0, (0, 0, math.radians(90 * -s)))
+    for i, (x, y) in enumerate(((-.15, -.9), (.18, -.4), (-.10, .2))):
+        A.dazu(g, kugel((x, y, .02), (.07, .05, .03), 10, (0, 0, i)), F(('leinen', 'scharlach', 'gold')[i]), True)
+    for k, y in enumerate((-.6, .6, 1.6)):  # warmer Schein der Feuersäule auf dem Weg
+        l = licht('POINT', (0, y, .9), (0, 0, 0), 25, '#ffb060', .3)
+        l.parent = g.leer
+    return g
+
+
+# ---------- Minispiel „Folge der Wolke“ ----------
+def wolke_leute():
+    return leute_gruppe([(mose('voran'), 0, .95, 180), (wanderer(1), -.75, .05, 186), (wanderer(3), .70, .10, 174), (wanderer(2), -.18, -.55, 182), (wanderer(0), .55, -.75, 178)])
+
+
+def wolkensaeule(hoch=4.0, saat=1):
+    """Wolkensäule: dicke Wolkenballen, die sich nach oben schrauben, weiß mit goldenem Leuchten im Inneren."""
+    g = Gruppe('wolke')
+    q = random.Random(saat)
+    weiss, gold = B.farbe('#b8b0cc', '#fffaf0', '#ffffff'), B.farbe('#d6a456', '#fff0c4', '#ffffff')
+    n = int(hoch * 6)
+    for i in range(n):
+        t = i / (n - 1)
+        z = .25 + hoch * t
+        rad = .55 + .25 * math.sin(math.pi * t * 1.0) ** 2 + (.45 if t > .86 else 0) * (t - .86) / .14 + (.30 * (1 - t / .12) if t < .12 else 0)
+        w = i * 2.2
+        for k in range(2):
+            a = w + k * math.pi
+            r = q.uniform(.38, .55) * (1 + .5 * (t > .86))
+            A.dazu(g, kugel((rad * .55 * math.cos(a), rad * .45 * math.sin(a), z + q.uniform(-.1, .1)), (r, r * .9, r * .85), 24), weiss if (i + k) % 3 else gold, True)
+    A.dazu(g, kugel((0, 0, hoch * .55), (.45, .45, hoch * .45), 24), leuchtend('#ffd77a', .9), True)
+    for i in range(4):
+        l = licht('POINT', (0, -.9, .6 + hoch * i / 3.4), (0, 0, 0), 40, '#ffcc66', .5)
+        l.parent = g.leer
+    return g
+
+
+def quest_wolke():
+    return wolkensaeule(2.2, 3)
+
+
+def fels_rund(g, p, r, saat, m='fels'):
+    """Runder, dicker Comic-Felsbrocken (weich, nicht kantig)."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=1, location=p)
+    ob = bpy.context.object
+    for v in ob.data.vertices:
+        v.co *= 1 + .16 * noise.noise(v.co * 1.1 + Vector((saat * 3.1, 0, 0))) + .04 * noise.noise(v.co * 3.5 + Vector((0, saat, 0)))
+        v.co = Vector((v.co.x * r[0], v.co.y * r[1], max(v.co.z, -.35) * r[2]))
+    return A.dazu(g, ob, F(m), True)
+
+
+def wolke_fels():
+    g = Gruppe('fels')
+    fels_rund(g, (0, 0, .40), (.62, .50, .52), 81, 'fels')
+    fels_rund(g, (.58, -.18, .20), (.32, .28, .28), 82, 'fels3')
+    fels_rund(g, (-.52, -.22, .14), (.25, .22, .20), 83, 'fels2')
+    for i, (x, y, r) in enumerate(((.20, -.62, .07), (-.25, -.55, .05), (.85, -.35, .06))):
+        fels_rund(g, (x, y, r * .5), (r * 1.3, r, r), 90 + i, 'fels3')
+    gras(g, [(.30, -.50), (-.75, -.10)], 6, .22)
+    return g
+
+
+def wolke_dorn():
+    g = Gruppe('dorn')
+    dornbusch_teil(g, 0, 0, 1.2, 11)
+    return g
+
+
+def schlange():
+    """Zusammengerollte Wüstenschlange, Kopf hoch, Zunge raus – grün mit gelbem Bauchband, eher komisch als gruselig."""
+    g = Gruppe('schlange')
+    pts, rr = [], []
+    n = 60
+    for i in range(n):
+        t = i / (n - 1)
+        a = t * 2.6 * 2 * math.pi
+        r = .62 * (1 - t * .78)
+        pts.append((r * math.cos(a), r * math.sin(a) * .9, .10 + .16 * t + (.0 if t < .9 else (t - .9) * 4.5)))
+        rr.append(.035 + .095 * math.sin(math.pi * min(1, t * 1.15)) ** .5)
+    pts += [(-.02, -.06, .75), (.06, -.14, .92)]
+    rr += [.085, .08]
+    A.dazu(g, rohr(pts, rr, 10), F('schlange'), True)
+    for i in range(0, n - 6, 3):  # gelbe Rautenflecken
+        p = Vector(pts[i])
+        A.dazu(g, kugel(tuple(p + Vector((0, 0, rr[i] * .85))), (rr[i] * .55, rr[i] * .55, rr[i] * .25), 12), F('schlange2'), True)
+    K = Vector((.10, -.20, .98))
+    A.dazu(g, kugel(tuple(K), (.15, .17, .11), 24, (0, 0, .4)), F('schlange'), True)
+    for q in (-1, 1):
+        A.dazu(g, kugel(tuple(K + Vector((q * .08, -.06, .07))), (.055, .05, .055), 14), F('elfenbein'), True)
+        A.dazu(g, kugel(tuple(K + Vector((q * .085, -.10, .075))), (.026, .015, .034), 10), S.auge_mat(), True)
+    dicht(g, [K + Vector((0, -.16, -.03)), K + Vector((.0, -.30, -.04)), K + Vector((-.03, -.36, -.02))], [.012, .01, .006], 'scharlach')
+    dicht(g, [K + Vector((0, -.30, -.04)), K + Vector((.04, -.36, -.06))], [.01, .006], 'scharlach')
+    return g
+
+
+def wachtel_bild():
+    g = Gruppe('wachtel')
+    wachtel(g, (0, 0, 0), 1.0, 0)
+    return g
+
+
+# ---------- Banner ----------
+def banner_szene():
+    """Das geteilte Meer in Zentralperspektive: links und rechts hohe Wasserwände mit Fischen, dazwischen der nasse Meeresboden,
+    die Israeliten ziehen hindurch, vorn Mose mit erhobenem Stab (von hinten), hinten die Feuersäule. Himmel malt banner.py."""
+    g = Gruppe('banner')
+    block(g, [((0, 20, -.03), (6.0, 50, .06), (0, 0, 0))], 'sand2', .02)
+    q = random.Random(3)
+    for i in range(16):  # Pfützen und Muscheln
+        x, y = q.uniform(-1.7, 1.7), q.uniform(1, 26)
+        A.dazu(g, kugel((x, y, .0), (q.uniform(.25, .55), q.uniform(.18, .35), .012), 20), wasser_mat('#1a6aa0', '#5ae8ec', .35), True)
+    for i in range(20):
+        x, y = q.uniform(-1.8, 1.8), q.uniform(.5, 14)
+        A.dazu(g, kugel((x, y, .02), (.08, .06, .03), 10, (0, 0, i)), F(('leinen', 'scharlach', 'gold', 'tuerkis')[i % 4]), True)
+    for s in (-1, 1):
+        w = Gruppe('wand')
+        wasserwand(w, *((-3, 42) if s < 0 else (-42, 3)), 0, 6.6, 2.0, 14, 11 + s, rund=.0, fischgross=1.05, nu=90, dichte=.22, schief=.55 * s, leucht=.36, linien=1.6, haut=('#40b8e0', .16, .12))  # nach der Drehung laufen beide nach +Y
+        setze(g, w, (s * 2.3, 0, 0), 1.0, (0, 0, math.radians(90 * -s)))
+    # Leute ziehen durch (von hinten)
+    leute = [(wanderer(3), -.95, 5.6, 178), (wanderer(1), .90, 6.4, 184), (wanderer(0), -.15, 8.6, 176), (wanderer(2), 1.05, 9.8, 182), (wanderer(1), -1.10, 11.4, 180),
+             (wanderer(3), .45, 13.2, 176), (wanderer(0), -.60, 15.6, 182), (wanderer(1), .90, 17.8, 178), (wanderer(3), -.25, 20.4, 180), (wanderer(0), .60, 23.0, 184),
+             (wanderer(2), -.80, 25.0, 180), (wanderer(3), .20, 27.5, 178)]
+    for o, x, y, d in leute:
+        sc = o.leer.scale[0]
+        o.setzen(x, y, 0, d, sc)
+        o.leer.parent = g.leer
+    m = mose('stab_hoch')
+    m.setzen(0, 2.2, 0, 180, 1.0)
+    m.leer.parent = g.leer
+    # Feuersäule am Ende des Weges
+    feuersaeule(g, 0, 36, 1.5, 12.0, 100)
+    return g
+
+
+def banner_rendern(ziel, proben):
+    A.anfang(1440, 720, proben)
+    nachthimmel()
+    banner_szene()
+    licht('AREA', (-6, -8, 14), (0, 10, 0), 1400, '#d2dcff', 10)   # Mond
+    licht('AREA', (6, -6, 6), (0, 10, 2), 450, '#8a84ff', 12)       # violettes Fülllicht
+    A.kamera((0, -3.6, 1.9), (0, 20, 3.2), 30)
+    s = bpy.context.scene
+    s.render.resolution_x, s.render.resolution_y = 1440, 720
+    if os.environ.get('SKALA'):
+        s.render.resolution_percentage = int(os.environ['SKALA'])
+    rendern(os.path.join(ziel, 'banner-szene.png'))
+
+
 # ---------- Bühne ----------
 def nachthimmel():
     """Umgebungslicht der Sternennacht: unten Feuerglut am Horizont, dann Violett, oben Nachtblau – kräftig, damit nichts absäuft."""
@@ -910,23 +1495,45 @@ def lichter(r):
     licht('AREA', (3 * r, 5 * r, 5 * r), (0, 0, r * .8), 300 * r * r, '#ff9a48', 1.5 * r)   # Feuersäule: warme Kante von hinten
 
 
+def lichter_ui(r):
+    """Für Symbole (Währung, Truhe …): warm und neutral, damit Weiß/Gold auch klein stimmen."""
+    licht('AREA', (-4 * r, -5 * r, 6 * r), (0, 0, r * .5), 300 * r * r, '#fff2e0', 1.6 * r)
+    licht('AREA', (6 * r, -5 * r, 3 * r), (0, 0, r * .5), 110 * r * r, '#b8c0ff', 4 * r)
+    licht('AREA', (3 * r, 5 * r, 5 * r), (0, 0, r * .8), 260 * r * r, '#ffb060', 1.5 * r)
+
+
+UI = ('manna', 'kiste', 'stand', 'tafel', 'truhe', 'truheauf', 'wolke-manna')
+
 # Name: (Bau, Drehung, Neigung der Kamera)
 M = {'jugendgottesdienst': (stiftszelt, 6, 22), 'lobpreis': (paukenbuehne, 8, 22), 'pfadfinder': (wuestenlager, 6, 22), 'bibel': (gesetzesfels, 6, 22),
-     'kirchencafe': (mannastand, -8, 22), 'jugendkreis': (feuerkreis, 0, 26)}
+     'kirchencafe': (mannastand, -8, 22), 'jugendkreis': (feuerkreis, 0, 26),
+     'karren': (karren, -22, 24),
+     'fackel': (fackel_deko, 0, 20), 'zelt': (zelt_deko, 20, 22), 'zelt2': (zelt2_deko, -10, 22), 'palme': (palme_deko, 0, 18), 'duene': (duene_deko, 0, 30),
+     'wasserwand': (wasserwand_deko, 0, 18), 'mose': (mose_deko, 0, 14), 'mirjam': (mirjam_deko, 0, 14), 'ziege': (lambda: ziegen_deko(1), 0, 22),
+     'ziegen': (ziegen_deko, 0, 24), 'wachteln': (wachteln_deko, 0, 30), 'krug': (krug_deko, 0, 22), 'wagenrad': (wagenrad_deko, 0, 24),
+     'manna': (manna_symbol, 0, 24), 'kiste': (buendel_symbol, 0, 24), 'stand': (mannakrug, 0, 22), 'tafel': (tafel_symbol, 0, 12),
+     'truhe': (truhe, 16, 26), 'truheauf': (lambda: truhe(True), 16, 26),
+     'quest-meer': (quest_meer, 28, 50), 'meer-welle': (welle, 0, 8), 'meer-leute': (meer_leute, 0, 40), 'meer-mose': (meer_mose, 0, 10), 'meer-fisch': (meer_fisch, 0, 4),
+     'quest-wolke': (quest_wolke, 0, 14), 'wolke-leute': (wolke_leute, 0, 42), 'wolke-saeule': (wolkensaeule, 0, 12), 'wolke-manna': (lambda: manna_symbol(1), 0, 40),
+     'wolke-wachtel': (wachtel_bild, 0, 34), 'wolke-fels': (wolke_fels, 0, 36), 'wolke-dorn': (wolke_dorn, 0, 36), 'wolke-schlange': (schlange, 0, 42),
+     'banner': (None, 0, 0)}
 GROSS = ('jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis')
-SCHWEBEN = ()  # unten nichts abschneiden
+SCHWEBEN = ('manna', 'wolke-manna', 'meer-fisch', 'tafel', 'stand')  # unten nichts abschneiden
 
 if __name__ == '__main__':
     ziel, proben = sys.argv[1], int(sys.argv[2])
     os.makedirs(ziel, exist_ok=True)
     for n in sys.argv[3:] or M:
+        if n == 'banner':
+            banner_rendern(ziel, proben)
+            continue
         A.anfang(760, 760, proben)
         nachthimmel()
         f, d, neig = M[n]
         r = 1.9 if n in GROSS else 1.2
         o = f()
         o.setzen(0, 0, 0, d, o.leer.scale[0])
-        lichter(r)
+        (lichter_ui if n in UI else lichter)(r)
         rahmen(neig)
         bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -3 if n in SCHWEBEN else -.004))
         o = bpy.context.object
