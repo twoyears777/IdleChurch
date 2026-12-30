@@ -43,7 +43,14 @@ import { brotOeffnen } from './ansicht/minispiele/brot.js';
 import { sattOeffnen } from './ansicht/minispiele/satt.js';
 import { ladungOeffnen } from './ansicht/minispiele/ladung.js';
 import { tauchenOeffnen } from './ansicht/minispiele/tauchen.js';
-const MINISPIELE = { schleuder: schleuderOeffnen, schafe: schafeOeffnen, brot: brotOeffnen, satt: sattOeffnen, ladung: ladungOeffnen, tauchen: tauchenOeffnen };
+import { traumOeffnen } from './ansicht/minispiele/traum.js'; // ab 1.34.0 (Josef in Ägypten)
+import { kornOeffnen } from './ansicht/minispiele/korn.js';
+import { kruegeOeffnen } from './ansicht/minispiele/kruege.js'; // ab 1.34.0 (Die Hochzeit zu Kana)
+import { tanzOeffnen } from './ansicht/minispiele/tanz.js';
+import { meerOeffnen } from './ansicht/minispiele/meer.js'; // ab 1.34.0 (Durchs Rote Meer)
+import { wolkeOeffnen } from './ansicht/minispiele/wolke.js';
+const MINISPIELE = { schleuder: schleuderOeffnen, schafe: schafeOeffnen, brot: brotOeffnen, satt: sattOeffnen, ladung: ladungOeffnen, tauchen: tauchenOeffnen,
+  traum: traumOeffnen, korn: kornOeffnen, kruege: kruegeOeffnen, tanz: tanzOeffnen, meer: meerOeffnen, wolke: wolkeOeffnen };
 import { offlineMelden, fehlerMelden, tabMelden, speicherVollMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 0.36.0 (B12)
 import { lichterBilder, EVENT_WELT } from '../design/eventwelt.js';

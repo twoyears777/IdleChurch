@@ -13,6 +13,9 @@ import babel2026 from './events/babel-2026.js'; // ab 1.31.0
 import david2027 from './events/david-2027.js'; // ab 1.33.0
 import speisung2027 from './events/speisung-2027.js'; // ab 1.33.0
 import jona2027 from './events/jona-2027.js'; // ab 1.33.0
+import josef2027 from './events/josef-2027.js'; // ab 1.34.0
+import kana2027 from './events/kana-2027.js'; // ab 1.34.0
+import rotesmeer2027 from './events/rotesmeer-2027.js'; // ab 1.34.0
 import block2026 from './events/block-2026.js'; // ab 0.90.0 (Dirt-Kirche)
 
 export const TEXTE_EVENT = {
@@ -193,5 +196,8 @@ export const TEXTE_EVENT = {
     'david-2027': david2027,
     'speisung-2027': speisung2027,
     'jona-2027': jona2027,
+    'josef-2027': josef2027,
+    'kana-2027': kana2027,
+    'rotesmeer-2027': rotesmeer2027,
   },
 };

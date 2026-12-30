@@ -38,6 +38,12 @@ Release-Plan 1.33.0: `1bcmkLWQnZTisiSMbfVPlqVSHpyLmdkUFCiD2dPB_7f4` (angelegt 30
 - **Gemerkt, noch kein Go:** „Gebot der Runde“ (jede Runde gilt für alle eine andere Regel; Lukas: „merk dir aber, das find ich geil“). Vorschlag Claude: erste Runde Schritt für Schritt erklären.
 - **DESERT, Balancing beobachten:** Jakob zu viert schwach, im Duell stark; Isaak leicht für Neulinge (aus der Simulation, `BALANCING-PRUEFEN.md`).
 
+## Wünsche für 1.34.0 (Zweig `v1.34.0`, aufgebaut auf `v1.33.0`; Release-Plan `1jdooGb5I7QPsfhU400fG7DF1W3UyckpYKkltd0vVaBE`)
+- **Drei weitere 48-h-Events nach Jona** (Wunsch Lukas 30.12.2026: „jetzt machst du direkt noch 3 weitere events im anschluss nach dem gleichen prinzip mit jeweils neuem thema und quests“ = Go). Gleiches System wie David/Speisung/Jona, je 48 h Event + 24 h Pause. Themen, Minispiele und Zahlen Vorschlag Claude (Jericho bleibt raus), **in Arbeit**.
+  1. **Josef in Ägypten** `josef-2027`, Mo 11.01. 18:00 – Mi 13.01. 18:00: Nil, Pyramiden, Kornspeicher, bunter Mantel, Ochsenkarren, Währung Ähren; Minispiele „Träume deuten“ (`traum`, Symbole merken und nachtippen) und „Kornkammer“ (`korn`, volle Ähren in den Speicher, dürre zur mageren Kuh wischen); Truhe nach 7 (fette Jahre).
+  2. **Die Hochzeit zu Kana** `kana-2027`, Do 14.01. 18:00 – Sa 16.01. 18:00: Dorffest am Abend, Lampions, Steinkrüge, Handwagen, Währung Trauben; Minispiele „Krüge füllen“ (`kruege`, halten = gießen, an der goldenen Linie loslassen) und „Tanz mit!“ (`tanz`, im Takt tippen); Truhe nach 6 (Steinkrüge, Joh 2,6).
+  3. **Durchs Rote Meer** `rotesmeer-2027`, So 17.01. 18:00 – Di 19.01. 18:00: Nacht am Meer, Wasserwände, Feuersäule, Handkarren mit Teigtrögen, Währung Manna; Minispiele „Teil das Meer!“ (`meer`, Wellen zurückwischen) und „Folge der Wolke“ (`wolke`, Gruppe lenken, Manna sammeln); Truhe nach 10 (Gebote).
+
 ## Offen (Test-/Beobachtungspunkte)
 - **Nach 1.29.0 (DESERT, live 28.12.2026, 12:06):** auf echten Handys ansehen: „Weiterspielen“ nach App-Ende, Ton-Schalter, Randwisch am iPhone. Bisher nur in simulierten Handys geprüft.
 - **Nach 1.28.0 (DESERT, live 28.12.2026, 09:18; für alle seit dem Vormittag):** Lukas’ Runde lief einwandfrei. Offen: echtes schwaches Samsung (bisher nur simuliert: 360 × 800, Prozessor 4- und 8-fach gebremst, ohne Grafikchip, 17 → 35 Bilder je Sekunde). Erste echte Runde steht in der Datenbank. Die Ankündigung kommt je Gerät einmal; für die Freigabe auf `desert-2` gesetzt, damit Lukas sie noch einmal sieht (`1.28.0-2`).

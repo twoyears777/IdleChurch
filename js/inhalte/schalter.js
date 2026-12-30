@@ -19,6 +19,9 @@ export const SCHALTER = {
     'event:david-2027': false, // David gegen Goliath (ab 1.33.0, Start 2.1. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     'event:speisung-2027': false, // Die Speisung der 5000 (ab 1.33.0, Start 5.1. 18 Uhr)
     'event:jona-2027': false, // Jona und der große Fisch (ab 1.33.0, Start 8.1. 18 Uhr)
+    'event:josef-2027': false, // Josef in Ägypten (ab 1.34.0, Start 11.1. 18 Uhr)
+    'event:kana-2027': false, // Die Hochzeit zu Kana (ab 1.34.0, Start 14.1. 18 Uhr)
+    'event:rotesmeer-2027': false, // Durchs Rote Meer (ab 1.34.0, Start 17.1. 18 Uhr)
     'event:block-2026': false, // Dirt-Kirche (ab 0.90.0, Start 12.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     teilen: false, // Spiel teilen in den Einstellungen (ab 0.84.0) – erst 'tester', dann 'an'
     qrcode: false, // QR-Code scannen + Bonus-Codes per Link (ab 0.93.0) – erst 'tester', dann 'an'

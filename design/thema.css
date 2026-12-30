@@ -388,6 +388,36 @@
   --jona-karte: #eef6f4;
   --jona-spielbar: #2f7a94;
   --jona-regen: rgba(200, 230, 255, .55);
+  /* Event-Lauf Josef in Ägypten (ab 1.34.0): Wüstensand, Nil-Türkis, Ocker und Gold (passend zu werkzeuge/josef/) */
+  --josef-sand: #e0c48a;
+  --josef-nil: #2f8fa0;
+  --josef-ocker: #c8902c;
+  --josef-dunkel: #3a2614;
+  --josef-rot: #e2574c;
+  --josef-gold: #ffd23e;
+  --josef-karte: #fff4dc;
+  --josef-spielbar: #c8902c;
+  --josef-staub: rgba(255, 236, 180, .85);
+  /* Event-Lauf Die Hochzeit zu Kana (ab 1.34.0): Dorfplatz-Erde, Weinrot, Holz und Lampion-Orange (passend zu werkzeuge/kana/) */
+  --kana-erde: #c9a878;
+  --kana-wein: #8a2a4a;
+  --kana-holz: #7a4a2a;
+  --kana-dunkel: #2e1a2a;
+  --kana-rot: #e2574c;
+  --kana-gold: #ffd23e;
+  --kana-karte: #fff0ec;
+  --kana-spielbar: #9a3a5a;
+  --kana-lampion: #ff9e3a;
+  /* Event-Lauf Durchs Rote Meer (ab 1.34.0): Nachtsand, tiefes Meerblau, Holz und Feuer-Gold (passend zu werkzeuge/rotesmeer/) */
+  --rotesmeer-sand: #c9ae7c;
+  --rotesmeer-meer: #1a5a8a;
+  --rotesmeer-holz: #7a5232;
+  --rotesmeer-dunkel: #0e1a30;
+  --rotesmeer-rot: #e2574c;
+  --rotesmeer-gold: #ffd23e;
+  --rotesmeer-karte: #eef2fa;
+  --rotesmeer-spielbar: #2a6aa0;
+  --rotesmeer-stern: rgba(255, 250, 220, .95);
   /* ab 1.4.2: Fenster „Neuer Charakter – zeitlich begrenzt“ (design/elemente-17p-charaktermeldung.css), Buntstift-Farben */
   --cm-karo: rgba(79, 143, 214, .2);
   --cm-rot: #e2574c;

@@ -1,0 +1,45 @@
+/* Event-Look „rotesmeer“ (Durchs Rote Meer, ab 1.34.0, gleicher wuchtiger Comic-Look wie Arche und Babel, Nacht am geteilten Meer mit Feuersäule). Gilt über
+   html[data-event="rotesmeer"], auch für wiederholte Events mit dieser Vorlage. Farben: --rotesmeer-* in design/thema.css. Bilder: 3D per Skript
+   (werkzeuge/rotesmeer/). Truhe und Stand nutzen die Klassen aus design/event-arche.css, die Minispiele den Rahmen .turm-* aus
+   design/event-babel.css (Farben hier über --spiel-*). Ohne mix-blend-mode und ohne teure Animationen (tests/leistung.test.mjs). */
+html[data-event="rotesmeer"] { --wiese-farbe: var(--rotesmeer-sand); --spiel-dunkel: var(--rotesmeer-dunkel); --spiel-kopf: var(--rotesmeer-holz); --spiel-kante: var(--rotesmeer-meer); --spiel-gold: var(--rotesmeer-gold); --spiel-rot: var(--rotesmeer-rot); --spiel-karte: var(--rotesmeer-karte); }
+html[data-event="rotesmeer"] #welt { background: var(--rotesmeer-sand); }
+/* Nachtsand: kühle Schatten und warmer Feuerschein über der Bodenkachel */
+html[data-event="rotesmeer"] #welt-inhalt {
+  background:
+    radial-gradient(ellipse 110px 60px at 30% 40%, rgba(20, 40, 80, .2), transparent 70%) 0 0 / 290px 330px repeat,
+    radial-gradient(ellipse 120px 60px at 70% 75%, rgba(255, 170, 80, .16), transparent 70%) 0 0 / 370px 410px repeat,
+    var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+/* Sternklare Nacht: oben tiefes Blau, unten ein Hauch Feuerschein, am Rand deutlich dunkler */
+html[data-event="rotesmeer"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(20, 40, 90, .26), rgba(40, 60, 110, .08) 40%, rgba(255, 140, 60, .08)),
+    radial-gradient(ellipse 75% 60% at 50% 50%, transparent 52%, rgba(5, 10, 30, .26));
+}
+/* Kopf und Leiste */
+html[data-event="rotesmeer"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--rotesmeer-gold), 0 6px 0 var(--rotesmeer-meer); }
+html[data-event="rotesmeer"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--rotesmeer-gold), 0 -6px 0 var(--rotesmeer-meer); }
+html[data-event="rotesmeer"] .gebaeude-platz { position: relative; }
+html[data-event="rotesmeer"] .gebaeude .lichter .lichter-a { animation-duration: 4.6s; }
+html[data-event="rotesmeer"] .gebaeude .lichter .lichter-b { animation-duration: 4.6s; animation-delay: -2.3s; }
+html[data-event="rotesmeer"] .ev-uhr { background: var(--rotesmeer-dunkel); color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 10px var(--rotesmeer-gold); }
+/* Funken der Feuersäule statt Schnee: glimmen und treiben langsam */
+html[data-event="rotesmeer"] .schneefall i {
+  width: calc(var(--groesse) * 1px); height: calc(var(--groesse) * 1px); border-radius: 50%;
+  background: var(--farbe, var(--rotesmeer-stern)); box-shadow: 0 0 5px 1px rgba(255, 200, 120, .5); animation-name: arche-gluehen;
+}
+/* ===== Quests zum Selberspielen ===== */
+html[data-event="rotesmeer"] .quest.spielbar { background: var(--rotesmeer-spielbar); }
+html[data-event="rotesmeer"] .quest.spielbar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event="rotesmeer"] .quest.spielbar .quest-symbol { animation: arche-lockt 2.2s ease-in-out infinite; }
+html[data-event="rotesmeer"] .quest.pause { opacity: 1; }
+html[data-event="rotesmeer"] .quest.pause .quest-truhe, html[data-event="rotesmeer"] .quest.pause .quest-symbol { opacity: .45; }
+html[data-event="rotesmeer"] .quest-symbol img.asset { width: 100%; height: 100%; object-fit: contain; }
+/* Truhe */
+html[data-event="rotesmeer"] .arche-show { background: radial-gradient(circle at 50% 46%, var(--rotesmeer-meer), var(--rotesmeer-dunkel) 75%); }
+html[data-event="rotesmeer"] .arche-show h2 { color: var(--rotesmeer-gold); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-event="rotesmeer"] .quest.spielbar .quest-symbol { animation: none; }
+}

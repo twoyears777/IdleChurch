@@ -15,7 +15,7 @@ export function mischen(liste, saat) {
 }
 // Quests zum Selberspielen (mit Saat und Pause): ab 1.31.0 „Bau den Turm höher“ (js/logik/turmstapeln.js), ab 1.32.0 „Fang die
 // Ziegel“ (ziegelfangen.js), ab 1.33.0 die sechs Minispiele der Events David, Speisung und Jona (js/logik/minispiele.js)
-export const SELBST_SPIELEN = ['paare', 'laternen', 'stapeln', 'fangen', 'schleuder', 'schafe', 'brot', 'satt', 'ladung', 'tauchen'];
+export const SELBST_SPIELEN = ['paare', 'laternen', 'stapeln', 'fangen', 'schleuder', 'schafe', 'brot', 'satt', 'ladung', 'tauchen', 'traum', 'korn', 'kruege', 'tanz', 'meer', 'wolke'];
 export const questArt = (stand, art) => stand.lauf.quests?.find((q) => q.art === art) || null;
 // Rest der Pause in ms (0 = Quest läuft)
 export const questPause = (q, jetzt = Date.now()) => Math.max(0, (q?.ab || 0) - jetzt);

@@ -17,9 +17,12 @@ import babel2026 from './babel-2026.js'; // ab 1.31.0 (Turmbau zu Babel)
 import david2027 from './david-2027.js'; // ab 1.33.0 (David gegen Goliath)
 import speisung2027 from './speisung-2027.js'; // ab 1.33.0 (Die Speisung der 5000)
 import jona2027 from './jona-2027.js'; // ab 1.33.0 (Jona und der große Fisch)
+import josef2027 from './josef-2027.js'; // ab 1.34.0 (Josef in Ägypten)
+import kana2027 from './kana-2027.js'; // ab 1.34.0 (Die Hochzeit zu Kana)
+import rotesmeer2027 from './rotesmeer-2027.js'; // ab 1.34.0 (Durchs Rote Meer)
 
 // ab 0.90.0 Dirt vor Kritzel (Lukas: Dirt zuerst) – die Reihenfolge ist auch die der Event-Knöpfe im Spiel
-const ROH = [weihnachten2026, rave2026, eisdisco2026, block2026, kritzel2026, dschungel2026, goldrausch2026, atlantis2026, arche2026, babel2026, david2027, speisung2027, jona2027];
+const ROH = [weihnachten2026, rave2026, eisdisco2026, block2026, kritzel2026, dschungel2026, goldrausch2026, atlantis2026, arche2026, babel2026, david2027, speisung2027, jona2027, josef2027, kana2027, rotesmeer2027];
 
 // Vorlage auflösen (auch über mehrere Stufen). texteVon = id, deren Texte gelten (js/ansicht/eventtexte.js).
 export function aufloesen(e, tiefe = 0) {

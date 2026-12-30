@@ -1,0 +1,45 @@
+/* Event-Look „kana“ (Die Hochzeit zu Kana, ab 1.34.0, gleicher wuchtiger Comic-Look wie Arche und Babel, Dorffest am Abend mit Lampions). Gilt über
+   html[data-event="kana"], auch für wiederholte Events mit dieser Vorlage. Farben: --kana-* in design/thema.css. Bilder: 3D per Skript
+   (werkzeuge/kana/). Truhe und Stand nutzen die Klassen aus design/event-arche.css, die Minispiele den Rahmen .turm-* aus
+   design/event-babel.css (Farben hier über --spiel-*). Ohne mix-blend-mode und ohne teure Animationen (tests/leistung.test.mjs). */
+html[data-event="kana"] { --wiese-farbe: var(--kana-erde); --spiel-dunkel: var(--kana-dunkel); --spiel-kopf: var(--kana-holz); --spiel-kante: var(--kana-wein); --spiel-gold: var(--kana-gold); --spiel-rot: var(--kana-rot); --spiel-karte: var(--kana-karte); }
+html[data-event="kana"] #welt { background: var(--kana-erde); }
+/* Festplatz: dunklere Mulden und warme Lichtflecken der Lampions über der Bodenkachel */
+html[data-event="kana"] #welt-inhalt {
+  background:
+    radial-gradient(ellipse 110px 70px at 30% 40%, rgba(80, 40, 30, .16), transparent 70%) 0 0 / 290px 330px repeat,
+    radial-gradient(ellipse 130px 70px at 70% 75%, rgba(255, 190, 110, .2), transparent 70%) 0 0 / 370px 410px repeat,
+    var(--wiese-bild) center top / var(--wiese-kachel) var(--wiese-kachel) repeat;
+}
+/* Früher Abend: oben warmes Rosa-Orange, unten schon ein Hauch Violett, am Rand dunkler */
+html[data-event="kana"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 7; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(255, 150, 110, .16), rgba(255, 200, 160, .04) 40%, rgba(90, 40, 110, .14)),
+    radial-gradient(ellipse 75% 60% at 50% 50%, transparent 54%, rgba(40, 10, 40, .22));
+}
+/* Kopf und Leiste */
+html[data-event="kana"] #kopf { border-bottom: var(--linie) solid var(--rand); box-shadow: 0 3px 0 var(--kana-lampion), 0 6px 0 var(--kana-wein); }
+html[data-event="kana"] #leiste { border-top: var(--linie) solid var(--rand); box-shadow: 0 -3px 0 var(--kana-lampion), 0 -6px 0 var(--kana-wein); }
+html[data-event="kana"] .gebaeude-platz { position: relative; }
+html[data-event="kana"] .gebaeude .lichter .lichter-a { animation-duration: 4.6s; }
+html[data-event="kana"] .gebaeude .lichter .lichter-b { animation-duration: 4.6s; animation-delay: -2.3s; }
+html[data-event="kana"] .ev-uhr { background: var(--kana-dunkel); color: var(--weiss); box-shadow: 0 3px 0 var(--menue-kontur), 0 0 10px var(--kana-gold); }
+/* Bunte Blütenblätter statt Schnee: segeln langsam */
+html[data-event="kana"] .schneefall i {
+  width: calc(var(--groesse) * 1px); height: calc(var(--groesse) * .7px); border-radius: 60% 0 60% 0;
+  background: var(--farbe, var(--kana-lampion)); box-shadow: none; opacity: .9;
+}
+/* ===== Quests zum Selberspielen ===== */
+html[data-event="kana"] .quest.spielbar { background: var(--kana-spielbar); }
+html[data-event="kana"] .quest.spielbar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
+html[data-event="kana"] .quest.spielbar .quest-symbol { animation: arche-lockt 2.2s ease-in-out infinite; }
+html[data-event="kana"] .quest.pause { opacity: 1; }
+html[data-event="kana"] .quest.pause .quest-truhe, html[data-event="kana"] .quest.pause .quest-symbol { opacity: .45; }
+html[data-event="kana"] .quest-symbol img.asset { width: 100%; height: 100%; object-fit: contain; }
+/* Truhe */
+html[data-event="kana"] .arche-show { background: radial-gradient(circle at 50% 46%, var(--kana-wein), var(--kana-dunkel) 75%); }
+html[data-event="kana"] .arche-show h2 { color: var(--kana-gold); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-event="kana"] .quest.spielbar .quest-symbol { animation: none; }
+}

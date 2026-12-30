@@ -1,4 +1,4 @@
-// Spielt die Minispiele der Events ab 1.33.0 (David, Speisung, Jona) im Browser durch und macht Bilder: je Spiel einmal alle Leben
+// Spielt die Minispiele der Events ab 1.33.0 (David, Speisung, Jona; ab 1.34.0 Josef, Kana, Rotes Meer) im Browser durch und macht Bilder: je Spiel einmal alle Leben
 // verlieren (Fenster „vorbei“), dann mit einem einfachen Bot bis die Quest voll ist (Fenster „fertig“). Prüft, dass Treffer zählen,
 // das Fenster wieder zugeht und keine Fehler in der Konsole stehen. Nachbau von werkzeuge/babel/spielen.mjs.
 // Aufruf: node werkzeuge/minispiele/spielen.mjs <zielordner> <event-id> [breite=390] [höhe=844] [spiel] [bis=fertig|n]
@@ -108,6 +108,61 @@ const BOTS = {
     if (daneben) ziel = dinge.find((d) => d.art !== 'fisch' && d.x > 0.2)?.y ?? 0.5;
     const m = { x: l.x + l.br / 2, y: l.y + l.ho / 2 };
     if (wal.y < ziel - 0.01) { await s.mouse.move(m.x, m.y); await s.mouse.down(); await warten(50); await s.mouse.up(); } else await warten(50);
+  },
+  // ---------- ab 1.34.0: Josef, Kana, Rotes Meer ----------
+  async traum(l, daneben) {
+    if (await hook('phase') !== 'eingabe') return warten(80);
+    const folge = await hook('folge'), pos = await hook('pos'), k = await hook('kacheln');
+    const p = px(l, k[daneben ? (folge[pos] + 1) % k.length : folge[pos]]);
+    await s.mouse.click(p.x, p.y);
+    return warten(120);
+  },
+  async korn(l, daneben) {
+    const d = (await hook('dinge')).filter((x) => x.y > l.kopf / l.ho + 0.05).sort((a, b) => b.y - a.y)[0];
+    if (!d) return warten(60);
+    const p = px(l, d), seite = daneben ? -d.seite : d.seite;
+    await s.mouse.move(p.x, p.y); await s.mouse.down();
+    await s.mouse.move(p.x + seite * l.br * 0.2, p.y, { steps: 3 }); await s.mouse.up();
+    return warten(60);
+  },
+  async kruege(l, daneben) {
+    const k = await hook('krug');
+    if (k.phase !== 'bereit') return warten(60);
+    const m = { x: l.x + l.br / 2, y: l.y + l.ho * 0.6 }, bisStand = daneben ? 1.2 : k.mitte - 0.025;
+    await s.mouse.move(m.x, m.y); await s.mouse.down();
+    for (const t0 = Date.now(); Date.now() - t0 < 8000;) { const q = await hook('krug'); if (q.phase !== 'giessen' || q.stand >= bisStand) break; await warten(8); }
+    await s.mouse.up();
+    return warten(100);
+  },
+  async tanz(l, daneben) {
+    const n = (await hook('noten')).sort((a, b) => a.bis - b.bis)[0];
+    if (!n || daneben) return warten(daneben ? 200 : 30);
+    if (n.bis > 0.05) return warten(Math.min(200, (n.bis - 0.03) * 1000));
+    const p = px(l, { x: n.x, y: (await hook('linie')).y });
+    await s.mouse.click(p.x, p.y);
+    return warten(10);
+  },
+  async meer(l, daneben) {
+    const w = (await hook('wellen')).sort((a, b) => b.p - a.p)[0];
+    if (!w || daneben) return warten(daneben ? 200 : 60);
+    const p = px(l, w), d = w.seite * l.br * 0.25;
+    await s.mouse.move(p.x - d * 0.4, p.y); await s.mouse.down();
+    await s.mouse.move(p.x + d, p.y, { steps: 4 }); await s.mouse.up();
+    return warten(40);
+  },
+  async wolke(l, daneben) {
+    const g = await hook('gruppe'), dinge = await hook('dinge'), sammeln = (d) => ['manna', 'wachtel'].includes(d.art);
+    const vorne = dinge.filter((d) => d.y < g.y - 0.02 && d.y > g.y - 0.5), hinder = vorne.filter((d) => !sammeln(d));
+    const frei = (x) => !hinder.some((h) => Math.abs(h.x - x) < 0.22 && h.y > g.y - 0.35);
+    let x = g.x;
+    if (daneben) x = hinder.sort((a, b) => b.y - a.y)[0]?.x ?? g.x;
+    else {
+      x = vorne.filter(sammeln).sort((a, b) => b.y - a.y).find((k) => frei(k.x))?.x ?? g.x;
+      if (!frei(x)) x = [0.2, 0.5, 0.8].find(frei) ?? x;
+    }
+    const p = px(l, { x, y: 0.8 });
+    await s.mouse.move(p.x, p.y, { steps: 2 }); await s.mouse.down(); // Finger bleibt drauf, die Gruppe folgt
+    return warten(50);
   },
 };
 

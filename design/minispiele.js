@@ -106,3 +106,84 @@ export const TAUCHEN = {
   koerper: [0.62, 0.38],               // Trefferfläche des Wals (Anteil Breite, Anteil Höhe des Bilds)
   blinkenMs: 1200, blasen: ['rgba(255, 255, 255, .7)', 'rgba(200, 240, 255, .6)'], blase: 'rgba(255, 255, 255, .6)', seil: 'rgba(230, 220, 190, .8)',
 };
+
+// ---------- Josef in Ägypten (ab 1.34.0) ----------
+const NIL = {
+  himmel: ['#fff3c8', '#ffd98a', '#f0a85a'], sonne: '#fff6c0', sand: ['#f0d49a', '#e0bc78', '#c89a58'], nil: ['#3fb0b8', '#1f7f94'],
+  schilf: '#6a9a3a', pyramide: ['#e8c47e', '#c89a58'], umriss: '#2a1a10', schatten: 'rgba(90, 60, 20, .25)',
+};
+// „Träume deuten“: Palast bei Nacht, oben Pharao und Josef unter der Traumwolke, unten 2 × 2 Kacheln mit den Traumbildern
+export const TRAUM = {
+  ...NIL,
+  nacht: ['#1a1640', '#3a2a6a', '#7a4a7a'], sterne: 'rgba(255, 250, 220, .9)', boden: ['#c8a46a', '#9a7444'], saeule: ['#f0dcb0', '#c8a878'],
+  bilder: (b) => bilder(b, { kuh: 'traum-kuh', aehre: 'traum-aehre', garbe: 'traum-garbe', stern: 'traum-stern', josef: 'traum-josef', pharao: 'traum-pharao' }),
+  symbole: ['kuh', 'aehre', 'garbe', 'stern'], // Reihenfolge der Kacheln (links oben, rechts oben, links unten, rechts unten)
+  feldOben: 0.52, feldUnten: 0.96, feldRand: 0.06, luecke: 0.04, symbolB: 0.62, // Kachelfeld (Anteil Höhe), Rand/Lücke (Anteil Breite), Bild in der Kachel
+  pharaoB: 0.36, josefB: 0.28, figurenY: 0.5, wolkeY: 0.3, wolkeB: 0.42, wolkeSymbolB: 0.2,
+  kachel: '#fff4dc', kachelRand: '#8a5a2c', kachelSchatten: 'rgba(0, 0, 0, .25)', leuchten: '#ffd23e', richtig: '#7cc456', falsch: '#e8463c',
+  wolke: 'rgba(255, 255, 255, .94)', wolkeRand: 'rgba(160, 140, 220, .9)', pauseSek: 0.22, startSek: 0.9, nachSek: 0.6,
+  funken: ['#ffd23e', '#fff3b0', '#ffffff'],
+};
+// „Kornkammer“: Ähren fallen in der Mitte, links der Kornspeicher, rechts die magere Kuh
+export const KORN = {
+  ...NIL,
+  bilder: (b) => bilder(b, { voll: 'korn-aehre', duerr: 'korn-duerr', sack: 'korn-sack', maus: 'korn-maus', speicher: 'korn-speicher', kuh: 'korn-kuh' }),
+  dingB: { voll: 0.2, duerr: 0.2, sack: 0.2, maus: 0.16 }, speicherB: 0.4, kuhB: 0.38, bodenY: 0.93, landY: 0.8,
+  speicherZiel: [0.2, 0.62], kuhZiel: [0.8, 0.7],      // dahin fliegen sortierte Dinge (Anteil Breite/Höhe)
+  flugSek: 0.4, spur: 'rgba(255, 248, 220, .9)', spurSek: 0.16,
+  koerner: ['#f2c14e', '#ffe08a', '#c8902c'], staub: ['#c8a46a', '#e8d0a0', '#8a6a3a'],
+};
+
+// ---------- Die Hochzeit zu Kana (ab 1.34.0) ----------
+const FEST = {
+  himmel: ['#ffd6a0', '#f08a6a', '#6a3a7a'], lampion: ['#ff9e3a', '#ffd23e', '#e2574c'], schnur: 'rgba(60, 30, 20, .6)',
+  mauer: ['#e8c898', '#c8a070'], boden: ['#c9a878', '#a8845a'], umriss: '#2a1a10', schatten: 'rgba(40, 20, 30, .25)',
+};
+// „Krüge füllen“: Diener gießt rechts in den Steinkrug, daneben die Skala mit der goldenen Linie
+export const KRUEGE = {
+  ...FEST,
+  bilder: (b) => bilder(b, { krug: 'kruege-krug', diener: 'kruege-diener', paar: 'kruege-paar' }),
+  krugB: 0.44, krugX: 0.42, krugY: 0.84,               // Krug: Breite, Mitte, Fußpunkt (Anteile)
+  krugOben: 0.16, krugUnten: 0.95,                    // Füllhöhe 1 bzw. 0 im Krugbild (Anteil Bildhöhe von oben)
+  dienerB: 0.36, dienerX: 0.8, dienerY: 0.6,           // Diener rechts oben am Krug (Fußpunkt)
+  ausguss: [0.12, 0.3],                               // Ausguss im Dienerbild (Anteil Bildbreite von links, Anteil Bildhöhe von oben)
+  paarB: 0.5, paarY: 0.42, tischY: 0.86,
+  skalaX: 0.12, skalaB: 0.05,                          // Skala links neben dem Krug (Anteil Breite)
+  wasser: 'rgba(70, 160, 230, .78)', wein: 'rgba(150, 25, 70, .82)', strahl: 'rgba(120, 190, 240, .9)', band: 'rgba(255, 210, 62, .55)',
+  bandRand: '#ffd23e', bandMitte: '#ffffff', skala: 'rgba(40, 20, 20, .55)', skalaRand: 'rgba(255, 255, 255, .8)',
+  wechselSek: 0.55, weinSek: 0.7, tropfen: ['#78b8ee', '#c8e8ff', '#ffffff'], weinTropfen: ['#a01a50', '#e06a90', '#ffd23e'],
+};
+// „Tanz mit!“: Instrumente fallen in drei Bahnen auf die goldene Linie, unten tanzt das Brautpaar
+export const TANZ = {
+  ...FEST,
+  bilder: (b) => bilder(b, { tamburin: 'tanz-tamburin', floete: 'tanz-floete', trommel: 'tanz-trommel', paar: 'tanz-paar', musikant: 'tanz-musikant' }),
+  instrumente: ['tamburin', 'floete', 'trommel'],      // je Bahn ein Instrument (links, Mitte, rechts)
+  linieY: 0.68, bahnB: 0.3, instB: 0.2, paarB: 0.56, paarY: 0.99, musikantB: 0.28,
+  bahn: 'rgba(255, 255, 255, .1)', bahnDruck: 'rgba(255, 230, 150, .32)', linie: '#ffd23e', linieRand: 'rgba(60, 30, 20, .7)',
+  ring: ['#ffd23e', '#ffffff'], konfetti: ['#ff9e3a', '#ffd23e', '#e2574c', '#9ad0ff', '#ffffff'], druckSek: 0.15,
+};
+
+// ---------- Durchs Rote Meer (ab 1.34.0) ----------
+const NACHT = {
+  himmel: ['#0b1430', '#1a2a5a', '#3a4a7a'], sterne: 'rgba(255, 250, 220, .9)', meer: ['#2a8ac0', '#155a90', '#0a3060'],
+  gischt: 'rgba(235, 250, 255, .9)', sand: ['#d8c08a', '#b89a64', '#8a704a'], feuer: ['#ffd23e', '#ff8a3a', '#e2574c'], umriss: '#2a1a10',
+};
+// „Teil das Meer!“: Weg in der Mitte, links und rechts Wasserwände, aus denen Wellen herausdrücken
+export const MEER = {
+  ...NACHT,
+  bilder: (b) => bilder(b, { welle: 'meer-welle', leute: 'meer-leute', mose: 'meer-mose', fisch: 'meer-fisch' }),
+  wand: 0.12, weg: 0.32, wegFarbe: 'rgba(255, 255, 255, .08)', // Wasserwand ab dem Rand, Weg in der Mitte (Anteile Breite)
+  welleB: 0.36, grossB: 1.3, trefferRand: 0.5,         // Welle (Breite), große Welle größer, Trefferkreis (Anteil Wellenbreite)
+  leuteB: 0.2, leuteSek: 9, moseB: 0.2, moseY: 0.97, fischB: 0.1, oben: 0.2, unten: 0.9,
+  spur: 'rgba(235, 250, 255, .95)', spurRand: 'rgba(80, 170, 230, .55)', spurSek: 0.16, zurueckSek: 0.4,
+  tropfen: ['#eafcff', '#b8ecff', '#ffffff', '#6ac0f0'],
+};
+// „Folge der Wolke“: Wüste von oben, die Gruppe läuft unten, oben schwebt die Wolkensäule, Dinge kommen entgegen
+export const WOLKE = {
+  ...NACHT,
+  wueste: ['#f0d49a', '#e0bc78', '#c89a58'], duene: 'rgba(150, 100, 40, .18)', duenenHell: 'rgba(255, 250, 220, .25)',
+  bilder: (b) => bilder(b, { leute: 'wolke-leute', saeule: 'wolke-saeule', manna: 'wolke-manna', wachtel: 'wolke-wachtel', fels: 'wolke-fels', dorn: 'wolke-dorn', schlange: 'wolke-schlange' }),
+  leuteB: 0.32, leuteY: 0.9, saeuleB: 0.24, saeuleY: 0.06, dingB: { manna: 0.1, wachtel: 0.14, fels: 0.2, dorn: 0.18, schlange: 0.19 },
+  koerper: [0.7, 0.45], blinkenMs: 1200, rand: 0.12,  // Trefferfläche der Gruppe (Anteil Bild), Rand links/rechts (Anteil Breite)
+  krumen: ['#fff8e0', '#f6e6b0', '#ffffff'], federn: ['#b88a5a', '#e8d0a8', '#6a4a2a'],
+};
