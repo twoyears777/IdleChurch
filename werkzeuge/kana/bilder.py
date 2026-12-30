@@ -95,8 +95,8 @@ def kreuz(g, x, y, z, h):
 
 
 # ---------- Blätter, Trauben, Blüten, Lampions, Girlanden ----------
-def blatt(g, p, s=1.0, dreh=0.0, kipp=0.0, roll=0.0, m='blatt', ader='blatt3'):
-    """Weinblatt: fünf runde Lappen, Stielbucht unten, leicht gewölbt, Vorderseite −Y.
+def blatt(g, p, s=1.0, dreh=0.0, kipp=0.0, roll=0.0, m='blatt', ader='blatt2'):
+    """Weinblatt: rund-herzförmig mit fünf flachen, runden Lappen und Stielbucht unten, leicht gewölbt, Vorderseite −Y.
     dreh um Z, kipp um X (90° = liegt flach, Spitze nach hinten), roll um Y (Spitze zur Seite)."""
     R = .20 * s
     M = Matrix.Rotation(dreh, 3, 'Z') @ Matrix.Rotation(kipp, 3, 'X') @ Matrix.Rotation(roll, 3, 'Y')
@@ -105,17 +105,17 @@ def blatt(g, p, s=1.0, dreh=0.0, kipp=0.0, roll=0.0, m='blatt', ader='blatt3'):
     v = [P + M @ Vector((0, -.05 * s, 0))]
     for i in range(n):
         t = 2 * math.pi * i / n
-        r = R * (.72 + .28 * math.cos(5 * t))
-        x, z = r * math.sin(t), r * math.cos(t) + R * .12
+        r = R * (.86 + .10 * math.cos(5 * t) - .22 * max(0, -math.cos(t)) ** 6)  # flache Lappen, Bucht am Stiel
+        x, z = r * math.sin(t) * 1.06, r * math.cos(t) + R * .10
         v.append(P + M @ Vector((x, -.05 * s * (1 - (x * x + z * z) / (R * R * 1.3)), z)))
     ob = _netz('blatt', [tuple(q) for q in v], [(0, i + 1, (i + 1) % n + 1) for i in range(n)])
     so = ob.modifiers.new('d', 'SOLIDIFY')
     so.thickness, so.offset = .022 * s, 0
     A.dazu(g, ob, F(m), True)
-    for w in (0, 1.30, -1.30):  # drei Adern
-        a = P + M @ Vector((0, -.068 * s, R * .05))
-        e = P + M @ Vector((.82 * R * math.sin(w), -.03 * s, .82 * R * math.cos(w) + R * .12))
-        dicht(g, [a, a.lerp(e, .5) + M @ Vector((0, -.012 * s, 0)), e], [.011 * s, .009 * s, .004 * s], ader)
+    for w in (0, 1.25, -1.25):  # drei feine Adern
+        a = P + M @ Vector((0, -.066 * s, R * .02))
+        e = P + M @ Vector((.70 * R * math.sin(w), -.04 * s, .70 * R * math.cos(w) + R * .10))
+        dicht(g, [a, a.lerp(e, .5) + M @ Vector((0, -.010 * s, 0)), e], [.008 * s, .006 * s, .003 * s], ader)
     dicht(g, [P + M @ Vector((0, -.04 * s, -.02 * s)), P + M @ Vector((.02 * s, -.02 * s, -.16 * s))], [.016 * s, .012 * s], 'blatt2')
 
 
@@ -295,13 +295,10 @@ TUELLE = Vector((-.225, 0, .655))  # Ausgießpunkt im Henkelkrug
 def becher(g, p, s=1.0, m='ton', wein=True, band='weinrot'):
     """Tonbecher: bauchig, Rand, rotes Band, oben Wein."""
     P = Vector(p)
-    A.dazu(g, drehkoerper([(.09 * s, 0), (.13 * s, .05 * s), (.15 * s, .16 * s), (.13 * s, .28 * s), (.145 * s, .33 * s)], seg=40, p=tuple(P)), F(m), True)
-    A.dazu(g, ring(tuple(P + Vector((0, 0, .33 * s))), .135 * s, .018 * s), F(m), True)
-    A.dazu(g, ring(tuple(P + Vector((0, 0, .16 * s))), .152 * s, .02 * s), F(band), True)
-    if wein:
-        A.dazu(g, kugel(tuple(P + Vector((0, 0, .31 * s))), (.125 * s, .125 * s, .012 * s), 24), G('weinrot2', .15), True)
-    else:
-        A.dazu(g, kugel(tuple(P + Vector((0, 0, .31 * s))), (.125 * s, .125 * s, .012 * s), 24), F('dunkel'), True)
+    A.dazu(g, drehkoerper([(.085 * s, 0), (.115 * s, .05 * s), (.13 * s, .18 * s), (.115 * s, .31 * s), (.135 * s, .39 * s)], seg=40, p=tuple(P)), F(m), True)
+    A.dazu(g, ring(tuple(P + Vector((0, 0, .39 * s))), .125 * s, .02 * s), F(m), True)
+    A.dazu(g, ring(tuple(P + Vector((0, 0, .17 * s))), .132 * s, .022 * s), F(band), True)
+    A.dazu(g, kugel(tuple(P + Vector((0, 0, .395 * s))), (.118 * s, .118 * s, .008 * s), 24), G('weinrot2', .15) if wein else F('dunkel'), True)  # über dem Deckel des Drehkörpers
 
 
 def schale(g, p, s=1.0, m='ton2', band='weinrot', inhalt='obst', saat=0):
@@ -366,17 +363,27 @@ def tamburin_teil(rahmen_f='weinrot', fell='creme'):
     """Tamburin: Rahmen mit Fell vorn (−Y), goldene Schellen im Rahmen, Bänder. Mitte im Ursprung."""
     g = Gruppe('tamburin')
     R = .45
-    A.dazu(g, ring((0, 0, 0), R, .08, (math.pi / 2, 0, 0), (1, 1.6, 1)), F(rahmen_f), True)
+    rr = Gruppe('rahmen')  # dicker runder Holzrahmen (Achse Y)
+    for z in (-.075, .075):
+        A.dazu(rr, ring((0, 0, z), R, .045), F(rahmen_f), True)
+    for k in (1.10, .90):
+        A.dazu(rr, drehkoerper([(R * k, -.075), (R * k + (.012 if k > 1 else -.012), 0), (R * k, .075)], seg=64, zu=False), F(rahmen_f), True)
+    setze(g, rr, (0, 0, 0), 1.0, (math.pi / 2, 0, 0))
     A.dazu(g, kugel((0, -.10, 0), (R, .02, R), 48), F(fell), True)
     A.dazu(g, ring((0, -.12, 0), R * .62, .012, (math.pi / 2, 0, 0)), F('weinrot2' if rahmen_f != 'weinrot2' else 'gold'), True)
     for k in range(6):
         w = k * 2 * math.pi / 6 + .26
-        c = Vector((R * 1.02 * math.cos(w), -.02, R * 1.02 * math.sin(w)))
-        for d in (-.035, .035):
-            A.dazu(g, drehkoerper([(.075, 0), (.06, .02)], seg=24, p=(0, 0, 0)), G('gold', .3), True)
-            o = g.teile[-1]
-            o.location = c + Vector((math.cos(w) * d * .2, d, math.sin(w) * d * .2))
-            o.rotation_euler = (math.pi / 2, 0, 0)
+        c = Vector((R * 1.04 * math.cos(w), -.11, R * 1.04 * math.sin(w)))
+        A.dazu(g, kugel(tuple(c + Vector((0, .02, 0))), (.10, .05, .10), 14), F('dunkel'), True)
+        for d in (-.03, .03):
+            o = drehkoerper([(.095, 0), (.08, .025), (.02, .035)], seg=28)
+            o.location = c + Vector((0, d - .02, 0))
+            o.rotation_euler = (math.pi / 2 if d < 0 else -math.pi / 2, 0, 0)
+            A.dazu(g, o, G('gold', .25), True)
+    for i in range(8):  # gemalte Blume auf dem Fell
+        w = i * 2 * math.pi / 8
+        A.dazu(g, kugel((.15 * math.cos(w), -.115, .15 * math.sin(w)), (.10, .015, .055), 14, (0, -w, 0)), F('weinrot' if i % 2 else 'rosa'), True)
+    A.dazu(g, kugel((0, -.12, 0), (.07, .02, .07), 16), G('gold', .3), True)
     for j, (m, w) in enumerate((('rot', -2.0), ('gold', -2.3), ('tuerkis', -1.7))):
         a = Vector((R * math.cos(w), -.05, R * math.sin(w)))
         dicht(g, [a, a + Vector((.05 + .04 * j, -.02, -.20)), a + Vector((-.02 + .06 * j, -.03, -.42)), a + Vector((.08 + .03 * j, -.02, -.60))], [.03, .03, .028, .02], m)
@@ -459,10 +466,10 @@ def person(kleid, haar='braun', haut='mittel', arme=None, schritt=0.0, bart=Fals
         A.dazu(g, WF.tier(*hk), hu, True)
     if schleier:
         def sch(u, v):
-            w = math.pi * (.10 + .80 * u)
-            r = .30 + .14 * v
-            return Vector((r * math.cos(w) * (1 if v < .02 else 1), .06 + r * math.sin(w) * .9 + .06 * v, 1.42 - 1.05 * v ** 1.15 + .02 * math.sin(u * 9) * v))
-        A.dazu(g, flaeche(sch, 18, 10, .02), F('schleier'), True)
+            w = math.pi * (-.04 + 1.08 * u)
+            r = .27 + .24 * v ** .9
+            return Vector((r * math.cos(w), .03 + r * math.sin(w) * .85 + .05 * v, 1.47 - .86 * v + .045 * math.sin(u * 13) * v))
+        A.dazu(g, flaeche(sch, 24, 10, .018), A.mat('#fbf6ff', .5, leucht=.12), True)
     if kranz:
         for k in range(14):
             w = 2 * math.pi * k / 14
@@ -516,9 +523,9 @@ def brautpaar_teil(winken=False):
     g = Gruppe('paar')
     mitte = (0, -.30, .80)
     bm, bw = (-.34, 0, 0), (.34, 0, 0)
-    am = {1: (lokal(bm, 10, (-.08, -.20, .70)), lokal(bm, 10, mitte)),
-          -1: (((-.42, -.02, 1.00), (-.46, -.08, 1.40)) if winken else ((-.36, -.06, .66), (-.30, -.18, .50)))}
-    aw = {-1: (lokal(bw, -10, (.08, -.20, .70)), lokal(bw, -10, mitte)), 1: ((.34, -.24, .74), (.16, -.40, .86))}
+    am = {1: (lokal(bm, 10, (-.08, -.20, .70)), lokal(bm, 10, (-.05, -.30, .79))),  # Hände nebeneinander, sonst flimmern zwei Kugeln ineinander
+          -1: (((-.44, -.05, 1.10), (-.47, -.08, 1.36)) if winken else ((-.36, -.06, .66), (-.30, -.18, .50)))}
+    aw = {-1: (lokal(bw, -10, (.08, -.20, .70)), lokal(bw, -10, (.05, -.34, .83))), 1: ((.34, -.24, .74), (.16, -.40, .86))}
     m = braeutigam(am)
     m.setzen(*bm, 10)
     m.leer.parent = g.leer
@@ -659,8 +666,6 @@ def baldachin(paar=False):
         for k, (dx, dy, dz) in enumerate(((0, 0, .78), (-.12, -.04, .70), (.12, -.04, .70), (-.06, -.10, .62), (.07, -.10, .64))):
             dicht(g, [(x, -.95, .70), (x + dx, -.95 + dy, .22 + dz - .04)], [.015, .012], 'blatt2')
             bluete(g, (x + dx, -.97 + dy, .22 + dz), BLUETEN[(k + int(x > 0)) % 4], .85)
-    for x in (-1.85, 1.85):
-        laternenpfahl(g, x, -1.35, 1.6, 1.0, int(x > 0))
     if paar:
         p = brautpaar_teil()
         setze(g, p, (0, .05, .23), 1.05)
@@ -708,14 +713,19 @@ def buehne():
     setze(g, leier_teil(), (-.95, .25, zb + .09), 1.05, (0, 0, math.radians(8)))
     trommel_fass(g, .70, .30, zb + .09, .30, .62, 'weinrot')
     setze(g, trommel_teil('tuerkis'), (1.18, -.10, zb + .09), .78, (0, 0, 0))
-    setze(g, tamburin_teil(), (.28, -.25, zb + .44), .62, (math.radians(-12), math.radians(10), math.radians(-10)))
+    setze(g, tamburin_teil(), (.30, -.22, zb + .42), .60, (math.radians(-28), math.radians(12), math.radians(-12)))
     block(g, [((-.25, -.22, zb + .30), (.42, .32, .07), (0, 0, 0))], 'holz3', .02)
     for x in (-.40, -.10):
         block(g, [((x, -.22, zb + .15), (.06, .24, .22), (0, 0, 0))], 'holz2', .01)
     setze(g, floete_teil('blau'), (-.25, -.24, zb + .38), .45, (0, 0, math.radians(18)))
     setze(g, floete_teil('gelb', 'weinrot'), (-.25, -.20, zb + .44), .42, (0, 0, math.radians(-14)))
-    for x in (-2.05, 2.05):
-        laternenpfahl(g, x, -.95, 1.55, 1.0, int(x > 0) * 2)
+    for x in (x0 + .12, x1 - .12):
+        dicht(g, [(x, y0 + .02, zb), (x, y0 + .02, 1.85)], [.06, .05], 'holz2')
+        A.dazu(g, kugel((x, y0 + .02, 1.88), .07, 12), G('gold', .3), True)
+        dicht(g, [(x, y0 + .02, 1.74), (x - .22 * (1 if x > 0 else -1), y0 + .02, 1.74)], [.035, .035], 'holz3')
+        xl = x - .20 * (1 if x > 0 else -1)
+        dicht(g, [(xl, y0 + .02, 1.72), (xl, y0 + .02, 1.62)], [.01, .01], 'dunkel')
+        lampion(g, (xl, y0 + .02, 1.44), 1.1, int(x > 0) * 2 + 1, 8)
     return g
 
 
@@ -827,12 +837,15 @@ def weinlaube():
     for i in range(16):
         x = -1.50 + 3.0 * (i + q.uniform(.1, .9)) / 16
         blatt(g, (x, -.86 - q.uniform(0, .06), H + .10 - q.uniform(0, .18)), q.uniform(1.3, 1.7), q.uniform(-.3, .3), math.radians(q.uniform(-10, 20)), q.uniform(-.6, .6), ('blatt', 'blatt3', 'blatt2')[i % 3])
-    for i, x in enumerate((-1.05, -.45, .20, .85, 1.25)):  # Trauben hängen vorn herunter
+    for i, x in enumerate((-1.10, -.32, .12, .90, 1.28)):  # Trauben hängen vorn herunter
         traube(g, (x, -.78, H - .02), .95 if i % 2 else 1.05, 'traube' if i != 2 else 'traubeg', 'traube2' if i != 2 else 'traubeg', 5, i, blatt_an=False)
     for x in (-.75, .55):
         traube(g, (x, .20, H - .02), .85, reihen=4, saat=x * 10, blatt_an=False)
     kreuz(g, 0, .07, H + .30, .66)
     block(g, [((0, .07, H + .32), (.30, .30, .12), (0, 0, 0))], 'holz3', .02)
+    for i, x in enumerate((-.78, .52)):
+        dicht(g, [(x, -.70, H), (x, -.70, H - .22)], [.012, .012], 'dunkel')
+        lampion(g, (x, -.70, H - .42), 1.1, i * 2, 8)
     # Pult mit Schriftrolle
     A.dazu(g, drehkoerper([(.22, 0), (.13, .08), (.09, .40), (.15, .80)], p=(0, .25, .08)), F('holz2'), True)
     r = Matrix.Rotation(math.radians(38), 3, 'X')
@@ -972,7 +985,7 @@ def tanzplatz():
 
 # ---------- Fahrzeug, Deko ----------
 def rad(g, x, y, z, r=.42, s=1.0):
-    A.dazu(g, ring((x, y, z), r, .07, (math.pi / 2, 0, 0), (1, 1.6, 1)), F('holz2'), True)
+    A.dazu(g, ring((x, y, z), r, .075, (math.pi / 2, 0, 0)), F('holz2'), True)
     A.dazu(g, ring((x, y - .02, z), r + .01, .03, (math.pi / 2, 0, 0)), F('dunkel'), True)
     for k in range(6):
         w = k * math.pi / 3
@@ -998,8 +1011,9 @@ def karren():
     pm, dm = (1.72, 0, 0), 90
     for s in (-1, 1):
         dicht(g, [(.80, s * .36, zb - .02), (1.40, s * .36, .70), (2.02, s * .36, .76)], [.045, .045, .04], 'holz2')
-    m = diener_figur({q: ((lokal(pm, dm, (1.82, q * .40, .74))), lokal(pm, dm, (2.02, q * .36, .78))) for q in (-1, 1)}, .20)
-    m.setzen(*pm, dm)
+    sk = 1.12
+    m = diener_figur({q: (tuple(Vector(lokal(pm, dm, (1.84, q * .42, .80))) / sk), tuple(Vector(lokal(pm, dm, (2.04, q * .36, .78))) / sk)) for q in (-1, 1)}, .20)
+    m.setzen(*pm, dm, sk)
     m.leer.parent = g.leer
     # Ladung: zwei Steinkrüge, ein Tonkrug, Traubenkorb
     steinkrug(g, (-.42, .12, zb + .06), 1.0, h=1.05, r=.34, band='weinrot')
@@ -1130,7 +1144,7 @@ def haus():
         B.fenster(g, x, -T / 2 - .01, z, .38, .45)
     # Außentreppe rechts aufs Dach
     for i in range(6):
-        block(g, [((W / 2 + .20, -.45 + .16 * i, .12 + .24 * i), (.36, .18, .24 + .48 * i), (0, 0, 0))], 'kalk2' if i % 2 else 'kalk', .04)
+        block(g, [((W / 2 + .20, -.55 + .20 * i, .13 * (i + 1)), (.36, .22, .26 * (i + 1)), (0, 0, 0))], 'kalk2' if i % 2 else 'kalk', .04)
     # Weinrebe an der linken Wand, Trauben, Blumentöpfe, Kreuz über der Tür
     dicht(g, [(-W / 2 + .12, -T / 2 - .08, 0), (-W / 2 + .18, -T / 2 - .08, .6), (-W / 2 + .10, -T / 2 - .08, 1.2), (-W / 2 + .35, -T / 2 - .10, 1.40), (.10, -T / 2 - .10, 1.42)], [.06, .05, .045, .04, .03], 'rebe')
     q = random.Random(3)
@@ -1214,6 +1228,13 @@ def stand_krug():
 def becher_symbol():
     g = Gruppe('becher')
     becher(g, (0, 0, 0), 1.0)
+    return g
+
+
+def banner_kette():
+    """Lange Lampion-Kette fürs Banner."""
+    g = Gruppe('kette')
+    lampionkette(g, (-3.2, 0, 1.0), (3.2, 0, 1.0), .70, 9, 1.25, 0, 6)
     return g
 
 
@@ -1333,14 +1354,14 @@ def floete_bild():
 
 def trommel_bild():
     g = Gruppe('tr')
-    setze(g, trommel_teil('weinrot'), (0, 0, 0), 1.0)
+    setze(g, trommel_teil('lila'), (0, 0, 0), 1.0)
     return g
 
 
 def kruege_krug():
     """Großer Steinkrug frontal fürs Minispiel „Krüge füllen“: schlichter, geschlossener Körper, Öffnung oben, Henkel seitlich."""
     g = Gruppe('kk')
-    h, r = 1.0, .40
+    h, r = 1.30, .37  # schlanker als die Deko-Krüge, damit das Bild etwa 260 × 340 wird
     steinkrug(g, (0, 0, 0), 1.0, h=h, r=r)
     punkt(g, 'oeffnung_vorn', (0, -r * .80 - .03, .965 * h + .07))   # Oberkante Rand vorn
     punkt(g, 'oeffnung_hinten', (0, r * .80 + .03, .965 * h + .07))  # Oberkante Rand hinten
@@ -1352,12 +1373,15 @@ def kruege_krug():
 
 
 def kruege_diener():
-    """Diener gießt aus einem Henkelkrug: Krug quer vor der Brust gekippt, Tülle zeigt nach links unten; die Figur schaut nach links."""
-    kipp, gross = math.radians(-82), .95
-    k_fuss = Vector((.30, -.46, .98))  # Fuß des Krugs (Figur-Koordinaten)
-    g = diener_figur({-1: ((-.42, -.24, .84), (-.16, -.44, .90)), 1: ((.44, -.14, 1.04), (.30, -.38, 1.18))}, 0, 'tuerkis')
-    setze(g, henkelkrug_teil('ton', 'gold'), tuple(k_fuss), gross, (0, kipp, 0))
-    punkt(g, 'tuelle', tuple(k_fuss + Matrix.Rotation(kipp, 3, 'Y') @ (TUELLE * gross)))
+    """Diener gießt aus einem Henkelkrug: Krug vor dem Bauch nach vorn gekippt (im Bild nach links), Henkel oben, Tülle vorn unten;
+    die Figur schaut nach links (Drehung −56° im Bild, darum zeigt der Krug in Figur-Koordinaten schräg nach vorn rechts)."""
+    kipp, gross = math.radians(-94), .95
+    R = Matrix.Rotation(math.radians(56), 3, 'Z') @ Matrix.Rotation(kipp, 3, 'Y')
+    k_fuss = Vector((.34, -.30, .72))  # Fuß des Krugs (Figur-Koordinaten)
+    henkel = k_fuss + R @ (Vector((.26, 0, .46)) * gross)
+    g = diener_figur({1: ((.50, -.16, .62), tuple(k_fuss + Vector((.05, -.03, -.04)))), -1: ((-.38, -.34, .92), tuple(henkel + Vector((0, 0, .06))))}, 0, 'tuerkis')
+    setze(g, henkelkrug_teil('ton', 'gold'), tuple(k_fuss), gross, tuple(R.to_euler()))
+    punkt(g, 'tuelle', tuple(k_fuss + R @ (TUELLE * gross)))
     return g
 
 
@@ -1375,15 +1399,15 @@ M = {'jugendgottesdienst': (baldachin, 6, 22), 'lobpreis': (buehne, 8, 22), 'pfa
      'weinstock': (weinstock, 0, 16), 'weinstock2': (lambda: weinstock(True), 0, 16), 'olivenbaum': (SP.olivenbaum, 0, 18), 'tisch': (tisch, -14, 26),
      'kruege': (kruege6, 8, 20), 'girlande': (girlande_deko, 0, 14), 'brautpaar': (brautpaar_deko, 0, 12), 'gast': (gast, 14, 12), 'diener': (diener_deko, -14, 12),
      'musikant': (musikant, 12, 12), 'haus': (haus, -18, 22), 'blumen': (blumen_deko, 0, 30), 'laterne': (laterne, 0, 16),
-     'traube': (traube_symbol, -8, 10), 'kiste': (obstkorb, 0, 24), 'stand': (stand_krug, 0, 16), 'becher': (becher_symbol, 0, 26),
+     'traube': (traube_symbol, -8, 10), 'kiste': (obstkorb, 0, 24), 'stand': (stand_krug, 0, 16), 'becher': (becher_symbol, 0, 30),
      'truhe': (truhe, 16, 26), 'truheauf': (lambda: truhe(True), 16, 26),
      'quest-kruege': (quest_kruege, 0, 16), 'quest-tanz': (quest_tanz, 0, 8),
-     'kruege-krug': (kruege_krug, 0, 14), 'kruege-diener': (kruege_diener, -48, 10), 'kruege-paar': (kruege_paar, 0, 10),
+     'kruege-krug': (kruege_krug, 0, 14), 'kruege-diener': (kruege_diener, -56, 10), 'kruege-paar': (kruege_paar, 0, 10),
      'tanz-tamburin': (tamburin_bild, 0, 6), 'tanz-floete': (floete_bild, 0, 10), 'tanz-trommel': (trommel_bild, 0, 18),
      'tanz-paar': (tanzpaar, 0, 10), 'tanz-musikant': (tanz_musikant, 34, 10),
-     'banner-baldachin': (lambda: baldachin(True), 0, 14)}
+     'banner-baldachin': (lambda: baldachin(True), 0, 14), 'banner-kette': (banner_kette, 0, 4)}
 GROSS = ('jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis', 'banner-baldachin')
-SCHWEBEN = ('traube', 'quest-tanz', 'tanz-tamburin', 'tanz-floete')  # unten nichts abschneiden
+SCHWEBEN = ('traube', 'quest-tanz', 'tanz-tamburin', 'tanz-floete', 'banner-kette')  # unten nichts abschneiden
 
 if __name__ == '__main__':
     from bpy_extras.object_utils import world_to_camera_view

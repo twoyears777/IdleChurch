@@ -3,7 +3,7 @@
 // ab 1.34.0 (Wunsch Lukas 30.12.2026: drei weitere 48-h-Events nach Jona): Dorffest am Abend mit Weinstöcken, Festtafeln, Krügen, Brautpaar,
 // Musikanten und Lampions am Weg
 // (3D per Skript, assets/deko/kana-*.webp). Plätze wie bei Jona (dort geprüft bei 360/390/440 px), Bilder getauscht. Vorschlag Claude.
-const licht = (block, dy, seite, rand, verz, breite = 66) => ({ bild: seite === 'links' ? 'kana-laterne.webp' : 'kana-laterne-r.webp', block, dy: dy - 8, seite, rand: Math.max(0, rand - 18), breite, anim: { art: 'flackern', x: seite === 'links' ? 0.63 : 0.37, y: 0.33, verz } }); // Bild mit Lichtfleck wie bei der Arche (Maße nach den echten Bildern)
+const licht = (block, dy, seite, rand, verz, breite = 62) => ({ bild: seite === 'links' ? 'kana-laterne.webp' : 'kana-laterne-r.webp', block, dy: dy - 20, seite, rand: Math.max(0, rand - 19), breite, anim: { art: 'flackern', x: 0.5, y: 0.3, verz } }); // Bild 468×491 mit Lichtfleck, Pfahl mittig, zwei Lampions links/rechts auf 0,3 Höhe
 export default {
   teile: [],
   knopf: true, // eigener Event-Knopf (assets/events/kana/ui/event.webp)

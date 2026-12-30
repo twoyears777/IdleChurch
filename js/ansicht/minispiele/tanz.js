@@ -6,7 +6,7 @@
 // Texte: eventTexte(event).tanz.
 import { TANZ as D } from '../../../design/minispiele.js';
 import { spielTempo, tanzWertung } from '../../logik/minispiele.js';
-import { minispielOeffnen, bildMitte, bildUnten, zwischen } from '../minispiel.js';
+import { minispielOeffnen, bildMitte, bildUnten, zwischen, passend } from '../minispiel.js';
 
 const TAU = Math.PI * 2;
 
@@ -76,7 +76,7 @@ function bauen(r) {
       const x = bahnX(i), gedrueckt = r.uhr - druck[i] < D.druckSek;
       c.fillStyle = gedrueckt ? D.bahnDruck : D.bahn;
       c.beginPath(); c.roundRect(x - w / 2, startY(), w, ly - startY() + w * 0.35, 18); c.fill();
-      c.globalAlpha = 0.35; bildMitte(c, r.B[D.instrumente[i]], x, ly, D.instB * r.br * 0.9); c.globalAlpha = 1; // Ziel auf der Linie
+      c.globalAlpha = 0.35; bildMitte(c, r.B[D.instrumente[i]], x, ly, passend(r.B[D.instrumente[i]], D.instB * r.br * 0.9)); c.globalAlpha = 1; // Ziel auf der Linie
     }
     c.strokeStyle = D.linieRand; c.lineWidth = 9; c.beginPath(); c.moveTo(8, ly); c.lineTo(r.br - 8, ly); c.stroke();
     c.strokeStyle = D.linie; c.lineWidth = 5; c.stroke();
@@ -88,7 +88,7 @@ function bauen(r) {
     bildUnten(c, r.B.musikant, r.br * 0.87, by, D.musikantB * r.br, true);
     bildUnten(c, r.B.paar, r.br / 2, by - hops, D.paarB * r.br, false, r.ruhig ? 0 : Math.sin(r.uhr * 4) * 0.04);
     bahnen(c);
-    for (const n of noten) bildMitte(c, r.B[D.instrumente[n.bahn]], bahnX(n.bahn), notenY(n), D.instB * r.br, r.ruhig ? 0 : n.dreh * Math.sin(r.uhr * 6));
+    for (const n of noten) bildMitte(c, r.B[D.instrumente[n.bahn]], bahnX(n.bahn), notenY(n), passend(r.B[D.instrumente[n.bahn]], D.instB * r.br), r.ruhig ? 0 : n.dreh * Math.sin(r.uhr * 6));
     for (const g of ringe) {
       c.strokeStyle = D.ring[0]; c.globalAlpha = 1 - g.t / 0.45; c.lineWidth = 5;
       c.beginPath(); c.arc(g.x, g.y, D.instB * r.br * (0.5 + g.t * 1.6), 0, TAU); c.stroke();

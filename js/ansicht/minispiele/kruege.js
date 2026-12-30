@@ -86,15 +86,15 @@ function bauen(r) {
     const q = fuell.getContext('2d');
     q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, bw, bh); q.drawImage(b, 0, 0, bw, bh);
     q.globalCompositeOperation = 'source-atop';
-    const band = krug.band, oben = (s) => spiegelImBild(s) * bh;
+    const band = krug.band, oben = (s) => spiegelImBild(s) * bh, li = D.krugInnen[0] * bw, iw = (D.krugInnen[1] - D.krugInnen[0]) * bw; // ohne Henkel
     if (krug.phase !== 'geht' || krug.stand <= 1) { // goldene Linie
-      q.fillStyle = D.band; q.fillRect(0, oben(band.mitte + band.breite / 2), bw, oben(band.mitte - band.breite / 2) - oben(band.mitte + band.breite / 2));
-      q.fillStyle = D.bandMitte; q.fillRect(0, oben(band.mitte) - k, bw, 2 * k);
+      q.fillStyle = D.band; q.fillRect(li, oben(band.mitte + band.breite / 2), iw, oben(band.mitte - band.breite / 2) - oben(band.mitte + band.breite / 2));
+      q.fillStyle = D.bandMitte; q.fillRect(li, oben(band.mitte) - k, iw, 2 * k);
     }
     if (krug.stand > 0) {
       const y = oben(krug.stand) + (r.ruhig ? 0 : Math.sin(r.uhr * 9) * k);
-      q.fillStyle = D.wasser; q.fillRect(0, y, bw, bh - y);
-      if (krug.wein > 0) { q.globalAlpha = krug.wein; q.fillStyle = D.wein; q.fillRect(0, y, bw, bh - y); q.globalAlpha = 1; }
+      q.fillStyle = D.wasser; q.fillRect(li, y, iw, bh - y);
+      if (krug.wein > 0) { q.globalAlpha = krug.wein; q.fillStyle = D.wein; q.fillRect(li, y, iw, bh - y); q.globalAlpha = 1; }
     }
     c.drawImage(fuell, f.x - w / 2, f.y - h, w, h);
     // Marken links und rechts am Krug, damit man die Linie auch am Rand sieht
@@ -107,9 +107,9 @@ function bauen(r) {
     bildUnten(c, d, dx, dy, dw, false, giesst ? -0.08 : 0);
     if (!giesst || !d) return;
     const dh = dw * d.height / d.width, sx = dx - dw / 2 + D.ausguss[0] * dw, sy = dy - dh + D.ausguss[1] * dh;
-    const f = fuss(), mx = f.x, my = f.y - krugH() + D.krugOben * krugH();
+    const f = fuss(), mx = f.x, my = f.y - krugH() + D.oeffnung * krugH();
     c.strokeStyle = D.strahl; c.lineCap = 'round'; c.lineWidth = 5 + Math.min(6, krug.gehalten * 3);
-    c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx - (sx - mx) * 0.2, sy - 10, mx, my + 6); c.stroke();
+    c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx - (sx - mx) * 0.2, sy - 10, mx, my); c.stroke();
   }
   function malen(c) {
     hintergrund(c);

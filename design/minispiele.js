@@ -145,9 +145,11 @@ export const KRUEGE = {
   ...FEST,
   bilder: (b) => bilder(b, { krug: 'kruege-krug', diener: 'kruege-diener', paar: 'kruege-paar' }),
   krugB: 0.44, krugX: 0.42, krugY: 0.84,               // Krug: Breite, Mitte, Fußpunkt (Anteile)
-  krugOben: 0.16, krugUnten: 0.95,                    // Füllhöhe 1 bzw. 0 im Krugbild (Anteil Bildhöhe von oben)
-  dienerB: 0.36, dienerX: 0.8, dienerY: 0.6,           // Diener rechts oben am Krug (Fußpunkt)
-  ausguss: [0.12, 0.3],                               // Ausguss im Dienerbild (Anteil Bildbreite von links, Anteil Bildhöhe von oben)
+  krugOben: 0.18, krugUnten: 0.98,                    // Füllhöhe 1 bzw. 0 im Krugbild (Anteil Bildhöhe von oben; Bild 266×340, Hals y 66, Boden y 339)
+  oeffnung: 0.08,                                     // dort endet der Wasserstrahl (dunkles Innere y 20–34)
+  krugInnen: [0.11, 0.89],                            // eingefärbt wird nur zwischen den Henkeln (Henkel x 1–27 und 238–264)
+  dienerB: 0.36, dienerX: 0.78, dienerY: 0.64,         // Diener rechts oben am Krug (Fußpunkt)
+  ausguss: [0.038, 0.725],                            // Tülle im Dienerbild (8/232 von 211×320, Anteil Breite von links/Höhe von oben)
   paarB: 0.5, paarY: 0.42, tischY: 0.86,
   skalaX: 0.12, skalaB: 0.05,                          // Skala links neben dem Krug (Anteil Breite)
   wasser: 'rgba(70, 160, 230, .78)', wein: 'rgba(150, 25, 70, .82)', strahl: 'rgba(120, 190, 240, .9)', band: 'rgba(255, 210, 62, .55)',
@@ -159,7 +161,7 @@ export const TANZ = {
   ...FEST,
   bilder: (b) => bilder(b, { tamburin: 'tanz-tamburin', floete: 'tanz-floete', trommel: 'tanz-trommel', paar: 'tanz-paar', musikant: 'tanz-musikant' }),
   instrumente: ['tamburin', 'floete', 'trommel'],      // je Bahn ein Instrument (links, Mitte, rechts)
-  linieY: 0.68, bahnB: 0.3, instB: 0.2, paarB: 0.56, paarY: 0.99, musikantB: 0.28,
+  linieY: 0.68, bahnB: 0.3, instB: 0.2 /* längste Seite */, paarB: 0.56, paarY: 0.99, musikantB: 0.28,
   bahn: 'rgba(255, 255, 255, .1)', bahnDruck: 'rgba(255, 230, 150, .32)', linie: '#ffd23e', linieRand: 'rgba(60, 30, 20, .7)',
   ring: ['#ffd23e', '#ffffff'], konfetti: ['#ff9e3a', '#ffd23e', '#e2574c', '#9ad0ff', '#ffffff'], druckSek: 0.15,
 };
