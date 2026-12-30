@@ -23,8 +23,8 @@ FARBEN = {
     'gras': ('#2c6e2c', '#6cc23e', '#d8f78a'), 'gras2': ('#25602e', '#4fa63c', '#b8e86a'),
     'oliv': ('#46602a', '#94b452', '#e6f4a8'), 'oliv2': ('#3a5226', '#7a9a44', '#cfe692'), 'rinde': ('#4e3a2c', '#8e7458', '#d4bc98'),
     'leinen': ('#cfa874', '#fff0cc', '#ffffff'), 'bronze': ('#8e4c16', '#e39a3c', '#fff0b0'), 'bronze2': ('#7a3e12', '#c47a2a', '#ffd48a'),
-    'blau': ('#173f8a', '#3a86e0', '#b4e0ff'), 'kiesel': ('#3e4c6c', '#8ea4c8', '#f2f8ff'), 'kiesel2': ('#4e5466', '#a2acc0', '#f6f8ff'),
-    'kiesel3': ('#5a5068', '#b0a6bc', '#fbf6ff'), 'fels': ('#86745e', '#dccbaa', '#fffaf0'), 'fels2': ('#6c5c4c', '#b8a588', '#f6e8cc'),
+    'blau': ('#173f8a', '#3a86e0', '#b4e0ff'), 'kiesel': ('#344462', '#7f97bc', '#eef4ff'), 'kiesel2': ('#454e62', '#9aa6bc', '#f6f8ff'),
+    'kiesel3': ('#4e5a6e', '#a8b8c8', '#f8fcff'), 'fels': ('#86745e', '#dccbaa', '#fffaf0'), 'fels2': ('#6c5c4c', '#b8a588', '#f6e8cc'),
     'kaese': ('#c8861e', '#ffd24c', '#fff4c0'), 'rinde_k': ('#a8661a', '#e8a038', '#ffd890'), 'brot': ('#8e4a1a', '#d8913e', '#ffd896'),
     'esel': ('#5e5a6c', '#a49eb2', '#eee8f6'), 'leder': ('#5e3016', '#a45c2a', '#eaa66a'), 'baer': ('#4a2614', '#8c5230', '#d8945e'),
     'schnauze': ('#a87a54', '#e8c296', '#fff0d0'), 'wasser': ('#1f7ab8', '#4cc4ec', '#c8f6ff'), 'ton': ('#9a4a22', '#e0864a', '#ffc896'),
@@ -58,13 +58,47 @@ def stein(g, p, r, saat, m='fels', kanten=.6):
     A.dazu(g, klotz(p, r, saat, kanten), F(m))
 
 
-def kiesel(g, p, r, m='kiesel', dreh=(0, 0, 0), licht_an=True):
-    """Glatter, glänzender Bachkiesel mit hellem Glanzpunkt."""
-    A.dazu(g, kugel(p, r, 40, dreh), glanz(m, .42), True)
+def gesprenkelt(n):
+    """Kiesel-Material: wie F, satt glänzend, mit feinen dunklen und hellen Sprenkeln (liest sich als Stein, nicht als Bonbon)."""
+    m = farbe(*FARBEN[n], rau=.40)
+    t = m.node_tree
+    if 'sprenkel' in t.nodes:
+        return m
+    p = t.nodes['Principled BSDF']
+    alt = p.inputs['Base Color'].links[0].from_socket
+    tc, vo = t.nodes.new('ShaderNodeTexCoord'), t.nodes.new('ShaderNodeTexVoronoi')
+    vo.name = 'sprenkel'
+    vo.inputs['Scale'].default_value = 16
+    t.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+    for farbe_, grenze, saat in (('#2c3446', .16, 0), ('#ffffff', .10, 1)):
+        mp = t.nodes.new('ShaderNodeMapping')
+        mp.inputs['Location'].default_value = (saat * 3.7, saat * 1.3, 0)
+        v2 = t.nodes.new('ShaderNodeTexVoronoi')
+        v2.inputs['Scale'].default_value = 16 if saat == 0 else 11
+        t.links.new(tc.outputs['Object'], mp.inputs[0])
+        t.links.new(mp.outputs[0], v2.inputs['Vector'])
+        k = A.rampe(t, v2.outputs['Distance'], [(grenze * .6, '#8c8c8c'), (grenze, '#000000')])
+        mx = t.nodes.new('ShaderNodeMix')
+        mx.data_type = 'RGBA'
+        t.links.new(k, mx.inputs[0])
+        t.links.new(alt, mx.inputs[6])
+        mx.inputs[7].default_value = lin(farbe_)
+        alt = mx.outputs[2]
+    t.links.new(alt, p.inputs['Base Color'])
+    return m
+
+
+def kiesel(g, p, r, m='kiesel', dreh=(0, 0, 0), licht_an=True, saat=0):
+    """Glatter, glänzender Bachkiesel (leicht unregelmäßig, gesprenkelt) mit hellem Glanzpunkt."""
+    ob = kugel(p, r, 40, dreh)
+    s0 = Vector((saat * 2.3 + p[0] * 5, p[1] * 5, 0))
+    for v in ob.data.vertices:
+        v.co *= 1 + .07 * B.noise.noise(v.co * (2.2 / max(r)) + s0)
+    A.dazu(g, ob, gesprenkelt(m), True)
     if licht_an:
         m2 = Matrix.Rotation(dreh[2], 3, 'Z') @ Matrix.Rotation(dreh[1], 3, 'Y') @ Matrix.Rotation(dreh[0], 3, 'X')
         q = Vector(p) + m2 @ Vector((-r[0] * .34, -r[1] * .40, r[2] * .86))
-        A.dazu(g, kugel(tuple(q), (r[0] * .20, r[1] * .12, r[2] * .06), 16, dreh), A.mat('#ffffff', .3, leucht=.45), True)
+        A.dazu(g, kugel(tuple(q), (r[0] * .16, r[1] * .10, r[2] * .05), 16, dreh), A.mat('#ffffff', .3, leucht=.35), True)
 
 
 def fahne(g, x, y, z0, h, m='rot', lang=.85, hoch=.5, saat=0, wimpel=False, rand='gold'):
@@ -210,13 +244,11 @@ def person(kleid, haar, haut='hell', arme=None, schritt=0.0, bart=False, tuch=No
         if mund == 'grimmig':
             A.dazu(g, rohr([(q * .03, -.252, 1.30), (q * .15, -.222, 1.34)], [.024, .020], 6), hu, True)
         else:  # fröhlich gewölbt
-            A.dazu(g, rohr([(q * .045, -.252, 1.322), (q * .095, -.256, 1.348), (q * .15, -.232, 1.33)], [.019, .021, .017], 6), hu, True)
+            A.dazu(g, rohr([(q * .05, -.252, 1.335), (q * .10, -.255, 1.352), (q * .15, -.236, 1.348)], [.018, .02, .016], 6), hu, True)
         A.dazu(g, kugel((q * .24, -.01, 1.18), (.045, .05, .07)), ha, True)
     A.dazu(g, kugel((0, -.270, 1.155), (.042, .045, .042)), ha, True)
-    if mund == 'lachen':  # offenes Lachen: dunkler Mund, Zunge
-        A.dazu(g, kugel((0, -.236, 1.072), (.072, .03, .040), 20), A.mat('#5a1420', .5), True)
-        A.dazu(g, kugel((0, -.246, 1.058), (.040, .02, .018), 14), F('rot'), True)
-        dicht(g, [(-.085, -.236, 1.094), (0, -.252, 1.098), (.085, -.236, 1.094)], [.012, .014, .012], ha)
+    if mund == 'lachen':  # breites Lächeln
+        dicht(g, [(-.085, -.232, 1.098), (-.045, -.252, 1.068), (0, -.258, 1.060), (.045, -.252, 1.068), (.085, -.232, 1.098)], [.014, .024, .027, .024, .014], A.mat('#7a1e26', .5))
     else:
         dicht(g, [(-.06, -.248, 1.075), (0, -.262, 1.055), (.06, -.248, 1.075)], [.014, .016, .014], 'fell')
     if tuch:
@@ -270,11 +302,11 @@ def david(pose='winken'):
     """David: Hirtenjunge mit rotbraunen Locken, Leinenkittel, blaue Schärpe, Ledertasche."""
     arme = {'winken': {1: ((.42, -.02, 1.00), (.40, -.06, 1.40))},
             'stab': {1: ((.38, -.10, .74), (.34, -.20, .74)), -1: ((-.36, -.04, .70), (-.28, -.18, .58))},
-            'schleudern': {-1: ((-.40, .06, 1.22), (-.36, .12, 1.72)), 1: ((.40, -.20, .92), (.30, -.46, 1.02))},
+            'schleudern': {-1: ((-.46, .08, 1.18), (-.34, .26, 1.66)), 1: ((.40, -.20, .92), (.30, -.46, 1.02))},
             'banner': {1: ((.42, .02, 1.22), (.40, .08, 1.72)), -1: ((-.40, -.18, .92), (-.30, -.46, 1.02))}}[pose]
     g = person('leinen', None, 'hell', arme, .16 if pose in ('schleudern', 'banner') else 0, locken=True, haarfarbe=FARBEN['haar_david'])
     # blaue Schärpe statt Ledergürtel
-    A.dazu(g, ring((0, 0, .61), .27, .05, stauch=(1, .80, 1)), F('blau'), True)
+    A.dazu(g, drehkoerper([(.272, .545), (.282, .60), (.272, .665)], stauch=(1, .80), zu=False), F('blau'), True)
     dicht(g, [(.10, -.21, .60), (.16, -.24, .44), (.14, -.22, .34)], [.04, .035, .03], 'blau')
     hirtentasche(g, -.24, -.10, .50)
     if pose == 'stab':
@@ -533,8 +565,8 @@ def kleines_zelt(g, x, y, b=.75, t=1.4, h=1.15, f1='leinen', f2='holz3', dreh=0.
         kreuz(g, *P(0, -t / 2, h + .26), .50)
 
 
-def hirtenstab(g, x, y, z=0, h=1.6, kipp=.2, m='holz3'):
-    dicht(g, [(x, y, z), (x + kipp * .5, y, z + h * .5), (x + kipp, y, z + h), (x + kipp + .10, y, z + h + .16), (x + kipp + .22, y, z + h + .06), (x + kipp + .18, y, z + h - .06)], [.04] * 6, m)
+def hirtenstab(g, x, y, z=0, h=1.6, kipp=.2, m='holz3', d=.04):
+    dicht(g, [(x, y, z), (x + kipp * .5, y, z + h * .5), (x + kipp, y, z + h), (x + kipp + .10 * d / .04, y, z + h + .16 * d / .04), (x + kipp + .22 * d / .04, y, z + h + .06 * d / .04), (x + kipp + .18 * d / .04, y, z + h - .06 * d / .04)], [d] * 6, m)
 
 
 def hirtenlager():
@@ -845,6 +877,9 @@ def speere():
     rr = ring((0, 0, .04), .42, .045)
     rr.rotation_euler, rr.location = sch.rotation_euler, sch.location
     A.dazu(g, rr, glanz('bronze', .35), True)
+    rr = ring((0, 0, .10), .25, .03)
+    rr.rotation_euler, rr.location = sch.rotation_euler, sch.location
+    A.dazu(g, rr, F('gold'), True)
     bk = kugel((0, 0, .15), (.10, .10, .07), 16)
     bk.rotation_euler, bk.location = sch.rotation_euler, sch.location
     A.dazu(g, bk, F('gold'), True)
@@ -978,15 +1013,7 @@ def kiesel_symbol():
     kiesel(g, (-.40, .30, .17), (.40, .31, .18), 'kiesel2', (0, 0, .4))
     kiesel(g, (.40, .28, .16), (.36, .28, .17), 'kiesel3', (0, 0, -.5))
     kiesel(g, (0, -.12, .21), (.54, .40, .23), 'kiesel', (0, -.14, .15))
-    ader(g, (0, -.12, .21), (.54, .40, .23), (0, -.14, .15))
     return g
-
-
-def ader(g, p, r, dreh):
-    """Helle Quarzader quer über einen Kiesel."""
-    m2 = Matrix.Rotation(dreh[2], 3, 'Z') @ Matrix.Rotation(dreh[1], 3, 'Y') @ Matrix.Rotation(dreh[0], 3, 'X')
-    pk = [Vector(p) + m2 @ Vector((r[0] * (.10 + .16 * math.cos(math.pi * i / 14)), -r[1] * math.sin(math.pi * i / 14), r[2] * math.cos(math.pi * i / 14))) for i in range(15)]
-    dicht(g, pk, [.028] * 15, 'elfenbein')
 
 
 def kiesel_eins(m='kiesel'):
@@ -1080,7 +1107,7 @@ def schafe_symbol():
     o = B.schaf(2)
     o.setzen(-.05, 0, 0, 28, 1.0)
     o.leer.parent = g.leer
-    hirtenstab(g, .62, .25, 0, 1.30, .05, 'holz3')
+    hirtenstab(g, .52, .30, 0, 1.25, .06, 'holz3', .065)
     return g
 
 
@@ -1110,7 +1137,7 @@ M = {'jugendgottesdienst': (zeltkapelle, 8, 22), 'lobpreis': (harfenhuegel, 6, 2
      'truhe': (truhe, 16, 30), 'truheauf': (lambda: truhe(True), 16, 30), 'quest-schleuder': (schleuder_symbol, 0, 10), 'quest-schafe': (schafe_symbol, 0, 24),
      'schleuder-david': (lambda: david('schleudern'), 165, 18), 'schleuder-goliath': (goliath, 0, 8), 'schleuder-krug': (schleuder_krug, 0, 16),
      'schleuder-krug-gold': (lambda: schleuder_krug(True), 0, 16), 'schleuder-stein': (kiesel_eins, 0, 24), 'schleuder-zelt': (heerzelt, 18, 16),
-     'schafe-schaf': (lambda: B.schaf(4), 82, 48), 'schafe-loewe': (B.loewe, 82, 48), 'schafe-baer': (baer, 82, 48), 'schafe-hirte': (hirte, 70, 48),
+     'schafe-schaf': (lambda: B.schaf(4), 82, 48), 'schafe-loewe': (B.loewe, 82, 48), 'schafe-baer': (baer, 82, 48), 'schafe-hirte': (hirte, 52, 44),
      'schafe-pferch': (pferch_spiel, 0, 50), 'schafe-busch': (busch, 0, 48),
      'banner-david': (lambda: david('banner'), 38, 12), 'banner-goliath': (goliath, -30, 10)}
 GROSS = ('jugendgottesdienst', 'lobpreis', 'pfadfinder', 'bibel', 'kirchencafe', 'jugendkreis', 'goliath', 'schleuder-goliath', 'banner-goliath', 'schafe-pferch')

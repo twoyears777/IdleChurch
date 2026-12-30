@@ -25,7 +25,7 @@ FARBEN = {
     'tuerkis': ('#11727e', '#2cc0c4', '#b8fff4'), 'blau': ('#1c5a94', '#3d9ee0', '#b8ecff'), 'lila': ('#5a3478', '#a066c4', '#e8c4f8'), 'gelb': ('#c9821a', '#ffc93c', '#fff0ae'),
     'orange': ('#b8521c', '#f58a34', '#ffcc90'), 'gruen': ('#2c7040', '#6cc05a', '#ccf79a'), 'ton': ('#9c4220', '#e27c46', '#ffc49a'), 'ton2': ('#c08a52', '#f4d6a6', '#fff6e0'),
     'oliv': ('#46663e', '#9ab86e', '#eaf8b4'), 'oliv2': ('#34543a', '#75985c', '#cfe8a0'), 'feige': ('#23602c', '#5cb23a', '#d4f27a'), 'netz': ('#8a7450', '#e4d2a4', '#fff8e0'),
-    'mohn': ('#b8301a', '#ff6a2e', '#ffc090'), 'wiese': ('#3f8a34', '#86c848', '#d8f590'), 'kissen': ('#b84870', '#f484a4', '#ffd0dc'),
+    'mohn': ('#b8301a', '#ff6a2e', '#ffc090'), 'rinde': ('#4e3a30', '#93735a', '#dcc0a0'), 'kiesel': ('#4a5464', '#aab4c4', '#f4f8ff'), 'kiesel2': ('#343a46', '#5c6474', '#8e98aa'), 'wiese': ('#3f8a34', '#86c848', '#d8f590'), 'kissen': ('#b84870', '#f484a4', '#ffd0dc'),
 }
 
 
@@ -112,15 +112,16 @@ def fisch_teil(art=0):
         return Vector((x - .06 * v, 0, zb - v * .09 * math.sin(math.pi * u)))
     A.dazu(g, flaeche(bauch, 8, 4, .04), F(flosse), True)
 
-    def seite(u, v):  # Brustflosse auf der Kameraseite: kleiner runder Fächer
-        w = (u - .5) * 1.3
-        return Vector((.10 - .16 * v * math.cos(w), -.150 - .035 * v, -.05 + .16 * v * math.sin(w)))
-    A.dazu(g, flaeche(seite, 8, 5, .025), F(flosse), True)
-    dicht(g, [(.205, -.128, .125), (.150, -.157, .0), (.205, -.128, -.125)], [.010, .014, .010], flosse)
-    A.dazu(g, kugel((.30, -.112, .055), (.068, .035, .068), 20), F('elfenbein'), True)
-    A.dazu(g, kugel((.315, -.140, .058), (.038, .016, .042), 16), auge_mat(), True)
-    A.dazu(g, kugel((.302, -.152, .078), (.012, .006, .012), 8), A.mat('#ffffff', .3, leucht=1.0), True)
-    dicht(g, [(.385, -.075, -.045), (.408, -.055, -.03), (.415, -.04, -.01)], [.009, .011, .008], 'dunkel')
+    for q in (-1, 1):  # beide Seiten: Brustflosse, Kiemenbogen, Auge, Maul
+        def seite(u, v, q=q):  # kleiner runder Fächer
+            w = (u - .5) * 1.3
+            return Vector((.10 - .16 * v * math.cos(w), q * (.150 + .035 * v), -.05 + .16 * v * math.sin(w)))
+        A.dazu(g, flaeche(seite, 8, 5, .025), F(flosse), True)
+        dicht(g, [(.205, q * .128, .125), (.150, q * .157, .0), (.205, q * .128, -.125)], [.010, .014, .010], flosse)
+        A.dazu(g, kugel((.30, q * .112, .055), (.068, .035, .068), 20), F('elfenbein'), True)
+        A.dazu(g, kugel((.315, q * .140, .058), (.038, .016, .042), 16), auge_mat(), True)
+        A.dazu(g, kugel((.302, q * .152, .078), (.012, .006, .012), 8), A.mat('#ffffff', .3, leucht=1.0), True)
+        dicht(g, [(.385, q * .075, -.045), (.408, q * .055, -.03), (.415, q * .04, -.01)], [.009, .011, .008], 'dunkel')
     return g
 
 
@@ -165,9 +166,11 @@ def brote_im_korb(g, p, s=1.0, dreh=0, n=5, fische=0, saat=1):
 
 
 def fische_im_korb(g, p, s=1.0, dreh=0, n=4):
+    """Korb mit Fischen: einer steht hinten hoch, zwei liegen quer mit den Köpfen über dem Rand."""
     k = korb(g, p, s, (0, 0, dreh), r=.45, h=.36)
-    for j, (x, y, z, w, kipp) in enumerate(((-.12, -.05, .44, 25, -30), (.14, .06, .46, -35, 28), (0, .14, .52, 80, 12), (.02, -.18, .52, -8, -12))[:n]):
-        fisch(k, (x, y, z), .62, (math.radians(-12), math.radians(kipp), math.radians(w)), j % 2)
+    lage = ((-.10, .14, .50, 96, -58, 0), (.02, -.14, .42, 14, -8, 22), (-.02, .06, .44, 196, -8, -16), (.16, .10, .52, 70, -50, 0), (.0, -.02, .50, 120, -14, 10))
+    for j, (x, y, z, w, kipp, rx) in enumerate(lage[:n]):
+        fisch(k, (x, y, z), .54, (math.radians(rx), math.radians(kipp), math.radians(w)), j % 2)
     return k
 
 
@@ -394,7 +397,7 @@ def fischerboot_teil(netz=True, korb_an_bord=True, mast=True, lampe=True, auge=T
         dicht(g, [t, t + Vector((s * .10, 0, .22)), t + Vector((s * .04, 0, .36))], [.08, .07, .055], 'dunkel')
         A.dazu(g, kugel(tuple(t + Vector((s * .04, 0, .40))), .075, 16), F('gold'), True)
     if auge:  # gemaltes Auge vorn am Bug, wie bei alten Booten
-        e = p(.215, .62, 1.0)
+        e = p(.285, .62, 1.0)
         A.dazu(g, kugel((e.x, e.y - .045, e.z), (.10, .03, .065), 18), F('elfenbein'), True)
         A.dazu(g, kugel((e.x + .02, e.y - .07, e.z), (.05, .02, .05), 14), auge_mat(), True)
     if mast:
@@ -576,7 +579,7 @@ def feigenbaum_teil(g, x, y, s=1.0, feigen=True):
           rohr([P(.05, 0, 1.40), P(.08, .15, 1.95)], [.12 * s, .08 * s])]
     for w in (.6, 2.0, 3.6, 5.0):
         st.append(rohr([P(0, 0, .12), P(.30 * math.cos(w), .30 * math.sin(w), 0)], [.14 * s, .05 * s]))
-    A.dazu(g, verschmelzen(st, .03 * s, 4), F('holz2'), True)
+    A.dazu(g, verschmelzen(st, .03 * s, 4), F('rinde'), True)
     q = random.Random(7)
     for i, (a, b, c, r) in enumerate(((-.78, .05, 1.88, .52), (.78, .05, 1.92, .54), (0, .20, 2.25, .66), (-.38, -.25, 1.90, .48), (.40, -.24, 1.98, .50), (.02, -.22, 2.30, .44), (-1.05, .2, 1.62, .36), (1.08, .2, 1.70, .36))):
         A.dazu(g, B.klotz(P(a, b, c), (r * 1.05 * s, r * s, r * .82 * s), i + 30), F(('feige', 'blatt2', 'feige', 'blatt')[i % 4]))
@@ -747,14 +750,18 @@ def netze_deko():
 def olivenbaum():
     """Knorriger Olivenbaum: gedrehter Stamm, silbergrüne Laubballen, schwarze Oliven."""
     g = Gruppe('olive')
-    st = [rohr([(0, 0, 0), (.15, 0, .40), (-.08, 0, .85), (.06, 0, 1.25)], [.30, .22, .22, .18]), rohr([(-.05, 0, .30), (-.30, -.05, .75), (-.10, 0, 1.15)], [.14, .13, .12]),
-          rohr([(.05, 0, 1.1), (-.55, .05, 1.55)], [.13, .09]), rohr([(.05, 0, 1.15), (.60, .05, 1.58)], [.13, .09]), rohr([(.05, 0, 1.2), (.05, .10, 1.80)], [.12, .08])]
+    st = [rohr([(0, 0, 0), (.12, 0, .40), (-.06, 0, .80), (.04, 0, 1.22)], [.25, .19, .17, .15]),
+          rohr([(.06, -.02, .22), (.30, -.04, .62), (.22, 0, 1.0), (.10, 0, 1.25)], [.13, .11, .10, .09]),
+          rohr([(-.06, .02, .10), (-.26, .04, .45), (-.16, .02, .80)], [.12, .10, .08]),
+          rohr([(-.05, 0, 1.20), (-.45, .02, 1.40), (-.78, .05, 1.62)], [.10, .08, .06]), rohr([(.08, 0, 1.22), (.48, .02, 1.42), (.82, .05, 1.60)], [.10, .08, .06]),
+          rohr([(0, 0, 1.25), (.05, .08, 1.85)], [.10, .07])]
     for w in (.4, 1.9, 3.3, 4.8):
-        st.append(rohr([(0, 0, .14), (.32 * math.cos(w), .30 * math.sin(w), 0)], [.15, .05]))
-    A.dazu(g, verschmelzen(st, .03, 4), F('holz2'), True)
-    for i, (x, y, z, r) in enumerate(((-.70, .05, 1.62, .46), (.72, .05, 1.65, .48), (0, .15, 2.02, .56), (-.35, -.28, 1.70, .40), (.35, -.30, 1.76, .42), (.02, -.25, 2.10, .38), (-1.0, .15, 1.40, .30), (1.0, .12, 1.45, .30))):
-        A.dazu(g, B.klotz((x, y, z), (r * 1.1, r, r * .78), i + 50), F(('oliv', 'oliv2')[i % 2]))
-    for i, (x, y, z) in enumerate(((-.55, -.55, 1.45), (.30, -.62, 1.52), (.80, -.38, 1.38), (-.95, -.25, 1.20), (-.10, -.52, 1.85), (.50, -.52, 1.95))):
+        st.append(rohr([(0, 0, .14), (.36 * math.cos(w), .30 * math.sin(w), 0)], [.16, .05]))
+    A.dazu(g, verschmelzen(st, .025, 4), F('rinde'), True)
+    for i, (x, y, z, r) in enumerate(((-.78, .05, 1.66, .40), (.80, .05, 1.68, .42), (0, .15, 2.06, .48), (-.42, -.28, 1.72, .36), (.40, -.30, 1.78, .38), (.02, -.25, 2.14, .34),
+                                      (-1.12, .12, 1.48, .30), (1.12, .10, 1.50, .30), (-.40, .30, 2.0, .36), (.42, .30, 2.02, .36), (0, -.35, 1.62, .30))):
+        A.dazu(g, B.klotz((x, y, z), (r * 1.15, r, r * .74), i + 50), F(('oliv', 'oliv2')[i % 2]))
+    for i, (x, y, z) in enumerate(((-.62, -.52, 1.48), (.30, -.62, 1.55), (.86, -.36, 1.40), (-1.05, -.22, 1.30), (-.10, -.56, 1.88), (.55, -.52, 1.98), (-.30, -.60, 1.30))):
         for k in range(2):
             A.dazu(g, kugel((x + .07 * k, y, z - .05 * k), (.05, .05, .065), 12), F('nacht'), True)
     return g
@@ -780,41 +787,41 @@ def blumen_deko():
     return g
 
 
-def picknick(farben, leute, korbart='brot', saat=0, b=1.55, t=1.05, dreh=0):
+def picknick(farben, leute, korbart='brot', saat=0, b=1.95, t=1.30, dreh=0):
     g = Gruppe('picknick')
     decke(g, (0, 0, 0), dreh, b=b, t=t, farben=farben, n=6, saat=saat)
     leute_setzen(g, leute)
     if korbart == 'brot':
-        brote_im_korb(g, (.05, -.30, .04), .55, .4, 4, 1, saat + 3)
+        brote_im_korb(g, (.02, -.32, .04), .55, .4, 4, 1, saat + 3)
     elif korbart == 'fisch':
         fische_im_korb(g, (.05, -.30, .04), .55, .4, 3)
     return g
 
 
 def decke1():
-    return picknick(('rot', 'gelb'), [(sitzend('winken', 'gruen', 'schwarz', 'mittel', bart=True), -.42, .18, 15), (sitzend('essen', 'blau', 'schwarz', 'mittel', frau=True, tuch='rot'), .40, .16, -15),
-                                       (sitzend('jubeln', 'orange', 'braun', 'mittel', kind=True), .62, -.40, -20)], 'brot', 1)
+    return picknick(('rot', 'gelb'), [(sitzend('winken', 'gruen', 'schwarz', 'mittel', bart=True), -.50, .26, 15), (sitzend('essen', 'blau', 'schwarz', 'mittel', frau=True, tuch='rot'), .42, .26, -15),
+                                       (sitzend('jubeln', 'orange', 'braun', 'mittel', kind=True), .70, -.30, -20)], 'brot', 1)
 
 
 def decke2():
-    return picknick(('blau', 'creme'), [(sitzend('essen', 'lila', 'grau', 'mittel', frau=True, tuch='creme'), -.38, .14, 18), (sitzend('essen', 'gelb', 'schwarz', 'dunkel', kind=True), .40, .10, -18)], 'fisch', 2, 1.40, .95)
+    return picknick(('blau', 'creme'), [(sitzend('essen', 'lila', 'grau', 'mittel', frau=True, tuch='gelb'), -.42, .20, 18), (sitzend('essen', 'rot', 'schwarz', 'dunkel', kind=True), .45, .14, -18)], 'fisch', 2, 1.70, 1.15)
 
 
 def satt_gruppe(nr):
     if nr == 1:
-        l = [(sitzend('winken', 'rot', 'schwarz', 'mittel', bart=True), -.48, .20, 12), (sitzend('rufen', 'gelb', 'braun', 'mittel', frau=True, tuch='tuerkis'), .42, .20, -12),
-             (sitzend('jubeln', 'blau', 'schwarz', 'mittel', kind=True), -.62, -.36, 18), (sitzend('winken', 'rosa', 'braun', 'hell', kind=True, frau=True), .60, -.38, -18)]
+        l = [(sitzend('winken', 'rot', 'schwarz', 'mittel', bart=True), -.52, .30, 12), (sitzend('rufen', 'gelb', 'braun', 'mittel', frau=True, tuch='tuerkis'), .48, .30, -12),
+             (sitzend('jubeln', 'blau', 'schwarz', 'mittel', kind=True), -.68, -.34, 18), (sitzend('winken', 'rosa', 'braun', 'hell', kind=True, frau=True), .70, -.36, -18)]
         f = ('lila', 'gelb')
     elif nr == 2:
-        l = [(sitzend('rufen', 'tuerkis', 'schwarz', 'dunkel', bart=True), -.50, .12, 14), (sitzend('winken', 'orange', 'braun', 'mittel'), .02, .26, 0),
-             (sitzend('jubeln', 'lila', 'schwarz', 'mittel', frau=True), .52, .10, -14)]
+        l = [(sitzend('rufen', 'tuerkis', 'schwarz', 'dunkel', bart=True), -.66, .10, 16), (sitzend('winken', 'orange', 'braun', 'mittel'), 0, .32, 0),
+             (sitzend('jubeln', 'lila', 'schwarz', 'mittel', frau=True), .66, .08, -16)]
         f = ('tuerkis', 'creme')
     else:
-        l = [(sitzend('winken', 'creme', 'grau', 'mittel', bart=True), -.45, .20, 12), (sitzend('rufen', 'rot', 'grau', 'mittel', frau=True, tuch='lila'), .40, .22, -12),
-             (sitzend('jubeln', 'gruen', 'blond', 'hell', kind=True), .02, -.30, 0)]
+        l = [(sitzend('winken', 'creme', 'grau', 'mittel', bart=True), -.55, .28, 12), (sitzend('rufen', 'rot', 'grau', 'mittel', frau=True, tuch='lila'), .52, .30, -12),
+             (sitzend('jubeln', 'gruen', 'blond', 'hell', kind=True), .02, -.36, 0)]
         f = ('orange', 'rot')
     g = Gruppe('gruppe')
-    decke(g, (0, 0, 0), 0, b=1.75, t=1.15, farben=f, n=6, saat=nr + 10)
+    decke(g, (0, -.08, 0), 0, b=2.15, t=1.45, farben=f, n=6, saat=nr + 10)
     leute_setzen(g, l)
     return g
 
@@ -916,10 +923,10 @@ def stand_korb():
     """Der Weidenkorb des Jungen: fünf Brote, zwei Fische, Henkel."""
     g = Gruppe('stand')
     k = korb(g, (0, 0, 0), 1.0, (0, 0, 0), r=.50, h=.40, henkel=True)
-    fisch(k, (-.30, .20, .50), .66, (math.radians(-8), math.radians(-38), math.radians(-24)), 0)
-    fisch(k, (.30, .22, .52), .66, (math.radians(-8), math.radians(38), math.radians(204)), 1)
-    for i, (x, y, z, w) in enumerate(((-.27, -.16, .40, .2), (.0, -.20, .44, -.3), (.27, -.15, .40, .5), (-.14, .08, .54, 1.0), (.14, .08, .55, 2.0))):
-        laib(k, (x, y, z), .50, (math.radians(24 if y < 0 else 10), math.radians(-12 * x / .27), w), 'brot' if i % 2 == 0 else 'brot2')
+    for i, (x, y, z, w) in enumerate(((-.27, -.12, .40, .2), (.0, -.16, .44, -.3), (.27, -.11, .40, .5), (-.14, .12, .54, 1.0), (.14, .12, .55, 2.0))):
+        laib(k, (x, y, z), .50, (math.radians(24 if y < 0 else 10), math.radians(-12 * x / .27), w))
+    fisch(k, (-.18, -.10, .66), .60, (math.radians(30), math.radians(-14), math.radians(172)), 0)
+    fisch(k, (.18, -.02, .74), .60, (math.radians(30), math.radians(-14), math.radians(8)), 1)
     return g
 
 
@@ -927,35 +934,43 @@ def truhe(auf=False):
     """Großer geflochtener Deckelkorb mit goldenem Band; offen überquellend mit Broten und Fischen."""
     g = Gruppe('truhe')
     st = (1.0, .72)
-    korb(g, (0, 0, 0), 1.0, (0, 0, 0), r=.80, h=.86, stauch=st)
-    for z in (.50, .58):
-        A.dazu(g, ring((0, 0, z), .80 + .02, .045, stauch=(st[0], st[1], 1)), F('gold'), True)
-    A.dazu(g, kugel((0, -.58, .58), (.16, .06, .19), 20), F('gold'), True)
-    A.dazu(g, kugel((0, -.635, .58), (.05, .03, .065), 12), F('nacht'), True)
+    korb(g, (0, 0, 0), 1.0, (0, 0, 0), r=.80, h=.90, stauch=st)
+    for z in (.50, .59):
+        A.dazu(g, ring((0, 0, z), .80 + .015, .045, stauch=(st[0], st[1], 1)), F('gold'), True)
+    for i in range(8):  # Goldnieten auf dem Band
+        w = math.pi * (1.1 + .8 * i / 7)
+        A.dazu(g, kugel((.82 * math.cos(w), .82 * st[1] * math.sin(w), .545), (.035, .035, .035), 10), F('gold'), True)
+    A.dazu(g, kugel((0, -.60, .62), (.17, .06, .21), 20), F('gold'), True)
+    A.dazu(g, kugel((0, -.655, .62), (.05, .03, .065), 12), F('nacht'), True)
     for s in (-1, 1):
-        A.dazu(g, ring((s * .86, 0, .70), .13, .045, (math.pi / 2, 0, 0)), F('gold'), True)
+        A.dazu(g, ring((s * .86, 0, .72), .14, .05, (math.pi / 2, 0, 0)), F('weide2'), True)
 
     def deckel(lg, p, w):
-        lg_ = Gruppe('deckel')
-        A.dazu(lg_, drehkoerper([(.86, 0), (.84, .12), (.66, .30), (.32, .42), (0, .45)], seg=56, stauch=st), F('weide'), True)
-        for z, r in ((.06, .87), (.22, .76)):
-            A.dazu(lg_, ring((0, 0, z), r, .035, stauch=(st[0], st[1], 1)), F('weide2'), True)
-        A.dazu(lg_, ring((0, 0, .02), .87, .06, stauch=(st[0], st[1], 1)), F('gold'), True)
-        A.dazu(lg_, ring((0, 0, .36), .44, .05, stauch=(st[0], st[1], 1)), F('gold'), True)
-        A.dazu(lg_, kugel((0, 0, .50), (.13, .13, .11), 20), F('gold'), True)
-        return setze(lg, lg_, p, 1.0, (w, 0, 0))
+        d = Gruppe('deckel')
+        A.dazu(d, drehkoerper([(.87, 0), (.85, .10), (.70, .26), (.40, .38), (.001, .42)], seg=56, stauch=st), F('weide'), True)
+        for i in range(16):  # Flechtstäbe vom Rand zur Mitte
+            a = 2 * math.pi * (i + .5) / 16
+            pts = [(r * math.cos(a) * st[0], r * math.sin(a) * st[1], z + .012) for r, z in ((.84, .10), (.70, .26), (.42, .375), (.16, .41))]
+            dicht(d, pts, [.022, .022, .02, .015], 'weide2')
+        A.dazu(d, ring((0, 0, .05), .875, .06, stauch=(st[0], st[1], 1)), F('gold'), True)
+        A.dazu(d, ring((0, 0, .22), .735, .035, stauch=(st[0], st[1], 1)), F('weide2'), True)
+        A.dazu(d, kugel((0, 0, .45), (.13, .13, .10), 20), F('gold'), True)
+        A.dazu(d, ring((0, 0, .44), .10, .03), F('gold'), True)
+        return setze(lg, d, p, 1.0, (w, 0, 0))
     if not auf:
-        deckel(g, (0, 0, .86), 0)
+        deckel(g, (0, 0, .90), 0)
     else:
-        deckel(g, (0, .77, 1.46), math.radians(-104))
-        A.dazu(g, kugel((0, 0, .86), (.72, .50, .14)), A.mat('#ffd860', .4, leucht=1.6), True)
+        deckel(g, (0, .77, 1.50), math.radians(-104))
+        A.dazu(g, kugel((0, 0, .90), (.72, .50, .14)), A.mat('#ffd860', .4, leucht=1.6), True)
         q = random.Random(3)
-        for i, (x, y, z) in enumerate(((-.42, -.10, .82), (.0, -.20, .86), (.42, -.08, .82), (-.22, .14, .92), (.22, .16, .92), (0, .02, 1.04), (-.50, .18, .84), (.52, .20, .84))):
-            laib(g, (x, y, z), .62, (q.uniform(-.3, .3), q.uniform(-.3, .3), q.uniform(0, 6)), 'brot' if i % 3 else 'brot2')
-        fisch(g, (-.30, -.30, 1.12), .70, (math.radians(-15), math.radians(-25), math.radians(15)), 0)
-        fisch(g, (.30, -.24, 1.18), .70, (math.radians(-15), math.radians(25), math.radians(-25)), 1)
-        fisch(g, (.0, .05, 1.30), .66, (math.radians(-10), math.radians(-70), math.radians(5)), 0)
-        licht('POINT', (0, -.2, 1.5), (0, 0, 0), 36, '#ffc040', .2)
+        lagen = [(-.46, -.16, .86), (-.16, -.24, .88), (.16, -.24, .88), (.46, -.16, .86), (-.52, .16, .88), (-.18, .12, .92), (.18, .12, .92), (.52, .16, .88),
+                 (-.30, -.06, 1.06), (.02, -.08, 1.10), (.32, -.04, 1.06), (-.12, .14, 1.12), (.18, .16, 1.12), (.0, .02, 1.26)]
+        for i, (x, y, z) in enumerate(lagen):
+            laib(g, (x, y, z), .56, (q.uniform(.1, .45), q.uniform(-.3, .3), q.uniform(0, 6)), 'brot' if i % 4 else 'brot2')
+        fisch(g, (-.40, -.05, 1.22), .66, (math.radians(25), math.radians(-48), math.radians(165)), 0)
+        fisch(g, (.40, -.03, 1.24), .66, (math.radians(25), math.radians(-48), math.radians(15)), 1)
+        fisch(g, (.02, .18, 1.40), .62, (0, math.radians(-75), math.radians(90)), 0)
+        licht('POINT', (0, -.6, 1.9), (0, 0, 0), 18, '#ffc040', .3)
     return g
 
 
@@ -971,8 +986,8 @@ def brot_gebrochen():
         for t in h.teile:
             m = t.modifiers.new('b', 'BOOLEAN')
             m.operation, m.object = 'DIFFERENCE', c
+        c.parent = h.leer
         c.hide_render = True
-        c.hide_viewport = True
         prof = []
         for i in range(17):
             a = -.45 + (math.pi / 2 + .45) * i / 16
@@ -983,7 +998,7 @@ def brot_gebrochen():
         h.dazu(pl, F('krume'), 0, glatt=True)
         for i, (y, z) in enumerate(((-.15, .12), (.12, .18), (0, .06), (.18, .07), (-.06, .22))):
             h.dazu(kugel((s * .006, y, z), (.008, .035, .03), 10), F('brot2'), 0, glatt=True)
-        setze(g, h, (s * .26, 0, .10 * (s > 0)), 1.0, (0, math.radians(s * 12), math.radians(s * 22)))
+        setze(g, h, (s * .30, .05 * (s > 0), .06 * (s > 0)), 1.0, (0, math.radians(s * 10), math.radians(s * 52)))
     for i, (x, y, z, r) in enumerate(((-.02, -.10, .52, .045), (.08, -.05, .62, .035), (-.10, -.04, .66, .03), (.02, -.08, .74, .025), (.13, -.12, .48, .03))):
         A.dazu(g, B.klotz((x, y, z), (r, r * .9, r * .8), i + 60), F('krume'))
     return g
@@ -992,9 +1007,10 @@ def brot_gebrochen():
 def teller():
     """Quest „Alle satt!“: Tonteller mit Brot und Fisch."""
     g = Gruppe('teller')
-    A.dazu(g, drehkoerper([(.30, 0), (.70, .05), (.84, .14), (.82, .19), (.70, .13), (.30, .10), (.001, .10)], seg=56), F('ton2'), True)
-    A.dazu(g, ring((0, 0, .155), .82, .035), F('tuerkis'), True)
-    A.dazu(g, ring((0, 0, .155), .66, .02), F('tuerkis'), True)
+    A.dazu(g, drehkoerper([(.30, 0), (.70, .05), (.82, .12)], seg=56), F('ton2'), True)
+    A.dazu(g, ring((0, 0, .14), .77, .06), F('ton2'), True)
+    A.dazu(g, ring((0, 0, .175), .77, .03), F('tuerkis'), True)
+    A.dazu(g, ring((0, 0, .135), .60, .018), F('tuerkis'), True)
     laib(g, (-.22, .12, .06), .72, (0, 0, .5))
     fisch(g, (.18, -.12, .17), .92, (math.radians(-6), 0, math.radians(-28)), 0)
     return g
@@ -1003,8 +1019,11 @@ def teller():
 def stein():
     """Grauer runder Stein (Minispiel „Brot brechen“: nicht treffen)."""
     g = Gruppe('stein')
-    A.dazu(g, B.klotz((0, 0, .30), (.42, .38, .32), 77, .55), F('grau'))
-    A.dazu(g, B.klotz((-.12, -.18, .48), (.12, .08, .06), 78, .4), F('grau'))
+    A.dazu(g, verschmelzen([kugel((0, 0, .30), (.44, .36, .30), 32), kugel((.16, -.02, .36), (.26, .26, .24), 24), kugel((-.18, .02, .26), (.24, .24, .22), 24)], .02, 8), F('kiesel'), True)
+    for x, z, r in ((-.26, .46, .03), (.32, .30, .035), (-.06, .18, .025), (.12, .52, .02), (-.36, .24, .02)):  # dunkle Sprenkel
+        A.dazu(g, kugel((x, -.34 + abs(x) * .22, z), (r, .02, r * .8), 10), F('kiesel2'), True)
+    dicht(g, [(.14, -.36, .50), (.20, -.35, .40), (.17, -.35, .33), (.25, -.33, .24)], [.010, .013, .012, .008], 'kiesel2')
+    A.dazu(g, kugel((-.16, -.25, .52), (.14, .05, .06), 14, (0, .3, .4)), A.mat('#ffffff', .3, leucht=.25), True)  # Glanz
     return g
 
 
@@ -1025,7 +1044,7 @@ def satt_korb(art):
     if art == 'brot':
         brote_im_korb(g, (0, 0, 0), 1.0, .3, 6, 0, 11)
     else:
-        fische_im_korb(g, (0, 0, 0), 1.0, .3, 4)
+        fische_im_korb(g, (0, 0, 0), 1.0, .3, 5)
     return g
 
 

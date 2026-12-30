@@ -128,6 +128,9 @@ html[data-event="babel"] .wimmel-blase.ruf, html[data-event="babel"] .wimmel-bla
 .fangen-leben i { display: block; width: 26px; height: 24px; transition: transform .3s ease-in, opacity .3s ease-in; }
 .fangen-leben i svg { display: block; width: 100%; height: 100%; }
 .fangen-leben i.weg { transform: scale(.6) rotate(-20deg); opacity: .25; filter: grayscale(1); }
+/* ab 1.33.0: Schleuder hat 5 Steine statt 3 Herzen – kleiner, damit sie nicht in den Titel ragen */
+.ms-schleuder .fangen-leben { gap: 1px; }
+.ms-schleuder .fangen-leben i { width: 19px; height: 17px; }
 .fangen-faktor {
   position: absolute; left: 0; top: 0; z-index: 2; margin-left: -24px; min-width: 48px; padding: 2px 8px; pointer-events: none; text-align: center;
   border: 3px solid var(--menue-kontur); border-radius: 12px; background: var(--spiel-karte, var(--babel-karte)); box-shadow: 0 3px 0 var(--menue-kontur);

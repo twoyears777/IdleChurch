@@ -22,7 +22,7 @@ FARBEN = {
     'fels': ('#3c4560', '#7e8aa8', '#d6e2f6'), 'fels2': ('#4a4b62', '#9297ac', '#e6eaf6'), 'sand': ('#b38c58', '#ebcb90', '#fff4d0'),
     'weiss': ('#a9b6c8', '#f8f6f0', '#ffffff'), 'segel': ('#c2a276', '#fbe8c4', '#ffffff'), 'seil': ('#a8803c', '#e8c47a', '#fff0b8'),
     'rizinus': ('#1c5e34', '#47a84a', '#c6f27c'), 'rizinus2': ('#15502d', '#3a903f', '#aade6a'), 'stiel': ('#741c2a', '#c23c46', '#ff9c92'),
-    'tang': ('#1d4a2a', '#4a8c3a', '#ace46a'), 'seepocke': ('#787884', '#dcd8cc', '#ffffff'), 'koralle': ('#b0365a', '#ff6e8e', '#ffd0dc'),
+    'tang': ('#1d4a2a', '#4a8c3a', '#ace46a'), 'seepocke': ('#7e786e', '#c8bea8', '#eee4d0'), 'koralle': ('#b0365a', '#ff6e8e', '#ffd0dc'),
     'orange': ('#b8521c', '#ff9430', '#ffd690'), 'zitrone': ('#c98a1a', '#ffd23c', '#fff4b0'), 'qualle': ('#8a3c9e', '#d07ae6', '#ffd8ff'),
     'moewe': ('#b6bccc', '#ffffff', '#ffffff'), 'moewe2': ('#5c6680', '#9aa4bc', '#e4eaf6'),
 }
@@ -100,7 +100,7 @@ def wasser(g, rx, ry, x=0.0, y=0.0, z=.02, saat=1, gischt=True, kamm=True, n=72)
     def rand(w, k=1.0):
         r = 1 + .07 * math.sin(3 * w + saat) + .04 * math.sin(5 * w + 2 * saat)
         return Vector((x + rx * r * k * math.cos(w), y + ry * r * k * math.sin(w), 0))
-    for k, dz, f in ((1.0, 0, '#17627c'), (.84, .004, '#1f8aa6'), (.60, .008, '#36aec4'), (.30, .012, '#5ccad6')):
+    for k, dz, f in ((1.0, 0, '#1a7290'), (.84, .004, '#2596b0'), (.60, .008, '#3cb8c8'), (.30, .012, '#64d0da')):
         A.dazu(g, _netz('w', [(p.x, p.y, z + dz) for p in (rand(2 * math.pi * i / n, k) for i in range(n))], [tuple(range(n))]), A.mat(f, .28))
     for i in range(5):  # Glanzstreifen
         w, k = q.uniform(0, 6.28), q.uniform(.25, .7)
@@ -112,12 +112,14 @@ def wasser(g, rx, ry, x=0.0, y=0.0, z=.02, saat=1, gischt=True, kamm=True, n=72)
             p = rand(w, k)
             b = rx * q.uniform(.12, .2)
             dicht(g, [(p.x - b, p.y, z + .02), (p.x, p.y - .02, z + .06), (p.x + b, p.y, z + .02)], [.012, .035, .012], 'weiss')
-    if gischt:
-        sch = A.mat('#f4fdff', .5)
+    if gischt:  # Schaumrand: dicker Wulst und Bläschen genau am Rand
+        sch = A.mat('#f2fcff', .45)
+        pts = [rand(2 * math.pi * i / 96, 1.0) + Vector((0, 0, z + .03)) for i in range(97)]
+        A.dazu(g, rohr(pts, [.06 * (1 + .4 * math.sin(i * 1.7) ** 2) for i in range(97)], 6), sch, True)
         for i in range(n // 2):
             w = 2 * math.pi * (i + q.uniform(-.3, .3)) / (n // 2)
-            p, r = rand(w, 1.0), q.uniform(.07, .13) * (rx + ry) / 2.6
-            A.dazu(g, kugel((p.x, p.y, z + .01), (r * 1.5, r * 1.1, r * .55), 12), sch, True)
+            p, r = rand(w, q.choice((.95, 1.04, 1.08))), q.uniform(.045, .085)
+            A.dazu(g, kugel((p.x, p.y, z + .02), (r * 1.4, r * 1.1, r * .6), 12), sch, True)
 
 
 def gischtring(g, rx, ry, x=0.0, y=0.0, z=.02, n=26, saat=3, dick=1.0):
@@ -336,28 +338,31 @@ def fisch(koerper='silber', flosse='petrol', s=1.0, glanz=True, mund=True, name=
     """Dicker Comic-Fisch, schaut nach +X: Rücken dunkel, Bauch hell, Schwanzflosse, Rückenflosse, großes Auge."""
     g = Gruppe(name)
     if koerper == 'silber':
-        haut = farbe('#f0faff', '#2f6fd2', '#ffffff', .12, .26)  # unten hell, oben blau, glänzend
+        haut = farbe('#eaf6ff', '#2a68cc', '#ffffff', .18, .22)  # unten hell, oben blau, glänzend
     elif koerper in FARBEN:
         d, h, k = FARBEN[koerper]
         haut = farbe(h, d, k)
     else:
         haut = F(koerper)
-    c, r = (.10 * s, 0, 0), (.46 * s, .21 * s, .36 * s)
-    A.dazu(g, verschmelzen([kugel(c, r), kugel((-.22 * s, 0, .0), (.40 * s, .17 * s, .27 * s)), rohr([(-.42 * s, 0, 0), (-.64 * s, 0, .0)], [.14 * s, .08 * s])], .02 * s, 5), haut, True)
+    c, r = (.12 * s, 0, 0), (.50 * s, .19 * s, .29 * s)
+    A.dazu(g, verschmelzen([kugel((.15 * s, 0, 0), (.47 * s, .19 * s, .29 * s)), kugel((-.10 * s, 0, 0), (.40 * s, .17 * s, .26 * s)), kugel((-.32 * s, 0, 0), (.28 * s, .13 * s, .19 * s)),
+                            rohr([(-.42 * s, 0, 0), (-.64 * s, 0, .0)], [.12 * s, .07 * s])], .02 * s, 9), haut, True)
     fm = F(flosse)
 
     def fl(fn, nu=14, nv=6):
         A.dazu(g, flaeche(fn, nu, nv, .05 * s), fm, True)
     # Schwanzflosse: zwei runde Lappen mit Kerbe
-    fl(lambda u, v: Vector(((-.58 - v * (.32 - .18 * math.sin(math.pi * u)) * (1 - .25 * abs(2 * u - 1) ** 4)) * s, 0, (u - .5) * (.24 + .52 * v) * s)), 16, 8)
+    fl(lambda u, v: Vector(((-.56 - v * (.40 - .24 * math.sin(math.pi * u)) * (1 - .25 * abs(2 * u - 1) ** 4)) * s, 0, (u - .5) * (.22 + .70 * v) * s)), 16, 8)
     # Rückenflosse und Bauchflosse
-    fl(lambda u, v: Vector(((-.30 + .44 * u - .14 * v) * s, 0, (.30 + .19 * v * math.sin(math.pi * u) ** .7) * s)))
-    fl(lambda u, v: Vector(((-.32 + .22 * u - .08 * v) * s, 0, (-.24 - .10 * v * math.sin(math.pi * u) ** .7) * s)), 8, 4)
+    fl(lambda u, v: Vector(((-.32 + .48 * u - .18 * v * u) * s, 0, (.22 + .24 * v * math.sin(math.pi * u ** .8) ** .7) * s)))
+    fl(lambda u, v: Vector(((-.34 + .24 * u - .08 * v) * s, 0, (-.18 - .12 * v * math.sin(math.pi * u) ** .7) * s)), 8, 4)
     # Brustflosse: kleiner runder Lappen an der Seite
     A.dazu(g, kugel((-.02 * s, -.20 * s, -.06 * s), (.14 * s, .03 * s, .07 * s), 14, (0, .5, -.3)), fm, True)
-    auge(g, c, r, .78, .36, .50 * s, (1, -1))
+    auge(g, c, r, .62, .42, .46 * s, (1, -1))
+    if koerper == 'silber':  # silberner Streifen an der Flanke
+        linie(g, c, r, [(.75, -.05), (1.3, -.02), (1.9, .0), (2.5, -.02)], .035 * s, A.mat('#e4f6ff', .2, .5), (1, -1), 1.0)
     if mund:
-        linie(g, c, r, [(.16, -.34), (.24, -.46), (.34, -.42)], .018 * s, A.mat(NACHT, .4), (1, -1))
+        linie(g, c, r, [(.12, -.30), (.22, -.44), (.32, -.40)], .018 * s, A.mat(NACHT, .4), (1, -1))
     if glanz:
         fleck(g, c, r, 1.45, 1.0, (.10 * s, .012 * s, .025 * s), A.mat('#ffffff', .2, leucht=.7), 1.02)
     return g

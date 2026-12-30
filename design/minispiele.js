@@ -44,10 +44,11 @@ export const SCHAFE = {
   ...TAL,
   bilder: (b) => bilder(b, { schaf: 'schafe-schaf', loewe: 'schafe-loewe', baer: 'schafe-baer', hirte: 'schafe-hirte', pferch: 'schafe-pferch', busch: 'schafe-busch' }),
   pferchB: 0.66, pferchAbstand: 12,   // Pferch oben mittig, so breit, so weit unter dem Kopf (px)
-  tor: [0.26, 0.2],                   // Tor unten in der Mitte des Pferchs: Breite (Anteil Pferchbreite), Höhe (Anteil Pferchhöhe)
+  tor: [0.34, 0.2],                   // Tor unten in der Mitte des Pferchs: Breite (Anteil Pferchbreite), Höhe (Anteil Pferchhöhe)
   schafB: 0.15, raeuberB: 0.2, hirteB: 0.2,
   bueschE: [[0.08, 0.62], [0.9, 0.7], [0.12, 0.9], [0.86, 0.94]], buschB: 0.16,
-  blumen: ['#ffffff', '#ffd23e', '#ff8fb0'],
+  blumen: ['#ffffff', '#ff8fb0', '#b9a2ff'], blumenMitte: '#ffd23e',
+  schafKommt: [0.6, 0.86], schafUnten: 0.88, // neue Schafe laufen auf dieser Höhe herein; tiefer als schafUnten gehen sie nicht
   staub: ['#e8f4d0', '#ffffff', '#c8e0a0'], wolle: ['#ffffff', '#f2efe4', '#ddd6c4'],
 };
 

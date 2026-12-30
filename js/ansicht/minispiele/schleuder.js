@@ -142,6 +142,7 @@ function bauen(r) {
     c.fillStyle = D.bandHell; c.strokeStyle = D.umriss; c.lineWidth = 2.5;
     c.beginPath(); c.ellipse(b.x, b.y + 3, 13, 8, 0, 0, TAU); c.fill(); c.stroke();
     if (!stein && r.zustand === 'spielt') bildMitte(c, r.B.stein, b.x, b.y - 2, D.steinB * r.br);
+    r.faktorBei(f.x - D.davidB * r.br * 0.5, f.y - davidH() * 0.75);
   }
   function malen(c) {
     himmel(c);

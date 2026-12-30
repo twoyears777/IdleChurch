@@ -114,7 +114,10 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
     faktorVorher = f; setzen(faktorText, T.faktor(f));
     faktorText.className = 'fangen-faktor k' + Math.min(4, f);
   }
-  function faktorBei(x, y) { faktorText.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; }
+  function faktorBei(x, y) { // Combo-Anzeige folgt der Figur, bleibt aber unter dem Kopf und im Bild
+    const fx = Math.max(34, Math.min(r.br - 60, x)), fy = Math.max(r.kopfUnten + 8, Math.min(r.ho - 50, y));
+    faktorText.style.transform = `translate(${Math.round(fx)}px, ${Math.round(fy)}px)`;
+  }
 
   function plopp(text, x, y, klasse = '') {
     const e = document.createElement('span');
@@ -217,6 +220,7 @@ export function minispielOeffnen(ebene, daten, aktionen, bauen) {
   flaeche.addEventListener('pointerdown', (e) => {
     e.preventDefault(); gedrueckt = true;
     try { flaeche.setPointerCapture(e.pointerId); } catch { /* alte Browser: geht auch ohne */ }
+    tipp.hidden = true; // wer anfängt, hat den Tipp gelesen
     spiel.finger('ab', ...ort(e), e);
   });
   flaeche.addEventListener('pointermove', (e) => { if (gedrueckt || e.pointerType !== 'mouse') spiel.finger(gedrueckt ? 'zug' : 'schwebt', ...ort(e), e); });

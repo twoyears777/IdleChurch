@@ -30,9 +30,10 @@ function bauen(r) {
     naechsterRaeuber = r.uhr + spielTempo(W, 0).raeuberSek; naechstesSchaf = r.uhr;
     if (!blumen.length) messen();
   }
+  // Neues Schaf läuft von links oder rechts auf die Wiese (untere Hälfte)
   function schafSetzen() {
-    const x = r.br * zwischen([0.15, 0.85]);
-    schafe.push({ x, y: r.ho + schafB() * 0.4, vx: 0, vy: -r.br * 0.12, wx: 0, wy: -1, wechsel: r.uhr + 1.2, rein: 0, spiegeln: Math.random() < 0.5, phase: Math.random() * TAU });
+    const links = Math.random() < 0.5, sb = schafB();
+    schafe.push({ x: links ? -sb * 0.4 : r.br + sb * 0.4, y: r.ho * zwischen(D.schafKommt), vx: 0, vy: 0, wx: links ? 3.5 : -3.5, wy: 0, wechsel: r.uhr + 1.3, rein: 0, spiegeln: !links, phase: Math.random() * TAU, neu: true });
   }
   function raeuberSetzen(tempo) {
     const links = Math.random() < 0.5;
@@ -63,14 +64,16 @@ function bauen(r) {
       s.vx += (ax - s.vx) * Math.min(1, dt * 5); s.vy += (ay - s.vy) * Math.min(1, dt * 5);
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (Math.abs(s.vx) > 6) s.spiegeln = s.vx < 0;
-      s.x = Math.min(r.br - sb * 0.4, Math.max(sb * 0.4, s.x));
-      if (s.y > r.ho - sb * 0.1 && s.vy > 0) { s.y = r.ho - sb * 0.1; s.vy = 0; }
+      if (s.neu && s.x > sb * 0.4 && s.x < r.br - sb * 0.4) s.neu = false;
+      if (!s.neu) s.x = Math.min(r.br - sb * 0.4, Math.max(sb * 0.4, s.x));
+      if (s.y > r.ho * D.schafUnten) { s.y = r.ho * D.schafUnten; s.vy = Math.min(0, s.vy); } // unten bleibt Platz für David
       if (r.zustand === 'spielt' && imTor(s.x, s.y, t)) { // rein in den Pferch!
         s.rein = 0.001; s.x = t.x + (s.x - t.x) * 0.5;
         r.treffer(s.x, s.y, 1, D.wolle);
         continue;
       }
       if (s.y < p.unten && Math.abs(s.x - t.x) > t.b / 2) s.y = p.unten; // Mauer: am Pferch nur durchs Tor
+      if (s.y < p.unten + sb * 0.5 && Math.abs(s.x - t.x) > t.b * 0.3) s.x += Math.sign(t.x - s.x) * r.br * W.trichter * dt; // an der Mauer entlang zum Tor
       if (s.y < p.oben) s.y = p.oben;
     }
     // Löwe und Bär: auf das nächste Schaf los, vor David weg
@@ -109,7 +112,11 @@ function bauen(r) {
     const g = c.createLinearGradient(0, 0, 0, r.ho);
     g.addColorStop(0, D.huegel[1]); g.addColorStop(1, D.wiese);
     c.fillStyle = g; c.fillRect(0, 0, r.br, r.ho);
-    for (const b of blumen) { c.fillStyle = b.f; c.beginPath(); c.arc(b.x, b.y, b.s, 0, TAU); c.fill(); }
+    for (const b of blumen) { // kleine Blumen: vier Blütenblätter und ein gelber Punkt
+      c.fillStyle = b.f; c.beginPath();
+      for (let i = 0; i < 4; i++) { const w = i * Math.PI / 2 + 0.4; c.moveTo(b.x + Math.cos(w) * b.s, b.y + Math.sin(w) * b.s); c.arc(b.x + Math.cos(w) * b.s, b.y + Math.sin(w) * b.s, b.s * 0.7, 0, TAU); }
+      c.fill(); c.fillStyle = D.blumenMitte; c.beginPath(); c.arc(b.x, b.y, b.s * 0.55, 0, TAU); c.fill();
+    }
   }
   function figuren(c) {
     const p = pferch(), sb = schafB(), liste = [];
@@ -141,7 +148,7 @@ function bauen(r) {
   function malen(c) { wiese(c); figuren(c); }
   return {
     bilder: D.bilder(r.ev.bilder), neu, schritt, malen, finger, messen,
-    test: () => ({ schafe: () => schafe.filter((s) => !s.rein).map((s) => ({ x: s.x / r.br, y: s.y / r.ho })), tor: () => { const t = tor(); return { x: t.x / r.br, y: t.y / r.ho }; }, raeuber: () => raeuber.length }),
+    test: () => ({ schafe: () => schafe.filter((s) => !s.rein).map((s) => ({ x: s.x / r.br, y: s.y / r.ho })), tor: () => { const t = tor(); return { x: t.x / r.br, y: t.y / r.ho }; }, raeuber: () => raeuber.filter((x) => !x.flieht).map((x) => ({ x: x.x / r.br, y: x.y / r.ho })) }),
   };
 }
 
