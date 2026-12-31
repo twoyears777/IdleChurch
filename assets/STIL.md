@@ -63,7 +63,7 @@ Ab 0.11.0 für alle Fenster, nach und nach auch für Bedienelemente auf der Spie
 - Holzleiste als Kopf (sticky), rechts Kontostand-Pille und roter runder Schließen-Knopf; Hintergrund dunkle Holzplanken.
 - Panels: eigene Farbe je Element (Korb grün `#8fc46a`, Holz ocker `#e6a44e`, Eisen/Selten silberblau `#8fb3d9`, Silbertruhe violett), Kontur 3px, Radius 12–20px, harter Schatten `0 4–6px 0 #3a2314`, gedrückt 2px tiefer. Symbolzeilen statt Sätzen, gleiche Formulierung überall.
 - Knöpfe: dicke Pille mit Kontur und hartem Schatten; Auswahl-Knöpfe hell, aktiv gelb. Balken: dunkler Grund, Füllung mint, geschafft gold; Stufen-Balken `#2f9e44` mit Glanz `#63c96f` auf `#cfc2a6`.
-- Spielwelt-Elemente: Quest-Panels (3 oben, Holz, Höhe 74px), Tempo-Knopf 62px unten rechts, Ministry-Schild Lilita 15px mit Kontur, leuchtende Münze im Ring, Sprechblase, „Neue Karte!“ mit goldenen Strahlen. Animationen immer mit `prefers-reduced-motion` abschaltbar.
+- Spielwelt-Elemente: Quest-Tafeln (3 oben, ab 1.37.0 cremefarben im HUD-Rahmen, Höhe 70px), Tempo-Knopf 62px unten rechts, Ministry-Schild Lilita 15px mit Kontur, leuchtende Münze im Ring, Sprechblase, „Neue Karte!“ mit goldenen Strahlen. Animationen immer mit `prefers-reduced-motion` abschaltbar.
 - Noch im alten Papier-Stil (Lukas fragen, ob angleichen): Kauf-Knöpfe am Ministry, Toasts/Hinweise, Level-Schild über Figuren.
 
 ## 4b. Match-Spiel „DESERT“: jede Farbe hat eine Aufgabe (Vorschlag Claude, 27.12.2026, gemessen)
