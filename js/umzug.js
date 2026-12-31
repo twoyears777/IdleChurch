@@ -195,7 +195,7 @@ async function altStart(zeigen) {
 }
 
 // ---------------- neue Adresse ----------------
-function neuStart(zeigen) {
+async function neuStart(zeigen) {
   const code = codeAusAdresse(location.search, location.hash);
   const m = sys.neuMerker();
   const app = homebildschirm();
@@ -224,8 +224,16 @@ function neuStart(zeigen) {
   let hatStand = false;
   try { hatStand = !!lokal()?.getItem('idlechurch_dauerhaft'); } catch { hatStand = false; }
   // ab 1.9.2 auch im Browser: wer ohne Code und ohne Spielstand kommt, kann seinen Code eingeben oder neu anfangen
-  if (!code && !hatStand && !m) return willkommen(zeigen);
+  // ab 1.35.0 (Wunsch Lukas 31.12.2026, Einstieg): mit Schalter 'einstieg' landen Neue direkt im Spiel – das Fenster mit dem
+  // Umzugs-Code war der erste Eindruck für ganz neue Spieler. Wer umzieht, kommt über den Link der alten App (mit Code).
+  if (!code && !hatStand && !m) {
+    if (await einstiegAn()) { sys.neuMerkerSetzen({ fertig: true, neu: true }); return true; }
+    return willkommen(zeigen);
+  }
   return true;
+}
+async function einstiegAn() {
+  try { const { schalterAn } = await import('./logik/schalter.js'); return schalterAn('einstieg'); } catch { return false; }
 }
 
 function melden(code) {

@@ -18,6 +18,7 @@ import { TEXTE_HIMMELFAHRT } from './texte/himmelfahrt.js'; // ab 1.15.0: Minisp
 import { TEXTE_WERBEN } from './texte/werben.js'; // ab 1.19.0: Freunde einladen
 import { TEXTE_HEILIGENACHT } from './texte/heiligenacht.js'; // ab 1.24.0: Die Heilige Nacht
 import { TEXTE_MATCH } from './texte/match.js'; // ab 1.26.0: Match-Spiel in der Wüste
+import { TEXTE_EINSTIEG } from './texte/einstieg.js'; // ab 1.35.0: Einstieg für neue Spieler
 
 export const TEXTE = {
   ...TEXTE_SPIEL,
@@ -37,4 +38,5 @@ export const TEXTE = {
   ...TEXTE_WERBEN,
   ...TEXTE_HEILIGENACHT,
   ...TEXTE_MATCH,
+  ...TEXTE_EINSTIEG,
 };

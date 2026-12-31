@@ -1,5 +1,5 @@
 // ADMIN – Übersicht: Kennzahlen, KI-Kosten, Sitzungen je Tag, Versionen, Top 10, neues Feedback, Spiel teilen (ab 0.84.0).
-import { admin, adminTeilen } from '../server.js';
+import { admin, adminTeilen, adminEinstieg } from '../server.js';
 import { h, leeren, kopf, laedt, leer } from './dom.js';
 import { zahl, datum, tageAuffuellen, dauerText } from '../logik.js';
 import { versionenLaden, aktuelleVersion } from '../github.js';
@@ -66,6 +66,25 @@ function teilenKarte(t) {
       h('tbody', {}, ...tage.map((tag) => h('tr', {}, h('td', {}, tag), ...TEILEN_ARTEN.map(([art]) => h('td', { class: 'zahl' }, zahl(wert(tag, art)))))))) : leer('Noch nichts geteilt.'));
 }
 
+// ab 1.35.0 (Wunsch Lukas 31.12.2026): Einstieg neuer Spieler – wie weit kommen neue Spielstände (je Gerät jede Stufe einmal).
+// Anteil = bezogen auf „neu“ (gesamt). Nur Geräte mit „Nutzungsdaten teilen“; zählt auch bei ausgeschaltetem Schalter 'einstieg'.
+const EINSTIEG_ARTEN = [['neu', 'neu gestartet'], ['muenze', 'Münze getippt'], ['stufe', 'Stufe 5'], ['bauen', '2. Ministry'],
+  ['auto', 'AUTO'], ['quest', '1. Quest'], ['fertig', 'Anleitung durch'], ['tag2', 'Tag 2 da'], ['tag7', 'Tag 7 da'], ['prestige', '1. Prestige']];
+function einstiegKarte(t) {
+  const kopfZeile = h('h2', {}, 'Einstieg neuer Spieler');
+  if (!t || t.fehler) return h('div', { class: 'karte' }, kopfZeile, leer('Noch keine Daten (SQL 1.35.0 eingespielt?).'));
+  const tage = [...new Set((t.tage || []).map((x) => x.tag))].slice(0, 7);
+  const wert = (tag, art) => (t.tage || []).find((x) => x.tag === tag && x.art === art)?.anzahl || 0;
+  const neu = Number(t.gesamt?.neu) || 0;
+  const anteil = (n) => (neu > 0 ? ` (${Math.round((Number(n) / neu) * 100)} %)` : '');
+  return h('div', { class: 'karte' }, kopfZeile,
+    h('p', { class: 'leise klein' }, 'Anonym, nur neue Spielstände ab 1.35.0 und nur mit „Nutzungsdaten teilen“. Je Gerät jede Stufe einmal; % = Anteil von „neu gestartet“.'),
+    h('div', { class: 'kacheln' }, ...EINSTIEG_ARTEN.map(([art, titel]) => kachel(titel + anteil(t.gesamt?.[art] || 0), t.gesamt?.[art] || 0))),
+    tage.length ? h('table', { class: 'tabelle klein' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Tag'), ...EINSTIEG_ARTEN.map(([, titel]) => h('th', { class: 'zahl' }, titel)))),
+      h('tbody', {}, ...tage.map((tag) => h('tr', {}, h('td', {}, tag), ...EINSTIEG_ARTEN.map(([art]) => h('td', { class: 'zahl' }, zahl(wert(tag, art)))))))) : leer('Noch keine neuen Spieler gezählt.'));
+}
+
 // ab 17.12.2026 (Wunsch Lukas): welche Version ist live, seit wann, und die beiden davor (GitHub-Pages-Deployments).
 // Nur eine kleine Infozeile unter der Überschrift (Lukas: „nur klein irgendwo als Info“); Zeiten ausführlich im Tooltip.
 const kurzZeit = (iso) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(Date.parse(iso));
@@ -87,8 +106,10 @@ function versionZeile() {
 export async function dashboardZeigen(ziel) {
   leeren(ziel, kopf('Übersicht'), laedt());
   const teilenAnfrage = adminTeilen().catch((f) => { if (f?.message === 'sitzung') throw f; return null; });
+  const einstiegAnfrage = adminEinstieg().catch((f) => { if (f?.message === 'sitzung') throw f; return null; }); // ab 1.35.0
   const d = await admin('dashboard');
   const teilen = await teilenAnfrage;
+  const einstieg = await einstiegAnfrage;
   const ki = d.ki || [];
   const heute = ki[0] && ki[0].tag === new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()) ? ki[0] : { dollar: 0, anfragen: 0 };
   const anteil = Math.min(100, (Number(heute.dollar) / KI_GRENZE) * 100);
@@ -123,6 +144,7 @@ export async function dashboardZeigen(ziel) {
           h('span', { class: `marke ${f.art}` }, f.art === 'bug' ? 'Bug' : 'Wunsch'), ' ', h('strong', {}, f.name || '–'), ' · ', h('span', { class: 'leise' }, datum(f.erstellt)),
           h('p', { class: 'auszug' }, f.text)))) : leer('Alles erledigt 🎉'),
         h('a', { href: '#/feedback' }, 'Alle ansehen →'))),
+    einstiegKarte(einstieg),
     teilenKarte(teilen));
   // Breite per Eigenschaft (CSP erlaubt keine style-Attribute aus Text)
   ziel.querySelector('.meter-fuell').style.width = anteil + '%';
