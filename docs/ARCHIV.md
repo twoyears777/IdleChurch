@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.34.1 (live 31.12.2026, 19:04, `1.34.1-1`)
+- **Hotfix Admin-Panel** (Wunsch Lukas 31.12.2026): Erklärtext unter dem Knopf „Anmelden“ raus (`admin/js/haupt.js`). Keine Migration, kein Neuigkeiten-Eintrag.
+
 ## Aus 1.34.0 (live 30.12.2026, 17:42, `1.34.0-2`, zusammen mit 1.33.0)
 - **Drei weitere 48-h-Events nach Jona** (Wunsch Lukas 30.12.2026: „jetzt machst du direkt noch 3 weitere events im anschluss nach dem gleichen prinzip mit jeweils neuem thema und quests“ = Go). Gleiches System wie David/Speisung/Jona, je 48 h Event + 24 h Pause. Themen, Minispiele und Zahlen Vorschlag Claude (Jericho bleibt raus). **Fertig auf `v1.34.0` (1.34.0-1, 30.12.2026)**: Bilder in 3D (drei Opus-Agenten, Skripte in `werkzeuge/josef|kana|rotesmeer/`), alle sechs Minispiele per Bot bis zum Ziel gespielt (`werkzeuge/minispiele/spielen.mjs`), `npm test` 1210 grün, Geräte-Check grün, Balancing-Check nur die bekannten zwei ROT (+0 % seit 1.25.3). Schalter `event:josef-2027`/`event:kana-2027`/`event:rotesmeer-2027` stehen auf aus; SQL `werkzeuge/sql/supabase-1.34.0-events.sql` + `-schalter-events.sql` beim Release einspielen. Changelog-Text noch offen (Regel 14). 1.33.0 muss vorher oder zusammen live (David startet 2.1.).
   1. **Josef in Ägypten** `josef-2027`, Mo 11.01. 18:00 – Mi 13.01. 18:00: Nil, Pyramiden, Kornspeicher, bunter Mantel, Ochsenkarren, Währung Ähren; Minispiele „Träume deuten“ (`traum`, Symbole merken und nachtippen) und „Kornkammer“ (`korn`, volle Ähren in den Speicher, dürre zur mageren Kuh wischen); Truhe nach 7 (fette Jahre).
