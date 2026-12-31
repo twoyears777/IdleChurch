@@ -10,43 +10,46 @@ import { charakterImLauf } from '../../logik/charakterauswahl.js'; // ab 0.38.0
 import { esc } from '../format.js';
 import { ansichtLaden, ansichtSpeichern, SORTIERUNGEN, charakterAufFeld, albumStand, albumGruppen, albumListe } from '../../logik/sammlung.js';
 import { fenster, kartenAktualisieren } from './fenster.js';
-import { albumKachel, albumKopf, albumReiter, gruppeKopf } from './album.js';
+import { albumKachel, albumKopf, albumReiter, gruppeKopf, sammlerOffen, sammlerZiel } from './album.js';
 import { Z } from './zustand.js';
 import { ministryAn } from '../../logik/schalter.js'; // ab 1.12.0
-import { raetselAn } from '../../logik/raetsel.js'; // ab 1.12.0
+import { raetselAn, RAETSEL_MINISTRY } from '../../logik/raetsel.js'; // ab 1.12.0
 import { raetselBannerHtml } from './raetsel.js'; // ab 1.12.0
 
 // bereich (ab 0.21.0, Wunsch Lukas): 'ministry' = nur Ministry-Karten, 'charakter' = nur Charakter-Karten, sonst beide
 // ab 0.37.0: ohne Bereich öffnet der Reiter Ministries
 export function sammlungOeffnen(ebene, zustand, aktionen, bereich = null) {
+  Z.sortierenOffen = false;
   fenster(ebene, 'sammlung', bereich === 'charakter' ? 'charakter' : 'ministry', '', aktionen);
   kartenAktualisieren(zustand);
 }
 
 export function sammlungAnsichtAendern(neu) {
   Z.sammlungAnsicht = neu;
+  Z.sortierenOffen = false;
   ansichtSpeichern(neu);
   if (Z.letzterZustand) kartenAktualisieren(Z.letzterZustand);
 }
 
-// Werkzeugleiste (ab 0.37.0 kompakt in einer Zeile): Sortier-Knöpfe (aktiver mit Pfeil; nochmal antippen dreht die
-// Richtung um) und Filter „Aktuell live“. Der Filter „Verbesserbar“ steckt im goldenen Knopf darüber (bereitKnopf).
+// Werkzeugleiste (ab 1.39.0 eine Zeile, Entwurf B): Sortier-Knopf klappt die Auswahl auf (Z.sortierenOffen), rechts die Filter
+// „Aktuell live“ und „Fehlende“. In der Auswahl dreht nochmal Antippen die Richtung um. „Verbesserbar“ steckt im grünen Knopf (bereitKnopf).
 function sortierLeiste(ansicht) {
   const T = TEXTE.sammlung;
-  const knoepfe = SORTIERUNGEN.map((s) => {
+  const pfeil = `<i class="sort-pfeil">${ansicht.richtung === 'ab' ? SYMBOLE.sortierenAb : SYMBOLE.sortierenAuf}</i>`;
+  const jetzt = `${T.sortierung[ansicht.sortierung]}, ${T.richtung[ansicht.richtung]}`;
+  const auswahl = !Z.sortierenOffen ? '' : `<div class="album-sortierung" role="group" aria-label="${esc(T.sortieren)}">${SORTIERUNGEN.map((s) => {
     const aktiv = ansicht.sortierung === s;
-    const pfeil = aktiv ? `<i class="sort-pfeil">${ansicht.richtung === 'ab' ? SYMBOLE.sortierenAb : SYMBOLE.sortierenAuf}</i>` : '';
-    const label = aktiv ? `${T.sortierung[s]}, ${T.richtung[ansicht.richtung]}` : T.sortierung[s];
-    return `<button class="sort-knopf ${aktiv ? 'aktiv' : ''}" data-sortieren="${s}" aria-pressed="${aktiv}" aria-label="${esc(label)}">${esc(T.sortierung[s])}${pfeil}</button>`;
-  }).join('');
+    return `<button class="al-knopf ${aktiv ? 'an' : ''}" data-sortieren="${s}" aria-pressed="${aktiv}" aria-label="${esc(aktiv ? jetzt : T.sortierung[s])}">${esc(T.sortierung[s])}${aktiv ? pfeil : ''}</button>`;
+  }).join('')}</div>`;
   const live = ansicht.filter.live;
   const fehlende = !ansicht.filter.ohneFehlende; // ab 0.38.0 (Wunsch Lukas): Haken „Fehlende“ = Karten, die man nicht hat, zeigen
-  return `<div class="sortier-leiste album-leiste">${knoepfe}<span class="al-trenner" aria-hidden="true"></span>
-    <button class="sort-knopf ${live ? 'aktiv' : ''}" data-filter="live" aria-pressed="${live}">${esc(T.filter.live)}</button></div>
-    <div class="album-optionen"><button class="al-haken ${fehlende ? 'an' : ''}" data-filter="ohneFehlende" role="checkbox" aria-checked="${fehlende}"><i class="al-kasten" aria-hidden="true"></i>${esc(T.filter.fehlende)}</button></div>`;
+  return `<div class="album-leiste"><button class="al-knopf an" data-sortieren-auf aria-expanded="${!!Z.sortierenOffen}" aria-label="${esc(`${T.sortieren}: ${jetzt}`)}">${esc(T.sortierung[ansicht.sortierung])}${pfeil}</button>
+    <span class="al-luft"></span>
+    <button class="al-knopf ${live ? 'an' : ''}" data-filter="live" aria-pressed="${live}">${esc(T.filter.live)}</button>
+    <button class="al-knopf ${fehlende ? 'an' : ''}" data-filter="ohneFehlende" role="checkbox" aria-checked="${fehlende}" aria-label="${esc(T.filter.fehlende)}"><i class="al-kasten" aria-hidden="true"></i>${esc(T.filter.fehlendeKurz)}</button></div>${auswahl}`;
 }
 
-// Goldener Knopf „3 Karten können aufsteigen“ = Filter „Verbesserbar“ an/aus (ab 0.37.0)
+// Grüner Knopf „3 Karten können aufsteigen“ = Filter „Verbesserbar“ an/aus (ab 0.37.0)
 function bereitKnopf(ansicht, bereit) {
   const T = TEXTE.sammlung;
   const an = ansicht.filter.verbesserbar;
@@ -95,6 +98,15 @@ export function sammlungHtml(zustand) {
     .filter((e) => e.frei)
     .filter((e) => !a.filter.verbesserbar || e.bereit)
     .filter((e) => !a.filter.live || (bereich === 'ministry' ? aktiveIds.includes(e.id) : charakterAufFeld(e.ma, aktiveIds) && charakterImLauf(zustand, e.id))); // ab 0.38.0: nur gewählte
+  // ab 1.39.0: Jünger-Rätsel direkt neben der Karte seiner Ministry (nur nach Seltenheit sortiert, Gruppe offen), sonst unter den Karten
+  const raetsel = bereich === 'ministry' && raetselAn();
+  let raetselGezeigt = false;
+  const kachel = (e) => {
+    const html = albumKachel(zustand, e);
+    if (!raetsel || e.id !== RAETSEL_MINISTRY || a.sortierung !== 'seltenheit') return html;
+    raetselGezeigt = true;
+    return html + raetselBannerHtml(zustand);
+  };
   let inhalt;
   if (!sichtbar.length) inhalt = `<p class="album-leer">${esc(T.leer)}</p>`;
   else if (a.sortierung === 'seltenheit') {
@@ -105,19 +117,21 @@ export function sammlungHtml(zustand) {
       .map((g) => ({ g, liste: g.eintraege.filter((e) => zeigen.has(e)) }))
       .filter((x) => x.liste.length)
       .map(({ g, liste }) => zu.includes(g.seltenheit) ? gruppeKopf(g, true)
-        : `${gruppeKopf(g, false)}<div class="album-raster">${liste.map((e) => albumKachel(zustand, e)).join('')}</div>`).join('');
+        : `${gruppeKopf(g, false)}<div class="album-raster">${liste.map(kachel).join('')}</div>`).join('');
   } else {
-    inhalt = `<div class="album-raster">${albumListe(sichtbar, a.sortierung, a.richtung).map((e) => albumKachel(zustand, e)).join('')}</div>`;
+    inhalt = `<div class="album-raster">${albumListe(sichtbar, a.sortierung, a.richtung).map(kachel).join('')}</div>`;
   }
+  const belohnung = sammlerOffen(zustand); // etwas abzuholen: Sammler-Ziel oben statt unten
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
       <button class="schliessen" aria-label="${esc(T.schliessen)}">${SYMBOLE.schliessen}</button></div>
     ${albumReiter(bereich, zaehler)}
-    ${bereich === 'ministry' && raetselAn() ? raetselBannerHtml(zustand) : ''}
-    ${albumKopf(zustand, stand)}
+    ${belohnung ? sammlerZiel(zustand) : ''}
     ${bereitKnopf(a, stand.bereit)}
     ${sortierLeiste(a)}
-    <div class="album" data-bereich="${bereich}">${inhalt}</div>`;
+    <div class="album" data-bereich="${bereich}">${inhalt}</div>
+    ${raetsel && !raetselGezeigt ? raetselBannerHtml(zustand) : ''}
+    ${albumKopf(stand, belohnung ? '' : sammlerZiel(zustand))}`;
 }
 
 // Reiter wechseln (ab 0.37.0): bleibt dasselbe Fenster, nur der Bereich ändert sich

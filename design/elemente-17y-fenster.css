@@ -28,16 +28,20 @@
 }
 .ag-pfeil { border-color: var(--hud-gold); }
 
+/* ab 1.39.0 (Screenshot Lukas 1.1.2027, iPhone 17 Pro Max): Den Streifen unter der Seite malt iOS in der Seitenfarbe (js/system/bildschirm.js,
+   streifenUnten). Bei offenem Fenster dieselbe Farbe wie das Fenster, damit es bis zum Rand reicht; bei Meldungen abgedunkelt. */
+html:has(#ebene > .hintergrund) body { background-color: color-mix(in srgb, var(--hud-holz), rgb(45, 30, 18) 50%); }
+html.streifen-unten:has(#ebene > .blatt:not([data-pass="rase2"], [data-art="heiligenacht"])),
+html.streifen-unten:has(#ebene > .blatt:not([data-pass="rase2"], [data-art="heiligenacht"])) body { background-color: var(--fen-grund); }
+
 /* ---------- Tafeln: derselbe Rahmen wie Quests und Felder oben ---------- */
 .blatt .zeile, .blatt .erfolg, .blatt .stufe, .blatt .spenden-summe, .blatt .erfolg-detail-kopf {
   border: 0; border-radius: 14px; box-shadow: var(--fen-rahmen);
 }
 .blatt .zeile, .blatt .erfolg { background: var(--hud-tafel); }
 /* Reste, die auf dem Blau sonst braun oder unlesbar wären */
-.blatt .sort-knopf.aktiv { background: var(--fen-flaeche); color: var(--hud-tafel-hell); box-shadow: inset 0 0 0 1.5px var(--hud-gold); }
 .blatt .werben-seite, .blatt .profil-wert { border-color: var(--menue-kontur); }
 .blatt .rechtliches-link { color: var(--menue-text); }
-.al-trenner { background: var(--fen-flaeche-hell); }
 .blatt .rang-zeile.ich { background: var(--hud-bereit); }
 .album-kopf, .album-reiter { background: var(--hud-feld); border: 0; box-shadow: var(--fen-rahmen); }
 .album-reiter { padding: 6px; }

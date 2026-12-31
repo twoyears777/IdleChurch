@@ -23,7 +23,6 @@ export const TEXTE_RAETSEL = {
     level: (n) => `Lv. ${n}`,
     // Knopf in der Sammlung (Reiter Ministries) und auf der Karte der Jüngerschaftsschule
     knopf: 'Jünger-Rätsel',
-    knopfInfo: 'Löse Rätsel und level die Jüngerschaftsschule.',
     loesen: 'Rätsel lösen',
     kartenWoher: 'Die Jüngerschaftsschule levelt nur über gelöste Jünger-Rätsel – nicht über Karten oder Segen.',
   },

@@ -45,7 +45,9 @@ function messen() {
   const masse = { iosApp, hochformat, bildschirmHoehe: window.screen.height, fensterHoehe: window.innerHeight, grenze: grenze() };
   wurzel.style.setProperty('--luecke-unten', `${lueckeBerechnen(masse)}px`);
   const oben = parseFloat(getComputedStyle(wurzel).getPropertyValue('--oben')) || 0;
-  if (streifenUnten({ ...masse, oben })) wurzel.style.setProperty('--unten', '0px');
+  const streifen = streifenUnten({ ...masse, oben });
+  wurzel.classList.toggle('streifen-unten', streifen); // ab 1.39.0: offenes Fenster färbt den Streifen mit (elemente-17y-fenster.css)
+  if (streifen) wurzel.style.setProperty('--unten', '0px');
   else wurzel.style.removeProperty('--unten');
 }
 

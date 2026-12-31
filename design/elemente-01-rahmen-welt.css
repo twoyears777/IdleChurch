@@ -198,14 +198,6 @@ button.waehrung:active { transform: translateY(2px); }
 .klapp-pfeil { font-style: normal; display: inline-block; width: 1em; text-align: center; color: var(--leise); }
 .klapp-kopf.zu { opacity: 0.85; }
 .raster[hidden] { display: none; }
-.sortier-leiste { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; flex-wrap: wrap; }
-.sort-knopf {
-  font: inherit; font-size: 13px; color: inherit; cursor: pointer;
-  background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--krumm);
-  padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px;
-}
-.sort-knopf.aktiv { background: var(--sort-aktiv); color: var(--kopf-text); }
-.sort-knopf:active { transform: translateY(2px); }
 .sort-pfeil { font-style: normal; font-size: 10px; }
 /* ab 0.31.0: gezeichnete Zeichen (✕, Pfeile, Haken aus design/aussehen.js) – überall gleich, unabhängig von der Schrift des Handys */
 .zeichen { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }

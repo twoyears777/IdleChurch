@@ -1,6 +1,7 @@
 // ANSICHT: gemeinsamer Zustand der Karten-Fenster. Er liegt nur hier, damit er nie doppelt entsteht
 // (die Module lesen und ändern ihn über das Objekt Z).
 export const Z = {
+  sortierenOffen: false, // Auswahl unter dem Sortier-Knopf der Kartenübersicht (ab 1.39.0)
   sammlungAnsicht: null, // Sortierung und Auf/Zu der Kartenübersicht (ab 0.10.0-8), beim ersten Öffnen geladen
   passBlaseOffen: false, // ab 0.23.0: Sprechblase „So bekommst du Pass-XP“ am Fortschrittsbalken
   neuigkeitenOffen: false, // ab 0.21.0: Neuigkeiten in den Einstellungen auf/zu (beim Öffnen des Fensters zu)

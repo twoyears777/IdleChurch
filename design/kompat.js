@@ -16,4 +16,5 @@ export const HAS_ERSATZ = [
   ['.pass-raute', 'img.asset'],
   ['.pass-stufe', ':scope > img.pass-feld-bild'],
   ['.tf-tafel', ':scope > img.tf-hintergrund'],
+  ['.streifen-unten', '#ebene > .blatt:not([data-pass="rase2"], [data-art="heiligenacht"])'], // ab 1.39.0 (Streifen gibt es erst ab iOS 26, der Ersatz ist nur der Vollständigkeit halber da)
 ];

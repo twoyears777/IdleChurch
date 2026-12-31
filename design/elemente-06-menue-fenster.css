@@ -73,11 +73,6 @@
 .blatt .erfolg-knopf { border-width: 3px; border-color: var(--menue-kontur); }
 
 /* Sortier-Knöpfe: Pillen mit Kontur, aktiv dunkel mit heller Schrift (ab 1.36.0, vorher gelb) */
-.blatt .sort-knopf {
-  background: var(--weiss); color: var(--menue-kontur); border: 3px solid var(--menue-kontur); border-radius: 999px;
-  box-shadow: 0 3px 0 var(--menue-kontur); font-size: 14px; padding: 3px 12px;
-}
-.blatt .sort-knopf.aktiv { background: var(--sort-aktiv); color: var(--kopf-text); }
 .blatt .erfolg-knopf.bereit small { font-size: 11px; -webkit-text-stroke-width: 2.5px; }
 .blatt .erfolg-knopf.bereit b { font-size: 17px; }
 

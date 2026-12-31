@@ -65,19 +65,22 @@
   -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
 .rt-geschafft p { margin: 0; font-size: 14px; font-weight: var(--gewicht); }
 
-/* ---------- Knopf in der Sammlung ---------- */
+/* ---------- Knopf in der Sammlung (ab 1.39.0 Tafel neben der Karte der Jüngerschaftsschule, sonst volle Breite unter den Karten) ---------- */
 .raetsel-banner {
-  display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 2px; padding: 8px 12px; text-align: left; cursor: pointer;
-  border: 3px solid var(--episch-rand); border-radius: 14px; background: var(--episch-grund); color: var(--episch-unterlage-text);
-  box-shadow: 0 4px 0 var(--menue-kontur);
+  display: flex; flex-direction: column; justify-content: center; gap: 7px; width: 100%; margin: 12px 0 0; padding: 8px 11px; text-align: left; cursor: pointer;
+  font: inherit; border: 0; border-radius: 12px; background: var(--episch-grund); color: var(--episch-unterlage-text); box-shadow: var(--fen-rahmen);
 }
-.raetsel-banner:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--menue-kontur); }
-.raetsel-banner .rb-bild { flex: none; width: 48px; height: 48px; display: flex; }
+.album-raster > .raetsel-banner { grid-column: span 3; margin: 0; }
+.raetsel-banner:active { transform: translateY(2px); }
+.raetsel-banner .rb-kopf { display: flex; align-items: center; gap: 8px; }
+.raetsel-banner .rb-bild { flex: none; width: 44px; height: 44px; display: flex; }
 .raetsel-banner .rb-bild img.asset { width: 100%; height: 100%; object-fit: contain; }
 .raetsel-banner .rb-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.raetsel-banner .rb-text b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 19px; color: var(--episch-gold); }
-.raetsel-banner .rb-text small { font-size: 12px; line-height: 1.2; }
-.raetsel-banner .pfeil { flex: none; font-size: 20px; }
+.raetsel-banner .rb-text b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 18px; color: var(--episch-gold); }
+.raetsel-banner .rb-text small { font-size: 12px; font-weight: 800; line-height: 1.2; }
+.raetsel-banner .az-balken { height: 9px; }
+.raetsel-banner .rb-los { align-self: flex-start; padding: 5px 13px; border-radius: 99px; background: var(--menue-knopf);
+  font-family: "Lilita One", sans-serif; font-size: 14px; color: var(--menue-text); text-shadow: var(--umriss-duenn); }
 
 @keyframes rt-hopp { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes rt-wackeln { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }

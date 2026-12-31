@@ -214,6 +214,7 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (e.target.closest('[data-musik-schalter]')) return aktionen.musikUmschalten(); // Musik (ab 0.59.0)
     if (e.target.closest('[data-sounds-schalter]')) return aktionen.soundsUmschalten(); // Sounds (ab 0.59.0)
     if (e.target.closest('[data-neuigkeiten]')) { Z.neuigkeitenOffen = !Z.neuigkeitenOffen; return Z.letzterZustand && kartenAktualisieren(Z.letzterZustand); }
+    if (e.target.closest('[data-sortieren-auf]')) { Z.sortierenOffen = !Z.sortierenOffen; return Z.letzterZustand && kartenAktualisieren(Z.letzterZustand); }
     const so = e.target.closest('[data-sortieren]');
     if (so) return sammlungAnsichtAendern(sortierungWaehlen(Z.sammlungAnsicht, so.dataset.sortieren));
     const fi = e.target.closest('[data-filter]');

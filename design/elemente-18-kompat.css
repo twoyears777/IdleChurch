@@ -29,3 +29,6 @@
 /* elemente-13-trades-mose.css: Truhen-Bestätigung mit Holztafel */
 .tf-tafel.has-ersatz { background: none; border: 0; box-shadow: none; padding: 12% 12% 15%; filter: drop-shadow(0 8px 0 var(--menue-kontur)); }
 .tf-tafel.has-ersatz .tf-hintergrund { border-radius: 0; }
+
+/* elemente-17y-fenster.css: Streifen unter offenen Fenstern (ab 1.39.0) */
+.streifen-unten.has-ersatz, .streifen-unten.has-ersatz body { background-color: var(--fen-grund); }

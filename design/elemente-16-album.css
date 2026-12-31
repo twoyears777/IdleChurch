@@ -21,26 +21,30 @@
 
 /* ---------- Kopf: Ring + Werte ---------- */
 .album-kopf {
-  display: flex; align-items: center; gap: 14px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 9px; margin-top: 18px; padding: 11px 13px;
   background: var(--album-feld); border: 2px solid var(--menue-kontur); border-radius: 16px;
 }
+.ak-stand { display: flex; align-items: center; gap: 12px; }
+.az-zeile {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; padding: 6px 0 0; cursor: pointer; text-align: left;
+  font: inherit; font-size: 13px; font-weight: 800; color: var(--menue-text); background: none; border: 0; border-top: 2px solid var(--fen-flaeche);
+}
+.az-zeile .az-balken { flex: 1; height: 9px; }
+.az-zeile .az-segen { color: var(--rand); }
 .album-ring {
-  --groesse: 74px;
+  --groesse: 56px;
   flex: none; width: var(--groesse); height: var(--groesse); border-radius: 50%; display: grid; place-items: center;
   background: conic-gradient(var(--album-ring) calc(var(--anteil) * 1turn), var(--album-ring-leer) 0);
   border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
 }
 .ar-innen {
-  width: calc(var(--groesse) - 22px); height: calc(var(--groesse) - 22px); border-radius: 50%; display: grid; place-items: center;
+  width: calc(var(--groesse) - 16px); height: calc(var(--groesse) - 16px); border-radius: 50%; display: grid; place-items: center;
   background: var(--menue-planke-dunkel); border: 2px solid var(--menue-kontur);
 }
-.ar-innen b { font-family: var(--schrift-titel); font-weight: 400; font-size: 18px; color: var(--menue-zahl); text-shadow: var(--umriss-duenn); }
+.ar-innen b { font-family: var(--schrift-titel); font-weight: 400; font-size: 13px; color: var(--menue-zahl); text-shadow: var(--umriss-duenn); }
 .album-werte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; color: var(--menue-text); }
-.aw-zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 800; text-shadow: var(--umriss-duenn); }
-.aw-zeile span { opacity: .9; }
-.aw-zeile b { font-family: var(--schrift-titel); font-weight: 400; font-size: 16px; }
+.aw-zeile { font-size: 13px; font-weight: 800; text-shadow: var(--umriss-duenn); }
 .aw-gross { font-family: var(--schrift-titel); font-size: 18px; font-weight: 400; }
-.aw-bereit { color: var(--album-bereit); }
 
 /* ---------- Sammler-Ziel (Erfolg „Gesammelte Karten“) ---------- */
 .album-ziel {
@@ -77,22 +81,22 @@
 .ab-symbol { display: inline-grid; width: 24px; height: 24px; place-items: center; }
 .ab-symbol img.asset { width: 24px; height: 24px; object-fit: contain; }
 
-/* ---------- Werkzeugleiste: Sortieren + Live in einer Zeile ---------- */
-.album-leiste { margin: 10px 0 4px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.album-leiste::-webkit-scrollbar { display: none; }
-.album-leiste .sort-knopf { flex: none; font-size: 12px; padding: 3px 9px; white-space: nowrap; }
-/* ab 0.38.0: Haken „Nicht gefundene Karten zeigen“ (eigene Zeile unter der Leiste, gezeichnetes Kästchen) */
-.album-optionen { display: flex; justify-content: flex-end; margin: 2px 0 0; }
-.al-haken { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 2px; background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: 13px; font-weight: 800; color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
-.al-haken .al-kasten { width: 16px; height: 16px; }
-.al-haken.an .al-kasten::after { left: 3px; top: 0; width: 5px; height: 9px; }
-.al-kasten { flex: none; width: 12px; height: 12px; border: 2px solid var(--menue-kontur); border-radius: 3px; background: var(--weiss); position: relative; box-sizing: border-box; }
-.al-haken.an .al-kasten::after {
-  content: ''; position: absolute; left: 2px; top: -1px; width: 4px; height: 7px;
-  border: solid var(--menue-kontur); border-width: 0 2px 2px 0; transform: rotate(45deg);
+/* ---------- Werkzeugleiste (ab 1.39.0 eine Zeile): Sortier-Knopf mit Auswahl darunter, Filter rechts ---------- */
+.album-leiste, .album-sortierung { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; }
+.album-sortierung { margin: 8px 0 4px; }
+.al-luft { flex: 1; }
+.al-knopf {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 11px; cursor: pointer; white-space: nowrap;
+  font: inherit; font-family: var(--schrift-titel); font-size: 13px; color: var(--menue-text);
+  background: var(--fen-flaeche); border: 0; border-radius: 99px;
 }
-.al-trenner { flex: none; width: 2px; height: 20px; background: var(--menue-kontur); opacity: .5; border-radius: 2px; margin: 0 2px; }
+.al-knopf.an { background: var(--hud-tafel-hell); color: var(--hud-schrift); }
+.al-knopf:active { transform: translateY(1px); }
+.al-kasten { flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 4px; position: relative; box-sizing: border-box; }
+.al-knopf.an .al-kasten::after {
+  content: ''; position: absolute; left: 2.5px; top: -.5px; width: 3px; height: 7px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
 
 /* ---------- Gruppen-Überschrift je Seltenheit ---------- */
 .album-gruppe {
@@ -208,7 +212,6 @@
 @media (max-width: 370px) {
   .album-raster { gap: 6px; }
   .ak-name { font-size: 9.5px; }
-  .album-ring { --groesse: 64px; }
   .ar-knopf { font-size: 15px; }
 }
 

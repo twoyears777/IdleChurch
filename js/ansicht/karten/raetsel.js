@@ -32,12 +32,14 @@ export function raetselFortschrittHtml(zustand) {
     <small>${esc(text)}</small></div>`;
 }
 
-// Knopf in der Sammlung (Reiter Ministries)
+// Knopf in der Sammlung (Reiter Ministries): ab 1.39.0 mit Fortschritt in einer Tafel, neben der Karte der Jüngerschaftsschule
 export function raetselBannerHtml(zustand) {
   const T = TEXTE.raetsel;
-  return `<button class="raetsel-banner" data-raetsel-oeffnen><span class="rb-bild">${bild(ASSETS.raetselJuenger, SYMBOLE.juenger)}</span>
-    <span class="rb-text"><b>${esc(T.knopf)}</b><small>${esc(T.knopfInfo)}</small></span><span class="pfeil">${SYMBOLE.weiter}</span></button>
-    ${raetselFortschrittHtml(zustand)}`;
+  const s = raetselStand(zustand);
+  const text = !s.frei ? T.bisFrei : s.hoechstes ? T.geloest(s.geloest) : T.bisLevel(s.noetig - s.imLevel, s.level + 1);
+  return `<button class="raetsel-banner" data-raetsel-oeffnen><span class="rb-kopf"><span class="rb-bild">${bild(ASSETS.raetselJuenger, SYMBOLE.juenger)}</span>
+    <span class="rb-text"><b>${esc(T.knopf)}</b><small>${esc(text)}</small></span></span>
+    <span class="az-balken"><i style="width:${prozent(s.anteil)}%"></i></span><span class="rb-los">${esc(T.loesen)}</span></button>`;
 }
 
 function zelleHtml(r, i, konflikt, fertig) {

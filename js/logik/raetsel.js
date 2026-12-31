@@ -9,7 +9,7 @@ import { RAETSEL } from '../inhalte/raetsel.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { schalterAn } from './schalter.js';
 
-const RAETSEL_MINISTRY = 'juengerschule';
+export const RAETSEL_MINISTRY = 'juengerschule';
 export const raetselAn = () => schalterAn('juengerschule');
 
 // ---------- Zufall (mulberry32, feste Saat → gleiches Rätsel) ----------

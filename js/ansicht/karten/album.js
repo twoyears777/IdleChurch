@@ -58,8 +58,14 @@ export function albumReiter(aktiv, zaehler) {
   }).join('')}</div>`;
 }
 
+// Liegt beim Sammler-Ziel eine Belohnung bereit? (ab 1.39.0, dann steht es über den Karten)
+export function sammlerOffen(zustand) {
+  const erfolg = erfolgFuer('karten');
+  return !!erfolg && erfolgStand(zustand, erfolg).offen > 0;
+}
+
 // Sammler-Ziel: der Erfolg „Gesammelte Karten“ (zählt Ministries und Charaktere zusammen)
-function sammlerZiel(zustand) {
+export function sammlerZiel(zustand) {
   const T = TEXTE.sammlung;
   const erfolg = erfolgFuer('karten');
   if (!erfolg) return '';
@@ -71,25 +77,23 @@ function sammlerZiel(zustand) {
       <span class="az-segen">${esc(TEXTE.belohnung.plus(s.naechsteBelohnung))}${SYMBOLE.segen}</span></button>`;
   }
   if (s.fertig) return `<div class="album-ziel fertig">${symbol}<span class="az-text"><b>${esc(T.sammlerFertig)}</b></span></div>`;
-  return `<button class="album-ziel" data-erfolg-details="karten">${symbol}
-    <span class="az-text"><small>${esc(T.sammlerZiel)}</small><b>${esc(T.sammlerZielText(s.wert, s.ziel))}</b>
-      <span class="az-balken"><i style="width:${prozent(s.anteil)}%"></i></span></span>
+  return `<button class="az-zeile" data-erfolg-details="karten"><span>${esc(T.sammlerZiel)} ${esc(T.sammlerZielText(s.wert, s.ziel))}</span>
+    <span class="az-balken"><i style="width:${prozent(s.anteil)}%"></i></span>
     <span class="az-segen">${esc(TEXTE.belohnung.plus(s.naechsteBelohnung))}${SYMBOLE.segen}</span></button>`;
 }
 
-// Kopf des Albums: Ring (gefunden), Level gesamt, Sammler-Ziel
-export function albumKopf(zustand, stand) {
+// Fortschritt: Ring (gefunden), Level gesamt, Sammler-Ziel – ab 1.39.0 in einer Tafel unter den Karten (Entwurf B)
+export function albumKopf(stand, ziel) {
   const T = TEXTE.sammlung;
   const p = Math.round(stand.anteil * 100);
-  return `<div class="album-kopf">
+  return `<div class="album-kopf"><div class="ak-stand">
     <div class="album-ring" style="--anteil:${stand.anteil.toFixed(3)}" role="img" aria-label="${esc(T.gefunden(stand.frei, stand.gesamt))}">
       <span class="ar-innen"><b>${esc(T.prozent(p))}</b></span></div>
     <div class="album-werte">
       <div class="aw-zeile aw-gross">${esc(T.gefunden(stand.frei, stand.gesamt))}</div>
-      <div class="aw-zeile"><span>${esc(T.levelGesamt)}</span><b>${stand.levelSumme}</b></div>
-      <div class="aw-zeile"><span>${esc(T.bereit)}</span><b class="${stand.bereit ? 'aw-bereit' : ''}">${stand.bereit}</b></div>
+      <div class="aw-zeile">${esc(T.levelGesamt)} ${stand.levelSumme}</div>
     </div>
-  </div>${sammlerZiel(zustand)}`;
+  </div>${ziel}</div>`;
 }
 
 // Seltenheits-Steine als gezeichnete Formen (die Zeichen der Seltenheit gibt es nicht in den Spielschriften – Geräte-Check):

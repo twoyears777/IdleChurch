@@ -245,7 +245,7 @@ export const TEXTE_KARTEN = {
     sortieren: 'Sortieren',
     sortierung: { level: 'Level', seltenheit: 'Seltenheit', nummer: 'Nummer' },
     richtung: { auf: 'aufsteigend', ab: 'absteigend' }, // für Vorlese-Hilfen am Sortier-Knopf
-    filter: { verbesserbar: 'Verbesserbar', live: 'Aktuell live', fehlende: 'Nicht gefundene Karten zeigen' }, // ab 0.38.0 (Haken, Wunsch Lukas; Text Vorschlag Claude)
+    filter: { verbesserbar: 'Verbesserbar', live: 'Aktuell live', fehlende: 'Nicht gefundene Karten zeigen', fehlendeKurz: 'Fehlende' }, // ab 0.38.0 (Haken, Wunsch Lukas; Text Vorschlag Claude), kurz ab 1.39.0
     gruppeKlappen: (name, zu) => `${name} ${zu ? 'aufklappen' : 'zuklappen'}`, // ab 0.38.0, für Vorlese-Hilfen
     aufklappen: 'Aufklappen',
     zuklappen: 'Zuklappen',
@@ -260,11 +260,10 @@ export const TEXTE_KARTEN = {
     gefunden: (frei, gesamt) => `${frei} von ${gesamt} gefunden`,
     prozent: (p) => `${p}%`,
     levelGesamt: 'Level gesamt',
-    bereit: 'Bereit zum Aufsteigen',
     bereitKnopf: (n) => (n === 1 ? '1 Karte kann aufsteigen' : `${n} Karten können aufsteigen`),
     bereitAlle: 'Alle Karten zeigen', // Knopf, solange der Filter „Verbesserbar“ an ist
     sammlerZiel: 'Sammler-Ziel',
-    sammlerZielText: (wert, ziel) => `${wert}/${ziel} verschiedene Karten`,
+    sammlerZielText: (wert, ziel) => `${wert}/${ziel}`,
     sammlerAbholen: 'Belohnung abholen!',
     sammlerFertig: 'Alle Sammler-Ziele erreicht',
     komplett: 'Komplett!',
