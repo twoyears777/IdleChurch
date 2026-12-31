@@ -416,7 +416,16 @@ export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.
 export const ANIMATION = {
   geschenkSpringtMs: 900, // ab 1.24.0: Deckel fliegt weg, danach der Auftritt der Figuren (Die Heilige Nacht)
   updateKonfetti: 14, // ab 0.92.0: Konfetti-Stücke im Update-Fenster (einmal beim Öffnen)
-  feuerwerk: { farben: 6, funken: [18, 28], zeigMs: 2600, startMs: 1500, ruheMs: 60000 }, // ab 1.36.2: Silvester-Feuerwerk (js/ansicht/feuerwerk.js; farben = data-farbe 1..n in design/feuerwerk.css, zeigMs passt zu den CSS-Animationen, ruheMs = Prüfen außerhalb des Zeitraums)
+  // ab 1.36.2/1.36.3: Silvester-Feuerwerk (js/ansicht/feuerwerk.js). farben = data-farbe 1..n in design/feuerwerk.css; zeigMs passt
+  // zu den längsten CSS-Animationen (Goldregen); arten = Gewicht je Sorte; ruheMs = Prüfen außerhalb des Zeitraums.
+  feuerwerk: {
+    farben: 6, zeigMs: 4000, startMs: 1500, ruheMs: 60000, hoeheVh: [16, 42],
+    arten: { kugel: 3, doppel: 2, ring: 1, herz: 1.2, stern: 1.2, kreuz: 1, spirale: 1, weide: 2, glitzer: 2 },
+    festeFarbe: { herz: 2, weide: 1, kreuz: 1 }, // Herz rot, Goldregen und Kreuz gold
+    funken: { kugel: [20, 28], doppel: [28, 36], ring: [26, 32], herz: [30, 36], stern: [35, 40], kreuz: [22, 26], spirale: [26, 32], weide: [22, 28], glitzer: [34, 44] },
+    groesse: { kugel: [80, 140], doppel: [85, 130], ring: [90, 130], herz: [60, 85], stern: [65, 90], kreuz: [55, 75], spirale: [70, 100], weide: [80, 120], glitzer: [70, 110] },
+    ringKippen: 0.4, sternInnen: 0.45, salveChance: 0.15, salveBreite: 18, salveAbstandMs: 250,
+  },
   tageszeitPruefenMs: 60000, // ab 0.80.0: Tag-Nacht-Rhythmus der Welt jede Minute neu prüfen (js/ansicht/tageszeit.js)
   nachtAusrichtenMs: 2000, // ab 0.96.0: Fensterlichter nachts höchstens alle 2 s neu über die Gebäude legen (js/ansicht/welt/nacht.js)
   tageszeitNachholenMs: 3000, // ab 0.80.0: nach Start/Zurückkommen kommt die Server-Zeit kurz später → dann noch einmal prüfen

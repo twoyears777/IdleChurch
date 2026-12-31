@@ -7,5 +7,5 @@ export const FEUERWERK = {
   hauptBis: [2027, 0, 1, 0, 15],
   abstandMs: [1400, 3200], // Abstand zwischen zwei Raketen sonst
   hauptAbstandMs: [250, 700], // Abstand um Mitternacht
-  hoechstGleichzeitig: 6, // mehr Raketen gleichzeitig nicht (Akku/Leistung)
+  hoechstGleichzeitig: 8, // mehr Raketen gleichzeitig nicht (Akku/Leistung)
 };
