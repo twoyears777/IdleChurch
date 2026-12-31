@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.36.1 (live 31.12.2026, 22:12, `1.36.1-1`)
+- **Farben nachgezogen:** Preise an den Truhen im Shop grün („Gratis“ und Preisschild im Kauf-Fenster gelb), Feld hinter den Truhen cremig (`--truhen-feld`; Vorschlag Claude, Go Lukas), Knöpfe in Meldungen wieder goldgelb (Wunsch Lukas). Hotfix, kein Neuigkeiten-Eintrag.
+
 ## Aus 1.36.0 (live 31.12.2026, 21:56, `1.36.0-1`)
 - **Farbsystem** (Vorschlag Claude aus der Farb-Recherche, Go Lukas 31.12.2026: „Mach die 6 punkte die klingen gut“): Grün `--menue-knopf` = kaufen/verbessern/bestätigen in Menüs, auf der Karte matter `--karte-kauf` (Lukas: „deutlich zu knallig“, nur dort), AUTO mattes Blau `--auto`, Gelb nur Belohnung/Besonderes, untere Leiste ruhig `--leiste-ruhig`, aktiver Reiter hell `--gewaehlt`, DESERT-Gegner mit rotem Balken und Ring (`gegner`, `gegnerRing` in `design/match.js`), Hinweistext der Rangliste hell.
 
