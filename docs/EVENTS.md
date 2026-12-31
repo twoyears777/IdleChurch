@@ -2,6 +2,8 @@
 
 Wunsch Lukas (08.12.2026): Events gezielt sammeln, damit wir sie später „einfach nur abspielen“ können.
 
+**Event-Schalter automatisch (seit 31.12.2026, Wunsch Lukas):** Jedes 48-h-Event geht 48 h vor dem Start auf „tester“ und 24 h vor dem Start auf „an“ (Migration `idlechurch_event_schalter_automatik`, pg_cron alle 5 Min., Zeiten aus `idlechurch_events.start`, Skript `werkzeuge/sql/supabase-event-schalter-automatik.sql`). Jeder Schritt läuft je Event einmal; nach dem Tester-Schritt von Hand auf „aus“ → bleibt aus. **Neue 48-h-Events:** Schalter beim Anlegen auf „aus“ (nicht „tester“), Zeile in `idlechurch_events` muss da sein, Event muss vorher live auf `main` sein.
+
 ## Alle Events
 
 | id | Name | Zeitraum | Dauer | Bilder-Ordner | Besonderheiten |
