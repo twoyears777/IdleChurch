@@ -24,6 +24,7 @@ Release-Plan 1.33.0: `1bcmkLWQnZTisiSMbfVPlqVSHpyLmdkUFCiD2dPB_7f4` (angelegt 30
 
 ## Wünsche für 1.35.0 (Release-Plan `1G3vP2CRIAhj13rtubwTc33u_ioJDhq3HFT4gjQNN1LA`)
 - **Event-Schalter laufen automatisch** (Wunsch Lukas 31.12.2026, live in der Datenbank): 48 h vor Start Tester, 24 h vorher alle, siehe `docs/EVENTS.md`. Beobachten: David am 01.01.2027, 18:00.
+- **David-Event, Minispiele kürzer** (Test Lukas 31.12.2026: „25 ist bei beiden zuviel. Eher 20 oder weniger.“): Schleuder und Schafe treiben 25 → 18 (Zahl Vorschlag Claude), gebaut auf `claude/eloquent-euler-8i1p55`, noch nicht live. **Muss vor dem 02.01.2027, 18:00 live sein.**
 - **Admin-Panel, Protokoll:** Name „Event-Schalter automatisch“ (gebaut auf `claude/eloquent-euler-8i1p55`, noch nicht live).
 - **Drei neue Ministries, Freigabe für alle offen** (live für Tester seit 1.32.1, Schalter `neueministries`; Details im Archiv): Lukas spielt sie erst selbst. Vorher: Balancing-Chat prüft die vier Zeilen in `BALANCING-PRUEFEN.md`, Überflug auf echten Handys ansehen, Changelog-Text Lukas zeigen. App auf jedem Gerät vorher zweimal öffnen: Ein Gerät mit alter Version nimmt die neuen Ministries aus dem Durchlauf.
 - **Idee, noch kein Go** (Vorschlag Claude 29.12.2026): Die Jüngerschaftsschule hat als einziges Ministry kein geschmücktes Gebäude ab Stufe 10. Bräuchte ein neues Bild plus Nachtlicht (Canva oder 3D-Baukasten `werkzeuge/ministries/`).
