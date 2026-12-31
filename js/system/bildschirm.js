@@ -22,6 +22,16 @@ export function lueckeBerechnen({ iosApp, hochformat, bildschirmHoehe, fensterHo
   return fehlt > 0 && fehlt <= grenze ? fehlt : 0;
 }
 
+// Ab 1.37.1 (Screenshot Lukas, iPhone 17 Pro Max): iOS 26 macht die Seite in Homebildschirm-Apps oft um die ganze Statusleiste
+// zu kurz (62 px), obwohl sie ganz oben anfängt. In dem Streifen unten malt iOS nur die Hintergrundfarbe, schieben geht dort
+// nicht (die Leiste würde abgeschnitten). Der Home-Strich liegt dann aber schon im Streifen: Die Leiste braucht dafür keinen
+// eigenen Platz mehr. oben = safe-area oben; ist sie 0, fehlt die Höhe oben und unten bleibt alles, wie es ist.
+export function streifenUnten({ iosApp, hochformat, bildschirmHoehe, fensterHoehe, grenze, oben }) {
+  if (!iosApp || !hochformat || !(oben > 0)) return false;
+  const fehlt = Math.round(bildschirmHoehe - fensterHoehe);
+  return fehlt > grenze && fehlt <= oben + 4;
+}
+
 function grenze() {
   const wert = parseFloat(getComputedStyle(wurzel).getPropertyValue('--luecke-max'));
   return Number.isFinite(wert) ? wert : 0;
@@ -32,8 +42,11 @@ function messen() {
   const hochformat = window.innerHeight > window.innerWidth;
   // Die Seite darf nicht verschoben sein (iOS 26 setzt das nach dem Zurückholen nicht immer zurück)
   if (iosApp && hochformat && (window.scrollY || (window.visualViewport && window.visualViewport.offsetTop))) window.scrollTo(0, 0);
-  const luecke = lueckeBerechnen({ iosApp, hochformat, bildschirmHoehe: window.screen.height, fensterHoehe: window.innerHeight, grenze: grenze() });
-  wurzel.style.setProperty('--luecke-unten', `${luecke}px`);
+  const masse = { iosApp, hochformat, bildschirmHoehe: window.screen.height, fensterHoehe: window.innerHeight, grenze: grenze() };
+  wurzel.style.setProperty('--luecke-unten', `${lueckeBerechnen(masse)}px`);
+  const oben = parseFloat(getComputedStyle(wurzel).getPropertyValue('--oben')) || 0;
+  if (streifenUnten({ ...masse, oben })) wurzel.style.setProperty('--unten', '0px');
+  else wurzel.style.removeProperty('--unten');
 }
 
 // iOS meldet die richtige Höhe oft erst etwas später: kurz danach noch zweimal messen.

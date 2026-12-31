@@ -58,7 +58,7 @@ Für die untere Leiste (`ui/leiste-*.webp`, 192 × 192; ersetzen seit 0.14.0 Luk
 ## 4. Menü-Stil für Fenster und Bedienelemente („Shop-Stil“, Lukas: „peak“)
 Ab 0.11.0 für alle Fenster, nach und nach auch für Bedienelemente auf der Spielwelt. **Neue Fenster/Bedienelemente gleich so bauen.** Variablen `--menue-*`, `--quest-*`, `--tempo-*`, `--titel-schatten` in `design/thema.css`; Block „Alle Fenster im Menü-Stil“ und je Version ein Block am Ende von `design/elemente.css`.
 - Farben: Kontur/harte Schatten `#3a2314`; Holzleiste `#a8743f` (hell `#c99560`, dunkel `#8a5c2f`); Planken `#7a5434`/`#6a4629`; Sticker/„Fertig“ `#ffd24a`; Zahl im Kontostand `#ffd86b`; Hauptaktion mint `#5fd1a0`; ausgegraut `#9aa39f`; Schließen/„NEU!“ rot `#e0533d`; Text weiß.
-- Schrift: Lilita One für Zahlen, Titel, Knöpfe, Werte (nur eine Stärke); Nunito 800 für Text.
+- Schrift: Lilita One für Zahlen, Titel, Knöpfe, Werte (nur eine Stärke); Nunito 800 für Text. Leisten und Quests ab 1.37.0: Cinzel 900 (Zahlen oben), Almendra 700 (Namen, Quest-Titel; keine Zahlen, die 1 sieht aus wie ein I).
 - Titel: weiß, Kontur per `-webkit-text-stroke` (Fenstertitel ~5px, Schild 4px, klein 2,5px), `paint-order: stroke fill`, Schatten über `filter: var(--titel-schatten)` (nicht `text-shadow`, Safari).
 - Holzleiste als Kopf (sticky), rechts Kontostand-Pille und roter runder Schließen-Knopf; Hintergrund dunkle Holzplanken.
 - Panels: eigene Farbe je Element (Korb grün `#8fc46a`, Holz ocker `#e6a44e`, Eisen/Selten silberblau `#8fb3d9`, Silbertruhe violett), Kontur 3px, Radius 12–20px, harter Schatten `0 4–6px 0 #3a2314`, gedrückt 2px tiefer. Symbolzeilen statt Sätzen, gleiche Formulierung überall.
