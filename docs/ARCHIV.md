@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.36.0 (live 31.12.2026, 21:56, `1.36.0-1`)
+- **Farbsystem** (Vorschlag Claude aus der Farb-Recherche, Go Lukas 31.12.2026: „Mach die 6 punkte die klingen gut“): Grün `--menue-knopf` = kaufen/verbessern/bestätigen in Menüs, auf der Karte matter `--karte-kauf` (Lukas: „deutlich zu knallig“, nur dort), AUTO mattes Blau `--auto`, Gelb nur Belohnung/Besonderes, untere Leiste ruhig `--leiste-ruhig`, aktiver Reiter hell `--gewaehlt`, DESERT-Gegner mit rotem Balken und Ring (`gegner`, `gegnerRing` in `design/match.js`), Hinweistext der Rangliste hell.
+
 ## Aus 1.35.1 (live 31.12.2026, 20:29, `1.35.1-1`)
 - **David-Minispiele, Combo ×4 ab 15 statt 20 Treffern in Folge** (Vorschlag Claude, Go Lukas 31.12.2026): Die Quest endet seit 1.34.2 bei 18, ×4 war nicht mehr erreichbar. Balancing-Check unverändert (zwei Werte ROT wie bei 1.34.0).
 
