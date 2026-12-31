@@ -5,13 +5,13 @@
 /* ---------- Knopf auf der Startseite: links unter der Heiligen Nacht bzw. auf deren Platz ---------- */
 .match-knopf {
   position: fixed; z-index: 9; left: var(--quest-abstand);
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 6 + 20px + var(--pass-groesse) * 4);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 16px + var(--pass-groesse) * 3);
   width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent;
 }
-.heiligenacht-knopf[hidden] ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 16px + var(--pass-groesse) * 3); }
-.himmelfahrt-knopf.tiefer ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 7 + 24px + var(--pass-groesse) * 5); }
+.heiligenacht-knopf[hidden] ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2); }
+.himmelfahrt-knopf.tiefer ~ .match-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 6 + 20px + var(--pass-groesse) * 4); }
 /* ab 1.37.0: kurze Handys mit allen Knöpfen links: zweite Spalte, sonst läge er auf dem Zahnrad der Einstellungen */
-@media (max-height: 700px) { .himmelfahrt-knopf.tiefer ~ .match-knopf { left: calc(var(--quest-abstand) * 2 + var(--pass-groesse)); top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 16px + var(--pass-groesse) * 3); } }
+@media (max-height: 700px) { .himmelfahrt-knopf.tiefer ~ .match-knopf { left: calc(var(--quest-abstand) * 2 + var(--pass-groesse)); top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2); } }
 /* Browser-Tab quer: Unten ist kein Platz mehr, dort läge er hinter der Leiste (ab 1.29.0) */
 @media (orientation: landscape) and (max-height: 560px) { .match-knopf.match-knopf.match-knopf { left: calc(var(--quest-abstand) * 2 + var(--pass-groesse)); top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px); } }
 .match-knopf[hidden] { display: none; }

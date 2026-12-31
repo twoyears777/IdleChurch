@@ -2,7 +2,7 @@
 /* Knopf im Spiel: links unter der Login-Serie (die steht unter dem Feedback; Koop gibt es nur eingeloggt, also mit Feedback) */
 .koop-knopf {
   position: fixed; z-index: 9; left: var(--quest-abstand);
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2);
+  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 3 + 8px + var(--pass-groesse));
   width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
   -webkit-tap-highlight-color: transparent;
 }

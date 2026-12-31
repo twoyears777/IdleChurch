@@ -100,7 +100,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   // Event-Knöpfe (ab 0.24.0, Wunsch Lukas: rechts unter dem Pass): wechseln in den Event-Lauf, nur während eines Events sichtbar.
   // Ab 0.50.0 (Wunsch Lukas: Rave Night parallel zu Weihnachten) je laufendem Event ein Knopf, untereinander.
   const eventKnoepfe = new Map(); // Event-id → Knopf
-  // Feedback-Button (ab 0.23.0, Wunsch Lukas): links unter den Quests, genau gegenüber vom Pass; nur eingeloggt sichtbar
+  // Feedback-Button (ab 0.23.0, Wunsch Lukas): ab 1.39.1 unten links rechts neben dem Zahnrad; nur eingeloggt sichtbar
   const feedback = document.createElement('button');
   feedback.className = 'feedback-knopf';
   schalten(feedback, 'hidden', true);
@@ -108,7 +108,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   feedback.setAttribute('aria-label', TEXTE.feedback.knopf);
   feedback.addEventListener('click', aktionen.feedbackOeffnen);
   document.body.appendChild(feedback);
-  // Login-Serie (ab 0.58.0, Wunsch Lukas): links unter dem Feedback (ohne Feedback an dessen Stelle), rote Markierung = heute abholbar
+  // Login-Serie (ab 0.58.0, Wunsch Lukas): links unter den Quests, gegenüber vom Pass, rote Markierung = heute abholbar
   const serie = document.createElement('button');
   serie.className = 'serie-knopf';
   serie.innerHTML = `<span class="serie-knopf-bild">${SYMBOLE.loginSerie}</span><span class="serie-punkt" hidden></span>`;
@@ -199,12 +199,11 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   eventKnoepfeZeigen(r);
   const fb = !!r.feedbackSichtbar?.(); // Feedback nur eingeloggt (ab 0.23.0)
   if (r.feedback.hidden === fb) r.feedback.hidden = !fb;
-  serieZeigen(r, zustand, fb);
+  serieZeigen(r, zustand);
 }
 
-// Login-Serie (ab 0.58.0): rote Markierung, solange heute ein Tag abholbar ist; rutscht unter das Feedback, wenn es sichtbar ist
-function serieZeigen(r, zustand, mitFeedback) {
-  r.serie.classList.toggle('mit-feedback', mitFeedback);
+// Login-Serie (ab 0.58.0): rote Markierung, solange heute ein Tag abholbar ist
+function serieZeigen(r, zustand) {
   const bereit = loginSerieBereit(zustand, Date.now());
   if (r.seriePunkt.hidden === bereit) {
     schalten(r.seriePunkt, 'hidden', !bereit);
