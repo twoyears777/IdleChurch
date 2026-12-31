@@ -1,0 +1,71 @@
+/* Silvester-Feuerwerk über der Map (ab 1.36.2, Sorten ab 1.36.3, js/ansicht/feuerwerk.js). Unter Kopf/Leiste (10) und Fenstern (20),
+   Klicks gehen durch. Sorte über data-art, Farben über data-farbe/data-farbe2 (1..6). */
+.feuerwerk { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.fw-rakete { --farbe: #ffd34d; --farbe2: #3fe0d0; position: absolute; left: var(--x); top: 100%; width: 0; height: 0; }
+.fw-rakete[data-farbe="1"] { --farbe: #ffd34d; } /* Gold */
+.fw-rakete[data-farbe="2"] { --farbe: #ff4d5e; } /* Rot */
+.fw-rakete[data-farbe="3"] { --farbe: #3fe0d0; } /* Türkis */
+.fw-rakete[data-farbe="4"] { --farbe: #ff6ad5; } /* Pink */
+.fw-rakete[data-farbe="5"] { --farbe: #8f7bff; } /* Lila */
+.fw-rakete[data-farbe="6"] { --farbe: #9dff6a; } /* Grün */
+.fw-rakete[data-farbe2="1"] { --farbe2: #ffd34d; }
+.fw-rakete[data-farbe2="2"] { --farbe2: #ff4d5e; }
+.fw-rakete[data-farbe2="3"] { --farbe2: #3fe0d0; }
+.fw-rakete[data-farbe2="4"] { --farbe2: #ff6ad5; }
+.fw-rakete[data-farbe2="5"] { --farbe2: #8f7bff; }
+.fw-rakete[data-farbe2="6"] { --farbe2: #9dff6a; }
+/* Aufstieg: Leuchtpunkt mit Schweif */
+.fw-rakete::before {
+  content: ''; position: absolute; left: -2px; top: 0; width: 5px; height: 22px; border-radius: 3px; box-shadow: 0 0 8px var(--farbe);
+  background: linear-gradient(to bottom, #fff, var(--farbe) 40%, transparent);
+  animation: fw-steigen .9s cubic-bezier(.2, .6, .4, 1) forwards;
+}
+.fw-knall { position: absolute; left: 0; top: calc(-100vh + var(--hoehe)); width: 0; height: 0; }
+/* Blitz in der Mitte beim Platzen */
+.fw-knall::before {
+  content: ''; position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff 0%, var(--farbe) 35%, transparent 70%);
+  animation: fw-blitz .5s ease-out .85s forwards;
+}
+/* Funke: Streifen, zeigt nach außen */
+.fw-knall i {
+  --fall: 30px; --f: var(--farbe);
+  position: absolute; left: -9px; top: -2.5px; width: 18px; height: 5px; border-radius: 3px; opacity: 0;
+  background: linear-gradient(to right, transparent, var(--f) 45%, #fff);
+  box-shadow: 0 0 8px var(--f), 0 0 14px var(--f);
+  animation: fw-platzen 1.7s .85s forwards;
+}
+.fw-knall i.b { --f: var(--farbe2); }
+/* Formen (Herz, Stern, Kreuz, Ring, Spirale): runde Punkte, fallen kaum, damit man die Form erkennt */
+.fw-rakete:is([data-art="herz"], [data-art="stern"], [data-art="kreuz"], [data-art="ring"], [data-art="spirale"]) .fw-knall i {
+  --fall: 10px; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--f) 60%); animation-duration: 2s;
+}
+/* Goldregen / Trauerweide: lange, dünne Funken, hängen lang nach unten */
+.fw-rakete[data-art="weide"] .fw-knall i {
+  --fall: 110px; left: -14px; top: -1.5px; width: 28px; height: 3px;
+  animation-name: fw-weide; animation-duration: 3s;
+}
+/* Glitzer: viele kleine weiße Punkte, fein verteilt */
+.fw-rakete[data-art="glitzer"] .fw-knall i {
+  --fall: 40px; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px var(--f); animation-duration: 2.2s;
+}
+@keyframes fw-steigen {
+  0% { transform: translateY(0); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(calc(-100vh + var(--hoehe))); opacity: 0; }
+}
+@keyframes fw-blitz { 0% { opacity: .95; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes fw-platzen {
+  0% { opacity: 1; transform: translate(0, 0) rotate(var(--w)) scale(1.2); animation-timing-function: cubic-bezier(.1, .8, .3, 1); }
+  45% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--w)) scale(1); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--w)) scale(.6); }
+}
+@keyframes fw-weide {
+  0% { opacity: 1; transform: translate(0, 0) rotate(var(--w)); animation-timing-function: cubic-bezier(.1, .8, .3, 1); }
+  30% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--w)); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.1), calc(var(--dy) + var(--fall))) rotate(90deg); }
+}
+body.fenster-auf.welt-verdeckt:not(.fenster-zieht) .feuerwerk { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .feuerwerk { display: none; } }

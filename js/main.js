@@ -103,6 +103,7 @@ import { schalterAn, ministryAn, freigabenSetzen } from './logik/schalter.js'; /
 import { koopMenueEinrichten, KOOP_MODUS } from './koopmenue.js'; // ab 0.88.0: Koop-Multiplayer
 import { koopRanglisteLesen, koopWocheLesen } from './system/koop.js'; // ab 0.89.1: Koop-Rangliste als Tab
 import { KOOP } from './inhalte/koop.js';
+import { feuerwerkEinrichten } from './ansicht/feuerwerk.js'; // ab 1.36.2: Silvester-Feuerwerk
 import { tageszeitEinrichten } from './ansicht/tageszeit.js'; // ab 0.80.0: Tag-Nacht-Rhythmus
 import { serverzeitEinrichten } from './system/serverzeit.js'; // ab 0.78.0: Uhrzeit vom Server (Nacht-/Dämmerungsvögel)
 import { klangEinrichten, spielen } from './system/klang.js'; // Musik und Sounds (ab 0.59.0)
@@ -1031,6 +1032,7 @@ try {
 } catch (f) { anMelder(f, 'umzugdank'); }
 serverzeitEinrichten();
 schalterEinrichten(); // ab 0.79.0
+feuerwerkEinrichten({ an: () => schalterAn('feuerwerk') }); // ab 1.36.2 (Wunsch Lukas): Silvester-Feuerwerk über der Map
 tageszeitEinrichten(); // ab 0.80.0 (Wunsch Lukas): Welt in Dämmerung/Nacht gefärbt
 // ab 0.73.0 (Wunsch Lukas): Sprechende Charaktere – nur eingeloggt, Schalter in den Einstellungen
 const gespraech = gespraechEinrichten({ zustand: () => zustand, aktive, token: () => wolke.token(), fensterOffen: () => !!offeneArt() });
