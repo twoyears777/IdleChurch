@@ -54,8 +54,7 @@ function loginZeigen(fehler = '') {
   h('h1', {}, 'Idle Church · Admin'),
   h('label', { for: 'name' }, 'Benutzername'), name,
   h('label', { for: 'pw' }, 'Passwort'), pw,
-  meldung, knopf,
-  h('p', { class: 'leise klein' }, 'Mit deinem Spiel-Konto. Sitzung gilt 8 Stunden (2 Stunden ohne Aktion) und nur in diesem Tab.'));
+  meldung, knopf);
   leeren(app, h('div', { class: 'login-seite' }, form));
   name.focus();
 }
