@@ -1,5 +1,7 @@
 /* Schriften (ab 0.10.0-7), beide SIL Open Font License, Lizenzen in design/schriften/ */
 @font-face { font-family: "Nunito"; src: url("schriften/nunito.woff") format("woff"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("schriften/cinzel.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; } /* ab 1.37.0: Zahlen oben */
+@font-face { font-family: "Almendra"; src: url("schriften/almendra.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; } /* ab 1.37.0: Schilder, Quests, Leiste */
 @font-face { font-family: "Lilita One"; src: url("schriften/lilita-one.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
 
 /* DESIGN: Thema – alle Farben, Schriften, Rundungen und Größen als Variablen.
@@ -257,6 +259,8 @@
   --schrift: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --gewicht: 800;
   --schrift-titel: "Lilita One", "Nunito", ui-rounded, system-ui, sans-serif;
+  --schrift-zahl: "Cinzel", "Lilita One", "Nunito", system-ui, sans-serif; /* ab 1.37.0: Zahlen in der Leiste oben */
+  --schrift-schild: "Almendra", "Lilita One", "Nunito", system-ui, sans-serif; /* ab 1.37.0: Quests, Namen unten */
   --gewicht-titel: 400; /* Lilita One gibt es nur in einer Stärke – nicht fetter rechnen lassen */
   --abstand-titel: .01em;
 
@@ -281,11 +285,7 @@
   --wiese-bild: url("../assets/welt/wiese.webp");
   --leiste-kante: url("../assets/ui/leiste-kante.webp"); /* ab 0.33.0: Zierleiste (Canva) am Übergang Spielwelt → untere Leiste */
   --leiste-kante-hoehe: 13px;
-  --kopf-rand: 6px;             /* ab 0.34.0: Abstand der Kopf-Felder oben und zur Zierleiste darunter */
-  --spenden-gross: 31px;        /* ab 0.34.0 (Wunsch Lukas): Spenden-Betrag oben, füllt die Feldhöhe …; 0.34.0-2: 34 → 31 px (Lukas: ein ganz bisschen kleiner) */
-  --spenden-klein: 18px;        /* … wird bei schmalem Feld kleiner; unter dieser Größe steht „+x/s“ darunter statt daneben */
-  --spenden-untereinander: 20px;
-  --spenden-symbol: 24px;
+  --spenden-gross: 27px;        /* Spenden-Betrag oben, wird bei schmalem Feld kleiner (rahmen.js → spendenEinpassen) */
   --sprechblase-bild: url("../assets/ui/sprechblase.webp"); /* ab 0.22.0 als Variable, damit der Event-Schalter (design/assets.js) sie tauschen kann */
   --wiese-kachel: 256px;
   --wiese-farbe: #5d9b56; /* Grundfarbe der Wiesen-Kachel (ab 0.9.0-12), sichtbar, solange die Kachel lädt */
@@ -447,7 +447,7 @@
 
   /* Größen */
   --kopf-hoehe: 66px;
-  --leiste-hoehe: 60px;
+  --leiste-hoehe: 80px;          /* ab 1.37.0 von 60: Fenster mit Namen darunter */
   --gebaeude-breite: 128px;     /* ab 0.20.0 von 150 kleiner, damit 3–4 Ministries auf den Bildschirm passen (Wunsch Lukas) */
   --tipp-min: 64px;             /* ab 0.32.0 (Wunsch Lukas): Mindest-Tippfläche für kleine bewegliche Ziele (Eva, Pfarrer) */
   --figur-hoehe: 64px;          /* ab 0.20.0 von 72 (passend zum kleineren Gebäude) */          /* Charakter-Figur neben dem Gebäude, etwa halb so hoch wie das Gebäude */
@@ -464,8 +464,38 @@
      gemessen; ausgeglichen werden nur Lücken bis --luecke-max (ab 0.9.0). */
   --luecke-unten: 0px;
   /* Tempo-Knopf (ab 0.17.0) */
-  --quest-hoehe: 68px;          /* ab 0.19.0 Quest; ab 0.19.3 drei nebeneinander oben unter der Kopfzeile; ab 0.34.0 von 74 minimal kleiner (Wunsch Lukas) */
+  --quest-hoehe: 70px;          /* ab 0.19.0 Quest; ab 0.19.3 drei nebeneinander oben unter der Kopfzeile; ab 0.34.0 von 74 minimal kleiner (Wunsch Lukas) */
   --quest-abstand: 6px;
+  /* ab 1.37.0 (Wunsch Lukas): Leisten und Quests im Kirchen-Look, Aussehen in elemente-17x-hud.css */
+  --hud-kopf-hoehe: 80px;       /* Höhe der Leiste oben im Hauptspiel (Events behalten --kopf-hoehe) */
+  --hud-rand: 8px;
+  --hud-seite: 68px;            /* Breite von Segen und Prestige */
+  --hud-muenze: 36px;
+  --hud-holz: #d8a96c;
+  --hud-feld: #1f435f;          /* Glas der Felder oben */
+  --hud-kontur: #17324a;
+  --hud-schatten: #0f2334;
+  --hud-gold: #e0b355;
+  --hud-gold-dunkel: #c98a1e;
+  --hud-zahl: #fff1cc;
+  --hud-ertrag: #ffd86b;
+  --hud-schrift: #4a1f12;       /* dunkle Schrift auf Holz, Papier und Gelb */
+  --hud-glanz: rgba(255, 236, 200, .65);
+  --hud-tafel: linear-gradient(#fff7e2, #f7e3b9);
+  --hud-tafel-hell: #fff8dc;
+  --hud-balken-hg: #d9bd8c;
+  --hud-balken: #72d42e;
+  --hud-bereit: linear-gradient(#ffe588, #ffcb3d); /* Gelb = fertig/bereit */
+  --hud-schein: #ffe07a;
+  --hud-schein-aus: rgba(255, 224, 122, 0);
+  --hud-holz-oben: url("../assets/hud/holz-oben.svg");
+  --hud-holz-unten: url("../assets/hud/holz-unten.svg");
+  --hud-scheibe: url("../assets/hud/scheibe.svg");
+  --hud-fenster-blau: url("../assets/hud/fenster-blau.svg");
+  --hud-fenster-tuerkis: url("../assets/hud/fenster-tuerkis.svg");
+  --hud-fenster-rot: url("../assets/hud/fenster-rot.svg");
+  --hud-fenster-lila: url("../assets/hud/fenster-lila.svg");
+  --hud-fenster-gold: url("../assets/hud/fenster-gold.svg");
   --quest-panel: #7a5434;       /* dunkles Holz wie die Fenster-Planken */
   --quest-kreis: #f3e2c2;       /* heller Kreis hinter dem Symbol */
   --quest-balken-hg: #4a3020;

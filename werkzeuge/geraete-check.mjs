@@ -1,9 +1,10 @@
 // Geräte-Check (ab 0.31.0): öffnet das Spiel in mehreren Handy-Größen (u. a. Samsung A40 = 360 px, A16 = 384 px),
 // tippt alle Menüs an und meldet
-//   • Ersatzschrift – Text, der nicht mit Nunito/Lilita One gemalt wird (z. B. Emojis, Sonderzeichen),
+//   • Ersatzschrift – Text, der nicht mit den eigenen Schriften (Nunito, Lilita One, Cinzel, Almendra) gemalt wird (z. B. Emojis, Sonderzeichen),
 //   • Überlauf     – Bausteine, die seitlich aus dem Bildschirm ragen,
 //   • Leiste       – untere Leiste nicht bündig am Bildschirmrand (auch als Android-Homebildschirm-App).
 // Aufruf: npm run geraete            (vor jedem Release; Ende mit Fehlercode, wenn etwas gemeldet wird)
+//         npm run geraete -- --teil=1/3  nur ein Teil der Geräte (mehrere Teile gleichzeitig = schneller)
 //         npm run geraete -- --bilder   speichert zusätzlich Screenshots (Ordner wird am Ende genannt)
 // Braucht Playwright + Chromium (in Claude-Code-Sitzungen vorhanden). Kein Teil des Spiels, steht nicht in dateien.json.
 // Grenzen: frischer Spielstand (wenige Karten, kein Event-Lauf), Chromium statt echtem Samsung-Browser.
@@ -16,19 +17,22 @@ import { fileURLToPath } from 'node:url';
 
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const MIT_BILDERN = process.argv.includes('--bilder');
-const EIGENE_SCHRIFTEN = /Nunito|Lilita/;
+const EIGENE_SCHRIFTEN = /Nunito|Lilita|Cinzel|Almendra/; // Cinzel, Almendra ab 1.37.0 (Leisten, Quests)
 // Bekannte Symbole, die es in Nunito/Lilita One nicht gibt und die das Handy mit seiner eigenen Schrift malt
 // (sehen je nach Gerät leicht anders aus). Sie zählen nur als Hinweis; alles andere ist ein Fehler.
 const BEKANNTE_SYMBOLE = /[∞]/g; // ✕ ▲ ▼ ▸ ▾ ✓ sind seit 0.31.0 gezeichnet (design/aussehen.js)
 const NUR_TEXT = /^[\u0020-\u024F–—„“”‚‘’…€]*$/;
 
 // Name, Breite, sichtbare Höhe, Bildschirmhöhe (für die Homebildschirm-App), Android?
-const GERAETE = [
+const ALLE_GERAETE = [
   ['Samsung A40 (360)', 360, 756, 780, true],
   ['Samsung A16 (384)', 384, 824, 854, true],
   ['iPhone (390)', 390, 844, 844, false],
   ['iPhone Pro Max (440)', 440, 956, 956, false],
 ];
+// --teil=1/3: nur jedes dritte Gerät ab dem ersten – so laufen mehrere Teile gleichzeitig (ab 1.37.0)
+const [TEIL, TEILE] = (/--teil=(\d+)\/(\d+)/.exec(process.argv.join(' ')) || [0, 1, 1]).slice(1).map(Number);
+const GERAETE = ALLE_GERAETE.filter((_, i) => i % TEILE === TEIL - 1);
 // Menüs: Name und Knopf, der sie öffnet (fehlt/versteckt der Knopf, wird das Menü übersprungen)
 const MENUES = [
   ['Start', null],
@@ -36,10 +40,10 @@ const MENUES = [
   ['Charaktere', '[data-leiste="charaktere"]'],
   ['Shop', '[data-leiste="shop"]'],
   ['Erfolge', '[data-leiste="erfolge"]'],
-  ['Einstellungen', '[data-leiste="einstellungen"]'],
+  ['Einstellungen', '.einstellungen-knopf'],
   ['Spenden', '[data-kopf="spenden"]'],
   ['Prestige', '[data-kopf="prestige"]'],
-  ['Rangliste', '[data-kopf="rangliste"]'],
+  ['Rangliste', '[data-leiste="rangliste"]'],
   ['Pass', '.pass-knopf'],
   ['Event', '.event-knopf'],
   ['Truhenkauf', ['[data-leiste="shop"]', '[data-truhe]']], // ab 0.32.0: Bestätigungsfenster (mehrere Knöpfe nacheinander)

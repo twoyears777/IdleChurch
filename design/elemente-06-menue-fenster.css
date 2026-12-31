@@ -90,20 +90,6 @@
 .blatt .erfolg-knopf.bereit small { font-size: 11px; -webkit-text-stroke-width: 2.5px; }
 .blatt .erfolg-knopf.bereit b { font-size: 17px; }
 
-/* ---------- Ab 0.12.0: Rangliste-Knopf oben, Rangliste und Einstellungen (Wunsch Lukas) ---------- */
-/* Kopfzeile: Spenden | Prestige | Segen | Rangliste. Die Spenden-Kachel gibt dafür Platz ab. */
-#kopf { gap: 6px; padding-left: 8px; padding-right: 8px; }
-.waehrung.spenden { padding-right: 6px; }
-.waehrung.spenden .w-symbol { font-size: 24px; }
-.waehrung.spenden .w-wert { font-size: 21px; }
-.waehrung.segen { padding-right: 8px; }
-.waehrung.rangliste {
-  flex: 0 0 auto; flex-direction: column; justify-content: center; gap: 0; padding: 3px 6px; text-align: center;
-}
-.waehrung.rangliste .w-symbol { font-size: 24px; }
-.waehrung.rangliste img.asset { width: 28px; height: 28px; display: block; }
-.waehrung.rangliste .w-name { font-size: 10px; }
-
 /* Rangliste */
 .rangliste-hinweis { font-weight: 800; font-size: 15px; text-align: center; margin: 18px 0; }
 .rangliste-kopf {
@@ -218,16 +204,6 @@
 .rechtliches-link { flex: none; color: inherit; opacity: .85; font-size: 14px; font-weight: 800; text-decoration: underline; padding: 6px 0; }
 .neu-version .z-text .nv-punkt { display: block; font-size: 14px; line-height: 1.3; margin-top: 2px; }
 .neu-version .z-text .nv-punkt::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 7px; vertical-align: middle; }
-/* Kopfzeile ab 0.12.0: Prestige und Segen kompakt, damit Spenden auch bei großen Zahlen lesbar bleiben */
-.waehrung.prestige, .waehrung.segen { gap: 4px; padding: 4px 7px 4px 4px; }
-.waehrung.prestige .w-symbol, .waehrung.segen .w-symbol { font-size: 20px; }
-.waehrung.prestige img.asset, .waehrung.segen img.asset { width: 22px; height: 22px; }
-.waehrung.prestige .w-wert, .waehrung.segen .w-wert { font-size: 18px; }
-.waehrung.prestige .w-name, .waehrung.segen .w-name { font-size: 10px; }
-.waehrung.spenden { gap: 5px; padding-left: 4px; }
-.waehrung.spenden .w-text { overflow: hidden; }
-.waehrung.spenden .w-wert { font-size: 19px; }
-
 /* 0.14.0 „Asset-Update“: Größen der neuen Symbole (Canva, Menü-Stil) */
 .zs-uhr .zs-uhr-symbol img.asset { width: 14px; height: 14px; }
 .sk-abzeichen img.asset { width: 18px; height: 18px; display: block; }

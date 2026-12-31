@@ -1,0 +1,134 @@
+/* ab 1.37.0 (Wunsch Lukas 31.12.2026, Entwurf „Dreierfenster“): Leisten oben/unten und Quests im Kirchen-Look.
+   Ein Rahmen für alle Felder (dunkelblau außen, Gold innen, flacher Bogen oben). Gelb = fertig/bereit.
+   Farben und Bilder: thema.css (--hud-*), Bilder gezeichnet mit werkzeuge/hud/bauen.py. Aufbau: js/ansicht/rahmen.js.
+   Regeln absichtlich mit wenig Gewicht: Events mit eigenem Stil (block, kritzel) setzen sich darüber durch. */
+
+/* ---------- Leiste oben ---------- */
+html, body { background-color: var(--hud-holz); }
+#kopf { background: var(--hud-holz-oben) center / 100% 100% no-repeat, var(--hud-holz); }
+html:not([data-event]) { --kopf-hoehe: var(--hud-kopf-hoehe); }
+html:not([data-event]) #kopf {
+  height: calc(var(--oben) + var(--kopf-hoehe)); border-bottom: 0; gap: 7px;
+  padding: calc(var(--oben) + 5px) var(--hud-rand) calc(var(--leiste-kante-hoehe) + 4px);
+}
+.waehrung {
+  position: relative; border: 0; border-radius: 12px; background: var(--hud-feld); color: var(--hud-zahl);
+  box-shadow: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold), 0 3px 0 var(--hud-schatten);
+}
+.w-wert { font-family: var(--schrift-zahl); font-weight: 900; font-size: 22px; line-height: 1.05; color: var(--hud-zahl); text-shadow: 0 2px 0 var(--hud-schatten); letter-spacing: 0; }
+.w-name { color: var(--hud-ertrag); font-size: 12px; line-height: 1; }
+.waehrung:not(.rangliste) .w-symbol img.asset { display: block; }
+
+/* drei Fenster: Segen links, Spenden groß in der Mitte, Prestige rechts. Symbol über der Zahl */
+html:not([data-event]) #kopf .waehrung { flex-direction: column; justify-content: center; gap: 0; padding: 0; min-width: 0; }
+html:not([data-event]) #kopf .w-text { display: flex; flex-direction: column; align-items: center; text-align: center; }
+html:not([data-event]) #kopf :is(.segen, .prestige) { flex: 0 0 var(--hud-seite); border-radius: 34px 34px 7px 7px / 28px 28px 7px 7px; }
+html:not([data-event]) #kopf .segen { order: 0; }
+html:not([data-event]) #kopf .spenden { order: 1; flex: 1 1 0; border-radius: 70px 70px 7px 7px / 24px 24px 7px 7px; }
+html:not([data-event]) #kopf .prestige { order: 2; }
+html:not([data-event]) #kopf :is(.segen, .prestige) img.asset { width: 24px; height: 24px; margin-top: 3px; }
+html:not([data-event]) #kopf :is(.segen, .prestige) .w-wert { font-size: 15.5px; line-height: 17px; }
+/* lange Zahlen (Ziffern-Klasse aus rahmen.js) */
+html:not([data-event]) #kopf :is(.segen, .prestige) .w-wert.lang { font-size: 12.5px; }
+html:not([data-event]) #kopf .spenden .w-wert { font-size: var(--spenden-schrift, 27px); line-height: 28px; white-space: nowrap; }
+html:not([data-event]) #kopf .spenden .w-name { min-height: 12px; }
+/* Münze rechts im Feld, die Zahl bleibt genau in der Mitte (Platz: --hud-muenze-platz, auch in rahmen.js) */
+html:not([data-event]) #kopf .spenden .w-symbol { position: absolute; right: 12px; top: 50%; transform: translateY(-46%); }
+html:not([data-event]) #kopf .spenden .w-symbol img.asset { width: var(--hud-muenze); height: var(--hud-muenze); }
+/* Prestige bereit: Feld gelb, sanftes Leuchten statt Hüpfen (nur opacity) */
+.waehrung.prestige.bereit {
+  background: var(--hud-bereit); animation: none;
+  box-shadow: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold-dunkel), 0 3px 0 var(--hud-schatten);
+}
+.waehrung.prestige.bereit .w-wert { color: var(--hud-schrift); text-shadow: 0 1px 0 var(--hud-glanz); }
+.waehrung.prestige.bereit::after, .quest.fertig::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 10px 3px var(--hud-schein); animation: hud-leuchten 1.8s ease-in-out infinite;
+}
+@keyframes hud-leuchten { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+/* ---------- Quests: drei Tafeln mit demselben Rahmen, Titel mittig, darunter Balken mit Symbol links und Truhe rechts ---------- */
+.quests { left: var(--hud-rand); right: var(--hud-rand); gap: 7px; }
+.quest {
+  padding: 0; border: 0; border-radius: 44px 44px 7px 7px / 15px 15px 7px 7px; background: var(--hud-tafel); color: var(--hud-schrift);
+  box-shadow: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold), 0 3px 0 var(--hud-schatten);
+}
+.quest-titel {
+  position: absolute; left: 7px; right: 7px; top: 7px; height: 27px; padding: 0; display: flex; align-items: center; justify-content: center;
+  text-align: center; text-wrap: balance; font-family: var(--schrift-schild); font-weight: 700; font-size: 12.6px; line-height: 13px; letter-spacing: 0;
+  color: var(--hud-schrift); -webkit-text-stroke: 0; text-shadow: none; filter: none;
+}
+.quest-unten { position: absolute; left: 8px; right: 8px; bottom: 9px; height: 20px; display: block; }
+.quest-balken { position: absolute; left: 11px; right: 12px; top: 1px; height: 18px; margin: 0; border-color: var(--hud-kontur); background: var(--hud-balken-hg); }
+.quest-balken i { background: var(--hud-balken); }
+.quest-stand {
+  padding: 0; text-align: center; font-family: var(--schrift); font-weight: 900; font-size: 11.5px; line-height: 14px; letter-spacing: -.1px;
+  color: var(--hud-schrift); -webkit-text-stroke: 0; text-shadow: none;
+}
+.quest-symbol { position: absolute; left: -1px; top: -3px; z-index: 2; width: 26px; height: 26px; border-color: var(--hud-kontur); }
+.quest-symbol img.asset { width: 20px; height: 20px; }
+.quest-truhe { right: 6px; bottom: 6px; z-index: 2; width: 30px; height: 30px; }
+.quest.fertig {
+  background: var(--hud-bereit); animation: none;
+  box-shadow: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold-dunkel), 0 3px 0 var(--hud-schatten);
+}
+.quest.fertig .quest-balken, .quest.fertig .quest-balken i { background: var(--hud-tafel-hell); }
+
+/* Events: spielbare Quests tragen die Event-Farbe, darauf helle Schrift mit dunklem Rand */
+.quest.spielbar:not(.fertig) .quest-titel { color: var(--hud-tafel-hell); text-shadow: 0 1px 0 var(--hud-schatten), 0 -1px 0 var(--hud-schatten), 1px 0 0 var(--hud-schatten), -1px 0 0 var(--hud-schatten), 0 2px 2px var(--hud-schatten); }
+
+/* ---------- Leiste unten: fünf gleich große Kirchenfenster mit Namen. Wo was zu tun ist, leuchtet das Fenster ---------- */
+#leiste {
+  height: calc(var(--unten) + var(--leiste-hoehe)); padding: 4px 0 calc(var(--unten) + 3px); gap: 0; align-items: flex-end;
+  background: var(--hud-holz-unten) center / 100% 100% no-repeat, var(--hud-holz);
+}
+.leiste-knopf, .leiste-knopf.haupt, .leiste-knopf.haupt:active {
+  flex: 1 1 0; max-width: 120px; height: 73px; justify-content: flex-end; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.leiste-knopf > span:first-child {
+  position: relative; z-index: 1; width: calc(100% - 2px); max-width: 78px; height: 60px; padding-top: 7px; display: grid; place-items: center;
+  background: var(--fenster, var(--hud-fenster-blau)) center / 100% 100% no-repeat; transition: transform .1s;
+}
+.leiste-knopf:active > span:first-child { transform: translateY(2px); }
+.leiste-knopf:is([data-leiste="charaktere"], [data-leiste="kalender"], [data-leiste="chat"]) { --fenster: var(--hud-fenster-tuerkis); }
+.leiste-knopf:is([data-leiste="shop"], [data-leiste="aufgeben"]) { --fenster: var(--hud-fenster-rot); }
+.leiste-knopf[data-leiste="erfolge"] { --fenster: var(--hud-fenster-lila); }
+.leiste-knopf[data-leiste="rangliste"] { --fenster: var(--hud-fenster-gold); }
+.leiste-knopf small {
+  position: relative; z-index: 1; max-width: 100%; margin-top: 0; overflow: visible; white-space: nowrap;
+  font-family: var(--schrift-schild); font-weight: 700; font-size: 12.4px; line-height: 13px; letter-spacing: 0; color: var(--hud-schrift); text-shadow: 0 1px 0 var(--hud-glanz);
+}
+/* Schein hinter dem Fenster: fertiger Verlauf statt Filter (iPhone-Grafikspeicher) */
+.leiste-knopf.hinweis::before {
+  content: ''; position: absolute; left: -4px; right: -4px; top: -2px; height: 72px; pointer-events: none;
+  background: radial-gradient(closest-side, var(--hud-schein) 55%, var(--hud-schein-aus));
+}
+.leiste-knopf.hinweis::after { z-index: 2; top: 2px; right: calc(50% - 32px); }
+.leiste-knopf[data-leiste="shop"].hinweis::after { display: none; } /* das Schild „GRATIS!“ sagt es schon */
+.leiste-knopf .gratis-abzeichen { top: -13px; padding: 1px 8px; background: var(--hud-bereit); }
+.leiste-knopf .gratis-abzeichen::before { display: none; }
+.leiste-knopf .gratis-abzeichen b { font-family: var(--schrift-schild); font-weight: 700; font-size: 12.5px; line-height: 15px; letter-spacing: 0; color: var(--hud-schrift); -webkit-text-stroke: 0; text-shadow: none; }
+
+/* ---------- runde Knöpfe auf der Karte: Baumscheibe ---------- */
+:is(.pass-knopf, .event-knopf, .feedback-knopf, .serie-knopf, .einstellungen-knopf) { padding: 9px; background: var(--hud-scheibe) center / 100% 100% no-repeat; }
+:is(.pass-bild, .event-bild, .feedback-bild, .serie-knopf-bild) { filter: none; }
+.pass-knopf .pass-bild, .event-knopf .event-bild, .feedback-knopf .feedback-bild, .serie-knopf .serie-knopf-bild { filter: none; font-size: 24px; line-height: 36px; }
+/* Einstellungen: kleines Zahnrad unten links über der Leiste, gegenüber vom Tempo-Knopf */
+.einstellungen-knopf {
+  position: fixed; z-index: 9; left: var(--hud-rand); width: 44px; height: 44px; padding: 9px; border: 0; -webkit-tap-highlight-color: transparent;
+  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--leiste-ueberstand, 0px) + var(--tempo-abstand));
+}
+.einstellungen-knopf > span, .einstellungen-knopf img.asset, .einstellungen-knopf svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.einstellungen-knopf:active { transform: scale(.94); }
+.einstieg-blase { left: 60px; } /* Platz für das Zahnrad */
+
+@media (max-width: 375px) {
+  html:not([data-event]) { --hud-seite: 60px; --hud-muenze: 30px; --hud-rand: 6px; }
+  html:not([data-event]) #kopf :is(.segen, .prestige) .w-wert.lang { font-size: 11px; }
+  .quests { gap: 5px; }
+  .quest-titel { left: 9px; right: 9px; font-size: 11.4px; line-height: 12.5px; }
+  .quest-symbol { width: 24px; height: 24px; }
+  .quest.fertig .quest-stand { font-size: 10px; }
+  .leiste-knopf small { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .waehrung.prestige.bereit::after, .quest.fertig::after { animation: none; } }

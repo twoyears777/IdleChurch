@@ -1,5 +1,5 @@
-// ANSICHT: Kopfzeile (Spenden, Prestige-Zähler, Segen, ab 0.12.0 Rangliste-Knopf) und untere Leiste.
-// Ab 0.12.0 (Wunsch Lukas): Prestige steht links neben Segen, an seiner alten Stelle der Rangliste-Knopf.
+// ANSICHT: Kopfzeile (Segen, Spenden, Prestige) und untere Leiste.
+// Ab 1.37.0 (Wunsch Lukas): Rangliste unten in der Leiste, Einstellungen als Zahnrad auf der Karte. Aussehen: design/elemente-17x-hud.css.
 import { TEXTE } from '../inhalte/texte.js';
 import { spielen } from '../system/klang.js'; // Sounds (ab 0.59.2)
 import { SYMBOLE, ANIMATION, QUEST_SYMBOLE, QUEST_TRUHE_BILD, truheBild } from '../../design/aussehen.js';
@@ -31,22 +31,19 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     <button class="waehrung segen" data-name="segen" aria-label="${esc(TEXTE.waehrung.namen.segen)}">
       <span class="w-symbol">${SYMBOLE.segen}</span>
       <div class="w-text"><span class="w-wert" data-wert="segen">0</span></div>
-    </button>
-    <button class="waehrung rangliste" data-kopf="rangliste" aria-label="${esc(TEXTE.rangliste.titel)}">
-      <span class="w-symbol">${SYMBOLE.rangliste}</span>
     </button>`;
   kopf.querySelector('[data-kopf="spenden"]').addEventListener('click', aktionen.spendenOeffnen);
   kopf.querySelector('[data-kopf="prestige"]').addEventListener('click', aktionen.prestigeOeffnen);
-  kopf.querySelector('[data-kopf="rangliste"]').addEventListener('click', aktionen.ranglisteOeffnen);
   // ab 0.16.0: Symbole ohne eigenes Fenster zeigen beim Antippen kurz ihren Namen als Sprechblase
   kopf.querySelectorAll('[data-name]').forEach((k) => k.addEventListener('click', () => nameZeigen(k)));
   const L = TEXTE.leiste;
   // ab 0.21.0 (Wunsch Lukas): zwei Knöpfe statt „Karten“, jeder öffnet nur seinen Bereich der Kartenübersicht
   const aktiv = { ministries: () => aktionen.sammlungOeffnen('ministry'), charaktere: () => aktionen.sammlungOeffnen('charakter'), shop: aktionen.shopOeffnen, erfolge: aktionen.erfolgeOeffnen,
-    einstellungen: aktionen.einstellungenOeffnen }; // Einstellungen ab 0.12.0
-  leiste.innerHTML = ['ministries', 'charaktere', 'shop', 'erfolge', 'einstellungen']
+    rangliste: aktionen.ranglisteOeffnen }; // ab 1.37.0 (Wunsch Lukas: wichtig, war oben zu klein) statt der Einstellungen
+  const name = { ...L, rangliste: TEXTE.rangliste.knopf };
+  leiste.innerHTML = ['ministries', 'charaktere', 'shop', 'erfolge', 'rangliste']
     .map((k) => `<button class="leiste-knopf ${aktiv[k] ? 'haupt' : ''}" data-leiste="${k}" ${aktiv[k] ? '' : 'disabled'}>
-      <span>${SYMBOLE[k]}</span><small>${esc(L[k])}</small></button>`)
+      <span>${SYMBOLE[k]}</span><small>${esc(name[k])}</small></button>`)
     .join('');
   // Abzeichen „GRATIS!“ über dem Shop-Symbol, solange der Kollekten-Korb bereit ist (ab 0.20.0, Wunsch Lukas)
   const gratis = document.createElement('span');
@@ -59,6 +56,13 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     const k = e.target.closest('[data-leiste]');
     if (k && aktiv[k.dataset.leiste]) aktiv[k.dataset.leiste]();
   });
+  // Einstellungen (ab 1.37.0): kleines Zahnrad unten links über der Leiste, gegenüber vom Tempo-Knopf
+  const zahnrad = document.createElement('button');
+  zahnrad.className = 'einstellungen-knopf';
+  zahnrad.innerHTML = `<span>${SYMBOLE.einstellungen}</span>`;
+  zahnrad.setAttribute('aria-label', L.einstellungen);
+  zahnrad.addEventListener('click', aktionen.einstellungenOeffnen);
+  document.body.appendChild(zahnrad);
   // Tempo-Knopf (ab 0.17.0, Faktor REGELN.tempoFaktor): unten rechts über der Leiste, liegt auf der Spielwelt (nicht auf dem Holz)
   const tempo = document.createElement('button');
   tempo.className = 'tempo-knopf';
@@ -140,27 +144,18 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   return r;
 }
 
-// Spenden-Betrag oben (ab 0.34.0, Wunsch Lukas): so groß, wie das Feld es zulässt (höchstens --spenden-gross),
-// „+x/s“ rechts daneben. Reicht der Platz dafür nicht (kleines Handy, große Prestige-/Segen-Zahlen), steht
-// „+x/s“ wie früher darunter (Klasse „untereinander“). So wird nichts abgeschnitten. Nur Ansicht, keine Spielwerte.
+// Spenden-Betrag oben: steht genau in der Mitte des Felds (ab 1.37.0, Wunsch Lukas), „+x/s“ darunter, Münze rechts. Er ist
+// höchstens --spenden-gross groß und wird bei langen Zahlen kleiner, damit er die Münze nie berührt. Nur Ansicht, keine Spielwerte.
 function spendenEinpassen(r) {
   const k = r.spendenKasten;
-  const text = k.querySelector('.w-text');
-  if (!k.isConnected || !text.clientWidth) return;
-  const stil = getComputedStyle(k);
-  const masse = (name, ersatz) => parseFloat(stil.getPropertyValue(name)) || ersatz;
-  const probe = (groesse, untereinander) => { // Breite des Betrags bei dieser Größe und Platz, der ihm bleibt
-    k.classList.toggle('untereinander', untereinander);
-    k.style.setProperty('--spenden-schrift', `${groesse}px`);
-    const wert = r.spenden.getBoundingClientRect().width;
-    const rest = untereinander ? 0 : text.scrollWidth - wert; // Abstand + „+x/s“
-    return wert > 0 ? Math.floor(groesse * ((text.clientWidth - rest) / wert) * 2) / 2 : groesse;
-  };
-  const gross = masse('--spenden-gross', 31);
-  const groesse = Math.min(gross, probe(gross, false));
-  if (groesse >= masse('--spenden-klein', 22)) { probe(groesse, false); return; }
-  const unten = masse('--spenden-untereinander', 20);
-  probe(Math.max(12, Math.min(unten, probe(unten, true))), true); // 12 px nur als Notbremse für extreme Werte
+  if (!k.isConnected || !k.clientWidth) return;
+  const gross = parseFloat(getComputedStyle(k).getPropertyValue('--spenden-gross')) || 27;
+  k.style.setProperty('--spenden-schrift', `${gross}px`);
+  const wert = r.spenden.getBoundingClientRect().width;
+  const muenze = k.querySelector('.w-symbol').getBoundingClientRect();
+  const feld = k.getBoundingClientRect();
+  const platz = feld.width - 2 * (feld.right - muenze.left + 5); // links gleich viel frei wie rechts, sonst wäre es nicht mittig
+  if (wert > platz && platz > 0) k.style.setProperty('--spenden-schrift', `${Math.max(12, Math.floor(gross * (platz / wert) * 2) / 2)}px`);
 }
 
 function nameZeigen(knopf) {
@@ -176,6 +171,7 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   setzen(r.spenden, zahl(zustand.lauf.spenden));
   segenZeigen(r, zustand);
   setzen(r.prestige, zahl(zustand.dauerhaft.prestige));
+  for (const e of [r.segen, r.prestige]) e.classList.toggle('lang', e.textContent.length > 5); // ab 1.37.0: schmale Felder
   // ab 0.40.3 (Performance-Check): die Punkte sind teuer (alle Erfolge/Karten durchrechnen) – höchstens 4× pro Sekunde
   const t = performance.now();
   if (!(t - (r.punkteZeit ?? -Infinity) < ANIMATION.hinweisPunkteAbstandMs)) {

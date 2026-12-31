@@ -235,26 +235,10 @@ html:not([data-event]) #leiste::before {
    Gleiche Zierleiste wie unten statt gestrichelter Linie, gespiegelt als Unterkante des Kopfs. Der Kopf ist dafür genau
    so hoch wie der Platz, den Spielwelt und Quests ihm lassen (--kopf-hoehe): Zierleiste endet bündig, Quests darunter
    im Abstand --quest-abstand. Nur im Hauptspiel; im Event liegt dort die Schneehaube (#kopf::after). */
-html:not([data-event]) #kopf {
-  height: calc(var(--oben) + var(--kopf-hoehe)); border-bottom: 0; gap: var(--quest-abstand);
-  padding: calc(var(--oben) + var(--kopf-rand)) var(--quest-abstand) calc(var(--leiste-kante-hoehe) + var(--kopf-rand)); /* Felder fluchten mit den Quests */
-}
 html:not([data-event]) #kopf::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--leiste-kante-hoehe); pointer-events: none;
   background: var(--leiste-kante) repeat-x 0 0 / 50% 100%; transform: scaleY(-1);
 }
-/* Spenden groß über die ganze Feldhöhe, „+x/s“ gelb rechts daneben (gleiche Grundlinie). Die Größe setzt
-   js/ansicht/rahmen.js (spendenEinpassen) passend zur Feldbreite in --spenden-schrift; reicht sie nicht, kommt
-   die Klasse „untereinander“: „+x/s“ steht dann wie früher unter dem Betrag. So wird nie etwas abgeschnitten. */
-html:not([data-event]) .waehrung.spenden { gap: 4px; padding: 0 7px 0 4px; }
-html:not([data-event]) .waehrung.rangliste { padding: 3px 4px; } /* fast quadratisch: mehr Platz für die Spenden */
-html:not([data-event]) .waehrung.spenden .w-symbol { font-size: var(--spenden-symbol); }
-html:not([data-event]) .waehrung.spenden .w-text { flex: 1; flex-direction: row; align-items: baseline; gap: 4px; overflow: visible; }
-html:not([data-event]) .waehrung.spenden .w-wert { font-size: var(--spenden-schrift, var(--spenden-untereinander)); line-height: 1; }
-html:not([data-event]) .waehrung.spenden .w-name { font-size: 12px; line-height: 1; }
-html:not([data-event]) .waehrung.spenden.untereinander .w-text { flex-direction: column; align-items: flex-start; gap: 1px; }
-html:not([data-event]) .waehrung.spenden.untereinander .w-name { font-size: 11px; }
-
 /* Tempo-Knopf: steht über dem Rand, der oben aus der Leiste ragt (Zierleiste bzw. im Event die Schneehaube).
    Sonst verdeckt er das „×3“, denn die Leiste liegt eine Ebene höher als der Knopf. */
 html:not([data-event]) { --leiste-ueberstand: calc(var(--leiste-kante-hoehe) - 3px); }
@@ -262,15 +246,6 @@ html[data-event="weihnachten"] { --leiste-ueberstand: 13px; } /* wie #leiste::be
 .tempo-knopf {
   bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--leiste-ueberstand, 0px) + var(--tempo-abstand));
 }
-
-/* Quests minimal kleiner (Höhe in --quest-hoehe), alles darin im gleichen Verhältnis */
-.quest { padding: 4px 5px 5px; border-radius: 11px; }
-.quest-titel { font-size: 10.5px; }
-.quest-symbol { width: 26px; height: 26px; font-size: 16px; }
-.quest-symbol img.asset { width: 21px; height: 21px; }
-.quest-balken { height: 17px; margin-right: 18px; }
-.quest-stand { font-size: 10.5px; line-height: 13px; }
-.quest-truhe { width: 30px; height: 30px; }
 
 /* ---------- 0.51.0 Rave Night: mehr Leben (Wunsch Lukas) – Bass-Pulsieren, Neon-Blinken, Funkeln, Lichtkegel ---------- */
 .deko-pulsieren > img.asset { animation-name: deko-pulsieren; animation-duration: .47s; animation-timing-function: ease-out; } /* ≈ 128 BPM */

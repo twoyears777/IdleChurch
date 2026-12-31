@@ -35,7 +35,7 @@ html[data-event="block"] .leiste-knopf small { font-family: var(--block-schrift)
 
 /* Quests und Countdown */
 html[data-event="block"] .quest { background: var(--block-holz); }
-html[data-event="block"] .quest-titel { font-family: var(--block-schrift); font-weight: 400; font-size: 16px; line-height: 1; color: var(--block-kontur); -webkit-text-stroke: 0; text-shadow: none; }
+html[data-event="block"] .quest-titel { font-family: var(--block-schrift); font-weight: 400; top: 5px; height: 31px; font-size: 15px; line-height: 1; color: var(--block-kontur); -webkit-text-stroke: 0; text-shadow: none; }
 html[data-event="block"] .quest-balken { border: 0; border-radius: 0; background: var(--block-slot); box-shadow: 0 0 0 2px var(--block-kontur); }
 html[data-event="block"] .quest-balken i { background: var(--block-gruen); border-radius: 0; }
 html[data-event="block"] .quest-stand { font-family: var(--block-schrift); font-weight: 400; font-size: 16px; color: var(--weiss); -webkit-text-stroke: 0; text-shadow: 1px 1px 0 var(--block-kontur); }
