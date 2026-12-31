@@ -15,7 +15,7 @@
 .tf-tafel {
   position: relative; width: min(100%, 360px); max-height: calc(100% - 24px); overflow-y: auto;
   display: flex; flex-direction: column; gap: 12px; padding: 18px 14px 16px;
-  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  background: var(--fen-grund);
   border: 4px solid var(--menue-kontur); border-radius: 22px;
   box-shadow: 0 8px 0 var(--menue-kontur), inset 0 0 0 3px var(--menue-holz-hell);
   animation: tf-herein .2s cubic-bezier(.2, .9, .3, 1.2) both;

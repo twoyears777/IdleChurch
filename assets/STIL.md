@@ -82,3 +82,5 @@ Gewöhnlich · Selten (blau `#4a6fd6`, silberblaues Holo) · Sehr Selten (violet
 
 ## 6. Werte auf den Karten (feste Regel, Lukas 29.11.2026)
 Immer als Tabelle (`.tcg-tabelle`/`.tt-zeile`: Bezeichnung links Nunito, Wert rechts Lilita, gestrichelte Trennlinien, kein Gitter); jede Karte einer Art mit denselben Zeilen. Ministry-Karten genau 4 Zeilen: Spenden pro Durchlauf · Aktuelle Geschwindigkeit · Aktuelle Spenden pro Sekunde · Bonus durch Kartenlevel (nicht im Durchlauf: „–“, Annahme Claude).
+
+**Fenster und Meldungen (ab 1.38.0, Entwurf B, Lukas):** Grund einfarbig dunkelblau (kein Verlauf), Kopf helles Holz mit normalen runden Ecken und Seil, Tafeln cremefarben mit blau-goldenem Rahmen. Schrift nur die Spielschrift, auf Holz hell mit dunkler Kontur (dunkle Almendra auf Holz: „schlecht lesbar, wirkt random“).

@@ -28,14 +28,13 @@
 /* Fenster: Holz-Menü wie der Shop */
 .blatt[data-art="pass"] {
   height: 86%;
-  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  background: var(--fen-grund);
   border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px;
 }
 .pass-kopf {
   display: flex; align-items: center; gap: 10px; margin: 0 -12px 6px; padding: 10px 16px 12px;
   position: sticky; top: 0; z-index: 3;
-  background: var(--menue-holz); border-bottom: 4px solid var(--menue-kontur);
-  box-shadow: inset 0 -6px 0 var(--menue-holz-dunkel), inset 0 3px 0 var(--menue-holz-hell);
+  background: var(--fen-kopf); border-bottom: 0;
 }
 .pass-banner { position: relative; flex: 1; min-width: 0; height: 64px; display: grid; place-items: center; }
 .pass-banner img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -167,7 +166,7 @@
 .feedback-knopf:active .feedback-bild { transform: scale(.92); }
 /* Fenster im Shop-Stil */
 .blatt[data-art="feedback"] {
-  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  background: var(--fen-grund);
   border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px;
 }
 .blatt[data-art="feedback"] .schliessen {

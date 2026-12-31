@@ -64,8 +64,7 @@ export function raetselHtml(zustand) {
   const geschafft = fertig ? `<div class="rt-geschafft"><b>${esc(T.geschafft)}</b>
       ${e?.freigeschaltet ? `<p>${esc(T.freigeschaltet)}</p>` : e?.neuesLevel ? `<p>${esc(T.levelHoch(e.level))}</p>` : ''}
       <button class="segen-knopf rt-weiter" data-raetsel-weiter>${esc(T.weiter)}</button></div>` : '';
-  return `${blattKopf(T.schliessen)}
-    <div class="karte-kopf"><h2 class="karte-titel">${esc(T.titel)}</h2><span class="rt-groesse">${esc(T.groesse(r.n))}</span></div>
+  return `${blattKopf(T.schliessen, `<h2 class="karte-titel">${esc(T.titel)}</h2><span class="rt-groesse">${esc(T.groesse(r.n))}</span>`)}
     <p class="rt-regel">${esc(T.regel)}</p>
     ${raetselFortschrittHtml(zustand)}
     <div class="rt-brett${fertig ? ' fertig' : ''}" style="--n:${r.n}" role="grid">${zellen}</div>

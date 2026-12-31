@@ -80,14 +80,13 @@
 
 /* Shop (ab 0.11.0-5): eigener Menü-Stil – Holzleiste, farbige Panels, dicke Konturen, harte Schatten */
 .blatt[data-art="shop"] {
-  background: repeating-linear-gradient(90deg, var(--menue-planke-dunkel) 0 3px, var(--menue-planke) 3px 64px);
+  background: var(--fen-grund);
   border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px;
 }
 .shop-kopf {
   display: flex; align-items: center; gap: 10px; margin: 0 -12px 4px; padding: 14px 16px 16px;
   position: sticky; top: 0; z-index: 2;
-  background: var(--menue-holz); border-bottom: 4px solid var(--menue-kontur);
-  box-shadow: inset 0 -6px 0 var(--menue-holz-dunkel), inset 0 3px 0 var(--menue-holz-hell);
+  background: var(--fen-kopf); border-bottom: 0;
 }
 .shop-titel, .shop-name, .shop-chip, .shop-chance-text, .shop-knopf, .shop-preis b, .shop-konto b, .shop-neu {
   font-family: var(--schrift-titel); font-weight: var(--gewicht-titel); letter-spacing: var(--abstand-titel); font-synthesis: none;

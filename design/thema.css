@@ -488,6 +488,15 @@
   --hud-bereit: linear-gradient(#ffe588, #ffcb3d); /* Gelb = fertig/bereit */
   --hud-schein: #ffe07a;
   --hud-schein-aus: rgba(255, 224, 122, 0);
+  /* ab 1.38.0 (Wunsch Lukas, Entwurf B): Fenster und Meldungen passend zu den Leisten, Aussehen in elemente-17y-fenster.css */
+  --fen-grund: #1f435f;         /* einfarbig, ohne Verlauf (Wunsch Lukas), wie die Felder oben */
+  --fen-kopf: var(--hud-holz-oben) center / 100% 100% no-repeat, var(--hud-holz);
+  --fen-kontur: #0f2334;        /* Kontur und harte Schatten in Fenstern (statt Braun) */
+  --fen-flaeche: #2a5678;       /* Tafeln auf dem Blau (früher Holz) */
+  --fen-flaeche-hell: #4a7ea6;
+  --fen-flaeche-dunkel: #1a3a55;
+  --fen-mulde: rgba(9, 28, 45, .5);
+  --fen-rahmen: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold), 0 3px 0 var(--fen-kontur);
   --hud-holz-oben: url("../assets/hud/holz-oben.svg");
   --hud-holz-unten: url("../assets/hud/holz-unten.svg");
   --hud-scheibe: url("../assets/hud/scheibe.svg");

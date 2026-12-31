@@ -84,8 +84,7 @@ function buehneHtml() {
 export function himmelfahrtHtml(zustand, daten) {
   const T = TEXTE.himmelfahrt;
   const stand = himmelfahrtStand(zustand);
-  const kopf = `${blattKopf(T.schliessen)}
-    <div class="karte-kopf"><h2 class="karte-titel">${esc(T.titel)}</h2></div>`;
+  const kopf = blattKopf(T.schliessen, `<h2 class="karte-titel">${esc(T.titel)}</h2>`);
   const best = `<p class="hf-best">${esc(stand.best > 0 ? T.best(meter(stand.best)) : T.keinBest)}</p>`;
   if (daten.phase === 'lauf') {
     return `${kopf}${buehneHtml()}<p class="hf-bedienung">${esc(T.bedienung)}</p>`;

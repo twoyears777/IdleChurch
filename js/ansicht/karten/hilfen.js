@@ -54,6 +54,7 @@ export function tabelle(zeilen) {
     `<div class="tt-zeile" role="row"><span class="tt-name" role="cell">${esc(name)}</span><span class="tt-wert" role="cell">${wert}</span></div>`).join('')}</div>`;
 }
 
-export function blattKopf(schliessenText) {
-  return `<div class="blatt-kopf">${zurueckKnopf()}<button class="schliessen" aria-label="${esc(schliessenText)}">${SYMBOLE.schliessen}</button></div>`;
+// titelHtml (ab 1.38.0): Titel in derselben Leiste wie „zurück“ und „schließen“ (Rätsel, Himmelfahrt hatten zwei Leisten)
+export function blattKopf(schliessenText, titelHtml = '') {
+  return `<div class="${titelHtml ? 'karte-kopf' : 'blatt-kopf'}">${zurueckKnopf()}${titelHtml}<button class="schliessen" aria-label="${esc(schliessenText)}">${SYMBOLE.schliessen}</button></div>`;
 }

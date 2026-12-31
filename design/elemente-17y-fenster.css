@@ -1,0 +1,57 @@
+/* ab 1.38.0 (Wunsch Lukas 31.12.2026, Entwurf B „dunkelblau, Holzkopf“): Fenster und Meldungen passend zu den Leisten.
+   Grund dunkelblau wie das Glas der Felder oben, Kopf aus dem Holz der Leiste mit Seil, Tafeln cremefarben im Rahmen der
+   Quests. Die Sammelkarten selbst bleiben. Farben: thema.css (--fen-*, --hud-*). Grün = kaufen/bestätigen, Gelb = Belohnung. */
+
+/* Die Menü-Farben gelten in Fenstern in Blau, auf der Karte bleibt die braune Kontur. :where = Sonderfenster (Pass
+   „Dreieinigkeit“, Profil-Hintergründe) setzen sich durch. Schatten und Umrisse neu, sonst behalten sie das Braun aus :root. */
+:where(.blatt, .meldung, .truhe-frage) {
+  --menue-kontur: var(--fen-kontur);
+  --menue-holz: var(--fen-flaeche); --menue-holz-hell: var(--fen-flaeche-hell); --menue-holz-dunkel: var(--fen-flaeche-dunkel);
+  --menue-planke: var(--hud-feld); --menue-planke-dunkel: var(--fen-flaeche-dunkel);
+  --menue-text: var(--hud-tafel-hell); --quest-panel: var(--fen-flaeche); --album-feld: var(--fen-mulde);
+  --titel-schatten: drop-shadow(0 3px 0 var(--menue-kontur)); --titel-schatten-klein: drop-shadow(0 2px 0 var(--menue-kontur));
+  --umriss-dick: 2px 0 0 var(--menue-kontur), -2px 0 0 var(--menue-kontur), 0 2px 0 var(--menue-kontur), 0 -2px 0 var(--menue-kontur),
+    1.5px 1.5px 0 var(--menue-kontur), -1.5px 1.5px 0 var(--menue-kontur), 1.5px -1.5px 0 var(--menue-kontur), -1.5px -1.5px 0 var(--menue-kontur);
+  --umriss-duenn: 1.3px 0 0 var(--menue-kontur), -1.3px 0 0 var(--menue-kontur), 0 1.3px 0 var(--menue-kontur), 0 -1.3px 0 var(--menue-kontur),
+    1px 1px 0 var(--menue-kontur), -1px 1px 0 var(--menue-kontur), 1px -1px 0 var(--menue-kontur), -1px -1px 0 var(--menue-kontur);
+}
+
+/* ---------- Fenster: runde Ecken, Holzkopf mit Goldkante und Seil ---------- */
+.blatt { border: 0; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 3px var(--hud-kontur); }
+.blatt > .karte-kopf, .blatt > .blatt-kopf, .shop-kopf, .pass-kopf:not([data-pass="rase2"]), .ev-kopf { border-radius: 24px 24px 0 0; box-shadow: inset 0 2.5px 0 var(--hud-gold); }
+.blatt > .karte-kopf, .blatt > .blatt-kopf, .shop-kopf, .pass-kopf, .ev-kopf { padding: 14px 16px 20px; }
+/* Schrift (Wunsch Lukas): in Fenstern und Meldungen nur die Spielschrift, auf dem Holz hell mit dunkler Kontur; Almendra bleibt den Leisten und Quests */
+/* Seil wie an den Leisten oben und unten */
+.blatt > .karte-kopf::after, .blatt > .blatt-kopf::after, .shop-kopf::after, .pass-kopf:not([data-pass="rase2"])::after, .ev-kopf::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: var(--leiste-kante-hoehe); pointer-events: none;
+  background: var(--leiste-kante) repeat-x 0 0 / 50% 100%; transform: scaleY(-1);
+}
+.ag-pfeil { border-color: var(--hud-gold); }
+
+/* ---------- Tafeln: derselbe Rahmen wie Quests und Felder oben ---------- */
+.blatt .zeile, .blatt .erfolg, .blatt .stufe, .blatt .spenden-summe, .blatt .erfolg-detail-kopf {
+  border: 0; border-radius: 14px; box-shadow: var(--fen-rahmen);
+}
+.blatt .zeile, .blatt .erfolg { background: var(--hud-tafel); }
+/* Reste, die auf dem Blau sonst braun oder unlesbar wären */
+.blatt .sort-knopf.aktiv { background: var(--fen-flaeche); color: var(--hud-tafel-hell); box-shadow: inset 0 0 0 1.5px var(--hud-gold); }
+.blatt .werben-seite, .blatt .profil-wert { border-color: var(--menue-kontur); }
+.blatt .rechtliches-link { color: var(--menue-text); }
+.al-trenner { background: var(--fen-flaeche-hell); }
+.blatt .rang-zeile.ich { background: var(--hud-bereit); }
+.album-kopf, .album-reiter { background: var(--hud-feld); border: 0; box-shadow: var(--fen-rahmen); }
+.album-reiter { padding: 6px; }
+.ar-knopf.aktiv { background: var(--hud-tafel); color: var(--hud-schrift); box-shadow: none; text-shadow: none; -webkit-text-stroke: 0; }
+.blatt .erfolge-tafel { padding: 0; background: none; border: 0; box-shadow: none; }
+
+/* ---------- Meldungen: cremefarbene Tafel mit Bogen, gelber Knopf. Update-, Charakter- und Licht-Fenster haben ihr eigenes Aussehen ---------- */
+.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) {
+  padding: 32px 22px 24px; background: var(--hud-tafel); color: var(--hud-schrift); border: 0; border-radius: 50% 50% 14px 14px / 30px 30px 14px 14px;
+  box-shadow: inset 0 0 0 3.5px var(--hud-kontur), inset 0 0 0 6.5px var(--hud-gold), 0 5px 0 var(--fen-kontur);
+}
+.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) h2 { font-size: 26px; line-height: 1.1; }
+.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) button {
+  color: var(--hud-schrift); background: var(--hud-bereit); border: 0; border-radius: 12px; font-size: 20px;
+  box-shadow: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold-dunkel), 0 3px 0 var(--fen-kontur);
+}
+.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) button:active { transform: translateY(2px); }
