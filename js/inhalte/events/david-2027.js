@@ -39,12 +39,12 @@ export default {
   // Stufen der Combo (Treffer in Folge ohne Patzer). vollNach = nach so vielen Treffern einer Runde ist tempo beim zweiten Wert.
   // Schleuder: 5 glatte Steine = Leben; wurf = Tempo bei vollem Zug, schwere in Bildhöhen je s bzw. s²; goldene Krüge zählen doppelt.
   // tempo: anzahl Krüge gleichzeitig, bleiben = Sekunden, bis ein Krug wieder weg ist, bewegt/gold = Anteil wandernder/goldener Krüge
-  schleuder: { steine: 5, stufen: [0, 5, 10, 20], minuten: 0.18, min: 3, wurf: 1.55, schwere: 1.45, neuSek: 0.6, vollNach: 25,
+  schleuder: { steine: 5, stufen: [0, 5, 10, 15], minuten: 0.18, min: 3, wurf: 1.55, schwere: 1.45, neuSek: 0.6, vollNach: 25,
     tempo: { anzahl: [2, 3.4], bleiben: [5.5, 3], bewegt: [0, 0.5], gold: [0.1, 0.2] } },
   // Schafe treiben: folgen = wie schnell David dem Finger folgt, fluchtRadius/scheuchRadius in Breiten, fluchtTempo in Breiten je s,
   // trichter = so schnell (Breiten je s) laufen Schafe an der Pferchmauer entlang zum Tor.
   // tempo: schafe gleichzeitig auf der Wiese, wandern = Bummeltempo, raeuberSek = Abstand Löwe/Bär, raeuberTempo in Breiten je s
-  schafe: { leben: 3, stufen: [0, 5, 10, 20], minuten: 0.18, min: 3, neuSek: 0.8, folgen: 9, fluchtRadius: 0.3, fluchtTempo: 0.55, scheuchRadius: 0.2, raeuberMax: 1, trichter: 0.25,
+  schafe: { leben: 3, stufen: [0, 5, 10, 15], minuten: 0.18, min: 3, neuSek: 0.8, folgen: 9, fluchtRadius: 0.3, fluchtTempo: 0.55, scheuchRadius: 0.2, raeuberMax: 1, trichter: 0.25,
     vollNach: 25, tempo: { schafe: [3, 5], wandern: [0.04, 0.07], raeuberSek: [14, 7], raeuberTempo: [0.12, 0.2] } },
   // Esel (statt Elefant/Kamel): alle abstandSek, bringt Kiesel = Minuten des Event-Ertrags
   schlitten: { abstandSek: 1200, sterneMinuten: 15, sterneMin: 100 },
