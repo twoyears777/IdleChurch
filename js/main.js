@@ -121,6 +121,9 @@ import { kompatibilitaetEinrichten } from './ansicht/kompat.js'; // ab 0.40.3: E
 import { gespraechEinrichten } from './gespraech.js'; // ab 0.73.0: Sprechende Charaktere
 import { besteKarte } from './logik/gespraech.js'; // ab 0.73.0
 import { GESPRAECH } from './inhalte/gespraech.js'; // ab 0.73.0
+import { einstiegSchritt, einstiegOhneQuests, einstiegBeenden, einstiegMeilensteine } from './logik/einstieg.js'; // ab 1.35.0: Einstieg neue Spieler
+import { einstiegEinrichten } from './ansicht/einstieg.js'; // ab 1.35.0
+import { einstiegZaehlerEinrichten } from './system/einstieg.js'; // ab 1.35.0
 
 // MINISTRIES = ganze Sammlung; gespielt wird mit den Ministries auf den Plätzen des Laufs.
 vorWolkeZurueckholen(); // ab 0.52.1 (Hotfix, Meldung Till67): eigenen Stand nach falscher Übernahme zurückholen
@@ -906,6 +909,25 @@ const nutzung = nutzungEinrichten(zustand, aktionen, aktuelleVersion);
 const absturz = absturzEinrichten({ aktionen, version: aktuelleVersion, ansicht: offeneArt, darf: nutzung.an });
 setTimeout(() => { if (raetselAn()) raetselVorbereiten(zustand); }, 4000); // ab 1.17.0 (B5): erstes Rätsel vorab im Web Worker
 const teilen = teilenEinrichten({ nutzungAn: nutzung.an }); // ab 0.84.0: Spiel teilen (anonym gezählt)
+// ab 1.35.0 (Wunsch Lukas 31.12.2026): Einstieg neuer Spieler – Anleitung im ersten Durchlauf (Schalter 'einstieg') und anonyme
+// Zähler, wie weit neue Spieler kommen (Tabelle idlechurch_einstieg). Gezählt wird auch bei ausgeschaltetem Schalter (Vergleich).
+const einstiegAnzeige = einstiegEinrichten();
+const einstiegZaehler = einstiegZaehlerEinrichten({ nutzungAn: nutzung.an });
+function einstiegAktualisieren() {
+  const neu = einstiegMeilensteine(zustand, Date.now());
+  if (neu.length) { einstiegZaehler.melden(neu); sichern(); }
+  const schritt = schalterAn('einstieg') ? einstiegSchritt(zustand) : null;
+  if (!schritt) { einstiegAnzeige.zeigen(null); return; }
+  const [m1, m2] = aktive();
+  const a1 = m1 && ansichten.get(m1.id);
+  const a2 = m2 && ansichten.get(m2.id);
+  const ziele = { muenze: a1?.ring, stufe: a1?.eins, bauen: a2?.bauen, auto: a1?.auto, quest: document.querySelector('.quests') };
+  einstiegAnzeige.zeigen({
+    schritt, text: TEXTE.einstieg.schritte[schritt](m1?.name || '', m2?.name || ''), ziel: ziele[schritt] || null,
+    mitKnopf: schritt === 'ziel', ohneQuests: einstiegOhneQuests(zustand),
+    beiKnopf: () => { if (einstiegBeenden(zustand)) { sichern(); einstiegAktualisieren(); } },
+  });
+}
 // ab 1.19.0 (Wunsch Lukas): Freunde einladen. Der Server lässt jede Belohnung nur einmal zu, das Spiel schreibt sie gut.
 const werben = werbenEinrichten({ an: () => schalterAn('werben'), token: () => (wolke.angemeldet() ? wolke.token() : null) });
 // Freund: Werber ist eingetragen → Startbonus sofort speichern, dann das Belohnungsfenster
@@ -1368,6 +1390,7 @@ function schritt(jetzt) {
       () => { if (moseBlaseWartet && !offeneArt()) { moseBlaseWartet = false; moseBlase(ansichten); } }, // ab 0.32.0: Mose spricht nach dem Manna
       () => rueckenwindSchritt(), // ab 1.32.1: Missionsflieger
       () => gespraech.schritt(), // ab 0.73.0: Sprechende Charaktere
+      () => einstiegAktualisieren(), // ab 1.35.0: Einstieg neue Spieler
       () => kartenAktualisieren(zustand),
       () => { if (++erfolgeTakt % 4 === 0) erfolgePruefen(); }, // ab 1.17.0 (Performance-Update B7): 1× pro Sekunde reicht
       () => { if (eventFensterArt() && eventBelohnungDaten) eventFensterAktualisieren(zustand, eventBelohnungDaten.event, []); }, // ab 0.24.0

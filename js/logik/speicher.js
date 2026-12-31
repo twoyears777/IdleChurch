@@ -30,6 +30,7 @@ import { EVENTS } from '../inhalte/events/index.js';
 import { nichtNegativ, alteIdsUmschreiben } from './werte.js';
 import { lokal, sitzung, schreiben, paarSchreiben, STAND, vergessen } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 import { ALTE_IDS } from '../inhalte/ministries/index.js'; // ab 0.44.0: umbenannte Ministries
+import { einstiegNeu, einstiegPruefen } from './einstieg.js'; // ab 1.35.0: Einstieg für neue Spieler
 
 const SCHLUESSEL = {
   ...STAND, // lauf, dauerhaft, kaputt (ab 0.22.1: Spielstand, der beim Laden abgestürzt wäre, zum Retten aufgehoben)
@@ -229,6 +230,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   boosterErgaenzen(dauerhaft); // offenes Einlösen eines Booster-Packs; meist keins
   codesErgaenzen(dauerhaft); // Bonus-Codes per QR (ab 0.93.0); alte Spielstände = noch keine
   werbenErgaenzen(dauerhaft); // Freunde einladen (ab 1.19.0); alte Spielstände = nicht eingeladen
+  dauerhaft.einstieg = einstiegPruefen(dauerhaft.einstieg); // ab 1.35.0: Einstieg für neue Spieler; alte Spielstände = fertig, nie gezählt
   // ab 0.97.0: abgeholte Koop-Wochen ('JJJJ-MM-TT', js/logik/koopwoche.js); alte Spielstände = noch keine
   for (const f of ['koopWochen', 'koopWochenVersuch']) {
     dauerhaft[f] = (Array.isArray(dauerhaft[f]) ? dauerhaft[f] : []).filter((w) => typeof w === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w)).slice(-20);
@@ -315,6 +317,7 @@ export function laden(ministries, speicher = lokal()) {
   }
   if (neuesSpiel) lauf.autoSchwierigkeit = autoSchwierigkeitZiehen(lauf.plaetze.length); // ab 0.23.0: neues Spiel zieht wie ein Prestige
   if (neuesSpiel) startMitarbeiter(lauf, dauerhaft);
+  if (neuesSpiel) dauerhaft.einstieg = einstiegNeu(Date.now()); // ab 1.35.0: nur ganz neue Spielstände bekommen die Anleitung
   return { lauf, dauerhaft, zuletzt, wiederhergestellt };
 }
 

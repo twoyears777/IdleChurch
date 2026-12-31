@@ -2,10 +2,15 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.35.0 (live 31.12.2026, 20:05, `1.35.0-3`)
+- **Einstieg für neue Spieler** (Wunsch Lukas 31.12.2026, Go „A-C sofort“, soll an Silvester geteilt werden; Anlass: kaum Zulauf, als Neuer keine Erklärung, 0 Münzen ohne Tippen, Umzugs-Fenster als erster Eindruck). Schalter `einstieg` an (Notbremse = aus). Migrationen `idlechurch_1_35_0_einstieg`, `idlechurch_1_35_0_schalter_einstieg`. Kein Neuigkeiten-Eintrag.
+  - A: auf idlechurch.de kein Umzugs-Fenster für Neue ohne Code (`js/umzug.js` → `neuStart`).
+  - B: Anleitung im ersten Durchlauf (Sprechblase + Finger, `js/logik/einstieg.js`, `js/ansicht/einstieg.js`, `design/elemente-17w-einstieg.css`, Texte `js/inhalte/texte/einstieg.js`, von Lukas abgenickt): Münze → Stufe 5 → 2. Ministry → AUTO → erste Quest → Ziel. Nur neue Spielstände (`dauerhaft.einstieg`, alte = `alt`).
+  - Ganze Zahlen im ersten Durchlauf neuer Spielstände (`plaetze.js` → `rundeZahlen`, `formeln.js` → `rundeKosten`/`rundeErtrag`), Zeile in `BALANCING-PRUEFEN.md` offen, Balancing-Check unverändert.
+  - C: anonyme Zähler `idlechurch_einstieg` (je Gerät 1×, nur mit „Nutzungsdaten teilen“), Admin-Karte „Einstieg neuer Spieler“.
+
 ## Aus 1.34.2 (live 31.12.2026, 19:41, `1.34.2-1`)
-- **David-Event, Minispiele kürzer** (Test Lukas 31.12.2026: „25 ist bei beiden zuviel. Eher 20 oder weniger.“): Schleuder und Schafe treiben 25 → 18, Ertrag je Treffer angehoben, je Quest etwa gleich (Zahlen Vorschlag Claude).
-- **Event-Schalter automatisch** (Wunsch Lukas 31.12.2026, in der Datenbank seit 19:20): Migration `idlechurch_event_schalter_automatik`; im Admin-Protokoll als „Event-Schalter automatisch“.
-- Balancing-Check: zwei Werte ROT, unverändert zu 1.34.0 (Profi Prestige 31–40 32,4 h; Viel Pass-Stufe Tag 10 25,0).
+- **David-Event, Minispiele kürzer** (Test Lukas 31.12.2026): Schleuder und Schafe treiben 25 → 18 Treffer. **Event-Schalter automatisch** in der Datenbank (48 h vorher Tester, 24 h vorher alle), im Admin-Protokoll als „Event-Schalter automatisch“.
 
 ## Aus 1.34.1 (live 31.12.2026, 19:04, `1.34.1-1`)
 - **Hotfix Admin-Panel** (Wunsch Lukas 31.12.2026): Erklärtext unter dem Knopf „Anmelden“ raus (`admin/js/haupt.js`). Keine Migration, kein Neuigkeiten-Eintrag.

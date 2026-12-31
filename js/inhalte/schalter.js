@@ -40,6 +40,9 @@ export const SCHALTER = {
     neueministries: false, // Gemeindegarten, Livestream, Missionsflieger samt Gaben (ab 1.32.1) – erst 'tester', dann 'an'
     himmelfahrt: false, // Minispiel Himmelfahrt (ab 1.15.0) – erst 'tester', dann 'an'
     werben: false, // Freunde einladen (ab 1.19.0) – erst 'tester', dann 'an'
+    // ab 1.35.0: Einstieg für neue Spieler (Anleitung, kein Umzugs-Fenster für Neue). Voreinstellung AN: neue Spieler sind nie
+    // eingeloggt, also nie Tester – der Schalter ist die Notbremse (aus = alte Ansicht)
+    einstieg: true,
     heiligenacht: false, // Weihnachtsaktion „Die Heilige Nacht“ (ab 1.24.0, 24.–26.12.) – erst 'tester', dann 'an'
     match: false, // Match-Spiel in der Wüste (ab 1.26.0, Testversion gegen Bots) – erst 'tester', dann 'an'
     matchdaten: false, // Match-Spiel: melden, wer mit wem gespielt hat, samt Hinweis (ab 1.28.0) – nur in der Testphase 'an'

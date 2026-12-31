@@ -47,6 +47,14 @@ export async function adminTeilen() {
   return r;
 }
 
+// ab 1.35.0: Einstieg neuer Spieler – anonyme Zähler (eigene RPC idlechurch_admin_einstieg, prüft die Sitzung selbst)
+export async function adminEinstieg() {
+  if (!sitzung?.token) { beiAblauf(); throw new Error('sitzung'); }
+  const r = await rufen('idlechurch_admin_einstieg', { p_token: sitzung.token }, { warten: WARTEN });
+  if (r && !Array.isArray(r) && r.fehler === 'sitzung') { merken(null); beiAblauf(); throw new Error('sitzung'); }
+  return r;
+}
+
 // ab 0.87.0: Spezial-Tester – Rolle + Freigaben je Schalter (eigene RPC idlechurch_admin_spezial, prüft die Sitzung selbst)
 // aktion: 'liste' | 'rolle_setzen' { konto, an } | 'freigabe_setzen' { konto, name, an }
 export async function adminSpezial(aktion, daten = {}) {

@@ -1,0 +1,48 @@
+/* Einstieg für neue Spieler (ab 1.35.0, Wunsch Lukas 31.12.2026): Sprechblase unten über der Leiste (links vom Tempo-Knopf)
+   und Zeiger auf das Ziel des Schritts. js/ansicht/einstieg.js. Unter Fenstern (body.fenster-auf, Meldungen) ausgeblendet. */
+.einstieg-blase {
+  position: fixed; z-index: 9; left: 10px; right: 96px;
+  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + 12px);
+  padding: 10px 12px; border-radius: 14px; border: 3px solid var(--rand);
+  background: var(--papier); color: var(--rand); box-shadow: 0 4px 0 rgba(58, 42, 30, .35);
+  font-family: var(--schrift-titel); font-size: 14px; line-height: 1.25;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: auto;
+}
+.einstieg-blase.neu { animation: einstieg-rein .45s ease-out both; }
+.einstieg-text { margin: 0; }
+.einstieg-knopf {
+  align-self: flex-end; padding: 7px 16px; border-radius: 10px; border: 2px solid var(--rand);
+  background: var(--akzent); color: var(--rand); font: inherit; font-size: 15px; cursor: pointer;
+}
+.einstieg-knopf[hidden] { display: none; }
+body.fenster-auf .einstieg-blase { display: none; }
+/* eigene Regel: alte Browser ohne :has() verwerfen nur diese */
+body:has(.meldung, .truhen-show, .neue-karte-gross, .prestige-anim) .einstieg-blase { display: none; }
+
+/* Ziel des Schritts: leuchtet und pulsiert, ein Finger (eigenes Element .einstieg-finger im Ziel) zeigt drauf.
+   Kein ::after – der Ring nutzt es schon für seine Tippfläche. Ring und Quest-Leiste sind schon positioniert, Kauf-Knöpfe nicht. */
+.einstieg-ziel:not(.quests) { animation: einstieg-puls 1.1s ease-in-out infinite; } /* nur transform (Leistungs-Wächter) */
+.einstieg-ziel { outline: 3px solid var(--ring-leuchten); outline-offset: 2px; border-radius: var(--rund); }
+.ring.einstieg-ziel { border-radius: 50%; }
+.kauf-knopf.einstieg-ziel { position: relative; z-index: 4; }
+.einstieg-finger {
+  position: absolute; left: 50%; top: 100%; z-index: 5; pointer-events: none;
+  font-size: 30px; line-height: 1; text-shadow: 0 2px 2px rgba(0, 0, 0, .35); /* kein filter: teuer auf dem iPhone (1.20.1) */
+  animation: einstieg-finger .9s ease-in-out infinite;
+}
+.einstieg-finger::before { content: var(--einstieg-finger, '👆'); }
+
+/* Während der Anleitung: Quests erst ab ihrem Schritt, kein gelber Hinweis-Pfeil (zeigt sonst auf Karren & Co.) */
+body.einstieg-ohne-quests .quests { visibility: hidden; }
+body.einstieg-laeuft .hinweis-pfeil { display: none; }
+
+@keyframes einstieg-rein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes einstieg-puls {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+@keyframes einstieg-finger { 0%, 100% { transform: translate(-50%, 4px); } 50% { transform: translate(-50%, -4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .einstieg-blase.neu, .einstieg-ziel, .einstieg-finger { animation: none; }
+  .einstieg-finger { transform: translateX(-50%); }
+}
