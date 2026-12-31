@@ -77,3 +77,27 @@ test('Einstieg: Texte für jeden Schritt, Arten passen zum SQL', () => {
   const sql = readFileSync(new URL('../werkzeuge/sql/supabase-1.35.0-einstieg.sql', import.meta.url), 'utf8');
   for (const a of EINSTIEG.arten) assert.ok(sql.includes(`'${a}'`), a);
 });
+
+test('Einstieg 1.35.0: erster Durchlauf neuer Spieler mit ganzen Zahlen, alte Stände und nach Prestige unverändert', async () => {
+  const { aktiveMinistries } = await import('../js/logik/plaetze.js');
+  const { ertrag, autoPreis } = await import('../js/logik/spiel.js');
+  const { preis } = await import('../js/logik/formeln.js');
+  const ganz = (x) => Number.isInteger(x) && x >= 1;
+  const z = neu();
+  const [m1, m2] = aktiveMinistries(z);
+  assert.equal(m1.rund, true);
+  for (let st = 1; st < 30; st++) {
+    assert.ok(ganz(preis(m1, st)), `Stufe ${st}`);
+    assert.equal(preis(m1, st, 5), [0, 1, 2, 3, 4].reduce((s, i) => s + preis(m1, st + i), 0), `MAX = 5× +1 ab Stufe ${st}`);
+  }
+  z.lauf.ministries[m1.id].stufe = 1;
+  for (let st = 1; st < 30; st++) assert.ok(ganz(ertrag(z, m1, st)), `Ertrag ${st}`);
+  assert.ok(ganz(m2.freischaltKosten));
+  assert.ok(ganz(autoPreis(z, m1)));
+  // alter Spielstand: wie bisher
+  const alt = neu(); alt.dauerhaft.einstieg = einstiegPruefen(null);
+  assert.ok(!aktiveMinistries(alt)[0].rund);
+  // nach dem ersten Prestige: wie bisher
+  const nach = neu(); nach.dauerhaft.prestige = 1;
+  assert.ok(!aktiveMinistries(nach)[0].rund);
+});

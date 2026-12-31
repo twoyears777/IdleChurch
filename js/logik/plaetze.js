@@ -6,8 +6,8 @@ import { MINISTRIES } from '../inhalte/ministries/index.js';
 import { REGELN } from '../inhalte/regeln.js';
 import { PLAETZE, DAUER_FAKTOR } from '../inhalte/plaetze.js';
 import { paulusBauFaktor } from './paulus.js';
-import { kostenFaktor, kartenBoni } from './formeln.js';
-import { ministryAn } from './schalter.js'; // ab 1.12.0
+import { kostenFaktor, kartenBoni, rundeKosten } from './formeln.js';
+import { ministryAn, schalterAn } from './schalter.js'; // ab 1.12.0; schalterAn ab 1.35.0
 import { kostenWirkung } from './pruefungen.js'; // ab 0.35.0: Prüfung „Teurer bauen“, Gabe des Kirchenchors
 import { schoepfungAktiv, schoepfungFaktor, jahweLevel, schoepfungPlatzWie } from './jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
 
@@ -80,6 +80,13 @@ export function ersterLaufFaktor(zustand) {
   return (zustand?.dauerhaft?.prestige || 0) === 0 && f > 0 && f <= 1 ? f : 1;
 }
 
+// ab 1.35.0 (Wunsch Lukas 31.12.2026): Einstiegs-Durchlauf mit ganzen Zahlen – nur der erste Durchlauf neuer Spielstände
+// (dauerhaft.einstieg ohne alt, js/logik/einstieg.js) und nur mit Schalter 'einstieg'. Alte Spielstände bleiben, wie sie sind.
+export function rundeZahlen(zustand) {
+  const e = zustand?.dauerhaft?.einstieg;
+  return (zustand?.dauerhaft?.prestige || 0) === 0 && !!e && !e.alt && e.start > 0 && schalterAn('einstieg');
+}
+
 // Die Ministries des aktuellen Laufs, von Platz 1 nach oben. Wird zwischengespeichert,
 // damit überall dieselben Objekte benutzt werden.
 let merker = { schluessel: null, liste: [] };
@@ -97,12 +104,14 @@ export function aktiveMinistries(zustand, ministries = MINISTRIES) {
   const schoepfung = ministries === MINISTRIES && schoepfungAktiv(zustand) ? zustand.lauf.schoepfung : null;
   const sFaktor = schoepfung ? schoepfungFaktor(jahweLevel(zustand)) : 0;
   const sKosten = schoepfung && zustand.lauf.schoepfungKosten > 0 ? zustand.lauf.schoepfungKosten : 1; // ab 1.5.2, siehe spiel.js → schoepfungKostenSetzen
-  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst + '#' + pg + '#' + schoepfung + '#' + sFaktor + '#' + sKosten;
+  const rund = ministries === MINISTRIES && rundeZahlen(zustand); // ab 1.35.0
+  const schluessel = ids.join('|') + '#' + kosten.join('|') + '#' + bau + '#' + erst + '#' + pg + '#' + schoepfung + '#' + sFaktor + '#' + sKosten + '#' + rund;
   if (merker.schluessel === schluessel && merker.quelle === ministries) return merker.liste;
   const liste = ids.map((id, i) => {
     const m = ministries.find((x) => x.id === id);
     const k = kosten[i] > 0 ? kosten[i] : 1;
-    return m ? aufPlatz(m, i + 1, k * erst * pg, bau, PLAETZE, bauFaktor(m, k) * erst * pg) : null;
+    const r = m ? aufPlatz(m, i + 1, k * erst * pg, bau, PLAETZE, bauFaktor(m, k) * erst * pg) : null;
+    return r && rund ? { ...r, rund: true, freischaltKosten: rundeKosten(r.freischaltKosten), automatisierenKosten: rundeKosten(r.automatisierenKosten) } : r;
   }).filter(Boolean);
   const sm = schoepfung && ministries.find((x) => x.id === schoepfung);
   if (sm) {

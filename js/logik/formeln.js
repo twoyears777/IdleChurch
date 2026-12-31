@@ -192,7 +192,22 @@ export function baukostenRabatt(mission, level) {
 export function preis(ministry, stufe, anzahl = 1) {
   const f = ministry.kostenFaktor;
   const start = ministry.basisKosten * Math.pow(f, stufe);
-  return start * (Math.pow(f, anzahl) - 1) / (f - 1);
+  if (!ministry.rund) return start * (Math.pow(f, anzahl) - 1) / (f - 1);
+  // ab 1.35.0: Einstiegs-Durchlauf mit ganzen Zahlen – jede Stufe einzeln aufgerundet, damit MAX genau so viel kostet wie
+  // mehrmals „+1“. Ab vielen Stufen (große Käufe am Ende des Durchlaufs) genügt die Summe plus Aufschlag je Stufe.
+  if (anzahl > 400) return rundeKosten(start * (Math.pow(f, anzahl) - 1) / (f - 1)) + anzahl;
+  let summe = 0;
+  for (let i = 0, p = start; i < anzahl; i++, p *= f) summe += rundeKosten(p);
+  return summe;
+}
+
+// ab 1.35.0 (Wunsch Lukas 31.12.2026: „bau auch runde zahlen ein, ist ja nur der tutorial durchlauf“): im ersten Durchlauf neuer
+// Spieler (plaetze.js → rundeZahlen) kosten Stufen, Bauen und AUTO ganze Spenden (aufgerundet) und der Ertrag ist ganzzahlig.
+export function rundeKosten(wert) {
+  return Number.isFinite(wert) && wert > 0 ? Math.max(1, Math.ceil(wert - 1e-9)) : wert;
+}
+export function rundeErtrag(wert) {
+  return Number.isFinite(wert) && wert > 0 ? Math.max(1, Math.round(wert)) : wert;
 }
 
 // Wie viele Stufen man sich leisten kann.

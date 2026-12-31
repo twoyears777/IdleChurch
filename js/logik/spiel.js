@@ -8,7 +8,7 @@ import { josuaRest } from './josua.js'; // ab 0.35.0: Prüfungen neu würfeln/st
 // ab 0.35.0: Prüfungen (Mali) und Gaben (Boni) des Durchlaufs
 import { spendenWirkung, geschwindigkeitWirkung, offlineWirkung, offlineStundenGabe, ernteDurchschnitt, autoWirkung, bonusKartenChance, bonusSegenPlus, prestigeKartenPlus,
   pruefungenAnzahl, pruefungenZiehen, pruefungenPruefen, empfohleneAuswahl, auswahlPruefen } from './pruefungen.js';
-import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor, kartenLevelKostenFaktor } from './formeln.js';
+import { ertragProDurchlauf, ertragProSekunde, durchlaufDauer, geschwindigkeit, preis, maxAnzahl, boniBis, alleMinistriesFaktor, charakterLinear, charakterStufen, ertragFaktor, platzFaktor, kartenBoni, mitarbeiterBoni, kostenFaktor, kartenLevelKostenFaktor, rundeErtrag, rundeKosten } from './formeln.js';
 import { kartenStand, mitKartenAufsteigen, truhenKarten, kartenGeben } from './karten.js';
 import { auf67, segenGutschreiben } from './schnapszahl.js'; // ab 0.46.0
 import { aktiverCharakter, aktivesLevel, charakterEmpfehlung, charakterAuswahlPruefen } from './charakterauswahl.js'; // ab 0.38.0
@@ -186,8 +186,9 @@ export function dauer(zustand, ministry) {
 
 export function ertrag(zustand, ministry, stufe) {
   const l = zustand.lauf.ministries[ministry.id];
-  return ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
+  const e = ertragProDurchlauf(ministry, stufe ?? l.stufe, zustand.dauerhaft.karten[ministry.id], mitarbeiterLevel(zustand, ministry.id))
     * alleFaktor(zustand) * ministryBonusFaktor(zustand, ministry.id) * platzFaktor(ministry.nr) * spendenWirkung(zustand);
+  return ministry.rund ? rundeErtrag(e) : e; // ab 1.35.0: Einstiegs-Durchlauf mit ganzen Zahlen
 }
 
 // Spenden pro Sekunde je automatisiertem Ministry, größter Ertrag zuerst.
@@ -337,7 +338,8 @@ function autoBasisLive(zustand, ministry) {
 
 export function autoPreis(zustand, ministry) {
   const fest = zustand.lauf.ministries[ministry.id]?.autoBasis;
-  return (fest > 0 ? fest : autoBasisLive(zustand, ministry)) * autoWirkung(zustand);
+  const p = (fest > 0 ? fest : autoBasisLive(zustand, ministry)) * autoWirkung(zustand);
+  return ministry.rund ? rundeKosten(p) : p; // ab 1.35.0: Einstiegs-Durchlauf mit ganzen Zahlen
 }
 
 // ab 0.48.0: Spielstände von vorher – gebaute Ministries ohne festen AUTO-Preis bekommen einmal den aktuellen
