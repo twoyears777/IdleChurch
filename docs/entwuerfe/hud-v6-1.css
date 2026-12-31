@@ -90,7 +90,7 @@ html:not([data-event]) #kopf#kopf#kopf#kopf .waehrung.waehrung.waehrung.waehrung
 html:not([data-event]) #kopf#kopf#kopf#kopf .waehrung.waehrung.waehrung.waehrung.prestige.bereit{background:linear-gradient(#ffe588,#ffcb3d)!important;box-shadow:inset 0 0 0 2.5px #17324a,inset 0 0 0 4.5px #c98a1e,0 3px 0 #0f2334,0 0 10px 2px #ffe07a!important}
 html:not([data-event]) #kopf#kopf#kopf#kopf .waehrung.waehrung.waehrung.waehrung.spenden .w-symbol.w-symbol{left:auto;right:13px;bottom:auto;top:50%;transform:translateY(-46%)}
 html:not([data-event]) #kopf#kopf#kopf#kopf .waehrung.waehrung.waehrung.waehrung.spenden .w-symbol img{width:36px!important;height:36px!important;filter:drop-shadow(0 2px 0 #0f2334)}
-html:not([data-event]) #kopf#kopf#kopf#kopf .waehrung.waehrung.waehrung.waehrung.spenden .w-text{margin-right:26px}
+html:not([data-event]) #kopf#kopf#kopf#kopf .waehrung.waehrung.waehrung.waehrung.spenden .w-text{margin-right:0}
 /* Aufgaben: drei gleiche Tafeln mit demselben Rahmen, Titel mittig, darunter Leiste mit Symbol links und Truhe rechts */
 html .quests.quests.quests{gap:7px!important;left:8px;right:8px}
 html .quests.quests .quest.quest.quest.quest{display:block;height:70px;padding:0!important;border:0!important;border-radius:44px 44px 7px 7px/15px 15px 7px 7px!important;background:linear-gradient(#fff7e2,#f7e3b9)!important;box-shadow:inset 0 0 0 2.5px #17324a,inset 0 0 0 4.5px #d9a441,0 3px 0 #0f2334!important;animation:none;transform:none;rotate:none}

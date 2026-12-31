@@ -9,7 +9,7 @@ c+=f"""
 {W}.prestige.bereit{{background:{GELB}!important;box-shadow:{ra('#c98a1e')},0 3px 0 #0f2334,0 0 10px 2px #ffe07a!important}}
 {W}.spenden .w-symbol.w-symbol{{left:auto;right:13px;bottom:auto;top:50%;transform:translateY(-46%)}}
 {W}.spenden .w-symbol img{{width:36px!important;height:36px!important;filter:drop-shadow(0 2px 0 #0f2334)}}
-{W}.spenden .w-text{{margin-right:26px}}
+{W}.spenden .w-text{{margin-right:0}}
 /* Aufgaben: drei gleiche Tafeln mit demselben Rahmen, Titel mittig, darunter Leiste mit Symbol links und Truhe rechts */
 html .quests.quests.quests{{gap:7px!important;left:8px;right:8px}}
 {Q}{{display:block;height:70px;padding:0!important;border:0!important;border-radius:44px 44px 7px 7px/15px 15px 7px 7px!important;background:linear-gradient(#fff7e2,#f7e3b9)!important;box-shadow:{ra('#d9a441')},0 3px 0 #0f2334!important;animation:none;transform:none;rotate:none}}
