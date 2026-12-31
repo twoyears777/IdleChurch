@@ -61,7 +61,7 @@
 .tf-abbrechen { background: var(--menue-zu); }
 .tf-zu-wenig { text-align: center; font-size: 15px; color: var(--menue-text); -webkit-text-stroke: 3px var(--menue-kontur); paint-order: stroke fill; }
 /* Truhe im Shop bei zu wenig Segen: sieht aus wie vorher (Preis grau), öffnet aber das Fenster */
-button.shop-panel.zu-teuer .shop-preis { background: var(--menue-aus); }
+button.shop-panel.zu-teuer .shop-preis:not(.gratis) { background: var(--menue-aus); }
 .ohne-paint-order .tf-zu-wenig { text-shadow: var(--umriss-duenn); }
 
 /* ---------- 0.32.0 Paulus auf dem Marktplatz (js/ansicht/welt.js → paulusBauen, Zeiten design/szenen.js → PAULUS_BLASE) ----------

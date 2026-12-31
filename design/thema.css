@@ -185,6 +185,8 @@
   --menue-planke-dunkel: #6a4629;
   --menue-preis: #ffd24a;           /* gelber Preis-Sticker */
   --menue-knopf: #72d42e;           /* ab 1.36.0 (Farbsystem, Go Lukas): kräftiges Grün = kaufen, verbessern, bestätigen – überall (vorher mint #5fd1a0) */
+  --truhen-feld-hell: #f3e2c0;      /* ab 1.36.1 (Go Lukas): Feld hinter den Truhen cremig statt weiß */
+  --truhen-feld: #e3ca9c;
   --menue-aus: #9aa39f;             /* ausgegraut */
   --menue-zu: #e0533d;              /* runder Schließen-Knopf, „NEU!“ */
   --menue-text: #fff;

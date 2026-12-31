@@ -117,7 +117,7 @@ button.shop-panel:active:not(:disabled) { transform: translateY(3px); box-shadow
 .shop-bild {
   position: relative; width: 112px; height: 124px; flex: none; display: grid; place-items: center;
   border: 3px solid var(--menue-kontur); border-radius: 14px; margin-bottom: 14px;
-  background: radial-gradient(circle at 50% 42%, var(--weiss) 0 38%, var(--panel-bild) 75%);
+  background: radial-gradient(circle at 50% 42%, var(--truhen-feld-hell) 0 38%, var(--truhen-feld) 75%);
 }
 .shop-bild > img.asset, .shop-bild > .truhe-svg { width: 96px; height: 84px; object-fit: contain; margin-bottom: 14px; }
 .shop-preis {
@@ -128,7 +128,8 @@ button.shop-panel:active:not(:disabled) { transform: translateY(3px); box-shadow
 .shop-preis.gratis { padding: 3px 12px; }
 .shop-preis img.asset { width: 28px; height: 28px; }
 .shop-preis b { font-size: 22px; color: var(--menue-kontur); }
-button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
+button.shop-panel .shop-preis:not(.gratis) { background: var(--menue-knopf); } /* ab 1.36.1: Preis zum Antippen grün wie jeder Kaufknopf, „Gratis“ bleibt gelb */
+button.shop-panel:disabled .shop-preis:not(.gratis) { background: var(--menue-aus); }
 .shop-rechts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .shop-name { font-size: 23px; text-align: center; }
 .shop-info {
