@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.35.1 (live 31.12.2026, 20:29, `1.35.1-1`)
+- **David-Minispiele, Combo ×4 ab 15 statt 20 Treffern in Folge** (Vorschlag Claude, Go Lukas 31.12.2026): Die Quest endet seit 1.34.2 bei 18, ×4 war nicht mehr erreichbar. Balancing-Check unverändert (zwei Werte ROT wie bei 1.34.0).
+
 ## Aus 1.35.0 (live 31.12.2026, 20:05, `1.35.0-3`)
 - **Einstieg für neue Spieler** (Wunsch Lukas 31.12.2026, Go „A-C sofort“, soll an Silvester geteilt werden; Anlass: kaum Zulauf, als Neuer keine Erklärung, 0 Münzen ohne Tippen, Umzugs-Fenster als erster Eindruck). Schalter `einstieg` an (Notbremse = aus). Migrationen `idlechurch_1_35_0_einstieg`, `idlechurch_1_35_0_schalter_einstieg`. Kein Neuigkeiten-Eintrag.
   - A: auf idlechurch.de kein Umzugs-Fenster für Neue ohne Code (`js/umzug.js` → `neuStart`).
