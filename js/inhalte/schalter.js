@@ -4,6 +4,7 @@
 // Neue Funktion mit Schalter: hier eintragen, im Code schalterAn('<name>') abfragen, Zeile in der Server-Tabelle anlegen.
 export const SCHALTER = {
   voreinstellung: {
+    feuerwerk: true, // Silvester-Feuerwerk über der Map (ab 1.36.2, 31.12.–1.1. 23:59) – für alle an
     nachtvoegel: true, // Nachtaktive Vögel (ab 0.78.0)
     daemmerungsvoegel: true, // Dämmerungsaktive Vögel (ab 0.78.0)
     partyvoegel: true, // Party-Gäste auf der Map der Kurz-Events (ab 0.72.0)

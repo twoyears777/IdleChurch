@@ -1,0 +1,42 @@
+/* Silvester-Feuerwerk über der Map (ab 1.36.2, js/ansicht/feuerwerk.js). Unter Kopf/Leiste (10) und Fenstern (20), Klicks gehen durch. */
+.feuerwerk { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.fw-rakete { --farbe: #ffd34d; position: absolute; left: var(--x); top: 100%; width: 0; height: 0; }
+.fw-rakete[data-farbe="1"] { --farbe: #ffd34d; } /* Gold */
+.fw-rakete[data-farbe="2"] { --farbe: #ff4d5e; } /* Rot */
+.fw-rakete[data-farbe="3"] { --farbe: #3fe0d0; } /* Türkis */
+.fw-rakete[data-farbe="4"] { --farbe: #ff6ad5; } /* Pink */
+.fw-rakete[data-farbe="5"] { --farbe: #8f7bff; } /* Lila */
+.fw-rakete[data-farbe="6"] { --farbe: #9dff6a; } /* Grün */
+/* Aufstieg: kleiner Leuchtpunkt mit Schweif */
+.fw-rakete::before {
+  content: ''; position: absolute; left: -2px; top: 0; width: 5px; height: 22px; border-radius: 3px; box-shadow: 0 0 8px var(--farbe);
+  background: linear-gradient(to bottom, #fff, var(--farbe) 40%, transparent);
+  animation: fw-steigen .9s cubic-bezier(.2, .6, .4, 1) forwards;
+}
+.fw-knall { position: absolute; left: 0; top: calc(-100vh + var(--hoehe)); width: 0; height: 0; }
+.fw-knall i {
+  position: absolute; left: -9px; top: -2.5px; width: 18px; height: 5px; border-radius: 3px; opacity: 0;
+  background: linear-gradient(to right, transparent, var(--farbe) 45%, #fff);
+  box-shadow: 0 0 8px var(--farbe), 0 0 14px var(--farbe);
+  transform: rotate(var(--w)) translateX(0);
+  animation: fw-platzen 1.6s cubic-bezier(.15, .7, .35, 1) .85s forwards;
+}
+/* Blitz in der Mitte beim Platzen */
+.fw-knall::before {
+  content: ''; position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff 0%, var(--farbe) 35%, transparent 70%);
+  animation: fw-blitz .5s ease-out .85s forwards;
+}
+@keyframes fw-blitz { 0% { opacity: .95; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes fw-steigen {
+  0% { transform: translateY(0); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(calc(-100vh + var(--hoehe))); opacity: 0; }
+}
+@keyframes fw-platzen {
+  0% { opacity: 1; transform: rotate(var(--w)) translateX(0) scale(1.2); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--w)) translateX(calc(var(--groesse) * var(--weite))) translateY(30px) scale(.6); }
+}
+body.fenster-auf.welt-verdeckt:not(.fenster-zieht) .feuerwerk { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .feuerwerk { display: none; } }

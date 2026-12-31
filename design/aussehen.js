@@ -416,6 +416,7 @@ export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.
 export const ANIMATION = {
   geschenkSpringtMs: 900, // ab 1.24.0: Deckel fliegt weg, danach der Auftritt der Figuren (Die Heilige Nacht)
   updateKonfetti: 14, // ab 0.92.0: Konfetti-Stücke im Update-Fenster (einmal beim Öffnen)
+  feuerwerk: { farben: 6, funken: [18, 28], zeigMs: 2600, startMs: 1500, ruheMs: 60000 }, // ab 1.36.2: Silvester-Feuerwerk (js/ansicht/feuerwerk.js; farben = data-farbe 1..n in design/feuerwerk.css, zeigMs passt zu den CSS-Animationen, ruheMs = Prüfen außerhalb des Zeitraums)
   tageszeitPruefenMs: 60000, // ab 0.80.0: Tag-Nacht-Rhythmus der Welt jede Minute neu prüfen (js/ansicht/tageszeit.js)
   nachtAusrichtenMs: 2000, // ab 0.96.0: Fensterlichter nachts höchstens alle 2 s neu über die Gebäude legen (js/ansicht/welt/nacht.js)
   tageszeitNachholenMs: 3000, // ab 0.80.0: nach Start/Zurückkommen kommt die Server-Zeit kurz später → dann noch einmal prüfen
