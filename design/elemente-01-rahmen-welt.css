@@ -141,7 +141,7 @@ button.waehrung:active { transform: translateY(2px); }
 .kauf { margin-top: 5px; display: flex; gap: 4px; justify-content: center; } /* ab 0.20.0 etwas schmaler (vorher Abstand 5, Innenrand 8) */
 .kauf-knopf {
   border: var(--linie) solid var(--rand); border-radius: var(--rund);
-  background: var(--menue-knopf); box-shadow: var(--schatten);
+  background: var(--karte-kauf); box-shadow: var(--schatten);
   font-weight: var(--gewicht); padding: 3px 6px; line-height: 1.1;
   display: flex; flex-direction: column; align-items: center; min-width: 52px;
   -webkit-touch-callout: none; /* ab 0.60.0: gedrückt halten (+1) ohne iOS-Menü */

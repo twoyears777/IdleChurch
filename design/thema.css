@@ -12,7 +12,8 @@
   --kopf-text: #fff7ea;
   --kopf-text-leise: #f1dcc3;
   --akzent: #f2c14e;        /* ab 1.36.0: Gelb/Gold nur für Belohnungen und Besonderes, nicht für normale Knöpfe */
-  --auto: #6cc4ff;          /* ab 1.36.0: AUTO-Knopf blau, hebt sich von der Wiese ab */
+  --karte-kauf: #a3c96a;    /* ab 1.36.0: +1, MAX und BAUEN auf der Karte – matter als in den Menüs (Lukas: dort zu knallig) */
+  --auto: #94bfd8;          /* ab 1.36.0: AUTO auf der Karte, mattes Blau */
   --leiste-ruhig: rgba(255, 236, 205, .42); /* ab 1.36.0: untere Leiste ruhig, hellt nur die Farbe darunter auf (passt so auch in Events) */
   --gewaehlt: #fff1cf;      /* ab 1.36.0: aktiver Reiter – leuchtet hell statt gelb */
   --gruen: #8fb87a;
