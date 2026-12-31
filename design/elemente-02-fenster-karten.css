@@ -91,7 +91,7 @@ html:has(#ebene > .hintergrund) { background: color-mix(in srgb, var(--kopf), rg
   border: var(--linie) solid var(--rand); border-radius: 14px; box-sizing: border-box; } /* ab 0.42.0: Bild in Meldungen an einzelne Spieler */
 .meldung .gross { font-size: 30px; font-weight: var(--gewicht); margin: 8px 0 14px; }
 .meldung button {
-  border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--menue-knopf);
+  border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent); /* ab 1.36.1 wieder goldgelb (Wunsch Lukas: „war definitiv die farbe vorher schöner“) */
   box-shadow: var(--schatten); font-weight: var(--gewicht); font-size: 18px; padding: 8px 28px;
 }
 .meldung .meldung-frage { display: flex; justify-content: center; gap: 12px; } /* ab 0.76.0: Ja/Nein-Frage */
