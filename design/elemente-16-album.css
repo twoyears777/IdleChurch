@@ -14,7 +14,7 @@
   transition: background-color .2s ease, transform .1s ease;
 }
 .ar-knopf small { font-family: var(--schrift); font-size: 12px; font-weight: 900; opacity: .85; }
-.ar-knopf.aktiv { background: var(--akzent); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), 0 2px 0 var(--menue-kontur); }
+.ar-knopf.aktiv { background: var(--gewaehlt); color: var(--rand); text-shadow: none; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), 0 2px 0 var(--menue-kontur); }
 .ar-knopf:active { transform: translateY(1px); }
 .ar-symbol { display: inline-grid; width: 22px; height: 22px; place-items: center; flex: none; }
 .ar-symbol img.asset { width: 22px; height: 22px; object-fit: contain; }
@@ -65,11 +65,11 @@
 .album-ziel.abholen .az-text small { color: var(--rand); }
 .album-ziel.fertig { cursor: default; box-shadow: none; }
 
-/* ---------- Goldener Knopf „x Karten können aufsteigen“ ---------- */
+/* ---------- Grüner Knopf (ab 1.36.0, vorher golden) „x Karten können aufsteigen“ ---------- */
 .album-bereit {
   width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
   font: inherit; font-family: var(--schrift-titel); font-size: 17px; color: var(--menue-text); text-shadow: var(--umriss-duenn);
-  background: linear-gradient(180deg, var(--album-bereit-hell), var(--album-bereit)); border: 2.5px solid var(--menue-kontur); border-radius: 14px;
+  background: var(--menue-knopf); border: 2.5px solid var(--menue-kontur); border-radius: 14px;
   padding: 8px 12px; box-shadow: 0 3px 0 var(--menue-kontur); animation: album-schein 1.6s ease-in-out infinite;
 }
 .album-bereit.an { background: var(--weiss); color: var(--rand); text-shadow: none; animation: none; }

@@ -12,7 +12,7 @@
 .einstieg-text { margin: 0; }
 .einstieg-knopf {
   align-self: flex-end; padding: 7px 16px; border-radius: 10px; border: 2px solid var(--rand);
-  background: var(--akzent); color: var(--rand); font: inherit; font-size: 15px; cursor: pointer;
+  background: var(--menue-knopf); color: var(--rand); font: inherit; font-size: 15px; cursor: pointer;
 }
 .einstieg-knopf[hidden] { display: none; }
 body.fenster-auf .einstieg-blase { display: none; }

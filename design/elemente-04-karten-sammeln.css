@@ -195,7 +195,7 @@ button.shop-panel:disabled .shop-preis { background: var(--menue-aus); }
 .ks-feld[data-stufe="ultraSelten"] .ks-selten { background: var(--tcg-selten-ultraSelten); }
 .ks-kaufen {
   display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; padding: 1px 6px 1px 2px; cursor: pointer;
-  background: var(--menue-preis); border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 3px 0 var(--menue-kontur);
+  background: var(--menue-knopf); border: 3px solid var(--menue-kontur); border-radius: 999px; box-shadow: 0 3px 0 var(--menue-kontur);
 }
 .ks-kaufen img.asset { width: 24px; height: 24px; flex: none; }
 .ks-kaufen b { font-size: 19px; color: var(--menue-kontur); }

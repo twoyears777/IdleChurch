@@ -15,6 +15,7 @@ export const MATCH_BILD = {
     verdreht: 1.05, verdrehtHart: 1.25, rueckwaertsAb: 1.9, zielHaltenMs: 380, // höchstens so weit dreht sich der Oberkörper gegen die Beine (Bogenmaß), ab wann er rückwärts läuft, so lange schaut er nach dem Schuss zum Ziel
     ausholen: -1.5, durchschlag: 0.35, bereit: 0.5, griff: { sonst: [0.5, -0.36, 0.8], isaak: [0, -0.52, 0.74] }, stoss: 0.4, sprungHoch: 0.55 }, // Arm beim Werfen; bereit = so weit hebt er ihn schon beim Zielen; griff = Hand (Isaak: der Krug davor), stoss = so weit wirft sich Jakob beim Greifen nach vorne, sprungHoch = beim Springen
   leben: { breit: 0.43, hoch: 2.4, gross: 0.5, schrift: 0.38, name: 0.31, munition: 0.72, balken: 0.17 }, // Leben über dem Kopf: Abstand, Höhe über dem Boden, Größe beim Wegfliegen, Schrift von „Du“ und von den Namen der anderen (mit Freunden); munition = so weit darunter steht der Balken mit den Schüssen (Anteil), balken = seine Höhe
+  gegnerRing: { radius: 0.58, dick: 0.09, kante: 0.17, deck: 0.9 }, // ab 1.36.0: roter Kreis unter jedem Gegner, den du siehst (deiner ist mint und zeigt die Schüsse)
   fessel: { hoch: 0.55, weit: 0.46, kreis: 0.85 }, // festgehalten: Höhe und Halbmesser des Arms um den Bauch, Kreis am Boden
   krug: { ab: 1.3, bogen: 0.9, jeFeld: 0.32, platsch: 1.15 }, // Isaaks Krug: Höhe beim Loswerfen, Höhe des Bogens (mehr je Feld), Ring beim Zerspringen
   auge: { gross: 0.30, neben: 0.36, luft: 0.24, springt: 0.6 }, // neben „Du“, solange du im Busch bist: Halbmesser, Abstand nach rechts, „Du“ rückt so weit nach links, so viel springt es beim Umschalten auf
@@ -42,7 +43,7 @@ export const MATCH_BILD = {
   dauer: { blitzMs: 130, angriffMs: 340, hinweisMs: 1500, endeNachMs: 1500, zerfallMs: 520, erledigtMs: 130, knallMs: 560, anlaufMs: 800, hilfeMs: 8000, }, // anlauf = je Zahl am Anfang und nach der Pause, hilfe = so lange stehen die Bedien-Hinweise da
   tasten: { leer: '␣', loeschen: '⌫' }, // eigene Tastatur für Name und Code
   farben: {
-    kontur: '#3a2314', strich: '#1a0d06', du: '#25e0a0', visier: '#ff3b30', schatten: 'rgba(92, 48, 18, .28)', leer: 'rgba(40, 22, 12, .45)', schrift: '#ffffff',
+    kontur: '#3a2314', strich: '#1a0d06', du: '#25e0a0', visier: '#ff3b30', gegner: '#f0352b', schatten: 'rgba(92, 48, 18, .28)', leer: 'rgba(40, 22, 12, .45)', schrift: '#ffffff',
     zielen: 'rgba(255, 255, 255, .34)', zielenRand: '#ffffff', spezial: 'rgba(255, 214, 80, .38)', spezialRand: '#ffe278',
     sturm: 'rgba(190, 112, 58, .50)', sturmRand: 'rgba(122, 62, 28, .55)', fetzen: 'rgba(255, 222, 170, .55)', gefahr: '#ff4a3d', lebenVoll: '#fff6d2', lebenLeer: '#6b4a35',
     mannaZiel: 'rgba(255, 243, 196, .95)', staub: '#f3d3a0', wasser: ['#bff0ff', '#5ad0fa', '#ffffff'], holz: ['#c98a4a', '#a8683f', '#ffe9c4'], funke: ['#fff3b8', '#ffd23f'],

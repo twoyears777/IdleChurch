@@ -141,7 +141,7 @@ button.waehrung:active { transform: translateY(2px); }
 .kauf { margin-top: 5px; display: flex; gap: 4px; justify-content: center; } /* ab 0.20.0 etwas schmaler (vorher Abstand 5, Innenrand 8) */
 .kauf-knopf {
   border: var(--linie) solid var(--rand); border-radius: var(--rund);
-  background: var(--akzent); box-shadow: var(--schatten);
+  background: var(--menue-knopf); box-shadow: var(--schatten);
   font-weight: var(--gewicht); padding: 3px 6px; line-height: 1.1;
   display: flex; flex-direction: column; align-items: center; min-width: 52px;
   -webkit-touch-callout: none; /* ab 0.60.0: gedrückt halten (+1) ohne iOS-Menü */
@@ -151,7 +151,7 @@ button.waehrung:active { transform: translateY(2px); }
 .kauf-knopf:active:not(:disabled) { transform: translateY(3px); box-shadow: var(--schatten-gedrueckt); }
 .kauf-knopf:disabled { background: var(--aus); color: var(--aus-text); }
 .kauf-knopf.bauen { min-width: 108px; }
-.kauf-knopf.auto { background: var(--gruen); animation: huepfen 1s ease-in-out infinite; }
+.kauf-knopf.auto { background: var(--auto); animation: huepfen 1s ease-in-out infinite; }
 /* Ab 0.10.0-4 immer sichtbar: grau und ruhig, solange das Geld nicht reicht */
 .kauf-knopf.auto:disabled { background: var(--aus); animation: none; }
 
@@ -180,7 +180,8 @@ button.waehrung:active { transform: translateY(2px); }
 }
 .leiste-knopf small { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: var(--gewicht); margin-top: 2px; }
 .leiste-knopf:disabled { opacity: .45; }
-.leiste-knopf.haupt { background: var(--akzent); }
+.leiste-knopf.haupt { background: var(--leiste-ruhig); }
+.leiste-knopf.haupt:active { background: var(--gewaehlt); }
 .leiste-knopf { position: relative; }
 /* Punkt: mindestens eine Karte kann verbessert werden */
 .leiste-knopf.hinweis::after {
@@ -203,7 +204,7 @@ button.waehrung:active { transform: translateY(2px); }
   background: var(--weiss); border: 2px solid var(--rand); border-radius: var(--krumm);
   padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px;
 }
-.sort-knopf.aktiv { background: var(--sort-aktiv); }
+.sort-knopf.aktiv { background: var(--sort-aktiv); color: var(--kopf-text); }
 .sort-knopf:active { transform: translateY(2px); }
 .sort-pfeil { font-style: normal; font-size: 10px; }
 /* ab 0.31.0: gezeichnete Zeichen (✕, Pfeile, Haken aus design/aussehen.js) – überall gleich, unabhängig von der Schrift des Handys */

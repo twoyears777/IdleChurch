@@ -219,7 +219,7 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
   // Munition unter den Leben (Wunsch Lukas 27.12.2026: „auch bei gegnern wäre wichtig“): je Schuss ein Feld, das nächste füllt sich. Blau = lädt am Brunnen schneller
   function munition(p, w, x, y, breit, i, zeit) {
     const n = w.angriffe, h2 = B.leben.balken * E / 2, rand = 0.045 * E, luft = 0.05 * E, teil = (breit - luft * (n - 1)) / n, l = x - breit / 2, kasten = (x0, x1, dick, farbe, alpha) => g.rechteck(x0, y - dick, x1, y + dick, farbe, alpha);
-    const farbe = p.kraft ? F.wasser[1] : i ? F.schuss : F.du;
+    const farbe = p.kraft ? F.wasser[1] : i ? F.gegner : F.du;
     kasten(l - rand, l + breit + rand, h2 + rand, F.kontur);
     for (let k = 0; k < n; k++) {
       const x0 = l + k * (teil + luft), voll = k < p.vorrat ? 1 : k === p.vorrat ? eins(p.laden / (w.ladenSek * w.takt)) : 0;
@@ -412,6 +412,7 @@ export function matchBildEinrichten(leinwand, bilder, netze, ruhig, beiVerlust) 
     if (!z.p[0].platz) deinKreis(z, zeit);
     for (const o of z.g) { const a = w.figuren[o.art]; if (a.bogen) { if (imBild(o.zx, o.zy)) landeKreis(z, o, t); } else if (o.von && !a.nahkampf && !a.durch) schussBoden(z, o, alt, t); }
     fig.forEach((f, i) => { if (sichtbar[i] && f.um < 1) scheibe(f.x + 0.1 * G, f.y + 0.04, 0.6 * G, F.schatten); });
+    fig.forEach((f, i) => { if (i && !z.p[i].platz && sichtbar[i] && f.um < 1) { const r = B.gegnerRing; ring(f.x, f.y, r.radius * G, F.kontur, r.kante, r.deck * 0.8); ring(f.x, f.y, r.radius * G, F.gegner, r.dick, r.deck); } });
     visierZeigen(z, wer, dt, zeit);
     if (ziel && lebe) zielZeigen(z, ziel, dt);
 

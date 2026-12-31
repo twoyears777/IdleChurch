@@ -11,7 +11,10 @@
   --kopf-feld: #573b2a;
   --kopf-text: #fff7ea;
   --kopf-text-leise: #f1dcc3;
-  --akzent: #f2c14e;
+  --akzent: #f2c14e;        /* ab 1.36.0: Gelb/Gold nur für Belohnungen und Besonderes, nicht für normale Knöpfe */
+  --auto: #6cc4ff;          /* ab 1.36.0: AUTO-Knopf blau, hebt sich von der Wiese ab */
+  --leiste-ruhig: rgba(255, 236, 205, .42); /* ab 1.36.0: untere Leiste ruhig, hellt nur die Farbe darunter auf (passt so auch in Events) */
+  --gewaehlt: #fff1cf;      /* ab 1.36.0: aktiver Reiter – leuchtet hell statt gelb */
   --gruen: #8fb87a;
   --segen: #c9b3e6;
   --gras: #a9c98a;
@@ -38,7 +41,7 @@
   --ring-innen: var(--papier);                 /* Mitte des Rings (ab 0.10.0, vorher weiß) */
   --ring-torte: #bcd6ad;                       /* Torte in der Mitte, füllt sich mit dem Durchlauf */
   --ring-torte-bereit: #f7dc8e;
-  --sort-aktiv: var(--akzent); /* aktiver Sortier-Knopf in der Kartenübersicht (ab 0.10.0-8, Vorschlag Claude) */
+  --sort-aktiv: var(--rand); /* aktiver Sortier-Knopf in der Kartenübersicht (ab 0.10.0-8, Vorschlag Claude) */
   --pruefung: #f3d2c8;      /* ab 0.35.0: Hintergrund einer Prüfung (Malus) auf der Seite „Neuer Durchlauf“ */
   --pruefung-text: #a8402f; /* ab 0.35.0: Schrift „Ausgleich: …“, solange das Gegen-Ministry fehlt */
   --gabe: #dcebcf;          /* ab 0.35.0: Ministry gleicht eine Prüfung aus / Gabe wirkt */
@@ -74,7 +77,6 @@
   --album-ring-leer: rgba(255, 250, 240, .18);
   --album-bereit: #ffd24a;                    /* Kachel kann aufsteigen: goldener Rand + Leuchten (Belohnung) */
   --album-bereit-schein: rgba(255, 210, 74, .75);
-  --album-bereit-hell: #ffe07a;
   --album-fehlt: rgba(20, 12, 6, .55);        /* Schattenriss fehlender Karten */
   --album-komplett: #5fd1a0;                  /* Gruppe vollständig */
   --album-max: #c9b3e6;                       /* Balken auf höchstem Level */
@@ -181,7 +183,7 @@
   --menue-planke: #7a5434;          /* Hintergrund aus Holzplanken */
   --menue-planke-dunkel: #6a4629;
   --menue-preis: #ffd24a;           /* gelber Preis-Sticker */
-  --menue-knopf: #5fd1a0;           /* Hauptaktion (mint) */
+  --menue-knopf: #72d42e;           /* ab 1.36.0 (Farbsystem, Go Lukas): kräftiges Grün = kaufen, verbessern, bestätigen – überall (vorher mint #5fd1a0) */
   --menue-aus: #9aa39f;             /* ausgegraut */
   --menue-zu: #e0533d;              /* runder Schließen-Knopf, „NEU!“ */
   --menue-text: #fff;

@@ -60,7 +60,7 @@ html:has(#ebene > .hintergrund) { background: color-mix(in srgb, var(--kopf), rg
 .segen-knopf.fertig { background: var(--gruen); }
 
 /* Prestige-Fenster */
-.prestige-knopf { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 20px; background: var(--akzent); }
+.prestige-knopf { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 20px; background: var(--menue-knopf); }
 .belohnung-knoepfe { display: flex; gap: 10px; } /* ab 1.26.1: „Super!“ und „Grrr“ nach dem Truhenkauf im Shop */
 .belohnung-knoepfe .prestige-knopf { flex: 1 1 0; min-width: 0; }
 .pfeil { font-size: 22px; font-weight: var(--gewicht); color: var(--leise); }
@@ -91,7 +91,7 @@ html:has(#ebene > .hintergrund) { background: color-mix(in srgb, var(--kopf), rg
   border: var(--linie) solid var(--rand); border-radius: 14px; box-sizing: border-box; } /* ab 0.42.0: Bild in Meldungen an einzelne Spieler */
 .meldung .gross { font-size: 30px; font-weight: var(--gewicht); margin: 8px 0 14px; }
 .meldung button {
-  border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--akzent);
+  border: var(--linie) solid var(--rand); border-radius: var(--rund); background: var(--menue-knopf);
   box-shadow: var(--schatten); font-weight: var(--gewicht); font-size: 18px; padding: 8px 28px;
 }
 .meldung .meldung-frage { display: flex; justify-content: center; gap: 12px; } /* ab 0.76.0: Ja/Nein-Frage */
