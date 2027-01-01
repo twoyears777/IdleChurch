@@ -45,7 +45,7 @@ Alles auf Deutsch. Antworten kurz und kompakt.
 - Diese Datei bleibt kurz. Docs nur bei Bedarf und nur den nötigen Abschnitt lesen (Grep statt ganze Datei; v. a. `design/elemente-*.css` (ehemals `elemente.css`, nach Abschnitt suchen), `js/ansicht/karten.js`, `js/inhalte/texte.js` sind groß).
 - Google Docs/Sheets: pro Sitzung höchstens einmal komplett lesen, Änderungen gesammelt in einem Schritt schreiben, kein erneutes Einlesen zur Kontrolle.
 - Tests knapp ausführen: `npm test 2>&1 | tail -15` (nur bei Fehlern mehr anzeigen).
-- Browser-Screenshots (Playwright, 390 px + 440 px) nur bei sichtbaren Änderungen; Logik reicht mit Tests.
+- Browser-Screenshots (Playwright, 390 px + 440 px) nur bei sichtbaren Änderungen; Logik reicht mit Tests. Kein Querformat prüfen oder gestalten (ab 1.39.2 gesperrt, nur DESERT läuft quer).
 - Keine großen Dateien komplett neu schreiben – gezielt editieren.
 - Nach jedem Release Lukas an `/clear` erinnern (neue Version = neue Sitzung).
 
