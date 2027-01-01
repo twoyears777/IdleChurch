@@ -2,6 +2,12 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.39.2 (live 01.01.2027, 08:25, `1.39.2-1`, kein Changelog-Eintrag)
+- **Querformat im normalen Spiel gesperrt** (Wunsch Lukas 01.01.2027: „Lass die doch einfach sperren fürs standardspiel“, live): Handy quer = Vollbild „Bitte dreh dein Handy hochkant“ (`js/ansicht/hochformat.js`), auch in Events und Koop. DESERT und Computer bleiben frei. Querformat muss seitdem nicht mehr mitgestaltet/geprüft werden.
+- **Gleiche Abstände bei den Karten-Knöpfen** (Wunsch Lukas 01.01.2027: „Guck dass die abstände alle überall gleichen mustern folgen“, live): Raster in `design/thema.css` (`--pass-groesse` 58 px, `--knopf-luecke` 10 px, `--spalte-oben`, `--spalte-schritt`), Rand überall `--hud-rand`.
+- **Himmelfahrt-Icon im DESERT-Stil** (Wunsch Lukas 01.01.2027: „Das sollte ein stil sein“, live): Jesus über einer 3D-Wolke, `assets/himmelfahrt/knopf.webp`, `werkzeuge/himmelfahrt/knopf.py`. Rubrik „Minispiele“ hat Lukas abgelehnt („Nein. Änder einfach nur das icon“).
+- **Symbole auf der Karte wieder ohne Holzscheibe** (Wunsch Lukas 01.01.2027: „ist quatsch. Das war vorher schon super“, live): Pass, Login-Serie, Events, Feedback und Zahnrad frei mit Schatten wie vor 1.37.0, `assets/hud/scheibe.svg` entfernt.
+
 ## Aus 1.39.1 (live 01.01.2027, 01:05, `1.39.1-1`, kein Changelog-Eintrag)
 - **Feedback-Knopf unten links rechts neben dem Zahnrad** (Wunsch Lukas 01.01.2027, live): 44 px wie das Zahnrad, die Knöpfe oben links (Serie, Himmelfahrt, Heilige Nacht, DESERT, Koop) rücken einen Platz hoch.
 
