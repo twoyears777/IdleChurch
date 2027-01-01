@@ -26,7 +26,7 @@
 .kein-has .pass-stufe:not(.has-ersatz) { background: radial-gradient(circle at 50% 45%, var(--weiss), var(--pass-feld-innen) 75%);
   border: 6px solid var(--pass-schiene); outline: 3px solid var(--menue-kontur); border-radius: 14px; }
 
-/* elemente-13-trades-mose.css: Truhen-Bestätigung mit Holztafel */
+/* elemente-13-mose.css: Truhen-Bestätigung mit Holztafel */
 .tf-tafel.has-ersatz { background: none; border: 0; box-shadow: none; padding: 12% 12% 15%; filter: drop-shadow(0 8px 0 var(--menue-kontur)); }
 .tf-tafel.has-ersatz .tf-hintergrund { border-radius: 0; }
 

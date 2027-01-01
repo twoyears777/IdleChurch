@@ -250,7 +250,7 @@ export function dateiListe(wurzel = PROJEKT) {
   const feste = [['regeln.js', 'Regeln'], ['plaetze.js', 'Plätze'], ['truhen.js', 'Truhen & Quests'], ['quests.js', 'Truhen & Quests'], ['erfolge.js', 'Erfolge']];
   for (const [d, tab] of feste) liste.push({ datei: `${INHALT}/${d}`, tab });
   // ab 0.33.0 (Auftrag Lukas: alles Balancing an einem Ort): jede weitere Datei direkt in js/inhalte/ kommt automatisch
-  // in den Reiter „Pass & Shop“ (pass.js, kartenshop.js, trades.js und alles, was später dazukommt), Events in „Event“.
+  // in den Reiter „Pass & Shop“ (pass.js, kartenshop.js und alles, was später dazukommt), Events in „Event“.
   // Nur texte.js (Spieler-Texte) und index.js (Listen) bleiben draußen. Ein Test prüft, dass keine Datei fehlt.
   const fest = new Set(feste.map(([d]) => d));
   for (const f of readdirSync(join(wurzel, INHALT)).sort()) {
@@ -412,7 +412,7 @@ function beschreibe(b, ctx) {
     } else { prefix = 'Erfolge'; text = key === 'eventTopPlatz' ? '„Events in den Top 10“ zählt bis zu diesem Ranglisten-Platz' : keySplit(key || ''); }
   } else if (ctx.tab === 'Pass & Shop' || ctx.tab === 'Event') { // ab 0.33.0: Pfad lesbar machen, Erklärung aus dem Kommentar
     const datei = ctx.datei.split('/').pop().replace('.js', '');
-    prefix = { pass: 'Pass', kartenshop: 'Karten-Shop', trades: 'Trades' }[datei] || (ctx.tab === 'Event' ? `Event ${datei}` : datei);
+    prefix = { pass: 'Pass', kartenshop: 'Karten-Shop' }[datei] || (ctx.tab === 'Event' ? `Event ${datei}` : datei);
     const weg = seg.filter((x) => !x.root).map((x) => (x.idx !== undefined ? `${x.idx + 1}.` : keySplit(x.key))).join(' ');
     const art = geschw.art ? ` (${geschw.art})` : '';
     text = `${weg}${art}`;

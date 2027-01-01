@@ -91,27 +91,23 @@ export const TEXTE_RECHTLICHES = {
         // ab 1.28.0 (Text Vorschlag Claude, so kurz wie möglich: Wunsch Lukas 28.12.2026; Okay Lukas 28.12.2026), ab 1.29.0 genauer (Okay Lukas 28.12.2026: „Das vorher ist super“). Gehört zum Schalter „matchdaten“, werkzeuge/sql/supabase-1.28.0-match-daten.sql: Ist er dauerhaft aus und alles gelöscht, kommt der Absatz weg
         { p: 'Testphase DESERT: Zu jedem Match (auch gegen Bots) speichern wir bei Supabase, wer mitgespielt hat (Konto und Name im Match), Figur, Ergebnis, Raum, Spielversion, Zeitpunkt und Dauer, um das Spiel weiterzuentwickeln (Art. 6 Abs. 1 lit. f DSGVO). Das gilt auch, wenn „Nutzungsdaten teilen“ aus ist. Gelöscht wird nach 90 Tagen und mit deinem Konto.' },
 
-        { h: '12. Sprechende Charaktere (KI)' },
-        { p: 'Wenn du eingeloggt bist und den Schalter „Sprechende Charaktere“ in den Einstellungen anlässt, lassen sich die Figuren im Spiel kurze Sprüche von einer KI schreiben. Dafür schickt das Spiel Angaben zum Spielgeschehen (z. B. welche Figuren und Ministries du hast, ihre Stufen, was gerade passiert ist) an unseren Server bei Supabase. Der Server prüft dein Konto und zählt die Anfragen pro Tag, damit es nicht zu viele werden. Danach schickt er nur die Spieldaten – ohne Benutzernamen, Konto oder deine IP-Adresse – an Anthropic, PBC, 548 Market Street, San Francisco, CA 94104, USA, die die Sprüche mit ihrem KI-Modell „Claude“ erzeugt.' },
-        { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Funktion des Spiels). Du kannst die Funktion jederzeit mit dem Schalter ausschalten. Die Sprüche werden automatisch erzeugt; sie können unpassend oder falsch sein und sind nicht unsere Meinung.' },
-
-        { h: '13. Anonyme Nutzungsdaten' },
+        { h: '12. Anonyme Nutzungsdaten' },
         { p: 'Damit wir das Spiel besser ausbalancieren können, sammelt das Spiel – solange der Schalter „Nutzungsdaten teilen“ in den Einstellungen an ist – anonyme Summen: z. B. wie viel Spenden, Segen und Karten wofür eingenommen und ausgegeben wurden, wann zum ersten Mal etwas gebaut wurde, wie lange eine Spielsitzung dauert, eine grobe Prestige-Stufe und wie oft das Spiel geteilt wurde. Diese Daten werden kurz auf deinem Gerät zwischengespeichert und etwa alle 15 Minuten gesendet. Sie enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID; wir können sie keiner Person zuordnen.' },
         { p: 'Ist der Schalter an, meldet das Spiel außerdem technische Fehler und Abstürze: Art und Text des Fehlers, Spielversion, die zuletzt genutzten Spielbereiche sowie Bildschirmgröße, Sprache und Browser-Kennung. Auch diese Meldungen enthalten keinen Benutzernamen, keine Konto-ID und keine Geräte-ID und werden nach 30 Tagen gelöscht.' }, // ab 1.17.0 (Absturz-Melder, Okay Lukas 21.12.2026)
         { p: 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem fairen, gut ausbalancierten Spiel). Du kannst die Übermittlung jederzeit mit dem Schalter „Nutzungsdaten teilen“ ausschalten; dann wird nichts mehr gesammelt und der Zwischenspeicher gelöscht.' },
 
-        { h: '14. Spiel teilen und Freunde einladen' }, // ab 1.19.0 (Freunde einladen, Okay Lukas 21.12.2026)
+        { h: '13. Spiel teilen und Freunde einladen' }, // ab 1.19.0 (Freunde einladen, Okay Lukas 21.12.2026)
         { p: 'Wenn du „Spiel teilen“ antippst, öffnet sich das Teilen-Menü deines Geräts oder der Link wird kopiert. Was du teilst und mit wem, bekommen wir nicht mit. Ist „Nutzungsdaten teilen“ an, zählt der Server nur, wie oft pro Tag geteilt wurde.' },
         { p: 'Freunde einladen: Trägst du beim Konto-Erstellen ein, wer dich eingeladen hat, speichern wir die Verbindung zwischen deinem Konto und dem Konto dieser Person. Die Person sieht deinen Benutzernamen und wie viele deiner ersten 10 Prestiges du erreicht hast. Das Feld ist freiwillig.' }, // ab 1.19.0 (Okay Lukas 21.12.2026)
 
-        { h: '15. Deine Rechte' },
+        { h: '14. Deine Rechte' },
         { p: 'Du hast das Recht auf Auskunft über deine gespeicherten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dafür einfach eine E-Mail.' },
         { p: 'Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), zum Beispiel bei der Behörde deines Wohnorts.' },
 
-        { h: '16. Kinder und Jugendliche' },
+        { h: '15. Kinder und Jugendliche' },
         { p: 'Du kannst Idle Church ohne Konto spielen. Wenn du jünger als 16 Jahre bist, frag bitte deine Eltern, bevor du ein Konto anlegst.' },
 
-        { h: '17. Änderungen' },
+        { h: '16. Änderungen' },
         { p: 'Wenn neue Funktionen dazukommen, passen wir diese Datenschutzerklärung an. Es gilt die Fassung, die hier steht.' },
       ],
     },
@@ -145,22 +141,19 @@ export const TEXTE_RECHTLICHES = {
         { h: '5. Spielinhalte' },
         { p: 'Spenden, Segen, Karten, Truhen und alle anderen Inhalte im Spiel sind rein virtuell. Sie haben keinen Geldwert, können nicht in echtes Geld getauscht werden und dürfen nicht gegen Geld verkauft werden. Wir bemühen uns, Spielstände zu sichern; ein Anspruch auf Wiederherstellung verlorener Spielstände oder Inhalte besteht aber nicht.' },
 
-        { h: '6. Texte von der KI' },
-        { p: 'Einige Sprüche der Figuren werden automatisch von einer KI geschrieben (siehe Datenschutzerklärung). Sie können unpassend oder falsch sein und sind nicht unsere Meinung. Du kannst die Funktion in den Einstellungen ausschalten; unpassende Sprüche meldest du bitte über den Feedback-Knopf.' },
-
-        { h: '7. Feedback und Ideen' },
+        { h: '6. Feedback und Ideen' },
         { p: 'Wenn du uns Ideen oder Wünsche schickst, dürfen wir sie frei für das Spiel verwenden, ohne dass dafür eine Vergütung anfällt.' },
 
-        { h: '8. Rechte am Spiel' },
+        { h: '7. Rechte am Spiel' },
         { p: 'Grafiken, Texte, Musik und Programmcode des Spiels sind urheberrechtlich geschützt. Du darfst das Spiel für dich privat nutzen; eine Vervielfältigung oder Weiterverbreitung ist ohne Erlaubnis nicht gestattet. Den Link zum Spiel darfst du natürlich gern teilen.' },
 
-        { h: '9. Haftung' },
+        { h: '8. Haftung' },
         { p: 'Da das Spiel kostenlos ist, haften wir nur für Vorsatz und grobe Fahrlässigkeit. Unbeschränkt haften wir bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz.' },
 
-        { h: '10. Ende der Nutzung' },
+        { h: '9. Ende der Nutzung' },
         { p: 'Du kannst jederzeit aufhören zu spielen und die Löschung deines Kontos verlangen (E-Mail genügt). Wir können das Spiel oder einzelne Funktionen einstellen; das kündigen wir, wenn möglich, vorher im Spiel an.' },
 
-        { h: '11. Änderungen dieser Bedingungen' },
+        { h: '10. Änderungen dieser Bedingungen' },
         { p: 'Wir können diese Bedingungen ändern, wenn neue Funktionen dazukommen oder sich die Rechtslage ändert. Wesentliche Änderungen kündigen wir vorher im Spiel an. Bist du nicht einverstanden, kannst du die Löschung deines Kontos verlangen.' },
 
         { h: '12. Recht' },

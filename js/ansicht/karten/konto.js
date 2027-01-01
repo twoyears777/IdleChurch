@@ -28,7 +28,6 @@ export function einstellungenHtml(daten) {
     ${daten.werben?.an ? werbenKnopfHtml() : teilenHtml(daten.teilen)}
     ${daten.qrcode ? scannenKnopfHtml() : ''}
     ${klangHtml(daten.klangAn)}
-    ${gespraechHtml(daten.gespraechAn)}
     ${ladebildHtml(daten.ladeDreiAn)}
     ${nutzungHtml(daten.nutzungAn)}
     ${neuigkeitenHtml(daten.version)}`;
@@ -72,15 +71,6 @@ function ladebildHtml(an) {
   const ein = an();
   return `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(T.ladebildSchalter)}</b><span>${esc(T.ladebildHinweis)}</span></div>
     <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(T.ladebildSchalter)}" data-ladebild-schalter><i></i></button></div>`;
-}
-
-// Schalter „Sprechende Charaktere“ (ab 0.73.0, Wunsch Lukas): Standard an, wirkt nur eingeloggt (Hinweis darunter)
-function gespraechHtml(an) {
-  if (!an) return '';
-  const T = TEXTE.gespraech;
-  const ein = an();
-  return `<div class="zeile nutzung-zeile"><div class="z-text"><b>${esc(T.schalter)}</b><span>${esc(T.schalterHinweis)}</span></div>
-    <button type="button" class="schalter${ein ? ' an' : ''}" role="switch" aria-checked="${ein}" aria-label="${esc(T.schalter)}" data-gespraech-schalter><i></i></button></div>`;
 }
 
 // Werte aller Felder im Formular des Knopfs (Konto, ab 0.21.0)

@@ -4,7 +4,6 @@ import { h, leeren, kopf, laedt, leer } from './dom.js';
 import { zahl, datum, tageAuffuellen, dauerText } from '../logik.js';
 import { versionenLaden, aktuelleVersion } from '../github.js';
 
-const KI_GRENZE = 2; // $ pro Tag (Server: idlechurch_ki_budget, ab 0.73.0)
 
 function kachel(titel, wert, link = '', art = '') {
   const inhalt = [h('span', { class: 'kachel-wert' }, zahl(wert)), h('span', { class: 'kachel-titel' }, titel)];
@@ -110,9 +109,6 @@ export async function dashboardZeigen(ziel) {
   const d = await admin('dashboard');
   const teilen = await teilenAnfrage;
   const einstieg = await einstiegAnfrage;
-  const ki = d.ki || [];
-  const heute = ki[0] && ki[0].tag === new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()) ? ki[0] : { dollar: 0, anfragen: 0 };
-  const anteil = Math.min(100, (Number(heute.dollar) / KI_GRENZE) * 100);
   const tage = tageAuffuellen(d.tage);
 
   leeren(ziel,
@@ -123,17 +119,10 @@ export async function dashboardZeigen(ziel) {
       kachel('Feedback offen', d.feedback_offen, '#/feedback', d.feedback_offen ? 'hervor' : ''),
       kachel('Meldungen ungelesen', d.meldungen_offen, '#/meldungen'),
       kachel('neue Schalter', d.schalter_neu, '#/schalter', d.schalter_neu ? 'hervor' : '')),
-    h('div', { class: 'raster zwei' },
-      h('div', { class: 'karte' },
-        h('h2', {}, 'Sitzungen je Tag (letzte 14 Tage)'),
-        h('p', { class: 'leise klein' }, 'Aus den anonymen Nutzungsdaten (nur Spieler mit „Nutzungsdaten teilen“).'),
-        saeulen(tage)),
-      h('div', { class: 'karte' },
-        h('h2', {}, 'KI-Kosten (Sprechende Charaktere)'),
-        h('div', { class: 'meter', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': KI_GRENZE, 'aria-valuenow': heute.dollar },
-          h('div', { class: 'meter-fuell', style: null, 'data-anteil': Math.round(anteil) })),
-        h('p', {}, `Heute ${zahl(heute.dollar)} $ von ${KI_GRENZE} $ · ${zahl(heute.anfragen)} Anfragen`),
-        ki.length ? h('table', { class: 'tabelle klein' }, h('tbody', {}, ...ki.map((k) => h('tr', {}, h('td', {}, k.tag), h('td', { class: 'zahl' }, `${zahl(k.dollar)} $`), h('td', { class: 'zahl' }, `${zahl(k.anfragen)} Anfr.`))))) : leer('Noch keine Kosten.'))),
+    h('div', { class: 'karte' },
+      h('h2', {}, 'Sitzungen je Tag (letzte 14 Tage)'),
+      h('p', { class: 'leise klein' }, 'Aus den anonymen Nutzungsdaten (nur Spieler mit „Nutzungsdaten teilen“).'),
+      saeulen(tage)),
     h('div', { class: 'raster drei' },
       h('div', { class: 'karte' }, h('h2', {}, 'Versionen (letzte 3 Tage)'),
         d.versionen?.length ? h('table', { class: 'tabelle' }, h('tbody', {}, ...d.versionen.map((v) => h('tr', {}, h('td', {}, v.version), h('td', { class: 'zahl' }, `${zahl(v.sitzungen)} Sitzungen`))))) : leer('Keine Daten.')),
@@ -147,5 +136,4 @@ export async function dashboardZeigen(ziel) {
     einstiegKarte(einstieg),
     teilenKarte(teilen));
   // Breite per Eigenschaft (CSP erlaubt keine style-Attribute aus Text)
-  ziel.querySelector('.meter-fuell').style.width = anteil + '%';
 }

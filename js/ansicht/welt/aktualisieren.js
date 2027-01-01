@@ -15,7 +15,6 @@ import { TEXTE } from '../../inhalte/texte.js';
 import { gabeGesperrt } from '../../logik/kain.js'; // ab 0.57.0
 import { brunnenProzent } from '../../logik/isaak.js'; // ab 0.57.0
 import { jakobBelohnung } from '../../logik/jakob.js'; // ab 0.57.0
-import { tradeAktualisieren } from '../trade.js';
 import { T, RING, TORTE } from './hilfen.js';
 import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen, geistZeigen } from './figuren.js';
 import { hinweisAktualisieren } from './hinweis.js';
@@ -87,7 +86,6 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     const voll = alleDreiDa(zustand);
     if (ansichten.dreiVoll !== voll) { ansichten.dreiVoll = voll; ansichten.marktplatz.classList.toggle('dreieinigkeit-voll', voll); }
   }
-  tradeAktualisieren(ansichten.trade, zustand); // Trades (ab 0.32.0)
   // Bibel-Karren (ab 0.15.0)
   if (ansichten.karren) {
     const o = ansichten.optionen || {};

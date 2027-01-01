@@ -2,7 +2,7 @@
 // Antippen spult die Zeit um wunderSek vor: alle aktiven Ministries laufen mit vollem Ertrag (wie nachholen, aber
 // Anteil 1 statt Offline-Anteil), und alle Uhren mit Zeitstempel rücken um dieselbe Zeit vor (Korb, Karren, Pfarrer,
 // Zeit-Charaktere, Tempo-Knopf, Eva, Ruth, Paulus-Reise). Nicht verschoben: Mose (Kalendertag), Karten-Shop (feste Uhrzeiten),
-// Trades und Events (echte Uhrzeit) – Annahme Claude.
+// Events (echte Uhrzeit) – Annahme Claude.
 // Zustand: dauerhaft.jesusZuletzt = Zeitpunkt (ms) des letzten Wunders (0 = noch nie, dann sofort bereit).
 // Werte in js/inhalte/mitarbeiter/jesus.js. Kein HTML, keine Texte, keine Farben.
 import { charakterStufen } from './formeln.js'; // ab 0.86.0

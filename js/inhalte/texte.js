@@ -9,7 +9,6 @@ import { TEXTE_NEUIGKEITEN } from './texte/neuigkeiten.js';
 import { TEXTE_ERFOLGE } from './texte/erfolge.js';
 import { TEXTE_SHOP } from './texte/shop.js';
 import { TEXTE_EVENT } from './texte/event.js';
-import { TEXTE_GESPRAECH } from './texte/gespraech.js'; // ab 0.73.0: Sprechende Charaktere
 import { TEXTE_KOOP } from './texte/koop.js'; // ab 0.88.0: Koop-Multiplayer
 import { TEXTE_DREIEINIGKEIT } from './texte/dreieinigkeit.js'; // ab 1.0.0
 import { TEXTE_UMZUG } from './texte/umzug.js'; // ab 1.8.0: Umzug auf idlechurch.de
@@ -30,7 +29,6 @@ export const TEXTE = {
   ...TEXTE_SHOP,
   bitteDrehen: 'Bitte dreh dein Handy hochkant', // ab 1.39.2, Vorschlag Claude
   ...TEXTE_EVENT,
-  ...TEXTE_GESPRAECH,
   ...TEXTE_KOOP,
   ...TEXTE_DREIEINIGKEIT,
   ...TEXTE_UMZUG,

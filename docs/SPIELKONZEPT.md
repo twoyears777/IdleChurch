@@ -35,7 +35,7 @@
 - **Gemeindegarten** (Selten), Gabe „Reiche Ernte“: Spenden aller Ministries +3 % je Stunde im Durchlauf, höchstens +40 % (Lv. 1). Die Uhr läuft ab Beginn des Durchlaufs, auch offline, und beginnt nach dem Prestige von vorn; zählt nur, wenn der Garten einen Platz hat.
 - **Livestream** (Sehr Selten), Gabe „Mediathek“: Offline-Zeit +2 Stunden (8 → 10), kommt zum Hirten dazu.
 - **Missionsflieger** (Ultra Selten), Gabe „Rückenwind“: alle 10 Minuten fliegt er über die Karte, danach laufen alle Ministries 60 Sekunden lang 3× so schnell. Fliegt nur, wenn man die Karte gerade sieht (sonst wartet er), nicht offline. Multipliziert sich mit Tempo-Knopf, Eva und Pass.
-- Karten kommen aus Truhen und Karten-Shop und teilen sich die Chance mit den Charakteren ihrer Seltenheit. Der Gemeindegarten kommt danach wie andere seltene Ministries auch als normale Karte und in Trades; Livestream und Missionsflieger nur über die Chance ihrer Stufe (in Trades gibt es nur Gewöhnlich und Selten). Keine Karten- oder Segen-Geschenke als Gabe (Regel Lukas 10.12.2026).
+- Karten kommen aus Truhen und Karten-Shop und teilen sich die Chance mit den Charakteren ihrer Seltenheit. Der Gemeindegarten kommt danach wie andere seltene Ministries auch als normale Karte; Livestream und Missionsflieger nur über die Chance ihrer Stufe. Keine Karten- oder Segen-Geschenke als Gabe (Regel Lukas 10.12.2026).
 
 ## Jüngerschaftsschule (ab 1.12.0, Wunsch Lukas 20.12.2026; Schalter `juengerschule`, erst Tester)
 - Episches Ministry, levelt nicht über Karten/Segen, sondern über gelöste **Jünger-Rätsel** (Prinzip wie Queens/Star Battle): in jede Zeile, Spalte und Farbe genau ein Jünger, Jünger berühren sich nicht (auch nicht schräg). Kein Game over, Kreuze zum Markieren, jedes Rätsel eindeutig und ohne Raten lösbar.
@@ -51,11 +51,6 @@
 - Sieg: 7. Ministry auf Stufe 10 → je 50 Segen + 1 Danke-Pack. Kein Zeitlimit, Aufgeben möglich, nur 1 Partie gleichzeitig, danach 1 h Pause. Bis 0.95.x (Karte 1): Preise wie im Hauptspiel, Koop-Rangliste nach Siegen.
 - **Ab 0.96.0 Karte 2** (Wunsch Lukas): feste 7 neutrale Gebäude mit eigenen Namen, eigene Werte (`KOOP_KARTE2`), Ministry-Charaktere wirkungslos, andere Charaktere gedämpft (Bonus^0,2). Ziel: extreme Vielspieler (Dauertippen + gute Charaktere) ≈ 4 h (`npm run sim:koop`). Laufzeit ab Annehmen wird gemessen; Koop-Rangliste = schnellster Sieg je Team. Alte Partien laufen auf Karte 1 zu Ende.
 - **Ab 0.97.0 Wochenrangliste** (Wunsch Lukas): Mo 00:00 – So 24:00, schnellster Sieg je Team auf Karte 2. Belohnung je Spieler (bester Platz, beide im Team voll): 1 = 3 Silbertruhen + 1 epische Karte + 250 Segen, 2 = 1 Silbertruhe + 1 epische + 200, 3 = 1 epische + 150, 4–10 = 125/110/100/90/75/60/50 Segen; abholbar beim nächsten Öffnen, 4 Wochen lang. Daneben bleibt die Allzeit-Bestzeit.
-
-## Sprechende Charaktere (ab 0.73.0, Wunsch Lukas)
-- Die Mitarbeiter auf dem Feld kommentieren in kurzen Sprechblasen (KI, Claude Haiku), was der Spieler tut: Bonus-Stufe, Level-Up, AUTO, Tempo, vernachlässigtes Ministry, kurz vor Prestige, Plaudern; große Momente: Truhe ab Sehr Selten, Prestige, Rückkehr ab 1 h, Jesus-Wunder.
-- Nur eingeloggt, Schalter in den Einstellungen (Standard an). Höchstens 1 Blase je 3 Min.; je Konto 1 Paket + 10 Momente am Tag, gesamt höchstens 2 $/Tag, sonst Ersatz-Sprüche. Kein Einfluss auf die Economy.
-- Ton: Gemeindealltag-Humor, nie über Gott/Glauben, Jesus spricht nur warm (Design-Leitlinien).
 
 ## Login-Serie „Ein echter Churchie“ (ab 0.58.0, Wunsch Lukas)
 - 7 Tage in Folge vorbeikommen: ein Abholen pro Kalendertag (Gerätezeit, 0:00 Uhr), verpasster Tag = Tag 1, nach Tag 7 von vorn; bleibt beim Prestige. Kein automatisches Fenster, Knopf (Flamme) links unter den Quests mit rotem Punkt.

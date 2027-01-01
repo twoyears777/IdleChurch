@@ -395,9 +395,6 @@ export const SYMBOLE = {
 };
 
 // Bewegung in der Spielwelt
-// Trades (ab 0.32.0): Maße der Sprechblase und des Fensters in der Spielwelt (js/ansicht/trade.js), in px
-// fensterMax: Opa und Kind stehen links; so bleibt rechts die Spalte mit Pass-/Event-/Tempo-Knopf frei (390 px)
-// knopfUeber = so weit steht der Schließen-Knopf oben über das Fenster; zipfel = sichtbare Höhe des Zipfels unter/über dem Fenster, zipfelRand = Mindestabstand des Zipfels zur Fensterecke (px)
 // ab 0.42.0 (Feedback Lukas, Werte Vorschlag Claude): Fenster nach unten ziehen (js/ansicht/karten/ziehen.js)
 export const ZIEHEN = {
   startPx: 8,            // so weit muss der Finger sich bewegen, bevor entschieden wird (Ziehen oder Scrollen)
@@ -406,12 +403,6 @@ export const ZIEHEN = {
   wischTempo: 0.6,       // … und schneller ist als so viele px pro ms
   rausMs: 200,           // so lange rutscht das Fenster beim Schließen nach unten (passt zu .blatt.raus im CSS)
 };
-
-// ab 0.44.0-3 (Feedback Lukas): Zipfel der kleinen Blase als eigenes Bild, zeigt je nach Lage auf den Kopf der Figur.
-// blaseZipfel = Abstand Blase–Figur für den Zipfel (er ragt 11 px heraus und darf den leeren Bildrand der Figur etwas überdecken); blaseZipfelRand = Abstand der Zipfelmitte zum Blasenrand;
-// blaseZipfelWinkel = so weit darf er sich höchstens zur Figur neigen (Grad); blaseZielOben/-Unten = Ziel auf der Figur (Anteil der Bildhöhe).
-export const TRADE_MASSE = { blaseBreite: 150, blaseLuft: 6, blaseSeiteHoehe: 0.6, blaseZipfel: 7, blaseZipfelUeber: 4,
-  blaseZipfelRand: 30, blaseZipfelWinkel: 55, blaseZielOben: 0.12, blaseZielUnten: 0.6, fensterMax: 312, rand: 8, zipfel: 15, zipfelRand: 38, knopfUeber: 10 };
 
 export const ANIMATION = {
   geschenkSpringtMs: 900, // ab 1.24.0: Deckel fliegt weg, danach der Auftritt der Figuren (Die Heilige Nacht)
@@ -437,10 +428,7 @@ export const ANIMATION = {
   unterFensterNachMs: 260, // ab 1.16.1: erst wenn das Fenster ganz hochgefahren ist, werden die verdeckten Welt-Teile ausgeblendet
   weltVerdecktPx: 8, // ab 1.17.1 (Hotfix iPhone-Abstürze): Fenster-Oberkante höchstens so weit unter der Quest-Leiste → ganze Welt ausblenden
   ausSichtRandPx: 200, // ab 0.36.0 (L1, Vorschlag Claude): so weit über/unter der sichtbaren Welt laufen CSS-Animationen noch (js/ansicht/welt/sicht.js)
-  tradeMeldungMs: 2600,
   kontoHinweisNachStartMs: 800, // ab 0.42.0 (weißes Feld beim Start): „Spielstand geladen“ erst nach dem Aufbau der Welt
-  tradeBlaseLegenMs: 3000, // ab 0.42.0 (Feedback Lukas): so oft prüft die Trade-Blase, ob sie Knöpfe verdeckt, und sucht sich einen freien Platz
-  // ab 0.32.0 (Trades): so lange steht die Antwort der Figur („Deal!“) nach Annehmen/Ablehnen
   haltenVerzoegerungMs: 400,  // ab 0.60.0: „+1“ gedrückt halten – erst nach so langem Halten wird wiederholt (js/ansicht/welt/halten.js)
   haltenStartAbstandMs: 180,  // erster Abstand zwischen zwei Käufen …
   haltenBeschleunigung: 0.85, // … wird jedes Mal so viel kürzer …

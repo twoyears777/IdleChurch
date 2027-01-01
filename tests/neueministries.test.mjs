@@ -16,7 +16,6 @@ import { schalterSetzen, ministryAn } from '../js/logik/schalter.js';
 import { neuerLauf, neuDauerhaft, ergaenzen } from '../js/logik/speicher.js';
 import { karteDerStufe, truhenKarten, kartenGeben, selteneKartenAusAllen, sammelbareKarten } from '../js/logik/karten.js';
 import { kartenshopWuerfeln, kartenshopAngebot } from '../js/logik/kartenshop.js';
-import { tradeErzeugen } from '../js/logik/trades.js';
 import { eigeneKarten, karteUmschalten } from '../js/logik/profilkarte.js';
 import { auswahlPassend, auswahlUmschalten, aktiveGaben, gabeStaerke, spendenWirkung, ernteProzent } from '../js/logik/pruefungen.js';
 import { rueckenwindStatus, rueckenwindFaktor, rueckenwindStarten, RUECKENWIND_VON } from '../js/logik/rueckenwind.js';
@@ -64,7 +63,7 @@ test('Schalter neueministries: Voreinstellung aus, genau die drei hängen daran;
   assert.ok(vorladePfade({ flieger: true }).rest.includes(ASSETS.welt.flieger) && !vorladePfade({}).rest.includes(ASSETS.welt.flieger), 'nur vorladen, wenn er fliegen kann');
 });
 
-test('Schalter aus: die drei kommen nirgends vor – Truhen, Karten-Shop, Trades, Profil, Gaben', () => {
+test('Schalter aus: die drei kommen nirgends vor – Truhen, Karten-Shop, Profil, Gaben', () => {
   const z = stand('missionsflieger', 5); // auch wer die Karten als Tester schon hatte, sieht sie nicht mehr
   for (const m of MINISTRIES) if (!m.nurRaetsel) assert.equal(ministryAn(m), !NEU.includes(m.id), m.id);
   for (const stufe of REGELN.seltenheiten) assert.ok(!karteDerStufe(stufe).some(istNeu), stufe);
@@ -72,8 +71,6 @@ test('Schalter aus: die drei kommen nirgends vor – Truhen, Karten-Shop, Trades
   for (let i = 0; i < 300; i++) {
     assert.ok(!truhenKarten(z, 5, .3, Math.random, .3, .3).some(istNeu));
     assert.ok(!kartenshopWuerfeln(z, t0).felder.some(istNeu));
-    const t = tradeErzeugen(z, t0, 'opa');
-    assert.ok(!istNeu(t?.geben?.karte) && !istNeu(t?.bekommen?.karte));
   }
   // ein Angebot aus der Zeit mit Schalter wird nicht mehr gezeigt
   z.dauerhaft.kartenshop = { block: 1, felder: [{ art: 'ministry', id: 'livestream', stufe: 'sehrSelten', rest: 2 }, null, null] };

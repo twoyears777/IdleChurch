@@ -3,7 +3,7 @@
 //    Erfasst: Belohnung nach Zeit (David, Daniel, Timotheus, Abraham, Gabriel – zeitsegen.js), Paulus zurück von der
 //    Missionsreise (paulus.js), Ruth mit vollem Vorrat (ruth.js), Manna bei Mose (mose.js). Der Bibel-Karren kommt aus
 //    der Ansicht dazu (dort steckt auch der Schlitten des Event-Laufs). Nicht erfasst (Annahme Claude): Eva (Tempo
-//    starten ist kein Abholen und wäre fast immer bereit), Pfarrer (läuft vorbei), Trades (Angebot), Ministry-Münzen.
+//    starten ist kein Abholen und wäre fast immer bereit), Pfarrer (läuft vorbei), Ministry-Münzen.
 // 2) Wo liegen die Ziele zur Bildschirmmitte? (hinweisLage) – reine Rechnung mit Zahlen aus der Ansicht.
 // Kein HTML, keine Texte, keine Farben.
 import { ZEIT_SEGEN_CHARAKTERE, zeitSegenRest } from './zeitsegen.js';

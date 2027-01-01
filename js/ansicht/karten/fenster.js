@@ -26,7 +26,6 @@ import { Z } from './zustand.js';
 import { ziehenZumSchliessen } from './ziehen.js';
 import { spielen } from '../../system/klang.js'; // Sounds (ab 0.59.2)
 import { unterFensterVerbergen, unterFensterZeigen } from '../welt/sicht.js'; // ab 1.16.1 (Hotfix iPhone-Abstürze)
-import { sprechblasenWeg } from '../sprechblase.js'; // ab 1.18.0
 
 function weiterOeffnen(aktion, ...werte) {
   Z.verlaufFuerNaechstes = [...Z.offen.verlauf, { art: Z.offen.art, daten: Z.offen.daten }];
@@ -76,7 +75,6 @@ function weltAnhalten(an, wechsel = false) {
   if (typeof document === 'undefined') return;
   document.body.classList.toggle('fenster-auf', an);
   if (an) unterFensterVerbergen(Z.offen?.blatt, wechsel); else unterFensterZeigen(); // ab 1.16.1; wechsel ab 1.17.3
-  if (an) sprechblasenWeg(); // ab 1.18.0: eine Blase lief sonst bis zu 7 s unter dem Fenster weiter (misst bei jedem Bild ihre Figur)
   if (an) {
     if (angehalten.length) return;
     // ab 1.6.2: auch die Passanten (laufen seit dem Hotfix als Web-Animation; vorher hielt sie das CSS oben an)
@@ -204,7 +202,6 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (ko && !ko.disabled) return aktionen.kontoAktion(ko.dataset.kontoKnopf, kontoWerte(ko));
     if (e.target.closest('[data-nutzung-schalter]')) return aktionen.nutzungUmschalten(); // Nutzungsdaten (ab 0.25.0)
     if (e.target.closest('[data-ladebild-schalter]')) return aktionen.ladebildUmschalten?.(); // ab 1.0.0
-    if (e.target.closest('[data-gespraech-schalter]')) return aktionen.gespraechUmschalten(); // Sprechende Charaktere (ab 0.73.0)
     if (e.target.closest('[data-spiel-teilen]')) return aktionen.spielTeilen(); // Spiel teilen (ab 0.84.0)
     if (e.target.closest('[data-werben-oeffnen]')) return aktionen.werbenOeffnen(); // Freunde einladen (ab 1.19.0)
     if (e.target.closest('[data-werben-teilen]')) return aktionen.werbenTeilen();

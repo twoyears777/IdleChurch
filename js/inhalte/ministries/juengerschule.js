@@ -1,6 +1,6 @@
 // INHALT: Ministry – Jüngerschaftsschule (ab 1.12.0, Wunsch Lukas 20.12.2026)
 // Erstes episches Ministry. Levelt NICHT über Karten/Segen, sondern über gelöste Jünger-Rätsel (js/inhalte/raetsel.js,
-// js/logik/raetsel.js). Freigeschaltet mit dem ersten gelösten Rätsel. Kommt nie aus Truhen, Korb, Shop oder Trades.
+// js/logik/raetsel.js). Freigeschaltet mit dem ersten gelösten Rätsel. Kommt nie aus Truhen, Korb oder Shop.
 // Hinter Schalter 'juengerschule' (js/inhalte/schalter.js): aus = Ministry, Rätsel und Gabe unsichtbar bzw. ohne Wirkung.
 export default {
   id: 'juengerschule',

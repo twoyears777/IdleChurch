@@ -7,7 +7,7 @@
 // = vorsichtig) und Takt: Ø aktive Sekunden pro Kauf + längste aktive Lücke ohne Kauf je Durchlauf.
 // Ab 0.33.0 (Balancing-Chat, Auftrag Lukas): Segen-Haushalt je Quelle/Tag. Neu gespielt werden Pfarrer (wird in jeder Sitzung
 // angetippt, sobald er kommt), Erfolge, Mose (Manna), Paulus (Reise sofort wieder starten) und Ruth (Vorrat abholen), soweit
-// der Spieler die Karten hat. Nicht gespielt: Karten-Shop, Trades, Event. 4. Angabe = Truhe, die gekauft wird (eisen/silber …).
+// der Spieler die Karten hat. Nicht gespielt: Karten-Shop, Event. 4. Angabe = Truhe, die gekauft wird (eisen/silber …).
 // Ab 0.73.0 (Balancing-Chat, Go Lukas 09.12.2026): Quests wie im echten Spiel. Die vier Quest-Arten aus 0.68.0 (Pfarrer, Vögel,
 // Tempo, Kollekten-Korb) wurden nie gezählt → sie blieben liegen und blockierten alle drei Quest-Plätze (Sim: 3 Quest-Truhen
 // pro Tag, live ca. 16 pro Spielstunde). Jetzt: Korb und Pfarrer zählen, der Spieler tippt ca. 1 Vogel pro Minute an

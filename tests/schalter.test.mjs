@@ -19,10 +19,10 @@ test('Schalter: ohne Server-Stand gilt die Voreinstellung (2a), unbekannte Namen
 });
 
 test('Schalter: Server-Stand gewinnt, nur true/false wird übernommen', () => {
-  const s = schalterSetzen({ nachtvoegel: false, gespraech: 'nein', partyvoegel: 0, x: null });
+  const s = schalterSetzen({ nachtvoegel: false, neuigkeiten: 'nein', partyvoegel: 0, x: null });
   assert.deepEqual(s, { nachtvoegel: false });
   assert.equal(schalterAn('nachtvoegel'), false);
-  assert.equal(schalterAn('gespraech'), true);
+  assert.equal(schalterAn('neuigkeiten'), true);
   assert.deepEqual(schalterSetzen([true]), {});
   assert.deepEqual(schalterSetzen('kaputt'), {});
 });
@@ -67,7 +67,7 @@ test('Schalter: SQL (alle schalter-Dateien) legt für jede Voreinstellung und je
 });
 
 test('Schalter: Stufe „tester“ → nur für Tester-Konten an (Lukas)', () => {
-  assert.deepEqual(schalterSetzen({ nachtvoegel: 'tester', gespraech: 'TESTER' }), { nachtvoegel: 'tester' });
+  assert.deepEqual(schalterSetzen({ nachtvoegel: 'tester', neuigkeiten: 'TESTER' }), { nachtvoegel: 'tester' });
   testerSetzen(false);
   assert.equal(schalterAn('nachtvoegel'), false);
   testerSetzen(true);
@@ -83,13 +83,13 @@ test('Schalter: Stufe „tester“ → nur für Tester-Konten an (Lukas)', () =>
 test('Schalter: Abruf jede Minute (Lukas)', () => assert.equal(SCHALTER.neuHolenMin, 1));
 
 test('0.87.0: Spezial-Tester – Freigabe wirkt nur bei Stufe tester und nur für den freigegebenen Schalter', () => {
-  schalterSetzen({ multiplayer: 'tester', profilkarte: 'tester', nachtvoegel: false, gespraech: true });
+  schalterSetzen({ multiplayer: 'tester', profilkarte: 'tester', nachtvoegel: false, neuigkeiten: true });
   assert.equal(schalterAn('multiplayer'), false);
   assert.deepEqual(freigabenSetzen(['multiplayer', 'nachtvoegel', 7, '', 'x'.repeat(81)]), ['multiplayer', 'nachtvoegel']);
   assert.equal(schalterAn('multiplayer'), true);
   assert.equal(schalterAn('profilkarte'), false); // nicht freigegeben
   assert.equal(schalterAn('nachtvoegel'), false); // aus bleibt aus
-  assert.equal(schalterAn('gespraech'), true);
+  assert.equal(schalterAn('neuigkeiten'), true);
   testerSetzen(true); // Lukas 2b: normale Tester sehen alles auf „Nur Tester“
   assert.equal(schalterAn('profilkarte'), true);
   testerSetzen(false);

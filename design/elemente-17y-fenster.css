@@ -49,16 +49,16 @@ html.streifen-unten:has(#ebene > .blatt:not([data-pass="rase2"], [data-art="heil
 .blatt .erfolge-tafel { padding: 0; background: none; border: 0; box-shadow: none; }
 
 /* ---------- Meldungen: cremefarbene Tafel mit Bogen, gelber Knopf. Update-, Charakter- und Licht-Fenster haben ihr eigenes Aussehen ---------- */
-.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) {
+.meldung:where(:not(.update-fenster, .charakter-meldung, .neuigkeit-licht)) {
   padding: 32px 22px 24px; background: var(--hud-tafel); color: var(--hud-schrift); border: 0; border-radius: 50% 50% 14px 14px / 30px 30px 14px 14px;
   box-shadow: inset 0 0 0 3.5px var(--hud-kontur), inset 0 0 0 6.5px var(--hud-gold), 0 5px 0 var(--fen-kontur);
 }
-.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) h2 { font-size: 26px; line-height: 1.1; }
-.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) button {
+.meldung:where(:not(.update-fenster, .charakter-meldung, .neuigkeit-licht)) h2 { font-size: 26px; line-height: 1.1; }
+.meldung:where(:not(.update-fenster, .charakter-meldung, .neuigkeit-licht)) button {
   color: var(--hud-schrift); background: var(--hud-bereit); border: 0; border-radius: 12px; font-size: 20px;
   box-shadow: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold-dunkel), 0 3px 0 var(--fen-kontur);
 }
-.meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) button:active { transform: translateY(2px); }
+.meldung:where(:not(.update-fenster, .charakter-meldung, .neuigkeit-licht)) button:active { transform: translateY(2px); }
 
 /* ---------- Handy quer: „Bitte drehen“ (ab 1.39.2, Wunsch Lukas; js/ansicht/hochformat.js) ----------
    min-width: ein hochkantes Handy mit offener Tastatur ist auch „breiter als hoch“, aber nie so breit. Computer (Maus) bleiben frei. */

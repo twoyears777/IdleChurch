@@ -141,18 +141,10 @@ export const ASSETS = eventUmleiten({
   passHaken: 'assets/ui/pass-haken.webp',
   // Sprechblase (ab 0.16.0, Canva, Menü-Stil): Namens-Blase unter den Symbolen oben, Zipfel oben
   sprechblase: 'assets/ui/sprechblase.webp',
-  // ab 0.32.0 (Trades): Cartoon-Sprechblase als Hintergrund des Trade-Fensters. trade-blase.webp = Körper der Blase
-  // (960 × 454, Canva) – wird in 9 Teilen aufgezogen (Ecken und Kontur bleiben bei jeder Fenstergröße unverzerrt, Schnitte in
-  // design/elemente.css → .trade-fenster.mit-bild::before). trade-zipfel.webp = Zipfel (90 × 54, gleiche Farben und Konturstärke),
-  // sitzt unter bzw. über dem Fenster und zeigt auf die Figur. null → Menü-Optik (helles Feld mit dunkler Kontur), kein 404.
-  tradeBlase: 'assets/ui/trade-blase.webp',
-  tradeZipfel: 'assets/ui/trade-zipfel.webp',
-  // ab 0.44.0-3 (Feedback Lukas: Zipfel zeigte nicht auf die Figur): kleine Trade-Blase über/neben der Figur.
-  // trade-sprechblase.webp = Körper ohne Zipfel (619 × 200, Canva, Stil wie sprechblase.webp, in 9 Teilen aufgezogen);
-  // trade-sprechblase-zipfel.webp = Zipfel (96 × 60, zeigt nach oben, gleiche Farben/Kontur), wird per CSS gedreht und
-  // auf den Kopf der Figur gerichtet (js/ansicht/trade.js → zipfelSetzen). null → alte Blase mit festem Zipfel.
-  tradeSprechblase: 'assets/ui/trade-sprechblase.webp',
-  tradeSprechblaseZipfel: 'assets/ui/trade-sprechblase-zipfel.webp',
+  // Blase der Vögel: Körper (960 × 454, Canva, in 9 Teilen aufgezogen) und Zipfel (90 × 54); null → Menü-Optik, kein 404
+  // (bis 1.39.2 trade-blase/trade-zipfel, Hintergrund des Trade-Fensters)
+  vogelBlase: 'assets/ui/vogel-blase.webp',
+  vogelZipfel: 'assets/ui/vogel-zipfel.webp',
   // Pro Ministry (Schlüssel = id aus js/inhalte/ministries/*.js)
   ministry: (id) => ({
     gebaeude: `assets/ministries/${id}/gebaeude.webp`,

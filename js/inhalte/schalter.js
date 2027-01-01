@@ -9,7 +9,6 @@ export const SCHALTER = {
     daemmerungsvoegel: true, // Dämmerungsaktive Vögel (ab 0.78.0)
     partyvoegel: true, // Party-Gäste auf der Map der Kurz-Events (ab 0.72.0)
     neuigkeiten: true, // großes Fenster „Neuigkeiten“ (TEXTE.neuigkeitenMeldung)
-    gespraech: true, // Sprechende Charaktere (ab 0.73.0)
     passbonus: false, // Bonusstufen im Pass (ab 0.80.0) – neu: im Zweifel aus, erst 'tester', dann 'an'
     'event:kritzel-2026': false, // Kritzel-Kirche (ab 0.83.0, ab 0.90.0 Start 15.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt
     'event:dschungel-2026': false, // Dschungel-Kirche (ab 1.5.0, Start 18.12. 18 Uhr): Ankündigung erst, wenn Lukas den Schalter umlegt

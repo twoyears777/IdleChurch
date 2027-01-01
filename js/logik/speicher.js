@@ -21,7 +21,6 @@ import { geschenkeErgaenzen } from './geschenk.js'; // ab 0.62.1
 import { codesErgaenzen } from './codes.js'; // ab 0.93.0
 import { werbenErgaenzen } from './werben.js'; // ab 1.19.0
 import { koopBelohntErgaenzen } from './koopbelohnung.js'; // ab 0.88.0
-import { tradeErgaenzen } from './trades.js'; // Trades (ab 0.32.0)
 import { profilKartePruefen, leereProfilKarte } from './profilkarte.js'; // ab 0.82.0
 import { voegelPruefen, voegelVereinigen, voegelDatumPruefen, voegelDatumVereinigen } from './voegel.js'; // Vogel-Update (ab 0.33.0)
 import { TRUHEN } from '../inhalte/truhen.js';
@@ -237,7 +236,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   }
   koopBelohntErgaenzen(dauerhaft); // Koop-Siege mit Belohnung (ab 0.88.0); alte Spielstände = noch keine
   kartenshopErgaenzen(dauerhaft); // Karten-Shop (ab 0.25.0); alte Spielstände ohne = null, Angebot kommt beim Öffnen des Shops
-  tradeErgaenzen(dauerhaft); // Trades (ab 0.32.0); alte Spielstände ohne = nichts geplant, kein Angebot
+  delete dauerhaft.trade; // Trades gibt es seit 1.40.0 nicht mehr, Reste aus alten Spielständen weg
   dauerhaft.voegel = voegelPruefen(dauerhaft.voegel); // entdeckte Vogelarten (ab 0.33.0); alte Spielstände ohne = noch keine
   dauerhaft.voegelDatum = voegelDatumPruefen(dauerhaft.voegelDatum); // ab 0.63.0: Tag der Entdeckung; alte = ohne Datum
   // ab 0.35.0: Prüfungen des Durchlaufs und Zustand der Seite „Neuer Durchlauf“; alte Spielstände = keine Prüfungen, Seite zu

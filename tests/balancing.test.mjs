@@ -156,5 +156,5 @@ test('Jede Datei in js/inhalte/ (außer Texten und Listen) steht im Balancing-We
   const bekannt = new Set(dateiListe().map((d) => d.datei));
   assert.deepEqual(alle.filter((d) => !bekannt.has(d)), [], 'Datei fehlt im Balancing-Werkzeug (werkzeuge/balancing.mjs → dateiListe)');
   const mitWerten = new Set(exportiere().map((z) => z.datei));
-  for (const d of ['js/inhalte/pass.js', 'js/inhalte/kartenshop.js', 'js/inhalte/trades.js', 'js/inhalte/events/weihnachten-2026.js']) assert.ok(mitWerten.has(d), d);
+  for (const d of ['js/inhalte/pass.js', 'js/inhalte/kartenshop.js', 'js/inhalte/events/weihnachten-2026.js']) assert.ok(mitWerten.has(d), d);
 });

@@ -3,7 +3,7 @@
 export const nichtNegativ = (w) => (typeof w === 'number' && Number.isFinite(w) && w >= 0 ? w : 0);
 
 // ab 0.44.0: schreibt alte Ministry-ids (js/inhalte/ministries/index.js → ALTE_IDS) überall im Spielstand auf die neue id um – als Schlüssel
-// (Karten, Ministries des Laufs …) und als Wert (Plätze, Kartenshop, Trades …). Level und Karten bleiben so erhalten.
+// (Karten, Ministries des Laufs …) und als Wert (Plätze, Kartenshop …). Level und Karten bleiben so erhalten.
 // Gibt es beide Schlüssel (sollte nicht vorkommen), gewinnt der Eintrag mit dem höheren Level.
 export function alteIdsUmschreiben(wert, alt) {
   if (Array.isArray(wert)) return wert.map((w) => alteIdsUmschreiben(w, alt));

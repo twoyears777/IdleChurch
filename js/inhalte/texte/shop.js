@@ -1,6 +1,5 @@
-// INHALT: Texte – Shop, Belohnungen, Offline, Trades.
+// INHALT: Texte – Shop, Belohnungen, Offline.
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
-import { uhrText } from './hilfen.js';
 
 
 export const TEXTE_SHOP = {
@@ -125,24 +124,5 @@ export const TEXTE_SHOP = {
     titel: 'Willkommen zurück!',
     text: (dauer) => `Während du weg warst (${dauer}):`,
     knopf: 'Super!',
-  },
-
-  // Trades (ab 0.32.0): Sprechblase wörtlich Lukas, Rest Vorschlag Claude (lockerer Ton der Figuren)
-  trades: {
-    blase: 'joo sollen wir traden, bro?', // Wunsch Lukas (wörtlich)
-    wer: { opa: 'Opa auf der Bank', kind: 'Kind mit Drachen' }, // nur für Vorlese-Hilfen
-    blaseLabel: (wer) => `${wer} will tauschen`,
-    titel: { opa: 'Kleiner Tausch, bro?', kind: 'Deal, bro?' },
-    duGibst: 'Du gibst',
-    duBekommst: 'Du bekommst',
-    duHast: (n) => `du hast: ${n}`,
-    mal: (n) => `×${n}`,
-    rest: (sek) => `noch ${uhrText(sek)}`,
-    annehmen: 'Annehmen',
-    ablehnen: 'Ablehnen',
-    zuWenig: 'Reicht noch nicht',
-    schliessen: 'Schließen',
-    danke: 'Deal! 🤝',
-    schade: 'Okay, bro.',
   },
 };

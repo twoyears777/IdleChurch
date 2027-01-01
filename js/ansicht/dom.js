@@ -1,4 +1,4 @@
-// ANSICHT: kleine DOM-Helfer (ab 0.36.0, Aufräumen C4 – vorher in welt.js, trade.js und szenen.js je eine Kopie)
+// ANSICHT: kleine DOM-Helfer (ab 0.36.0, Aufräumen C4 – vorher in welt.js und szenen.js je eine Kopie)
 // ab 1.18.0 (Stabilität/Performance): Die Welt ruht, wenn die App im Hintergrund ist oder ein Fenster offen ist
 // (body.fenster-auf, js/ansicht/karten/fenster.js – die Welt-Animationen stehen dann still). Neue Passanten, Vögel,
 // Blasen und fliegende Zahlen starten in der Zeit nicht: unter dem Fenster sieht sie niemand, sie kosten nur Speicher.

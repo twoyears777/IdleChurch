@@ -97,7 +97,7 @@ test('1.18.0: Welt ruht bei offenem Fenster – keine neuen Flug-Zahlen, Passant
   assert.match(ev, /unterFensterVerbergen\(blatt\)/);
 });
 
-test('1.18.0: kleine Karten (Shop, Belohnung, Trades, Prestige-Auswahl) laden die kleinen Bilder', () => {
+test('1.18.0: kleine Karten (Shop, Belohnung, Prestige-Auswahl) laden die kleinen Bilder', () => {
   const mini = lies('js/ansicht/karten/minikarten.js');
   assert.match(mini, /kartenBildMinistry\(m\.id, gebaeudeSvg\([^\n]*, true\), true\)/);
   assert.match(mini, /kartenBildCharakter\(ma\.id, ma\.ministry, stufe, true\)/);

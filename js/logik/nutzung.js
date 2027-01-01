@@ -25,7 +25,6 @@ const NUTZUNG_QUELLEN = {
   kartenshopKaufen: 'kartenshop', kartenShopKaufen: 'kartenshop', // Karten-Shop (0.25.0, parallel gebaut)
   mannaEinsammeln: 'mose', // Mose: Manna (ab 0.32.0)
   ruthAntippen: 'ruth', // ab 0.32.0: Ruth zahlt ihren Vorrat aus
-  tradeAnnehmen: 'trades', tradeAblehnen: 'trades', // Trades (ab 0.32.0)
   paulusAbholen: 'paulus', paulusLosschicken: 'paulus', // Paulus-Missionsreise (ab 0.32.0)
 };
 const NAME = /^[a-z0-9_]{1,24}$/;

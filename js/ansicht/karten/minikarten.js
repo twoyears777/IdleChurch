@@ -61,7 +61,7 @@ export function charakterMini(zustand, ma, extra = {}) {
   });
 }
 
-// Trades (ab 0.32.0): kleine Karte wie im Karten-Shop, ohne Balken und nicht antippbar (js/ansicht/trade.js)
+// Kleine Karte wie im Karten-Shop, ohne Balken und nicht antippbar (Profil, Profil-Karte)
 export function kleineKarteHtml(zustand, art, id) {
   const extra = { daten: 'tabindex="-1"', stand: null };
   if (art === 'ministry') { const m = MINISTRIES.find((x) => x.id === id); return m ? ministryMini(zustand, m, extra) : ''; }

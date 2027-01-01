@@ -10,7 +10,6 @@ import { DEKO, DEKO_WELTHOEHE } from '../../../design/deko.js';
 import { DORFRAND, DORF_DEKO } from '../../../design/dorfrand.js';
 import { ASSETS, bild } from '../../../design/assets.js';
 import { esc } from '../format.js';
-import { tradeBauen, tradeAnbieter } from '../trade.js';
 import { el } from '../dom.js';
 import { seltenKlasse, RING, TORTE, T, knopf, grasAmWeg, wegSchwung, dekoLeben, dekoRand } from './hilfen.js';
 import { bereichBauen } from './bereich.js';
@@ -92,7 +91,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   // ab 0.30.0: „oben“ zählt unterhalb des Dorfrands; dazu Zäune/Hecken (DORF_DEKO) und die Kulisse im Dorfrand
   const dekoFaktor = Math.min(1, (hoehe - dorf) / DEKO_WELTHOEHE); // ab 0.20.0: Deko mit der engeren Welt mitstauchen
   const dekoListe = []; // ab 0.97.0: für die Nacht-Deko (Katze auf der Bank, Licht im Häuschen)
-  const tradeOrte = []; // ab 0.32.0: Opa auf der Bank / Kind mit Drachen, wenn sie stehen (design/deko.js → trade)
   const dekoSetzen = (k, oben) => {
     if (optionen.ohneBlumen && k.bild.startsWith('blumen')) return; // ab 0.24.0: Winter-Welt ohne Blumen
     // ab 0.24.0 (Event-Lauf): keine Deko, die in den Event-Bereich unten ragt (sonst steht z. B. der Weihnachtsbaum vor einem Baum)
@@ -112,7 +110,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     if (k.laterne !== undefined) d.dataset.laterne = k.laterne; // ab 1.25.0: Quest „Laternen anzünden“ (Arche Noah)
     if (k.anim) dekoLeben(d, k.anim); // ab 0.28.0: kleine Bewegung (Rauch, Taube, Gießen, Drachen)
     dekoListe.push({ bild: k.bild, d, links, oben, breite: k.breite });
-    if (k.trade) tradeOrte.push({ von: k.trade.von, x: links + k.breite * k.trade.x, oben, bild: d });
     container.appendChild(d);
   };
   // ab 0.33.0 (Event-Lauf, Wunsch Lukas): eigene Winter-Deko über die ganze Karte (optionen.deko, design/eventwelt.js),
@@ -189,7 +186,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     if (ma) {
       figur = el('button', 'figur', `<span class="figur-level"></span>${mitarbeiterAussehen(ma.id).figur}`);
       figur.setAttribute('aria-label', ma.name);
-      figur.dataset.charakter = ma.id; // ab 0.73.0: Sprechblasen (js/ansicht/sprechblase.js)
       figur.hidden = true;
       figur.addEventListener('click', () => aktionen.charakterOeffnen(ma));
       figurLevel = figur.querySelector('.figur-level');
@@ -200,7 +196,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
     const gaeste = BESONDERE.filter((c) => c.stehtBei === m.id).map((c) => {
       const g = el('button', 'figur figur-besonders figur-gast' + seltenKlasse(c), `<span class="figur-schein"></span><span class="figur-level"></span>${mitarbeiterAussehen(c.id).figur}`);
       g.setAttribute('aria-label', c.name);
-      g.dataset.charakter = c.id; // ab 0.73.0: Sprechblasen
       g.hidden = true;
       g.addEventListener('click', () => aktionen.charakterOeffnen(c));
       platz.append(g);
@@ -255,9 +250,6 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   ansichten.karrenStelle = null;
   ansichten.optionen = optionen;
   container.appendChild(passantenVorn); // ab 0.29.0: Pfarrer-Ebene über allem
-  // ab 0.32.0: Trade-Blase und -Fenster ganz vorne (nur in der Hauptwelt, im Event-Lauf gibt es keine Trade-Aktionen)
-  ansichten.trade = tradeBauen(container, breite, tradeOrte, aktionen);
-  ansichten.tradeAnbieter = tradeAnbieter(ansichten.trade);
 
   // unten anfangen (Ministry 1); ab 0.33.0 (Event-Lauf, Wunsch Lukas): auf das erste Ministry zentriert (optionen.zentrieren)
   if (optionen.zentrieren && punkte.length) aufMitteScrollen(welt, punkte[0].y + optionen.zentrieren);

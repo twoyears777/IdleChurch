@@ -8,6 +8,13 @@ Maßgeblich sind das Sheet „Idle Church – Planung“ (Tabs „Update-Auftrag
 
 Erledigte Versionen stehen in `docs/ARCHIV.md`. Nach jedem Release: diese Datei auf die nächste Version umstellen (Kopfzeile, Wünsche leeren, Offen-Liste behalten/aktualisieren). Abschnitt „Ideen für später“ beim Umstellen **nicht** leeren.
 
+## 1.40.0 – Aufräumen: KI-Sprechblasen und Trades raus (Wunsch Lukas 01.01.2027: „wir müssen die app schlank halten“, Go 01.01.2027)
+- **Gebaut (`1.40.0-1`), noch nicht live.** KI-Sprechblasen samt Ersatz-Sprüchen, Einstellungs-Schalter, KI-Kosten im Admin-Panel und KI-Abschnitten in Rechtliches raus; Trades samt Fenster, Sound, Texten raus. Opa und Kind bleiben als Deko, Blasen von Paulus, Mose und Vögeln bleiben.
+- Schalter `gespraech` steht seit 01.01.2027, 11:51 in Supabase auf „aus“ (gilt auch für die Live-Version).
+- **Beim Release:** `zeit` im Changelog-Eintrag und „Stand“ in `js/inhalte/texte/rechtliches.js` setzen.
+- **Nach dem Release:** Migration `idlechurch_1_40_0_ki_raus` (`werkzeuge/sql/supabase-1.40.0-ki-raus.sql`), Edge Function `idlechurch-sprueche` mit dem Stummel überschreiben. Lukas: Anthropic-Schlüssel und die Functions `idlechurch-sprueche`/`idlechurch-sprueche-test` in Supabase löschen.
+- Changelog ab jetzt Standardtext (CLAUDE.md Regel 14).
+
 ## Balancing hohe Prestiges (Lukas 25.12.2026, Ziel 16–26 h je nach Spielzeit)
 - 1.25.2 live 26.12.2026, 06:54: Kosten nach der Stärke der ganzen Aufstellung (`kostenAufstellung`), ersetzt die pauschale Bremse aus 1.25.1.
 - 1.25.3 live 26.12.2026, 09:19: „Empfohlen“ stellt starke eigene Charaktere (Elia) nicht mehr auf Platz 7 (`empfohlenObenAnteil`).
@@ -111,7 +118,6 @@ Release-Plan 1.33.0: `1bcmkLWQnZTisiSMbfVPlqVSHpyLmdkUFCiD2dPB_7f4` (angelegt 30
 - **Pass 2 beobachten** (1.2.0): erste Spieler wechseln ca. ab 15.12. in „Die Jagd nach der Dreieinigkeit“; prüfen, ob Nicht-Abgeholtes gutgeschrieben wurde und der Look auf dem iPhone passt.
 - **Kritzel-Map auf dem iPhone ansehen** (1.2.0): Ränder oben/unten beim Willkommen-zurück-Fenster jetzt abgedunkelt?
 - **Admin-Reiter „Kartei“ ausprobieren** (1.0.0): Notiz speichern, neu laden.
-- **KI-Stimmen live beobachten** (0.98.0): nach dem nächsten Tages-Paket (spätestens 20 h) prüfen, ob die Blasen besser klingen; Kosten in `idlechurch_ki_budget` ansehen (vorher 0,063 $/Tag).
 - **Nacht-Deko auf dem iPhone ansehen** (0.98.0; Mond ab 1.7.0 in der Welt oben, scrollt mit – passt der Platz auf dem iPhone?): Glühwürmchen, Mond, Sternschnuppen, Häuschen mit Rauch, Bodennebel (Dämmerung), Katze auf der Bank.
 - **Koop-Wochenrangliste testen** (0.97.0): nach So 24:00 kommt beim Öffnen das Fenster „Koop-Woche: Platz X!“ (nur Platz 1–10, Karte 2); bis jetzt (12.12. 11:05) gab es auf Karte 2 noch keinen Sieg.
 - **Lichter nachts auf dem iPhone ansehen** (0.96.1): Fenster, Lichterketten, Nacheinander-Einschalten; nachts raus-/reintabben → sofort Nacht.
@@ -119,7 +125,7 @@ Release-Plan 1.33.0: `1bcmkLWQnZTisiSMbfVPlqVSHpyLmdkUFCiD2dPB_7f4` (angelegt 30
 - **Booster-Fix (0.94.0) auf dem iPhone prüfen:** aufgedeckte Karten im Fächer müssen die Vorderseite zeigen.
 - **Koop live mit 2 Handys testen** (0.91.0): Realtime-Verbindung, Online-Punkt, Chat, Charaktere/Counter auf der Koop-Karte, Ziel-Leiste.
 - **Koop-Chat:** kein Wortfilter / kein Melden (nur zwischen zwei Spielern, die sich einladen); Datenschutz erledigt in 1.0.0.
-- **Nach 0.89.0 beobachten:** KI-Kosten in `idlechurch_ki_budget` (vorher 0,063 $/Tag); kommen die versteckten Updates bei Spielern an?
+- **Nach 0.89.0 beobachten:** kommen die versteckten Updates bei Spielern an?
 
 ## 0.97.0 (live 12.12.2026, 11:05 = Pages-Deployment, `0.97.0-1`, Commit `c7a1989`; Migrationen `idlechurch_0_97_0_koop_woche` und `idlechurch_0_97_0_schalter_uebersicht` vorher, kein Neuigkeiten-Eintrag – nur Tester sehen es)
 - ✅ **Koop-Wochenrangliste mit Belohnung** (Wunsch Lukas 12.12.2026, Go 12.12.2026, „vor dem Koop-Release“): Rangliste wöchentlich (Mo 00:00 – So 24:00 deutscher Zeit, erste Woche endet So 13.12. 24:00), schnellster Sieg je Team auf Karte 2. Belohnung je Spieler, bester Platz zählt, beide im Team voll: Platz 1 = 3 Silbertruhen + 1 epische Karte + 250 Segen, Platz 2 = 1 Silbertruhe + 1 epische + 200, Platz 3 = 1 epische + 150, 4–10 = 125/110/100/90/75/60/50 Segen (Vorschlag Claude, Auswahl Lukas). Abholen beim nächsten Öffnen nach So 24:00, 4 Wochen lang (Auswahl Lukas). Tab „Koop“ (und Knopf in der Koop-Kirche) mit Unter-Reitern „Diese Woche | Bestzeit“ (Auswahl Lukas), Countdown, Belohnungs-Tabelle. Hinter Schalter `multiplayer`. Code: `js/logik/koopwoche.js`, Test `tests/koopwoche.test.mjs`. **Beim Release:** SQL `werkzeuge/sql/supabase-0.97.0-koop-woche.sql` als Migration `idlechurch_0_97_0_koop_woche` **vorher** einspielen (am 12.12.2026 per Rollback gegen die echte DB geprüft).

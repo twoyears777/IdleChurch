@@ -88,15 +88,15 @@ function vogelAntippen(v, id, welt, ebene, breite, aktionen) {
   const r = aktionen?.vogelEntdecken?.(id, zaehlen) || { neu: false };
   const TV = TEXTE.voegel;
   const B = VOGEL_FLUG.blase;
-  const mitBild = !!(ASSETS.tradeBlase && ASSETS.tradeZipfel); // Sprechblase in 9 Teilen wie das Trade-Fenster
+  const mitBild = !!(ASSETS.vogelBlase && ASSETS.vogelZipfel); // Sprechblase in 9 Teilen
   const b = el('div', 'vogel-blase' + (mitBild ? ' mit-bild' : '') + (r.neu ? ' neu' : ''), `
     <span class="vogel-blase-kopf"><b class="vogel-blase-name">${esc(TV.arten[id].name)}</b>${r.neu ? `<span class="vogel-neu">${esc(TV.neu)}</span>` : ''}</span>
     <span class="vogel-blase-fakt">${esc(TV.arten[id].fakt)}</span>
     ${r.neu ? `<span class="vogel-blase-zaehler">${esc(TV.entdeckt(r.anzahl, r.gesamt))}</span>` : ''}`);
   b.setAttribute('role', 'status');
   if (mitBild) {
-    b.style.setProperty('--vogel-blase-bild', `url("${new URL(ASSETS.tradeBlase, document.baseURI).href}")`);
-    b.style.setProperty('--vogel-zipfel-bild', `url("${new URL(ASSETS.tradeZipfel, document.baseURI).href}")`);
+    b.style.setProperty('--vogel-blase-bild', `url("${new URL(ASSETS.vogelBlase, document.baseURI).href}")`);
+    b.style.setProperty('--vogel-zipfel-bild', `url("${new URL(ASSETS.vogelZipfel, document.baseURI).href}")`);
   }
   const klemmen = (x, min, max) => Math.max(min, Math.min(max, x));
   const breiteBlase = Math.min(B.breiteMax, breite - 2 * B.rand);

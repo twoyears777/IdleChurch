@@ -57,7 +57,7 @@ html:not([data-event])[data-tageszeit="nacht"] #tageszeit::after { opacity: 1; a
 
 /* ---------- ab 0.96.0 (Wunsch Lukas: Lichter nachts) ----------
    #welt ist position: fixed – nichts darin kommt über #tageszeit. Darum liegt die Dunkelheit der Nacht als .nacht-ebene
-   in der Welt (js/ansicht/welt/nacht.js), über Gebäuden/Figuren/Vögeln (z-index 125), unter offenen Trade-Fenstern (130).
+   in der Welt (js/ansicht/welt/nacht.js), über Gebäuden/Figuren/Vögeln (z-index 125).
    Darüber die Lichter: Fenster (Bilder aus werkzeuge/nachtlichter.py) mit warmem Schein und Licht auf der Wiese,
    Lichterketten und Schein am Brunnen. Gehen in der Dämmerung nacheinander an (--nr), morgens wieder aus. */
 .nacht-ebene {

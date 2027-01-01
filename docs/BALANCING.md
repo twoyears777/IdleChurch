@@ -82,7 +82,7 @@ Echte Spieler sind nur 0,2–1 h je Prestige aktiv (Offline bis 130 % trägt sie
 - Rückfragen in `BALANCING-PRUEFEN.md` (5, alle zum Episch-Haushalt und zur Koop-Messung).
 - Stephanus ×11,5, Kain 31 Segen/h (Abschnitt 4), Offline-Deckel 130 % (Live-Tempo).
 - Mit dem Band 20–26 h (17.12.2026) ist der Stand 1.8.0 bei Viel P. 21–30 knapp ROT (26,4 h, Sim rechnet ohne Epische). Entscheidung mit den 1.6.0-Live-Daten (ca. 15–20 Meldungen); Hebel dann `kostenKartenLevelProLevel` (`KARTEN_LEVEL=… npm run sim:prestige`).
-- Nicht simuliert: Karten-Shop, Trades (live je 1–2 %, unkritisch), Event-Maps (eigene `event-simulation.mjs`), Kartenlevel echter Spieler (nur aus Spielständen = Kontodaten, Regel 9: nur gesammelt und nur nach Go Lukas).
+- Nicht simuliert: Karten-Shop (live 1–2 %, unkritisch), Event-Maps (eigene `event-simulation.mjs`), Kartenlevel echter Spieler (nur aus Spielständen = Kontodaten, Regel 9: nur gesammelt und nur nach Go Lukas).
 
 ## 8. Wo stehen die Werte? Werkzeuge
 ### Wo stehen die Werte?
@@ -92,7 +92,7 @@ Alle Spielwerte stehen in `js/inhalte/` (feste Regel: Logik rechnet nur damit, e
 - `ministries/*.js` – je Ministry Start-Faktoren und Level-Boni der Karte
 - `mitarbeiter/*.js` – je Charakter Wirkung pro Level
 - `truhen.js`, `quests.js`, `erfolge.js`
-- `pass.js`, `kartenshop.js`, `trades.js` (Reiter „Pass & Shop“) und `events/*.js` (Reiter „Event“) – ab 0.33.0 im Werkzeug und im Sheet.
+- `pass.js`, `kartenshop.js` (Reiter „Pass & Shop“) und `events/*.js` (Reiter „Event“) – ab 0.33.0 im Werkzeug und im Sheet.
 - Ab 0.33.0 (Auftrag Lukas: alles Balancing an einem Ort): Das Werkzeug liest **jede** Datei in `js/inhalte/` außer `texte.js` und `index.js`; neue Dateien kommen automatisch dazu, ein Test (`tests/balancing.test.mjs`) schlägt fehl, wenn eine fehlt.
 
 ### Werkzeuge

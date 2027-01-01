@@ -93,7 +93,6 @@ export const SOUNDS = {
   matchMauerfall: { lagen: [{ d: 'posaune', v: 0.5, r: 1.12 }, { d: 'mauerfall', t: 0.35, v: 0.85 }] },
   matchLos: { lagen: [{ d: 'bong-1', v: 0.5, r: 1.3 }] },
   matchSieg: { lagen: [{ d: 'glass-1', v: 0.45, r: 0.75 }, { d: 'glass-1', t: 0.12, v: 0.45, r: 0.94 }, { d: 'glass-1', t: 0.24, v: 0.45, r: 1.12 }, { d: 'glass-1', t: 0.4, v: 0.55, r: 1.5 }, { d: 'maximize-6', t: 0.4, v: 0.3 }] },
-  trade: { lagen: [{ d: 'card-slide-1', v: 0.55 }, { d: stapel, t: 0.2, v: 0.45 }] },
 };
 
 // alle Dateien (zum Vorladen)
