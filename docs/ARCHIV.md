@@ -4,7 +4,7 @@ Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen
 
 ## Aus 1.40.0 (live 01.01.2027, 14:30, `1.40.0-2`, Changelog: Standardtext)
 - **KI-Sprechblasen und Trades raus** (Wunsch Lukas 01.01.2027: „wir müssen die app schlank halten“, live): KI-Sprechblasen samt Ersatz-Sprüchen, Einstellungs-Schalter, KI-Kosten im Admin-Panel und KI-Abschnitten in Rechtliches; Trades samt Fenster, Sound, Texten. Opa und Kind bleiben als Deko, Blasen von Paulus, Mose und Vögeln bleiben.
-- Schalter `gespraech` seit 01.01.2027, 11:51 auf „aus“ und so lassen (alte App-Versionen). Migration `idlechurch_1_40_0_ki_raus` (`werkzeuge/sql/supabase-1.40.0-ki-raus.sql`) ausgeführt, Edge Function `idlechurch-sprueche` antwortet nur noch `{ fehler: 'aus' }`.
+- Schalter `gespraech` seit 01.01.2027, 11:51 auf „aus“ und so lassen (alte App-Versionen). Migration `idlechurch_1_40_0_ki_raus` (`werkzeuge/sql/supabase-1.40.0-ki-raus.sql`) ausgeführt, Edge Function `idlechurch-sprueche` erst stillgelegt, dann gelöscht: Anthropic-Schlüssel, Secret `ANTHROPIC_API_KEY` und die Functions `idlechurch-sprueche`/`idlechurch-sprueche-test` hat Lukas am 01.01.2027 entfernt. Manna nutzt `VORSCHLAEGE_API_KEY`, der bleibt.
 - `1.40.0-2`: `dateien.json` nachgezogen. Merke: nach dem Setzen von `zeit`/`stand` beim Release `npm run dateien` laufen lassen, sonst ist der Test rot.
 
 ## Aus 1.39.2 (live 01.01.2027, 08:25, `1.39.2-1`, kein Changelog-Eintrag)
