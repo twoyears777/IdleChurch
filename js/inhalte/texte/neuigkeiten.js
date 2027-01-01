@@ -51,7 +51,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
-      { version: '1.41.0', zeit: '01.01.27, 21:06', punkte: ['Wir haben IdleChurch weiter verbessert!'] },
+      { version: '1.41.0', zeit: '01.01.27, 21:02', punkte: ['Wir haben IdleChurch weiter verbessert!'] },
       { version: '1.40.0', zeit: '01.01.27, 14:29', punkte: ['Wir haben IdleChurch weiter verbessert!'] }, // Standardtext ab 1.40.0 (Lukas 01.01.2027, wörtlich): immer gleich, nur bei größeren Updates eigener Text
       { version: '1.36.0', zeit: '31.12.26, 21:57', punkte: ['Neue Farben: Grün heißt kaufen und bestätigen, Gelb heißt Belohnung, AUTO ist jetzt blau', 'DESERT: Gegner erkennst du jetzt am roten Ring'] }, // Text Vorschlag Claude, Okay Lukas 31.12.2026 („Jo“) (Zeit = Pages-Deployment)
       { version: '1.34.0', zeit: '30.12.26, 17:42', punkte: ['Vorbereitung weiterer Events'] }, // Text Vorschlag Claude, Okay Lukas 30.12.2026 („passt“) (Zeit = Pages-Deployment)
