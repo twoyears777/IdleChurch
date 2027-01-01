@@ -58,7 +58,7 @@
 - Ton: Gemeindealltag-Humor, nie über Gott/Glauben, Jesus spricht nur warm (Design-Leitlinien).
 
 ## Login-Serie „Ein echter Churchie“ (ab 0.58.0, Wunsch Lukas)
-- 7 Tage in Folge vorbeikommen: ein Abholen pro Kalendertag (Gerätezeit, 0:00 Uhr), verpasster Tag = Tag 1, nach Tag 7 von vorn; bleibt beim Prestige. Kein automatisches Fenster, Knopf (Flamme) links unter dem Feedback mit rotem Punkt.
+- 7 Tage in Folge vorbeikommen: ein Abholen pro Kalendertag (Gerätezeit, 0:00 Uhr), verpasster Tag = Tag 1, nach Tag 7 von vorn; bleibt beim Prestige. Kein automatisches Fenster, Knopf (Flamme) links unter den Quests mit rotem Punkt.
 - Belohnungen (Vorschlag Claude, Go Lukas): 5 Segen · Holztruhe · 10 Segen · 30 Min. Spenden · 15 Segen · Eisentruhe · Silbertruhe + 25 Segen.
 
 ## Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas)

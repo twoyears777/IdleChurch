@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.39.1 (live 01.01.2027, 01:05, `1.39.1-1`, kein Changelog-Eintrag)
+- **Feedback-Knopf unten links rechts neben dem Zahnrad** (Wunsch Lukas 01.01.2027, live): 44 px wie das Zahnrad, die Knöpfe oben links (Serie, Himmelfahrt, Heilige Nacht, DESERT, Koop) rücken einen Platz hoch.
+
 ## Aus 1.39.0 (live 01.01.2027, 00:22, `1.39.0-1`, kein Changelog-Eintrag)
 - **Karten-Seite übersichtlicher** (Wunsch Lukas 1.1.2027, Screenshot; Ministries und Charaktere immer parallel aufgebaut): **Go Lukas 1.1.2027 „Nimm das übersichtlichere“ = Entwurf B, live.** B: Karten zuerst, Zahlen unter den Karten. Jünger-Rätsel neben der Karte Jüngerschaftsschule, eine Zeile zum Sortieren/Filtern (Sortier-Knopf mit Auswahl), Haken „Fehlende“ in derselben Zeile.
 - **Heller Holz-Streifen unter offenen Fenstern** (iPhone 17 Pro Max, Screenshot Lukas 1.1.2027, 1.38.0): Fenster endet über dem iOS-26-Streifen, darunter bleibt die Holzfarbe stehen. Idee Claude: Seitenhintergrund bei offenem Fenster in Fensterfarbe (Vermutung: iOS nimmt die Farbe von `body`, nicht `html`). Gebaut (`html.streifen-unten`), Wirkung erst auf dem iPhone zu sehen.
