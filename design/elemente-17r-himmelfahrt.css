@@ -80,13 +80,10 @@
 .himmelfahrt-knopf.tiefer { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2); }
 /* Browser-Tab quer: neben DESERT, sonst läge er auf dem Zahnrad (ab 1.39.1) */
 @media (orientation: landscape) and (max-height: 560px) { .himmelfahrt-knopf.himmelfahrt-knopf { left: calc(var(--quest-abstand) * 3 + var(--pass-groesse) * 2); top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px); } }
-.himmelfahrt-knopf-bild {
-  display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 100%;
-  border: 3px solid var(--menue-kontur); border-radius: 50%; background: linear-gradient(var(--hf-himmel-oben), var(--hf-himmel-unten));
-  box-shadow: 0 3px 0 var(--menue-kontur); transition: transform .1s;
-}
-.himmelfahrt-knopf-bild svg { display: block; width: 78%; height: auto; }
-.himmelfahrt-knopf:active .himmelfahrt-knopf-bild { transform: scale(.92); }
+/* ab 1.39.2 (Wunsch Lukas): gleicher Stil und gleiche Größe wie der DESERT-Knopf darunter */
+.himmelfahrt-knopf img.asset { display: block; width: 118%; height: auto; margin: -5% 0 0 -9%; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .28)); transition: transform .1s; }
+.himmelfahrt-knopf svg { display: block; width: 100%; height: auto; } /* Ersatz ohne Bild */
+.himmelfahrt-knopf:active img.asset { transform: scale(.92); }
 
 /* ---------- Segen-Preise der Rangliste (ab 1.16.0) ---------- */
 .hf-preise { margin: 2px 0 8px; padding: 8px 10px; border: 3px solid var(--menue-kontur); border-radius: 12px; text-align: center;

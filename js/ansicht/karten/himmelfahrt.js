@@ -28,7 +28,7 @@ export function himmelfahrtKnopfBauen(beiTippen) {
   const k = document.createElement('button');
   k.className = 'himmelfahrt-knopf';
   k.hidden = true;
-  k.innerHTML = `<span class="himmelfahrt-knopf-bild">${HIMMELFAHRT_WOLKE}</span>`;
+  k.innerHTML = bild(ASSETS.himmelfahrtKnopf, HIMMELFAHRT_WOLKE);
   k.setAttribute('aria-label', TEXTE.himmelfahrt.titel);
   k.addEventListener('click', beiTippen);
   document.body.appendChild(k);
