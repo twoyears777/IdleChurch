@@ -116,14 +116,14 @@ html:not([data-event]) #kopf .spenden .w-symbol img.asset { width: var(--hud-mue
   position: fixed; z-index: 9; left: var(--hud-rand); bottom: var(--ecke-unten); width: 44px; height: 44px; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent;
 }
 /* Feedback (ab 1.39.1, Wunsch Lukas): rechts neben dem Zahnrad */
-.feedback-knopf { left: calc(var(--hud-rand) + 44px + 8px); }
+.feedback-knopf { left: calc(var(--hud-rand) + 44px + var(--knopf-luecke)); }
 .feedback-knopf .feedback-bild { font-size: 26px; line-height: 44px; }
 .einstellungen-knopf > span, .einstellungen-knopf img.asset, .einstellungen-knopf svg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .einstellungen-knopf > span { filter: drop-shadow(0 3px 0 var(--menue-kontur)); }
 .einstellungen-knopf:active { transform: scale(.94); }
 .einstieg-blase { left: 60px; } /* Platz für das Zahnrad */
 /* mit Feedback daneben (eingeloggt) wäre sie zu schmal: dann über beiden Knöpfen */
-.feedback-knopf:not([hidden]) ~ .einstieg-blase { left: 10px; bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--leiste-ueberstand, 0px) + var(--tempo-abstand) + 44px + 8px); }
+.feedback-knopf:not([hidden]) ~ .einstieg-blase { left: var(--hud-rand); bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--leiste-ueberstand, 0px) + var(--tempo-abstand) + 44px + var(--knopf-luecke)); }
 
 @media (max-width: 375px) {
   html:not([data-event]) { --hud-seite: 60px; --hud-muenze: 30px; --hud-rand: 6px; }

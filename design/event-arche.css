@@ -100,7 +100,7 @@ html[data-event="arche"] .quest-symbol img.asset { width: 100%; height: 100%; }
 @keyframes arche-hinweis { 0% { transform: scale(.6); opacity: 0; } 8% { transform: scale(1.05); opacity: 1; } 12%, 88% { transform: scale(1); opacity: 1; } 100% { transform: scale(.96); opacity: 0; } }
 /* Stand „Tierpaare an Bord“: Arche mit Füllbalken, links unter den Quests */
 .arche-stand {
-  position: fixed; z-index: 9; left: var(--quest-abstand); top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2);
+  position: fixed; z-index: 9; left: var(--hud-rand); top: var(--spalte-oben);
   width: 68px; padding: 0; border: 0; background: none; font: inherit; -webkit-tap-highlight-color: transparent;
 }
 .arche-stand-bild { display: block; width: 60px; margin: 0 auto -9px; }

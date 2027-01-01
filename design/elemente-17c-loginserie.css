@@ -1,8 +1,8 @@
 /* ---------- Login-Serie (ab 0.58.0, Wunsch Lukas) ---------- */
 /* Knopf links unter den Quests, gegenüber vom Pass, rote Markierung = heute abholbar */
 .serie-knopf {
-  position: fixed; z-index: 9; left: var(--quest-abstand);
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  position: fixed; z-index: 9; left: var(--hud-rand);
+  top: var(--spalte-oben);
   width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
   -webkit-tap-highlight-color: transparent;
 }

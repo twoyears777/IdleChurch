@@ -4,11 +4,11 @@
 
 /* ---------- Knopf auf der Startseite: links unter Himmelfahrt ---------- */
 .heiligenacht-knopf {
-  position: fixed; z-index: 9; left: var(--quest-abstand);
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 4 + 12px + var(--pass-groesse) * 2);
+  position: fixed; z-index: 9; left: var(--hud-rand);
+  top: calc(var(--spalte-oben) + var(--spalte-schritt) * 2);
   width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent;
 }
-.himmelfahrt-knopf.tiefer ~ .heiligenacht-knopf { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 5 + 16px + var(--pass-groesse) * 3); }
+.himmelfahrt-knopf.tiefer ~ .heiligenacht-knopf { top: calc(var(--spalte-oben) + var(--spalte-schritt) * 3); }
 .heiligenacht-knopf[hidden] { display: none; }
 .hn-knopf-bild {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 100%; overflow: hidden;

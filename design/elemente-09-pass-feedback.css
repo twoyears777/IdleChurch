@@ -1,8 +1,8 @@
 /* ---------- Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas) ---------- */
 /* Symbol rechts unter den Quests, rote Zahl = Belohnungen zum Abholen (genretypisch) */
 .pass-knopf {
-  position: fixed; z-index: 9; right: var(--quest-abstand);
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px);
+  position: fixed; z-index: 9; right: var(--hud-rand);
+  top: var(--spalte-oben);
   width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
   -webkit-tap-highlight-color: transparent;
 }

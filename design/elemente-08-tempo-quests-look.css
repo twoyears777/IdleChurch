@@ -1,6 +1,6 @@
 /* ---------- ab 0.17.0: Tempo-Knopf unten rechts auf der Spielwelt (über der Leiste, nicht auf dem Holz) ---------- */
 .tempo-knopf {
-  position: fixed; z-index: 9; right: var(--tempo-abstand);
+  position: fixed; z-index: 9; right: var(--hud-rand);
   bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--tempo-abstand));
   width: var(--tempo-groesse); height: var(--tempo-groesse); padding: 0; border: 0; background: none;
   border-radius: 50%; -webkit-tap-highlight-color: transparent;

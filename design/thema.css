@@ -510,7 +510,12 @@
   --quest-balken: #5fd1a0;      /* mint wie die Hauptknöpfe */
   --quest-fertig: #ffd24a;      /* Balken gold, wenn geschafft */
   /* Pass „Die gute Rase“ (ab 0.23.0) */
-  --pass-groesse: 54px;         /* Symbol rechts unter den Quests */
+  /* Raster der Knöpfe auf der Karte (ab 1.39.2, Wunsch Lukas: gleiche Abstände überall): gleiche Größe, gleiche Lücke, Rand --hud-rand.
+     Platz n einer Spalte = --spalte-oben + n * --spalte-schritt. Neue Knöpfe nie mit eigenen Abständen setzen. */
+  --pass-groesse: 58px;
+  --knopf-luecke: 10px;
+  --spalte-oben: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-abstand) + var(--quest-hoehe) + var(--knopf-luecke));
+  --spalte-schritt: calc(var(--pass-groesse) + var(--knopf-luecke));
   --pass-selten: #5b8fd9;       /* Rand der Belohnung je Seltenheit */
   --pass-sehr-selten: #a65bd9;
   --pass-ultra-selten: #ff7a2e;
@@ -550,7 +555,7 @@
   --quest-glanz: rgba(255, 226, 120, .95);
   --quest-glanz-aus: rgba(255, 226, 120, 0);
   --tempo-groesse: 62px;
-  --tempo-abstand: 10px;
+  --tempo-abstand: var(--knopf-luecke);
   --tempo-ring: #ffd24a;
   --tempo-ring-hg: rgba(58, 35, 20, .45);
   --tempo-leuchten: rgba(255, 210, 74, .85);

@@ -1,12 +1,12 @@
 /* ---------- Event (ab 0.24.0, Weihnachts-Event „Stern über Bethlehem“) ---------- */
 /* Event-Knopf im normalen Spiel: rechts unter dem Pass (ohne Pass an dessen Stelle) */
 .event-knopf {
-  position: fixed; z-index: 9; right: var(--quest-abstand);
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2 + 4px + var(--event-nr, 0) * (var(--pass-groesse) + var(--quest-abstand)));
+  position: fixed; z-index: 9; right: var(--hud-rand);
+  top: calc(var(--spalte-oben) + var(--event-nr, 0) * var(--spalte-schritt));
   width: var(--pass-groesse); height: var(--pass-groesse); padding: 0; border: 0; background: none;
   -webkit-tap-highlight-color: transparent;
 }
-.event-knopf.mit-pass { top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 3 + 8px + var(--pass-groesse) + var(--event-nr, 0) * (var(--pass-groesse) + var(--quest-abstand))); }
+.event-knopf.mit-pass { top: calc(var(--spalte-oben) + (var(--event-nr, 0) + 1) * var(--spalte-schritt)); }
 /* ab 0.50.0: Schild „ab 18:00“ am angekündigten Event-Knopf */
 .event-knopf .event-ab {
   position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
@@ -196,7 +196,7 @@ html[data-event] #kopf .waehrung.sterne { flex: 1; }
 /* ab 0.51.0 (Wunsch Lukas): 48-h-Countdown unter den Quests (Event-Lauf, events/*.js → countdown) */
 .ev-uhr {
   position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); pointer-events: none;
-  top: calc(var(--oben) + var(--kopf-hoehe) + var(--quest-hoehe) + var(--quest-abstand) * 2);
+  top: var(--spalte-oben);
   display: flex; align-items: center; gap: 5px; padding: 3px 12px 3px 6px; white-space: nowrap;
   background: var(--menue-knopf); color: var(--menue-text); border: 3px solid var(--menue-kontur); border-radius: 999px;
   box-shadow: 0 3px 0 var(--menue-kontur); font: var(--gewicht-titel) 15px/1.2 var(--schrift-titel); font-variant-numeric: tabular-nums;
