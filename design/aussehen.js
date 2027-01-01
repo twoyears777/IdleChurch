@@ -405,6 +405,8 @@ export const ZIEHEN = {
 };
 
 export const ANIMATION = {
+  ichbinVereintMs: 3600, // ab 1.41.0: drei Lichter sind eins, Blitz, die Karte erscheint (design/elemente-17z-ichbin.css)
+  ichbinOffenMs: 5600, // ab dann schließt Antippen die Show
   geschenkSpringtMs: 900, // ab 1.24.0: Deckel fliegt weg, danach der Auftritt der Figuren (Die Heilige Nacht)
   updateKonfetti: 14, // ab 0.92.0: Konfetti-Stücke im Update-Fenster (einmal beim Öffnen)
   // ab 1.36.2/1.36.3: Silvester-Feuerwerk (js/ansicht/feuerwerk.js). farben = data-farbe 1..n in design/feuerwerk.css; zeigMs passt

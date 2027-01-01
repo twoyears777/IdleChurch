@@ -30,6 +30,7 @@ import { nichtNegativ, alteIdsUmschreiben } from './werte.js';
 import { lokal, sitzung, schreiben, paarSchreiben, STAND, vergessen } from './ablage.js'; // ab 0.40.3: Speicher sicher (null statt Absturz)
 import { ALTE_IDS } from '../inhalte/ministries/index.js'; // ab 0.44.0: umbenannte Ministries
 import { einstiegNeu, einstiegPruefen } from './einstieg.js'; // ab 1.35.0: Einstieg für neue Spieler
+import { ichbinPruefen } from './ichbin.js'; // ab 1.41.0: Rainbow-Karte
 
 const SCHLUESSEL = {
   ...STAND, // lauf, dauerhaft, kaputt (ab 0.22.1: Spielstand, der beim Laden abgestürzt wäre, zum Retten aufgehoben)
@@ -108,6 +109,8 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   dauerhaft.evaStart = zahl(dauerhaft.evaStart); // Evas Tempo zum Antippen (ab 0.21.0); alte Spielstände ohne Wert = 0
   dauerhaft.geistZuletzt = zahl(dauerhaft.geistZuletzt); // ab 1.0.0: Pfingstfeuer (Heiliger Geist), 0 = bereit
   dauerhaft.jesusZuletzt = zahl(dauerhaft.jesusZuletzt); // Jesus' Wunder (ab 0.53.0); alte Spielstände = 0 (bereit)
+  dauerhaft.ichbin = ichbinPruefen(dauerhaft.ichbin); // ab 1.41.0: Rainbow-Karte; alte Spielstände = null
+  lauf.ichbinStart = zahl(lauf.ichbinStart); // ab 1.41.0: „Drei in eins“ in diesem Durchlauf ausgelöst (0 = nein)
   // ab 0.32.0 (Ruth „Ähren sammeln“): Vorrat gehört zum Durchlauf, Ende der Abklingzeit (ms) bleibt; alte Spielstände = 0
   lauf.ruthVorrat = zahl(lauf.ruthVorrat);
   // ab 1.32.1: Zeit im Durchlauf für „Reiche Ernte“ (gehört zum Durchlauf), letzter Überflug des Missionsfliegers (bleibt); alte Stände = 0

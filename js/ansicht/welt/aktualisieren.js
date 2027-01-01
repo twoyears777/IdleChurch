@@ -18,6 +18,7 @@ import { jakobBelohnung } from '../../logik/jakob.js'; // ab 0.57.0
 import { T, RING, TORTE } from './hilfen.js';
 import { paulusZeigen, moseZeigen, ruthZeigen, evaZeigen, jesusZeigen, geistZeigen } from './figuren.js';
 import { hinweisAktualisieren } from './hinweis.js';
+import { ichbinZeigen } from './ichbin.js'; // ab 1.41.0
 import { feuerZeigen } from './pfingstfeuer.js'; // ab 1.0.0
 import { windZeigen } from './ueberflug.js'; // ab 1.32.1
 import { alleDreiDa } from '../../logik/dreieinigkeit.js'; // ab 1.0.0: Lichtsäule über den dreien
@@ -106,6 +107,7 @@ export function weltAktualisieren(ansichten, zustand, ministries) {
     if (ansichten.passantenEbenen) stauSetzen(da ? ansichten.karrenPunkte[ansichten.karrenStelle].y : null, ansichten.passantenEbenen);
   }
   windZeigen(ansichten, zustand, jetztMs); // ab 1.32.1: Rückenwind des Missionsfliegers
+  ichbinZeigen(ansichten, zustand, jetztMs, ministries); // ab 1.41.0: Licht, Flammen, Regenbogen
   feuerZeigen(ansichten, jetztMs); // ab 1.0.0: vor dem Hinweis (Ziel 'flamme')
   hinweisAktualisieren(ansichten, zustand, jetztMs); // ab 0.33.0: Pfeil zu Abholbarem / Leuchten in der Mitte
   for (const m of ministries) {

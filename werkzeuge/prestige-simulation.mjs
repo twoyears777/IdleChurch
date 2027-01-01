@@ -15,7 +15,7 @@
 // OHNE_TEMPO=1 npm run sim:prestige rechnet ohne Tempo-Knopf (dann bleibt die Tempo-Quest liegen, wie vor 0.73.0).
 // Ab 1.25.2: fertiger Spieler mit eigener Aufstellung statt „Empfohlen“ (so fiel auf, dass hohe Prestiges in 2–3 h gingen):
 //   AUFSTELLUNG=datei.json SPIELER=name NUR=profi,profi-mittel npm run sim:prestige -- 5 1     (WAHL=empfohlen zum Vergleich)
-//   Datei: { "name": { "p": Prestige, "r": gelöste Rätsel, "ma": { id: Level }, "k": { id: Level }, "pl": [7 Ministries], "ch": [5 Charaktere] } }
+//   Datei: { "name": { "p": Prestige, "r": gelöste Rätsel, "ma": { id: Level }, "k": { id: Level }, "pl": [7 Ministries], "ch": [5 Charaktere], "ichbin": true } }
 // Aufruf: npm run sim:prestige            (40 Prestiges, 3 Durchgänge mit unterschiedlichem Kartenglück)
 //         npm run sim:prestige -- 80 5    (80 Prestiges, 5 Durchgänge)
 //         npm run sim:prestige -- 60 3 0.85   (andere Hochzahl ausprobieren)
@@ -44,11 +44,14 @@ import { paulusLosschicken, paulusAbholen } from '../js/logik/paulus.js';
 import { ruthSammeln, ruthAbholen } from '../js/logik/ruth.js';
 import { tempoStarten, tempoFaktor } from '../js/logik/tempo.js';
 import { rueckenwindStarten, rueckenwindFaktor } from '../js/logik/rueckenwind.js'; // ab 1.32.1: fliegt, sobald er kann (Karte ist offen)
+import { ichbinPhase, ichbinZaehlen, ichbinFinaleZaehlen, ichbinVereinen, ichbinWirkung, ichbinStarten, ichbinTempoPlus } from '../js/logik/ichbin.js'; // ab 1.41.0
+import { ICHBIN } from '../js/inhalte/ichbin.js';
+import { schoepfungAktiv } from '../js/logik/jahwe.js';
 import { epischeKarte, kartenGeben } from '../js/logik/karten.js';
 import { truheGeschenkt } from '../js/logik/truhen.js';
 import { jesusWunder } from '../js/logik/jesus.js';
 import { schoepfungPruefen } from '../js/logik/jahwe.js';
-import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, feuerZuruecksetzen } from '../js/logik/geist.js';
+import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, feuerZuruecksetzen, trefferErtrag } from '../js/logik/geist.js';
 // ab 1.8.0 (Balancing-Prüfung, Go Lukas 17.12.2026): dritter Spielertyp „profi“ = Viel-Spieler, der zusätzlich jede Woche
 // Epische und Silbertruhen aus Events/Koop-Ranglisten bekommt (live: 8–12 Teilnehmer je Event, Top 3 bekommen 6 Epische),
 // Gold-/Silbertruhen statt Eisen kauft (Gold zuerst, solange eine übrige Epische da ist) und Jesus (Wunder sobald bereit),
@@ -56,6 +59,9 @@ import { geistStatus, pfingstfeuerStarten, flammeAntippen, flamme, feuerZuruecks
 // Mengen = Annahme Claude, änderbar: PROFI_EPISCH=4 PROFI_SILBER=2 npm run sim:prestige
 const PROFI_EPISCH = Number(process.env.PROFI_EPISCH ?? 4);
 const PROFI_SILBER = Number(process.env.PROFI_SILBER ?? 2);
+// Ab 1.41.0: Rainbow-Karte „ICH BIN“ im Profil „profi“, nur mit MIT=ichbin: Lichter zählen echt mit, Finale gleich danach geschafft,
+// „Drei in eins“ ICHBIN_NACH Stunden nach dem Prestige (Annahme Claude: 6) mit ICHBIN_TIPPS Tipps (Annahme Claude: 60).
+const ICHBIN_NACH = Number(process.env.ICHBIN_NACH ?? 6), ICHBIN_TIPPS = Number(process.env.ICHBIN_TIPPS ?? 60);
 const NUR = process.env.NUR || ''; // z. B. NUR=profi
 // ab 1.8.0: SIM_JSON=datei schreibt die Kennzahlen zusätzlich als JSON (für npm run balancing:check)
 const JSON_AUS = {};
@@ -81,6 +87,7 @@ function feuerKette(z, M, jetzt, zufall) {
     t += GEIST_REAKTION * 1000 * Math.exp(0.25 * g);
     const r = flammeAntippen(z, M, f.id, t, zufall);
     if (!r) break;
+    ichbinZaehlen(z, 'flammen');
     treffer++; f = r.flamme;
   }
   feuerZuruecksetzen();
@@ -119,6 +126,7 @@ function spielen(plan, seed, profi = false) {
     for (const [id, level] of Object.entries(DECK.ma)) d.mitarbeiter[id] = { ...(d.mitarbeiter[id] || {}), level, anzahl: 0 };
     for (const [id, level] of Object.entries(DECK.k)) d.karten[id] = { ...(d.karten[id] || {}), level, frei: true, anzahl: 0 };
     d.raetsel = { geloest: DECK.r || 0 };
+    if (DECK.ichbin) d.ichbin = { da: 1 }; // ab 1.41.0: hat die Rainbow-Karte schon
     ergaenzen(z.lauf, d, ALLE);
     z.lauf = neuerLauf(verfuegbareMinistries(ALLE, d)); ergaenzen(z.lauf, d, ALLE);
     z.lauf.auswahl = { offen: true, gewuerfelt: 0, gestrichen: 0 };
@@ -189,6 +197,19 @@ function spielen(plan, seed, profi = false) {
     paulusLosschicken(z, jetzt);
     ruthAbholen(z, jetzt);
   }
+  // ab 1.41.0: „ICH BIN“ (nur mit MIT=ichbin)
+  let alleDreiTag = null;
+  function ichbinSim(jetzt) {
+    const phase = ichbinPhase(z);
+    if (phase === 'aus' || phase === 'verborgen') return;
+    alleDreiTag ??= t / 86400;
+    if (phase === 'finale') ichbinFinaleZaehlen(z, { siege: ICHBIN.finale.siege });
+    if (phase === 'bereit') { ichbinVereinen(z, jetzt); extra.ichbinTag = t / 86400; extra.ichbinTageWeg = t / 86400 - alleDreiTag; extra.ichbinPrestige = laeufe.length; }
+    if (ichbinWirkung(z, jetzt).phase === 'bereit' && t - start >= ICHBIN_NACH * 3600 && ichbinStarten(z, jetzt)) {
+      extra.ichbinEinsatz = (extra.ichbinEinsatz || 0) + 1;
+      trefferErtrag(z, M, ICHBIN_TIPPS * ICHBIN.wirkung.tippSek);
+    }
+  }
   // Pfarrer: kommt er während einer Sitzung, wird er angetippt (Annahme Claude: aktive Spieler verpassen ihn nicht).
   function pfarrer() {
     const jetzt = BASIS + t * 1000;
@@ -229,16 +250,19 @@ function spielen(plan, seed, profi = false) {
         const jetzt = BASIS + t * 1000;
         if (MIT_TEMPO && tempoStarten(z, jetzt)) questZaehlen(z, 'tempo');
         if (profi) {
-          if (jesusWunder(z, M, jetzt)) extra.wunder++;
+          if (jesusWunder(z, M, jetzt)) { extra.wunder++; ichbinZaehlen(z, 'wunder'); }
+          ichbinSim(jetzt);
           if (geistStatus(z, jetzt).phase === 'bereit' && (feuerZuruecksetzen(), pfingstfeuerStarten(z, M, jetzt, zufall))) { extra.feuer++; extra.treffer = (extra.treffer || 0) + feuerKette(z, M, jetzt, zufall); }
         }
         rueckenwindStarten(z, jetzt);
-        S.zeitVergeht(z, M, 0.5, (MIT_TEMPO ? tempoFaktor(z, jetzt) : 1) * rueckenwindFaktor(z, jetzt)); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
+        S.zeitVergeht(z, M, 0.5, (MIT_TEMPO ? tempoFaktor(z, jetzt) : 1) * rueckenwindFaktor(z, jetzt) + ichbinTempoPlus(z, jetzt)); t += 0.5; aktiv += 0.5; luecke += 0.5; maxLuecke = Math.max(maxLuecke, luecke);
         for (const m of M) { const b = S.einsammeln(z, m); if (b > 0 && !z.lauf.ministries[m.id].automatisch) ruthSammeln(z, b, BASIS + t * 1000); }
         if (s % 60 === 0 && s > 0) questZaehlen(z, 'voegel');
         if (s % 30 === 0) { quests(); pfarrer(); }
         if (kaufen()) {
+          const mitSchoepfung = schoepfungAktiv(z) && z.lauf.ministries[z.lauf.schoepfung].stufe > 0;
           zaehle(seg('prestige', () => S.prestige(z, ALLE, zufall)).karten); xp('prestige');
+          if (mitSchoepfung) ichbinZaehlen(z, 'prestiges');
           if (S.auswahlOffen(z)) waehlen(); // 0.35.0: Spieler nimmt „Empfohlen“
           if (DECK) console.log(`Lauf ${seed} ${((t - start) / 3600).toFixed(1)}`); laeufe.push({ sek: t - start, karten, takt: aktiv / Math.max(1, kaeufe), maxLuecke });
           start = t; karten = 0; kaeufe = 0; aktiv = 0; luecke = 0; maxLuecke = 0; M = aktiveMinistries(z);

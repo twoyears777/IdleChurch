@@ -16,6 +16,7 @@ import { bereichBauen } from './bereich.js';
 import { sichtbarkeitBeobachten } from './sicht.js';
 import { voegelPlanen, vogelBlaseZu, vogelZeitgeberStoppen } from './voegel.js';
 import { hinweisBauen } from './hinweis.js';
+import { ichbinBauen } from './ichbin.js'; // ab 1.41.0: Rainbow-Karte
 import { feuerBauen } from './pfingstfeuer.js'; // ab 1.0.0: Pfingstfeuer des Heiligen Geistes
 import { haltenWiederholen } from './halten.js'; // ab 0.60.0
 import { nachtBauen, nachtFensterAnlegen } from './nacht.js'; // ab 0.96.0
@@ -256,6 +257,7 @@ export function weltBauen(container, welt, ministries, aktionen, optionen = {}) 
   else welt.scrollTop = hoehe;
   ansichten.hinweis = hinweisBauen(welt); // ab 0.33.0: Pfeil zu Abholbarem
   ansichten.feuer = feuerBauen(aktionen); // ab 1.0.0
+  ichbinBauen(ansichten, welt, aktionen); // ab 1.41.0
   sichtbarkeitBeobachten(welt, container); // ab 0.36.0 (L1): Animationen außerhalb des sichtbaren Teils anhalten
   return ansichten;
 }

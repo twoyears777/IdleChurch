@@ -157,7 +157,7 @@ const aktionen = {
   zeitSegenEinsammeln(ma) { bonusEinsammeln(ma, 'segen'); },
   zeitKartenEinsammeln(ma) { bonusEinsammeln(ma, 'karten'); },
   zeitSpendenEinsammeln(ma) { bonusEinsammeln(ma, 'spenden'); },
-  evaAntippen() { hinweis(T.bonusNichtDa); }, jesusAntippen() { hinweis(T.bonusNichtDa); }, geistAntippen() { hinweis(T.bonusNichtDa); }, flammeAntippen() {}, ruthAntippen() { hinweis(T.bonusNichtDa); },
+  evaAntippen() { hinweis(T.bonusNichtDa); }, jesusAntippen() { hinweis(T.bonusNichtDa); }, geistAntippen() { hinweis(T.bonusNichtDa); }, flammeAntippen() {}, ichbinAntippen() { hinweis(T.bonusNichtDa); }, ichbinFlamme() {}, ruthAntippen() { hinweis(T.bonusNichtDa); },
   paulusLosschicken() { hinweis(T.bonusNichtDa); }, paulusAbholen() {}, mannaEinsammeln() {}, dienstEinsammeln() {}, brunnenGraben() {},
   vogelEntdecken() { return { neu: false, anzahl: 0, gesamt: 0 }; },
 };

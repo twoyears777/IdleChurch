@@ -14,10 +14,15 @@ import {
 } from './logik/spiel.js';
 import { aktiveMinistries, ministryFuer, verfuegbareMinistries } from './logik/plaetze.js';
 import { schalterCharaktereAnwenden, dreieinigkeitPruefen, dreieinigkeitGeschafft } from './logik/dreieinigkeit.js'; // ab 1.0.0
+import { ichbinAn, ichbinPhase, ichbinZaehlen, ichbinFinaleZaehlen, ichbinVereinen, ichbinStarten, ichbinTempoPlus, ichbinTippen, ichbinWirkung } from './logik/ichbin.js'; // ab 1.41.0: Rainbow-Karte
+import { finalePostLesen, finalePostLeeren } from './logik/finalepost.js';
+import { ichbinOeffnen, ichbinShowZeigen } from './ansicht/karten.js';
+import { ichbinHinscrollen } from './ansicht/welt.js';
+import { ichbinLichtSvg } from '../design/ichbin.js';
 import { DREIEINIGKEIT } from './inhalte/dreieinigkeit.js';
 import { ladebild, ladebildSetzen } from './system/ladebild.js'; // ab 1.0.0: Ladebildschirm-Belohnung
-import { schoepfungPruefen } from './logik/jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
-import { pfingstfeuerStarten, flammeAntippen, feuerZuruecksetzen } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
+import { schoepfungPruefen, schoepfungAktiv } from './logik/jahwe.js'; // ab 1.0.0: Jahwe „Es werde …“
+import { pfingstfeuerStarten, flammeAntippen, feuerZuruecksetzen, trefferErtrag } from './logik/geist.js'; // ab 1.0.0: Heiliger Geist „Pfingstfeuer“
 import { rahmenBauen, rahmenAktualisieren, segenZumKonto, karteZurLeiste } from './ansicht/rahmen.js';
 import { weltBauen, weltAktualisieren, ueberflugZeigen, flammeHinscrollen, fliegen, auszahlungFliegen, karrenAbfahren, flugBei, moseBlase, hinweisHinscrollen } from './ansicht/welt.js';
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
@@ -269,6 +274,7 @@ const aktionen = {
   jesusAntippen(ma) {
     const r = jesusWunder(zustand, aktive(), Date.now());
     if (!r) { aktionen.charakterOeffnen(ma); return; }
+    ichbinGezaehlt('wunder'); // ab 1.41.0
     spielen('faehigkeit');
     const text = TEXTE.flug.wunder(r.sek / 60);
     for (const m of aktive()) if (zustand.lauf.ministries[m.id]?.stufe > 0) fliegen(ansichten, m.id, text);
@@ -287,6 +293,7 @@ const aktionen = {
   flammeAntippen(id) {
     const r = flammeAntippen(zustand, aktive(), id, Date.now(), Math.random);
     if (!r) return;
+    ichbinGezaehlt('flammen'); // ab 1.41.0
     spielen('einsammeln');
     const wo = r.flamme?.id ?? id; // Betrag dort zeigen, wohin die Kamera fährt
     fliegen(ansichten, wo, TEXTE.flug.flammeTreffer(zahl(r.betrag)));
@@ -294,6 +301,29 @@ const aktionen = {
     anzeigen();
     if (!r.flamme) sichern();
   },
+  // „ICH BIN“ (ab 1.41.0, Wunsch Lukas): Licht auf dem Marktplatz – vereinen, „Drei in eins“ auslösen oder die Karte zeigen
+  ichbinOeffnen() { ichbinOeffnen(ebene, zustand, aktionen); },
+  ichbinAntippen() {
+    if (ichbinVereinen(zustand, Date.now())) {
+      sichern(); spielen('faehigkeit');
+      ichbinShowZeigen(ebene, () => { anzeigen(); aktionen.ichbinOeffnen(); });
+      return;
+    }
+    if (ichbinWirkung(zustand, Date.now()).phase === 'bereit') aktionen.ichbinStarten(); else aktionen.ichbinOeffnen();
+  },
+  ichbinStarten() {
+    if (!ichbinStarten(zustand, Date.now())) return;
+    schliessen(); spielen('faehigkeit'); anzeigen(); sichern();
+  },
+  ichbinFlamme(id) {
+    const sek = ichbinTippen(zustand, id, Date.now());
+    if (!sek) return;
+    spielen('einsammeln');
+    fliegen(ansichten, id, TEXTE.flug.flammeTreffer(zahl(trefferErtrag(zustand, aktive(), sek))));
+    anzeigen();
+  },
+  ichbinZumLicht() { schliessen(); ichbinHinscrollen(ansichten); },
+  ichbinDesert() { modusWechseln('match'); },
   // Paulus (ab 0.32.0, Wunsch Lukas): nach der Bestätigung in der Spielwelt auf Missionsreise schicken
   paulusLosschicken() {
     if (paulusLosschicken(zustand, Date.now())) { spielen('faehigkeit'); kartenAktualisieren(zustand); anzeigen(); sichern(); }
@@ -332,8 +362,10 @@ const aktionen = {
     prestigeAnimieren(() => aktionen.prestigeAusfuehren());
   },
   prestigeAusfuehren() {
+    const mitSchoepfung = schoepfungAktiv(zustand) && zustand.lauf.ministries[zustand.lauf.schoepfung].stufe > 0; // vor dem Zurücksetzen
     const r = prestige(zustand, MINISTRIES, spielZufall(zustand)); // ab 0.58.2: fester Zufall pro Spielstand
     if (!r) return;
+    if (mitSchoepfung) ichbinGezaehlt('prestiges'); // ab 1.41.0
     feuerZuruecksetzen(); // ab 1.5.2: Pfingstfeuer gehört zum alten Durchlauf
     prestigeZeitSenden(); // ab 0.23.0: Zeiten fürs Balancing, unsichtbar
     questSichern(zustand); // neuer Lauf = neue Quests (Lukas, ab 0.19.0)
@@ -1200,7 +1232,7 @@ const charakterMeldungAb = Date.now() + ANIMATION.eventBelohnungNachStartMs * 2;
 function charakterMeldungVersuchen() {
   const M = TEXTE.charakterMeldung;
   if (charakterMeldungGeprueft || !M?.id || Date.now() < charakterMeldungAb || !schalterAn('neuigkeiten')) return;
-  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma, .ib-show')) return;
   const f = charakterMeldungFaellig(M);
   if (!f) return;
   charakterMeldungGeprueft = true;
@@ -1210,7 +1242,7 @@ function charakterMeldungVersuchen() {
 // ab 1.28.0 (Wunsch Lukas): Ankündigung „Neuer Modus: DESERT“, sobald der Schalter 'match' für dieses Gerät an ist, einmal. Neue Spieler ohne Spielstand bekommen sie nicht
 let ankuendigungGeprueft = false;
 function ankuendigungVersuchen() {
-  const frei = () => !offeneArt() && !auswahlOffen(zustand) && !ebene.querySelector('.meldung, .hintergrund, .ma');
+  const frei = () => !offeneArt() && !auswahlOffen(zustand) && !ebene.querySelector('.meldung, .hintergrund, .ma, .ib-show');
   if (ankuendigungGeprueft || Date.now() < charakterMeldungAb || !schalterAn('match') || !frei()) return;
   ankuendigungGeprueft = true;
   neuigkeitenPruefen(TEXTE.match.ankuendigung.id, async (merken) => {
@@ -1222,7 +1254,7 @@ function ankuendigungVersuchen() {
 // ab 1.24.0: Die Heilige Nacht öffnet sich genau einmal von selbst (Geschenk an Heiligabend), wenn sonst nichts offen ist
 function heiligenachtVersuchen() {
   if (Date.now() < charakterMeldungAb || !begruessungFaellig(zustand)) return;
-  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma, .ib-show')) return;
   aktionen.heiligenachtOeffnen();
 }
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
@@ -1247,6 +1279,28 @@ function dreieinigkeitSchritt() {
   ankuendigungVersuchen(); // ab 1.28.0, vor den anderen: Wo sie steht, warten die
   charakterMeldungVersuchen(); // ab 1.4.2
   heiligenachtVersuchen(); // ab 1.24.0
+}
+// ---------- Rainbow-Karte „ICH BIN“ (ab 1.41.0, Wunsch Lukas) ----------
+function ichbinGezaehlt(feld) {
+  const licht = ichbinZaehlen(zustand, feld);
+  if (!licht) return;
+  const T = TEXTE.ichbin, alle = ichbinPhase(zustand) !== 'lichter';
+  sichern();
+  hinweisZeigen(ebene, ichbinLichtSvg, alle ? T.alleTitel : T.brenntTitel, alle ? T.alleText : T.brenntText(T.lichter[licht].name), aktionen.ichbinOeffnen);
+}
+// Runden aus DESERT abholen: einmal nach dem Start und nach dem Zurückkommen, sobald der Schalter bekannt ist. Was vor dem Finale war, zählt nicht
+let ichbinPostGeholt = false;
+function ichbinPostHolen() {
+  if (ichbinPostGeholt || !ichbinAn()) return;
+  ichbinPostGeholt = true;
+  const post = finalePostLesen();
+  if (!post) return;
+  const neu = ichbinFinaleZaehlen(zustand, post);
+  finalePostLeeren();
+  if (!neu) return;
+  sichern();
+  const T = TEXTE.ichbin;
+  if (ichbinPhase(zustand) === 'bereit') hinweisZeigen(ebene, ichbinLichtSvg, T.bereitTitel, T.bereitHinweis, aktionen.ichbinZumLicht);
 }
 function dreieinigkeitGeschafftZeigen() {
   const T = TEXTE.dreieinigkeit;
@@ -1304,7 +1358,7 @@ let erfolgeTakt = 0;
 
 // ab 1.32.1 (Gabe „Rückenwind“): Der Missionsflieger startet von selbst, aber nur, wenn man die Karte gerade sieht. Sobald er in der
 // Bildmitte ist (anflugSek), laufen alle Ministries schneller.
-const UEBER_DER_KARTE = '.meldung, .neue-karte-gross, .truhen-show, .prestige-anim'; // verdecken die Karte, ohne dass body.fenster-auf steht
+const UEBER_DER_KARTE = '.ib-show, .meldung, .neue-karte-gross, .truhen-show, .prestige-anim'; // verdecken die Karte, ohne dass body.fenster-auf steht
 function rueckenwindSchritt() {
   if (weltRuht() || document.querySelector(UEBER_DER_KARTE) || !rueckenwindStarten(zustand, Date.now())) return;
   ueberflugZeigen();
@@ -1333,7 +1387,7 @@ function schritt(jetzt) {
   const dt = Math.max(0, Math.min((jetzt - letzte) / 1000, 1)); // größere Lücken holt zurueck() nach
   letzte = jetzt;
   // ab 0.17.0 mit Tempo-Knopf; ab 0.21.0 × Evas Tempo (Annahme Claude: beide multiplizieren sich)
-  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs) * rueckenwindFaktor(zustand, jetztMs)); // ab 0.23.0 × Pass-Tempo, ab 1.32.1 × Rückenwind
+  const { ausgezahlt } = zeitVergeht(zustand, aktive(), dt, tempoFaktor(zustand, jetztMs) * evaFaktor(zustand, jetztMs) * passTempoFaktor(zustand, jetztMs) * rueckenwindFaktor(zustand, jetztMs) + ichbinTempoPlus(zustand, jetztMs)); // ab 1.41.0 + „Drei in eins“, ab 0.23.0 × Pass-Tempo, ab 1.32.1 × Rückenwind
   for (const a of ausgezahlt) auszahlungFliegen(ansichten, a.id, a.betrag, jetzt);
   zeitAktiv(zustand.dauerhaft, dt); // aktive Zeit nur hier (Seite sichtbar, ab 0.23.0)
   // ab 1.17.0 (Stabilitäts-Update C11): ein Fehler beim Zeichnen hält Rechnen, Schritte und Speichern nicht mehr auf –
@@ -1348,6 +1402,7 @@ function schritt(jetzt) {
     // alle Schritte danach für immer aus, z. B. Erfolge und „Neuer Durchlauf“, ohne jede Meldung)
     nacheinander([
       () => dreieinigkeitSchritt(), // ab 1.0.0
+      () => ichbinPostHolen(), // ab 1.41.0
       () => { if (zeitSegenPruefen(zustand, Date.now())) sichern(); }, // Countdown für neu freigeschaltete Charaktere (ab 0.9.0-6)
       () => { if (passSichern(zustand, Date.now())) { sichern(); anzeigen(); } }, // Pass abgelaufen → Symbol weg (ab 0.23.0)
       () => { if (offeneArt() === 'shop' && kartenshopSichern(zustand, Date.now(), spaeterZufall(zustand))) sichern(); }, // Karten-Shop: neues Angebot alle 4 h (ab 0.25.0)
@@ -1380,6 +1435,7 @@ document.addEventListener('visibilitychange', () => {
   } else {
     wolke.vordergrund(zustand.zuletzt); // vor zurueck(), das neu speichert
     zurueck();
+    ichbinPostGeholt = false; // ab 1.41.0
     letzte = performance.now();
     setTimeout(eventBelohnungPruefen_, ANIMATION.eventBelohnungNachStartMs); // ab 0.24.0
     setTimeout(persoenlicheMeldungPruefen, ANIMATION.eventBelohnungNachStartMs); // ab 0.40.4

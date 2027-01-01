@@ -45,9 +45,10 @@ export function dreieinigkeitPruefen(zustand, jetzt = Date.now()) {
   return true;
 }
 
-// Ids der Legendären, die man noch nicht hat (für die Garantie in der Goldtruhe während des Events); null = keine Vorgabe
-export function fehlendeLegendaere(zustand, jetzt = Date.now()) {
-  if (!DREIEINIGKEIT.garantieFehlende || !dreieinigkeitLaeuft(jetzt)) return null;
+// Ids der Legendären, die man noch nicht hat (für die Garantie in der Goldtruhe); null = keine Vorgabe.
+// ab 1.41.0 dauerhaft (Go Lukas 01.01.2027), vorher nur während des Mini-Events
+export function fehlendeLegendaere(zustand) {
+  if (!DREIEINIGKEIT.garantieFehlende || !dreieinigkeitAn()) return null;
   const fehlt = dreieinigkeitStand(zustand).filter((s) => !s.hat).map((s) => s.id).filter((id) => BESONDERE.some((c) => c.id === id));
   return fehlt.length ? fehlt : null;
 }

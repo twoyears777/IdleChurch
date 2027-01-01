@@ -1,0 +1,141 @@
+/* ab 1.41.0 (Wunsch Lukas): Rainbow-Karte „ICH BIN“ – Karte, Fenster, Banner in der Sammlung, Show „aus drei wird eins“, Licht auf dem
+   Marktplatz, Flammen und Regenbogen von „Drei in eins“. Sparsam fürs iPhone: fertige Bilder, nur transform/opacity, kein Filter auf
+   großen Flächen. Design-Leitlinien: keine Strahlen aus dem Himmel, kein Gesicht. „Bewegung reduzieren“ schaltet Animationen ab. */
+.l-jahwe { --licht: var(--ib-gold); }
+.l-jesus { --licht: var(--ib-blau); }
+.l-geist { --licht: var(--ib-feuer); }
+
+/* ---------- Karte ---------- */
+.ib-karte {
+  --kx: 0; --ky: 0;
+  position: relative; display: block; width: min(62vw, 270px); aspect-ratio: 756 / 1285; margin: 6px auto 14px; overflow: hidden;
+  border: 5px solid transparent; border-radius: 22px; color: var(--ib-weiss);
+  background: linear-gradient(var(--ib-nacht), var(--ib-nacht)) padding-box, var(--ib-rand) border-box;
+  transform: perspective(900px) rotateX(calc(var(--ky) * -9deg)) rotateY(calc(var(--kx) * 11deg)); transition: transform .15s ease-out;
+}
+.ib-karte.da { box-shadow: 0 0 34px var(--ib-schein), 0 8px 24px var(--ib-nacht); }
+.ib-karte.dunkel { background: linear-gradient(var(--ib-nacht), var(--ib-nacht)) padding-box, linear-gradient(135deg, var(--ib-nacht-hell), var(--ib-nacht)) border-box; width: min(38vw, 165px); }
+.ib-karte > * { position: absolute; pointer-events: none; }
+.ib-grund, .ib-band, .ib-nacht { inset: 0; width: 100%; height: 100%; }
+.ib-karte.da .ib-grund { transform: translate(calc(var(--kx) * -1.5%), calc(var(--ky) * -1.5%)) scale(1.05); }
+.ib-nacht { background: var(--ib-dunkel); }
+/* Regenbogen rund um das Licht: dreht sich langsam, verschiebt sich beim Kippen gegen den Hintergrund */
+.ib-bogen {
+  left: 50%; top: 38.5%; width: 86%; margin: -43% 0 0 -43%; opacity: .78;
+  transform: translate(calc(var(--kx) * 4%), calc(var(--ky) * 4%)); animation: ib-drehen 60s linear infinite;
+}
+@keyframes ib-drehen { to { rotate: 360deg; } }
+.ib-folie {
+  inset: -30% -60%; background: var(--ib-folie);
+  transform: translateX(calc(var(--kx) * 32%)); transition: transform .15s ease-out; animation: ib-folie 9s ease-in-out infinite;
+}
+@keyframes ib-folie { 0%, 15% { translate: -70% 0; } 60%, 100% { translate: 70% 0; } }
+.ib-schrift { left: 0; right: 0; top: 3.2%; text-align: center; line-height: 1; }
+.ib-schrift b {
+  display: block; font-family: var(--schrift-titel); font-weight: 400; font-size: 36px; letter-spacing: .1em; text-indent: .1em;
+  text-shadow: 0 0 14px var(--ib-schein), 0 2px 8px var(--ib-nacht);
+}
+.ib-schrift small { display: block; margin-top: 4px; font-size: 13px; font-weight: 800; letter-spacing: .22em; text-shadow: 0 1px 5px var(--ib-nacht), 0 0 3px var(--ib-nacht); }
+.ib-karte.dunkel .ib-schrift { top: 68%; }
+.ib-karte.dunkel .ib-schrift b { font-size: 24px; opacity: .8; }
+.ib-fuss { left: 6%; right: 6%; bottom: 2.2%; display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; text-shadow: 0 1px 4px var(--ib-nacht), 0 0 3px var(--ib-nacht); }
+.ib-fuss i { font-style: normal; }
+
+/* die drei Lichter */
+.ib-lampe { display: block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--licht); background: var(--ib-aus); }
+.ib-lampe.an { background: radial-gradient(circle, var(--ib-weiss) 20%, var(--licht) 62%); box-shadow: 0 0 14px 3px var(--licht); }
+.ib-lampen { left: 50%; top: 38.5%; width: 0; height: 0; }
+.ib-lampen .ib-lampe { position: absolute; width: 30px; height: 30px; margin: -15px; }
+.ib-lampen .l-jahwe { top: -31px; }
+.ib-lampen .l-jesus { left: -28px; top: 19px; }
+.ib-lampen .l-geist { left: 28px; top: 19px; }
+.ib-lampen .ib-lampe.an { animation: ib-pulsen 3s ease-in-out infinite; }
+@keyframes ib-pulsen { 50% { transform: scale(1.12); } }
+
+/* ---------- Fenster ---------- */
+.blatt[data-art="ichbin"] { background: radial-gradient(120% 60% at 50% 18%, var(--ib-nacht-hell), var(--ib-nacht)); color: var(--ib-text); }
+.ib-titel { margin: 0 0 4px; text-align: center; font-family: var(--schrift-titel); font-weight: 400; font-size: 21px; }
+.ib-p { margin: 0 0 10px; text-align: center; font-size: 14.5px; line-height: 1.4; font-weight: 700; color: var(--ib-text); }
+.ib-klein { margin: 8px 0 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--ib-text-leise); }
+.ib-stand { font-weight: 900; }
+.ib-zeile { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 12px 8px 8px; border-radius: 14px; background: var(--ib-feld); border: 2px solid transparent; }
+.ib-zeile.fertig { border-color: var(--licht); }
+.ib-portraet { flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 3px solid var(--licht); background: var(--ib-nacht); }
+.ib-portraet img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.ib-text { flex: 1; min-width: 0; line-height: 1.25; }
+.ib-text b { display: block; font-size: 15px; }
+.ib-text small { display: block; font-size: 13px; font-weight: 700; color: var(--ib-text); }
+.ib-balken { display: block; height: 8px; margin-top: 6px; border-radius: 99px; background: var(--ib-aus); overflow: hidden; }
+.ib-balken i { display: block; height: 100%; border-radius: inherit; background: var(--licht, var(--ib-gold)); transition: width .4s ease; }
+.ib-wert { flex: none; min-width: 46px; text-align: right; font-size: 13.5px; font-weight: 900; }
+.ib-oder { text-align: center; font-size: 12.5px; font-weight: 800; color: var(--ib-text-leise); }
+
+/* ---------- Banner in der Sammlung ---------- */
+.ib-banner {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0; padding: 7px 12px 7px 8px; text-align: left; font: inherit; color: var(--ib-text);
+  border: 3px solid transparent; border-radius: 14px; background: linear-gradient(100deg, var(--ib-nacht), var(--ib-nacht-hell)) padding-box, var(--ib-rand) border-box;
+}
+.ib-banner.verborgen { background: linear-gradient(100deg, var(--ib-nacht), var(--ib-nacht-hell)) padding-box, linear-gradient(var(--ib-nacht-hell), var(--ib-nacht-hell)) border-box; }
+.ib-b-bild { flex: none; width: 38px; height: 50px; border-radius: 7px; overflow: hidden; background: radial-gradient(circle at 50% 40%, var(--ib-nacht-hell), var(--ib-nacht)); border: 2px solid var(--ib-aus); }
+.ib-b-bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; }
+.ib-b-text { flex: 1; min-width: 0; line-height: 1.2; }
+.ib-b-text b { display: block; font-family: var(--schrift-titel); font-weight: 400; font-size: 19px; letter-spacing: .05em; }
+.ib-b-text small { font-size: 12.5px; font-weight: 700; color: var(--ib-text-leise); }
+.ib-reihe { flex: none; display: flex; gap: 7px; }
+
+/* ---------- Show: aus drei wird eins ---------- */
+.ib-show { position: fixed; inset: 0; z-index: 60; width: 100%; padding: 0; border: 0; overflow: hidden; font: inherit; color: var(--ib-weiss); background: radial-gradient(circle at 50% 44%, var(--ib-nacht-hell), var(--ib-nacht) 70%); animation: ib-ein .5s ease-out; -webkit-tap-highlight-color: transparent; }
+@keyframes ib-ein { from { opacity: 0; } }
+.ib-s-lichter, .ib-s-blitz { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
+.ib-s-lichter { animation: ib-kreisen 3.6s cubic-bezier(.5, 0, .85, .4) both; }
+.ib-s-lichter i { position: absolute; width: 130px; height: 130px; margin: -65px; border-radius: 50%; background: radial-gradient(circle, var(--ib-weiss) 8%, var(--licht) 24%, transparent 68%); animation: ib-zusammen 3.6s cubic-bezier(.6, 0, .8, .5) both; }
+.ib-s-lichter .l-jahwe { --zx: 0px; --zy: -150px; }
+.ib-s-lichter .l-jesus { --zx: -130px; --zy: 85px; }
+.ib-s-lichter .l-geist { --zx: 130px; --zy: 85px; }
+@keyframes ib-kreisen { to { transform: rotate(900deg); } }
+@keyframes ib-zusammen { 0% { transform: translate(var(--zx), var(--zy)) scale(.2); opacity: 0; } 18% { transform: translate(var(--zx), var(--zy)) scale(1); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.ib-s-blitz::before { content: ""; position: absolute; width: 200px; height: 200px; margin: -100px; border-radius: 50%; background: radial-gradient(circle, var(--ib-weiss) 30%, transparent 70%); transform: scale(0); }
+.ib-show.zeigt .ib-s-lichter { display: none; }
+.ib-show.zeigt .ib-s-blitz::before { animation: ib-blitz 1.6s ease-out both; }
+@keyframes ib-blitz { 0% { transform: scale(.4); opacity: 1; } 25% { transform: scale(9); opacity: 1; } 100% { transform: scale(9); opacity: 0; } }
+.ib-s-karte { position: absolute; left: 50%; top: 47%; width: min(84vw, 380px, 46dvh); transform: translate(-50%, -50%); opacity: 0; }
+.ib-s-karte .ib-karte { width: 100%; margin: 0; }
+.ib-s-karte .ib-schrift b { font-size: 46px; }
+.ib-show.zeigt .ib-s-karte { opacity: 1; animation: ib-karte 1.8s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes ib-karte { from { transform: translate(-50%, -50%) scale(.7); } }
+.ib-s-blitz { z-index: 2; pointer-events: none; }
+.ib-s-weiter { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); font-size: 15px; font-weight: 800; opacity: 0; transition: opacity .5s; }
+.ib-show.offen .ib-s-weiter { opacity: .85; }
+
+/* ---------- Spielwelt ---------- */
+.ib-licht { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.ib-licht[hidden] { display: none; }
+.ib-licht-bild { display: block; width: 100%; height: 100%; overflow: visible; }
+.ib-l-ring { fill: var(--ib-nacht); fill-opacity: .8; stroke: var(--ib-weiss); stroke-width: 2.5; }
+.ib-l { fill: var(--ib-aus); stroke: var(--licht); stroke-width: 2; }
+.ib-licht.an-jahwe .l-jahwe, .ib-licht.an-jesus .l-jesus, .ib-licht.an-geist .l-geist, .toast .ib-l { fill: var(--licht); }
+.ib-l-kern { fill: var(--ib-weiss); opacity: 0; }
+.ib-licht.bereit, .ib-licht.w-bereit { animation: ib-pulsen 1.6s ease-in-out infinite; }
+.ib-licht:is(.bereit, .da)::before {
+  content: ""; position: absolute; inset: -26px; border-radius: 50%; background: radial-gradient(closest-side, var(--ib-weiss), var(--ib-schein) 45%, transparent);
+}
+.ib-licht.da .ib-l-kern { opacity: 1; r: 13px; }
+.ib-licht.da .ib-l-ring { fill-opacity: .25; stroke: var(--ib-gold); }
+.ib-licht.da .ib-l { opacity: .9; fill: var(--licht); stroke: none; }
+.ib-licht.w-regenbogen::before, .ib-licht.w-aktiv::before { opacity: .35; }
+.ib-licht .ib-licht-bild { position: relative; }
+
+.ib-regenbogen { position: sticky; top: 0; z-index: 0; display: block; height: 0; pointer-events: none; }
+.ib-regenbogen img { position: absolute; left: 1%; top: 84px; width: 98%; opacity: .8; -webkit-mask: linear-gradient(black 30%, transparent 56%); mask: linear-gradient(black 30%, transparent 56%); animation: ib-ein 2.5s ease-out; }
+
+.ib-uhr {
+  position: fixed; left: 50%; bottom: calc(var(--unten) + var(--leiste-hoehe) + 14px); z-index: 8; width: 62px; height: 62px; margin-left: -31px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+  background: conic-gradient(var(--ib-aus) calc(var(--anteil, 0) * 1turn), var(--ib-gold) 0); color: var(--ib-weiss);
+}
+.ib-uhr i { position: absolute; inset: 5px; border-radius: 50%; background: var(--ib-nacht); }
+.ib-uhr b { position: relative; font-family: var(--schrift-titel); font-weight: 400; font-size: 18px; }
+.fenster-auf .ib-uhr { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ib-bogen, .ib-folie, .ib-lampen .ib-lampe.an, .ib-show, .ib-show *, .ib-show .ib-s-blitz::before, .ib-licht, .ib-regenbogen img { animation: none !important; }
+}

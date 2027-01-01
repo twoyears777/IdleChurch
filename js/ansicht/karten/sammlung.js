@@ -14,6 +14,8 @@ import { albumKachel, albumKopf, albumReiter, gruppeKopf, sammlerOffen, sammlerZ
 import { Z } from './zustand.js';
 import { ministryAn } from '../../logik/schalter.js'; // ab 1.12.0
 import { raetselAn, RAETSEL_MINISTRY } from '../../logik/raetsel.js'; // ab 1.12.0
+import { ichbinPhase } from '../../logik/ichbin.js'; // ab 1.41.0: Rainbow-Karte
+import { ichbinBannerHtml } from './ichbin.js';
 import { raetselBannerHtml } from './raetsel.js'; // ab 1.12.0
 
 // bereich (ab 0.21.0, Wunsch Lukas): 'ministry' = nur Ministry-Karten, 'charakter' = nur Charakter-Karten, sonst beide
@@ -121,6 +123,9 @@ export function sammlungHtml(zustand) {
   } else {
     inhalt = `<div class="album-raster">${albumListe(sichtbar, a.sortierung, a.richtung).map(kachel).join('')}</div>`;
   }
+  // ab 1.41.0: „ICH BIN“ über den Charakteren, ohne die drei Legendären nur als „???“ darunter
+  const ichbin = bereich === 'charakter' && !gefiltert ? ichbinBannerHtml(zustand) : '';
+  const ichbinUnten = ichbinPhase(zustand) === 'verborgen';
   const belohnung = sammlerOffen(zustand); // etwas abzuholen: Sammler-Ziel oben statt unten
   return `
     <div class="karte-kopf"><h2 class="karte-titel">${SYMBOLE.karten} ${esc(T.titel)}</h2>
@@ -129,7 +134,9 @@ export function sammlungHtml(zustand) {
     ${belohnung ? sammlerZiel(zustand) : ''}
     ${bereitKnopf(a, stand.bereit)}
     ${sortierLeiste(a)}
+    ${ichbinUnten ? '' : ichbin}
     <div class="album" data-bereich="${bereich}">${inhalt}</div>
+    ${ichbinUnten ? ichbin : ''}
     ${raetsel && !raetselGezeigt ? raetselBannerHtml(zustand) : ''}
     ${albumKopf(stand, belohnung ? '' : sammlerZiel(zustand))}`;
 }

@@ -177,3 +177,4 @@ Canva-Bilder `MAHcfGRF7ao`, `MAHcfEKfYNw`, `MAHcfJ3oyWg`, `MAHcfF0XUyQ`, `MAHcfK
 
 ## HUD (ab 1.37.0)
 `assets/hud/*.svg`: Fensterrahmen, Tafeln und Seil für Leisten und Quests. Nicht von Hand ändern, sondern mit `python3 werkzeuge/hud/bauen.py` neu erzeugen.
+- Ab 1.41.0 (Rainbow-Karte „ICH BIN“): `ichbin/grund.webp` (Kartenbild ohne Linie) und `ichbin/bogen.webp` (Regenbogen, durchsichtig), selbst gerechnet mit `werkzeuge/ichbin/bild.py`, ohne Canva. Die drei Ströme zeichnet das Spiel live darüber.

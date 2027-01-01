@@ -48,6 +48,7 @@ export const MARKTPLATZ = {
     { x: 0.52, y: 0.24 },
     { id: 'kalle', x: 0.20, y: 0.42 },     // ab 0.83.0 (Kritzel-Kalle): bisheriger Reserve-Platz links der Straße (Vorschlag Claude)
   ],
+  ichbin: { x: 0.70, y: 1.10 }, // ab 1.41.0: das Licht der Rainbow-Karte, frei auf der Wiese unter Jahwe, Jesus und Heiligem Geist (Vorschlag Claude)
   // Stände und Brunnen: x/y = Mitte unten als Anteil der Fläche, breite = Anteil der Flächen-Breite; Ebene nach Tiefe (y).
   teile: [
     { bild: 'standRot', x: 0.13, y: 0.22, breite: 0.21 },   // oben links

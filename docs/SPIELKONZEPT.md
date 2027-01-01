@@ -76,3 +76,9 @@
 - Figuren: Mose (Wasserwelle), Paulus (Zelthering), Jakob (Ringergriff), Isaak (Wasserkrug im Bogen), jede mit eigener Spezialfähigkeit.
 - Allein gegen 3 Bots (sie passen sich dem Können an) oder mit Freunden: Raum mit Code oder Link, Bots auf freien Plätzen. Wer das Netz verliert, wird von einem Bot vertreten. Den Link kann jeder ohne Konto öffnen.
 - Keine Belohnung, der Spielstand der Kirche bleibt unberührt. Rangliste später.
+
+## Rainbow-Karte „ICH BIN“ (ab 1.41.0, Wunsch Lukas 01.01.2027; Schalter `ichbin`, erst Tester)
+- Drei. Eins. Die vereinigte Dreieinigkeit (2. Mose 3,14), kein Gesicht, nicht in Truhen, kein Leveln. Ohne alle drei Legendären sieht man nur „???“.
+- Weg: drei Lichter (12 Prestiges mit Jahwes Ministry, 21 Wunder mit Jesus, 300 Flammen mit dem Heiligen Geist), dann eine DESERT-Runde zu dritt oder 5 Siege gegen Bots, dann das Licht auf dem Marktplatz antippen. Die drei Karten bleiben.
+- „Drei in eins“: einmal je Durchlauf 33 Sekunden, jede Sekunde 2 Minuten, Flammen auf allen Ministries zum Antippen; danach Regenbogen über der Kirche bis zum Prestige, +5 % Spenden.
+- Goldtruhe: Die Garantie auf eine fehlende Legendäre gilt ab 1.41.0 dauerhaft.

@@ -11,6 +11,7 @@ import { TEXTE_SHOP } from './texte/shop.js';
 import { TEXTE_EVENT } from './texte/event.js';
 import { TEXTE_KOOP } from './texte/koop.js'; // ab 0.88.0: Koop-Multiplayer
 import { TEXTE_DREIEINIGKEIT } from './texte/dreieinigkeit.js'; // ab 1.0.0
+import { TEXTE_ICHBIN } from './texte/ichbin.js'; // ab 1.41.0: Rainbow-Karte
 import { TEXTE_UMZUG } from './texte/umzug.js'; // ab 1.8.0: Umzug auf idlechurch.de
 import { TEXTE_RAETSEL } from './texte/raetsel.js'; // ab 1.12.0: Jünger-Rätsel
 import { TEXTE_HIMMELFAHRT } from './texte/himmelfahrt.js'; // ab 1.15.0: Minispiel Himmelfahrt
@@ -31,6 +32,7 @@ export const TEXTE = {
   ...TEXTE_EVENT,
   ...TEXTE_KOOP,
   ...TEXTE_DREIEINIGKEIT,
+  ...TEXTE_ICHBIN, // ab 1.41.0
   ...TEXTE_UMZUG,
   ...TEXTE_RAETSEL,
   ...TEXTE_HIMMELFAHRT,

@@ -1,7 +1,7 @@
 // ANSICHT: Legendäre Karten kippen beim Berühren leicht in 3D (ab 0.53.0, Wunsch Lukas „krass animiert“).
 // Setzt --kx/--ky (−1 … 1) auf der großen Karte; Aussehen in design/elemente-07b-legendaer.css (Kippen + Holo wandert mit).
 // Ein Zuhörer für alle Karten. Bei „Bewegung reduzieren“ nichts.
-const AUSWAHL = '.tcg-karte.selten-legendaer';
+const AUSWAHL = '.tcg-karte.selten-legendaer, .ib-karte.da';
 let aktiv = null;
 
 function setzen(karte, x, y) {

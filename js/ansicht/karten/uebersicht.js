@@ -71,7 +71,7 @@ function quellenHtml(b, art) {
   let html = '';
   for (const q of b.charaktere) {
     const unter = [B.art[q.art] || '', q.familie > 1 ? B.familie : ''].filter(Boolean).join(' · ');
-    html += zeile(charName(q.id), esc(M(faktorKurz(q.faktor))), unter);
+    html += zeile(q.art === 'licht' ? TEXTE.ichbin.name : charName(q.id), esc(M(faktorKurz(q.faktor))), unter);
   }
   for (const p of b.pruefungen) html += zeile(TEXTE.pruefungen.namen[p.id] || p.id, esc(M(faktorKurz(p.faktor))), '', p.faktor < 1 ? ' ub-malus' : '');
   for (const g of b.gaben) html += zeile(B.gabe(ministryName(g.ministry)), esc(M(faktorKurz(g.faktor))));

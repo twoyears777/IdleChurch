@@ -74,7 +74,7 @@ export function pfingstfeuerStarten(zustand, ministries, jetzt, zufall = Math.ra
 }
 
 // Ein Treffer: sek Sekunden Ertrag aller gebauten Ministries gutschreiben (Fortschritt der Ministries bleibt unberührt)
-function trefferErtrag(zustand, ministries, sek) {
+export function trefferErtrag(zustand, ministries, sek) {
   let summe = 0;
   for (const m of ministries) {
     if (!((zustand.lauf.ministries[m.id]?.stufe || 0) > 0)) continue;

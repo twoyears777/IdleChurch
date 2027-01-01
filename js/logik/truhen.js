@@ -146,7 +146,7 @@ function legendaerZiehen(zustand, truhe, zufall) {
   if (truhe.legendaerGarantieJede) {
     if (legendaerGarantieIn(zustand, truhe) <= 1) {
       zustand.dauerhaft.legendaerZaehler = 0;
-      return legendaereKarte(zustand, zufall, fehlendeLegendaere(zustand)); // ab 1.0.0: im Dreieinigkeits-Event eine fehlende
+      return legendaereKarte(zustand, zufall, fehlendeLegendaere(zustand)); // ab 1.0.0 eine fehlende, ab 1.41.0 dauerhaft
     }
     zustand.dauerhaft.legendaerZaehler = Math.max(0, Math.floor(zustand.dauerhaft.legendaerZaehler || 0)) + 1;
   }

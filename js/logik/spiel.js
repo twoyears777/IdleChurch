@@ -16,6 +16,7 @@ import { brunnenFaktor } from './isaak.js'; // ab 0.57.0
 import { familienFaktor } from './familie.js'; // ab 0.62.0
 import { ministryAn } from './schalter.js'; // ab 1.32.1
 import { gabenNeuAn } from './gabenneu.js'; // ab 0.88.1: Schalter „gabenneu“ (installiert auch die neuen Gaben-Werte)
+import { ichbinFaktor } from './ichbin.js'; // ab 1.41.0: Regenbogen der Rainbow-Karte
 
 // ---------- Hilfen ----------
 // Spenden gutschreiben, ohne über die größte Zahl hinauszulaufen (Unendlich ließe sich nicht speichern)
@@ -53,6 +54,8 @@ export function alleFaktorQuellen(zustand) {
     if (e && c.sammlungBonus) liste.push({ id: c.id, art: 'sammlung', faktor: sammlungFaktor(zustand, c) }); // ab 0.32.0, Salomo
     if (e && c.zeitBrunnen) liste.push({ id: c.id, art: 'brunnen', faktor: brunnenFaktor(zustand) }); // ab 0.57.0, Isaak
   }
+  const licht = ichbinFaktor(zustand); // ab 1.41.0: Regenbogen von „ICH BIN“ bis zum Prestige
+  if (licht > 1) liste.push({ id: 'ichbin', art: 'licht', faktor: licht });
   return liste;
 }
 

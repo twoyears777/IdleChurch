@@ -15,5 +15,6 @@ export { profilGestaltenOeffnen } from './karten/profilkarte.js'; // ab 0.82.0
 export { einstellungenOeffnen, feedbackOeffnen } from './karten/konto.js';
 export { prestigeOeffnen, auswahlOeffnen } from './karten/prestige.js';
 export { kleineKarteHtml } from './karten/minikarten.js';
+export { ichbinOeffnen, ichbinShowZeigen } from './karten/ichbin.js'; // ab 1.41.0
 export { passOeffnen } from './karten/pass.js';
 export { loginSerieOeffnen } from './karten/loginserie.js'; // ab 0.58.0

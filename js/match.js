@@ -12,6 +12,7 @@ import { matchNeu, matchSchritt, matchBot, matchBotKoennen, matchBesetzung, rich
 import { freundeEinrichten } from './matchfreunde.js';
 import { kontoLaden } from './logik/konto.js';
 import { matchStandLesen, matchStandSchreiben, matchRundeZaehlen, matchRundeLaeuft, matchAbbruchZaehlen, nameSauber } from './logik/matchstand.js';
+import { finalePostMelden } from './logik/finalepost.js'; // ab 1.41.0
 import { matchBildEinrichten } from './ansicht/match.js';
 import {
   matchBuehneBauen, matchBuehneMessen, matchHudStart, matchHudZeigen, matchWackeln, matchAnsage, matchHinweis, matchStartZeigen, matchEndeZeigen, matchPauseZeigen, matchMenueZu, matchNetzZeigen, matchBeendenBei, spezialMitte,
@@ -246,6 +247,7 @@ function rundeWeiter(dt) {
   if (ich.platz && !runde.gezeigt) {
     if (!runde.schluss) { // gezählt wird sofort: Wer jetzt noch schnell zur Kirche geht, behält seinen Sieg
       stand = matchRundeZaehlen(stand, ich.platz); matchStandSchreiben(stand); alleinMelden(true); runde.koGemeldet = ich.ko;
+      if (ich.platz === 1) finalePostMelden({ sieg: true }); // ab 1.41.0: Finale der Rainbow-Karte
       runde.schluss = MATCH_BILD.dauer.endeNachMs / 1000; if (ich.platz === 1) { malen.konfetti(); spielen('matchSieg'); } steuerung.leeren(); wartend = [];
     }
     runde.schluss -= dt;

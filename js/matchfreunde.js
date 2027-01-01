@@ -8,6 +8,8 @@ import { matchNetzEinrichten, adresseRaum, adresseSetzen as adresse, rueckweg } 
 import { freundeZeigen, tastaturZeigen, raumZeigen, freundeEndeZeigen, freundePauseZeigen } from './ansicht/matchfreunde.js';
 import { rundeMelden, matchDatenAn } from './system/matchmeldung.js';
 import { rundenKennung } from './logik/matchmeldung.js';
+import { finalePostMelden } from './logik/finalepost.js'; // ab 1.41.0
+import { ICHBIN } from './inhalte/ichbin.js';
 import { matchHinweis, matchMenueZu } from './ansicht/matchmenue.js';
 import { spielen } from './system/klang.js';
 import { neuesteLaden } from './system/update.js';
@@ -50,7 +52,11 @@ export function freundeEinrichten({ buehne, stand, aendern, rundeBeginnen, runde
     },
   });
   // Wer mit wem gespielt hat (ab 1.28.0): beim ersten Bild und mit dem Ergebnis
-  const melden = (plaetze = null) => rundeMelden({ kennung: rundenKennung(netz.code, spiel.nr), art: 'freunde', ich: spiel.platz, plaetze: spiel.plaetze }, plaetze && { sek: spiel.gast.z.t / MATCH.takt, plaetze });
+  const melden = (plaetze = null) => {
+    // ab 1.41.0 (Finale der Rainbow-Karte): fertige Runde mit genug echten Leuten, gewinnen muss man nicht
+    if (plaetze && spiel.plaetze.filter((p) => p.bot === undefined).length >= ICHBIN.finale.leute) finalePostMelden({ dritt: true });
+    rundeMelden({ kennung: rundenKennung(netz.code, spiel.nr), art: 'freunde', ich: spiel.platz, plaetze: spiel.plaetze }, plaetze && { sek: spiel.gast.z.t / MATCH.takt, plaetze });
+  };
   const weg = () => { lage = null; spiel = null; ergebnis = null; wo = null; neuDa = false; adresse(null); };
   const neuLaden = () => { matchHinweis(buehne, T.laedt, null); neuesteLaden(); };
   const tipp = (tun) => (...a) => { spielen('tipp'); tun(...a); };

@@ -38,6 +38,7 @@ export const SCHALTER = {
     umzug: false, // Fenster „Idle Church zieht um“ auf der alten Adresse (ab 1.9.0, js/umzug.js) – erst 'tester', dann 'an'
     juengerschule: false, // Jüngerschaftsschule + Jünger-Rätsel (ab 1.12.0) – erst 'tester', dann 'an'
     neueministries: false, // Gemeindegarten, Livestream, Missionsflieger samt Gaben (ab 1.32.1) – erst 'tester', dann 'an'
+    ichbin: false, // Rainbow-Karte „ICH BIN“ samt Lichtern, Finale und „Drei in eins“ (ab 1.41.0) – erst 'tester', dann 'an'
     himmelfahrt: false, // Minispiel Himmelfahrt (ab 1.15.0) – erst 'tester', dann 'an'
     werben: false, // Freunde einladen (ab 1.19.0) – erst 'tester', dann 'an'
     // ab 1.35.0: Einstieg für neue Spieler (Anleitung, kein Umzugs-Fenster für Neue). Voreinstellung AN: neue Spieler sind nie
