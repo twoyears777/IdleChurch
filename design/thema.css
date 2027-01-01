@@ -499,7 +499,6 @@
   --fen-rahmen: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold), 0 3px 0 var(--fen-kontur);
   --hud-holz-oben: url("../assets/hud/holz-oben.svg");
   --hud-holz-unten: url("../assets/hud/holz-unten.svg");
-  --hud-scheibe: url("../assets/hud/scheibe.svg");
   --hud-fenster-blau: url("../assets/hud/fenster-blau.svg");
   --hud-fenster-tuerkis: url("../assets/hud/fenster-tuerkis.svg");
   --hud-fenster-rot: url("../assets/hud/fenster-rot.svg");

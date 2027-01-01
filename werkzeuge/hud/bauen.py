@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zeichnet die Bilder der Leisten oben und unten (ab 1.37.0, Wunsch Lukas 31.12.2026: Kirchen-Look) als SVG nach assets/hud/.
 Aufruf: python3 werkzeuge/hud/bauen.py   – ohne Canva, ohne Zusatzpakete. Danach: npm run dateien.
-holz-oben/holz-unten = helles Holz, fenster-* = Kirchenfenster der Knöpfe unten, scheibe = Baumscheibe der runden Knöpfe."""
+holz-oben/holz-unten = helles Holz, fenster-* = Kirchenfenster der Knöpfe unten."""
 import math
 import random
 from pathlib import Path
@@ -44,11 +44,8 @@ def fenster(a, b, mitte, w=78, h=60):
     return svg(w, h, o)
 
 
-SCHEIBE = svg(60, 60, "<path d='M30 2C40 1 50 6 55 16S60 38 53 48 38 59 28 58 8 54 4 43 1 22 8 12 20 3 30 2z' fill='#8a5429' stroke='#3a2314' stroke-width='3'/>"
-              "<path d='M30 7C39 6 47 10 51 18S55 37 49 45 37 54 28 53 12 49 9 41 7 23 13 15 22 8 30 7z' fill='#f3d9a8'/>"
-              "<path d='M31 12c9-1 15 5 17 13s-2 17-10 21-18 2-23-5-3-17 2-22 9-7 14-7z' fill='none' stroke='#d9ad6d' stroke-width='1.6'/>")
 BILDER = {
-    'holz-oben': holz(420, 80, 9), 'holz-unten': holz(420, 84, 5), 'scheibe': SCHEIBE,
+    'holz-oben': holz(420, 80, 9), 'holz-unten': holz(420, 84, 5),
     'fenster-blau': fenster('#3f97cf', '#6fbbe6', '#e4f4fc'), 'fenster-tuerkis': fenster('#35a08e', '#6cc7b7', '#e2f6f1'),
     'fenster-rot': fenster('#d9573f', '#ee8a72', '#fdeae4'), 'fenster-lila': fenster('#8265bd', '#a98fd9', '#efe8fb'),
     'fenster-gold': fenster('#d18a2c', '#ebb45f', '#fdf1da'),
