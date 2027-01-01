@@ -12,8 +12,6 @@
 .himmelfahrt-knopf.tiefer ~ .match-knopf { top: calc(var(--spalte-oben) + var(--spalte-schritt) * 4); }
 /* ab 1.37.0: kurze Handys mit allen Knöpfen links: zweite Spalte, sonst läge er auf dem Zahnrad der Einstellungen */
 @media (max-height: 700px) { .himmelfahrt-knopf.tiefer ~ .match-knopf { left: calc(var(--hud-rand) + var(--spalte-schritt)); top: calc(var(--spalte-oben) + var(--spalte-schritt) * 2); } }
-/* Browser-Tab quer: Unten ist kein Platz mehr, dort läge er hinter der Leiste (ab 1.29.0) */
-@media (orientation: landscape) and (max-height: 560px) { .match-knopf.match-knopf.match-knopf { left: calc(var(--hud-rand) + var(--spalte-schritt)); top: var(--spalte-oben); } }
 .match-knopf[hidden] { display: none; }
 .match-knopf img.asset { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .28)); transition: transform .1s; }
 .match-knopf:active img.asset { transform: scale(.92); }

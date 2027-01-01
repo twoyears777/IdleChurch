@@ -59,3 +59,15 @@ html.streifen-unten:has(#ebene > .blatt:not([data-pass="rase2"], [data-art="heil
   box-shadow: inset 0 0 0 2.5px var(--hud-kontur), inset 0 0 0 4.5px var(--hud-gold-dunkel), 0 3px 0 var(--fen-kontur);
 }
 .meldung:where(:not(.trade-blase, .update-fenster, .charakter-meldung, .neuigkeit-licht)) button:active { transform: translateY(2px); }
+
+/* ---------- Handy quer: „Bitte drehen“ (ab 1.39.2, Wunsch Lukas; js/ansicht/hochformat.js) ----------
+   min-width: ein hochkantes Handy mit offener Tastatur ist auch „breiter als hoch“, aber nie so breit. Computer (Maus) bleiben frei. */
+.bitte-drehen { display: none; }
+@media (orientation: landscape) and (max-height: 450px) and (min-width: 540px) and (pointer: coarse) {
+  .bitte-drehen { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: var(--fen-grund); color: var(--menue-text); font: var(--gewicht-titel) 24px/1.2 var(--schrift-titel); text-align: center; touch-action: none; }
+  .bitte-drehen p { margin: 0; }
+}
+.bitte-drehen-handy { width: 58px; height: 100px; border: 6px solid var(--hud-gold); border-radius: 14px; background: var(--fen-flaeche-dunkel); animation: bitte-drehen 2.4s ease-in-out infinite; }
+@keyframes bitte-drehen { 0%, 20% { transform: rotate(90deg); } 60%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bitte-drehen-handy { animation: none; } }

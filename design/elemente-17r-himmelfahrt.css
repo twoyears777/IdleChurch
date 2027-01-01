@@ -78,8 +78,6 @@
 .himmelfahrt-knopf[hidden] { display: none; }
 /* Koop an: einen Platz tiefer */
 .himmelfahrt-knopf.tiefer { top: calc(var(--spalte-oben) + var(--spalte-schritt) * 2); }
-/* Browser-Tab quer: neben DESERT, sonst läge er auf dem Zahnrad (ab 1.39.1) */
-@media (orientation: landscape) and (max-height: 560px) { .himmelfahrt-knopf.himmelfahrt-knopf { left: calc(var(--hud-rand) + var(--spalte-schritt) * 2); top: var(--spalte-oben); } }
 /* ab 1.39.2 (Wunsch Lukas): gleicher Stil und gleiche Größe wie der DESERT-Knopf darunter */
 .himmelfahrt-knopf img.asset { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .28)); transition: transform .1s; }
 .himmelfahrt-knopf svg { display: block; width: 100%; height: auto; } /* Ersatz ohne Bild */

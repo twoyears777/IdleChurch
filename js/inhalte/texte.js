@@ -28,6 +28,7 @@ export const TEXTE = {
   ...TEXTE_NEUIGKEITEN,
   ...TEXTE_ERFOLGE,
   ...TEXTE_SHOP,
+  bitteDrehen: 'Bitte dreh dein Handy hochkant', // ab 1.39.2, Vorschlag Claude
   ...TEXTE_EVENT,
   ...TEXTE_GESPRAECH,
   ...TEXTE_KOOP,

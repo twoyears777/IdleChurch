@@ -37,6 +37,7 @@ import { fehlerMelden, hinweisZeigen, tabMelden } from './ansicht/meldung.js';
 import { tabWache } from './system/tabs.js'; // ab 1.5.2
 import { updatesEinrichten } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
+import { hochformatHinweis } from './ansicht/hochformat.js';
 import { kompatibilitaetEinrichten } from './ansicht/kompat.js';
 import { klangEinrichten, spielen } from './system/klang.js';
 import { vergessen } from './logik/ablage.js';
@@ -405,6 +406,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { letzte = performance.now(); abgleichen(); }
 });
 bildschirmEinrichten();
+hochformatHinweis(); // ab 1.39.2: Handy quer = „Bitte drehen“
 updatesEinrichten(() => {}, null, () => !ebene.querySelector(':scope > :not(.fehler-meldung)'));
 breiteBeobachten(() => {
   if (!partie) return;

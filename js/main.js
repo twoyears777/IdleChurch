@@ -70,6 +70,7 @@ import { zahl, faktor } from './ansicht/format.js';
 import { weltRuht } from './ansicht/dom.js'; // ab 1.32.1
 import { updatesEinrichten, aktuelleVersion, neuigkeitenPruefen } from './system/update.js';
 import { bildschirmEinrichten } from './system/bildschirm.js';
+import { hochformatHinweis } from './ansicht/hochformat.js';
 import { bilderVorladen } from './system/vorladen.js';
 import { vorladePfade, ASSETS, bild } from '../design/assets.js';
 import { eventDekoPfade } from '../design/eventwelt.js'; // ab 0.33.0: Winter-Deko der Event-Karte vorladen
@@ -1429,6 +1430,7 @@ window.addEventListener('pagehide', sichernJetzt);
 
 // ---------- Automatische Updates (Homebildschirm-App) ----------
 bildschirmEinrichten();
+hochformatHinweis(); // ab 1.39.2: Handy quer = „Bitte drehen“
 // ab 0.89.0 (Wunsch Lukas): keine Meldung „Spiel aktualisiert“ mehr, Updates gelten ab dem nächsten Öffnen
 updatesEinrichten(() => { sichernJetzt(); meldungMerken(offeneMeldung); },
   () => !tabPausiert && !ebene.querySelector(':scope > :not(.fehler-meldung)')); // ab 0.36.0 (B6), ab 0.89.0 beim Weggehen geprüft: nicht neu laden, wenn ein Fenster offen war (Fehler-Hinweis zählt nicht)
