@@ -145,6 +145,7 @@ Stand-Version des Spiels: nur in `CLAUDE.md` (Stand-Zeile). Repo: `twoyears777/I
 | 1.43.0 | `1uiKVVI1C1Wb0B0MpH6c6AejMHwklK3xTQYPE0huBJYU` |
 | 1.44.0 | `11b3RYy7ipAwt_7axwjmLbaKScgO4CF0r3vHHVa2VbpA` |
 | 1.45.0 | `1ZcjZaRNc1rRu81UuygCfKErD5aXSF5X-glNuvIxSLCA` |
+| 1.46.0 | `1scTV6ezQ4p1UBKBnROmjLQvjsekGVLqkzbh79RJJuCs` |
 | 1.24.0 | `1hrX7Q0qcrFw-xzcUPx44BlonqzDBYTqAtUYzP263VeE` |
 
 Doppeltes leeres Doc „Release-Plan 0.11.0“ (`1hUvEfTmMYA4tKAHnY79Co-zB8U-zSX3IgCuzsPkQ8ug`) nicht benutzen.
