@@ -274,7 +274,7 @@ export const TEXTE_SPIEL = {
     hoechstes: 'Höchstes Level erreicht',
     // Kartenbalken (ab 0.8.0): Level steigen mit gesammelten Karten
     kartenFortschritt: (hast, brauchst) => `${hast}/${brauchst} Karten für das nächste Level`,
-    kartenGesammelt: (n) => `${n} Karten gesammelt`,
+    kartenGesammelt: (n) => `${n} ${n === 1 ? 'Karte' : 'Karten'} gesammelt`,
     aufsteigen: 'Level up!',
     kartenWoher: 'Karten gibt es durch Prestige, aus Truhen im Shop und manchmal bei einem Bonus',
     segenFehlt: (n) => `Genug Karten – für das nächste Level fehlt noch Segen (${n} nötig)`, // ab 0.57.0
