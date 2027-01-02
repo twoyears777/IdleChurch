@@ -66,7 +66,7 @@ begin
       'anthropic-version', '2023-06-01', 'anthropic-beta', 'experimental-cc-routine-2026-04-01'),
     body := jsonb_build_object('text', case when p_probe then 'probelauf' else 'neuer bug' end), -- nie Spielertext mitschicken
     timeout_milliseconds := 20000) into v_anfrage;
-  update public.idlechurch_hiram set lauf_start = now(), lauf_da = null, fehlstarts = fehlstarts + 1, anfrage = v_anfrage;
+  update public.idlechurch_hiram set lauf_start = now(), lauf_da = null, fehlstarts = fehlstarts + 1, anfrage = v_anfrage where eins;
   insert into public.idlechurch_hiram_log (aktion, text) values ('geweckt', case when p_probe then 'Probelauf' else '' end);
   return 'geweckt';
 end $function$;
@@ -87,7 +87,7 @@ begin
     or encode(extensions.digest(v_key, 'sha256'), 'hex') <> h.schluessel_hash then return json_build_object('fehler', 'schluessel'); end if;
 
   if p_aktion = 'start' then
-    update public.idlechurch_hiram set lauf_da = now(), fehlstarts = 0;
+    update public.idlechurch_hiram set lauf_da = now(), fehlstarts = 0 where eins;
     return json_build_object('an', h.an,
       'live_heute', (select count(*) from public.idlechurch_hiram_log where aktion = 'live' and zeit > now() - interval '24 hours'), 'live_max', 3,
       'bugs', (select coalesce(json_agg(x order by x.id), '[]'::json) from (
@@ -102,7 +102,7 @@ begin
     insert into public.idlechurch_hiram_log (aktion, text) values ('zurueck', left(coalesce(d ->> 'version', ''), 20));
     return json_build_object('ok', true);
   elsif p_aktion = 'ende' then
-    update public.idlechurch_hiram set lauf_start = null, lauf_da = null;
+    update public.idlechurch_hiram set lauf_start = null, lauf_da = null where eins;
     insert into public.idlechurch_hiram_log (aktion, text) values ('ende', left(coalesce(d ->> 'bericht', ''), 1000));
     return json_build_object('ok', true);
   end if;
@@ -157,6 +157,7 @@ revoke all on function public.idlechurch_hiram(text, jsonb) from public;
 grant execute on function public.idlechurch_hiram(text, jsonb) to anon, authenticated;
 
 -- Admin-Panel: 'stand' | 'an' { an } | 'schluessel' → einmal der neue Schlüssel | 'wecker' { aufgabe, token } | 'probe'
+-- Jedes update braucht ein where: über die API läuft safeupdate (Fehler 400 im Panel, 02.01.2027).
 create or replace function public.idlechurch_admin_hiram(p_token text, p_aktion text, p_daten jsonb default '{}'::jsonb)
  returns json language plpgsql security definer set search_path to ''
 as $function$
@@ -175,17 +176,17 @@ begin
         select id, zeit, aktion, text from public.idlechurch_hiram_log order by id desc limit 60) x));
   elsif p_aktion = 'an' then
     if jsonb_typeof(d -> 'an') is distinct from 'boolean' then return json_build_object('fehler', 'ungueltig'); end if;
-    update public.idlechurch_hiram set an = (d ->> 'an')::boolean, fehlstarts = 0;
+    update public.idlechurch_hiram set an = (d ->> 'an')::boolean, fehlstarts = 0 where eins;
   elsif p_aktion = 'schluessel' then
     v_neu := encode(extensions.gen_random_bytes(32), 'hex');
-    update public.idlechurch_hiram set schluessel_hash = encode(extensions.digest(v_neu, 'sha256'), 'hex');
+    update public.idlechurch_hiram set schluessel_hash = encode(extensions.digest(v_neu, 'sha256'), 'hex') where eins;
   elsif p_aktion = 'wecker' then
     if coalesce(d ->> 'aufgabe', '') !~ '^trig_[A-Za-z0-9]{10,60}$' or char_length(btrim(coalesce(d ->> 'token', ''))) not between 20 and 500 then
       return json_build_object('fehler', 'ungueltig'); end if;
     select id into v_id from vault.secrets where name = 'idlechurch_hiram_wecker';
     if v_id is null then perform vault.create_secret(btrim(d ->> 'token'), 'idlechurch_hiram_wecker');
     else perform vault.update_secret(v_id, btrim(d ->> 'token')); end if;
-    update public.idlechurch_hiram set aufgabe = d ->> 'aufgabe', fehlstarts = 0;
+    update public.idlechurch_hiram set aufgabe = d ->> 'aufgabe', fehlstarts = 0 where eins;
   elsif p_aktion = 'probe' then
     return json_build_object('ok', true, 'ergebnis', public.idlechurch_hiram_wecken(true));
   else

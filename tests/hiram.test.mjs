@@ -36,6 +36,8 @@ test('Hiram: zu groß, ohne Test, alte Tests geändert, Dateien gelöscht, falsc
 
 test('Hiram: Server-Grenzen (kein Zugriff ohne Schlüssel, keine Segen, Obergrenzen, Spielertext geht nie in den Wecker)', () => {
   const sql = lies('werkzeuge/sql/supabase-1.45.0-hiram.sql');
+  // Über die API läuft safeupdate: ein update ohne where gibt Fehler 400 (Panel, 02.01.2027)
+  for (const u of sql.match(/update public\.[^;]+;/g)) assert.match(u, /\swhere\s/, u);
   assert.match(sql, /v_admin is null then return json_build_object\('fehler', 'sitzung'\)/);
   assert.match(sql, /<> h\.schluessel_hash then return json_build_object\('fehler', 'schluessel'\)/);
   assert.match(sql, /insert into public\.idlechurch_meldungen \(konto_id, titel, text, knopf\) values/);
