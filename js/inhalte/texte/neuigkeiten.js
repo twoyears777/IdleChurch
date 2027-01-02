@@ -51,6 +51,7 @@ export const TEXTE_NEUIGKEITEN = {
     version: (v, zeit) => (zeit ? `Version ${v} · ${zeit}` : `Version ${v}`),
     aktuelleVersion: (v) => `Aktuelle Version: ${v}`, // ab 0.22.0 (Wunsch Lukas): oben bei den Neuigkeiten, damit man einen Hotfix sieht
     versionen: [
+      { version: '1.46.0', zeit: '02.01.27, 21:29', punkte: ['Wir haben IdleChurch weiter verbessert!'] },
       { version: '1.45.0', zeit: '02.01.27, 20:46', punkte: ['Wir haben IdleChurch weiter verbessert!'] },
       { version: '1.44.0', zeit: '02.01.27, 20:02', punkte: ['Wir haben IdleChurch weiter verbessert!'] },
       { version: '1.43.0', zeit: '02.01.27, 11:11', punkte: ['Wir haben IdleChurch weiter verbessert!'] },
