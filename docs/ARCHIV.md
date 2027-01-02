@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.42.0 (live 02.01.2027, 06:12, `1.42.0-1`, Changelog: Standardtext)
+- **„ICH BIN“ für alle mit Ankündigung** (Wunsch Lukas 02.01.2027: „release für alle mit ner coolen ankündigung? Evt der ausschnitt mit dem aus drei wird eins vom trailer?“): Gebaut als 1.42.0-1 mit dem Ausschnitt aus dem Trailer (Lukas hat ihn am 02.01. geschickt).
+
 ## Aus 1.41.0 (live 01.01.2027, 21:02, `1.41.0-2`, Changelog: Standardtext)
 - **Rainbow-Karte „ICH BIN“** (Wunsch Lukas 26.12.2026, am 01.01.2027 in 1.41.0 eingeplant): die vereinigte Dreieinigkeit, entsteht aus Jesus, Jahwe und Heiliger Geist. Im Trailer nur angeteasert.
   - **Stand 01.01.2027: gebaut in 1.41.0-1 auf `claude/eloquent-euler-8i1p55` (Go Lukas 01.01.2027 inkl. Goldtruhen-Garantie), live seit 21:02.** Name **„ICH BIN“** (Entscheidung Lukas, 2. Mose 3,14). Kein Gesicht im klassischen Sinn, mit Abstand die coolste Karte, nicht leicht zu bekommen (Lukas). Bild (Vorschlag Claude, Lukas: „Bild die drei“): goldener, blauer und Feuerstrom fließen zu weißem Licht zusammen, daraus bricht der Regenbogen (Offenbarung 4,3), unten gläsernes Meer und winziger Mensch von hinten; Ströme fließen, Regenbogen wandert beim Kippen.
