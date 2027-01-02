@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.46.0 (live 02.01.2027, 21:27, `1.46.0-1`, Commit `ab8de1f4`, Changelog: Standardtext)
+- **Wischen zwischen den Karten, gebaut und live, Go Lukas: „Go, ohne Pfeile“ (Wunsch eines Spielers, Feedback #32; Lukas 02.01.2027: „ja plan das mit dem wischen“):** Große Karte aus der Sammlung geöffnet → links/rechts wischen blättert zur nächsten/vorigen. Vorschlag Claude: Reihenfolge und Filter wie gerade in der Sammlung, nur eigene Karten, Ministries und Charaktere getrennt, am Ende kein Sprung zum Anfang, keine Pfeile, Nachbarkarten vorladen, „Zurück“ führt weiter zur Sammlung. Vom linken Bildschirmrand (Zurück-Geste iPhone) und beim Ziehen nach unten passiert kein Blättern. Karten, die von der Welt aus geöffnet werden, bleiben ohne Wischen. Betrifft `sammlung.js` (Reihenfolge merken), `kartendetail.js`, `fenster.js`, neue Datei `js/ansicht/karten/blaettern.js`, Vorbild `buchWischen`. Geprüft: echte Touch-Gesten in 390/440 px, `npm run leistung` mit neuer Zeile „Karten wischen“ (175 MB, Grenze 260), `geraete`, `smoke`. Beim Release: Changelog-Standardtext mit Uhrzeit, Antwort an den Spieler.
+
 ## Aus 1.45.0 (live 02.01.2027, 20:42, `1.45.0-1`, Commit `a2063147`, Changelog: Standardtext)
 - **Hiram, automatische Bugfixes:** Server, Admin-Seite, Skill und Skripte; ausgeschaltet, Einrichten und Probelauf offen (Stand in `NAECHSTES-UPDATE.md`). Neuer Absatz in der Datenschutzerklärung, Abschnitt 8 (Okay Lukas).
 
