@@ -405,6 +405,19 @@ export const ZIEHEN = {
   rausMs: 200,           // so lange rutscht das Fenster beim Schließen nach unten (passt zu .blatt.raus im CSS)
 };
 
+// Zwischen den großen Karten wischen (ab 1.46.0, js/ansicht/karten/blaettern.js)
+export const BLAETTERN = {
+  startPx: 8,        // wie ZIEHEN.startPx: erst dann wird entschieden, ob seitlich oder senkrecht
+  randPx: 24,        // so nah am Bildschirmrand beginnt die Zurück-Geste des Handys, dort wird nicht geblättert
+  anteil: 0.28,      // weiter als dieser Anteil der Breite geschoben → nächste Karte
+  wischMinPx: 30,    // schneller Wisch blättert auch, wenn er mindestens so weit geht …
+  wischTempo: 0.4,   // … und schneller ist als so viele px pro ms
+  endeBremse: 0.25,  // erste/letzte Karte gibt nur noch so viel nach
+  rausMs: 130, reinMs: 170, zurueckMs: 180,
+  bilderMs: 150,     // so lange wartet die neue Karte höchstens auf ihre Bilder
+  vorladenMs: 250,   // Bilder der Nachbarkarten erst laden, wenn die Karte steht
+};
+
 export const ANIMATION = {
   ichbinVereintMs: 3600, // ab 1.41.0: drei Lichter sind eins, Blitz, die Karte erscheint (design/elemente-17z-ichbin.css)
   ichbinOffenMs: 5600, // ab dann schließt Antippen die Show

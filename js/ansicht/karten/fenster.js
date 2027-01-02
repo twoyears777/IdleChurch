@@ -27,11 +27,14 @@ import { loginSerieHtml } from './loginserie.js'; // ab 0.58.0
 import { belohnungHtml, karteGrossZeigen } from './belohnung.js';
 import { Z } from './zustand.js';
 import { ziehenZumSchliessen } from './ziehen.js';
+import { albumReihenfolge, bilderBereit, blaetterNachbar, blaetternStarten } from './blaettern.js'; // ab 1.46.0
+import { BLAETTERN, aussehenFuer, mitarbeiterAussehen } from '../../../design/aussehen.js';
+import { ministryFuer } from '../../logik/plaetze.js';
 import { spielen } from '../../system/klang.js'; // Sounds (ab 0.59.2)
 import { unterFensterVerbergen, unterFensterZeigen } from '../welt/sicht.js'; // ab 1.16.1 (Hotfix iPhone-Abstürze)
 
 function weiterOeffnen(aktion, ...werte) {
-  Z.verlaufFuerNaechstes = [...Z.offen.verlauf, { art: Z.offen.art, daten: Z.offen.daten }];
+  Z.verlaufFuerNaechstes = [...Z.offen.verlauf, { art: Z.offen.art, daten: Z.offen.daten, blaettern: Z.offen.blaettern }];
   aktion(...werte);
 }
 
@@ -40,6 +43,7 @@ function zurueckGehen(aktionen) {
   const ziel = verlauf.pop();
   if (!ziel) return;
   Z.verlaufFuerNaechstes = verlauf;
+  Z.blaetternFuerNaechstes = ziel.blaettern || null; // ab 1.46.0: zurück auf eine Karte aus der Sammlung → weiter wischen
   if (ziel.art === 'sammlung') aktionen.sammlungOeffnen(ziel.daten); // ab 0.21.0: daten = 'ministry' | 'charakter' | null
   else if (ziel.art === 'spenden') aktionen.spendenOeffnen();
   else if (ziel.art === 'ministry') aktionen.ministryOeffnen(ziel.daten);
@@ -127,7 +131,9 @@ if (typeof window !== 'undefined') {
 
 export function fenster(ebene, art, daten, farbe, aktionen) {
   const verlauf = Z.verlaufFuerNaechstes;
+  const blaettern = art === 'ministry' || art === 'charakter' ? Z.blaetternFuerNaechstes : null; // ab 1.46.0
   Z.verlaufFuerNaechstes = [];
+  Z.blaetternFuerNaechstes = null;
   spielen('fensterAuf');
   const wechsel = !!Z.offen; // ab 1.17.3: Fenster → Fenster, die Welt bleibt versteckt
   entfernen(wechsel);
@@ -151,9 +157,9 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     const fa = (art === 'charakter' || art === 'ministry') && e.target.closest('.tcg-karte.mit-fullart'); // ministry ab 1.12.0
     if (fa) { fa.classList.toggle('bild-frei'); return; }
     const hoch = e.target.closest('[data-aufsteigen]');
-    if (hoch && !hoch.disabled) {
-      if (art === 'ministry') aktionen.karteAufsteigen(daten);
-      else if (art === 'charakter') aktionen.mitarbeiterAufsteigen(daten);
+    if (hoch && !hoch.disabled) { // ab 1.46.0 Z.offen.daten: nach dem Wischen ist es eine andere Karte
+      if (art === 'ministry') aktionen.karteAufsteigen(Z.offen.daten);
+      else if (art === 'charakter') aktionen.mitarbeiterAufsteigen(Z.offen.daten);
     }
     const er = e.target.closest('[data-erfolg-einsammeln]');
     if (er && !er.disabled) return aktionen.erfolgEinsammeln(er.dataset.erfolgEinsammeln);
@@ -240,11 +246,11 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     const kl = e.target.closest('[data-klappen]');
     if (kl) return sammlungAnsichtAendern(kategorieUmschalten(Z.sammlungAnsicht, kl.dataset.klappen));
     const mk = e.target.closest('[data-karte-ministry]');
-    if (mk) weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry));
+    if (mk) { if (art === 'sammlung') Z.blaetternFuerNaechstes = albumReihenfolge(blatt, 'ministry'); weiterOeffnen(aktionen.ministryOeffnen, MINISTRIES.find((m) => m.id === mk.dataset.karteMinistry)); }
     const gk = e.target.closest('[data-gross-art]'); // Belohnungs-Fenster (ab 0.23.0): Karte antippen = groß in die Mitte
     if (gk) return karteGrossZeigen(Z.letzterZustand, gk.dataset.grossArt, gk.dataset.grossId);
     const ck = e.target.closest('[data-karte-charakter]');
-    if (ck) weiterOeffnen(aktionen.charakterOeffnen, charakterFuer(ck.dataset.karteCharakter));
+    if (ck) { if (art === 'sammlung') Z.blaetternFuerNaechstes = albumReihenfolge(blatt, 'charakter'); weiterOeffnen(aktionen.charakterOeffnen, charakterFuer(ck.dataset.karteCharakter)); }
   });
   // Konto (ab 0.21.0): Eingabetaste im Formular = Hauptaktion (data-konto). Ersetzt das Spitzname-Feld von 0.12.0.
   blatt.addEventListener('submit', (e) => {
@@ -259,8 +265,43 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
   });
   ebene.append(hg, blatt);
   if (art !== 'auswahl') ziehenZumSchliessen(blatt, hg, schliessen); // ab 0.42.0 (Feedback Lukas): nach unten ziehen schließt
-  Z.offen = { art, daten, verlauf, hg, blatt, html: '' };
+  Z.offen = { art, daten, verlauf, hg, blatt, html: '', blaettern };
+  if (blaettern?.length > 1) {
+    blaetternStarten(blatt, { nachbar: (richtung) => blaetterNachbar(Z.offen?.blaettern, Z.offen?.daten.id, richtung), zeigen: andereKarte });
+    nachbarnVorladen(blatt);
+  }
   weltAnhalten(true, wechsel);
+}
+
+// ab 1.46.0: nach dem Wischen die Nachbarkarte im selben Fenster zeigen. Der Inhalt wird ganz ersetzt, damit nichts von der
+// alten Karte stehen bleibt (Bilder, angetipptes Full-Art) und ihre Bilder gleich wieder frei sind.
+function andereKarte(id) {
+  const o = Z.offen, zustand = Z.letzterZustand;
+  const ministry = o.art === 'ministry';
+  o.daten = ministry ? ministryFuer(zustand, id) : charakterFuer(id);
+  o.blatt.style.setProperty('--farbe', ministry ? aussehenFuer(id).dach : mitarbeiterAussehen(id).farbe);
+  o.blatt.replaceChildren();
+  o.blatt.scrollTop = 0;
+  o.html = '';
+  spielen('blaettern');
+  kartenAktualisieren(zustand);
+  nachbarnVorladen(o.blatt);
+  return bilderBereit(o.blatt);
+}
+
+// nur die Karte davor und danach, und nur laden (nicht entpacken) – schont den Speicher auf dem iPhone
+function nachbarnVorladen(blatt) {
+  setTimeout(() => {
+    const o = Z.offen, zustand = Z.letzterZustand;
+    if (!o || o.blatt !== blatt || !zustand) return;
+    for (const richtung of [1, -1]) {
+      const id = blaetterNachbar(o.blaettern, o.daten.id, richtung);
+      if (id === null) continue;
+      const t = document.createElement('template');
+      t.innerHTML = o.art === 'ministry' ? ministryHtml(ministryFuer(zustand, id), zustand) : charakterHtml(charakterFuer(id), zustand);
+      for (const b of t.content.querySelectorAll('.tcg-karte img[src]')) new Image().src = b.getAttribute('src');
+    }
+  }, BLAETTERN.vorladenMs);
 }
 
 function fremdesBuchOeffnen(ebene, aktionen, profil) {

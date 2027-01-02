@@ -143,6 +143,19 @@ await klicken('[data-leiste="charaktere"]'); await seite.waitForTimeout(1200);
     await seite.evaluate(() => document.querySelector('[data-zurueck]')?.click()); await proben();
   }
   ergebnisse.push({ name: 'Wechsel Sammlung ↔ Karte', mb: spitze, grenze: GRENZEN.wechselMb, ebenen: '–', cpu: null, anim: '–', ok: spitze <= GRENZEN.wechselMb });
+  // ab 1.46.0: schnell durch die großen Karten wischen, von hinten (dort stehen die Legendären und Epischen mit großen Bildern)
+  spitze = 0;
+  const finger = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 420 }] });
+  const name = () => seite.evaluate(() => document.querySelector('.blatt .tcg-karte')?.getAttribute('class') + document.querySelector('.blatt .tcg-karte')?.textContent);
+  await seite.evaluate(() => [...document.querySelectorAll('.blatt [data-karte-charakter]')].at(-1)?.click()); await proben();
+  let gewischt = 0;
+  for (let r = 0; r < 20; r++) {
+    const vorher = await name();
+    await finger('touchStart', 100); await finger('touchMove', 160); await finger('touchMove', 300); await finger('touchEnd');
+    await proben();
+    if (await name() !== vorher) gewischt++;
+  }
+  ergebnisse.push({ name: `Karten wischen (${gewischt}×)`, mb: spitze, grenze: GRENZEN.karteMb, ebenen: '–', cpu: null, anim: '–', ok: spitze <= GRENZEN.karteMb && gewischt >= 15 });
 }
 await schliessen(); await seite.waitForTimeout(800);
 
