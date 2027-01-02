@@ -2,6 +2,9 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.43.0 (live 02.01.2027, 11:10, `1.43.0-1`, Changelog: Standardtext)
+- **Minispiel-Ideen „Dein eigenes Mini-Spiel in IdleChurch!“** (Wunsch Lukas 02.01.2027, „go for it“, Freigabe „Release für alle passt schon“): Knopf neben dem Feedback, Textfeld, Häkchen für den Namen, einmal Sprechblase ab dem 1. Prestige, nur mit Konto, 3 am Tag. Geht eine Idee live, 500 Segen über das Admin-Panel. Schalter `spielidee` gleich für alle an.
+
 ## Aus 1.42.0 (live 02.01.2027, 06:12, `1.42.0-1`, Changelog: Standardtext)
 - **„ICH BIN“ für alle mit Ankündigung** (Wunsch Lukas 02.01.2027: „release für alle mit ner coolen ankündigung? Evt der ausschnitt mit dem aus drei wird eins vom trailer?“): Gebaut als 1.42.0-1 mit dem Ausschnitt aus dem Trailer (Lukas hat ihn am 02.01. geschickt).
 
