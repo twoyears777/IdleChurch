@@ -1232,7 +1232,7 @@ const charakterMeldungAb = Date.now() + ANIMATION.eventBelohnungNachStartMs * 2;
 function charakterMeldungVersuchen() {
   const M = TEXTE.charakterMeldung;
   if (charakterMeldungGeprueft || !M?.id || Date.now() < charakterMeldungAb || !schalterAn('neuigkeiten')) return;
-  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma, .ib-show')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma, .ia, .ib-show')) return;
   const f = charakterMeldungFaellig(M);
   if (!f) return;
   charakterMeldungGeprueft = true;
@@ -1240,21 +1240,36 @@ function charakterMeldungVersuchen() {
     'idlechurch_charaktermeldung_gesehen');
 }
 // ab 1.28.0 (Wunsch Lukas): Ankündigung „Neuer Modus: DESERT“, sobald der Schalter 'match' für dieses Gerät an ist, einmal. Neue Spieler ohne Spielstand bekommen sie nicht
-let ankuendigungGeprueft = false;
+let ankuendigungGeprueft = false, desertGezeigt = false;
 function ankuendigungVersuchen() {
-  const frei = () => !offeneArt() && !auswahlOffen(zustand) && !ebene.querySelector('.meldung, .hintergrund, .ma, .ib-show');
+  const frei = () => !offeneArt() && !auswahlOffen(zustand) && !ebene.querySelector('.meldung, .hintergrund, .ma, .ia, .ib-show');
   if (ankuendigungGeprueft || Date.now() < charakterMeldungAb || !schalterAn('match') || !frei()) return;
   ankuendigungGeprueft = true;
   neuigkeitenPruefen(TEXTE.match.ankuendigung.id, async (merken) => {
+    desertGezeigt = true;
     const { ankuendigungZeigen } = await import('./ansicht/matchankuendigung.js'); // erst laden, wenn sie gebraucht wird
     // ab 1.29.0: Ihre Bilder laden bis zu 4 s. Ist inzwischen etwas anderes offen, wartet sie, bis es wieder zu ist
     ankuendigungGeprueft = await ankuendigungZeigen(ebene, { frei, los: () => { merken(); modusWechseln('match'); }, zu: () => { merken(); matchKnopfZeigen(matchKnopf, true, true); } });
   }, 'idlechurch_desert_gesehen');
 }
+// ab 1.42.0 (Wunsch Lukas): Ankündigung der Rainbow-Karte, sobald der Schalter 'ichbin' für dieses Gerät an ist, einmal. Kam in dieser
+// Sitzung schon die von DESERT, erst beim nächsten Öffnen (nicht zwei hintereinander)
+let ichbinAnkuendigungGeprueft = false;
+function ichbinAnkuendigungVersuchen() {
+  const frei = () => !offeneArt() && !auswahlOffen(zustand) && !ebene.querySelector('.meldung, .hintergrund, .ma, .ia, .ib-show');
+  if (ichbinAnkuendigungGeprueft || desertGezeigt || Date.now() < charakterMeldungAb || !ichbinAn() || !schalterAn('neuigkeiten') || !frei()) return;
+  ichbinAnkuendigungGeprueft = true;
+  neuigkeitenPruefen(TEXTE.ichbin.ankuendigung.id, async (merken) => {
+    const { ichbinAnkuendigungZeigen } = await import('./ansicht/ichbinankuendigung.js'); // erst laden, wenn sie gebraucht wird
+    const alleDrei = ichbinPhase(zustand) !== 'verborgen';
+    ichbinAnkuendigungGeprueft = await ichbinAnkuendigungZeigen(ebene, { frei, alleDrei, zu: merken,
+      los: () => { merken(); if (alleDrei) aktionen.ichbinOeffnen(); else aktionen.sammlungOeffnen('charakter'); } });
+  }, 'idlechurch_ichbin_gesehen');
+}
 // ab 1.24.0: Die Heilige Nacht öffnet sich genau einmal von selbst (Geschenk an Heiligabend), wenn sonst nichts offen ist
 function heiligenachtVersuchen() {
   if (Date.now() < charakterMeldungAb || !begruessungFaellig(zustand)) return;
-  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma, .ib-show')) return;
+  if (offeneArt() || auswahlOffen(zustand) || ebene.querySelector('.meldung, .hintergrund, .ma, .ia, .ib-show')) return;
   aktionen.heiligenachtOeffnen();
 }
 // ab 0.42.0 (Feedback Lukas, weißes Feld beim Start): Hinweis erst, wenn die Welt steht, nicht mitten im Aufbau nach dem Neuladen
@@ -1277,6 +1292,7 @@ function dreieinigkeitSchritt() {
   if (dreieinigkeitPruefen(zustand)) { sichern(); dreieinigkeitGeschafftZeigen(); }
   neuigkeitenVersuchen();
   ankuendigungVersuchen(); // ab 1.28.0, vor den anderen: Wo sie steht, warten die
+  ichbinAnkuendigungVersuchen(); // ab 1.42.0
   charakterMeldungVersuchen(); // ab 1.4.2
   heiligenachtVersuchen(); // ab 1.24.0
 }

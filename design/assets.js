@@ -164,7 +164,7 @@ export const ASSETS = eventUmleiten({
   archeWimmel: (name) => `assets/events/arche/wimmel/${name}.webp`, // ab 1.25.0: Wimmelbild (Figuren-Bogen, Boden)
   arche: (name) => `assets/events/arche/ui/${name}.webp`, // ab 1.25.0: Arche-Quests, gerendert mit werkzeuge/arche/
   eventUi: (bilder, name) => `assets/events/${bilder}/ui/${name}.webp`, // ab 1.31.0: Quest-Bilder je Event (arche, babel)
-  ichbin: { grund: 'assets/ichbin/grund.webp', bogen: 'assets/ichbin/bogen.webp' }, // ab 1.41.0: gerechnet mit werkzeuge/ichbin/bild.py
+  ichbin: { grund: 'assets/ichbin/grund.webp', bogen: 'assets/ichbin/bogen.webp', film: 'assets/ichbin/drei-eins.mp4' }, // ab 1.41.0: gerechnet mit werkzeuge/ichbin/bild.py
   himmelfahrtKnopf: 'assets/himmelfahrt/knopf.webp', // ab 1.39.2: gerendert mit werkzeuge/himmelfahrt/knopf.py
   match: (name) => `assets/match/${name}.webp`, // ab 1.26.0: Match-Spiel, gerendert mit werkzeuge/match/bilder.py
   matchNetz: (name) => `assets/match/${name}.bin`, // 3D-Modelle fürs Match-Spiel aus werkzeuge/match/netz.py

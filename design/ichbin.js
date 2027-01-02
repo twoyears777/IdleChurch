@@ -19,6 +19,10 @@ export const ICHBIN_BAND = {
   licht: { radius: 0.2, verlauf: [[0, '#fffaf0'], [0.16, 'rgba(255, 250, 240, .75)'], [0.45, 'rgba(255, 240, 220, .2)'], [1, 'rgba(255, 240, 220, 0)']] },
 };
 
+// Ankündigung (ab 1.42.0): Ausschnitt aus Lukas' Trailer, danach die verdeckte Karte. karteSek = Schlag im Ton, da kommt die Karte
+export const ICHBIN_ANKUENDIGUNG = { karteSek: 7.47, ladenMs: 6000, haengtMs: 2500, pruefenMs: 60, ueberspringenAbMs: 900,
+  sperre: { erstMs: 900, ruheMs: 600, hoechstensMs: 2500 } };
+
 export const farbText = (c) => `rgb(${c.map(Math.round).join(',')})`;
 
 // Licht auf dem Marktplatz: drei Flammen in einem Ring, brennt = welche schon leuchten (Farben über CSS)

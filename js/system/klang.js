@@ -182,7 +182,7 @@ function audioBauen() {
 
 // muss bei Bedarf synchron aus einem Antippen heraus laufen (kein await davor)
 function musikStarten() {
-  if (!einstellung.musik || document.hidden || musikLaeuft) return;
+  if (!einstellung.musik || document.hidden || musikLaeuft || gehalten) return;
   const a = audioBauen();
   musikLaeuft = true;
   let p;
@@ -195,6 +195,13 @@ function musikPausieren() {
   if (wartet) { clearTimeout(wartet); wartet = null; }
   musikLaeuft = false;
   if (audio) audio.pause();
+}
+
+// ab 1.42.0: Musik anhalten, solange etwas mit eigenem Ton läuft (Film der Ankündigung), danach geht sie weiter
+let gehalten = false;
+export function musikHalten(an) {
+  gehalten = an;
+  if (an) musikPausieren(); else musikStarten();
 }
 
 // ---------- Einrichten / Schalter ----------

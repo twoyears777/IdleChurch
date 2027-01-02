@@ -1,6 +1,9 @@
 // Tests: Rainbow-Karte „ICH BIN“ (ab 1.41.0): drei Lichter, Finale in DESERT, Vereinen, „Drei in eins“, Regenbogen
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+import { TEXTE_ICHBIN } from '../js/inhalte/texte/ichbin.js';
+import { ICHBIN_BILDER } from '../design/ichbin.js';
 import { ICHBIN } from '../js/inhalte/ichbin.js';
 import { BESONDERE } from '../js/inhalte/mitarbeiter/index.js';
 import { MINISTRIES } from '../js/inhalte/ministries/index.js';
@@ -110,4 +113,17 @@ test('DESERT legt Siege ab, die Kirche holt sie ab; Goldtruhen-Garantie gilt dau
   an();
   assert.deepEqual(fehlendeLegendaere(stand(['jesus'])).sort(), ['geist', 'jahwe'], 'auch nach dem Mini-Event');
   aus();
+});
+
+test('ICH BIN: Ankündigung verrät weder Name noch Bild, nur mit Schalter, Film klein genug, nichts Schweres fürs iPhone', () => {
+  const lies = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  const T = TEXTE_ICHBIN.ichbin, A = T.ankuendigung, js = lies('js/ansicht/ichbinankuendigung.js'), css = lies('design/elemente-17za-ichbin-ankuendigung.css');
+  for (const k of ['id', 'neu', 'titel', 'text', 'textAlle', 'knopf', 'knopfAlle', 'spaeter', 'start', 'tonAn', 'tonAus']) assert.ok(A[k], k);
+  assert.ok(!JSON.stringify(A).includes(T.name), 'Name bleibt geheim');
+  assert.doesNotMatch(js, /ICHBIN_BILDER\.(grund|bogen)|ichbin\.name/, 'Bild bleibt geheim');
+  assert.match(lies('js/main.js'), /ichbinAnkuendigungGeprueft \|\| desertGezeigt \|\| [^;]*!ichbinAn\(\)[^;]*!frei\(\)\) return;/);
+  assert.match(js, /classList\.remove\('fenster-auf', 'welt-verdeckt'\)/);
+  assert.match(js, /musikHalten\(true\)[\s\S]*/); assert.match(js, /musikHalten\(false\)/);
+  assert.doesNotMatch(css, /filter:|mask|clip-path|conic-gradient/);
+  assert.ok(statSync(new URL(`../${ICHBIN_BILDER.film}`, import.meta.url)).size < 1.5 * 1024 * 1024, 'Film lädt jeder einmal mit');
 });

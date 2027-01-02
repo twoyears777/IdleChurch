@@ -1,0 +1,40 @@
+/* ab 1.42.0 (Wunsch Lukas): Ankündigung der Rainbow-Karte im Vollbild. Erst der Ausschnitt aus dem Trailer, dann die verdeckte Karte.
+   Sparsam fürs iPhone: ein Film, danach nur transform/opacity, kein Filter, keine Maske. Ablauf: js/ansicht/ichbinankuendigung.js */
+.ia { pointer-events: auto; position: fixed; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--luecke-unten, 0px)); z-index: 98; overflow: hidden; background: var(--ia-schwarz); color: var(--ib-weiss); text-align: center; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+/* Hochformat-Handys sind schmaler als 9:16: Der Film ragt seitlich leicht heraus (höchstens 6 % je Seite, die Schrift bleibt ganz), oben und unten läuft er ins Schwarze */
+.ia-film { position: absolute; left: 50%; top: 50%; height: min(100%, 199vw); aspect-ratio: 9 / 16; transform: translate(-50%, -50%); }
+.ia-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ia-film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--ia-schwarz), transparent 9%, transparent 91%, var(--ia-schwarz)); }
+.ia-film.weg { visibility: hidden; }
+.ia-ton { position: absolute; z-index: 3; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 12px); min-height: 44px; padding: 0 16px; border: 2px solid var(--ib-text-leise); border-radius: 99px; background: var(--ib-dunkel); color: var(--ib-weiss); font: 900 15px/1 var(--schrift); }
+.ia-ton.an { border-color: var(--ib-gold); color: var(--ib-gold); }
+.ia-start { position: absolute; z-index: 2; left: 0; right: 0; top: 46%; font: 400 34px/1 var(--schrift-titel); animation: ia-atmen 1s ease-in-out infinite alternate; }
+
+.ia-ende { position: absolute; inset: 0; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 36%, var(--ib-nacht-hell), var(--ib-nacht) 62%, var(--ia-schwarz)); }
+.ia-ende[hidden], .ia-start[hidden] { display: none; }
+.ia-buehne { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: calc(env(safe-area-inset-top, 0px) + 40px) 0 10px; perspective: 900px; }
+.ia-schein { position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px; border-radius: 50%; background: radial-gradient(circle, var(--ib-schein), transparent 62%); animation: ia-schein 2.6s ease-in-out infinite alternate; }
+.ia-karte { position: relative; height: min(100%, 400px); aspect-ratio: 756 / 1285; display: grid; place-items: center; border: 7px solid transparent; border-radius: 24px;
+  background: radial-gradient(circle at 50% 50%, var(--ib-nacht-hell), var(--ib-nacht) 75%) padding-box, var(--ib-rand) border-box; box-shadow: 0 14px 40px var(--ia-schwarz); }
+.ia-ring { position: absolute; width: 62%; aspect-ratio: 1; border: 3px solid transparent; border-radius: 50%; background: linear-gradient(var(--ib-nacht-hell), var(--ib-nacht)) padding-box, var(--ib-rand) border-box; animation: ia-drehen 14s linear infinite; }
+.ia-karte b { position: relative; font: 400 46px/1 var(--schrift-titel); letter-spacing: .06em; }
+.ia-fuss { position: relative; padding: 6px 20px calc(env(safe-area-inset-bottom, 0px) + var(--luecke-unten, 0px) + 14px); }
+.ia-fuss em { display: inline-block; padding: 5px 14px 4px; border-radius: 99px; background: var(--ib-rand); color: var(--ib-nacht); font: 400 16px/1 var(--schrift-titel); }
+.ia-fuss h2 { margin: 10px 0 6px; font: 400 29px/1.1 var(--schrift-titel); color: var(--ib-weiss); }
+.ia-fuss p { max-width: 340px; margin: 0 auto 16px; font: 700 16px/1.35 var(--schrift); color: var(--ib-text); }
+.ia-los { display: block; width: min(100%, 340px); min-height: 60px; margin: 0 auto; border: 4px solid transparent; border-radius: 20px; background: linear-gradient(var(--ib-nacht-hell), var(--ib-nacht)) padding-box, var(--ib-rand) border-box; color: var(--ib-weiss); font: 400 23px/1 var(--schrift-titel); }
+.ia-los:active { transform: translateY(2px); }
+.ia-spaeter { min-height: 44px; margin-top: 4px; padding: 0 22px; border: 0; background: none; color: var(--ib-text-leise); font: 400 17px/1 var(--schrift-titel); }
+.ia button:focus-visible { outline: 3px solid var(--ib-weiss); outline-offset: 3px; }
+
+/* Beim Schlag: Die Karte knallt herein und schwebt dann, der Text kommt danach */
+.ia-karte { animation: ia-schlag .42s cubic-bezier(.2, 1.3, .4, 1) both, ia-schweben 4.5s .42s ease-in-out infinite alternate; }
+.ia-fuss { animation: ia-hoch .5s .55s ease-out both; }
+@keyframes ia-schlag { from { opacity: 0; transform: scale(2.1); } to { opacity: 1; transform: rotateY(-16deg); } }
+@keyframes ia-schweben { from { transform: rotateY(-16deg); } to { transform: rotateY(16deg); } }
+@keyframes ia-hoch { from { opacity: 0; transform: translateY(40px); } }
+@keyframes ia-schein { from { opacity: .35; transform: scale(.9); } to { opacity: .75; transform: scale(1.08); } }
+@keyframes ia-drehen { to { transform: rotate(360deg); } }
+@keyframes ia-atmen { from { opacity: .6; } to { opacity: 1; } }
+@media (max-height: 600px) { .ia-karte { border-width: 5px; } .ia-karte b { font-size: 34px; } .ia-fuss h2 { font-size: 24px; } .ia-fuss p { margin-bottom: 10px; } .ia-los { min-height: 52px; } }
+@media (prefers-reduced-motion: reduce) { .ia * { animation: none !important; } }

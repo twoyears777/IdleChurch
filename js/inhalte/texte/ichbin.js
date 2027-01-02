@@ -45,5 +45,8 @@ export const TEXTE_ICHBIN = {
     uhr: (sek) => `${sek} s`,
     flamme: 'Flamme antippen',
     weiter: 'Tippen zum Weitermachen',
+    // ab 1.42.0 (Wunsch Lukas): Ankündigung im Vollbild, Name und Bild der Karte bleiben geheim. Texte Vorschlag Claude
+    ankuendigung: { id: 'ichbin-1', neu: 'Neu', titel: 'Die erste Rainbow-Karte', text: 'Nur für alle, die Jahwe, Jesus und den Heiligen Geist haben.',
+      textAlle: 'Du hast alle drei. Entzünde ihre Lichter.', knopf: 'Zu den Karten', knopfAlle: 'Zu den drei Lichtern', spaeter: 'Später', start: 'Tippen', tonAn: 'Ton an', tonAus: 'Ton aus' },
   },
 };
