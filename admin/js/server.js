@@ -76,6 +76,10 @@ async function eigeneRpc(name, parameter) {
 // aktion: 'liste' | 'anlegen' { event, vorlage, start, ende, rangliste_ende, belohnung_bis, belohnungen? } | 'belohnungen' { event, belohnungen } | 'loeschen' { event }
 export const adminKalender = (aktion, daten = {}) => eigeneRpc('idlechurch_admin_kalender', { p_aktion: aktion, p_daten: daten });
 
+// ab 1.43.0: Ideen für Minispiele (RPC idlechurch_admin_spielideen)
+// aktion: 'zahl' → { offen } | 'liste' { status } | 'setzen' { id, status?, notiz? } | 'live' { id } (500 Segen, einmal)
+export const adminSpielideen = (aktion, daten = {}) => eigeneRpc('idlechurch_admin_spielideen', { p_aktion: aktion, p_daten: daten });
+
 // ab 0.92.0: Update-Meldung an alle Konten (großes Update-Fenster im Spiel) { titel, text } → { ok, verschickt }
 export const adminUpdateMeldung = (daten) => eigeneRpc('idlechurch_admin_update_meldung', { p_daten: daten });
 

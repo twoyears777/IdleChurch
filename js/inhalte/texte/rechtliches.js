@@ -75,6 +75,8 @@ export const TEXTE_RECHTLICHES = {
         { p: 'Über den Feedback-Knopf (nur eingeloggt) kannst du uns Fehler und Wünsche schicken. Gespeichert werden: die Art (Fehler oder Wunsch), dein Text, die Spielversion, der Zeitpunkt und dein Konto. Bei Fehlermeldungen zusätzlich technische Angaben zu deinem Gerät: Browser-Kennung (enthält Gerätetyp, Betriebssystem und Browser), Bildschirm- und Fenstergröße, Pixeldichte, ob du das Spiel als App oder im Browser nutzt, und die Spracheinstellung. Ein Name oder eine Geräte-ID ist nicht dabei.' },
         { p: 'Zweck ist, Fehler zu finden und das Spiel zu verbessern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Bitte schreib keine persönlichen Daten in dein Feedback. Wir löschen Feedback, sobald wir es nicht mehr brauchen, spätestens mit deinem Konto.' },
 
+        { p: 'Über den Knopf „Minispiel-Idee“ (nur eingeloggt) kannst du uns eine Idee für ein Minispiel schicken. Gespeichert werden: dein Text, ob dein Benutzername im Minispiel stehen darf, die Spielversion, der Zeitpunkt und dein Konto, damit wir dir die versprochenen Segen schicken können. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Deinen Benutzernamen zeigen wir im Minispiel nur, wenn du zugestimmt hast (Art. 6 Abs. 1 lit. a DSGVO); das kannst du jederzeit per E-Mail widerrufen. Wir löschen Ideen, sobald wir sie nicht mehr brauchen, spätestens mit deinem Konto.' },
+
         { h: '9. Nachrichten im Spiel' },
         { p: 'Wir können eingeloggten Spielern Nachrichten (z. B. eine Antwort auf dein Feedback oder ein Geschenk) ins Spiel schicken. Dafür wird gespeichert, an welches Konto die Nachricht geht, ob du sie gesehen oder eingelöst hast und, falls die Nachricht eine Ja/Nein-Frage enthält, deine Antwort. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.' },
 
@@ -142,7 +144,7 @@ export const TEXTE_RECHTLICHES = {
         { p: 'Spenden, Segen, Karten, Truhen und alle anderen Inhalte im Spiel sind rein virtuell. Sie haben keinen Geldwert, können nicht in echtes Geld getauscht werden und dürfen nicht gegen Geld verkauft werden. Wir bemühen uns, Spielstände zu sichern; ein Anspruch auf Wiederherstellung verlorener Spielstände oder Inhalte besteht aber nicht.' },
 
         { h: '6. Feedback und Ideen' },
-        { p: 'Wenn du uns Ideen oder Wünsche schickst, dürfen wir sie frei für das Spiel verwenden, ohne dass dafür eine Vergütung anfällt.' },
+        { p: 'Wenn du uns Ideen oder Wünsche schickst, dürfen wir sie frei für das Spiel verwenden, ohne dass dafür eine Vergütung anfällt. Ausnahme: Schickst du uns über „Dein eigenes Mini-Spiel“ eine Idee für ein Minispiel und wir bringen sie ins Spiel, bekommst du einmal 500 Segen. Ob wir eine Idee übernehmen, entscheiden wir; kommt dieselbe Idee mehrmals, zählt die erste. Segen sind rein virtuell (siehe 5.).' },
 
         { h: '7. Rechte am Spiel' },
         { p: 'Grafiken, Texte, Musik und Programmcode des Spiels sind urheberrechtlich geschützt. Du darfst das Spiel für dich privat nutzen; eine Vervielfältigung oder Weiterverbreitung ist ohne Erlaubnis nicht gestattet. Den Link zum Spiel darfst du natürlich gern teilen.' },

@@ -358,6 +358,7 @@ export const SYMBOLE = {
   // ab 0.20.0: ohne Platzhalter (leer) – fehlt die Datei, zeichnet CSS die Uhr bzw. die Plakette (elemente.css)
   gratis: bild(ASSETS.symbole.gratis, '', 'symbol-gratis'),
   feedback: bild(ASSETS.symbole.feedback, '💬', 'symbol-feedback'), // ab 0.23.0: Feedback-Button
+  spielidee: bild(ASSETS.symbole.spielidee, '🎮', 'symbol-spielidee'), // ab 1.43.0: Minispiel-Idee
   loginSerie: SERIE_FLAMME, // ab 0.58.0: Login-Serie links unter dem Feedback (noch ohne Canva-Bild)
   pass: bild(ASSETS.symbole.pass, '🎟️', 'symbol-pass'), // ab 0.23.0: Pass „Die gute Rase“
   passBanner: bild(ASSETS.passBanner, '', 'pass-banner-bild'), // ab 0.23.0: Banner hinter dem Pass-Titel

@@ -108,6 +108,14 @@ export function rahmenBauen(kopf, leiste, aktionen) {
   feedback.setAttribute('aria-label', TEXTE.feedback.knopf);
   feedback.addEventListener('click', aktionen.feedbackOeffnen);
   document.body.appendChild(feedback);
+  // Minispiel-Idee (ab 1.43.0, Wunsch Lukas): rechts neben dem Feedback, Schalter 'spielidee'. Muss direkt nach dem Feedback stehen (CSS)
+  const idee = document.createElement('button');
+  idee.className = 'idee-knopf';
+  schalten(idee, 'hidden', true);
+  idee.innerHTML = `<span>${SYMBOLE.spielidee}</span>`;
+  idee.setAttribute('aria-label', TEXTE.spielidee.knopf);
+  idee.addEventListener('click', aktionen.spielideeOeffnen);
+  document.body.appendChild(idee);
   // Login-Serie (ab 0.58.0, Wunsch Lukas): links unter den Quests, gegenüber vom Pass, rote Markierung = heute abholbar
   const serie = document.createElement('button');
   serie.className = 'serie-knopf';
@@ -119,6 +127,7 @@ export function rahmenBauen(kopf, leiste, aktionen) {
     serie, seriePunkt: serie.querySelector('.serie-punkt'),
     eventKnoepfe, eventOeffnen: aktionen.eventOeffnen, eventSichtbar: aktionen.eventSichtbar,
     feedback, feedbackSichtbar: aktionen.feedbackSichtbar,
+    idee, spielideeSichtbar: aktionen.spielideeSichtbar,
     pass, passZahl: pass.querySelector('.pass-zahl'), passTempo: pass.querySelector('.pass-tempo'),
     quests,
     tempo, tempoZeit: tempo.querySelector('.tempo-zeit'),
@@ -199,6 +208,8 @@ export function rahmenAktualisieren(r, zustand, proSek) {
   eventKnoepfeZeigen(r);
   const fb = !!r.feedbackSichtbar?.(); // Feedback nur eingeloggt (ab 0.23.0)
   if (r.feedback.hidden === fb) r.feedback.hidden = !fb;
+  const si = !!r.spielideeSichtbar?.(); // ab 1.43.0
+  if (r.idee.hidden === si) r.idee.hidden = !si;
   serieZeigen(r, zustand);
 }
 

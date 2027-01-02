@@ -244,5 +244,7 @@ export const REGELN = {
     { id: 'erzvaeter', ids: ['abraham', 'isaak', 'jakob'], faktor: 1.25 },
     { id: 'geschwister', ids: ['mose', 'aaron', 'mirjam'], faktor: 1.25 },
   ],
+  // ab 1.43.0 (Wunsch Lukas): Ideen für Minispiele. Der Server prüft und zahlt selbst (supabase-1.43.0-spielideen.sql), Zahlen dort gleich halten
+  spielidee: { maxZeichen: 1000, proTag: 3, segen: 500 },
   feedbackMaxZeichen: 500, // Feedback-Button (ab 0.23.0): höchstens so viele Zeichen (Entscheidung Lukas); Server prüft dasselbe
 };

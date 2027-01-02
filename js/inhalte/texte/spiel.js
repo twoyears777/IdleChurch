@@ -1,6 +1,7 @@
 // INHALT: Texte – Spielwelt, Quests, Tempo, Feedback, Pass, Leiste, Welt, Flug, Level, Fähigkeiten.
 // Teil von TEXTE (js/inhalte/texte.js). Nur hier Texte ändern, nirgends sonst.
 import { TEMPO_X, dauerText, uhrText } from './hilfen.js';
+import { REGELN } from '../regeln.js';
 
 
 export const TEXTE_SPIEL = {
@@ -76,6 +77,27 @@ export const TEXTE_SPIEL = {
     danke: 'Danke!',
     fehler: 'Hat nicht geklappt. Nochmal?',
     zuOft: 'Zu viel auf einmal. Später nochmal.',
+    schliessen: 'Schließen',
+  },
+
+  // Ideen für Minispiele (ab 1.43.0). titel und text von Lukas (02.01.2027), übrige Texte Vorschlag Claude.
+  spielidee: {
+    knopf: 'Minispiel-Idee', // für Vorlese-Hilfen am Symbol
+    titel: 'Dein eigenes Mini-Spiel in IdleChurch!',
+    text: `Schreibe uns deine Idee für ein Minispiel - wenn wir es übernehmen und es live geht bekommst du ${REGELN.spielidee.segen} (!) Segen!`,
+    platzhalter: 'Was ist deine Idee?',
+    nameOk: 'Mein Benutzername darf im Minispiel stehen („Idee von …“)',
+    klein: 'Mit dem Absenden dürfen wir deine Idee im Spiel umsetzen. Kommt dieselbe Idee mehrmals, zählt die erste.',
+    senden: 'Idee abschicken',
+    sendet: 'Sendet …',
+    danke: 'Danke für deine Idee!',
+    dankeText: 'Wir melden uns, wenn sie ins Spiel kommt.',
+    fehler: 'Hat nicht geklappt. Nochmal?',
+    zuOft: `Höchstens ${REGELN.spielidee.proTag} Ideen am Tag. Morgen geht es weiter!`,
+    konto: 'Dafür brauchst du kurz ein Konto, sonst wissen wir nicht, wer die Segen bekommt.',
+    zumKonto: 'Zum Konto',
+    hinweis: `Neu: Hast du eine Idee für ein Minispiel? Kommt sie ins Spiel, bekommst du ${REGELN.spielidee.segen} Segen!`,
+    hinweisOk: 'OK',
     schliessen: 'Schließen',
   },
 

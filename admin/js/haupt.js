@@ -1,10 +1,11 @@
 // ADMIN – Start: Login oder Gerüst (Navigation links), Seiten über die Adresse (#/schalter, #/spieler/<id> …).
-import { angemeldet, anmelden, abmelden, adminName, ablaufMelden, admin } from './server.js';
+import { angemeldet, anmelden, abmelden, adminName, ablaufMelden, admin, adminSpielideen } from './server.js';
 import { h, leeren, hinweis } from './ansicht/dom.js';
 import { fehlerText } from './logik.js';
 import { dashboardZeigen } from './ansicht/dashboard.js';
 import { schalterZeigen } from './ansicht/schalter.js';
 import { feedbackZeigen } from './ansicht/feedback.js';
+import { spielideenZeigen } from './ansicht/spielideen.js'; // ab 1.43.0
 import { meldungenZeigen } from './ansicht/meldungen.js';
 import { spielerZeigen, spielerDetailZeigen } from './ansicht/spieler.js';
 import { eventsZeigen } from './ansicht/events.js';
@@ -18,6 +19,7 @@ const SEITEN = [
   { id: 'dashboard', text: 'Übersicht', zeigen: dashboardZeigen },
   { id: 'schalter', text: 'Schalter', zeigen: schalterZeigen, zahl: 'schalter_neu' },
   { id: 'feedback', text: 'Feedback', zeigen: feedbackZeigen, zahl: 'feedback_offen' },
+  { id: 'spielideen', text: 'Spielideen', zeigen: spielideenZeigen, zahl: 'spielideen_offen' }, // ab 1.43.0
   { id: 'meldungen', text: 'Meldungen & Geschenke', zeigen: meldungenZeigen },
   { id: 'spieler', text: 'Spieler', zeigen: spielerZeigen },
   { id: 'kalender', text: 'Event-Kalender', zeigen: kalenderZeigen },
@@ -80,7 +82,8 @@ function geruestZeigen() {
 
 export async function zaehlerHolen() {
   try {
-    const d = await admin('dashboard');
+    const [d, ideen] = await Promise.all([admin('dashboard'), adminSpielideen('zahl').catch(() => null)]);
+    if (d && ideen) d.spielideen_offen = ideen.offen;
     for (const el of nav?.querySelectorAll('[data-zahl]') || []) {
       const n = Number(d?.[el.dataset.zahl]) || 0;
       el.textContent = n; el.hidden = n === 0;

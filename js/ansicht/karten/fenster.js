@@ -14,6 +14,7 @@ import { himmelfahrtHtml } from './himmelfahrt.js'; // ab 1.15.0
 import { heiligenachtHtml, heiligenachtKlick } from './heiligenacht.js'; // ab 1.24.0
 import { ichbinHtml, ichbinKlick } from './ichbin.js'; // ab 1.41.0
 import { einstellungenHtml, feedbackHtml, kontoWerte } from './konto.js';
+import { spielideeHtml } from '../spielidee.js'; // ab 1.43.0
 import { auswahlHtml, auswahlKlick, prestigeHtml, prestigeKlick, vorlageAbschicken } from './prestige.js';
 import { spendenHtml } from './spenden.js';
 import { uebersichtReiterWaehlen } from './uebersicht.js'; // ab 0.97.0
@@ -187,6 +188,9 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (e.target.closest('[data-belohnung-ok]')) return schliessen();
     const fs = e.target.closest('[data-feedback-senden]'); // Feedback (ab 0.23.0)
     if (fs && !fs.disabled) return aktionen.feedbackSenden(kontoWerte(fs));
+    const si = e.target.closest('[data-spielidee-senden]'); // Minispiel-Idee (ab 1.43.0)
+    if (si && !si.disabled) return aktionen.spielideeSenden(kontoWerte(si));
+    if (e.target.closest('[data-spielidee-konto]')) return aktionen.einstellungenOeffnen();
     const pb = e.target.closest('[data-pass-bonus]'); // ab 0.80.0: alle offenen Bonusstufen abholen
     if (pb) return aktionen.passBonusAbholen(pb);
     const ps = e.target.closest('[data-pass-stufe]'); // Pass (ab 0.23.0): erreichte Stufe abholen
@@ -278,6 +282,7 @@ export function kartenAktualisieren(zustand) {
           : Z.offen.art === 'pass' ? passHtml(zustand)
           : Z.offen.art === 'loginserie' ? loginSerieHtml(zustand)
           : Z.offen.art === 'feedback' ? feedbackHtml(Z.offen.daten)
+          : Z.offen.art === 'spielidee' ? spielideeHtml(Z.offen.daten) // ab 1.43.0
           : Z.offen.art === 'rangliste' ? ranglisteHtml(Z.offen.daten)
           : Z.offen.art === 'profil' ? profilHtml(Z.offen.daten)
           : Z.offen.art === 'profilgestalten' ? profilGestaltenHtml(zustand, Z.offen.daten)

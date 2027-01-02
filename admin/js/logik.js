@@ -164,6 +164,7 @@ const FEHLER = {
   kein_spezial: 'Konto ist kein Spezial-Tester.',
   schon_da: 'Ein Event mit dieser id gibt es schon.',
   vergangen: 'Die Uhrzeit ist schon vorbei.',
+  schon_belohnt: 'Die 500 Segen sind schon verschickt.',
   schon_an: 'Der Schalter ist schon für alle an.',
 };
 

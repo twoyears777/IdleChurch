@@ -118,6 +118,7 @@ export const ASSETS = eventUmleiten({
     hinweisPfeil: 'assets/ui/pfeil.webp', // ab 0.33.0 (Canva, Menü-Stil, 256 × 256, transparent, zeigt nach oben): Hinweis-Pfeil zu Abholbarem in der Spielwelt
     tempoKnopf: 'assets/ui/tempo.webp', // ab 0.17.0 (Canva, Menü-Stil): Tempo-Knopf unten rechts in der Spielwelt; ab 0.21.0 Vorspul-Pfeile mit Faktor (Wunsch Lukas, statt Uhr)
     feedback: 'assets/ui/feedback.webp', // ab 0.23.0 (Canva, Menü-Stil): Feedback-Button links unter den Quests
+    spielidee: 'assets/ui/spielidee.webp', // ab 1.43.0 (selbst gezeichnet, Menü-Stil, werkzeuge/spielidee/): Knopf „Minispiel-Idee“
     pass: 'assets/ui/pass.webp', // ab 0.23.0 (Canva, Menü-Stil): Symbol des Passes „Die gute Rase“ rechts unter den Quests
     // ab 0.40.0 (Canva, Menü-Stil, 256 × 256, transparent): Vergleich „Aktueller Bonus / Aktueller Malus“ im Prestige-Fenster
     bonus: 'assets/ui/bonus.webp', // Taube

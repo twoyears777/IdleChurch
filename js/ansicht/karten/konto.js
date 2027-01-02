@@ -155,6 +155,11 @@ export function feedbackOeffnen(ebene, zustand, aktionen, daten) {
   kartenAktualisieren(zustand);
 }
 
+export function spielideeOeffnen(ebene, zustand, aktionen, daten) { // ab 1.43.0, Inhalt: js/ansicht/spielidee.js
+  fenster(ebene, 'spielidee', daten, '', aktionen);
+  kartenAktualisieren(zustand);
+}
+
 export function feedbackHtml(daten) {
   const T = TEXTE.feedback;
   const sendet = daten.status === 'sendet';

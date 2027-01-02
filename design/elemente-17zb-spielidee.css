@@ -1,0 +1,41 @@
+/* „Dein eigenes Mini-Spiel“ (ab 1.43.0, Wunsch Lukas 02.01.2027): Knopf rechts neben dem Feedback, Fenster, Sprechblase.
+   js/ansicht/spielidee.js, Knopf in js/ansicht/rahmen.js. Formular wie beim Feedback (elemente-09). */
+.idee-knopf {
+  --idee-links: calc(var(--hud-rand) + 2 * (44px + var(--knopf-luecke)));
+  position: fixed; z-index: 9; left: var(--idee-links); width: 44px; height: 44px; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent;
+  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--leiste-ueberstand, 0px) + var(--tempo-abstand));
+}
+.feedback-knopf[hidden] + .idee-knopf { --idee-links: calc(var(--hud-rand) + 44px + var(--knopf-luecke)); } /* ohne Konto fehlt das Feedback */
+.idee-knopf[hidden] { display: none; }
+.idee-knopf > span { display: block; width: 100%; height: 100%; font-size: 26px; line-height: 44px; text-align: center; filter: drop-shadow(0 3px 0 var(--menue-kontur)); transition: transform .1s; }
+.idee-knopf img.asset { display: block; width: 100%; height: 100%; object-fit: contain; }
+.idee-knopf:active > span { transform: scale(.92); }
+
+.blatt[data-art="spielidee"] { background: var(--fen-grund); border-top-color: var(--menue-kontur); padding-top: 0; padding-left: 12px; padding-right: 12px; }
+.blatt[data-art="spielidee"] .schliessen {
+  margin-left: auto; width: 38px; height: 38px; background: var(--menue-zu); color: var(--menue-text);
+  border: 3px solid var(--menue-kontur); box-shadow: 0 3px 0 var(--menue-kontur);
+}
+.blatt[data-art="spielidee"] .shop-titel { font-size: 20px; }
+.spielidee-text, .spielidee-konto { margin: 0; font-size: 16px; line-height: 1.4; color: var(--menue-text); text-align: center; }
+.spielidee-name { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; line-height: 1.3; color: var(--menue-text); }
+.spielidee-name input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--menue-knopf); }
+
+.spielidee-blase {
+  position: fixed; z-index: 9; left: 10px; right: 96px; max-width: 300px;
+  bottom: calc(var(--unten) + var(--leiste-hoehe) - var(--luecke-unten) + var(--leiste-ueberstand, 0px) + var(--tempo-abstand) + 44px + 18px);
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 3px solid var(--rand); border-radius: 14px;
+  background: var(--papier); color: var(--rand); box-shadow: 0 4px 0 rgba(58, 42, 30, .35); font-family: var(--schrift-titel);
+  animation: einstieg-rein .45s ease-out both;
+}
+/* Zipfel über der Mitte des Knopfs */
+.spielidee-blase::after {
+  content: ''; position: absolute; top: 100%; width: 16px; height: 16px; margin-top: -8px; background: var(--papier);
+  left: calc(var(--hud-rand) + 2 * (44px + var(--knopf-luecke)) + 22px - 10px - 3px - 9px);
+  border: solid var(--rand); border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+.feedback-knopf[hidden] ~ .spielidee-blase::after { left: calc(var(--hud-rand) + 44px + var(--knopf-luecke) + 22px - 10px - 3px - 9px); }
+.spielidee-blase-text { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; line-height: 1.25; text-align: left; }
+body.fenster-auf .spielidee-blase { display: none; }
+body:has(.meldung, .truhen-show, .neue-karte-gross, .prestige-anim) .spielidee-blase { display: none; }
+@media (prefers-reduced-motion: reduce) { .spielidee-blase { animation: none; } }

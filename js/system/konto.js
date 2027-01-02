@@ -22,6 +22,8 @@ export const sicherungenLaden = (token) => rufen('idlechurch_sicherungen_liste',
 export const sicherungZurueckholen = (token, id) => rufen('idlechurch_sicherung_zurueckholen', { p_token: token, p_id: id }, { warten: SPIELSTAND_WARTEN_MS });
 
 export const abmelden = (token) => rufen('idlechurch_abmelden', { p_token: token });
+// Idee für ein Minispiel (ab 1.43.0, Wunsch Lukas): nur eingeloggt, nameOk = Benutzername darf im Minispiel stehen
+export const spielideeSenden = (token, text, nameOk, version) => rufen('idlechurch_spielidee_senden', { p_token: token, p_text: text, p_name_ok: nameOk, p_version: version });
 // Feedback-Button (ab 0.23.0, Wunsch Lukas): nur eingeloggt, art 'bug' | 'wunsch', Text bis REGELN.feedbackMaxZeichen
 // ab 0.38.0: bei Bugs zusätzlich Geräte-Infos (p_geraet, js/system/geraet.js); ohne geraet die alte Funktion mit 4 Werten
 export const feedbackSenden = (token, art, text, version, geraet = '') => rufen('idlechurch_feedback_senden',

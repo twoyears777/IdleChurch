@@ -4,7 +4,7 @@ import { REGELN } from './inhalte/regeln.js';
 import { bildSchleife, nacheinander, drossel, breiteBeobachten, scrollAnteilBehalten } from './system/schleife.js';
 import { TEXTE } from './inhalte/texte.js';
 import { kopienNachUebernahme } from './logik/rettung.js';
-import { vergessen } from './logik/ablage.js';
+import { gemerkt, merken, vergessen } from './logik/ablage.js';
 import { laden, speichern, meldungMerken, meldungHolen, standUebernehmen, eventStaendeLesen, vorWolkeZurueckholen } from './logik/speicher.js';
 import {
   zeitVergeht, nachholen, einsammeln, bauen, stufenKaufen, automatisieren, karteAufsteigen, mitarbeiterAufsteigen,
@@ -38,7 +38,7 @@ import { HEILIGENACHT } from './inhalte/heiligenacht.js'; // ab 1.24.0
 import { karteMalen, karteTeilen } from './system/gruss.js'; // ab 1.24.0
 import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
 import { raetselAn, feldTippen, raetselLeeren, aktuellesRaetsel, raetselPruefen, raetselAbschliessen } from './logik/raetsel.js'; // ab 1.12.0
-import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
+import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, spielideeOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
 import { kippenStarten } from './ansicht/karten/kippen.js'; // ab 0.53.0
 import { sortierungSetzen } from './logik/charakterauswahl.js'; // ab 0.49.0
 import { vorlageSpeichern, vorlageUmbenennen, vorlageLoeschen } from './logik/vorlagen.js'; // ab 1.4.0
@@ -86,7 +86,8 @@ import { zeitenStarten, zeitAktiv, zeitenAbschliessen } from './logik/zeiten.js'
 import { lesenKonten, prestigeZeitMelden, profilLesen } from './system/rangliste.js';
 import { profilAufbereiten } from './logik/spielerprofil.js';
 import { gespielteEvents, hintergrundWaehlen, karteUmschalten, vogelWaehlen } from './logik/profilkarte.js'; // ab 0.82.0
-import { feedbackSenden } from './system/konto.js';
+import { feedbackSenden, spielideeSenden } from './system/konto.js';
+import { spielideeHinweisEinrichten } from './ansicht/spielidee.js'; // ab 1.43.0
 import { absturzEinrichten, anMelder, netzOderMelden } from './system/absturz.js'; // ab 1.17.0: Absturz-Melder
 import { raetselVorbereiten } from './system/raetselhelfer.js'; // ab 1.17.0: Rätsel im Web Worker
 import { geraetInfo } from './system/geraet.js'; // ab 0.38.0: Geräte-Infos bei Bug-Meldungen
@@ -159,6 +160,7 @@ function himmelfahrtSenden() {
   if (!hoehe || !wolke.angemeldet()) return Promise.resolve();
   return himmelfahrtMelden(wolke.token(), hoehe).then((r) => { hoeheAntwort(zustand, hoehe, r); sichern(); });
 }
+let spielideeOffen = null; // Daten des Fensters „Dein eigenes Mini-Spiel“ (ab 1.43.0)
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
 let uebernimmt = false; // Stand aus dem Konto wird gerade übernommen: nichts mehr speichern, Seite lädt neu
 // ab 0.36.0 (B12): Spiel in einem anderen Tab geöffnet → hier nichts mehr speichern, Hinweis zeigen
@@ -862,6 +864,27 @@ const aktionen = {
       .catch(netzOderMelden('feedback', () => { daten.status = 'fehler'; }))
       .finally(() => kartenAktualisieren(zustand));
   },
+  // Minispiel-Idee (ab 1.43.0, Wunsch Lukas): Knopf für alle nach der Anleitung, abschicken nur mit Konto (sonst wüsste niemand, wem die Segen gehören)
+  spielideeSichtbar: () => schalterAn('spielidee') && !(schalterAn('einstieg') && einstiegSchritt(zustand)),
+  spielideeOeffnen() {
+    spielideeHinweisFertig();
+    spielideeOeffnen(ebene, zustand, aktionen, (spielideeOffen = { angemeldet: wolke.angemeldet(), status: 'bereit' }));
+  },
+  spielideeSenden(werte) {
+    const daten = offeneArt() === 'spielidee' ? spielideeOffen : null;
+    const text = String(werte.text || '').trim().slice(0, REGELN.spielidee.maxZeichen);
+    if (!daten || !text || daten.status === 'sendet') return;
+    daten.status = 'sendet'; kartenAktualisieren(zustand);
+    spielideeSenden(wolke.token(), text, !!werte.name, aktuelleVersion() || '')
+      .then((r) => {
+        if (r?.ok) {
+          if (offeneArt() === 'spielidee' && spielideeOffen === daten) schliessen();
+          hinweisZeigen(ebene, SYMBOLE.spielidee, TEXTE.spielidee.danke, TEXTE.spielidee.dankeText, null);
+        } else daten.status = r?.fehler === 'zu_oft' ? 'zu_oft' : 'fehler';
+      })
+      .catch(netzOderMelden('spielidee', () => { daten.status = 'fehler'; }))
+      .finally(() => kartenAktualisieren(zustand));
+  },
   // Pass „Die gute Rase“ (ab 0.23.0, Wunsch Lukas): Symbol rechts unter den Quests öffnet das Fenster
   passOeffnen() { passSichern(zustand, Date.now()); passOeffnen(ebene, zustand, aktionen); },
   // erreichte Stufe abholen: Truhen und Karten im Belohnungs-Fenster, Segen fliegt zum Konto, Spenden/Tempo über den Ministries
@@ -1254,17 +1277,30 @@ function ankuendigungVersuchen() {
 }
 // ab 1.42.0 (Wunsch Lukas): Ankündigung der Rainbow-Karte, sobald der Schalter 'ichbin' für dieses Gerät an ist, einmal. Kam in dieser
 // Sitzung schon die von DESERT, erst beim nächsten Öffnen (nicht zwei hintereinander)
-let ichbinAnkuendigungGeprueft = false;
+let ichbinAnkuendigungGeprueft = false, ichbinGezeigt = false;
 function ichbinAnkuendigungVersuchen() {
   const frei = () => !offeneArt() && !auswahlOffen(zustand) && !ebene.querySelector('.meldung, .hintergrund, .ma, .ia, .ib-show');
   if (ichbinAnkuendigungGeprueft || desertGezeigt || Date.now() < charakterMeldungAb || !ichbinAn() || !schalterAn('neuigkeiten') || !frei()) return;
   ichbinAnkuendigungGeprueft = true;
   neuigkeitenPruefen(TEXTE.ichbin.ankuendigung.id, async (merken) => {
+    ichbinGezeigt = true;
     const { ichbinAnkuendigungZeigen } = await import('./ansicht/ichbinankuendigung.js'); // erst laden, wenn sie gebraucht wird
     const alleDrei = ichbinPhase(zustand) !== 'verborgen';
     ichbinAnkuendigungGeprueft = await ichbinAnkuendigungZeigen(ebene, { frei, alleDrei, zu: merken,
       los: () => { merken(); if (alleDrei) aktionen.ichbinOeffnen(); else aktionen.sammlungOeffnen('charakter'); } });
   }, 'idlechurch_ichbin_gesehen');
+}
+// ab 1.43.0 (Wunsch Lukas): einmal je Gerät eine Sprechblase, die auf den Knopf „Minispiel-Idee“ zeigt. Erst ab dem 1. Prestige
+// (Neue haben genug zu lesen) und nicht in einer Sitzung, in der schon eine große Ankündigung kam
+const SPIELIDEE_GESEHEN = 'idlechurch_spielidee_gesehen';
+let spielideeGesehen = !!gemerkt(SPIELIDEE_GESEHEN);
+const spielideeHinweis = spielideeHinweisEinrichten({ oeffnen: () => aktionen.spielideeOeffnen(), ok: () => spielideeHinweisFertig() });
+function spielideeHinweisFertig() {
+  spielideeGesehen = true; merken(SPIELIDEE_GESEHEN, '1'); spielideeHinweis.zeigen(false);
+}
+function spielideeHinweisVersuchen() {
+  spielideeHinweis.zeigen(!spielideeGesehen && !desertGezeigt && !ichbinGezeigt && Date.now() >= charakterMeldungAb
+    && zustand.dauerhaft.prestige > 0 && aktionen.spielideeSichtbar());
 }
 // ab 1.24.0: Die Heilige Nacht öffnet sich genau einmal von selbst (Geschenk an Heiligabend), wenn sonst nichts offen ist
 function heiligenachtVersuchen() {
@@ -1293,6 +1329,7 @@ function dreieinigkeitSchritt() {
   neuigkeitenVersuchen();
   ankuendigungVersuchen(); // ab 1.28.0, vor den anderen: Wo sie steht, warten die
   ichbinAnkuendigungVersuchen(); // ab 1.42.0
+  spielideeHinweisVersuchen(); // ab 1.43.0, nach den Ankündigungen
   charakterMeldungVersuchen(); // ab 1.4.2
   heiligenachtVersuchen(); // ab 1.24.0
 }
