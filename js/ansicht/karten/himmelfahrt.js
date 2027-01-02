@@ -14,7 +14,7 @@ import { fenster, kartenAktualisieren } from './fenster.js';
 import { Z } from './zustand.js';
 
 // Höhe ausgeschrieben mit Tausenderpunkt (nicht gekürzt wie Spenden)
-const meter = (n) => String(Math.floor(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+export const meter = (n) => String(Math.floor(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 // daten = { phase, ergebnis, rangliste: { status: 'laedt' | 'fehler' | 'fertig', liste }, angemeldet }
 export function himmelfahrtOeffnen(ebene, zustand, aktionen, daten) {
@@ -40,15 +40,14 @@ export function himmelfahrtKnopfZeigen(k, sichtbar, tiefer) {
 }
 
 // ab 1.16.0 (Wunsch Lukas 21.12.2026): Hinweis auf die Segen-Preise der Rangliste, solange sie laufen
-function belohnungHtml(jetzt) {
-  const T = TEXTE.himmelfahrt, b = belohnungStand(jetzt);
+function belohnungHtml(T, b) {
   if (!b) return '';
   return `<div class="hf-preise"><b>${esc(T.preise)}</b>
     <p>${b.plaetze.map((s) => esc(T.preisZeile(s.von, s.bis, s.segen))).join(esc(T.preisTrenner))}</p></div>`;
 }
 
-function ranglisteHtml(daten) {
-  const T = TEXTE.himmelfahrt;
+// ab 1.44.0 auch für Salomos Tempel: T = Texte des Minispiels, preise = laufende Preise oder null, wertText(e) = Wert einer Zeile
+export function minispielRanglisteHtml(daten, T, preise, spalte, wertText) {
   const r = daten.rangliste;
   let inhalt;
   if (r.status === 'laedt') inhalt = `<p class="rangliste-hinweis">${esc(T.laedt)}</p>`;
@@ -56,18 +55,23 @@ function ranglisteHtml(daten) {
   else if (!r.liste.length) inhalt = `<p class="rangliste-hinweis">${esc(T.leer)}</p>`;
   else {
     let vorher = 0;
-    inhalt = `<div class="rangliste-kopf"><span>${esc(T.name)}</span><span>${esc(T.spalteHoehe)}</span></div>
+    inhalt = `<div class="rangliste-kopf"><span>${esc(T.name)}</span><span>${esc(spalte)}</span></div>
       <ol class="rangliste-liste hf-rang">${r.liste.map((e, i) => {
         const luecke = i > 0 && e.ich && e.platz > vorher + 1 ? ' luecke' : '';
         vorher = e.platz;
         return `<li class="zeile rang-zeile${e.ich ? ' ich' : ''}${e.platz <= 3 ? ' oben' + e.platz : ''}${luecke}">
           <span class="rang-platz">${esc(T.platz(e.platz))}</span>
           <div class="z-text"><b>${esc(e.ich ? T.du(e.spitzname) : e.spitzname)}</b></div>
-          <span class="sz-wert">${esc(T.hoehe(meter(e.hoehe)))}</span></li>`;
+          <span class="sz-wert">${esc(wertText(e))}</span></li>`;
       }).join('')}</ol>`;
   }
   return `<h3 class="hf-rang-titel">${esc(T.rangliste)}</h3>
-    ${belohnungHtml(Date.now())}${daten.angemeldet ? '' : `<p class="hf-bedienung">${esc(T.ohneKonto)}</p>`}${inhalt}`;
+    ${belohnungHtml(T, preise)}${daten.angemeldet ? '' : `<p class="hf-bedienung">${esc(T.ohneKonto)}</p>`}${inhalt}`;
+}
+
+function ranglisteHtml(daten) {
+  const T = TEXTE.himmelfahrt;
+  return minispielRanglisteHtml(daten, T, belohnungStand(Date.now()), T.spalteHoehe, (e) => T.hoehe(meter(e.hoehe)));
 }
 
 function buehneHtml() {

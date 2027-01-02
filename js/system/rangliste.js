@@ -101,3 +101,13 @@ export async function himmelfahrtRanglisteLesen(token, anzahl) {
   const liste = await rufen('idlechurch_himmelfahrt_rangliste', { p_token: token || null, p_anzahl: anzahl });
   return Array.isArray(liste) ? liste : [];
 }
+
+// ab 1.44.0 (Minispiel Salomos Tempel): eigene Punkte melden und Rangliste lesen → [{ platz, spitzname, punkte, ich }].
+// Server: werkzeuge/sql/supabase-1.44.0-tempel.sql
+export function tempelMelden(token, punkte) {
+  return rufen('idlechurch_tempel_melden', { p_token: token, p_punkte: punkte }, { keepalive: true }).catch(() => null);
+}
+export async function tempelRanglisteLesen(token, anzahl) {
+  const liste = await rufen('idlechurch_tempel_rangliste', { p_token: token || null, p_anzahl: anzahl });
+  return Array.isArray(liste) ? liste : [];
+}

@@ -28,6 +28,9 @@ import { weltBauen, weltAktualisieren, ueberflugZeigen, flammeHinscrollen, flieg
 import { profilGestaltenOeffnen } from './ansicht/karten.js'; // ab 0.82.0
 import { raetselOeffnen, raetselFertigZeigen, raetselWeiter } from './ansicht/karten/raetsel.js'; // ab 1.12.0
 import { himmelfahrtOeffnen, himmelfahrtLaufen, himmelfahrtKnopfBauen, himmelfahrtKnopfZeigen } from './ansicht/karten/himmelfahrt.js'; // ab 1.15.0
+import { tempelOeffnen, tempelLaufen, tempelKnopfBauen } from './ansicht/karten/tempel.js'; // ab 1.44.0
+import { tempelAn, laufAbschliessen as tempelAbschliessen, punkteVormerken, punkteOffen, punkteAntwort } from './logik/tempel.js'; // ab 1.44.0
+import { TEMPEL } from './inhalte/tempel.js'; // ab 1.44.0
 import { himmelfahrtAn, laufAbschliessen, hoeheVormerken, hoeheOffen, hoeheAntwort } from './logik/himmelfahrt.js'; // ab 1.15.0
 import { HIMMELFAHRT } from './inhalte/himmelfahrt.js'; // ab 1.15.0
 import { heiligenachtOeffnen, heiligenachtKnopfBauen, heiligenachtKnopfZeigen, grussLeinwand } from './ansicht/karten/heiligenacht.js'; // ab 1.24.0
@@ -36,6 +39,7 @@ import { heiligenachtLaeuft, heiligenachtOffen, geschenkAuspacken, rittGeschafft
 import { sternrittLaufen } from './ansicht/karten/sternritt.js'; // ab 1.24.0: Minispiel „Dem Stern nach“
 import { HEILIGENACHT } from './inhalte/heiligenacht.js'; // ab 1.24.0
 import { karteMalen, karteTeilen } from './system/gruss.js'; // ab 1.24.0
+import { tempelMelden, tempelRanglisteLesen } from './system/rangliste.js'; // ab 1.44.0
 import { himmelfahrtMelden, himmelfahrtRanglisteLesen } from './system/rangliste.js'; // ab 1.15.0
 import { raetselAn, feldTippen, raetselLeeren, aktuellesRaetsel, raetselPruefen, raetselAbschliessen } from './logik/raetsel.js'; // ab 1.12.0
 import { auswahlOeffnen, ministryKarteOeffnen, charakterKarteOeffnen, sammlungOeffnen, spendenOeffnen, prestigeOeffnen, erfolgeOeffnen, erfolgOeffnen, shopOeffnen, belohnungOeffnen, neueKartenZeigen, ranglisteOeffnen, profilOeffnen, einstellungenOeffnen, passOeffnen, loginSerieOeffnen, feedbackOeffnen, spielideeOeffnen, offeneArt, kartenAktualisieren, schliessen, levelHochZeigen, prestigeAnimieren, kartenshopWechselZeigen, truhenShowZeigen, boosterShowZeigen } from './ansicht/karten.js';
@@ -159,6 +163,20 @@ function himmelfahrtSenden() {
   const hoehe = hoeheOffen(zustand);
   if (!hoehe || !wolke.angemeldet()) return Promise.resolve();
   return himmelfahrtMelden(wolke.token(), hoehe).then((r) => { hoeheAntwort(zustand, hoehe, r); sichern(); });
+}
+// ab 1.44.0: Minispiel Salomos Tempel, gleicher Ablauf wie Himmelfahrt
+let tempelDaten = null; // { phase, ergebnis, rangliste, angemeldet }
+function tempelRanglisteLaden(daten) {
+  daten.rangliste.status = 'laedt';
+  tempelRanglisteLesen(wolke.token(), TEMPEL.ranglisteAnzahl)
+    .then((liste) => { daten.rangliste = { status: 'fertig', liste }; })
+    .catch(netzOderMelden('tempel', () => { daten.rangliste = { status: 'fehler', liste: [] }; }))
+    .finally(() => { if (daten === tempelDaten) kartenAktualisieren(zustand); });
+}
+function tempelSenden() {
+  const punkte = punkteOffen(zustand);
+  if (!punkte || !wolke.angemeldet()) return Promise.resolve();
+  return tempelMelden(wolke.token(), punkte).then((r) => { punkteAntwort(zustand, punkte, r); sichern(); });
 }
 let spielideeOffen = null; // Daten des Fensters „Dein eigenes Mini-Spiel“ (ab 1.43.0)
 let feedbackOffen = null; // Daten des Feedback-Fensters (ab 0.23.0)
@@ -570,6 +588,38 @@ const aktionen = {
     if (!heiligenachtDaten.datei) return;
     karteTeilen(heiligenachtDaten.datei, T.grussNachricht(werbenLink(schalterAn('werben') && wolke.angemeldet() ? wolke.ansicht.benutzername : '')),
       () => hinweisZeigen(ebene, SYMBOLE.teilen, T.grussGespeichert, T.grussGespeichertText, null));
+  },
+  tempelOeffnen() {
+    if (!tempelAn()) return;
+    tempelDaten = { phase: 'start', ergebnis: null, rangliste: { status: 'laedt', liste: [] }, angemeldet: wolke.angemeldet() };
+    tempelOeffnen(ebene, zustand, aktionen, tempelDaten);
+    const daten = tempelDaten;
+    tempelSenden().then(() => tempelRanglisteLaden(daten));
+  },
+  tempelStart() {
+    const daten = tempelDaten;
+    if (!tempelAn() || !daten || daten.phase === 'lauf') return;
+    const werten = (lauf) => {
+      daten.ergebnis = tempelAbschliessen(zustand, lauf);
+      if (wolke.angemeldet()) punkteVormerken(zustand, daten.ergebnis.punkte);
+      sichern();
+    };
+    tempelLaufen(zustand, daten, Math.floor(Math.random() * 2 ** 32), {
+      fertig(lauf) {
+        werten(lauf);
+        daten.phase = 'ende';
+        spielen('faehigkeit');
+        kartenAktualisieren(zustand);
+        tempelSenden().then(() => tempelRanglisteLaden(daten)); // erst melden, dann lesen
+      },
+      abbruch(lauf) { if (lauf.punkte > 0) { werten(lauf); tempelSenden(); } }, // Fenster mitten im Lauf zu: Punkte zählen trotzdem
+      ereignis(r) { if (r.teil) spielen('levelHoch'); else if (r.reihen) spielen('segen'); else if (r.gelegt) spielen('rittSprung'); },
+    });
+  },
+  tempelUebersicht() {
+    if (!tempelDaten || tempelDaten.phase === 'lauf') return;
+    tempelDaten.phase = 'start';
+    kartenAktualisieren(zustand);
   },
   himmelfahrtOeffnen() {
     if (!himmelfahrtAn()) return;
@@ -1010,6 +1060,7 @@ setTimeout(() => {
   werbenKartePruefen();
   if (werbenVersuchOffen(zustand) && schalterAn('werben')) werben.laden().then(werbenNachholen);
   if (himmelfahrtAn()) himmelfahrtSenden();
+  if (tempelAn()) tempelSenden(); // ab 1.44.0
 }, ANIMATION.werbenKarteNachStartMs);
 // ab 0.93.0 (Wunsch Lukas): Bonus-Code einlösen – aus dem Scanner oder aus dem Link (?code=…, Kamera-App → Browser)
 function codeVerarbeiten(id) {
@@ -1168,6 +1219,7 @@ let ansichten = weltBauen(inhalt, welt, aktive(), aktionen);
 
 // ab 1.16.0 (Wunsch Lukas): Himmelfahrt-Knopf auf der Startseite (Platz des Koop-Knopfs)
 const himmelfahrtKnopf = himmelfahrtKnopfBauen(() => aktionen.himmelfahrtOeffnen());
+const tempelKnopf = tempelKnopfBauen(() => aktionen.tempelOeffnen()); // ab 1.44.0: selber Platz, ersetzt Himmelfahrt
 
 const heiligenachtKnopf = heiligenachtKnopfBauen(() => aktionen.heiligenachtOeffnen()); // ab 1.24.0
 const matchKnopf = matchKnopfBauen(() => modusWechseln('match')); // ab 1.26.0: eigener Modus (js/match.js)
@@ -1369,7 +1421,9 @@ function anzeigen() {
   koop.aktualisieren(); // ab 0.88.0
   heiligenachtKnopfZeigen(heiligenachtKnopf, heiligenachtLaeuft(), heiligenachtOffen(zustand)); // ab 1.24.0
   matchKnopfZeigen(matchKnopf, schalterAn('match')); // ab 1.26.0
-  himmelfahrtKnopfZeigen(himmelfahrtKnopf, himmelfahrtAn(), schalterAn('multiplayer') && wolke.angemeldet()); // ab 1.16.0
+  const koopKnopfDa = schalterAn('multiplayer') && wolke.angemeldet();
+  himmelfahrtKnopfZeigen(himmelfahrtKnopf, himmelfahrtAn() && !tempelAn(), koopKnopfDa); // ab 1.16.0
+  himmelfahrtKnopfZeigen(tempelKnopf, tempelAn(), koopKnopfDa); // ab 1.44.0
 }
 
 // ---------- Erfolge: Hinweis, sobald eine neue Stufe geschafft ist ----------

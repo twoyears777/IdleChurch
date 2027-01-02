@@ -598,6 +598,9 @@
   --hf-spur: rgba(255, 255, 255, .22);
   --hf-leben: #e2574c; --hf-leben-leer: rgba(58, 35, 20, .35);
   --hf-treffer: rgba(226, 87, 76, .45);
+  /* ab 1.44.0: Minispiel „Salomos Tempel“ (design/elemente-17zc-tempel.css), Vorschlag Claude */
+  --tp-himmel-oben: #6fb8ee; --tp-himmel-unten: #d8effc;
+  --tp-feld-oben: #22305f; --tp-feld-unten: #3b4a86; --tp-ruf: #ffd94d;
   /* ab 1.24.0: „Die Heilige Nacht“ (design/elemente-17s-heiligenacht.css) – Nachtblau und Laternengold wie in der Szene */
   --hn-nacht-oben: #171c52; --hn-nacht: #2b3488; --hn-nacht-unten: #4a58b8;
   --hn-feld: rgba(16, 20, 66, .55); --hn-feld-rand: #0f1238; --hn-feld-licht: rgba(170, 186, 255, .28);

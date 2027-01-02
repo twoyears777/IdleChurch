@@ -40,6 +40,7 @@ export const SCHALTER = {
     neueministries: false, // Gemeindegarten, Livestream, Missionsflieger samt Gaben (ab 1.32.1) – erst 'tester', dann 'an'
     ichbin: false, // Rainbow-Karte „ICH BIN“ samt Lichtern, Finale und „Drei in eins“ (ab 1.41.0) – erst 'tester', dann 'an'
     spielidee: false, // Minispiel-Ideen einschicken, Knopf neben dem Feedback (ab 1.43.0) – erst 'tester', dann 'an'
+    tempel: false, // Minispiel Salomos Tempel (ab 1.44.0), ersetzt auf der Startseite Himmelfahrt – erst 'tester', dann 'an'
     himmelfahrt: false, // Minispiel Himmelfahrt (ab 1.15.0) – erst 'tester', dann 'an'
     werben: false, // Freunde einladen (ab 1.19.0) – erst 'tester', dann 'an'
     // ab 1.35.0: Einstieg für neue Spieler (Anleitung, kein Umzugs-Fenster für Neue). Voreinstellung AN: neue Spieler sind nie

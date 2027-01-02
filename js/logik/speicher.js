@@ -13,6 +13,7 @@ import { neueZeiten, zeitenPruefen } from './zeiten.js';
 import { passErgaenzen } from './pass.js';
 import { loginSerieErgaenzen } from './loginserie.js'; // ab 0.58.0
 import { raetselErgaenzen } from './raetsel.js'; // ab 1.12.0
+import { tempelErgaenzen } from './tempel.js'; // ab 1.44.0
 import { himmelfahrtErgaenzen } from './himmelfahrt.js'; // ab 1.15.0
 import { heiligenachtErgaenzen } from './heiligenacht.js'; // ab 1.24.0
 import { kartenshopErgaenzen } from './kartenshop.js';
@@ -225,6 +226,7 @@ export function ergaenzen(lauf, dauerhaft, ministries) {
   lauf.autoSchwierigkeit = lauf.plaetze.map((_, i) => (Object.prototype.hasOwnProperty.call(REGELN.autoSekunden, altAuto[i]) ? altAuto[i] : 'leicht'));
   loginSerieErgaenzen(dauerhaft); // Login-Serie (ab 0.58.0); alte Spielstände = noch keine Serie
   raetselErgaenzen(dauerhaft); // ab 1.12.0: Jünger-Rätsel; gleicht die Karte der Jüngerschaftsschule ab (alte Stände = 0 gelöst)
+  tempelErgaenzen(dauerhaft); // ab 1.44.0: Minispiel Salomos Tempel
   himmelfahrtErgaenzen(dauerhaft); // ab 1.15.0: Minispiel Himmelfahrt; alte Stände = noch kein Bestwert
   heiligenachtErgaenzen(dauerhaft); // ab 1.24.0: Die Heilige Nacht; alte Stände = noch nichts ausgepackt
   passErgaenzen(lauf, dauerhaft); // Pass „Die gute Rase“ (ab 0.23.0); alte Spielstände ohne Pass = noch keiner

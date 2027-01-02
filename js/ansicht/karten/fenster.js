@@ -10,6 +10,7 @@ import { profilHtml, ranglisteHtml } from './rangliste.js';
 import { werbenHtml } from './werben.js'; // ab 1.19.0: Freunde einladen
 import { profilGestaltenHtml, profilGestaltenKlick } from './profilkarte.js'; // ab 0.82.0
 import { raetselHtml } from './raetsel.js'; // ab 1.12.0
+import { tempelHtml } from './tempel.js'; // ab 1.44.0
 import { himmelfahrtHtml } from './himmelfahrt.js'; // ab 1.15.0
 import { heiligenachtHtml, heiligenachtKlick } from './heiligenacht.js'; // ab 1.24.0
 import { ichbinHtml, ichbinKlick } from './ichbin.js'; // ab 1.41.0
@@ -165,6 +166,9 @@ export function fenster(ebene, art, daten, farbe, aktionen) {
     if (art === 'raetsel' && e.target.closest('[data-raetsel-leeren]')) return aktionen.raetselLeeren();
     if (art === 'raetsel' && e.target.closest('[data-raetsel-weiter]')) return aktionen.raetselWeiter();
     if (e.target.closest('[data-raetsel-oeffnen]')) return weiterOeffnen(aktionen.raetselOeffnen);
+    // ab 1.44.0: Minispiel Salomos Tempel
+    if (art === 'tempel' && e.target.closest('[data-tp-start]')) return aktionen.tempelStart();
+    if (art === 'tempel' && e.target.closest('[data-tp-uebersicht]')) return aktionen.tempelUebersicht();
     // ab 1.15.0: Minispiel Himmelfahrt
     if (art === 'himmelfahrt' && e.target.closest('[data-hf-start]')) return aktionen.himmelfahrtStart();
     if (art === 'himmelfahrt' && e.target.closest('[data-hf-uebersicht]')) return aktionen.himmelfahrtUebersicht();
@@ -290,6 +294,7 @@ export function kartenAktualisieren(zustand) {
           : Z.offen.art === 'werben' ? werbenHtml(Z.offen.daten) // ab 1.19.0
           : Z.offen.art === 'auswahl' ? auswahlHtml(zustand)
           : Z.offen.art === 'raetsel' ? raetselHtml(zustand) // ab 1.12.0
+          : Z.offen.art === 'tempel' ? tempelHtml(zustand, Z.offen.daten) // ab 1.44.0
           : Z.offen.art === 'himmelfahrt' ? himmelfahrtHtml(zustand, Z.offen.daten) // ab 1.15.0
           : Z.offen.art === 'heiligenacht' ? heiligenachtHtml(zustand, Z.offen.daten) // ab 1.24.0
           : Z.offen.art === 'ichbin' ? ichbinHtml(zustand) // ab 1.41.0
