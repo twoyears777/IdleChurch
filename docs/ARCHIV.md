@@ -2,6 +2,11 @@
 
 Abschnitte aus `docs/NAECHSTES-UPDATE.md` zu bereits veröffentlichten Versionen (wörtlich verschoben, neueste oben). Nur bei Bedarf lesen.
 
+## Aus 1.44.0 (live 02.01.2027, 20:02, `1.44.0-1`, Commit `615e935d`, Changelog: Standardtext)
+- **Minispiel „Salomos Tempel“, gebaut (Go Lukas 02.01.2027: „mach es als minispiel statt dem bisherigen himmelfahrt spiel, wieder mit highscore und belohnung in ein paar tagen“), noch nicht live:** Idee „Tetris“ von wendelin (Spielidee #1, Name darf erscheinen), mit eigenen Formen (keine Vierer), eigenem Namen, ohne Musik. Schalter `tempel` (erst Tester) ersetzt auf der Startseite den Himmelfahrt-Knopf, Himmelfahrt-Code und Bestwerte bleiben. **Vor dem Push auf `main`:** Migrationen `supabase-1.44.0-tempel.sql`, `…-schalter-tempel.sql`, `…-tempel-preise.sql`. **Offen für Lukas:** Texte (`js/inhalte/texte/tempel.js`), Stichzeit der Preise 06.01.2027, 18 Uhr und Beträge wie Himmelfahrt (Vorschlag Claude). Verschiebt sich die Stichzeit: `js/inhalte/tempel.js`, Text `preise`, beide Stellen in der Preise-SQL. **Fester Schritt beim Release von 1.44.0 (Lukas 02.01.2027: „denk dran dass der einsender mit release seine belohnung bekommt“):** wendelin bekommt die 500 Segen, im Admin-Panel bei Spielidee #1 „Ist live → 500 Segen“ (geht nur einmal); danach prüfen, dass `idlechurch_spielideen.belohnt` bei id 1 gesetzt ist. Nach der Auszahlung der Ranglisten-Preise `select cron.unschedule('tempel-preise');`.
+- **Hotfix Feedback „Wunsch“** (02.01.2027, Server live, Migration `idlechurch_1_43_0_feedback_wunsch`): `p_geraet` ist freiwillig, Wünsche kamen seit 1.22.0 nicht an. SQL und Test gehen mit 1.44.0 auf `main`.
+- **Wenn die erste Minispiel-Idee ins Spiel kommt:** im Minispiel „Idee von <Name>“ zeigen (Wunsch Lukas 02.01.2027: „ja name soll erscheinen“), nur mit Häkchen des Spielers. Vorbild: `TEXTE.tempel.idee` (Salomos Tempel, 1.44.0).
+
 ## Aus 1.43.0 (live 02.01.2027, 11:10, `1.43.0-1`, Changelog: Standardtext)
 - **Minispiel-Ideen „Dein eigenes Mini-Spiel in IdleChurch!“** (Wunsch Lukas 02.01.2027, „go for it“, Freigabe „Release für alle passt schon“): Knopf neben dem Feedback, Textfeld, Häkchen für den Namen, einmal Sprechblase ab dem 1. Prestige, nur mit Konto, 3 am Tag. Geht eine Idee live, 500 Segen über das Admin-Panel. Schalter `spielidee` gleich für alle an.
 

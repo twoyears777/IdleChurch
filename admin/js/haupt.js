@@ -6,6 +6,7 @@ import { dashboardZeigen } from './ansicht/dashboard.js';
 import { schalterZeigen } from './ansicht/schalter.js';
 import { feedbackZeigen } from './ansicht/feedback.js';
 import { spielideenZeigen } from './ansicht/spielideen.js'; // ab 1.43.0
+import { hiramZeigen } from './ansicht/hiram.js'; // ab 1.45.0
 import { meldungenZeigen } from './ansicht/meldungen.js';
 import { spielerZeigen, spielerDetailZeigen } from './ansicht/spieler.js';
 import { eventsZeigen } from './ansicht/events.js';
@@ -20,6 +21,7 @@ const SEITEN = [
   { id: 'schalter', text: 'Schalter', zeigen: schalterZeigen, zahl: 'schalter_neu' },
   { id: 'feedback', text: 'Feedback', zeigen: feedbackZeigen, zahl: 'feedback_offen' },
   { id: 'spielideen', text: 'Spielideen', zeigen: spielideenZeigen, zahl: 'spielideen_offen' }, // ab 1.43.0
+  { id: 'hiram', text: 'Hiram', zeigen: hiramZeigen }, // ab 1.45.0
   { id: 'meldungen', text: 'Meldungen & Geschenke', zeigen: meldungenZeigen },
   { id: 'spieler', text: 'Spieler', zeigen: spielerZeigen },
   { id: 'kalender', text: 'Event-Kalender', zeigen: kalenderZeigen },

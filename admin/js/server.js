@@ -80,6 +80,10 @@ export const adminKalender = (aktion, daten = {}) => eigeneRpc('idlechurch_admin
 // aktion: 'zahl' → { offen } | 'liste' { status } | 'setzen' { id, status?, notiz? } | 'live' { id } (500 Segen, einmal)
 export const adminSpielideen = (aktion, daten = {}) => eigeneRpc('idlechurch_admin_spielideen', { p_aktion: aktion, p_daten: daten });
 
+// ab 1.45.0: Hiram, automatische Bugfixes (RPC idlechurch_admin_hiram)
+// aktion: 'stand' | 'an' { an } | 'schluessel' → { neu } (nur einmal) | 'wecker' { aufgabe, token } | 'probe' → { ergebnis }
+export const adminHiram = (aktion, daten = {}) => eigeneRpc('idlechurch_admin_hiram', { p_aktion: aktion, p_daten: daten });
+
 // ab 0.92.0: Update-Meldung an alle Konten (großes Update-Fenster im Spiel) { titel, text } → { ok, verschickt }
 export const adminUpdateMeldung = (daten) => eigeneRpc('idlechurch_admin_update_meldung', { p_daten: daten });
 
